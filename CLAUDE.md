@@ -613,6 +613,23 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   empty); the tools are 40 dp glass circles (`NoticeBell(buttonModifier)`). `PhoneHero`: `GlassButton`s. Player:
   glass everywhere as on the TV; the star moved into the top-right glass group; the actions row is a glass bar;
   the name in Lora ×1.2.
+- **8.57 (the owner: a big playlist slow to open; phone Live TV "old"; the ambient screen came up while searching
+  and showed hidden groups' titles; after adding a playlist offer to hide Live/Films/Series, with "Skip for now"):**
+  (1) **Big playlists:** `[device] [big]` runs `tools/device/timing.sh` against `server.py` with `SCALE=8` (~8,000
+  channels, 43,000 films, 4,800 series): the app logs `FalakTiming` lines (counts only) and the bench build logs
+  main-thread stalls ≥ 1.5 s as `FalakStall` (FreezeWatch, `BENCH`). Measured: making the lists took 5–33 s, almost
+  all `Versions.keys` (cleans every name, "copies") and the Top 10. Now `LibraryIndex.build(later = true)` (the
+  VM's `show`) leaves both out (`waiting`); `finishCopies` works them out on `quietWork` (one background-priority
+  thread) and swaps in `withCopies(keys)`; the keys are kept in `cacheDir/<id>.copies` with `copiesPrint` (ids,
+  names, kinds, the year, `COPIES_VERSION`: bump it when `Versions.keys` changes). Screen tests wait for
+  `!vm.index.waiting`. (2) **Ambient:** not while `vm.query`/`cinemaSearchOpen`/`searchFocused`, the keyboard is up
+  (`keyboardUp`) or a window has the focus (typing and dialogs never reach `onUserInteraction`); slides never from
+  grown-up groups or titles without a group. (3) **First playlist offer:** `vm.addPlaylist` sets `offerGroupsFor`;
+  MainActivity opens `Screen.GROUPS` with `groupsFirstTime` once its lists are ready ("What do you want to see?",
+  Done / Skip for now, "Hide all Live TV"…); the tour waits for it. A kind with every group hidden leaves the menu
+  (`rememberSections`), and its open page goes to Home. (4) **Phone Live TV** (the owner OK'd the picture):
+  `LiveOnNow` (LiveRows.kt) on top of the front page (the featured channel's programme, Watch / TV guide / star as
+  `GlassButton`s); `TagChip` is glass everywhere; `ChannelRow` rounder with the last channel lit glass.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose
