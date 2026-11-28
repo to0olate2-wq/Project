@@ -49,6 +49,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -345,6 +346,10 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
 
     /** The sidebar look's search bar has the focus (recent searches show under it). */
     var searchFocused by mutableStateOf(false)
+    /** A playlist just added here (8.57): "What do you want to see?" once its lists are ready. */
+    var offerGroupsFor by mutableStateOf<String?>(null)
+    /** The groups page opened as that first-time offer (with Done and Skip for now). */
+    var groupsFirstTime by mutableStateOf(false)
 
     /** "See all" was picked in Home's search results: Back goes back to them. */
     var searchFromHome = false
@@ -862,10 +867,11 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
                 val t1 = android.os.SystemClock.elapsedRealtime()
                 val added = show(data, announce = refresh)
                 // (8.49) How long opening took, in a freeze report's steps: reading vs making the lists.
-                app.falak.player.FreezeWatch.note(
-                    "playlist ready: ${if (cached != null) "saved copy read" else "downloaded"} in ${t1 - t0} ms, " +
-                        "lists made in ${android.os.SystemClock.elapsedRealtime() - t1} ms, ${data.channels.size} items",
-                )
+                val ready = "playlist ready: ${if (cached != null) "saved copy read" else "downloaded"} in ${t1 - t0} ms, " +
+                    "lists made in ${android.os.SystemClock.elapsedRealtime() - t1} ms, ${data.channels.size} items"
+                app.falak.player.FreezeWatch.note(ready)
+                // (8.57) Also in the system log: the device check times big playlists by it. Counts only.
+                android.util.Log.i("FalakTiming", ready)
                 if (loadToken === token) loading = false
                 if (updating) noteUpdate(UpdateNote(ok = true, added = added, auto = false))
                 maybeStartLastChannel(p)
@@ -895,7 +901,9 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     /** Shows a loaded playlist. With [announce], what's new since the list on screen goes to What's new. */
     /** Returns how many items are new since the list on screen (with [announce]). */
     private suspend fun show(data: app.falak.player.data.PlaylistCache, announce: Boolean = false): Int {
+        val t0 = android.os.SystemClock.elapsedRealtime()
         val list = withContext(Dispatchers.Default) { app.falak.player.data.ensureUniqueIds(data.channels) }
+        val steps = StringBuilder("unique ids ${android.os.SystemClock.elapsedRealtime() - t0} ms")
         val old = index
         val added = if (announce && old.all.isNotEmpty()) {
             withContext(Dispatchers.Default) { list.filter { it.id !in old.byId } }
@@ -907,7 +915,14 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         val tidy = tidyWanted()
         val order = arrangementNow()
         val edits = editsNow()
-        index = withContext(Dispatchers.Default) { LibraryIndex.build(list, tidy.first, tidy.second, order, edits) }
+        // (8.57, a big playlist took long to open) The lists first; the films and series listed more than
+        // once, and the Top 10, a moment later (finishCopies), on a quiet thread so the screen stays smooth.
+        val built = withContext(Dispatchers.Default) {
+            LibraryIndex.build(list, tidy.first, tidy.second, order, edits, took = { step, ms -> steps.append(", $step $ms ms") }, later = true)
+        }
+        index = built
+        // (8.57) Which step of making the lists takes the time, for timing a big playlist. Counts only.
+        android.util.Log.i("FalakTiming", "lists: $steps")
         // The player keeps its own reference for its channel list: point it at the new copy so
         // the old one can be freed (it otherwise stayed in memory beside the new one).
         if (repo.currentIndex === old) repo.currentIndex = index
@@ -917,7 +932,45 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         loadedAt = data.savedAt
         playlist?.let { pl -> repo.openLibrary = app.falak.player.data.Repository.OpenLibrary(pl.id, index, data.epgUrl, data.serverTz, data.savedAt) }
         if (added.isNotEmpty()) playlist?.let { pl -> announceNew(pl, added, list.size) }
+        finishCopies(built)
         return added.size
+    }
+
+    private var copiesJob: Job? = null
+
+    /** One thread at background priority: work that mustn't take the processor from the screen. */
+    private val quietWork by lazy {
+        java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+            Thread({
+                android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
+                r.run()
+            }, "quiet-work").apply { isDaemon = true }
+        }.asCoroutineDispatcher()
+    }
+
+    /** The second half of opening (8.57): one of each title in the lists of everything, and the Top 10. */
+    private fun finishCopies(built: LibraryIndex) {
+        val p = playlist ?: return
+        if (!built.waiting) return
+        copiesJob?.cancel()
+        copiesJob = viewModelScope.launch {
+            val t0 = android.os.SystemClock.elapsedRealtime()
+            var kept = false
+            val keys = withContext(quietWork) {
+                val print = built.copiesPrint()
+                repo.savedCopies(p.id, print)?.also { kept = true } ?: built.findCopies().also { repo.saveCopies(p.id, print, it) }
+            }
+            // The same lists put in another order meanwhile (Arrange) are still waiting: they get them too.
+            val base = index.takeIf { it === built || (it.waiting && it.raw === built.raw) } ?: return@launch
+            val done = withContext(quietWork) { base.withCopies(keys) }
+            if (index !== base) return@launch
+            index = done
+            if (repo.currentIndex === base) repo.currentIndex = done
+            repo.openLibrary?.takeIf { it.index === base || it.index === built }?.let { o ->
+                repo.openLibrary = app.falak.player.data.Repository.OpenLibrary(o.playlistId, done, o.epgUrl, o.serverTz, o.savedAt)
+            }
+            android.util.Log.i("FalakTiming", "copies and Top 10 ${if (kept) "(kept)" else "(worked out)"} in ${android.os.SystemClock.elapsedRealtime() - t0} ms")
+        }
     }
 
     /** New channels, films and series found by a refresh: a What's new entry and a notification. */
@@ -1050,6 +1103,8 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
         repo.addPlaylist(p)
+        // 8.57 (the owner): once it has opened, offer to hide what isn't wanted (Live, Films, Series, groups).
+        offerGroupsFor = p.id
         open(p)
         null
     } catch (e: CancellationException) {
