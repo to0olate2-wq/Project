@@ -25,13 +25,12 @@ object Updater {
 
     fun open(context: Context, info: UpdateInfo): Boolean = false
 
-    enum class Got { RUNNING, DONE, FAILED }
+    fun download(context: Context, http: OkHttpClient, info: UpdateInfo, onProgress: (Float) -> Unit): java.io.File =
+        throw UnsupportedOperationException("Updates come from Google Play")
 
-    fun fileName(info: UpdateInfo): String = ""
+    fun canInstall(context: Context): Boolean = false
 
-    fun startDownload(context: Context, info: UpdateInfo): Long? = null
+    fun openInstallPermission(context: Context): Boolean = false
 
-    fun progress(context: Context, id: Long): Pair<Got, Float?> = Got.FAILED to null
-
-    fun openDownloads(context: Context): Boolean = false
+    fun install(context: Context, apk: java.io.File) = Unit
 }

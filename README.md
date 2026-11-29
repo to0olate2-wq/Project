@@ -51,6 +51,6 @@ If Android Studio offers to upgrade the Android Gradle Plugin, you can accept or
 Catch-up / timeshift, multi-screen, recordings, cloud backup of favorites.
 
 ## Builds
-- **github** flavor: sideloaded APK; the app tells you about a new version and opens it in the browser (published by CI as GitHub Releases).
+- **github** flavor: sideloaded APK with one-tap self-updates (published by CI as GitHub Releases).
 - **play** flavor: for Google Play — no self-update (Play doesn't allow it).
 - Branding (logo SVG, Play icon 512, feature graphic, TV banner) is in `branding/`. Fonts: Lora and Inter (SIL Open Font License).

@@ -191,10 +191,12 @@ private fun LazyListScope.groupTree(
     onToggle: (String) -> Unit,
     onSelect: (String?) -> Unit,
     onOptions: (String) -> Unit,
+    onRest: ((String?) -> Unit)? = null,
 ) {
+    fun rest(g: String?): Modifier = if (onRest == null) Modifier else Modifier.onFocusChanged { if (it.isFocused) onRest(g) }
     for (e in tree.entries) when (e) {
         is GroupFolders.Leaf -> item(key = "g:${e.group}") {
-            GroupLine(e.label, groups[e.group]?.size ?: 0, selected == e.group, e.group in locked, { onOptions(e.group) }) { onSelect(e.group) }
+            GroupLine(e.label, groups[e.group]?.size ?: 0, selected == e.group, e.group in locked, { onOptions(e.group) }, modifier = rest(e.group)) { onSelect(e.group) }
         }
         is GroupFolders.Folder -> {
             val isOpen = e.name in open
@@ -205,6 +207,7 @@ private fun LazyListScope.groupTree(
                 items(e.groups, key = { "g:${it.group}" }) { leaf ->
                     GroupLine(
                         leaf.label, groups[leaf.group]?.size ?: 0, selected == leaf.group, leaf.group in locked, { onOptions(leaf.group) }, indent = 14.dp,
+                        modifier = rest(leaf.group),
                     ) { onSelect(leaf.group) }
                 }
             }
@@ -235,6 +238,8 @@ internal fun GroupColumn(
     allLabel: String = "All channels",
     /** (8.61, Classic's Live TV groups page, TV) the remote starts on the first line. */
     takeFocus: Boolean = false,
+    /** (8.63) the group the remote is on (null: All channels; [FAV_FILTER]: favorites). */
+    onRest: ((String?) -> Unit)? = null,
 ) {
     val first = remember { androidx.compose.ui.focus.FocusRequester() }
     if (takeFocus) {
@@ -250,11 +255,21 @@ internal fun GroupColumn(
     LaunchedEffect(selected, tree) { tree.folderOf(selected)?.let { if (it.name !in open) open = open + it.name } }
     LazyColumn(modifier, contentPadding = PaddingValues(top = 2.dp, bottom = 32.dp)) {
         if (onFind != null) item(key = "__find") { FindLine(onFind) }
-        item(key = "__all") { GroupLine(allLabel, total, selected == null, false, {}, modifier = Modifier.focusRequester(first)) { onSelect(null) } }
-        if (favorites > 0) {
-            item(key = "__fav") { GroupLine("★ Favorites", favorites, selected == FAV_FILTER, false, {}) { onSelect(FAV_FILTER) } }
+        item(key = "__all") {
+            GroupLine(
+                allLabel, total, selected == null, false, {},
+                modifier = Modifier.focusRequester(first).then(if (onRest != null) Modifier.onFocusChanged { if (it.isFocused) onRest(null) } else Modifier),
+            ) { onSelect(null) }
         }
-        groupTree(tree, groups, selected, locked, open, { open = if (it in open) open - it else open + it }, onSelect, onOptions)
+        if (favorites > 0) {
+            item(key = "__fav") {
+                GroupLine(
+                    "★ Favorites", favorites, selected == FAV_FILTER, false, {},
+                    modifier = if (onRest != null) Modifier.onFocusChanged { if (it.isFocused) onRest(FAV_FILTER) } else Modifier,
+                ) { onSelect(FAV_FILTER) }
+            }
+        }
+        groupTree(tree, groups, selected, locked, open, { open = if (it in open) open - it else open + it }, onSelect, onOptions, onRest)
         item(key = "__manage") {
             Text(
                 "Edit groups",

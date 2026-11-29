@@ -702,13 +702,13 @@ private fun UpdateDialogs(vm: LibraryViewModel) {
                     }
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        "It downloads here; then one tap on it installs it. Your settings, playlists and favorites stay.",
+                        "It downloads here and installs in one tap. Your settings, playlists and favorites stay.",
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
             },
             confirmButton = {
-                TextButton(onClick = { vm.installUpdate() }) { Text("Download") }
+                TextButton(onClick = { vm.installUpdate() }) { Text("Update") }
             },
             dismissButton = {
                 TextButton(onClick = { vm.dismissUpdate() }) { Text("Later") }
@@ -729,24 +729,10 @@ private fun UpdateDialogs(vm: LibraryViewModel) {
                         Text("Starting…", style = MaterialTheme.typography.bodySmall)
                     }
                     Spacer(Modifier.height(8.dp))
-                    Text("You can carry on watching: it keeps downloading.", style = MaterialTheme.typography.bodySmall, color = Muted)
+                    Text("You can carry on watching: Android's installer opens when it's done.", style = MaterialTheme.typography.bodySmall, color = Muted)
                 }
             },
             confirmButton = { TextButton(onClick = { vm.hideUpdateProgress() }) { Text("Hide") } },
-        )
-    }
-    vm.updateReady?.let { name ->
-        AlertDialog(
-            onDismissRequest = { vm.updateReady = null },
-            title = { Text("Update downloaded") },
-            text = {
-                Text(
-                    "Tap Install: your downloads open with $name on top; tap it, then Install. " +
-                        "The first time, Android may ask you to allow it to install apps: allow it.",
-                )
-            },
-            confirmButton = { TextButton(onClick = { vm.openUpdateFile() }) { Text("Install") } },
-            dismissButton = { TextButton(onClick = { vm.updateReady = null }) { Text("Later") } },
         )
     }
     vm.updateMessage?.let { msg ->
