@@ -381,24 +381,7 @@ private fun RailIcon(
                     )
                 }
             }
-            // TV (8.61): the name of the icon under the remote, a small label beside the rail over the page.
-            if (tv && (focused || (railOpenForTest && selected))) {
-                androidx.compose.ui.window.Popup(
-                    alignment = Alignment.CenterStart,
-                    offset = androidx.compose.ui.unit.IntOffset(with(androidx.compose.ui.platform.LocalDensity.current) { (box + side + 6.dp).roundToPx() }, 0),
-                    properties = androidx.compose.ui.window.PopupProperties(focusable = false, clippingEnabled = false),
-                ) {
-                    Text(
-                        label,
-                        fontFamily = Sans,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Ink,
-                        maxLines = 1,
-                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Paper).padding(horizontal = 10.dp, vertical = 5.dp),
-                    )
-                }
-            }
+            // (8.63, the owner: no names beside the icons; TalkBack still reads them.)
             if (open) {
                 Text(
                     label,

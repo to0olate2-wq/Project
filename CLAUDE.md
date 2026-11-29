@@ -709,6 +709,12 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   The 8.62 DownloadManager way is gone. (4) **TV search box = a button until OK** (`SidebarTopBar` `typing`, the
   field `canFocus` only then; searches asked for set it): the emulator showed Classic's Home opening with the
   remote in the box and the keyboard up.
+- **8.64 (the owner: the new Settings rows needed a click; the playing channel's group "on top" when coming back;
+  opening a group left the remote on the rail; no names beside the menu icons):** Settings → Playlists and Add-ons
+  are pages (`SettingsPage.MY_PLAYLISTS` / `ADDONS`) shown on rest like the others (the playlists, open one; "Add,
+  edit or remove" → `Screen.PLAYLISTS`; add-on names, Browse). `GroupColumn(takeFocus)` scrolls the `selected`
+  group's line to the top and puts the remote on it (Classic: the last channel's group), else All. `ClassicLive`:
+  the first channel takes the remote once (`startId`, `started`). The rail's name `Popup` is gone.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

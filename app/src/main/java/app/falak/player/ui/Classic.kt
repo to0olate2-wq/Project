@@ -268,6 +268,9 @@ internal fun ClassicLive(
         (i until list.size).firstOrNull { !isDividerName(list[it].name) } ?: i
     }
     val ch = list.getOrNull(at)
+    val startId = remember(list) { list.firstOrNull { !isDividerName(it.name) }?.id }
+    // (Only until the remote is on a row once: afterwards nothing pulls it back to the first channel.)
+    var started by remember(list) { mutableStateOf(false) }
     // The two hours shown: from the half hour that has begun.
     val windowStart = remember(now / HALF_HOUR) { now / HALF_HOUR * HALF_HOUR }
     val timeFormat = rememberTimeFormat()
@@ -316,7 +319,12 @@ internal fun ClassicLive(
                 contentPadding = PaddingValues(bottom = 24.dp),
             ) {
                 itemsIndexed(list, key = { _, c -> c.id }) { i, c ->
-                    val onFocus = remember(c.id) { { focusedId = c.id } }
+                    val onFocus = remember(c.id) {
+                        {
+                            focusedId = c.id
+                            started = true
+                        }
+                    }
                     val onClick = remember(c) {
                         {
                             opened = true
@@ -333,7 +341,9 @@ internal fun ClassicLive(
                         windowStart = windowStart,
                         gridWidth = gridWidth,
                         shown = c.id == ch?.id,
-                        focusMe = c.id == focusId,
+                        // 8.63 (the owner: opening a group left the remote on the menu): the first channel
+                        // (or the one coming back from the player) takes it.
+                        focusMe = c.id == focusId || (!started && focusId == null && c.id == startId),
                         onFocus = onFocus,
                         onClick = onClick,
                         onLongClick = onLong,
