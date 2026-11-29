@@ -42,6 +42,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
@@ -92,11 +93,12 @@ internal fun GroupLine(
     indent: Dp = 0.dp,
     /** A second, small line (the folder it is in, where the folders aren't drawn). */
     sub: String? = null,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(6.dp)
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
             .focusRing(shape)
             .clip(shape)
@@ -231,12 +233,24 @@ internal fun GroupColumn(
     modifier: Modifier,
     /** (8.60, Classic's Films and Series) the first line's name. */
     allLabel: String = "All channels",
+    /** (8.61, Classic's Live TV groups page, TV) the remote starts on the first line. */
+    takeFocus: Boolean = false,
 ) {
+    val first = remember { androidx.compose.ui.focus.FocusRequester() }
+    if (takeFocus) {
+        LaunchedEffect(Unit) {
+            // (The page and its list come in over a few frames: tried a few times.)
+            repeat(12) {
+                kotlinx.coroutines.delay(60)
+                if (runCatching { first.requestFocus() }.isSuccess) return@LaunchedEffect
+            }
+        }
+    }
     var open by remember(tree) { mutableStateOf(setOfNotNull(tree.folderOf(selected)?.name)) }
     LaunchedEffect(selected, tree) { tree.folderOf(selected)?.let { if (it.name !in open) open = open + it.name } }
     LazyColumn(modifier, contentPadding = PaddingValues(top = 2.dp, bottom = 32.dp)) {
         if (onFind != null) item(key = "__find") { FindLine(onFind) }
-        item(key = "__all") { GroupLine(allLabel, total, selected == null, false, {}) { onSelect(null) } }
+        item(key = "__all") { GroupLine(allLabel, total, selected == null, false, {}, modifier = Modifier.focusRequester(first)) { onSelect(null) } }
         if (favorites > 0) {
             item(key = "__fav") { GroupLine("★ Favorites", favorites, selected == FAV_FILTER, false, {}) { onSelect(FAV_FILTER) } }
         }

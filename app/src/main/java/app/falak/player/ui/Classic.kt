@@ -104,25 +104,24 @@ internal fun ClassicGroupsPage(
     modifier: Modifier,
 ) {
     val tv = isTv()
-    val enter = remember { FocusRequester() }
-    LaunchedEffect(Unit) {
-        if (!tv) return@LaunchedEffect
-        delay(80)
-        runCatching { enter.requestFocus() }
+    // Nothing watched yet (a new install): the first channel, so the space beside the groups isn't empty.
+    val shownCh = remember(last, groups, locked) {
+        last ?: groups.entries.asSequence().filter { it.key !in locked }.flatMap { it.value.asSequence() }
+            .firstOrNull { !isDividerName(it.name) }
     }
-    val number = remember(last, groups) { last?.let { c -> (groups[c.group]?.indexOfFirst { it.id == c.id } ?: -1) + 1 } ?: 0 }
+    val number = remember(shownCh, groups) { shownCh?.let { c -> (groups[c.group]?.indexOfFirst { it.id == c.id } ?: -1) + 1 } ?: 0 }
     val head: @Composable (Modifier) -> Unit = { m ->
-        if (last != null) {
+        if (shownCh != null) {
             LivePeekHead(
                 vm = vm,
-                ch = last,
+                ch = shownCh,
                 number = number.coerceAtLeast(1),
                 epg = epg,
                 now = now,
                 // A TV plays the channel watched last there (a phone only when it is opened: mobile data).
                 active = tv,
                 livePreview = livePreview,
-                onOpen = { onPlay(last) },
+                onOpen = { onPlay(shownCh) },
                 modifier = m,
                 compact = true,
             )
@@ -146,11 +145,11 @@ internal fun ClassicGroupsPage(
                 // The group of the channel watched last is marked.
                 last?.group ?: "\u0000", locked, onSelect, onOptions, onManage,
                 onFind = null,
+                // TV: the remote starts on the groups (8.61; the TV emulator showed it in the search box, keyboard up).
+                takeFocus = tv,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .focusRequester(enter)
-                    .focusGroup()
                     .onPreviewKeyEvent { e ->
                         if (tv && e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft) {
                             onGuide()
