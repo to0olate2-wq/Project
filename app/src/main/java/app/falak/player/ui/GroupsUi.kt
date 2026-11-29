@@ -269,10 +269,12 @@ internal fun GroupColumn(
             val at = selected?.let { g -> keys().indexOf(if (g == FAV_FILTER) "__fav" else "g:$g") } ?: -1
             if (at > 0) runCatching { listState.scrollToItem(at) }
             // (The page and its list come in over a few frames: tried a few times.)
-            repeat(12) {
+            repeat(12) { i ->
                 kotlinx.coroutines.delay(60)
-                val target = if (at > 0) picked else first
-                if (runCatching { target.requestFocus() }.isSuccess) return@LaunchedEffect
+                // (That line not focusable after half the tries: the first line, at the top again.)
+                val usePicked = at > 0 && i < 6
+                if (at > 0 && i == 6) runCatching { listState.scrollToItem(0) }
+                if (runCatching { (if (usePicked) picked else first).requestFocus() }.isSuccess) return@LaunchedEffect
             }
         }
     }
