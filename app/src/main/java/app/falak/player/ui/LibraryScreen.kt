@@ -3,6 +3,7 @@ package app.falak.player.ui
 import app.falak.player.R
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.platform.LocalContext
 import app.falak.player.data.GroupFolders
 import app.falak.player.data.isDividerName
@@ -485,7 +486,10 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                             val wide = maxWidth >= 720.dp
                             // TV, Live TV as a list (8.43, the owner's picture): the picture and what's on above
                             // the list, one bar for the group, the view, sorting and search (no chips, no column).
-                            val peek = shown == Section.LIVE && tv && wide && noQuery && !(shown.name in state.settings.gridSections)
+                            // 8.59 (the owner: phones the same as the TV): a phone's lists of channels too, the picture
+                            // above them; a tap shows a channel there, a second tap (or a tap on it) full screen.
+                            val compact = !tv && !wide
+                            val peek = shown == Section.LIVE && (tv && wide || compact) && noQuery && !(shown.name in state.settings.gridSections)
                             val groupsVisible = showGroups && q.isEmpty() && groupMap.size > 1
                             val content: @Composable (Modifier) -> Unit = { m ->
                                 when {
@@ -496,7 +500,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                         // Opened full screen from here: no picture until the remote moves on.
                                         var opened by remember { mutableStateOf(false) }
                                         LaunchedEffect(focusedId) { opened = false }
-                                        val wanted = focusedId ?: peekFocusedForTest
+                                        val wanted = focusedId ?: peekFocusedForTest ?: if (compact) lastId else null
                                         // (8.54) Never a divider line in the picture above: the channel after it.
                                         val at = remember(list, wanted) {
                                             val i = list.indexOfFirst { it.id == wanted }.coerceAtLeast(0)
@@ -510,10 +514,12 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                                 number = at + 1,
                                                 epg = epg,
                                                 now = now,
-                                                active = here && !opened,
+                                                // A phone has no remote resting on a row: what was tapped plays.
+                                                active = (if (compact) focusedId != null else here) && !opened,
                                                 livePreview = state.settings.livePreview,
                                                 onOpen = { focusedCh?.let { ch -> opened = true; openItem(ch) } },
-                                                modifier = Modifier.fillMaxWidth().height(170.dp),
+                                                modifier = if (compact) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().height(170.dp),
+                                                compact = compact,
                                             )
                                             Spacer(Modifier.height(8.dp))
                                             PeekBar(
@@ -530,6 +536,8 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                                 onGrid = { vm.setGridView(shown, true) },
                                                 onGuide = { vm.screen = Screen.GUIDE },
                                                 onSearch = { cinemaSearchOpen = true },
+                                                compact = compact,
+                                                modifier = Modifier,
                                             )
                                             if (deadHere > 0) {
                                                 androidx.compose.material3.TextButton(onClick = { showDead = !showDead }) {
@@ -544,10 +552,22 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                             ChannelList(
                                                 list = list, favIds = favSet, epg = epg, now = now, state = vm.listStateFor(shown),
                                                 progress = state.progress, playlistId = state.mine(p.id),
-                                                onOpen = { ch -> opened = true; openItem(ch) }, onFav = { ch -> vm.onStar(ch) }, onLongPress = { ch -> vm.listSheetFor = ch },
+                                                onOpen = { ch ->
+                                                    if (compact && focusedId != ch.id) {
+                                                        // First tap: in the picture above; the next one: full screen.
+                                                        focusedId = ch.id
+                                                        opened = false
+                                                    } else {
+                                                        opened = true
+                                                        openItem(ch)
+                                                    }
+                                                },
+                                                onFav = { ch -> vm.onStar(ch) }, onLongPress = { ch -> vm.listSheetFor = ch },
                                                 focusId = focusId, modifier = Modifier.weight(1f).fillMaxWidth(),
                                                 onFocus = { ch -> focusedId = ch.id },
                                                 peek = true,
+                                                peekCompact = compact,
+                                                shownId = if (compact) focusedCh?.id else null,
                                             )
                                         }
                                     }
@@ -876,6 +896,9 @@ private fun ChannelList(
     header: (@Composable () -> Unit)? = null,
     /** TV, Live TV under the picture (8.43): wide rows with now and next, the one under the remote white. */
     peek: Boolean = false,
+    /** 8.59: a phone's rows under the picture (two lines, no "next"); [shownId] = the one in the picture. */
+    peekCompact: Boolean = false,
+    shownId: String? = null,
 ) {
     if (list.isEmpty()) {
         Box(modifier.padding(horizontal = 24.dp), contentAlignment = Alignment.Center) {
@@ -894,6 +917,10 @@ private fun ChannelList(
         itemsIndexed(list, key = { _, ch -> ch.id }) { i, ch ->
             if (peek) {
                 val programs = epg[ch.epgKey]
+                if (peekCompact) {
+                    PhonePeekRow(i + 1, ch, Epg.current(programs, now), ch.id in favIds, now, ch.id == shownId, { onOpen(ch) }, { onLongPress(ch) }, Modifier.loopItem(loop, i))
+                    return@itemsIndexed
+                }
                 PeekRow(
                     i + 1, ch, Epg.current(programs, now), Epg.next(programs, now), ch.id in favIds, now, { onOpen(ch) }, { onLongPress(ch) }, ch.id == focusId,
                     Modifier.loopItem(loop, i).then(if (onFocus != null) Modifier.onFocusChanged { if (it.isFocused) onFocus(ch) } else Modifier),
@@ -1202,6 +1229,86 @@ private fun PeekRow(
             if (isFav) Icon(painterResource(R.drawable.ic_pl_star_outline), contentDescription = "Favorite", tint = if (focused) dark else Amber, modifier = Modifier.size(17.dp))
         }
         } // (not a divider)
+    }
+}
+
+/**
+ * 8.59, a phone's channel under the picture (the TV's [PeekRow] on a narrow screen): number, logo, name, what's on
+ * now with how far it is; the one in the picture is lit glass ("Tap again for full screen").
+ */
+@Composable
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+private fun PhonePeekRow(
+    number: Int,
+    ch: Channel,
+    current: Program?,
+    isFav: Boolean,
+    now: Long,
+    shown: Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    modifier: Modifier,
+) {
+    val shape = RoundedCornerShape(14.dp)
+    Row(
+        modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp)
+            .heightIn(min = 60.dp)
+            .clip(shape)
+            .then(
+                if (shown) {
+                    Modifier.background(Color.White.copy(alpha = GLASS_LIT_FILL)).border(1.dp, Color.White.copy(alpha = GLASS_EDGE * 3), shape)
+                } else {
+                    Modifier
+                },
+            )
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (isDividerName(ch.name)) {
+            Text(
+                ch.name.trim { !it.isLetterOrDigit() }.ifBlank { ch.name },
+                fontFamily = Sans,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 12.sp,
+                letterSpacing = 1.2.sp,
+                color = Faint,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = 34.dp).weight(1f),
+            )
+            return@Row
+        }
+        Text("$number", style = Tabular.copy(fontSize = 13.sp), color = if (shown) Paper else Faint, maxLines = 1, modifier = Modifier.width(34.dp))
+        Box(Modifier.size(width = 52.dp, height = 40.dp).clip(RoundedCornerShape(10.dp)).background(Ink3), contentAlignment = Alignment.Center) {
+            LogoOr(url = ch.logo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(4.dp)) {
+                Initials(ch.name, 12.sp)
+            }
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(ch.name, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                if (shown) "Tap again for full screen" else current?.title.orEmpty(),
+                fontFamily = Sans,
+                fontSize = 13.sp,
+                color = if (shown) Paper else Muted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (current != null && current.stop > current.start) {
+                val done = ((now - current.start).toFloat() / (current.stop - current.start)).coerceIn(0f, 1f)
+                Box(Modifier.padding(top = 5.dp).fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color.White.copy(alpha = 0.14f))) {
+                    Box(Modifier.fillMaxWidth(done).fillMaxHeight().background(Amber))
+                }
+            }
+        }
+        if (isFav) {
+            Spacer(Modifier.width(10.dp))
+            Icon(painterResource(R.drawable.ic_pl_star_outline), contentDescription = "Favorite", tint = Amber, modifier = Modifier.size(17.dp))
+        }
     }
 }
 

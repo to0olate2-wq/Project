@@ -832,7 +832,7 @@ private fun PlaylistsScreen(vm: LibraryViewModel, state: AppState) {
                         }
                     }
                     IconButton(onClick = { if (p.isCombined) combineEdit = p else toRename = p }) {
-                        Icon(Icons.Outlined.Edit, contentDescription = if (p.isCombined) "Edit" else "Rename", tint = Faint)
+                        Icon(Icons.Outlined.Edit, contentDescription = "Edit", tint = Faint)
                     }
                     IconButton(onClick = { toDelete = p }) {
                         Icon(Icons.Outlined.Delete, contentDescription = "Remove", tint = Faint)
@@ -927,18 +927,10 @@ private fun PlaylistsScreen(vm: LibraryViewModel, state: AppState) {
     if (combiningNew) CombineDialog(vm, state, null) { combiningNew = false }
     combineEdit?.let { p -> CombineDialog(vm, state, p) { combineEdit = null } }
 
-    toRename?.let { p ->
-        var name by remember(p.id) { mutableStateOf(p.name) }
-        AlertDialog(
-            onDismissRequest = { toRename = null },
-            title = { Text("Rename playlist") },
-            text = { Field(name, { name = it }, "Name") },
-            confirmButton = {
-                TextButton(enabled = name.isNotBlank(), onClick = { vm.renamePlaylist(p, name); toRename = null }) { Text("Save") }
-            },
-            dismissButton = { TextButton(onClick = { toRename = null }) { Text("Cancel") } },
-        )
+    LaunchedEffect(editPlaylistForTest) {
+        if (editPlaylistForTest) toRename = state.playlists.firstOrNull { !it.isCombined }
     }
+    toRename?.let { p -> AddPlaylistDialog(vm, addonLinks, existing = p) { toRename = null } }
 
     toDelete?.let { p ->
         AlertDialog(
@@ -1015,20 +1007,25 @@ private fun AddPlaylistDialog(
     onCombine: (() -> Unit)? = null,
     startWithAddon: Boolean = false,
     startWithPortal: Boolean = false,
+    /** 8.59: a playlist to change (everything, not only its name); the window says "Edit" and "Save". */
+    existing: Playlist? = null,
     onClose: () -> Unit,
 ) {
-    var type by remember { mutableStateOf(SourceType.M3U_URL) }
+    var type by remember { mutableStateOf(existing?.type ?: SourceType.M3U_URL) }
     // The MAC portal choice (8.33): stored as an M3U link playlist with a MAC address.
-    var portal by remember { mutableStateOf(startWithPortal) }
-    var mac by remember { mutableStateOf("") }
+    var portal by remember { mutableStateOf(existing?.isPortal ?: startWithPortal) }
+    var mac by remember { mutableStateOf(existing?.mac.orEmpty()) }
     // The fourth choice (GitHub version): an add-on, added with just its link.
-    var addon by remember { mutableStateOf(startWithAddon && Addons.enabled) }
-    var name by remember { mutableStateOf("") }
-    var url by remember { mutableStateOf("") }
-    var user by remember { mutableStateOf("") }
-    var pass by remember { mutableStateOf("") }
-    var epg by remember { mutableStateOf("") }
-    var ua by remember { mutableStateOf("") }
+    var addon by remember { mutableStateOf(existing == null && startWithAddon && Addons.enabled) }
+    var name by remember { mutableStateOf(existing?.name.orEmpty()) }
+    // A file playlist's url is the copy in the app's folder: nothing to show or type.
+    var url by remember { mutableStateOf(existing?.url?.takeIf { existing.type != SourceType.M3U_FILE }.orEmpty()) }
+    var user by remember { mutableStateOf(existing?.username.orEmpty()) }
+    var pass by remember { mutableStateOf(existing?.password.orEmpty()) }
+    var epg by remember { mutableStateOf(existing?.epgUrl.orEmpty()) }
+    var ua by remember {
+        mutableStateOf(existing?.userAgent?.takeUnless { existing.isPortal && it == app.falak.player.data.Portal.MAG_UA }.orEmpty())
+    }
     var file by remember { mutableStateOf<Uri?>(null) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -1060,13 +1057,21 @@ private fun AddPlaylistDialog(
     }
     AlertDialog(
         onDismissRequest = { if (!busy) onClose() },
-        title = { Text("Add playlist") },
+        title = { Text(if (existing == null) "Add playlist" else "Edit ${existing.name}") },
         text = {
             Column(
                 Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                SourceKinds(type, portal) { t, isPortal ->
+                if (existing != null) {
+                    Text(
+                        "Change anything: a new server address from your provider, the login, the kind… " +
+                            "Favorites, history and hidden groups stay.",
+                        fontSize = 12.sp,
+                        color = Muted,
+                    )
+                }
+                SourceKinds(type, portal, addon = existing == null) { t, isPortal ->
                     if (t == null) {
                         addon = true
                     } else {
@@ -1076,10 +1081,10 @@ private fun AddPlaylistDialog(
                     error = null
                 }
                 // Two or more playlists already: put them together in one list.
-                if (onCombine != null) {
+                if (onCombine != null && existing == null) {
                     FilterChip(selected = false, onClick = onCombine, label = { Text("Combine my playlists…") })
                 }
-                Field(name, { name = it }, "Name (optional)")
+                Field(name, { name = it }, if (existing == null) "Name (optional)" else "Name")
                 if (portal) {
                     Field(url, { url = it }, "Portal (http://host:port/c/)", KeyboardType.Uri)
                     Field(mac, { mac = it }, "MAC address (00:1A:79:…)")
@@ -1102,7 +1107,10 @@ private fun AddPlaylistDialog(
                             },
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Text(file?.lastPathSegment?.substringAfterLast('/') ?: "Choose .m3u file")
+                            Text(
+                                file?.lastPathSegment?.substringAfterLast('/')
+                                    ?: if (existing?.type == SourceType.M3U_FILE) "Keep this file, or choose another" else "Choose .m3u file",
+                            )
                         }
                     SourceType.XTREAM -> {
                         Field(url, { url = it }, "Server (http://host:port)", KeyboardType.Uri)
@@ -1122,12 +1130,16 @@ private fun AddPlaylistDialog(
                     busy = true
                     error = null
                     scope.launch {
-                        val err = vm.addPlaylist(type, name, url, user, pass, epg, ua, file, portal = portal, mac = mac)
+                        val err = if (existing == null) {
+                            vm.addPlaylist(type, name, url, user, pass, epg, ua, file, portal = portal, mac = mac)
+                        } else {
+                            vm.editPlaylist(existing, type, name, url, user, pass, epg, ua, file, portal = portal, mac = mac)
+                        }
                         busy = false
                         if (err == null) onClose() else error = err
                     }
                 },
-            ) { Text(if (busy) "Checking…" else "Add") }
+            ) { Text(if (busy) "Checking…" else if (existing == null) "Add" else "Save") }
         },
         dismissButton = { TextButton(enabled = !busy, onClick = onClose) { Text("Cancel") } },
     )
@@ -1138,7 +1150,7 @@ private fun AddPlaylistDialog(
  * `onPick(M3U_URL, true)`) and (GitHub version) Add-on, which is null.
  */
 @Composable
-private fun SourceKinds(selected: SourceType?, portal: Boolean, onPick: (SourceType?, Boolean) -> Unit) {
+private fun SourceKinds(selected: SourceType?, portal: Boolean, addon: Boolean = true, onPick: (SourceType?, Boolean) -> Unit) {
     ChipFlow {
         listOf(
             SourceType.M3U_URL to "M3U link",
@@ -1148,7 +1160,7 @@ private fun SourceKinds(selected: SourceType?, portal: Boolean, onPick: (SourceT
             FilterChip(selected = selected == t && !portal, onClick = { onPick(t, false) }, label = { Text(label) })
         }
         FilterChip(selected = selected == SourceType.M3U_URL && portal, onClick = { onPick(SourceType.M3U_URL, true) }, label = { Text("MAC portal") })
-        if (Addons.enabled) {
+        if (Addons.enabled && addon) {
             FilterChip(selected = selected == null, onClick = { onPick(null, false) }, label = { Text("Add-on") })
         }
     }
@@ -1174,6 +1186,10 @@ internal fun RemoveAddonDialog(name: String, onRemove: () -> Unit, onClose: () -
 /** Screen tests: the Playlists page opens the Add window on its Add-on choice. */
 @androidx.annotation.VisibleForTesting
 internal var addAddonForTest by mutableStateOf(false)
+
+/** Screen tests: the Playlists page opens the Edit window of its first playlist. */
+@androidx.annotation.VisibleForTesting
+internal var editPlaylistForTest by mutableStateOf(false)
 
 /** Screen tests: the Playlists page opens the Add window on its MAC portal choice. */
 @androidx.annotation.VisibleForTesting

@@ -1,5 +1,7 @@
 package app.falak.player.ui
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 import app.falak.player.data.Addons
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
@@ -139,9 +141,12 @@ fun AppShell(vm: LibraryViewModel, state: AppState, mode: ShellMode, content: @C
     val phone = isPhone()
     val chrome = remember { Chrome() }
     LaunchedEffect(vm.screen, vm.section, vm.group, mode) { chrome.show() }
+    // 8.59 (the device check): while the keyboard is up the bar went over the results just above it: away then.
+    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+    val keyboard = phone && WindowInsets.isImeVisible
     val barGone by androidx.compose.animation.core.animateDpAsState(
         // (8.56: the floating bar reaches BAR_FLOAT higher, its fade too.)
-        if (phone && mode == ShellMode.BAR && chrome.hidden) BAR_HEIGHT + BAR_FLOAT else 0.dp,
+        if (phone && mode == ShellMode.BAR && (chrome.hidden || keyboard)) BAR_HEIGHT + BAR_FLOAT else 0.dp,
         label = "barGone",
     )
     val start = if (mode == ShellMode.RAIL) railWidth() else 0.dp
