@@ -2085,8 +2085,9 @@ class PlayerActivity : ComponentActivity() {
                         swallowUpKey = event.keyCode
                         return true
                     } else if (!controlsShown && event.repeatCount == 0) {
-                        // OK always brings up the controls (subtitles, audio, channels…).
-                        playerView.showController()
+                        // The Classic look (8.60, TiviMate-like): OK on a live channel opens the channel list;
+                        // Right brings up the controls. Otherwise OK always brings up the controls.
+                        if (live && tvLayout && repo.state.value.settings.appLook == "classic") openBrowser() else playerView.showController()
                         swallowUpKey = event.keyCode
                         return true
                     }
@@ -2106,6 +2107,11 @@ class PlayerActivity : ComponentActivity() {
                 // Live channels: Left opens the channel list (Right brings up the controls).
                 KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> if (live && !controlsShown && event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
                     if (event.repeatCount == 0) openBrowser()
+                    swallowUpKey = event.keyCode
+                    return true
+                } else if (live && !controlsShown && tvLayout && repo.state.value.settings.appLook == "classic") {
+                    // (Classic) Right on a live channel: the controls (OK opened the list).
+                    if (event.repeatCount == 0) playerView.showController()
                     swallowUpKey = event.keyCode
                     return true
                 } else if (!controlsShown && canSeek()) {

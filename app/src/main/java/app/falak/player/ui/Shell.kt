@@ -2,6 +2,7 @@ package app.falak.player.ui
 
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.ui.res.vectorResource
 import app.falak.player.data.Addons
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
@@ -86,8 +87,10 @@ val BAR_HEIGHT = 56.dp
 val SHELL_SCREENS: Set<Screen> = setOf(Screen.LIBRARY, Screen.MORE, Screen.RECORDINGS, Screen.DOWNLOADS, Screen.NOTICES) + SETTINGS_SCREENS
 
 /** The menu for [screen]: none before a playlist is open, or on full-screen pages. */
-fun shellMode(hasPlaylist: Boolean, screen: Screen, tv: Boolean, width: Dp, cinema: Boolean = false): ShellMode = when {
+fun shellMode(hasPlaylist: Boolean, screen: Screen, tv: Boolean, width: Dp, cinema: Boolean = false, classic: Boolean = false): ShellMode = when {
     !hasPlaylist || screen !in SHELL_SCREENS -> ShellMode.NONE
+    // The Classic look (8.60, TiviMate-like): the rail at the side on a TV (names when the remote is on it).
+    tv && classic -> ShellMode.RAIL
     // TVs (8.42; the owner: the menu "up, not down or on the side", icons only): both looks use the
     // menu along the top; tablets and phones on their side keep the rail.
     tv -> ShellMode.TOP
@@ -103,11 +106,13 @@ fun rememberSections(vm: LibraryViewModel, state: AppState): List<Section> {
     val hasFav = p != null && (state.favorites[state.mine(p.id)].orEmpty().isNotEmpty() || state.favLists[state.mine(p.id)].orEmpty().isNotEmpty())
     val hasRecent = p != null && state.recents[state.mine(p.id)].orEmpty().isNotEmpty()
     val hidden = p?.let { state.settings.hiddenGroups[it.id] }
-    val shown = remember(index, hasFav, hasRecent, hidden) {
+    // The Classic look (8.60) has no Home: it opens on Live TV, like TiviMate.
+    val classic = isClassic()
+    val shown = remember(index, hasFav, hasRecent, hidden, classic) {
         val off = hidden.orEmpty().toHashSet()
         Section.entries.filter { s ->
             when (s) {
-                Section.HOME -> index.all.isNotEmpty()
+                Section.HOME -> index.all.isNotEmpty() && !classic
                 Section.FAVORITES -> hasFav
                 Section.RECENT -> hasRecent
                 // 8.57 (the owner: "hide live channels / films / series"): every group of a kind hidden = no
@@ -120,6 +125,8 @@ fun rememberSections(vm: LibraryViewModel, state: AppState): List<Section> {
     // The page open when its whole kind was hidden: Home instead of an empty page.
     LaunchedEffect(shown) {
         if (vm.section.kind != null && vm.section !in shown && Section.HOME in shown) vm.openSection(Section.HOME)
+        // (Classic) Home asked for (the player's house, a shortcut…): the first section instead.
+        if (classic && vm.section !in shown) shown.firstOrNull { it.kind != null }?.let { vm.section = it }
     }
     return shown
 }
@@ -215,6 +222,7 @@ private val BAR_SECTIONS = listOf(Section.HOME, Section.LIVE, Section.MOVIES, Se
 @Composable
 private fun BottomBar(vm: LibraryViewModel, state: AppState, modifier: Modifier) {
     val sections = rememberSections(vm, state)
+    val classic = isClassic()
     val tabs = BAR_SECTIONS.filter { it in sections }
     val current = vm.section.takeIf { it in sections } ?: sections.firstOrNull()
     // Favorites, Recent and the pages opened from More light up More.
@@ -225,9 +233,22 @@ private fun BottomBar(vm: LibraryViewModel, state: AppState, modifier: Modifier)
         tabs.forEach { s ->
             BarTab(
                 icon = { tint -> Icon(navIcon(s), contentDescription = null, tint = tint, modifier = Modifier.size(22.dp)) },
-                label = s.label,
+                label = if (classic && s == Section.LIVE) "TV" else s.label,
                 selected = s == selected,
             ) { vm.openSection(s) }
+            // The Classic look (8.60): the TV guide right after TV, as in TiviMate's menu.
+            if (classic && s == Section.LIVE && vm.index.live.isNotEmpty()) {
+                BarTab(
+                    icon = { tint ->
+                        Icon(
+                            androidx.compose.ui.graphics.vector.ImageVector.vectorResource(app.falak.player.R.drawable.ic_nav_guide),
+                            contentDescription = null, tint = tint, modifier = Modifier.size(22.dp),
+                        )
+                    },
+                    label = "TV guide",
+                    selected = false,
+                ) { vm.screen = Screen.GUIDE }
+            }
         }
         BarTab(
             icon = { tint -> MoreDots(tint) },

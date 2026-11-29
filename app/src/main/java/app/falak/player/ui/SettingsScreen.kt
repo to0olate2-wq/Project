@@ -278,7 +278,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 HubRow(
                     { ThemeGlyph(Paper) },
                     "Look & start",
-                    "$theme theme · ${if (s.appLook == "spotlight") "Spotlight" else "Cinema"} look · Opens on ${if (s.startOn == "live") "Live TV" else "Home"}",
+                    "$theme theme · ${if (s.appLook == "classic") "Classic" else "Cinema"} look · Opens on ${if (s.startOn == "live") "Live TV" else "Home"}",
                     hubAt(SettingsPage.APPEARANCE.name),
                     selected = twoPane && (page == SettingsPage.APPEARANCE || page?.parent == SettingsPage.APPEARANCE),
                 ) { openPage(SettingsPage.APPEARANCE) }
@@ -466,22 +466,22 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             Column(Modifier.padding(start = 4.dp, end = 4.dp, top = 10.dp, bottom = 4.dp)) {
                 Text("Look", style = MaterialTheme.typography.bodyLarge, color = Paper)
                 Text(
-                    "Changes the menu and the Home, Films and Series pages on this device. Live TV, the player and everything else stay the same.",
+                    "Changes the menu and the Live TV, Films and Series pages on this device.",
                     style = MaterialTheme.typography.bodySmall,
                     color = Muted,
                 )
                 Spacer(Modifier.height(10.dp))
                 Row(Modifier.fillMaxWidth().widthIn(max = 440.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     LookOption(
-                        "Spotlight",
-                        if (tvLayout) "A panel shows what the remote is on, then rows." else "A featured title, then rows of what to watch.",
-                        s.appLook == "spotlight", cinema = false, Modifier.weight(1f).then(focusAt("look")),
-                    ) { vm.updateSettings { it.copy(appLook = "spotlight") } }
-                    LookOption(
                         "Cinema",
                         if (tvLayout) "A full-screen picture and a big Up next row." else "A bigger picture and a big Up next row.",
-                        s.appLook != "spotlight", cinema = true, Modifier.weight(1f),
+                        s.appLook != "classic", cinema = true, Modifier.weight(1f).then(focusAt("look")),
                     ) { vm.updateSettings { it.copy(appLook = "cinema") } }
+                    LookOption(
+                        "Classic",
+                        "Live TV opens on the channels and their programmes, with the groups at the side.",
+                        s.appLook == "classic", cinema = false, Modifier.weight(1f),
+                    ) { vm.updateSettings { it.copy(appLook = "classic") } }
                 }
             }
         }

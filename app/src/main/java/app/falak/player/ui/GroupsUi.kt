@@ -229,12 +229,14 @@ internal fun GroupColumn(
     /** Many groups: "Find a group" at the top. */
     onFind: (() -> Unit)?,
     modifier: Modifier,
+    /** (8.60, Classic's Films and Series) the first line's name. */
+    allLabel: String = "All channels",
 ) {
     var open by remember(tree) { mutableStateOf(setOfNotNull(tree.folderOf(selected)?.name)) }
     LaunchedEffect(selected, tree) { tree.folderOf(selected)?.let { if (it.name !in open) open = open + it.name } }
     LazyColumn(modifier, contentPadding = PaddingValues(top = 2.dp, bottom = 32.dp)) {
         if (onFind != null) item(key = "__find") { FindLine(onFind) }
-        item(key = "__all") { GroupLine("All channels", total, selected == null, false, {}) { onSelect(null) } }
+        item(key = "__all") { GroupLine(allLabel, total, selected == null, false, {}) { onSelect(null) } }
         if (favorites > 0) {
             item(key = "__fav") { GroupLine("★ Favorites", favorites, selected == FAV_FILTER, false, {}) { onSelect(FAV_FILTER) } }
         }

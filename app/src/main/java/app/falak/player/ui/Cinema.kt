@@ -247,13 +247,23 @@ internal fun LookOption(label: String, about: String, selected: Boolean, cinema:
                     }
                 }
             } else {
-                // The menu at the side, a panel at the top, rows of cards under it.
+                // Classic (8.60): the menu at the side, a picture and what's on at the top, the guide's rows under it.
                 Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     Box(Modifier.width(9.dp).fillMaxHeight().clip(block).background(Ink3))
-                    Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Box(Modifier.fillMaxWidth(0.6f).height(22.dp).clip(block).background(Ink3))
-                        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            repeat(4) { i -> Box(Modifier.weight(1f).fillMaxHeight().clip(block).background(if (i == 0) Paper else Ink3)) }
+                    Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(Modifier.fillMaxWidth().height(24.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Box(Modifier.width(40.dp).fillMaxHeight().clip(block).background(Ink))
+                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Box(Modifier.width(36.dp).height(5.dp).clip(block).background(Paper))
+                                Box(Modifier.width(26.dp).height(3.dp).clip(block).background(Faint))
+                            }
+                        }
+                        repeat(4) { i ->
+                            Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Box(Modifier.width(16.dp).fillMaxHeight().clip(block).background(Ink3))
+                                Box(Modifier.weight(if (i % 2 == 0) 1.4f else 0.8f).fillMaxHeight().clip(block).background(if (i == 1) Paper else Ink3))
+                                Box(Modifier.weight(1f).fillMaxHeight().clip(block).background(Ink3))
+                            }
                         }
                     }
                 }

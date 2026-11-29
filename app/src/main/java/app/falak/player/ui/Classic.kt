@@ -1,0 +1,589 @@
+package app.falak.player.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import app.falak.player.data.Channel
+import app.falak.player.data.Epg
+import app.falak.player.data.GroupFolders
+import app.falak.player.data.Program
+import app.falak.player.data.isDividerName
+import kotlinx.coroutines.delay
+import java.util.Date
+
+/*
+ * The Classic look (8.60; the owner: "replace [Spotlight] to TiviMate style… rename it", saw pictures A–F and said
+ * "Okay", named it "Classic"). It works like TiviMate, drawn our own way (our icons, colours and fonts):
+ *  - TV, Live TV ([ClassicLive]): the picture of the channel the remote is on at the top left (it plays after the
+ *    remote rests), what's on at the top right, then the channels with their programmes over the next two hours.
+ *    Left opens the groups ([ClassicGroupsPanel]), Left again reaches the menu (the rail). OK plays full screen.
+ *  - Phones: Live TV is the 8.59 list under the picture; its group button opens the same groups panel.
+ *  - TV, Films and Series: the categories in a column beside the grid ([ClassicCategories]).
+ *  - The player: OK on a live channel opens the channel list, Right the controls (PlayerActivity).
+ *  - No Home: the menu is TV, TV guide, Films, Series… (Shell.kt).
+ */
+
+private const val CLASSIC_DWELL_MS = 1_200L
+private const val WINDOW_MS = 2 * 3_600_000L
+private const val HALF_HOUR = 30 * 60_000L
+
+/**
+ * The groups as a panel from the left (TV: Left from the channels; phones: the group button). Picking one closes it;
+ * Right, Back or a tap beside it close it too.
+ */
+@Composable
+internal fun ClassicGroupsPanel(
+    title: String,
+    groups: Map<String, List<Channel>>,
+    tree: GroupFolders.Tree,
+    total: Int,
+    favorites: Int,
+    selected: String?,
+    locked: Set<String>,
+    onSelect: (String?) -> Unit,
+    onOptions: (String) -> Unit,
+    onManage: () -> Unit,
+    onFind: (() -> Unit)?,
+    onClose: () -> Unit,
+    allLabel: String = "All channels",
+) {
+    val tv = isTv()
+    val enter = remember { FocusRequester() }
+    BackHandler { onClose() }
+    LaunchedEffect(Unit) {
+        delay(60)
+        runCatching { enter.requestFocus() }
+    }
+    Box(Modifier.fillMaxSize()) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.55f))
+                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClose),
+        )
+        Column(
+            Modifier
+                .fillMaxHeight()
+                .width(if (tv) 300.dp else 296.dp)
+                .background(Ink2)
+                .padding(horizontal = 12.dp, vertical = if (tv) 18.dp else 14.dp)
+                .onPreviewKeyEvent { e ->
+                    if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionRight) {
+                        onClose()
+                        true
+                    } else {
+                        false
+                    }
+                },
+        ) {
+            Text(
+                "GROUPS · ${title.uppercase()}",
+                fontFamily = Sans,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 12.sp,
+                letterSpacing = 1.4.sp,
+                color = Faint,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = 10.dp, top = 4.dp, bottom = 10.dp),
+            )
+            GroupColumn(
+                groups, tree, total, favorites, selected, locked,
+                onSelect = { g ->
+                    onSelect(g)
+                    onClose()
+                },
+                onOptions = onOptions,
+                onManage = {
+                    onClose()
+                    onManage()
+                },
+                onFind = onFind?.let { find -> { onClose(); find() } },
+                modifier = Modifier.weight(1f).fillMaxWidth().focusRequester(enter).focusGroup(),
+                allLabel = allLabel,
+            )
+        }
+    }
+}
+
+/**
+ * TV, Films and Series in the Classic look: the categories (all, favorites, the provider's groups) in a column
+ * beside [content] (the grid with its heading). OK on one shows it.
+ */
+@Composable
+internal fun ClassicCategories(
+    label: String,
+    groups: Map<String, List<Channel>>,
+    tree: GroupFolders.Tree,
+    total: Int,
+    favorites: Int,
+    selected: String?,
+    locked: Set<String>,
+    onSelect: (String?) -> Unit,
+    onOptions: (String) -> Unit,
+    onManage: () -> Unit,
+    modifier: Modifier,
+    content: @Composable (Modifier) -> Unit,
+) {
+    Row(modifier) {
+        Column(Modifier.width(240.dp).fillMaxHeight().background(Ink2, RoundedCornerShape(14.dp)).padding(horizontal = 10.dp, vertical = 12.dp)) {
+            Text(
+                "${label.uppercase()} · ${countLabel(total)}",
+                fontFamily = Sans,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 12.sp,
+                letterSpacing = 1.4.sp,
+                color = Faint,
+                maxLines = 1,
+                modifier = Modifier.padding(start = 10.dp, bottom = 8.dp),
+            )
+            GroupColumn(
+                groups, tree, total, favorites, selected, locked, onSelect, onOptions, onManage,
+                onFind = null,
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                allLabel = "All ${label.lowercase()}",
+            )
+        }
+        Spacer(Modifier.width(22.dp))
+        content(Modifier.weight(1f).fillMaxHeight())
+    }
+}
+
+/**
+ * TV, Live TV in the Classic look: the picture and what's on above, the channels and their programmes over the next
+ * two hours below. The row the remote is on is shown above; OK plays it full screen; Left opens the groups.
+ */
+@Composable
+internal fun ClassicLive(
+    vm: LibraryViewModel,
+    list: List<Channel>,
+    groupTitle: String,
+    favIds: Set<String>,
+    epg: Map<String, List<Program>>,
+    now: Long,
+    state: LazyListState,
+    livePreview: Boolean,
+    focusId: String?,
+    onOpen: (Channel) -> Unit,
+    onLongPress: (Channel) -> Unit,
+    onGroups: () -> Unit,
+    modifier: Modifier,
+) {
+    var focusedId by remember { mutableStateOf<String?>(null) }
+    var here by remember { mutableStateOf(false) }
+    var opened by remember { mutableStateOf(false) }
+    LaunchedEffect(focusedId) { opened = false }
+    val wanted = focusedId ?: classicFocusedForTest ?: focusId
+    val at = remember(list, wanted) {
+        val i = list.indexOfFirst { it.id == wanted }.coerceAtLeast(0)
+        (i until list.size).firstOrNull { !isDividerName(list[it].name) } ?: i
+    }
+    val ch = list.getOrNull(at)
+    // The two hours shown: from the half hour that has begun.
+    val windowStart = remember(now / HALF_HOUR) { now / HALF_HOUR * HALF_HOUR }
+    val timeFormat = rememberTimeFormat()
+    Column(modifier.onFocusChanged { here = it.hasFocus }) {
+        ClassicHead(vm, ch, at + 1, groupTitle, epg, now, active = here && !opened, livePreview = livePreview) {
+            ch?.let { c -> opened = true; onOpen(c) }
+        }
+        Spacer(Modifier.height(14.dp))
+        // The times along the top of the programmes.
+        Row(Modifier.fillMaxWidth().height(26.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "$groupTitle · ${countLabel(list.size)}",
+                fontFamily = Sans,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 13.sp,
+                color = Muted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.width(CHANNEL_CELL).padding(start = 8.dp, end = 8.dp),
+            )
+            Row(Modifier.weight(1f)) {
+                repeat(4) { i ->
+                    Text(
+                        timeFormat.format(Date(windowStart + i * HALF_HOUR)),
+                        style = Tabular.copy(fontSize = 13.sp),
+                        color = Faint,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+            Text("◀ Groups", fontFamily = Sans, fontSize = 12.sp, color = Faint, modifier = Modifier.padding(start = 12.dp, end = 4.dp))
+        }
+        Spacer(Modifier.height(4.dp))
+        if (list.isEmpty()) {
+            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Text("No channels here", color = Muted)
+            }
+            return@Column
+        }
+        val loop = rememberFocusLoop()
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+            val gridWidth = maxWidth - CHANNEL_CELL
+            LazyColumn(
+                Modifier.fillMaxSize().focusLoop(loop, state, list.size),
+                state = state,
+                contentPadding = PaddingValues(bottom = 24.dp),
+            ) {
+                itemsIndexed(list, key = { _, c -> c.id }) { i, c ->
+                    ClassicGuideRow(
+                        number = i + 1,
+                        ch = c,
+                        programs = epg[c.epgKey],
+                        isFav = c.id in favIds,
+                        now = now,
+                        windowStart = windowStart,
+                        gridWidth = gridWidth,
+                        shown = c.id == ch?.id,
+                        focusMe = c.id == focusId,
+                        onFocus = { focusedId = c.id },
+                        onClick = {
+                            opened = true
+                            onOpen(c)
+                        },
+                        onLongClick = { onLongPress(c) },
+                        onLeft = onGroups,
+                        modifier = Modifier.loopItem(loop, i),
+                    )
+                }
+            }
+            // A thin line where "now" is.
+            val nowX = gridWidth * ((now - windowStart).toFloat() / WINDOW_MS).coerceIn(0f, 1f)
+            Box(Modifier.offset(x = CHANNEL_CELL + nowX).width(2.dp).fillMaxHeight().background(Signal))
+        }
+    }
+}
+
+private val CHANNEL_CELL = 250.dp
+
+@Composable
+private fun ClassicHead(
+    vm: LibraryViewModel,
+    ch: Channel?,
+    number: Int,
+    groupTitle: String,
+    epg: Map<String, List<Program>>,
+    now: Long,
+    active: Boolean,
+    livePreview: Boolean,
+    onOpen: () -> Unit,
+) {
+    var playing by remember { mutableStateOf<Channel?>(null) }
+    LaunchedEffect(ch?.id, active, livePreview) {
+        if (ch == null || !active || !livePreview) {
+            playing = null
+            return@LaunchedEffect
+        }
+        if (playing?.id == ch.id) return@LaunchedEffect
+        playing = null
+        delay(CLASSIC_DWELL_MS)
+        playing = ch
+    }
+    LaunchedEffect(playing) { if (playing != null) MiniPlayerState.close() }
+    val timeFormat = rememberTimeFormat()
+    Row(Modifier.fillMaxWidth().height(232.dp)) {
+        Box(Modifier.fillMaxHeight().aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp)).background(Color.Black)) {
+            val shown = playing
+            if (ch != null && shown != null && shown.id == ch.id) {
+                PreviewPicture(
+                    shown,
+                    shown.userAgent.ifBlank { vm.playlist?.userAgent.orEmpty() },
+                    onOpen = {
+                        playing = null
+                        onOpen()
+                    },
+                    modifier = Modifier.fillMaxSize(),
+                )
+            } else if (ch != null) {
+                Box(Modifier.fillMaxSize().background(Ink3), contentAlignment = Alignment.Center) {
+                    LogoOr(url = ch.logo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth(0.36f).fillMaxHeight(0.42f)) {
+                        Initials(ch.name, 30.sp)
+                    }
+                }
+            }
+            if (ch != null) {
+                Text(
+                    "$number · ${ch.name}",
+                    fontFamily = Sans,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 11.sp,
+                    color = Paper,
+                    maxLines = 1,
+                    modifier = Modifier.padding(10.dp).clip(RoundedCornerShape(6.dp)).background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 8.dp, vertical = 3.dp),
+                )
+            }
+        }
+        Spacer(Modifier.width(26.dp))
+        Column(Modifier.weight(1f).fillMaxHeight().padding(top = 2.dp)) {
+            if (ch == null) return@Column
+            val programs = epg[ch.epgKey]
+            val current = Epg.current(programs, now)
+            val next = Epg.next(programs, now)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(width = 40.dp, height = 30.dp).clip(RoundedCornerShape(7.dp)).background(Ink3), contentAlignment = Alignment.Center) {
+                    LogoOr(url = ch.logo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(3.dp)) {
+                        Initials(ch.name, 10.sp)
+                    }
+                }
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    listOf("$number", ch.name, groupTitle).joinToString(" · "),
+                    fontFamily = Sans,
+                    fontSize = 13.sp,
+                    color = Faint,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(timeFormat.format(Date(now)), style = Tabular.copy(fontSize = 20.sp), color = Paper, fontWeight = FontWeight.SemiBold)
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(
+                current?.title ?: ch.name,
+                fontFamily = Serif,
+                fontWeight = FontWeight.Bold,
+                fontSize = 28.sp,
+                lineHeight = 33.sp,
+                color = Paper,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (current != null) {
+                Spacer(Modifier.height(8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "${timeFormat.format(Date(current.start))} – ${timeFormat.format(Date(current.stop))}",
+                        style = Tabular.copy(fontSize = 14.sp),
+                        color = Muted,
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Text("● ${minutesLeft(current, now)}", fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Signal, maxLines = 1)
+                }
+                if (current.stop > current.start) {
+                    val done = ((now - current.start).toFloat() / (current.stop - current.start)).coerceIn(0f, 1f)
+                    Box(Modifier.padding(top = 8.dp).width(340.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color.White.copy(alpha = 0.14f))) {
+                        Box(Modifier.fillMaxWidth(done).fillMaxHeight().background(Signal))
+                    }
+                }
+                current.desc?.takeIf { it.isNotBlank() }?.let { desc ->
+                    Spacer(Modifier.height(10.dp))
+                    Text(desc, fontFamily = Sans, fontSize = 14.sp, lineHeight = 20.sp, color = Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+            } else {
+                Spacer(Modifier.height(8.dp))
+                Text("Nothing in the TV guide", fontFamily = Sans, fontSize = 14.sp, color = Muted)
+            }
+            if (next != null) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "Next · ${timeFormat.format(Date(next.start))} ${next.title}",
+                    fontFamily = Sans,
+                    fontSize = 13.sp,
+                    color = Faint,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+/** One channel and its programmes over the window; the one the remote is on (or shown above) is lit glass. */
+@Composable
+@OptIn(ExperimentalFoundationApi::class)
+private fun ClassicGuideRow(
+    number: Int,
+    ch: Channel,
+    programs: List<Program>?,
+    isFav: Boolean,
+    now: Long,
+    windowStart: Long,
+    gridWidth: androidx.compose.ui.unit.Dp,
+    shown: Boolean,
+    focusMe: Boolean,
+    onFocus: () -> Unit,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    onLeft: () -> Unit,
+    modifier: Modifier,
+) {
+    val focus = remember { FocusRequester() }
+    var focused by remember { mutableStateOf(false) }
+    LaunchedEffect(focusMe) {
+        if (focusMe) {
+            delay(120)
+            runCatching { focus.requestFocus() }
+        }
+    }
+    val lit = focused || (classicFocusedForTest != null && ch.id == classicFocusedForTest)
+    val shape = RoundedCornerShape(10.dp)
+    Row(
+        modifier
+            .fillMaxWidth()
+            .height(50.dp)
+            .padding(vertical = 3.dp)
+            .focusRequester(focus)
+            .onFocusChanged {
+                focused = it.isFocused
+                if (it.isFocused) onFocus()
+            }
+            .onPreviewKeyEvent { e ->
+                if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft) {
+                    onLeft()
+                    true
+                } else {
+                    false
+                }
+            }
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (isDividerName(ch.name)) {
+            Text(
+                ch.name.trim { !it.isLetterOrDigit() }.ifBlank { ch.name },
+                fontFamily = Sans,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 12.sp,
+                letterSpacing = 1.2.sp,
+                color = if (lit) Paper else Faint,
+                maxLines = 1,
+                modifier = Modifier.padding(start = 48.dp),
+            )
+            return@Row
+        }
+        Row(
+            Modifier
+                .width(CHANNEL_CELL - 8.dp)
+                .fillMaxHeight()
+                .clip(shape)
+                .background(if (lit) Color.White.copy(alpha = 0.08f) else Color.Transparent)
+                .padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("$number", style = Tabular.copy(fontSize = 13.sp), color = Faint, maxLines = 1, modifier = Modifier.width(38.dp))
+            Box(Modifier.size(width = 40.dp, height = 30.dp).clip(RoundedCornerShape(7.dp)).background(Ink3), contentAlignment = Alignment.Center) {
+                LogoOr(url = ch.logo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(3.dp)) {
+                    Initials(ch.name, 10.sp)
+                }
+            }
+            Spacer(Modifier.width(10.dp))
+            Text(
+                ch.name,
+                fontFamily = Sans,
+                fontWeight = if (lit) FontWeight.SemiBold else FontWeight.Medium,
+                fontSize = 15.sp,
+                color = Paper,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            if (isFav) Text("★", fontSize = 12.sp, color = Amber, modifier = Modifier.padding(start = 4.dp))
+        }
+        Spacer(Modifier.width(8.dp))
+        // The programmes, placed by their times over the window.
+        Box(Modifier.width(gridWidth - 8.dp).fillMaxHeight()) {
+            val end = windowStart + WINDOW_MS
+            val shownProgs = programs.orEmpty().filter { it.stop > windowStart && it.start < end }
+            val density = LocalDensity.current
+            if (shownProgs.isEmpty()) {
+                Box(Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)).background(Color.White.copy(alpha = 0.04f)).padding(horizontal = 12.dp), contentAlignment = Alignment.CenterStart) {
+                    Text("No programme information", fontFamily = Sans, fontSize = 13.sp, color = Faint, maxLines = 1)
+                }
+            }
+            shownProgs.forEach { prog ->
+                val from = ((prog.start.coerceAtLeast(windowStart) - windowStart).toFloat() / WINDOW_MS)
+                val to = ((prog.stop.coerceAtMost(end) - windowStart).toFloat() / WINDOW_MS)
+                val x = (gridWidth - 8.dp) * from
+                val w = ((gridWidth - 8.dp) * (to - from) - 4.dp).coerceAtLeast(2.dp)
+                val onNow = prog.start <= now && prog.stop > now
+                val cellShape = RoundedCornerShape(8.dp)
+                Box(
+                    Modifier
+                        .offset(x = x)
+                        .width(w)
+                        .fillMaxHeight()
+                        .clip(cellShape)
+                        .background(
+                            when {
+                                onNow && (lit || shown) -> Color.White.copy(alpha = GLASS_LIT_FILL)
+                                onNow -> Color.White.copy(alpha = 0.09f)
+                                else -> Color.White.copy(alpha = 0.04f)
+                            },
+                        )
+                        .then(if (onNow && lit) Modifier.border(1.5.dp, Color.White.copy(alpha = 0.75f), cellShape) else Modifier)
+                        .padding(horizontal = 10.dp),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    if (with(density) { w.toPx() } > 24f) {
+                        Text(
+                            prog.title,
+                            fontFamily = Sans,
+                            fontWeight = if (onNow && lit) FontWeight.SemiBold else FontWeight.Medium,
+                            fontSize = 14.sp,
+                            color = if (onNow) Paper else Muted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Screen tests: the Classic guide row drawn as under the remote (rows can't take the focus in touch mode). */
+internal var classicFocusedForTest by mutableStateOf<String?>(null)
+
+/** Screen tests: the Classic groups panel drawn open. */
+internal var classicGroupsForTest by mutableStateOf(false)
