@@ -537,7 +537,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                                 onGuide = { vm.screen = Screen.GUIDE },
                                                 onSearch = { cinemaSearchOpen = true },
                                                 compact = compact,
-                                                modifier = if (compact) Modifier.padding(horizontal = 12.dp) else Modifier,
+                                                modifier = Modifier,
                                             )
                                             if (deadHere > 0) {
                                                 androidx.compose.material3.TextButton(onClick = { showDead = !showDead }) {
@@ -1253,7 +1253,7 @@ private fun PhonePeekRow(
     Row(
         modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 2.dp)
+            .padding(vertical = 2.dp)
             .heightIn(min = 60.dp)
             .clip(shape)
             .then(

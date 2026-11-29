@@ -239,7 +239,7 @@ fun LivePeekHead(
     // One small picture at a time.
     LaunchedEffect(playing) { if (playing != null) MiniPlayerState.close() }
     val picture: @Composable (Modifier) -> Unit = { m ->
-        Box(m.clip(RoundedCornerShape(if (compact) 0.dp else 12.dp)).background(Color.Black)) {
+        Box(m.clip(RoundedCornerShape(if (compact) 16.dp else 12.dp)).background(Color.Black)) {
             val shown = playing
             if (ch != null && shown != null && shown.id == ch.id) {
                 PreviewPicture(
@@ -270,7 +270,7 @@ fun LivePeekHead(
                 val programs = epg[ch.epgKey]
                 val current = Epg.current(programs, now)
                 val next = Epg.next(programs, now)
-                Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+                Column(Modifier.padding(horizontal = 4.dp, vertical = 10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("$number · ${ch.name}", style = Tabular.copy(fontSize = 12.sp), color = Faint, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                         current?.let { Text(minutesLeft(it, now), fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = Signal, maxLines = 1) }
@@ -396,10 +396,9 @@ fun PeekBar(
                     .padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(title, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                Text(title, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 Text("  ${countLabel(count)}", fontFamily = Sans, fontSize = 14.sp, color = Muted, maxLines = 1, softWrap = false)
-                Spacer(Modifier.weight(1f))
-                if (onGroups != null) Text("▾", fontSize = 13.sp, color = Paper)
+                if (onGroups != null) Text("  ▾", fontSize = 13.sp, color = Paper)
             }
             if (sorts.size > 1) {
                 Spacer(Modifier.width(6.dp))
