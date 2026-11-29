@@ -205,6 +205,13 @@ object AppChanges {
                 "Classic look Live TV opens on its groups, and Left there opens the TV guide.",
             keys = listOf("Settings"),
         ),
+        Change(
+            "8.62",
+            "Updates download in the app",
+            "When a new version is out, Download fetches it here with a progress bar; then Install opens your " +
+                "downloads with it on top, one tap installs it. Playlists and Add-ons are near the end of Settings.",
+            keys = listOf("Settings"),
+        ),
     )
 
     /** Versions before 8.27 didn't note which one was opened last: taken as this one. */

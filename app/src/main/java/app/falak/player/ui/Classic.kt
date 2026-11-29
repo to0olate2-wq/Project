@@ -64,7 +64,7 @@ import java.util.Date
 /*
  * The Classic look (8.60; the owner: "replace [Spotlight] to TiviMate style… rename it", saw pictures A–F and said
  * "Okay", named it "Classic"). It works like TiviMate, drawn our own way (our icons, colours and fonts):
- *  - Live TV opens on its groups ([ClassicGroupsPage], 8.61); Left there (TV) opens the full TV guide.
+ *  - Live TV opens on its groups ([ClassicGroupsPage], 8.61); Left there reaches the menu (8.62).
  *  - TV, a group ([ClassicLive]): the picture of the channel the remote is on at the top left (it plays after the
  *    remote rests), what's on at the top right, then the channels with their programmes over the next two hours.
  *    Left or Back go back to the groups. OK plays full screen.
@@ -147,17 +147,8 @@ internal fun ClassicGroupsPage(
                 onFind = null,
                 // TV: the remote starts on the groups (8.61; the TV emulator showed it in the search box, keyboard up).
                 takeFocus = tv,
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .onPreviewKeyEvent { e ->
-                        if (tv && e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft) {
-                            onGuide()
-                            true
-                        } else {
-                            false
-                        }
-                    },
+                // (8.62, the owner: Left on the groups no longer opens the TV guide; it reaches the menu.)
+                modifier = Modifier.weight(1f).fillMaxWidth(),
             )
         }
     }
@@ -169,7 +160,7 @@ internal fun ClassicGroupsPage(
                 head(Modifier.fillMaxWidth())
                 Spacer(Modifier.weight(1f))
                 Text(
-                    "OK opens a group  ·  ◀ TV guide",
+                    "OK opens a group  ·  ◀ Menu",
                     fontFamily = Sans,
                     fontSize = 13.sp,
                     color = Faint,
