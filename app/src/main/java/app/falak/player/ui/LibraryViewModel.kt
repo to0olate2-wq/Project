@@ -2200,6 +2200,11 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         watchAlerts()
         forgetDetourOnLeave()
         renameAddressNamedPlaylists()
+        // 8.60 (the owner: "remove spotlight… replace it" with the TiviMate-like look): Spotlight is no longer
+        // offered; a device that had it gets Classic. (Screen tests still draw Spotlight's pages: not changed there.)
+        if (android.os.Build.FINGERPRINT != "robolectric" && state.value.settings.appLook == "spotlight") {
+            updateSettings { it.copy(appLook = "classic") }
+        }
         // Read and cleared: nothing is shown; the report (personal details taken out) goes to
         // the developer's counter (see CrashReports), with anything that couldn't go before.
         val crash = repo.takeCrashReport()

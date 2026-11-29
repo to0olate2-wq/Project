@@ -207,7 +207,7 @@ private val Type = Typography().let { t ->
 }
 
 @Composable
-fun FalakTheme(dark: Boolean = true, layout: String = "auto", cinema: Boolean = false, accent: String = "orange", content: @Composable () -> Unit) {
+fun FalakTheme(dark: Boolean = true, layout: String = "auto", cinema: Boolean = false, accent: String = "orange", classic: Boolean = false, content: @Composable () -> Unit) {
     // (Remembered: a new palette each time would redraw every page.)
     val palette = remember(dark, accent) { (if (dark) DarkPalette else LightPalette).withAccent(Accents.of(accent)) }
     val scheme = remember(palette) { schemeFor(palette) }
@@ -217,7 +217,7 @@ fun FalakTheme(dark: Boolean = true, layout: String = "auto", cinema: Boolean = 
         "phone" -> false
         else -> remember(context) { detectTv(context) }
     }
-    CompositionLocalProvider(LocalPalette provides palette, LocalIsTv provides tv, LocalCinema provides cinema) {
+    CompositionLocalProvider(LocalPalette provides palette, LocalIsTv provides tv, LocalCinema provides cinema, LocalClassic provides classic) {
         MaterialTheme(colorScheme = scheme, typography = Type) {
             // Text and icons without an explicit colour use the theme's text colour
             // (Compose's default is black, which disappeared on the dark themes).
@@ -263,6 +263,18 @@ val LocalCinema = staticCompositionLocalOf { false }
 @Composable
 @ReadOnlyComposable
 fun isCinema(): Boolean = LocalCinema.current
+
+/**
+ * The Classic look (8.60; the owner asked for TiviMate's way of working under our own name, saw the pictures and
+ * said "Okay"): the menu as a rail at the side (TV) or TV / Guide / Films / Series / More (phones), no Home, Live TV
+ * as the picture and what's on above a guide of the channels, groups in a panel from the left, Films and Series as
+ * categories beside a grid. Everything else is the Cinema look's ([isCinema] is true too). See `ui/Classic.kt`.
+ */
+val LocalClassic = staticCompositionLocalOf { false }
+
+@Composable
+@ReadOnlyComposable
+fun isClassic(): Boolean = LocalClassic.current
 
 /**
  * Many Android TV boxes don't report themselves as televisions, so also look for the TV

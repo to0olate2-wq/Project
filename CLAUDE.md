@@ -53,7 +53,7 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
 - **Your own order (Arrange):** `Arrangement.trimmed` keeps only the changed prefix;
   `LibraryIndex.rearranged()` applies an order instantly, without rebuilding the index.
 - **D-pad wrap-around:** `ui/FocusLoop.kt` (`focusLoop` / `loopItem`).
-- **One look, Spotlight (8.14; owner asked for a Netflix/Apple TV-like layout):** Classic and the Look setting are
+- **One look, Spotlight (8.14; owner asked for a Netflix/Apple TV-like layout; no longer offered since 8.60, see Classic):** Classic and the Look setting are
   gone (`Settings.look` is left unread: older versions sync it; a second look gets a NEW field). Home and the Films
   and Series front pages are `MarqueePage` (MarqueeBrowse.kt) inside `MarqueeStage` (draws the picture behind the
   top bar; `ArtMode`). **TV:** `SpotlightPanel` (Spotlight.kt, fixed 138 dp, nothing to press) shows the card the
@@ -654,6 +654,20 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   lit glass, "Tap again for full screen"). First tap = in the picture (`focusedId`), second = full screen; before a
   tap the picture shows the channel watched last (`lastId`), not playing. (3) **Symmetry:** `PhoneHero` centred;
   the bottom bar slides away while the keyboard is up (`WindowInsets.isImeVisible`).
+- **The Classic look (8.60; the owner: "remove spotlight… replace it" with TiviMate's way of working "but rename it";
+  saw pictures A–F, said "Okay", named it "Classic"), `ui/Classic.kt`:** `Settings.appLook` "classic" (Look offers
+  Cinema / Classic; a device with "spotlight" is moved to "classic" at start, not under Robolectric, so the old
+  screen tests that seed "spotlight" still draw Spotlight's pages: its code stays, unreachable for users).
+  `isClassic()` (`LocalClassic`); `isCinema()` is true in Classic too, so everything Classic doesn't replace is
+  Cinema's. No Home (`rememberSections`; Home asked for → the first section). Live TV, Films and Series have no
+  front page of rows: `group` null = `ALL_FILTER` (Back only clears a picked group). **TV:** `ShellMode.RAIL` (the
+  8.8 rail); Live TV = `ClassicLive` (`ClassicHead`: the picture left, playing after 1.2 s rest, what's on right;
+  then `ClassicGuideRow`s: channel + its programmes over two hours from the half hour, a `Signal` line at now;
+  Left on a row → `ClassicGroupsPanel`, which is `GroupColumn` in a panel with a scrim; Right/Back close it);
+  Films/Series = `ClassicCategories` (`GroupColumn(allLabel)`) beside `SectionHead` + the grid. **Phones:** bottom
+  bar TV, TV guide (opens `Screen.GUIDE`), Films, Series, More; Live TV is the 8.59 list under the picture, its
+  group button opens the same panel. **Player:** OK on a live channel (TV) opens the channel list, Right the
+  controls (`appLook == "classic"`). Tests: `ClassicScreens.kt` (`classicFocusedForTest`, `classicGroupsForTest`).
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

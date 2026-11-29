@@ -141,7 +141,12 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     val section = vm.section.takeIf { it in sections } ?: sections.firstOrNull() ?: Section.LIVE
     val kind = section.kind
     val showGroups = kind != null
-    val group = if (showGroups) vm.group else null
+    // The Classic look (8.60, Classic.kt) has no front pages of rows: Live TV, Films and Series open on everything.
+    val classic = isClassic()
+    val group = if (showGroups) vm.group ?: (if (classic) ALL_FILTER else null) else null
+    var classicGroupsOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(classicGroupsForTest) { if (classicGroupsForTest) classicGroupsOpen = true }
+    LaunchedEffect(section) { classicGroupsOpen = false }
     val q = vm.query.trim()
     val isVod = section == Section.MOVIES || section == Section.SERIES
     val sort = if (isVod) vm.sort else Sort.DEFAULT
@@ -325,7 +330,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     DisposableEffect(Unit) { onDispose { vm.searchFocused = false } }
     val showRecent = !vm.kidsActive && (vm.searchFocused || assistFocused)
 
-    BackHandler(enabled = searchOn || group != null || (liveFront && vm.liveFolder != null) || (section != Section.HOME && Section.HOME in sections)) {
+    BackHandler(enabled = searchOn || (if (classic) vm.group != null else group != null) || (liveFront && vm.liveFolder != null) || (section != Section.HOME && Section.HOME in sections)) {
         when {
             // "See all" from Home's results: back to them, search kept.
             searchOn && vm.searchFromHome && section != Section.HOME -> {
@@ -489,12 +494,51 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                             // 8.59 (the owner: phones the same as the TV): a phone's lists of channels too, the picture
                             // above them; a tap shows a channel there, a second tap (or a tap on it) full screen.
                             val compact = !tv && !wide
-                            val peek = shown == Section.LIVE && (tv && wide || compact) && noQuery && !(shown.name in state.settings.gridSections)
+                            // The Classic look on a TV (8.60): the picture, what's on, and the channels' programmes.
+                            val classicTv = classic && tv && wide && shown == Section.LIVE && noQuery && !(shown.name in state.settings.gridSections)
+                            val classicVod = classic && tv && wide && (shown == Section.MOVIES || shown == Section.SERIES) && noQuery
+                            val peek = !classicTv && shown == Section.LIVE && (tv && wide || compact) && noQuery && !(shown.name in state.settings.gridSections)
+                            val openGroups: () -> Unit = { if (classic) classicGroupsOpen = true else groupFinderOpen = true }
+                            val groupsPanel: @Composable () -> Unit = {
+                                if (classicGroupsOpen && shown == Section.LIVE) {
+                                    ClassicGroupsPanel(
+                                        title = p.name,
+                                        groups = groupMap, tree = liveTree, total = visibleTotal, favorites = favOfKind.size,
+                                        selected = pickedGroup, locked = locked, onSelect = selectGroup,
+                                        onOptions = { if (!vm.kidsActive) groupMenu = it },
+                                        onManage = { vm.screen = Screen.GROUPS },
+                                        onFind = if (manyGroups) ({ groupFinderOpen = true }) else null,
+                                        onClose = { classicGroupsOpen = false },
+                                    )
+                                }
+                            }
                             val groupsVisible = showGroups && q.isEmpty() && groupMap.size > 1
                             val content: @Composable (Modifier) -> Unit = { m ->
                                 when {
                                     visible == null -> Box(m)
-                                    peek -> {
+                                    classicTv -> Box(m) {
+                                        ClassicLive(
+                                            vm = vm,
+                                            list = list,
+                                            groupTitle = when (pickedGroup) {
+                                                null -> "All channels"
+                                                FAV_FILTER -> "Favorites"
+                                                else -> liveTree.title(pickedGroup)
+                                            },
+                                            favIds = favSet,
+                                            epg = epg,
+                                            now = now,
+                                            state = vm.listStateFor(shown),
+                                            livePreview = state.settings.livePreview,
+                                            focusId = focusId,
+                                            onOpen = openItem,
+                                            onLongPress = { ch -> vm.listSheetFor = ch },
+                                            onGroups = openGroups,
+                                            modifier = Modifier.fillMaxSize(),
+                                        )
+                                        groupsPanel()
+                                    }
+                                    peek -> Box(m) {
                                         var focusedId by remember { mutableStateOf<String?>(null) }
                                         var here by remember { mutableStateOf(false) }
                                         // Opened full screen from here: no picture until the remote moves on.
@@ -507,7 +551,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                             (i until list.size).firstOrNull { !isDividerName(list[it].name) } ?: i
                                         }
                                         val focusedCh = list.getOrNull(at)
-                                        Column(m.onFocusChanged { here = it.hasFocus }) {
+                                        Column(Modifier.fillMaxSize().onFocusChanged { here = it.hasFocus }) {
                                             LivePeekHead(
                                                 vm = vm,
                                                 ch = focusedCh,
@@ -529,7 +573,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                                     else -> liveTree.title(pickedGroup)
                                                 },
                                                 count = list.size,
-                                                onGroups = if (groupMap.size > 1 || favOfKind.isNotEmpty()) ({ groupFinderOpen = true }) else null,
+                                                onGroups = if (groupMap.size > 1 || favOfKind.isNotEmpty()) openGroups else null,
                                                 sorts = sorts,
                                                 sort = sort,
                                                 onSort = { vm.sort = it },
@@ -570,6 +614,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                                 shownId = if (compact) focusedCh?.id else null,
                                             )
                                         }
+                                        groupsPanel()
                                     }
                                     // TV, Live TV as a list: the channel the remote is on, beside it.
                                     shown == Section.LIVE && tv && wide && !(shown.name in state.settings.gridSections) -> {
@@ -649,8 +694,36 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                             // A header with the count, sort and grid/list, then the groups as chips
                             // with counts (the menu already takes the left).
                             Column(Modifier.fillMaxSize()) {
-                                if (peek) {
+                                if (peek || classicTv) {
                                     content(Modifier.weight(1f).fillMaxWidth())
+                                } else if (classicVod) {
+                                    // Classic (8.60): the categories beside the grid, like TiviMate's Films and Series.
+                                    ClassicCategories(
+                                        label = if (shown == Section.MOVIES) "Films" else "Series",
+                                        groups = groupMap, tree = liveTree, total = visibleTotal, favorites = favOfKind.size,
+                                        selected = pickedGroup, locked = locked, onSelect = selectGroup,
+                                        onOptions = { if (!vm.kidsActive) groupMenu = it },
+                                        onManage = { vm.screen = Screen.GROUPS },
+                                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                                    ) { cm ->
+                                        Column(cm) {
+                                            SectionHead(
+                                                title = when (pickedGroup) {
+                                                    null -> if (shown == Section.MOVIES) "All films" else "All series"
+                                                    FAV_FILTER -> "Favorites"
+                                                    else -> pickedGroup.removePrefix(COLLECTION_FILTER)
+                                                },
+                                                count = list.size,
+                                                unit = if (shown == Section.MOVIES) (if (list.size == 1) "film" else "films") else "series",
+                                                sorts = sorts,
+                                                sort = sort,
+                                                onSort = { vm.sort = it },
+                                                grid = null,
+                                                onGrid = { vm.setGridView(shown, it) },
+                                            )
+                                            content(Modifier.weight(1f).fillMaxWidth())
+                                        }
+                                    }
                                 } else {
                                 SectionHead(
                                     title = when {
