@@ -36,7 +36,7 @@ adb logcat -c
 # Android's one-time "Viewing full screen" note covers the player and takes Back: a person taps "Got it" once.
 adb shell settings put secure immersive_mode_confirmations confirmed
 START=$(date +%s)
-adb shell am start -W -n $PKG/.BenchSeedActivity --es server http://10.0.2.2:8080 --es user u --es pass p | tee -a "$OUT/walk.txt"
+adb shell am start -W -n $PKG/.BenchSeedActivity --es server http://10.0.2.2:8080 --es user u --es pass p --es look "${LOOK:-cinema}" | tee -a "$OUT/walk.txt"
 # The lists (2,200 items) and the guide (4 MB) come from the test server; give them time.
 sleep 35
 shot start

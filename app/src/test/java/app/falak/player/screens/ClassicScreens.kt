@@ -4,7 +4,7 @@ import app.falak.player.ui.Screen
 import app.falak.player.ui.Section
 import app.falak.player.ui.SettingsPage
 import app.falak.player.ui.classicFocusedForTest
-import app.falak.player.ui.classicGroupsForTest
+import app.falak.player.ui.ALL_FILTER
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -24,12 +24,13 @@ class TvClassicScreens : ScreenshotBase() {
             app.repo.setLastLive(vm.playlist!!.id, vm.index.live.first().id)
             vm.updateSettings { it.copy(appLook = "classic") }
             vm.section = Section.LIVE
+            // 8.61: Live TV opens on its groups; a group shows its channels with their programmes.
+            shoot("tv-classic-1-groups")
+            shoot("tv-classic-1-groups")
             classicFocusedForTest = vm.index.live.getOrNull(1)?.id
-            shoot("tv-classic-1-live")
-            shoot("tv-classic-1-live")
-            classicGroupsForTest = true
-            shoot("tv-classic-2-groups")
-            classicGroupsForTest = false
+            vm.group = ALL_FILTER
+            shoot("tv-classic-2-live")
+            shoot("tv-classic-2-live")
             vm.section = Section.MOVIES
             shoot("tv-classic-3-films")
             shoot("tv-classic-3-films")
@@ -40,7 +41,6 @@ class TvClassicScreens : ScreenshotBase() {
             shoot("tv-classic-5-look")
         } finally {
             classicFocusedForTest = null
-            classicGroupsForTest = false
         }
     }
 }
@@ -55,15 +55,13 @@ class PhoneClassicScreens : ScreenshotBase() {
             app.repo.setLastLive(vm.playlist!!.id, vm.index.live.first().id)
             vm.updateSettings { it.copy(appLook = "classic") }
             vm.section = Section.LIVE
-            shoot("phone-classic-1-live")
-            shoot("phone-classic-1-live")
-            classicGroupsForTest = true
-            shoot("phone-classic-2-groups")
-            classicGroupsForTest = false
+            shoot("phone-classic-1-groups")
+            shoot("phone-classic-1-groups")
+            vm.group = ALL_FILTER
+            shoot("phone-classic-2-live")
             vm.section = Section.MOVIES
             shoot("phone-classic-3-films")
         } finally {
-            classicGroupsForTest = false
         }
     }
 }

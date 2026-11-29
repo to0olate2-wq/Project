@@ -198,7 +198,8 @@ private fun ShellRail(vm: LibraryViewModel, state: AppState, modifier: Modifier)
         hasGuide = hasLive,
         onSelect = { s -> vm.openSection(s) },
         onGuide = { vm.screen = Screen.GUIDE },
-        onPlaylists = { vm.screen = Screen.PLAYLISTS },
+        // (8.61: Playlists and Add-ons are in Settings now.)
+        onPlaylists = null,
         onSettings = { vm.screen = Screen.SETTINGS },
         settingsOpen = screen in SETTINGS_SCREENS,
         // Recordings: live channels to record, and never in the Kids profile.
@@ -206,10 +207,7 @@ private fun ShellRail(vm: LibraryViewModel, state: AppState, modifier: Modifier)
         recordingsOpen = screen == Screen.RECORDINGS,
         recordingNow = recordingNow,
         // Add-ons: GitHub version only, never in the Kids profile.
-        onAddons = if (Addons.enabled && !vm.kidsActive) ({
-            vm.addons.returnTo = null
-            vm.screen = Screen.ADDONS
-        }) else null,
+        onAddons = null,
         addonsOpen = screen == Screen.ADDONS,
         modifier = modifier,
     )
@@ -405,15 +403,7 @@ fun MoreScreen(vm: LibraryViewModel, state: AppState) {
             item(key = "news") {
                 MoreRow(rememberVectorPainter(Icons.Outlined.Notifications), "What's new", badge = if (unread > 0) unread.toString() else null) { open(Screen.NOTICES) }
             }
-            // Stremio-style add-ons: GitHub version only.
-            if (Addons.enabled) {
-                item(key = "addons") {
-                    MoreRow(painterResource(R.drawable.ic_nav_addons), "Add-ons", count = state.settings.addons.size.takeIf { it > 0 }) {
-                        vm.addons.returnTo = null
-                        open(Screen.ADDONS)
-                    }
-                }
-            }
+            // (8.61: Add-ons and Playlists are in Settings now.)
         }
         // 8.42: the linked TV's second screen (once this phone is linked with a device).
         if (state.sync.key.isNotEmpty()) {
@@ -422,9 +412,6 @@ fun MoreScreen(vm: LibraryViewModel, state: AppState) {
             }
         }
         item(key = "gap") { Spacer(Modifier.height(14.dp)) }
-        item(key = "playlists") {
-            MoreRow(painterResource(R.drawable.ic_nav_playlists), "Playlists & devices", detail = p.name) { vm.screen = Screen.PLAYLISTS }
-        }
         item(key = "settings") { MoreRow(rememberVectorPainter(Icons.Outlined.Settings), "Settings") { open(Screen.SETTINGS) } }
     }
 }

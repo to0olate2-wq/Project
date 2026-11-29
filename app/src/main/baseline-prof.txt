@@ -1,0 +1,10 @@
+# 8.61 (the owner: "slowness in many areas"): the app's own code and the libraries it leans on are compiled
+# ahead of time when installed (ProfileInstaller, part of Compose), instead of starting out interpreted and
+# warming up while the pages are used. Compose's own libraries bring their own profiles.
+Lapp/falak/player/**;
+HSPLapp/falak/player/**;->**(**)**
+HSPLkotlinx/coroutines/**;->**(**)**
+HSPLkotlinx/serialization/**;->**(**)**
+HSPLcoil/**;->**(**)**
+HSPLokhttp3/**;->**(**)**
+HSPLandroidx/media3/**;->**(**)**

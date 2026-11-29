@@ -4327,6 +4327,31 @@ class PlayerActivity : ComponentActivity() {
      * the picture (ExoPlayer's and VLC's, which is drawn underneath) and the small loading ring,
      * under the controls, the banner and the messages, which stay usable while it is up.
      */
+    /** The small picture's last frame while this player connects (8.61, [PreviewHandoff]). */
+    private var handoffFrame: android.widget.ImageView? = null
+
+    private fun showHandoffFrame(frame: android.graphics.Bitmap?) {
+        if (frame == null) {
+            handoffFrame?.let { it.animate().cancel(); it.visibility = View.GONE; it.setImageDrawable(null) }
+            return
+        }
+        val view = handoffFrame ?: android.widget.ImageView(this).apply {
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+            setBackgroundColor(Color.BLACK)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            // Under the loading dots and the controls, over the (still black) picture.
+            (playerView.overlayFrameLayout ?: root).addView(
+                this,
+                0,
+                FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
+            )
+        }.also { handoffFrame = it }
+        view.animate().cancel()
+        view.alpha = 1f
+        view.setImageBitmap(frame)
+        view.visibility = View.VISIBLE
+    }
+
     private fun buildLoadingView() {
         val name = TextView(this).apply {
             setTextColor(Color.WHITE)
@@ -4389,6 +4414,12 @@ class PlayerActivity : ComponentActivity() {
 
     private fun showLoading(ch: Channel) {
         val page = loadingView ?: return
+        // 8.61: opened from its small picture: that picture stays on screen until this one comes (no black wait).
+        val frame = PreviewHandoff.take(ch.id)
+        showHandoffFrame(frame)
+        page.setBackgroundColor(if (frame != null) Color.TRANSPARENT else 0xFF0D0C0C.toInt())
+        loadingName.alpha = if (frame != null) 0f else 1f
+        loadingLogo.alpha = if (frame != null) 0f else 1f
         loadingName.text = ch.name
         page.contentDescription = "Loading ${ch.name}"
         if (loadingLogoFor != ch.id) {
@@ -4421,6 +4452,7 @@ class PlayerActivity : ComponentActivity() {
     /** The picture is there (or nothing more is tried): the loading page fades away. */
     private fun hideLoading() {
         val page = loadingView ?: return
+        handoffFrame?.let { f -> if (f.visibility == View.VISIBLE) f.animate().alpha(0f).setDuration(180).withEndAction { f.visibility = View.GONE; f.setImageDrawable(null) }.start() }
         handler.removeCallbacks(loadingTick)
         if (page.visibility != View.VISIBLE) return
         page.animate().alpha(0f).setDuration(220).withEndAction { page.visibility = View.GONE }.start()

@@ -668,6 +668,25 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   bar TV, TV guide (opens `Screen.GUIDE`), Films, Series, More; Live TV is the 8.59 list under the picture, its
   group button opens the same panel. **Player:** OK on a live channel (TV) opens the channel list, Right the
   controls (`appLook == "classic"`). Tests: `ClassicScreens.kt` (`classicFocusedForTest`, `classicGroupsForTest`).
+- **8.61 (the owner, from his TV: the Classic rail's names covered the groups; sections should open without OK;
+  slowness; Live TV "groups first, Left = guide"; the small picture reloads going full screen; Playlists and
+  Add-ons into Settings; tidy menus):** (1) **The rail is icons only** (the owner picked it): `SideRail` never
+  opens; on a TV the icon under the remote shows its name in a small `Popup` beside it; sections open on rest
+  after Up/Down in the rail (`openOnRest(moved = NavKeys::upDown)`, `notesUpDown`), never when the focus only
+  lands there. (2) **Classic Live TV = `ClassicGroupsPage`** (vm.group null): the groups (`GroupColumn`) and the
+  channel watched last playing beside them (TV; phones: above, not playing); OK opens a group (`ClassicLive`),
+  Left on the groups opens `Screen.GUIDE`, Left/Back on the channels come back to the groups. The 8.60 groups
+  panel is gone. (3) **Small picture → full screen** (`PreviewHandoff`, GuidePreview.kt): the playing
+  `PreviewPicture` registers itself; `MainActivity.play`/`openMini` copy its frame (PixelCopy), stop it (the
+  provider's connection is free at once) and start the player with `makeScaleUpAnimation` from its place; the
+  player shows that frame (`showHandoffFrame`, under the dots) until its own picture. Not an adopted player: the
+  stream is still opened again (custom renderers, buffer, sound chain), but nothing goes black. (4) **Playlists
+  and Add-ons are in Settings** (first rows of the hub; `vm.playlistsBack` = Back to Settings; Add-ons
+  `returnTo` SETTINGS); gone from the rail, the TV top menu and More. Settings' "Playlists & TV guide" page is now
+  "Channels & TV guide" (hints say so). (5) **Speed:** `ClassicLive` rows get remembered lambdas (only changed
+  rows redraw), programmes kept per `Same(programs)`; `app/src/main/baseline-prof.txt` = the app's code and
+  coroutines/serialization/coil/okhttp/media3 compiled ahead of time at install. `[classic]` in a commit's first
+  line runs the emulator walk in the Classic look (`LOOK`, BenchSeed `look`).
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

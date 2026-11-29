@@ -237,7 +237,7 @@ fun SideRail(
     hasGuide: Boolean,
     onSelect: (Section) -> Unit,
     onGuide: () -> Unit,
-    onPlaylists: () -> Unit,
+    onPlaylists: (() -> Unit)?,
     onSettings: () -> Unit,
     modifier: Modifier = Modifier,
     settingsOpen: Boolean = false,
@@ -252,14 +252,14 @@ fun SideRail(
 ) {
     val tv = isTv()
     val closed = railWidth()
-    // TV: the remote is on the rail.
-    var here by remember { mutableStateOf(false) }
-    val open = tv && (here || railOpenForTest)
-    val width by animateDpAsState(if (open) RAIL_OPEN else closed, tween(160), label = "railWidth")
-    Row(modifier.width(width).clipToBounds().background(Ink2).onFocusChanged { here = it.hasFocus }) {
+    // 8.61 (the owner picked "icons only"): the rail no longer opens over the page with the names; on a TV the
+    // name of the icon under the remote shows as a small label beside it, and a section opens when the remote
+    // rests on it after Up / Down (never when the focus only lands on the rail).
+    val open = false
+    Row(modifier.width(closed).background(Ink2).notesUpDown()) {
         // Short screens (a phone on its side): the icons shrink so every one stays in view.
         BoxWithConstraints(Modifier.weight(1f).fillMaxHeight()) {
-            val slots = sections.size + (if (hasGuide) 1 else 0) + (if (onRecordings != null) 1 else 0) + (if (onAddons != null) 1 else 0) + 2
+            val slots = sections.size + (if (hasGuide) 1 else 0) + (if (onRecordings != null) 1 else 0) + (if (onAddons != null) 1 else 0) + (if (onPlaylists != null) 2 else 1)
             val fixed = (if (tv) 20 + 32 + 14 + 16 else 14 + 28 + 10 + 10) + 9
             // A phone on its side: closer together and a little smaller, so all of them fit.
             val gap = if (maxHeight < 480.dp) 4.dp else 6.dp
@@ -276,7 +276,7 @@ fun SideRail(
                     Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(gap, Alignment.CenterVertically),
                 ) {
-                    sections.forEach { s -> RailIcon(navIcon(s), navLabel(s), s == selected, box, closed, open) { onSelect(s) } }
+                    sections.forEach { s -> RailIcon(navIcon(s), navLabel(s), s == selected, box, closed, open, opensOnRest = tv) { onSelect(s) } }
                     if (hasGuide) RailIcon(rememberVectorPainter(Icons.Outlined.DateRange), "TV guide", false, box, closed, open, onClick = onGuide)
                     if (onRecordings != null) {
                         RailIcon(painterResource(R.drawable.ic_pl_record), "Recordings", recordingsOpen, box, closed, open, dot = recordingNow, onClick = onRecordings)
@@ -286,7 +286,7 @@ fun SideRail(
                 Column(verticalArrangement = Arrangement.spacedBy(gap)) {
                     // A short rule sets the playlist and Settings apart from the sections.
                     Box(Modifier.padding(start = (closed - 24.dp) / 2, top = 4.dp, bottom = 4.dp).width(24.dp).height(1.dp).background(Hairline))
-                    RailIcon(painterResource(R.drawable.ic_nav_playlists), "Playlists", false, box, closed, open, onClick = onPlaylists)
+                    if (onPlaylists != null) RailIcon(painterResource(R.drawable.ic_nav_playlists), "Playlists", false, box, closed, open, onClick = onPlaylists)
                     RailIcon(rememberVectorPainter(Icons.Outlined.Settings), "Settings", settingsOpen, box, closed, open, onClick = onSettings)
                 }
                 Spacer(Modifier.height(if (tv) 16.dp else 10.dp))
@@ -316,9 +316,12 @@ private fun RailIcon(
     closedWidth: Dp,
     open: Boolean,
     dot: Boolean = false,
+    /** A section (TV): opens when the remote rests on it after Up / Down. */
+    opensOnRest: Boolean = false,
     onClick: () -> Unit,
 ) {
     var focused by remember { mutableStateOf(false) }
+    val tv = isTv()
     val shape = RoundedCornerShape(box * 0.3f)
     val bg by animateColorAsState(
         when {
@@ -356,6 +359,7 @@ private fun RailIcon(
                 .width(if (open) RAIL_OPEN - side * 2 else box)
                 .height(box)
                 .onFocusChanged { focused = it.isFocused }
+                .openOnRest(opensOnRest && !selected, moved = NavKeys::upDown, onOpen = onClick)
                 .clip(shape)
                 .background(bg)
                 // TalkBack says which page is open.
@@ -373,6 +377,24 @@ private fun RailIcon(
                             .size(7.dp)
                             .clip(androidx.compose.foundation.shape.CircleShape)
                             .background(Signal),
+                    )
+                }
+            }
+            // TV (8.61): the name of the icon under the remote, a small label beside the rail over the page.
+            if (tv && (focused || (railOpenForTest && selected))) {
+                androidx.compose.ui.window.Popup(
+                    alignment = Alignment.CenterStart,
+                    offset = androidx.compose.ui.unit.IntOffset(with(androidx.compose.ui.platform.LocalDensity.current) { (box + side + 6.dp).roundToPx() }, 0),
+                    properties = androidx.compose.ui.window.PopupProperties(focusable = false, clippingEnabled = false),
+                ) {
+                    Text(
+                        label,
+                        fontFamily = Sans,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Ink,
+                        maxLines = 1,
+                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Paper).padding(horizontal = 10.dp, vertical = 5.dp),
                     )
                 }
             }

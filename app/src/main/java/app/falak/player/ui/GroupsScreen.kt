@@ -80,7 +80,7 @@ fun GroupsScreen(vm: LibraryViewModel, state: AppState) {
             PageHeader("What do you want to see?", onBack = back, subtitle = p.name, search = false)
             Text(
                 "Untick what you never watch, or hide all of Live TV, Films or Series. You can change it any time in " +
-                    "Settings → Playlists & TV guide → Show & hide groups.",
+                    "Settings → Channels & TV guide → Show & hide groups.",
                 fontFamily = Sans,
                 fontSize = 14.sp,
                 lineHeight = 20.sp,
