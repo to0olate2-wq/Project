@@ -743,6 +743,35 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             ) { connectionCheck = true }
         }
         item {
+            Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
+                Text("Blocked server names", style = MaterialTheme.typography.bodyLarge, color = Paper)
+                Text(
+                    when (s.secureDns) {
+                        app.falak.player.data.SecureDns.ALWAYS ->
+                            "Every server name is looked up privately (Cloudflare, then Google), never by your internet " +
+                                "provider. For providers that send you to a block page instead of your server."
+                        app.falak.player.data.SecureDns.OFF ->
+                            "Server names are looked up by your internet provider only."
+                        else ->
+                            "If your internet provider blocks your playlist's server name, the app looks it up privately " +
+                                "(Cloudflare, then Google) and connects anyway. No VPN needed."
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Muted,
+                )
+                Spacer(Modifier.height(8.dp))
+                ChipFlow {
+                    listOf(
+                        app.falak.player.data.SecureDns.AUTO to "Automatic",
+                        app.falak.player.data.SecureDns.ALWAYS to "Always private",
+                        app.falak.player.data.SecureDns.OFF to "Off",
+                    ).forEach { (key, name) ->
+                        TagChip(name, s.secureDns == key) { vm.updateSettings { it.copy(secureDns = key) } }
+                    }
+                }
+            }
+        }
+        item {
             SwitchRow("Larger buffer", "Fewer pauses on slow connections; channels start a little slower", s.bigBuffer) {
                 vm.updateSettings { it.copy(bigBuffer = !it.bigBuffer) }
             }

@@ -672,7 +672,6 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun UpdateDialogs(vm: LibraryViewModel) {
     vm.update?.let { info ->
-        val progress = vm.updateProgress
         AlertDialog(
             onDismissRequest = { vm.dismissUpdate() },
             title = { Text("Update available") },
@@ -683,18 +682,18 @@ private fun UpdateDialogs(vm: LibraryViewModel) {
                         Spacer(Modifier.height(8.dp))
                         Text(info.notes, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    if (progress != null) {
-                        Spacer(Modifier.height(12.dp))
-                        LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
-                        Text("Downloading… ${(progress * 100).toInt()}%", style = MaterialTheme.typography.bodySmall)
-                    }
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        "It downloads in your browser; open the file when it's done and tap Install.",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                 }
             },
             confirmButton = {
-                TextButton(enabled = progress == null, onClick = { vm.installUpdate() }) { Text("Update now") }
+                TextButton(onClick = { vm.installUpdate() }) { Text("Download") }
             },
             dismissButton = {
-                TextButton(enabled = progress == null, onClick = { vm.dismissUpdate() }) { Text("Later") }
+                TextButton(onClick = { vm.dismissUpdate() }) { Text("Later") }
             },
         )
     }
