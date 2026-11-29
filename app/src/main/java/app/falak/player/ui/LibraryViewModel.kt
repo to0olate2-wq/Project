@@ -1095,6 +1095,77 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         app.falak.player.data.hideAddresses(e.message ?: "Something went wrong", url)
     }
 
+    /**
+     * Everything of a playlist changed after adding it (8.59, the owner): name, kind, address (a provider's new
+     * "DNS"), login, MAC, guide link, User-Agent, another file. The id stays, so favorites, history, hidden groups
+     * and progress stay. A new login is checked first, as when adding. A new source downloads it again.
+     */
+    suspend fun editPlaylist(
+        old: Playlist, type: SourceType, name: String, url: String, user: String, pass: String,
+        epgUrl: String, userAgent: String, file: Uri?, portal: Boolean, mac: String,
+    ): String? = try {
+        val ua = userAgent.trim()
+        val base = old.copy(name = name.trim().ifBlank { old.name }, epgUrl = epgUrl.trim())
+        val p = if (portal) {
+            require(url.isNotBlank()) { "Enter the portal's address" }
+            require(mac.isNotBlank()) { "Enter the MAC address your provider activated" }
+            val m = app.falak.player.data.Portal.normalizeMac(mac)
+                ?: throw IllegalArgumentException("That MAC address isn't right: it has 12 letters and digits, like 00:1A:79:12:34:56")
+            base.copy(
+                type = SourceType.M3U_URL, url = url.trim(), username = "", password = "",
+                userAgent = ua.ifBlank { app.falak.player.data.Portal.MAG_UA }, mac = m,
+            )
+        } else when (type) {
+            SourceType.M3U_URL -> {
+                require(url.isNotBlank()) { "Enter the playlist link" }
+                base.copy(type = type, url = url.trim(), username = "", password = "", userAgent = ua, mac = "")
+            }
+            SourceType.M3U_FILE -> {
+                val path = if (file != null) {
+                    repo.importFile(file, old.id)
+                } else {
+                    old.url.takeIf { old.type == SourceType.M3U_FILE && !old.isCombined && it.isNotBlank() }
+                        ?: throw IllegalArgumentException("Choose a playlist file")
+                }
+                base.copy(type = type, url = path, username = "", password = "", userAgent = ua, mac = "")
+            }
+            SourceType.XTREAM -> {
+                require(url.isNotBlank() && user.isNotBlank() && pass.isNotBlank()) { "Fill in server, username and password" }
+                base.copy(
+                    type = type, url = XtreamApi.normalize(url), username = user.trim(), password = pass.trim(),
+                    userAgent = ua, mac = "",
+                )
+            }
+        }
+        val login = p.type != old.type || p.url != old.url || p.username != old.username ||
+            p.password != old.password || p.mac != old.mac
+        val source = login || p.userAgent != old.userAgent || file != null
+        val guide = p.epgUrl != old.epgUrl
+        if (login) {
+            if (p.isPortal) {
+                repo.portalLogin(p.url, p.mac, p.userAgent)
+            } else if (p.type == SourceType.XTREAM) {
+                repo.xtreamLogin(p.url, p.username, p.password, p.userAgent)
+            }
+        }
+        if (p != old) {
+            repo.updatePlaylist(p)
+            val current = playlist?.id == p.id
+            if (source || guide) repo.forgetCopy(p.id, guide = guide || login)
+            if (current && source) {
+                open(p, refresh = true)
+            } else if (current) {
+                playlist = p
+                if (guide) loadGuide(force = true, delayMs = 500)
+            }
+        }
+        null
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        app.falak.player.data.hideAddresses(e.message ?: "Something went wrong", url)
+    }
+
     // ---- TV guide ----
     private var providerEpg = ""
     /** Xtream server time zone, used for replay URLs. */

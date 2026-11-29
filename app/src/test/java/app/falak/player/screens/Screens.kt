@@ -70,6 +70,7 @@ import app.falak.player.data.SkipSegments
 import app.falak.player.ui.PlayerActivity
 import app.falak.player.ui.Screen
 import app.falak.player.ui.addPortalForTest
+import app.falak.player.ui.editPlaylistForTest
 import app.falak.player.ui.Section
 import app.falak.player.ui.stillForTest
 import app.falak.player.ui.SettingsPage
@@ -1349,6 +1350,22 @@ class PhoneThreeScreens : ScreenshotBase() {
 class PhoneFourScreens : ScreenshotBase() {
     @Test @Config(qualifiers = PHONE)
     fun phoneFourScreens() = player(tv = false, live = true, screens = 4, heardAt = 1) { shoot -> shoot("phone-25c-four-screens") }
+}
+
+// 8.59: a playlist's Edit window (everything can be changed, not only the name).
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class PhoneEditPlaylistScreens : ScreenshotBase() {
+    @Test @Config(qualifiers = PHONE)
+    fun phoneEditPlaylist() = mainScreens("phone") { vm, shoot ->
+        try {
+            vm.screen = Screen.PLAYLISTS
+            editPlaylistForTest = true
+            shoot("phone-97b-edit-playlist")
+        } finally {
+            editPlaylistForTest = false
+        }
+    }
 }
 
 // 8.33: the Add window on its MAC portal choice.

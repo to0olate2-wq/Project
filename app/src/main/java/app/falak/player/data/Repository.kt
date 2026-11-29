@@ -364,6 +364,24 @@ class Repository(private val context: Context) {
         ServiceLogStore.clear(context.filesDir, id)
     }
 
+    /**
+     * A playlist whose source changed (8.58: edited address, login, type, MAC…): its downloaded copy, the copies
+     * worked out from it and a portal's session go, so the next open downloads it again. Favorites, history and
+     * hidden groups stay (they're kept by item id). [guide]: its saved TV guide goes too.
+     */
+    fun forgetCopy(id: String, guide: Boolean) {
+        if (openLibrary?.playlistId == id) openLibrary = null
+        File(cacheDir, "$id.json").delete()
+        File(cacheDir, "$id.bin").delete()
+        File(cacheDir, "$id.copies").delete()
+        portalExtrasFile(id).delete()
+        portals.remove(id)
+        if (guide) {
+            File(cacheDir, "$id.guide.json").delete()
+            File(cacheDir, "$id.guide.bin").delete()
+        }
+    }
+
     fun setLast(id: String) {
         if (_state.value.lastPlaylistId != id) update { it.copy(lastPlaylistId = id) }
     }
