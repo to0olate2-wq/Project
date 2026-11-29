@@ -191,7 +191,7 @@ private fun MenuTool(
             .size(40.dp)
             .guideAnchor(label)
             .then(if (requester != null) Modifier.focusRequester(requester) else Modifier)
-            .openOnRest(openOnFocus && enabled && mark, onClick)
+            .openOnRest(openOnFocus && enabled && mark, onOpen = onClick)
             .onFocusChanged { focused = it.isFocused }
             .drawBehind {
                 if (lit > 0.01f) {
