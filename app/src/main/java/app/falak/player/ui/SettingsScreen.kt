@@ -116,6 +116,10 @@ enum class SettingsPage(val title: String) {
     FAMILY("Profiles & parental control"),
     DEVICES("Devices & backup"),
     ABOUT("Help and about"),
+    // 8.63 (the owner: the new rows "not following the other settings pattern"): pages of their own, shown as
+    // the remote rests on them like the others.
+    MY_PLAYLISTS("Playlists"),
+    ADDONS("Add-ons"),
     SUBTITLE_STYLE("Subtitle style"),
     REMINDERS("Reminders & alerts"),
     ;
@@ -391,11 +395,9 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                         1 -> names[0] + " · Add, edit or remove"
                         else -> "${names.size} playlists · ${p?.name ?: names[0]} open"
                     },
-                    hubAt("playlistsPage"),
-                ) {
-                    vm.playlistsBack = Screen.SETTINGS
-                    vm.screen = Screen.PLAYLISTS
-                }
+                    hubAt(SettingsPage.MY_PLAYLISTS.name),
+                    selected = twoPane && page == SettingsPage.MY_PLAYLISTS,
+                ) { openPage(SettingsPage.MY_PLAYLISTS) }
             }
             if (Addons.enabled && !vm.kidsActive) {
                 item {
@@ -407,11 +409,9 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                             1 -> "1 add-on · Browse"
                             else -> "${s.addons.size} add-ons · Browse"
                         },
-                        hubAt("addonsPage"),
-                    ) {
-                        vm.addons.returnTo = Screen.SETTINGS
-                        vm.screen = Screen.ADDONS
-                    }
+                        hubAt(SettingsPage.ADDONS.name),
+                        selected = twoPane && page == SettingsPage.ADDONS,
+                    ) { openPage(SettingsPage.ADDONS) }
                 }
             }
             item { HubGap() }
@@ -1642,6 +1642,68 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         }
         }
 
+        SettingsPage.MY_PLAYLISTS -> {
+        state.playlists.forEachIndexed { i, pl ->
+            item(key = "pl:${pl.id}") {
+                val kind = when {
+                    pl.isCombined -> "Combined playlist"
+                    pl.isPortal -> "MAC portal"
+                    pl.type == app.falak.player.data.SourceType.XTREAM -> "Xtream login"
+                    pl.type == app.falak.player.data.SourceType.M3U_FILE -> "M3U file"
+                    else -> "M3U link"
+                }
+                ClickRow(
+                    pl.name,
+                    if (pl.id == p?.id) "$kind · Open now" else "$kind · Open it",
+                    if (i == 0) focusAt("first") else Modifier,
+                ) { vm.open(pl) }
+            }
+        }
+        item {
+            ClickRow(
+                "Add, edit or remove playlists",
+                "A new playlist, a provider's new server address, the login, the TV guide link…",
+                if (state.playlists.isEmpty()) focusAt("first") else Modifier,
+                arrow = true,
+            ) {
+                vm.playlistsBack = Screen.SETTINGS
+                vm.screen = Screen.PLAYLISTS
+            }
+        }
+        }
+        SettingsPage.ADDONS -> {
+        item {
+            LaunchedEffect(s.addons) { vm.addons.readNames(s.addons) }
+            ClickRow(
+                "Browse your add-ons",
+                when (s.addons.size) {
+                    0 -> "None added yet"
+                    1 -> "Films and series from 1 add-on"
+                    else -> "Films and series from ${s.addons.size} add-ons"
+                },
+                focusAt("first"),
+                arrow = true,
+            ) {
+                vm.addons.returnTo = Screen.SETTINGS
+                vm.screen = Screen.ADDONS
+            }
+        }
+        s.addons.forEach { link ->
+            item(key = "addon:$link") {
+                val known = vm.addons.known[link]
+                Column(Modifier.padding(horizontal = 4.dp, vertical = 6.dp)) {
+                    Text(known?.name ?: link.substringAfter("://").substringBefore("/"), color = Paper, fontSize = 15.sp, maxLines = 1)
+                    known?.description?.takeIf { it.isNotBlank() }?.let { Text(it, color = Muted, fontSize = 12.sp, maxLines = 2) }
+                }
+            }
+        }
+        item {
+            ClickRow("Add or remove add-ons", "On the Playlists page, with your playlists", arrow = true) {
+                vm.playlistsBack = Screen.SETTINGS
+                vm.screen = Screen.PLAYLISTS
+            }
+        }
+        }
         SettingsPage.ABOUT -> {
         // The guide to the main buttons, and what changed in this version (8.27): shown over the lists.
         item {

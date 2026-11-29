@@ -335,6 +335,9 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
 
     var group by mutableStateOf<String?>(null)
 
+    /** (8.64, Classic's Live TV) the group opened last: back on the groups page it is on top, the remote on it. */
+    var classicLiveGroup: String? = null
+
     /** Live TV's front page: the folder whose groups its rows show (null: every group). */
     var liveFolder by mutableStateOf<String?>(null)
     var query by mutableStateOf("")

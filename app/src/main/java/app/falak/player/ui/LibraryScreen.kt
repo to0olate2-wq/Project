@@ -449,6 +449,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                     } else if (classic && noQuery && group == null && shown == Section.LIVE) {
                         ClassicGroupsPage(
                             vm = vm,
+                            back = vm.classicLiveGroup?.takeIf { it == FAV_FILTER || it in groupMap },
                             title = p.name,
                             groups = groupMap, tree = liveTree, total = visibleTotal, favorites = favLive.size,
                             locked = locked, onSelect = selectGroup,

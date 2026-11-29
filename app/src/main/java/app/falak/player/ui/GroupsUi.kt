@@ -192,8 +192,11 @@ private fun LazyListScope.groupTree(
     onSelect: (String?) -> Unit,
     onOptions: (String) -> Unit,
     onRest: ((String?) -> Unit)? = null,
+    picked: androidx.compose.ui.focus.FocusRequester? = null,
 ) {
-    fun rest(g: String?): Modifier = if (onRest == null) Modifier else Modifier.onFocusChanged { if (it.isFocused) onRest(g) }
+    fun rest(g: String?): Modifier =
+        (if (onRest == null) Modifier else Modifier.onFocusChanged { if (it.isFocused) onRest(g) })
+            .then(if (picked != null && g == selected) Modifier.focusRequester(picked) else Modifier)
     for (e in tree.entries) when (e) {
         is GroupFolders.Leaf -> item(key = "g:${e.group}") {
             GroupLine(e.label, groups[e.group]?.size ?: 0, selected == e.group, e.group in locked, { onOptions(e.group) }, modifier = rest(e.group)) { onSelect(e.group) }
@@ -242,18 +245,45 @@ internal fun GroupColumn(
     onRest: ((String?) -> Unit)? = null,
 ) {
     val first = remember { androidx.compose.ui.focus.FocusRequester() }
-    if (takeFocus) {
-        LaunchedEffect(Unit) {
-            // (The page and its list come in over a few frames: tried a few times.)
-            repeat(12) {
-                kotlinx.coroutines.delay(60)
-                if (runCatching { first.requestFocus() }.isSuccess) return@LaunchedEffect
+    val picked = remember { androidx.compose.ui.focus.FocusRequester() }
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    var open by remember(tree) { mutableStateOf(setOfNotNull(tree.folderOf(selected)?.name)) }
+    LaunchedEffect(selected, tree) { tree.folderOf(selected)?.let { if (it.name !in open) open = open + it.name } }
+    // The lines in the order they're drawn, so the selected group can be scrolled to.
+    fun keys(): List<String> = buildList {
+        if (onFind != null) add("__find")
+        add("__all")
+        if (favorites > 0) add("__fav")
+        for (e in tree.entries) when (e) {
+            is GroupFolders.Leaf -> add("g:${e.group}")
+            is GroupFolders.Folder -> {
+                add("f:${e.name}")
+                if (e.name in open) e.groups.forEach { add("g:${it.group}") }
             }
         }
     }
-    var open by remember(tree) { mutableStateOf(setOfNotNull(tree.folderOf(selected)?.name)) }
-    LaunchedEffect(selected, tree) { tree.folderOf(selected)?.let { if (it.name !in open) open = open + it.name } }
-    LazyColumn(modifier, contentPadding = PaddingValues(top = 2.dp, bottom = 32.dp)) {
+    if (takeFocus) {
+        LaunchedEffect(Unit) {
+            // 8.63 (the owner: the group of what's playing "should be on top" when coming back): that group's line
+            // at the top of the list, the remote on it; otherwise the first line.
+            val at = selected?.let { g -> keys().indexOf(if (g == FAV_FILTER) "__fav" else "g:$g") } ?: -1
+            if (at > 0) runCatching { listState.scrollToItem(at) }
+            // 8.64: opened by the remote resting in the side menu: the remote stays there (Right comes in, below);
+            // the emulator showed it pulled out of the menu while going down it. Right then comes into the list.
+            if (NavKeys.upDown()) return@LaunchedEffect
+            // (The page and its list come in over a few frames: tried a few times.)
+            repeat(12) { i ->
+                kotlinx.coroutines.delay(60)
+                // (That line not focusable after half the tries: the first line, at the top again.)
+                val usePicked = at > 0 && i < 6
+                if (at > 0 && i == 6) runCatching { listState.scrollToItem(0) }
+                if (runCatching { (if (usePicked) picked else first).requestFocus() }.isSuccess) return@LaunchedEffect
+            }
+        }
+    }
+    LazyColumn(
+        modifier,
+        state = listState, contentPadding = PaddingValues(top = 2.dp, bottom = 32.dp)) {
         if (onFind != null) item(key = "__find") { FindLine(onFind) }
         item(key = "__all") {
             GroupLine(
@@ -265,11 +295,12 @@ internal fun GroupColumn(
             item(key = "__fav") {
                 GroupLine(
                     "★ Favorites", favorites, selected == FAV_FILTER, false, {},
-                    modifier = if (onRest != null) Modifier.onFocusChanged { if (it.isFocused) onRest(FAV_FILTER) } else Modifier,
+                    modifier = (if (onRest != null) Modifier.onFocusChanged { if (it.isFocused) onRest(FAV_FILTER) } else Modifier)
+                        .then(if (selected == FAV_FILTER) Modifier.focusRequester(picked) else Modifier),
                 ) { onSelect(FAV_FILTER) }
             }
         }
-        groupTree(tree, groups, selected, locked, open, { open = if (it in open) open - it else open + it }, onSelect, onOptions, onRest)
+        groupTree(tree, groups, selected, locked, open, { open = if (it in open) open - it else open + it }, onSelect, onOptions, onRest, picked)
         item(key = "__manage") {
             Text(
                 "Edit groups",

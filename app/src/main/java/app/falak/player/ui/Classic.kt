@@ -86,6 +86,8 @@ private const val HALF_HOUR = 30 * 60_000L
 @Composable
 internal fun ClassicGroupsPage(
     vm: LibraryViewModel,
+    /** (8.64) the group opened last, back from it: on top with the remote on it. */
+    back: String? = null,
     title: String,
     groups: Map<String, List<Channel>>,
     tree: GroupFolders.Tree,
@@ -154,7 +156,12 @@ internal fun ClassicGroupsPage(
             GroupColumn(
                 groups, tree, total, favorites,
                 // The group of the channel watched last is marked.
-                last?.group ?: "\u0000", locked, onSelect, onOptions, onManage,
+                back ?: last?.group ?: "\u0000", locked,
+                { g ->
+                    vm.classicLiveGroup = g
+                    onSelect(g)
+                },
+                onOptions, onManage,
                 onFind = null,
                 // TV: the remote starts on the groups (8.61; the TV emulator showed it in the search box, keyboard up).
                 takeFocus = tv,
@@ -268,6 +275,9 @@ internal fun ClassicLive(
         (i until list.size).firstOrNull { !isDividerName(list[it].name) } ?: i
     }
     val ch = list.getOrNull(at)
+    val startId = remember(list) { list.firstOrNull { !isDividerName(it.name) }?.id }
+    // (Only until the remote is on a row once: afterwards nothing pulls it back to the first channel.)
+    var started by remember(list) { mutableStateOf(false) }
     // The two hours shown: from the half hour that has begun.
     val windowStart = remember(now / HALF_HOUR) { now / HALF_HOUR * HALF_HOUR }
     val timeFormat = rememberTimeFormat()
@@ -316,7 +326,12 @@ internal fun ClassicLive(
                 contentPadding = PaddingValues(bottom = 24.dp),
             ) {
                 itemsIndexed(list, key = { _, c -> c.id }) { i, c ->
-                    val onFocus = remember(c.id) { { focusedId = c.id } }
+                    val onFocus = remember(c.id) {
+                        {
+                            focusedId = c.id
+                            started = true
+                        }
+                    }
                     val onClick = remember(c) {
                         {
                             opened = true
@@ -333,7 +348,9 @@ internal fun ClassicLive(
                         windowStart = windowStart,
                         gridWidth = gridWidth,
                         shown = c.id == ch?.id,
-                        focusMe = c.id == focusId,
+                        // 8.63 (the owner: opening a group left the remote on the menu): the first channel
+                        // (or the one coming back from the player) takes it.
+                        focusMe = c.id == focusId || (!started && focusId == null && c.id == startId),
                         onFocus = onFocus,
                         onClick = onClick,
                         onLongClick = onLong,
@@ -507,7 +524,8 @@ private fun ClassicGuideRow(
     LaunchedEffect(focusMe) {
         if (focusMe) {
             delay(120)
-            runCatching { focus.requestFocus() }
+            // (8.64: not while the remote is going along the side menu.)
+            if (!NavKeys.upDown()) runCatching { focus.requestFocus() }
         }
     }
     val lit = focused || (classicFocusedForTest != null && ch.id == classicFocusedForTest)
