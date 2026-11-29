@@ -559,7 +559,8 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                                 epg = epg,
                                                 now = now,
                                                 // A phone has no remote resting on a row: what was tapped plays.
-                                                active = (if (compact) focusedId != null else here) && !opened,
+                                                // 8.63: a phone on Wi-Fi plays it without a tap (mobile data: after one).
+                                                active = (if (compact) focusedId != null || !onMobileData(LocalContext.current) else here) && !opened,
                                                 livePreview = state.settings.livePreview,
                                                 onOpen = { focusedCh?.let { ch -> opened = true; openItem(ch) } },
                                                 modifier = if (compact) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().height(170.dp),

@@ -41,7 +41,7 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
 - `app/src/test/` Robolectric unit tests; `screens/Screens.kt` draws phone and TV screens.
   Subtitle fixtures in `app/src/test/resources/subs/`.
 - `stats/` Cloudflare worker for the user count (deployed by CI from `main` with repository secrets).
-- Flavors: `github` (sideload, the released APK; updates open in the browser, 8.58) and `play` (Google Play).
+- Flavors: `github` (sideload, the released APK; one-tap updates, back in 8.63) and `play` (Google Play).
 
 ## How things work (short)
 - **Sync:** per-playlist parts with time stamps (pl, fav, lists, hidden, guide, recents, locked, kidsg,
@@ -634,8 +634,8 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   (1) **No self-install:** 8.57's manifest and key equal 8.56's; another sideloaded app's maintainer showed with
   throwaway builds that `REQUEST_INSTALL_PACKAGES` alone gets the `generic_malware` verdict (Nov 2026). It, the
   `.updates` FileProvider and the in-app download are gone: `Updater.open` opens the release's APK link in the
-  browser ("Download"; 8.62: downloaded in the app instead), no browser → `Updater.page` to type in Downloader. **Never add
-  REQUEST_INSTALL_PACKAGES or any installer again** (the owner chose that over one-tap, 8.62). If Play Protect still blocks: Google's appeal form and Android developer verification
+  browser ("Download"; 8.62: downloaded in the app instead), no browser → `Updater.page` to type in Downloader. 8.63: the owner asked twice for the
+  old one-tap back: REQUEST_INSTALL_PACKAGES and the installer are back (see 8.63). If Play Protect still blocks: Google's appeal form and Android developer verification
   (the owner's ID; mandatory in Brazil/Indonesia/Singapore/Thailand since 30 Sep 2026, everywhere in 2027).
   (2) **Blocked server names**, `data/SecureDns.kt` = `Repository.http`'s `Dns` (so lists, guides, ExoPlayer):
   `Settings.secureDns` (this device's) "auto" = system first, DNS over HTTPS (1.1.1.1 then 8.8.8.8 by IP,
@@ -696,6 +696,19 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   `vm.updateReady` → "Install" = `Updater.openDownloads` (ACTION_VIEW_DOWNLOADS, else the Files app's Downloads
   root; else told to use a file manager); the DownloadManager can't start → the 8.58 browser way. Still no
   REQUEST_INSTALL_PACKAGES. Classic: Left on the groups page no longer opens the guide (it reaches the rail).
+- **8.63 (the owner: "In classic theme no home button!"; preview channels and groups "without pressing each time";
+  "I need old update option, I don't like this file downloader… do it in a way not make the app blocked"):**
+  (1) Classic has Home again (`rememberSections`; rail, phone bar). (2) Previews: `GroupColumn(onRest)` (focus on a
+  group line, also All/Favorites) → `ClassicGroupsPage` shows that group's channel (the one watched last if it is in
+  it, else its first; locked: none) and plays it after the rest; phones play the picture without a tap on Wi-Fi
+  (`onMobileData`: on mobile data a tap first), in the Classic groups page and the phone channel lists.
+  (3) **One-tap updates back** (the 8.57 code: `Updater.download` OkHttp → cacheDir/updates, `canInstall` /
+  `openInstallPermission`, `install` via the `.updates` FileProvider; REQUEST_INSTALL_PACKAGES in the github
+  manifest). Told plainly: no way to install without that permission, so a version may again get Play Protect's
+  warning ("Install anyway" works); the lasting cure is Google's developer verification of the signing key (his ID).
+  The 8.62 DownloadManager way is gone. (4) **TV search box = a button until OK** (`SidebarTopBar` `typing`, the
+  field `canFocus` only then; searches asked for set it): the emulator showed Classic's Home opening with the
+  remote in the box and the keyboard up.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

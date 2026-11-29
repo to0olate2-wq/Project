@@ -207,8 +207,8 @@ state permission, which the video engine uses to adapt playback to your connecti
 GitHub version, to ask before torrents use mobile data). For recordings it uses exact alarms, a
 foreground service (data sync) and the wake lock so a recording starts on time and carries on with
 the screen off, and the start-up permission to plan them again after a restart. *Open when the TV
-starts* uses the permission to show over other apps (only if you turn it on). The app doesn't
-install anything itself: a new version is downloaded by your browser and you install it. On Android 13
+starts* uses the permission to show over other apps (only if you turn it on). The GitHub version
+asks to install the updates it downloads. On Android 13
 and later it may ask to show notifications: they only tell you, on your device, when a playlist
 refresh finds new channels, films or series, that a programme you asked to be reminded of is
 about to start, (phones and tablets) that your subscription ends in a week or tomorrow, or,

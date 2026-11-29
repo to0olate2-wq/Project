@@ -207,9 +207,15 @@ object AppChanges {
         ),
         Change(
             "8.62",
-            "Updates download in the app",
-            "When a new version is out, Download fetches it here with a progress bar; then Install opens your " +
-                "downloads with it on top, one tap installs it. Playlists and Add-ons are near the end of Settings.",
+            "Playlists and add-ons in Settings",
+            "Settings → Playlists and Settings → Add-ons sit with Profiles and Devices & backup, above Help and about.",
+            keys = listOf("Settings"),
+        ),
+        Change(
+            "8.63",
+            "One-tap updates are back",
+            "When a new version is out, Update downloads it here and opens Android's installer. In the Classic look " +
+                "Home is back in the menu, and the picture shows the group or channel you're on without pressing.",
             keys = listOf("Settings"),
         ),
     )

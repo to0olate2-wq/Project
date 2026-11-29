@@ -106,13 +106,13 @@ fun rememberSections(vm: LibraryViewModel, state: AppState): List<Section> {
     val hasFav = p != null && (state.favorites[state.mine(p.id)].orEmpty().isNotEmpty() || state.favLists[state.mine(p.id)].orEmpty().isNotEmpty())
     val hasRecent = p != null && state.recents[state.mine(p.id)].orEmpty().isNotEmpty()
     val hidden = p?.let { state.settings.hiddenGroups[it.id] }
-    // The Classic look (8.60) has no Home: it opens on Live TV, like TiviMate.
+    // The Classic look (8.60 had no Home; 8.63, the owner: "In classic theme no home button!": it has one again).
     val classic = isClassic()
     val shown = remember(index, hasFav, hasRecent, hidden, classic) {
         val off = hidden.orEmpty().toHashSet()
         Section.entries.filter { s ->
             when (s) {
-                Section.HOME -> index.all.isNotEmpty() && !classic
+                Section.HOME -> index.all.isNotEmpty()
                 Section.FAVORITES -> hasFav
                 Section.RECENT -> hasRecent
                 // 8.57 (the owner: "hide live channels / films / series"): every group of a kind hidden = no

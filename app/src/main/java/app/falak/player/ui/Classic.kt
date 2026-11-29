@@ -104,11 +104,23 @@ internal fun ClassicGroupsPage(
     modifier: Modifier,
 ) {
     val tv = isTv()
-    // Nothing watched yet (a new install): the first channel, so the space beside the groups isn't empty.
-    val shownCh = remember(last, groups, locked) {
-        last ?: groups.entries.asSequence().filter { it.key !in locked }.flatMap { it.value.asSequence() }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    // 8.63 (the owner: preview "without pressing each time"): on a TV the picture follows the group the remote
+    // rests on (its first channel; the one watched last when it is in that group); before that, the channel
+    // watched last. Locked groups show nothing of theirs.
+    var restingOn by remember { mutableStateOf<String?>("\u0001") }
+    val shownCh = remember(last, groups, locked, restingOn) {
+        fun firstOf(list: List<Channel>?) = list?.firstOrNull { !isDividerName(it.name) }
+        val group = restingOn
+        when {
+            group == "\u0001" || group == null || group == FAV_FILTER -> null
+            group in locked -> null
+            else -> groups[group]?.let { l -> l.firstOrNull { it.id == last?.id } ?: firstOf(l) }
+        } ?: last ?: groups.entries.asSequence().filter { it.key !in locked }.flatMap { it.value.asSequence() }
             .firstOrNull { !isDividerName(it.name) }
     }
+    // A phone plays it too, but only on Wi-Fi (not on mobile data).
+    val playHere = tv || remember { !onMobileData(context) }
     val number = remember(shownCh, groups) { shownCh?.let { c -> (groups[c.group]?.indexOfFirst { it.id == c.id } ?: -1) + 1 } ?: 0 }
     val head: @Composable (Modifier) -> Unit = { m ->
         if (shownCh != null) {
@@ -118,8 +130,7 @@ internal fun ClassicGroupsPage(
                 number = number.coerceAtLeast(1),
                 epg = epg,
                 now = now,
-                // A TV plays the channel watched last there (a phone only when it is opened: mobile data).
-                active = tv,
+                active = playHere,
                 livePreview = livePreview,
                 onOpen = { onPlay(shownCh) },
                 modifier = m,
@@ -147,6 +158,7 @@ internal fun ClassicGroupsPage(
                 onFind = null,
                 // TV: the remote starts on the groups (8.61; the TV emulator showed it in the search box, keyboard up).
                 takeFocus = tv,
+                onRest = if (tv) ({ g -> restingOn = g }) else null,
                 // (8.62, the owner: Left on the groups no longer opens the TV guide; it reaches the menu.)
                 modifier = Modifier.weight(1f).fillMaxWidth(),
             )

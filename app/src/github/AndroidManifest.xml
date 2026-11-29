@@ -1,10 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Only in the GitHub (sideload) build. 8.58: no REQUEST_INSTALL_PACKAGES and no installer of its own: Google Play
-  Protect blocks sideloaded apps that can install packages ("Harmful app blocked"). Updates open in the browser.
+  Only in the GitHub (sideload) build. 8.63 (the owner asked for the old one-tap update back): the app installs
+  its own updates again. 8.58–8.62 had no install permission because Play Protect blocked 8.57 with it.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Sideloaded build: planned recordings start on time without asking (Android 13+). -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+
+    <application>
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.updates"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/update_paths" />
+        </provider>
+    </application>
 </manifest>

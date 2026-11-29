@@ -3,6 +3,9 @@ package app.falak.player.update
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.core.content.FileProvider
+import android.provider.Settings
+import android.os.Build
 import app.falak.player.BuildConfig
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -10,6 +13,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import java.io.File
 import java.io.IOException
 
 class UpdateInfo(
@@ -76,76 +80,69 @@ object Updater {
         false
     }
 
-    /** What a download is doing ([progress]). */
-    enum class Got { RUNNING, DONE, FAILED }
-
-    /** The APK's file name (as released: ThePlayer-<version>-build<run>.apk). */
-    fun fileName(info: UpdateInfo): String =
-        Uri.parse(info.apkUrl).lastPathSegment?.takeIf { it.endsWith(".apk") } ?: "ThePlayer-build${info.build}.apk"
-
-    /**
-     * 8.62 (the owner: "bring back the old update method… avoid harmful or block message"; he picked "in-app
-     * download"): Android's own download service fetches the APK, with its progress shown in the app, into Downloads
-     * (Android 10+; 7–9: the app's own Download folder, which needs no permission). The app still holds no
-     * permission to install (that is what Play Protect blocks): [openDownloads] shows the file, one tap installs it.
-     * Null: the download service isn't there (fall back to [open]).
-     */
-    fun startDownload(context: Context, info: UpdateInfo): Long? = try {
-        val dm = context.getSystemService(android.app.DownloadManager::class.java)
-        val name = fileName(info)
-        val req = android.app.DownloadManager.Request(Uri.parse(info.apkUrl))
-            .setTitle("The Player update")
-            .setDescription(info.title)
-            .setMimeType("application/vnd.android.package-archive")
-            .addRequestHeader("User-Agent", agent)
-            .setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-        if (android.os.Build.VERSION.SDK_INT >= 29) {
-            java.io.File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), name).delete()
-            req.setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_DOWNLOADS, name)
-        } else {
-            context.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS)?.let { java.io.File(it, name).delete() }
-            req.setDestinationInExternalFilesDir(context, android.os.Environment.DIRECTORY_DOWNLOADS, name)
-        }
-        dm?.enqueue(req)
-    } catch (e: Exception) {
-        null
-    }
-
-    /** The download [id]: running (with how far, when the size is known), done or failed. */
-    fun progress(context: Context, id: Long): Pair<Got, Float?> {
-        val dm = context.getSystemService(android.app.DownloadManager::class.java) ?: return Got.FAILED to null
-        dm.query(android.app.DownloadManager.Query().setFilterById(id))?.use { c ->
-            if (!c.moveToFirst()) return Got.FAILED to null
-            val status = c.getInt(c.getColumnIndexOrThrow(android.app.DownloadManager.COLUMN_STATUS))
-            val done = c.getLong(c.getColumnIndexOrThrow(android.app.DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR))
-            val total = c.getLong(c.getColumnIndexOrThrow(android.app.DownloadManager.COLUMN_TOTAL_SIZE_BYTES))
-            return when (status) {
-                android.app.DownloadManager.STATUS_SUCCESSFUL -> Got.DONE to 1f
-                android.app.DownloadManager.STATUS_FAILED -> Got.FAILED to null
-                else -> Got.RUNNING to (if (total > 0) (done.toFloat() / total).coerceIn(0f, 1f) else null)
+    // 8.63 (the owner: "I need old update option… do it in a way not make the app blocked"): the old one-tap
+    // update is back: the app downloads the APK itself and opens Android's installer. It needs the install
+    // permission again (REQUEST_INSTALL_PACKAGES): Play Protect may warn about some versions (8.57 was blocked
+    // with it; most versions before passed). The lasting cure is Google's developer verification of the key.
+    /** Downloads the APK into the app's cache, reporting progress from 0 to 1. */
+    fun download(context: Context, http: OkHttpClient, info: UpdateInfo, onProgress: (Float) -> Unit): File {
+        val dir = File(context.cacheDir, "updates").apply { mkdirs() }
+        dir.listFiles()?.forEach { it.delete() }
+        val file = File(dir, "falak-${info.build}.apk")
+        val req = Request.Builder().url(info.apkUrl).header("User-Agent", agent).build()
+        http.newCall(req).execute().use { res ->
+            if (!res.isSuccessful) throw IOException("Download failed (HTTP ${res.code})")
+            val body = res.body ?: throw IOException("Empty download")
+            val total = body.contentLength().takeIf { it > 0 } ?: info.sizeBytes
+            body.byteStream().use { input ->
+                file.outputStream().use { out ->
+                    val buffer = ByteArray(64 * 1024)
+                    var done = 0L
+                    var lastPercent = -1
+                    while (true) {
+                        val n = input.read(buffer)
+                        if (n < 0) break
+                        out.write(buffer, 0, n)
+                        done += n
+                        if (total > 0) {
+                            val percent = (done * 100 / total).toInt()
+                            if (percent != lastPercent) {
+                                lastPercent = percent
+                                onProgress(percent / 100f)
+                            }
+                        }
+                    }
+                }
             }
         }
-        return Got.FAILED to null
+        return file
     }
 
-    /** Opens the list of downloads (the new APK on top): a tap on it installs. False: no such list on this device. */
-    fun openDownloads(context: Context): Boolean {
-        val tries = listOf(
-            Intent(android.app.DownloadManager.ACTION_VIEW_DOWNLOADS),
-            Intent(Intent.ACTION_VIEW).setDataAndType(
-                android.provider.DocumentsContract.buildRootUri("com.android.providers.downloads.documents", "downloads"),
-                "vnd.android.document/root",
-            ),
+    /** Android 8+ asks the user once to allow this app to install updates. */
+    fun canInstall(context: Context): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.O || context.packageManager.canRequestPackageInstalls()
+
+    /** Returns false when the device has no such settings screen (some TV boxes). */
+    fun openInstallPermission(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return true
+        return try {
+            context.startActivity(
+                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}"))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+            true
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    fun install(context: Context, apk: File) {
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.updates", apk)
+        context.startActivity(
+            Intent(Intent.ACTION_VIEW)
+                .setDataAndType(uri, "application/vnd.android.package-archive")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK),
         )
-        for (intent in tries) {
-            try {
-                context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                return true
-            } catch (e: Exception) {
-                // the next way
-            }
-        }
-        return false
     }
 
     private fun JsonObject.text(key: String): String {

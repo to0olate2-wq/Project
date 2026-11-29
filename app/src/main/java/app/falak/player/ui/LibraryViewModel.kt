@@ -724,13 +724,10 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** 8.58: the browser downloads the new APK and the person installs it (Play Protect, see [Updater.open]). */
-    /** 8.62: the update downloading in the app (0–1; -1 = size not known yet), null when not. */
+    /** The update downloading (0–1), null when not. */
     var updateProgress by mutableStateOf<Float?>(null)
 
-    /** 8.62: the downloaded update's file name, waiting for its one tap. */
-    var updateReady by mutableStateOf<String?>(null)
-
-    /** "Hide" on the download's window: it carries on; the window comes back only when it's done. */
+    /** "Hide" on the download's window: it carries on, and Android's installer opens when it's done. */
     private var updateHidden = false
 
     fun hideUpdateProgress() {
@@ -738,53 +735,39 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         updateProgress = null
     }
 
-    /** 8.62: the app downloads the update itself (Android's download service), then one tap installs it. */
+    /**
+     * The old one-tap update, back in 8.63 (the owner): the app downloads the APK and opens Android's installer.
+     * Android 8+ asks once to allow The Player to install apps.
+     */
     fun installUpdate() {
         val info = update ?: return
         val ctx = getApplication<Application>()
-        update = null
-        val id = Updater.startDownload(ctx, info)
-        if (id != null) {
-            updateHidden = false
-            updateProgress = -1f
-            viewModelScope.launch {
-                while (true) {
-                    delay(500)
-                    val (got, part) = Updater.progress(ctx, id)
-                    when (got) {
-                        Updater.Got.RUNNING -> if (!updateHidden) updateProgress = part ?: -1f
-                        Updater.Got.DONE -> {
-                            updateProgress = null
-                            updateReady = Updater.fileName(info)
-                            return@launch
-                        }
-                        Updater.Got.FAILED -> {
-                            updateProgress = null
-                            updateMessage = "The update didn't download. Check the internet and try again " +
-                                "(Settings → Help and about → Check for updates)."
-                            return@launch
-                        }
-                    }
-                }
+        if (!Updater.canInstall(ctx)) {
+            updateMessage = if (Updater.openInstallPermission(ctx)) {
+                "Allow The Player to install apps, then come back and tap Download again."
+            } else {
+                "Allow installing apps from unknown sources for The Player in your TV's settings (Security / Apps), then tap Download again."
             }
             return
         }
-        updateMessage = if (Updater.open(ctx, info)) {
-            "Your browser is downloading the new version. When it's done, open the file and tap Install " +
-                "(your settings, playlists and favorites stay)."
-        } else {
-            "There's no browser on this device. Open the Downloader app (or any browser) and go to:\n${Updater.page}\n" +
-                "Download the .apk there and install it."
-        }
-    }
-
-    /** The downloaded update: the list of downloads opens with it on top (a tap installs it). */
-    fun openUpdateFile() {
-        val name = updateReady ?: return
-        updateReady = null
-        if (!Updater.openDownloads(getApplication())) {
-            updateMessage = "Open your file manager, go to Download and open $name to install it " +
-                "(your settings, playlists and favorites stay)."
+        if (updateProgress != null) return
+        update = null
+        updateHidden = false
+        updateProgress = 0f
+        viewModelScope.launch {
+            try {
+                val apk = withContext(Dispatchers.IO) {
+                    Updater.download(ctx, repo.http, info) { p -> if (!updateHidden) updateProgress = p }
+                }
+                updateProgress = null
+                Updater.install(ctx, apk)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                updateProgress = null
+                updateMessage = "The update didn't download: ${e.message}. Check the internet and try again " +
+                    "(Settings → Help and about → Check for updates)."
+            }
         }
     }
 
