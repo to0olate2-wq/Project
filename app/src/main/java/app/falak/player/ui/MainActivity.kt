@@ -702,7 +702,7 @@ private fun UpdateDialogs(vm: LibraryViewModel) {
                     }
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        "It downloads in your browser; open the file when it's done and tap Install.",
+                        "It downloads here; then one tap on it installs it. Your settings, playlists and favorites stay.",
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
@@ -713,6 +713,40 @@ private fun UpdateDialogs(vm: LibraryViewModel) {
             dismissButton = {
                 TextButton(onClick = { vm.dismissUpdate() }) { Text("Later") }
             },
+        )
+    }
+    vm.updateProgress?.let { part ->
+        AlertDialog(
+            onDismissRequest = {},
+            title = { Text("Downloading the update") },
+            text = {
+                Column {
+                    if (part >= 0f) {
+                        androidx.compose.material3.LinearProgressIndicator(progress = { part }, modifier = Modifier.fillMaxWidth())
+                        Spacer(Modifier.height(8.dp))
+                        Text("${(part * 100).toInt()}%", style = MaterialTheme.typography.bodySmall)
+                    } else {
+                        Text("Starting…", style = MaterialTheme.typography.bodySmall)
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text("You can carry on watching: it keeps downloading.", style = MaterialTheme.typography.bodySmall, color = Muted)
+                }
+            },
+            confirmButton = { TextButton(onClick = { vm.hideUpdateProgress() }) { Text("Hide") } },
+        )
+    }
+    vm.updateReady?.let { name ->
+        AlertDialog(
+            onDismissRequest = { vm.updateReady = null },
+            title = { Text("Update downloaded") },
+            text = {
+                Text(
+                    "Tap Install: your downloads open with $name on top; tap it, then Install. " +
+                        "The first time, Android may ask you to allow it to install apps: allow it.",
+                )
+            },
+            confirmButton = { TextButton(onClick = { vm.openUpdateFile() }) { Text("Install") } },
+            dismissButton = { TextButton(onClick = { vm.updateReady = null }) { Text("Later") } },
         )
     }
     vm.updateMessage?.let { msg ->

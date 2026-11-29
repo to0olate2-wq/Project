@@ -24,4 +24,14 @@ object Updater {
     val page: String get() = ""
 
     fun open(context: Context, info: UpdateInfo): Boolean = false
+
+    enum class Got { RUNNING, DONE, FAILED }
+
+    fun fileName(info: UpdateInfo): String = ""
+
+    fun startDownload(context: Context, info: UpdateInfo): Long? = null
+
+    fun progress(context: Context, id: Long): Pair<Got, Float?> = Got.FAILED to null
+
+    fun openDownloads(context: Context): Boolean = false
 }

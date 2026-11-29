@@ -634,8 +634,8 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   (1) **No self-install:** 8.57's manifest and key equal 8.56's; another sideloaded app's maintainer showed with
   throwaway builds that `REQUEST_INSTALL_PACKAGES` alone gets the `generic_malware` verdict (Nov 2026). It, the
   `.updates` FileProvider and the in-app download are gone: `Updater.open` opens the release's APK link in the
-  browser ("Download"), no browser → `Updater.page` to type in Downloader. **Never add REQUEST_INSTALL_PACKAGES or
-  any installer again.** If Play Protect still blocks: Google's appeal form and Android developer verification
+  browser ("Download"; 8.62: downloaded in the app instead), no browser → `Updater.page` to type in Downloader. **Never add
+  REQUEST_INSTALL_PACKAGES or any installer again** (the owner chose that over one-tap, 8.62). If Play Protect still blocks: Google's appeal form and Android developer verification
   (the owner's ID; mandatory in Brazil/Indonesia/Singapore/Thailand since 30 Sep 2026, everywhere in 2027).
   (2) **Blocked server names**, `data/SecureDns.kt` = `Repository.http`'s `Dns` (so lists, guides, ExoPlayer):
   `Settings.secureDns` (this device's) "auto" = system first, DNS over HTTPS (1.1.1.1 then 8.8.8.8 by IP,
@@ -675,7 +675,7 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   after Up/Down in the rail (`openOnRest(moved = NavKeys::upDown)`, `notesUpDown`), never when the focus only
   lands there. (2) **Classic Live TV = `ClassicGroupsPage`** (vm.group null): the groups (`GroupColumn`) and the
   channel watched last playing beside them (TV; phones: above, not playing); OK opens a group (`ClassicLive`),
-  Left on the groups opens `Screen.GUIDE`, Left/Back on the channels come back to the groups. The 8.60 groups
+  Left on the groups reaches the rail (8.62; 8.61 opened `Screen.GUIDE`), Left/Back on the channels come back to the groups. The 8.60 groups
   panel is gone. (3) **Small picture → full screen** (`PreviewHandoff`, GuidePreview.kt): the playing
   `PreviewPicture` registers itself; `MainActivity.play`/`openMini` copy its frame (PixelCopy), stop it (the
   provider's connection is free at once) and start the player with `makeScaleUpAnimation` from its place; the
@@ -687,6 +687,15 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   rows redraw), programmes kept per `Same(programs)`; `app/src/main/baseline-prof.txt` = the app's code and
   coroutines/serialization/coil/okhttp/media3 compiled ahead of time at install. `[classic]` in a commit's first
   line runs the emulator walk in the Classic look (`LOOK`, BenchSeed `look`).
+- **8.62 (the owner: Playlists and Add-ons with Profiles and Devices & backup above Help; "the update now sucks,
+  bring back the old method and avoid the harmful/block message" — told that one-tap needs the install permission
+  Play Protect blocks, he picked "in-app download"; remove "Left for the TV guide"):** Settings hub: … Recordings |
+  Profiles, Devices & backup, Playlists, Add-ons | Help. **Updates:** `Updater.startDownload` (Android's
+  DownloadManager: Downloads on Android 10+, the app's own external Download folder on 7–9, no permission;
+  completed notification shown) → `vm.updateProgress` (polled every 0.5 s; "Hide" = `updateHidden`) →
+  `vm.updateReady` → "Install" = `Updater.openDownloads` (ACTION_VIEW_DOWNLOADS, else the Files app's Downloads
+  root; else told to use a file manager); the DownloadManager can't start → the 8.58 browser way. Still no
+  REQUEST_INSTALL_PACKAGES. Classic: Left on the groups page no longer opens the guide (it reaches the rail).
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose
