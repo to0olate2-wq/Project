@@ -7,6 +7,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -219,6 +221,8 @@ fun LivePeekHead(
     livePreview: Boolean,
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
+    /** 8.59, a phone: the picture across the width on top, what's on under it. */
+    compact: Boolean = false,
 ) {
     val timeFormat = rememberTimeFormat()
     var playing by remember { mutableStateOf<Channel?>(null) }
@@ -234,6 +238,76 @@ fun LivePeekHead(
     }
     // One small picture at a time.
     LaunchedEffect(playing) { if (playing != null) MiniPlayerState.close() }
+    val picture: @Composable (Modifier) -> Unit = { m ->
+        Box(m.clip(RoundedCornerShape(if (compact) 0.dp else 12.dp)).background(Color.Black)) {
+            val shown = playing
+            if (ch != null && shown != null && shown.id == ch.id) {
+                PreviewPicture(
+                    shown,
+                    shown.userAgent.ifBlank { vm.playlist?.userAgent.orEmpty() },
+                    onOpen = {
+                        playing = null
+                        onOpen()
+                    },
+                    modifier = Modifier.fillMaxSize(),
+                )
+            } else if (ch != null) {
+                Box(Modifier.fillMaxSize().background(Ink3), contentAlignment = Alignment.Center) {
+                    LogoOr(
+                        url = ch.logo,
+                        contentDescription = null,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxWidth(0.4f).fillMaxHeight(0.46f),
+                    ) { Initials(ch.name, 28.sp) }
+                }
+            }
+        }
+    }
+    if (compact) {
+        Column(modifier) {
+            picture(Modifier.fillMaxWidth().aspectRatio(16f / 9f))
+            if (ch != null) {
+                val programs = epg[ch.epgKey]
+                val current = Epg.current(programs, now)
+                val next = Epg.next(programs, now)
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("$number · ${ch.name}", style = Tabular.copy(fontSize = 12.sp), color = Faint, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        current?.let { Text(minutesLeft(it, now), fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = Signal, maxLines = 1) }
+                    }
+                    Text(
+                        current?.title ?: ch.name,
+                        fontFamily = Serif,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 20.sp,
+                        lineHeight = 25.sp,
+                        color = Paper,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                    if (current != null && current.stop > current.start) {
+                        val done = ((now - current.start).toFloat() / (current.stop - current.start)).coerceIn(0f, 1f)
+                        Box(Modifier.padding(top = 8.dp).fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color.White.copy(alpha = 0.14f))) {
+                            Box(Modifier.fillMaxWidth(done).fillMaxHeight().background(Amber))
+                        }
+                    }
+                    Text(
+                        listOfNotNull(
+                            current?.let { "${timeFormat.format(Date(it.start))} – ${timeFormat.format(Date(it.stop))}" },
+                            next?.let { "Next ${timeFormat.format(Date(it.start))} ${it.title}" },
+                        ).joinToString("  ·  ").ifBlank { "Nothing in the TV guide" },
+                        style = Tabular.copy(fontSize = 12.sp),
+                        color = Muted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                }
+            }
+        }
+        return
+    }
     Row(modifier) {
         Column(Modifier.weight(1f).fillMaxHeight().padding(top = 4.dp, end = 22.dp)) {
             if (ch != null) {
@@ -286,35 +360,7 @@ fun LivePeekHead(
                 }
             }
         }
-        Box(
-            Modifier
-                .fillMaxHeight()
-                .aspectRatio(16f / 9f)
-                .clip(RoundedCornerShape(12.dp))
-                .background(Color.Black),
-        ) {
-            val shown = playing
-            if (ch != null && shown != null && shown.id == ch.id) {
-                PreviewPicture(
-                    shown,
-                    shown.userAgent.ifBlank { vm.playlist?.userAgent.orEmpty() },
-                    onOpen = {
-                        playing = null
-                        onOpen()
-                    },
-                    modifier = Modifier.fillMaxSize(),
-                )
-            } else if (ch != null) {
-                Box(Modifier.fillMaxSize().background(Ink3), contentAlignment = Alignment.Center) {
-                    LogoOr(
-                        url = ch.logo,
-                        contentDescription = null,
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier.fillMaxWidth(0.4f).fillMaxHeight(0.46f),
-                    ) { Initials(ch.name, 28.sp) }
-                }
-            }
-        }
+        picture(Modifier.fillMaxHeight().aspectRatio(16f / 9f))
     }
 }
 
@@ -334,8 +380,38 @@ fun PeekBar(
     onGuide: () -> Unit,
     onSearch: () -> Unit,
     modifier: Modifier = Modifier,
+    /** 8.59, a phone: the group as one wide glass button (the same groups as the TV), then Guide and Search. */
+    compact: Boolean = false,
 ) {
     val shape = RoundedCornerShape(10.dp)
+    if (compact) {
+        val pill = RoundedCornerShape(14.dp)
+        Row(modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier
+                    .weight(1f)
+                    .height(44.dp)
+                    .glass(pill)
+                    .then(if (onGroups != null) Modifier.clickable(onClick = onGroups) else Modifier)
+                    .padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(title, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                Text("  ${countLabel(count)}", fontFamily = Sans, fontSize = 14.sp, color = Muted, maxLines = 1, softWrap = false)
+                Spacer(Modifier.weight(1f))
+                if (onGroups != null) Text("▾", fontSize = 13.sp, color = Paper)
+            }
+            if (sorts.size > 1) {
+                Spacer(Modifier.width(6.dp))
+                SortMenu(sorts, sort, onSort)
+            }
+            Spacer(Modifier.width(8.dp))
+            GlassButton(null, ImageVector.vectorResource(R.drawable.ic_nav_guide), label = "TV guide", onClick = onGuide)
+            Spacer(Modifier.width(8.dp))
+            GlassButton(null, ImageVector.vectorResource(R.drawable.ic_nav_search), label = "Search", onClick = onSearch)
+        }
+        return
+    }
     Row(modifier.fillMaxWidth().height(46.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(
             Modifier

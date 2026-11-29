@@ -78,6 +78,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -709,13 +710,17 @@ private fun PhoneHero(
                 }
             },
     ) {
-        Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 2.dp, end = 2.dp, bottom = 4.dp)) {
+        // 8.59 (the owner: phones' symmetry): everything in the middle, like the dots under it.
+        Column(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 2.dp, end = 2.dp, bottom = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             AnimatedContent(
                 targetState = item to info,
                 transitionSpec = { fadeIn(tween(300)).togetherWith(fadeOut(tween(150))) },
                 label = "phoneHeroText",
             ) { (ch, details) ->
-                Column(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Kicker(
                             when {
@@ -740,6 +745,7 @@ private fun PhoneHero(
                         color = Paper,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center,
                     )
                     val meta = listOfNotNull(
                         ratingLabel(details?.rating?.takeIf { it.isNotBlank() } ?: ch.rating),
@@ -749,18 +755,18 @@ private fun PhoneHero(
                     ).joinToString("  ·  ")
                     if (meta.isNotEmpty()) {
                         Spacer(Modifier.height(4.dp))
-                        Text(meta, fontFamily = Sans, fontSize = 13.sp, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(meta, fontFamily = Sans, fontSize = 13.sp, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
                     }
                     details?.plot?.takeIf { it.isNotBlank() }?.let { plot ->
                         Spacer(Modifier.height(6.dp))
-                        Text(plot, fontFamily = Sans, fontSize = 13.sp, lineHeight = 19.sp, color = Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(plot, fontFamily = Sans, fontSize = 13.sp, lineHeight = 19.sp, color = Muted, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
                     }
                 }
             }
             Spacer(Modifier.height(14.dp))
             // The buttons stay put while the titles change; they act on the one shown.
             // 8.56 (the owner picked "C" for phones): glass; Play keeps its word, the others are round icons.
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
                 GlassButton(if (item.isSeriesFolder) "Episodes" else "Play", Icons.Filled.PlayArrow) { onPrimary(item) }
                 if (!item.isSeriesFolder) GlassButton(null, Icons.Outlined.Info, label = "More info") { onDetails(item) }
                 if (onList != null) GlassButton(null, Icons.Filled.FavoriteBorder, label = "My list") { onList(item) }
