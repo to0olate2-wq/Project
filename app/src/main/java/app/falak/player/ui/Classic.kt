@@ -386,7 +386,7 @@ private fun ClassicHead(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                Text(timeFormat.format(Date(now)), style = Tabular.copy(fontSize = 20.sp), color = Paper, fontWeight = FontWeight.SemiBold)
+                // (The clock is in the top bar beside the search box.)
             }
             Spacer(Modifier.height(10.dp))
             Text(
