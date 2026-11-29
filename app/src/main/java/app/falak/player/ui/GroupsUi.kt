@@ -247,6 +247,8 @@ internal fun GroupColumn(
     val first = remember { androidx.compose.ui.focus.FocusRequester() }
     val picked = remember { androidx.compose.ui.focus.FocusRequester() }
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    var open by remember(tree) { mutableStateOf(setOfNotNull(tree.folderOf(selected)?.name)) }
+    LaunchedEffect(selected, tree) { tree.folderOf(selected)?.let { if (it.name !in open) open = open + it.name } }
     // The lines in the order they're drawn, so the selected group can be scrolled to.
     fun keys(): List<String> = buildList {
         if (onFind != null) add("__find")
@@ -274,8 +276,6 @@ internal fun GroupColumn(
             }
         }
     }
-    var open by remember(tree) { mutableStateOf(setOfNotNull(tree.folderOf(selected)?.name)) }
-    LaunchedEffect(selected, tree) { tree.folderOf(selected)?.let { if (it.name !in open) open = open + it.name } }
     LazyColumn(modifier, state = listState, contentPadding = PaddingValues(top = 2.dp, bottom = 32.dp)) {
         if (onFind != null) item(key = "__find") { FindLine(onFind) }
         item(key = "__all") {
