@@ -642,6 +642,18 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   okhttp-dnsoverhttps 4.12.0, bump with okhttp) when it finds nothing or 0.0.0.0/loopback; "always" = DoH first;
   "off". Local names never go out. VLC resolves names itself (not covered). Settings → Player → Connection.
   Test: `SecureDnsTest`.
+- **8.59 (the owner: edit everything of a playlist; phones' symmetry; phone Live TV and groups like the TV):**
+  (1) **Edit a playlist:** the Playlists page's pencil opens `AddPlaylistDialog(existing = p)` (title "Edit …",
+  fields filled, no Add-on/Combine chips, "Save") → `vm.editPlaylist`: same checks as adding, a new login is tried
+  first (`xtreamLogin` / `portalLogin`), the id stays (favorites, history, hidden groups stay); a new source →
+  `repo.forgetCopy` (copy, `.copies`, portal session; the guide too when the login or guide link changed) and the
+  open playlist reopens (`open(refresh = true)`). Test: `PhoneEditPlaylistScreens` (`editPlaylistForTest`).
+  (2) **Phone Live TV lists = the TV's peek** (`compact` in LibraryScreen: not a TV, < 720 dp): `LivePeekHead(compact)`
+  (picture across the width on top, rounded 16 dp, what's on under it), `PeekBar(compact)` (the group as one glass
+  button → `GroupFinderDialog`, Guide and Search `GlassButton`s), `PhonePeekRow` (two lines; the one in the picture
+  lit glass, "Tap again for full screen"). First tap = in the picture (`focusedId`), second = full screen; before a
+  tap the picture shows the channel watched last (`lastId`), not playing. (3) **Symmetry:** `PhoneHero` centred;
+  the bottom bar slides away while the keyboard is up (`WindowInsets.isImeVisible`).
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose
