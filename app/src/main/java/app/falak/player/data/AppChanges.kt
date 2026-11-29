@@ -198,6 +198,13 @@ object AppChanges {
                 "picture and what's on above them. Left (or the group button) opens the groups. Spotlight is gone.",
             keys = listOf("Settings"),
         ),
+        Change(
+            "8.61",
+            "Playlists and add-ons are in Settings",
+            "Settings → Playlists to add, edit or remove them; Settings → Add-ons to browse your add-ons. In the " +
+                "Classic look Live TV opens on its groups, and Left there opens the TV guide.",
+            keys = listOf("Settings"),
+        ),
     )
 
     /** Versions before 8.27 didn't note which one was opened last: taken as this one. */

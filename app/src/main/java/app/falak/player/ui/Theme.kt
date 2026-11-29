@@ -357,7 +357,7 @@ internal const val OPEN_ON_REST_MS = 400L
  * already) does nothing.
  */
 @Composable
-fun Modifier.openOnRest(enabled: Boolean, onOpen: () -> Unit): Modifier {
+fun Modifier.openOnRest(enabled: Boolean, moved: () -> Boolean = NavKeys::sideways, onOpen: () -> Unit): Modifier {
     // Moved here by Left / Right (8.50): focus that only lands here (a page or a window closing and
     // the focus falling back to the menu) opens nothing. In 8.49 it did, and some Settings went Home.
     var arrived by remember { mutableStateOf(false) }
@@ -368,7 +368,7 @@ fun Modifier.openOnRest(enabled: Boolean, onOpen: () -> Unit): Modifier {
             open.value()
         }
     }
-    return this.onFocusChanged { arrived = it.hasFocus && NavKeys.sideways() }
+    return this.onFocusChanged { arrived = it.hasFocus && moved() }
 }
 
 /**
@@ -384,6 +384,26 @@ object NavKeys {
 
     /** Left or Right pressed in such a row a moment ago. */
     fun sideways(): Boolean = android.os.SystemClock.uptimeMillis() - at < 500
+
+    // 8.61, the Classic look's side menu: Up / Down pressed in it.
+    @Volatile private var upDownAt = 0L
+
+    fun upDownNow() {
+        upDownAt = android.os.SystemClock.uptimeMillis()
+    }
+
+    /** Up or Down pressed in the side menu a moment ago. */
+    fun upDown(): Boolean = android.os.SystemClock.uptimeMillis() - upDownAt < 500
+}
+
+/** The side menu (8.61): notes Up / Down pressed in it, so its sections open on rest (and lets the key go on). */
+fun Modifier.notesUpDown(): Modifier = onPreviewKeyEvent { e ->
+    if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown &&
+        (e.key == androidx.compose.ui.input.key.Key.DirectionUp || e.key == androidx.compose.ui.input.key.Key.DirectionDown)
+    ) {
+        NavKeys.upDownNow()
+    }
+    false
 }
 
 /** A row of tabs that open on rest: notes Left / Right pressed in it (and lets the key go on). */

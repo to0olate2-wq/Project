@@ -155,6 +155,7 @@ internal fun PreviewPicture(
     val context = LocalContext.current
     val repo = remember { (context.applicationContext as FalakApp).repo }
     var status by remember { mutableStateOf(PreviewStatus.LOADING) }
+    var view by remember { mutableStateOf<PlayerView?>(null) }
     // A small buffer: it is only a preview, and the full player may start right after it.
     val exo = remember {
         val load = DefaultLoadControl.Builder()
@@ -202,6 +203,13 @@ internal fun PreviewPicture(
             app.falak.player.data.KidsClock.stop(block)
             break
         }
+    }
+    // 8.61: while it plays, opening this channel full screen starts from its picture (PreviewHandoff).
+    val shownView = view
+    DisposableEffect(shownView, ch.id, status) {
+        val mine = if (shownView != null && status == PreviewStatus.PLAYING) PreviewHandoff.Live(ch.id, shownView, exo) else null
+        if (mine != null) PreviewHandoff.live = mine
+        onDispose { if (mine != null && PreviewHandoff.live === mine) PreviewHandoff.live = null }
     }
     // Sent to the background (Home pressed, full player opened): stop the sound and the download.
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -263,7 +271,7 @@ internal fun PreviewPicture(
                     isFocusable = false
                     descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
                     player = exo
-                }
+                }.also { view = it }
             },
             onRelease = { it.player = null },
             modifier = Modifier.fillMaxSize(),
@@ -282,5 +290,68 @@ internal fun PreviewPicture(
         }
         // A tap on the picture opens it full screen (not a focus stop for the remote).
         Box(Modifier.fillMaxSize().pointerInput(onOpen) { detectTapGestures { onOpen() } })
+    }
+}
+
+/**
+ * From the small picture to full screen without a black wait (8.61; the owner: "it should just open, like zoom").
+ * While a small picture plays it is [live]; opening that channel ([MainActivity.play]) copies its last frame
+ * ([grab], PixelCopy), stops it (the provider gets its one connection back at once) and starts the player with a
+ * zoom from where the picture was. The player shows the copied frame ([take]) until its own picture comes.
+ */
+internal object PreviewHandoff {
+    class Live(val channelId: String, val view: PlayerView, val player: Player)
+
+    /** The small picture playing now (main thread only). */
+    var live: Live? = null
+
+    private var frame: android.graphics.Bitmap? = null
+    private var frameFor: String? = null
+    private var at = 0L
+
+    /** The frame copied for [id] a moment ago (once). */
+    fun take(id: String): android.graphics.Bitmap? {
+        val f = frame?.takeIf { frameFor == id && android.os.SystemClock.uptimeMillis() - at < 10_000 }
+        frame = null
+        frameFor = null
+        return f
+    }
+
+    /** Copies [id]'s small picture if it is the one playing, then [then] with where it was in the window (or null). */
+    fun grab(id: String, then: (android.graphics.Rect?) -> Unit) {
+        val l = live?.takeIf { it.channelId == id && it.player.playbackState == Player.STATE_READY }
+        if (l == null) {
+            then(null)
+            return
+        }
+        val loc = IntArray(2)
+        l.view.getLocationInWindow(loc)
+        val rect = android.graphics.Rect(loc[0], loc[1], loc[0] + l.view.width, loc[1] + l.view.height)
+        val sv = l.view.videoSurfaceView as? android.view.SurfaceView
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        var done = false
+        fun finish(bitmap: android.graphics.Bitmap?) {
+            if (done) return
+            done = true
+            if (bitmap != null) {
+                frame = bitmap
+                frameFor = id
+                at = android.os.SystemClock.uptimeMillis()
+            }
+            l.player.stop()
+            then(rect)
+        }
+        if (sv == null || sv.width <= 0 || sv.height <= 0 || !sv.holder.surface.isValid) {
+            finish(null)
+            return
+        }
+        try {
+            val bmp = android.graphics.Bitmap.createBitmap(sv.width, sv.height, android.graphics.Bitmap.Config.ARGB_8888)
+            android.view.PixelCopy.request(sv, bmp, { r -> finish(if (r == android.view.PixelCopy.SUCCESS) bmp else null) }, main)
+            // (A copy that never answers doesn't hold the player up.)
+            main.postDelayed({ finish(null) }, 250)
+        } catch (e: Exception) {
+            finish(null)
+        }
     }
 }

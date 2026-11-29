@@ -85,6 +85,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.Key
 import androidx.compose.foundation.focusable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -629,11 +630,19 @@ class MainActivity : ComponentActivity() {
 
     /** The mini player back to full screen, with the list it was zapping through. */
     private fun openMini(m: MiniPlayerState.Request) {
-        MiniPlayerState.close()
         vm.backToPlayer = null
         repo.playQueue = m.list
         fromPlayer = true
-        startActivity(Intent(this, PlayerActivity::class.java).putExtra(PlayerActivity.EXTRA_INDEX, m.index))
+        // 8.61: it grows from its corner, its picture shown until the full player's comes.
+        PreviewHandoff.grab(m.channel.id) { from ->
+            MiniPlayerState.close()
+            val intent = Intent(this, PlayerActivity::class.java).putExtra(PlayerActivity.EXTRA_INDEX, m.index)
+            if (from != null && from.width() > 0 && from.height() > 0) {
+                startActivity(intent, android.app.ActivityOptions.makeScaleUpAnimation(window.decorView, from.left, from.top, from.width(), from.height()).toBundle())
+            } else {
+                startActivity(intent)
+            }
+        }
     }
 
     private fun play(list: List<Channel>, channel: Channel) {
@@ -665,7 +674,16 @@ class MainActivity : ComponentActivity() {
             }
         }
         fromPlayer = true
-        startActivity(Intent(this, PlayerActivity::class.java).putExtra(PlayerActivity.EXTRA_INDEX, index))
+        // 8.61: a channel already playing small grows to full screen from there, its picture shown at once.
+        PreviewHandoff.grab(channel.id) { from ->
+            val intent = Intent(this, PlayerActivity::class.java).putExtra(PlayerActivity.EXTRA_INDEX, index)
+            if (from != null && from.width() > 0 && from.height() > 0) {
+                val zoom = android.app.ActivityOptions.makeScaleUpAnimation(window.decorView, from.left, from.top, from.width(), from.height())
+                startActivity(intent, zoom.toBundle())
+            } else {
+                startActivity(intent)
+            }
+        }
     }
 }
 
@@ -720,7 +738,8 @@ private fun PlaylistsScreen(vm: LibraryViewModel, state: AppState) {
     var combineEdit by remember { mutableStateOf<Playlist?>(null) }
     val tv = isTv()
 
-    BackHandler(enabled = vm.playlist != null) { vm.screen = Screen.LIBRARY }
+    BackHandler(enabled = vm.playlist != null || vm.playlistsBack != null) { vm.screen = vm.playlistsBack ?: Screen.LIBRARY }
+    DisposableEffect(Unit) { onDispose { vm.playlistsBack = null } }
 
     Column(Modifier.fillMaxSize().padding(horizontal = if (tv) 56.dp else 22.dp, vertical = 18.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {

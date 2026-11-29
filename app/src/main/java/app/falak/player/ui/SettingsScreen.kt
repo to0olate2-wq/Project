@@ -111,7 +111,7 @@ enum class SettingsPage(val title: String) {
     APPEARANCE("Look & start"),
     PLAYBACK("Player"),
     SOUND("Sound & subtitles"),
-    PLAYLISTS("Playlists & TV guide"),
+    PLAYLISTS("Channels & TV guide"),
     RECORDINGS("Recordings & reminders"),
     FAMILY("Profiles & parental control"),
     DEVICES("Devices & backup"),
@@ -269,6 +269,41 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
     // The list of pages: each with what's set now.
     val hubItems: LazyListScope.() -> Unit = {
             item { Spacer(Modifier.height(6.dp)) }
+            // 8.61 (the owner: "Playlist and add-on should be inside the settings"): first, as they were in the menu.
+            item {
+                val names = state.playlists.map { it.name }
+                HubRow(
+                    { HubIcon(painterResource(R.drawable.ic_nav_playlists)) },
+                    "Playlists",
+                    when (names.size) {
+                        0 -> "Add a playlist"
+                        1 -> names[0] + " · Add, edit or remove"
+                        else -> "${names.size} playlists · ${p?.name ?: names[0]} open"
+                    },
+                    hubAt("playlistsPage"),
+                ) {
+                    vm.playlistsBack = Screen.SETTINGS
+                    vm.screen = Screen.PLAYLISTS
+                }
+            }
+            if (Addons.enabled && !vm.kidsActive) {
+                item {
+                    HubRow(
+                        { HubIcon(painterResource(R.drawable.ic_nav_addons)) },
+                        "Add-ons",
+                        when (s.addons.size) {
+                            0 -> "Films and series from Stremio-style add-ons"
+                            1 -> "1 add-on · Browse"
+                            else -> "${s.addons.size} add-ons · Browse"
+                        },
+                        hubAt("addonsPage"),
+                    ) {
+                        vm.addons.returnTo = Screen.SETTINGS
+                        vm.screen = Screen.ADDONS
+                    }
+                }
+            }
+            item { HubGap() }
             item {
                 val theme = when (s.themeMode) {
                     "light" -> "Light"
@@ -317,8 +352,8 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                     else -> "every ${s.autoRefreshHours} h"
                 }
                 HubRow(
-                    { HubIcon(painterResource(R.drawable.ic_nav_playlists)) },
-                    "Playlists & TV guide",
+                    { HubIcon(painterResource(R.drawable.ic_nav_guide)) },
+                    "Channels & TV guide",
                     "Refresh $refresh · What's new alerts ${if (s.notifyNew) "on" else "off"}" +
                         (if (p != null && p.epgShiftMinutes != 0) " · Guide ${formatShift(p.epgShiftMinutes)}" else "") +
                         when {

@@ -136,12 +136,7 @@ fun TopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modifier
                             vm.screen = Screen.RECORDINGS
                         }
                     }
-                    if (Addons.enabled && !kids) {
-                        MenuTool(painterResource(R.drawable.ic_nav_addons), "Add-ons", selected = screen == Screen.ADDONS) {
-                            vm.addons.returnTo = null
-                            vm.screen = Screen.ADDONS
-                        }
-                    }
+ // (8.61, the owner: Playlists and Add-ons are in Settings now, not in the menu.)
                     if (hasDownloads) {
                         MenuTool(rememberVectorPainter(downloadIcon()), "Downloads", selected = screen == Screen.DOWNLOADS) { vm.screen = Screen.DOWNLOADS }
                     }
@@ -153,7 +148,6 @@ fun TopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modifier
                     if (playlist != null) {
                         MenuTool(rememberVectorPainter(Icons.Outlined.Refresh), "Update playlist", enabled = !vm.loading) { vm.open(playlist, refresh = true) }
                     }
-                    MenuTool(painterResource(R.drawable.ic_nav_playlists), "Playlists") { vm.screen = Screen.PLAYLISTS }
                     MenuTool(rememberVectorPainter(Icons.Outlined.Settings), "Settings", selected = screen in SETTINGS_SCREENS) { vm.screen = Screen.SETTINGS }
                     if (vm.profilesWanted(state)) ProfileButton(state, kids) { vm.choosingProfile = true }
                 }

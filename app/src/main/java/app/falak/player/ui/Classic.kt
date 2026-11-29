@@ -64,10 +64,11 @@ import java.util.Date
 /*
  * The Classic look (8.60; the owner: "replace [Spotlight] to TiviMate style… rename it", saw pictures A–F and said
  * "Okay", named it "Classic"). It works like TiviMate, drawn our own way (our icons, colours and fonts):
- *  - TV, Live TV ([ClassicLive]): the picture of the channel the remote is on at the top left (it plays after the
+ *  - Live TV opens on its groups ([ClassicGroupsPage], 8.61); Left there (TV) opens the full TV guide.
+ *  - TV, a group ([ClassicLive]): the picture of the channel the remote is on at the top left (it plays after the
  *    remote rests), what's on at the top right, then the channels with their programmes over the next two hours.
- *    Left opens the groups ([ClassicGroupsPanel]), Left again reaches the menu (the rail). OK plays full screen.
- *  - Phones: Live TV is the 8.59 list under the picture; its group button opens the same groups panel.
+ *    Left or Back go back to the groups. OK plays full screen.
+ *  - Phones: a group is the 8.59 list under the picture; its group button goes back to the groups.
  *  - TV, Films and Series: the categories in a column beside the grid ([ClassicCategories]).
  *  - The player: OK on a live channel opens the channel list, Right the controls (PlayerActivity).
  *  - No Home: the menu is TV, TV guide, Films, Series… (Shell.kt).
@@ -78,54 +79,57 @@ private const val WINDOW_MS = 2 * 3_600_000L
 private const val HALF_HOUR = 30 * 60_000L
 
 /**
- * The groups as a panel from the left (TV: Left from the channels; phones: the group button). Picking one closes it;
- * Right, Back or a tap beside it close it too.
+ * Live TV's first page in the Classic look (8.61; the owner picked "groups first, Left = guide"): the groups, and
+ * beside them (TV) or above them (phones) the picture of the channel watched last with what's on. OK / a tap on a
+ * group opens its channels; Left (TV) opens the full TV guide. From the channels, Left or Back come back here.
  */
 @Composable
-internal fun ClassicGroupsPanel(
+internal fun ClassicGroupsPage(
+    vm: LibraryViewModel,
     title: String,
     groups: Map<String, List<Channel>>,
     tree: GroupFolders.Tree,
     total: Int,
     favorites: Int,
-    selected: String?,
     locked: Set<String>,
     onSelect: (String?) -> Unit,
     onOptions: (String) -> Unit,
     onManage: () -> Unit,
-    onFind: (() -> Unit)?,
-    onClose: () -> Unit,
-    allLabel: String = "All channels",
+    last: Channel?,
+    epg: Map<String, List<Program>>,
+    now: Long,
+    livePreview: Boolean,
+    onPlay: (Channel) -> Unit,
+    onGuide: () -> Unit,
+    modifier: Modifier,
 ) {
     val tv = isTv()
     val enter = remember { FocusRequester() }
-    BackHandler { onClose() }
     LaunchedEffect(Unit) {
-        delay(60)
+        if (!tv) return@LaunchedEffect
+        delay(80)
         runCatching { enter.requestFocus() }
     }
-    Box(Modifier.fillMaxSize()) {
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.55f))
-                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClose),
-        )
-        Column(
-            Modifier
-                .fillMaxHeight()
-                .width(if (tv) 300.dp else 296.dp)
-                .background(Ink2)
-                .padding(horizontal = 12.dp, vertical = if (tv) 18.dp else 14.dp)
-                .onPreviewKeyEvent { e ->
-                    if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionRight) {
-                        onClose()
-                        true
-                    } else {
-                        false
-                    }
-                },
-        ) {
+    val number = remember(last, groups) { last?.let { c -> (groups[c.group]?.indexOfFirst { it.id == c.id } ?: -1) + 1 } ?: 0 }
+    val head: @Composable (Modifier) -> Unit = { m ->
+        if (last != null) {
+            LivePeekHead(
+                vm = vm,
+                ch = last,
+                number = number.coerceAtLeast(1),
+                epg = epg,
+                now = now,
+                // A TV plays the channel watched last there (a phone only when it is opened: mobile data).
+                active = tv,
+                livePreview = livePreview,
+                onOpen = { onPlay(last) },
+                modifier = m,
+                compact = true,
+            )
+        }
+    }
+    val list: @Composable (Modifier) -> Unit = { m ->
+        Column(m) {
             Text(
                 "GROUPS · ${title.uppercase()}",
                 fontFamily = Sans,
@@ -135,23 +139,50 @@ internal fun ClassicGroupsPanel(
                 color = Faint,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(start = 10.dp, top = 4.dp, bottom = 10.dp),
+                modifier = Modifier.padding(start = 10.dp, top = 4.dp, bottom = 8.dp),
             )
             GroupColumn(
-                groups, tree, total, favorites, selected, locked,
-                onSelect = { g ->
-                    onSelect(g)
-                    onClose()
-                },
-                onOptions = onOptions,
-                onManage = {
-                    onClose()
-                    onManage()
-                },
-                onFind = onFind?.let { find -> { onClose(); find() } },
-                modifier = Modifier.weight(1f).fillMaxWidth().focusRequester(enter).focusGroup(),
-                allLabel = allLabel,
+                groups, tree, total, favorites,
+                // The group of the channel watched last is marked.
+                last?.group ?: "\u0000", locked, onSelect, onOptions, onManage,
+                onFind = null,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .focusRequester(enter)
+                    .focusGroup()
+                    .onPreviewKeyEvent { e ->
+                        if (tv && e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft) {
+                            onGuide()
+                            true
+                        } else {
+                            false
+                        }
+                    },
             )
+        }
+    }
+    if (tv) {
+        Row(modifier) {
+            list(Modifier.width(400.dp).fillMaxHeight().background(Ink2, RoundedCornerShape(14.dp)).padding(horizontal = 10.dp, vertical = 12.dp))
+            Spacer(Modifier.width(26.dp))
+            Column(Modifier.weight(1f).fillMaxHeight()) {
+                head(Modifier.fillMaxWidth())
+                Spacer(Modifier.weight(1f))
+                Text(
+                    "OK opens a group  ·  ◀ TV guide",
+                    fontFamily = Sans,
+                    fontSize = 13.sp,
+                    color = Faint,
+                    modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
+                )
+            }
+        }
+    } else {
+        Column(modifier) {
+            head(Modifier.fillMaxWidth())
+            Spacer(Modifier.height(6.dp))
+            list(Modifier.weight(1f).fillMaxWidth())
         }
     }
 }
@@ -222,6 +253,12 @@ internal fun ClassicLive(
     var focusedId by remember { mutableStateOf<String?>(null) }
     var here by remember { mutableStateOf(false) }
     var opened by remember { mutableStateOf(false) }
+    // (8.61, smoother: the rows get the same lambdas each time, so moving the remote redraws only the two rows
+    // whose look changes, not every row on screen.)
+    val open by androidx.compose.runtime.rememberUpdatedState(onOpen)
+    val longPress by androidx.compose.runtime.rememberUpdatedState(onLongPress)
+    val groupsKey by androidx.compose.runtime.rememberUpdatedState(onGroups)
+    val toGroups = remember { { groupsKey() } }
     LaunchedEffect(focusedId) { opened = false }
     val wanted = focusedId ?: classicFocusedForTest ?: focusId
     val at = remember(list, wanted) {
@@ -259,7 +296,7 @@ internal fun ClassicLive(
                     )
                 }
             }
-            Text("◀ Groups", fontFamily = Sans, fontSize = 12.sp, color = Faint, modifier = Modifier.padding(start = 12.dp, end = 4.dp))
+            Text("◀ Back to groups", fontFamily = Sans, fontSize = 12.sp, color = Faint, modifier = Modifier.padding(start = 12.dp, end = 4.dp))
         }
         Spacer(Modifier.height(4.dp))
         if (list.isEmpty()) {
@@ -277,6 +314,14 @@ internal fun ClassicLive(
                 contentPadding = PaddingValues(bottom = 24.dp),
             ) {
                 itemsIndexed(list, key = { _, c -> c.id }) { i, c ->
+                    val onFocus = remember(c.id) { { focusedId = c.id } }
+                    val onClick = remember(c) {
+                        {
+                            opened = true
+                            open(c)
+                        }
+                    }
+                    val onLong = remember(c) { { longPress(c) } }
                     ClassicGuideRow(
                         number = i + 1,
                         ch = c,
@@ -287,13 +332,10 @@ internal fun ClassicLive(
                         gridWidth = gridWidth,
                         shown = c.id == ch?.id,
                         focusMe = c.id == focusId,
-                        onFocus = { focusedId = c.id },
-                        onClick = {
-                            opened = true
-                            onOpen(c)
-                        },
-                        onLongClick = { onLongPress(c) },
-                        onLeft = onGroups,
+                        onFocus = onFocus,
+                        onClick = onClick,
+                        onLongClick = onLong,
+                        onLeft = toGroups,
                         modifier = Modifier.loopItem(loop, i),
                     )
                 }
@@ -534,7 +576,7 @@ private fun ClassicGuideRow(
         // The programmes, placed by their times over the window.
         Box(Modifier.width(gridWidth - 8.dp).fillMaxHeight()) {
             val end = windowStart + WINDOW_MS
-            val shownProgs = programs.orEmpty().filter { it.stop > windowStart && it.start < end }
+            val shownProgs = remember(Same(programs), windowStart) { programs.orEmpty().filter { it.stop > windowStart && it.start < end } }
             val density = LocalDensity.current
             if (shownProgs.isEmpty()) {
                 Box(Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)).background(Color.White.copy(alpha = 0.04f)).padding(horizontal = 12.dp), contentAlignment = Alignment.CenterStart) {
@@ -584,6 +626,3 @@ private fun ClassicGuideRow(
 
 /** Screen tests: the Classic guide row drawn as under the remote (rows can't take the focus in touch mode). */
 internal var classicFocusedForTest by mutableStateOf<String?>(null)
-
-/** Screen tests: the Classic groups panel drawn open. */
-internal var classicGroupsForTest by mutableStateOf(false)

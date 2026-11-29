@@ -361,7 +361,8 @@ jobs:
           disk-size: 6G
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
-          script: bash tools/device/${{ contains(github.event.head_commit.message, '[big]') && 'timing' || 'walk' }}.sh ${{ matrix.form }} app/build/outputs/apk/github/bench/app-github-bench.apk out-${{ matrix.form }}
+          # [classic] (8.61): the walk in the Classic look.
+          script: LOOK=${{ contains(github.event.head_commit.message, '[classic]') && 'classic' || 'cinema' }} bash tools/device/${{ contains(github.event.head_commit.message, '[big]') && 'timing' || 'walk' }}.sh ${{ matrix.form }} app/build/outputs/apk/github/bench/app-github-bench.apk out-${{ matrix.form }}
 
       # Also on a branch (device-phone / device-tv): the artifacts' storage can't be reached from every place
       # the results are read from.

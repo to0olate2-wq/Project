@@ -141,12 +141,10 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     val section = vm.section.takeIf { it in sections } ?: sections.firstOrNull() ?: Section.LIVE
     val kind = section.kind
     val showGroups = kind != null
-    // The Classic look (8.60, Classic.kt) has no front pages of rows: Live TV, Films and Series open on everything.
+    // The Classic look (8.60, Classic.kt) has no front pages of rows: Films and Series open on everything, Live TV
+    // on its groups (8.61, the owner: "groups first, Left = guide").
     val classic = isClassic()
-    val group = if (showGroups) vm.group ?: (if (classic) ALL_FILTER else null) else null
-    var classicGroupsOpen by remember { mutableStateOf(false) }
-    LaunchedEffect(classicGroupsForTest) { if (classicGroupsForTest) classicGroupsOpen = true }
-    LaunchedEffect(section) { classicGroupsOpen = false }
+    val group = if (showGroups) vm.group ?: (if (classic && section != Section.LIVE) ALL_FILTER else null) else null
     val q = vm.query.trim()
     val isVod = section == Section.MOVIES || section == Section.SERIES
     val sort = if (isVod) vm.sort else Sort.DEFAULT
@@ -448,6 +446,21 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                         HomeContent(vm, state, excluded, epg, now, onPlay)
                     } else if (shown == Section.HOME) {
                         SearchResults(vm, state, q, visible, excluded, epg, now, openFrom)
+                    } else if (classic && noQuery && group == null && shown == Section.LIVE) {
+                        ClassicGroupsPage(
+                            vm = vm,
+                            title = p.name,
+                            groups = groupMap, tree = liveTree, total = visibleTotal, favorites = favLive.size,
+                            locked = locked, onSelect = selectGroup,
+                            onOptions = { if (!vm.kidsActive) groupMenu = it },
+                            onManage = { vm.screen = Screen.GROUPS },
+                            last = lastWatched,
+                            epg = epg, now = now,
+                            livePreview = state.settings.livePreview,
+                            onPlay = { ch -> openFrom(index.groupsOf(Kind.LIVE)[ch.group]?.takeIf { l -> l.any { it.id == ch.id } } ?: listOf(ch), ch) },
+                            onGuide = { vm.screen = Screen.GUIDE },
+                            modifier = Modifier.fillMaxSize(),
+                        )
                     } else if (noQuery && group == null && shown == Section.LIVE) {
                         Column(Modifier.fillMaxSize()) {
                             Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -498,20 +511,8 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                             val classicTv = classic && tv && wide && shown == Section.LIVE && noQuery && !(shown.name in state.settings.gridSections)
                             val classicVod = classic && tv && wide && (shown == Section.MOVIES || shown == Section.SERIES) && noQuery
                             val peek = !classicTv && shown == Section.LIVE && (tv && wide || compact) && noQuery && !(shown.name in state.settings.gridSections)
-                            val openGroups: () -> Unit = { if (classic) classicGroupsOpen = true else groupFinderOpen = true }
-                            val groupsPanel: @Composable () -> Unit = {
-                                if (classicGroupsOpen && shown == Section.LIVE) {
-                                    ClassicGroupsPanel(
-                                        title = p.name,
-                                        groups = groupMap, tree = liveTree, total = visibleTotal, favorites = favOfKind.size,
-                                        selected = pickedGroup, locked = locked, onSelect = selectGroup,
-                                        onOptions = { if (!vm.kidsActive) groupMenu = it },
-                                        onManage = { vm.screen = Screen.GROUPS },
-                                        onFind = if (manyGroups) ({ groupFinderOpen = true }) else null,
-                                        onClose = { classicGroupsOpen = false },
-                                    )
-                                }
-                            }
+                            // Classic (8.61): the groups are Live TV's first page; going "to the groups" goes back there.
+                            val openGroups: () -> Unit = { if (classic) vm.group = null else groupFinderOpen = true }
                             val groupsVisible = showGroups && q.isEmpty() && groupMap.size > 1
                             val content: @Composable (Modifier) -> Unit = { m ->
                                 when {
@@ -536,7 +537,6 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                             onGroups = openGroups,
                                             modifier = Modifier.fillMaxSize(),
                                         )
-                                        groupsPanel()
                                     }
                                     peek -> Box(m) {
                                         var focusedId by remember { mutableStateOf<String?>(null) }
@@ -614,7 +614,6 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                                 shownId = if (compact) focusedCh?.id else null,
                                             )
                                         }
-                                        groupsPanel()
                                     }
                                     // TV, Live TV as a list: the channel the remote is on, beside it.
                                     shown == Section.LIVE && tv && wide && !(shown.name in state.settings.gridSections) -> {

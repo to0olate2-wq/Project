@@ -1132,7 +1132,7 @@ class Repository(private val context: Context) {
                     failed += "portal guide"
                     stats += GuideSourceStat("portal", "Your portal's guide", true, 0, 0, ok = false)
                 }
-                if (merged.isEmpty() && sources.isEmpty()) return@withContext "This portal sends no TV guide. Add one in Settings → Playlists & TV guide."
+                if (merged.isEmpty() && sources.isEmpty()) return@withContext "This portal sends no TV guide. Add one in Settings → Channels & TV guide."
             }
             // The first guide with data is the yardstick the later ones are checked against.
             var reference = ""

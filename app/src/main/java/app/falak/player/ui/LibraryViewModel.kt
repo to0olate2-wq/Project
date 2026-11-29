@@ -101,6 +101,9 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
 
     private val screenState = mutableStateOf(Screen.PLAYLISTS)
 
+    /** 8.61: the Playlists page opened from Settings: Back goes there. Cleared when the page closes. */
+    var playlistsBack by mutableStateOf<Screen?>(null)
+
     /** The page on show. Leaving Settings (and the pages it opens) starts it at its list next time. */
     var screen: Screen
         get() = screenState.value
