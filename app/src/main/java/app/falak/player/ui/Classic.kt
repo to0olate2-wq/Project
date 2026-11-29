@@ -86,6 +86,8 @@ private const val HALF_HOUR = 30 * 60_000L
 @Composable
 internal fun ClassicGroupsPage(
     vm: LibraryViewModel,
+    /** (8.64) the group opened last, back from it: on top with the remote on it. */
+    back: String? = null,
     title: String,
     groups: Map<String, List<Channel>>,
     tree: GroupFolders.Tree,
@@ -154,7 +156,12 @@ internal fun ClassicGroupsPage(
             GroupColumn(
                 groups, tree, total, favorites,
                 // The group of the channel watched last is marked.
-                last?.group ?: "\u0000", locked, onSelect, onOptions, onManage,
+                back ?: last?.group ?: "\u0000", locked,
+                { g ->
+                    vm.classicLiveGroup = g
+                    onSelect(g)
+                },
+                onOptions, onManage,
                 onFind = null,
                 // TV: the remote starts on the groups (8.61; the TV emulator showed it in the search box, keyboard up).
                 takeFocus = tv,
@@ -517,7 +524,8 @@ private fun ClassicGuideRow(
     LaunchedEffect(focusMe) {
         if (focusMe) {
             delay(120)
-            runCatching { focus.requestFocus() }
+            // (8.64: not while the remote is going along the side menu.)
+            if (!NavKeys.upDown()) runCatching { focus.requestFocus() }
         }
     }
     val lit = focused || (classicFocusedForTest != null && ch.id == classicFocusedForTest)

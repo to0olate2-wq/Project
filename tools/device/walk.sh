@@ -46,15 +46,15 @@ idle_frames
 if [ "$FORM" = tv ] && [ "${LOOK:-cinema}" = classic ]; then
   # Classic on a TV (8.64): the rail, Live TV's groups, a group, back, Settings' pages shown on rest.
   keys 3 KEYCODE_DPAD_LEFT 0.4; sleep 1; shot c-rail
-  key KEYCODE_DPAD_DOWN; sleep 3; shot c-live-opened
+  key KEYCODE_DPAD_DOWN; sleep 3; shot c-live-opened-remote-in-rail
   key KEYCODE_DPAD_RIGHT; sleep 1.5; shot c-live-groups
-  keys 3 KEYCODE_DPAD_DOWN 0.5; sleep 2; shot c-group-rest
-  key KEYCODE_DPAD_CENTER; sleep 3; shot c-group-opened
-  key KEYCODE_DPAD_DOWN; sleep 1; shot c-group-down
-  key KEYCODE_BACK; sleep 2; shot c-back-to-groups
-  key KEYCODE_DPAD_LEFT; sleep 0.5; keys 10 KEYCODE_DPAD_DOWN 0.3; sleep 1; shot c-rail-bottom
+  keys 7 KEYCODE_DPAD_DOWN 0.5; sleep 2; shot c-group-rest
+  key KEYCODE_DPAD_CENTER; sleep 3; shot c-group-opened-first-channel
+  keys 2 KEYCODE_DPAD_DOWN 0.6; sleep 1; shot c-group-down
+  key KEYCODE_BACK; sleep 2; shot c-back-group-on-top
+  key KEYCODE_DPAD_LEFT; sleep 0.5; keys 10 KEYCODE_DPAD_DOWN 0.6; sleep 1; shot c-rail-bottom
   key KEYCODE_DPAD_CENTER; sleep 3; shot c-settings
-  keys 7 KEYCODE_DPAD_DOWN 0.4; sleep 1.5; shot c-settings-playlists
+  keys 7 KEYCODE_DPAD_DOWN 0.5; sleep 1.5; shot c-settings-playlists
   key KEYCODE_DPAD_DOWN; sleep 1.5; shot c-settings-addons
   key KEYCODE_BACK; sleep 2; shot c-after-settings
   alive

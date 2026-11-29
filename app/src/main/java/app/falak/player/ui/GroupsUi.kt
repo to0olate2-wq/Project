@@ -268,6 +268,9 @@ internal fun GroupColumn(
             // at the top of the list, the remote on it; otherwise the first line.
             val at = selected?.let { g -> keys().indexOf(if (g == FAV_FILTER) "__fav" else "g:$g") } ?: -1
             if (at > 0) runCatching { listState.scrollToItem(at) }
+            // 8.64: opened by the remote resting in the side menu: the remote stays there (Right comes in, below);
+            // the emulator showed it pulled out of the menu while going down it. Right then comes into the list.
+            if (NavKeys.upDown()) return@LaunchedEffect
             // (The page and its list come in over a few frames: tried a few times.)
             repeat(12) { i ->
                 kotlinx.coroutines.delay(60)
@@ -278,7 +281,9 @@ internal fun GroupColumn(
             }
         }
     }
-    LazyColumn(modifier, state = listState, contentPadding = PaddingValues(top = 2.dp, bottom = 32.dp)) {
+    LazyColumn(
+        modifier,
+        state = listState, contentPadding = PaddingValues(top = 2.dp, bottom = 32.dp)) {
         if (onFind != null) item(key = "__find") { FindLine(onFind) }
         item(key = "__all") {
             GroupLine(
