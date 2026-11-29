@@ -706,7 +706,9 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   `openInstallPermission`, `install` via the `.updates` FileProvider; REQUEST_INSTALL_PACKAGES in the github
   manifest). Told plainly: no way to install without that permission, so a version may again get Play Protect's
   warning ("Install anyway" works); the lasting cure is Google's developer verification of the signing key (his ID).
-  The 8.62 DownloadManager way is gone.
+  The 8.62 DownloadManager way is gone. (4) **TV search box = a button until OK** (`SidebarTopBar` `typing`, the
+  field `canFocus` only then; searches asked for set it): the emulator showed Classic's Home opening with the
+  remote in the box and the keyboard up.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

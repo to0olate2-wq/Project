@@ -3,6 +3,7 @@ package app.falak.player.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -518,9 +519,21 @@ fun SidebarTopBar(
     var open by remember { mutableStateOf(false) }
     var hadFocus by remember { mutableStateOf(false) }
     val folded = folding && !open && query.isEmpty()
+    // TV (8.63; the emulator check: Classic opened on Home with the remote in the box and the keyboard up): the
+    // box is a button for the remote; OK (or a search asked for) puts the cursor in it and brings the keyboard.
+    // Passing over it never opens the keyboard.
+    var typing by remember { mutableStateOf(false) }
+    var fieldFocused by remember { mutableStateOf(false) }
+    LaunchedEffect(typing) {
+        if (tv && typing) {
+            delay(40)
+            runCatching { searchFocus.requestFocus() }
+        }
+    }
     LaunchedEffect(focusSearch, searchAsked) {
         if (focusSearch || searchAsked > 0) {
             open = true
+            typing = true
             delay(120)
             runCatching { searchFocus.requestFocus() }
         }
@@ -562,6 +575,7 @@ fun SidebarTopBar(
             // With a title beside it (TV): a narrower box.
             (if (boxLeft) Modifier.weight(1f, fill = false).widthIn(min = 360.dp, max = 640.dp) else if (title != null) Modifier.width(330.dp) else Modifier.weight(1f).widthIn(max = 560.dp))
                 .guideAnchor("Search")
+                .then(if (tv && !typing) Modifier.focusRing(shape).clickable { typing = true } else Modifier)
                 .panel(shape)
                 .padding(start = 14.dp, end = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -591,8 +605,14 @@ fun SidebarTopBar(
                     }),
                     textStyle = TextStyle(color = Paper, fontFamily = Sans, fontSize = 14.sp),
                     cursorBrush = SolidColor(Signal),
-                    modifier = Modifier.fillMaxWidth().focusRequester(searchFocus).onFocusChanged {
+                    modifier = Modifier.fillMaxWidth()
+                        .focusProperties { canFocus = !tv || typing }
+                        .focusRequester(searchFocus).onFocusChanged {
                         onSearchFocus(it.isFocused)
+                        // TV: once the cursor leaves the box, it is a button again.
+                        if (tv) {
+                            if (it.isFocused) fieldFocused = true else if (fieldFocused) { fieldFocused = false; typing = false }
+                        }
                         // (Phones, 8.56) Left empty: it folds back into the magnifier.
                         if (it.isFocused) hadFocus = true else if (hadFocus && folding) open = false
                     },
