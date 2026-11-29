@@ -41,7 +41,7 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
 - `app/src/test/` Robolectric unit tests; `screens/Screens.kt` draws phone and TV screens.
   Subtitle fixtures in `app/src/test/resources/subs/`.
 - `stats/` Cloudflare worker for the user count (deployed by CI from `main` with repository secrets).
-- Flavors: `github` (sideload, one-tap updates, the released APK) and `play` (Google Play).
+- Flavors: `github` (sideload, the released APK; updates open in the browser, 8.58) and `play` (Google Play).
 
 ## How things work (short)
 - **Sync:** per-playlist parts with time stamps (pl, fav, lists, hidden, guide, recents, locked, kidsg,
@@ -630,6 +630,18 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   (`rememberSections`), and its open page goes to Home. (4) **Phone Live TV** (the owner OK'd the picture):
   `LiveOnNow` (LiveRows.kt) on top of the front page (the featured channel's programme, Watch / TV guide / star as
   `GlassButton`s); `TagChip` is glass everywhere; `ChannelRow` rounder with the last channel lit glass.
+- **8.58 (the owner: 8.57 got Play Protect's "Harmful app blocked"; and "add a playlist where the DNS is blocked"):**
+  (1) **No self-install:** 8.57's manifest and key equal 8.56's; another sideloaded app's maintainer showed with
+  throwaway builds that `REQUEST_INSTALL_PACKAGES` alone gets the `generic_malware` verdict (Nov 2026). It, the
+  `.updates` FileProvider and the in-app download are gone: `Updater.open` opens the release's APK link in the
+  browser ("Download"), no browser → `Updater.page` to type in Downloader. **Never add REQUEST_INSTALL_PACKAGES or
+  any installer again.** If Play Protect still blocks: Google's appeal form and Android developer verification
+  (the owner's ID; mandatory in Brazil/Indonesia/Singapore/Thailand since 30 Sep 2026, everywhere in 2027).
+  (2) **Blocked server names**, `data/SecureDns.kt` = `Repository.http`'s `Dns` (so lists, guides, ExoPlayer):
+  `Settings.secureDns` (this device's) "auto" = system first, DNS over HTTPS (1.1.1.1 then 8.8.8.8 by IP,
+  okhttp-dnsoverhttps 4.12.0, bump with okhttp) when it finds nothing or 0.0.0.0/loopback; "always" = DoH first;
+  "off". Local names never go out. VLC resolves names itself (not covered). Settings → Player → Connection.
+  Test: `SecureDnsTest`.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

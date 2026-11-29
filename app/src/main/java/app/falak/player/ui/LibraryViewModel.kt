@@ -690,8 +690,6 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     // ---- one-tap updates (GitHub build only) ----
     var update by mutableStateOf<UpdateInfo?>(null)
         private set
-    var updateProgress by mutableStateOf<Float?>(null)
-        private set
     var updateMessage by mutableStateOf<String?>(null)
     var updateChecking by mutableStateOf(false)
         private set
@@ -719,36 +717,20 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun dismissUpdate() {
-        if (updateProgress == null) update = null
+        update = null
     }
 
+    /** 8.58: the browser downloads the new APK and the person installs it (Play Protect, see [Updater.open]). */
     fun installUpdate() {
         val info = update ?: return
         val ctx = getApplication<Application>()
-        if (!Updater.canInstall(ctx)) {
-            updateMessage = if (Updater.openInstallPermission(ctx)) {
-                "Allow The Player to install apps, then come back and tap Update again."
-            } else {
-                "Allow installing apps from unknown sources for The Player in your TV's settings (Security / Apps), then tap Update again."
-            }
-            return
-        }
-        if (updateProgress != null) return
-        updateProgress = 0f
-        viewModelScope.launch {
-            try {
-                val apk = withContext(Dispatchers.IO) {
-                    Updater.download(ctx, repo.http, info) { p -> updateProgress = p }
-                }
-                Updater.install(ctx, apk)
-                update = null
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                updateMessage = "Update failed: ${e.message}"
-            } finally {
-                updateProgress = null
-            }
+        update = null
+        updateMessage = if (Updater.open(ctx, info)) {
+            "Your browser is downloading the new version. When it's done, open the file and tap Install " +
+                "(your settings, playlists and favorites stay)."
+        } else {
+            "There's no browser on this device. Open the Downloader app (or any browser) and go to:\n${Updater.page}\n" +
+                "Download the .apk there and install it."
         }
     }
 

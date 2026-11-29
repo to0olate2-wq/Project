@@ -58,7 +58,9 @@ object Downloads {
     fun explain(e: IOException): IOException = when (e) {
         is HttpStatusException -> e
         is InterruptedIOException -> IOException("Your provider's server took too long to answer. Try again in a few minutes.", e)
-        is UnknownHostException -> IOException("Couldn't reach the server. Check the internet connection and the address.", e)
+        is UnknownHostException -> IOException(
+            "Couldn't find the server, also when asked privately. Check the internet connection and the address.", e,
+        )
         is ConnectException -> IOException("The server didn't answer. Check the address, or try again in a few minutes.", e)
         is EOFException, is ProtocolException, is SocketException ->
             IOException("The connection to your provider dropped part-way through the playlist. Try again.", e)

@@ -183,6 +183,14 @@ object AppChanges {
                 "The player's buttons are see-through too; the star is with the tools at the top.",
             keys = listOf("Home"),
         ),
+        Change(
+            "8.58",
+            "Updates download in your browser",
+            "When a new version is out, Download opens it in your browser; open the file and tap Install. The app no " +
+                "longer installs updates itself, so Google Play Protect has nothing to block. Blocked server names: " +
+                "Settings → Player → Connection.",
+            keys = listOf("Settings"),
+        ),
     )
 
     /** Versions before 8.27 didn't note which one was opened last: taken as this one. */

@@ -343,6 +343,8 @@ data class Settings(
     val bigBuffer: Boolean = false,
     /** Interlaced (1080i) live channels smoothed (8.35): they play with VLC, which deinterlaces. This device's. */
     val deinterlace: Boolean = false,
+    /** Server names a provider's DNS blocks (8.58): "auto", "always" or "off" ([SecureDns]). This device's. */
+    val secureDns: String = "auto",
     /**
      * "Still watching?" (8.42): after this many hours with no key or touch the player asks, and stops after
      * a minute without an answer (a live channel lets go of its connection). 0 = never. This device's.

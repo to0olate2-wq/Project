@@ -89,6 +89,10 @@ The app only makes network connections needed for what you ask it to do:
   mobile data; nothing is looked up in kids mode.
 - **Check the connection** (only when you press it). The app downloads a test file from Cloudflare
   (speed.cloudflare.com) to measure your internet speed, then asks your provider and one channel.
+- **Blocked server names** (Settings → Player → Connection; *Automatic* unless you change it). When
+  your internet provider can't find a server's name (or answers with a blocked address), the app asks
+  Cloudflare (1.1.1.1) and then Google (8.8.8.8) for it, privately over HTTPS. Only the server's name
+  is sent. With *Always private*, every name is asked of them first; with *Off*, never.
 - **Add-ons** (GitHub version, only those you add). The add-on servers you add are asked for their
   lists, a title's details and its links, and receive the title's IMDb number or your search words.
   How they handle data is up to them.
@@ -203,8 +207,8 @@ state permission, which the video engine uses to adapt playback to your connecti
 GitHub version, to ask before torrents use mobile data). For recordings it uses exact alarms, a
 foreground service (data sync) and the wake lock so a recording starts on time and carries on with
 the screen off, and the start-up permission to plan them again after a restart. *Open when the TV
-starts* uses the permission to show over other apps (only if you turn it on). The GitHub version
-asks to install updates you download. On Android 13
+starts* uses the permission to show over other apps (only if you turn it on). The app doesn't
+install anything itself: a new version is downloaded by your browser and you install it. On Android 13
 and later it may ask to show notifications: they only tell you, on your device, when a playlist
 refresh finds new channels, films or series, that a programme you asked to be reminded of is
 about to start, (phones and tablets) that your subscription ends in a week or tomorrow, or,

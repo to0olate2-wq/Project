@@ -29,6 +29,7 @@ import kotlin.coroutines.coroutineContext
 class Repository(private val context: Context) {
 
     val http: OkHttpClient = OkHttpClient.Builder()
+        .dns(SecureDns { _state.value.settings.secureDns })
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)
         .build()

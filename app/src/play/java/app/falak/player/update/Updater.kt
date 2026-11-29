@@ -2,7 +2,6 @@ package app.falak.player.update
 
 import android.content.Context
 import okhttp3.OkHttpClient
-import java.io.File
 
 class UpdateInfo(
     val build: Int,
@@ -22,12 +21,7 @@ object Updater {
 
     fun check(http: OkHttpClient): UpdateInfo? = null
 
-    fun download(context: Context, http: OkHttpClient, info: UpdateInfo, onProgress: (Float) -> Unit): File =
-        throw UnsupportedOperationException("Updates come from Google Play")
+    val page: String get() = ""
 
-    fun canInstall(context: Context): Boolean = false
-
-    fun openInstallPermission(context: Context): Boolean = false
-
-    fun install(context: Context, apk: File) = Unit
+    fun open(context: Context, info: UpdateInfo): Boolean = false
 }
