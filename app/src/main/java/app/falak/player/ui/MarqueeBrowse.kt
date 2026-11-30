@@ -550,8 +550,13 @@ fun MarqueePage(
     val onPrimary: (Channel) -> Unit = { ch ->
         when {
             ch.isSeriesFolder -> vm.openSeries(ch)
-            // A channel (the Cinema panel's Watch): with its group, so the next and previous channel work.
-            ch.kind == Kind.LIVE -> onPlay(vm.index.groupsOf(Kind.LIVE)[ch.group]?.takeIf { l -> l.any { it.id == ch.id } } ?: listOf(ch), ch)
+            // A channel (the Cinema panel's Watch): with the row the remote is in (Favorites, Recently
+            // watched…: 8.65), else its group, so the next and previous channel go on there.
+            ch.kind == Kind.LIVE -> onPlay(
+                vm.spotlightRow[section]?.takeIf { vm.spotlight[section]?.id == ch.id && it.any { c -> c.id == ch.id } }
+                    ?: vm.index.groupsOf(Kind.LIVE)[ch.group]?.takeIf { l -> l.any { it.id == ch.id } } ?: listOf(ch),
+                ch,
+            )
             else -> onPlay(listOf(ch), ch)
         }
     }
@@ -567,8 +572,11 @@ fun MarqueePage(
     val rowStates = remember(vm, section) { { key: String -> vm.rowState(section, key) } }
     val tapMemory = remember(vm) { { row: String?, id: String -> vm.lastCard = ReturnFocus(row, id) } }
     // TV: the card the remote is on shows in the spotlight.
-    val spotter: ((Channel) -> Unit)? = remember(vm, section, tv) {
-        if (tv) ({ ch: Channel -> vm.spotlight[section] = ch }) else null
+    val spotter: ((Channel, List<Channel>?) -> Unit)? = remember(vm, section, tv) {
+        if (tv) ({ ch: Channel, row: List<Channel>? ->
+            vm.spotlight[section] = ch
+            vm.spotlightRow[section] = row
+        }) else null
     }
 
     Box(Modifier.fillMaxSize().onGloballyPositioned { myTop = it.positionInRoot().y }) {

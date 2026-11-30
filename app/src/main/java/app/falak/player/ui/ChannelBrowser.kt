@@ -96,6 +96,8 @@ fun ChannelBrowser(
     showGroups: Boolean,
     groups: Map<String, List<Channel>>,
     currentId: String?,
+    /** (8.65) the list the player was opened from: shown first when the current channel is in it. */
+    startIn: String? = null,
     epg: Map<String, List<Program>>,
     favorites: Set<String> = emptySet(),
     canFavorite: (Channel) -> Boolean = { false },
@@ -113,7 +115,8 @@ fun ChannelBrowser(
     ) {
         // This content is disposed after the exit animation, so plain remember resets on every open.
         val startGroup = remember {
-            groups.entries.firstOrNull { e -> e.value.any { it.id == currentId } }?.key ?: groups.keys.firstOrNull()
+            startIn?.takeIf { g -> groups[g]?.any { it.id == currentId } == true }
+                ?: groups.entries.firstOrNull { e -> e.value.any { it.id == currentId } }?.key ?: groups.keys.firstOrNull()
         }
         // `group` follows the remote instantly; the channel list follows once it rests for a moment,
         // so holding up/down through many groups stays smooth.

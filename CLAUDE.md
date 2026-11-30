@@ -715,6 +715,16 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   edit or remove" → `Screen.PLAYLISTS`; add-on names, Browse). `GroupColumn(takeFocus)` scrolls the `selected`
   group's line to the top and puts the remote on it (Classic: the last channel's group), else All. `ClassicLive`:
   the first channel takes the remote once (`startId`, `started`). The rail's name `Popup` is gone.
+- **8.65 (the owner: a channel opened full screen must go on in the list it was opened from: Favorites, Recently
+  watched or its group), `data/PlayFrom.kt` (`PlayFromTest`):** every place that plays hands over its row (the
+  queue); the player names it from its channels (`PlayFrom.name` against `candidates`: Favorites, your lists,
+  Recently watched (`RECENT_ROW` 20, as Home's row), the groups; exact, or holding all of it with at most a tenth
+  left out; else "Now playing"). Faults fixed: the TV player's channel list opened on the first list holding the
+  channel (Favorites before its group; Recently watched never), so a pick there switched lists (`ChannelBrowser(
+  startIn)`, `browserStart`); the Cinema panel's Watch played a row's channel in its group (`LocalRowChannels`
+  from `Shelf(channels)`, `vm.spotlightRow`); "Open the last channel" started in its group (`PlayFrom.keep` /
+  `kept`, SharedPreferences "play_from", written at the player's onStop). TV launcher row, reminders and hand-off
+  still start in the group (nothing tells them more).
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose
