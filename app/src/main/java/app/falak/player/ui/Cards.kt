@@ -66,6 +66,9 @@ data class ReturnFocus(val row: String?, val id: String, val at: Long = System.c
 /** The row a card sits in (the row's title), for [ReturnFocus]. */
 val LocalRow = staticCompositionLocalOf<String?> { null }
 
+/** (8.65) The channels of the row a card is in: what the player steps through when it's played from the panel above. */
+val LocalRowChannels = staticCompositionLocalOf<List<Channel>?> { null }
+
 /** Where the remote goes back to on this page (TV), while it is being put back. */
 val LocalReturnFocus = androidx.compose.runtime.compositionLocalOf<ReturnFocus?> { null }
 
@@ -395,6 +398,8 @@ fun Shelf(
     /** What the row is known by (its place, coming back to a card) when its title isn't that. */
     key: String = title,
     count: String? = null,
+    /** The row's channels, when it is a row of channels (see [LocalRowChannels]). */
+    channels: List<Channel>? = null,
     content: LazyListScope.() -> Unit,
 ) {
     val scroller = LocalHomeScroller.current
@@ -407,6 +412,7 @@ fun Shelf(
         CompositionLocalProvider(
             LocalBringIntoViewSpec provides (scroller?.inner ?: LocalBringIntoViewSpec.current),
             LocalRow provides key,
+            LocalRowChannels provides channels,
         ) {
             LazyRow(
                 state = rowState,

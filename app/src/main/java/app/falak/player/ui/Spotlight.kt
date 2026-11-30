@@ -49,13 +49,15 @@ import kotlinx.coroutines.delay
  */
 
 /** TV: cards tell the page which one the remote is on (null: the page has no spotlight). */
-val LocalSpotlight = staticCompositionLocalOf<((Channel) -> Unit)?> { null }
+val LocalSpotlight = staticCompositionLocalOf<((Channel, List<Channel>?) -> Unit)?> { null }
 
 /** A card that shows in the spotlight while the remote is on it. */
 @Composable
 fun Modifier.spotlights(ch: Channel): Modifier {
     val spot = LocalSpotlight.current ?: return this
-    return this.onFocusChanged { if (it.isFocused) spot(ch) }
+    // (8.65) with its row, so the panel's Watch goes on in that row, not the channel's group.
+    val row = LocalRowChannels.current
+    return this.onFocusChanged { if (it.isFocused) spot(ch, row) }
 }
 
 /** The spotlight's height: always the same, so the rows under it never move. */

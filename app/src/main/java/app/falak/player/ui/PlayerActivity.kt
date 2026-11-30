@@ -1,5 +1,6 @@
 package app.falak.player.ui
 
+import app.falak.player.data.PlayFrom
 import app.falak.player.FreezeWatch
 import android.app.PictureInPictureParams
 import android.content.Intent
@@ -926,6 +927,7 @@ class PlayerActivity : ComponentActivity() {
                         open = browserOpen,
                         showGroups = browserShowGroups,
                         groups = browserGroups,
+                        startIn = browserStart,
                         currentId = browserFocusId ?: currentChannelId,
                         epg = epg,
                         favorites = favorites,
@@ -1051,6 +1053,7 @@ class PlayerActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         repo.tvRow?.let { w -> runCatching { w() } }
+        rememberPlayedFrom()
         cast?.let { c -> runCatching { c.sessionManager.removeSessionManagerListener(castListener, com.google.android.gms.cast.framework.CastSession::class.java) } }
         if (!listening && !inPip && !screenOn()) startListening()
         repo.nowPlaying = null
@@ -1830,33 +1833,62 @@ class PlayerActivity : ComponentActivity() {
     /** Groups for the browser: favourites first, then the playlist's visible groups of the same kind. */
     private fun browserGroupsFor(ch: Channel): Map<String, List<Channel>> {
         val idx = repo.currentIndex
-        val out = LinkedHashMap<String, List<Channel>>()
         if (ch.kind == Kind.SERIES || ch.id.startsWith("cu:") || idx.all.isEmpty()) {
-            out[if (ch.kind == Kind.SERIES) "Episodes" else "Now playing"] = queue
-            return out
+            browserStart = null
+            return linkedMapOf((if (ch.kind == Kind.SERIES) "Episodes" else PlayFrom.NOW) to queue)
         }
-        val excluded = repo.excludedGroups
-        val pl = repo.currentPlaylist
-        if (pl != null) {
-            val favs = repo.state.value.favorites[repo.state.value.mine(pl.id)].orEmpty()
-                .mapNotNull { idx.byId[it] }
-                .filter { it.kind == ch.kind && it.group !in excluded }
-            if (favs.isNotEmpty()) out["★ Favorites"] = favs
-            for (l in repo.state.value.favLists[repo.state.value.mine(pl.id)].orEmpty()) {
-                val items = l.ids.mapNotNull { idx.byId[it] }.filter { it.kind == ch.kind && it.group !in excluded }
-                if (items.isNotEmpty()) out["★ ${l.name}"] = items
+        val out = browserCandidates(ch.kind)
+        // 8.65 (the owner): the list the player steps through is the one it was opened from (Favorites,
+        // Recently watched, a group…); the channel list opens on it, under that name, with exactly the
+        // channels Up/Down go through. Played from a list that's none of these (a search, a match): "Now
+        // playing", first.
+        val fromHere = ch.id == queue.getOrNull(index)?.id
+        val name = if (fromHere) PlayFrom.name(queue, out) else null
+        browserStart = name ?: if (fromHere) PlayFrom.NOW else null
+        // (Recently watched is a choice here only when it was played from: it changes as you watch.)
+        if (name != PlayFrom.RECENT) out.remove(PlayFrom.RECENT)
+        if (fromHere) {
+            if (name != null) {
+                out[name] = queue
+            } else if (out.values.none { l -> l.any { it.id == ch.id } } || queue.size > 1) {
+                val withQueue = LinkedHashMap<String, List<Channel>>()
+                withQueue[PlayFrom.NOW] = queue
+                withQueue.putAll(out)
+                return withQueue
             }
-        }
-        for ((g, list) in idx.groupsOf(ch.kind)) if (g !in excluded) out[g] = list
-        // Played from a list that isn't a group (search, recents…): keep that list too.
-        if (out.values.none { l -> l.any { it.id == ch.id } }) {
-            val withQueue = LinkedHashMap<String, List<Channel>>()
-            withQueue["Now playing"] = queue
-            withQueue.putAll(out)
-            return withQueue
         }
         return out
     }
+
+    /** Favorites, your lists, Recently watched and the groups, by the names the channel list shows. */
+    private fun browserCandidates(kind: Kind): LinkedHashMap<String, List<Channel>> {
+        val idx = repo.currentIndex
+        val st = repo.state.value
+        val pl = repo.currentPlaylist
+        val me = pl?.let { st.mine(it.id) }
+        return PlayFrom.candidates(
+            kind, idx.byId, idx.groupsOf(kind),
+            favorites = me?.let { st.favorites[it] }.orEmpty(),
+            favLists = me?.let { st.favLists[it] }.orEmpty(),
+            recents = me?.let { st.recents[it] }.orEmpty(),
+            excluded = repo.excludedGroups,
+        )
+    }
+
+    /**
+     * (8.65) The name of the list a live channel was played from, kept for "Open the last channel when the
+     * app opens", which starts in that list again (this device's).
+     */
+    private fun rememberPlayedFrom() {
+        val ch = queue.getOrNull(index) ?: return
+        val pl = repo.currentPlaylist ?: return
+        if (ch.kind != Kind.LIVE || ch.id.startsWith("cu:") || repo.currentIndex.all.isEmpty()) return
+        val name = runCatching { PlayFrom.name(queue, browserCandidates(ch.kind)) }.getOrNull()
+        PlayFrom.keep(this, pl.id, ch.id, name)
+    }
+
+    /** The list the channel list opens on (the one played from), or null: the current channel's group. */
+    private var browserStart: String? = null
 
     private fun openBrowser(forChannel: Channel? = null) {
         if (inPip) return

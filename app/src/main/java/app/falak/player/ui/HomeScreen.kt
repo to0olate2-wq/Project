@@ -127,7 +127,7 @@ fun HomeContent(
     }
     val sheet: (Channel) -> Unit = { ch -> vm.listSheetFor = ch }
     val recentLive = remember(recentIds, index, locked) {
-        recentIds.mapNotNull { index.byId[it] }.filter { it.kind == Kind.LIVE && ok(it) }.take(20)
+        recentIds.mapNotNull { index.byId[it] }.filter { it.kind == Kind.LIVE && ok(it) }.take(app.falak.player.data.PlayFrom.RECENT_ROW)
     }
     // The channels you usually watch around this time of day (learned on this device, see Habits).
     val context = LocalContext.current
@@ -383,7 +383,7 @@ private fun LiveShelf(
     onLongPress: ((Channel) -> Unit)? = null,
     onSeeAll: (() -> Unit)?,
 ) {
-    Shelf(title, onSeeAll = onSeeAll) {
+    Shelf(title, onSeeAll = onSeeAll, channels = list) {
         items(list, key = { it.id }) { ch ->
             ChannelCard(
                 ch, Epg.current(epg[ch.epgKey], now), now, onClick = { onPlay(list, ch) },

@@ -135,7 +135,7 @@ internal fun LiveRows(
         }
         if (folder == null && favShown.isNotEmpty()) {
             item(key = "fav") {
-                Shelf("Favorites", onSeeAll = { onGroup(FAV_FILTER) }, key = LIVE_FAV_ROW, count = countLabel(favorites.size)) {
+                Shelf("Favorites", onSeeAll = { onGroup(FAV_FILTER) }, key = LIVE_FAV_ROW, count = countLabel(favorites.size), channels = favorites) {
                     items(favShown, key = { it.id }) { ch -> card(ch, favorites) }
                 }
             }
@@ -150,7 +150,7 @@ internal fun LiveRows(
         }
         if (folder == null && often.isNotEmpty()) {
             item(key = "often") {
-                Shelf("Often on at this time", key = LIVE_OFTEN_ROW) {
+                Shelf("Often on at this time", key = LIVE_OFTEN_ROW, channels = often) {
                     items(often, key = { it.id }) { ch -> card(ch, often) }
                 }
             }
@@ -232,6 +232,7 @@ private fun GroupRow(
         onSeeAll = { onGroup(name) },
         key = name,
         count = if (locked) null else countLabel(all.size),
+        channels = all,
     ) {
         items(shown, key = { it.id }) { ch -> card(ch, all) }
         if (closed || all.size > shown.size) {

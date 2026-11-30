@@ -1,5 +1,6 @@
 package app.falak.player.ui
 
+import app.falak.player.data.PlayFrom
 import app.falak.player.data.AddonClient
 import android.app.Application
 import android.net.Uri
@@ -219,6 +220,9 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
 
     /** TV: the card the remote is on (Home, Films, Series): the top of the page shows it (see Spotlight.kt). */
     val spotlight = androidx.compose.runtime.mutableStateMapOf<Section, Channel>()
+
+    /** (8.65) The row of the card in [spotlight], when it's a row of channels. */
+    val spotlightRow = HashMap<Section, List<Channel>?>()
 
     /** The Films and Series pages' scroll places, kept while the app is open (Home's is [homeState]). */
     private val marqueeStates = HashMap<Section, LazyListState>()
@@ -1526,7 +1530,15 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         if (!s.settings.startLastChannel || crashedLastTime) return
         val ch = s.lastLive[s.mine(p.id)]?.let { index.byId[it] } ?: return
         if (ch.kind != Kind.LIVE || ch.group in currentExclusions()) return
-        autoPlay = (index.groupsOf(Kind.LIVE)[ch.group] ?: listOf(ch)) to ch
+        // 8.65: in the list it was played from last time (Favorites, Recently watched, a group…).
+        val from = PlayFrom.kept(getApplication<Application>(), p.id, ch.id)?.let { name ->
+            val me = s.mine(p.id)
+            PlayFrom.candidates(
+                Kind.LIVE, index.byId, index.groupsOf(Kind.LIVE), s.favorites[me].orEmpty(), s.favLists[me].orEmpty(),
+                s.recents[me].orEmpty(), currentExclusions(),
+            )[name]?.takeIf { l -> l.any { it.id == ch.id } }
+        }
+        autoPlay = (from ?: index.groupsOf(Kind.LIVE)[ch.group] ?: listOf(ch)) to ch
     }
 
     /** Set when Settings, the guide or What's new was opened from the player's Menu: Back returns to it. */
