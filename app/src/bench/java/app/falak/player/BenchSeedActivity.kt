@@ -16,6 +16,13 @@ import app.falak.player.ui.MainActivity
 class BenchSeedActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // (8.67) `--ei crash 6`: the app dies by that signal, as in a native crash, so the next start's crash
+        // report can be checked (tools/device/crash.sh).
+        val signal = intent.getIntExtra("crash", 0)
+        if (signal > 0) {
+            android.os.Process.sendSignal(android.os.Process.myPid(), signal)
+            return
+        }
         val repo = (application as FalakApp).repo
         val server = intent.getStringExtra("server").orEmpty()
         val user = intent.getStringExtra("user").orEmpty()

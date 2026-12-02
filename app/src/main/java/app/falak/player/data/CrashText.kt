@@ -38,8 +38,9 @@ object CrashText {
     /** A stack frame: "at a.b.C.method(File.kt:12)", or the same without "at" (the freeze record). */
     private val FRAME = Regex("""^\s*(?:at\s+)?([A-Za-z_$][\w$]*(?:\.[\w$<>\-]+)+)\(([^)]*)\)\s*$""")
 
-    /** "crash", "anr" (not responding), "native" (video engine), "memory", "freeze" or "other". */
+    /** "crash", "anr" (not responding), "native" (video engine), "memory", "freeze", "slow" or "other". */
     fun type(text: String): String = when {
+        text.lineSequence().any { it.startsWith(SLOW_OPEN) } -> "slow"
         "(ANR)" in text -> "anr"
         "(native crash)" in text -> "native"
         "free memory" in text || "too much memory" in text -> "memory"
@@ -90,10 +91,13 @@ object CrashText {
             }
             "native" -> {
                 val signal = Regex("""\bSIG[A-Z]{3,6}\b""").find(text)?.value
-                val lib = Regex("""\blib[\w+\-]*(?:\.[\w+\-]+)*\.so\b""").find(text)?.value
+                // (8.67) The library it crashed in, not the C library's abort() every abort passes through.
+                val libs = Regex("""\blib[\w+\-]*(?:\.[\w+\-]+)*\.so\b""").findAll(text).map { it.value }.toList()
+                val lib = libs.firstOrNull { it !in PLUMBING } ?: libs.firstOrNull()
                 listOfNotNull("Engine crash", signal, lib?.let { "in $it" }).joinToString(" ")
             }
             "memory" -> "Closed by Android for memory"
+            "slow" -> SLOW_OPEN
             else -> lines.firstOrNull { it.startsWith("Stopped by Android") }?.trim() ?: "Stopped"
         }
         return sig.take(200)
@@ -107,4 +111,10 @@ object CrashText {
         val file = m.groupValues[2].substringBefore(':').takeIf { it.isNotBlank() && it.contains('.') }
         return if (file != null) "$name ($file)" else name
     }
+
+    /** The first line of a report sent when a playlist took long to open (8.67). */
+    const val SLOW_OPEN = "Slow to open a playlist"
+
+    /** Libraries every native crash passes through: they don't say where it went wrong. */
+    private val PLUMBING = setOf("libc.so", "libart.so", "libbase.so", "libutils.so", "libandroid_runtime.so")
 }

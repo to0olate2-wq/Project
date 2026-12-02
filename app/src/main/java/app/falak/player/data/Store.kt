@@ -61,7 +61,125 @@ object Store {
         }
     }
 
-    fun readPlaylist(file: File): PlaylistCache =
+    /**
+     * (8.67) Reads the saved copy with all the processor's cores: one quick pass finds where each part of the
+     * list starts, then the parts are read side by side (on a TV box with four slow cores, reading 300,000
+     * entries one by one took over 6 s). Anything unexpected falls back to the plain reader, so a saved copy
+     * is never thrown away because of this.
+     */
+    fun readPlaylist(file: File, parts: Int = Runtime.getRuntime().availableProcessors().coerceIn(1, 4)): PlaylistCache =
+        try {
+            readPlaylistParallel(file, parts)
+        } catch (e: Throwable) {
+            if (e is OutOfMemoryError) throw e
+            readPlaylistPlain(file)
+        }
+
+    internal fun readPlaylistParallel(file: File, parts: Int, parallelFrom: Int = PARALLEL_FROM): PlaylistCache =
+        java.io.RandomAccessFile(file, "r").use { raf ->
+            val size = raf.length()
+            if (size > Int.MAX_VALUE) return readPlaylistPlain(file)
+            val buf = raf.channel.map(java.nio.channels.FileChannel.MapMode.READ_ONLY, 0, size)
+            if (buf.getInt() != PLAYLIST_MAGIC || buf.getInt() != VERSION) throw IOException("Old cache format")
+            val savedAt = buf.getLong()
+            val epgUrl = str(buf)
+            val serverTz = str(buf)
+            val table = Array(buf.getInt()) { str(buf) }
+            val n = buf.getInt()
+            if (n < 0) throw IOException("Corrupt cache")
+            val count = if (n < parallelFrom) 1 else parts
+            // Where each part starts: entries are skipped over (lengths only), nothing is built.
+            val per = (n + count - 1) / maxOf(count, 1)
+            val starts = IntArray(count)
+            val scan = buf.duplicate()
+            for (i in 0 until n) {
+                if (per > 0 && i % per == 0) starts[i / per] = scan.position()
+                skipEntry(scan)
+            }
+            if (scan.position().toLong() != size) throw IOException("Corrupt cache")
+            val out = arrayOfNulls<List<Channel>>(count)
+            val errors = arrayOfNulls<Throwable>(count)
+            val threads = (0 until count).map { part ->
+                Thread {
+                    try {
+                        val b = buf.duplicate()
+                        b.position(starts[part])
+                        val from = part * per
+                        val until = minOf(n, from + per)
+                        out[part] = List(maxOf(0, until - from)) { entry(b, table) }
+                    } catch (e: Throwable) {
+                        errors[part] = e
+                    }
+                }.apply { start() }
+            }
+            threads.forEach { it.join() }
+            errors.firstOrNull { it != null }?.let { throw it }
+            val list = ArrayList<Channel>(n)
+            for (l in out) list.addAll(l ?: throw IOException("Corrupt cache"))
+            PlaylistCache(list, epgUrl, serverTz, savedAt)
+        }
+
+    /** Below this many entries the list is read in one go (starting threads would cost more than it saves). */
+    private const val PARALLEL_FROM = 20_000
+
+    private fun entry(b: java.nio.ByteBuffer, table: Array<String>): Channel {
+        val kinds = KINDS
+        return Channel(
+            id = str(b),
+            name = str(b),
+            group = table[b.getInt()],
+            url = str(b),
+            logo = str(b),
+            tvgId = str(b),
+            kind = kinds[b.get().toInt()],
+            userAgent = table[b.getInt()],
+            referrer = table[b.getInt()],
+            seriesId = str(b),
+            info = str(b),
+            added = b.getLong(),
+            rating = str(b),
+            catchupDays = b.getShort().toInt(),
+            catchupType = table[b.getInt()],
+            catchupSource = str(b),
+        )
+    }
+
+    private val KINDS = Kind.entries.toTypedArray()
+
+    /** Moves past one entry (see [writePlaylist]: 9 strings and 27 bytes of numbers). */
+    private fun skipEntry(b: java.nio.ByteBuffer) {
+        skipStr(b); skipStr(b) // id, name
+        b.position(b.position() + 4) // group
+        skipStr(b); skipStr(b); skipStr(b) // url, logo, tvg-id
+        b.position(b.position() + 1 + 4 + 4) // kind, user agent, referrer
+        skipStr(b); skipStr(b) // series id, info
+        b.position(b.position() + 8) // added
+        skipStr(b) // rating
+        b.position(b.position() + 2 + 4) // catch-up days, type
+        skipStr(b) // catch-up source
+    }
+
+    private fun skipStr(b: java.nio.ByteBuffer) {
+        val n = b.getInt()
+        if (n < 0 || n > 8_000_000) throw IOException("Corrupt cache")
+        b.position(b.position() + n)
+    }
+
+    private fun str(b: java.nio.ByteBuffer): String {
+        val n = b.getInt()
+        if (n == 0) return ""
+        if (n < 0 || n > 8_000_000) throw IOException("Corrupt cache")
+        var a = buffers.get()
+        if (a == null || a.size < n) {
+            a = ByteArray(maxOf(n, 1024))
+            if (n <= 64 * 1024) buffers.set(a)
+        }
+        b.get(a, 0, n)
+        return String(a, 0, n, Charsets.UTF_8)
+    }
+
+    /** The saved copy read entry by entry (the way before 8.67, and the fallback). */
+    fun readPlaylistPlain(file: File): PlaylistCache =
         DataInputStream(BufferedInputStream(file.inputStream(), 256 * 1024)).use { inp ->
             if (inp.readInt() != PLAYLIST_MAGIC || inp.readInt() != VERSION) throw IOException("Old cache format")
             val savedAt = inp.readLong()

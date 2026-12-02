@@ -24,7 +24,7 @@ const CRASH_KEEP_MS = 90 * DAY;
 const CRASH_MAX = 500;
 const CRASH_PER_DEVICE = 5;
 const CRASH_PER_DAY = 300;
-const CRASH_TYPES = ["crash", "anr", "native", "freeze", "memory", "other"];
+const CRASH_TYPES = ["crash", "anr", "native", "freeze", "memory", "slow", "other"];
 
 /** Text from the app, without control characters (keeps line breaks and tabs), at most [max] long. */
 const clean = (v, max) =>
@@ -240,7 +240,7 @@ function ago(ms, now) {
   return `${Math.round(m / 1440)} d ago`;
 }
 
-const TYPE_NAMES = { crash: "Crash", anr: "Not responding", native: "Engine crash", freeze: "Froze", memory: "Out of memory", other: "Stopped" };
+const TYPE_NAMES = { crash: "Crash", anr: "Not responding", native: "Engine crash", freeze: "Froze", memory: "Out of memory", slow: "Slow", other: "Stopped" };
 
 /** One line per cause (open it for the latest report). */
 function crashList(groups, now) {

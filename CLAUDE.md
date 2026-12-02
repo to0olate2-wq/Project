@@ -740,6 +740,30 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   `Updater.signedByUs` (8.66): the downloaded APK must hold the app's current signer in its proven history
   (Android 7–8: the same signatures), else `NotOurs` (a SecurityException), the file is deleted and the person is
   told to get the app from its page. The old key stays in git history (public for good): rotation is the fix.
+- **8.67 (the owner's reports: his 297,000-item playlist took ~36 s to open on the Formuler, "saved copy read in
+  6253 ms, lists made in 27038 ms"; an "Engine crash" on Android 11 with no details; two Chromecast "freezes" of
+  5 and 12.7 h = the 8.39 false alarm on 8.5–8.31, nothing to do):** `[device] [huge]` = timing.sh with SCALE 34
+  (238,000 items; the TV emulator has 2 cores and opens it in ~3 s, so the Formuler's 27 s "lists" is NOT
+  reproduced: it's 6–10× slower hardware plus something not known yet). Quicker: `Store.readPlaylist` reads the
+  saved copy in parts side by side (memory-mapped; a pass of lengths finds where each part starts; `PARALLEL_FROM`
+  20,000; any failure → `readPlaylistPlain`, the old reader, so a copy is never thrown away by it); `show()` does
+  unique ids, "what's new" and the build in ONE `Dispatchers.Default` block (each return to the main thread waited
+  for it); `ensureUniqueIds` continues each id's suffix where it stopped (it was quadratic for an id repeated
+  thousands of times; the same ids come out, `OpeningSpeedTest`); `LibraryIndex.newest` picks the 40 newest
+  without sorting every film (same order as the stable sort). Emulators: read 1.5–4 s → 0.9–1.3 s, lists 1.3 →
+  0.4–1.7 s. **To find the rest:** opening a saved copy slower than `SLOW_OPEN_MS` (15 s) sends a "Slow to open a
+  playlist" report once per version (`CrashReports.slowOpening`, type "slow", also in the counter's worker):
+  read/lists ms, each step, heap, counts, groups, Tidy/merge/own order/edits, cores, ABI, 32/64-bit. The bench
+  build reports after 1 s (log tag FalakSlow; timing.sh puts it in summary.txt). "playlist ready" steps also carry
+  `MemoryNote.heap()`. (ART's `Debug.getRuntimeStat("art.gc.*")` said 0 on the emulator: not used.)
+  **Native crash details on Android 11:** Android 11 gives no tombstone to the app, but the app can read its own
+  lines of the system log's crash part: `ExitReasons.fromLog` → `CrashLog.readBuffer("crash")` (`logcat -d -b
+  crash`, 3 s at most; then "main") → `CrashLog.pick(log, pid)` (the "Fatal signal" line and the crash dump block
+  for that pid: signal, abort message, cause, up to 40 frames, BuildIds dropped). Why nothing was found is said in
+  the report. `CrashText` names the library that isn't libc/libart. Checked by `tools/device/crash.sh`, run after
+  every device walk: `BenchSeedActivity --ei crash 6` kills the app with SIGABRT, the next start's report is read
+  from the log (FalakCrash, bench only): both emulators said where (Android 11 from the log, Android 14 from the
+  tombstone). Never `logcat -c` between the crash and the next start (that emptied the crash part once).
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

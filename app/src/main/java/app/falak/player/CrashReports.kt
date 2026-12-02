@@ -43,6 +43,21 @@ object CrashReports {
         }, "crash-report").start()
     }
 
+    /**
+     * (8.67) A playlist took long to open: its timing goes to the developer like a crash report (once per
+     * version on this device, and never over a crash report still waiting to go), so a slow device's
+     * numbers can be seen, not guessed (the emulators open the same size in a few seconds).
+     */
+    fun slowOpening(context: Context, repository: Repository, report: String) {
+        val app = context.applicationContext
+        val prefs = app.getSharedPreferences("diagnostics", Context.MODE_PRIVATE)
+        val key = "slow-sent-" + BuildConfig.VERSION_NAME
+        if (BuildConfig.BUILD_TYPE == "bench") report.lineSequence().forEach { android.util.Log.i("FalakSlow", it) }
+        if (prefs.getBoolean(key, false) || File(app.filesDir, PENDING).exists()) return
+        prefs.edit().putBoolean(key, true).apply()
+        submit(app, repository, report)
+    }
+
     private fun send(context: Context, repository: Repository, report: String?) {
         val file = File(context.filesDir, PENDING)
         val base = Stats.base

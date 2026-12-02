@@ -28,6 +28,38 @@ class StoreTest {
         assertEquals(list, Store.readPlaylist(f).channels)
     }
 
+    /** (8.67) The saved copy read in parts side by side is the same list as read entry by entry. */
+    @Test
+    fun readingInPartsGivesTheSameList() {
+        val r = kotlin.random.Random(3)
+        val kinds = Kind.entries
+        val letters = "abcçé٣中 /:"
+        fun text(max: Int) = if (r.nextInt(3) == 0) "" else String(CharArray(r.nextInt(1, max)) { letters[r.nextInt(letters.length)] })
+        for (size in listOf(0, 1, 2, 7, 1000, 1003)) {
+            val list = List(size) { i ->
+                Channel(
+                    id = "id$i", name = text(30), group = "g${r.nextInt(5)}", url = text(80), logo = text(40), tvgId = text(10),
+                    kind = kinds[r.nextInt(kinds.size)], userAgent = if (r.nextBoolean()) "" else "ua${r.nextInt(2)}",
+                    referrer = if (r.nextBoolean()) "" else "ref", seriesId = text(6), info = text(50), added = r.nextLong(),
+                    rating = text(4), catchupDays = r.nextInt(0, 8), catchupType = if (r.nextBoolean()) "" else "xc",
+                    catchupSource = text(20),
+                )
+            }
+            val f = tmp("parts")
+            Store.writePlaylist(f, PlaylistCache(list, "http://guide", "Asia/Dubai", 42))
+            val plain = Store.readPlaylistPlain(f)
+            for (parts in 1..4) {
+                val inParts = Store.readPlaylistParallel(f, parts, parallelFrom = 0)
+                assertEquals("size $size, $parts parts", plain.channels, inParts.channels)
+                assertEquals(list, inParts.channels)
+                assertEquals(plain.epgUrl, inParts.epgUrl)
+                assertEquals(plain.serverTz, inParts.serverTz)
+                assertEquals(plain.savedAt, inParts.savedAt)
+            }
+            assertEquals(list, Store.readPlaylist(f).channels)
+        }
+    }
+
     @Test
     fun guideSkipsChannelsOutsideTheWantedOnes() {
         fun p(t: Long) = Program(t, t + 1_800_000, "Show $t", "About $t")

@@ -212,8 +212,12 @@ class LibraryIndex(
             val liveAll = inOrder(Kind.LIVE, live, liveGroups)
             val moviesAll = inOrder(Kind.MOVIE, movies, movieGroups)
             val seriesAll = inOrder(Kind.SERIES, series, seriesGroups)
-            val newMovies = Versions.oneEach(movies.filter { it.added > 0 }.sortedByDescending { it.added }, keys).take(40)
-            val newSeries = Versions.oneEach(series.filter { it.isSeriesFolder && it.added > 0 }.sortedByDescending { it.added }, keys).take(40)
+            // (8.67) Without copies to leave out, the 40 newest are picked without sorting every film (a big
+            // playlist's 180,000 films took seconds to sort on a TV box).
+            val newMovies = if (keys.isEmpty()) newest(movies, 40) { true }
+            else Versions.oneEach(movies.filter { it.added > 0 }.sortedByDescending { it.added }, keys).take(40)
+            val newSeries = if (keys.isEmpty()) newest(series, 40) { it.isSeriesFolder }
+            else Versions.oneEach(series.filter { it.isSeriesFolder && it.added > 0 }.sortedByDescending { it.added }, keys).take(40)
             lap("lists")
             val trending = if (later) emptyList() else Versions.oneEach(Trending.pick(movieGroups, seriesGroups, System.currentTimeMillis() / 1000), keys)
             lap("top 10")
@@ -240,6 +244,24 @@ class LibraryIndex(
                 plainGroups = mapOf(Kind.LIVE to plainLive, Kind.MOVIE to plainMovies, Kind.SERIES to plainSeries),
                 plainLists = mapOf(Kind.LIVE to live, Kind.MOVIE to movies, Kind.SERIES to series),
             )
+        }
+
+        /**
+         * The [n] newest of [list] that [take] (added > 0), newest first, as `filter { … }.sortedByDescending
+         * { it.added }.take(n)` gives them (the same order for the same date), without sorting the whole list.
+         */
+        internal fun newest(list: List<Channel>, n: Int, take: (Channel) -> Boolean): List<Channel> {
+            val top = ArrayList<Channel>(n + 1)
+            for (ch in list) {
+                val added = ch.added
+                if (added <= 0 || !take(ch)) continue
+                if (top.size == n && added <= top[n - 1].added) continue
+                var i = top.size
+                while (i > 0 && top[i - 1].added < added) i--
+                top.add(i, ch)
+                if (top.size > n) top.removeAt(n)
+            }
+            return top
         }
 
         /** Groups, and the channels in each, in the order chosen; the rest after, as the playlist has them. */
