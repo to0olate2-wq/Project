@@ -908,7 +908,9 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
                 app.falak.player.FreezeWatch.note(ready)
                 // (8.57) Also in the system log: the device check times big playlists by it. Counts only.
                 android.util.Log.i("FalakTiming", ready)
-                if (cached != null && t2 - t0 > SLOW_OPEN_MS) reportSlowOpening(p, t2 - t0, ready)
+                // (The device check's bench build reports after 1 s, to see the report.)
+                val slow = if (BuildConfig.BUILD_TYPE == "bench") 1_000L else SLOW_OPEN_MS
+                if (cached != null && t2 - t0 > slow) reportSlowOpening(p, t2 - t0, ready)
                 if (loadToken === token) loading = false
                 if (updating) noteUpdate(UpdateNote(ok = true, added = added, auto = false))
                 maybeStartLastChannel(p)

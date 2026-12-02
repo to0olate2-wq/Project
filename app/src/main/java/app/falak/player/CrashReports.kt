@@ -52,6 +52,7 @@ object CrashReports {
         val app = context.applicationContext
         val prefs = app.getSharedPreferences("diagnostics", Context.MODE_PRIVATE)
         val key = "slow-sent-" + BuildConfig.VERSION_NAME
+        if (BuildConfig.BUILD_TYPE == "bench") report.lineSequence().forEach { android.util.Log.i("FalakSlow", it) }
         if (prefs.getBoolean(key, false) || File(app.filesDir, PENDING).exists()) return
         prefs.edit().putBoolean(key, true).apply()
         submit(app, repository, report)

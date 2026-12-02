@@ -18,11 +18,11 @@ pid=$(adb shell pidof $PKG | tr -d '\r')
 log "app running as pid $pid; sending it SIGABRT"
 adb shell am start -n $PKG/.BenchSeedActivity --ei crash 6 > /dev/null
 sleep 6
-log "after the signal: $(adb shell pidof $PKG > /dev/null && echo 'still running' || echo 'gone')"
+log "after the signal: $(adb shell pidof $PKG | tr -d '\r') (was $pid)"
 adb logcat -d -b crash > "$OUT/crash-buffer.txt"
 log "crash part of the system log: $(wc -l < "$OUT/crash-buffer.txt") lines, $(grep -c 'DEBUG' "$OUT/crash-buffer.txt") from the crash dump"
 adb shell dumpsys activity exit-info $PKG 2>/dev/null | head -40 > "$OUT/exit-info.txt"
-adb logcat -c
+# (Not cleared: the crash part of the log is what the app reads on this start.)
 adb shell am start -n $PKG/app.falak.player.ui.MainActivity > /dev/null
 sleep 10
 adb logcat -d -s FalakCrash:I | sed 's/^.*FalakCrash: //' > "$OUT/crash-report.txt"

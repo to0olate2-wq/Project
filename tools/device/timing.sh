@@ -101,5 +101,7 @@ adb shell dumpsys meminfo $PKG | grep -E "TOTAL PSS|TOTAL:|Java Heap|Native Heap
   grep -E "ready after|stalls|garbage" "$OUT/walk.txt"
   cat "$OUT/logcat-first.txt" "$OUT"/logcat-open*.txt | grep "FalakTiming" | sed "s/.*FalakTiming: //"
   cat "$OUT/memory.txt"
+  echo "slow-opening report (bench sends it after 1 s):"
+  cat "$OUT/logcat-first.txt" "$OUT"/logcat-open*.txt | grep "FalakSlow" | sed "s/.*FalakSlow: /  /" | head -20
 } > "$OUT/summary.txt"
 cat "$OUT/summary.txt"
