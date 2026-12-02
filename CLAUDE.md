@@ -764,6 +764,16 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   every device walk: `BenchSeedActivity --ei crash 6` kills the app with SIGABRT, the next start's report is read
   from the log (FalakCrash, bench only): both emulators said where (Android 11 from the log, Android 14 from the
   tombstone). Never `logcat -c` between the crash and the next start (that emptied the crash part once).
+- **8.68 (the owner's "Slow to open a playlist" report from the Formuler, 8.67: read 2.7 s (was 6.3), lists 26.6 s
+  of which "tidy 25553 ms"; 57,577 channels, 188,690 films, 50,734 series; Tidy clean names ON, own order ON; 4
+  cores, armeabi-v7a, 32-bit app, heap 183 of 384 MB):** `Tidy.cleanName` (seven patterns per name, Android's
+  regex is slow on that box) ran for every channel at every opening. Now `Tidy.clean(raw)` remembers each name's
+  `Clean(display, quality)` (`memo`; quality only when the name changed, as before); `Tidy.loadMemo(file, playlistId)`
+  / `saveMemo` keep them in `cacheDir/<id>.tidy` (DataOutput UTF, `MEMO_VERSION`: **bump it when cleanName or
+  qualityLabel change**; a damaged file = cleaned again); `show()` loads before building and saves on `quietWork`
+  when names were added (`memoGrew`). New names (≥ 2,000) are cleaned on up to 4 cores first. Same results
+  (`OpeningSpeedTest.keptTidyNamesAreTheSame`). Bench: `--ez tidy true`; timing.sh turns clean names on.
+  Phone emulator (2 cores, 34,000 channels): tidy ~1 s the first time, 0.1–0.9 s after (names kept read 0.1–0.3 s).
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose
