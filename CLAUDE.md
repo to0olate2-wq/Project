@@ -810,6 +810,10 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   `seeAllSection`, Back returns to the results over `seeAllFrom`); picking another section from the menu clears the
   search. The TV peek list's search no longer keeps the preview pane. (4) **No picture-in-picture on TVs**
   (`onUserLeaveHint`, `pipAuto`: `!isTvDevice`). AppChanges entry "Search has a page of its own".
+  **Waiting for the owner's OK (pictures sent in the 8.70 chat, script in that chat):** a third look = Classic's way
+  (groups + guide rows, categories + grid) with Cinema's glass top menu and glass lines/buttons everywhere (TV and
+  phone: the menu on top), and new player buttons (TV: name, logo and programme bottom left, one line of time,
+  play group left and tools group right; phone: smaller middle buttons, two glass groups under the seek bar).
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose
