@@ -770,6 +770,10 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
                 Updater.install(ctx, apk)
             } catch (e: CancellationException) {
                 throw e
+            } catch (e: SecurityException) {
+                // 8.66: the file isn't signed with the app's own key (Updater.signedByUs); it was deleted.
+                updateProgress = null
+                updateMessage = "The update wasn't installed: ${e.message}. Get The Player only from ${Updater.page}"
             } catch (e: Exception) {
                 updateProgress = null
                 updateMessage = "The update didn't download: ${e.message}. Check the internet and try again " +
