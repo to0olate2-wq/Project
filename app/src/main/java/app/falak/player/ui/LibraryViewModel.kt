@@ -1,5 +1,6 @@
 package app.falak.player.ui
 
+import app.falak.player.BuildConfig
 import app.falak.player.data.PlayFrom
 import app.falak.player.data.AddonClient
 import android.app.Application
@@ -2271,7 +2272,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         val crash = repo.takeCrashReport()
         crashedLastTime = crash != null
         // (8.67) The device check reads the report from the system log (bench build only; never published).
-        if (app.falak.player.BuildConfig.BUILD_TYPE == "bench" && crash != null) {
+        if (BuildConfig.BUILD_TYPE == "bench" && crash != null) {
             crash.lineSequence().forEach { android.util.Log.i("FalakCrash", it) }
         }
         CrashReports.submit(getApplication<Application>(), repo, crash)
