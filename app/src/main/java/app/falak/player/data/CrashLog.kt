@@ -11,10 +11,14 @@ import java.util.concurrent.TimeUnit
  * the cause and the crashing thread's frames.
  */
 object CrashLog {
-    /** Reads the system log's crash part (at most [timeoutMs]); null when it can't be read. */
-    fun readCrashBuffer(timeoutMs: Long = 3_000): String? = try {
-        val p = ProcessBuilder("logcat", "-d", "-b", "crash", "-v", "threadtime").redirectErrorStream(true).start()
+    /** The log text read, or why there is none. */
+    class Read(val text: String?, val problem: String?)
+
+    /** Reads the system log's [buffer] part (at most [timeoutMs]). */
+    fun readBuffer(buffer: String = "crash", timeoutMs: Long = 3_000): Read = try {
+        val p = ProcessBuilder("logcat", "-d", "-b", buffer, "-v", "threadtime").redirectErrorStream(true).start()
         val out = StringBuilder()
+        var failed: String? = null
         val reader = Thread {
             try {
                 p.inputStream.bufferedReader().use { r ->
@@ -26,15 +30,21 @@ object CrashLog {
                     }
                 }
             } catch (e: Exception) {
-                // the log simply couldn't be read
+                failed = e.toString()
             }
         }.apply { isDaemon = true; start() }
         reader.join(timeoutMs)
-        if (!p.waitFor(100, TimeUnit.MILLISECONDS)) p.destroy()
+        val ended = p.waitFor(100, TimeUnit.MILLISECONDS)
+        if (!ended) p.destroy()
         reader.join(500)
-        if (reader.isAlive) null else out.toString().takeIf { it.isNotBlank() }
+        when {
+            reader.isAlive -> Read(null, "timed out")
+            failed != null -> Read(null, failed)
+            out.isBlank() -> Read(null, "empty" + if (ended) " (logcat ended with ${p.exitValue()})" else "")
+            else -> Read(out.toString(), null)
+        }
     } catch (e: Exception) {
-        null
+        Read(null, e.toString())
     }
 
     /**

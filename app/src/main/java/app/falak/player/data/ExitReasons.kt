@@ -110,9 +110,19 @@ object ExitReasons {
     /** (8.67) Android 11 gives no crash record: the crash's summary in the system log, if it's still there. */
     @RequiresApi(Build.VERSION_CODES.R)
     private fun fromLog(i: ApplicationExitInfo): String? {
-        val log = CrashLog.readCrashBuffer() ?: return "Crash details: the system log couldn't be read"
-        return CrashLog.pick(log, i.pid)?.let { "Crash details (system log):\n$it" }
-            ?: "Crash details: none left in the system log"
+        // The crash part first; some devices keep the crashing process's own line in the main part.
+        val problems = ArrayList<String>()
+        for (buffer in listOf("crash", "main")) {
+            val read = CrashLog.readBuffer(buffer)
+            val text = read.text
+            if (text == null) {
+                problems += "$buffer: ${read.problem}"
+                continue
+            }
+            CrashLog.pick(text, i.pid)?.let { return "Crash details (system log):\n$it" }
+            problems += "$buffer: ${text.lineSequence().count()} lines, none of pid ${i.pid}"
+        }
+        return "Crash details: not in the system log (${problems.joinToString("; ")})"
     }
 
     /** SIGILL, SIGTRAP, SIGABRT, SIGBUS, SIGFPE, SIGSEGV, SIGSTKFLT, SIGSYS. */

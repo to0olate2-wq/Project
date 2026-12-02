@@ -85,6 +85,9 @@ private const val REFRESH_DELAY_MS = 3 * 60_000L
 /** Followed series are checked for new episodes at most this often. */
 private const val FOLLOW_CHECK_MS = 6 * 3_600_000L
 
+/** (8.67) Opening a playlist's saved copy slower than this sends its numbers (see reportSlowOpening). */
+private const val SLOW_OPEN_MS = 15_000L
+
 class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = app.repo
     val state = repo.state
@@ -897,13 +900,15 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 val t1 = android.os.SystemClock.elapsedRealtime()
                 val added = show(data, announce = refresh)
+                val t2 = android.os.SystemClock.elapsedRealtime()
                 // (8.49) How long opening took, in a freeze report's steps: reading vs making the lists.
                 val ready = "playlist ready: ${if (cached != null) "saved copy read" else "downloaded"} in ${t1 - t0} ms, " +
-                    "lists made in ${android.os.SystemClock.elapsedRealtime() - t1} ms, ${data.channels.size} items, " +
+                    "lists made in ${t2 - t1} ms, ${data.channels.size} items, " +
                     app.falak.player.data.MemoryNote.heap()
                 app.falak.player.FreezeWatch.note(ready)
                 // (8.57) Also in the system log: the device check times big playlists by it. Counts only.
                 android.util.Log.i("FalakTiming", ready)
+                if (cached != null && t2 - t0 > SLOW_OPEN_MS) reportSlowOpening(p, t2 - t0, ready)
                 if (loadToken === token) loading = false
                 if (updating) noteUpdate(UpdateNote(ok = true, added = added, auto = false))
                 maybeStartLastChannel(p)
@@ -933,32 +938,33 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     /** Shows a loaded playlist. With [announce], what's new since the list on screen goes to What's new. */
     /** Returns how many items are new since the list on screen (with [announce]). */
     private suspend fun show(data: app.falak.player.data.PlaylistCache, announce: Boolean = false): Int {
-        val t0 = android.os.SystemClock.elapsedRealtime()
-        val list = withContext(Dispatchers.Default) { app.falak.player.data.ensureUniqueIds(data.channels) }
-        val steps = StringBuilder("unique ids ${android.os.SystemClock.elapsedRealtime() - t0} ms")
         val old = index
-        val added = if (announce && old.all.isNotEmpty()) {
-            withContext(Dispatchers.Default) { list.filter { it.id !in old.byId } }
-        } else {
-            emptyList()
-        }
+        val announceAgainst = old.takeIf { announce && it.all.isNotEmpty() }
         // Live channels' guide keys get worked out by the guide load that follows (off the main
         // thread), not here: the lists show as soon as the index is ready.
         val tidy = tidyWanted()
         val order = arrangementNow()
         val edits = editsNow()
-        // (8.57, a big playlist took long to open) The lists first; the films and series listed more than
-        // once, and the Top 10, a moment later (finishCopies), on a quiet thread so the screen stays smooth.
+        val steps = StringBuilder()
         var builtAt = 0L
-        val built = withContext(Dispatchers.Default) {
-            LibraryIndex.build(list, tidy.first, tidy.second, order, edits, took = { step, ms -> steps.append(", $step $ms ms") }, later = true)
-                .also { builtAt = android.os.SystemClock.elapsedRealtime() }
+        // (8.67) All in one go off the main thread: going back to it in between waited for it each time.
+        val (list, added, built) = withContext(Dispatchers.Default) {
+            val t0 = android.os.SystemClock.elapsedRealtime()
+            val list = app.falak.player.data.ensureUniqueIds(data.channels)
+            steps.append("unique ids ${android.os.SystemClock.elapsedRealtime() - t0} ms")
+            val added = announceAgainst?.let { o -> list.filter { it.id !in o.byId } }.orEmpty()
+            // (8.57, a big playlist took long to open) The lists first; the films and series listed more than
+            // once, and the Top 10, a moment later (finishCopies), on a quiet thread so the screen stays smooth.
+            val built = LibraryIndex.build(list, tidy.first, tidy.second, order, edits, took = { step, ms -> steps.append(", $step $ms ms") }, later = true)
+            builtAt = android.os.SystemClock.elapsedRealtime()
+            Triple(list, added, built)
         }
         // (8.67) How long the lists, once made, waited for the main thread (busy with something else meanwhile).
         steps.append(", back on the main thread ${android.os.SystemClock.elapsedRealtime() - builtAt} ms")
         index = built
         // (8.57) Which step of making the lists takes the time, for timing a big playlist. Counts only.
         android.util.Log.i("FalakTiming", "lists: $steps")
+        openSteps = steps.toString()
         // The player keeps its own reference for its channel list: point it at the new copy so
         // the old one can be freed (it otherwise stayed in memory beside the new one).
         if (repo.currentIndex === old) repo.currentIndex = index
@@ -973,6 +979,39 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private var copiesJob: Job? = null
+
+    /** How long each step of making the lists took, the last time a playlist was opened (8.67). */
+    private var openSteps = ""
+
+    /**
+     * (8.67) The owner's playlist (297,000 items) took ~36 s to open from its saved copy on his TV box; the
+     * emulators open the same size in 3–4 s. Opening that slowly sends its numbers (counts and settings
+     * only, no names or addresses) so the slow step can be seen on the device itself.
+     */
+    private fun reportSlowOpening(p: Playlist, ms: Long, ready: String) {
+        val s = state.value.settings
+        val i = index
+        val header = "The Player ${BuildConfig.VERSION_NAME} · Android ${android.os.Build.VERSION.RELEASE} " +
+            "(SDK ${android.os.Build.VERSION.SDK_INT}) · ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}\n\n"
+        val text = buildString {
+            append(header)
+            append(app.falak.player.data.CrashText.SLOW_OPEN).append(": ").append(ms / 1000).append(" s from its saved copy\n")
+            append(ready).append('\n')
+            append("Making the lists: ").append(openSteps).append('\n')
+            append("Playlist: ").append(if (p.isCombined) "combined" else if (p.isPortal) "MAC portal" else p.type.name)
+            append(" · ").append(i.live.size).append(" channels, ").append(i.movies.size).append(" films, ")
+            append(i.series.size).append(" series · groups ").append(i.groupsOf(Kind.LIVE).size).append('/')
+            append(i.groupsOf(Kind.MOVIE).size).append('/').append(i.groupsOf(Kind.SERIES).size).append('\n')
+            append("Tidy names ").append(s.cleanNames).append(", merge ").append(s.mergeDuplicates || p.isCombined)
+            append(", own order ").append(arrangementNow() != app.falak.player.data.Arrangement.NONE)
+            append(", own names ").append(editsNow().size).append('\n')
+            append("Device: ").append(Runtime.getRuntime().availableProcessors()).append(" cores, ")
+            append(android.os.Build.SUPPORTED_ABIS.firstOrNull() ?: "?").append(", ")
+            append(if (android.os.Process.is64Bit()) "64-bit" else "32-bit").append(" app\n")
+            app.falak.player.data.MemoryNote.gc().takeIf { it.isNotEmpty() }?.let { append(it).append('\n') }
+        }
+        app.falak.player.CrashReports.slowOpening(getApplication<Application>(), repo, text)
+    }
 
     /** One thread at background priority: work that mustn't take the processor from the screen. */
     private val quietWork by lazy {

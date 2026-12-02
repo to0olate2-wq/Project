@@ -745,14 +745,20 @@ fun interface Reuse {
 fun ensureUniqueIds(list: List<Channel>): List<Channel> {
     val seen = HashSet<String>(list.size * 2)
     var out: ArrayList<Channel>? = null
+    // (8.67) Where the last copy of an id stopped: the next one starts there, not at 2 again (an id the
+    // playlist repeats thousands of times took quadratic time). The ids come out the same: every number
+    // below the last one given was already taken.
+    var next: HashMap<String, Int>? = null
     for ((i, ch) in list.withIndex()) {
         if (seen.add(ch.id)) {
             out?.add(ch)
             continue
         }
         if (out == null) out = ArrayList<Channel>(list.size).apply { addAll(list.subList(0, i)) }
-        var n = 2
+        val from = (next ?: HashMap<String, Int>().also { next = it })
+        var n = from[ch.id] ?: 2
         while (!seen.add("${ch.id}_$n")) n++
+        from[ch.id] = n + 1
         out.add(ch.copy(id = "${ch.id}_$n"))
     }
     return out ?: list
