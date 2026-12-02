@@ -59,6 +59,11 @@ class LibraryIndex(
     /** Search over every name, prepared on the first search (see [SearchIndex]). */
     val search: SearchIndex get() = searchHolder.value
 
+    /** (8.69) Makes the search list ahead of the first search, on one core (the caller's quiet thread). */
+    fun warmSearch() {
+        if (!searchHolder.isInitialized()) SearchIndex.quietly { searchHolder.value }
+    }
+
     /**
      * The same library in order [a] (Arrange): only the groups with an order chosen are sorted
      * again, everything else is reused. Quick enough to do at once on every press.

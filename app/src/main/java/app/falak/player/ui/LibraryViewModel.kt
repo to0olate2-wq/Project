@@ -1060,6 +1060,10 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
                 repo.openLibrary = app.falak.player.data.Repository.OpenLibrary(o.playlistId, done, o.epgUrl, o.serverTz, o.savedAt)
             }
             android.util.Log.i("FalakTiming", "copies and Top 10 ${if (kept) "(kept)" else "(worked out)"} in ${android.os.SystemClock.elapsedRealtime() - t0} ms")
+            // (8.69) The search list next, quietly: the first search on a big playlist waited for it.
+            val ts = android.os.SystemClock.elapsedRealtime()
+            withContext(quietWork) { runCatching { done.warmSearch() } }
+            android.util.Log.i("FalakTiming", "search list ready in ${android.os.SystemClock.elapsedRealtime() - ts} ms")
         }
     }
 

@@ -140,6 +140,11 @@ internal fun ClassicGroupsPage(
             )
         }
     }
+    // (8.69) The same lambdas every time: the remote moving along the groups changes [restingOn], and new lambdas
+    // here redrew the whole group column at every step.
+    val select by androidx.compose.runtime.rememberUpdatedState(onSelect)
+    val pickGroup = remember(vm) { { g: String? -> vm.classicLiveGroup = g; select(g) } }
+    val rest = remember { { g: String? -> restingOn = g } }
     val list: @Composable (Modifier) -> Unit = { m ->
         Column(m) {
             Text(
@@ -157,15 +162,12 @@ internal fun ClassicGroupsPage(
                 groups, tree, total, favorites,
                 // The group of the channel watched last is marked.
                 back ?: last?.group ?: "\u0000", locked,
-                { g ->
-                    vm.classicLiveGroup = g
-                    onSelect(g)
-                },
+                pickGroup,
                 onOptions, onManage,
                 onFind = null,
                 // TV: the remote starts on the groups (8.61; the TV emulator showed it in the search box, keyboard up).
                 takeFocus = tv,
-                onRest = if (tv) ({ g -> restingOn = g }) else null,
+                onRest = if (tv) rest else null,
                 // (8.62, the owner: Left on the groups no longer opens the TV guide; it reaches the menu.)
                 modifier = Modifier.weight(1f).fillMaxWidth(),
             )

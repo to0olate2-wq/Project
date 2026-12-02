@@ -105,6 +105,7 @@ import app.falak.player.data.progressKey
 import coil.compose.AsyncImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 
 @Composable
@@ -232,7 +233,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
             val out = when {
                 // (Each film or series once, as the other lists show them: 8.35.)
                 q.isNotEmpty() && (section == Section.HOME || kind != null) ->
-                    app.falak.player.data.Versions.oneEach(index.search.find(q) { ch -> (kind == null || ch.kind == kind) && allowed(ch) }, index.titleKeys)
+                    app.falak.player.data.Versions.oneEach(index.search.find(q, stop = { !isActive }) { ch -> (kind == null || ch.kind == kind) && allowed(ch) }, index.titleKeys)
                 q.isNotEmpty() -> SearchIndex.rank(base, q, allowed)
                 else -> {
                     val src = when (group) {
@@ -278,7 +279,8 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
 
     // The search box opened: names' sounds get worked out meanwhile, for searches in the other script.
     val searchOpen = vm.searchFocused || vm.query.isNotEmpty()
-    LaunchedEffect(searchOpen, index) { if (searchOpen) withContext(Dispatchers.Default) { index.search.warmSounds() } }
+    // (8.69: on a quiet thread, and stopped when the search closes: it took the processor from the search itself.)
+    LaunchedEffect(searchOpen, index) { if (searchOpen) withContext(QuietWork.dispatcher) { index.search.warmSounds(stop = { !isActive }) } }
     // The search bar is always there: "searching" just means something is typed.
     val searchOn = vm.query.isNotEmpty()
     val listState = vm.listStateFor(section)

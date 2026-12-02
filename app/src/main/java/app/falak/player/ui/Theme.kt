@@ -281,13 +281,19 @@ fun isClassic(): Boolean = LocalClassic.current
  * launcher feature and for the absence of a touch screen.
  */
 fun detectTv(context: android.content.Context): Boolean {
+    tvDetected?.let { return it }
     val mode = context.resources.configuration.uiMode and Configuration.UI_MODE_TYPE_MASK
-    if (mode == Configuration.UI_MODE_TYPE_TELEVISION) return true
     val pm = context.packageManager
-    return pm.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK) ||
-        pm.hasSystemFeature("android.software.leanback_only") ||
-        !pm.hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)
+    // (8.69) Asked once: each answer was a call to the system (the phone check saw it on the main thread).
+    return (
+        mode == Configuration.UI_MODE_TYPE_TELEVISION ||
+            pm.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK) ||
+            pm.hasSystemFeature("android.software.leanback_only") ||
+            !pm.hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)
+        ).also { if (android.os.Build.FINGERPRINT != "robolectric") tvDetected = it }
 }
+
+@Volatile private var tvDetected: Boolean? = null
 
 /** Quiet surface: a step lighter than the page, with a hairline edge. */
 @Composable

@@ -100,4 +100,25 @@ class OpeningSpeedTest {
         Tidy.loadMemo(file, "third")
         assertEquals(expected, shown(Tidy.apply(list, clean = true, merge = false).all))
     }
+
+    /** (8.69) A search in several parts side by side finds the same, in the same order, as one pass. */
+    @Test
+    fun searchInPartsIsTheSame() {
+        val r = Random(9)
+        val words = listOf("news", "sport", "beIN", "MBC", "Al Jazeera", "الجزيرة", "film", "the", "matrix", "kids", "HD", "ام بي سي")
+        val list = List(25_000) { i ->
+            Channel(id = "s$i", name = List(r.nextInt(1, 4)) { words[r.nextInt(words.size)] }.joinToString(" ") + " " + r.nextInt(50),
+                group = "g${i % 7}", url = "u$i", kind = Kind.entries[i % 3])
+        }
+        val index = SearchIndex(list)
+        for (q in listOf("n", "news", "spor", "al jaz", "الجزيره", "matrx", "mbc 1", "zzz")) {
+            val one = index.find(q, Int.MAX_VALUE, { false }, 1) { it.group != "g3" }.map { it.id }
+            for (parts in 2..4) {
+                assertEquals("“$q” in $parts parts", one, index.find(q, Int.MAX_VALUE, { false }, parts) { it.group != "g3" }.map { it.id })
+            }
+            assertEquals(one.take(7), index.find(q, 7, { false }, 3) { it.group != "g3" }.map { it.id })
+        }
+        // Stopped at once: nothing.
+        assertEquals(emptyList<String>(), index.find("news", Int.MAX_VALUE, { true }, 2) { true }.map { it.id })
+    }
 }

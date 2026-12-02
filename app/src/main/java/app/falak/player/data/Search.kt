@@ -269,7 +269,8 @@ class SearchQuery(raw: String) {
  * playlist's own order.
  */
 class SearchIndex(private val items: List<Channel>) {
-    private val names: Array<String> = Array(items.size) { " " + SearchText.normalize(items[it].name) + " " }
+    // (8.69) Prepared on up to four cores for a big list (the first search waited for 300,000 names one by one).
+    private val names: Array<String> = prepare(items)
 
     // Bare titles, worked out only for names that match cleanly and kept for later searches.
     // Racing threads just compute the same string.
@@ -281,29 +282,48 @@ class SearchIndex(private val items: List<Channel>) {
     private fun soundOf(i: Int): String = sounds[i] ?: Sounds.of(items[i].name, names[i].trim()).also { sounds[i] = it }
 
     /** Works every name's sound out ahead (while the search box opens), so the first search in the other script is quick. */
-    fun warmSounds() {
-        for (i in items.indices) soundOf(i)
+    fun warmSounds(stop: () -> Boolean = { false }) {
+        for (i in items.indices) {
+            if ((i and 4095) == 0 && stop()) return
+            soundOf(i)
+        }
     }
 
     val size: Int get() = items.size
 
-    /** Matching items, best first; [accept] keeps out other kinds, hidden groups and the like. */
-    fun find(query: String, limit: Int = Int.MAX_VALUE, accept: (Channel) -> Boolean = { true }): List<Channel> {
+    /**
+     * Matching items, best first; [accept] keeps out other kinds, hidden groups and the like. (8.69) A big list is
+     * searched on up to four cores at once, and [stop] (asked now and then) ends a search no longer wanted: typing
+     * on, a TV box was still busy with the searches for the letters before.
+     */
+    fun find(query: String, limit: Int = Int.MAX_VALUE, stop: () -> Boolean = { false }, accept: (Channel) -> Boolean = { true }): List<Channel> =
+        find(query, limit, stop, if (names.size < PARALLEL_FROM) 1 else Runtime.getRuntime().availableProcessors().coerceIn(1, 4), accept)
+
+    /** [find] in [parts] parts side by side (tests compare one part with several). */
+    internal fun find(query: String, limit: Int, stop: () -> Boolean, parts: Int, accept: (Channel) -> Boolean): List<Channel> {
         val q = SearchQuery(query)
         if (q.isEmpty) return emptyList()
-        val cross = q.cross
-        var keys = LongArray(64)
+        val per = (names.size + parts - 1) / parts
+        val found = arrayOfNulls<LongArray>(parts)
+        val counts = IntArray(parts)
+        var failed: Throwable? = null
+        fun part(p: Int) {
+            try {
+                val (keys, n) = scan(q, p * per, minOf(names.size, (p + 1) * per), stop, accept)
+                found[p] = keys
+                counts[p] = n
+            } catch (e: Throwable) {
+                failed = e
+            }
+        }
+        if (parts == 1) part(0) else (0 until parts).map { p -> Thread { part(p) }.apply { start() } }.forEach { it.join() }
+        failed?.let { throw it }
+        if (stop()) return emptyList()
         var n = 0
-        for (i in names.indices) {
-            val padded = names[i]
-            var score = q.score(padded) { cores[i] ?: SearchText.core(items[i].name).also { cores[i] = it } }
-            // Typed in Arabic, written in Latin letters (or the other way round): by sound.
-            if (score == 0 && cross != null && cross.wanted(Sounds.scripts(padded))) score = cross.match(soundOf(i))
-            if (score == 0 || !accept(items[i])) continue
-            if (n == keys.size) keys = keys.copyOf(n * 2)
-            // Sorted as one number: score, then shorter names, then playlist order.
-            val shortness = 1023 - minOf(padded.length, 1023)
-            keys[n++] = (score.toLong() shl 34) or (shortness.toLong() shl 24) or (0xFFFFFF - minOf(i, 0xFFFFFF)).toLong()
+        val keys = LongArray(counts.sum())
+        for (p in 0 until parts) {
+            System.arraycopy(found[p] ?: continue, 0, keys, n, counts[p])
+            n += counts[p]
         }
         java.util.Arrays.sort(keys, 0, n)
         val out = ArrayList<Channel>(minOf(n, limit))
@@ -315,7 +335,64 @@ class SearchIndex(private val items: List<Channel>) {
         return out
     }
 
+    /** The matches among names [from] until [until]: sort keys (score, shortness, order) and how many. */
+    private fun scan(q: SearchQuery, from: Int, until: Int, stop: () -> Boolean, accept: (Channel) -> Boolean): Pair<LongArray, Int> {
+        val cross = q.cross
+        var keys = LongArray(64)
+        var n = 0
+        for (i in from until until) {
+            if ((i and 4095) == 0 && stop()) break
+            val padded = names[i]
+            var score = q.score(padded) { cores[i] ?: SearchText.core(items[i].name).also { cores[i] = it } }
+            // Typed in Arabic, written in Latin letters (or the other way round): by sound.
+            if (score == 0 && cross != null && cross.wanted(Sounds.scripts(padded))) score = cross.match(soundOf(i))
+            if (score == 0 || !accept(items[i])) continue
+            if (n == keys.size) keys = keys.copyOf(n * 2)
+            // Sorted as one number: score, then shorter names, then playlist order.
+            val shortness = 1023 - minOf(padded.length, 1023)
+            keys[n++] = (score.toLong() shl 34) or (shortness.toLong() shl 24) or (0xFFFFFF - minOf(i, 0xFFFFFF)).toLong()
+        }
+        return keys to n
+    }
+
     companion object {
+        /** Below this many names a search runs in one go. */
+        private const val PARALLEL_FROM = 20_000
+
+        /** Set on a thread that makes the list quietly ahead of time: one core, not all of them. */
+        private val oneCore = ThreadLocal<Boolean>()
+
+        /** Runs [block] (which may make a search list) using one core only. */
+        fun <T> quietly(block: () -> T): T {
+            oneCore.set(true)
+            try {
+                return block()
+            } finally {
+                oneCore.remove()
+            }
+        }
+
+        private fun prepare(items: List<Channel>): Array<String> {
+            fun one(i: Int) = " " + SearchText.normalize(items[i].name) + " "
+            val parts = if (items.size < PARALLEL_FROM || oneCore.get() == true) 1 else Runtime.getRuntime().availableProcessors().coerceIn(1, 4)
+            if (parts == 1) return Array(items.size) { one(it) }
+            val out = arrayOfNulls<String>(items.size)
+            val per = (items.size + parts - 1) / parts
+            var failed: Throwable? = null
+            (0 until parts).map { p ->
+                Thread {
+                    try {
+                        for (i in p * per until minOf(items.size, (p + 1) * per)) out[i] = one(i)
+                    } catch (e: Throwable) {
+                        failed = e
+                    }
+                }.apply { start() }
+            }.forEach { it.join() }
+            failed?.let { throw it }
+            @Suppress("UNCHECKED_CAST")
+            return out as Array<String>
+        }
+
         /** Ranks a short list (favorites, recently watched) without keeping an index. */
         fun rank(list: List<Channel>, query: String, accept: (Channel) -> Boolean = { true }): List<Channel> =
             SearchIndex(list).find(query, accept = accept)

@@ -56,6 +56,8 @@ fun searchGuide(
     now: Long,
     limit: Int = 200,
     onNowOnly: Boolean = false,
+    /** (8.69) Asked now and then: true ends a search no longer wanted (typing on). */
+    stop: () -> Boolean = { false },
 ): List<Pair<Channel, Program>> {
     val q = SearchQuery(query)
     if (q.isEmpty) return emptyList()
@@ -65,7 +67,8 @@ fun searchGuide(
     val earlier = ArrayList<Pair<Channel, Program>>()
     val horizon = now + 2 * 86_400_000L
     val seen = HashSet<String>()
-    for (ch in channels) {
+    for ((n, ch) in channels.withIndex()) {
+        if ((n and 255) == 0 && stop()) return emptyList()
         val programs = epg[ch.epgKey] ?: continue
         for (p in programs) {
             if (p.start >= horizon) continue
