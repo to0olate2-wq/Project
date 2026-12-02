@@ -6,7 +6,7 @@ The owner is not a developer: reply briefly, in plain words, answer first. This 
 ## Owner's standing rules (do not break)
 - **Releases carry only the APK.** No screenshots, Play Store graphics or listings unless asked.
   Screenshots from CI are for your own checking; never send them to the owner.
-- **Secrets:** never commit the Play upload keystore; never ask for Cloudflare tokens in chat; never
+- **Secrets:** never commit any keystore (the release keys are repository secrets since 8.66); never ask for Cloudflare tokens in chat; never
   print secrets in logs; never put the user-counter (stats) URL in release notes or anywhere public.
 - **User count** is always on. Never add a Settings option for it.
 - **Sync is Wi-Fi linking only** (owner's choice, 8.2): no Google sign-in or cloud. Everything syncs;
@@ -725,6 +725,21 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   from `Shelf(channels)`, `vm.spotlightRow`); "Open the last channel" started in its group (`PlayFrom.keep` /
   `kept`, SharedPreferences "play_from", written at the player's onStop). TV launcher row, reminders and hand-off
   still start in the group (nothing tells them more).
+- **8.66 (a reviewer pointed it out, the owner OK'd the plan): the released APK's key left the repo.** Until 8.65
+  the github APK was signed with `app/debug.keystore`, committed in this public repo with the password "android":
+  anyone could sign a fake that installs as an update over the real app (and reads its data). Now the keys are
+  the repository's secrets `RELEASE_KEYS_B64` (a PKCS12 with alias `old` = that key, SHA-256 48:15:77:55…30:02,
+  and `new` = the private key, RSA 4096, SHA-256 AD:58:FC:29…99:75) and `RELEASE_KEYS_PASSWORD`; the owner added
+  them by hand (this sandbox can't reach the secrets API) and keeps a copy (sent to him in the 8.66 chat).
+  **Never lose or replace `new`: without it no update installs over the app again.** Gradle signs github with
+  `old` (`sideload` config; no keys → Android's default debug key, e.g. bench/test builds); the build job's
+  "Sign with key rotation" signs again with apksigner: `rotate` (old → new, rollback off) + `sign --lineage
+  --rotation-min-sdk-version 28` (the tool's default is 33): Android 7–8 check `old` (v2), Android 9+ `new` (v3
+  with the hand-over). The step checks both fingerprints, the lineage and the alignment; on `main` a missing secret
+  fails the build. Android 7–8 stay on the public key (the owner's choice "a": they update without reinstalling).
+  `Updater.signedByUs` (8.66): the downloaded APK must hold the app's current signer in its proven history
+  (Android 7–8: the same signatures), else `NotOurs` (a SecurityException), the file is deleted and the person is
+  told to get the app from its page. The old key stays in git history (public for good): rotation is the fix.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

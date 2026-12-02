@@ -2,6 +2,7 @@ package app.falak.player.update
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.core.content.FileProvider
 import android.provider.Settings
@@ -136,7 +137,47 @@ object Updater {
         }
     }
 
+    /** The downloaded file isn't signed by The Player's own key (8.66): it is deleted, never installed. */
+    class NotOurs : SecurityException("it isn't signed with The Player's own key")
+
+    /**
+     * 8.66 (the key moved out of the open repo): the update must carry the key this app is signed with now, or a
+     * key that proves it took over from it (key rotation). Android refuses any other key anyway; this says so
+     * plainly instead of the installer's "App not installed". A file Android can't read is left to the installer.
+     */
+    fun signedByUs(context: Context, apk: File): Boolean = try {
+        val pm = context.packageManager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            val flags = PackageManager.GET_SIGNING_CERTIFICATES
+            @Suppress("DEPRECATION")
+            val mine = pm.getPackageInfo(context.packageName, flags).signingInfo
+            @Suppress("DEPRECATION")
+            val theirs = pm.getPackageArchiveInfo(apk.path, flags)?.signingInfo
+            if (mine == null || theirs == null) {
+                true
+            } else {
+                // The key this copy is signed with now; the file must hold it in its proven history.
+                val current = mine.apkContentsSigners.orEmpty().toSet()
+                val proven = theirs.apkContentsSigners.orEmpty().toSet() +
+                    (if (theirs.hasMultipleSigners()) emptySet() else theirs.signingCertificateHistory.orEmpty().toSet())
+                current.isEmpty() || proven.containsAll(current)
+            }
+        } else {
+            @Suppress("DEPRECATION")
+            val mine = pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNATURES).signatures.orEmpty().toSet()
+            @Suppress("DEPRECATION")
+            val theirs = pm.getPackageArchiveInfo(apk.path, PackageManager.GET_SIGNATURES)?.signatures?.toSet()
+            theirs == null || mine.isEmpty() || theirs == mine
+        }
+    } catch (e: Exception) {
+        true
+    }
+
     fun install(context: Context, apk: File) {
+        if (!signedByUs(context, apk)) {
+            apk.delete()
+            throw NotOurs()
+        }
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.updates", apk)
         context.startActivity(
             Intent(Intent.ACTION_VIEW)

@@ -102,8 +102,25 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      # 8.66: the release keys live in the repository's secrets (the old key was in the repo, in the open, until
+      # 8.65). A release can't go out without them; other branches build with a throwaway key and a warning.
+      - name: Unpack the signing keys
+        env:
+          KEYS_B64: ${{ secrets.RELEASE_KEYS_B64 }}
+        run: |
+          if [ -z "$KEYS_B64" ]; then
+            if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+              echo "::error::The RELEASE_KEYS_B64 secret is missing: the release can't be signed"; exit 1
+            fi
+            echo "::warning::No release keys: this build is signed with a throwaway key"; exit 0
+          fi
+          printf '%s' "$KEYS_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/release-keys.p12"
+          echo "RELEASE_KEYS_FILE=$RUNNER_TEMP/release-keys.p12" >> "$GITHUB_ENV"
+
       # Only the app: the APK that the app's own updates install.
       - name: Build APK
+        env:
+          RELEASE_KEYS_PASSWORD: ${{ secrets.RELEASE_KEYS_PASSWORD }}
         run: |
           chmod +x gradlew
           set -o pipefail
@@ -115,6 +132,52 @@ jobs:
           grep -E "^e: |What went wrong|error:|requires|Dependency '" -A4 build.log | head -60 | while IFS= read -r line; do
             echo "::error::$line"
           done
+
+      # Key rotation (8.66): Android 9 and later check the new key (APK Signature Scheme v3), which carries the old
+      # key's signed hand-over (the lineage), so phones and TVs update over 8.65 and keep everything. Android 7–8
+      # can't read v3 and keep checking the old key (v2). An APK signed with only the old key can't be installed
+      # over a rotated one (rollback off). Both fingerprints are public; the checks stop a release signed any
+      # other way.
+      - name: Sign with key rotation
+        if: env.RELEASE_KEYS_FILE != ''
+        env:
+          KP: ${{ secrets.RELEASE_KEYS_PASSWORD }}
+          OLD: 48157755d6dc71b17db00039b74aab55bdd2a0137fcec3e4a246b3085efe3002
+          NEW: ad58fc29934f7a27a84a8fb5ad7d9f390da3892e17a42ac0545f830b0e0f9975
+        run: |
+          set -eo pipefail
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); echo "build-tools: $BT"
+          S="$BT/apksigner"
+          APK=$(ls app/build/outputs/apk/github/release/*.apk | head -1)
+          SIGNED="$RUNNER_TEMP/signed.apk"
+          "$S" rotate --out "$RUNNER_TEMP/lineage" \
+            --old-signer --ks "$RELEASE_KEYS_FILE" --ks-key-alias old --ks-pass env:KP \
+              --set-installed-data true --set-shared-uid true --set-permission true --set-rollback false --set-auth true \
+            --new-signer --ks "$RELEASE_KEYS_FILE" --ks-key-alias new --ks-pass env:KP
+          "$S" sign --ks "$RELEASE_KEYS_FILE" --ks-key-alias old --ks-pass env:KP \
+            --next-signer --ks "$RELEASE_KEYS_FILE" --ks-key-alias new --ks-pass env:KP \
+            --lineage "$RUNNER_TEMP/lineage" --rotation-min-sdk-version 28 \
+            --out "$SIGNED" "$APK"
+          fail() { echo "::error::$1"; exit 1; }
+          "$S" verify --verbose --print-certs "$SIGNED" | tee verify.txt
+          grep -q "Verified using v2 scheme (APK Signature Scheme v2): true" verify.txt || fail "no v2 signature (Android 7–8)"
+          grep -q "Verified using v3 scheme (APK Signature Scheme v3): true" verify.txt || fail "no v3 signature (Android 9+)"
+          echo "--- Android 7-8 check:"; "$S" verify --print-certs --max-sdk-version 27 "$SIGNED" | tee old.txt
+          grep -q "SHA-256 digest: $OLD" old.txt || fail "Android 7–8 would not see the old key"
+          ! grep -q "$NEW" old.txt || fail "Android 7–8 would see the new key"
+          echo "--- Android 9+ check:"; "$S" verify --print-certs --min-sdk-version 28 "$SIGNED" | tee new.txt
+          grep -q "SHA-256 digest: $NEW" new.txt || fail "Android 9+ would not see the new key"
+          echo "--- Hand-over:"; "$S" lineage --in "$SIGNED" --print-certs -v | tee lineage.txt
+          grep -q "$OLD" lineage.txt && grep -q "$NEW" lineage.txt || fail "the old key's hand-over is not in the APK"
+          # Signing again must keep the native libraries aligned as Gradle left them (or Android can't load them).
+          for opt in "-P 16" "-p"; do
+            if "$BT/zipalign" -c $opt 4 "$APK" >/dev/null 2>&1; then
+              "$BT/zipalign" -c $opt 4 "$SIGNED" >/dev/null 2>&1 || fail "signing again broke the alignment ($opt)"
+              echo "alignment kept ($opt)"; break
+            fi
+          done
+          mv "$SIGNED" "$APK"
+          echo "::notice::Signed: Android 7–8 old key, Android 9+ new key with the hand-over"
 
       - name: Name the APK
         run: |

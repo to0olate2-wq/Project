@@ -22,7 +22,7 @@ android {
         targetSdk = 36
         // CI passes the GitHub run number, so every published build is a newer version.
         versionCode = (System.getenv("VERSION_CODE") ?: "1").toInt()
-        versionName = "8.65"
+        versionName = "8.66"
         buildConfigField("String", "UPDATE_REPO", "\"to0olate2-wq/Project\"")
         // The user counter's address (stats/), passed by CI once it's deployed; empty = no counting.
         val statsUrl = (project.findProperty("statsUrl") as String?).orEmpty().trim()
@@ -32,13 +32,21 @@ android {
         ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
     }
 
-    // Fixed signing key so each new build installs as an update over the previous one.
     signingConfigs {
-        getByName("debug") {
-            storeFile = file("debug.keystore")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
+        // The released (github) APK's keys, kept out of the repo since 8.66 (the old key and its password were
+        // here in the open until 8.65). CI unpacks them from the repository's secrets (RELEASE_KEYS_B64 /
+        // RELEASE_KEYS_PASSWORD): "old" = the key every version up to 8.65 was signed with, "new" = the private
+        // key. Gradle signs with "old"; CI then signs again with key rotation (see build.yml). Without them
+        // (local builds, test builds) the github build gets Android's default debug key and is never published.
+        val releaseKeys = System.getenv("RELEASE_KEYS_FILE")?.let { file(it) }?.takeIf { it.exists() }
+        if (releaseKeys != null) {
+            create("sideload") {
+                storeFile = releaseKeys
+                storeType = "PKCS12"
+                storePassword = System.getenv("RELEASE_KEYS_PASSWORD")
+                keyAlias = "old"
+                keyPassword = System.getenv("RELEASE_KEYS_PASSWORD")
+            }
         }
         // Google Play upload key: kept out of the repo, supplied by CI from the repository's
         // secrets (PLAY_KEYSTORE_B64 / PLAY_KEYSTORE_PASSWORD). Without it the Play bundle is unsigned.
@@ -81,7 +89,7 @@ android {
             buildConfigField("boolean", "ADDONS", "true")
             // Torrent links from add-ons (8.16): only in this version (the library isn't in the Play one).
             buildConfigField("boolean", "TORRENTS", "true")
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("sideload") ?: signingConfigs.getByName("debug")
         }
         create("play") {
             dimension = "store"
