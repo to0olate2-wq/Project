@@ -404,7 +404,7 @@ jobs:
         run: |
           # [big] (8.57): a big provider, and timing.sh instead of the walk. [huge] (8.67): ~300,000 items, the
           # size of the owner's playlist (it took ~36 s to open on his Formuler).
-          SCALE=${{ contains(github.event.head_commit.message, '[huge]') && '34' || (contains(github.event.head_commit.message, '[big]') && '8' || '1') }} nohup python3 tools/device/server.py media 8080 > server.log 2>&1 &
+          SCALE=${{ (contains(github.event.head_commit.message, '[huge]') || contains(github.event.head_commit.message, '[smooth]')) && '34' || (contains(github.event.head_commit.message, '[big]') && '8' || '1') }} nohup python3 tools/device/server.py media 8080 > server.log 2>&1 &
           sleep 10
           curl -s "http://127.0.0.1:8080/player_api.php?username=u&password=p" | head -c 120; echo
 
@@ -426,8 +426,9 @@ jobs:
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
           # [classic] (8.61): the walk in the Classic look.
-          # Then (8.67) crash.sh: a native crash and the report the next start makes of it.
-          script: LOOK=${{ contains(github.event.head_commit.message, '[classic]') && 'classic' || 'cinema' }} bash tools/device/${{ (contains(github.event.head_commit.message, '[big]') || contains(github.event.head_commit.message, '[huge]')) && 'timing' || 'walk' }}.sh ${{ matrix.form }} app/build/outputs/apk/github/bench/app-github-bench.apk out-${{ matrix.form }}; bash tools/device/crash.sh ${{ matrix.form }} out-${{ matrix.form }}
+          # Then (8.67) crash.sh: a native crash and the report the next start makes of it. [smooth] (8.69): smooth.sh,
+          # the big playlist in both looks (moving, previews, searching) with where the main thread was busy.
+          script: LOOK=${{ contains(github.event.head_commit.message, '[classic]') && 'classic' || 'cinema' }} bash tools/device/${{ contains(github.event.head_commit.message, '[smooth]') && 'smooth' || ((contains(github.event.head_commit.message, '[big]') || contains(github.event.head_commit.message, '[huge]')) && 'timing' || 'walk') }}.sh ${{ matrix.form }} app/build/outputs/apk/github/bench/app-github-bench.apk out-${{ matrix.form }}; bash tools/device/crash.sh ${{ matrix.form }} out-${{ matrix.form }}
 
       # Also on a branch (device-phone / device-tv): the artifacts' storage can't be reached from every place
       # the results are read from.

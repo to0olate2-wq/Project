@@ -226,6 +226,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     }
     val result by produceState<Pair<List<Channel>, List<Channel>>?>(null, base, group, q, sort, excluded, groupMap, favOfKind, section, deadIds, showDead) {
         if (q.isNotEmpty()) delay(160)
+        val searchedAt = android.os.SystemClock.elapsedRealtime()
         value = withContext(Dispatchers.Default) {
             val allowed: (Channel) -> Boolean = { ch -> excluded.isEmpty() || ch.group !in excluded }
             val out = when {
@@ -260,6 +261,8 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
             }
             sorted to top
         }
+        // (8.69) How long a search took, for the device check (counts only, never what was typed).
+        if (q.isNotEmpty()) android.util.Log.i("FalakTiming", "search: ${q.length} letters, ${value?.first?.size} found in ${android.os.SystemClock.elapsedRealtime() - searchedAt} ms")
     }
     val visible = result?.first
     val list = visible.orEmpty()
