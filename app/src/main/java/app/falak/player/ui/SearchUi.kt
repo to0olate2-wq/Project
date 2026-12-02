@@ -40,6 +40,7 @@ import app.falak.player.data.Program
 import app.falak.player.data.mine
 import app.falak.player.data.progressKey
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 
 /**
@@ -139,9 +140,12 @@ fun SearchResults(
     val index = vm.index
     val q = query.trim()
     val onNow by produceState<List<Pair<Channel, Program>>?>(null, q, Same(epg), index, excluded, now) {
+        // (8.69) Not for every letter while typing, and stopped when the next one comes: on a big playlist every
+        // letter started a pass over the whole TV guide that ran on beside the next ones.
+        if (q.isNotEmpty()) kotlinx.coroutines.delay(300)
         value = withContext(Dispatchers.Default) {
             val channels = if (excluded.isEmpty()) index.live else index.live.filter { it.group !in excluded }
-            searchGuide(channels, epg, q, now, limit = 30, onNowOnly = true)
+            searchGuide(channels, epg, q, now, limit = 30, onNowOnly = true, stop = { !isActive })
         }
     }
     val groups = remember(ranked) {

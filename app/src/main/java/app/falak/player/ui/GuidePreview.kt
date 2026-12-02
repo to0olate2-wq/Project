@@ -156,18 +156,9 @@ internal fun PreviewPicture(
     val repo = remember { (context.applicationContext as FalakApp).repo }
     var status by remember { mutableStateOf(PreviewStatus.LOADING) }
     var view by remember { mutableStateOf<PlayerView?>(null) }
-    // A small buffer: it is only a preview, and the full player may start right after it.
-    val exo = remember {
-        val load = DefaultLoadControl.Builder()
-            .setBufferDurationsMs(2_000, 10_000, 800, 1_500)
-            .setTargetBufferBytes(10 * 1024 * 1024)
-            .setPrioritizeTimeOverSizeThresholds(false)
-            .build()
-        val renderers = DefaultRenderersFactory(context)
-            .setEnableDecoderFallback(true)
-            .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
-        ExoPlayer.Builder(context, renderers).setLoadControl(load).build()
-    }
+    // (8.69) The player is kept between pictures (PreviewPlayers): building one and releasing it on every move
+    // stopped the screen each time on a TV box (releasing waits for the decoder to let go).
+    val exo = remember { PreviewPlayers.take(context) }
     DisposableEffect(exo) {
         repo.previewOpen = true
         // Live from the provider: downloads wait while the preview plays.
@@ -186,9 +177,9 @@ internal fun PreviewPicture(
         onDispose {
             onPlayer?.invoke(null)
             exo.removeListener(listener)
-            exo.release()
             repo.previewOpen = false
             app.falak.player.OfflineCenter.streaming(exo, false)
+            PreviewPlayers.give(exo)
         }
     }
     // The Kids profile: this counts as watching too, and stops when time is up or it's bedtime.
@@ -219,6 +210,7 @@ internal fun PreviewPicture(
                 Lifecycle.Event.ON_STOP -> {
                     exo.stop()
                     app.falak.player.OfflineCenter.streaming(exo, false)
+                    PreviewPlayers.drop()
                 }
                 Lifecycle.Event.ON_START -> if (exo.mediaItemCount > 0) {
                     app.falak.player.OfflineCenter.streaming(exo, true)
@@ -290,6 +282,60 @@ internal fun PreviewPicture(
         }
         // A tap on the picture opens it full screen (not a focus stop for the remote).
         Box(Modifier.fillMaxSize().pointerInput(onOpen) { detectTapGestures { onOpen() } })
+    }
+}
+
+/**
+ * (8.69) The small pictures' player, kept for the next one: building an ExoPlayer and releasing it took the main
+ * thread for a moment each time the remote moved on (release waits for the decoder). One spare is kept stopped
+ * and empty; it is released after [IDLE_MS] without a picture, or when the app goes to the background.
+ */
+internal object PreviewPlayers {
+    private const val IDLE_MS = 60_000L
+    private var spare: ExoPlayer? = null
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+    private val releaseSpare = Runnable { drop() }
+
+    /** A player for a small picture (main thread). */
+    fun take(context: android.content.Context): ExoPlayer {
+        main.removeCallbacks(releaseSpare)
+        spare?.let {
+            spare = null
+            return it
+        }
+        // A small buffer: it is only a preview, and the full player may start right after it.
+        val load = DefaultLoadControl.Builder()
+            .setBufferDurationsMs(2_000, 10_000, 800, 1_500)
+            .setTargetBufferBytes(10 * 1024 * 1024)
+            .setPrioritizeTimeOverSizeThresholds(false)
+            .build()
+        val renderers = DefaultRenderersFactory(context.applicationContext)
+            .setEnableDecoderFallback(true)
+            .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
+        return ExoPlayer.Builder(context.applicationContext, renderers).setLoadControl(load).build()
+    }
+
+    /** A small picture is gone: its player is stopped and kept for the next one (main thread). */
+    fun give(exo: ExoPlayer) {
+        runCatching {
+            exo.stop()
+            exo.clearMediaItems()
+            exo.playWhenReady = false
+        }
+        if (spare == null) {
+            spare = exo
+            main.removeCallbacks(releaseSpare)
+            main.postDelayed(releaseSpare, IDLE_MS)
+        } else {
+            exo.release()
+        }
+    }
+
+    /** Lets the spare player go (the app went to the background, or none was needed for a while). */
+    fun drop() {
+        main.removeCallbacks(releaseSpare)
+        spare?.release()
+        spare = null
     }
 }
 

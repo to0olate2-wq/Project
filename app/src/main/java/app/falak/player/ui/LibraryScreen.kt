@@ -105,6 +105,7 @@ import app.falak.player.data.progressKey
 import coil.compose.AsyncImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 
 @Composable
@@ -226,12 +227,13 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     }
     val result by produceState<Pair<List<Channel>, List<Channel>>?>(null, base, group, q, sort, excluded, groupMap, favOfKind, section, deadIds, showDead) {
         if (q.isNotEmpty()) delay(160)
+        val searchedAt = android.os.SystemClock.elapsedRealtime()
         value = withContext(Dispatchers.Default) {
             val allowed: (Channel) -> Boolean = { ch -> excluded.isEmpty() || ch.group !in excluded }
             val out = when {
                 // (Each film or series once, as the other lists show them: 8.35.)
                 q.isNotEmpty() && (section == Section.HOME || kind != null) ->
-                    app.falak.player.data.Versions.oneEach(index.search.find(q) { ch -> (kind == null || ch.kind == kind) && allowed(ch) }, index.titleKeys)
+                    app.falak.player.data.Versions.oneEach(index.search.find(q, stop = { !isActive }) { ch -> (kind == null || ch.kind == kind) && allowed(ch) }, index.titleKeys)
                 q.isNotEmpty() -> SearchIndex.rank(base, q, allowed)
                 else -> {
                     val src = when (group) {
@@ -260,6 +262,8 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
             }
             sorted to top
         }
+        // (8.69) How long a search took, for the device check (counts only, never what was typed).
+        if (q.isNotEmpty()) android.util.Log.i("FalakTiming", "search: ${q.length} letters, ${value?.first?.size} found in ${android.os.SystemClock.elapsedRealtime() - searchedAt} ms")
     }
     val visible = result?.first
     val list = visible.orEmpty()
@@ -275,7 +279,8 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
 
     // The search box opened: names' sounds get worked out meanwhile, for searches in the other script.
     val searchOpen = vm.searchFocused || vm.query.isNotEmpty()
-    LaunchedEffect(searchOpen, index) { if (searchOpen) withContext(Dispatchers.Default) { index.search.warmSounds() } }
+    // (8.69: on a quiet thread, and stopped when the search closes: it took the processor from the search itself.)
+    LaunchedEffect(searchOpen, index) { if (searchOpen) withContext(QuietWork.dispatcher) { index.search.warmSounds(stop = { !isActive }) } }
     // The search bar is always there: "searching" just means something is typed.
     val searchOn = vm.query.isNotEmpty()
     val listState = vm.listStateFor(section)

@@ -64,6 +64,17 @@ class FalakApp : Application(), ImageLoaderFactory {
         app.falak.player.record.StartWithTv.watchWake(this) { visible > 0 }
         watchForSync()
         FreezeWatch.start(filesDir)
+        // (8.69) The device check's build: where the main thread spends its time (BenchHot).
+        if (BuildConfig.BUILD_TYPE == "bench") {
+            BenchHot.start()
+            val filter = android.content.IntentFilter("app.falak.player.BENCH_HOT")
+            val receiver = object : android.content.BroadcastReceiver() {
+                override fun onReceive(c: android.content.Context, i: android.content.Intent) {
+                    BenchHot.dump(i.getStringExtra("label") ?: "?")
+                }
+            }
+            androidx.core.content.ContextCompat.registerReceiver(this, receiver, filter, androidx.core.content.ContextCompat.RECEIVER_EXPORTED)
+        }
         FreezeWatch.note("app started")
         app.falak.player.data.Avatars.photoDir = java.io.File(filesDir, "avatars")
 

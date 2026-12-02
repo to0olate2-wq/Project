@@ -774,6 +774,31 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   when names were added (`memoGrew`). New names (≥ 2,000) are cleaned on up to 4 cores first. Same results
   (`OpeningSpeedTest.keptTidyNamesAreTheSame`). Bench: `--ez tidy true`; timing.sh turns clean names on.
   Phone emulator (2 cores, 34,000 channels): tidy ~1 s the first time, 0.1–0.9 s after (names kept read 0.1–0.3 s).
+  The owner's next report (8.68, the first opening after the update): tidy 18.9 s (cleaning all 57,577 once, 4
+  cores gave only ~1.35×: that box's regex work doesn't spread well); he said the openings after are much quicker.
+- **8.69 (the owner: Classic's Live TV and search slow, "because of the live preview or other things"; check the
+  whole app's smoothness, Classic first, Cinema too):** `[device] [smooth]` = `tools/device/smooth.sh` on the big
+  playlist (SCALE 34, clean names on), Classic then Cinema: fast moves along groups / channels / "All channels",
+  resting so previews play and moving on, typing two searches letter by letter; per step gfxinfo, "Skipped
+  frames", FalakStall, search times (`FalakTiming: search: N letters, M found in X ms`, counts only) and
+  **`BenchHot`** (bench build only: samples the main thread whenever it is busy > 100 ms, counts the top frame +
+  the app's own frame, dumped as FalakHot on the broadcast `app.falak.player.BENCH_HOT --es label …`).
+  **The emulators draw with the processor (no GPU): nearly all their busy main-thread time is
+  `HardwareRenderer.nSyncAndDrawFrame`; they can't show a real box's drawing cost, and search times there include
+  waiting for that busy main thread** (the same search took 25–50 ms on the sandbox JVM, 238,000 names). Fixed:
+  (1) **`PreviewPlayers`** (GuidePreview.kt): one ExoPlayer kept between small pictures (stopped, emptied, no
+  decoder held), released after 60 s unused or when the app goes to the background; building and releasing one
+  on every move (release waits for the decoder) is gone (emulator: 0 new players across preview runs, codecs
+  restarted on the kept one). (2) **Search** (`SearchIndex`): names prepared and searched on up to 4 cores
+  (`PARALLEL_FROM` 20,000; `find(…, stop)` checked every 4,096 names, LibraryScreen passes `!isActive`, so a
+  letter's search stops when the next letter comes; same results, `OpeningSpeedTest.searchInPartsIsTheSame`);
+  the search list is made after opening on the VM's quiet thread (`LibraryIndex.warmSearch`, one core via
+  `SearchIndex.quietly`, "search list ready in … ms"); `warmSounds` runs on `QuietWork` (background priority) and
+  stops when the search closes; the search page's "On TV now" pass over the whole guide waits 300 ms after a
+  letter and stops for the next (`searchGuide(stop)`). (3) Classic's groups page hands GroupColumn the same
+  lambdas each time (`pickGroup`, `rest`): moving along the groups no longer redraws the whole column.
+  (4) `detectTv` asks the system once (not under Robolectric). Not done: the first search still works out bare
+  titles (`core()`) for its matches; light theme: the Classic picture's label is dark on dark.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose
