@@ -218,6 +218,7 @@ fun HomeContent(
                                 upNext, vm.heroArt, state.progress, me,
                                 title = if (cinema) UP_NEXT else "Continue watching",
                                 width = upNextWidth(cinema, tvHome),
+                                onRemove = { vm.removeFromContinue(it) },
                             ) { ch ->
                                 // A channel: with its group, so the next and previous channel work.
                                 val row = if (ch.kind == Kind.LIVE) index.groupsOf(Kind.LIVE)[ch.group]?.takeIf { l -> l.any { it.id == ch.id } } else null

@@ -799,6 +799,17 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   lambdas each time (`pickGroup`, `rest`): moving along the groups no longer redraws the whole column.
   (4) `detectTv` asks the system once (not under Robolectric). Not done: the first search still works out bare
   titles (`core()`) for its matches; light theme: the Classic picture's label is dark on dark.
+- **8.70 (the owner: a fuller check of smoothness; take things out of Continue watching; films opened before the app
+  closed missing there; search results changed with the section; no PiP on the TV; a new look and better player
+  buttons, pictures first):** (1) **Progress kept while playing** (`keepProgress` in `freezeTick`, so not under
+  Robolectric): a film or episode was saved only when the player closed normally (a crash, Android killing the app,
+  the power going = nothing); now at 45 s, then every 2 min. (2) **Continue watching**: long press a card (films,
+  episodes) → "Remove" → `vm.removeFromContinue` marks it watched (pos = dur, as `Watch.done`) and drops it from
+  Android's Watch Next. (3) **Search's own page:** anything typed shows `SearchResults` (everything, grouped) whatever
+  section is open (`everything` in LibraryScreen); "See all" = one section's matches (`searchFromHome`,
+  `seeAllSection`, Back returns to the results over `seeAllFrom`); picking another section from the menu clears the
+  search. The TV peek list's search no longer keeps the preview pane. (4) **No picture-in-picture on TVs**
+  (`onUserLeaveHint`, `pipAuto`: `!isTvDevice`). AppChanges entry "Search has a page of its own".
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

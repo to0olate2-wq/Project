@@ -818,9 +818,12 @@ fun ContinueRow(
     playlistId: String,
     title: String = "Continue watching",
     width: Dp? = null,
+    /** (8.70) Hold OK / a long press on a film or episode: it leaves the row, as watched (asked first). */
+    onRemove: ((Channel) -> Unit)? = null,
     onOpen: (Channel) -> Unit,
 ) {
     val tv = isTv()
+    var removing by remember { mutableStateOf<Channel?>(null) }
     // "What can I finish?" (8.42): the row's last card, once there are two films or episodes to choose from.
     var finishOpen by remember { mutableStateOf(false) }
     val canFinish = items.count { it.kind != Kind.LIVE } >= 2
@@ -838,13 +841,30 @@ fun ContinueRow(
         ) {
             LazyRow(state = rowState, horizontalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp)) {
                 items(items, key = { "cw:" + it.id }) { ch ->
-                    ContinueCard(ch, art[ch.id], progress[progressKey(playlistId, ch.id)], width ?: if (tv) 320.dp else 270.dp) { onOpen(ch) }
+                    ContinueCard(
+                        ch, art[ch.id], progress[progressKey(playlistId, ch.id)], width ?: if (tv) 320.dp else 270.dp,
+                        onLongClick = if (onRemove != null && ch.kind != Kind.LIVE) ({ removing = ch }) else null,
+                    ) { onOpen(ch) }
                 }
                 if (canFinish) {
                     item(key = "cw:finish") { FinishCard(width ?: if (tv) 320.dp else 270.dp) { finishOpen = true } }
                 }
             }
         }
+    }
+    removing?.let { ch ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { removing = null },
+            title = { Text("Remove from $title?") },
+            text = { Text("“${ch.name}” leaves this row and counts as watched.") },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    removing = null
+                    onRemove?.invoke(ch)
+                }) { Text("Remove") }
+            },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { removing = null }) { Text("Cancel") } },
+        )
     }
     if (finishOpen) {
         FinishDialog(items, progress, playlistId, onDismiss = { finishOpen = false }) { ch ->
@@ -944,7 +964,8 @@ private fun FinishDialog(items: List<Channel>, progress: Map<String, Watch>, pla
 }
 
 @Composable
-private fun ContinueCard(ch: Channel, backdrop: String?, watched: Watch?, width: Dp, onClick: () -> Unit) {
+@OptIn(ExperimentalFoundationApi::class)
+private fun ContinueCard(ch: Channel, backdrop: String?, watched: Watch?, width: Dp, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
     val shape = RoundedCornerShape(12.dp)
     val row = LocalRow.current
     val tap = LocalCardTap.current
@@ -957,7 +978,7 @@ private fun ContinueCard(ch: Channel, backdrop: String?, watched: Watch?, width:
             .cardFocus(shape)
             .clip(shape)
             .background(Ink3)
-            .clickable(onClick = { tap?.invoke(row, ch.id); onClick() }),
+            .combinedClickable(onClick = { tap?.invoke(row, ch.id); onClick() }, onLongClick = onLongClick),
     ) {
         val live = ch.kind == Kind.LIVE
         val picture = backdrop?.takeIf { it.isNotBlank() } ?: ch.logo.ifBlank { null }

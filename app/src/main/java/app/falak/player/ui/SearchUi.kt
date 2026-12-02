@@ -120,7 +120,7 @@ private fun AssistChip(text: String, tag: String?, quiet: Boolean = false, onCli
 }
 
 /**
- * Search from Home: everything that matches, grouped (channels, films, series; the group with the
+ * The search's own page (from any section since 8.70): everything that matches, grouped (channels, films, series; the group with the
  * best match first), plus programmes on TV right now. "See all" opens the section with the same
  * search. [ranked] is every match, best first (null while searching).
  */
@@ -154,14 +154,17 @@ fun SearchResults(
         byKind.entries.map { it.key to it.value }
     }
     val seeAll: (Kind) -> Unit = { k ->
-        vm.searchFromHome = true
-        vm.group = null
-        vm.sort = Sort.DEFAULT
-        vm.section = when (k) {
+        val to = when (k) {
             Kind.LIVE -> Section.LIVE
             Kind.MOVIE -> Section.MOVIES
             Kind.SERIES -> Section.SERIES
         }
+        vm.seeAllFrom = vm.section
+        vm.searchFromHome = true
+        vm.seeAllSection = to
+        vm.group = null
+        vm.sort = Sort.DEFAULT
+        vm.section = to
     }
     // Actors and directors by name (8.29), over the rest.
     val people = rememberPeopleFound(q)

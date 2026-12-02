@@ -218,6 +218,13 @@ object AppChanges {
                 "Home is back in the menu, and the picture shows the group or channel you're on without pressing.",
             keys = listOf("Settings"),
         ),
+        Change(
+            "8.70",
+            "Search has a page of its own",
+            "What you type finds channels, films and series together, whatever page was open, and the results stay " +
+                "put; picking Live TV, Films or Series closes the search. Hold a card in Continue watching to take it out.",
+            keys = listOf("Search"),
+        ),
     )
 
     /** Versions before 8.27 didn't note which one was opened last: taken as this one. */

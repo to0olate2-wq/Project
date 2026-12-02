@@ -2340,7 +2340,8 @@ class PlayerActivity : ComponentActivity() {
         if (dual != null) endDual(keep = heard)
         // Listen mode (phones): the sound carries on in the background instead of a small window.
         if (startListening()) return
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+        // (8.70, the owner: picture-in-picture "isn't the best thing on the TV": phones only.)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !isTvDevice &&
             player?.isPlaying == true &&
             packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
         ) {
@@ -2354,6 +2355,7 @@ class PlayerActivity : ComponentActivity() {
      * onUserLeaveHint decides, as before.
      */
     private fun pipAuto(): Boolean {
+        if (isTvDevice) return false
         val p = player ?: return false
         if (!p.isPlaying || dual != null || listening || handingOff || isFinishing) return false
         val listenWanted = repo.state.value.settings.listenMode && !isTvDevice && !repo.kidsActive
@@ -5078,8 +5080,31 @@ class PlayerActivity : ComponentActivity() {
         override fun run() {
             checkPicture()
             checkFrozen()
+            keepProgress()
             handler.postDelayed(this, 2_000)
         }
+    }
+
+    /** (8.70) The item whose progress [keepProgress] saved last, and when. */
+    private var keptFor: String? = null
+    private var keptAt = 0L
+
+    /**
+     * (8.70; the owner: films opened before the app closed "for any reason" weren't in Continue watching) The
+     * progress was saved only when the player closed normally: a crash, Android closing the app or the power going
+     * left nothing. Now a film or episode playing is saved once it is past 45 s (Continue watching keeps nothing
+     * under 30 s), then every 2 minutes (one small write, off the main thread).
+     */
+    private fun keepProgress() {
+        val p = player ?: return
+        val ch = queue.getOrNull(index) ?: return
+        if (ch.kind == Kind.LIVE || ch.id.startsWith("cu:") || !p.isPlaying) return
+        val now = android.os.SystemClock.elapsedRealtime()
+        val due = if (keptFor != ch.id) p.currentPosition >= 45_000 else now - keptAt >= 120_000
+        if (!due) return
+        keptFor = ch.id
+        keptAt = now
+        saveProgress()
     }
 
     /** The screen shows Dolby Vision (asked when ExoPlayer is made). */
