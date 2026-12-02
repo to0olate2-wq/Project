@@ -1246,8 +1246,14 @@ class TvSearchScreens : ScreenshotBase() {
     fun tvSearch() = mainScreens("tv") { vm, shoot ->
         vm.query = "harbour"
         shoot("tv-29-search-home")
+        // "See all" on the films (8.70: only that shows one section's matches; another section picked from the
+        // menu closes the search).
+        vm.seeAllFrom = Section.HOME
+        vm.seeAllSection = Section.MOVIES
+        vm.searchFromHome = true
         vm.section = Section.MOVIES
         shoot("tv-30-search-films")
+        vm.searchFromHome = false
         vm.section = Section.HOME
         vm.rememberSearch("harbour")
         vm.rememberSearch("pulse sports")
