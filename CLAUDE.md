@@ -810,6 +810,24 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   `seeAllSection`, Back returns to the results over `seeAllFrom`); picking another section from the menu clears the
   search. The TV peek list's search no longer keeps the preview pane. (4) **No picture-in-picture on TVs**
   (`onUserLeaveHint`, `pipAuto`: `!isTvDevice`). AppChanges entry "Search has a page of its own".
+  **NEXT (8.71): agreed with the owner, NOT started (he asked to do them all together in one go):**
+  (1) **TV guide** (his numbers after hiding many groups: "Guide for 1053 of 5493"): (a) Settings → Channels & TV
+  guide: a "Channels without a guide" list by group (he sends a picture, then we judge what can be fixed: 24/7,
+  events, radio, backups never have one); (b) Xtream `get_short_epg` for the channel opened/rested on when the
+  guide has nothing for it (one channel at a time); (c) guides downloaded 2 at a time (Formuler memory) and
+  refreshed quietly before the 8 h are up; (d) `<icon>` of guide channels as the logo when a channel has none, and
+  "New" / S·E (`<new/>`, `<episode-num>`) for programmes around now only. Not wanted: a longer guide (48 h kept).
+  (2) **A "Replay" group**: every channel with catch-up (`hasCatchup`), in Live TV's groups. (The guide keeps 3 days
+  back at most; offered to raise it, he didn't ask.)
+  (3) **The player like NuvioTV issue #4998** (a proposal there, not their app; its pictures are private links we
+  couldn't open): pause = a soft dark gradient, the frame stays seen, name/logo + episode/year/length + short story
+  + cast chips bottom left, clock and "ends at" top right; subtitles and audio = a compact see-through drawer on
+  the right (subtitles: languages, sync −/+0.5 s, style, sources with their provider; audio: tracks with codec and
+  channels, sound timing); a small top-right note for subtitle sync (syncing / synced / failed) so the menu can
+  close; a calmer bottom bar: name, play/pause in the middle, quick icons, badges (4K, HDR, Dolby Vision, Atmos),
+  time and length. Replaces the 8.70 player sketches. Pictures first, then build; keep it as light as now.
+  **On hold (he said "not now"):** a third look; Classic with the menu on top (he said yes to it, then "not now":
+  ask before doing it).
   **Waiting for the owner's OK (pictures sent in the 8.70 chat, script in that chat):** a third look = Classic's way
   (groups + guide rows, categories + grid) with Cinema's glass top menu and glass lines/buttons everywhere (TV and
   phone: the menu on top), and new player buttons (TV: name, logo and programme bottom left, one line of time,
