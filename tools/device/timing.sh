@@ -53,7 +53,8 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 
 # 1. First time: downloaded from the provider.
 adb logcat -c
-adb shell am start -n $PKG/.BenchSeedActivity --es server http://10.0.2.2:8080 --es user u --es pass p > /dev/null
+# Clean names on (Tidy channel list), as the owner has it: it took 25 s of his 29 s (8.67).
+adb shell am start -n $PKG/.BenchSeedActivity --es server http://10.0.2.2:8080 --es user u --es pass p --ez tidy true > /dev/null
 wait_ready 900
 log "stalls in the first 20 s: $(sleep 20; stalls)"
 log "garbage collection (first open): $(gcs)"

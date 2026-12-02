@@ -33,6 +33,8 @@ class BenchSeedActivity : Activity() {
         }
         repo.updateSettings { s ->
             s.copy(seenVersion = BuildConfig.VERSION_NAME).let { if (look != null) it.copy(appLook = look) else it }
+                // (8.68) `--ez tidy true`: Tidy channel list's clean names on (the owner has it on).
+                .let { if (intent.hasExtra("tidy")) it.copy(cleanNames = intent.getBooleanExtra("tidy", false)) else it }
         }
         startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
         finish()
