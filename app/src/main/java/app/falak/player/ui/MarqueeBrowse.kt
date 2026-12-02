@@ -461,6 +461,7 @@ fun MarqueeBrowse(
                         continueOfKind, vm.heroArt, state.progress, me,
                         title = if (cinema) UP_NEXT else "Continue watching",
                         width = upNextWidth(cinema, tv),
+                        onRemove = { vm.removeFromContinue(it) },
                     ) { ch -> onPlay(listOf(ch), ch) }
                 }
             }

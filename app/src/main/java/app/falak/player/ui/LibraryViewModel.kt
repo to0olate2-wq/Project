@@ -326,6 +326,19 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /**
+     * (8.70; the owner: something opened by mistake should leave Continue watching "as if I saw it") A long press
+     * on its card: kept as watched (Watch.done), so it leaves the row (and the TV's Play next row) and counts as seen.
+     */
+    fun removeFromContinue(ch: Channel) {
+        val p = playlist ?: return
+        val key = progressKey(state.value.mine(p.id), ch.id)
+        val w = state.value.progress[key]
+        val length = w?.dur?.takeIf { it > 0 } ?: 1L
+        repo.saveProgress(key, length, length, ch, w?.seriesId.orEmpty())
+        app.falak.player.data.WatchNext.update(getApplication(), key, ch, 0, length, allowed = false)
+    }
+
     fun clearProgress(ch: Channel) {
         val p = playlist ?: return
         repo.saveProgress(progressKey(state.value.mine(p.id), ch.id), 0, 0)
@@ -365,8 +378,14 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     /** The groups page opened as that first-time offer (with Done and Skip for now). */
     var groupsFirstTime by mutableStateOf(false)
 
-    /** "See all" was picked in Home's search results: Back goes back to them. */
-    var searchFromHome = false
+    /** "See all" was picked in the search results: Back goes back to them. */
+    var searchFromHome by mutableStateOf(false)
+
+    /** The section "See all" opened (8.70): changing to another section closes the search. */
+    var seeAllSection: Section? = null
+
+    /** The section open under the results when "See all" was picked: Back from it returns there. */
+    var seeAllFrom: Section? = null
 
     /** Remembers [text] as a recent search (not in kids mode: those stay out of sight there). */
     fun rememberSearch(text: String) {

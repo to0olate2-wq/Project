@@ -147,6 +147,10 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     val classic = isClassic()
     val group = if (showGroups) vm.group ?: (if (classic && section != Section.LIVE) ALL_FILTER else null) else null
     val q = vm.query.trim()
+    // (8.70, the owner: the results changed as he opened Live TV, Films, Series or History) Something typed opens
+    // the search's own page, everything that matches, whatever section was open; only its "See all" shows one
+    // section's matches. Picking another section closes the search (see below).
+    val everything = q.isNotEmpty() && !vm.searchFromHome
     val isVod = section == Section.MOVIES || section == Section.SERIES
     val sort = if (isVod) vm.sort else Sort.DEFAULT
     // Films, Series and Live TV: no group is their front page (rows); "All" is every title as a
@@ -225,15 +229,15 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
             (if (group == ALL_FILTER) base else groupMap[group].orEmpty()).count { it.id in deadIds }
         }
     }
-    val result by produceState<Pair<List<Channel>, List<Channel>>?>(null, base, group, q, sort, excluded, groupMap, favOfKind, section, deadIds, showDead) {
+    val result by produceState<Pair<List<Channel>, List<Channel>>?>(null, base, group, q, sort, excluded, groupMap, favOfKind, section, deadIds, showDead, everything) {
         if (q.isNotEmpty()) delay(160)
         val searchedAt = android.os.SystemClock.elapsedRealtime()
         value = withContext(Dispatchers.Default) {
             val allowed: (Channel) -> Boolean = { ch -> excluded.isEmpty() || ch.group !in excluded }
             val out = when {
                 // (Each film or series once, as the other lists show them: 8.35.)
-                q.isNotEmpty() && (section == Section.HOME || kind != null) ->
-                    app.falak.player.data.Versions.oneEach(index.search.find(q, stop = { !isActive }) { ch -> (kind == null || ch.kind == kind) && allowed(ch) }, index.titleKeys)
+                q.isNotEmpty() && (everything || section == Section.HOME || kind != null) ->
+                    app.falak.player.data.Versions.oneEach(index.search.find(q, stop = { !isActive }) { ch -> (everything || kind == null || ch.kind == kind) && allowed(ch) }, index.titleKeys)
                 q.isNotEmpty() -> SearchIndex.rank(base, q, allowed)
                 else -> {
                     val src = when (group) {
@@ -252,7 +256,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                 }
             }
             val top = if (q.isEmpty()) emptyList() else out.take(5)
-            val sorted = when (sort) {
+            val sorted = when (if (everything) Sort.DEFAULT else sort) {
                 Sort.DEFAULT -> out
                 Sort.NEWEST -> out.sortedByDescending { it.added }
                 // Compare without making a lowercase copy of a name on every comparison: on 100,000 films
@@ -328,6 +332,22 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     }
     val openItem: (Channel) -> Unit = { ch -> openFrom(list, ch) }
     LaunchedEffect(q.isEmpty()) { if (q.isEmpty()) vm.searchFromHome = false }
+    // Another section picked from the menu while searching closes the search (a section of its own opens), except
+    // the one "See all" opened and Home (the results again).
+    var lastSection by remember { mutableStateOf(section) }
+    LaunchedEffect(section) {
+        if (section != lastSection) {
+            val seeAll = vm.searchFromHome && section == vm.seeAllSection
+            val backFromSeeAll = !vm.searchFromHome && section == vm.seeAllFrom
+            if (vm.query.isNotEmpty() && !seeAll && !backFromSeeAll && section != Section.HOME) {
+                vm.query = ""
+                vm.searchFromHome = false
+                cinemaSearchOpen = false
+            }
+            if (!vm.searchFromHome) vm.seeAllFrom = null
+            lastSection = section
+        }
+    }
     // Recent searches show while the search bar (or the row itself) has the focus.
     var assistFocused by remember { mutableStateOf(false) }
     DisposableEffect(Unit) { onDispose { vm.searchFocused = false } }
@@ -335,10 +355,10 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
 
     BackHandler(enabled = searchOn || (if (classic) vm.group != null else group != null) || (liveFront && vm.liveFolder != null) || (section != Section.HOME && Section.HOME in sections)) {
         when {
-            // "See all" from Home's results: back to them, search kept.
-            searchOn && vm.searchFromHome && section != Section.HOME -> {
+            // "See all" from the results: back to them (over the section that was open), search kept.
+            searchOn && vm.searchFromHome -> {
                 vm.searchFromHome = false
-                vm.section = Section.HOME
+                vm.section = vm.seeAllFrom ?: Section.HOME
             }
             searchOn -> vm.query = ""
             group != null -> {
@@ -434,7 +454,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                     }
                 }
                 else -> AnimatedContent(
-                    targetState = section to (q.isEmpty()),
+                    targetState = (if (everything) Section.HOME else section) to (q.isEmpty()),
                     transitionSpec = {
                         if (tv) {
                             // TV: one quick fade; the old page goes at once (no two full pages drawn together).
