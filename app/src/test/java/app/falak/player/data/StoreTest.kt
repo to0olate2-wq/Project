@@ -33,7 +33,8 @@ class StoreTest {
     fun readingInPartsGivesTheSameList() {
         val r = kotlin.random.Random(3)
         val kinds = Kind.entries
-        fun text(max: Int) = if (r.nextInt(3) == 0) "" else String(CharArray(r.nextInt(1, max)) { "abcçé٣中 /:"[r.nextInt(11)] })
+        val letters = "abcçé٣中 /:"
+        fun text(max: Int) = if (r.nextInt(3) == 0) "" else String(CharArray(r.nextInt(1, max)) { letters[r.nextInt(letters.length)] })
         for (size in listOf(0, 1, 2, 7, 1000, 1003)) {
             val list = List(size) { i ->
                 Channel(
