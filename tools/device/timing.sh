@@ -34,6 +34,13 @@ wait_ready() {
   return 1
 }
 
+# (8.67) Garbage collection since the log was cleared: how many, their time added up, and how often the app
+# had to stop and wait for one (memory nearly full).
+gcs() {
+  adb logcat -d | grep -E "GC freed" | grep -oE "total [0-9.]+(ms|s)" | awk '{v=$2; if (v ~ /ms$/) {sub(/ms/,"",v)} else {sub(/s/,"",v); v=v*1000}; s+=v; c++} END {printf "%d collections, %d ms in all", c, s}'
+  printf ", %s waits for a blocking GC" "$(adb logcat -d | grep -c 'Waiting for a blocking GC')"
+}
+
 # Main-thread stalls Android noted since the log was cleared: count, total and the biggest.
 stalls() {
   adb logcat -d | grep "Skipped [0-9]* frames" | grep -o "Skipped [0-9]*" | awk '{s+=$2; if ($2>m) m=$2; c++} END {printf "%d stalls, %d frames skipped in all, biggest %d frames (~%d ms)\n", c, s, m, m*16.7}'
@@ -47,8 +54,9 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 # 1. First time: downloaded from the provider.
 adb logcat -c
 adb shell am start -n $PKG/.BenchSeedActivity --es server http://10.0.2.2:8080 --es user u --es pass p > /dev/null
-wait_ready 300
+wait_ready 900
 log "stalls in the first 20 s: $(sleep 20; stalls)"
+log "garbage collection (first open): $(gcs)"
 shot first-open
 adb logcat -d > "$OUT/logcat-first.txt"
 
@@ -79,8 +87,10 @@ for i in 1 2 3; do
   sleep 2
   adb logcat -c
   adb shell am start -n $PKG/app.falak.player.ui.MainActivity > /dev/null
-  wait_ready 120
+  wait_ready 400
   log "stalls in the first 15 s (opening $i): $(sleep 15; stalls)"
+  log "garbage collection (opening $i): $(gcs)"
+  adb logcat -d > "$OUT/logcat-open$i.txt"
   [ $i = 1 ] && shot reopen
 done
 adb logcat -d > "$OUT/logcat.txt"
@@ -88,8 +98,8 @@ adb shell dumpsys meminfo $PKG | grep -E "TOTAL PSS|TOTAL:|Java Heap|Native Heap
 {
   echo "app running at the end: $(adb shell pidof $PKG > /dev/null && echo yes || echo NO)"
   echo "crashes: $(adb logcat -d -b crash | grep -c "FATAL EXCEPTION")"
-  grep -E "ready after|stalls" "$OUT/walk.txt"
-  cat "$OUT/logcat-first.txt" "$OUT/logcat.txt" | grep "FalakTiming" | sed "s/.*FalakTiming: //"
+  grep -E "ready after|stalls|garbage" "$OUT/walk.txt"
+  cat "$OUT/logcat-first.txt" "$OUT"/logcat-open*.txt | grep "FalakTiming" | sed "s/.*FalakTiming: //"
   cat "$OUT/memory.txt"
 } > "$OUT/summary.txt"
 cat "$OUT/summary.txt"

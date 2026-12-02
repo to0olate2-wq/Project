@@ -77,7 +77,8 @@ object ExitReasons {
     /** The useful part of the system's trace: the main thread for a freeze, the frames for a crash. */
     @RequiresApi(Build.VERSION_CODES.R)
     private fun trace(i: ApplicationExitInfo): String? {
-        val bytes = i.traceInputStream?.use { s -> s.readNBytesCompat(1_000_000) } ?: return null
+        val bytes = i.traceInputStream?.use { s -> s.readNBytesCompat(1_000_000) }
+            ?: return if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && isCrashSignal(i)) fromLog(i) else null
         return when (i.reason) {
             ApplicationExitInfo.REASON_ANR -> {
                 val text = String(bytes)
@@ -99,6 +100,23 @@ object ExitReasons {
             else -> null
         }
     }
+
+    /** A native crash, or a stop by a signal that crashes leave (abort, bad memory, illegal instruction…). */
+    @RequiresApi(Build.VERSION_CODES.R)
+    private fun isCrashSignal(i: ApplicationExitInfo): Boolean =
+        i.reason == ApplicationExitInfo.REASON_CRASH_NATIVE ||
+            (i.reason == ApplicationExitInfo.REASON_SIGNALED && i.status in CRASH_SIGNALS)
+
+    /** (8.67) Android 11 gives no crash record: the crash's summary in the system log, if it's still there. */
+    @RequiresApi(Build.VERSION_CODES.R)
+    private fun fromLog(i: ApplicationExitInfo): String? {
+        val log = CrashLog.readCrashBuffer() ?: return "Crash details: the system log couldn't be read"
+        return CrashLog.pick(log, i.pid)?.let { "Crash details (system log):\n$it" }
+            ?: "Crash details: none left in the system log"
+    }
+
+    /** SIGILL, SIGTRAP, SIGABRT, SIGBUS, SIGFPE, SIGSEGV, SIGSTKFLT, SIGSYS. */
+    private val CRASH_SIGNALS = setOf(4, 5, 6, 7, 8, 11, 16, 31)
 
     private fun printable(bytes: ByteArray): List<String> {
         val out = ArrayList<String>()

@@ -898,7 +898,8 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
                 val added = show(data, announce = refresh)
                 // (8.49) How long opening took, in a freeze report's steps: reading vs making the lists.
                 val ready = "playlist ready: ${if (cached != null) "saved copy read" else "downloaded"} in ${t1 - t0} ms, " +
-                    "lists made in ${android.os.SystemClock.elapsedRealtime() - t1} ms, ${data.channels.size} items"
+                    "lists made in ${android.os.SystemClock.elapsedRealtime() - t1} ms, ${data.channels.size} items, " +
+                    app.falak.player.data.MemoryNote.heap()
                 app.falak.player.FreezeWatch.note(ready)
                 // (8.57) Also in the system log: the device check times big playlists by it. Counts only.
                 android.util.Log.i("FalakTiming", ready)
@@ -947,9 +948,13 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         val edits = editsNow()
         // (8.57, a big playlist took long to open) The lists first; the films and series listed more than
         // once, and the Top 10, a moment later (finishCopies), on a quiet thread so the screen stays smooth.
+        var builtAt = 0L
         val built = withContext(Dispatchers.Default) {
             LibraryIndex.build(list, tidy.first, tidy.second, order, edits, took = { step, ms -> steps.append(", $step $ms ms") }, later = true)
+                .also { builtAt = android.os.SystemClock.elapsedRealtime() }
         }
+        // (8.67) How long the lists, once made, waited for the main thread (busy with something else meanwhile).
+        steps.append(", back on the main thread ${android.os.SystemClock.elapsedRealtime() - builtAt} ms")
         index = built
         // (8.57) Which step of making the lists takes the time, for timing a big playlist. Counts only.
         android.util.Log.i("FalakTiming", "lists: $steps")
@@ -2265,6 +2270,10 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         // the developer's counter (see CrashReports), with anything that couldn't go before.
         val crash = repo.takeCrashReport()
         crashedLastTime = crash != null
+        // (8.67) The device check reads the report from the system log (bench build only; never published).
+        if (app.falak.player.BuildConfig.BUILD_TYPE == "bench" && crash != null) {
+            crash.lineSequence().forEach { android.util.Log.i("FalakCrash", it) }
+        }
         CrashReports.submit(getApplication<Application>(), repo, crash)
         val s = state.value
         // Kids mode or extra profiles: ask who's watching each time the app opens.
