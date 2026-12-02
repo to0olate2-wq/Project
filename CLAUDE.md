@@ -826,6 +826,21 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   channels, sound timing); a small top-right note for subtitle sync (syncing / synced / failed) so the menu can
   close; a calmer bottom bar: name, play/pause in the middle, quick icons, badges (4K, HDR, Dolby Vision, Atmos),
   time and length. Replaces the 8.70 player sketches. Pictures first, then build; keep it as light as now.
+  **The owner sent the issue's 5 pictures (8.70 chat; copies in the sandbox at /home/claude/ref/player-nuvio, not
+  in this public repo):** (a) Pause: frame darkened, heavier at the bottom left; top right a glass pill "10:03 AM |
+  ends at 10:16 AM" (clock bright, the rest muted); left, a third down: the title's logo art large, then "S1:E2 •
+  Why Am I Here?", "2024 • 24 min" muted, the story in 2 muted lines, "Cast" and dark rounded name chips. No buttons.
+  (b) Controls: bottom left the logo art small, "S1:E2 • name" muted, badge chips (4K HDR, Dolby Vision, Dolby
+  Atmos); a thin full-width bar (light fill) with "10:56 / 24:23" muted at its right end; a row: a "❚❚ Pause" pill
+  (icon + word, white with a glow under the remote), then round glass icons: subtitles, audio, start over, sources
+  (link), episodes (stack), a gap, more (…). Clock pill stays top right. (c) Subtitles drawer: a rounded glass panel
+  on the right (~22% wide, from under the clock to above the bar): "SUBTITLES", a line, Off (muted), languages with
+  ›, the chosen one lit glass, "More…", a line, "Manual Sync" (−0.5 s, +0.5 s…) ›, "⚙ Subtitle Settings" ›.
+  (d) A language opens "‹ ENGLISH SUBTITLES": each row name • kind (SDH, Normal, Hearing impaired, Forced) with its
+  source muted under it (OpenSubtitles, Subscene, Podnapisi, Addic7ed), a scroll bar. (e) Audio drawer: "AUDIO
+  TRACKS", rows language • name with codec/channels under (Dolby Atmos • TrueHD 7.1, EAC3 5.1, AC3 5.1), ✓ on the
+  one playing, a line, "Audio Sync +0.0s ›". No picture of the sync note. For live channels: no logo art (logo +
+  name), programme and time left instead of S·E, LiveTimeline in place of the bar.
   **On hold (he said "not now"):** a third look; Classic with the menu on top (he said yes to it, then "not now":
   ask before doing it).
   **Waiting for the owner's OK (pictures sent in the 8.70 chat, script in that chat):** a third look = Classic's way
