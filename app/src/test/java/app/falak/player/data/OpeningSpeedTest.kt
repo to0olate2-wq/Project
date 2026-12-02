@@ -71,4 +71,33 @@ class OpeningSpeedTest {
             )
         }
     }
+
+    /** (8.67) Names cleaned on several cores, then kept on disk and read back, give what cleaning one by one gives. */
+    @Test
+    fun keptTidyNamesAreTheSame() {
+        val r = Random(5)
+        val parts = listOf("AR: ", "|UK| ", "[AE] ", "FR - ", "", "", "MBC ", "BBC One", "beIN Sports ", "Al Jazeera",
+            " FHD", " HD", " ᴴᴰ", " 4K", " (Backup)", " [HEVC]", " ★", " 1080p", " (English)", "  ", " 50fps", " SD", "قناة ")
+        fun name() = List(r.nextInt(1, 6)) { parts[r.nextInt(parts.size)] }.joinToString("") + r.nextInt(0, 300)
+        val list = List(5_000) { i -> Channel(id = "c$i", name = name(), group = "g", url = "u$i", kind = if (i % 7 == 0) Kind.MOVIE else Kind.LIVE) }
+        fun shown(l: List<Channel>) = l.map { it.name to it.tidyQuality }
+        // As before 8.67: each name cleaned on its own.
+        val expected = list.map { ch ->
+            if (ch.kind != Kind.LIVE) ch.name to null
+            else Tidy.cleanName(ch.name).let { d -> if (d == ch.name) ch.name to null else d to Tidy.qualityLabel(ch.name) }
+        }
+        val file = java.io.File.createTempFile("tidy", ".bin").apply { delete(); deleteOnExit() }
+        Tidy.loadMemo(file, "first") // nothing kept yet
+        assertEquals(expected, shown(Tidy.apply(list, clean = true, merge = false).all))
+        assertTrue(Tidy.memoGrew())
+        Tidy.saveMemo(file, list.filter { it.kind == Kind.LIVE }.map { it.name })
+        Tidy.loadMemo(file, "second")
+        assertTrue(!Tidy.memoGrew())
+        assertEquals(expected, shown(Tidy.apply(list, clean = true, merge = false).all))
+        assertTrue("every name came from the file", !Tidy.memoGrew())
+        // A damaged file: cleaned again, same names.
+        file.writeBytes(byteArrayOf(0x54, 0x44, 0x59, 0x31, 0, 0, 0, 1, 0, 0, 0, 9, 1, 2))
+        Tidy.loadMemo(file, "third")
+        assertEquals(expected, shown(Tidy.apply(list, clean = true, merge = false).all))
+    }
 }

@@ -950,7 +950,14 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         val steps = StringBuilder()
         var builtAt = 0L
         // (8.67) All in one go off the main thread: going back to it in between waited for it each time.
+        val pid = playlist?.id
         val (list, added, built) = withContext(Dispatchers.Default) {
+            // (8.67) The channel names Tidy cleaned last time (cleaning them all took 25 s on the owner's box).
+            if (tidy.first && pid != null) {
+                val tm = android.os.SystemClock.elapsedRealtime()
+                app.falak.player.data.Tidy.loadMemo(repo.tidyNamesFile(pid), pid)
+                steps.append("names kept read ${android.os.SystemClock.elapsedRealtime() - tm} ms, ")
+            }
             val t0 = android.os.SystemClock.elapsedRealtime()
             val list = app.falak.player.data.ensureUniqueIds(data.channels)
             steps.append("unique ids ${android.os.SystemClock.elapsedRealtime() - t0} ms")
@@ -967,6 +974,13 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         // (8.57) Which step of making the lists takes the time, for timing a big playlist. Counts only.
         android.util.Log.i("FalakTiming", "lists: $steps")
         openSteps = steps.toString()
+        // (8.67) Names cleaned now are kept for the next opening (on the quiet thread: the lists are up).
+        if (tidy.first && pid != null && app.falak.player.data.Tidy.memoGrew()) {
+            val names = list.mapNotNull { ch -> ch.name.takeIf { ch.kind == Kind.LIVE } }
+            viewModelScope.launch(quietWork) {
+                runCatching { app.falak.player.data.Tidy.saveMemo(repo.tidyNamesFile(pid), names) }
+            }
+        }
         // The player keeps its own reference for its channel list: point it at the new copy so
         // the old one can be freed (it otherwise stayed in memory beside the new one).
         if (repo.currentIndex === old) repo.currentIndex = index

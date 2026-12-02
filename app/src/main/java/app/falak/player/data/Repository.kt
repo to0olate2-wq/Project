@@ -358,6 +358,7 @@ class Repository(private val context: Context) {
         File(cacheDir, "$id.bin").delete()
         File(cacheDir, "$id.guide.json").delete()
         File(cacheDir, "$id.guide.bin").delete()
+        tidyNamesFile(id).delete()
         portalExtrasFile(id).delete()
         portals.remove(id)
         File(importDir, "$id.m3u").delete()
@@ -916,6 +917,9 @@ class Repository(private val context: Context) {
     } catch (e: Exception) {
         null
     }
+
+    /** (8.67) The open playlist's channel names as Tidy cleaned them (see Tidy.loadMemo). */
+    fun tidyNamesFile(playlistId: String): File = File(cacheDir, "$playlistId.tidy")
 
     fun saveCopies(playlistId: String, print: Long, keys: Map<String, String>) {
         try {
