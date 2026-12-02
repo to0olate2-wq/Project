@@ -81,7 +81,7 @@ object CrashLog {
                     m.startsWith("backtrace:") -> true
                     else -> false
                 }
-                if (keep) out += m
+                if (keep) out += m.replace(BUILD_ID, "")
             }
         }
         return out.distinct().takeIf { it.isNotEmpty() }?.joinToString("\n")
@@ -90,6 +90,8 @@ object CrashLog {
     private const val MAX_READ = 2_000_000
     private const val MAX_FRAMES = 40
     private val FRAME = Regex("^\\s*#\\d+ pc ")
+    /** " (BuildId: 9218b33f…)" after a frame: long, and says nothing to a reader. */
+    private val BUILD_ID = Regex(" \\(BuildId: [0-9a-f]+\\)")
 
     /** "12-01 22:26:05.123  4567  4567 F DEBUG   : text" → "DEBUG". */
     private fun tag(line: String): String? {

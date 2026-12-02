@@ -1010,7 +1010,6 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             append("Device: ").append(Runtime.getRuntime().availableProcessors()).append(" cores, ")
             append(android.os.Build.SUPPORTED_ABIS.firstOrNull() ?: "?").append(", ")
             append(if (android.os.Process.is64Bit()) "64-bit" else "32-bit").append(" app\n")
-            app.falak.player.data.MemoryNote.gc().takeIf { it.isNotEmpty() }?.let { append(it).append('\n') }
         }
         app.falak.player.CrashReports.slowOpening(getApplication<Application>(), repo, text)
     }

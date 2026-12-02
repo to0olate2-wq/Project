@@ -44,6 +44,7 @@ class CrashLogTest {
         assertTrue("Abort message: 'OMX decoder error 0x80001001'" in lines)
         assertTrue(lines.any { it.startsWith("#01 pc 00012345  /system/lib/libstagefright_omx.so") })
         assertEquals(3, lines.count { it.startsWith("#") })
+        assertTrue("#00 pc 0004e6c0  /apex/com.android.runtime/lib/bionic/libc.so (abort+160)" in lines)
         // Not the other app's crash, not the registers.
         assertFalse(got.contains("libother.so"))
         assertFalse(got.contains("r0  00000000"))
