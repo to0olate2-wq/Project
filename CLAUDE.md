@@ -841,6 +841,14 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   TRACKS", rows language • name with codec/channels under (Dolby Atmos • TrueHD 7.1, EAC3 5.1, AC3 5.1), ✓ on the
   one playing, a line, "Audio Sync +0.0s ›". No picture of the sync note. For live channels: no logo art (logo +
   name), programme and time left instead of S·E, LiveTimeline in place of the bar.
+  **Our version, drawn and sent for his OK (7 pictures, script /home/claude/sketch/pl/p.html):** no "…" More button
+  (his 8.10 rule: every button on screen). TV film row: Pause pill, subtitles, audio (two buttons now), start over,
+  episodes, next episode | star, search, speed, picture size, sleep, player (⚙). Live row: Pause, channels,
+  subtitles, audio, record, two screens, back in…, back to live | star, search, size, sleep, player; logo + LIVE ·
+  number, name in Lora, programme · left · next, badges (1080p, Stereo, Replay), LiveTimeline in the accent. Paused:
+  name in Lora (no logo art), S·E, year · length · rating, story, cast chips. Subtitle choices name their source:
+  "In the file", "Found online · OpenSubtitles", "From your add-ons". Phone side-on: home, clock pill, cast and lock
+  under it, −10 / pause / +10 in the middle, the same two groups under the bar.
   **On hold (he said "not now"):** a third look; Classic with the menu on top (he said yes to it, then "not now":
   ask before doing it).
   **Waiting for the owner's OK (pictures sent in the 8.70 chat, script in that chat):** a third look = Classic's way
