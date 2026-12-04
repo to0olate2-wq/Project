@@ -738,7 +738,7 @@ class PlayerActivity : ComponentActivity() {
             root.addView(d.view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             d.onClosed = {
                 playerView.controllerShowTimeoutMs = 3500
-                if (playerView.isControllerFullyVisible) playerView.showController()
+                if (playerView.isControllerFullyVisible || !tvLayout) playerView.showController()
             }
         }
         topBar = buildTopBar()
@@ -2889,9 +2889,15 @@ class PlayerActivity : ComponentActivity() {
     /** (8.71) Opens [PlayerDrawer] with these rows; the controls stay up behind it until it closes. */
     private fun openDrawer(title: String, rows: List<PlayerDrawer.Row>, back: (() -> Unit)? = null) {
         if (inPip || !::drawer.isInitialized) return
-        playerView.controllerShowTimeoutMs = 0
-        if (playerView.useController) playerView.showController()
-        drawer.show(title, rows, back)
+        if (tvLayout) {
+            playerView.controllerShowTimeoutMs = 0
+            if (playerView.useController) playerView.showController()
+            drawer.show(title, rows, back)
+        } else {
+            // A phone has little height: the controls step aside and the panel takes the right side whole.
+            playerView.hideController()
+            drawer.show(title, rows, back, top = dp(12), bottom = dp(12))
+        }
     }
 
     /** A choice's name without the little picture in front ("🔎  Find subtitles online…" → "Find subtitles online"). */
@@ -3585,9 +3591,10 @@ class PlayerActivity : ComponentActivity() {
                 next?.takeIf { PlayerInfo.NEXT in info }?.let { "Next: ${it.title}" },
             ).joinToString("  ·  ").ifEmpty { ch.group }
         } else {
-            val p = player
+            val p = player ?: playerView.player
             val dur = p?.duration?.takeIf { it > 0 && it != C.TIME_UNSET }
-            if (dur != null && p.isPlaying) endsAt = nowMs + ((dur - p.currentPosition) / speed).toLong()
+            // Paused too: when it would end if it carried on now (NuvioTV's pause page shows it).
+            if (dur != null) endsAt = nowMs + ((dur - p.currentPosition).coerceAtLeast(0) / speed).toLong()
             listOfNotNull(
                 episodeLabel(ch).takeIf { it.isNotBlank() && ch.kind == Kind.SERIES },
                 ch.info.takeIf { it.isNotBlank() && ch.kind != Kind.SERIES },
@@ -3635,7 +3642,7 @@ class PlayerActivity : ComponentActivity() {
     /** (8.71) TV: the Pause button says what it does ("Pause" while playing, "Play" when paused). */
     private fun updatePausePill() {
         if (!::pausePill.isInitialized || !tvLayout) return
-        val p = player
+        val p = player ?: playerView.player
         val playing = p != null && p.playWhenReady && p.playbackState != Player.STATE_ENDED
         val word = if (playing) "Pause" else "Play"
         if (pausePill.text?.toString() == word) return
@@ -3755,7 +3762,7 @@ class PlayerActivity : ComponentActivity() {
                 col.addView(text(it, 24f, Color.WHITE, R.font.inter_semibold))
             }
             val d = pauseDetails?.takeIf { pauseDetailsFor == ch.id }
-            val dur = player?.duration?.takeIf { it > 0 && it != C.TIME_UNSET }
+            val dur = (player ?: playerView.player)?.duration?.takeIf { it > 0 && it != C.TIME_UNSET }
             val meta = listOfNotNull(
                 (d?.year ?: "").takeIf { it.isNotBlank() },
                 dur?.let { lengthWords(it) },

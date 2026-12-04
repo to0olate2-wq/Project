@@ -109,7 +109,11 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean) {
         heading.text = if (back != null) "‹  $title" else title
         rowsBox.removeAllViews()
         val made = ArrayList<View>()
-        for (r in rows) {
+        // A line only between rows: none first, last or twice (a list with no tracks of its own).
+        val tidy = rows.filterIndexed { i, r ->
+            r.label.isNotEmpty() || (i > 0 && rows[i - 1].label.isNotEmpty() && rows.drop(i + 1).any { it.label.isNotEmpty() })
+        }
+        for (r in tidy) {
             if (r.label.isEmpty()) {
                 rowsBox.addView(line(), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)).apply { setMargins(dp(8), dp(6), dp(8), dp(6)) })
                 continue
