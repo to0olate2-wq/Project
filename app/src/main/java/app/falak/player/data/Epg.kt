@@ -116,7 +116,10 @@ private class Assignment(private val matcher: GuideMatcher) {
  * read). Used only where the playlist itself has no logo: see `Channel.shownLogo` (ChannelLogo.kt).
  */
 object GuideLogos {
-    var map: Map<String, String> by androidx.compose.runtime.mutableStateOf(emptyMap())
+    private val state = androidx.compose.runtime.mutableStateOf<Map<String, String>>(emptyMap())
+    var map: Map<String, String>
+        get() = state.value
+        set(v) { state.value = v }
 }
 
 /** Result of reading one guide source. */
