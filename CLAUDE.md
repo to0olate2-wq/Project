@@ -810,58 +810,36 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   `seeAllSection`, Back returns to the results over `seeAllFrom`); picking another section from the menu clears the
   search. The TV peek list's search no longer keeps the preview pane. (4) **No picture-in-picture on TVs**
   (`onUserLeaveHint`, `pipAuto`: `!isTvDevice`). AppChanges entry "Search has a page of its own".
-  **NEXT (8.71): agreed with the owner, NOT started (he asked to do them all together in one go):**
-  (1) **TV guide** (his numbers after hiding many groups: "Guide for 1053 of 5493"): (a) Settings → Channels & TV
-  guide: a "Channels without a guide" list by group (he sends a picture, then we judge what can be fixed: 24/7,
-  events, radio, backups never have one); (b) Xtream `get_short_epg` for the channel opened/rested on when the
-  guide has nothing for it (one channel at a time); (c) guides downloaded 2 at a time (Formuler memory) and
-  refreshed quietly before the 8 h are up; (d) `<icon>` of guide channels as the logo when a channel has none, and
-  "New" / S·E (`<new/>`, `<episode-num>`) for programmes around now only. Not wanted: a longer guide (48 h kept).
-  (2) **A "Replay" group**: every channel with catch-up (`hasCatchup`), in Live TV's groups. (The guide keeps 3 days
-  back at most; offered to raise it, he didn't ask.)
-  (3) **The player like NuvioTV issue #4998** (a proposal there, not their app; its pictures are private links we
-  couldn't open): pause = a soft dark gradient, the frame stays seen, name/logo + episode/year/length + short story
-  + cast chips bottom left, clock and "ends at" top right; subtitles and audio = a compact see-through drawer on
-  the right (subtitles: languages, sync −/+0.5 s, style, sources with their provider; audio: tracks with codec and
-  channels, sound timing); a small top-right note for subtitle sync (syncing / synced / failed) so the menu can
-  close; a calmer bottom bar: name, play/pause in the middle, quick icons, badges (4K, HDR, Dolby Vision, Atmos),
-  time and length. Replaces the 8.70 player sketches. Pictures first, then build; keep it as light as now.
-  **The owner sent the issue's 5 pictures (8.70 chat; copies in the sandbox at /home/claude/ref/player-nuvio, not
-  in this public repo):** (a) Pause: frame darkened, heavier at the bottom left; top right a glass pill "10:03 AM |
-  ends at 10:16 AM" (clock bright, the rest muted); left, a third down: the title's logo art large, then "S1:E2 •
-  Why Am I Here?", "2024 • 24 min" muted, the story in 2 muted lines, "Cast" and dark rounded name chips. No buttons.
-  (b) Controls: bottom left the logo art small, "S1:E2 • name" muted, badge chips (4K HDR, Dolby Vision, Dolby
-  Atmos); a thin full-width bar (light fill) with "10:56 / 24:23" muted at its right end; a row: a "❚❚ Pause" pill
-  (icon + word, white with a glow under the remote), then round glass icons: subtitles, audio, start over, sources
-  (link), episodes (stack), a gap, more (…). Clock pill stays top right. (c) Subtitles drawer: a rounded glass panel
-  on the right (~22% wide, from under the clock to above the bar): "SUBTITLES", a line, Off (muted), languages with
-  ›, the chosen one lit glass, "More…", a line, "Manual Sync" (−0.5 s, +0.5 s…) ›, "⚙ Subtitle Settings" ›.
-  (d) A language opens "‹ ENGLISH SUBTITLES": each row name • kind (SDH, Normal, Hearing impaired, Forced) with its
-  source muted under it (OpenSubtitles, Subscene, Podnapisi, Addic7ed), a scroll bar. (e) Audio drawer: "AUDIO
-  TRACKS", rows language • name with codec/channels under (Dolby Atmos • TrueHD 7.1, EAC3 5.1, AC3 5.1), ✓ on the
-  one playing, a line, "Audio Sync +0.0s ›". No picture of the sync note. For live channels: no logo art (logo +
-  name), programme and time left instead of S·E, LiveTimeline in place of the bar.
-  **Our version, drawn and sent for his OK (7 pictures, script /home/claude/sketch/pl/p.html):** no "…" More button
-  (his 8.10 rule: every button on screen). TV film row: Pause pill, subtitles, audio (two buttons now), start over,
-  episodes, next episode | star, search, speed, picture size, sleep, player (⚙). Live row: Pause, channels,
-  subtitles, audio, record, two screens, back in…, back to live | star, search, size, sleep, player; logo + LIVE ·
-  number, name in Lora, programme · left · next, badges (1080p, Stereo, Replay), LiveTimeline in the accent. Paused:
-  name in Lora (no logo art), S·E, year · length · rating, story, cast chips. Subtitle choices name their source:
-  "In the file", "Found online · OpenSubtitles", "From your add-ons". Phone side-on: home, clock pill, cast and lock
-  under it, −10 / pause / +10 in the middle, the same two groups under the bar.
-  **He said "تمام" to three more (pictures 8–10, /home/claude/sketch/pl/q.html):** (1) every player list opens in the
-  same right-hand glass drawer: channels (group name · count ›, number, logo, name, now · next, accent progress
-  line, the one playing lit), speed, sleep, picture size, like subtitles and audio; (2) when the controls come up
-  on a TV the remote is on the time bar (films: ◀ ▶ = 10 s, held = faster, ▼ = the buttons; live keeps ▲ ▼ for
-  channels); (3) a live channel paused = the programme's page: logo, "PAUSED · number · name", time and left,
-  the programme's name in Lora, its story, Next, then Resume / From the start (catch-up only) / Back to live.
-  Not wanted (told him why): the title's logo art, picture previews while seeking.
-  **On hold (he said "not now"):** a third look; Classic with the menu on top (he said yes to it, then "not now":
-  ask before doing it).
-  **Waiting for the owner's OK (pictures sent in the 8.70 chat, script in that chat):** a third look = Classic's way
-  (groups + guide rows, categories + grid) with Cinema's glass top menu and glass lines/buttons everywhere (TV and
-  phone: the menu on top), and new player buttons (TV: name, logo and programme bottom left, one line of time,
-  play group left and tools group right; phone: smaller middle buttons, two glass groups under the seek bar).
+- **8.71 (agreed in the 8.70 chat; the owner said "do them all together"):** (1) **TV guide:** guides download 2 at
+  a time (`Repository.GUIDES_AT_ONCE`, Formuler memory) and are read again quietly while the app is open once 7 h old
+  (`vm.keepGuideFresh`, MainActivity onResume/onStop); a channel opened or rested on with nothing in the guide asks
+  Xtream's `get_short_epg` (`data/ShortEpg.kt`, `repo.shortGuide`, once per 30 min per channel); a guide's
+  `<icon>` is the logo of a channel that has none (`GuideLogos`, `Channel.shownLogo`); "New" / S·E from `<new/>` and
+  `<episode-num>` (`Program.tag` / `shownTitle`); the saved guide is `GUIDE_VERSION` 3 (tags + logos). Settings →
+  Channels & TV guide → "Channels without a guide" (`NoGuideDialog`, by group). Not wanted: a longer guide.
+  (2) **Replay group** (`REPLAY_GROUP`, first of Live TV's groups): every channel with `hasCatchup`.
+  (3) **The new player** (the owner's 5 pictures of NuvioTV issue #4998, our 10 pictures OK'd; copies of his in
+  the sandbox only, never in this public repo): bottom left `infoBlock` (kicker "● LIVE · n" / "⟲ REPLAY", the
+  name in Lora, programme · left · next or S·E · length, badges: quality, Dolby Vision/HDR10/HLG, 7.1/5.1/Stereo,
+  Replay); top right the clock pill ("time | ends at"); the time bar full width with "pos / dur" at its right
+  (`timesBox`); one row of glass pills: left group (TV: the Pause pill with its word first; channels, subtitles,
+  audio (two buttons now, `tracksButton` gone), start over (`ic_pl_restart`), episodes (`ic_pl_episodes`), next,
+  record, two screens, back in…, back to live), right group (TV: star, search, hand-off, speed + setting icons).
+  Every button stays on screen (no "…", his 8.10 rule). Media3's middle buttons are gone on a TV. When the
+  controls come up on a TV the remote is on the time bar (films; else the Pause pill). **Every list opens in
+  `PlayerDrawer`** (ui/PlayerDrawer.kt, View-based: a glass panel on the right, rows with a sub line, ›, ✓, back):
+  subtitles (sources named: "Found online"…), audio (codec · channels, "Sound timing"), speed, sleep, picture size,
+  "Play with"; it keeps the remote (`handleKey` first in `dispatchKeyEvent`). The in-player channel list (Compose
+  `ChannelBrowser`) is a glass panel on the right OVER the full picture when on its side (`applyVideoArea` no longer
+  shrinks it; upright it stays under the picture; several screens: the picture left of it). **Paused** 5 s
+  (`PAUSE_PAGE_MS`) with no key or touch: `showPausePage` — a film/episode: name in Lora, S·E, year · length ·
+  rating, story, cast chips (Xtream `loadVodInfo`, asked once), no buttons; a live channel: "PAUSED · n · name",
+  time and left, the programme in Lora, story, Next, then Resume / From the start (`Catchup.canReplay`, through
+  `startOver`) / Back to live (buffer on); ◀ ▶ OK there (`pauseKeys`), other keys bring the controls. Not done:
+  subtitle timing −/+ (no such feature yet: the drawer has no sync row). Tests: `PlayerLookScreens.kt`
+  (`previewPaused`, `previewDrawer`). Not wanted: the title's logo art, picture previews while seeking.
+  **On hold (he said "not now"):** a third look (Classic's way with Cinema's glass top menu; pictures in the 8.70
+  chat); Classic with the menu on top (he said yes, then "not now": ask before doing it).
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose
