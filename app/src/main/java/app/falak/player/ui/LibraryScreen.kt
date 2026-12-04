@@ -175,13 +175,23 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
         else -> index.ofKind(kind!!)
     }
     val allGroups: Map<String, List<Channel>> = if (kind != null) index.groupsOf(kind) else emptyMap()
-    val groupMap = remember(allGroups, hidden) { if (hidden.isEmpty()) allGroups else allGroups.filterKeys { it !in hidden } }
+    val plainGroups = remember(allGroups, hidden) { if (hidden.isEmpty()) allGroups else allGroups.filterKeys { it !in hidden } }
+    // (8.71, the owner) Live TV's first group is "Replay": every channel whose provider keeps its past programmes
+    // (catch-up), from the groups shown. Only when there are some.
+    val groupMap = remember(plainGroups, kind, hidden) {
+        if (kind != Kind.LIVE || REPLAY_GROUP in hidden) return@remember plainGroups
+        val replay = plainGroups.values.flatMap { l -> l.filter { it.hasCatchup && !isDividerName(it.name) } }
+        if (replay.isEmpty()) plainGroups else LinkedHashMap<String, List<Channel>>(plainGroups.size + 1).apply {
+            put(REPLAY_GROUP, replay)
+            putAll(plainGroups)
+        }
+    }
 
     // Filtering and sorting run on a background thread, so taps stay instant on big playlists.
     val favOfKind: List<Channel> = remember(favIds, index, kind) {
         if (kind == null) emptyList() else favIds.mapNotNull { index.byId[it] }.filter { it.kind == kind }
     }
-    val visibleTotal = remember(groupMap) { groupMap.values.sumOf { it.size } }
+    val visibleTotal = remember(plainGroups) { plainGroups.values.sumOf { it.size } }
     val gridView = section.name in state.settings.gridSections
     // Live TV for a big playlist (GroupsUi.kt): the groups folded into folders, a window to find one
     // by typing, and the groups watched lately for the short chip row.
@@ -917,7 +927,7 @@ private fun ResumeBar(ch: Channel, current: Program?, onPlay: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(64.dp).height(40.dp).clip(RoundedCornerShape(8.dp)).background(Ink2), contentAlignment = Alignment.Center) {
-            LogoOr(ch.logo, null, ContentScale.Fit, Modifier.fillMaxSize(0.8f)) { Initials(ch.name, 13.sp) }
+            LogoOr(ch.shownLogo, null, ContentScale.Fit, Modifier.fillMaxSize(0.8f)) { Initials(ch.name, 13.sp) }
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
@@ -1113,7 +1123,7 @@ private fun ChannelRow(
             contentAlignment = Alignment.Center,
         ) {
             LogoOr(
-                url = ch.logo,
+                url = ch.shownLogo,
                 contentDescription = null,
                 contentScale = if (isLive) ContentScale.Fit else ContentScale.Crop,
                 modifier = if (isLive) Modifier.fillMaxSize().padding(5.dp) else Modifier.fillMaxSize(),
@@ -1259,7 +1269,7 @@ private fun PeekRow(
             contentAlignment = Alignment.Center,
         ) {
             LogoOr(
-                url = ch.logo,
+                url = ch.shownLogo,
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
                 modifier = Modifier.fillMaxSize().padding(3.dp),
@@ -1382,7 +1392,7 @@ private fun PhonePeekRow(
         }
         Text("$number", style = Tabular.copy(fontSize = 13.sp), color = if (shown) Paper else Faint, maxLines = 1, modifier = Modifier.width(34.dp))
         Box(Modifier.size(width = 52.dp, height = 40.dp).clip(RoundedCornerShape(10.dp)).background(Ink3), contentAlignment = Alignment.Center) {
-            LogoOr(url = ch.logo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(4.dp)) {
+            LogoOr(url = ch.shownLogo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(4.dp)) {
                 Initials(ch.name, 12.sp)
             }
         }

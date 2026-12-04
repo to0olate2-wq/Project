@@ -94,4 +94,38 @@ class StoreTest {
         assertEquals(listOf(true, false), back.map { it.film })
         assertEquals(listOf(5_400_000L, 7_200_000L), back.map { it.stop })
     }
+
+    @Test
+    fun tagsAndLogosStayInTheSavedGuide() {
+        // 8.71: "New" / "S2 E5" and the guide's channel logos are kept; a hidden channel's logo isn't read.
+        val programs = mapOf(
+            "a" to listOf(Program(0, 1_800_000, "Show", "", tag = "New · S2 E5"), Program(1_800_000, 3_600_000, "News", "")),
+            "b" to listOf(Program(0, 1_800_000, "Other", "")),
+        )
+        val f = tmp("guide-tags")
+        Store.writeGuide(
+            f,
+            GuideCache(
+                1_000, programs, 2, 2, listOf(GuideChannel("x", "X", "src", "https://logo/x.png")), setOf("a", "b"),
+                logos = mapOf("a" to "https://logo/x.png", "b" to "https://logo/b.png"),
+            ),
+        )
+        val back = Store.readGuide(f, only = setOf("a"))
+        assertEquals(listOf("New · S2 E5", ""), back.programs.getValue("a").map { it.tag })
+        assertEquals(mapOf("a" to "https://logo/x.png"), back.logos)
+        assertEquals("https://logo/x.png", back.channels.single().icon)
+        assertTrue("b" !in back.programs)
+    }
+
+    @Test
+    fun episodeNumbersReadAsShown() {
+        assertEquals("S2 E5", Epg.episodeLabel("xmltv_ns", "1.4.0/1"))
+        assertEquals("E3", Epg.episodeLabel("xmltv_ns", ".2."))
+        assertEquals("S2 E5", Epg.episodeLabel("onscreen", "S02E05"))
+        assertEquals("S10 E12", Epg.episodeLabel(null, "S10 E12"))
+        assertEquals("S3 E7", Epg.episodeLabel("onscreen", "3x07"))
+        assertEquals("E14", Epg.episodeLabel("onscreen", "Ep. 14"))
+        assertEquals("", Epg.episodeLabel("dd_progid", "EP012345670015"))
+        assertEquals("", Epg.episodeLabel("onscreen", "Part One"))
+    }
 }

@@ -1473,6 +1473,12 @@ class PlayerActivity : ComponentActivity() {
         val ua = ch.userAgent
             .ifBlank { repo.currentPlaylist?.userAgent.orEmpty() }
             .ifBlank { Repository.DEFAULT_UA }
+        // (8.71) Nothing in the guide for this channel now: its provider is asked about it (once in 30 min).
+        if (ch.kind == Kind.LIVE) lifecycleScope.launch {
+            val before = repo.epg.value
+            runCatching { repo.shortGuide(ch, ua) }
+            if (repo.epg.value !== before && queue.getOrNull(index)?.id == ch.id) updateTopBar()
+        }
         // Pause & rewind live TV: the channel plays from the buffer kept on this device (one
         // connection to the provider, shared with a recording of the same channel).
         val playUrl = openShift(ch, url, ua, savedCopy != null) ?: url

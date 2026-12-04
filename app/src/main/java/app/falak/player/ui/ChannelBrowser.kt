@@ -315,7 +315,7 @@ fun ChannelBrowser(
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     LogoOr(
-                                        url = ch.logo,
+                                        url = ch.shownLogo,
                                         contentDescription = null,
                                         contentScale = ContentScale.Fit,
                                         modifier = Modifier.fillMaxSize().padding(4.dp),
