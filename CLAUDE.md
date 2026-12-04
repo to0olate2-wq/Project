@@ -835,9 +835,15 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   (`PAUSE_PAGE_MS`) with no key or touch: `showPausePage` — a film/episode: name in Lora, S·E, year · length ·
   rating, story, cast chips (Xtream `loadVodInfo`, asked once), no buttons; a live channel: "PAUSED · n · name",
   time and left, the programme in Lora, story, Next, then Resume / From the start (`Catchup.canReplay`, through
-  `startOver`) / Back to live (buffer on); ◀ ▶ OK there (`pauseKeys`), other keys bring the controls. Not done:
-  subtitle timing −/+ (no such feature yet: the drawer has no sync row). Tests: `PlayerLookScreens.kt`
-  (`previewPaused`, `previewDrawer`). Not wanted: the title's logo art, picture previews while seeking.
+  `startOver`) / Back to live (buffer on); ◀ ▶ OK there (`pauseKeys`), other keys bring the controls.
+  Tests: `PlayerLookScreens.kt` (`previewPaused`, `previewDrawer`). Not wanted: the title's logo art, picture
+  previews while seeking. On a phone the controls hide while the panel is open (little height).
+- **Subtitle timing (8.72, the owner said "do it"), `player/SubtitleTiming.kt`:** Subtitles panel → "Subtitle
+  timing" (only with subtitles on) → Later / Earlier 0.5 s, a little 0.1 s, In step (`showSubtitleTiming`, the
+  panel shown again with the figure, `PlayerDrawer.show(focusAt)`). ExoPlayer: every text renderer is wrapped in
+  `SubtitleTiming.Delayed` (Media3 1.5.1's `ForwardingRenderer`; `render(positionUs − offset)`), so + = later;
+  a change shows from the next line. VLC: `setSpuDelay` (set again at each Playing, like the sound's). Per title,
+  kept while the app is open (`SubtitleTiming.keep`, applied in `playCurrent`), not saved. Test: `SubtitleTimingTest`.
   **On hold (he said "not now"):** a third look (Classic's way with Cinema's glass top menu; pictures in the 8.70
   chat); Classic with the menu on top (he said yes, then "not now": ask before doing it).
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).

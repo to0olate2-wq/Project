@@ -1206,6 +1206,8 @@ class PlayerActivity : ComponentActivity() {
                 super.buildTextRenderers(context, output, outputLooper, extensionRendererMode, out)
                 for (i in start until out.size) {
                     (out[i] as? androidx.media3.exoplayer.text.TextRenderer)?.experimentalSetLegacyDecodingEnabled(true)
+                    // Subtitle timing (8.72): the subtitles see the position moved by the setting.
+                    out[i] = app.falak.player.player.SubtitleTiming.Delayed(out[i], subtitleTiming)
                 }
             }
 
@@ -1320,6 +1322,7 @@ class PlayerActivity : ComponentActivity() {
         playerView.videoSurfaceView?.visibility = View.GONE
         v.attach(layout)
         v.setAudioDelay(st.audioDelayMs)
+        v.setSubtitleDelay((subtitleTiming.us / 1000).toInt())
         v.setScale(if (browserOpen) 0 else aspect)
         v.addListener(listener)
         v.onTracksChanged = {
@@ -1420,6 +1423,8 @@ class PlayerActivity : ComponentActivity() {
 
     private fun playCurrent(showInfo: Boolean, overrideUrl: String? = null) {
         val ch = queue.getOrNull(index) ?: return
+        // Subtitle timing is the title's own (8.72): another one starts in step unless it was moved before.
+        applySubtitleTiming(app.falak.player.player.SubtitleTiming.keptFor(ch.id))
         frameShown = false
         soundSinceMs = 0L
         vlcSoundSinceMs = 0L
@@ -2267,6 +2272,7 @@ class PlayerActivity : ComponentActivity() {
             "speed" -> showSpeedDialog()
             "size" -> showAspectDrawer()
             "sleep" -> showSleepDialog()
+            "timing" -> showSubtitleTiming()
         }
     }
 
@@ -2887,17 +2893,68 @@ class PlayerActivity : ComponentActivity() {
     private fun showTrackDialog(type: Int) = showTracksDrawer(type)
 
     /** (8.71) Opens [PlayerDrawer] with these rows; the controls stay up behind it until it closes. */
-    private fun openDrawer(title: String, rows: List<PlayerDrawer.Row>, back: (() -> Unit)? = null) {
+    private fun openDrawer(title: String, rows: List<PlayerDrawer.Row>, back: (() -> Unit)? = null, focusAt: Int = -1) {
         if (inPip || !::drawer.isInitialized) return
         if (tvLayout) {
             playerView.controllerShowTimeoutMs = 0
             if (playerView.useController) playerView.showController()
-            drawer.show(title, rows, back)
+            drawer.show(title, rows, back, focusAt = focusAt)
         } else {
             // A phone has little height: the controls step aside and the panel takes the right side whole.
             playerView.hideController()
-            drawer.show(title, rows, back, top = dp(12), bottom = dp(12))
+            drawer.show(title, rows, back, top = dp(12), bottom = dp(12), focusAt = focusAt)
         }
+    }
+
+    // ---- subtitle timing (8.72) ----
+
+    /** What ExoPlayer's subtitles are moved by, read on its playback thread. */
+    private val subtitleTiming = app.falak.player.player.SubtitleTiming.Offset()
+
+    private fun applySubtitleTiming(ms: Int) {
+        subtitleTiming.us = ms * 1000L
+        vlc?.setSubtitleDelay(ms)
+    }
+
+    /**
+     * Subtitles → Subtitle timing: the lines earlier or later in steps of 0.5 s or 0.1 s, seen at the next line,
+     * kept for this title while the app is open (another file's subtitles are in step again).
+     */
+    private fun showSubtitleTiming(focusAt: Int = 0) {
+        val ch = queue.getOrNull(index) ?: return
+        val ms = app.falak.player.player.SubtitleTiming.keptFor(ch.id)
+        val steps = listOf(
+            Triple("Later", 500, "The words come before the speech"),
+            Triple("Earlier", -500, "The words come after the speech"),
+            Triple("A little later", 100, null),
+            Triple("A little earlier", -100, null),
+        )
+        val rows = ArrayList<PlayerDrawer.Row>()
+        for ((i, t) in steps.withIndex()) {
+            val (name, by, sub) = t
+            rows += PlayerDrawer.Row(
+                label = name,
+                sub = sub,
+                trailing = app.falak.player.player.SubtitleTiming.label(by),
+                keepOpen = true,
+            ) { setSubtitleTiming(ch.id, ms + by, i) }
+        }
+        rows += PlayerDrawer.Row("") {}
+        rows += PlayerDrawer.Row("In step", checked = ms == 0, keepOpen = true) { setSubtitleTiming(ch.id, 0, 5) }
+        openDrawer(
+            "Subtitle timing · " + app.falak.player.player.SubtitleTiming.label(ms),
+            rows,
+            back = { showTracksDrawer(C.TRACK_TYPE_TEXT) },
+            focusAt = focusAt,
+        )
+    }
+
+    private fun setSubtitleTiming(id: String, ms: Int, at: Int) {
+        val keep = app.falak.player.player.SubtitleTiming.clamp(ms)
+        app.falak.player.player.SubtitleTiming.keep(id, keep)
+        applySubtitleTiming(keep)
+        // The list again with the new figure, the remote on the same row (the line isn't a row: "In step" is 4).
+        showSubtitleTiming(if (at >= 5) 4 else at)
     }
 
     /** A choice's name without the little picture in front ("🔎  Find subtitles online…" → "Find subtitles online"). */
@@ -2943,6 +3000,12 @@ class PlayerActivity : ComponentActivity() {
             rows += PlayerDrawer.Row("") {}
             val ms = repo.state.value.settings.audioDelayMs
             rows += PlayerDrawer.Row("Sound timing", trailing = (if (ms > 0) "+" else "") + String.format(java.util.Locale.US, "%.2f s", ms / 1000.0), more = true) { showSoundTiming() }
+        }
+        if (type == C.TRACK_TYPE_TEXT && options.any { it.selected && it.memo != "off" }) {
+            // (8.72) Subtitles out of step with the speech: moved here, for this title.
+            rows += PlayerDrawer.Row("") {}
+            val ms = queue.getOrNull(index)?.let { app.falak.player.player.SubtitleTiming.keptFor(it.id) } ?: 0
+            rows += PlayerDrawer.Row("Subtitle timing", trailing = app.falak.player.player.SubtitleTiming.label(ms), keepOpen = true) { showSubtitleTiming() }
         }
         openDrawer(if (type == C.TRACK_TYPE_AUDIO) "Audio" else "Subtitles", rows)
     }
