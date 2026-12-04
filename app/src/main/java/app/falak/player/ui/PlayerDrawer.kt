@@ -104,7 +104,15 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean) {
      * Shows [rows] under [title]; with [back], Back (and Left on a TV) returns there instead of closing.
      * [top] and [bottom] keep the panel clear of the clock and the buttons.
      */
-    fun show(title: String, rows: List<Row>, back: (() -> Unit)? = null, top: Int = dp(if (tv) 112 else 64), bottom: Int = dp(if (tv) 150 else 96)) {
+    fun show(
+        title: String,
+        rows: List<Row>,
+        back: (() -> Unit)? = null,
+        top: Int = dp(if (tv) 112 else 64),
+        bottom: Int = dp(if (tv) 150 else 96),
+        /** The row the remote starts on (a list shown again after a step keeps it); else the one in use. */
+        focusAt: Int = -1,
+    ) {
         this.back = back
         heading.text = if (back != null) "‹  $title" else title
         rowsBox.removeAllViews()
@@ -131,7 +139,7 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean) {
         view.visibility = View.VISIBLE
         view.bringToFront()
         // The remote starts on the one in use (else the first).
-        val start = rows.filter { it.label.isNotEmpty() }.indexOfFirst { it.checked }.coerceAtLeast(0)
+        val start = if (focusAt >= 0) focusAt else rows.filter { it.label.isNotEmpty() }.indexOfFirst { it.checked }.coerceAtLeast(0)
         made.getOrNull(start)?.let { first -> view.post { first.requestFocus(); scroller.requestChildFocus(first, first) } }
     }
 

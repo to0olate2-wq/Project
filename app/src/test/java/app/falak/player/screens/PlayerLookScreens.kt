@@ -54,5 +54,8 @@ class PhonePlayerLookScreens : ScreenshotBase() {
         player.previewDrawer("size")
         settle()
         shoot("phone-pl-2-size")
+        player.previewDrawer("timing")
+        settle()
+        shoot("phone-pl-3-subtitle-timing")
     }
 }

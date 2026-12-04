@@ -207,6 +207,14 @@ class VlcPlayer(
         if (!released) runCatching { vlc.setAudioDelay(audioDelayUs) }
     }
 
+    private var spuDelayUs = 0L
+
+    /** (8.72) Subtitle timing: + later, − earlier (set again as each stream plays, like the sound's). */
+    fun setSubtitleDelay(ms: Int) {
+        spuDelayUs = ms * 1000L
+        if (!released) runCatching { vlc.setSpuDelay(spuDelayUs) }
+    }
+
     /** Silent (two-screen mode, while the other picture is heard). Kept across channels. */
     fun setMuted(on: Boolean) {
         muted = on
@@ -244,6 +252,7 @@ class VlcPlayer(
                 // VLC's sound output starts afresh with each stream.
                 if (muted) runCatching { vlc.volume = 0 } else if (level != 100) runCatching { vlc.volume = level }
                 if (audioDelayUs != 0L) runCatching { vlc.setAudioDelay(audioDelayUs) }
+                if (spuDelayUs != 0L) runCatching { vlc.setSpuDelay(spuDelayUs) }
             }
             MediaPlayer.Event.Paused -> if (state == Player.STATE_BUFFERING) state = Player.STATE_READY
             MediaPlayer.Event.EndReached -> state = Player.STATE_ENDED
