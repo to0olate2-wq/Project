@@ -159,6 +159,8 @@ internal fun PreviewPicture(
     // (8.69) The player is kept between pictures (PreviewPlayers): building one and releasing it on every move
     // stopped the screen each time on a TV box (releasing waits for the decoder to let go).
     val exo = remember { PreviewPlayers.take(context) }
+    // (8.71) A channel the guide knows nothing about now: its provider is asked about this one channel.
+    LaunchedEffect(ch.id) { runCatching { repo.shortGuide(ch, userAgent) } }
     DisposableEffect(exo) {
         repo.previewOpen = true
         // Live from the provider: downloads wait while the preview plays.

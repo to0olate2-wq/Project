@@ -530,6 +530,7 @@ class MainActivity : ComponentActivity() {
         // Leaving a film or channel must not start a playlist reload: only a return to the app
         // from elsewhere (it may have sat in the background for hours) checks for a stale playlist.
         if (fromPlayer) fromPlayer = false else vm.refreshIfStale()
+        vm.keepGuideFresh(true)
     }
 
     /** How deep a page sits, so transitions know which way to slide. */
@@ -579,6 +580,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+        vm.keepGuideFresh(false)
         super.onStop()
         vm.writeTvRow()
     }

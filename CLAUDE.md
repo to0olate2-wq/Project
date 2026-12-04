@@ -810,6 +810,36 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   `seeAllSection`, Back returns to the results over `seeAllFrom`); picking another section from the menu clears the
   search. The TV peek list's search no longer keeps the preview pane. (4) **No picture-in-picture on TVs**
   (`onUserLeaveHint`, `pipAuto`: `!isTvDevice`). AppChanges entry "Search has a page of its own".
+- **8.71 (agreed in the 8.70 chat; the owner said "do them all together"):** (1) **TV guide:** guides download 2 at
+  a time (`Repository.GUIDES_AT_ONCE`, Formuler memory) and are read again quietly while the app is open once 7 h old
+  (`vm.keepGuideFresh`, MainActivity onResume/onStop); a channel opened or rested on with nothing in the guide asks
+  Xtream's `get_short_epg` (`data/ShortEpg.kt`, `repo.shortGuide`, once per 30 min per channel); a guide's
+  `<icon>` is the logo of a channel that has none (`GuideLogos`, `Channel.shownLogo`); "New" / S·E from `<new/>` and
+  `<episode-num>` (`Program.tag` / `shownTitle`); the saved guide is `GUIDE_VERSION` 3 (tags + logos). Settings →
+  Channels & TV guide → "Channels without a guide" (`NoGuideDialog`, by group). Not wanted: a longer guide.
+  (2) **Replay group** (`REPLAY_GROUP`, first of Live TV's groups): every channel with `hasCatchup`.
+  (3) **The new player** (the owner's 5 pictures of NuvioTV issue #4998, our 10 pictures OK'd; copies of his in
+  the sandbox only, never in this public repo): bottom left `infoBlock` (kicker "● LIVE · n" / "⟲ REPLAY", the
+  name in Lora, programme · left · next or S·E · length, badges: quality, Dolby Vision/HDR10/HLG, 7.1/5.1/Stereo,
+  Replay); top right the clock pill ("time | ends at"); the time bar full width with "pos / dur" at its right
+  (`timesBox`); one row of glass pills: left group (TV: the Pause pill with its word first; channels, subtitles,
+  audio (two buttons now, `tracksButton` gone), start over (`ic_pl_restart`), episodes (`ic_pl_episodes`), next,
+  record, two screens, back in…, back to live), right group (TV: star, search, hand-off, speed + setting icons).
+  Every button stays on screen (no "…", his 8.10 rule). Media3's middle buttons are gone on a TV. When the
+  controls come up on a TV the remote is on the time bar (films; else the Pause pill). **Every list opens in
+  `PlayerDrawer`** (ui/PlayerDrawer.kt, View-based: a glass panel on the right, rows with a sub line, ›, ✓, back):
+  subtitles (sources named: "Found online"…), audio (codec · channels, "Sound timing"), speed, sleep, picture size,
+  "Play with"; it keeps the remote (`handleKey` first in `dispatchKeyEvent`). The in-player channel list (Compose
+  `ChannelBrowser`) is a glass panel on the right OVER the full picture when on its side (`applyVideoArea` no longer
+  shrinks it; upright it stays under the picture; several screens: the picture left of it). **Paused** 5 s
+  (`PAUSE_PAGE_MS`) with no key or touch: `showPausePage` — a film/episode: name in Lora, S·E, year · length ·
+  rating, story, cast chips (Xtream `loadVodInfo`, asked once), no buttons; a live channel: "PAUSED · n · name",
+  time and left, the programme in Lora, story, Next, then Resume / From the start (`Catchup.canReplay`, through
+  `startOver`) / Back to live (buffer on); ◀ ▶ OK there (`pauseKeys`), other keys bring the controls. Not done:
+  subtitle timing −/+ (no such feature yet: the drawer has no sync row). Tests: `PlayerLookScreens.kt`
+  (`previewPaused`, `previewDrawer`). Not wanted: the title's logo art, picture previews while seeking.
+  **On hold (he said "not now"):** a third look (Classic's way with Cinema's glass top menu; pictures in the 8.70
+  chat); Classic with the menu on top (he said yes, then "not now": ask before doing it).
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

@@ -17,7 +17,7 @@ object Store {
     private const val GUIDE_MAGIC = 0x54504731 // "TPG1"
     private const val VERSION = 1
     /** 2: the guide also records which channels it was matched for ([GuideCache.scope]). */
-    private const val GUIDE_VERSION = 2
+    private const val GUIDE_VERSION = 3 // 3 (8.71): programme tags, channel logos
 
     // ---- playlist ----
 
@@ -268,6 +268,7 @@ object Store {
                     out.writeInt(if (p.film) -secs else secs)
                     str(out, p.title)
                     str(out, p.desc)
+                    str(out, p.tag)
                 }
             }
             out.writeInt(cache.channels.size)
@@ -275,9 +276,15 @@ object Store {
                 str(out, c.id)
                 str(out, c.name)
                 str(out, c.source)
+                str(out, c.icon)
             }
             out.writeInt(cache.scope.size)
             for (k in cache.scope) str(out, k)
+            out.writeInt(cache.logos.size)
+            for ((k, v) in cache.logos) {
+                str(out, k)
+                str(out, v)
+            }
         }
         if (!tmp.renameTo(file)) {
             file.delete()
@@ -297,12 +304,14 @@ object Store {
             val total = inp.readInt()
             val keys = inp.readInt()
             val programs = HashMap<String, List<Program>>(keys * 2)
+            val tags = HashMap<String, String>()
             repeat(keys) {
                 val key = str(inp)
                 val n = inp.readInt()
                 if (only != null && key !in only) {
                     repeat(n) {
                         skip(inp, 12)
+                        skipStr(inp)
                         skipStr(inp)
                         skipStr(inp)
                     }
@@ -313,17 +322,27 @@ object Store {
                     val start = inp.readLong()
                     val secs = inp.readInt()
                     val stop = start + kotlin.math.abs(secs) * 1000L
-                    list += Program(start, stop, str(inp), str(inp), film = secs < 0)
+                    val title = str(inp)
+                    val desc = str(inp)
+                    val tag = str(inp).let { t -> if (t.isEmpty()) "" else tags.getOrPut(t) { t } }
+                    list += Program(start, stop, title, desc, film = secs < 0, tag = tag)
                 }
                 programs[key] = list
             }
             val chans = inp.readInt()
             val channels = ArrayList<GuideChannel>(chans)
-            repeat(chans) { channels += GuideChannel(str(inp), str(inp), str(inp)) }
+            repeat(chans) { channels += GuideChannel(str(inp), str(inp), str(inp), str(inp)) }
             val scopeSize = inp.readInt()
             val scope = HashSet<String>(scopeSize * 2)
             repeat(scopeSize) { scope += str(inp) }
-            GuideCache(savedAt, programs, programs.count { it.value.isNotEmpty() }, if (only != null) only.size else total, channels, scope)
+            val logoCount = inp.readInt()
+            val logos = HashMap<String, String>(logoCount * 2)
+            repeat(logoCount) {
+                val k = str(inp)
+                val v = str(inp)
+                if (only == null || k in only) logos[k] = v
+            }
+            GuideCache(savedAt, programs, programs.count { it.value.isNotEmpty() }, if (only != null) only.size else total, channels, scope, logos)
         }
 
     // ---- helpers ----

@@ -140,7 +140,7 @@ fun PosterCard(
                 .combinedClickable(onClick = { tap?.invoke(row, ch.id); onClick() }, onLongClick = onLongClick),
         ) {
             // No picture, or its link doesn't load: the name.
-            LogoOr(ch.logo, ch.name, ContentScale.Crop, Modifier.fillMaxSize()) {
+            LogoOr(ch.shownLogo, ch.name, ContentScale.Crop, Modifier.fillMaxSize()) {
                 Text(
                     ch.name,
                     fontFamily = Serif,
@@ -224,7 +224,7 @@ fun ChannelCard(
                 .combinedClickable(onClick = { tap?.invoke(row, ch.id); onClick() }, onLongClick = onLongClick),
         ) {
             // No logo, or its link doesn't load: the name.
-            LogoOr(ch.logo, ch.name, ContentScale.Fit, Modifier.align(Alignment.Center).fillMaxSize(0.58f)) {
+            LogoOr(ch.shownLogo, ch.name, ContentScale.Fit, Modifier.align(Alignment.Center).fillMaxSize(0.58f)) {
                 Text(
                     ch.name,
                     fontFamily = Serif,
@@ -296,7 +296,7 @@ fun MatchCard(
                 .background(Brush.verticalGradient(listOf(Ink3, Ink2)))
                 .combinedClickable(onClick = { tap?.invoke(row, id); onClick() }, onLongClick = onLongClick),
         ) {
-            LogoOr(ch.logo, ch.name, ContentScale.Fit, Modifier.align(Alignment.Center).fillMaxSize(0.5f)) {
+            LogoOr(ch.shownLogo, ch.name, ContentScale.Fit, Modifier.align(Alignment.Center).fillMaxSize(0.5f)) {
                 Text(
                     ch.name,
                     fontFamily = Serif,

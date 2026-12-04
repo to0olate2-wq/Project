@@ -171,6 +171,22 @@ class PlayerActivity : ComponentActivity() {
 
     /** Audio and subtitles in one button (one panel with both lists). */
     private lateinit var tracksButton: TextView
+    // (8.71, the new player the owner OK'd) Subtitles and audio as two buttons, a film's start over, a series'
+    // episodes and next one, a TV's Pause button with its word, the clock with "ends at", the name and what's on at
+    // the bottom left, and one see-through panel on the right for every list.
+    private lateinit var subsButton: TextView
+    private lateinit var audioButton: TextView
+    private lateinit var restartButton: TextView
+    private lateinit var episodesButton: TextView
+    private lateinit var nextButton: TextView
+    private lateinit var pausePill: TextView
+    private lateinit var clockPill: TextView
+    private lateinit var kickerView: TextView
+    private lateinit var subLineView: TextView
+    private lateinit var badgesRow: LinearLayout
+    private lateinit var infoBlock: LinearLayout
+    private lateinit var drawer: PlayerDrawer
+    private var timesBox: View? = null
     private lateinit var toolbar: FrameLayout
     private lateinit var browseButton: TextView
     private lateinit var engineButton: TextView
@@ -659,56 +675,71 @@ class PlayerActivity : ComponentActivity() {
         hopButton = pill(HOP_LABEL, R.drawable.ic_pl_hop) { hopClicked() }.apply { visibility = View.GONE }
         handoffButton = pill(if (tvLayout) "On phone" else "On TV", if (tvLayout) R.drawable.ic_pl_phone else R.drawable.ic_pl_tv) { handoffClicked() }
             .apply { visibility = View.GONE }
-        aspectButton = pill("Picture size  ·  " + aspectNames[aspect], R.drawable.ic_pl_fit) { cycleAspect() }
+        aspectButton = pill("Picture size  ·  " + aspectNames[aspect], R.drawable.ic_pl_fit) { showAspectDrawer() }
         engineButton = pill("Player", R.drawable.ic_pl_player) { showEngineDialog() }
         // Films and episodes only (live TV always plays at normal speed).
         speedButton = pill(speedLabel(speed), R.drawable.ic_pl_speed) { showSpeedDialog() }.apply { visibility = View.GONE }
         // Stop after a while, or at the end of what's on (the sound fades out over the last minute).
         sleepButton = pill(SleepTimer.buttonLabel(android.os.SystemClock.elapsedRealtime()), R.drawable.ic_pl_sleep) { showSleepDialog() }
+        subsButton = pill("Subtitles", R.drawable.ic_pl_subtitles) { showTracksDrawer(C.TRACK_TYPE_TEXT) }.apply { visibility = View.GONE }
+        audioButton = pill("Audio", R.drawable.ic_pl_audio) { showTracksDrawer(C.TRACK_TYPE_AUDIO) }.apply { visibility = View.GONE }
+        restartButton = pill("From the start", R.drawable.ic_pl_restart) { player?.seekTo(0) }.apply { visibility = View.GONE }
+        episodesButton = pill("Episodes", R.drawable.ic_pl_episodes) { openBrowser() }.apply { visibility = View.GONE }
+        nextButton = pill("Next episode", R.drawable.exo_styled_controls_next) { zap(1) }.apply { visibility = View.GONE }
+        pausePill = pill("Pause", R.drawable.exo_styled_controls_pause) { player?.let { androidx.media3.common.util.Util.handlePlayPauseButtonAction(it) } }
         applyIconLabels()
+        // (8.71, the owner OK'd the pictures) Two groups on one line under the seek bar: what to do with what's
+        // playing on the left (a TV's Pause button with its word first), the tools on the right. Each button is a
+        // see-through circle of its own; the one the remote is on lights up. Too narrow: the line scrolls sideways.
+        fun group(list: List<TextView>) = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            clipToPadding = false
+            clipChildren = false
+            for (b in list) {
+                b.background = glassBackground(oval = false, rest = true)
+                addView(b, pillParams())
+            }
+        }
+        val left = group((if (tvLayout) listOf(pausePill) else emptyList()) + leftGroup())
+        val right = group(rightGroup())
+        if (tvLayout) {
+            // The Pause button: a pill with its word, white under the remote.
+            pausePill.setPadding(dp(18), 0, dp(22), 0)
+            pausePill.compoundDrawablePadding = dp(10)
+            pausePill.text = "Pause"
+            (pausePill.layoutParams as? LinearLayout.LayoutParams)?.marginEnd = dp(14)
+        }
         val buttons = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            // Side padding leaves room for the focused button to grow without being cut off.
-            setPadding(dp(16), 0, dp(16), 0)
             clipToPadding = false
             clipChildren = false
-            for (b in pills()) addView(b, pillParams())
-            if (tvLayout) {
-                // A thin line, then the setting icons.
-                addView(
-                    View(this@PlayerActivity).apply { setBackgroundColor(0x40FFFFFF) },
-                    LinearLayout.LayoutParams(dp(1), dp(24)).apply { setMargins(dp(8), 0, dp(8), 0) },
-                )
-                for (b in settingIcons()) addView(b, pillParams())
-            }
-            // "C" (TV 8.55, phones 8.56): every button in one floating glass bar; the one in use lights up.
-            for (b in pills() + (if (tvLayout) settingIcons() else emptyList())) b.background = glassBackground(oval = false, rest = false)
-            background = GradientDrawable().apply {
-                cornerRadius = dp(100).toFloat()
-                setColor(GLASS_REST)
-                setStroke(dp(1), GLASS_REST_EDGE)
-            }
-            setPadding(dp(if (tvLayout) 10 else 6), dp(if (tvLayout) 5 else 3), dp(if (tvLayout) 10 else 6), dp(if (tvLayout) 5 else 3))
+            val side = dp(if (tvLayout) 40 else 8)
+            setPadding(side, 0, side, 0)
+            addView(left, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            addView(android.widget.Space(this@PlayerActivity), LinearLayout.LayoutParams(0, 1, 1f))
+            addView(right, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(24) })
         }
         // A button shown or hidden (subtitles found, a film's speed): do the labels still fit?
         buttons.addOnLayoutChangeListener { v, l, _, r, _, ol, _, or, _ -> if (r - l != or - ol) v.post { fitPills() } }
-        // Centred when it fits, scrollable sideways on narrow phones.
         val scroller = android.widget.HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
-            addView(
-                buttons,
-                // The glass bar is as tall as its buttons, in the middle of the row.
-                FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL),
-            )
+            isFillViewport = true
+            clipToPadding = false
+            addView(buttons, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT))
         }
         toolbar = FrameLayout(this).apply {
-            addView(
-                scroller,
-                FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER_HORIZONTAL),
-            )
-            // Turned or resized: labels back if they fit now.
+            addView(scroller, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             addOnLayoutChangeListener { _, l, _, r, _, ol, _, or, _ -> if (r - l != or - ol) post { fitPills() } }
+        }
+        buildInfoBlock()
+        drawer = PlayerDrawer(this, tvLayout).also { d ->
+            root.addView(d.view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            d.onClosed = {
+                playerView.controllerShowTimeoutMs = 3500
+                if (playerView.isControllerFullyVisible || !tvLayout) playerView.showController()
+            }
         }
         topBar = buildTopBar()
         playerView.findViewById<View>(androidx.media3.ui.R.id.exo_controller)?.let { styleControls(it) }
@@ -1373,22 +1404,18 @@ class PlayerActivity : ComponentActivity() {
     private fun showEngineDialog() {
         val choices = listOf(Engine.EXO, Engine.EXO_SOFT, Engine.VLC, Engine.EXTERNAL)
         val advice = EngineAdvisor.advise(this)
-        val labels = choices.map { e ->
-            e.label + if (e == advice.engine) "  (best for this TV)" else ""
-        }.toTypedArray()
-        android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Play with")
-            .setSingleChoiceItems(labels, choices.indexOf(engine)) { d, which ->
-                d.dismiss()
-                val e = choices[which]
+        // (8.71) In the panel on the right: the players (the best one for this TV said), then stream info and the
+        // sound's timing.
+        val rows = choices.map { e ->
+            PlayerDrawer.Row(e.label, if (e == advice.engine) "Best for this TV" else null, checked = e == engine) {
                 if (e != engine || e == Engine.EXTERNAL) switchEngine(e)
             }
-            // What is playing, in figures (8.28).
-            .setNeutralButton("Stream info") { _, _ -> showStreamInfo() }
-            // Sound out of step with the picture (a soundbar, a slow stream): moved here (8.29).
-            .setPositiveButton("Sound timing") { _, _ -> showSoundTiming() }
-            .setNegativeButton("Close", null)
-            .show()
+        } + listOf(
+            PlayerDrawer.Row("") {},
+            PlayerDrawer.Row("Stream info", more = true) { showStreamInfo() },
+            PlayerDrawer.Row("Sound timing", more = true) { showSoundTiming() },
+        )
+        openDrawer("Player", rows)
     }
 
     private fun playCurrent(showInfo: Boolean, overrideUrl: String? = null) {
@@ -1456,7 +1483,11 @@ class PlayerActivity : ComponentActivity() {
             Kind.SERIES -> "Episodes"
         })
         // A replay on its own (such as "From the start"): there's no list to browse.
-        browseButton.visibility = if ((ch.id.startsWith("cu:") || ch.id.startsWith("addon:")) && queue.size <= 1) View.GONE else View.VISIBLE
+        browseButton.visibility = if (ch.kind != Kind.LIVE || ((ch.id.startsWith("cu:") || ch.id.startsWith("addon:")) && queue.size <= 1)) View.GONE else View.VISIBLE
+        // (8.71) A film or episode: from the start; a series: its episodes and the next one.
+        restartButton.visibility = if (ch.kind != Kind.LIVE || ch.id.startsWith("cu:")) View.VISIBLE else View.GONE
+        episodesButton.visibility = if (ch.kind == Kind.SERIES && queue.size > 1) View.VISIBLE else View.GONE
+        nextButton.visibility = if (ch.kind == Kind.SERIES && index < queue.size - 1) View.VISIBLE else View.GONE
         val settings = repo.state.value.settings
         // A downloaded film or episode plays from its saved copy (no internet needed).
         val savedCopy = if (overrideUrl == null) app.falak.player.OfflineCenter.fileFor(ch.id) else null
@@ -1473,6 +1504,12 @@ class PlayerActivity : ComponentActivity() {
         val ua = ch.userAgent
             .ifBlank { repo.currentPlaylist?.userAgent.orEmpty() }
             .ifBlank { Repository.DEFAULT_UA }
+        // (8.71) Nothing in the guide for this channel now: its provider is asked about it (once in 30 min).
+        if (ch.kind == Kind.LIVE) lifecycleScope.launch {
+            val before = repo.epg.value
+            runCatching { repo.shortGuide(ch, ua) }
+            if (repo.epg.value !== before && queue.getOrNull(index)?.id == ch.id) updateTopBar()
+        }
         // Pause & rewind live TV: the channel plays from the buffer kept on this device (one
         // connection to the provider, shared with a recording of the same channel).
         val playUrl = openShift(ch, url, ua, savedCopy != null) ?: url
@@ -1765,6 +1802,10 @@ class PlayerActivity : ComponentActivity() {
                 updatePipParams()
                 updatePipButtons()
             }
+            if (events.containsAny(Player.EVENT_IS_PLAYING_CHANGED, Player.EVENT_PLAY_WHEN_READY_CHANGED, Player.EVENT_PLAYBACK_STATE_CHANGED)) {
+                updatePausePill()
+                pauseChanged()
+            }
         }
 
         override fun onVideoSizeChanged(videoSize: VideoSize) {
@@ -1973,15 +2014,9 @@ class PlayerActivity : ComponentActivity() {
             layoutDual(w, h)
             return
         }
-        val m = when {
-            !browserOpen || w == 0 || h == 0 -> intArrayOf(0, 0, 0, 0)
-            h > w -> intArrayOf(0, 0, 0, (h - w * 9 / 16).coerceAtLeast(0))
-            else -> {
-                val panel = dp(BrowserLayout.panelWidthDp(tvLayout, browserShowGroups))
-                val gap = dp(if (tvLayout) 24 else 12)
-                intArrayOf((panel + gap).coerceAtMost(w - dp(120)), gap, gap, gap)
-            }
-        }
+        // (8.71) On its side the channel list lies over the picture on the right: the picture keeps its size.
+        val shrunk = browserOpen && w > 0 && h > w
+        val m = if (shrunk) intArrayOf(0, 0, 0, (h - w * 9 / 16).coerceAtLeast(0)) else intArrayOf(0, 0, 0, 0)
         for (v in listOfNotNull<View>(playerView, vlcLayout, messageView)) {
             val lp = v.layoutParams as? FrameLayout.LayoutParams ?: continue
             if (lp.leftMargin != m[0] || lp.topMargin != m[1] || lp.rightMargin != m[2] || lp.bottomMargin != m[3]) {
@@ -1989,14 +2024,17 @@ class PlayerActivity : ComponentActivity() {
                 v.layoutParams = lp
             }
         }
-        playerView.resizeMode = if (browserOpen) AspectRatioFrameLayout.RESIZE_MODE_FIT else resizeModes[aspect]
-        vlc?.setScale(if (browserOpen) 0 else aspect)
+        playerView.resizeMode = if (shrunk) AspectRatioFrameLayout.RESIZE_MODE_FIT else resizeModes[aspect]
+        vlc?.setScale(if (shrunk) 0 else aspect)
     }
 
     // ---- remote control keys ----
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (!::playerView.isInitialized) return super.dispatchKeyEvent(event)
+        // (8.71) The panel on the right keeps the remote while it is open.
+        if (::drawer.isInitialized && drawer.handleKey(event)) return true
+        if (pauseKeys(event)) return true
         if (event.action == KeyEvent.ACTION_UP && event.keyCode == swallowUpKey) {
             swallowUpKey = KeyEvent.KEYCODE_UNKNOWN
             return true
@@ -2212,6 +2250,24 @@ class PlayerActivity : ComponentActivity() {
         if (browser) openBrowser() else playerView.showController()
         if (browser && groups) setBrowserGroups(true)
         if (menu) showAppMenu()
+    }
+
+    /** Screenshot tests (8.71): the page shown while paused. */
+    @androidx.annotation.VisibleForTesting
+    internal fun previewPaused() = showPausePage()
+
+    /** Screenshot tests (8.71): a list in the panel on the right ("subs", "audio", "speed", "size", "sleep"). */
+    @androidx.annotation.VisibleForTesting
+    internal fun previewDrawer(what: String) {
+        hidePausePage()
+        playerView.showController()
+        when (what) {
+            "subs" -> showTracksDrawer(C.TRACK_TYPE_TEXT)
+            "audio" -> showTracksDrawer(C.TRACK_TYPE_AUDIO)
+            "speed" -> showSpeedDialog()
+            "size" -> showAspectDrawer()
+            "sleep" -> showSleepDialog()
+        }
     }
 
     /** Screenshot tests: the live bar of a channel paused [behind] ms behind live, with [held] ms in the buffer. */
@@ -2630,7 +2686,7 @@ class PlayerActivity : ComponentActivity() {
     // ---- audio & subtitle tracks ----
 
     /** [memo]: what to remember when it's picked (see TrackMemory). */
-    private class TrackOption(val label: String, val selected: Boolean, val memo: String? = null, val select: () -> Unit)
+    private class TrackOption(val label: String, val selected: Boolean, val memo: String? = null, val sub: String? = null, val select: () -> Unit)
 
     /** A caption track we added that turned out to carry text, or any track the stream declared. */
     private fun isReal(f: androidx.media3.common.Format): Boolean =
@@ -2671,7 +2727,7 @@ class PlayerActivity : ComponentActivity() {
                 seen[base] = n
                 val label = if (n > 1) "$base ($n)" else base
                 val f = g.getTrackFormat(i)
-                out += TrackOption(label, g.isTrackSelected(i), TrackMatch.valueFor(f.language, base)) {
+                out += TrackOption(label, g.isTrackSelected(i), TrackMatch.valueFor(f.language, base), if (type == C.TRACK_TYPE_AUDIO) audioDetail(f) else null) {
                     p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
                         .setTrackTypeDisabled(type, false)
                         .setOverrideForType(TrackSelectionOverride(g.mediaTrackGroup, i))
@@ -2828,23 +2884,101 @@ class PlayerActivity : ComponentActivity() {
     }
 
     /** The remote's Audio or Subtitles key (and the button when only one of them has a choice). */
-    private fun showTrackDialog(type: Int) {
+    private fun showTrackDialog(type: Int) = showTracksDrawer(type)
+
+    /** (8.71) Opens [PlayerDrawer] with these rows; the controls stay up behind it until it closes. */
+    private fun openDrawer(title: String, rows: List<PlayerDrawer.Row>, back: (() -> Unit)? = null) {
+        if (inPip || !::drawer.isInitialized) return
+        if (tvLayout) {
+            playerView.controllerShowTimeoutMs = 0
+            if (playerView.useController) playerView.showController()
+            drawer.show(title, rows, back)
+        } else {
+            // A phone has little height: the controls step aside and the panel takes the right side whole.
+            playerView.hideController()
+            drawer.show(title, rows, back, top = dp(12), bottom = dp(12))
+        }
+    }
+
+    /** A choice's name without the little picture in front ("🔎  Find subtitles online…" → "Find subtitles online"). */
+    private fun plainChoice(label: String): String =
+        label.replace(Regex("^(🧩|🔎|▶|Aa)\\s+"), "").removeSuffix("…")
+
+    /**
+     * (8.71) Subtitles or audio in the panel on the right: the tracks (the one in use ticked; subtitles found
+     * online say so, audio tracks say how they sound), then what opens more (subtitles from the add-ons, found
+     * online, VLC, the captions' style; the sound's timing).
+     */
+    private fun showTracksDrawer(type: Int) {
         val options = trackChoices(type)
         if (options == null) {
             val what = if (type == C.TRACK_TYPE_AUDIO) "Only one audio track" else "No subtitles"
             Toast.makeText(this, "$what in this stream", Toast.LENGTH_SHORT).show()
             return
         }
-        android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle(if (type == C.TRACK_TYPE_AUDIO) "Audio" else "Subtitles")
-            .setSingleChoiceItems(options.map { it.label }.toTypedArray(), options.indexOfFirst { it.selected }) { d, which ->
-                d.dismiss()
-                options[which].select()
-                // Picked by hand: this channel, film or series gets it again next time.
-                options[which].memo?.let { rememberTrack(type, it) }
+        val rows = ArrayList<PlayerDrawer.Row>()
+        var lined = false
+        for (o in options) {
+            val action = o.memo == null && !o.selected && (o.label.endsWith("…") || o.label.startsWith("▶") || o.label.contains("(plays with VLC)"))
+            if (action && !lined) {
+                rows += PlayerDrawer.Row("") {}
+                lined = true
             }
-            .setNegativeButton("Close", null)
-            .show()
+            rows += PlayerDrawer.Row(
+                label = plainChoice(o.label).removePrefix("Online (").let { if (it != plainChoice(o.label)) it.removeSuffix(")") else it },
+                sub = when {
+                    o.sub != null -> o.sub
+                    o.label.startsWith("Online (") -> "Found online"
+                    else -> null
+                },
+                checked = o.selected,
+                more = action,
+                muted = o.memo == "off" && !o.selected,
+            ) {
+                o.select()
+                o.memo?.takeIf { it != "off" || type == C.TRACK_TYPE_TEXT }?.let { rememberTrack(type, it) }
+            }
+        }
+        if (type == C.TRACK_TYPE_AUDIO) {
+            rows += PlayerDrawer.Row("") {}
+            val ms = repo.state.value.settings.audioDelayMs
+            rows += PlayerDrawer.Row("Sound timing", trailing = (if (ms > 0) "+" else "") + String.format(java.util.Locale.US, "%.2f s", ms / 1000.0), more = true) { showSoundTiming() }
+        }
+        openDrawer(if (type == C.TRACK_TYPE_AUDIO) "Audio" else "Subtitles", rows)
+    }
+
+    /** (8.71) How an audio track sounds: "Dolby Digital Plus · 5.1", "AAC · Stereo". */
+    private fun audioDetail(f: androidx.media3.common.Format): String? {
+        val codec = when (f.sampleMimeType) {
+            MimeTypes.AUDIO_AC3 -> "Dolby Digital"
+            MimeTypes.AUDIO_E_AC3 -> "Dolby Digital Plus"
+            MimeTypes.AUDIO_E_AC3_JOC -> "Dolby Atmos"
+            MimeTypes.AUDIO_AC4 -> "Dolby AC-4"
+            MimeTypes.AUDIO_TRUEHD -> "Dolby TrueHD"
+            MimeTypes.AUDIO_DTS, MimeTypes.AUDIO_DTS_HD, MimeTypes.AUDIO_DTS_EXPRESS -> "DTS"
+            MimeTypes.AUDIO_AAC -> "AAC"
+            MimeTypes.AUDIO_OPUS -> "Opus"
+            MimeTypes.AUDIO_MPEG, MimeTypes.AUDIO_MPEG_L2 -> "MP3"
+            MimeTypes.AUDIO_FLAC -> "FLAC"
+            else -> null
+        }
+        val channels = when (val n = f.channelCount) {
+            1 -> "Mono"
+            2 -> "Stereo"
+            6 -> "5.1"
+            8 -> "7.1"
+            androidx.media3.common.Format.NO_VALUE -> null
+            else -> "$n channels"
+        }
+        return listOfNotNull(codec, channels).joinToString(" · ").ifEmpty { null }
+    }
+
+    /** (8.71) Picture size in the panel: Fit, Fill, Zoom. */
+    private fun showAspectDrawer() {
+        val words = listOf("Fit" to "The whole picture", "Fill" to "Stretched to the screen", "Zoom" to "Cropped to fill the screen")
+        openDrawer("Picture size", words.mapIndexed { i, (name, sub) ->
+            PlayerDrawer.Row(name, sub, checked = i == aspect) { setAspect(i, byPinch = false) }
+        })
     }
 
     /**
@@ -2952,7 +3086,10 @@ class PlayerActivity : ComponentActivity() {
         val vod = queue.getOrNull(index)?.kind?.let { it != Kind.LIVE } == true
         val audioChoice = audio > 1
         val textChoice = text > 0 || vod || autoCaptionsOffered()
-        tracksButton.visibility = if (audioChoice || textChoice) View.VISIBLE else View.GONE
+        // (8.71) Two buttons now, each opening its own list in the panel on the right.
+        tracksButton.visibility = View.GONE
+        subsButton.visibility = if (textChoice) View.VISIBLE else View.GONE
+        audioButton.visibility = if (audioChoice) View.VISIBLE else View.GONE
         // Named for what it holds.
         setPillLabel(
             tracksButton,
@@ -3218,8 +3355,15 @@ class PlayerActivity : ComponentActivity() {
     }
 
     /** The buttons used while watching, with their names (each shows only when it applies). */
-    private fun pills(): List<TextView> =
-        listOf(liveButton, browseButton, tracksButton, recordButton, twoButton, hopButton, speedButton, handoffButton)
+    private fun pills(): List<TextView> = leftGroup() + listOf(speedButton, handoffButton)
+
+    /** (8.71) The row's buttons on the left (after a TV's Pause): what to do with what's playing. */
+    private fun leftGroup(): List<TextView> =
+        listOf(browseButton, subsButton, audioButton, restartButton, episodesButton, nextButton, recordButton, twoButton, hopButton, liveButton)
+
+    /** (8.71) The row's buttons on the right: a TV has the star, Search and the tools here; phones keep theirs at the top. */
+    private fun rightGroup(): List<TextView> =
+        if (tvLayout) listOf(favButton, searchButton, handoffButton, speedButton) + settingIcons() else listOf(handoffButton, speedButton)
 
     /** The ones set once: icons (phones at the top right, TV at the end of the row). */
     private fun settingIcons(): List<TextView> = listOf(aspectButton, sleepButton, engineButton)
@@ -3270,42 +3414,37 @@ class PlayerActivity : ComponentActivity() {
      * what's on now. Phones also have the setting icons on the right (TV has them in the row).
      */
     private fun buildTopBar(): LinearLayout = LinearLayout(this).apply {
-        // Phones (8.54): the buttons on one line and the name beside them when it has room, else on its own
-        // line under them (upright, the buttons left the name a few letters: "EN - I…").
-        orientation = if (tvLayout) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
-        gravity = Gravity.CENTER_VERTICAL
+        // (8.71) The top keeps only the clock pill ("21:41 | ends at 23:08") on the right; the name and what's on
+        // went to the bottom left ([buildInfoBlock]). Phones keep Home and Search on the left and their tools
+        // (star, Cast, picture size, sleep, lock, player) in one group on the right, the clock under them.
+        orientation = LinearLayout.VERTICAL
         clipToPadding = false
         clipChildren = false
-        val row = if (tvLayout) this else LinearLayout(this@PlayerActivity).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            clipToPadding = false
-            clipChildren = false
-        }
-        if (!tvLayout) row.addView(homeButton, pillParams())
-        // TV: the star first (the remote starts on the left), then Search; phones: after the name, as a plain star.
-        if (tvLayout) {
-            row.addView(favButton, pillParams())
-            row.addView(searchButton, pillParams())
-        } else {
-            row.addView(searchButton, pillParams())
-        }
-        titleView = TextView(this@PlayerActivity).apply {
+        clockPill = TextView(this@PlayerActivity).apply {
             setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) 18f else 15f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) 17f else 13f)
             typeface = ResourcesCompat.getFont(this@PlayerActivity, R.font.inter_medium)
-            // The name, and under it what's on now (two lines at most).
-            maxLines = 2
-            ellipsize = android.text.TextUtils.TruncateAt.END
-            setLineSpacing(0f, 1.05f)
-            setShadowLayer(dp(4).toFloat(), 0f, 0f, 0x99000000.toInt())
-            setPadding(dp(if (tvLayout) 6 else 10), 0, dp(6), 0)
+            fontFeatureSettings = "tnum"
+            setSingleLine()
+            background = GradientDrawable().apply {
+                cornerRadius = dp(100).toFloat()
+                setColor(0x730D0C0B)
+                setStroke(dp(1), 0x2EF3EEE6)
+            }
+            setPadding(dp(if (tvLayout) 16 else 12), dp(if (tvLayout) 7 else 5), dp(if (tvLayout) 16 else 12), dp(if (tvLayout) 7 else 5))
         }
-        row.addView(titleView, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        if (!tvLayout) {
-            // (8.56, "C": the star went into the glass group with the tools.)
-            // Phones (8.42): the tools set once (Cast, Picture size, Sleep, Lock, Player) in one
-            // rounded group at the top right, not loose buttons around the screen.
+        if (tvLayout) {
+            addView(clockPill, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.END })
+        } else {
+            val row = LinearLayout(this@PlayerActivity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                clipToPadding = false
+                clipChildren = false
+            }
+            row.addView(homeButton, pillParams())
+            row.addView(searchButton, pillParams())
+            row.addView(android.widget.Space(this@PlayerActivity), LinearLayout.LayoutParams(0, 1, 1f))
             val group = LinearLayout(this@PlayerActivity).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -3322,10 +3461,76 @@ class PlayerActivity : ComponentActivity() {
             }
             row.addView(group, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(44)).apply { marginStart = dp(8) })
             addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-            titleRow = row
-            titleGap = android.widget.Space(this@PlayerActivity)
-            row.addOnLayoutChangeListener { _, l, _, r, _, ol, _, or, _ -> if (r - l != or - ol) row.post { fitTitle() } }
+            addView(clockPill, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                gravity = Gravity.END
+                topMargin = dp(8)
+            })
         }
+    }
+
+    /**
+     * (8.71) Bottom left, over the seek bar: LIVE · number (live), the name in the app's serif, a line about it
+     * (what's on, time left and next; an episode's number) and small badges (4K, HDR, 5.1, Replay).
+     */
+    private fun buildInfoBlock() {
+        val sans = ResourcesCompat.getFont(this, R.font.inter_medium)
+        kickerView = TextView(this).apply {
+            setTextColor(accentInt)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) 15f else 12f)
+            typeface = ResourcesCompat.getFont(this@PlayerActivity, R.font.inter_semibold)
+            letterSpacing = 0.12f
+            setSingleLine()
+            visibility = View.GONE
+        }
+        titleView = TextView(this).apply {
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) 34f else 22f)
+            typeface = ResourcesCompat.getFont(this@PlayerActivity, R.font.lora_bold)
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            setShadowLayer(dp(6).toFloat(), 0f, 0f, 0x99000000.toInt())
+        }
+        subLineView = TextView(this).apply {
+            setTextColor(0xFFD9D2C7.toInt())
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) 17f else 13f)
+            typeface = sans
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            setShadowLayer(dp(4).toFloat(), 0f, 0f, 0x99000000.toInt())
+        }
+        badgesRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        infoBlock = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(kickerView)
+            addView(titleView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            addView(subLineView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(2) })
+            addView(badgesRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(if (tvLayout) 10 else 6) })
+        }
+    }
+
+    /** Small outlined chips: "4K", "HDR10", "5.1", "Replay". */
+    private fun setBadges(labels: List<String>) {
+        if (badgesRow.tag == labels) return
+        badgesRow.tag = labels
+        badgesRow.removeAllViews()
+        for (l in labels) {
+            badgesRow.addView(
+                TextView(this).apply {
+                    text = l
+                    setTextColor(Color.WHITE)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) 13f else 11f)
+                    typeface = ResourcesCompat.getFont(this@PlayerActivity, R.font.inter_medium)
+                    background = GradientDrawable().apply {
+                        cornerRadius = dp(8).toFloat()
+                        setColor(0x660D0C0B)
+                        setStroke(dp(1), 0x33F3EEE6)
+                    }
+                    setPadding(dp(8), dp(2), dp(8), dp(3))
+                },
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(6) },
+            )
+        }
+        badgesRow.visibility = if (labels.isEmpty()) View.GONE else View.VISIBLE
     }
 
     /** Phones: the row of buttons the name shares when it fits ([fitTitle]). */
@@ -3360,38 +3565,339 @@ class PlayerActivity : ComponentActivity() {
     }
 
     private fun updateTopBar() {
-        if (!::titleView.isInitialized) return
+        if (!::titleView.isInitialized || !::clockPill.isInitialized) return
         val ch = queue.getOrNull(index) ?: return
         val info = repo.state.value.settings.playerInfo
         val nowMs = System.currentTimeMillis()
-        val text = SpannableStringBuilder()
-        run {
-            // "C" (TV 8.55, phones 8.56): the name in the app's serif, larger, as on the film's page.
-            val serif = ResourcesCompat.getFont(this, R.font.lora_bold)
-            text.append(ch.name)
-            if (serif != null) text.setSpan(FontSpan(serif), 0, text.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-            text.setSpan(android.text.style.RelativeSizeSpan(if (tvLayout) 1.3f else 1.2f), 0, text.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+        val live = ch.kind == Kind.LIVE && !ch.id.startsWith("cu:")
+        // (8.71) LIVE · number over a live channel's name; nothing over a film's.
+        kickerView.text = when {
+            live -> "●  LIVE" + if (PlayerInfo.NUMBER in info) "  ·  ${index + 1}" else ""
+            ch.id.startsWith("cu:") -> "⟲  REPLAY"
+            else -> ""
         }
-        if (PlayerInfo.CLOCK in info) appendClock(text, nowMs)
-        if (ch.kind == Kind.LIVE) {
-            Epg.current(repo.epg.value[ch.epgKey], nowMs)?.let { now ->
-                // 8.42: on its own line under the name, smaller, with the time left (8.45: each can be off).
-                val left = ((now.stop - nowMs) / 60_000).coerceAtLeast(0)
-                val line = listOfNotNull(
-                    now.title.takeIf { PlayerInfo.NOW in info },
-                    "$left min left".takeIf { PlayerInfo.LEFT in info && left > 0 },
-                ).joinToString("  ·  ")
-                if (line.isNotEmpty()) {
-                    text.append("\n")
-                    val start = text.length
-                    text.append(line)
-                    text.setSpan(ForegroundColorSpan(0xB3FFFFFF.toInt()), start, text.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-                    text.setSpan(android.text.style.RelativeSizeSpan(0.82f), start, text.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+        kickerView.visibility = if (kickerView.text.isEmpty()) View.GONE else View.VISIBLE
+        titleView.text = ch.name
+        var endsAt: Long? = null
+        val line = if (live) {
+            val programs = repo.epg.value[ch.epgKey]
+            val now = Epg.current(programs, nowMs)
+            val next = Epg.next(programs, nowMs)
+            endsAt = now?.stop
+            val left = now?.let { ((it.stop - nowMs) / 60_000).coerceAtLeast(0) }
+            listOfNotNull(
+                now?.shownTitle?.takeIf { PlayerInfo.NOW in info },
+                left?.takeIf { PlayerInfo.LEFT in info && it > 0 }?.let { "$it min left" },
+                next?.takeIf { PlayerInfo.NEXT in info }?.let { "Next: ${it.title}" },
+            ).joinToString("  ·  ").ifEmpty { ch.group }
+        } else {
+            val p = player ?: playerView.player
+            val dur = p?.duration?.takeIf { it > 0 && it != C.TIME_UNSET }
+            // Paused too: when it would end if it carried on now (NuvioTV's pause page shows it).
+            if (dur != null) endsAt = nowMs + ((dur - p.currentPosition).coerceAtLeast(0) / speed).toLong()
+            listOfNotNull(
+                episodeLabel(ch).takeIf { it.isNotBlank() && ch.kind == Kind.SERIES },
+                ch.info.takeIf { it.isNotBlank() && ch.kind != Kind.SERIES },
+                dur?.let { lengthWords(it) },
+            ).joinToString("  ·  ")
+        }
+        subLineView.text = line
+        subLineView.visibility = if (line.isEmpty()) View.GONE else View.VISIBLE
+        val badges = ArrayList<String>()
+        if (PlayerInfo.QUALITY in info) {
+            qualityLabel()?.let { badges += it }
+            exo?.videoFormat?.let { f ->
+                when {
+                    f.sampleMimeType == MimeTypes.VIDEO_DOLBY_VISION -> badges += "Dolby Vision"
+                    f.colorInfo?.colorTransfer == C.COLOR_TRANSFER_ST2084 -> badges += "HDR10"
+                    f.colorInfo?.colorTransfer == C.COLOR_TRANSFER_HLG -> badges += "HLG"
                 }
             }
         }
-        titleView.text = text
-        clockShownAt = if (PlayerInfo.CLOCK in info) nowMs / 60_000 else -1
+        if (PlayerInfo.TRACKS in info) {
+            exo?.audioFormat?.channelCount?.let { n ->
+                when {
+                    n >= 8 -> badges += "7.1"
+                    n >= 6 -> badges += "5.1"
+                    n == 2 -> badges += "Stereo"
+                }
+            }
+        }
+        if (live && ch.hasCatchup) badges += "⟲ Replay"
+        setBadges(badges)
+        // The clock pill: the time, and when what's on (or this film, at this speed) ends.
+        val pill = SpannableStringBuilder(time(nowMs))
+        if (endsAt != null) {
+            val start = pill.length
+            pill.append("   |   ends at ").append(time(endsAt))
+            pill.setSpan(ForegroundColorSpan(0xFFA59D92.toInt()), start, pill.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        clockPill.text = pill
+        clockShownAt = nowMs / 60_000
+    }
+
+    /** (8.71) The panel on the right is open. */
+    private fun drawerOpen() = ::drawer.isInitialized && drawer.isOpen
+
+    /** (8.71) TV: the Pause button says what it does ("Pause" while playing, "Play" when paused). */
+    private fun updatePausePill() {
+        if (!::pausePill.isInitialized || !tvLayout) return
+        val p = player ?: playerView.player
+        val playing = p != null && p.playWhenReady && p.playbackState != Player.STATE_ENDED
+        val word = if (playing) "Pause" else "Play"
+        if (pausePill.text?.toString() == word) return
+        pausePill.text = word
+        pausePill.contentDescription = word
+        setPillIcon(pausePill, if (playing) R.drawable.exo_styled_controls_pause else R.drawable.exo_styled_controls_play)
+        pausePill.compoundDrawablePadding = dp(10)
+    }
+
+    // ---- (8.71) the page shown while paused ----
+
+    private var pausePage: FrameLayout? = null
+    private var pauseButtons: List<TextView> = emptyList()
+    private var pauseAt = 0
+    /** A film's story and cast for the page, read once per film. */
+    private var pauseDetailsFor: String? = null
+    private var pauseDetails: app.falak.player.data.VodInfo? = null
+
+    private val pauseCheck = object : Runnable {
+        override fun run() {
+            val p = player ?: return
+            if (p.playWhenReady || p.playbackState == Player.STATE_ENDED || p.playbackState == Player.STATE_IDLE) return
+            // Five seconds without a key or a touch: the controls go and the page about what's paused comes.
+            val quiet = android.os.SystemClock.elapsedRealtime() - lastTouchMs
+            if (quiet < PAUSE_PAGE_MS || drawerOpen() || browserOpen || menuOpen) {
+                handler.postDelayed(this, 1_000)
+                return
+            }
+            showPausePage()
+        }
+    }
+
+    /** Paused (by you): the page comes after a little while; playing again: it goes. */
+    private fun pauseChanged() {
+        handler.removeCallbacks(pauseCheck)
+        val p = player ?: return
+        if (p.playWhenReady || FREEZE_OFF) {
+            hidePausePage()
+            return
+        }
+        if (inPip || dual != null || castingTo != null) return
+        handler.postDelayed(pauseCheck, 1_000)
+    }
+
+    private fun hidePausePage() {
+        val page = pausePage ?: return
+        if (page.visibility != View.VISIBLE) return
+        page.animate().cancel()
+        page.visibility = View.GONE
+        // Still paused: the page comes back after another quiet while.
+        handler.removeCallbacks(pauseCheck)
+        if (player?.playWhenReady == false) handler.postDelayed(pauseCheck, 1_000)
+    }
+
+    /**
+     * A film or episode: its name, episode, year · length · rating, story and cast over the paused picture (no
+     * buttons: OK carries on). A live channel: the programme's page, with Resume / From the start (when the
+     * provider keeps it) / Back to live (when watching behind live).
+     */
+    private fun showPausePage() {
+        val ch = queue.getOrNull(index) ?: return
+        val page = pausePage ?: FrameLayout(this).apply {
+            background = android.graphics.drawable.LayerDrawable(arrayOf(
+                GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(0xD9080706.toInt(), 0x66080706, 0x00080706)),
+                GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, intArrayOf(0xCC080706.toInt(), 0x00080706)),
+            ))
+            isClickable = true
+            setOnClickListener { hidePausePage(); playerView.showController() }
+            root.addView(this, root.indexOfChild(playerView) + 1, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            pausePage = this
+        }
+        page.removeAllViews()
+        playerView.hideController()
+        val now = System.currentTimeMillis()
+        val live = ch.kind == Kind.LIVE && !ch.id.startsWith("cu:")
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        fun text(t: String, sp: Float, color: Int, font: Int = R.font.inter_medium, lines: Int = 1) = TextView(this).apply {
+            text = t
+            setTextColor(color)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) sp else sp * 0.62f)
+            typeface = ResourcesCompat.getFont(this@PlayerActivity, font)
+            maxLines = lines
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            setShadowLayer(dp(6).toFloat(), 0f, 0f, 0x99000000.toInt())
+        }
+        fun gap(d: Int) = android.widget.Space(this).also { col.addView(it, LinearLayout.LayoutParams(1, dp(if (tvLayout) d else d * 2 / 3))) }
+        val buttons = ArrayList<TextView>()
+        if (live) {
+            val programs = repo.epg.value[ch.epgKey]
+            val cur = Epg.current(programs, now)
+            val next = Epg.next(programs, now)
+            col.addView(text("❚❚  PAUSED  ·  ${index + 1}  ·  ${ch.name.uppercase()}", 18f, accentInt, R.font.inter_semibold))
+            cur?.let { col.addView(text("${time(it.start)} – ${time(it.stop)}  ·  ${((it.stop - now) / 60_000).coerceAtLeast(0)} min left", 18f, 0xFFA59D92.toInt())) }
+            gap(18)
+            col.addView(text(cur?.shownTitle ?: ch.name, 52f, Color.WHITE, R.font.lora_bold, 2))
+            cur?.desc?.takeIf { it.isNotBlank() }?.let {
+                gap(12)
+                col.addView(text(it, 20f, 0xFFB9B1A6.toInt(), lines = 3))
+            }
+            next?.let {
+                gap(16)
+                col.addView(text("Next  ·  ${time(it.start)}   ${it.title}", 19f, 0xFFC9C1B6.toInt()))
+            }
+            buttons += pauseButton("Resume", R.drawable.exo_styled_controls_play) { hidePausePage(); player?.play() }
+            if (cur != null && app.falak.player.data.Catchup.canReplay(ch, cur, now)) {
+                buttons += pauseButton("From the start", R.drawable.ic_pl_restart) {
+                    hidePausePage()
+                    startOverOffer = ch to cur
+                    startOver()
+                }
+            }
+            if (shift != null) buttons += pauseButton("Back to live", R.drawable.ic_pl_live) { hidePausePage(); shiftToLive(); player?.play() }
+        } else {
+            col.addView(text(ch.name, 60f, Color.WHITE, R.font.lora_bold, 2))
+            if (ch.kind == Kind.SERIES) episodeLabel(ch).takeIf { it.isNotBlank() }?.let {
+                gap(24)
+                col.addView(text(it, 24f, Color.WHITE, R.font.inter_semibold))
+            }
+            val d = pauseDetails?.takeIf { pauseDetailsFor == ch.id }
+            val dur = (player ?: playerView.player)?.duration?.takeIf { it > 0 && it != C.TIME_UNSET }
+            val meta = listOfNotNull(
+                (d?.year ?: "").takeIf { it.isNotBlank() },
+                dur?.let { lengthWords(it) },
+                (d?.rating ?: ch.rating).takeIf { it.isNotBlank() && it != "0" }?.let { "★ $it" },
+            ).joinToString("  ·  ")
+            if (meta.isNotEmpty()) {
+                gap(6)
+                col.addView(text(meta, 19f, 0xFFA59D92.toInt()))
+            }
+            d?.plot?.takeIf { it.isNotBlank() }?.let {
+                gap(14)
+                col.addView(text(it, 20f, 0xFFB9B1A6.toInt(), lines = 3))
+            }
+            val cast = d?.cast.orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }.take(5)
+            if (cast.isNotEmpty()) {
+                gap(26)
+                col.addView(text("Cast", 19f, Color.WHITE, R.font.inter_semibold))
+                gap(10)
+                col.addView(LinearLayout(this).apply {
+                    for (n in cast) addView(text(n, 18f, Color.WHITE).apply {
+                        background = GradientDrawable().apply {
+                            cornerRadius = dp(100).toFloat()
+                            setColor(0x660D0C0B)
+                            setStroke(dp(1), 0x33F3EEE6)
+                        }
+                        setPadding(dp(if (tvLayout) 16 else 10), dp(if (tvLayout) 7 else 4), dp(if (tvLayout) 16 else 10), dp(if (tvLayout) 7 else 4))
+                    }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(8) })
+                })
+            }
+            // A provider's film: its story and cast, asked once (the film's page asks the same).
+            if (d == null && !FREEZE_OFF && ch.kind == Kind.MOVIE && ch.id.startsWith("m") && pauseDetailsFor != ch.id) {
+                pauseDetailsFor = ch.id
+                val pl = repo.currentPlaylist
+                if (pl != null) lifecycleScope.launch {
+                    pauseDetails = runCatching { repo.loadVodInfo(pl, ch.id.removePrefix("m")) }.getOrNull()
+                    if (pausePage?.visibility == View.VISIBLE && queue.getOrNull(index)?.id == ch.id && pauseDetails != null) showPausePage()
+                }
+            }
+        }
+        if (buttons.isNotEmpty()) {
+            gap(30)
+            col.addView(LinearLayout(this).apply {
+                for (b in buttons) addView(b, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(if (tvLayout) 48 else 40)).apply { marginEnd = dp(12) })
+            })
+        }
+        pauseButtons = buttons
+        pauseAt = 0
+        markPauseButtons()
+        page.addView(col, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL or Gravity.START).apply {
+            val side = dp(if (tvLayout) 48 else 24)
+            setMargins(side, dp(if (tvLayout) 80 else 40), (root.width * 0.42f).toInt().coerceAtLeast(side), dp(if (tvLayout) 60 else 30))
+        })
+        // The clock pill stays at the top right.
+        val clock = TextView(this).apply {
+            text = clockPill.text
+            setTextColor(Color.WHITE)
+            textSize = clockPill.textSize / resources.displayMetrics.scaledDensity
+            typeface = clockPill.typeface
+            background = clockPill.background?.constantState?.newDrawable()?.mutate()
+            setPadding(clockPill.paddingLeft, clockPill.paddingTop, clockPill.paddingRight, clockPill.paddingBottom)
+        }
+        page.addView(clock, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply {
+            setMargins(0, dp(if (tvLayout) 28 else 12), dp(if (tvLayout) 48 else 16), 0)
+        })
+        if (page.visibility != View.VISIBLE) {
+            page.alpha = 0f
+            page.visibility = View.VISIBLE
+            page.animate().alpha(1f).setDuration(220).start()
+        }
+    }
+
+    private fun pauseButton(label: String, icon: Int, action: () -> Unit) = TextView(this).apply {
+        text = label
+        tag = action
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) 17f else 14f)
+        typeface = ResourcesCompat.getFont(this@PlayerActivity, R.font.inter_semibold)
+        gravity = Gravity.CENTER
+        setSingleLine()
+        val size = dp(if (tvLayout) 20 else 16)
+        ResourcesCompat.getDrawable(resources, icon, theme)?.mutate()?.let {
+            it.setBounds(0, 0, size, size)
+            setCompoundDrawablesRelative(it, null, null, null)
+        }
+        compoundDrawablePadding = dp(10)
+        setPadding(dp(22), 0, dp(24), 0)
+        isClickable = true
+        setOnClickListener { action() }
+    }
+
+    /** The button the remote is on: white with dark writing; the others see-through. */
+    private fun markPauseButtons() {
+        for ((i, b) in pauseButtons.withIndex()) {
+            val on = i == pauseAt
+            b.background = GradientDrawable().apply {
+                cornerRadius = dp(100).toFloat()
+                setColor(if (on) 0xFFF3EEE6.toInt() else 0x33F3EEE6)
+                setStroke(dp(1), if (on) 0xFFF3EEE6.toInt() else 0x40F3EEE6)
+            }
+            val c = if (on) 0xFF151312.toInt() else Color.WHITE
+            b.setTextColor(c)
+            b.compoundDrawableTintList = android.content.res.ColorStateList.valueOf(c)
+        }
+    }
+
+    /** The remote while the paused page is up: ◀ ▶ choose, OK does it; any other key brings the controls back. */
+    private fun pauseKeys(event: KeyEvent): Boolean {
+        val page = pausePage ?: return false
+        if (page.visibility != View.VISIBLE) return false
+        val code = event.keyCode
+        if (code == KeyEvent.KEYCODE_MEDIA_PLAY || code == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || code == KeyEvent.KEYCODE_MEDIA_PAUSE) {
+            hidePausePage()
+            return false
+        }
+        if (event.action != KeyEvent.ACTION_DOWN) return true
+        when (code) {
+            KeyEvent.KEYCODE_DPAD_LEFT -> if (pauseButtons.isNotEmpty()) { pauseAt = (pauseAt - 1).coerceAtLeast(0); markPauseButtons() }
+            KeyEvent.KEYCODE_DPAD_RIGHT -> if (pauseButtons.isNotEmpty()) { pauseAt = (pauseAt + 1).coerceAtMost(pauseButtons.size - 1); markPauseButtons() }
+            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
+                @Suppress("UNCHECKED_CAST")
+                val act = pauseButtons.getOrNull(pauseAt)?.tag as? () -> Unit
+                if (act != null) act() else { hidePausePage(); player?.play() }
+            }
+            else -> {
+                hidePausePage()
+                playerView.showController()
+            }
+        }
+        lastTouchMs = android.os.SystemClock.elapsedRealtime()
+        return true
+    }
+
+    /** "1 h 32 min", "54 min". */
+    private fun lengthWords(ms: Long): String {
+        val m = (ms / 60_000).toInt()
+        return if (m >= 60) "${m / 60} h ${m % 60} min" else "$m min"
     }
 
     /** The minute the top bar's clock shows (-1: no clock); the tick redraws it when the minute turns. */
@@ -3409,7 +3915,17 @@ class PlayerActivity : ComponentActivity() {
     /** Controls shown: the top says what's playing, so the zap banner (same place) goes. */
     private fun onControlsShown() {
         bannerView.visibility = View.GONE
+        hidePausePage()
         updateTopBar()
+        updatePausePill()
+        // (8.71) TV: a film's controls come up with the remote on the time bar (◀ ▶ = 10 s, held = faster,
+        // ▼ = the buttons); a live channel's on the Pause button (▲ ▼ still change the channel).
+        if (tvLayout && !drawerOpen()) {
+            playerView.post {
+                val bar = playerView.findViewById<View>(androidx.media3.ui.R.id.exo_progress)
+                if (canSeek() && bar != null && bar.visibility == View.VISIBLE) bar.requestFocus() else pausePill.requestFocus()
+            }
+        }
         // Clear of a phone's camera cut-out (the picture goes under it).
         val cut = androidx.core.view.ViewCompat.getRootWindowInsets(root)
             ?.getInsets(WindowInsetsCompat.Type.displayCutout())
@@ -4220,6 +4736,7 @@ class PlayerActivity : ComponentActivity() {
         for (id in intArrayOf(androidx.media3.ui.R.id.exo_position, androidx.media3.ui.R.id.exo_duration, androidx.media3.ui.R.id.exo_progress)) {
             playerView.findViewById<View>(id)?.visibility = state
         }
+        timesBox?.visibility = state
         if (::speedButton.isInitialized) speedButton.visibility = if (seekable) View.VISIBLE else View.GONE
         // Live channels: no ±10 s buttons (nothing moves a channel back or forward).
         val live = queue.getOrNull(index)?.kind == Kind.LIVE
@@ -4236,14 +4753,18 @@ class PlayerActivity : ComponentActivity() {
         val position = controls.findViewById<TextView>(androidx.media3.ui.R.id.exo_position)
         val duration = controls.findViewById<TextView>(androidx.media3.ui.R.id.exo_duration)
         controls.findViewById<View>(androidx.media3.ui.R.id.exo_bottom_bar)?.let { (it.parent as? ViewGroup)?.removeView(it) }
-        val side = dp(if (tvLayout) 96 else 72)
+        // (8.71) The bar from the left edge, "23:16 / 54:10" at its right end.
+        val side = dp(if (tvLayout) 36 else 8)
+        val timeWidth = dp(if (tvLayout) 200 else 124)
         controls.findViewById<View>(androidx.media3.ui.R.id.exo_progress)?.let { bar ->
             (bar.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
                 lp.leftMargin = side
-                lp.rightMargin = side
+                lp.rightMargin = timeWidth
                 bar.layoutParams = lp
             }
         }
+        // TV: the Pause button in the row does what Media3's middle buttons did (phones keep them in the middle).
+        if (tvLayout) controls.findViewById<View>(androidx.media3.ui.R.id.exo_center_controls)?.let { (it.parent as? ViewGroup)?.removeView(it) }
         // Live from the buffer: how far back it goes, where the picture is, and LIVE.
         liveBar = LiveTimeline(this, onSeek = { behind -> shiftToBehind(behind) }, onLive = { shiftToLive() }).apply {
             accent = accentInt
@@ -4252,18 +4773,37 @@ class PlayerActivity : ComponentActivity() {
             setPadding(pad, 0, pad, 0)
         }
         controls.addView(liveBar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48), Gravity.BOTTOM).apply { bottomMargin = dp(52) })
-        for ((label, edge) in listOf(position to Gravity.START, duration to Gravity.END)) {
+        val times = LinearLayout(this).apply {
+            timesBox = this
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL or Gravity.START
+        }
+        for ((i, label) in listOf(position, duration).withIndex()) {
             if (label == null) continue
             (label.parent as? ViewGroup)?.removeView(label)
-            label.setTextColor(0xE6FFFFFF.toInt())
-            label.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) 14f else 13f)
+            label.setTextColor(if (i == 0) 0xF2FFFFFF.toInt() else 0xFFA59D92.toInt())
+            label.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) 16f else 12f)
             label.typeface = ResourcesCompat.getFont(this, R.font.inter_medium)
             label.fontFeatureSettings = "tnum"
-            label.gravity = Gravity.CENTER
             label.setPadding(0, 0, 0, 0)
-            // Same height and distance from the bottom as the seek bar, so the numbers sit level with it.
-            controls.addView(label, FrameLayout.LayoutParams(side, dp(48), Gravity.BOTTOM or edge).apply { bottomMargin = dp(52) })
+            if (i == 1) {
+                times.addView(TextView(this).apply {
+                    text = " / "
+                    setTextColor(0xFFA59D92.toInt())
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) 16f else 12f)
+                })
+            }
+            times.addView(label)
         }
+        // Same height and distance from the bottom as the seek bar, so the numbers sit level with it.
+        controls.addView(times, FrameLayout.LayoutParams(timeWidth, dp(48), Gravity.BOTTOM or Gravity.END).apply { bottomMargin = dp(52) })
+        // The name and what's on, over the bar on the left.
+        (infoBlock.parent as? ViewGroup)?.removeView(infoBlock)
+        controls.addView(infoBlock, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.START).apply {
+            bottomMargin = dp(52 + 44)
+            leftMargin = dp(if (tvLayout) 48 else 20)
+            rightMargin = dp(if (tvLayout) 48 else 20)
+        })
     }
 
     // ---- playback speed (films and episodes) ----
@@ -4277,17 +4817,13 @@ class PlayerActivity : ComponentActivity() {
         (if (s == s.toInt().toFloat()) s.toInt().toString() else s.toString().trimEnd('0')) + "×"
 
     private fun showSpeedDialog() {
-        val labels = speeds.map { if (it == 1f) "Normal (1×)" else formatSpeed(it) }.toTypedArray()
-        android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Playback speed")
-            .setSingleChoiceItems(labels, speeds.indexOfFirst { it == speed }) { d, which ->
-                d.dismiss()
-                speed = speeds[which]
+        openDrawer("Speed", speeds.map { sp ->
+            PlayerDrawer.Row(if (sp == 1f) "Normal" else formatSpeed(sp), if (sp == 1f) "1×" else null, checked = sp == speed) {
+                speed = sp
                 setPillLabel(speedButton, speedLabel(speed))
                 applySpeed()
             }
-            .setNegativeButton("Close", null)
-            .show()
+        })
     }
 
     /** The chosen speed for films and episodes; live channels always play at normal speed. */
@@ -4804,7 +5340,8 @@ class PlayerActivity : ComponentActivity() {
                 intArrayOf(0, 0, w, w * 9 / 16)
             } else {
                 val panel = dp(BrowserLayout.panelWidthDp(tvLayout, browserShowGroups))
-                fit16x9((panel + gap).coerceAtMost(w - dp(120)), gap, w - gap, h - gap)
+                // (8.71) the list is on the right now: the picture on the left of it.
+                fit16x9(gap, gap, (w - panel - dp(if (tvLayout) 24 else 12) - gap).coerceAtLeast(dp(120)), h - gap)
             }
         } else if (n == 2 && h > w) {
             val ph = w * 9 / 16
@@ -5076,6 +5613,9 @@ class PlayerActivity : ComponentActivity() {
     private val freezeRule = app.falak.player.player.FreezeRule()
     /** (Screen tests: their stand-in players never move; nothing is started again there.) */
     private val FREEZE_OFF = android.os.Build.FINGERPRINT == "robolectric"
+
+    /** (8.71) Paused this long without a key or a touch: the page about what's paused comes. */
+    private val PAUSE_PAGE_MS = 5_000L
     private val freezeTick = object : Runnable {
         override fun run() {
             checkPicture()
@@ -5684,16 +6224,14 @@ class PlayerActivity : ComponentActivity() {
             SleepTimer.Mode.END_OF_ITEM -> "Sleep timer · ${SleepTimer.label}"
             SleepTimer.Mode.AT_TIME -> "Sleep timer · stops at ${time(System.currentTimeMillis() + (SleepTimer.remaining(now) ?: 0L))}"
         }
-        android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle(title)
-            .setItems(choices.map { it.first }.toTypedArray()) { d, which ->
-                d.dismiss()
-                choices[which].second()
+        // (8.71) In the panel on the right, like every list of the player.
+        openDrawer(title, choices.map { (label, act) ->
+            PlayerDrawer.Row(label, muted = label == "Off") {
+                act()
                 if (dual == null && !SleepTimer.isOn) setSleepVolume(1f)
                 updateSleepButton()
             }
-            .setNegativeButton("Close", null)
-            .show()
+        })
     }
 
     /** Once a second: the button's time left, the fade over the last minute, and the stop. */

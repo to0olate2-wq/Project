@@ -12,6 +12,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -108,10 +109,14 @@ fun ChannelBrowser(
 ) {
     val tv = isTv()
     val timeFormat = rememberTimeFormat()
+    // (8.71) On its side the list is a glass panel on the right over the whole picture, like the player's
+    // other lists; upright it stays under the picture.
+    val conf = androidx.compose.ui.platform.LocalConfiguration.current
+    val side = if (conf.screenHeightDp > conf.screenWidthDp) -1 else 1
     AnimatedVisibility(
         visible = open,
-        enter = slideInHorizontally(tween(320, easing = FastOutSlowInEasing)) { -it / 3 } + fadeIn(tween(220)),
-        exit = slideOutHorizontally(tween(260, easing = FastOutSlowInEasing)) { -it / 3 } + fadeOut(tween(180)),
+        enter = slideInHorizontally(tween(320, easing = FastOutSlowInEasing)) { side * it / 3 } + fadeIn(tween(220)),
+        exit = slideOutHorizontally(tween(260, easing = FastOutSlowInEasing)) { side * it / 3 } + fadeOut(tween(180)),
     ) {
         // This content is disposed after the exit animation, so plain remember resets on every open.
         val startGroup = remember {
@@ -152,12 +157,23 @@ fun ChannelBrowser(
             val portrait = maxHeight > maxWidth
             val top = if (portrait) maxWidth * 9f / 16f else 0.dp
             val groupsWidth = (if (portrait) BrowserLayout.PORTRAIT_GROUPS_DP else BrowserLayout.groupsWidthDp(tv)).dp
+            val panelShape = RoundedCornerShape(if (tv) 26.dp else 20.dp)
+            val edge = if (tv) 24.dp else 12.dp
             Row(
                 Modifier
-                    .then(if (portrait) Modifier.fillMaxWidth() else Modifier)
-                    .padding(top = top)
-                    .fillMaxHeight()
-                    .background(Ink.copy(alpha = 0.97f))
+                    .then(
+                        if (portrait) {
+                            Modifier.fillMaxWidth().padding(top = top).fillMaxHeight().background(Ink.copy(alpha = 0.97f))
+                        } else {
+                            Modifier
+                                .align(Alignment.CenterEnd)
+                                .padding(top = edge, bottom = edge, end = edge)
+                                .fillMaxHeight()
+                                .clip(panelShape)
+                                .background(Color(0xE6201E1C), panelShape)
+                                .border(1.dp, Paper.copy(alpha = 0.18f), panelShape)
+                        },
+                    )
                     .pointerInput(Unit) { detectTapGestures { } },
             ) {
                 // Groups: only when asked for.
@@ -315,7 +331,7 @@ fun ChannelBrowser(
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     LogoOr(
-                                        url = ch.logo,
+                                        url = ch.shownLogo,
                                         contentDescription = null,
                                         contentScale = ContentScale.Fit,
                                         modifier = Modifier.fillMaxSize().padding(4.dp),

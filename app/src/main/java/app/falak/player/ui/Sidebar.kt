@@ -110,6 +110,9 @@ import coil.compose.AsyncImage
 /** The filter chip that shows only favorites of the open section (not a real group name). */
 const val FAV_FILTER = "\u0000favorites"
 
+/** (8.71) Live TV's group of the channels with catch-up (made in LibraryScreen, not a provider's group). */
+const val REPLAY_GROUP = "\u27F2 Replay"
+
 /** Every film (or series) of the section as a grid: "All" picked on the Films or Series page. */
 const val ALL_FILTER = "\u0000all"
 
@@ -985,7 +988,7 @@ private fun ContinueCard(ch: Channel, backdrop: String?, watched: Watch?, width:
         if (live) {
             // A channel (the Cinema look's Up next): its logo whole on the tile, never cropped like a poster.
             // (In the upper part: the name and "watched last" are along the bottom.)
-            LogoOr(ch.logo, ch.name, ContentScale.Fit, Modifier.align(Alignment.TopCenter).padding(top = 20.dp).fillMaxHeight(0.46f).fillMaxWidth(0.5f)) {}
+            LogoOr(ch.shownLogo, ch.name, ContentScale.Fit, Modifier.align(Alignment.TopCenter).padding(top = 20.dp).fillMaxHeight(0.46f).fillMaxWidth(0.5f)) {}
             Row(Modifier.align(Alignment.TopStart).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 LiveDot(6.dp)
                 Spacer(Modifier.width(5.dp))

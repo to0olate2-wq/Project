@@ -111,8 +111,24 @@ private class Assignment(private val matcher: GuideMatcher) {
     }
 }
 
+/**
+ * (8.71) The open playlist's guide logos by channel key (Compose state, so a logo shows as soon as the guide is
+ * read). Used only where the playlist itself has no logo: see `Channel.shownLogo` (ChannelLogo.kt).
+ */
+object GuideLogos {
+    private val state = androidx.compose.runtime.mutableStateOf<Map<String, String>>(emptyMap())
+    var map: Map<String, String>
+        get() = state.value
+        set(v) { state.value = v }
+}
+
 /** Result of reading one guide source. */
-class ParsedGuide(val programs: Map<String, MutableList<Program>>, val channels: List<GuideChannel>)
+class ParsedGuide(
+    val programs: Map<String, MutableList<Program>>,
+    val channels: List<GuideChannel>,
+    /** (8.71) Playlist key → the logo the guide gives the channel that feeds it. */
+    val logos: Map<String, String> = emptyMap(),
+)
 
 object Epg {
 
@@ -139,6 +155,7 @@ object Epg {
         val future = now + 48 * 3_600_000L
         val out = HashMap<String, MutableList<Program>>()
         val names = LinkedHashMap<String, MutableList<String>>()
+        val icons = HashMap<String, String>()
         var routes: HashMap<String, MutableSet<String>>? = null
         val late = HashMap<String, Set<String>>()
         var taken: HashSet<String>? = null
@@ -161,6 +178,8 @@ object Epg {
             var title = ""
             var desc = ""
             var film = false
+            var isNew = false
+            var episode = ""
             var event = parser.eventType
             while (event != XmlPullParser.END_DOCUMENT) {
                 if ((++events and 4095) == 0 && cancelled()) break
@@ -171,6 +190,14 @@ object Epg {
                         }
                         "display-name" -> channelId?.let { id ->
                             names.getOrPut(id) { ArrayList(2) } += parser.nextText().trim()
+                        }
+                        // (8.71) A channel's logo: used where the playlist gives none.
+                        "icon" -> channelId?.let { id ->
+                            parser.getAttributeValue(null, "src")?.trim()?.takeIf { it.startsWith("http") && id !in icons }?.let { icons[id] = it }
+                        }
+                        "new" -> if (keepDesc && targets.isNotEmpty()) isNew = true
+                        "episode-num" -> if (keepDesc && targets.isNotEmpty() && episode.isEmpty()) {
+                            episode = episodeLabel(parser.getAttributeValue(null, "system"), parser.nextText())
                         }
                         "programme" -> {
                             channelId = null
@@ -203,6 +230,8 @@ object Epg {
                             title = ""
                             desc = ""
                             film = false
+                            isNew = false
+                            episode = ""
                         }
                         "title" -> if (targets.isNotEmpty() && title.isEmpty()) title = shared(parser.nextText().trim())
                         "desc" -> if (keepDesc && targets.isNotEmpty() && desc.isEmpty()) desc = shared(parser.nextText().trim().take(240))
@@ -211,7 +240,12 @@ object Epg {
                     }
                 } else if (event == XmlPullParser.END_TAG && parser.name == "programme") {
                     if (targets.isNotEmpty()) {
-                        val prog = Program(start, stop, title, desc, film)
+                        val tag = when {
+                            isNew && episode.isNotEmpty() -> shared("New · $episode")
+                            isNew -> "New"
+                            else -> episode
+                        }
+                        val prog = Program(start, stop, title, desc, film, tag)
                         for (k in targets) out.getOrPut(k) { ArrayList() }.add(prog)
                     }
                     targets = emptySet()
@@ -229,8 +263,42 @@ object Epg {
                 if (list[i].start < list[i - 1].stop && list[i].start == list[i - 1].start) list.removeAt(i) else i++
             }
         }
-        val listed = names.map { (id, n) -> GuideChannel(id, n.firstOrNull { it.isNotBlank() } ?: id, source) }
-        return ParsedGuide(out, listed)
+        val listed = names.map { (id, n) -> GuideChannel(id, n.firstOrNull { it.isNotBlank() } ?: id, source, icons[id].orEmpty()) }
+        // Which playlist keys each logo goes to (the guide channel that feeds them).
+        val logos = HashMap<String, String>()
+        routes?.forEach { (id, keys) -> icons[id]?.let { url -> for (k in keys) logos.putIfAbsent(k, url) } }
+        return ParsedGuide(out, listed, logos)
+    }
+
+    /**
+     * (8.71) "S2 E5" from an <episode-num>: "xmltv_ns" counts from 0 ("1.4.0/1" = season 2, episode 5), "onscreen"
+     * is written as shown ("S02E05", "2x05", "Ep. 5"). Anything else, or nothing usable: "".
+     */
+    private val SXXEXX = Regex("(?i)s\\s*(\\d{1,3})\\s*[ .:-]?\\s*e\\s*(\\d{1,4})")
+    private val NXN = Regex("^(\\d{1,2})x(\\d{1,3})$")
+    private val EP_ONLY = Regex("(?i)^(?:ep\\.?|episode)\\s*(\\d{1,4})$")
+
+    fun episodeLabel(system: String?, raw: String): String {
+        val t = raw.trim()
+        if (t.isEmpty() || t.length > 40) return ""
+        if (system == "xmltv_ns") {
+            val parts = t.split('.')
+            fun num(i: Int) = parts.getOrNull(i)?.substringBefore('/')?.trim()?.toIntOrNull()
+            val season = num(0)?.plus(1)
+            val ep = num(1)?.plus(1)
+            return when {
+                season != null && ep != null -> "S$season E$ep"
+                ep != null -> "E$ep"
+                else -> ""
+            }
+        }
+        if (system != null && system != "onscreen" && system != "SxxExx") return ""
+        SXXEXX.find(t)?.let { m ->
+            return "S${m.groupValues[1].toInt()} E${m.groupValues[2].toInt()}"
+        }
+        NXN.find(t)?.let { m -> return "S${m.groupValues[1].toInt()} E${m.groupValues[2].toInt()}" }
+        EP_ONLY.find(t)?.let { m -> return "E${m.groupValues[1].toInt()}" }
+        return ""
     }
 
     /** Index of the last programme starting at or before [now] (lists are sorted by start), or -1. */

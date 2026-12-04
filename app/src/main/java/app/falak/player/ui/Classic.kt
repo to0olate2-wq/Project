@@ -410,7 +410,7 @@ private fun ClassicHead(
                 )
             } else if (ch != null) {
                 Box(Modifier.fillMaxSize().background(Ink3), contentAlignment = Alignment.Center) {
-                    LogoOr(url = ch.logo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth(0.36f).fillMaxHeight(0.42f)) {
+                    LogoOr(url = ch.shownLogo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth(0.36f).fillMaxHeight(0.42f)) {
                         Initials(ch.name, 30.sp)
                     }
                 }
@@ -435,7 +435,7 @@ private fun ClassicHead(
             val next = Epg.next(programs, now)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(width = 40.dp, height = 30.dp).clip(RoundedCornerShape(7.dp)).background(Ink3), contentAlignment = Alignment.Center) {
-                    LogoOr(url = ch.logo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(3.dp)) {
+                    LogoOr(url = ch.shownLogo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(3.dp)) {
                         Initials(ch.name, 10.sp)
                     }
                 }
@@ -453,7 +453,7 @@ private fun ClassicHead(
             }
             Spacer(Modifier.height(10.dp))
             Text(
-                current?.title ?: ch.name,
+                current?.shownTitle ?: ch.name,
                 fontFamily = Serif,
                 fontWeight = FontWeight.Bold,
                 fontSize = 28.sp,
@@ -577,7 +577,7 @@ private fun ClassicGuideRow(
         ) {
             Text("$number", style = Tabular.copy(fontSize = 13.sp), color = Faint, maxLines = 1, modifier = Modifier.width(38.dp))
             Box(Modifier.size(width = 40.dp, height = 30.dp).clip(RoundedCornerShape(7.dp)).background(Ink3), contentAlignment = Alignment.Center) {
-                LogoOr(url = ch.logo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(3.dp)) {
+                LogoOr(url = ch.shownLogo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(3.dp)) {
                     Initials(ch.name, 10.sp)
                 }
             }

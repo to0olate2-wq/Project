@@ -113,7 +113,12 @@ data class Program(
     val desc: String,
     /** The guide says it's a film (its XMLTV <category>, 8.44): "Films on now". */
     val film: Boolean = false,
-)
+    /** (8.71) "New", "S2 E5" or both ("New · S2 E5"), from <new/> and <episode-num>; around now only. */
+    val tag: String = "",
+) {
+    /** (8.71) The name with its tag, where a programme is shown large ("Doctors · New · S2 E5"). */
+    val shownTitle: String get() = if (tag.isEmpty()) title else "$title · $tag"
+}
 
 class GuideCache(
     val savedAt: Long,
@@ -128,6 +133,8 @@ class GuideCache(
      * group again needs a fresh download only if one of its channels isn't in here.
      */
     val scope: Set<String> = emptySet(),
+    /** (8.71) Playlist key → the guide's logo for that channel (shown where the playlist has none). */
+    val logos: Map<String, String> = emptyMap(),
 )
 
 /**
@@ -157,7 +164,7 @@ data class GuideSourceStat(
 )
 
 /** A channel listed in a guide source: its XMLTV id, display name and the source's host. */
-class GuideChannel(val id: String, val name: String, val source: String)
+class GuideChannel(val id: String, val name: String, val source: String, val icon: String = "")
 
 /** A user-made list of channels, films or series ("Sports", "Kids", …). */
 @Serializable

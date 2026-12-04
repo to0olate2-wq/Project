@@ -544,7 +544,7 @@ private fun ChannelTile(
             .padding(10.dp),
     ) {
         Box(Modifier.size(60.dp, 36.dp).clip(RoundedCornerShape(6.dp)).background(Ink3), contentAlignment = Alignment.Center) {
-            LogoOr(ch.logo, null, ContentScale.Fit, Modifier.size(60.dp, 36.dp).padding(4.dp)) { Initials(ch.name, 13.sp) }
+            LogoOr(ch.shownLogo, null, ContentScale.Fit, Modifier.size(60.dp, 36.dp).padding(4.dp)) { Initials(ch.name, 13.sp) }
         }
         Spacer(Modifier.height(8.dp))
         Text(ch.name, fontFamily = Sans, fontWeight = FontWeight.Medium, fontSize = 13.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis)

@@ -225,6 +225,14 @@ object AppChanges {
                 "put; picking Live TV, Films or Series closes the search. Hold a card in Continue watching to take it out.",
             keys = listOf("Search"),
         ),
+        Change(
+            "8.71",
+            "A new player, and Replay",
+            "The player's buttons sit in two glass groups with the time on one line; subtitles, sound, speed, picture " +
+                "size and the channel list open in a panel on the right. Paused, the player shows what you're watching. " +
+                "Live TV has a Replay group with every channel you can watch again.",
+            keys = listOf("Live TV"),
+        ),
     )
 
     /** Versions before 8.27 didn't note which one was opened last: taken as this one. */

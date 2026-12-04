@@ -6,6 +6,8 @@ import android.net.Uri
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.async
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -169,6 +171,37 @@ class Repository(private val context: Context) {
 
     /** The guide in memory is this playlist's. */
     fun hasGuideFor(playlistId: String): Boolean = guideMemo?.playlistId == playlistId
+
+    /** (8.71) Channels asked about with [shortGuide] (guide key → when), so each is asked once every 30 minutes. */
+    private val shortAsked = java.util.concurrent.ConcurrentHashMap<String, Long>()
+
+    /**
+     * (8.71) A live channel with nothing in the guide right now: its Xtream provider is asked for what's on now and
+     * next (only this channel), and the answer joins the guide shown everywhere. Nothing for other playlists.
+     */
+    suspend fun shortGuide(ch: Channel, userAgent: String) {
+        if (ch.kind != Kind.LIVE) return
+        val now = System.currentTimeMillis()
+        val key = ch.epgKey
+        if (_epg.value[key]?.any { now >= it.start && now < it.stop } == true) return
+        val last = shortAsked[key]
+        if (last != null && now - last < 30 * 60_000L) return
+        val url = ShortEpg.urlFor(ch.url) ?: return
+        shortAsked[key] = now
+        val list = withContext(Dispatchers.IO) {
+            runCatching {
+                val req = Request.Builder().url(url).header("User-Agent", userAgent.ifBlank { DEFAULT_UA }).build()
+                // (Its times are plain Unix times: a guide's time correction doesn't apply.)
+                http.newCall(req).execute().use { res -> if (res.isSuccessful) ShortEpg.parse(res.body?.string().orEmpty()) else emptyList() }
+            }.getOrDefault(emptyList())
+        }
+        if (list.isEmpty() || list.none { it.stop > now }) return
+        _epg.value = HashMap(_epg.value).apply { put(key, list) }
+    }
+
+    /** (8.71) How old this playlist's guide in memory is, or null when there is none. */
+    fun guideAgeMs(playlistId: String): Long? =
+        guideMemo?.takeIf { it.playlistId == playlistId }?.let { System.currentTimeMillis() - it.savedAt }
 
     /**
      * Returns (and clears) the crash saved by FalakApp on the previous run, or else a report of a
@@ -1102,6 +1135,7 @@ class Repository(private val context: Context) {
                     hadGuide = cached.programs.isNotEmpty()
                     setRawGuide(cached.programs)
                     guideChannels = cached.channels
+                    GuideLogos.map = cached.logos
                     publishGuide(p.epgShiftMinutes)
                     _guideStats.value = readGuideStats(p.id)
                     // A group shown again since the last download has channels the saved guide
@@ -1117,6 +1151,7 @@ class Repository(private val context: Context) {
             if (sources.isEmpty() && !p.isPortal) return@withContext "No TV guide for this playlist yet"
             if (matcher.keys.isEmpty()) return@withContext ""
             val merged = HashMap<String, List<Program>>()
+            val logos = HashMap<String, String>()
             val listed = ArrayList<GuideChannel>()
             val failed = ArrayList<String>()
             val stats = ArrayList<GuideSourceStat>()
@@ -1141,18 +1176,38 @@ class Repository(private val context: Context) {
             // The first guide with data is the yardstick the later ones are checked against.
             var reference = ""
             val job = coroutineContext[kotlinx.coroutines.Job]
-            for (url in sources) {
+            // (8.71) Two guides are downloaded and read at once (two, for a 32-bit box's memory); they are still
+            // merged one after the other in their order, so the first guide keeps its place as before.
+            val gate = kotlinx.coroutines.sync.Semaphore(GUIDES_AT_ONCE)
+            kotlinx.coroutines.coroutineScope {
+            val fetches = sources.map { url ->
+                async(Dispatchers.IO) {
+                    gate.withPermit {
+                        try {
+                            coroutineContext.ensureActive()
+                            val req = Request.Builder().url(url).header("User-Agent", p.userAgent.ifBlank { DEFAULT_UA }).build()
+                            http.newCall(req).execute().use { res ->
+                                val body = res.body
+                                if (!res.isSuccessful || body == null) throw IOException("HTTP ${res.code}")
+                                val applied = p.epgSourceShift[url] ?: 0
+                                Result.success(Epg.parse(body.byteStream(), matcher, now, source = sourceLabel(url), shiftMs = applied * 60_000L) { job?.isActive == false })
+                            }
+                        } catch (e: kotlinx.coroutines.CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            Result.failure(e)
+                        }
+                    }
+                }
+            }
+            for ((url, fetch) in sources.zip(fetches)) {
                 val isProvider = url in providerUrls
                 val label = if (isProvider) "Your provider's guide" else sourceLabel(url)
-                val host = url.substringAfter("://").substringBefore('/')
                 coroutineContext.ensureActive()
                 try {
-                    val req = Request.Builder().url(url).header("User-Agent", p.userAgent.ifBlank { DEFAULT_UA }).build()
-                    http.newCall(req).execute().use { res ->
-                        val body = res.body
-                        if (!res.isSuccessful || body == null) throw IOException("HTTP ${res.code}")
+                    run {
                         val applied = p.epgSourceShift[url] ?: 0
-                        val part = Epg.parse(body.byteStream(), matcher, now, source = sourceLabel(url), shiftMs = applied * 60_000L) { job?.isActive == false }
+                        val part = fetch.await().getOrThrow()
                         coroutineContext.ensureActive() // a newer load replaced this one
                         var matched = 0
                         var added = 0
@@ -1170,6 +1225,7 @@ class Repository(private val context: Context) {
                             }
                         }
                         listed += part.channels
+                        for ((k, v) in part.logos) logos.putIfAbsent(k, v)
                         stats += GuideSourceStat(
                             url, label, isProvider, matched, added, ok = true,
                             compared = tally.compared, agree = tally.agree,
@@ -1191,14 +1247,16 @@ class Repository(private val context: Context) {
                     publishGuide(p.epgShiftMinutes)
                 }
             }
+            }
             if (hadGuide && merged.isNotEmpty()) {
                 setRawGuide(merged)
                 publishGuide(p.epgShiftMinutes)
             }
             guideChannels = listed
+            GuideLogos.map = logos
             _guideStats.value = stats
             writeGuideStats(p.id, stats)
-            val result = GuideCache(now, merged, matched = merged.size, total = matcher.keys.size, channels = listed, scope = matcher.keys)
+            val result = GuideCache(now, merged, matched = merged.size, total = matcher.keys.size, channels = listed, scope = matcher.keys, logos = logos)
             guideMemo = GuideMemo(p.id, now, matcher.keys, result.matched, result.total)
             try {
                 Store.writeGuide(file, result)
@@ -1412,6 +1470,7 @@ class Repository(private val context: Context) {
     }
 
     fun clearEpg() {
+        GuideLogos.map = emptyMap()
         guideMemo = null
         setRawGuide(emptyMap())
         guideChannels = emptyList()
@@ -1420,6 +1479,9 @@ class Repository(private val context: Context) {
     }
 
     companion object {
+        /** (8.71) How many TV guides are downloaded and read at once. */
+        const val GUIDES_AT_ONCE = 2
+
         /** "epgshare01.online/…/epg_ripper_UK1.xml.gz" → "UK1 · epgshare01.online" */
         fun sourceLabel(url: String): String {
             GUIDE_SOURCES.firstOrNull { it.url == url }?.let { return it.name }

@@ -411,7 +411,7 @@ private fun GuideRow(
         ) {
             Box(Modifier.size(36.dp, 28.dp), contentAlignment = Alignment.Center) {
                 LogoOr(
-                    url = ch.logo,
+                    url = ch.shownLogo,
                     contentDescription = null,
                     contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxSize(),

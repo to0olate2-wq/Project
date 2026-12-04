@@ -214,20 +214,23 @@ abstract class ScreenshotBase {
     protected fun playerSteps(
         tv: Boolean,
         settings: ((Settings) -> Settings)? = null,
+        /** (8.71) false: a film instead of a live channel. */
+        live: Boolean = true,
         block: (PlayerActivity, (String) -> Unit) -> Unit,
     ) = watched {
         seed(if (tv) "tv" else "phone")
         if (settings != null) app.repo.updateSettings(settings)
         val channels = sampleChannels()
-        val queue = channels.filter { it.kind == Kind.LIVE }
+        val queue = channels.filter { it.kind == (if (live) Kind.LIVE else Kind.MOVIE) }
         val repo = app.repo
         repo.playQueue = queue
         repo.currentPlaylist = repo.state.value.playlists.first()
         repo.currentIndex = LibraryIndex.build(channels)
+        repo.showGuideForTest(sampleGuide(channels.filter { it.kind == Kind.LIVE }))
         val intent = Intent(app, PlayerActivity::class.java).putExtra(PlayerActivity.EXTRA_INDEX, 2)
         val activity = Robolectric.buildActivity(PlayerActivity::class.java, intent).setup().get()
         idle(500)
-        activity.previewControls(StandIn(true, queue[2].name))
+        activity.previewControls(StandIn(live, queue[2].name))
         idle(300)
         block(activity) { name -> capture(activity, name) }
     }
@@ -562,7 +565,7 @@ abstract class ScreenshotBase {
         return out
     }
 
-    private fun sampleGuide(live: List<Channel>): Map<String, List<Program>> {
+    protected fun sampleGuide(live: List<Channel>): Map<String, List<Program>> {
         val shows = listOf(
             "Morning Edition", "World Today", "The Big Match", "Highlights", "Nature Hour", "Ocean Life",
             "Studio Session", "Evening Report", "Cartoon Club", "Inside Story", "Late Review", "Weekend Live",

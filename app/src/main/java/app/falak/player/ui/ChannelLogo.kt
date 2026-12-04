@@ -19,6 +19,13 @@ import coil.compose.AsyncImage
  * broken logo links): the channel's initials in small boxes, its name on big cards. Before, those
  * were empty grey boxes.
  */
+/**
+ * (8.71) The logo to draw for a channel: its own, else the one its TV guide gives (live channels only; the owner's
+ * playlist has channels without logos that the guide names with a picture).
+ */
+val app.falak.player.data.Channel.shownLogo: String
+    get() = logo.ifBlank { if (kind == app.falak.player.data.Kind.LIVE) app.falak.player.data.GuideLogos.map[epgKey].orEmpty() else "" }
+
 @Composable
 fun LogoOr(
     url: String,

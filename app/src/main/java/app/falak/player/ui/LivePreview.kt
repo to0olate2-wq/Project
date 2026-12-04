@@ -121,7 +121,7 @@ fun LivePreviewPane(
             } else {
                 Box(Modifier.fillMaxSize().background(Ink3), contentAlignment = Alignment.Center) {
                     LogoOr(
-                        url = ch.logo,
+                        url = ch.shownLogo,
                         contentDescription = null,
                         contentScale = ContentScale.Fit,
                         modifier = Modifier.fillMaxWidth(0.42f).fillMaxHeight(0.5f),
@@ -160,7 +160,7 @@ fun LivePreviewPane(
         )
         Spacer(Modifier.height(2.dp))
         Text(
-            current?.title ?: ch.name,
+            current?.shownTitle ?: ch.name,
             fontFamily = Serif,
             fontWeight = FontWeight.SemiBold,
             fontSize = 21.sp,
@@ -254,7 +254,7 @@ fun LivePeekHead(
             } else if (ch != null) {
                 Box(Modifier.fillMaxSize().background(Ink3), contentAlignment = Alignment.Center) {
                     LogoOr(
-                        url = ch.logo,
+                        url = ch.shownLogo,
                         contentDescription = null,
                         contentScale = ContentScale.Fit,
                         modifier = Modifier.fillMaxWidth(0.4f).fillMaxHeight(0.46f),
@@ -276,7 +276,7 @@ fun LivePeekHead(
                         current?.let { Text(minutesLeft(it, now), fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = Signal, maxLines = 1) }
                     }
                     Text(
-                        current?.title ?: ch.name,
+                        current?.shownTitle ?: ch.name,
                         fontFamily = Serif,
                         fontWeight = FontWeight.Bold,
                         fontSize = 20.sp,
@@ -324,7 +324,7 @@ fun LivePeekHead(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    current?.title ?: ch.name,
+                    current?.shownTitle ?: ch.name,
                     fontFamily = Sans,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 24.sp,

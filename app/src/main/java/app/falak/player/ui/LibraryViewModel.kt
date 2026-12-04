@@ -82,6 +82,9 @@ enum class Section(val label: String, val kind: Kind?) {
 
 /** The automatic playlist refresh starts this long after the app opens or comes back. */
 private const val REFRESH_DELAY_MS = 3 * 60_000L
+
+/** (8.71) The guide is downloaded again in the background at this age (it counts as old at 8 h). */
+private const val GUIDE_QUIET_REFRESH_MS = 7 * 3_600_000L
 /** Followed series are checked for new episodes at most this often. */
 private const val FOLLOW_CHECK_MS = 6 * 3_600_000L
 
@@ -1314,6 +1317,28 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
      * (Re)loads the guide. [delayMs] lets several quick changes (adding sources one by one)
      * end up as a single download instead of one per tap.
      */
+    private var guideKeeper: Job? = null
+
+    /**
+     * (8.71) While the lists are on screen the guide is downloaded again, quietly, once it is 7 hours old (it was
+     * downloaded only when the app opened after 8 hours, so it could be waited for). The old guide stays shown
+     * until the new one is read. Not while a film or channel plays full screen (MainActivity is stopped then).
+     */
+    fun keepGuideFresh(on: Boolean) {
+        guideKeeper?.cancel()
+        guideKeeper = null
+        if (!on || android.os.Build.FINGERPRINT == "robolectric") return
+        guideKeeper = viewModelScope.launch {
+            delay(20_000)
+            while (true) {
+                val p = playlist
+                val age = p?.let { repo.guideAgeMs(it.id) }
+                if (p != null && age != null && age > GUIDE_QUIET_REFRESH_MS && guideJob?.isActive != true) loadGuide(force = true)
+                delay(15 * 60_000L)
+            }
+        }
+    }
+
     fun loadGuide(force: Boolean, delayMs: Long = 0) {
         val p0 = playlist ?: return
         if (channels.isEmpty()) return
@@ -1938,6 +1963,17 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         Kind.entries.flatMap { k -> index.groupsOf(k).keys.filter { looksForKids(it) } }
 
     /** Live channels outside hidden groups: the only ones the guide is matched and kept for. */
+    /**
+     * (8.71) The channels shown in Live TV that have nothing in the TV guide, by group (the groups with most first;
+     * divider lines left out). Slow for big playlists: call it off the main thread.
+     */
+    fun channelsWithoutGuide(): Pair<Int, List<Pair<String, List<Channel>>>> {
+        val epg = repo.epg.value
+        val shown = guideTargets().filter { !app.falak.player.data.isDividerName(it.name) }
+        val missing = shown.filter { epg[it.epgKey].isNullOrEmpty() }
+        return shown.size to missing.groupBy { it.group }.toList().sortedByDescending { it.second.size }
+    }
+
     private fun guideTargets(): List<Channel> {
         val hidden = hiddenNow()
         return if (hidden.isEmpty()) index.live else index.live.filter { it.group !in hidden }

@@ -301,7 +301,7 @@ private fun LiveOnNow(
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(38.dp).clip(RoundedCornerShape(10.dp)).background(Ink3), contentAlignment = Alignment.Center) {
-                    LogoOr(url = ch.logo, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(4.dp)) {
+                    LogoOr(url = ch.shownLogo, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(4.dp)) {
                         Initials(ch.name, 12.sp)
                     }
                 }
