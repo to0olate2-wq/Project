@@ -849,6 +849,13 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   name in Lora (no logo art), S·E, year · length · rating, story, cast chips. Subtitle choices name their source:
   "In the file", "Found online · OpenSubtitles", "From your add-ons". Phone side-on: home, clock pill, cast and lock
   under it, −10 / pause / +10 in the middle, the same two groups under the bar.
+  **He said "تمام" to three more (pictures 8–10, /home/claude/sketch/pl/q.html):** (1) every player list opens in the
+  same right-hand glass drawer: channels (group name · count ›, number, logo, name, now · next, accent progress
+  line, the one playing lit), speed, sleep, picture size, like subtitles and audio; (2) when the controls come up
+  on a TV the remote is on the time bar (films: ◀ ▶ = 10 s, held = faster, ▼ = the buttons; live keeps ▲ ▼ for
+  channels); (3) a live channel paused = the programme's page: logo, "PAUSED · number · name", time and left,
+  the programme's name in Lora, its story, Next, then Resume / From the start (catch-up only) / Back to live.
+  Not wanted (told him why): the title's logo art, picture previews while seeking.
   **On hold (he said "not now"):** a third look; Classic with the menu on top (he said yes to it, then "not now":
   ask before doing it).
   **Waiting for the owner's OK (pictures sent in the 8.70 chat, script in that chat):** a third look = Classic's way
