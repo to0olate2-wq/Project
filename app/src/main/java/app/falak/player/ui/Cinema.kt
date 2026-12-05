@@ -109,11 +109,11 @@ internal fun Modifier.firstFocusOnSection(target: androidx.compose.ui.focus.Focu
     androidx.compose.runtime.LaunchedEffect(hasFocus, start.sectionsFocused, target) {
         if (!hasFocus || start.sectionsFocused || menuKeyPressed || target == null) return@LaunchedEffect
         if (underTests && !menuFirstFocusInTests) return@LaunchedEffect
-        // (Tried a few times: at start the section may not be ready to take the remote yet.)
+        // (Tried again over the next frames: at start the section may not be ready to take the remote yet.)
         repeat(10) {
-            kotlinx.coroutines.delay(100)
             if (!hasFocus || start.sectionsFocused || menuKeyPressed) return@LaunchedEffect
             runCatching { target.requestFocus() }
+            androidx.compose.runtime.withFrameNanos { }
         }
     }
     return this
