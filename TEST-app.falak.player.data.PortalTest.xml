@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.data.PortalTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-05T15:55:49" hostname="runnervmdxvd2" time="4.931">
+  <properties/>
+  <testcase name="playsAPortalThroughTheLinkServer" classname="app.falak.player.data.PortalTest" time="4.62"/>
+  <testcase name="readsPlayCommandsAndDates" classname="app.falak.player.data.PortalTest" time="0.063"/>
+  <testcase name="saysPlainlyWhenTheMacIsRefused" classname="app.falak.player.data.PortalTest" time="0.092"/>
+  <testcase name="readsMacAddresses" classname="app.falak.player.data.PortalTest" time="0.059"/>
+  <testcase name="readsArchiveDepths" classname="app.falak.player.data.PortalTest" time="0.058"/>
+  <testcase name="findsWhereTheApiIs" classname="app.falak.player.data.PortalTest" time="0.039"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

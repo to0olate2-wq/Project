@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.data.PeopleTimingLiveTest" tests="2" skipped="2" failures="0" errors="0" timestamp="2026-12-05T15:55:43" hostname="runnervmdxvd2" time="4.448">
+  <properties/>
+  <testcase name="eachStep" classname="app.falak.player.data.PeopleTimingLiveTest" time="4.37">
+    <skipped/>
+  </testcase>
+  <testcase name="theAppsWay" classname="app.falak.player.data.PeopleTimingLiveTest" time="0.078">
+    <skipped/>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
