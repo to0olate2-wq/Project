@@ -96,6 +96,8 @@ import app.falak.player.repo
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.ui.focus.focusRestorer
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import kotlinx.coroutines.delay
@@ -1740,7 +1742,7 @@ private fun Modifier.androidxGraphics(dx: Float, dy: Float, lifted: Boolean): Mo
 private fun Modifier.pointerInputDrag(key: Any, onStart: () -> Unit, onDrag: (Float, Float) -> Unit, onEnd: () -> Unit): Modifier =
     this.then(
         Modifier.pointerInput(key) {
-            androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress(
+            detectDragGesturesAfterLongPress(
                 onDragStart = { onStart() },
                 onDrag = { change, amount ->
                     change.consume()
