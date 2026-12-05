@@ -878,6 +878,13 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   its glow was cut to two layers. Online lookups (IMDb rating, the short guide) never ran on the main thread. The
   Classic steps of smooth.sh, run first on a fresh download, didn't reach Live TV (the remote started on Search).
   **On hold:** a third look as Classic + Cinema's glass top menu (superseded by Aura, 8.73).
+- **8.74 (the owner OK'd the 8.73 audit's fix plan, "Docs: The Player 8.73 — تقرير فحص ما قبل الإصدار"):**
+  (1) **The internet gone while playing** (`player/InternetWait.kt`, `InternetWaitTest`): an error of reading or
+  reaching the stream (Media3 2xxx, time-out; VLC reports 2000) while `internetGone()` (no network, or the network
+  lost VALIDATED after having it here: places that block Android's own check never have it, so they keep the old
+  path), or a freeze (`checkFrozen`) then → `waitForInternet`: place kept, player stopped, "No internet
+  connection…", no VLC (`needsVlc`), no dead-channel mark, no `noShift`; `internetTick` (in `freezeTick`, so not
+  under Robolectric) plays it again once the connection is back two ticks (4 s) in a row. Not tried on a device.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

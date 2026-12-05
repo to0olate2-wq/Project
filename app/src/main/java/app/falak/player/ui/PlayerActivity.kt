@@ -1099,6 +1099,7 @@ class PlayerActivity : ComponentActivity() {
         if (dual != null) endDual(keep = 0, replay = false)
         handler.removeCallbacks(rateTick)
         handler.removeCallbacks(freezeTick)
+        internetWait.cancel()
         if (repo.kidsActive) app.falak.player.data.KidsClock.flush(this)
         // The service report's figures so far, to the file (off the main thread).
         flushWatched()
@@ -1423,6 +1424,7 @@ class PlayerActivity : ComponentActivity() {
 
     private fun playCurrent(showInfo: Boolean, overrideUrl: String? = null) {
         val ch = queue.getOrNull(index) ?: return
+        internetWait.cancel()
         // Subtitle timing is the title's own (8.72): another one starts in step unless it was moved before.
         applySubtitleTiming(app.falak.player.player.SubtitleTiming.keptFor(ch.id))
         frameShown = false
@@ -1641,6 +1643,12 @@ class PlayerActivity : ComponentActivity() {
                 return
             }
             val ch = queue.getOrNull(index) ?: return
+            // (8.74) The internet went away: wait for it and go on by itself (no VLC, not a channel that
+            // doesn't work, the buffer kept).
+            if (internetWait.explains(error.errorCode)) {
+                waitForInternet(ch)
+                return
+            }
             // Through the buffer it didn't work: the channel plays directly, as before.
             if (shift != null) {
                 FreezeWatch.note("buffer didn't play: " + (shift?.capture?.problem ?: error.errorCodeName))
@@ -1696,6 +1704,7 @@ class PlayerActivity : ComponentActivity() {
         override fun onPlaybackStateChanged(playbackState: Int) {
             if (playbackState == Player.STATE_READY) {
                 retried = false
+                internetGone() // notes that this network had Android's "works" mark (see internetGone)
                 hideLoading()
                 queue.getOrNull(index)?.takeIf { it.kind == Kind.LIVE && !it.id.startsWith("cu:") }?.let { repo.noteLivePlayed(it) }
                 hideMessage()
@@ -5674,6 +5683,62 @@ class PlayerActivity : ComponentActivity() {
     // ---- a stream that freezes is started again (8.31, see FreezeRule) ----
 
     private val freezeRule = app.falak.player.player.FreezeRule()
+
+    /** (8.74) Waiting for the internet to come back (see [waitForInternet]). */
+    private val internetWait = app.falak.player.player.InternetWait { internetGone() }
+
+    /** The network had Android's "works" mark at some point while the player was open. */
+    private var sawValidated = false
+
+    /**
+     * (8.74) The internet is gone: no network at all, or the network lost the "works" mark (VALIDATED) Android
+     * gives it after it had it here. Some places block Android's own check, so a network that never had the mark
+     * is taken as working (as before: the old error path).
+     */
+    private fun internetGone(): Boolean = try {
+        val cm = getSystemService(android.net.ConnectivityManager::class.java)
+        val net = cm?.activeNetwork
+        when {
+            cm == null -> false
+            net == null -> true
+            else -> {
+                val ok = cm.getNetworkCapabilities(net)
+                    ?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
+                if (ok) sawValidated = true
+                sawValidated && !ok
+            }
+        }
+    } catch (e: Exception) {
+        false
+    }
+
+    /**
+     * (8.74) The internet went away while [ch] played: keep its place, stop, say so, and play it again by itself
+     * once the connection is back ([internetTick], every 2 s). Before: one more try, then VLC (kept for that
+     * title until the app closed), then "Can't play", and nothing when the connection came back.
+     */
+    private fun waitForInternet(ch: Channel) {
+        val p = player
+        if (p != null && (ch.kind != Kind.LIVE || ch.id.startsWith("cu:"))) {
+            val at = p.currentPosition
+            if (at > 0) resumePositionMs = at
+        }
+        saveProgress()
+        runCatching { p?.stop() }
+        if (internetWait.waitingFor != ch.id) FreezeWatch.note("no internet: waiting")
+        internetWait.start(ch.id)
+        hideLoading()
+        showMessage("No internet connection\nIt goes on by itself when the connection is back")
+    }
+
+    private fun internetTick() {
+        val id = internetWait.tick() ?: return
+        val ch = queue.getOrNull(index) ?: return
+        if (ch.id != id) return
+        FreezeWatch.note("internet back: playing again")
+        retried = false
+        playCurrent(showInfo = false)
+    }
     /** (Screen tests: their stand-in players never move; nothing is started again there.) */
     private val FREEZE_OFF = android.os.Build.FINGERPRINT == "robolectric"
 
@@ -5684,6 +5749,7 @@ class PlayerActivity : ComponentActivity() {
             checkPicture()
             checkFrozen()
             keepProgress()
+            internetTick()
             handler.postDelayed(this, 2_000)
         }
     }
@@ -5807,6 +5873,11 @@ class PlayerActivity : ComponentActivity() {
             started = wasReady,
             live = live,
         )
+        // (8.74) Stuck because the internet went away: wait for it instead of restarting or giving up.
+        if (action != app.falak.player.player.FreezeRule.Action.NONE && internetWait.goneNow()) {
+            waitForInternet(ch)
+            return
+        }
         when (action) {
             app.falak.player.player.FreezeRule.Action.RESTART -> {
                 FreezeWatch.note("stuck: started again")
