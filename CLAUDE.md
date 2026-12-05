@@ -890,8 +890,10 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   `supportsRtl="false"` (the app is in English; Left/Right key jobs match the screen only that way; Arabic names
   still read right to left in their own text). `LeftToRightTest` (an Arabic device). (3) **TV menu, first focus:**
   at start Android put the remote on the icon nearest the screen's middle (Search). `Modifier.firstFocusOnSection`
-  (Cinema.kt; TopMenu's capsule, which also got `focusRestorer(open section)`, and AuraTopMenu): the menu's first
-  focus in a run goes to the open section; off under Robolectric except `MenuFirstFocusTest`. (4) **Short guide:**
+  (Cinema.kt; TopMenu's capsule, which also got `focusRestorer(open section)`, and AuraTopMenu; `menuSections` on
+  the sections row): until a key is pressed in the menu (`menuKeyPressed`, its `onPreviewKeyEvent`), the remote
+  landing on a tool there goes to the open section (a one-shot on the first focus did NOT work on the TV emulator);
+  off under Robolectric except `MenuFirstFocusTest`. (4) **Short guide:**
   `repo.shortGuides` + `GuideWithShort` (ShortEpg.kt): the guide shown = the full guide with the short answers on
   top, no copy (was a HashMap copy of the whole guide per answer on the main thread, and a race with
   `publishGuide`); `publishGuide` keeps answers until the full guide has "now" for that channel (`dropCovered`);
