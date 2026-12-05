@@ -617,7 +617,9 @@ fun RecordChannelDialog(vm: LibraryViewModel, ch: Channel, epg: Map<String, List
     val now = System.currentTimeMillis()
     val prog = remember(ch.id) { epg[ch.epgKey]?.firstOrNull { now >= it.start && now < it.stop } }
     val next = remember(ch.id) { epg[ch.epgKey]?.firstOrNull { it.start > now } }
-    val late = vm.state.value.settings.recordLate.coerceIn(0, 60) * 60_000L
+    // (8.74, lint) Followed, not read once: the window shows the setting as it is now.
+    val recordLate = vm.state.collectAsState().value.settings.recordLate
+    val late = recordLate.coerceIn(0, 60) * 60_000L
     fun done(r: Recording?) {
         android.widget.Toast.makeText(
             context,
@@ -667,7 +669,7 @@ fun GuideRecordActions(vm: LibraryViewModel, ch: Channel, prog: Program, now: Lo
     val planned = all.firstOrNull { it.channelId == ch.id && it.progStart == prog.start && !it.replay && (it.state == RecState.SCHEDULED || it.state == RecState.RECORDING) }
     val saving = all.firstOrNull { it.channelId == ch.id && it.progStart == prog.start && it.replay }
     val rule = rules.firstOrNull { it.channelId == ch.id && app.falak.player.record.RecordRules.matches(it, prog) }
-    val epg = vm.epg.value
+    val epg = vm.epg.collectAsState().value
     fun say(text: String) = android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_SHORT).show()
     Column(Modifier.padding(top = 10.dp)) {
         ChipFlow {

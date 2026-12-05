@@ -885,6 +885,18 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   path), or a freeze (`checkFrozen`) then → `waitForInternet`: place kept, player stopped, "No internet
   connection…", no VLC (`needsVlc`), no dead-channel mark, no `noShift`; `internetTick` (in `freezeTick`, so not
   under Robolectric) plays it again once the connection is back two ticks (4 s) in a row. Not tried on a device.
+  (2) **Always left to right:** `FalakTheme` provides `LocalLayoutDirection` Ltr and the manifest has
+  `supportsRtl="false"` (the app is in English; Left/Right key jobs match the screen only that way; Arabic names
+  still read right to left in their own text). `LeftToRightTest` (an Arabic device). (3) **TV menu, first focus:**
+  at start Android put the remote on the icon nearest the screen's middle (Search). `Modifier.firstFocusOnSection`
+  (Cinema.kt; TopMenu's capsule, which also got `focusRestorer(open section)`, and AuraTopMenu): the menu's first
+  focus in a run goes to the open section; off under Robolectric except `MenuFirstFocusTest`. (4) **Short guide:**
+  `repo.shortGuides` + `GuideWithShort` (ShortEpg.kt): the guide shown = the full guide with the short answers on
+  top, no copy (was a HashMap copy of the whole guide per answer on the main thread, and a race with
+  `publishGuide`); `publishGuide` keeps answers until the full guide has "now" for that channel (`dropCovered`);
+  `clearEpg` empties them. `GuideWithShortTest`. (5) **PIN tries:** `data/PinGuard.kt` (`PinGuard.app`, in memory):
+  5 wrong in a row → each try waits 30 s; every `PinDialog` uses it. `PinGuardTest`. (6) `Epg.parseTime` reads
+  "+04:00" and "+04" (`EpgTimeTest`); RecordingsUi follows `recordLate` / the guide (lint).
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose
