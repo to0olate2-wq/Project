@@ -80,3 +80,42 @@ object ShortEpg {
         return out.toString("UTF-8")
     }
 }
+
+/**
+ * (8.74) The guide shown everywhere = the full guide with the short answers ([ShortEpg]) on top, without copying
+ * the full guide. Before, each answer copied the whole guide (57,000 channels on the owner's box) on the main
+ * thread, and a full guide that came in meanwhile could be lost under the old copy until the next one.
+ */
+class GuideWithShort(
+    private val full: Map<String, List<Program>>,
+    private val short: Map<String, List<Program>>,
+) : AbstractMap<String, List<Program>>() {
+    override fun get(key: String): List<Program>? = short[key] ?: full[key]
+
+    override fun containsKey(key: String): Boolean = key in short || key in full
+
+    override val size: Int get() = full.size + short.keys.count { it !in full }
+
+    override fun isEmpty(): Boolean = full.isEmpty() && short.isEmpty()
+
+    override val entries: Set<Map.Entry<String, List<Program>>> = object : AbstractSet<Map.Entry<String, List<Program>>>() {
+        override val size: Int get() = this@GuideWithShort.size
+        override fun iterator(): Iterator<Map.Entry<String, List<Program>>> = iterator {
+            yieldAll(short.entries)
+            for (e in full.entries) if (e.key !in short) yield(e)
+        }
+    }
+
+    companion object {
+        /** The guide to show: [full] alone when there are no short answers. */
+        fun of(full: Map<String, List<Program>>, short: Map<String, List<Program>>): Map<String, List<Program>> =
+            if (short.isEmpty()) full else GuideWithShort(full, HashMap(short))
+
+        /** Short answers are dropped once the full guide says what's on now on that channel (or they're over). */
+        fun dropCovered(short: MutableMap<String, List<Program>>, full: Map<String, List<Program>>, now: Long) {
+            short.entries.removeAll { (key, list) ->
+                list.none { it.stop > now } || full[key]?.any { now >= it.start && now < it.stop } == true
+            }
+        }
+    }
+}
