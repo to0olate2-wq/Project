@@ -75,6 +75,37 @@ val TOP_MENU_HEIGHT = 56.dp
 /** The Cinema look on a TV: the search box is open under the menu (it is also shown while there is something typed). */
 internal var cinemaSearchOpen by mutableStateOf(false)
 
+/** (8.74) [firstFocusOnSection] has done its job in this run of the app. */
+private var menuFirstFocusDone = false
+
+/** Screen tests put the remote where their picture needs it: off there, except in its own test. */
+private val underTests = android.os.Build.FINGERPRINT == "robolectric"
+
+internal fun resetMenuFirstFocusForTest() {
+    menuFirstFocusDone = false
+    menuFirstFocusInTests = true
+}
+
+private var menuFirstFocusInTests = false
+
+/**
+ * (8.74) The first time the remote reaches the top menu after the app starts, it goes to the section that is
+ * open ([target]). At start Android puts the remote on the icon nearest the middle of the screen by itself:
+ * that was the Search icon (the 8.73 audit's emulator walk), so Up did nothing and Right opened the TV guide.
+ * Only once per run, and only for the menu: a page that takes the remote keeps it.
+ */
+@Composable
+internal fun Modifier.firstFocusOnSection(target: androidx.compose.ui.focus.FocusRequester?): Modifier {
+    var hasFocus by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(hasFocus) {
+        if (hasFocus && !menuFirstFocusDone && target != null && (!underTests || menuFirstFocusInTests)) {
+            menuFirstFocusDone = true
+            runCatching { target.requestFocus() }
+        }
+    }
+    return onFocusChanged { hasFocus = it.hasFocus }
+}
+
 /**
  * The menu along the top of a TV: the playlist's sections as words (where you are is underlined;
  * the one the remote is on turns white), then the tools as icons. No background of its own: the
@@ -98,17 +129,21 @@ fun TopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modifier
     Row(modifier.fillMaxWidth().height(TOP_MENU_HEIGHT).padding(horizontal = 28.dp), verticalAlignment = Alignment.CenterVertically) {
         BrandMark(28.dp)
         Box(Modifier.weight(1f).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+            // 8.49: the remote resting on a section opens it; coming up from the page lands on the one open.
+            val requesters = remember(sections) { sections.associateWith { androidx.compose.ui.focus.FocusRequester() } }
+            val fallback = requesters[current] ?: androidx.compose.ui.focus.FocusRequester.Default
             Row(
                 Modifier
                     .glass(RoundedCornerShape(50))
+                    // (8.74) The whole capsule, as in Aura: coming up from the page lands on the open section
+                    // (not on the nearest icon), and so does the remote's first visit after the app starts.
+                    .focusRestorer(fallback)
+                    .firstFocusOnSection(requesters[current])
                     // (Scrolls sideways if a narrow screen can't hold every icon: none is ever out of reach.)
                     .horizontalScroll(rememberScrollState())
                     .padding(horizontal = 6.dp, vertical = 3.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // 8.49: the remote resting on a section opens it; coming up from the page lands on the one open.
-                val requesters = remember(sections) { sections.associateWith { androidx.compose.ui.focus.FocusRequester() } }
-                val fallback = requesters[current] ?: androidx.compose.ui.focus.FocusRequester.Default
                 Row(
                     Modifier.focusRestorer(fallback).notesSideways(),
                     verticalAlignment = Alignment.CenterVertically,
