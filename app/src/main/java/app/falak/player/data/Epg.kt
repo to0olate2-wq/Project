@@ -353,8 +353,14 @@ object Epg {
             var t = ((daysFromCivil(y, mo, day) * 24 + h) * 60 + mi) * 60 + se
             var i = 14
             while (i < s.length && s[i] == ' ') i++
-            if (i + 4 < s.length && (s[i] == '+' || s[i] == '-')) {
-                val off = (d(i + 1) * 10 + d(i + 2)) * 3600 + (d(i + 3) * 10 + d(i + 4)) * 60
+            // "+0400", and (8.74) "+04:00" or "+04" as some guides write it (the programme used to be dropped).
+            if (i + 2 < s.length && (s[i] == '+' || s[i] == '-')) {
+                var j = i + 1
+                val hours = d(j) * 10 + d(j + 1)
+                j += 2
+                if (j < s.length && s[j] == ':') j++
+                val minutes = if (j + 1 < s.length) d(j) * 10 + d(j + 1) else 0
+                val off = hours * 3600 + minutes * 60
                 t -= if (s[i] == '+') off else -off
             }
             t * 1000

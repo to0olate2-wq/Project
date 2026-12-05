@@ -2724,6 +2724,15 @@ private fun ClickRow(title: String, subtitle: String, modifier: Modifier = Modif
 fun PinDialog(title: String, onDismiss: () -> Unit, onSubmit: (String) -> Boolean) {
     var pin by remember { mutableStateOf("") }
     var wrong by remember { mutableStateOf(false) }
+    // (8.74) After 5 wrong PINs in a row each try waits 30 s (PinGuard): the PIN can't be found by trying them all.
+    val guard = app.falak.player.data.PinGuard.app
+    var waitLeft by remember { mutableStateOf(guard.secondsLeft()) }
+    androidx.compose.runtime.LaunchedEffect(waitLeft > 0) {
+        while (waitLeft > 0) {
+            kotlinx.coroutines.delay(1_000)
+            waitLeft = guard.secondsLeft()
+        }
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
@@ -2733,13 +2742,28 @@ fun PinDialog(title: String, onDismiss: () -> Unit, onSubmit: (String) -> Boolea
                 onValueChange = { pin = it.filter(Char::isDigit).take(8); wrong = false },
                 label = { Text("PIN") },
                 singleLine = true,
-                isError = wrong,
-                supportingText = if (wrong) ({ Text("Wrong PIN") }) else null,
+                isError = wrong || waitLeft > 0,
+                supportingText = when {
+                    waitLeft > 0 -> ({ Text("Too many wrong PINs · try again in $waitLeft s") })
+                    wrong -> ({ Text("Wrong PIN") })
+                    else -> null
+                },
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
             )
         },
-        confirmButton = { TextButton(onClick = { wrong = !onSubmit(pin) }) { Text("OK") } },
+        confirmButton = {
+            TextButton(onClick = {
+                waitLeft = guard.secondsLeft()
+                if (waitLeft == 0) {
+                    val right = onSubmit(pin)
+                    guard.noted(right)
+                    wrong = !right
+                    waitLeft = guard.secondsLeft()
+                    if (!right) pin = ""
+                }
+            }) { Text("OK") }
+        },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
 }

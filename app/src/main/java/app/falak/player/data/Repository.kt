@@ -196,7 +196,17 @@ class Repository(private val context: Context) {
             }.getOrDefault(emptyList())
         }
         if (list.isEmpty() || list.none { it.stop > now }) return
-        _epg.value = HashMap(_epg.value).apply { put(key, list) }
+        shortGuides[key] = list
+        publishShort()
+    }
+
+    /** (8.74) The short answers of this playlist (guide key → programmes), shown over the full guide. */
+    private val shortGuides = java.util.concurrent.ConcurrentHashMap<String, List<Program>>()
+
+    /** (8.74) The guide shown = the full guide + the short answers, made without copying the guide. */
+    @Synchronized
+    private fun publishShort() {
+        _epg.value = GuideWithShort.of(rawGuide, shortGuides)
     }
 
     /** (8.71) How old this playlist's guide in memory is, or null when there is none. */
@@ -1120,7 +1130,7 @@ class Repository(private val context: Context) {
             val matcher = GuideMatcher(channels, overrides)
             // Already in memory, fresh and covering these channels: nothing to read or download.
             guideMemo?.let { m ->
-                if (!force && m.playlistId == p.id && now - m.savedAt < 8 * 3_600_000L && matcher.keys.all { it in m.scope } && _epg.value.isNotEmpty()) {
+                if (!force && m.playlistId == p.id && now - m.savedAt < 8 * 3_600_000L && matcher.keys.all { it in m.scope } && rawGuide.isNotEmpty()) {
                     return@withContext guideStatus(GuideCache(m.savedAt, emptyMap(), m.matched, m.total))
                 }
             }
@@ -1319,7 +1329,9 @@ class Repository(private val context: Context) {
             rawGuide = rawGuide.mapValues { (_, list) -> list.map { it.copy(start = it.start + delta, stop = it.stop + delta) } }
             rawShift += delta
         }
-        _epg.value = rawGuide
+        // (8.74) Short answers stay on top until this guide says what's on now on their channels.
+        GuideWithShort.dropCovered(shortGuides, rawGuide, System.currentTimeMillis())
+        _epg.value = GuideWithShort.of(rawGuide, shortGuides)
     }
 
     private fun guideStatus(c: GuideCache): String {
@@ -1473,6 +1485,8 @@ class Repository(private val context: Context) {
         GuideLogos.map = emptyMap()
         guideMemo = null
         setRawGuide(emptyMap())
+        shortGuides.clear()
+        shortAsked.clear()
         guideChannels = emptyList()
         _guideStats.value = emptyList()
         _epg.value = emptyMap()

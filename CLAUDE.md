@@ -21,7 +21,8 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
 2. `tools/kcheck.sh $(find app/src -name "*.kt")` (syntax only), commit, push `dev`.
 3. Wait for CI (background loop on `gh run list -R to0olate2-wq/Project --branch dev -L 1 --json status,conclusion,databaseId`).
    - `build` (assembleGithubRelease) must pass. Compile errors: `gh api repos/to0olate2-wq/Project/check-runs/<job id>/annotations`.
-   - `screens` (`testPlayDebugUnitTest`, all unit + screen tests, 12–20 min) must pass. Results go to
+   - `screens` (`testPlayDebugUnitTest`, all unit + screen tests, ~30 min since 8.73; the step stops at 50) must pass.
+     A step cut off by its time limit shows green with NO `TEST-*.xml` (8.73's runs and one 8.74 run did). Results go to
      branch `screenshots-dev` (PNGs, `log.txt`, `hang-*.txt`, `TEST-*.xml`): shallow-clone it to check.
      Look at the PNGs only when the change touches what's on screen.
 4. Release: `git checkout main && git pull && git merge --squash dev && git commit -F notes.txt && git push`,
@@ -878,6 +879,27 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   its glow was cut to two layers. Online lookups (IMDb rating, the short guide) never ran on the main thread. The
   Classic steps of smooth.sh, run first on a fresh download, didn't reach Live TV (the remote started on Search).
   **On hold:** a third look as Classic + Cinema's glass top menu (superseded by Aura, 8.73).
+- **8.74 (the owner OK'd the 8.73 audit's fix plan, "Docs: The Player 8.73 — تقرير فحص ما قبل الإصدار"):**
+  (1) **The internet gone while playing** (`player/InternetWait.kt`, `InternetWaitTest`): an error of reading or
+  reaching the stream (Media3 2xxx, time-out; VLC reports 2000) while `internetGone()` (no network, or the network
+  lost VALIDATED after having it here: places that block Android's own check never have it, so they keep the old
+  path), or a freeze (`checkFrozen`) then → `waitForInternet`: place kept, player stopped, "No internet
+  connection…", no VLC (`needsVlc`), no dead-channel mark, no `noShift`; `internetTick` (in `freezeTick`, so not
+  under Robolectric) plays it again once the connection is back two ticks (4 s) in a row. Not tried on a device.
+  (2) **Always left to right:** `FalakTheme` provides `LocalLayoutDirection` Ltr and the manifest has
+  `supportsRtl="false"` (the app is in English; Left/Right key jobs match the screen only that way; Arabic names
+  still read right to left in their own text). `LeftToRightTest` (an Arabic device). (3) **TV menu, first focus:**
+  at start Android put the remote on the icon nearest the screen's middle (Search). `Modifier.firstFocusOnSection`
+  (Cinema.kt; TopMenu's capsule, which also got `focusRestorer(open section)`, and AuraTopMenu; `menuSections` on
+  the sections row): until a key is pressed in the menu (`menuKeyPressed`, its `onPreviewKeyEvent`), the remote
+  landing on a tool there goes to the open section (a one-shot on the first focus did NOT work on the TV emulator);
+  off under Robolectric except `MenuFirstFocusTest`. (4) **Short guide:**
+  `repo.shortGuides` + `GuideWithShort` (ShortEpg.kt): the guide shown = the full guide with the short answers on
+  top, no copy (was a HashMap copy of the whole guide per answer on the main thread, and a race with
+  `publishGuide`); `publishGuide` keeps answers until the full guide has "now" for that channel (`dropCovered`);
+  `clearEpg` empties them. `GuideWithShortTest`. (5) **PIN tries:** `data/PinGuard.kt` (`PinGuard.app`, in memory):
+  5 wrong in a row → each try waits 30 s; every `PinDialog` uses it. `PinGuardTest`. (6) `Epg.parseTime` reads
+  "+04:00" and "+04" (`EpgTimeTest`); RecordingsUi follows `recordLate` / the guide (lint).
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

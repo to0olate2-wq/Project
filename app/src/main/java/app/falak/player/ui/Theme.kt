@@ -217,7 +217,13 @@ fun FalakTheme(dark: Boolean = true, layout: String = "auto", cinema: Boolean = 
         "phone" -> false
         else -> remember(context) { detectTv(context) }
     }
-    CompositionLocalProvider(LocalPalette provides palette, LocalIsTv provides tv, LocalCinema provides cinema, LocalClassic provides classic, LocalAura provides aura) {
+    // (8.74) Always left to right: the app is in English, and its remote keys (Left = the groups, the menu…)
+    // match the screen only that way. A device in Arabic used to mirror every page. Arabic names still read
+    // right to left inside their own text.
+    CompositionLocalProvider(
+        LocalPalette provides palette, LocalIsTv provides tv, LocalCinema provides cinema, LocalClassic provides classic, LocalAura provides aura,
+        androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
+    ) {
         MaterialTheme(colorScheme = scheme, typography = Type) {
             // Text and icons without an explicit colour use the theme's text colour
             // (Compose's default is black, which disappeared on the dark themes).
