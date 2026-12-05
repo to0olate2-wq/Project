@@ -1,0 +1,18 @@
+form: tv, screen 1920x1080, walk took 451 s
+app running at the end: yes
+crashes (FATAL EXCEPTION, ours): 0
+not responding (ANR in app.falak.player): 0
+the system paused the app in the background: 0
+memory:
+  Native Heap    37338    37292        0        0    39184    94604    29410    55334
+           Java Heap:     8208                          25800
+         Native Heap:    37292                          39184
+            Graphics:        0                              0
+           TOTAL PSS:    69080            TOTAL RSS:   196716      TOTAL SWAP (KB):        0
+frames per scrolled page:
+  films      83 frames | 80 (96.39%) janky | 200ms at 90%
+  home-again 83 frames | 80 (96.39%) janky | 200ms at 90%
+  home       83 frames | 80 (96.39%) janky | 200ms at 90%
+  live       83 frames | 80 (96.39%) janky | 200ms at 90%
+  series     83 frames | 80 (96.39%) janky | 200ms at 90%
+  settings   83 frames | 80 (96.39%) janky | 200ms at 90%

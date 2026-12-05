@@ -1,0 +1,56 @@
+--------- beginning of crash
+12-05 16:10:05.464  3108  3108 F libc    : Fatal signal 6 (SIGABRT), code 0 (SI_USER) in tid 3108 (pp.falak.player), pid 3108 (pp.falak.player)
+12-05 16:10:05.552  8853  8853 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-05 16:10:05.552  8853  8853 F DEBUG   : Build fingerprint: 'google/sdk_google_atv_x86/generic_x86:11/RTU1.221129.002/9351025:user/dev-keys'
+12-05 16:10:05.552  8853  8853 F DEBUG   : Revision: '0'
+12-05 16:10:05.552  8853  8853 F DEBUG   : ABI: 'x86'
+12-05 16:10:05.553  8853  8853 F DEBUG   : Timestamp: 2026-12-05 16:10:05+0000
+12-05 16:10:05.553  8853  8853 F DEBUG   : pid: 3108, tid: 3108, name: pp.falak.player  >>> app.falak.player <<<
+12-05 16:10:05.553  8853  8853 F DEBUG   : uid: 10076
+12-05 16:10:05.553  8853  8853 F DEBUG   : signal 6 (SIGABRT), code 0 (SI_USER), fault addr --------
+12-05 16:10:05.553  8853  8853 F DEBUG   :     eax 00000000  ebx 00000c24  ecx 00000006  edx 00000001
+12-05 16:10:05.553  8853  8853 F DEBUG   :     edi 00000006  esi 00000c24
+12-05 16:10:05.553  8853  8853 F DEBUG   :     ebp ffff7988  esp ffff7930  eip e8405b99
+12-05 16:10:05.640  8853  8853 F DEBUG   : backtrace:
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #00 pc 00000b99  [vdso] (__kernel_vsyscall+9)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #01 pc 000ccd17  /apex/com.android.runtime/lib/bionic/libc.so (kill+23) (BuildId: 9218b33f5938a58b408756bbac51c75f)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #02 pc 001273c5  /system/lib/libandroid_runtime.so (android_os_Process_sendSignal(_JNIEnv*, _jobject*, int, int)+69) (BuildId: 1a96616d70a12fcc317930a75adb6b74)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #03 pc 00223912  /system/framework/x86/boot-framework.oat (art_jni_trampoline+162) (BuildId: ead8f6cd9103a4b6f741da953de6c3380d6e6dda)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #04 pc 0013bc72  /apex/com.android.art/lib/libart.so (art_quick_invoke_static_stub+418) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #05 pc 001d0512  /apex/com.android.art/lib/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+258) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #06 pc 00386871  /apex/com.android.art/lib/libart.so (art::interpreter::ArtInterpreterToCompiledCodeBridge(art::Thread*, art::ArtMethod*, art::ShadowFrame*, unsigned short, art::JValue*)+385) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #07 pc 0037abae  /apex/com.android.art/lib/libart.so (bool art::interpreter::DoCall<false, false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, art::JValue*)+1070) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #08 pc 007a6b7d  /apex/com.android.art/lib/libart.so (MterpInvokeStatic+637) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #09 pc 00135aa1  /apex/com.android.art/lib/libart.so (mterp_op_invoke_static+33) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #10 pc 00420864  /data/app/~~_p0RmmY1vmTQMOUVJicsNg==/app.falak.player-pd3r60VQXp5G7FUQxRX99w==/oat/x86/base.vdex (app.falak.player.BenchSeedActivity.onCreate+44)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #11 pc 0036fc72  /apex/com.android.art/lib/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.llvm.10827788305307183576)+370) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #12 pc 00379c70  /apex/com.android.art/lib/libart.so (art::interpreter::EnterInterpreterFromEntryPoint(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*)+176) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #13 pc 0078d175  /apex/com.android.art/lib/libart.so (artQuickToInterpreterBridge+1061) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #14 pc 0014238d  /apex/com.android.art/lib/libart.so (art_quick_to_interpreter_bridge+77) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #15 pc 005b4394  /system/framework/x86/boot-framework.oat (android.app.Activity.performCreate+484) (BuildId: ead8f6cd9103a4b6f741da953de6c3380d6e6dda)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #16 pc 00323df8  /system/framework/x86/boot-framework.oat (android.app.Instrumentation.callActivityOnCreate+72) (BuildId: ead8f6cd9103a4b6f741da953de6c3380d6e6dda)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #17 pc 004063f6  /system/framework/x86/boot-framework.oat (android.app.ActivityThread.performLaunchActivity+2678) (BuildId: ead8f6cd9103a4b6f741da953de6c3380d6e6dda)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #18 pc 0040cf1d  /system/framework/x86/boot-framework.oat (android.app.ActivityThread.handleLaunchActivity+381) (BuildId: ead8f6cd9103a4b6f741da953de6c3380d6e6dda)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #19 pc 005c1505  /system/framework/x86/boot-framework.oat (android.app.servertransaction.LaunchActivityItem.execute+517) (BuildId: ead8f6cd9103a4b6f741da953de6c3380d6e6dda)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #20 pc 0035155d  /system/framework/x86/boot-framework.oat (android.app.servertransaction.TransactionExecutor.executeCallbacks+509) (BuildId: ead8f6cd9103a4b6f741da953de6c3380d6e6dda)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #21 pc 003512c6  /system/framework/x86/boot-framework.oat (android.app.servertransaction.TransactionExecutor.execute+598) (BuildId: ead8f6cd9103a4b6f741da953de6c3380d6e6dda)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #22 pc 003f1414  /system/framework/x86/boot-framework.oat (android.app.ActivityThread$H.handleMessage+532) (BuildId: ead8f6cd9103a4b6f741da953de6c3380d6e6dda)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #23 pc 006328e1  /system/framework/x86/boot-framework.oat (android.os.Handler.dispatchMessage+161) (BuildId: ead8f6cd9103a4b6f741da953de6c3380d6e6dda)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #24 pc 00635ca9  /system/framework/x86/boot-framework.oat (android.os.Looper.loop+1609) (BuildId: ead8f6cd9103a4b6f741da953de6c3380d6e6dda)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #25 pc 004056aa  /system/framework/x86/boot-framework.oat (android.app.ActivityThread.main+746) (BuildId: ead8f6cd9103a4b6f741da953de6c3380d6e6dda)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #26 pc 0013bc72  /apex/com.android.art/lib/libart.so (art_quick_invoke_static_stub+418) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #27 pc 001d0512  /apex/com.android.art/lib/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+258) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #28 pc 00631e58  /apex/com.android.art/lib/libart.so (art::InvokeMethod(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jobject*, _jobject*, unsigned int)+1464) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #29 pc 0058a4f0  /apex/com.android.art/lib/libart.so (art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*)+80) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #30 pc 0008a778  /apex/com.android.art/javalib/x86/boot.oat (art_jni_trampoline+168) (BuildId: 89af75f26d55a5662e7450d010cd8035cd1ed5c1)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #31 pc 0088a559  /system/framework/x86/boot-framework.oat (com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run+137) (BuildId: ead8f6cd9103a4b6f741da953de6c3380d6e6dda)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #32 pc 00892f66  /system/framework/x86/boot-framework.oat (com.android.internal.os.ZygoteInit.main+2102) (BuildId: ead8f6cd9103a4b6f741da953de6c3380d6e6dda)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #33 pc 0013bc72  /apex/com.android.art/lib/libart.so (art_quick_invoke_static_stub+418) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #34 pc 001d0512  /apex/com.android.art/lib/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+258) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #35 pc 006304a3  /apex/com.android.art/lib/libart.so (art::JValue art::InvokeWithVarArgs<art::ArtMethod*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, art::ArtMethod*, char*)+579) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #36 pc 00630975  /apex/com.android.art/lib/libart.so (art::JValue art::InvokeWithVarArgs<_jmethodID*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, char*)+85) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #37 pc 004cf62f  /apex/com.android.art/lib/libart.so (art::JNI<true>::CallStaticVoidMethodV(_JNIEnv*, _jclass*, _jmethodID*, char*)+735) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #38 pc 0008faee  /system/lib/libandroid_runtime.so (_JNIEnv::CallStaticVoidMethod(_jclass*, _jmethodID*, ...)+62) (BuildId: 1a96616d70a12fcc317930a75adb6b74)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #39 pc 00098e6e  /system/lib/libandroid_runtime.so (android::AndroidRuntime::start(char const*, android::Vector<android::String8> const&, bool)+910) (BuildId: 1a96616d70a12fcc317930a75adb6b74)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #40 pc 00003804  /system/bin/app_process32 (main+1588) (BuildId: c5eedbfb6130af84c3db8e121fb1202e)
+12-05 16:10:05.640  8853  8853 F DEBUG   :       #41 pc 00052423  /apex/com.android.runtime/lib/bionic/libc.so (__libc_init+115) (BuildId: 9218b33f5938a58b408756bbac51c75f)
