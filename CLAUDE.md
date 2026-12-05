@@ -21,7 +21,8 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
 2. `tools/kcheck.sh $(find app/src -name "*.kt")` (syntax only), commit, push `dev`.
 3. Wait for CI (background loop on `gh run list -R to0olate2-wq/Project --branch dev -L 1 --json status,conclusion,databaseId`).
    - `build` (assembleGithubRelease) must pass. Compile errors: `gh api repos/to0olate2-wq/Project/check-runs/<job id>/annotations`.
-   - `screens` (`testPlayDebugUnitTest`, all unit + screen tests, 12–20 min) must pass. Results go to
+   - `screens` (`testPlayDebugUnitTest`, all unit + screen tests, ~30 min since 8.73; the step stops at 50) must pass.
+     A step cut off by its time limit shows green with NO `TEST-*.xml` (8.73's runs and one 8.74 run did). Results go to
      branch `screenshots-dev` (PNGs, `log.txt`, `hang-*.txt`, `TEST-*.xml`): shallow-clone it to check.
      Look at the PNGs only when the change touches what's on screen.
 4. Release: `git checkout main && git pull && git merge --squash dev && git commit -F notes.txt && git push`,
