@@ -216,7 +216,7 @@ fun HomeContent(
                         Box(Modifier.padding(top = if (tvHome) 10.dp else 16.dp)) {
                             ContinueRow(
                                 upNext, vm.heroArt, state.progress, me,
-                                title = if (cinema) UP_NEXT else "Continue watching",
+                                title = if (cinema && !isAura()) UP_NEXT else "Continue watching",
                                 width = upNextWidth(cinema, tvHome),
                                 onRemove = { vm.removeFromContinue(it) },
                             ) { ch ->

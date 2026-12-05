@@ -166,6 +166,77 @@ fun SportsShelf(vm: LibraryViewModel, state: AppState, matches: List<Sports.Matc
     }
 }
 
+/**
+ * The day's matches as a window (8.73, the Aura look's Sports in the menu): on now plays (a choice of channel when
+ * several show it), later sets a reminder. Says so when the TV guide has none.
+ */
+@Composable
+fun SportsDayDialog(
+    vm: LibraryViewModel,
+    state: AppState,
+    epg: Map<String, List<Program>>,
+    now: Long,
+    excluded: Set<String>,
+    onPlay: (List<Channel>, Channel) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
+    val index = vm.index
+    val matches by produceState<List<Sports.Match>?>(null, index, Same(epg), excluded) {
+        value = withContext(Dispatchers.Default) {
+            runCatching {
+                val live = index.live.filter { (excluded.isEmpty() || it.group !in excluded) && !ADULT_GROUP.containsMatchIn(it.group) }
+                Sports.find(live, epg, System.currentTimeMillis())
+            }.getOrDefault(emptyList())
+        }
+    }
+    var choose by remember { mutableStateOf<Sports.Match?>(null) }
+    fun reminded(m: Sports.Match) = state.reminders.any { r -> r.start == m.program.start && m.channels.any { it.id == r.channelId } }
+    val found = matches ?: return
+    if (found.isEmpty()) {
+        AlertDialog(
+            onDismissRequest = onDismiss,
+            title = { Text("Sports on now & today", fontFamily = Serif) },
+            text = { Text("Your TV guide has no matches today on the sports channels you can see.", fontFamily = Sans, fontSize = 14.sp, color = Muted) },
+            confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        )
+        return
+    }
+    val pick = choose
+    if (pick == null) {
+        SportsDialog(found, now, ::reminded, onDismiss = onDismiss) { m ->
+            if (m.channels.size > 1 && m.live(now)) {
+                choose = m
+            } else {
+                onDismiss()
+                openMatch(vm, m, now, context, onPlay)
+            }
+        }
+    } else {
+        AlertDialog(
+            onDismissRequest = { choose = null },
+            title = { Text(pick.title, fontFamily = Serif, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+            text = {
+                LazyColumn(Modifier.heightIn(max = 360.dp)) {
+                    items(pick.channels, key = { it.id }) { ch ->
+                        Text(
+                            ch.name,
+                            fontFamily = Sans,
+                            fontSize = 15.sp,
+                            color = Paper,
+                            modifier = Modifier.fillMaxWidth().clickable {
+                                onDismiss()
+                                onPlay(pick.channels, ch)
+                            }.padding(vertical = 12.dp),
+                        )
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { choose = null }) { Text("Back") } },
+        )
+    }
+}
+
 /** Today's matches, on now first, then by the time they start. */
 @Composable
 private fun SportsDialog(

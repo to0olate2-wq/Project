@@ -270,7 +270,7 @@ internal fun GroupColumn(
             if (at > 0) runCatching { listState.scrollToItem(at) }
             // 8.64: opened by the remote resting in the side menu: the remote stays there (Right comes in, below);
             // the emulator showed it pulled out of the menu while going down it. Right then comes into the list.
-            if (NavKeys.upDown()) return@LaunchedEffect
+            if (NavKeys.upDown() || NavKeys.restOpened()) return@LaunchedEffect
             // (The page and its list come in over a few frames: tried a few times.)
             repeat(12) { i ->
                 kotlinx.coroutines.delay(60)

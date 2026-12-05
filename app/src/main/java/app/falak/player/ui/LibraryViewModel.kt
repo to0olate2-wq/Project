@@ -362,6 +362,18 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     /** (8.64, Classic's Live TV) the group opened last: back on the groups page it is on top, the remote on it. */
     var classicLiveGroup: String? = null
 
+    /** The Aura look's Live TV (8.73): the line picked in its side list (a group, or one of [AURA_LINES]). */
+    var auraLiveGroup by mutableStateOf<String?>(null)
+
+    /** The Aura look's Live TV shows the guide view (the picked list's channels and their programmes). */
+    var auraGuide by mutableStateOf(false)
+
+    /** The colour behind the Aura look's Live TV: the logo of the channel the remote is on (drawn very soft). */
+    var auraGlow by mutableStateOf<String?>(null)
+
+    /** Sports asked for from the menu (the Aura look): the day's matches open over the lists. */
+    var sportsAsked by mutableStateOf(false)
+
     /** Live TV's front page: the folder whose groups its rows show (null: every group). */
     var liveFolder by mutableStateOf<String?>(null)
     var query by mutableStateOf("")

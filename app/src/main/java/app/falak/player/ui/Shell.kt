@@ -89,10 +89,9 @@ val SHELL_SCREENS: Set<Screen> = setOf(Screen.LIBRARY, Screen.MORE, Screen.RECOR
 /** The menu for [screen]: none before a playlist is open, or on full-screen pages. */
 fun shellMode(hasPlaylist: Boolean, screen: Screen, tv: Boolean, width: Dp, cinema: Boolean = false, classic: Boolean = false): ShellMode = when {
     !hasPlaylist || screen !in SHELL_SCREENS -> ShellMode.NONE
-    // The Classic look (8.60, TiviMate-like): the rail at the side on a TV (names when the remote is on it).
-    tv && classic -> ShellMode.RAIL
-    // TVs (8.42; the owner: the menu "up, not down or on the side", icons only): both looks use the
-    // menu along the top; tablets and phones on their side keep the rail.
+    // TVs (8.42; the owner: the menu "up, not down or on the side", icons only): every look uses the menu along
+    // the top (Classic too since 8.73: the owner, "the icons all on top"; it had the rail at the side, 8.60);
+    // tablets and phones on their side keep the rail.
     tv -> ShellMode.TOP
     width >= 600.dp -> ShellMode.RAIL
     else -> ShellMode.BAR
@@ -146,6 +145,7 @@ fun greeting(hour: Int = java.util.Calendar.getInstance().get(java.util.Calendar
 fun AppShell(vm: LibraryViewModel, state: AppState, mode: ShellMode, content: @Composable () -> Unit) {
     // Phones (8.38): the bars slide away while a page is scrolled down, back on the way up ([Chrome]).
     val phone = isPhone()
+    val aura = isAura()
     val chrome = remember { Chrome() }
     LaunchedEffect(vm.screen, vm.section, vm.group, mode) { chrome.show() }
     // 8.59 (the device check): while the keyboard is up the bar went over the results just above it: away then.
@@ -161,6 +161,10 @@ fun AppShell(vm: LibraryViewModel, state: AppState, mode: ShellMode, content: @C
     // The menu along the top: the lists draw their picture behind it (and leave its room themselves).
     val top = if (mode == ShellMode.TOP && vm.screen != Screen.LIBRARY) TOP_MENU_HEIGHT else 0.dp
     Box(Modifier.fillMaxSize()) {
+        // The Aura look's Live TV (8.73): the colour of the channel the remote is on glows behind the whole page.
+        if (aura && mode == ShellMode.TOP && vm.screen == Screen.LIBRARY && vm.section == Section.LIVE && vm.query.isEmpty()) {
+            AuraGlow(vm.auraGlow)
+        }
         Box(
             Modifier
                 .fillMaxSize()
@@ -171,8 +175,12 @@ fun AppShell(vm: LibraryViewModel, state: AppState, mode: ShellMode, content: @C
         }
         when (mode) {
             ShellMode.RAIL -> ShellRail(vm, state, Modifier.align(Alignment.CenterStart).fillMaxHeight())
-            ShellMode.BAR -> BottomBar(vm, state, Modifier.align(Alignment.BottomCenter).fillMaxWidth().offset(y = barGone))
-            ShellMode.TOP -> TopMenu(vm, state, Modifier.align(Alignment.TopCenter))
+            ShellMode.BAR -> if (aura) {
+                AuraBar(vm, state, Modifier.align(Alignment.BottomCenter).fillMaxWidth().offset(y = barGone))
+            } else {
+                BottomBar(vm, state, Modifier.align(Alignment.BottomCenter).fillMaxWidth().offset(y = barGone))
+            }
+            ShellMode.TOP -> if (aura) AuraTopMenu(vm, state, Modifier.align(Alignment.TopCenter)) else TopMenu(vm, state, Modifier.align(Alignment.TopCenter))
             ShellMode.NONE -> Unit
         }
     }

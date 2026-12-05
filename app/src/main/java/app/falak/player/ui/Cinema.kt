@@ -217,7 +217,8 @@ private fun MenuTool(
 
 /** Settings → Appearance → Look: one of the two looks, with a small drawing of it. */
 @Composable
-internal fun LookOption(label: String, about: String, selected: Boolean, cinema: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun LookOption(label: String, about: String, selected: Boolean, look: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val cinema = look == "cinema"
     val shape = RoundedCornerShape(12.dp)
     val block = RoundedCornerShape(3.dp)
     Column(
@@ -228,8 +229,42 @@ internal fun LookOption(label: String, about: String, selected: Boolean, cinema:
             .clickable(onClick = onClick)
             .padding(8.dp),
     ) {
-        Box(Modifier.fillMaxWidth().height(84.dp).clip(RoundedCornerShape(8.dp)).background(if (cinema) Ink3 else Ink2).padding(7.dp)) {
-            if (cinema) {
+        Box(
+            Modifier.fillMaxWidth().height(84.dp).clip(RoundedCornerShape(8.dp))
+                .then(
+                    if (look == "aura") {
+                        Modifier.background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(0xFF243038), Color(0xFF4A3226), Color(0xFF1C1B1E))))
+                    } else {
+                        Modifier.background(if (cinema) Ink3 else Ink2)
+                    },
+                )
+                .padding(7.dp),
+        ) {
+            if (look == "aura") {
+                // Aura (8.73): a capsule menu in the middle, the lists, the channels, the picture and what's next.
+                Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                        Row(
+                            Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.14f)).padding(horizontal = 4.dp, vertical = 2.dp),
+                            horizontalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
+                            repeat(4) { i -> Box(Modifier.width(12.dp).height(4.dp).clip(block).background(if (i == 1) Color.White else Color.White.copy(alpha = 0.4f))) }
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Column(Modifier.width(16.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            repeat(5) { i -> Box(Modifier.fillMaxWidth().height(3.dp).clip(block).background(Color.White.copy(alpha = if (i == 3) 0.8f else 0.3f))) }
+                        }
+                        Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            repeat(5) { i -> Box(Modifier.fillMaxWidth().weight(1f).clip(block).background(Color.White.copy(alpha = if (i == 0) 0.3f else 0.1f))) }
+                        }
+                        Column(Modifier.width(26.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Box(Modifier.fillMaxWidth().height(17.dp).clip(block).background(Color.Black.copy(alpha = 0.6f)))
+                            Box(Modifier.fillMaxWidth().weight(1f).clip(block).background(Color.White.copy(alpha = 0.12f)))
+                        }
+                    }
+                }
+            } else if (cinema) {
                 // Words along the top, a name over a full picture, big cards along the bottom.
                 Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
