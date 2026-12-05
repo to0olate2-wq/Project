@@ -169,14 +169,16 @@ fun AuraTopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modi
         modifier.fillMaxWidth().height(TOP_MENU_HEIGHT).focusRestorer(fallback).padding(horizontal = 28.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Who's watching: the profile's picture (switch profiles there; without profiles, Settings).
+        // Who's watching: the profile's picture, as in the pictures. Only a picture for the remote (the TV emulator
+        // showed Up landing on it, the nearest thing to the page's left edge); switching profiles is the capsule's
+        // last button when there are profiles. A touch on it still opens the switch.
         val name = state.profiles.firstOrNull { it.id == state.activeProfile }?.name ?: state.settings.mainProfileName.ifBlank { "Me" }
         AvatarImage(
             avatarOf(state, state.profiles.firstOrNull { it.id == state.activeProfile }?.id ?: ""),
             name,
             Modifier
                 .size(38.dp)
-                .focusRing(CircleShape)
+                .focusProperties { canFocus = false }
                 .clip(CircleShape)
                 .clickable { if (vm.profilesWanted(state)) vm.choosingProfile = true else vm.screen = Screen.SETTINGS },
         )
@@ -237,6 +239,7 @@ fun AuraTopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modi
                         AuraTab(rememberVectorPainter(Icons.Outlined.Refresh), "Update playlist", word = false, enabled = !vm.loading) { vm.open(playlist, refresh = true) }
                     }
                     AuraTab(rememberVectorPainter(Icons.Outlined.Settings), "Settings", word = false, selected = screen in SETTINGS_SCREENS) { vm.screen = Screen.SETTINGS }
+                    if (vm.profilesWanted(state)) ProfileButton(state, kids) { vm.choosingProfile = true }
                 }
             }
         }
