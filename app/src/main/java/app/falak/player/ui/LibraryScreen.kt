@@ -145,6 +145,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     // The Classic look (8.60, Classic.kt) has no front pages of rows: Films and Series open on everything, Live TV
     // on its groups (8.61, the owner: "groups first, Left = guide").
     val classic = isClassic()
+    val aura = isAura()
     val group = if (showGroups) vm.group ?: (if (classic && section != Section.LIVE) ALL_FILTER else null) else null
     val q = vm.query.trim()
     // (8.70, the owner: the results changed as he opened Live TV, Films, Series or History) Something typed opens
@@ -481,6 +482,44 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                         HomeContent(vm, state, excluded, epg, now, onPlay)
                     } else if (shown == Section.HOME) {
                         SearchResults(vm, state, q, visible, excluded, epg, now, openFrom)
+                    } else if (aura && tv && noQuery && shown == Section.LIVE && !(shown.name in state.settings.gridSections)) {
+                        // The Aura look (8.73): the lists | the channels | the picture and what's next (Aura.kt).
+                        LaunchedEffect(Unit) { if (vm.group != null) vm.group = null }
+                        val auraRecent = remember(recentIds, index, excluded) {
+                            recentIds.asSequence().mapNotNull { index.byId[it] }
+                                .filter { it.kind == Kind.LIVE && it.group !in excluded }.take(50).toList()
+                        }
+                        // Recently added: the channels stamped in the last 30 days, newest first (not when the provider
+                        // stamped most of them at once: that says nothing). Worked out away from the screen.
+                        val auraAdded by produceState(emptyList<Channel>(), index, excluded) {
+                            value = withContext(Dispatchers.Default) {
+                                runCatching {
+                                    val since = System.currentTimeMillis() / 1000 - 30L * 86_400
+                                    val live = index.live
+                                    val fresh = live.filter { it.added >= since && it.group !in excluded && !isDividerName(it.name) }
+                                    if (fresh.size > live.size * 0.3) emptyList() else fresh.sortedByDescending { it.added }.take(100)
+                                }.getOrDefault(emptyList())
+                            }
+                        }
+                        AuraLive(
+                            vm = vm,
+                            title = p.name,
+                            groups = groupMap,
+                            tree = liveTree,
+                            favorites = favLive,
+                            recent = auraRecent,
+                            added = auraAdded,
+                            locked = locked,
+                            dead = deadIds,
+                            last = lastWatched,
+                            epg = epg,
+                            now = now,
+                            livePreview = state.settings.livePreview,
+                            onPlay = openFrom,
+                            onLongPress = { ch -> vm.listSheetFor = ch },
+                            onLocked = { g -> pinForGroup = g },
+                            modifier = Modifier.fillMaxSize(),
+                        )
                     } else if (classic && noQuery && group == null && shown == Section.LIVE) {
                         ClassicGroupsPage(
                             vm = vm,
@@ -876,6 +915,11 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
             },
             onDismiss = { groupFinderOpen = false },
         )
+    }
+
+    // Sports from the menu (the Aura look): the day's matches.
+    if (vm.sportsAsked) {
+        SportsDayDialog(vm, state, epg, now, excluded, onPlay) { vm.sportsAsked = false }
     }
 
     pinForGroup?.let { g ->

@@ -207,7 +207,7 @@ private val Type = Typography().let { t ->
 }
 
 @Composable
-fun FalakTheme(dark: Boolean = true, layout: String = "auto", cinema: Boolean = false, accent: String = "orange", classic: Boolean = false, content: @Composable () -> Unit) {
+fun FalakTheme(dark: Boolean = true, layout: String = "auto", cinema: Boolean = false, accent: String = "orange", classic: Boolean = false, aura: Boolean = false, content: @Composable () -> Unit) {
     // (Remembered: a new palette each time would redraw every page.)
     val palette = remember(dark, accent) { (if (dark) DarkPalette else LightPalette).withAccent(Accents.of(accent)) }
     val scheme = remember(palette) { schemeFor(palette) }
@@ -217,7 +217,7 @@ fun FalakTheme(dark: Boolean = true, layout: String = "auto", cinema: Boolean = 
         "phone" -> false
         else -> remember(context) { detectTv(context) }
     }
-    CompositionLocalProvider(LocalPalette provides palette, LocalIsTv provides tv, LocalCinema provides cinema, LocalClassic provides classic) {
+    CompositionLocalProvider(LocalPalette provides palette, LocalIsTv provides tv, LocalCinema provides cinema, LocalClassic provides classic, LocalAura provides aura) {
         MaterialTheme(colorScheme = scheme, typography = Type) {
             // Text and icons without an explicit colour use the theme's text colour
             // (Compose's default is black, which disappeared on the dark themes).
@@ -275,6 +275,18 @@ val LocalClassic = staticCompositionLocalOf { false }
 @Composable
 @ReadOnlyComposable
 fun isClassic(): Boolean = LocalClassic.current
+
+/**
+ * The Aura look (8.73; the owner sent another app's pictures and asked for a new look "with the same details"):
+ * one glass capsule menu along the top with words for the sections, the page's colour glowing behind it, Live TV
+ * as groups | channels | picture and what's next, and a guide view. Everything it doesn't replace is the Cinema
+ * look's ([isCinema] is true too). See `ui/Aura.kt`.
+ */
+val LocalAura = staticCompositionLocalOf { false }
+
+@Composable
+@ReadOnlyComposable
+fun isAura(): Boolean = LocalAura.current
 
 /**
  * Many Android TV boxes don't report themselves as televisions, so also look for the TV
@@ -371,6 +383,7 @@ fun Modifier.openOnRest(enabled: Boolean, moved: () -> Boolean = NavKeys::sidewa
     androidx.compose.runtime.LaunchedEffect(arrived, enabled) {
         if (arrived && enabled) {
             kotlinx.coroutines.delay(OPEN_ON_REST_MS)
+            NavKeys.restOpenNow()
             open.value()
         }
     }
@@ -400,6 +413,19 @@ object NavKeys {
 
     /** Up or Down pressed in the side menu a moment ago. */
     fun upDown(): Boolean = android.os.SystemClock.uptimeMillis() - upDownAt < 500
+
+    // 8.73 (the menu along the top in every look): a page opened by the remote resting on its tab.
+    @Volatile private var restAt = 0L
+
+    fun restOpenNow() {
+        restAt = android.os.SystemClock.uptimeMillis()
+    }
+
+    /**
+     * A page was just opened by the remote resting on its tab in a menu: the remote stays in the menu (pages that
+     * take the remote as they open leave it there; Down brings it into the page).
+     */
+    fun restOpened(): Boolean = android.os.SystemClock.uptimeMillis() - restAt < 2_000
 }
 
 /** The side menu (8.61): notes Up / Down pressed in it, so its sections open on rest (and lets the key go on). */

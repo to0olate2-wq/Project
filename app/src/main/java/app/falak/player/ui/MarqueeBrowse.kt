@@ -459,7 +459,7 @@ fun MarqueeBrowse(
                 Box(Modifier.padding(top = if (tv) 10.dp else 16.dp)) {
                     ContinueRow(
                         continueOfKind, vm.heroArt, state.progress, me,
-                        title = if (cinema) UP_NEXT else "Continue watching",
+                        title = if (cinema && !isAura()) UP_NEXT else "Continue watching",
                         width = upNextWidth(cinema, tv),
                         onRemove = { vm.removeFromContinue(it) },
                     ) { ch -> onPlay(listOf(ch), ch) }
@@ -539,6 +539,7 @@ fun MarqueePage(
 ) {
     val tv = isTv()
     val cinema = isCinema()
+    val aura = isAura()
     val listState = vm.marqueeStateFor(section)
     val scope = rememberCoroutineScope()
     val inheritedSpec = LocalBringIntoViewSpec.current
@@ -621,7 +622,18 @@ fun MarqueePage(
         ) {
             if (tv) {
                 Column(Modifier.fillMaxSize()) {
-                    if (cinema) {
+                    if (aura) {
+                        // The Aura look (8.73): the title in big spaced letters, ‹ button › and dots for the featured ones.
+                        AuraPanel(
+                            vm, spot ?: item,
+                            featured = spot == null,
+                            count = featured.size,
+                            current = current,
+                            onCurrent = { vm.marqueeIndex[section] = it },
+                            onPrimary = onPrimary,
+                            onFocus = { heroFocused = it },
+                        )
+                    } else if (cinema) {
                         CinemaPanel(vm, spot ?: item, onPrimary, onFocus = { heroFocused = it })
                     } else {
                         SpotlightPanel(vm, spot ?: item)

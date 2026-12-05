@@ -428,7 +428,7 @@ jobs:
           # [classic] (8.61): the walk in the Classic look.
           # Then (8.67) crash.sh: a native crash and the report the next start makes of it. [smooth] (8.69): smooth.sh,
           # the big playlist in both looks (moving, previews, searching) with where the main thread was busy.
-          script: LOOK=${{ contains(github.event.head_commit.message, '[classic]') && 'classic' || 'cinema' }} bash tools/device/${{ contains(github.event.head_commit.message, '[smooth]') && 'smooth' || ((contains(github.event.head_commit.message, '[big]') || contains(github.event.head_commit.message, '[huge]')) && 'timing' || 'walk') }}.sh ${{ matrix.form }} app/build/outputs/apk/github/bench/app-github-bench.apk out-${{ matrix.form }}; bash tools/device/crash.sh ${{ matrix.form }} out-${{ matrix.form }}
+          script: LOOK=${{ contains(github.event.head_commit.message, '[classic]') && 'classic' || (contains(github.event.head_commit.message, '[aura]') && 'aura' || 'cinema') }} bash tools/device/${{ contains(github.event.head_commit.message, '[smooth]') && 'smooth' || ((contains(github.event.head_commit.message, '[big]') || contains(github.event.head_commit.message, '[huge]')) && 'timing' || 'walk') }}.sh ${{ matrix.form }} app/build/outputs/apk/github/bench/app-github-bench.apk out-${{ matrix.form }}; bash tools/device/crash.sh ${{ matrix.form }} out-${{ matrix.form }}
 
       # Also on a branch (device-phone / device-tv): the artifacts' storage can't be reached from every place
       # the results are read from.

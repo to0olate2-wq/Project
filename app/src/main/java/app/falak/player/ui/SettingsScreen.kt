@@ -283,7 +283,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 HubRow(
                     { ThemeGlyph(Paper) },
                     "Look & start",
-                    "$theme theme · ${if (s.appLook == "classic") "Classic" else "Cinema"} look · Opens on ${if (s.startOn == "live") "Live TV" else "Home"}",
+                    "$theme theme · ${when (s.appLook) { "classic" -> "Classic"; "aura" -> "Aura"; else -> "Cinema" }} look · Opens on ${if (s.startOn == "live") "Live TV" else "Home"}",
                     hubAt(SettingsPage.APPEARANCE.name),
                     selected = twoPane && (page == SettingsPage.APPEARANCE || page?.parent == SettingsPage.APPEARANCE),
                 ) { openPage(SettingsPage.APPEARANCE) }
@@ -507,18 +507,32 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                     color = Muted,
                 )
                 Spacer(Modifier.height(10.dp))
-                Row(Modifier.fillMaxWidth().widthIn(max = 440.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.fillMaxWidth().widthIn(max = 660.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     LookOption(
                         "Cinema",
                         if (tvLayout) "A full-screen picture and a big Up next row." else "A bigger picture and a big Up next row.",
-                        s.appLook != "classic", cinema = true, Modifier.weight(1f).then(focusAt("look")),
+                        s.appLook != "classic" && s.appLook != "aura", look = "cinema", Modifier.weight(1f).then(focusAt("look")),
                     ) { vm.updateSettings { it.copy(appLook = "cinema") } }
                     LookOption(
                         "Classic",
                         "Live TV opens on the channels and their programmes, with the groups at the side.",
-                        s.appLook == "classic", cinema = false, Modifier.weight(1f),
+                        s.appLook == "classic", look = "classic", Modifier.weight(1f),
                     ) { vm.updateSettings { it.copy(appLook = "classic") } }
+                    // 8.73 (the owner's pictures): a glass capsule menu with words, the page's colour glowing behind.
+                    LookOption(
+                        "Aura",
+                        "Dark, a glass menu with names, the colour of what you're on behind the page, Live TV with what's next.",
+                        s.appLook == "aura", look = "aura", Modifier.weight(1f),
+                    ) { vm.updateSettings { it.copy(appLook = "aura") } }
                 }
+            }
+        }
+        // The Aura look on a phone: its bar is yours to arrange.
+        if (s.appLook == "aura" && !tvLayout) {
+            item {
+                var arranging by remember { mutableStateOf(false) }
+                ClickRow("Arrange tab bar", "Pick the tabs you actually use, and their order", arrow = true) { arranging = true }
+                if (arranging) ArrangeBarDialog(vm, state) { arranging = false }
             }
         }
 

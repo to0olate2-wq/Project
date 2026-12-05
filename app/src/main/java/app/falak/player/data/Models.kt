@@ -451,6 +451,11 @@ data class Settings(
      * everyone who hadn't picked a look gets it; Settings → Look & start switches back.
      */
     val appLook: String = "cinema",
+    /**
+     * The Aura look's bar on a phone (8.73, "Arrange tab bar"): its tabs in order ([AuraTabs] keys); empty = the
+     * default bar. This device's.
+     */
+    val auraTabs: List<String> = emptyList(),
     /** Live TV: groups whose names start the same way ("UK | Sports", "UK | News") fold into folders (8.20). */
     val groupFolders: Boolean = true,
     /** Kids mode: only [kidsGroups] are shown; Settings and group pages need the PIN. */

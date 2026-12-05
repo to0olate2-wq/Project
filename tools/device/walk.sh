@@ -44,21 +44,40 @@ alive
 idle_frames
 
 if [ "$FORM" = tv ] && [ "${LOOK:-cinema}" = classic ]; then
-  # Classic on a TV (8.64): the rail, Live TV's groups, a group, back, Settings' pages shown on rest.
-  keys 3 KEYCODE_DPAD_LEFT 0.4; sleep 1; shot c-rail
-  key KEYCODE_DPAD_DOWN; sleep 3; shot c-live-opened-remote-in-rail
-  key KEYCODE_DPAD_RIGHT; sleep 1.5; shot c-live-groups
+  # Classic on a TV (8.64; the menu along the top since 8.73): Live TV's groups, a group, back, Settings' pages.
+  keys 3 KEYCODE_DPAD_UP 0.4; sleep 1; shot c-menu
+  key KEYCODE_DPAD_RIGHT; sleep 3; shot c-live-opened-remote-in-menu
+  key KEYCODE_DPAD_DOWN; sleep 1.5; shot c-live-groups
   keys 7 KEYCODE_DPAD_DOWN 0.5; sleep 2; shot c-group-rest
   key KEYCODE_DPAD_CENTER; sleep 3; shot c-group-opened-first-channel
   keys 2 KEYCODE_DPAD_DOWN 0.6; sleep 1; shot c-group-down
   key KEYCODE_BACK; sleep 2; shot c-back-group-on-top
-  key KEYCODE_DPAD_LEFT; sleep 0.5; keys 10 KEYCODE_DPAD_DOWN 0.6; sleep 1; shot c-rail-bottom
+  keys 4 KEYCODE_DPAD_UP 0.5; keys 14 KEYCODE_DPAD_RIGHT 0.4; sleep 1; shot c-menu-end
   key KEYCODE_DPAD_CENTER; sleep 3; shot c-settings
   keys 7 KEYCODE_DPAD_DOWN 0.5; sleep 1.5; shot c-settings-playlists
   key KEYCODE_DPAD_DOWN; sleep 1.5; shot c-settings-addons
   key KEYCODE_BACK; sleep 2; shot c-after-settings
   alive
   keys 12 KEYCODE_DPAD_UP 0.3; sleep 2
+fi
+if [ "$FORM" = tv ] && [ "${LOOK:-cinema}" = aura ]; then
+  # Aura on a TV (8.73): Live TV = the lists | the channels | the picture and what's next; the guide view.
+  keys 3 KEYCODE_DPAD_UP 0.4; sleep 1; shot a-menu
+  key KEYCODE_DPAD_RIGHT; sleep 3; shot a-live-opened-remote-in-menu
+  key KEYCODE_DPAD_DOWN; sleep 1.5; shot a-live-list
+  gfx_start; keys 8 KEYCODE_DPAD_DOWN 0.4; sleep 2.5; shot a-live-preview; keys 8 KEYCODE_DPAD_UP 0.4; gfx_end a-live-channels
+  key KEYCODE_DPAD_LEFT; sleep 1; shot a-live-lists
+  gfx_start; keys 6 KEYCODE_DPAD_DOWN 0.6; sleep 1; shot a-live-other-group; gfx_end a-live-lists
+  key KEYCODE_DPAD_RIGHT; sleep 1; shot a-live-into-group
+  keys 12 KEYCODE_DPAD_UP 0.3; key KEYCODE_DPAD_DOWN; sleep 0.5; shot a-live-heading
+  key KEYCODE_DPAD_CENTER; sleep 3; shot a-guide
+  key KEYCODE_DPAD_DOWN; sleep 0.5; keys 3 KEYCODE_DPAD_RIGHT 0.5; sleep 1; shot a-guide-later
+  gfx_start; keys 8 KEYCODE_DPAD_DOWN 0.4; keys 8 KEYCODE_DPAD_UP 0.4; gfx_end a-guide
+  key KEYCODE_BACK; sleep 2; shot a-guide-closed
+  key KEYCODE_DPAD_CENTER; sleep 8; shot a-channel-playing
+  key KEYCODE_BACK; sleep 1; key KEYCODE_BACK; sleep 3; shot a-after-player
+  alive
+  keys 12 KEYCODE_DPAD_UP 0.3; keys 6 KEYCODE_DPAD_LEFT 0.4; sleep 2
 fi
 
 if [ "$FORM" = tv ]; then

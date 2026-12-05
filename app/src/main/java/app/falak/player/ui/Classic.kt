@@ -64,7 +64,8 @@ import java.util.Date
 /*
  * The Classic look (8.60; the owner: "replace [Spotlight] to TiviMate style… rename it", saw pictures A–F and said
  * "Okay", named it "Classic"). It works like TiviMate, drawn our own way (our icons, colours and fonts):
- *  - Live TV opens on its groups ([ClassicGroupsPage], 8.61); Left there reaches the menu (8.62).
+ *  - Live TV opens on its groups ([ClassicGroupsPage], 8.61); Up reaches the menu along the top (8.73; it was a
+ *    rail at the side, reached by Left, until then).
  *  - TV, a group ([ClassicLive]): the picture of the channel the remote is on at the top left (it plays after the
  *    remote rests), what's on at the top right, then the channels with their programmes over the next two hours.
  *    Left or Back go back to the groups. OK plays full screen.
@@ -181,7 +182,7 @@ internal fun ClassicGroupsPage(
                 head(Modifier.fillMaxWidth())
                 Spacer(Modifier.weight(1f))
                 Text(
-                    "OK opens a group  ·  ◀ Menu",
+                    "OK opens a group  ·  ▲ Menu",
                     fontFamily = Sans,
                     fontSize = 13.sp,
                     color = Faint,
@@ -527,7 +528,7 @@ private fun ClassicGuideRow(
         if (focusMe) {
             delay(120)
             // (8.64: not while the remote is going along the side menu.)
-            if (!NavKeys.upDown()) runCatching { focus.requestFocus() }
+            if (!NavKeys.upDown() && !NavKeys.restOpened()) runCatching { focus.requestFocus() }
         }
     }
     val lit = focused || (classicFocusedForTest != null && ch.id == classicFocusedForTest)
