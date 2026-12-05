@@ -535,7 +535,9 @@ private fun AuraArrow(left: Boolean, onClick: () -> Unit) {
 @Composable
 fun AuraGlow(url: String?, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    Box(modifier.fillMaxSize().background(Color(0xFF0E0F12))) {
+    // (Two layers over the window's own dark background, no more: the emulator check showed every full-screen
+    // layer costing on each frame while a small picture plays.)
+    Box(modifier.fillMaxSize()) {
         Crossfade(targetState = url, animationSpec = tween(500), label = "auraGlow") { u ->
             if (!u.isNullOrBlank()) {
                 val request = remember(u) {
@@ -550,12 +552,7 @@ fun AuraGlow(url: String?, modifier: Modifier = Modifier) {
                 )
             }
         }
-        // Warm and cool light at the corners, as in the pictures, and a darker middle for the writing.
-        Box(
-            Modifier.fillMaxSize().background(
-                Brush.radialGradient(listOf(Color(0x33B85C38), Color.Transparent), center = androidx.compose.ui.geometry.Offset(1600f, 0f), radius = 1400f),
-            ),
-        )
+        // Darker towards the bottom, so the writing stays clear.
         Box(
             Modifier.fillMaxSize().background(
                 Brush.verticalGradient(listOf(Color(0x660E0F12), Color(0xB30E0F12), Color(0xE60E0F12))),

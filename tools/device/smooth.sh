@@ -80,8 +80,8 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 if [ "$FORM" = tv ]; then
   look classic
   # Live TV's groups: the remote goes up to the menu, right to Live TV, then down into the groups (8.73: the menu is
-  # along the top in every look).
-  keys 3 KEYCODE_DPAD_UP 0.4; key KEYCODE_DPAD_RIGHT; sleep 3; key KEYCODE_DPAD_DOWN; sleep 3; shot classic-groups
+  # along the top in every look; the remote may start anywhere in it: Left to Home first).
+  keys 3 KEYCODE_DPAD_UP 0.4; keys 8 KEYCODE_DPAD_LEFT 0.3; key KEYCODE_DPAD_RIGHT; sleep 3; key KEYCODE_DPAD_DOWN; sleep 3; shot classic-groups
   begin classic-groups-fast; keys 25 KEYCODE_DPAD_DOWN 0.25; finish classic-groups-fast
   sleep 4; shot classic-groups-preview
   begin classic-groups-preview; keys 6 KEYCODE_DPAD_DOWN 2.0; finish classic-groups-preview
