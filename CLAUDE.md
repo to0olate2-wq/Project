@@ -872,6 +872,11 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   gives TOP on every TV; Classic's groups page says "▲ Menu". **Pages that take the remote as they open leave it in
   the menu when they were opened by resting on a tab** (`NavKeys.restOpened()`, set by `openOnRest`: 2 s): Down
   brings it into the page.
+  **Checked on the emulators (8.73, `[device] [smooth]`, 238,000 items):** no crash, no stall ≥ 1.5 s, no main-thread
+  work of the app's own above 100 ms in any look; the busy time is drawing (emulators draw with the processor).
+  Aura's Live TV draws ~110 ms frames there vs Cinema's peek list ~50 ms (a bigger page with a playing picture);
+  its glow was cut to two layers. Online lookups (IMDb rating, the short guide) never ran on the main thread. The
+  Classic steps of smooth.sh, run first on a fresh download, didn't reach Live TV (the remote started on Search).
   **On hold:** a third look as Classic + Cinema's glass top menu (superseded by Aura, 8.73).
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
