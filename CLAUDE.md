@@ -844,8 +844,35 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   `SubtitleTiming.Delayed` (Media3 1.5.1's `ForwardingRenderer`; `render(positionUs − offset)`), so + = later;
   a change shows from the next line. VLC: `setSpuDelay` (set again at each Playing, like the sound's). Per title,
   kept while the app is open (`SubtitleTiming.keep`, applied in `playCurrent`), not saved. Test: `SubtitleTimingTest`.
-  **On hold (he said "not now"):** a third look (Classic's way with Cinema's glass top menu; pictures in the 8.70
-  chat); Classic with the menu on top (he said yes, then "not now": ask before doing it).
+- **The Aura look (8.73; the owner sent 7 pictures of another app from Reddit: "make it a new look under a new name,
+  the same details, without mistakes"), `ui/Aura.kt`:** `Settings.appLook` "aura" (Look offers Cinema / Classic /
+  Aura), `isAura()` (`LocalAura`; `isCinema()` is true too, so everything Aura doesn't replace is Cinema's). **TV:**
+  `AuraTopMenu` (ShellMode.TOP): the profile's picture left, ONE dark glass capsule in the middle: Home, Live TV,
+  Series, Movies as icon + word (`AuraTab`, the one open lit; open on rest), Favorites/Recent and the tools as icons
+  (Sports → `vm.openSports()` → `SportsDayDialog` (DiscoverUi.kt), Search, TV guide, Recordings, Downloads, What's
+  new, Update, Settings). Home/Series/Movies: `MarqueePage` with `AuraPanel` (`AURA_PANEL` 236 dp): the name in big
+  spaced capitals (no title logo art: we write it), year · kinds · length, rating chips (IMDb via `rememberScores`
+  once the details are read, else the provider's), story, one white pill (`AuraButton`) with ‹ › (Left/Right on it)
+  and dots while the featured ones turn; "Continue watching" (not "Up next"). **Live TV** (`AuraLive`, TV, not grid):
+  the lists (`AuraSide`: the playlist's name, ♥ Favorites, the playlist folded open with Recently watched, Recently
+  added (stamped in 30 days, not when > 30% were stamped at once; worked out off the main thread) and the groups,
+  folders folding) | the channels (`AuraChannelRow`: logo, NAME, programme, times + progress; ▶ on the one playing)
+  | `AuraPreviewColumn` (picture after 1 s rest with LIVE, programme, story; "UP NEXT" 5 programmes; gone when
+  previews are off). Resting on a list line shows it (300 ms); Right/OK goes into the channels; Left from a channel
+  goes back to the line picked. "GROUP ›" opens `AuraGuide` (`vm.auraGuide`, Back closes): picture + the picked
+  programme over a 3 h grid from the half hour before now; Left/Right pick a programme (white), OK on now/past
+  plays, later = reminder. `vm.auraLiveGroup` keeps the list picked. `AuraGlow` (AppShell, Live TV only): the
+  focused channel's logo decoded at 12×8 px and stretched (no blur needed), darkened. **Phones:** `AuraBar` (icons
+  with names) from `Settings.auraTabs` (this device's; `AuraTabs.of`: five at most, More always kept),
+  Settings → Look & start → "Arrange tab bar" (`ArrangeBarDialog`: long-press drag sideways = move, down = out; tap
+  = out; chips = add; Restore defaults). Not taken: music. Tests: `AuraScreens.kt` (`auraFocusedForTest`,
+  `arrangeBarForTest`), `AuraTabsTest`. `[aura]` in a commit's first line runs the emulator walk in Aura; smooth.sh
+  checks all three looks.
+- **Classic's TV menu is along the top (8.73, the owner: "the icons all on top" in Classic and Cinema):** `shellMode`
+  gives TOP on every TV; Classic's groups page says "▲ Menu". **Pages that take the remote as they open leave it in
+  the menu when they were opened by resting on a tab** (`NavKeys.restOpened()`, set by `openOnRest`: 2 s): Down
+  brings it into the page.
+  **On hold:** a third look as Classic + Cinema's glass top menu (superseded by Aura, 8.73).
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

@@ -161,7 +161,14 @@ fun AuraTopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modi
     val recordingNow = rememberRecordings().any { it.state == RecState.RECORDING }
     val hasDownloads = !kids && rememberDownloads().isNotEmpty()
     val unread = if (kids) 0 else state.notices.count { !it.read }
-    Row(modifier.fillMaxWidth().height(TOP_MENU_HEIGHT).padding(horizontal = 28.dp), verticalAlignment = Alignment.CenterVertically) {
+    val requesters = remember(shown) { shown.associateWith { FocusRequester() } }
+    val fallback = requesters[current] ?: FocusRequester.Default
+    // Up from the page lands on the section open (not on the picture on the left, the nearest to the page's
+    // left edge: the TV emulator showed it, 8.73).
+    Row(
+        modifier.fillMaxWidth().height(TOP_MENU_HEIGHT).focusRestorer(fallback).padding(horizontal = 28.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         // Who's watching: the profile's picture (switch profiles there; without profiles, Settings).
         val name = state.profiles.firstOrNull { it.id == state.activeProfile }?.name ?: state.settings.mainProfileName.ifBlank { "Me" }
         AvatarImage(
@@ -184,8 +191,6 @@ fun AuraTopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modi
                     .padding(horizontal = 5.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                val requesters = remember(shown) { shown.associateWith { FocusRequester() } }
-                val fallback = requesters[current] ?: FocusRequester.Default
                 Row(
                     Modifier.focusRestorer(fallback).notesSideways(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -1050,7 +1055,7 @@ private fun AuraPreviewColumn(
     val cur = Epg.current(programs, now)
     val upcoming = remember(Same(programs), now / 60_000) {
         val from = cur?.stop ?: now
-        programs.orEmpty().filter { it.start >= from }.take(5)
+        programs.orEmpty().filter { it.start >= from }.take(4)
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(
@@ -1115,7 +1120,7 @@ private fun AuraPreviewColumn(
                 Spacer(Modifier.height(6.dp))
                 upcoming.forEach { p ->
                     Row(Modifier.padding(vertical = 3.dp)) {
-                        Text(time.format(Date(p.start)), style = Tabular.copy(fontSize = 13.sp), color = Color.White.copy(alpha = 0.6f), modifier = Modifier.width(54.dp))
+                        Text(time.format(Date(p.start)), style = Tabular.copy(fontSize = 13.sp), color = Color.White.copy(alpha = 0.6f), maxLines = 1, modifier = Modifier.width(76.dp))
                         Text(p.shownTitle, fontFamily = Sans, fontSize = 13.sp, color = Color.White.copy(alpha = 0.9f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
@@ -1439,7 +1444,7 @@ internal object AuraTabs {
         HOME -> "Home"
         LIVE -> "Live"
         SERIES -> "Series"
-        MOVIES -> "Movies"
+        MOVIES -> "Films"
         MORE -> "More"
         SETTINGS -> "Settings"
         SEARCH -> "Search"
@@ -1667,9 +1672,11 @@ fun ArrangeBarDialog(vm: LibraryViewModel, state: AppState, onDismiss: () -> Uni
             }
             Spacer(Modifier.height(28.dp))
             ArrangeHeading("NOT IN THE BAR")
-            Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+            androidx.compose.foundation.layout.FlowRow(
+                Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 if (rest.isEmpty()) {
                     Text("Every tab is in the bar.", fontFamily = Sans, fontSize = 14.sp, color = Color.White.copy(alpha = 0.6f))

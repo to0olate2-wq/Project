@@ -132,7 +132,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             val state by vm.state.collectAsStateWithLifecycle()
             val s = state.settings
-            val dark = rememberDarkTheme(s.themeMode)
+            // (The Aura look is dark only, 8.73: its glass and glowing colours are drawn for a dark page.)
+            val dark = rememberDarkTheme(s.themeMode) || s.appLook == "aura"
             FalakTheme(dark, s.layout, cinema = s.appLook != "spotlight", accent = s.accent, classic = s.appLook == "classic", aura = s.appLook == "aura") {
                 // Status-bar icons follow the theme (dark icons on the light theme).
                 LaunchedEffect(dark) {

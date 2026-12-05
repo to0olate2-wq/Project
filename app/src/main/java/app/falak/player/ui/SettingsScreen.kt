@@ -521,7 +521,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                     // 8.73 (the owner's pictures): a glass capsule menu with words, the page's colour glowing behind.
                     LookOption(
                         "Aura",
-                        "A glass menu with names, the colour of what you're on behind the page, Live TV with what's next.",
+                        "Dark, a glass menu with names, the colour of what you're on behind the page, Live TV with what's next.",
                         s.appLook == "aura", look = "aura", Modifier.weight(1f),
                     ) { vm.updateSettings { it.copy(appLook = "aura") } }
                 }

@@ -233,6 +233,14 @@ object AppChanges {
                 "Live TV has a Replay group with every channel you can watch again.",
             keys = listOf("Live TV"),
         ),
+        Change(
+            "8.73",
+            "A new look: Aura",
+            "Settings → Look & start → Look: Aura has one glass menu with names, the colour of the channel you're on " +
+                "behind Live TV, the lists beside the channels with what's on next, and a guide view. On a phone you " +
+                "can arrange its bar. In Classic the menu is along the top now.",
+            keys = listOf("Settings"),
+        ),
     )
 
     /** Versions before 8.27 didn't note which one was opened last: taken as this one. */
