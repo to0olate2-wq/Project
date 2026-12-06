@@ -77,6 +77,23 @@ val TOP_MENU_HEIGHT = 56.dp
 /** The Cinema look on a TV: the search box is open under the menu (it is also shown while there is something typed). */
 internal var cinemaSearchOpen by mutableStateOf(false)
 
+/** (8.75) Classic's menu: the day and the time ("Sat 6 Dec · 20:45"), as on a set-top box. */
+@Composable
+private fun ClassicDateTime() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val format = remember(context) {
+        val time = if (android.text.format.DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a"
+        java.text.SimpleDateFormat("EEE d MMM  ·  $time", java.util.Locale.getDefault())
+    }
+    val now by androidx.compose.runtime.produceState(System.currentTimeMillis()) {
+        while (true) {
+            kotlinx.coroutines.delay(15_000)
+            value = System.currentTimeMillis()
+        }
+    }
+    Text(format.format(java.util.Date(now)), style = Tabular.copy(fontSize = 16.sp), color = Paper, maxLines = 1, softWrap = false)
+}
+
 /** (8.74) A key was pressed while the remote was in the top menu, in this run of the app: [firstFocusOnSection] is done. */
 private var menuKeyPressed = false
 

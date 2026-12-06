@@ -478,7 +478,10 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                     label = "section",
                     modifier = Modifier.fillMaxSize().padding(top = 8.dp),
                 ) { (shown, noQuery) ->
-                    if (shown == Section.HOME && noQuery) {
+                    if (shown == Section.HOME && noQuery && classic) {
+                        // (8.75) Classic's own Home: the channel watched last, your channels, Continue watching.
+                        ClassicHome(vm, state, excluded, epg, now, onPlay)
+                    } else if (shown == Section.HOME && noQuery) {
                         HomeContent(vm, state, excluded, epg, now, onPlay)
                     } else if (shown == Section.HOME) {
                         SearchResults(vm, state, q, visible, excluded, epg, now, openFrom)
