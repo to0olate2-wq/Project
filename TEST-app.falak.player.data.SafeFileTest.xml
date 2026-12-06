@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.data.SafeFileTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-06T16:48:53" hostname="runnervmdxvd2" time="0.029">
+  <properties/>
+  <testcase name="nothingReadableKeepsTheFileForLater" classname="app.falak.player.data.SafeFileTest" time="0.023"/>
+  <testcase name="firstStartHasNothing" classname="app.falak.player.data.SafeFileTest" time="0.0"/>
+  <testcase name="savesAndKeepsTheCopyBefore" classname="app.falak.player.data.SafeFileTest" time="0.001"/>
+  <testcase name="damagedFileFallsBackToLastGoodCopyAndIsKeptAside" classname="app.falak.player.data.SafeFileTest" time="0.002"/>
+  <testcase name="halfWrittenSideFileIsSkipped" classname="app.falak.player.data.SafeFileTest" time="0.001"/>
+  <testcase name="finishedSideFileIsNewest" classname="app.falak.player.data.SafeFileTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
