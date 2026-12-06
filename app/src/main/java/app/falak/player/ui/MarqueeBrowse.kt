@@ -757,12 +757,15 @@ private fun PhoneHero(
                         }
                     }
                     Spacer(Modifier.height(6.dp))
+                    // (8.75) Aura: the name in spaced capitals, as on its TV pages.
+                    val aura = isAura()
                     Text(
-                        ch.name,
+                        if (aura) ch.name.uppercase() else ch.name,
                         fontFamily = Serif,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 28.sp,
+                        fontSize = if (aura) 26.sp else 28.sp,
                         lineHeight = 32.sp,
+                        letterSpacing = if (aura) 3.sp else 0.sp,
                         color = Paper,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -788,7 +791,12 @@ private fun PhoneHero(
             // The buttons stay put while the titles change; they act on the one shown.
             // 8.56 (the owner picked "C" for phones): glass; Play keeps its word, the others are round icons.
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-                GlassButton(if (item.isSeriesFolder) "Episodes" else "Play", Icons.Filled.PlayArrow) { onPrimary(item) }
+                // (8.75) Aura: its one white button.
+                if (isAura()) {
+                    AuraButton(if (item.isSeriesFolder) "Episodes" else "Play") { onPrimary(item) }
+                } else {
+                    GlassButton(if (item.isSeriesFolder) "Episodes" else "Play", Icons.Filled.PlayArrow) { onPrimary(item) }
+                }
                 if (!item.isSeriesFolder) GlassButton(null, Icons.Outlined.Info, label = "More info") { onDetails(item) }
                 if (onList != null) GlassButton(null, Icons.Filled.FavoriteBorder, label = "My list") { onList(item) }
             }

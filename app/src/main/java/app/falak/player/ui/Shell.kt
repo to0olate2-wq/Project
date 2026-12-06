@@ -276,6 +276,21 @@ internal val BAR_FLOAT = 14.dp
 @Composable
 internal fun FloatingBar(modifier: Modifier, overPage: Boolean = false, content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
     val ink = Ink
+    // (8.75) Classic: a flat bar across the bottom, the tabs with their names (its pictures).
+    if (isClassic()) {
+        val line = Hairline
+        Row(
+            modifier
+                .fillMaxWidth()
+                .height(BAR_HEIGHT)
+                .background(Ink2)
+                .drawBehind { drawRect(line, size = androidx.compose.ui.geometry.Size(size.width, 1.dp.toPx())) },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            content = content,
+        )
+        return
+    }
     Box(
         modifier
             .height(if (overPage) BAR_HEIGHT + BAR_FLOAT else BAR_HEIGHT)
@@ -312,6 +327,28 @@ internal fun BarTab(
     // Icons only (8.42, the owner: "just the logo is enough"); the name is still read out by TalkBack.
     // 8.56 ("C"): the page you're on is a lit see-through circle.
     val paper = Paper
+    if (isClassic()) {
+        // (8.75) Classic: the icon with its name under it; the open page has a bar on top.
+        val signal = Signal
+        Column(
+            modifier
+                .width(64.dp)
+                .height(BAR_HEIGHT)
+                .guideAnchor(label)
+                .drawBehind { if (selected) drawRect(signal, topLeft = androidx.compose.ui.geometry.Offset(size.width * 0.25f, 0f), size = androidx.compose.ui.geometry.Size(size.width * 0.5f, 3.dp.toPx())) }
+                .semantics { this.selected = selected }
+                .clickable(role = Role.Tab, onClick = onClick),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Box {
+                icon(if (selected) paper else Muted)
+                if (dot) Box(Modifier.align(Alignment.TopEnd).padding(start = 18.dp).size(7.dp).clip(CircleShape).background(Signal))
+            }
+            Text(label, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, color = if (selected) paper else Muted, maxLines = 1)
+        }
+        return
+    }
     Box(
         modifier
             .size(44.dp)

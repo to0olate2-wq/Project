@@ -123,6 +123,30 @@ val LightPalette = Palette(
     signal = Color(0xFFDC3A1C), amber = Color(0xFFA86F12), grain = 0.10f,
 )
 
+/** (8.75) The Classic look at night: cool slate, flat (no grain), so it reads as its own look. */
+val ClassicDarkPalette = Palette(
+    "Classic dark", true,
+    ink = Color(0xFF0F1316), ink2 = Color(0xFF171C21), ink3 = Color(0xFF222A31), hairline = Color(0x29FFFFFF),
+    paper = Color(0xFFEEF2F5), muted = Color(0xFFC3CCD4), faint = Color(0xFF8E99A4),
+    signal = Color(0xFFFF5A3C), amber = Color(0xFFF4BF55), grain = 0f,
+)
+
+/** (8.75) The Classic look by day: cool white. */
+val ClassicLightPalette = Palette(
+    "Classic light", false,
+    ink = Color(0xFFF3F5F7), ink2 = Color(0xFFFFFFFF), ink3 = Color(0xFFE4E8EC), hairline = Color(0x22000000),
+    paper = Color(0xFF12171C), muted = Color(0xFF3E4852), faint = Color(0xFF66717C),
+    signal = Color(0xFFDC3A1C), amber = Color(0xFFA86F12), grain = 0f,
+)
+
+/** (8.75) The Aura look: violet black (always dark, 8.73). */
+val AuraPalette = Palette(
+    "Aura", true,
+    ink = Color(0xFF0C0A12), ink2 = Color(0xFF15121D), ink3 = Color(0xFF221D2C), hairline = Color(0x29FFFFFF),
+    paper = Color(0xFFF5F2FB), muted = Color(0xFFD2CCE0), faint = Color(0xFF9C95B0),
+    signal = Color(0xFFFF5A3C), amber = Color(0xFFF5C518), grain = 0.2f,
+)
+
 val LocalPalette = staticCompositionLocalOf { DarkPalette }
 
 val Ink: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.ink
@@ -142,11 +166,18 @@ val Amber: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.am
 val OnSignal: Color @Composable @ReadOnlyComposable get() =
     LocalPalette.current.let { if (it.dark) it.ink else Color.White }
 
-val Serif = FontFamily(
+private val Lora = FontFamily(
     Font(R.font.lora_semibold, FontWeight.SemiBold),
     Font(R.font.lora_bold, FontWeight.Bold),
     Font(R.font.lora_italic, FontWeight.Medium, FontStyle.Italic),
 )
+
+/**
+ * The headings' face: Lora in Cinema. Classic and Aura write them in Inter (8.75: each look its own face; the
+ * owner OK'd the pictures, Classic plain and quick, Aura with its spaced capitals).
+ */
+val Serif: FontFamily @Composable @ReadOnlyComposable get() =
+    if (LocalClassic.current || LocalAura.current) Sans else Lora
 
 val Sans = FontFamily(
     Font(R.font.inter_regular, FontWeight.Normal),
@@ -188,7 +219,7 @@ private fun schemeFor(p: Palette): androidx.compose.material3.ColorScheme {
     )
 }
 
-private val Type = Typography().let { t ->
+private fun typeFor(Serif: FontFamily) = Typography().let { t ->
     t.copy(
         displaySmall = t.displaySmall.copy(fontFamily = Serif, fontWeight = FontWeight.SemiBold),
         headlineLarge = t.headlineLarge.copy(fontFamily = Serif, fontWeight = FontWeight.SemiBold),
@@ -209,7 +240,14 @@ private val Type = Typography().let { t ->
 @Composable
 fun FalakTheme(dark: Boolean = true, layout: String = "auto", cinema: Boolean = false, accent: String = "orange", classic: Boolean = false, aura: Boolean = false, content: @Composable () -> Unit) {
     // (Remembered: a new palette each time would redraw every page.)
-    val palette = remember(dark, accent) { (if (dark) DarkPalette else LightPalette).withAccent(Accents.of(accent)) }
+    // (8.75) Each look its own ground: Classic cool slate, Aura violet black, Cinema warm.
+    val palette = remember(dark, accent, classic, aura) {
+        when {
+            aura -> AuraPalette
+            classic -> if (dark) ClassicDarkPalette else ClassicLightPalette
+            else -> if (dark) DarkPalette else LightPalette
+        }.withAccent(Accents.of(accent))
+    }
     val scheme = remember(palette) { schemeFor(palette) }
     val context = androidx.compose.ui.platform.LocalContext.current
     val tv = when (layout) {
@@ -224,7 +262,8 @@ fun FalakTheme(dark: Boolean = true, layout: String = "auto", cinema: Boolean = 
         LocalPalette provides palette, LocalIsTv provides tv, LocalCinema provides cinema, LocalClassic provides classic, LocalAura provides aura,
         androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
     ) {
-        MaterialTheme(colorScheme = scheme, typography = Type) {
+        val type = remember(classic, aura) { typeFor(if (classic || aura) Sans else Lora) }
+        MaterialTheme(colorScheme = scheme, typography = type) {
             // Text and icons without an explicit colour use the theme's text colour
             // (Compose's default is black, which disappeared on the dark themes).
             CompositionLocalProvider(

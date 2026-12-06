@@ -328,12 +328,18 @@ fun GhostButton(text: String, icon: ImageVector? = null, modifier: Modifier = Mo
 fun TagChip(text: String, selected: Boolean, onLongClick: (() -> Unit)? = null, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val shape = RoundedCornerShape(50)
     // 8.57 ("C" everywhere): see-through glass; the one picked is lit, with a bright edge.
+    // (8.75) Aura: the one picked is a white pill with dark letters, as in its pictures.
+    val aura = isAura()
     val paper = Paper
-    val fill by animateColorAsState(paper.copy(alpha = if (selected) GLASS_LIT_FILL else GLASS_FILL), tween(220), label = "chipBg")
-    val edge by animateColorAsState(paper.copy(alpha = if (selected) 0.8f else GLASS_EDGE), tween(220), label = "chipEdge")
+    val fill by animateColorAsState(
+        if (aura && selected) Color.White else paper.copy(alpha = if (selected) GLASS_LIT_FILL else if (aura) 0f else GLASS_FILL),
+        tween(220),
+        label = "chipBg",
+    )
+    val edge by animateColorAsState(paper.copy(alpha = if (selected) 0.8f else if (aura) 0.28f else GLASS_EDGE), tween(220), label = "chipEdge")
     Text(
         text,
-        color = paper,
+        color = if (aura && selected) Color(0xFF111214) else paper,
         fontFamily = Sans,
         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
         fontSize = 13.sp,

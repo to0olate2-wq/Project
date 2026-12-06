@@ -62,6 +62,13 @@ class TvClassicTopScreens : ScreenshotBase() {
         shoot("tv-classictop-1-groups")
         vm.section = Section.MOVIES
         shoot("tv-classictop-2-films")
+        shoot("tv-classictop-2-films")
+        // (8.75) Classic's own Home: the channel watched last, your channels, Continue watching.
+        vm.section = Section.HOME
+        shoot("tv-classictop-3-home")
+        shoot("tv-classictop-3-home")
+        vm.section = Section.SERIES
+        shoot("tv-classictop-4-series")
     }
 }
 
