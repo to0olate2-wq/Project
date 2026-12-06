@@ -223,46 +223,53 @@ private fun ShellRail(vm: LibraryViewModel, state: AppState, modifier: Modifier)
 
 // ---------- the bottom bar (phones held upright) ----------
 
-private val BAR_SECTIONS = listOf(Section.HOME, Section.LIVE, Section.MOVIES, Section.SERIES)
-
 @Composable
 private fun BottomBar(vm: LibraryViewModel, state: AppState, modifier: Modifier) {
     val sections = rememberSections(vm, state)
     val classic = isClassic()
-    val tabs = BAR_SECTIONS.filter { it in sections }
+    // (8.76) Cinema's and Classic's bars can be arranged like Aura's (Settings → Look & start → Arrange tab bar);
+    // nothing arranged = the bar as before (Classic: the TV guide right after TV, as in TiviMate's menu).
+    val look = if (classic) "classic" else "cinema"
+    val usable = rememberUsableTabs(vm, state)
+    val tabs = AuraTabs.of(AuraTabs.saved(state.settings, look), look).filter(usable)
     val current = vm.section.takeIf { it in sections } ?: sections.firstOrNull()
-    // Favorites, Recent and the pages opened from More light up More.
-    val selected = current.takeIf { vm.screen == Screen.LIBRARY && it in tabs }
+    val screen = vm.screen
     val unread = if (vm.kidsActive) 0 else state.notices.count { !it.read }
     val recordingNow = rememberRecordings().any { it.state == RecState.RECORDING }
-    FloatingBar(modifier, overPage = true) {
-        tabs.forEach { s ->
-            BarTab(
-                icon = { tint -> Icon(navIcon(s), contentDescription = null, tint = tint, modifier = Modifier.size(22.dp)) },
-                label = if (classic && s == Section.LIVE) "TV" else s.label,
-                selected = s == selected,
-            ) { vm.openSection(s) }
-            // The Classic look (8.60): the TV guide right after TV, as in TiviMate's menu.
-            if (classic && s == Section.LIVE && vm.index.live.isNotEmpty()) {
-                BarTab(
-                    icon = { tint ->
-                        Icon(
-                            androidx.compose.ui.graphics.vector.ImageVector.vectorResource(app.falak.player.R.drawable.ic_nav_guide),
-                            contentDescription = null, tint = tint, modifier = Modifier.size(22.dp),
-                        )
-                    },
-                    label = "TV guide",
-                    selected = false,
-                ) { vm.screen = Screen.GUIDE }
-            }
+    // Favorites, Recent and the pages opened from More light up More (when no tab of their own is on the bar).
+    val lit = tabs.firstOrNull { tab ->
+        when (tab) {
+            AuraTabs.MORE -> false
+            AuraTabs.SETTINGS -> screen in SETTINGS_SCREENS
+            AuraTabs.RECORDINGS -> screen == Screen.RECORDINGS
+            AuraTabs.DOWNLOADS -> screen == Screen.DOWNLOADS
+            AuraTabs.GUIDE -> screen == Screen.GUIDE
+            AuraTabs.SEARCH, AuraTabs.SPORTS -> false
+            else -> screen == Screen.LIBRARY && AuraTabs.section(tab) == current
         }
-        BarTab(
-            icon = { tint -> MoreDots(tint) },
-            label = "More",
-            selected = selected == null,
-            // A red dot: something new in What's new, or a recording under way.
-            dot = unread > 0 || recordingNow,
-        ) { vm.screen = Screen.MORE }
+    }
+    if (arrangeBarForTest) ArrangeBarDialog(vm, state) { arrangeBarForTest = false }
+    FloatingBar(modifier, overPage = true) {
+        tabs.forEach { tab ->
+            val section = AuraTabs.section(tab)
+            BarTab(
+                icon = { tint ->
+                    when {
+                        tab == AuraTabs.MORE -> MoreDots(tint)
+                        section != null -> Icon(navIcon(section), contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+                        else -> Icon(auraTabIcon(tab), contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+                    }
+                },
+                label = when {
+                    classic && tab == AuraTabs.LIVE -> "TV"
+                    section != null -> section.label
+                    else -> AuraTabs.label(tab)
+                },
+                selected = if (tab == AuraTabs.MORE) lit == null else tab == lit,
+                // A red dot: something new in What's new, or a recording under way.
+                dot = (tab == AuraTabs.MORE && (unread > 0 || recordingNow)) || (tab == AuraTabs.RECORDINGS && recordingNow),
+            ) { vm.openTab(tab) }
+        }
     }
 }
 

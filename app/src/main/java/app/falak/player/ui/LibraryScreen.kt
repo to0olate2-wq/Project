@@ -142,11 +142,12 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     val section = vm.section.takeIf { it in sections } ?: sections.firstOrNull() ?: Section.LIVE
     val kind = section.kind
     val showGroups = kind != null
-    // The Classic look (8.60, Classic.kt) has no front pages of rows: Films and Series open on everything, Live TV
-    // on its groups (8.61, the owner: "groups first, Left = guide").
+    // The Classic look (8.60, Classic.kt): Live TV opens on its groups (8.61, the owner: "groups first, Left = guide").
+    // (8.76, the owner: Films and Series "on the portal" like the other looks) Films and Series open on their front
+    // page of rows too; a row's "See all" or a category is Classic's list (ClassicVodPage), Back returns to the rows.
     val classic = isClassic()
     val aura = isAura()
-    val group = if (showGroups) vm.group ?: (if (classic && section != Section.LIVE) ALL_FILTER else null) else null
+    val group = if (showGroups) vm.group else null
     val q = vm.query.trim()
     // (8.70, the owner: the results changed as he opened Live TV, Films, Series or History) Something typed opens
     // the search's own page, everything that matches, whatever section was open; only its "See all" shows one

@@ -916,6 +916,14 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   More info, series: Episodes). Phones keep the grid. **Aura:** `AuraButton` is white at rest (focus ring);
   `TagChip` picked = white pill; `ContinueCard` rounder with the name in capitals and a white progress line;
   `PhoneHero` capitals + `AuraButton`; the series button says "Episodes" everywhere. AppChanges "Each look its own".
+- **8.76 (the owner: Classic's Films/Series had no front page; no "Arrange tab bar" in Classic and Cinema; TV Settings
+  sizes felt off; the Look boxes differed in size):** (1) Classic's Films and Series open on the same front page of
+  rows as the other looks (`group` = `vm.group`, no ALL_FILTER default); "See all" / a category = `ClassicVodPage`
+  (TV) or the grid (phones); Back = the rows. (2) **Every look's phone bar can be arranged:** `Settings.cinemaTabs` /
+  `classicTabs` (with `auraTabs`, `DEVICE_SETTINGS`), `AuraTabs.of(saved, look)`, `defaultFor` (Cinema: Home, Live,
+  Films, Series, More; Classic: + TV guide after Live, six at most, `maxFor`), `save`; `BottomBar` (Shell.kt) reads
+  them; `ArrangeBarDialog` works on the look in use. (3) TV Settings: heading 20 sp, list 264 dp, rows 40 dp, so all ten
+  pages fit under the menu. (4) The three Look boxes are one size (`IntrinsicSize.Max`, shorter texts, `minLines`).
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

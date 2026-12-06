@@ -249,6 +249,13 @@ object AppChanges {
                 "buttons and its own colours. Your profile picture is on the left in every look.",
             keys = listOf("Settings"),
         ),
+        Change(
+            "8.76",
+            "Films and Series front pages in Classic",
+            "In the Classic look, Films and Series open on their page of rows like the other looks; a row's \"See all\" " +
+                "or a category shows the list. On a phone, Settings → Look & start → \"Arrange tab bar\" works in every look.",
+            keys = listOf("Films"),
+        ),
     )
 
     /** Versions before 8.27 didn't note which one was opened last: taken as this one. */

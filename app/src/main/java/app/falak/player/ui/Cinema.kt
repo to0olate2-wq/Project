@@ -401,6 +401,6 @@ internal fun LookOption(label: String, about: String, selected: Boolean, look: S
         }
         Spacer(Modifier.height(8.dp))
         Text(label, fontFamily = Sans, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = if (selected) Paper else Muted, maxLines = 1, modifier = Modifier.padding(start = 2.dp))
-        Text(about, fontFamily = Sans, fontSize = 12.sp, lineHeight = 16.sp, color = Muted, modifier = Modifier.padding(start = 2.dp, top = 2.dp))
+        Text(about, fontFamily = Sans, fontSize = 12.sp, lineHeight = 16.sp, color = Muted, minLines = 2, modifier = Modifier.padding(start = 2.dp, top = 2.dp))
     }
 }
