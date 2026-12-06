@@ -241,6 +241,14 @@ object AppChanges {
                 "can arrange its bar. In Classic the menu is along the top now.",
             keys = listOf("Settings"),
         ),
+        Change(
+            "8.75",
+            "Each look its own",
+            "Classic has its own Home (the channel you watched last, your channels, Continue watching), a flat menu " +
+                "with the date, and Films and Series as a list with the title's story beside it. Aura has white " +
+                "buttons and its own colours. Your profile picture is on the left in every look.",
+            keys = listOf("Settings"),
+        ),
     )
 
     /** Versions before 8.27 didn't note which one was opened last: taken as this one. */

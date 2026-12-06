@@ -61,6 +61,11 @@ class PhoneClassicScreens : ScreenshotBase() {
             shoot("phone-classic-2-live")
             vm.section = Section.MOVIES
             shoot("phone-classic-3-films")
+            shoot("phone-classic-3-films")
+            // (8.75) Classic's own Home on a phone.
+            vm.section = Section.HOME
+            shoot("phone-classic-4-home")
+            shoot("phone-classic-4-home")
         } finally {
         }
     }

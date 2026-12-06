@@ -900,6 +900,21 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   `clearEpg` empties them. `GuideWithShortTest`. (5) **PIN tries:** `data/PinGuard.kt` (`PinGuard.app`, in memory):
   5 wrong in a row → each try waits 30 s; every `PinDialog` uses it. `PinGuardTest`. (6) `Epg.parseTime` reads
   "+04:00" and "+04" (`EpgTimeTest`); RecordingsUi follows `recordLate` / the guide (lint).
+- **8.75, each look its own (the owner saw 12 pictures of "The Player: three looks, each its own" (Design artifact),
+  said all fine except Classic's films, picked option A, and asked for the profile on the left everywhere):**
+  `ProfileCorner` (Profiles.kt; on a TV not focusable, as Aura's since 8.73) replaces the P mark in `TopMenu` and the
+  phone top bar (`SidebarTopBar(corner)`; the right-hand profile button is gone there). Each look's ground:
+  `ClassicDarkPalette` / `ClassicLightPalette` (cool slate, no grain), `AuraPalette` (violet black), chosen in
+  `FalakTheme`. `Serif` is a getter: Lora in Cinema, Inter in Classic and Aura (`typeFor`). **Classic:** `TopMenu`
+  is a flat bar (`Ink2`, hairline, icons from the left, TV guide after Live TV, `ClassicDateTime`); `MenuTool` draws
+  a rounded square under the remote and a bar under the open section (`flat`). `ClassicHome` (ClassicHome.kt):
+  the channel watched last (small picture after 1.2 s, phones on Wi-Fi only), Watch / TV guide / All channels, then
+  Favorite channels (else Recently watched) and Continue watching panels; phones one column. `ClassicVodPage`
+  (ClassicVod.kt, TV): category buttons along the top, titles as a list (poster, year · genre · length from
+  `heroInfo`, quality, rating) and `ClassicTitlePane` (details asked after 0.4 s rest via `loadHeroArt`; Play /
+  More info, series: Episodes). Phones keep the grid. **Aura:** `AuraButton` is white at rest (focus ring);
+  `TagChip` picked = white pill; `ContinueCard` rounder with the name in capitals and a white progress line;
+  `PhoneHero` capitals + `AuraButton`; the series button says "Episodes" everywhere. AppChanges "Each look its own".
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose
