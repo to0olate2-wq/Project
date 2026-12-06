@@ -168,7 +168,8 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     // The group the chips and the group list show as picked ("All" for every title).
     val pickedGroup = group.takeUnless { it == ALL_FILTER }
     // Home, or the Films or Series front page, is open: its featured picture goes behind the bars too.
-    val landing = section.takeIf { q.isEmpty() && (section == Section.HOME || (isVod && group == null)) }
+    // (8.75) Classic's Home has no big picture behind it (a set-top box's start page).
+    val landing = section.takeIf { q.isEmpty() && ((section == Section.HOME && !classic) || (isVod && group == null)) }
     val base: List<Channel> = when (section) {
         Section.HOME -> index.all
         Section.FAVORITES -> remember(savedIds, index) { savedIds.mapNotNull { index.byId[it] } }

@@ -909,7 +909,8 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   is a flat bar (`Ink2`, hairline, icons from the left, TV guide after Live TV, `ClassicDateTime`); `MenuTool` draws
   a rounded square under the remote and a bar under the open section (`flat`). `ClassicHome` (ClassicHome.kt):
   the channel watched last (small picture after 1.2 s, phones on Wi-Fi only), Watch / TV guide / All channels, then
-  Favorite channels (else Recently watched) and Continue watching panels; phones one column. `ClassicVodPage`
+  Favorite channels (else Recently watched) and Continue watching panels; phones one column; no big picture behind it
+  (`landing` off for Classic Home). Phones: `FloatingBar`/`BarTab` flat with names in Classic. `ClassicVodPage`
   (ClassicVod.kt, TV): category buttons along the top, titles as a list (poster, year · genre · length from
   `heroInfo`, quality, rating) and `ClassicTitlePane` (details asked after 0.4 s rest via `loadHeroArt`; Play /
   More info, series: Episodes). Phones keep the grid. **Aura:** `AuraButton` is white at rest (focus ring);

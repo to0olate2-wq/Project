@@ -130,8 +130,8 @@ internal fun ClassicHome(
     }
 
     if (tv) {
-        Column(Modifier.fillMaxSize().padding(start = 28.dp, end = 28.dp, top = TOP_MENU_HEIGHT + 12.dp, bottom = 16.dp)) {
-            head(Modifier.fillMaxWidth().height(292.dp))
+        Column(Modifier.fillMaxSize().padding(top = 12.dp, bottom = 16.dp)) {
+            head(Modifier.fillMaxWidth().height(220.dp))
             Spacer(Modifier.height(18.dp))
             Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                 channelList(Modifier.weight(1.1f).fillMaxHeight())
@@ -230,7 +230,7 @@ private fun ClassicNowPlaying(
                     }
                 }
                 if (tv && current.desc.isNotBlank()) {
-                    Text(current.desc, fontFamily = Sans, fontSize = 15.sp, lineHeight = 21.sp, color = Muted, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 10.dp))
+                    Text(current.desc, fontFamily = Sans, fontSize = 15.sp, lineHeight = 21.sp, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 10.dp))
                 }
             }
             if (next != null) {
@@ -240,7 +240,7 @@ private fun ClassicNowPlaying(
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 ClassicButton("Watch", rememberVectorPainter(Icons.Filled.PlayArrow), solid = true, enabled = ch != null, onClick = onWatch)
                 ClassicButton(if (tv) "TV guide" else "Guide", painterResource(R.drawable.ic_nav_guide), onClick = onGuide)
-                if (tv) ClassicButton("All channels", painterResource(R.drawable.ic_nav_live), onClick = onAll)
+                if (tv) ClassicButton("Channels", painterResource(R.drawable.ic_nav_live), onClick = onAll)
             }
         }
     }
@@ -263,8 +263,9 @@ private fun ClassicPanel(tv: Boolean, title: String, note: String?, modifier: Mo
     val shape = RoundedCornerShape(6.dp)
     Column(modifier.clip(shape).background(Ink2).border(1.dp, Hairline, shape)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, fontFamily = Sans, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Paper, modifier = Modifier.weight(1f))
-            if (note != null) Text(note, fontFamily = Sans, fontSize = 13.sp, color = Faint, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, fontFamily = Sans, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Paper, maxLines = 1, softWrap = false)
+            Spacer(Modifier.width(12.dp).weight(1f))
+            if (note != null) Text(note, fontFamily = Sans, fontSize = 13.sp, color = Faint, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
         }
         // TV: the panel scrolls within the page; phones: the page itself scrolls.
         Column(if (tv) Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()) else Modifier.fillMaxWidth()) { content() }
