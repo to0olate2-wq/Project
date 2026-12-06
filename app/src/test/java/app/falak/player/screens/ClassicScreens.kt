@@ -3,6 +3,7 @@ package app.falak.player.screens
 import app.falak.player.ui.Screen
 import app.falak.player.ui.Section
 import app.falak.player.ui.SettingsPage
+import app.falak.player.ui.arrangeBarForTest
 import app.falak.player.ui.classicFocusedForTest
 import app.falak.player.ui.ALL_FILTER
 import org.junit.Test
@@ -32,6 +33,11 @@ class TvClassicScreens : ScreenshotBase() {
             shoot("tv-classic-2-live")
             shoot("tv-classic-2-live")
             vm.section = Section.MOVIES
+            // (8.76) Films open on their front page of rows, as in the other looks; "All" is the list.
+            vm.group = null
+            shoot("tv-classic-3-films-front")
+            shoot("tv-classic-3-films-front")
+            vm.group = ALL_FILTER
             shoot("tv-classic-3-films")
             shoot("tv-classic-3-films")
             vm.section = Section.SERIES
@@ -60,13 +66,18 @@ class PhoneClassicScreens : ScreenshotBase() {
             vm.group = ALL_FILTER
             shoot("phone-classic-2-live")
             vm.section = Section.MOVIES
+            vm.group = null
             shoot("phone-classic-3-films")
             shoot("phone-classic-3-films")
             // (8.75) Classic's own Home on a phone.
             vm.section = Section.HOME
             shoot("phone-classic-4-home")
             shoot("phone-classic-4-home")
+            // (8.76) Classic's bar can be arranged too.
+            arrangeBarForTest = true
+            shoot("phone-classic-5-arrange")
         } finally {
+            arrangeBarForTest = false
         }
     }
 }

@@ -1424,9 +1424,41 @@ internal object AuraTabs {
     const val MAX = 5
 
     /** The bar from what was saved: known tabs once each, five at most, More always there (it reaches the rest). */
-    fun of(saved: List<String>): List<String> {
-        val known = saved.filter { it in ALL }.distinct().ifEmpty { DEFAULT }
-        return if (MORE in known) known.take(MAX).let { if (MORE in it) it else it.dropLast(1) + MORE } else known.take(MAX - 1) + MORE
+    fun of(saved: List<String>): List<String> = of(saved, "aura")
+
+    /** (8.76) Every look's phone bar can be arranged: the look's own tabs when nothing was saved. */
+    fun of(saved: List<String>, look: String): List<String> {
+        val max = maxFor(look)
+        val known = saved.filter { it in ALL }.distinct().ifEmpty { defaultFor(look) }
+        return if (MORE in known) known.take(max).let { if (MORE in it) it else it.dropLast(1) + MORE } else known.take(max - 1) + MORE
+    }
+
+    /** "cinema", "classic" or "aura" (an old "spotlight" counts as Cinema). */
+    fun lookOf(appLook: String): String = if (appLook == "classic" || appLook == "aura") appLook else "cinema"
+
+    /** Each look's bar as it comes (Classic's as before 8.76: the TV guide after Live TV, six tabs). */
+    fun defaultFor(look: String): List<String> = when (look) {
+        "aura" -> DEFAULT
+        "classic" -> listOf(HOME, LIVE, GUIDE, MOVIES, SERIES, MORE)
+        else -> listOf(HOME, LIVE, MOVIES, SERIES, MORE)
+    }
+
+    /** Classic's flat bar holds six (64 dp each), the others five. */
+    fun maxFor(look: String): Int = if (look == "classic") 6 else MAX
+
+    fun saved(s: app.falak.player.data.Settings, look: String): List<String> = when (look) {
+        "aura" -> s.auraTabs
+        "classic" -> s.classicTabs
+        else -> s.cinemaTabs
+    }
+
+    fun save(s: app.falak.player.data.Settings, look: String, tabs: List<String>): app.falak.player.data.Settings {
+        val kept = if (tabs == defaultFor(look)) emptyList() else tabs
+        return when (look) {
+            "aura" -> s.copy(auraTabs = kept)
+            "classic" -> s.copy(classicTabs = kept)
+            else -> s.copy(cinemaTabs = kept)
+        }
     }
 
     fun label(tab: String): String = when (tab) {
@@ -1456,7 +1488,7 @@ internal object AuraTabs {
 }
 
 @Composable
-private fun auraTabIcon(tab: String): Painter = when (tab) {
+internal fun auraTabIcon(tab: String): Painter = when (tab) {
     AuraTabs.HOME -> painterResource(R.drawable.ic_nav_home)
     AuraTabs.LIVE -> painterResource(R.drawable.ic_nav_live)
     AuraTabs.SERIES -> painterResource(R.drawable.ic_nav_series)
@@ -1484,7 +1516,7 @@ private fun moreDotsIcon(): androidx.compose.ui.graphics.vector.ImageVector =
 
 /** Whether a tab can show here (a section the playlist has, Live TV for the guide and recordings…). */
 @Composable
-private fun rememberUsableTabs(vm: LibraryViewModel, state: AppState): (String) -> Boolean {
+internal fun rememberUsableTabs(vm: LibraryViewModel, state: AppState): (String) -> Boolean {
     val sections = rememberSections(vm, state)
     val hasLive = vm.index.live.isNotEmpty()
     val kids = vm.kidsActive
@@ -1577,9 +1609,12 @@ private fun AuraBarTab(icon: Painter, label: String, selected: Boolean, dot: Boo
 fun ArrangeBarDialog(vm: LibraryViewModel, state: AppState, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val usable = rememberUsableTabs(vm, state)
-    val bar = AuraTabs.of(state.settings.auraTabs).filter(usable)
+    // (8.76) The bar of the look in use (each look keeps its own).
+    val look = AuraTabs.lookOf(state.settings.appLook)
+    val max = AuraTabs.maxFor(look)
+    val bar = AuraTabs.of(AuraTabs.saved(state.settings, look), look).filter(usable)
     val rest = AuraTabs.ALL.filter { it !in bar && usable(it) }
-    fun save(tabs: List<String>) = vm.updateSettings { it.copy(auraTabs = if (tabs == AuraTabs.DEFAULT) emptyList() else tabs) }
+    fun save(tabs: List<String>) = vm.updateSettings { AuraTabs.save(it, look, tabs) }
     androidx.compose.ui.window.Dialog(
         onDismissRequest = onDismiss,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
@@ -1603,7 +1638,7 @@ fun ArrangeBarDialog(vm: LibraryViewModel, state: AppState, onDismiss: () -> Uni
             ArrangeHeading("TAB BAR")
             // The bar: each tab can be dragged sideways (to move) or down (to take it out).
             BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val slot = (maxWidth - 16.dp) / AuraTabs.MAX
+                val slot = (maxWidth - 16.dp) / max
                 val slotPx = with(androidx.compose.ui.platform.LocalDensity.current) { slot.toPx() }
                 val downPx = with(androidx.compose.ui.platform.LocalDensity.current) { 56.dp.toPx() }
                 Row(
@@ -1679,8 +1714,8 @@ fun ArrangeBarDialog(vm: LibraryViewModel, state: AppState, onDismiss: () -> Uni
                             .background(Color.White.copy(alpha = 0.12f))
                             .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(50))
                             .clickable {
-                                if (bar.size >= AuraTabs.MAX) {
-                                    Toast.makeText(context, "The bar holds ${AuraTabs.MAX}: take one out first", Toast.LENGTH_SHORT).show()
+                                if (bar.size >= max) {
+                                    Toast.makeText(context, "The bar holds $max: take one out first", Toast.LENGTH_SHORT).show()
                                 } else {
                                     save(bar.filter { it != AuraTabs.MORE } + tab + AuraTabs.MORE)
                                 }
@@ -1710,7 +1745,7 @@ fun ArrangeBarDialog(vm: LibraryViewModel, state: AppState, onDismiss: () -> Uni
                     .focusRing(RoundedCornerShape(50))
                     .clip(RoundedCornerShape(50))
                     .background(Color.White.copy(alpha = 0.1f))
-                    .clickable { save(AuraTabs.DEFAULT) },
+                    .clickable { save(AuraTabs.defaultFor(look)) },
                 contentAlignment = Alignment.Center,
             ) {
                 Text("Restore defaults", fontFamily = Sans, fontWeight = FontWeight.Medium, fontSize = 16.sp, color = Color.White)

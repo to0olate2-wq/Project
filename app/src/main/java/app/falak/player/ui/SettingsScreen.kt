@@ -507,28 +507,29 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                     color = Muted,
                 )
                 Spacer(Modifier.height(10.dp))
-                Row(Modifier.fillMaxWidth().widthIn(max = 660.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                // (8.76) The three boxes are one size (the owner: they grew with their words): as tall as the tallest.
+                Row(Modifier.fillMaxWidth().widthIn(max = 660.dp).height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     LookOption(
                         "Cinema",
-                        if (tvLayout) "A full-screen picture and a big Up next row." else "A bigger picture and a big Up next row.",
-                        s.appLook != "classic" && s.appLook != "aura", look = "cinema", Modifier.weight(1f).then(focusAt("look")),
+                        "A big picture, a big Up next row.",
+                        s.appLook != "classic" && s.appLook != "aura", look = "cinema", Modifier.weight(1f).fillMaxHeight().then(focusAt("look")),
                     ) { vm.updateSettings { it.copy(appLook = "cinema") } }
                     LookOption(
                         "Classic",
-                        "Live TV opens on the channels and their programmes, with the groups at the side.",
-                        s.appLook == "classic", look = "classic", Modifier.weight(1f),
+                        "Channels and their programmes, plain lists.",
+                        s.appLook == "classic", look = "classic", Modifier.weight(1f).fillMaxHeight(),
                     ) { vm.updateSettings { it.copy(appLook = "classic") } }
                     // 8.73 (the owner's pictures): a glass capsule menu with words, the page's colour glowing behind.
                     LookOption(
                         "Aura",
-                        "Dark, a glass menu with names, the colour of what you're on behind the page, Live TV with what's next.",
-                        s.appLook == "aura", look = "aura", Modifier.weight(1f),
+                        "Dark glass, the colour of what you're on.",
+                        s.appLook == "aura", look = "aura", Modifier.weight(1f).fillMaxHeight(),
                     ) { vm.updateSettings { it.copy(appLook = "aura") } }
                 }
             }
         }
-        // The Aura look on a phone: its bar is yours to arrange.
-        if (s.appLook == "aura" && !tvLayout) {
+        // A phone's bar is yours to arrange, in every look (Aura 8.73, Cinema and Classic 8.76; each look its own).
+        if (!tvLayout) {
             item {
                 var arranging by remember { mutableStateOf(false) }
                 ClickRow("Arrange tab bar", "Pick the tabs you actually use, and their order", arrow = true) { arranging = true }
@@ -1779,12 +1780,14 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
     if (twoPane) {
         // TV: the list on the left, the page on the right.
         Column(Modifier.fillMaxSize().padding(horizontal = if (shell == ShellMode.RAIL || shell == ShellMode.TOP) 28.dp else pageMargin())) {
-            Row(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            // (8.76, the owner: the sizes felt off on the TV) a slimmer heading, a narrower list with shorter
+            // lines, so all ten pages show without scrolling on a 960 × 540 dp screen under the menu.
+            Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     "Settings",
                     fontFamily = Serif,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 22.sp,
+                    fontSize = 20.sp,
                     color = Paper,
                     modifier = Modifier.weight(1f),
                 )
@@ -1792,13 +1795,13 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             }
             Row(Modifier.fillMaxSize()) {
                 LazyColumn(
-                    Modifier.width(300.dp).fillMaxHeight(),
-                    contentPadding = PaddingValues(bottom = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                    Modifier.width(264.dp).fillMaxHeight(),
+                    contentPadding = PaddingValues(bottom = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(1.dp),
                 ) { hubItems() }
-                Spacer(Modifier.width(18.dp))
+                Spacer(Modifier.width(16.dp))
                 Box(Modifier.width(1.dp).fillMaxHeight().background(Hairline))
-                Spacer(Modifier.width(26.dp))
+                Spacer(Modifier.width(24.dp))
                 Box(Modifier.weight(1f).fillMaxHeight().onFocusChanged { panelFocused = it.hasFocus }) {
                     key(page) {
                         val shown = page ?: SettingsPage.APPEARANCE
@@ -2108,7 +2111,7 @@ private fun HubRow(
         Row(
             modifier
                 .fillMaxWidth()
-                .height(46.dp)
+                .height(40.dp)
                 .focusRing(shape)
                 .clip(shape)
                 .background(if (selected) Ink3 else androidx.compose.ui.graphics.Color.Transparent)
@@ -2117,16 +2120,16 @@ private fun HubRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
-                Modifier.width(3.dp).height(22.dp).clip(RoundedCornerShape(2.dp))
+                Modifier.width(3.dp).height(20.dp).clip(RoundedCornerShape(2.dp))
                     .background(if (selected) Signal else androidx.compose.ui.graphics.Color.Transparent),
             )
             Spacer(Modifier.width(12.dp))
-            Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) { icon() }
-            Spacer(Modifier.width(14.dp))
+            Box(Modifier.size(22.dp), contentAlignment = Alignment.Center) { icon() }
+            Spacer(Modifier.width(12.dp))
             Text(
                 title,
                 fontFamily = Sans,
-                fontSize = 15.sp,
+                fontSize = 14.sp,
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                 color = Paper,
                 maxLines = 1,
