@@ -775,16 +775,15 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                 if (peek || classicTv) {
                                     content(Modifier.weight(1f).fillMaxWidth())
                                 } else if (classicVod) {
-                                    // Classic (8.60): the categories beside the grid, like TiviMate's Films and Series.
-                                    ClassicCategories(
-                                        label = if (shown == Section.MOVIES) "Films" else "Series",
-                                        groups = groupMap, tree = liveTree, total = visibleTotal, favorites = favOfKind.size,
-                                        selected = pickedGroup, locked = locked, onSelect = selectGroup,
-                                        onOptions = { if (!vm.kidsActive) groupMenu = it },
-                                        onManage = { vm.screen = Screen.GROUPS },
-                                        modifier = Modifier.weight(1f).fillMaxWidth(),
-                                    ) { cm ->
-                                        Column(cm) {
+                                    // Classic (8.75, "option A" of the pictures): category buttons on top, the titles as a
+                                    // list and the one the remote is on beside it (was 8.60's categories beside a grid).
+                                    ClassicVodPage(
+                                        vm = vm,
+                                        series = shown == Section.SERIES,
+                                        groups = groupMap, total = visibleTotal, favorites = favOfKind.size,
+                                        selected = pickedGroup, onSelect = selectGroup,
+                                        list = list,
+                                        head = {
                                             SectionHead(
                                                 title = when (pickedGroup) {
                                                     null -> if (shown == Section.MOVIES) "All films" else "All series"
@@ -799,9 +798,11 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                                 grid = null,
                                                 onGrid = { vm.setGridView(shown, it) },
                                             )
-                                            content(Modifier.weight(1f).fillMaxWidth())
-                                        }
-                                    }
+                                        },
+                                        onOpen = { ch -> if (ch.isSeriesFolder) vm.openSeries(ch) else vm.openDetails(ch) },
+                                        onPlay = { ch -> onPlay(list, ch) },
+                                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                                    )
                                 } else {
                                 SectionHead(
                                     title = when {

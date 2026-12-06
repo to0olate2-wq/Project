@@ -46,6 +46,9 @@ import app.falak.player.data.Epg
 import app.falak.player.data.Kind
 import app.falak.player.data.Program
 import app.falak.player.data.isDividerName
+import app.falak.player.data.done
+import app.falak.player.data.mine
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -315,7 +318,7 @@ private fun ClassicBar(done: Float) {
 }
 
 @Composable
-private fun ClassicLine(onClick: () -> Unit, content: @Composable () -> Unit) {
+private fun ClassicLine(onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
     val shape = RoundedCornerShape(4.dp)
     Row(
         Modifier
