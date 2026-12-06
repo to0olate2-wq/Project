@@ -142,10 +142,11 @@ fun TopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modifier
     val recordingNow = rememberRecordings().any { it.state == RecState.RECORDING }
     val hasDownloads = !kids && rememberDownloads().isNotEmpty()
     val unread = if (kids) 0 else state.notices.count { !it.read }
-    // 8.55 (the owner picked "C, floating dock"): the logo on the left, every section and tool as an icon in
-    // one see-through capsule in the middle, the clock on the right. No names: the icons speak for themselves.
+    // 8.55 (the owner picked "C, floating dock"): every section and tool as an icon in one see-through capsule in
+    // the middle, the clock on the right. No names: the icons speak for themselves. On the left the profile's
+    // picture (8.75; it was the app's mark), as in every look.
     Row(modifier.fillMaxWidth().height(TOP_MENU_HEIGHT).padding(horizontal = 28.dp), verticalAlignment = Alignment.CenterVertically) {
-        BrandMark(28.dp)
+        ProfileCorner(vm, state, 38.dp)
         Box(Modifier.weight(1f).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
             // 8.49: the remote resting on a section opens it; coming up from the page lands on the one open.
             val requesters = remember(sections) { sections.associateWith { androidx.compose.ui.focus.FocusRequester() } }

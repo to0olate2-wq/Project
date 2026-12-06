@@ -198,7 +198,8 @@ fun SidebarFrame(
                     onNotices = { vm.screen = Screen.NOTICES },
                     // (Phones with the bottom bar: Downloads is under More.)
                     onDownloads = if (hasDownloads && shell != ShellMode.BAR) ({ vm.screen = Screen.DOWNLOADS }) else null,
-                    profileButton = if (vm.profilesWanted(state)) {
+                    // (8.75) Phones with the bottom bar have the profile's picture on the left instead.
+                    profileButton = if (vm.profilesWanted(state) && shell != ShellMode.BAR) {
                         { ProfileButton(state, vm.kidsActive) { vm.choosingProfile = true } }
                     } else {
                         null
@@ -210,6 +211,7 @@ fun SidebarFrame(
                     title = title,
                     subtitle = subtitle,
                     brand = shell == ShellMode.BAR,
+                    corner = { ProfileCorner(vm, state, 34.dp) },
                     tools = !topMenu,
                     // Opened from the menu: the box takes the remote, ready to type in.
                     focusSearch = topMenu && cinemaSearchOpen,
@@ -487,8 +489,9 @@ fun SidebarTopBar(
     /** TV: the page's name at the left (the search box then sits beside it, narrower). */
     title: String? = null,
     subtitle: String? = null,
-    /** Phones with the bottom bar: the app's mark at the left. */
+    /** Phones with the bottom bar: the app's mark at the left ([corner] in its place when given: 8.75). */
     brand: Boolean = false,
+    corner: (@Composable () -> Unit)? = null,
     /** The buttons at the right (off where the menu along the top has them: the Cinema look on a TV). */
     tools: Boolean = true,
     /** The search box takes the focus when this turns true. */
@@ -531,7 +534,7 @@ fun SidebarTopBar(
             }
         }
         if (brand) {
-            BrandMark(28.dp)
+            if (corner != null) corner() else BrandMark(28.dp)
             Spacer(Modifier.width(10.dp))
         }
         // TV with the menu along the top (8.51): the box right beside "Search", on the left, above the

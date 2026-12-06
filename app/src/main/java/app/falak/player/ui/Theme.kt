@@ -142,11 +142,18 @@ val Amber: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.am
 val OnSignal: Color @Composable @ReadOnlyComposable get() =
     LocalPalette.current.let { if (it.dark) it.ink else Color.White }
 
-val Serif = FontFamily(
+private val Lora = FontFamily(
     Font(R.font.lora_semibold, FontWeight.SemiBold),
     Font(R.font.lora_bold, FontWeight.Bold),
     Font(R.font.lora_italic, FontWeight.Medium, FontStyle.Italic),
 )
+
+/**
+ * The headings' face: Lora in Cinema. Classic and Aura write them in Inter (8.75: each look its own face; the
+ * owner OK'd the pictures, Classic plain and quick, Aura with its spaced capitals).
+ */
+val Serif: FontFamily @Composable @ReadOnlyComposable get() =
+    if (LocalClassic.current || LocalAura.current) Sans else Lora
 
 val Sans = FontFamily(
     Font(R.font.inter_regular, FontWeight.Normal),

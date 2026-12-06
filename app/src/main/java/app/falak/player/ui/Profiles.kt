@@ -39,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -374,6 +375,27 @@ internal fun ProfileTile(label: String, tint: Color, kids: Boolean, size: androi
             )
         }
     }
+}
+
+/**
+ * (8.75, the owner: the profile "on the left in every look") Who's watching: the profile's picture in the top left
+ * corner of every look, TV and phone. A touch opens the profile switch (Settings when there are no profiles). On a
+ * TV it is only a picture for the remote: Up from the page landed on it, the nearest thing to the left edge (8.73);
+ * the menu's last button switches profiles there.
+ */
+@Composable
+fun ProfileCorner(vm: LibraryViewModel, state: AppState, size: androidx.compose.ui.unit.Dp) {
+    val p = state.profiles.firstOrNull { it.id == state.activeProfile }
+    val name = p?.name ?: state.settings.mainProfileName.ifBlank { "Me" }
+    AvatarImage(
+        avatarOf(state, p?.id ?: ""),
+        name,
+        Modifier
+            .size(size)
+            .focusProperties { canFocus = false }
+            .clip(CircleShape)
+            .clickable { if (vm.profilesWanted(state)) vm.choosingProfile = true else vm.screen = Screen.SETTINGS },
+    )
 }
 
 /** In the top bar when there are profiles: who's watching (tap to switch). */

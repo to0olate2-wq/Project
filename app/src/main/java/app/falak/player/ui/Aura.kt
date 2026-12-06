@@ -173,16 +173,7 @@ fun AuraTopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modi
         // Who's watching: the profile's picture, as in the pictures. Only a picture for the remote (the TV emulator
         // showed Up landing on it, the nearest thing to the page's left edge); switching profiles is the capsule's
         // last button when there are profiles. A touch on it still opens the switch.
-        val name = state.profiles.firstOrNull { it.id == state.activeProfile }?.name ?: state.settings.mainProfileName.ifBlank { "Me" }
-        AvatarImage(
-            avatarOf(state, state.profiles.firstOrNull { it.id == state.activeProfile }?.id ?: ""),
-            name,
-            Modifier
-                .size(38.dp)
-                .focusProperties { canFocus = false }
-                .clip(CircleShape)
-                .clickable { if (vm.profilesWanted(state)) vm.choosingProfile = true else vm.screen = Screen.SETTINGS },
-        )
+        ProfileCorner(vm, state, 38.dp)
         Box(Modifier.weight(1f).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
             Row(
                 Modifier
@@ -409,7 +400,7 @@ fun AuraPanel(
                 AuraButton(
                     when {
                         ch.kind == Kind.LIVE -> "Watch"
-                        ch.isSeriesFolder -> "Go to series"
+                        ch.isSeriesFolder -> "Episodes"
                         else -> "Play"
                     },
                     Modifier
@@ -477,30 +468,27 @@ private fun RatingChip(source: String, value: String, color: Color) {
     }
 }
 
-/** The white pill of the pictures ("Go to series"): see-through until the remote is on it. */
+/**
+ * The white pill of the pictures. White at rest too since 8.75 (the owner OK'd the pictures: "one white button");
+ * the remote on it adds the app's focus ring around it.
+ */
 @Composable
 internal fun AuraButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    var focused by remember { mutableStateOf(false) }
-    val lit by animateFloatAsState(if (focused) 1f else 0f, tween(if (focused) FOCUS_IN_MS else FOCUS_OUT_MS), label = "auraButton")
     val shape = RoundedCornerShape(50)
+    val ink = Color(0xFF111214)
     Row(
         modifier
-            .height(42.dp)
-            .onFocusChanged { focused = it.isFocused }
-            .drawBehind {
-                val r = androidx.compose.ui.geometry.CornerRadius(size.height / 2)
-                drawRoundRect(Color.White.copy(alpha = 0.16f + 0.84f * lit), cornerRadius = r)
-                drawRoundRect(Color.White.copy(alpha = 0.3f * (1f - lit)), cornerRadius = r, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
-            }
+            .height(44.dp)
+            .focusRing(shape)
             .clip(shape)
+            .background(Color.White, shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 18.dp),
+            .padding(horizontal = 22.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val ink = androidx.compose.ui.graphics.lerp(Color.White, Color(0xFF111214), lit)
         Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = ink, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
-        Text(text, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = ink, maxLines = 1)
+        Text(text, fontFamily = Sans, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = ink, maxLines = 1)
     }
 }
 
