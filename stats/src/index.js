@@ -25,6 +25,8 @@ const CRASH_MAX = 500;
 const CRASH_PER_DEVICE = 5;
 const CRASH_PER_DAY = 300;
 const CRASH_TYPES = ["crash", "anr", "native", "freeze", "memory", "slow", "smooth", "other"];
+/** Smoothness checks are asked for by hand: their own daily limit, not counted with the crashes (8.79). */
+const SMOOTH_PER_DEVICE = 20;
 
 /** Text from the app, without control characters (keeps line breaks and tabs), at most [max] long. */
 const clean = (v, max) =>
@@ -152,9 +154,15 @@ export class Stats extends DurableObject {
   crash(r) {
     const now = Date.now();
     const day = dayOf(now);
-    const mine = this.sql.exec("SELECT COUNT(*) AS n FROM crashes WHERE install = ? AND day = ?", r.id, day).one().n;
+    // Smoothness checks and crashes have separate limits, so a few checks never crowd out a crash (and back).
+    const smooth = r.type === "smooth";
+    const mine = this.sql
+      .exec(`SELECT COUNT(*) AS n FROM crashes WHERE install = ? AND day = ? AND type ${smooth ? "=" : "<>"} 'smooth'`, r.id, day)
+      .one().n;
     const all = this.sql.exec("SELECT COUNT(*) AS n FROM crashes WHERE day = ?", day).one().n;
-    if (mine >= CRASH_PER_DEVICE || all >= CRASH_PER_DAY) return false;
+    if (mine >= (smooth ? SMOOTH_PER_DEVICE : CRASH_PER_DEVICE) || all >= CRASH_PER_DAY) return false;
+    // Each check is its own line on the page (the same verdict would otherwise show only the latest one).
+    if (smooth) r.sig = `${r.sig} · ${r.version} · ${new Date(now + ZONE_MS).toISOString().slice(0, 16).replace("T", " ")}`;
     this.sql.exec(
       `INSERT INTO crashes (at, day, install, version, kind, type, sig, device, android, report)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
