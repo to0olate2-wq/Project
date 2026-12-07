@@ -129,14 +129,19 @@ class MainActivity : ComponentActivity() {
         askForNotificationsOnce()
         app.falak.player.sync.RemoteBridge.handler = remoteHandler
         repo.tvRow = { vm.writeTvRow() }
-        noteSmoothAsked(intent)
         setContent {
             val state by vm.state.collectAsStateWithLifecycle()
             val s = state.settings
-            LaunchedEffect(smoothAsked, vm.playlist, vm.loading, vm.startingUp) {
-                if (!smoothAsked || vm.playlist == null || vm.loading || vm.startingUp) return@LaunchedEffect
+            // (8.78) The test build's device walk asks for the smoothness check through BenchSeedActivity (that
+            // activity is only in the test build; nothing outside the app can start it in the released one).
+            LaunchedEffect(SmoothCheck.benchAsked, vm.playlist, vm.loading, vm.startingUp) {
+                if (!SmoothCheck.benchAsked || vm.playlist == null || vm.loading || vm.startingUp) return@LaunchedEffect
                 kotlinx.coroutines.delay(4_000)
-                smoothAsked = false
+                // (Only the window on screen takes it: the walk's new start replaces the old one, which may still
+                // be closing.)
+                while (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) kotlinx.coroutines.delay(500)
+                if (!SmoothCheck.benchAsked) return@LaunchedEffect
+                SmoothCheck.benchAsked = false
                 SmoothCheck.start(this@MainActivity, vm, s.appLook)
             }
             // (The Aura look is dark only, 8.73: its glass and glowing colours are drawn for a dark page.)
@@ -481,14 +486,6 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         handleOpen(intent)
-        noteSmoothAsked(intent)
-    }
-
-    /** (8.77) The test build only: the device walk asks for the smoothness check (`--ez smoothcheck true`). */
-    private var smoothAsked by androidx.compose.runtime.mutableStateOf(false)
-
-    private fun noteSmoothAsked(intent: Intent?) {
-        if (app.falak.player.BuildConfig.BUILD_TYPE == "bench" && intent?.getBooleanExtra("smoothcheck", false) == true) smoothAsked = true
     }
 
     // ---- voice search ----
@@ -584,8 +581,9 @@ class MainActivity : ComponentActivity() {
 
     /** While the ambient screen shows, the first key only brings the lists back. */
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
-        // (8.77) A key of the person's own while the smoothness check moves through the pages stops it.
-        if (SmoothCheck.running && !SmoothCheck.pressing) {
+        // (8.77) A key pressed while the smoothness check moves through the pages stops it (the check moves the focus
+        // itself, 8.78: every key here is the person's).
+        if (SmoothCheck.running) {
             if (event.action == android.view.KeyEvent.ACTION_UP) SmoothCheck.cancel()
             return true
         }

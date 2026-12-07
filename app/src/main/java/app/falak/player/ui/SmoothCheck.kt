@@ -1,11 +1,6 @@
 package app.falak.player.ui
 
-import android.os.Handler
-import android.os.HandlerThread
-import android.os.SystemClock
-import android.view.FrameMetrics
-import android.view.KeyEvent
-import android.view.Window
+import android.view.Choreographer
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -47,18 +42,22 @@ import app.falak.player.data.SmoothScore
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.util.concurrent.ConcurrentLinkedQueue
-import java.util.concurrent.atomic.AtomicReference
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusManager
+import androidx.compose.ui.platform.LocalFocusManager
 
 /**
  * (8.77, the owner: "a way to know whether the app is smooth on the TV before people try it") Settings → Help and
  * about → Check smoothness (TV). For about a minute the app moves through its own pages by itself, as fast as a
- * person with a remote (Home, Live TV with its small picture, Films, Series, the TV guide, Settings), while Android
- * tells it how long each frame took to draw (FrameMetrics, the same numbers as the developer tools). Then it says per
- * page whether that was smooth (SmoothScore) and can send the numbers to the developer like a crash report.
+ * person with a remote (Home, Live TV with its small picture, Films, Series, the TV guide, Settings), and notes the time
+ * between one screen frame and the next (Choreographer, the clock Compose itself draws by): a gap longer than a frame
+ * is a stutter. Then it says per page whether that was smooth (SmoothScore) and can send the numbers to the
+ * developer like a crash report.
  *
- * Only the arrows are pressed (never OK), so nothing plays full screen and nothing is changed. A key pressed by the
- * person (Back…) stops it. The emulators in CI can't judge this (they draw with the processor): run it on the box.
+ * (8.78) It moves the focus the way the arrows would (Compose's FocusManager), without making key presses, and uses
+ * nothing Android-wide that 8.76 didn't already use: 8.77's frame-metrics listener and made-up key presses were the
+ * only new things in its file when Play Protect blocked it. Never OK, so nothing plays full screen and nothing is
+ * changed. A key pressed by the person (Back…) stops it. The emulators in CI can't judge this (they draw with the processor): run it on the box.
  */
 object SmoothCheck {
     var running by mutableStateOf(false)
@@ -75,10 +74,11 @@ object SmoothCheck {
         val verdict: SmoothScore.Verdict get() = SmoothScore.overall(pages)
     }
 
-    /** True while the check itself is pressing a key (MainActivity lets those through and stops on any other). */
-    @Volatile
-    var pressing = false
-        private set
+    /** The main window's focus (set by [SmoothCheckNote], which is always on the page). */
+    internal var focus: FocusManager? = null
+
+    /** The test build's device walk asks for it (BenchSeedActivity, `--ez smoothcheck true`). */
+    var benchAsked by mutableStateOf(false)
 
     private var job: Job? = null
 
@@ -86,17 +86,17 @@ object SmoothCheck {
         job?.cancel()
     }
 
-    private class Step(val name: String, val open: LibraryViewModel.() -> Unit, val moves: List<Triple<Int, Int, Long>>)
+    private class Step(val name: String, val open: LibraryViewModel.() -> Unit, val moves: List<Triple<FocusDirection, Int, Long>>)
 
     private fun steps(vm: LibraryViewModel): List<Step> {
         val index = vm.index
         val hasLive = index.ofKind(Kind.LIVE).isNotEmpty()
         val rows = listOf(
-            Triple(KeyEvent.KEYCODE_DPAD_DOWN, 5, 380L),
-            Triple(KeyEvent.KEYCODE_DPAD_RIGHT, 10, 260L),
-            Triple(KeyEvent.KEYCODE_DPAD_LEFT, 10, 160L),
-            Triple(KeyEvent.KEYCODE_DPAD_DOWN, 3, 380L),
-            Triple(KeyEvent.KEYCODE_DPAD_UP, 8, 200L),
+            Triple(FocusDirection.Down, 5, 380L),
+            Triple(FocusDirection.Right, 10, 260L),
+            Triple(FocusDirection.Left, 10, 160L),
+            Triple(FocusDirection.Down, 3, 380L),
+            Triple(FocusDirection.Up, 8, 200L),
         )
         return buildList {
             add(Step("Home", { openSection(Section.HOME) }, rows))
@@ -106,13 +106,13 @@ object SmoothCheck {
                         "Live TV",
                         { openSection(Section.LIVE) },
                         listOf(
-                            Triple(KeyEvent.KEYCODE_DPAD_DOWN, 6, 380L),
+                            Triple(FocusDirection.Down, 6, 380L),
                             // Resting so the small picture starts, then moving on (its start and stop are measured too).
-                            Triple(KeyEvent.KEYCODE_DPAD_DOWN, 1, 2_500L),
-                            Triple(KeyEvent.KEYCODE_DPAD_DOWN, 12, 150L),
-                            Triple(KeyEvent.KEYCODE_DPAD_RIGHT, 1, 2_500L),
-                            Triple(KeyEvent.KEYCODE_DPAD_DOWN, 10, 200L),
-                            Triple(KeyEvent.KEYCODE_DPAD_UP, 20, 150L),
+                            Triple(FocusDirection.Down, 1, 2_500L),
+                            Triple(FocusDirection.Down, 12, 150L),
+                            Triple(FocusDirection.Right, 1, 2_500L),
+                            Triple(FocusDirection.Down, 10, 200L),
+                            Triple(FocusDirection.Up, 20, 150L),
                         ),
                     ),
                 )
@@ -125,10 +125,10 @@ object SmoothCheck {
                         "TV guide",
                         { screen = Screen.GUIDE },
                         listOf(
-                            Triple(KeyEvent.KEYCODE_DPAD_DOWN, 12, 220L),
-                            Triple(KeyEvent.KEYCODE_DPAD_RIGHT, 8, 260L),
-                            Triple(KeyEvent.KEYCODE_DPAD_LEFT, 8, 200L),
-                            Triple(KeyEvent.KEYCODE_DPAD_UP, 12, 180L),
+                            Triple(FocusDirection.Down, 12, 220L),
+                            Triple(FocusDirection.Right, 8, 260L),
+                            Triple(FocusDirection.Left, 8, 200L),
+                            Triple(FocusDirection.Up, 12, 180L),
                         ),
                     ),
                 )
@@ -137,7 +137,7 @@ object SmoothCheck {
                 Step(
                     "Settings",
                     { screen = Screen.SETTINGS },
-                    listOf(Triple(KeyEvent.KEYCODE_DPAD_DOWN, 9, 300L), Triple(KeyEvent.KEYCODE_DPAD_UP, 9, 220L)),
+                    listOf(Triple(FocusDirection.Down, 9, 300L), Triple(FocusDirection.Up, 9, 220L)),
                 ),
             )
         }
@@ -145,69 +145,68 @@ object SmoothCheck {
 
     fun start(activity: ComponentActivity, vm: LibraryViewModel, appLook: String) {
         if (running || vm.playlist == null) return
-        val window: Window = activity.window
         @Suppress("DEPRECATION")
         val hz = runCatching { activity.windowManager.defaultDisplay.refreshRate }.getOrDefault(60f).takeIf { it in 20f..240f } ?: 60f
         val plan = steps(vm)
-        val bucket = AtomicReference<ConcurrentLinkedQueue<Float>?>(null)
-        val thread = HandlerThread("smooth-check").apply { start() }
-        val listener = Window.OnFrameMetricsAvailableListener { _, metrics, _ ->
-            bucket.get()?.add(metrics.getMetric(FrameMetrics.TOTAL_DURATION) / 1_000_000f)
+        // The gaps between screen frames while a step runs (the main thread only: no locks needed).
+        var bucket: MutableList<Float>? = null
+        var last = 0L
+        val choreographer = Choreographer.getInstance()
+        val tick = object : Choreographer.FrameCallback {
+            override fun doFrame(frameTimeNanos: Long) {
+                val b = bucket ?: return
+                if (last != 0L) b += (frameTimeNanos - last) / 1_000_000f
+                last = frameTimeNanos
+                choreographer.postFrameCallback(this)
+            }
+        }
+        fun collect(into: MutableList<Float>) {
+            val was = bucket
+            bucket = into
+            last = 0L
+            if (was == null) choreographer.postFrameCallback(tick)
         }
         running = true
         result = null
         stepCount = plan.size
         job = activity.lifecycleScope.launch {
             val pages = mutableListOf<SmoothScore.Page>()
-            runCatching { window.addOnFrameMetricsAvailableListener(listener, Handler(thread.looper)) }
             try {
                 cinemaSearchOpen = false
                 vm.query = ""
                 for ((i, step) in plan.withIndex()) {
                     stepAt = i + 1
                     stepName = step.name
-                    val opening = ConcurrentLinkedQueue<Float>()
-                    bucket.set(opening)
+                    val opening = mutableListOf<Float>()
+                    collect(opening)
                     step.open(vm)
                     delay(2_800)
-                    val moving = ConcurrentLinkedQueue<Float>()
-                    bucket.set(moving)
-                    for ((code, times, gap) in step.moves) {
+                    val moving = mutableListOf<Float>()
+                    collect(moving)
+                    for ((direction, times, gap) in step.moves) {
                         repeat(times) {
                             if (!activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
                                 throw kotlinx.coroutines.CancellationException("left the app")
                             }
-                            press(activity, code)
+                            runCatching { focus?.moveFocus(direction) }
                             delay(gap)
                         }
                     }
                     delay(700)
-                    bucket.set(null)
                     pages += SmoothScore.page(step.name, moving.toList(), opening.toList(), hz)
                 }
+                bucket = null
                 val look = AuraTabs.lookOf(appLook)
                 val report = SmoothScore.report(pages, hz, look, vm.index.all.size)
                 if (BuildConfig.BUILD_TYPE == "bench") report.lineSequence().forEach { android.util.Log.i("FalakSmooth", it) }
                 vm.openSection(Section.HOME)
                 result = Result(pages, report)
             } finally {
-                bucket.set(null)
-                runCatching { window.removeOnFrameMetricsAvailableListener(listener) }
-                thread.quitSafely()
+                bucket = null
+                choreographer.removeFrameCallback(tick)
                 running = false
                 stepName = ""
             }
-        }
-    }
-
-    private fun press(activity: ComponentActivity, code: Int) {
-        val now = SystemClock.uptimeMillis()
-        pressing = true
-        try {
-            activity.dispatchKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, code, 0))
-            activity.dispatchKeyEvent(KeyEvent(now, now + 30, KeyEvent.ACTION_UP, code, 0))
-        } finally {
-            pressing = false
         }
     }
 }
@@ -215,6 +214,7 @@ object SmoothCheck {
 /** While it runs: a small note at the top (no buttons; it doesn't take the remote). */
 @Composable
 fun SmoothCheckNote() {
+    SmoothCheck.focus = LocalFocusManager.current
     if (!SmoothCheck.running) return
     Box(Modifier.fillMaxSize().padding(top = 10.dp), contentAlignment = Alignment.TopCenter) {
         Text(

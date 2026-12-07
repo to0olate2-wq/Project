@@ -939,8 +939,15 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   uneven (≤15%, ≤1 jump) / Not smooth; the whole app = its worst page. Any key of the person's stops it
   (MainActivity `dispatchKeyEvent`, `SmoothCheck.pressing`). "Send to the developer" = a report of type "smooth"
   (`CrashReports.smoothCheck`, never over a waiting crash report; the worker knows the type; PRIVACY.md says so).
-  The TV device walk runs it at the end (bench extra `smoothcheck`, log FalakSmooth, in summary.txt): on the
-  emulator it only proves the check runs; **the verdict that counts is the owner's box's**.
+  The TV device walk runs it at the end (BenchSeedActivity `--ez smoothcheck true` → `SmoothCheck.benchAsked`, log
+  FalakSmooth, in summary.txt): on the emulator it only proves the check runs; **the verdict that counts is the
+  owner's box's**. **8.78 (8.77 got Play Protect's "Harmful app blocked"; the owner: it's the new additions, fix
+  without changing anything):** androguard showed 8.77's only new Android calls vs 8.76 were the frame-metrics
+  listener; the check also made key presses and the released MainActivity read a test extra. Now it moves the
+  focus with Compose's `FocusManager.moveFocus` (no KeyEvents), times frames by `Choreographer` frame callbacks
+  (gaps between frames; Compose already uses it) and the trigger lives in the bench-only BenchSeedActivity. **Rule:
+  before a release, diff its APK against the last one that installed fine (manifest, permissions, Android calls);
+  avoid new Android-wide APIs, made-up input events and extras on exported activities.**
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose
