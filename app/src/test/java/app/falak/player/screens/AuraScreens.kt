@@ -4,6 +4,7 @@ import app.falak.player.ui.Screen
 import app.falak.player.ui.Section
 import app.falak.player.ui.SettingsPage
 import app.falak.player.ui.arrangeBarForTest
+import app.falak.player.ui.arrangeMenuForTest
 import app.falak.player.ui.auraFocusedForTest
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -42,7 +43,17 @@ class TvAuraScreens : ScreenshotBase() {
             vm.settingsPage = SettingsPage.APPEARANCE
             vm.screen = Screen.SETTINGS
             shoot("tv-aura-6-look")
+            // (8.77) The menu arranged: Live TV first, Home after it, Movies, then Search and Settings only.
+            vm.updateSettings { it.copy(auraMenu = listOf("live", "home", "movies", "search", "settings")) }
+            vm.screen = Screen.LIBRARY
+            vm.section = Section.HOME
+            shoot("tv-aura-7-menu")
+            arrangeMenuForTest = true
+            shoot("tv-aura-8-arrange")
+            shoot("tv-aura-8-arrange")
         } finally {
+            arrangeMenuForTest = false
+            vm.updateSettings { it.copy(auraMenu = emptyList()) }
             auraFocusedForTest = null
             vm.auraGuide = false
         }

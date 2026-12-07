@@ -924,6 +924,23 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   Films, Series, More; Classic: + TV guide after Live, six at most, `maxFor`), `save`; `BottomBar` (Shell.kt) reads
   them; `ArrangeBarDialog` works on the look in use. (3) TV Settings: heading 20 sp, list 264 dp, rows 40 dp, so all ten
   pages fit under the menu. (4) The three Look boxes are one size (`IntrinsicSize.Max`, shorter texts, `minLines`).
+- **8.77 (the owner: the TV menu arranged like the phone's bar; "a way to know if the app is smooth on the TV before
+  users try it"):** (1) **TV menu** `ui/TvMenu.kt`: `TvMenu` keys (sections + tools), `defaultFor(look)` = each
+  look's menu as before (Classic: guide after Live; Aura: Series before Movies, Sports), `Settings.cinemaMenu` /
+  `classicMenu` / `auraMenu` (`DEVICE_SETTINGS`; empty = default), Settings always kept; `rememberTvMenu` filters
+  what has nothing behind it; `TopMenu` and `AuraTopMenu` draw items in that order, up to the last section in the
+  sections' row (menuSections / focusRestorer as before), the rest after the line. Settings → Look & start →
+  "Arrange the menu" (TV) = `ArrangeMenuDialog` (OK shows/hides, ▲ ▼ move; no dragging). Tests: `TvMenuTest`,
+  `arrangeMenuForTest` in AuraScreens/ClassicScreens. (2) **Smoothness check** (`ui/SmoothCheck.kt`,
+  `data/SmoothScore.kt`, `SmoothScoreTest`): Settings → Help and about → "Check smoothness" (TV, a playlist open):
+  ~75 s, the app presses the arrows itself (never OK) through Home, Live TV (resting so the small picture plays),
+  Films, Series, TV guide, Settings while `Window.addOnFrameMetricsAvailableListener` gives each frame's
+  TOTAL_DURATION; slow = over 1.5 screen frames, a jump = over 250 ms; per page Smooth (≤5%, no jump) / A little
+  uneven (≤15%, ≤1 jump) / Not smooth; the whole app = its worst page. Any key of the person's stops it
+  (MainActivity `dispatchKeyEvent`, `SmoothCheck.pressing`). "Send to the developer" = a report of type "smooth"
+  (`CrashReports.smoothCheck`, never over a waiting crash report; the worker knows the type; PRIVACY.md says so).
+  The TV device walk runs it at the end (bench extra `smoothcheck`, log FalakSmooth, in summary.txt): on the
+  emulator it only proves the check runs; **the verdict that counts is the owner's box's**.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

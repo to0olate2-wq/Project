@@ -535,6 +535,13 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 ClickRow("Arrange tab bar", "Pick the tabs you actually use, and their order", arrow = true) { arranging = true }
                 if (arranging) ArrangeBarDialog(vm, state) { arranging = false }
             }
+        } else {
+            // (8.77) A TV's menu along the top, the same idea: what shows and in which order, each look its own.
+            item {
+                var arranging by remember { mutableStateOf(false) }
+                ClickRow("Arrange the menu", "Pick what shows in the menu at the top, and its order", arrow = true) { arranging = true }
+                if (arranging) ArrangeMenuDialog(vm, state) { arranging = false }
+            }
         }
 
         item {
@@ -1724,6 +1731,15 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         }
         }
         SettingsPage.ABOUT -> {
+        // (8.77) A TV: the app moves through its pages by itself for a minute and says how smooth that was.
+        if (tvLayout && vm.playlist != null) {
+            item {
+                val activity = androidx.compose.ui.platform.LocalContext.current as? androidx.activity.ComponentActivity
+                ClickRow("Check smoothness", "About a minute: the app moves through its pages by itself and measures every frame") {
+                    activity?.let { SmoothCheck.start(it, vm, s.appLook) }
+                }
+            }
+        }
         // The guide to the main buttons, and what changed in this version (8.27): shown over the lists.
         item {
             ClickRow("Show the guide again", "A short walk through the main buttons", focusAt("guide")) {

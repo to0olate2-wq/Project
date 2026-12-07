@@ -1,0 +1,313 @@
+package app.falak.player.ui
+
+import android.os.Handler
+import android.os.HandlerThread
+import android.os.SystemClock
+import android.view.FrameMetrics
+import android.view.KeyEvent
+import android.view.Window
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import app.falak.player.BuildConfig
+import app.falak.player.data.Kind
+import app.falak.player.data.SmoothScore
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.concurrent.atomic.AtomicReference
+
+/**
+ * (8.77, the owner: "a way to know whether the app is smooth on the TV before people try it") Settings → Help and
+ * about → Check smoothness (TV). For about a minute the app moves through its own pages by itself, as fast as a
+ * person with a remote (Home, Live TV with its small picture, Films, Series, the TV guide, Settings), while Android
+ * tells it how long each frame took to draw (FrameMetrics, the same numbers as the developer tools). Then it says per
+ * page whether that was smooth (SmoothScore) and can send the numbers to the developer like a crash report.
+ *
+ * Only the arrows are pressed (never OK), so nothing plays full screen and nothing is changed. A key pressed by the
+ * person (Back…) stops it. The emulators in CI can't judge this (they draw with the processor): run it on the box.
+ */
+object SmoothCheck {
+    var running by mutableStateOf(false)
+        private set
+    var stepName by mutableStateOf("")
+        private set
+    var stepAt by mutableStateOf(0)
+        private set
+    var stepCount by mutableStateOf(0)
+        private set
+    var result by mutableStateOf<Result?>(null)
+
+    class Result(val pages: List<SmoothScore.Page>, val report: String) {
+        val verdict: SmoothScore.Verdict get() = SmoothScore.overall(pages)
+    }
+
+    /** True while the check itself is pressing a key (MainActivity lets those through and stops on any other). */
+    @Volatile
+    var pressing = false
+        private set
+
+    private var job: Job? = null
+
+    fun cancel() {
+        job?.cancel()
+    }
+
+    private class Step(val name: String, val open: LibraryViewModel.() -> Unit, val moves: List<Triple<Int, Int, Long>>)
+
+    private fun steps(vm: LibraryViewModel): List<Step> {
+        val index = vm.index
+        val hasLive = index.ofKind(Kind.LIVE).isNotEmpty()
+        val rows = listOf(
+            Triple(KeyEvent.KEYCODE_DPAD_DOWN, 5, 380L),
+            Triple(KeyEvent.KEYCODE_DPAD_RIGHT, 10, 260L),
+            Triple(KeyEvent.KEYCODE_DPAD_LEFT, 10, 160L),
+            Triple(KeyEvent.KEYCODE_DPAD_DOWN, 3, 380L),
+            Triple(KeyEvent.KEYCODE_DPAD_UP, 8, 200L),
+        )
+        return buildList {
+            add(Step("Home", { openSection(Section.HOME) }, rows))
+            if (hasLive) {
+                add(
+                    Step(
+                        "Live TV",
+                        { openSection(Section.LIVE) },
+                        listOf(
+                            Triple(KeyEvent.KEYCODE_DPAD_DOWN, 6, 380L),
+                            // Resting so the small picture starts, then moving on (its start and stop are measured too).
+                            Triple(KeyEvent.KEYCODE_DPAD_DOWN, 1, 2_500L),
+                            Triple(KeyEvent.KEYCODE_DPAD_DOWN, 12, 150L),
+                            Triple(KeyEvent.KEYCODE_DPAD_RIGHT, 1, 2_500L),
+                            Triple(KeyEvent.KEYCODE_DPAD_DOWN, 10, 200L),
+                            Triple(KeyEvent.KEYCODE_DPAD_UP, 20, 150L),
+                        ),
+                    ),
+                )
+            }
+            if (index.ofKind(Kind.MOVIE).isNotEmpty()) add(Step("Films", { openSection(Section.MOVIES) }, rows))
+            if (index.ofKind(Kind.SERIES).isNotEmpty()) add(Step("Series", { openSection(Section.SERIES) }, rows))
+            if (hasLive) {
+                add(
+                    Step(
+                        "TV guide",
+                        { screen = Screen.GUIDE },
+                        listOf(
+                            Triple(KeyEvent.KEYCODE_DPAD_DOWN, 12, 220L),
+                            Triple(KeyEvent.KEYCODE_DPAD_RIGHT, 8, 260L),
+                            Triple(KeyEvent.KEYCODE_DPAD_LEFT, 8, 200L),
+                            Triple(KeyEvent.KEYCODE_DPAD_UP, 12, 180L),
+                        ),
+                    ),
+                )
+            }
+            add(
+                Step(
+                    "Settings",
+                    { screen = Screen.SETTINGS },
+                    listOf(Triple(KeyEvent.KEYCODE_DPAD_DOWN, 9, 300L), Triple(KeyEvent.KEYCODE_DPAD_UP, 9, 220L)),
+                ),
+            )
+        }
+    }
+
+    fun start(activity: ComponentActivity, vm: LibraryViewModel, appLook: String) {
+        if (running || vm.playlist == null) return
+        val window: Window = activity.window
+        @Suppress("DEPRECATION")
+        val hz = runCatching { activity.windowManager.defaultDisplay.refreshRate }.getOrDefault(60f).takeIf { it in 20f..240f } ?: 60f
+        val plan = steps(vm)
+        val bucket = AtomicReference<ConcurrentLinkedQueue<Float>?>(null)
+        val thread = HandlerThread("smooth-check").apply { start() }
+        val listener = Window.OnFrameMetricsAvailableListener { _, metrics, _ ->
+            bucket.get()?.add(metrics.getMetric(FrameMetrics.TOTAL_DURATION) / 1_000_000f)
+        }
+        running = true
+        result = null
+        stepCount = plan.size
+        job = activity.lifecycleScope.launch {
+            val pages = mutableListOf<SmoothScore.Page>()
+            runCatching { window.addOnFrameMetricsAvailableListener(listener, Handler(thread.looper)) }
+            try {
+                cinemaSearchOpen = false
+                vm.query = ""
+                for ((i, step) in plan.withIndex()) {
+                    stepAt = i + 1
+                    stepName = step.name
+                    val opening = ConcurrentLinkedQueue<Float>()
+                    bucket.set(opening)
+                    step.open(vm)
+                    delay(2_800)
+                    val moving = ConcurrentLinkedQueue<Float>()
+                    bucket.set(moving)
+                    for ((code, times, gap) in step.moves) {
+                        repeat(times) {
+                            if (!activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                                throw kotlinx.coroutines.CancellationException("left the app")
+                            }
+                            press(activity, code)
+                            delay(gap)
+                        }
+                    }
+                    delay(700)
+                    bucket.set(null)
+                    pages += SmoothScore.page(step.name, moving.toList(), opening.toList(), hz)
+                }
+                val look = AuraTabs.lookOf(appLook)
+                val report = SmoothScore.report(pages, hz, look, vm.index.all.size)
+                if (BuildConfig.BUILD_TYPE == "bench") report.lineSequence().forEach { android.util.Log.i("FalakSmooth", it) }
+                vm.openSection(Section.HOME)
+                result = Result(pages, report)
+            } finally {
+                bucket.set(null)
+                runCatching { window.removeOnFrameMetricsAvailableListener(listener) }
+                thread.quitSafely()
+                running = false
+                stepName = ""
+            }
+        }
+    }
+
+    private fun press(activity: ComponentActivity, code: Int) {
+        val now = SystemClock.uptimeMillis()
+        pressing = true
+        try {
+            activity.dispatchKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, code, 0))
+            activity.dispatchKeyEvent(KeyEvent(now, now + 30, KeyEvent.ACTION_UP, code, 0))
+        } finally {
+            pressing = false
+        }
+    }
+}
+
+/** While it runs: a small note at the top (no buttons; it doesn't take the remote). */
+@Composable
+fun SmoothCheckNote() {
+    if (!SmoothCheck.running) return
+    Box(Modifier.fillMaxSize().padding(top = 10.dp), contentAlignment = Alignment.TopCenter) {
+        Text(
+            "Checking smoothness · ${SmoothCheck.stepName} (${SmoothCheck.stepAt} of ${SmoothCheck.stepCount}) · Back stops it",
+            fontFamily = Sans,
+            fontSize = 14.sp,
+            color = Color.White,
+            modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.72f)).padding(horizontal = 16.dp, vertical = 7.dp),
+        )
+    }
+}
+
+/** The answer: one word for the whole app, a line per page, and the numbers can go to the developer. */
+@Composable
+fun SmoothCheckResult(vm: LibraryViewModel) {
+    val r = SmoothCheck.result ?: return
+    var sent by remember(r) { mutableStateOf<Boolean?>(null) }
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = { SmoothCheck.result = null },
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Column(
+            Modifier
+                .width(600.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .background(Ink2)
+                .border(1.dp, Hairline, RoundedCornerShape(18.dp))
+                .padding(22.dp),
+        ) {
+            Text("Smoothness check", fontFamily = Sans, fontSize = 14.sp, color = Muted)
+            Text(r.verdict.words, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, color = verdictColor(r.verdict))
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "Slow frames are ones the screen showed twice (a small stutter); a jump is one over a quarter of a second.",
+                fontFamily = Sans, fontSize = 13.sp, color = Muted,
+            )
+            Spacer(Modifier.height(12.dp))
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                r.pages.forEach { p ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(p.name, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Paper, modifier = Modifier.width(96.dp))
+                        Text(p.verdict.words, fontFamily = Sans, fontSize = 15.sp, color = verdictColor(p.verdict), modifier = Modifier.width(140.dp))
+                        Text(
+                            if (p.frames == 0) "" else "${(p.slowShare * 100).toInt()}% slow · worst ${p.worstMs} ms" + (if (p.stalls > 0) " · ${p.stalls} jumps" else ""),
+                            fontFamily = Sans, fontSize = 13.sp, color = Muted,
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+            val focus = remember { FocusRequester() }
+            LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                SmoothButton(
+                    when (sent) {
+                        true -> "Sent"
+                        false -> "Try again"
+                        null -> "Send to the developer"
+                    },
+                    solid = true,
+                    modifier = Modifier.focusRequester(focus),
+                ) { if (sent != true) sent = vm.sendSmoothReport(r.report) }
+                SmoothButton("Close") { SmoothCheck.result = null }
+            }
+            if (sent == false) {
+                Spacer(Modifier.height(6.dp))
+                Text("An earlier report was waiting and went first. Press again in a moment.", fontFamily = Sans, fontSize = 13.sp, color = Muted)
+            }
+        }
+    }
+}
+
+@Composable
+private fun verdictColor(v: SmoothScore.Verdict): Color = when (v) {
+    SmoothScore.Verdict.SMOOTH -> Color(0xFF4CC38A)
+    SmoothScore.Verdict.UNEVEN -> Color(0xFFE8B04A)
+    SmoothScore.Verdict.ROUGH -> Color(0xFFE5534B)
+    SmoothScore.Verdict.NONE -> Muted
+}
+
+@Composable
+private fun SmoothButton(text: String, solid: Boolean = false, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(50)
+    Box(
+        modifier
+            .height(42.dp)
+            .focusRing(shape)
+            .clip(shape)
+            .background(if (solid) Paper else Paper.copy(alpha = 0.1f))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 20.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = if (solid) Ink else Paper)
+    }
+}

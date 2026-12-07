@@ -150,14 +150,14 @@ internal fun Modifier.firstFocusOnSection(target: androidx.compose.ui.focus.Focu
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 fun TopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modifier) {
     val sections = rememberSections(vm, state)
+    val items = rememberTvMenu(vm, state)
+    if (arrangeMenuForTest) ArrangeMenuDialog(vm, state) { arrangeMenuForTest = false }
     val screen = vm.screen
     val current = vm.section.takeIf { it in sections } ?: sections.firstOrNull()
     val searching = screen == Screen.LIBRARY && (cinemaSearchOpen || vm.query.isNotEmpty())
     val playlist = vm.playlist
-    val hasLive = vm.index.live.isNotEmpty()
     val kids = vm.kidsActive
     val recordingNow = rememberRecordings().any { it.state == RecState.RECORDING }
-    val hasDownloads = !kids && rememberDownloads().isNotEmpty()
     val unread = if (kids) 0 else state.notices.count { !it.read }
     // 8.55 (the owner picked "C, floating dock"): every section and tool as an icon in one see-through capsule in
     // the middle, the clock on the right. No names: the icons speak for themselves. On the left the profile's
@@ -178,7 +178,8 @@ fun TopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modifier
         Box(Modifier.weight(1f).padding(horizontal = if (classic) 20.dp else 12.dp), contentAlignment = if (classic) Alignment.CenterStart else Alignment.Center) {
             // 8.49: the remote resting on a section opens it; coming up from the page lands on the one open.
             val requesters = remember(sections) { sections.associateWith { androidx.compose.ui.focus.FocusRequester() } }
-            val fallback = requesters[current] ?: androidx.compose.ui.focus.FocusRequester.Default
+            // (A section left out of the menu: the remote coming up lands where Compose puts it.)
+            val fallback = requesters[current]?.takeIf { current != null && items.any { TvMenu.section(it) == current } } ?: androidx.compose.ui.focus.FocusRequester.Default
             val startFocus = remember { MenuStartFocus() }
             Row(
                 Modifier
@@ -186,56 +187,55 @@ fun TopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modifier
                     // (8.74) The whole capsule, as in Aura: coming up from the page lands on the open section
                     // (not on the nearest icon), and so does the remote's first visit after the app starts.
                     .focusRestorer(fallback)
-                    .firstFocusOnSection(requesters[current], startFocus)
+                    .firstFocusOnSection(requesters[current]?.takeIf { fallback != androidx.compose.ui.focus.FocusRequester.Default }, startFocus)
                     // (Scrolls sideways if a narrow screen can't hold every icon: none is ever out of reach.)
                     .horizontalScroll(rememberScrollState())
                     .padding(horizontal = 6.dp, vertical = 3.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(
-                    Modifier.focusRestorer(fallback).notesSideways().menuSections(startFocus),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    sections.forEach { s ->
+                // (8.77) The items in the order chosen (Settings → Look & start → Arrange the menu): up to the last
+                // section in the sections' row, the rest after the thin line.
+                val end = TvMenu.sectionsEnd(items)
+                val item: @Composable (String) -> Unit = { key ->
+                    val s = TvMenu.section(key)
+                    if (s != null) {
                         val selected = screen == Screen.LIBRARY && !searching && s == current
                         // (Not while searching, 8.51: passing over the sections lost the search and its results.)
                         MenuTool(navIcon(s), navLabel(s), selected = selected, mark = true, requester = requesters.getValue(s), openOnFocus = !selected && !searching) {
                             cinemaSearchOpen = false
                             vm.openSection(s)
                         }
-                        // (8.75) Classic: the TV guide right after Live TV, as on its phone bar (it opens with OK).
-                        if (classic && s == Section.LIVE && hasLive) {
-                            MenuTool(painterResource(R.drawable.ic_nav_guide), "TV guide", selected = screen == Screen.GUIDE, mark = true) { vm.screen = Screen.GUIDE }
+                    } else when (key) {
+                        TvMenu.SEARCH -> MenuTool(tvMenuIcon(key), "Search", selected = searching) {
+                            // On the lists: their own search (this section's). From any other page (8.48): everything.
+                            if (screen == Screen.LIBRARY) cinemaSearchOpen = true else vm.openSearch()
                         }
-                    }
-                }
-                Box(Modifier.padding(horizontal = 8.dp).width(1.dp).height(22.dp).background(Paper.copy(alpha = 0.25f)))
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                    MenuTool(painterResource(R.drawable.ic_nav_search), "Search", selected = searching) {
-                        // On the lists: their own search (this section's). From any other page (8.48): everything.
-                        if (screen == Screen.LIBRARY) cinemaSearchOpen = true else vm.openSearch()
-                    }
-                    if (hasLive && !classic) MenuTool(painterResource(R.drawable.ic_nav_guide), "TV guide") { vm.screen = Screen.GUIDE }
-                    // Recordings and Add-ons: never in the Kids profile (as on the rail).
-                    if (hasLive && !kids) {
-                        MenuTool(painterResource(R.drawable.ic_pl_record), "Recordings", selected = screen == Screen.RECORDINGS, dot = recordingNow) {
+                        // (Classic, 8.75: the guide marked like a section when it sits among them.)
+                        TvMenu.GUIDE -> MenuTool(tvMenuIcon(key), "TV guide", selected = screen == Screen.GUIDE, mark = classic) { vm.screen = Screen.GUIDE }
+                        TvMenu.SPORTS -> MenuTool(tvMenuIcon(key), "Sports") { vm.openSports() }
+                        TvMenu.RECORDINGS -> MenuTool(tvMenuIcon(key), "Recordings", selected = screen == Screen.RECORDINGS, dot = recordingNow) {
                             vm.screen = Screen.RECORDINGS
                         }
-                    }
- // (8.61, the owner: Playlists and Add-ons are in Settings now, not in the menu.)
-                    if (hasDownloads) {
-                        MenuTool(rememberVectorPainter(downloadIcon()), "Downloads", selected = screen == Screen.DOWNLOADS) { vm.screen = Screen.DOWNLOADS }
-                    }
-                    if (!kids) {
-                        MenuTool(rememberVectorPainter(Icons.Outlined.Notifications), "What's new", selected = screen == Screen.NOTICES, dot = unread > 0) {
+                        TvMenu.DOWNLOADS -> MenuTool(tvMenuIcon(key), "Downloads", selected = screen == Screen.DOWNLOADS) { vm.screen = Screen.DOWNLOADS }
+                        TvMenu.NEWS -> MenuTool(tvMenuIcon(key), "What's new", selected = screen == Screen.NOTICES, dot = unread > 0) {
                             vm.screen = Screen.NOTICES
                         }
+                        TvMenu.UPDATE -> MenuTool(tvMenuIcon(key), "Update playlist", enabled = !vm.loading) { playlist?.let { vm.open(it, refresh = true) } }
+                        else -> MenuTool(tvMenuIcon(key), "Settings", selected = screen in SETTINGS_SCREENS) { vm.screen = Screen.SETTINGS }
                     }
-                    if (playlist != null) {
-                        MenuTool(rememberVectorPainter(Icons.Outlined.Refresh), "Update playlist", enabled = !vm.loading) { vm.open(playlist, refresh = true) }
+                }
+                if (end > 0) {
+                    Row(
+                        Modifier.focusRestorer(fallback).notesSideways().menuSections(startFocus),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        items.take(end).forEach { item(it) }
                     }
-                    MenuTool(rememberVectorPainter(Icons.Outlined.Settings), "Settings", selected = screen in SETTINGS_SCREENS) { vm.screen = Screen.SETTINGS }
+                    Box(Modifier.padding(horizontal = 8.dp).width(1.dp).height(22.dp).background(Paper.copy(alpha = 0.25f)))
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    items.drop(end).forEach { item(it) }
                     if (vm.profilesWanted(state)) ProfileButton(state, kids) { vm.choosingProfile = true }
                 }
             }

@@ -459,6 +459,10 @@ data class Settings(
     /** (8.76) The phone bar's tabs in the Cinema and Classic looks, arranged like Aura's (empty = the look's own). */
     val cinemaTabs: List<String> = emptyList(),
     val classicTabs: List<String> = emptyList(),
+    /** (8.77) The TV menu of each look, arranged (empty = the look's own; see ui/TvMenu.kt). */
+    val cinemaMenu: List<String> = emptyList(),
+    val classicMenu: List<String> = emptyList(),
+    val auraMenu: List<String> = emptyList(),
     /** Live TV: groups whose names start the same way ("UK | Sports", "UK | News") fold into folders (8.20). */
     val groupFolders: Boolean = true,
     /** Kids mode: only [kidsGroups] are shown; Settings and group pages need the PIN. */
