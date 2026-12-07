@@ -183,6 +183,8 @@ object SmoothCheck {
             when {
                 st.isCompiledWithProfile -> "Compiled ahead of time: yes"
                 st.hasProfileEnqueuedForCompilation() -> "Compiled ahead of time: not yet (Android does it when the box is idle)"
+                // ProfileInstaller can't tell on Android 11 (and below 9): its answer is 4 << 16 there.
+                st.profileInstallResultCode == 4 shl 16 -> "Compiled ahead of time: can't tell on this Android version"
                 else -> "Compiled ahead of time: no (code ${st.profileInstallResultCode})"
             }
         } catch (e: Throwable) {
