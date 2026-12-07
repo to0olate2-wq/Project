@@ -21,6 +21,9 @@ HEADER = 8  # object header on a 32-bit ART
 
 def main(path):
     data = open(path, "rb").read()
+    if not data.startswith(b"JAVA PROFILE"):
+        print("not a heap dump (%d bytes, starts %r)" % (len(data), data[:16]))
+        return
     end = data.index(b"\0")
     pos = end + 1
     idsize, = struct.unpack(">I", data[pos:pos + 4])

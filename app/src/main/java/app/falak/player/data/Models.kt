@@ -105,19 +105,82 @@ data class Channel(
     }
 }
 
-@Serializable
-data class Program(
+/**
+ * One programme of the TV guide. (8.81, the owner's box: half of the app's memory was the guide, most of it the
+ * descriptions) The description is kept where it already is, in the saved guide file (mapped, so it costs no app
+ * memory), and read when a page shows it; a programme just downloaded keeps it in memory ([GuideText.Plain]) until
+ * the guide is saved and read back. [desc] reads the same either way. Equal when time, title, tag and kind are.
+ */
+class Program internal constructor(
     val start: Long,
     val stop: Long,
     val title: String,
-    val desc: String,
+    private val text: GuideText,
+    private val at: Long,
     /** The guide says it's a film (its XMLTV <category>, 8.44): "Films on now". */
-    val film: Boolean = false,
+    val film: Boolean,
     /** (8.71) "New", "S2 E5" or both ("New · S2 E5"), from <new/> and <episode-num>; around now only. */
-    val tag: String = "",
+    val tag: String,
 ) {
+    constructor(start: Long, stop: Long, title: String, desc: String, film: Boolean = false, tag: String = "") :
+        this(start, stop, title, GuideText.of(desc), 0L, film, tag)
+
+    val desc: String get() = text.read(at)
+
     /** (8.71) The name with its tag, where a programme is shown large ("Doctors · New · S2 E5"). */
     val shownTitle: String get() = if (tag.isEmpty()) title else "$title · $tag"
+
+    /** The same programme moved or renamed; its description stays where it is unless a new one is given. */
+    fun copy(
+        start: Long = this.start,
+        stop: Long = this.stop,
+        title: String = this.title,
+        desc: String? = null,
+        film: Boolean = this.film,
+        tag: String = this.tag,
+    ): Program = if (desc != null) Program(start, stop, title, desc, film, tag) else Program(start, stop, title, text, at, film, tag)
+
+    override fun equals(other: Any?): Boolean =
+        other is Program && other.start == start && other.stop == stop && other.title == title && other.film == film && other.tag == tag
+
+    override fun hashCode(): Int = ((start.hashCode() * 31 + stop.hashCode()) * 31 + title.hashCode()) * 31 + tag.hashCode()
+
+    override fun toString(): String = "Program(start=$start, stop=$stop, title=$title, film=$film, tag=$tag)"
+}
+
+/** Where a programme's description is (see [Program]). */
+abstract class GuideText {
+    abstract fun read(at: Long): String
+
+    /** Kept in memory (a guide just downloaded, a short guide, a portal's guide). */
+    class Plain(private val s: String) : GuideText() {
+        override fun read(at: Long): String = s
+    }
+
+    /**
+     * In the saved guide file, mapped read-only: [at] = the description's place in the file << 24 | its length in
+     * bytes (UTF-8). A newer file saved over it doesn't change this one (the mapping keeps the old file's pages).
+     */
+    class Mapped(private val buf: java.nio.ByteBuffer) : GuideText() {
+        override fun read(at: Long): String {
+            val len = (at and 0xFFFFFF).toInt()
+            if (len == 0) return ""
+            return try {
+                val bytes = ByteArray(len)
+                val d = buf.duplicate()
+                d.position((at ushr 24).toInt())
+                d.get(bytes)
+                String(bytes, Charsets.UTF_8)
+            } catch (e: Exception) {
+                ""
+            }
+        }
+    }
+
+    companion object {
+        val EMPTY: GuideText = Plain("")
+        fun of(s: String): GuideText = if (s.isEmpty()) EMPTY else Plain(s)
+    }
 }
 
 class GuideCache(

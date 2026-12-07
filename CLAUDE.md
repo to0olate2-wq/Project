@@ -968,6 +968,16 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   together are worked out once; 0 under Robolectric), `show(quiet = true)` for the automatic refresh (VM's
   `quietWork`), Tidy's helpers take the caller's priority. What the person waits for (search, opening, a page they
   asked for) stays at normal priority. Not measured on the box yet: the check runs after an hour gave no jumps.
+- **8.81 (the owner: "make it fast like the apps on the market"; his 8.80 report: heap 235–279 of 384 MB, 21–43% slow
+  frames in the first minutes):** `[device] [huge]` now ends with a heap summary (`tools/device/heap.py` reads the
+  dump, `heap.txt`): on the 238,000-item test playlist half the memory was the TV guide, its descriptions most of all.
+  (1) **Guide descriptions stay in the file:** `Program` is no data class any more (same constructor; equal by time,
+  title, tag, kind); `desc` reads a `GuideText` (`Plain` in memory, or `Mapped` = the saved guide file mapped
+  read-only, `at` = place << 24 | length). `Store.readGuide` maps the file (titles kept once each); `loadGuide` saves
+  a download, reads it back and shows that. The guide file is always written to `.tmp` and renamed (a mapping of the
+  old file stays valid): **never write guide.bin in place**. (2) Repeated ratings kept once (`Store.shared`).
+  (3) Cards: `initialsOf`, `qualityTag`, `ratingLabel` remembered per name; `comeBackHere` waits only on its own
+  card; Coil decodes pictures on two threads just under the screen's priority (`pictureWork`).
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

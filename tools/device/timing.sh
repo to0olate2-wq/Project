@@ -100,13 +100,16 @@ log "waiting 90 s for the background work, then a heap dump"
 sleep 90
 adb shell rm -f /data/local/tmp/app.hprof
 adb shell am dumpheap $PKG /data/local/tmp/app.hprof 2>&1 | tee -a "$OUT/walk.txt"
-last=-1
-for _ in $(seq 1 60); do
+# The same size three times in a row (6 s): the dump is complete (the TV's dump was read half-written once).
+last=-1; same=0
+for _ in $(seq 1 90); do
   sleep 2
   cur=$(adb shell stat -c %s /data/local/tmp/app.hprof 2> /dev/null | tr -d '\r')
-  [ -n "$cur" ] && [ "$cur" = "$last" ] && [ "$cur" != 0 ] && break
+  if [ -n "$cur" ] && [ "$cur" = "$last" ] && [ "$cur" != 0 ]; then same=$((same + 1)); else same=0; fi
+  [ $same -ge 3 ] && break
   last=$cur
 done
+echo "heap dump: ${cur:-0} bytes" | tee -a "$OUT/walk.txt"
 if adb pull /data/local/tmp/app.hprof /tmp/app.hprof > /dev/null 2>&1; then
   python3 "$(dirname "$0")/heap.py" /tmp/app.hprof > "$OUT/heap.txt" 2>&1 || echo "heap.py failed" >> "$OUT/heap.txt"
   rm -f /tmp/app.hprof

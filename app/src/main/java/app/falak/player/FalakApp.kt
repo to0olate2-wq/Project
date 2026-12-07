@@ -1,5 +1,6 @@
 package app.falak.player
 
+import kotlinx.coroutines.asCoroutineDispatcher
 import android.app.Application
 import android.content.Context
 import android.os.Build
@@ -163,6 +164,15 @@ class FalakApp : Application(), ImageLoaderFactory {
  * fixed (TV boxes have little RAM shared with video decoding), keep a disk cache, and cache logos
  * even when the provider says not to, so lists don't re-download them on every scroll.
  */
+private val pictureWork by lazy {
+    java.util.concurrent.Executors.newFixedThreadPool(2) { r ->
+        Thread({
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_LESS_FAVORABLE)
+            r.run()
+        }, "picture-work").apply { isDaemon = true }
+    }.asCoroutineDispatcher()
+}
+
 private fun imageLoaderFor(app: Application): ImageLoader {
     val am = app.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
     val share = if (am.isLowRamDevice) 0.10 else 0.15
@@ -177,6 +187,9 @@ private fun imageLoaderFor(app: Application): ImageLoader {
         }
         .allowRgb565(true)
         .respectCacheHeaders(false)
+        // (8.81) Pictures are made ready two at a time, just under the screen's priority: a row moving in brings a
+        // dozen at once, and on a four-core box they took the processor from the screen while it moved.
+        .decoderDispatcher(pictureWork)
         .build()
 }
 

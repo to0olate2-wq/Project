@@ -11,15 +11,28 @@ private val QUALITY = Regex("""(?i)\b(fhd|uhd|hd|sd|4k|8k|hevc|h\.?26[45]|\d{3,4
  * acronym first word is kept whole; otherwise the first letters of the first two words. Arabic and
  * other scripts that join their letters: just the first letter.
  */
+private val NOT_WORD = Regex("""[^\p{L}\p{N}]+""")
+
+/** (8.81) Worked out once per name (it ran eight patterns on every logo-less card as rows moved). */
+private val initialsMemo = java.util.concurrent.ConcurrentHashMap<String, String>()
+
 fun initialsOf(name: String): String {
+    initialsMemo[name]?.let { return it }
+    val out = workOutInitials(name)
+    if (initialsMemo.size > 20_000) initialsMemo.clear()
+    initialsMemo[name] = out
+    return out
+}
+
+private fun workOutInitials(name: String): String {
     var n = name
     repeat(2) {
         val stripped = n.replaceFirst(BRACKETED, "").replaceFirst(TAGGED, "").replaceFirst(DASHED, "")
         if (stripped.any { it.isLetterOrDigit() }) n = stripped
     }
     val cleaned = n.replace(QUALITY, " ")
-    val words = cleaned.split(Regex("""[^\p{L}\p{N}]+""")).filter { it.isNotEmpty() }
-        .ifEmpty { name.split(Regex("""[^\p{L}\p{N}]+""")).filter { it.isNotEmpty() } }
+    val words = cleaned.split(NOT_WORD).filter { it.isNotEmpty() }
+        .ifEmpty { name.split(NOT_WORD).filter { it.isNotEmpty() } }
     val first = words.firstOrNull() ?: return "TV"
     val latin = Character.UnicodeScript.of(first.codePointAt(0)).let {
         it == Character.UnicodeScript.LATIN || it == Character.UnicodeScript.COMMON
