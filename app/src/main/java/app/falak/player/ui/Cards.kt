@@ -84,8 +84,9 @@ fun Modifier.comeBackHere(row: String?, id: String, also: Boolean = false): Modi
     val target = LocalReturnFocus.current
     val requester = remember { FocusRequester() }
     val match = also || (target != null && target.id == id && (target.row == null || target.row == row))
-    LaunchedEffect(match) {
-        if (match) {
+    // (8.81) Only the card the remote comes back to starts a job (every card on screen started one before).
+    if (match) {
+        LaunchedEffect(Unit) {
             delay(120)
             runCatching { requester.requestFocus() }
         }
@@ -95,10 +96,17 @@ fun Modifier.comeBackHere(row: String?, id: String, also: Boolean = false): Modi
 
 /** "7.4" / "7.400" → "★ 7.4"; null when there is no useful rating. */
 fun ratingLabel(raw: String): String? {
-    val v = raw.toDoubleOrNull() ?: return null
-    if (v <= 0) return null
-    return "★ " + if (v % 1.0 == 0.0) v.toInt().toString() else String.format(java.util.Locale.US, "%.1f", v)
+    if (raw.isEmpty()) return null
+    ratingMemo[raw]?.let { return it.ifEmpty { null } }
+    val v = raw.toDoubleOrNull()
+    val label = if (v == null || v <= 0) null else "★ " + if (v % 1.0 == 0.0) v.toInt().toString() else String.format(java.util.Locale.US, "%.1f", v)
+    if (ratingMemo.size > 5_000) ratingMemo.clear()
+    ratingMemo[raw] = label.orEmpty()
+    return label
 }
+
+/** (8.81) Ratings are a few hundred different texts: each is formatted once, not on every card shown. */
+private val ratingMemo = java.util.concurrent.ConcurrentHashMap<String, String>()
 
 private const val NEW_WINDOW_SECONDS = 7 * 24 * 3600L
 

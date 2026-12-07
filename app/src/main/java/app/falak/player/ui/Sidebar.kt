@@ -120,15 +120,26 @@ const val ALL_FILTER = "\u0000all"
 val LocalCardDetails = staticCompositionLocalOf { false }
 
 /** "4K" / "FHD" / "HD" when the name or group says so. */
+private val TAG_4K = Regex("(?i)\\b(4k|uhd|2160p?|3840p?)\\b")
+private val TAG_FHD = Regex("(?i)\\b(fhd|1080p?)\\b")
+private val TAG_HD = Regex("(?i)\\b(hd|720p?)\\b")
+
+/** (8.81) Each name and group worked out once ("" = no mark): the patterns were made again on every card shown. */
+private val qualityMemo = java.util.concurrent.ConcurrentHashMap<String, String>()
+
 fun qualityTag(ch: Channel): String? {
     ch.tidyQuality?.let { return it }
     val s = ch.name + " " + ch.group
-    return when {
-        Regex("(?i)\\b(4k|uhd|2160p?|3840p?)\\b").containsMatchIn(s) -> "4K"
-        Regex("(?i)\\b(fhd|1080p?)\\b").containsMatchIn(s) -> "FHD"
-        Regex("(?i)\\b(hd|720p?)\\b").containsMatchIn(s) -> "HD"
+    qualityMemo[s]?.let { return it.ifEmpty { null } }
+    val tag = when {
+        TAG_4K.containsMatchIn(s) -> "4K"
+        TAG_FHD.containsMatchIn(s) -> "FHD"
+        TAG_HD.containsMatchIn(s) -> "HD"
         else -> null
     }
+    if (qualityMemo.size > 20_000) qualityMemo.clear()
+    qualityMemo[s] = tag.orEmpty()
+    return tag
 }
 
 fun countLabel(n: Int): String = String.format(java.util.Locale.US, "%,d", n)

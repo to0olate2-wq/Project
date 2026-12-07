@@ -123,7 +123,7 @@ class XtreamApi(
                     logo = o["stream_icon"].orEmpty(),
                     kind = Kind.MOVIE,
                     added = o["added"]?.toLongOrNull() ?: 0L,
-                    rating = o["rating"].orEmpty().takeIf { it != "0" }.orEmpty(),
+                    rating = Store.shared(o["rating"].orEmpty().takeIf { it != "0" }.orEmpty()),
                 )))
             }
         } catch (e: Exception) {
@@ -146,7 +146,7 @@ class XtreamApi(
                     kind = Kind.SERIES,
                     seriesId = sid,
                     added = o["last_modified"]?.toLongOrNull() ?: 0L,
-                    rating = o["rating"].orEmpty().takeIf { it != "0" }.orEmpty(),
+                    rating = Store.shared(o["rating"].orEmpty().takeIf { it != "0" }.orEmpty()),
                 )))
             }
         } catch (e: Exception) {

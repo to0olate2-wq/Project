@@ -1270,20 +1270,24 @@ class Repository(private val context: Context) {
                 }
             }
             }
-            if (hadGuide && merged.isNotEmpty()) {
-                setRawGuide(merged)
-                publishGuide(p.epgShiftMinutes)
-            }
             guideChannels = listed
             GuideLogos.map = logos
             _guideStats.value = stats
             writeGuideStats(p.id, stats)
             val result = GuideCache(now, merged, matched = merged.size, total = matcher.keys.size, channels = listed, scope = matcher.keys, logos = logos)
             guideMemo = GuideMemo(p.id, now, matcher.keys, result.matched, result.total)
-            try {
+            // (8.81) The guide shown is the saved file read back: its descriptions then stay in the file (see Program)
+            // instead of in memory, where the downloaded ones were half of the app's memory on a big playlist.
+            val shown = try {
                 Store.writeGuide(file, result)
+                Store.readGuide(file, only = matcher.keys).programs
             } catch (e: Throwable) {
                 file.delete()
+                null
+            }
+            if (merged.isNotEmpty() && (hadGuide || shown != null)) {
+                setRawGuide(shown ?: merged)
+                publishGuide(p.epgShiftMinutes)
             }
             guideStatus(result) + if (failed.isNotEmpty()) " · couldn't load: ${failed.joinToString()}" else ""
         }

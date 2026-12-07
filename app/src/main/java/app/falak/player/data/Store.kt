@@ -137,7 +137,7 @@ object Store {
             seriesId = str(b),
             info = str(b),
             added = b.getLong(),
-            rating = str(b),
+            rating = shared(str(b)),
             catchupDays = b.getShort().toInt(),
             catchupType = table[b.getInt()],
             catchupSource = str(b),
@@ -145,6 +145,19 @@ object Store {
     }
 
     private val KINDS = Kind.entries.toTypedArray()
+
+    /**
+     * (8.81) Short texts that repeat across a big playlist (ratings: "7.5" on thousands of titles), kept once: 8.8 MB
+     * of the 238,000-item test playlist's memory were copies of the same few hundred ratings.
+     */
+    private val sharedTexts = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    internal fun shared(s: String): String {
+        if (s.isEmpty() || s.length > 8) return s
+        sharedTexts[s]?.let { return it }
+        if (sharedTexts.size > 10_000) return s
+        return sharedTexts.putIfAbsent(s, s) ?: s
+    }
 
     /** Moves past one entry (see [writePlaylist]: 9 strings and 27 bytes of numbers). */
     private fun skipEntry(b: java.nio.ByteBuffer) {
@@ -203,7 +216,7 @@ object Store {
                     seriesId = str(inp),
                     info = str(inp),
                     added = inp.readLong(),
-                    rating = str(inp),
+                    rating = shared(str(inp)),
                     catchupDays = inp.readShort().toInt(),
                     catchupType = table[inp.readInt()],
                     catchupSource = str(inp),
@@ -296,54 +309,73 @@ object Store {
      * Reads the saved guide. With [only], programmes of other channels (hidden groups) are
      * skipped without being loaded, so they cost no memory.
      */
-    fun readGuide(file: File, only: Set<String>? = null): GuideCache =
-        DataInputStream(BufferedInputStream(file.inputStream(), 256 * 1024)).use { inp ->
-            if (inp.readInt() != GUIDE_MAGIC || inp.readInt() != GUIDE_VERSION) throw IOException("Old guide format")
-            val savedAt = inp.readLong()
-            inp.readInt() // matched: worked out again below, for the channels actually read
-            val total = inp.readInt()
-            val keys = inp.readInt()
-            val programs = HashMap<String, List<Program>>(keys * 2)
-            val tags = HashMap<String, String>()
-            repeat(keys) {
-                val key = str(inp)
-                val n = inp.readInt()
-                if (only != null && key !in only) {
-                    repeat(n) {
-                        skip(inp, 12)
-                        skipStr(inp)
-                        skipStr(inp)
-                        skipStr(inp)
-                    }
-                    return@repeat
-                }
-                val list = ArrayList<Program>(n)
-                repeat(n) {
-                    val start = inp.readLong()
-                    val secs = inp.readInt()
-                    val stop = start + kotlin.math.abs(secs) * 1000L
-                    val title = str(inp)
-                    val desc = str(inp)
-                    val tag = str(inp).let { t -> if (t.isEmpty()) "" else tags.getOrPut(t) { t } }
-                    list += Program(start, stop, title, desc, film = secs < 0, tag = tag)
-                }
-                programs[key] = list
-            }
-            val chans = inp.readInt()
-            val channels = ArrayList<GuideChannel>(chans)
-            repeat(chans) { channels += GuideChannel(str(inp), str(inp), str(inp), str(inp)) }
-            val scopeSize = inp.readInt()
-            val scope = HashSet<String>(scopeSize * 2)
-            repeat(scopeSize) { scope += str(inp) }
-            val logoCount = inp.readInt()
-            val logos = HashMap<String, String>(logoCount * 2)
-            repeat(logoCount) {
-                val k = str(inp)
-                val v = str(inp)
-                if (only == null || k in only) logos[k] = v
-            }
-            GuideCache(savedAt, programs, programs.count { it.value.isNotEmpty() }, if (only != null) only.size else total, channels, scope, logos)
+    /**
+     * (8.81) Read through a read-only mapping of the file: the programmes' descriptions stay in it ([GuideText.Mapped],
+     * read when shown; they were half of the app's memory on a big playlist), and each title is kept once however
+     * many programmes and channels share it.
+     */
+    fun readGuide(file: File, only: Set<String>? = null): GuideCache {
+        val map = java.io.RandomAccessFile(file, "r").use { raf ->
+            raf.channel.map(java.nio.channels.FileChannel.MapMode.READ_ONLY, 0, raf.length())
         }
+        val text = GuideText.Mapped(map)
+        val b = map.duplicate()
+        fun s(): String = str(b)
+        fun skipS() {
+            val n = b.int
+            if (n < 0 || n > 8_000_000) throw IOException("Corrupt cache")
+            b.position(b.position() + n)
+        }
+        if (b.int != GUIDE_MAGIC || b.int != GUIDE_VERSION) throw IOException("Old guide format")
+        val savedAt = b.long
+        b.int // matched: worked out again below, for the channels actually read
+        val total = b.int
+        val keys = b.int
+        val programs = HashMap<String, List<Program>>(keys * 2)
+        val tags = HashMap<String, String>()
+        val titles = HashMap<String, String>()
+        repeat(keys) {
+            val key = s()
+            val n = b.int
+            if (only != null && key !in only) {
+                repeat(n) {
+                    b.position(b.position() + 12)
+                    skipS()
+                    skipS()
+                    skipS()
+                }
+                return@repeat
+            }
+            val list = ArrayList<Program>(n)
+            repeat(n) {
+                val start = b.long
+                val secs = b.int
+                val stop = start + kotlin.math.abs(secs) * 1000L
+                val title = s().let { t -> if (t.isEmpty()) "" else titles.getOrPut(t) { t } }
+                val len = b.int
+                if (len < 0 || len > 8_000_000) throw IOException("Corrupt cache")
+                val at = b.position()
+                b.position(at + len)
+                val tag = s().let { t -> if (t.isEmpty()) "" else tags.getOrPut(t) { t } }
+                list += Program(start, stop, title, if (len == 0) GuideText.EMPTY else text, (at.toLong() shl 24) or len.toLong(), secs < 0, tag)
+            }
+            programs[key] = list
+        }
+        val chans = b.int
+        val channels = ArrayList<GuideChannel>(chans)
+        repeat(chans) { channels += GuideChannel(s(), s(), s(), s()) }
+        val scopeSize = b.int
+        val scope = HashSet<String>(scopeSize * 2)
+        repeat(scopeSize) { scope += s() }
+        val logoCount = b.int
+        val logos = HashMap<String, String>(logoCount * 2)
+        repeat(logoCount) {
+            val k = s()
+            val v = s()
+            if (only == null || k in only) logos[k] = v
+        }
+        return GuideCache(savedAt, programs, programs.count { it.value.isNotEmpty() }, if (only != null) only.size else total, channels, scope, logos)
+    }
 
     // ---- helpers ----
 

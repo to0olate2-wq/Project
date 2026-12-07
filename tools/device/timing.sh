@@ -94,6 +94,29 @@ for i in 1 2 3; do
   adb logcat -d > "$OUT/logcat-open$i.txt"
   [ $i = 1 ] && shot reopen
 done
+# (8.81) Where the memory goes: a heap dump once the guide, the copies and the search list are done, read by
+# heap.py (class and field names only); the dump itself is not kept (it is big and holds the test playlist).
+log "waiting 90 s for the background work, then a heap dump"
+sleep 90
+adb shell rm -f /data/local/tmp/app.hprof
+adb shell am dumpheap $PKG /data/local/tmp/app.hprof 2>&1 | tee -a "$OUT/walk.txt"
+# The same size three times in a row (6 s): the dump is complete (the TV's dump was read half-written once).
+last=-1; same=0
+for _ in $(seq 1 90); do
+  sleep 2
+  cur=$(adb shell stat -c %s /data/local/tmp/app.hprof 2> /dev/null | tr -d '\r')
+  if [ -n "$cur" ] && [ "$cur" = "$last" ] && [ "$cur" != 0 ]; then same=$((same + 1)); else same=0; fi
+  [ $same -ge 3 ] && break
+  last=$cur
+done
+echo "heap dump: ${cur:-0} bytes" | tee -a "$OUT/walk.txt"
+if adb pull /data/local/tmp/app.hprof /tmp/app.hprof > /dev/null 2>&1; then
+  python3 "$(dirname "$0")/heap.py" /tmp/app.hprof > "$OUT/heap.txt" 2>&1 || echo "heap.py failed" >> "$OUT/heap.txt"
+  rm -f /tmp/app.hprof
+else
+  echo "no heap dump (am dumpheap refused?)" > "$OUT/heap.txt"
+fi
+adb shell rm -f /data/local/tmp/app.hprof
 adb logcat -d > "$OUT/logcat.txt"
 adb shell dumpsys meminfo $PKG | grep -E "TOTAL PSS|TOTAL:|Java Heap|Native Heap" > "$OUT/memory.txt"
 {
@@ -102,6 +125,7 @@ adb shell dumpsys meminfo $PKG | grep -E "TOTAL PSS|TOTAL:|Java Heap|Native Heap
   grep -E "ready after|stalls|garbage" "$OUT/walk.txt"
   cat "$OUT/logcat-first.txt" "$OUT"/logcat-open*.txt | grep "FalakTiming" | sed "s/.*FalakTiming: //"
   cat "$OUT/memory.txt"
+  echo "heap:"; head -80 "$OUT/heap.txt"
   echo "slow-opening report (bench sends it after 1 s):"
   cat "$OUT/logcat-first.txt" "$OUT"/logcat-open*.txt | grep "FalakSlow" | sed "s/.*FalakSlow: /  /" | head -20
 } > "$OUT/summary.txt"
