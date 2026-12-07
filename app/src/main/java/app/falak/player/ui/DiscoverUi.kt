@@ -57,7 +57,8 @@ fun rememberSports(vm: LibraryViewModel, epg: Map<String, List<Program>>, now: L
     val index = vm.index
     val slot = now / 300_000
     val list by produceState(emptyList<Sports.Match>(), index, Same(epg), slot, excluded) {
-        value = withContext(Dispatchers.Default) {
+        BackgroundPass.settle()
+        value = withContext(BackgroundPass.dispatcher) {
             runCatching {
                 val live = index.live.filter { (excluded.isEmpty() || it.group !in excluded) && !ADULT_GROUP.containsMatchIn(it.group) }
                 Sports.find(live, epg, System.currentTimeMillis())
@@ -73,7 +74,8 @@ fun rememberFilmsOnNow(vm: LibraryViewModel, epg: Map<String, List<Program>>, no
     val index = vm.index
     val slot = now / 300_000
     val list by produceState(emptyList<Sports.Match>(), index, Same(epg), slot, excluded) {
-        value = withContext(Dispatchers.Default) {
+        BackgroundPass.settle()
+        value = withContext(BackgroundPass.dispatcher) {
             runCatching {
                 val live = index.live.filter { (excluded.isEmpty() || it.group !in excluded) && !ADULT_GROUP.containsMatchIn(it.group) }
                 app.falak.player.data.FilmsOnNow.find(live, epg, System.currentTimeMillis())
@@ -299,7 +301,8 @@ fun rememberPopular(vm: LibraryViewModel, kind: Kind, excluded: Set<String>): Li
     val index = vm.index
     val repo = LocalContext.current.repo
     val list by produceState(emptyList<Channel>(), index, kind, excluded) {
-        value = withContext(Dispatchers.IO) {
+        BackgroundPass.settle()
+        value = withContext(BackgroundPass.dispatcher) {
             val found = discoverForTest?.get("popular-" + kind.name)?.mapNotNull { n -> index.all.firstOrNull { it.name == n } }
                 ?: runCatching { repo.popularIn(index, kind) }.getOrDefault(emptyList())
             found.filter { (excluded.isEmpty() || it.group !in excluded) && !ADULT_GROUP.containsMatchIn(it.group) }.take(30)
@@ -333,7 +336,8 @@ fun rememberBecause(vm: LibraryViewModel, state: AppState, me: String, kind: Kin
             value = null
             return@produceState
         }
-        value = withContext(Dispatchers.IO) {
+        BackgroundPass.settle()
+        value = withContext(BackgroundPass.dispatcher) {
             val found = discoverForTest?.get("because")?.mapNotNull { n -> index.all.firstOrNull { it.name == n } }
                 ?: runCatching { repo.becauseYouWatched(index, src) }.getOrDefault(emptyList())
             val shown = found.filter { (excluded.isEmpty() || it.group !in excluded) && !ADULT_GROUP.containsMatchIn(it.group) }

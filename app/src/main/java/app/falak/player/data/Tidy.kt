@@ -77,8 +77,11 @@ object Tidy {
         if (todo.size >= PARALLEL_FROM && cores > 1) {
             val per = (todo.size + cores - 1) / cores
             var failed: Throwable? = null
+            // (8.80) The helpers work at the caller's priority: a quiet refresh's cleaning stays quiet.
+            val nice = runCatching { android.os.Process.getThreadPriority(android.os.Process.myTid()) }.getOrNull()
             (0 until cores).map { part ->
                 Thread {
+                    nice?.let { n -> runCatching { android.os.Process.setThreadPriority(n) } }
                     try {
                         for (i in part * per until minOf(todo.size, (part + 1) * per)) clean(todo[i])
                     } catch (e: Throwable) {

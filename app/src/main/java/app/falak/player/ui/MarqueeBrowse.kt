@@ -426,7 +426,8 @@ fun MarqueeBrowse(
         value = if (!films) {
             emptyList()
         } else {
-            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            BackgroundPass.settle()
+            kotlinx.coroutines.withContext(BackgroundPass.dispatcher) {
                 index.collections.filter { c -> c.films.all(::ok) && c.films.none { ADULT_GROUP.containsMatchIn(it.group) } }.take(30)
             }
         }
