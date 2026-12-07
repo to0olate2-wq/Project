@@ -156,8 +156,37 @@ object SmoothCheck {
 
         companion object {
             const val EVERY_MS = 20L
-            // (8.82) 45 ms (was 120): a frame late by one or two screen frames is now seen too.
-            const val BUSY_MS = 45L
+            // (8.82) 45 ms (was 120); (8.83) 30 ms: a frame late by one screen frame is seen too.
+            const val BUSY_MS = 30L
+        }
+    }
+
+    /**
+     * (8.83) How late the late frames were while moving: by one screen frame (shown twice) or by more. Frames a
+     * little late are the drawing of each moment taking just over a screen frame; longer ones are hold-ups.
+     */
+    private fun lateness(gaps: List<Float>, hz: Float): String {
+        val frame = 1000f / hz.coerceAtLeast(1f)
+        val one = gaps.count { it > frame * 1.5f && it <= frame * 2.5f }
+        val more = gaps.count { it > frame * 2.5f }
+        return "${gaps.size} frames, $one late by one screen frame, $more by more"
+    }
+
+    /**
+     * (8.83) Whether Android has compiled the app ahead of time from the profile it carries (`ProfileVerifier` of
+     * ProfileInstaller, which Compose already brings). Until it has, the app's code starts out interpreted after
+     * every update and gets quicker as it is used: the first minutes are the slow ones.
+     */
+    private suspend fun compiled(context: android.content.Context): String = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        try {
+            val st = androidx.profileinstaller.ProfileVerifier.writeProfileVerification(context)
+            when {
+                st.isCompiledWithProfile -> "Compiled ahead of time: yes"
+                st.hasProfileEnqueuedForCompilation() -> "Compiled ahead of time: not yet (Android does it when the box is idle)"
+                else -> "Compiled ahead of time: no (code ${st.profileInstallResultCode})"
+            }
+        } catch (e: Throwable) {
+            "Compiled ahead of time: unknown"
         }
     }
 
@@ -272,10 +301,11 @@ object SmoothCheck {
                     delay(700)
                     pages += SmoothScore.page(step.name, moving.toList(), opening.toList(), hz)
                     // Where the time went on this page, and how full the memory was after it.
-                    extra += "${step.name}: ${app.falak.player.data.MemoryNote.heap()}"
+                    extra += "${step.name}: ${app.falak.player.data.MemoryNote.heap()}, ${lateness(moving, hz)}"
                     extra += sampler.take()
                 }
                 bucket = null
+                extra.add(0, compiled(activity))
                 val look = AuraTabs.lookOf(appLook)
                 val report = SmoothScore.report(pages, hz, look, vm.index.all.size, extra)
                 if (BuildConfig.BUILD_TYPE == "bench") report.lineSequence().forEach { android.util.Log.i("FalakSmooth", it) }
