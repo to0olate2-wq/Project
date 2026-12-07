@@ -186,13 +186,19 @@ fun MarqueeStage(
 /** How long the remote rests on a card before the picture behind the page follows it (TV, 8.82). */
 internal const val ART_REST_MS = 350L
 
-/** [value] once it has stayed the same for [ART_REST_MS] (at once the first time, and under the screen tests). */
+/**
+ * How long the remote rests on a card before the panel above the rows shows it (TV, 8.83): passing quickly along a
+ * row no longer lays out a new name and story for every card (the owner's box: a third of the frames late on Films).
+ */
+internal const val PANEL_REST_MS = 180L
+
+/** [value] once it has stayed the same for [ms] (at once the first time, and under the screen tests). */
 @Composable
-internal fun <T> rememberRested(value: T): T {
+internal fun <T> rememberRested(value: T, ms: Long = ART_REST_MS): T {
     var shown by remember { mutableStateOf(value) }
     LaunchedEffect(value) {
         if (value != shown) {
-            if (android.os.Build.FINGERPRINT != "robolectric") kotlinx.coroutines.delay(ART_REST_MS)
+            if (android.os.Build.FINGERPRINT != "robolectric") kotlinx.coroutines.delay(ms)
             shown = value
         }
     }
@@ -642,12 +648,16 @@ fun MarqueePage(
             LocalSpotlight provides spotter,
         ) {
             if (tv) {
+                // The card the remote rests on; the one it is on when the panel's buttons have the remote (so Play
+                // never acts on a card passed a moment before).
+                val rested = rememberRested(spot, PANEL_REST_MS)
+                val panelSpot = if (heroFocused) spot else rested
                 Column(Modifier.fillMaxSize()) {
                     if (aura) {
                         // The Aura look (8.73): the title in big spaced letters, ‹ button › and dots for the featured ones.
                         AuraPanel(
-                            vm, spot ?: item,
-                            featured = spot == null,
+                            vm, panelSpot ?: item,
+                            featured = panelSpot == null,
                             count = featured.size,
                             current = current,
                             onCurrent = { vm.marqueeIndex[section] = it },
@@ -655,9 +665,9 @@ fun MarqueePage(
                             onFocus = { heroFocused = it },
                         )
                     } else if (cinema) {
-                        CinemaPanel(vm, spot ?: item, onPrimary, onFocus = { heroFocused = it })
+                        CinemaPanel(vm, panelSpot ?: item, onPrimary, onFocus = { heroFocused = it })
                     } else {
-                        SpotlightPanel(vm, spot ?: item)
+                        SpotlightPanel(vm, panelSpot ?: item)
                     }
                     LazyColumn(
                         Modifier.weight(1f).fillMaxWidth().onGloballyPositioned { scroller?.viewport = it },

@@ -986,6 +986,13 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   so Left/Right always find the next), not all 14 hours. (3) The check's sampler looks at busy spells over 45 ms (was
   120), lists five places, says how much was waiting for the drawing, and skips R8's merged lambdas
   (`$$ExternalSynthetic…`, which named Aura on Classic pages).
+- **8.83 (the owner's 8.82 check: Films 28%, Series 32%, guide 33% late, the main thread busy > 45 ms only 0.1–1 s a
+  page, little waiting for the drawing):** the late frames are mostly a little late (work of a frame just over 17 ms).
+  (1) The TV panel over the rows (Cinema/Classic/Aura/Spotlight) shows a card once the remote rests `PANEL_REST_MS`
+  (180 ms; `rememberRested(spot, …)`), the card itself while the panel's buttons have the remote (`heroFocused`).
+  (2) The check's report: "Compiled ahead of time: yes / not yet / no" first (`ProfileVerifier`, profileinstaller named
+  in Gradle; Android compiles the carried profile at idle maintenance, so after an update the code starts
+  interpreted), and per page "N frames, X late by one screen frame, Y by more"; the sampler looks at spells > 30 ms.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose
