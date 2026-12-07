@@ -170,7 +170,8 @@ fi
 # it walks its pages for about a minute and logs its answer as FalakSmooth (the same lines it can send). The
 # emulator draws with the processor, so its verdict here only says the check runs; the box's says how it feels.
 if [ "$FORM" = tv ]; then
-  adb shell am start -n $PKG/.BenchSeedActivity --ez smoothcheck true > /dev/null
+  # (A new task: the running one would only be brought to the front, without starting BenchSeedActivity.)
+  adb shell am start --activity-clear-task -n $PKG/.BenchSeedActivity --ez smoothcheck true > /dev/null
   for _ in $(seq 1 45); do sleep 4; adb logcat -d -s FalakSmooth:I | grep -q "Smoothness check" && break; done
   shot smooth-check
   key KEYCODE_BACK; sleep 1
