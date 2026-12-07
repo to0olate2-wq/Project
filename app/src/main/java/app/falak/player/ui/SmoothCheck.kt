@@ -86,6 +86,70 @@ object SmoothCheck {
         job?.cancel()
     }
 
+    /**
+     * (8.79, the owner's Formuler sent jumps of 2–3.4 s on every list page) Where the main thread is while it is busy
+     * for more than [BUSY_MS] during the check: every [EVERY_MS] a second thread asks the main thread for a sign of
+     * life; while none comes, it reads the main thread's stack (as FreezeWatch and BenchHot already do) and counts
+     * the frame at the top with the app's own frame nearest it. Only while the check runs.
+     */
+    private class Sampler {
+        @Volatile var active = true
+        @Volatile private var lastPong = android.os.SystemClock.uptimeMillis()
+        private val counts = HashMap<String, Int>()
+        private var busyMs = 0L
+
+        fun start() {
+            val main = android.os.Handler(android.os.Looper.getMainLooper())
+            val mainThread = android.os.Looper.getMainLooper().thread
+            val pong = Runnable { lastPong = android.os.SystemClock.uptimeMillis() }
+            Thread({
+                var asked = 0L
+                while (active) {
+                    try {
+                        Thread.sleep(EVERY_MS)
+                    } catch (e: InterruptedException) {
+                        return@Thread
+                    }
+                    val now = android.os.SystemClock.uptimeMillis()
+                    if (lastPong >= asked) {
+                        asked = now
+                        main.post(pong)
+                        continue
+                    }
+                    if (now - asked < BUSY_MS) continue
+                    val stack = mainThread.stackTrace
+                    if (stack.isEmpty()) continue
+                    val mine = stack.firstOrNull { it.className.startsWith("app.falak.player") && "SmoothCheck" !in it.className }
+                    val key = short(stack[0]) + "  <-  " + (mine?.let { short(it) } ?: "(not the app's code)")
+                    synchronized(counts) {
+                        counts[key] = (counts[key] ?: 0) + 1
+                        busyMs += EVERY_MS
+                    }
+                }
+            }, "smooth-check-busy").apply {
+                isDaemon = true
+                start()
+            }
+        }
+
+        /** The three places it was busy most since the last call, then starts counting again. */
+        fun take(): List<String> = synchronized(counts) {
+            val top = counts.entries.sortedByDescending { it.value }.take(3).map { "    ${it.value * EVERY_MS} ms in ${it.key}" }
+            val total = busyMs
+            counts.clear()
+            busyMs = 0
+            if (total == 0L) emptyList() else listOf("  busy ${total} ms in all:") + top
+        }
+
+        // "LibraryScreenKt.LibraryScreen (line 255)": not "File:255", which the report's cleaning reads as a server name.
+        private fun short(e: StackTraceElement) = e.className.substringAfterLast('.') + "." + e.methodName + " (line " + e.lineNumber + ")"
+
+        companion object {
+            const val EVERY_MS = 20L
+            const val BUSY_MS = 120L
+        }
+    }
+
     private class Step(val name: String, val open: LibraryViewModel.() -> Unit, val moves: List<Triple<FocusDirection, Int, Long>>)
 
     private fun steps(vm: LibraryViewModel): List<Step> {
@@ -169,8 +233,10 @@ object SmoothCheck {
         running = true
         result = null
         stepCount = plan.size
+        val sampler = Sampler().also { it.start() }
         job = activity.lifecycleScope.launch {
             val pages = mutableListOf<SmoothScore.Page>()
+            val extra = mutableListOf<String>()
             try {
                 cinemaSearchOpen = false
                 vm.query = ""
@@ -194,14 +260,18 @@ object SmoothCheck {
                     }
                     delay(700)
                     pages += SmoothScore.page(step.name, moving.toList(), opening.toList(), hz)
+                    // Where the time went on this page, and how full the memory was after it.
+                    extra += "${step.name}: ${app.falak.player.data.MemoryNote.heap()}"
+                    extra += sampler.take()
                 }
                 bucket = null
                 val look = AuraTabs.lookOf(appLook)
-                val report = SmoothScore.report(pages, hz, look, vm.index.all.size)
+                val report = SmoothScore.report(pages, hz, look, vm.index.all.size, extra)
                 if (BuildConfig.BUILD_TYPE == "bench") report.lineSequence().forEach { android.util.Log.i("FalakSmooth", it) }
                 vm.openSection(Section.HOME)
                 result = Result(pages, report)
             } finally {
+                sampler.active = false
                 bucket = null
                 choreographer.removeFrameCallback(tick)
                 running = false
