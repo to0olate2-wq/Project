@@ -32,6 +32,10 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
 5. Confirm: `gh release view build-<run> -R to0olate2-wq/Project` shows only `ThePlayer-<ver>-build<run>.apk`.
    If only "Publish release" failed, `gh api -X POST repos/to0olate2-wq/Project/actions/runs/<id>/rerun-failed-jobs`.
 - Commits that shouldn't build (docs) get `[skip ci]` in the message.
+- A change to the counter page only (stats/): main's commit message carries `[no release]` (the worker is deployed,
+  no APK is published). Smoothness reports (type "smooth") have their own limit (20 a day per device; crashes 5)
+  and each is its own line on the page (its time and version added to its title by the worker), since 8.79's
+  counter fix: the owner's 4th report of a day was dropped silently (the app still said "Sent").
 
 ## Layout
 - `app/src/main/java/app/falak/player/`
