@@ -97,6 +97,11 @@ object SmoothCheck {
         @Volatile private var lastPong = android.os.SystemClock.uptimeMillis()
         private val counts = HashMap<String, Int>()
         private var busyMs = 0L
+        private var drawMs = 0L
+
+        /** Handing the frame to the drawing thread, which waits while the screen's chip is still drawing the last one. */
+        private fun drawing(e: StackTraceElement) =
+            "HardwareRenderer" in e.className || "ThreadedRenderer" in e.className || "RenderNode" in e.className
 
         fun start() {
             val main = android.os.Handler(android.os.Looper.getMainLooper())
@@ -119,11 +124,14 @@ object SmoothCheck {
                     if (now - asked < BUSY_MS) continue
                     val stack = mainThread.stackTrace
                     if (stack.isEmpty()) continue
-                    val mine = stack.firstOrNull { it.className.startsWith("app.falak.player") && "SmoothCheck" !in it.className }
+                    // (8.82) The app's own frame nearest the top that isn't a lambda R8 merged with others (those
+                    // carried a made-up name, "AuraKt$$ExternalSyntheticLambda36", on pages that aren't Aura's).
+                    val mine = stack.firstOrNull { it.className.startsWith("app.falak.player") && "SmoothCheck" !in it.className && "\$\$" !in it.className }
                     val key = short(stack[0]) + "  <-  " + (mine?.let { short(it) } ?: "(not the app's code)")
                     synchronized(counts) {
                         counts[key] = (counts[key] ?: 0) + 1
                         busyMs += EVERY_MS
+                        if (drawing(stack[0])) drawMs += EVERY_MS
                     }
                 }
             }, "smooth-check-busy").apply {
@@ -132,13 +140,15 @@ object SmoothCheck {
             }
         }
 
-        /** The three places it was busy most since the last call, then starts counting again. */
+        /** The five places it was busy most since the last call, then starts counting again. */
         fun take(): List<String> = synchronized(counts) {
-            val top = counts.entries.sortedByDescending { it.value }.take(3).map { "    ${it.value * EVERY_MS} ms in ${it.key}" }
+            val top = counts.entries.sortedByDescending { it.value }.take(5).map { "    ${it.value * EVERY_MS} ms in ${it.key}" }
             val total = busyMs
+            val draw = drawMs
             counts.clear()
             busyMs = 0
-            if (total == 0L) emptyList() else listOf("  busy ${total} ms in all:") + top
+            drawMs = 0
+            if (total == 0L) emptyList() else listOf("  busy ${total} ms in all, ${draw} ms of it waiting for the drawing:") + top
         }
 
         // "LibraryScreenKt.LibraryScreen (line 255)": not "File:255", which the report's cleaning reads as a server name.
@@ -146,7 +156,8 @@ object SmoothCheck {
 
         companion object {
             const val EVERY_MS = 20L
-            const val BUSY_MS = 120L
+            // (8.82) 45 ms (was 120): a frame late by one or two screen frames is now seen too.
+            const val BUSY_MS = 45L
         }
     }
 

@@ -45,6 +45,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -136,6 +137,17 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
     val channels = remember(guided, group) { if (group == null) guided else guided.filter { it.group == group } }
     val hScroll = rememberScrollState()
     val density = LocalDensity.current
+    // (8.82) The part of the day the rows draw programmes for: what is in view and a screen's width on each side,
+    // moved in steps of half a screen (so scrolling changes it now and then, not at every frame). The rows made a
+    // box for every programme of the 14 hours shown (on the owner's box 40% of the guide's frames came late).
+    val screenPx = with(density) { androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp.roundToPx() }.coerceAtLeast(1)
+    val shownPx by remember(screenPx) {
+        derivedStateOf {
+            val step = (screenPx / 2).coerceAtLeast(1)
+            val at = hScroll.value / step * step
+            (at - screenPx)..(at + step + 2 * screenPx)
+        }
+    }
     LaunchedEffect(day) {
         val target = if (day == 0) with(density) { xOf(System.currentTimeMillis() - HALF_HOUR, windowStart).roundToPx() } else 0
         hScroll.scrollTo(target.coerceAtLeast(0))
@@ -314,6 +326,7 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
                                 totalWidth = totalWidth,
                                 now = now,
                                 hScroll = hScroll,
+                                shownPx = shownPx,
                                 previewing = preview?.id == ch.id,
                                 onChannel = { pick(channels, ch) },
                                 onChannelLong = { vm.listSheetFor = ch },
@@ -387,6 +400,8 @@ private fun GuideRow(
     totalWidth: Dp,
     now: Long,
     hScroll: ScrollState,
+    /** Where programmes are made, in the row's pixels (see `shownPx` above). */
+    shownPx: IntRange,
     previewing: Boolean,
     onChannel: () -> Unit,
     onChannelLong: () -> Unit,
@@ -437,7 +452,18 @@ private fun GuideRow(
                         modifier = Modifier.offset(x = xOf(now, windowStart)).padding(start = 8.dp, top = 18.dp),
                     )
                 }
-                for (prog in inWindow) {
+                // Only the programmes in [shownPx], and one more on each side, so the remote moving Left or Right
+                // always finds the next one (the row then scrolls and the next ones are made).
+                val density = LocalDensity.current
+                val first = inWindow.indexOfFirst { with(density) { xOf(minOf(it.stop, windowEnd), windowStart).roundToPx() } >= shownPx.first }
+                val last = inWindow.indexOfLast { with(density) { xOf(maxOf(it.start, windowStart), windowStart).roundToPx() } <= shownPx.last }
+                val made = if (first < 0 || last < 0 || first > last) {
+                    if (first >= 0) inWindow.subList(maxOf(0, first - 1), minOf(inWindow.size, first + 1))
+                    else inWindow.takeLast(1)
+                } else {
+                    inWindow.subList(maxOf(0, first - 1), minOf(inWindow.size, last + 2))
+                }
+                for (prog in made) {
                     key(prog.start, prog.stop, prog.title) {
                         val start = maxOf(prog.start, windowStart)
                         val end = minOf(prog.stop, windowEnd)
