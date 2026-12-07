@@ -50,6 +50,7 @@ class TvAuraScreens : ScreenshotBase() {
             shoot("tv-aura-7-menu")
             arrangeMenuForTest = true
             shoot("tv-aura-8-arrange")
+            shoot("tv-aura-8-arrange")
         } finally {
             arrangeMenuForTest = false
             vm.updateSettings { it.copy(auraMenu = emptyList()) }

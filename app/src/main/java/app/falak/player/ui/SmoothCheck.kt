@@ -232,10 +232,13 @@ fun SmoothCheckNote() {
 fun SmoothCheckResult(vm: LibraryViewModel) {
     val r = SmoothCheck.result ?: return
     var sent by remember(r) { mutableStateOf<Boolean?>(null) }
-    androidx.compose.ui.window.Dialog(onDismissRequest = { SmoothCheck.result = null }) {
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = { SmoothCheck.result = null },
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+    ) {
         Column(
             Modifier
-                .width(560.dp)
+                .width(600.dp)
                 .clip(RoundedCornerShape(18.dp))
                 .background(Ink2)
                 .border(1.dp, Hairline, RoundedCornerShape(18.dp))

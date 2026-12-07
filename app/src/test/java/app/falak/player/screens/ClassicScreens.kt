@@ -53,6 +53,7 @@ class TvClassicScreens : ScreenshotBase() {
             shoot("tv-classic-6-menu")
             arrangeMenuForTest = true
             shoot("tv-classic-7-arrange")
+            shoot("tv-classic-7-arrange")
         } finally {
             arrangeMenuForTest = false
             vm.updateSettings { it.copy(classicMenu = emptyList()) }

@@ -161,7 +161,7 @@ internal fun tvMenuIcon(key: String): Painter {
 }
 
 /** Screen tests: the arranging window over the page (opened by the menu, always on screen on a TV). */
-internal var arrangeMenuForTest = false
+internal var arrangeMenuForTest by mutableStateOf(false)
 
 /** The look whose menu is drawn ("cinema", "classic" or "aura"). */
 internal fun menuLookOf(s: Settings): String = AuraTabs.lookOf(s.appLook)
