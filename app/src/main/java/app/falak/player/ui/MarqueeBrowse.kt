@@ -183,6 +183,22 @@ fun MarqueeStage(
     }
 }
 
+/** How long the remote rests on a card before the picture behind the page follows it (TV, 8.82). */
+internal const val ART_REST_MS = 350L
+
+/** [value] once it has stayed the same for [ART_REST_MS] (at once the first time, and under the screen tests). */
+@Composable
+internal fun <T> rememberRested(value: T): T {
+    var shown by remember { mutableStateOf(value) }
+    LaunchedEffect(value) {
+        if (value != shown) {
+            if (android.os.Build.FINGERPRINT != "robolectric") kotlinx.coroutines.delay(ART_REST_MS)
+            shown = value
+        }
+    }
+    return shown
+}
+
 /** What the picture behind the top of a page is drawn from (it cross-fades when any of it changes). */
 private data class ArtKey(val wide: String?, val tall: String?, val mode: ArtMode, val name: String)
 
@@ -206,7 +222,11 @@ internal enum class ArtMode {
 private fun MarqueeBackdropFor(vm: LibraryViewModel, section: Section, excluded: Set<String>, portrait: Boolean, modifier: Modifier) {
     val tv = isTv()
     val featured = rememberMarqueeFeatured(vm, section, excluded)
-    val item = (if (tv) vm.spotlight[section] else null) ?: featured.getOrNull(marqueeSlot(vm, section, featured)) ?: return
+    val target = (if (tv) vm.spotlight[section] else null) ?: featured.getOrNull(marqueeSlot(vm, section, featured)) ?: return
+    // (8.82) TV: the picture follows the card once the remote rests there. It followed every card passed over, and
+    // each change cross-faded two pictures over the whole screen: the owner's box drew a third of the frames late
+    // on Films and Series while moving along a row (Home in Classic, which has no picture behind it, was smooth).
+    val item = if (tv) rememberRested(target) else target
     MarqueeBackdrop(
         backdrop = vm.heroArt[item.id]?.takeIf { it.isNotBlank() },
         poster = item.logo.ifBlank { null },

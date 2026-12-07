@@ -978,6 +978,14 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   old file stays valid): **never write guide.bin in place**. (2) Repeated ratings kept once (`Store.shared`).
   (3) Cards: `initialsOf`, `qualityTag`, `ratingLabel` remembered per name; `comeBackHere` waits only on its own
   card; Coil decodes pictures on two threads just under the screen's priority (`pictureWork`).
+- **8.82 (the owner's 8.81 check, Formuler, Classic: Home and Live TV smooth, heap 188–224 MB; Films 29%, Series 42%,
+  TV guide 40% late frames, usual 17 ms, no jumps):** (1) The TV picture behind Films/Series follows the card only
+  after the remote rests `ART_REST_MS` (350 ms, `rememberRested`, MarqueeBrowse.kt): every card passed over
+  cross-faded two full-screen pictures (Classic Home has none and was smooth). (2) The TV guide's rows make boxes only
+  for the programmes near the view (`shownPx`: a screen each side, in half-screen steps, plus one neighbour each side
+  so Left/Right always find the next), not all 14 hours. (3) The check's sampler looks at busy spells over 45 ms (was
+  120), lists five places, says how much was waiting for the drawing, and skips R8's merged lambdas
+  (`$$ExternalSynthetic…`, which named Aura on Classic pages).
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose
