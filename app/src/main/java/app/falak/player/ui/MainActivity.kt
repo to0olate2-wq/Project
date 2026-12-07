@@ -137,6 +137,10 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(SmoothCheck.benchAsked, vm.playlist, vm.loading, vm.startingUp) {
                 if (!SmoothCheck.benchAsked || vm.playlist == null || vm.loading || vm.startingUp) return@LaunchedEffect
                 kotlinx.coroutines.delay(4_000)
+                // (Only the window on screen takes it: the walk's new start replaces the old one, which may still
+                // be closing.)
+                while (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) kotlinx.coroutines.delay(500)
+                if (!SmoothCheck.benchAsked) return@LaunchedEffect
                 SmoothCheck.benchAsked = false
                 SmoothCheck.start(this@MainActivity, vm, s.appLook)
             }
