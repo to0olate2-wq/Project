@@ -948,6 +948,11 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   (gaps between frames; Compose already uses it) and the trigger lives in the bench-only BenchSeedActivity. **Rule:
   before a release, diff its APK against the last one that installed fine (manifest, permissions, Android calls);
   avoid new Android-wide APIs, made-up input events and extras on exported activities.**
+  **8.79 (the owner's first report, 8.77, Formuler, Cinema, 297,607 items: usual frame 46–53 ms on Home/Films/Series/
+  guide (Settings 11 ms), and jumps of 2.3–3.4 s on every list page, Films opening 2.9 s):** the report now says where:
+  `SmoothCheck.Sampler` (as BenchHot: a sign of life asked every 20 ms; busy > 120 ms → the main thread's stack,
+  top frame + the app's nearest frame, "Class.method (line N)", not "File:N", which `CrashText.scrub` reads as a
+  host) and the heap after each page (`MemoryNote`), as extra lines under the pages. Only while the check runs.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

@@ -48,5 +48,9 @@ class SmoothScoreTest {
         assertTrue("Live TV: Not smooth · 50% slow frames" in report)
         assertEquals("smooth", CrashText.type(report))
         assertEquals("Smoothness check: Not smooth", CrashText.signature("smooth", report))
+        // (8.79) The lines of where the app was busy survive the report's cleaning as they are.
+        val busy = "    1240 ms in MessageQueue.nativePollOnce (line -2)  <-  LibraryScreenKt.LibraryScreen (line 255)"
+        val withBusy = SmoothScore.report(listOf(good), 60f, "cinema", 10, listOf("Home: heap 210 of 384 MB", busy))
+        assertTrue(busy in CrashText.scrub(withBusy))
     }
 }
