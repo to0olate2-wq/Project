@@ -1584,6 +1584,9 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
 
     fun updateSettings(transform: (Settings) -> Settings) = repo.updateSettings(transform)
 
+    /** (8.77) The smoothness check's report to the developer (false: a crash report went first, try again). */
+    fun sendSmoothReport(text: String): Boolean = app.falak.player.CrashReports.smoothCheck(getApplication<Application>(), repo, text)
+
     /** Follow or stop following a series (new episodes show in What's new). */
     fun toggleFollow(show: Channel, episodes: Int) {
         val p = playlist ?: return

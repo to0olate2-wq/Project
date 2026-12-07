@@ -58,6 +58,21 @@ object CrashReports {
         submit(app, repository, report)
     }
 
+    /**
+     * (8.77) The smoothness check's numbers, when the person presses "Send to the developer". Never over a crash
+     * report still waiting to go: that one is sent first and false is returned (try again in a moment).
+     */
+    fun smoothCheck(context: Context, repository: Repository, report: String): Boolean {
+        val app = context.applicationContext
+        if (BuildConfig.BUILD_TYPE == "bench") report.lineSequence().forEach { android.util.Log.i("FalakSmooth", it) }
+        if (File(app.filesDir, PENDING).exists()) {
+            submit(app, repository, null)
+            return false
+        }
+        submit(app, repository, report)
+        return true
+    }
+
     private fun send(context: Context, repository: Repository, report: String?) {
         val file = File(context.filesDir, PENDING)
         val base = Stats.base

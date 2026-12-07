@@ -4,6 +4,7 @@ import app.falak.player.ui.Screen
 import app.falak.player.ui.Section
 import app.falak.player.ui.SettingsPage
 import app.falak.player.ui.arrangeBarForTest
+import app.falak.player.ui.arrangeMenuForTest
 import app.falak.player.ui.classicFocusedForTest
 import app.falak.player.ui.ALL_FILTER
 import org.junit.Test
@@ -45,7 +46,16 @@ class TvClassicScreens : ScreenshotBase() {
             vm.settingsPage = SettingsPage.APPEARANCE
             vm.screen = Screen.SETTINGS
             shoot("tv-classic-5-look")
+            // (8.77) Classic's menu arranged: Films first, the guide among the tools.
+            vm.updateSettings { it.copy(classicMenu = listOf("movies", "live", "series", "search", "guide", "settings")) }
+            vm.screen = Screen.LIBRARY
+            vm.section = Section.MOVIES
+            shoot("tv-classic-6-menu")
+            arrangeMenuForTest = true
+            shoot("tv-classic-7-arrange")
         } finally {
+            arrangeMenuForTest = false
+            vm.updateSettings { it.copy(classicMenu = emptyList()) }
             classicFocusedForTest = null
         }
     }

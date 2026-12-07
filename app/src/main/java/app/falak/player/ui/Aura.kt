@@ -149,17 +149,17 @@ private const val AURA_LINE_REST_MS = 300L
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 fun AuraTopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modifier) {
     val sections = rememberSections(vm, state)
-    // As in the pictures: Home, Live TV, Series, Movies; Favorites and Recently watched (once used) after them.
-    val order = listOf(Section.HOME, Section.LIVE, Section.SERIES, Section.MOVIES, Section.FAVORITES, Section.RECENT)
-    val shown = order.filter { it in sections }
+    // As in the pictures: Home, Live TV, Series, Movies; Favorites and Recently watched (once used) after them; then
+    // the tools. (8.77) In the order chosen in Settings → Look & start → Arrange the menu (TvMenu).
+    val items = rememberTvMenu(vm, state)
+    if (arrangeMenuForTest) ArrangeMenuDialog(vm, state) { arrangeMenuForTest = false }
+    val shown = items.mapNotNull { TvMenu.section(it) }
     val screen = vm.screen
     val current = vm.section.takeIf { it in sections } ?: sections.firstOrNull()
     val searching = screen == Screen.LIBRARY && (cinemaSearchOpen || vm.query.isNotEmpty())
     val playlist = vm.playlist
-    val hasLive = vm.index.live.isNotEmpty()
     val kids = vm.kidsActive
     val recordingNow = rememberRecordings().any { it.state == RecState.RECORDING }
-    val hasDownloads = !kids && rememberDownloads().isNotEmpty()
     val unread = if (kids) 0 else state.notices.count { !it.read }
     val requesters = remember(shown) { shown.associateWith { FocusRequester() } }
     val fallback = requesters[current] ?: FocusRequester.Default
@@ -185,12 +185,10 @@ fun AuraTopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modi
                     .padding(horizontal = 5.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(
-                    Modifier.focusRestorer(fallback).notesSideways().menuSections(startFocus),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    shown.forEach { s ->
+                val end = TvMenu.sectionsEnd(items)
+                val item: @Composable (String) -> Unit = { key ->
+                    val s = TvMenu.section(key)
+                    if (s != null) {
                         val selected = screen == Screen.LIBRARY && !searching && s == current
                         AuraTab(
                             navIcon(s),
@@ -204,33 +202,34 @@ fun AuraTopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modi
                             cinemaSearchOpen = false
                             vm.openSection(s)
                         }
+                    } else when (key) {
+                        TvMenu.SPORTS -> AuraTab(tvMenuIcon(key), "Sports", word = false) { vm.openSports() }
+                        TvMenu.SEARCH -> AuraTab(tvMenuIcon(key), "Search", word = false, selected = searching) {
+                            if (screen == Screen.LIBRARY) cinemaSearchOpen = true else vm.openSearch()
+                        }
+                        TvMenu.GUIDE -> AuraTab(tvMenuIcon(key), "TV guide", word = false, selected = screen == Screen.GUIDE) { vm.screen = Screen.GUIDE }
+                        TvMenu.RECORDINGS -> AuraTab(tvMenuIcon(key), "Recordings", word = false, selected = screen == Screen.RECORDINGS, dot = recordingNow) {
+                            vm.screen = Screen.RECORDINGS
+                        }
+                        TvMenu.DOWNLOADS -> AuraTab(tvMenuIcon(key), "Downloads", word = false, selected = screen == Screen.DOWNLOADS) { vm.screen = Screen.DOWNLOADS }
+                        TvMenu.NEWS -> AuraTab(tvMenuIcon(key), "What's new", word = false, selected = screen == Screen.NOTICES, dot = unread > 0) {
+                            vm.screen = Screen.NOTICES
+                        }
+                        TvMenu.UPDATE -> AuraTab(tvMenuIcon(key), "Update playlist", word = false, enabled = !vm.loading) { playlist?.let { vm.open(it, refresh = true) } }
+                        else -> AuraTab(tvMenuIcon(key), "Settings", word = false, selected = screen in SETTINGS_SCREENS) { vm.screen = Screen.SETTINGS }
+                    }
+                }
+                if (end > 0) {
+                    Row(
+                        Modifier.focusRestorer(fallback).notesSideways().menuSections(startFocus),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        items.take(end).forEach { item(it) }
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                    if (hasLive && !kids) {
-                        AuraTab(painterResource(R.drawable.ic_nav_sports), "Sports", word = false) { vm.openSports() }
-                    }
-                    AuraTab(painterResource(R.drawable.ic_nav_search), "Search", word = false, selected = searching) {
-                        if (screen == Screen.LIBRARY) cinemaSearchOpen = true else vm.openSearch()
-                    }
-                    if (hasLive) AuraTab(painterResource(R.drawable.ic_nav_guide), "TV guide", word = false) { vm.screen = Screen.GUIDE }
-                    if (hasLive && !kids) {
-                        AuraTab(painterResource(R.drawable.ic_pl_record), "Recordings", word = false, selected = screen == Screen.RECORDINGS, dot = recordingNow) {
-                            vm.screen = Screen.RECORDINGS
-                        }
-                    }
-                    if (hasDownloads) {
-                        AuraTab(rememberVectorPainter(downloadIcon()), "Downloads", word = false, selected = screen == Screen.DOWNLOADS) { vm.screen = Screen.DOWNLOADS }
-                    }
-                    if (!kids) {
-                        AuraTab(rememberVectorPainter(Icons.Outlined.Notifications), "What's new", word = false, selected = screen == Screen.NOTICES, dot = unread > 0) {
-                            vm.screen = Screen.NOTICES
-                        }
-                    }
-                    if (playlist != null) {
-                        AuraTab(rememberVectorPainter(Icons.Outlined.Refresh), "Update playlist", word = false, enabled = !vm.loading) { vm.open(playlist, refresh = true) }
-                    }
-                    AuraTab(rememberVectorPainter(Icons.Outlined.Settings), "Settings", word = false, selected = screen in SETTINGS_SCREENS) { vm.screen = Screen.SETTINGS }
+                    items.drop(end).forEach { item(it) }
                     if (vm.profilesWanted(state)) ProfileButton(state, kids) { vm.choosingProfile = true }
                 }
             }
