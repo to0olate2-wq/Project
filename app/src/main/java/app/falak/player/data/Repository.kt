@@ -374,6 +374,16 @@ class Repository(private val context: Context) {
      * One low-priority thread for heavy background work (guide downloads, quiet playlist refreshes):
      * jobs run one at a time and never compete with the screen for the CPU.
      */
+    /** (8.80) The guides being downloaded and read side by side ([GUIDES_AT_ONCE]), at background priority. */
+    private val guideWork: CoroutineDispatcher by lazy {
+        Executors.newFixedThreadPool(GUIDES_AT_ONCE) { r ->
+            Thread({
+                android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
+                r.run()
+            }, "guide-work").apply { isDaemon = true }
+        }.asCoroutineDispatcher()
+    }
+
     val background: CoroutineDispatcher = Executors.newSingleThreadExecutor { r ->
         Thread({
             android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
@@ -1191,7 +1201,9 @@ class Repository(private val context: Context) {
             val gate = kotlinx.coroutines.sync.Semaphore(GUIDES_AT_ONCE)
             kotlinx.coroutines.coroutineScope {
             val fetches = sources.map { url ->
-                async(Dispatchers.IO) {
+                // (8.80) Downloaded and read at background priority too (they ran beside the screen at normal
+                // priority, the heaviest work in the first minutes after the app opens).
+                async(guideWork) {
                     gate.withPermit {
                         try {
                             coroutineContext.ensureActive()

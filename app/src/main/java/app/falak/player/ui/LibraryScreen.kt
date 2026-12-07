@@ -497,7 +497,8 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                         // Recently added: the channels stamped in the last 30 days, newest first (not when the provider
                         // stamped most of them at once: that says nothing). Worked out away from the screen.
                         val auraAdded by produceState(emptyList<Channel>(), index, excluded) {
-                            value = withContext(Dispatchers.Default) {
+                            BackgroundPass.settle()
+                            value = withContext(BackgroundPass.dispatcher) {
                                 runCatching {
                                     val since = System.currentTimeMillis() / 1000 - 30L * 86_400
                                     val live = index.live

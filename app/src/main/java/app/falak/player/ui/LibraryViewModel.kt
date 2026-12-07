@@ -973,7 +973,8 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Shows a loaded playlist. With [announce], what's new since the list on screen goes to What's new. */
     /** Returns how many items are new since the list on screen (with [announce]). */
-    private suspend fun show(data: app.falak.player.data.PlaylistCache, announce: Boolean = false): Int {
+    /** [quiet] (8.80): an automatic refresh while the person uses the app, made at background priority. */
+    private suspend fun show(data: app.falak.player.data.PlaylistCache, announce: Boolean = false, quiet: Boolean = false): Int {
         val old = index
         val announceAgainst = old.takeIf { announce && it.all.isNotEmpty() }
         // Live channels' guide keys get worked out by the guide load that follows (off the main
@@ -985,7 +986,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         var builtAt = 0L
         // (8.67) All in one go off the main thread: going back to it in between waited for it each time.
         val pid = playlist?.id
-        val (list, added, built) = withContext(Dispatchers.Default) {
+        val (list, added, built) = withContext(if (quiet) quietWork else Dispatchers.Default) {
             // (8.67) The channel names Tidy cleaned last time (cleaning them all took 25 s on the owner's box).
             if (tidy.first && pid != null) {
                 val tm = android.os.SystemClock.elapsedRealtime()
@@ -1145,7 +1146,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         try {
             val fresh = repo.loadChannels(p, refresh = true, quietly = true, keep = index.byId)
             if (loadToken !== token || playlist?.id != p.id) return
-            val added = show(fresh, announce = true)
+            val added = show(fresh, announce = true, quiet = true)
             noteUpdate(UpdateNote(ok = true, added = added, auto = true))
             // New channels pick up the guide on its next load; don't restart one that's running.
             if (guideJob?.isActive != true) loadGuide(force = false)

@@ -957,6 +957,17 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   `SmoothCheck.Sampler` (as BenchHot: a sign of life asked every 20 ms; busy > 120 ms → the main thread's stack,
   top frame + the app's nearest frame, "Class.method (line N)", not "File:N", which `CrashText.scrub` reads as a
   host) and the heap after each page (`MemoryNote`), as extra lines under the pages. Only while the check runs.
+- **8.80 (the owner's 8.79 report, Formuler, 297,607 items, after an hour of use: usual frame 17 ms, 18–26% slow
+  frames up to 117 ms, no jumps, the app's own main-thread work small; heap 237 of 384 MB; he says the first part
+  after the app opens is the slow one):** the work the app starts by itself after opening ran at normal priority beside
+  the screen: the guides' download and reading (`async(Dispatchers.IO)` inside `loadGuide`), the passes the pages
+  start over the whole playlist or guide (sports / films on now, popular, "because you watched", collections, Aura's
+  recently added; again at each new index or guide answer), and an automatic refresh's rebuild (`show` on
+  Dispatchers.Default; Tidy's helper threads). Now: `Repository.guideWork` (GUIDES_AT_ONCE threads, background
+  priority), `BackgroundPass` (QuietWork.kt: 2 threads at background priority + `settle()` 0.7 s so changes close
+  together are worked out once; 0 under Robolectric), `show(quiet = true)` for the automatic refresh (VM's
+  `quietWork`), Tidy's helpers take the caller's priority. What the person waits for (search, opening, a page they
+  asked for) stays at normal priority. Not measured on the box yet: the check runs after an hour gave no jumps.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose
