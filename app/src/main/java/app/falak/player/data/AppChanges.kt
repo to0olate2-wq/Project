@@ -256,6 +256,11 @@ object AppChanges {
                 "or a category shows the list. On a phone, Settings → Look & start → \"Arrange tab bar\" works in every look.",
             keys = listOf("Films"),
         ),
+        Change(
+            "8.87",
+            "Tap to pause",
+            "On a phone, a tap anywhere on a film or an episode (not on a button) pauses it; another tap plays it on.",
+        ),
     )
 
     /** Versions before 8.27 didn't note which one was opened last: taken as this one. */

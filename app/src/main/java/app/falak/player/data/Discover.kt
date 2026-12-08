@@ -61,13 +61,19 @@ object Versions {
     /** Each title with copies: id → its key (titles listed once aren't in it). */
     fun keys(list: List<Channel>, thisYear: Int = TitleMatch.currentYear()): Map<String, String> {
         val byKey = HashMap<String, MutableList<String>>()
-        for (ch in list) {
-            val k = key(ch, thisYear) ?: continue
+        val keyOf = arrayOfNulls<String>(list.size)
+        list.forEachIndexed { i, ch ->
+            val k = key(ch, thisYear) ?: return@forEachIndexed
+            keyOf[i] = k
             byKey.getOrPut(k) { ArrayList(1) } += ch.id
         }
-        val out = HashMap<String, String>()
-        for ((k, ids) in byKey) if (ids.size >= 2) for (id in ids) out[id] = k
-        return out
+        // (8.87) Compact, and in the playlist's order (copies are listed in that order).
+        val out = TitleKeys.Builder()
+        list.forEachIndexed { i, ch ->
+            val k = keyOf[i] ?: return@forEachIndexed
+            if (byKey[k]!!.size >= 2) out.add(ch.id, k)
+        }
+        return out.build()
     }
 
     /** [list] with each title once (its first copy), in the same order. */
@@ -115,13 +121,14 @@ object Collections {
     fun stem(title: String): Pair<String, Boolean> {
         var s = title.trim()
         var marked = false
-        // A subtitle after " - ".
-        val dash = SUBTITLE_DASH.find(s)
+        // A subtitle after " - ". (8.87) Both patterns only where they can match: run on every film, they left
+        // 100,000+ native matchers to clean up on a big playlist (same answers, `CollectionsTest`).
+        val dash = if (s.indexOf('-') >= 0 || s.indexOf('–') >= 0 || s.indexOf('—') >= 0) SUBTITLE_DASH.find(s) else null
         if (dash != null && dash.range.first >= 3) {
             s = s.substring(0, dash.range.first).trim()
             marked = true
         }
-        MARK.find(s)?.let { m ->
+        (if (mayEndWithMark(s)) MARK.find(s) else null)?.let { m ->
             val left = s.substring(0, m.range.first).trim()
             if (TitleMatch.norm(left).length >= 3) {
                 s = left
@@ -138,6 +145,26 @@ object Collections {
             }
         }
         return s.trim().trimEnd(':', '-', '–', '—', ',').trim() to marked
+    }
+
+    private val MARK_WORDS = setOf(
+        "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+        "الأول", "الثاني", "الثالث", "الرابع", "الخامس",
+    )
+
+    /** Whether [s] can end with a sequel's [MARK] (never false when it does): a digit, i/v/x or one of the words last. */
+    internal fun mayEndWithMark(s: String): Boolean {
+        var end = s.length
+        while (end > 0 && s[end - 1].isWhitespace()) end--
+        if (end == 0) return false
+        if (s[end - 1].isDigit()) return true
+        var start = end
+        while (start > 0 && s[start - 1].isLetter()) start--
+        if (start == end) return false
+        // (Ends with, not equals: "Partii" and "Chapterone" are marks too, the word glued to "part"/"chapter".)
+        val w = s.substring(start, end).lowercase(Locale.ROOT)
+        val last = w.last()
+        return last == 'i' || last == 'v' || last == 'x' || MARK_WORDS.any { w.endsWith(it) }
     }
 
     class Collection(val name: String, val films: List<Channel>)

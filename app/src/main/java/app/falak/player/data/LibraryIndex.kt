@@ -37,11 +37,17 @@ class LibraryIndex(
     /** Built with `later` (8.57): the copies and the Top 10 aren't in it yet ([withCopies]). */
     val waiting: Boolean = false,
 ) {
-    private val copyIds: Map<String, List<String>> by lazy { titleKeys.entries.groupBy({ it.value }, { it.key }) }
+    // (8.87) A TitleKeys answers this itself, without a second table of every id.
+    private val copyIds: Map<String, List<String>> by lazy {
+        if (titleKeys is TitleKeys) emptyMap() else titleKeys.entries.groupBy({ it.value }, { it.key })
+    }
 
     /** The other copies of a film or series (itself included, the playlist's order); empty when it has none. */
-    fun copiesOf(ch: Channel): List<Channel> =
-        titleKeys[ch.id]?.let { k -> copyIds[k].orEmpty().mapNotNull { byId[it] } }.orEmpty()
+    fun copiesOf(ch: Channel): List<Channel> {
+        val k = titleKeys[ch.id] ?: return emptyList()
+        val ids = (titleKeys as? TitleKeys)?.copies(k) ?: copyIds[k].orEmpty()
+        return ids.mapNotNull { byId[it] }
+    }
 
     /** Collections of films found in their names (see [Collections]), made the first time they're asked for. */
     val collections: List<Collections.Collection> by lazy { runCatching { Collections.find(movies) }.getOrDefault(emptyList()) }
@@ -112,7 +118,9 @@ class LibraryIndex(
     }
 
     /** This library with [keys] from [findCopies] and the Top 10 worked out (the second half of a `later` build). */
-    fun withCopies(keys: Map<String, String>): LibraryIndex {
+    fun withCopies(found: Map<String, String>): LibraryIndex {
+        // (8.87) Kept compact, the ids being the items' own strings (ones read back from the saved file are copies).
+        val keys = TitleKeys.of(found) { id -> byId[id]?.id ?: id }
         val mg = movieGroups
         val sg = seriesGroups
         fun list(kind: Kind, groups: Map<String, List<Channel>>) = oneEach(
@@ -213,7 +221,7 @@ class LibraryIndex(
             lap("copies")
             fun inOrder(kind: Kind, plain: List<Channel>, groups: Map<String, List<Channel>>) =
                 oneEach(kind, if (arrangement.has(kind)) groups.values.flatten() else plain, keys)
-            val byId = (if (tidy == null) shown else edit(tidy.all)).associateBy { it.id }
+            val byId = ChannelById(if (tidy == null) shown else edit(tidy.all))
             val liveAll = inOrder(Kind.LIVE, live, liveGroups)
             val moviesAll = inOrder(Kind.MOVIE, movies, movieGroups)
             val seriesAll = inOrder(Kind.SERIES, series, seriesGroups)

@@ -110,25 +110,33 @@ data class Channel(
  * descriptions) The description is kept where it already is, in the saved guide file (mapped, so it costs no app
  * memory), and read when a page shows it; a programme just downloaded keeps it in memory ([GuideText.Plain]) until
  * the guide is saved and read back. [desc] reads the same either way. Equal when time, title, tag and kind are.
+ *
+ * (8.87) 32 bytes each (was ~50; a big playlist's guide has a million): the length and the film mark share one
+ * number ([span]: milliseconds << 1 | film, up to 12 days), the description's place is an Int, and the rare tag
+ * rides on the description's holder ([GuideText.Tagged]).
  */
-class Program internal constructor(
+class Program private constructor(
     val start: Long,
-    val stop: Long,
+    private val span: Int,
     val title: String,
     private val text: GuideText,
-    private val at: Long,
-    /** The guide says it's a film (its XMLTV <category>, 8.44): "Films on now". */
-    val film: Boolean,
-    /** (8.71) "New", "S2 E5" or both ("New · S2 E5"), from <new/> and <episode-num>; around now only. */
-    val tag: String,
+    private val at: Int,
 ) {
     constructor(start: Long, stop: Long, title: String, desc: String, film: Boolean = false, tag: String = "") :
-        this(start, stop, title, GuideText.of(desc), 0L, film, tag)
+        this(start, spanOf(start, stop, film), title, GuideText.tagged(GuideText.of(desc), tag), -1)
+
+    val stop: Long get() = start + (span ushr 1)
+
+    /** The guide says it's a film (its XMLTV <category>, 8.44): "Films on now". */
+    val film: Boolean get() = (span and 1) != 0
+
+    /** (8.71) "New", "S2 E5" or both ("New · S2 E5"), from <new/> and <episode-num>; around now only. */
+    val tag: String get() = (text as? GuideText.Tagged)?.tag ?: ""
 
     val desc: String get() = text.read(at)
 
     /** (8.71) The name with its tag, where a programme is shown large ("Doctors · New · S2 E5"). */
-    val shownTitle: String get() = if (tag.isEmpty()) title else "$title · $tag"
+    val shownTitle: String get() = tag.let { if (it.isEmpty()) title else "$title · $it" }
 
     /** The same programme moved or renamed; its description stays where it is unless a new one is given. */
     fun copy(
@@ -138,37 +146,59 @@ class Program internal constructor(
         desc: String? = null,
         film: Boolean = this.film,
         tag: String = this.tag,
-    ): Program = if (desc != null) Program(start, stop, title, desc, film, tag) else Program(start, stop, title, text, at, film, tag)
+    ): Program = if (desc != null) {
+        Program(start, stop, title, desc, film, tag)
+    } else {
+        Program(start, spanOf(start, stop, film), title, GuideText.tagged((text as? GuideText.Tagged)?.base ?: text, tag), at)
+    }
 
     override fun equals(other: Any?): Boolean =
-        other is Program && other.start == start && other.stop == stop && other.title == title && other.film == film && other.tag == tag
+        other is Program && other.start == start && other.span == span && other.title == title && other.tag == tag
 
     override fun hashCode(): Int = ((start.hashCode() * 31 + stop.hashCode()) * 31 + title.hashCode()) * 31 + tag.hashCode()
 
     override fun toString(): String = "Program(start=$start, stop=$stop, title=$title, film=$film, tag=$tag)"
+
+    companion object {
+        /** Longest programme kept (12 days): a longer one ends there. */
+        private const val MAX_MS = Int.MAX_VALUE ushr 1
+
+        private fun spanOf(start: Long, stop: Long, film: Boolean): Int =
+            ((stop - start).coerceIn(0L, MAX_MS.toLong()).toInt() shl 1) or (if (film) 1 else 0)
+
+        /** A programme whose description is in the saved guide file, its length at [at] ([GuideText.Mapped]). */
+        internal fun mapped(start: Long, stop: Long, title: String, text: GuideText, at: Int, film: Boolean, tag: String): Program =
+            Program(start, spanOf(start, stop, film), title, GuideText.tagged(text, tag), at)
+    }
 }
 
 /** Where a programme's description is (see [Program]). */
 abstract class GuideText {
-    abstract fun read(at: Long): String
+    abstract fun read(at: Int): String
 
     /** Kept in memory (a guide just downloaded, a short guide, a portal's guide). */
     class Plain(private val s: String) : GuideText() {
-        override fun read(at: Long): String = s
+        override fun read(at: Int): String = s
+    }
+
+    /** A programme's tag with where its description is (most programmes have no tag: no holder). */
+    class Tagged(val base: GuideText, val tag: String) : GuideText() {
+        override fun read(at: Int): String = base.read(at)
     }
 
     /**
-     * In the saved guide file, mapped read-only: [at] = the description's place in the file << 24 | its length in
-     * bytes (UTF-8). A newer file saved over it doesn't change this one (the mapping keeps the old file's pages).
+     * In the saved guide file, mapped read-only: [at] = the place of the description's length (an Int), its UTF-8
+     * bytes after it. A newer file saved over it doesn't change this one (the mapping keeps the old file's pages).
      */
     class Mapped(private val buf: java.nio.ByteBuffer) : GuideText() {
-        override fun read(at: Long): String {
-            val len = (at and 0xFFFFFF).toInt()
-            if (len == 0) return ""
+        override fun read(at: Int): String {
+            if (at < 0) return ""
             return try {
+                val len = buf.getInt(at)
+                if (len <= 0) return ""
                 val bytes = ByteArray(len)
                 val d = buf.duplicate()
-                d.position((at ushr 24).toInt())
+                d.position(at + 4)
                 d.get(bytes)
                 String(bytes, Charsets.UTF_8)
             } catch (e: Exception) {
@@ -180,6 +210,7 @@ abstract class GuideText {
     companion object {
         val EMPTY: GuideText = Plain("")
         fun of(s: String): GuideText = if (s.isEmpty()) EMPTY else Plain(s)
+        fun tagged(text: GuideText, tag: String): GuideText = if (tag.isEmpty()) text else Tagged(text, tag)
     }
 }
 

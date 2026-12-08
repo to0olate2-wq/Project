@@ -352,12 +352,12 @@ object Store {
                 val secs = b.int
                 val stop = start + kotlin.math.abs(secs) * 1000L
                 val title = s().let { t -> if (t.isEmpty()) "" else titles.getOrPut(t) { t } }
+                val at = b.position()
                 val len = b.int
                 if (len < 0 || len > 8_000_000) throw IOException("Corrupt cache")
-                val at = b.position()
-                b.position(at + len)
+                b.position(at + 4 + len)
                 val tag = s().let { t -> if (t.isEmpty()) "" else tags.getOrPut(t) { t } }
-                list += Program(start, stop, title, if (len == 0) GuideText.EMPTY else text, (at.toLong() shl 24) or len.toLong(), secs < 0, tag)
+                list += Program.mapped(start, stop, title, if (len == 0) GuideText.EMPTY else text, if (len == 0) -1 else at, secs < 0, tag)
             }
             programs[key] = list
         }
