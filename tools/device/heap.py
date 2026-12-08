@@ -35,6 +35,8 @@ def main(path):
         return struct.unpack_from(idfmt, data, p)[0]
 
     strings = {}
+    roots = []
+    statics = {}             # class id -> [(name string id, object id)]
     class_name = {}          # class object id -> name
     class_fields = {}        # class id -> (super id, [(name, type)])
     instances = []           # (obj id, class id, offset of field bytes, length)
@@ -47,12 +49,16 @@ def main(path):
             sub = data[p]
             p += 1
             if sub == 0xFF or sub in (0x05, 0x07, 0x89, 0x8A, 0x8B, 0x8C, 0x8D, 0x90):
+                roots.append(rid(p))
                 p += idsize
             elif sub == 0x01:
+                roots.append(rid(p))
                 p += 2 * idsize
             elif sub in (0x02, 0x03, 0x08, 0x8E):
+                roots.append(rid(p))
                 p += idsize + 8
             elif sub in (0x04, 0x06):
+                roots.append(rid(p))
                 p += idsize + 4
             elif sub == 0xFE:
                 p += 4 + idsize
@@ -70,10 +76,18 @@ def main(path):
                     p += 1 + TYPE_SIZE[t]
                 n, = struct.unpack_from(">H", data, p)
                 p += 2
+                st = []
                 for _ in range(n):
+                    sname = rid(p)
                     p += idsize
                     t = data[p]
+                    if t == 2:
+                        v = rid(p + 1)
+                        if v:
+                            st.append((sname, v))
                     p += 1 + TYPE_SIZE[t]
+                if st:
+                    statics[cid] = st
                 n, = struct.unpack_from(">H", data, p)
                 p += 2
                 fields = []
@@ -210,6 +224,77 @@ def main(path):
     print("\nText and arrays by who holds them (String = object + characters):")
     for k, b in sorted(held.items(), key=lambda x: -x[1])[:45]:
         print("  %8.1f MB  %9d  %s" % (b / 1e6, held_n[k], k))
+
+    # (8.87) Who keeps what: a walk from the roots; each object is counted once, under the first path found, named
+    # by the app's own fields on the way (up to three: "LibraryViewModel.index > LibraryIndex.search > …"). Objects
+    # of other libraries carry the name of the app field above them. Approximate (shared objects go to one path).
+    inst = {oid: (cid, off) for oid, cid, off, n in instances}
+    arrs = {oid: (off, n) for oid, ecid, off, n in obj_arrays}
+
+    def is_app(name):
+        return name.startswith("app.falak.player")
+
+    label = {}
+    order = []
+    for r in roots:
+        if r in label:
+            continue
+        if r in class_name:
+            label[r] = ("static " + short(class_name[r]), 0)
+        else:
+            label[r] = ("root " + short(kind.get(r, "?")), 0)
+        order.append(r)
+    i = 0
+    while i < len(order):
+        oid = order[i]
+        i += 1
+        lab, hops = label[oid]
+        if oid in class_name:
+            app = is_app(class_name[oid])
+            for sname, ref in statics.get(oid, ()):
+                if ref in label:
+                    continue
+                if app and hops < 3:
+                    nl = (short(class_name[oid]) + "." + strings.get(sname, "?"), 1)
+                else:
+                    nl = (lab, hops)
+                label[ref] = nl
+                order.append(ref)
+            continue
+        if oid in inst:
+            cid, off = inst[oid]
+            cname = class_name.get(cid, "?")
+            app = is_app(cname)
+            p = off
+            for fname, t in layout.get(cid, ()):
+                if t == 2:
+                    ref = rid(p)
+                    if ref and ref not in label and (ref in size or ref in class_name):
+                        if app and hops < 3:
+                            step = short(cname) + "." + fname
+                            nl = ((lab + " > " + step) if hops > 0 else step, hops + 1)
+                        else:
+                            nl = (lab, hops)
+                        label[ref] = nl
+                        order.append(ref)
+                p += TYPE_SIZE[t]
+        elif oid in arrs:
+            off, n = arrs[oid]
+            for k in range(n):
+                ref = rid(off + k * idsize)
+                if ref and ref not in label and (ref in size or ref in class_name):
+                    label[ref] = (lab, hops)
+                    order.append(ref)
+    kept = defaultdict(int)
+    kept_n = defaultdict(int)
+    for oid, b in size.items():
+        l = label.get(oid)
+        name = l[0] if l else "(not reached)"
+        kept[name] += b
+        kept_n[name] += 1
+    print("\nMemory by who keeps it (each object once, under the first path from the roots):")
+    for k, b in sorted(kept.items(), key=lambda x: -x[1])[:60]:
+        print("  %8.1f MB  %9d  %s" % (b / 1e6, kept_n[k], k))
 
 
 if __name__ == "__main__":

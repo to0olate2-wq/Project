@@ -351,7 +351,12 @@ object SmoothCheck {
 /** While it runs: a small note at the top (no buttons; it doesn't take the remote). */
 @Composable
 fun SmoothCheckNote() {
-    SmoothCheck.focus = LocalFocusManager.current
+    // (8.87) Kept only while this screen is up: a closed screen's focus manager held its whole page in memory.
+    val fm = LocalFocusManager.current
+    androidx.compose.runtime.DisposableEffect(fm) {
+        SmoothCheck.focus = fm
+        onDispose { if (SmoothCheck.focus === fm) SmoothCheck.focus = null }
+    }
     if (!SmoothCheck.running) return
     Box(Modifier.fillMaxSize().padding(top = 10.dp), contentAlignment = Alignment.TopCenter) {
         Text(

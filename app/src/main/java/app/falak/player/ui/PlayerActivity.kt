@@ -852,7 +852,11 @@ class PlayerActivity : ComponentActivity() {
 
                 override fun onSingleTapConfirmed(e: android.view.MotionEvent): Boolean {
                     if (pinching) return true
-                    if (canSeek()) toggleControls()
+                    if (canSeek()) {
+                        // (8.87, the owner) Phones: a tap anywhere on the picture (not on a button) pauses a film or
+                        // an episode, another one plays it on; no need to reach for the Pause button.
+                        if (!isTvDevice && dual == null) tapPlayPause() else toggleControls()
+                    }
                     return true
                 }
 
@@ -2244,6 +2248,17 @@ class PlayerActivity : ComponentActivity() {
     private var seekFrom = 0L
 
     /** Films, episodes and replays that know their length can be sought; live TV can't. */
+    /** A tap on the picture (phones, films and episodes): pause or play on; the controls show what happened. */
+    private fun tapPlayPause() {
+        val p = player ?: return
+        if (p.playWhenReady) p.pause() else {
+            hidePausePage()
+            p.play()
+        }
+        lastTouchMs = android.os.SystemClock.elapsedRealtime()
+        playerView.showController()
+    }
+
     private fun canSeek(): Boolean {
         // Live channels never jump back or forward, even when the stream keeps a time window.
         if (queue.getOrNull(index)?.kind == Kind.LIVE) return false
@@ -3782,7 +3797,12 @@ class PlayerActivity : ComponentActivity() {
                 GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, intArrayOf(0xCC080706.toInt(), 0x00080706)),
             ))
             isClickable = true
-            setOnClickListener { hidePausePage(); playerView.showController() }
+            setOnClickListener {
+                hidePausePage()
+                // (8.87) Phones: a tap on the paused page of a film or episode plays it on, as on the picture.
+                if (!isTvDevice && canSeek() && dual == null) player?.play()
+                playerView.showController()
+            }
             root.addView(this, root.indexOfChild(playerView) + 1, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             pausePage = this
         }

@@ -1013,6 +1013,23 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   place on the screen at every frame of a scroll (`recalculateWindowPosition`). The report's first extra line is
   "Version x.y". Asked the owner whether TV rows may drop the name/group/rating under each poster (the panel above
   shows them): the biggest saving left on Films/Series (text layout of new cards).
+- **8.87 (the owner: "find out why the RAM is used like this", then phases 1 and 2 of the plan; and "a tap anywhere
+  on the screen except the buttons pauses films and series"):** `tools/device/heap.py` now also says **who keeps
+  what** (a walk from the roots, named by the app's fields: "FalakApp.repo > Repository.currentIndex >
+  LibraryIndex.all"). On the 238,000-item test playlist (Java heap ~200 MB): the items ~87 MB, the guide ~71 MB
+  (1.09 M programmes), `titleKeys` ~30 MB, the search list ~17 MB, `byId` ~12 MB, ~35 MB garbage (regex Matchers).
+  (1) `data/Compact.kt`: `ChannelById` (byId: one array, open addressing, last wins as `associateBy`) and
+  `TitleKeys` (id → key, each key text once, the items' own id strings, `copies(key)` in the order added = the
+  playlist's; `Versions.keys` builds one; `withCopies` turns the saved file's map into one with `TitleKeys.of`).
+  `Collections.stem` runs its two patterns only where they can match (`mayEndWithMark`, never false when MARK
+  matches: 400,000 made-up names checked). `SmoothCheck.focus` is let go with its screen. Tests: `CompactTest`.
+  (2) **`Program` is 32 bytes** (was ~50): `span` = length ms << 1 | film (12 days at most), the description's
+  place an Int (`GuideText.Mapped.read(at)` reads the length stored at `at`), the rare tag in
+  `GuideText.Tagged`; `Program.mapped(…)` for the saved file. Same constructor and `copy` for everyone else.
+  The search list was left: its strings are mostly characters (ART keeps them inline), little to gain.
+  (3) **Tap to pause (phones):** `onSingleTapConfirmed` on a film/episode (`canSeek`, not a TV, one screen) →
+  `tapPlayPause()` (pause / play on, the controls shown); a tap on the paused page plays on. Live unchanged.
+  AppChanges "Tap to pause".
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose
