@@ -993,6 +993,12 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   (2) The check's report: "Compiled ahead of time: yes / not yet / no" first (`ProfileVerifier`, profileinstaller named
   in Gradle; Android compiles the carried profile at idle maintenance, so after an update the code starts
   interpreted), and per page "N frames, X late by one screen frame, Y by more"; the sampler looks at spells > 30 ms.
+- **8.84 (the owner's 8.83 check a minute after the box started: Home/Live TV/Settings fine; Films 31%, Series 29%,
+  guide 36% late, of which 38–47 a page by more than one screen frame; busy spells 1.3–1.9 s a page, spread over
+  Compose's layout, `Region.nativeOp`, `SemanticsNode…`, `Reference.getReferent`):** report only, to find the part:
+  "Accessibility: on/off" (Compose works out the screen's semantics after each change while it is on; only on/off is
+  read, never which service), and each busy place names the first library frame under Java/Android's own
+  (`top <- library <- app`).
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

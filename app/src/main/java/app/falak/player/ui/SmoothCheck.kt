@@ -127,7 +127,10 @@ object SmoothCheck {
                     // (8.82) The app's own frame nearest the top that isn't a lambda R8 merged with others (those
                     // carried a made-up name, "AuraKt$$ExternalSyntheticLambda36", on pages that aren't Aura's).
                     val mine = stack.firstOrNull { it.className.startsWith("app.falak.player") && "SmoothCheck" !in it.className && "\$\$" !in it.className }
-                    val key = short(stack[0]) + "  <-  " + (mine?.let { short(it) } ?: "(not the app's code)")
+                    // (8.84) Below a frame of Java or Android itself, the first one of a library (Compose, Coil…), which
+                    // says what part of the screen's work it was ("Reference.getReferent" alone said nothing).
+                    val lib = if (system(stack[0].className)) stack.firstOrNull { !system(it.className) && !it.className.startsWith("app.falak.player") } else null
+                    val key = short(stack[0]) + (lib?.let { "  <-  " + short(it) } ?: "") + "  <-  " + (mine?.let { short(it) } ?: "(not the app's code)")
                     synchronized(counts) {
                         counts[key] = (counts[key] ?: 0) + 1
                         busyMs += EVERY_MS
@@ -150,6 +153,10 @@ object SmoothCheck {
             drawMs = 0
             if (total == 0L) emptyList() else listOf("  busy ${total} ms in all, ${draw} ms of it waiting for the drawing:") + top
         }
+
+        private fun system(c: String) =
+            c.startsWith("java.") || c.startsWith("android.") || c.startsWith("dalvik.") || c.startsWith("libcore.") ||
+                c.startsWith("kotlin.") || c.startsWith("sun.") || c.startsWith("com.android.")
 
         // "LibraryScreenKt.LibraryScreen (line 255)": not "File:255", which the report's cleaning reads as a server name.
         private fun short(e: StackTraceElement) = e.className.substringAfterLast('.') + "." + e.methodName + " (line " + e.lineNumber + ")"
@@ -189,6 +196,21 @@ object SmoothCheck {
             }
         } catch (e: Throwable) {
             "Compiled ahead of time: unknown"
+        }
+    }
+
+    /**
+     * (8.84) While Android's accessibility is on (a service that reads the screen, which some boxes and remote apps
+     * turn on), Compose works out where everything on the screen is after each change: work the report showed on
+     * the owner's box (Region, SemanticsNode). Only whether it is on, never which service.
+     */
+    private fun accessibility(context: android.content.Context): String {
+        val am = context.getSystemService(android.content.Context.ACCESSIBILITY_SERVICE) as? android.view.accessibility.AccessibilityManager
+        return when {
+            am == null -> "Accessibility: unknown"
+            !am.isEnabled -> "Accessibility: off"
+            am.isTouchExplorationEnabled -> "Accessibility: on (with a screen reader)"
+            else -> "Accessibility: on (a service that reads the screen)"
         }
     }
 
@@ -308,6 +330,7 @@ object SmoothCheck {
                 }
                 bucket = null
                 extra.add(0, compiled(activity))
+                extra.add(1, accessibility(activity))
                 val look = AuraTabs.lookOf(appLook)
                 val report = SmoothScore.report(pages, hz, look, vm.index.all.size, extra)
                 if (BuildConfig.BUILD_TYPE == "bench") report.lineSequence().forEach { android.util.Log.i("FalakSmooth", it) }
