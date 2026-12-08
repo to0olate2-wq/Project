@@ -997,7 +997,8 @@ private fun ContinueCard(ch: Channel, backdrop: String?, watched: Watch?, width:
             .cardFocus(shape)
             .clip(shape)
             .background(Ink3)
-            .combinedClickable(onClick = { tap?.invoke(row, ch.id); onClick() }, onLongClick = onLongClick),
+            .combinedClickable(onClick = { tap?.invoke(row, ch.id); onClick() }, onLongClick = onLongClick)
+            .oneNode(ch.name),
     ) {
         val live = ch.kind == Kind.LIVE
         val picture = backdrop?.takeIf { it.isNotBlank() } ?: ch.logo.ifBlank { null }

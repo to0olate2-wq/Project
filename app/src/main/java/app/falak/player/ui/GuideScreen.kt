@@ -421,6 +421,7 @@ private fun GuideRow(
                 .panel(cellShape, raised = true)
                 .then(if (previewing) Modifier.border(1.5.dp, Signal, cellShape) else Modifier)
                 .combinedClickable(onClick = onChannel, onLongClick = onChannelLong)
+                .oneNode(ch.name)
                 .padding(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -483,6 +484,7 @@ private fun GuideRow(
                                     if (live) Signal.copy(alpha = 0.16f) else Ink2,
                                 )
                                 .combinedClickable(onClick = { onProgram(prog) }, onLongClick = { onProgramLong(prog) })
+                                .oneNode(prog.title)
                                 .padding(horizontal = 8.dp, vertical = 6.dp),
                         ) {
                             Text(

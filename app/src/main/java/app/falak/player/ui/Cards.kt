@@ -135,7 +135,7 @@ fun PosterCard(
     val shape = RoundedCornerShape(8.dp)
     val row = LocalRow.current
     val tap = LocalCardTap.current
-    Column(if (width != null) modifier.width(width) else modifier.fillMaxWidth()) {
+    Column((if (width != null) modifier.width(width) else modifier.fillMaxWidth()).oneNode(ch.name)) {
         Box(
             Modifier
                 .fillMaxWidth()
@@ -219,7 +219,7 @@ fun ChannelCard(
     val shape = RoundedCornerShape(8.dp)
     val row = LocalRow.current
     val tap = LocalCardTap.current
-    Column(if (width != null) Modifier.width(width) else Modifier.fillMaxWidth()) {
+    Column((if (width != null) Modifier.width(width) else Modifier.fillMaxWidth()).oneNode(ch.name)) {
         Box(
             Modifier
                 .fillMaxWidth()
@@ -292,7 +292,7 @@ fun MatchCard(
     val tap = LocalCardTap.current
     val id = "match:" + m.title + "|" + m.start
     val live = m.live(now)
-    Column(Modifier.width(width)) {
+    Column(Modifier.width(width).oneNode(m.title)) {
         Box(
             Modifier
                 .fillMaxWidth()
@@ -361,7 +361,7 @@ fun CollectionCard(c: app.falak.player.data.Collections.Collection, onClick: () 
     val tap = LocalCardTap.current
     val first = c.films.first()
     val id = "collection:" + c.name
-    Column(Modifier.width(width)) {
+    Column(Modifier.width(width).oneNode(c.name)) {
         Box(
             Modifier
                 .fillMaxWidth()
