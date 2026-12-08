@@ -129,6 +129,9 @@ class PlayerActivity : ComponentActivity() {
         /** "Still watching?": seconds to answer before it stops. */
         private const val STILL_ANSWER_S = 60
         private const val SEEK_STEP_MS = 10_000L
+
+        /** After ◀ ▶ on the time bar, OK within this finishes the jump instead of pausing (Media3 waits 1 s). */
+        private const val BAR_JUMP_MS = 1_500L
         /** Pictures at once, the main one included (8.33). */
         private const val MAX_SCREENS = 4
         private const val LEVEL_BRIGHTNESS = 1
@@ -852,11 +855,7 @@ class PlayerActivity : ComponentActivity() {
 
                 override fun onSingleTapConfirmed(e: android.view.MotionEvent): Boolean {
                     if (pinching) return true
-                    if (canSeek()) {
-                        // (8.87, the owner) Phones: a tap anywhere on the picture (not on a button) pauses a film or
-                        // an episode, another one plays it on; no need to reach for the Pause button.
-                        if (!isTvDevice && dual == null) tapPlayPause() else toggleControls()
-                    }
+                    if (canSeek()) toggleControls()
                     return true
                 }
 
@@ -2163,6 +2162,23 @@ class PlayerActivity : ComponentActivity() {
                 return true
             }
         }
+        // (8.88) TV: OK on the time bar of a film or episode pauses / plays on (see barPlayPause).
+        val onBar = tvLayout && controlsShown && !live && currentFocus?.id == androidx.media3.ui.R.id.exo_progress
+        if (onBar && event.action == KeyEvent.ACTION_DOWN &&
+            (event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT || event.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT)
+        ) {
+            barMovedAt = android.os.SystemClock.elapsedRealtime()
+        }
+        if (onBar && event.repeatCount == 0 && canSeek() && typed.isEmpty() &&
+            (event.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || event.keyCode == KeyEvent.KEYCODE_ENTER || event.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER) &&
+            android.os.SystemClock.elapsedRealtime() - barMovedAt > BAR_JUMP_MS
+        ) {
+            if (event.action == KeyEvent.ACTION_DOWN) {
+                barPlayPause()
+                swallowUpKey = event.keyCode
+            }
+            return true
+        }
         if (event.action == KeyEvent.ACTION_DOWN) {
             when (event.keyCode) {
                 KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER ->
@@ -2248,8 +2264,11 @@ class PlayerActivity : ComponentActivity() {
     private var seekFrom = 0L
 
     /** Films, episodes and replays that know their length can be sought; live TV can't. */
-    /** A tap on the picture (phones, films and episodes): pause or play on; the controls show what happened. */
-    private fun tapPlayPause() {
+    /**
+     * (8.88, the owner) TV, films and episodes: OK on the time bar pauses, OK again plays on (the controls open with
+     * the remote on the bar, so OK, OK pauses), unless the bar was just moved with ◀ ▶: then OK finishes that jump.
+     */
+    private fun barPlayPause() {
         val p = player ?: return
         if (p.playWhenReady) p.pause() else {
             hidePausePage()
@@ -2258,6 +2277,9 @@ class PlayerActivity : ComponentActivity() {
         lastTouchMs = android.os.SystemClock.elapsedRealtime()
         playerView.showController()
     }
+
+    /** When ◀ ▶ last moved the time bar (its own jump is still waiting for a moment after). */
+    private var barMovedAt = 0L
 
     private fun canSeek(): Boolean {
         // Live channels never jump back or forward, even when the stream keeps a time window.
@@ -3797,12 +3819,7 @@ class PlayerActivity : ComponentActivity() {
                 GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, intArrayOf(0xCC080706.toInt(), 0x00080706)),
             ))
             isClickable = true
-            setOnClickListener {
-                hidePausePage()
-                // (8.87) Phones: a tap on the paused page of a film or episode plays it on, as on the picture.
-                if (!isTvDevice && canSeek() && dual == null) player?.play()
-                playerView.showController()
-            }
+            setOnClickListener { hidePausePage(); playerView.showController() }
             root.addView(this, root.indexOfChild(playerView) + 1, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             pausePage = this
         }
