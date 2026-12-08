@@ -257,9 +257,10 @@ object AppChanges {
             keys = listOf("Films"),
         ),
         Change(
-            "8.87",
-            "Tap to pause",
-            "On a phone, a tap anywhere on a film or an episode (not on a button) pauses it; another tap plays it on.",
+            "8.88",
+            "Pause with OK",
+            "On a TV, while a film or an episode plays, press OK to bring up the controls and OK again on the time bar to " +
+                "pause; OK once more plays it on.",
         ),
     )
 

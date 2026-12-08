@@ -1027,9 +1027,10 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   place an Int (`GuideText.Mapped.read(at)` reads the length stored at `at`), the rare tag in
   `GuideText.Tagged`; `Program.mapped(…)` for the saved file. Same constructor and `copy` for everyone else.
   The search list was left: its strings are mostly characters (ART keeps them inline), little to gain.
-  (3) **Tap to pause (phones):** `onSingleTapConfirmed` on a film/episode (`canSeek`, not a TV, one screen) →
-  `tapPlayPause()` (pause / play on, the controls shown); a tap on the paused page plays on. Live unchanged.
-  AppChanges "Tap to pause".
+  (3) Tap to pause on phones was 8.87 only: 8.88 took it back (the owner meant the TV).
+- **8.88 (the owner: on the TV pause a film/episode without reaching the Pause pill; phones as before 8.87):** OK on
+  the time bar (where the remote lands when the controls come up) pauses / plays on (`barPlayPause`); within
+  `BAR_JUMP_MS` (1.5 s) of ◀ ▶ on the bar OK still finishes that jump (Media3's). Live channels unchanged.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose
