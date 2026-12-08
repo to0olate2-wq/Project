@@ -73,6 +73,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -670,7 +671,7 @@ fun MarqueePage(
                         SpotlightPanel(vm, panelSpot ?: item)
                     }
                     LazyColumn(
-                        Modifier.weight(1f).fillMaxWidth().onGloballyPositioned { scroller?.viewport = it },
+                        Modifier.weight(1f).fillMaxWidth().onPlaced { scroller?.viewport = it },
                         state = listState,
                         contentPadding = PaddingValues(bottom = 40.dp),
                     ) {

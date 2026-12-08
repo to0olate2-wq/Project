@@ -27,6 +27,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Job
 import androidx.compose.runtime.withFrameNanos
@@ -496,6 +497,9 @@ fun Modifier.pinToTop(): Modifier {
     val scroller = LocalHomeScroller.current ?: return this
     val holder = remember { arrayOfNulls<LayoutCoordinates>(1) }
     return this
-        .onGloballyPositioned { holder[0] = it }
+        // (8.86) onPlaced, not onGloballyPositioned: the coordinates are only kept, read when the row takes the
+        // focus; onGloballyPositioned made Compose work out every row's place on the screen at every frame of a
+        // scroll (AndroidComposeView.recalculateWindowPosition in the owner's report).
+        .onPlaced { holder[0] = it }
         .onFocusChanged { st -> if (st.hasFocus) scroller.pin(holder) }
 }
