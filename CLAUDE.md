@@ -1007,6 +1007,12 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   CollectionCard, ContinueCard and the TV guide's channel and programme boxes: one element each instead of five or
   six. Not while a screen reader is on (`ScreenReader.on` = touch exploration, checked in MainActivity.onResume).
   Tests find nodes by their own test tags only, never by a card's words.
+- **8.86 (the owner's 8.85 check: Films 23%, Series 20%, guide 30% late (from 31/29/36), hitches 33/27/22 (from
+  46/46/42); accessibility still on):** rows' `pinToTop` and the scrollers' `viewport` keep their coordinates with
+  `onPlaced` (read when a row takes the focus), not `onGloballyPositioned`, which made Compose work out every row's
+  place on the screen at every frame of a scroll (`recalculateWindowPosition`). The report's first extra line is
+  "Version x.y". Asked the owner whether TV rows may drop the name/group/rating under each poster (the panel above
+  shows them): the biggest saving left on Films/Series (text layout of new cards).
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

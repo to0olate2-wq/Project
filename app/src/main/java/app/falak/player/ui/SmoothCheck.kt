@@ -329,8 +329,9 @@ object SmoothCheck {
                     extra += sampler.take()
                 }
                 bucket = null
-                extra.add(0, compiled(activity))
-                extra.add(1, accessibility(activity))
+                extra.add(0, "Version " + app.falak.player.BuildConfig.VERSION_NAME)
+                extra.add(1, compiled(activity))
+                extra.add(2, accessibility(activity))
                 val look = AuraTabs.lookOf(appLook)
                 val report = SmoothScore.report(pages, hz, look, vm.index.all.size, extra)
                 if (BuildConfig.BUILD_TYPE == "bench") report.lineSequence().forEach { android.util.Log.i("FalakSmooth", it) }

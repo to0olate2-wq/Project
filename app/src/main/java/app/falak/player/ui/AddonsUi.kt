@@ -53,6 +53,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -443,7 +444,7 @@ private fun AddonsBrowse(
         androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides (scroller?.manual ?: inheritedSpec),
     ) {
     LazyColumn(
-        Modifier.fillMaxSize().onGloballyPositioned { scroller?.viewport = it },
+        Modifier.fillMaxSize().onPlaced { scroller?.viewport = it },
         state = listState,
         contentPadding = PaddingValues(bottom = 28.dp),
     ) {
