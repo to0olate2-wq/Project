@@ -999,6 +999,14 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   "Accessibility: on/off" (Compose works out the screen's semantics after each change while it is on; only on/off is
   read, never which service), and each busy place names the first library frame under Java/Android's own
   (`top <- library <- app`).
+- **8.85 (the owner's 8.84 check: "Accessibility: on (a service that reads the screen)" on his Formuler; the busy
+  places were Compose's accessibility work: `AndroidComposeViewAccessibilityDelegateCompat`, `SemanticsNode…`,
+  `localBoundingBoxOf`, `recalculateWindowPosition`):** while any accessibility service is on, Compose works out every
+  element's place and words after each change. `ui/LightSemantics.kt`: `Modifier.oneNode(label)` =
+  `clearAndSetSemantics { contentDescription }` (after the card's own click) on PosterCard, ChannelCard, MatchCard,
+  CollectionCard, ContinueCard and the TV guide's channel and programme boxes: one element each instead of five or
+  six. Not while a screen reader is on (`ScreenReader.on` = touch exploration, checked in MainActivity.onResume).
+  Tests find nodes by their own test tags only, never by a card's words.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

@@ -528,6 +528,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        ScreenReader.check(this)
         // Downloads left waiting (the app was closed) carry on.
         app.falak.player.OfflineCenter.resumeWaiting()
         // A page asked for from inside the player (Menu: Films, Series, Settings…).
