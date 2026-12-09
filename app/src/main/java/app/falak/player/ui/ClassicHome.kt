@@ -228,16 +228,16 @@ private fun ClassicNowPlaying(
                 }
                 if (current.stop > current.start) {
                     val done = ((now - current.start).toFloat() / (current.stop - current.start)).coerceIn(0f, 1f)
-                    Box(Modifier.padding(top = 10.dp).fillMaxWidth().height(4.dp).background(Ink3)) {
+                    Box(Modifier.padding(top = if (tv) 8.dp else 10.dp).fillMaxWidth().height(4.dp).background(Ink3)) {
                         Box(Modifier.fillMaxWidth(done).fillMaxHeight().background(Signal))
                     }
                 }
                 if (tv && current.desc.isNotBlank()) {
-                    Text(current.desc, fontFamily = Sans, fontSize = 15.sp, lineHeight = 21.sp, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 10.dp))
+                    Text(current.desc, fontFamily = Sans, fontSize = 15.sp, lineHeight = 21.sp, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
                 }
             }
             if (next != null) {
-                Text("Next ${timeFormat.format(Date(next.start))} · ${next.title}", style = Tabular.copy(fontSize = 14.sp), color = Faint, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+                Text("Next ${timeFormat.format(Date(next.start))} · ${next.title}", style = Tabular.copy(fontSize = 14.sp), color = Faint, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = if (tv) 4.dp else 6.dp))
             }
             // (8.91) TV: the buttons at the block's foot, on the same line as the other looks' buttons.
             if (tv) Spacer(Modifier.weight(1f).heightIn(min = 12.dp)) else Spacer(Modifier.height(12.dp))
@@ -251,7 +251,7 @@ private fun ClassicNowPlaying(
     if (tv) {
         Row(modifier, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             picture(Modifier.fillMaxHeight().aspectRatio(16f / 9f))
-            info(Modifier.weight(1f).fillMaxHeight().padding(top = 6.dp))
+            info(Modifier.weight(1f).fillMaxHeight())
         }
     } else {
         Column(modifier.clip(shape).background(Ink2).border(1.dp, Hairline, shape)) {

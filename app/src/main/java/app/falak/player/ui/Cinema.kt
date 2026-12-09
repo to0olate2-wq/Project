@@ -83,7 +83,7 @@ private fun ClassicDateTime() {
     val context = androidx.compose.ui.platform.LocalContext.current
     val format = remember(context) {
         val time = if (android.text.format.DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a"
-        java.text.SimpleDateFormat("EEE d MMM  ·  $time", java.util.Locale.getDefault())
+        java.text.SimpleDateFormat("EEE d MMM · $time", java.util.Locale.getDefault())
     }
     val now by androidx.compose.runtime.produceState(System.currentTimeMillis()) {
         while (true) {
@@ -91,7 +91,7 @@ private fun ClassicDateTime() {
             value = System.currentTimeMillis()
         }
     }
-    Text(format.format(java.util.Date(now)), style = Tabular.copy(fontSize = 16.sp), color = Paper, maxLines = 1, softWrap = false)
+    Text(format.format(java.util.Date(now)), style = Tabular.copy(fontSize = 15.sp), color = Paper, maxLines = 1, softWrap = false)
 }
 
 /** (8.74) A key was pressed while the remote was in the top menu, in this run of the app: [firstFocusOnSection] is done. */
@@ -173,7 +173,9 @@ fun TopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modifier
             .padding(horizontal = 28.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ProfileCorner(vm, state, 38.dp)
+        // (8.91) The same room on both sides, so the menu sits in the middle of the screen whatever is on the right.
+        val side = if (classic) 150.dp else 72.dp
+        Box(Modifier.width(side), contentAlignment = Alignment.CenterStart) { ProfileCorner(vm, state, 38.dp) }
         Box(Modifier.weight(1f).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
             // 8.49: the remote resting on a section opens it; coming up from the page lands on the one open.
             val requesters = remember(sections) { sections.associateWith { androidx.compose.ui.focus.FocusRequester() } }
@@ -241,7 +243,9 @@ fun TopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modifier
             }
         }
         // (Settings, Recordings and the like show the time in their own heading.)
-        if (classic) ClassicDateTime() else if (screen == Screen.LIBRARY) Clock() else Spacer(Modifier.width(28.dp))
+        Box(Modifier.width(side), contentAlignment = Alignment.CenterEnd) {
+            if (classic) ClassicDateTime() else if (screen == Screen.LIBRARY) Clock()
+        }
     }
 }
 
