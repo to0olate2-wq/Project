@@ -4,8 +4,10 @@ import app.falak.player.data.Account
 import app.falak.player.data.AccountStore
 import app.falak.player.data.Accounts
 import app.falak.player.data.Playlist
+import app.falak.player.data.PlaylistNotes
 import app.falak.player.data.SourceType
 import app.falak.player.ui.LibraryViewModel
+import app.falak.player.ui.manageOpenForTest
 import app.falak.player.ui.Screen
 import app.falak.player.ui.Section
 import app.falak.player.ui.SettingsPage
@@ -25,6 +27,10 @@ internal fun morePlaylists(vm: LibraryViewModel) {
         Account(status = "Active", expires = System.currentTimeMillis() + 3 * 86_400_000L, checkedAt = System.currentTimeMillis(), who = Accounts.owner(x)),
     )
     app.repo.update { s -> s.copy(playlists = s.playlists + x + m) }
+    // (8.93) What they held when last open; the M3U link's last update failed.
+    PlaylistNotes.counts(app, x.id, 12_480, 61_300, 9_800)
+    PlaylistNotes.counts(app, m.id, 840, 0, 0)
+    PlaylistNotes.failed(app, m.id)
     vm.section = Section.HOME
 }
 
@@ -48,7 +54,11 @@ class TvPlaylistSwitchScreens : ScreenshotBase() {
             vm.settingsPage = SettingsPage.APPEARANCE
             vm.updateSettings { it.copy(openWith = "this", openWithId = "x2") }
             shoot("tv-pl-4-setting")
+            manageOpenForTest = "x2"
+            vm.settingsPage = SettingsPage.MY_PLAYLISTS
+            shoot("tv-pl-5-manage")
         } finally {
+            manageOpenForTest = null
             vm.switcherOpen = false
             vm.choosingPlaylist = false
         }
@@ -71,7 +81,13 @@ class PhonePlaylistSwitchScreens : ScreenshotBase() {
             vm.switcherOpen = false
             vm.choosingPlaylist = true
             shoot("phone-pl-3-which")
+            vm.choosingPlaylist = false
+            manageOpenForTest = "x2"
+            vm.screen = Screen.SETTINGS
+            vm.settingsPage = SettingsPage.MY_PLAYLISTS
+            shoot("phone-pl-5-manage")
         } finally {
+            manageOpenForTest = null
             vm.switcherOpen = false
             vm.choosingPlaylist = false
         }

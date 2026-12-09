@@ -40,6 +40,7 @@ import app.falak.player.update.Updater
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
@@ -1706,27 +1707,32 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         }
 
         SettingsPage.MY_PLAYLISTS -> {
+        // (8.93) Every playlist with what it holds, its end date and its buttons (the owner's sketch, phase 2).
+        item {
+            GlassButton(
+                "Add a playlist",
+                Icons.Filled.Add,
+                (if (state.playlists.isEmpty()) focusAt("first") else Modifier).padding(vertical = 6.dp),
+            ) { vm.askAddPlaylist(back = Screen.SETTINGS) }
+        }
+        val opensFirst = (app.falak.player.data.StartPlaylist.choose(state, state.activeProfile) as? app.falak.player.data.StartPlaylist.Open)?.playlist?.id
         state.playlists.forEachIndexed { i, pl ->
             item(key = "pl:${pl.id}") {
-                val kind = when {
-                    pl.isCombined -> "Combined playlist"
-                    pl.isPortal -> "MAC portal"
-                    pl.type == app.falak.player.data.SourceType.XTREAM -> "Xtream login"
-                    pl.type == app.falak.player.data.SourceType.M3U_FILE -> "M3U file"
-                    else -> "M3U link"
-                }
-                ClickRow(
-                    pl.name,
-                    if (pl.id == p?.id) "$kind · Open now" else "$kind · Open it",
-                    if (i == 0) focusAt("first") else Modifier,
-                ) { vm.open(pl) }
+                ManagePlaylistRow(
+                    vm,
+                    pl,
+                    place = i,
+                    count = state.playlists.size,
+                    opensFirst = state.playlists.size > 1 && pl.id == opensFirst,
+                    current = pl.id == p?.id,
+                    headModifier = if (i == 0) focusAt("first") else Modifier,
+                )
             }
         }
         item {
             ClickRow(
-                "Add, edit or remove playlists",
-                "A new playlist, a provider's new server address, the login, the TV guide link…",
-                if (state.playlists.isEmpty()) focusAt("first") else Modifier,
+                "Add-ons and combined playlists",
+                "Add an add-on, or put two playlists together as one",
                 arrow = true,
             ) {
                 vm.playlistsBack = Screen.SETTINGS

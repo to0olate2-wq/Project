@@ -960,6 +960,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
                 throw e
             } catch (e: Exception) {
                 error = app.falak.player.data.hideAddresses(e.message ?: e.toString(), p.url, p.epgUrl)
+                app.falak.player.data.PlaylistNotes.failed(getApplication(), p.id)
             } catch (e: OutOfMemoryError) {
                 channels = emptyList()
                 error = "This playlist is too large for this device's memory."
@@ -1007,6 +1008,10 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         // (8.67) How long the lists, once made, waited for the main thread (busy with something else meanwhile).
         steps.append(", back on the main thread ${android.os.SystemClock.elapsedRealtime() - builtAt} ms")
         index = built
+        // (8.93) What it holds, for the Playlists page in Settings.
+        if (pid != null && data.channels.isNotEmpty()) {
+            app.falak.player.data.PlaylistNotes.counts(getApplication(), pid, built.live.size, built.movies.size, built.series.size)
+        }
         // (8.57) Which step of making the lists takes the time, for timing a big playlist. Counts only.
         android.util.Log.i("FalakTiming", "lists: $steps")
         openSteps = steps.toString()
@@ -1156,6 +1161,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         } catch (e: Exception) {
             // Keep the saved copy; we'll try again next time. Said above the lists (it used to be silent).
             if (loadToken === token) noteUpdate(UpdateNote(ok = false, added = 0, auto = true))
+            app.falak.player.data.PlaylistNotes.failed(getApplication(), p.id)
         } catch (e: OutOfMemoryError) {
             if (loadToken === token) noteUpdate(UpdateNote(ok = false, added = 0, auto = true))
         } finally {
@@ -1425,7 +1431,35 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         return Catchup.asItem(ch, prog, url)
     }
 
+    /** (8.93) Settings → Playlists: one place up ([delta] −1) or down (+1). The order is this list's everywhere. */
+    fun movePlaylist(p: Playlist, delta: Int) {
+        repo.update { s ->
+            val i = s.playlists.indexOfFirst { it.id == p.id }
+            val j = i + delta
+            if (i < 0 || j !in s.playlists.indices) s
+            else s.copy(playlists = s.playlists.toMutableList().apply { add(j, removeAt(i)) })
+        }
+    }
+
+    /** (8.93) Settings → Playlists → Edit: the Playlists page opens its edit window for this one. */
+    var editAsked by mutableStateOf<String?>(null)
+
+    fun askEdit(p: Playlist) {
+        switcherOpen = false
+        editAsked = p.id
+        playlistsBack = Screen.SETTINGS
+        screen = Screen.PLAYLISTS
+    }
+
+    /** (8.93) The switcher's "Manage playlists": Settings → Playlists. */
+    fun managePlaylists() {
+        switcherOpen = false
+        settingsPage = SettingsPage.MY_PLAYLISTS
+        screen = Screen.SETTINGS
+    }
+
     fun remove(p: Playlist) {
+        app.falak.player.data.PlaylistNotes.forget(getApplication(), p.id)
         repo.removePlaylist(p.id)
         AccountStore.remove(getApplication(), p.id)
         app.falak.player.SubscriptionAlarm.cancel(getApplication(), p.id)
@@ -1835,13 +1869,19 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         open(p, atStart = atStart)
     }
 
-    fun askAddPlaylist() {
+    fun askAddPlaylist(back: Screen? = null) {
         switcherOpen = false
         choosingPlaylist = false
         addPlaylistAsked = true
-        playlistsBack = null
+        playlistsBack = back
         screen = Screen.PLAYLISTS
     }
+
+    /** (8.93) When [p]'s saved copy was written (0 = none). */
+    fun savedCopyAt(p: Playlist): Long = repo.savedCopyAt(p)
+
+    /** (8.93) Settings → Playlists: the playlist whose Remove was pressed (its window is up). */
+    var removeAsked by mutableStateOf<String?>(null)
 
     /** Back on the first page: "Leave The Player?" */
     var confirmExit by mutableStateOf(false)

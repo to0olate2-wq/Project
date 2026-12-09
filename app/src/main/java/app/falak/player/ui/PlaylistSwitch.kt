@@ -26,18 +26,28 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Face
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -54,6 +64,7 @@ import app.falak.player.data.AccountStore
 import app.falak.player.data.Accounts
 import app.falak.player.data.AppState
 import app.falak.player.data.Playlist
+import app.falak.player.data.PlaylistNotes
 import app.falak.player.data.SourceType
 import app.falak.player.data.StartPlaylist
 import kotlinx.coroutines.delay
@@ -79,10 +90,10 @@ internal fun playlistKind(p: Playlist): String = when {
 /** The subscription's end as the provider last said it: [level] 0 = fine, 1 = ends within a week, 2 = ended. */
 internal data class EndNote(val text: String, val level: Int)
 
-internal fun endNote(a: Account?, now: Long): EndNote? {
+internal fun endNote(a: Account?, now: Long, sayNoEnd: Boolean = false): EndNote? {
     if (a == null || a.checkedAt == 0L) return null
     if (!a.isActive) return EndNote(a.status, 2)
-    val at = a.expires ?: return null
+    val at = a.expires ?: return if (sayNoEnd) EndNote("No end date", 0) else null
     val days = Accounts.daysUntil(at, now)
     return when {
         days < 0 -> EndNote("Ended", 2)
@@ -94,10 +105,10 @@ internal fun endNote(a: Account?, now: Long): EndNote? {
 
 /** What the provider said when this playlist was last open (kept on the device; nothing is asked here). */
 @Composable
-private fun rememberEndNote(p: Playlist): EndNote? {
+private fun rememberEndNote(p: Playlist, sayNoEnd: Boolean = false): EndNote? {
     val ctx = LocalContext.current
     return remember(p.id, p.url, p.username, p.mac) {
-        AccountStore.get(ctx, p.id)?.takeIf { it.who == Accounts.owner(p) }?.let { endNote(it, System.currentTimeMillis()) }
+        AccountStore.get(ctx, p.id)?.takeIf { it.who == Accounts.owner(p) }?.let { endNote(it, System.currentTimeMillis(), sayNoEnd) }
     }
 }
 
@@ -355,11 +366,7 @@ fun PlaylistSwitcher(vm: LibraryViewModel, state: AppState, onDismiss: () -> Uni
                 Rule()
                 Spacer(Modifier.height(6.dp))
                 ActionLine("Add a playlist", Icons.Filled.Add) { vm.askAddPlaylist() }
-                ActionLine("Manage playlists", Icons.Outlined.Edit) {
-                    vm.switcherOpen = false
-                    vm.playlistsBack = null
-                    vm.screen = Screen.PLAYLISTS
-                }
+                ActionLine("Manage playlists", Icons.Outlined.Edit) { vm.managePlaylists() }
                 if (!tv && vm.profilesWanted(state)) {
                     ActionLine("Who's watching?", Icons.Outlined.Face) {
                         vm.switcherOpen = false
@@ -369,4 +376,161 @@ fun PlaylistSwitcher(vm: LibraryViewModel, state: AppState, onDismiss: () -> Uni
             }
         }
     }
+}
+
+
+/** Screen tests: this playlist's line shows its buttons. */
+internal var manageOpenForTest: String? = null
+
+/** A small mark beside a name ("OPENS FIRST", "OPEN NOW"). */
+@Composable
+private fun NameTag(text: String, color: Color) {
+    Text(
+        text.uppercase(),
+        fontFamily = Sans,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 10.sp,
+        letterSpacing = 1.sp,
+        color = color,
+        maxLines = 1,
+        modifier = Modifier
+            .padding(start = 8.dp)
+            .clip(RoundedCornerShape(5.dp))
+            .background(color.copy(alpha = 0.16f))
+            .padding(horizontal = 6.dp, vertical = 2.dp),
+    )
+}
+
+/**
+ * (8.93) A playlist on Settings → Playlists (phase 2 of the owner's sketches): badge, name ("OPENS FIRST" on the one
+ * the app opens with, "OPEN NOW"), kind · what it held when last open, the end date and when it was last updated.
+ * Its buttons (Open, Update, Edit, Move up / down, Remove) show while the remote is in it (TV) or after a tap
+ * (phones); on a TV, OK on the line opens it.
+ */
+@Composable
+fun ManagePlaylistRow(
+    vm: LibraryViewModel,
+    p: Playlist,
+    place: Int,
+    count: Int,
+    opensFirst: Boolean,
+    current: Boolean,
+    headModifier: Modifier = Modifier,
+) {
+    val tv = isTv()
+    val ctx = LocalContext.current
+    var within by remember { mutableStateOf(false) }
+    var tapped by remember { mutableStateOf(false) }
+    val shown = (if (tv) within else tapped) || p.id == manageOpenForTest
+    val index = vm.index
+    val note = remember(p.id, index) { PlaylistNotes.get(ctx, p.id) }
+    val savedAt = remember(p.id, index) { vm.savedCopyAt(p) }
+    val end = rememberEndNote(p, sayNoEnd = true)
+    val shape = RoundedCornerShape(14.dp)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp)
+            .clip(shape)
+            .background(if (shown) Paper.copy(alpha = 0.06f) else Color.Transparent)
+            .border(1.dp, if (shown) Paper.copy(alpha = 0.3f) else Hairline, shape)
+            .onFocusChanged { within = it.hasFocus }
+            .padding(8.dp),
+    ) {
+        Row(
+            headModifier
+                .fillMaxWidth()
+                .focusRing(RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(10.dp))
+                .clickable { if (tv) vm.switchTo(p) else tapped = !tapped }
+                .padding(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            PlaylistBadge(p, 44.dp, place)
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        p.name,
+                        fontFamily = Sans,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 17.sp,
+                        color = Paper,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (opensFirst) NameTag("Opens first", Signal)
+                    if (current) NameTag("Open now", Muted)
+                }
+                val counts = PlaylistNotes.countsLine(note)
+                Text(
+                    if (counts.isEmpty()) playlistKind(p) else playlistKind(p) + " · " + counts,
+                    fontFamily = Sans,
+                    fontSize = 13.sp,
+                    color = Muted,
+                    maxLines = if (tv) 1 else 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(horizontalAlignment = Alignment.End) {
+                if (end != null) {
+                    Text(
+                        end.text,
+                        fontFamily = Sans,
+                        fontSize = 13.sp,
+                        color = if (end.level == 0) Color(0xFF4CC38A) else endColor(end),
+                        maxLines = 1,
+                    )
+                }
+                Text(
+                    PlaylistNotes.updatedLine(savedAt, failed = (note?.failedAt ?: 0L) > savedAt, now = System.currentTimeMillis()),
+                    fontFamily = Sans,
+                    fontSize = 12.sp,
+                    color = Faint,
+                    maxLines = 1,
+                )
+            }
+        }
+        if (shown) {
+            Row(
+                Modifier
+                    .horizontalScroll(rememberScrollState())
+                    .padding(start = if (tv) 64.dp else 6.dp, top = 6.dp, bottom = 4.dp, end = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                GlassButton("Open", Icons.Filled.PlayArrow) { vm.switchTo(p) }
+                GlassButton("Update", Icons.Filled.Refresh) { vm.open(p, refresh = true) }
+                GlassButton("Edit", Icons.Outlined.Edit) { vm.askEdit(p) }
+                // Both always there (a button that vanished would drop the remote); dimmed at the ends.
+                GlassButton(null, Icons.Filled.KeyboardArrowUp, Modifier.alpha(if (place > 0) 1f else 0.35f), label = "Move up") {
+                    vm.movePlaylist(p, -1)
+                }
+                GlassButton(null, Icons.Filled.KeyboardArrowDown, Modifier.alpha(if (place < count - 1) 1f else 0.35f), label = "Move down") {
+                    vm.movePlaylist(p, 1)
+                }
+                GlassButton("Remove", Icons.Outlined.Delete) { vm.removeAsked = p.id }
+            }
+        }
+    }
+    if (vm.removeAsked == p.id) RemovePlaylistDialog(vm, p) { vm.removeAsked = null }
+}
+
+/** "Remove … ?" (the same words as the Playlists page's). */
+@Composable
+private fun RemovePlaylistDialog(vm: LibraryViewModel, p: Playlist, onClose: () -> Unit) {
+    val partOf = vm.state.value.playlists.filter { it.isCombined && p.id in it.sources }.map { it.name }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("Remove ${p.name}?") },
+        text = {
+            Text(
+                "Its saved items and history will be deleted too." +
+                    if (partOf.isEmpty()) "" else " ${partOf.joinToString(", ")} won't include it any more.",
+            )
+        },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = { vm.remove(p); onClose() }) { Text("Remove") } },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = onClose) { Text("Cancel") } },
+    )
 }
