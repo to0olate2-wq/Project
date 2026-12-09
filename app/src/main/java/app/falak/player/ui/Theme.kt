@@ -390,10 +390,10 @@ fun Modifier.focusRing(shape: Shape = RoundedCornerShape(8.dp)): Modifier {
         .focusOutline(shape, Paper) { if (tv) lit else if (focused) 1f else 0f }
 }
 
-/** Remote-control focus for cards: lifts with a quick spring, the outline and shadow fading in with it. */
-@Composable
 internal const val CARD_FOCUS_MS = 120
 
+/** Remote-control focus for cards: lifts quickly (no bounce), the outline fading in with it, the shadow at once. */
+@Composable
 fun Modifier.cardFocus(shape: Shape): Modifier {
     var focused by remember { mutableStateOf(false) }
     // (8.90, the owner OK'd it) A short grow with no bounce (was a bouncy spring of ~0.5 s, two cards at each move),
