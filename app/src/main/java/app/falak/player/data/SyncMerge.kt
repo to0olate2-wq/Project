@@ -121,6 +121,8 @@ object SyncMerge {
         "cinemaMenu",
         "classicMenu",
         "auraMenu",
+        // 8.92: which playlist opens first is this device's (ids differ between devices).
+        "openWith", "openWithId",
         // 8.27: each device has its own welcome, guide and update notes.
         "seenVersion", "tourDue",
         // 8.42: "Still watching?" (a bedroom TV may ask sooner than the phone).

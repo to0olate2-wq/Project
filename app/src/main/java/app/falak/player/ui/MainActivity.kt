@@ -193,6 +193,9 @@ class MainActivity : ComponentActivity() {
                         // Kids mode on: who's watching, each time the app opens (nothing else on screen meanwhile).
                         if (picking) {
                             ProfilePicker(vm, state, onBack = { vm.confirmExit = true })
+                        } else if (vm.choosingPlaylist && state.playlists.isNotEmpty()) {
+                            // (8.92) "Which playlist?" as the app opens (Settings: Ask every time).
+                            PlaylistPicker(vm, state, onBack = { vm.confirmExit = true })
                         } else if (vm.startingUp) {
                             // The app opening with a saved playlist: the logo (where Android's launch
                             // screen had it) until the lists are ready.
@@ -315,6 +318,8 @@ class MainActivity : ComponentActivity() {
                             }
                             KidsTimePage(b, state) { app.falak.player.data.KidsClock.dismiss() }
                         }
+                        // (8.92) The quick playlist switcher.
+                        if (vm.switcherOpen) PlaylistSwitcher(vm, state, onDismiss = { vm.switcherOpen = false })
                         // The guide, over everything (when one is running).
                         GuideOverlay()
                         // (8.77) The smoothness check: its note while it runs, then its answer.
@@ -774,6 +779,12 @@ private fun PlaylistsScreen(vm: LibraryViewModel, state: AppState) {
     val addonLinks = if (Addons.enabled) state.settings.addons else emptyList()
     var adding by remember { mutableStateOf(state.playlists.isEmpty() && addonLinks.isEmpty()) }
     LaunchedEffect(addAddonForTest, addPortalForTest) { if (addAddonForTest || addPortalForTest) adding = true }
+    LaunchedEffect(vm.addPlaylistAsked) {
+        if (vm.addPlaylistAsked) {
+            vm.addPlaylistAsked = false
+            adding = true
+        }
+    }
     var addonToRemove by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(addonLinks) { vm.addons.readNames(addonLinks) }
     var toDelete by remember { mutableStateOf<Playlist?>(null) }

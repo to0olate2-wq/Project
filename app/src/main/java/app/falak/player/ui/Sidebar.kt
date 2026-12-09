@@ -222,7 +222,7 @@ fun SidebarFrame(
                     title = title,
                     subtitle = subtitle,
                     brand = shell == ShellMode.BAR,
-                    corner = { ProfileCorner(vm, state, 34.dp) },
+                    corner = { ProfileCorner(vm, state, 34.dp, named = title == null) },
                     tools = !topMenu,
                     // Opened from the menu: the box takes the remote, ready to type in.
                     focusSearch = topMenu && cinemaSearchOpen,

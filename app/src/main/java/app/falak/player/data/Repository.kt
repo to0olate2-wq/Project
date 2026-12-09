@@ -437,7 +437,10 @@ class Repository(private val context: Context) {
     }
 
     fun setLast(id: String) {
-        if (_state.value.lastPlaylistId != id) update { it.copy(lastPlaylistId = id) }
+        val s = _state.value
+        if (s.lastPlaylistId != id || s.lastPlaylistFor[s.activeProfile] != id) {
+            update { it.copy(lastPlaylistId = id, lastPlaylistFor = it.lastPlaylistFor + (it.activeProfile to id)) }
+        }
     }
 
     // Favorites, lists, recents, Continue watching and the last channel belong to the profile

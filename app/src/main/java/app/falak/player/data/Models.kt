@@ -626,6 +626,10 @@ data class Settings(
     val softwareAudio: Boolean = false,
     val preferHls: Boolean = false,
     val openLast: Boolean = true,
+    /** (8.92) "last" / "ask" / "this" (see StartPlaylist); "" = as [openLast] says. This device's. */
+    val openWith: String = "",
+    /** (8.92) The playlist opened every time when [openWith] is "this". This device's. */
+    val openWithId: String = "",
     /** ISO 639 code like "ar" or "en"; empty = what the stream prefers. English unless changed. */
     val audioLang: String = "en",
     /** Show subtitles/closed captions automatically when a stream has them. */
@@ -843,6 +847,8 @@ data class AppState(
     val favLists: Map<String, List<FavList>> = emptyMap(),
     val recents: Map<String, List<String>> = emptyMap(),
     val lastPlaylistId: String? = null,
+    /** (8.92) Profile id ("" = main) → the playlist it watched last. This device's, not synced. */
+    val lastPlaylistFor: Map<String, String> = emptyMap(),
     val settings: Settings = Settings(),
     /** progressKey(playlistId, channelId) -> position */
     val progress: Map<String, Watch> = emptyMap(),
