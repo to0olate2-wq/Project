@@ -22,11 +22,14 @@ object Catchup {
     fun canReplay(ch: Channel, prog: Program, now: Long): Boolean =
         ch.hasCatchup && prog.start < now - 60_000 && prog.start > now - ch.catchupDays * 86_400_000L
 
-    fun url(ch: Channel, prog: Program, serverTzs: String, now: Long): String? {
+    fun url(ch: Channel, prog: Program, serverTzs: String, deviceNow: Long): String? {
         // A combined playlist: the zone of the provider this channel came from.
         val serverTz = Combined.zoneFor(serverTzs, ch.id)
-        val start = prog.start
-        val stop = minOf(prog.stop, now)
+        // (8.95) The guide follows a device clock that is off (GuideClock): the provider wants real times.
+        val skew = GuideClock.skewMs
+        val now = deviceNow - skew
+        val start = prog.start - skew
+        val stop = minOf(prog.stop - skew, now)
         val durSec = ((prog.stop - prog.start) / 1000).coerceAtLeast(60)
         val type = ch.catchupType
 

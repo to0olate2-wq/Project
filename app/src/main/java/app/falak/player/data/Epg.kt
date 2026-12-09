@@ -15,7 +15,12 @@ import java.util.zip.GZIPInputStream
  * Each playlist channel then takes programmes from its single best guide channel only, so two
  * similar guide channels can never be mixed into one timeline.
  */
-class GuideMatcher(channels: List<Channel>, overrides: Map<String, String> = emptyMap()) {
+class GuideMatcher(
+    channels: List<Channel>,
+    overrides: Map<String, String> = emptyMap(),
+    /** (8.95) Key → guide ids found to be another channel's (GuideVerify): never matched to that key again. */
+    private val banned: Map<String, Set<String>> = emptyMap(),
+) {
     val keys: Set<String>
     private val byId = HashMap<String, MutableSet<String>>()
     private val byName = HashMap<String, MutableSet<String>>()
@@ -27,6 +32,10 @@ class GuideMatcher(channels: List<Channel>, overrides: Map<String, String> = emp
     private val pinned = HashSet<String>()
     /** How far back to keep programmes per key: longer for channels with replay. */
     val pastMs = HashMap<String, Long>()
+    /** (8.95) "BBC One +1" → the main channel's name ("bbcone") → its keys and their delay in hours. */
+    private val delayedByName = HashMap<String, MutableMap<String, Int>>()
+    /** (8.95) Key → its delay in ms, for keys of "+1" / "+2" channels. */
+    val delayOf = HashMap<String, Long>()
 
     init {
         val all = HashSet<String>()
@@ -40,6 +49,13 @@ class GuideMatcher(channels: List<Channel>, overrides: Map<String, String> = emp
             val l = looseName(ch.name)
             if (l.length >= 3) byLoose.getOrPut(l) { HashSet() } += key
             if (key !in countryOfKey) countryOfKey[key] = countryOf(ch.name, ch.group)
+            // (8.95) A "+1" channel shows its main channel an hour later: its guide is the main one's, moved.
+            delayed(ch.name)?.let { (base, hours) ->
+                if (base.length >= 2) {
+                    delayedByName.getOrPut(base) { HashMap() }[key] = hours
+                    delayOf[key] = hours * 3_600_000L
+                }
+            }
             // The guide shows up to 3 days back; keeping more only costs memory.
             val past = if (ch.catchupDays > 0) ch.catchupDays.coerceAtMost(3) * 86_400_000L else 4 * 3_600_000L
             if (past > (pastMs[key] ?: 0L)) pastMs[key] = past
@@ -55,11 +71,12 @@ class GuideMatcher(channels: List<Channel>, overrides: Map<String, String> = emp
     /** Scores of the playlist keys a guide channel could feed (higher is better). */
     fun candidates(guideId: String, displayNames: List<String>): Map<String, Int> {
         val out = HashMap<String, Int>()
+        val gid = guideId.lowercase()
         fun offer(key: String, score: Int) {
             if (key in pinned) return
+            if (banned[key]?.contains(gid) == true) return
             if (score > (out[key] ?: -1)) out[key] = score
         }
-        val gid = guideId.lowercase()
         forced[gid]?.forEach { out[it] = SCORE_PICKED }
         byId[gid]?.forEach { offer(it, SCORE_ID) }
         val country = guideCountry(guideId)
@@ -73,6 +90,8 @@ class GuideMatcher(channels: List<Channel>, overrides: Map<String, String> = emp
         strict += normName(guideId.substringBeforeLast('.'))
         loose += looseName(guideId.substringBeforeLast('.').replace('.', ' '))
         for (n in strict) byName[n]?.forEach { k -> offer(k, 1 + 2 * countryAgreement(countryOfKey[k], country)) }
+        // (8.95) The main channel's guide for its "+1": score 0, so a guide of the "+1" channel itself wins.
+        for (n in strict) delayedByName[n]?.forEach { (k, _) -> if (countryAgreement(countryOfKey[k], country) > 0) offer(k, SCORE_DELAYED) }
         for (n in loose) {
             if (n.length < 3) continue
             byLoose[n]?.forEach { k ->
@@ -85,6 +104,19 @@ class GuideMatcher(channels: List<Channel>, overrides: Map<String, String> = emp
 
     companion object {
         const val SCORE_PICKED = 100
+        /** (8.95) Only ever a "+1" channel taking its main channel's guide (every other match scores 1 or more). */
+        const val SCORE_DELAYED = 0
+        private val PLUS = Regex("^\\+([1-3])h?$")
+
+        /** "BBC One +1" → ("bbcone", 1); "MBC 2" or "Fox+" → null. */
+        fun delayed(name: String): Pair<String, Int>? {
+            val words = nameWords(name)
+            if (words.size < 2) return null
+            val last = words.last()
+            val m = PLUS.find(last) ?: return null
+            val hours = m.groupValues[1].toInt()
+            return words.dropLast(1).joinToString("") to hours
+        }
         const val SCORE_ID = 50
     }
 }
@@ -95,6 +127,10 @@ class GuideMatcher(channels: List<Channel>, overrides: Map<String, String> = emp
  */
 private class Assignment(private val matcher: GuideMatcher) {
     private val best = HashMap<String, Pair<String, Int>>() // key -> (guide id, score)
+
+    /** (8.95) Keys fed by their main channel's guide ("+1"), and by how much later. */
+    fun delays(): Map<String, Long> =
+        best.filterValues { it.second == GuideMatcher.SCORE_DELAYED }.keys.associateWith { matcher.delayOf[it] ?: 0L }
 
     fun offer(guideId: String, names: List<String>) {
         for ((key, score) in matcher.candidates(guideId, names)) {
@@ -128,6 +164,8 @@ class ParsedGuide(
     val channels: List<GuideChannel>,
     /** (8.71) Playlist key → the logo the guide gives the channel that feeds it. */
     val logos: Map<String, String> = emptyMap(),
+    /** (8.95) Playlist key → the id of the guide channel that feeds it (to ban it if it turns out wrong). */
+    val fedBy: Map<String, String> = emptyMap(),
 )
 
 object Epg {
@@ -157,6 +195,7 @@ object Epg {
         val names = LinkedHashMap<String, MutableList<String>>()
         val icons = HashMap<String, String>()
         var routes: HashMap<String, MutableSet<String>>? = null
+        var delays: Map<String, Long> = emptyMap()
         val late = HashMap<String, Set<String>>()
         var taken: HashSet<String>? = null
         // Many programmes repeat the same title/description: keep one copy of each.
@@ -204,13 +243,15 @@ object Epg {
                             // All <channel> entries come first: decide who feeds whom once, up front.
                             val r = routes ?: Assignment(matcher).also { a ->
                                 for ((id, n) in names) a.offer(id, n)
+                                delays = a.delays()
                             }.result().also { routes = it }
                             val id = parser.getAttributeValue(null, "channel").orEmpty()
                             // Some files have programmes for channels they never declared.
                             val keys = r[id] ?: if (id in names) emptySet() else late.getOrPut(id) {
                                 if (taken == null) taken = r.values.flatMapTo(HashSet()) { it }
                                 val t = taken!!
-                                matcher.candidates(id, emptyList()).keys.filterTo(HashSet()) { it !in t }.also { t += it }
+                                matcher.candidates(id, emptyList()).filter { it.value > GuideMatcher.SCORE_DELAYED }.keys
+                                    .filterTo(HashSet()) { it !in t }.also { t += it }
                             }
                             targets = if (keys.isEmpty()) {
                                 emptySet() // most programmes: skip without parsing anything
@@ -246,7 +287,11 @@ object Epg {
                             else -> episode
                         }
                         val prog = Program(start, stop, title, desc, film, tag)
-                        for (k in targets) out.getOrPut(k) { ArrayList() }.add(prog)
+                        for (k in targets) {
+                            // (8.95) A "+1" channel fed by its main channel's guide: the same programmes, later.
+                            val d = delays[k] ?: 0L
+                            out.getOrPut(k) { ArrayList() }.add(if (d == 0L) prog else prog.copy(start = start + d, stop = stop + d))
+                        }
                     }
                     targets = emptySet()
                 }
@@ -267,7 +312,10 @@ object Epg {
         // Which playlist keys each logo goes to (the guide channel that feeds them).
         val logos = HashMap<String, String>()
         routes?.forEach { (id, keys) -> icons[id]?.let { url -> for (k in keys) logos.putIfAbsent(k, url) } }
-        return ParsedGuide(out, listed, logos)
+        val fedBy = HashMap<String, String>()
+        routes?.forEach { (id, keys) -> for (k in keys) fedBy[k] = id }
+        for ((id, keys) in late) for (k in keys) fedBy.putIfAbsent(k, id)
+        return ParsedGuide(out, listed, logos, fedBy)
     }
 
     /**

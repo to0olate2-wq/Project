@@ -275,6 +275,13 @@ object AppChanges {
                 "between them. Each profile opens the one it watched last, or choose \"Ask every time\" in Settings → " +
                 "Look & start → When the app opens.",
         ),
+        Change(
+            "8.95",
+            "A TV guide that checks itself",
+            "Channels without a guide get one from free guides by themselves, and the guide is checked against " +
+                "your provider: times that are off are moved, and a channel showing another channel's programmes " +
+                "gets its own. Turn it off in Settings → Channels & TV guide.",
+        ),
     )
 
     /** Versions before 8.27 didn't note which one was opened last: taken as this one. */
