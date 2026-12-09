@@ -132,18 +132,6 @@ class MainActivity : ComponentActivity() {
         setContent {
             val state by vm.state.collectAsStateWithLifecycle()
             val s = state.settings
-            // (8.78) The test build's device walk asks for the smoothness check through BenchSeedActivity (that
-            // activity is only in the test build; nothing outside the app can start it in the released one).
-            LaunchedEffect(SmoothCheck.benchAsked, vm.playlist, vm.loading, vm.startingUp) {
-                if (!SmoothCheck.benchAsked || vm.playlist == null || vm.loading || vm.startingUp) return@LaunchedEffect
-                kotlinx.coroutines.delay(4_000)
-                // (Only the window on screen takes it: the walk's new start replaces the old one, which may still
-                // be closing.)
-                while (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) kotlinx.coroutines.delay(500)
-                if (!SmoothCheck.benchAsked) return@LaunchedEffect
-                SmoothCheck.benchAsked = false
-                SmoothCheck.start(this@MainActivity, vm, s.appLook)
-            }
             // (The Aura look is dark only, 8.73: its glass and glowing colours are drawn for a dark page.)
             val dark = rememberDarkTheme(s.themeMode) || s.appLook == "aura"
             FalakTheme(dark, s.layout, cinema = s.appLook != "spotlight", accent = s.accent, classic = s.appLook == "classic", aura = s.appLook == "aura") {
@@ -322,9 +310,6 @@ class MainActivity : ComponentActivity() {
                         if (vm.switcherOpen) PlaylistSwitcher(vm, state, onDismiss = { vm.switcherOpen = false })
                         // The guide, over everything (when one is running).
                         GuideOverlay()
-                        // (8.77) The smoothness check: its note while it runs, then its answer.
-                        SmoothCheckNote()
-                        SmoothCheckResult(vm)
                     }
                     // The guide to the main buttons (after the welcome page, or asked for in Settings), and
                     // after an update, where its big changes are (AppChanges): once the lists are on screen.
@@ -587,12 +572,6 @@ class MainActivity : ComponentActivity() {
 
     /** While the ambient screen shows, the first key only brings the lists back. */
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
-        // (8.77) A key pressed while the smoothness check moves through the pages stops it (the check moves the focus
-        // itself, 8.78: every key here is the person's).
-        if (SmoothCheck.running) {
-            if (event.action == android.view.KeyEvent.ACTION_UP) SmoothCheck.cancel()
-            return true
-        }
         if (ambient) {
             if (event.action == android.view.KeyEvent.ACTION_UP) leaveAmbient()
             return true

@@ -166,17 +166,6 @@ else
   for _ in 1 2 3 4 5; do swipe $((SW / 2)) $((SH / 4)) $((SW / 2)) $((SH * 3 / 4)) 350; sleep 0.8; done; gfx_end home-again
 fi
 
-# (8.77) The app's own smoothness check (Settings → Help and about on a TV), started by the test build's extra:
-# it walks its pages for about a minute and logs its answer as FalakSmooth (the same lines it can send). The
-# emulator draws with the processor, so its verdict here only says the check runs; the box's says how it feels.
-if [ "$FORM" = tv ]; then
-  # (A new task: the running one would only be brought to the front, without starting BenchSeedActivity.)
-  adb shell am start --activity-clear-task -n $PKG/.BenchSeedActivity --ez smoothcheck true > /dev/null
-  for _ in $(seq 1 45); do sleep 4; adb logcat -d -s FalakSmooth:I | grep -q "Smoothness check" && break; done
-  shot smooth-check
-  key KEYCODE_BACK; sleep 1
-fi
-
 alive
 adb shell dumpsys meminfo $PKG | grep -E "TOTAL PSS|TOTAL RSS|Java Heap|Native Heap|Graphics" > "$OUT/memory.txt"
 adb logcat -d > "$OUT/logcat.txt"
@@ -188,7 +177,6 @@ adb logcat -b crash -d > "$OUT/crash.txt"
   echo "not responding (ANR in $PKG): $(grep -c "ANR in $PKG" "$OUT/logcat.txt")"
   # Android 14's freezer logs "froze <pid> <app>" for every app it pauses in the background: only ours count.
   echo "the system paused the app in the background: $(grep -i "froze" "$OUT/logcat.txt" | grep -c "$PKG")"
-  [ "$FORM" = tv ] && { echo "smoothness check (the app's own):"; grep "FalakSmooth" "$OUT/logcat.txt" | sed 's/.*FalakSmooth: */  /' || echo "  (no answer)"; }
   echo "memory:"; cat "$OUT/memory.txt"
   echo "frames per scrolled page:"
   for f in "$OUT"/gfx-*.txt; do

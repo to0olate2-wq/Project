@@ -195,13 +195,6 @@ only by the developer, and are used only to fix faults. If a report can't be sen
 the device for the next start, a week at most. Crash reports are part of how the app works and
 have no setting.
 
-**Smoothness check (TV, only when you ask).** Settings → Help and about → Check smoothness moves
-through the app's pages by itself for about a minute and shows how smooth drawing was. Only if you
-press "Send to the developer" does it send a report the same way, holding just those numbers (how
-many frames were slow on each page, the slowest one), the screen's refresh rate, the look in use and
-how many items the playlist has, with the same device details as above. No names of channels,
-films or playlists.
-
 ## Children
 
 The Player is not directed at children and does not knowingly collect any information from

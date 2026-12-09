@@ -36,8 +36,6 @@ class BenchSeedActivity : Activity() {
                 // (8.68) `--ez tidy true`: Tidy channel list's clean names on (the owner has it on).
                 .let { if (intent.hasExtra("tidy")) it.copy(cleanNames = intent.getBooleanExtra("tidy", false)) else it }
         }
-        // (8.78) `--ez smoothcheck true`: the app's own smoothness check runs once the playlist is open.
-        if (intent.getBooleanExtra("smoothcheck", false)) app.falak.player.ui.SmoothCheck.benchAsked = true
         startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
         finish()
     }
