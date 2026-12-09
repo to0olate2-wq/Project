@@ -1,6 +1,7 @@
 package app.falak.player.ui
 
 import android.content.res.Configuration
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -391,11 +392,15 @@ fun Modifier.focusRing(shape: Shape = RoundedCornerShape(8.dp)): Modifier {
 
 /** Remote-control focus for cards: lifts with a quick spring, the outline and shadow fading in with it. */
 @Composable
+internal const val CARD_FOCUS_MS = 120
+
 fun Modifier.cardFocus(shape: Shape): Modifier {
     var focused by remember { mutableStateOf(false) }
+    // (8.90, the owner OK'd it) A short grow with no bounce (was a bouncy spring of ~0.5 s, two cards at each move),
+    // and the shadow there at once instead of growing frame by frame: far fewer frames to draw on a slow box.
     val scale by animateFloatAsState(
         if (focused) 1.06f else 1f,
-        spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMedium),
+        tween(CARD_FOCUS_MS, easing = FastOutSlowInEasing),
         label = "cardFocus",
     )
     return this
@@ -403,7 +408,7 @@ fun Modifier.cardFocus(shape: Shape): Modifier {
         .graphicsLayer {
             scaleX = scale
             scaleY = scale
-            shadowElevation = 18f * ((scale - 1f) / 0.06f).coerceIn(0f, 1f)
+            shadowElevation = if (focused) 18f else 0f
             this.shape = shape
             clip = false
         }

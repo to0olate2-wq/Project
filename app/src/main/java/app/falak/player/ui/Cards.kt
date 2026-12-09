@@ -121,6 +121,9 @@ private fun EdgeProgress(fraction: Float, modifier: Modifier = Modifier) {
     }
 }
 
+/** (8.90) Off where a panel above already names the card the remote is on (TV, Films and Series rows). */
+val LocalPosterCaptions = androidx.compose.runtime.staticCompositionLocalOf { true }
+
 /** Film / series poster with its title underneath. */
 @Composable
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
@@ -185,7 +188,9 @@ fun PosterCard(
             }
         }
         Spacer(Modifier.height(6.dp))
-        if (LocalCardDetails.current) {
+        if (!LocalPosterCaptions.current) {
+            // (8.90) TV Films and Series rows: no lines under the poster (the panel above names it).
+        } else if (LocalCardDetails.current) {
             // Sidebar look: title, then group on the left and rating on the right.
             Text(ch.name, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {

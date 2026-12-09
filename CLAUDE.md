@@ -1040,6 +1040,11 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   COMBINING / SUPERSCRIPT / BRACKETS only where they can match. Emulator (238,000 items): the items 77 → 64 MB, Java
   heap 176 → 154 MB. Tests: `LinksTest`. **Trial releases:** a branch commit with `[trial]` in its message publishes
   a pre-release (`--prerelease`, not latest: the app's updates never offer it; the owner installs it by hand).
+- **8.90 (the owner's 8.89 check, Formuler, Classic, accessibility off: Home 1%, Live TV 0%, guide 3%, Settings 4%,
+  Films 15%, Series 11% late, no jumps, heap 158 MB on Home; he saw before/after pictures and OK'd both):** (1) TV
+  Films and Series rows: posters only (`LocalPosterCaptions`, Cards.kt, provided by `MarqueePage`); the panel above
+  names the card. (2) `cardFocus`: a 120 ms tween (`CARD_FOCUS_MS`), no bounce, the shadow on at once (was a bouncy
+  spring of ~0.5 s with the shadow growing per frame), for every card on a TV.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose
