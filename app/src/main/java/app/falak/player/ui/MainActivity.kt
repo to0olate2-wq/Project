@@ -1006,6 +1006,12 @@ private fun PlaylistsScreen(vm: LibraryViewModel, state: AppState) {
         if (editPlaylistForTest) toRename = state.playlists.firstOrNull { !it.isCombined }
     }
     toRename?.let { p -> AddPlaylistDialog(vm, addonLinks, existing = p) { toRename = null } }
+    // (8.93) Settings → Playlists → Edit opens the same window here.
+    LaunchedEffect(vm.editAsked) {
+        val p = vm.editAsked?.let { id -> state.playlists.firstOrNull { it.id == id } } ?: return@LaunchedEffect
+        vm.editAsked = null
+        if (p.isCombined) combineEdit = p else toRename = p
+    }
 
     toDelete?.let { p ->
         AlertDialog(

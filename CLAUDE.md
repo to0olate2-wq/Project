@@ -1065,6 +1065,17 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   and the provider's end date as last read (`AccountStore`, nothing asked), ✓ the open one; Add a playlist
   (`vm.askAddPlaylist` → the Playlists page opens its Add window), Manage playlists, phones: Who's watching.
   Tests: `PlaylistSwitchScreens.kt`. Phase 2 (a manage page with counts and moving) waits for the owner.
+- **8.93, several playlists phase 2 (the owner: "go"):** Settings → Playlists (`SettingsPage.MY_PLAYLISTS`) =
+  "Add a playlist", then `ManagePlaylistRow` per playlist (PlaylistSwitch.kt): badge, name, OPENS FIRST (what
+  `StartPlaylist.choose` would open) / OPEN NOW, kind · what it held when last open (`data/PlaylistNotes.kt`,
+  SharedPreferences "playlist_notes", written after each `show`; `failed` on a failed opening/update; forgotten on
+  remove), the end date (green / yellow / red; "No end date") and "Updated … ago" (`repo.savedCopyAt` = the saved
+  copy's file time) or "Couldn't update". Buttons while the remote is in it (TV; OK on the line opens it) or after
+  a tap (phones, wrapped): Open, Update (`open(refresh = true)`), Edit (`vm.askEdit` → the Playlists page's window,
+  Back to Settings), Move up / down (`vm.movePlaylist`, the list's order everywhere; dimmed at the ends, never
+  removed), Remove (`vm.removeAsked`, the same question). "Add-ons and combined playlists" → `Screen.PLAYLISTS`.
+  The switcher's "Manage playlists" opens this page (`vm.managePlaylists`). Tests: `PlaylistNotesTest`,
+  `manageOpenForTest` in `PlaylistSwitchScreens.kt`.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

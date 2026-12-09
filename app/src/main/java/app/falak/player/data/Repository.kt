@@ -917,6 +917,14 @@ class Repository(private val context: Context) {
         }
 
     /** The saved copy of a playlist, or null if there is none (or it can't be read). Fast. */
+    /** (8.93) When [p]'s saved copy was written (0 = none); a combined one, its oldest part's. */
+    fun savedCopyAt(p: Playlist): Long =
+        if (p.isCombined) {
+            Combined.sourcesOf(p, _state.value.playlists).map { (src, _) -> savedCopyAt(src) }.filter { it > 0 }.minOrNull() ?: 0L
+        } else {
+            File(cacheDir, "${p.id}.bin").lastModified()
+        }
+
     /** A saved copy of [p]'s channels is on the device (opening it is quick; no download). */
     fun hasSavedCopy(p: Playlist): Boolean =
         if (p.isCombined) {
