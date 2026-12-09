@@ -108,10 +108,10 @@ private fun endColor(n: EndNote): Color = when (n.level) {
     else -> Muted
 }
 
-/** The playlist's initials on a colour of its own (the same colour every time). */
+/** The playlist's initials on a colour by its place in the list (neighbours never share one). */
 @Composable
-private fun PlaylistBadge(p: Playlist, size: Dp) {
-    val tint = ProfileTints[Math.floorMod(p.id.hashCode(), ProfileTints.size)]
+private fun PlaylistBadge(p: Playlist, size: Dp, place: Int) {
+    val tint = ProfileTints[Math.floorMod(place, ProfileTints.size)]
     Box(Modifier.size(size).clip(RoundedCornerShape(size * 0.28f)).background(tint), contentAlignment = Alignment.Center) {
         Text(
             initialsOf(p.name).ifEmpty { "•" },
@@ -137,7 +137,7 @@ private fun TakeFocus(first: FocusRequester) {
 
 /** A playlist as one line: badge, name, kind · end date, a tag ("LAST WATCHED") and ✓ for the open one. */
 @Composable
-private fun PlaylistLine(p: Playlist, tag: String?, current: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun PlaylistLine(p: Playlist, place: Int, tag: String?, current: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val shape = RoundedCornerShape(14.dp)
     val end = rememberEndNote(p)
     Row(
@@ -151,7 +151,7 @@ private fun PlaylistLine(p: Playlist, tag: String?, current: Boolean, modifier: 
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        PlaylistBadge(p, 42.dp)
+        PlaylistBadge(p, 42.dp, place)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             if (tag != null) Kicker(tag)
@@ -194,13 +194,13 @@ private fun ActionLine(label: String, icon: ImageVector, onClick: () -> Unit) {
 
 /** A TV card on the "Which playlist?" page. */
 @Composable
-private fun PlaylistCard(p: Playlist, last: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun PlaylistCard(p: Playlist, place: Int, last: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val shape = RoundedCornerShape(18.dp)
     val end = rememberEndNote(p)
     Column(
         modifier
-            .width(230.dp)
-            .height(214.dp)
+            .width(196.dp)
+            .height(210.dp)
             .focusRing(shape)
             .clip(shape)
             .background(Ink2)
@@ -208,10 +208,10 @@ private fun PlaylistCard(p: Playlist, last: Boolean, modifier: Modifier = Modifi
             .clickable(onClick = onClick)
             .padding(20.dp),
     ) {
-        PlaylistBadge(p, 56.dp)
+        PlaylistBadge(p, 52.dp, place)
         Spacer(Modifier.height(16.dp))
         if (last) Kicker("Last watched") else Spacer(Modifier.height(14.dp))
-        Text(p.name, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 19.sp, color = Paper, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(p.name, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, color = Paper, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.weight(1f))
         Text(playlistKind(p), fontFamily = Sans, fontSize = 13.sp, color = Muted, maxLines = 1)
         if (end != null) Text(end.text, fontFamily = Sans, fontSize = 13.sp, color = endColor(end), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -249,19 +249,19 @@ fun PlaylistPicker(vm: LibraryViewModel, state: AppState, onBack: () -> Unit) {
             Spacer(Modifier.height(if (tv) 34.dp else 22.dp))
             if (tv) {
                 Row(
-                    Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 48.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(22.dp),
+                    Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 40.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(18.dp),
                 ) {
-                    state.playlists.forEach { p ->
-                        PlaylistCard(p, last = p.id == last?.id, modifier = if (p.id == firstId) Modifier.focusRequester(first) else Modifier) {
+                    state.playlists.forEachIndexed { i, p ->
+                        PlaylistCard(p, i, last = p.id == last?.id, modifier = if (p.id == firstId) Modifier.focusRequester(first) else Modifier) {
                             vm.switchTo(p)
                         }
                     }
                     val shape = RoundedCornerShape(18.dp)
                     Column(
                         Modifier
-                            .width(170.dp)
-                            .height(214.dp)
+                            .width(150.dp)
+                            .height(210.dp)
                             .focusRing(shape)
                             .clip(shape)
                             .border(1.dp, Hairline, shape)
@@ -283,9 +283,10 @@ fun PlaylistPicker(vm: LibraryViewModel, state: AppState, onBack: () -> Unit) {
                         .padding(horizontal = 22.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    state.playlists.forEach { p ->
+                    state.playlists.forEachIndexed { i, p ->
                         PlaylistLine(
                             p,
+                            i,
                             tag = if (p.id == last?.id) "Last watched" else null,
                             current = false,
                             modifier = if (p.id == firstId) Modifier.focusRequester(first) else Modifier,
@@ -340,9 +341,10 @@ fun PlaylistSwitcher(vm: LibraryViewModel, state: AppState, onDismiss: () -> Uni
                     Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    state.playlists.forEach { p ->
+                    state.playlists.forEachIndexed { i, p ->
                         PlaylistLine(
                             p,
+                            i,
                             tag = null,
                             current = p.id == currentId,
                             modifier = if (p.id == firstId) Modifier.focusRequester(first) else Modifier,

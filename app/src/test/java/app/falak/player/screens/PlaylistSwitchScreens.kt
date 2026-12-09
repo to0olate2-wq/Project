@@ -77,3 +77,17 @@ class PhonePlaylistSwitchScreens : ScreenshotBase() {
         }
     }
 }
+
+/** The setting in Look & start (a tall phone, so the "When the app opens" part is on the picture). */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class PhonePlaylistSettingScreens : ScreenshotBase() {
+    @Test @Config(qualifiers = ScreenshotBase.PHONE_TALL)
+    fun phonePlaylistSetting() = mainScreens("phone") { vm, shoot ->
+        vm.updateSettings { it.copy(appLook = "cinema", openWith = "this", openWithId = "x2") }
+        morePlaylists(vm)
+        vm.screen = Screen.SETTINGS
+        vm.settingsPage = SettingsPage.APPEARANCE
+        shoot("phone-pl-4-setting")
+    }
+}
