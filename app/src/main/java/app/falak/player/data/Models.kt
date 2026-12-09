@@ -41,33 +41,141 @@ data class Playlist(
 @Serializable
 enum class Kind { LIVE, MOVIE, SERIES }
 
-@Serializable
-data class Channel(
+/**
+ * A channel, film, series or episode of a playlist.
+ *
+ * (8.89, the owner's box: a 297,000-item playlist) The links and logos were a third of the items' memory: Xtream's
+ * are the same long start ("http://host:port/movie/user/pass/") with a short end ("12345.mkv"). Each start is kept
+ * once ([Links]) and the item keeps only its end and the start's number ([heads]: the link's in the high 16 bits,
+ * the logo's in the low 16). [url] and [logo] give the whole text back, as before. A given text is always split the
+ * same way, so two items are equal exactly when their texts are. Built, copied, compared and saved (JSON) as the
+ * data class it was: same parameters, same order, same defaults.
+ */
+@Serializable(with = ChannelSerializer::class)
+class Channel private constructor(
     val id: String,
     val name: String,
     val group: String,
-    val url: String,
-    val logo: String = "",
-    val tvgId: String = "",
-    val kind: Kind = Kind.LIVE,
-    val userAgent: String = "",
-    val referrer: String = "",
+    private val urlTail: String,
+    private val logoTail: String,
+    private val heads: Int,
+    val tvgId: String,
+    val kind: Kind,
+    val userAgent: String,
+    val referrer: String,
     /** Xtream series id: set on series entries, which open an episode list instead of playing. */
-    val seriesId: String = "",
+    val seriesId: String,
     /** Extra line shown under the name, e.g. "E3 · 45 min". */
-    val info: String = "",
+    val info: String,
     /** When the provider added it (epoch seconds, Xtream only); powers "Newly added". */
-    val added: Long = 0,
-    val rating: String = "",
+    val added: Long,
+    val rating: String,
     /** Days of replay (catch-up) the provider keeps for this live channel; 0 = none. */
-    val catchupDays: Int = 0,
+    val catchupDays: Int,
     /** "xc" (Xtream), "default", "append", "shift", "flussonic" … from the playlist. */
-    val catchupType: String = "",
-    val catchupSource: String = "",
+    val catchupType: String,
+    val catchupSource: String,
 ) {
+    val url: String get() = Links.join(heads ushr 16, urlTail)
+    val logo: String get() = Links.join(heads and 0xFFFF, logoTail)
+
+    fun copy(
+        id: String = this.id,
+        name: String = this.name,
+        group: String = this.group,
+        url: String? = null,
+        logo: String? = null,
+        tvgId: String = this.tvgId,
+        kind: Kind = this.kind,
+        userAgent: String = this.userAgent,
+        referrer: String = this.referrer,
+        seriesId: String = this.seriesId,
+        info: String = this.info,
+        added: Long = this.added,
+        rating: String = this.rating,
+        catchupDays: Int = this.catchupDays,
+        catchupType: String = this.catchupType,
+        catchupSource: String = this.catchupSource,
+    ): Channel {
+        // The link and logo not asked to change keep their parts as they are (Tidy copies every channel).
+        val u = if (url == null) heads ushr 16 else Links.headOf(url)
+        val l = if (logo == null) heads and 0xFFFF else Links.headOf(logo)
+        return Channel(
+            id, name, group,
+            if (url == null) urlTail else Links.tailOf(url, u),
+            if (logo == null) logoTail else Links.tailOf(logo, l),
+            (u shl 16) or l,
+            tvgId, kind, userAgent, referrer, seriesId, info, added, rating, catchupDays, catchupType, catchupSource,
+        )
+    }
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is Channel) return false
+        return id == other.id && name == other.name && group == other.group && heads == other.heads &&
+            urlTail == other.urlTail && logoTail == other.logoTail && tvgId == other.tvgId && kind == other.kind &&
+            userAgent == other.userAgent && referrer == other.referrer && seriesId == other.seriesId &&
+            info == other.info && added == other.added && rating == other.rating &&
+            catchupDays == other.catchupDays && catchupType == other.catchupType && catchupSource == other.catchupSource
+    }
+
+    override fun hashCode(): Int {
+        var h = id.hashCode()
+        h = 31 * h + name.hashCode()
+        h = 31 * h + group.hashCode()
+        h = 31 * h + urlTail.hashCode()
+        h = 31 * h + logoTail.hashCode()
+        h = 31 * h + heads
+        h = 31 * h + tvgId.hashCode()
+        h = 31 * h + kind.hashCode()
+        h = 31 * h + userAgent.hashCode()
+        h = 31 * h + referrer.hashCode()
+        h = 31 * h + seriesId.hashCode()
+        h = 31 * h + info.hashCode()
+        h = 31 * h + added.hashCode()
+        h = 31 * h + rating.hashCode()
+        h = 31 * h + catchupDays
+        h = 31 * h + catchupType.hashCode()
+        h = 31 * h + catchupSource.hashCode()
+        return h
+    }
+
+    override fun toString(): String =
+        "Channel(id=$id, name=$name, group=$group, url=$url, logo=$logo, tvgId=$tvgId, kind=$kind, " +
+            "userAgent=$userAgent, referrer=$referrer, seriesId=$seriesId, info=$info, added=$added, rating=$rating, " +
+            "catchupDays=$catchupDays, catchupType=$catchupType, catchupSource=$catchupSource)"
+
+    companion object {
+        /** Builds a channel exactly as the data class's constructor did (same names, order and defaults). */
+        operator fun invoke(
+            id: String,
+            name: String,
+            group: String,
+            url: String,
+            logo: String = "",
+            tvgId: String = "",
+            kind: Kind = Kind.LIVE,
+            userAgent: String = "",
+            referrer: String = "",
+            seriesId: String = "",
+            info: String = "",
+            added: Long = 0,
+            rating: String = "",
+            catchupDays: Int = 0,
+            catchupType: String = "",
+            catchupSource: String = "",
+        ): Channel {
+            val u = Links.headOf(url)
+            val l = Links.headOf(logo)
+            return Channel(
+                id, name, group, Links.tailOf(url, u), Links.tailOf(logo, l), (u shl 16) or l,
+                tvgId, kind, userAgent, referrer, seriesId, info, added, rating, catchupDays, catchupType, catchupSource,
+            )
+        }
+    }
+
     // A plain field, not `by lazy`: a lazy holder costs ~40 bytes on every entry, which adds up
     // to several MB on playlists with 100,000+ films. Racing threads just compute the same string.
-    @kotlinx.serialization.Transient
     private var guideKey: String? = null
 
     /** Guide key: the tvg-id, or the cleaned-up name when the playlist has no id. */
@@ -76,11 +184,13 @@ data class Channel(
             // Name-only keys carry the country, so "FR: beIN Sports 1" and "AR: beIN Sports 1" stay apart.
             tvgId.lowercase().ifEmpty { "name:" + (countryOf(name, group) ?: "") + ":" + normName(name) }
         }.also { guideKey = it }
-    val isSeriesFolder: Boolean get() = seriesId.isNotEmpty() && url.isEmpty()
+    /** `url.isEmpty()` / `url.isBlank()` without building the link (lists of every item ask it). */
+    val urlEmpty: Boolean get() = (heads ushr 16) == Links.NONE && urlTail.isEmpty()
+    val urlBlank: Boolean get() = (heads ushr 16) == Links.NONE && urlTail.isBlank()
+    val isSeriesFolder: Boolean get() = seriesId.isNotEmpty() && urlEmpty
     val hasCatchup: Boolean get() = kind == Kind.LIVE && catchupDays > 0
 
     /** Tidy channel list: the quality the provider's name said ("FHD"), shown as a small mark. */
-    @kotlinx.serialization.Transient
     var tidyQuality: String? = null
         private set
 
@@ -103,6 +213,50 @@ data class Channel(
             it.tidyQuality = quality
         }
     }
+}
+
+/** (8.89) Channel is saved and synced as JSON exactly as the data class was: the same fields, names and defaults. */
+@Serializable
+@kotlinx.serialization.SerialName("app.falak.player.data.Channel")
+private class ChannelJson(
+    val id: String,
+    val name: String,
+    val group: String,
+    val url: String,
+    val logo: String = "",
+    val tvgId: String = "",
+    val kind: Kind = Kind.LIVE,
+    val userAgent: String = "",
+    val referrer: String = "",
+    val seriesId: String = "",
+    val info: String = "",
+    val added: Long = 0,
+    val rating: String = "",
+    val catchupDays: Int = 0,
+    val catchupType: String = "",
+    val catchupSource: String = "",
+)
+
+object ChannelSerializer : kotlinx.serialization.KSerializer<Channel> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor = ChannelJson.serializer().descriptor
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: Channel) =
+        encoder.encodeSerializableValue(
+            ChannelJson.serializer(),
+            ChannelJson(
+                value.id, value.name, value.group, value.url, value.logo, value.tvgId, value.kind, value.userAgent,
+                value.referrer, value.seriesId, value.info, value.added, value.rating, value.catchupDays,
+                value.catchupType, value.catchupSource,
+            ),
+        )
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): Channel =
+        decoder.decodeSerializableValue(ChannelJson.serializer()).let {
+            Channel(
+                it.id, it.name, it.group, it.url, it.logo, it.tvgId, it.kind, it.userAgent, it.referrer, it.seriesId,
+                it.info, it.added, it.rating, it.catchupDays, it.catchupType, it.catchupSource,
+            )
+        }
 }
 
 /**
@@ -295,17 +449,30 @@ private val GENERIC = setOf("tv", "channel", "network", "television", "the", "li
 /** Lowercase, accents removed, country prefixes and quality tags dropped, split into words. */
 fun nameWords(s: String): List<String> {
     var t = java.text.Normalizer.normalize(s.lowercase(), java.text.Normalizer.Form.NFD)
-    t = COMBINING.replace(t, "")
-    t = SUPERSCRIPT.replace(t, " ")
+    // (8.89) Each pattern only where it can match: every one made a matcher (and its native part) per name, a
+    // big playlist's guide match made hundreds of thousands of them. The same results as running them always.
+    if (hasNonSpacingMark(t)) t = COMBINING.replace(t, "")
+    if (t.any { it in '\u1D00'..'\u1DBF' || it in '\u2070'..'\u209F' }) t = SUPERSCRIPT.replace(t, " ")
     t = t.replace("&", " and ")
     repeat(2) { // "VIP | UK | BBC One"
         val m = PREFIX.find(t)
         val tag = m?.let { it.groupValues[1].ifEmpty { it.groupValues[2] } }
         if (m != null && tag != null && (canonCountry(tag) != null || tag in TAGS)) t = t.substring(m.range.last + 1)
     }
-    t = BRACKETS.replace(t, " ")
+    if (t.indexOf('[') >= 0 || t.indexOf('(') >= 0) t = BRACKETS.replace(t, " ")
     t = QUALITY.replace(t, " ")
     return t.split(NON_WORD).filter { it.isNotEmpty() }
+}
+
+/** A letter's accent mark (Unicode's Mn, as `\\p{Mn}`) anywhere in [s]. */
+internal fun hasNonSpacingMark(s: String): Boolean {
+    var i = 0
+    while (i < s.length) {
+        val c = s.codePointAt(i)
+        if (Character.getType(c) == Character.NON_SPACING_MARK.toInt()) return true
+        i += Character.charCount(c)
+    }
+    return false
 }
 
 /**
