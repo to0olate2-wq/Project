@@ -1620,8 +1620,6 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
 
     fun updateSettings(transform: (Settings) -> Settings) = repo.updateSettings(transform)
 
-    /** (8.77) The smoothness check's report to the developer (false: a crash report went first, try again). */
-    fun sendSmoothReport(text: String): Boolean = app.falak.player.CrashReports.smoothCheck(getApplication<Application>(), repo, text)
 
     /** Follow or stop following a series (new episodes show in What's new). */
     fun toggleFollow(show: Channel, episodes: Int) {
@@ -2055,17 +2053,6 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         Kind.entries.flatMap { k -> index.groupsOf(k).keys.filter { looksForKids(it) } }
 
     /** Live channels outside hidden groups: the only ones the guide is matched and kept for. */
-    /**
-     * (8.71) The channels shown in Live TV that have nothing in the TV guide, by group (the groups with most first;
-     * divider lines left out). Slow for big playlists: call it off the main thread.
-     */
-    fun channelsWithoutGuide(): Pair<Int, List<Pair<String, List<Channel>>>> {
-        val epg = repo.epg.value
-        val shown = guideTargets().filter { !app.falak.player.data.isDividerName(it.name) }
-        val missing = shown.filter { epg[it.epgKey].isNullOrEmpty() }
-        return shown.size to missing.groupBy { it.group }.toList().sortedByDescending { it.second.size }
-    }
-
     private fun guideTargets(): List<Channel> {
         val hidden = hiddenNow()
         return if (hidden.isEmpty()) index.live else index.live.filter { it.group !in hidden }

@@ -1076,6 +1076,12 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   removed), Remove (`vm.removeAsked`, the same question). "Add-ons and combined playlists" → `Screen.PLAYLISTS`.
   The switcher's "Manage playlists" opens this page (`vm.managePlaylists`). Tests: `PlaylistNotesTest`,
   `manageOpenForTest` in `PlaylistSwitchScreens.kt`.
+- **8.94 (the owner: remove the smoothness check and "Channels without a guide", everything of them):** gone from
+  the app: `SmoothCheck.kt`, `SmoothScore.kt` (+ test), its Settings row, MainActivity's hooks, `CrashReports.smoothCheck`,
+  `CrashText`'s "smooth" type, BenchSeed's `smoothcheck` extra, walk.sh's step, PRIVACY.md's paragraph; and
+  `NoGuideDialog` + `vm.channelsWithoutGuide`. Kept: `LightSemantics`/`ScreenReader` (speed), profileinstaller (the
+  baseline profile), the emulator scripts (`smooth.sh`, BenchHot), and the counter worker's "smooth" type (older
+  versions may still send one). The 8.71 and 8.77–8.86 notes below describe what was there.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

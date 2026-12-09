@@ -144,7 +144,6 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
     var kidsAfterPin by remember { mutableStateOf(false) }
     var guideSources by remember { mutableStateOf(false) }
     var guideShift by remember { mutableStateOf(false) }
-    var noGuide by remember { mutableStateOf(false) }
     var editSubs by remember { mutableStateOf(false) }
     var removeSpeech by remember { mutableStateOf(false) }
     var serviceReport by remember { mutableStateOf(false) }
@@ -1323,9 +1322,6 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 ) { guideSources = true }
             }
             item {
-                ClickRow("Channels without a guide", "Which of your channels the guide has nothing for, by group") { noGuide = true }
-            }
-            item {
                 ClickRow(
                     "Guide time correction",
                     if (p.epgShiftMinutes == 0) "Off · for guides that show programmes too early or too late"
@@ -1774,15 +1770,6 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         }
         }
         SettingsPage.ABOUT -> {
-        // (8.77) A TV: the app moves through its pages by itself for a minute and says how smooth that was.
-        if (tvLayout && vm.playlist != null) {
-            item {
-                val activity = androidx.compose.ui.platform.LocalContext.current as? androidx.activity.ComponentActivity
-                ClickRow("Check smoothness", "About a minute: the app moves through its pages by itself and measures every frame") {
-                    activity?.let { SmoothCheck.start(it, vm, s.appLook) }
-                }
-            }
-        }
         // The guide to the main buttons, and what changed in this version (8.27): shown over the lists.
         item {
             ClickRow("Show the guide again", "A short walk through the main buttons", focusAt("guide")) {
@@ -1991,7 +1978,6 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         GuideSourcesDialog(vm, p, s.guideOverrides[p.id].orEmpty().size) { guideSources = false }
     }
 
-    if (noGuide) NoGuideDialog(vm) { noGuide = false }
 
     if (guideShift && p != null) {
         AlertDialog(
@@ -2419,66 +2405,6 @@ private fun formatShift(minutes: Int): String {
  * Where the guide comes from, and what each source really adds: how many of your channels it
  * covers and how many of those no earlier source had. Sources that add nothing can go.
  */
-/**
- * (8.71, the owner: "Guide for 1053 of 5493") The channels the guide has nothing for, by group: a group of 24/7,
- * event or radio channels never has a guide; a group of ordinary channels missing means a guide source is needed.
- */
-@Composable
-private fun NoGuideDialog(vm: LibraryViewModel, onDismiss: () -> Unit) {
-    val epg by vm.epg.collectAsState()
-    val found by androidx.compose.runtime.produceState<Pair<Int, List<Pair<String, List<app.falak.player.data.Channel>>>>?>(null, epg) {
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { vm.channelsWithoutGuide() }
-    }
-    var open by remember { mutableStateOf<String?>(null) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Channels without a guide") },
-        text = {
-            val f = found
-            if (f == null) {
-                Text("Counting…", color = Muted)
-                return@AlertDialog
-            }
-            val (shown, groups) = f
-            val missing = groups.sumOf { it.second.size }
-            androidx.compose.foundation.lazy.LazyColumn(Modifier.heightIn(max = 460.dp)) {
-                item {
-                    Text(
-                        if (missing == 0) "Every channel shown has a guide."
-                        else "$missing of $shown channels have nothing in the guide. 24/7 channels, events, radio and " +
-                            "backup copies never have one; for ordinary channels, add a guide in Guide sources.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Muted,
-                    )
-                    Spacer(Modifier.height(8.dp))
-                }
-                for ((group, list) in groups) {
-                    item(key = "g:$group") {
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .focusRing(RoundedCornerShape(8.dp))
-                                .clickable { open = if (open == group) null else group }
-                                .padding(vertical = 10.dp, horizontal = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(group, fontSize = 15.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                            Text("${list.size}" + if (open == group) "  ▴" else "  ▾", fontSize = 13.sp, color = Faint)
-                        }
-                    }
-                    if (open == group) {
-                        item(key = "c:$group") {
-                            val names = list.take(40).joinToString("\n") { it.name } + if (list.size > 40) "\n…and ${list.size - 40} more" else ""
-                            Text(names, fontSize = 13.sp, color = Muted, lineHeight = 19.sp, modifier = Modifier.padding(start = 12.dp, bottom = 8.dp))
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
-    )
-}
-
 @Composable
 private fun GuideSourcesDialog(vm: LibraryViewModel, p: app.falak.player.data.Playlist, handPicked: Int, onDismiss: () -> Unit) {
     val stats by vm.guideStats.collectAsState()

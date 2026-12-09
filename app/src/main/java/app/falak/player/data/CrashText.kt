@@ -41,8 +41,6 @@ object CrashText {
     /** "crash", "anr" (not responding), "native" (video engine), "memory", "freeze", "slow" or "other". */
     fun type(text: String): String = when {
         text.lineSequence().any { it.startsWith(SLOW_OPEN) } -> "slow"
-        // (8.77) Not a fault: the smoothness check's numbers, sent when the person asks.
-        text.startsWith(SmoothScore.TITLE) -> "smooth"
         "(ANR)" in text -> "anr"
         "(native crash)" in text -> "native"
         "free memory" in text || "too much memory" in text -> "memory"
@@ -100,7 +98,6 @@ object CrashText {
             }
             "memory" -> "Closed by Android for memory"
             "slow" -> SLOW_OPEN
-            "smooth" -> lines.first().trim()
             else -> lines.firstOrNull { it.startsWith("Stopped by Android") }?.trim() ?: "Stopped"
         }
         return sig.take(200)
