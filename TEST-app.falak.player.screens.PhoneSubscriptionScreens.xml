@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.screens.PhoneSubscriptionScreens" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-09T04:24:28" hostname="runnervmdxvd2" time="11.001">
+  <properties/>
+  <testcase name="phoneSubscription" classname="app.falak.player.screens.PhoneSubscriptionScreens" time="11.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
