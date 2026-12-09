@@ -1031,6 +1031,15 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
 - **8.88 (the owner: on the TV pause a film/episode without reaching the Pause pill; phones as before 8.87):** OK on
   the time bar (where the remote lands when the controls come up) pauses / plays on (`barPlayPause`); within
   `BAR_JUMP_MS` (1.5 s) of ◀ ▶ on the bar OK still finishes that jump (Media3's). Live channels unchanged.
+- **8.89 (the owner OK'd "3" of the memory plan after a report from the emulator; published as a trial first):**
+  `Channel` is no data class any more (same `Channel(...)` parameters through `companion invoke`, same `copy`,
+  equals/hashCode/toString; JSON through `ChannelSerializer` + `ChannelJson`, the same fields and defaults, so sync,
+  backups and older versions read it as before). Links and logos keep their start (up to the last '/') once in
+  `Links` (Compact.kt: lock-free reads, one lock to add, 60,000 starts at most, then kept whole) and the item only its
+  end + the starts' numbers (`heads`). `urlEmpty` / `urlBlank` answer without building the link. `nameWords` runs
+  COMBINING / SUPERSCRIPT / BRACKETS only where they can match. Emulator (238,000 items): the items 77 → 64 MB, Java
+  heap 176 → 154 MB. Tests: `LinksTest`. **Trial releases:** a branch commit with `[trial]` in its message publishes
+  a pre-release (`--prerelease`, not latest: the app's updates never offer it; the owner installs it by hand).
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose
