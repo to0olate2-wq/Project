@@ -265,7 +265,8 @@ fun GlassButton(
     val paper = Paper
     Row(
         modifier
-            .then(if (text == null) Modifier.size(46.dp) else Modifier.height(46.dp))
+            // (8.91) 44 dp, as Aura's and Classic's buttons: one size in every look.
+            .then(if (text == null) Modifier.size(44.dp) else Modifier.height(44.dp))
             .onFocusChanged { focused = it.isFocused }
             .drawBehind {
                 val r = androidx.compose.ui.geometry.CornerRadius(size.height / 2)

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -130,8 +131,10 @@ internal fun ClassicHome(
     }
 
     if (tv) {
-        Column(Modifier.fillMaxSize().padding(top = 12.dp, bottom = 16.dp)) {
-            head(Modifier.fillMaxWidth().height(220.dp))
+        // (8.91) The top block as tall as Cinema's and Aura's panels and starting where they do, with its buttons on
+        // the same line; the page's left edge where theirs is.
+        Column(Modifier.fillMaxSize().padding(start = 4.dp, bottom = 16.dp)) {
+            head(Modifier.fillMaxWidth().height(HOME_HEAD))
             Spacer(Modifier.height(18.dp))
             Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                 channelList(Modifier.weight(1.1f).fillMaxHeight())
@@ -236,8 +239,9 @@ private fun ClassicNowPlaying(
             if (next != null) {
                 Text("Next ${timeFormat.format(Date(next.start))} · ${next.title}", style = Tabular.copy(fontSize = 14.sp), color = Faint, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
             }
-            Spacer(Modifier.height(if (tv) 18.dp else 12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            // (8.91) TV: the buttons at the block's foot, on the same line as the other looks' buttons.
+            if (tv) Spacer(Modifier.weight(1f).heightIn(min = 12.dp)) else Spacer(Modifier.height(12.dp))
+            Row(Modifier.padding(bottom = if (tv) HOME_BUTTONS_BOTTOM else 0.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 ClassicButton("Watch", rememberVectorPainter(Icons.Filled.PlayArrow), solid = true, enabled = ch != null, onClick = onWatch)
                 ClassicButton(if (tv) "TV guide" else "Guide", painterResource(R.drawable.ic_nav_guide), onClick = onGuide)
                 if (tv) ClassicButton("Channels", painterResource(R.drawable.ic_nav_live), onClick = onAll)
@@ -247,7 +251,7 @@ private fun ClassicNowPlaying(
     if (tv) {
         Row(modifier, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             picture(Modifier.fillMaxHeight().aspectRatio(16f / 9f))
-            info(Modifier.weight(1f).padding(top = 6.dp))
+            info(Modifier.weight(1f).fillMaxHeight().padding(top = 6.dp))
         }
     } else {
         Column(modifier.clip(shape).background(Ink2).border(1.dp, Hairline, shape)) {
@@ -340,7 +344,7 @@ internal fun ClassicButton(text: String, icon: Painter?, solid: Boolean = false,
     val ink = if (solid) Color.White else Paper
     Row(
         Modifier
-            .height(42.dp)
+            .height(44.dp)
             .focusRing(shape)
             .clip(shape)
             .then(if (solid) Modifier.background(Signal) else Modifier.border(1.dp, Paper.copy(alpha = 0.3f), shape))

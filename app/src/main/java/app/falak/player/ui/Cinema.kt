@@ -170,12 +170,11 @@ fun TopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modifier
         modifier
             .fillMaxWidth()
             .height(TOP_MENU_HEIGHT)
-            .then(if (classic) Modifier.background(bar).drawBehind { drawRect(line, topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - 1.dp.toPx()), size = androidx.compose.ui.geometry.Size(size.width, 1.dp.toPx())) } else Modifier)
             .padding(horizontal = 28.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ProfileCorner(vm, state, 38.dp)
-        Box(Modifier.weight(1f).padding(horizontal = if (classic) 20.dp else 12.dp), contentAlignment = if (classic) Alignment.CenterStart else Alignment.Center) {
+        Box(Modifier.weight(1f).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
             // 8.49: the remote resting on a section opens it; coming up from the page lands on the one open.
             val requesters = remember(sections) { sections.associateWith { androidx.compose.ui.focus.FocusRequester() } }
             // (A section left out of the menu: the remote coming up lands where Compose puts it.)
@@ -183,7 +182,8 @@ fun TopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modifier
             val startFocus = remember { MenuStartFocus() }
             Row(
                 Modifier
-                    .then(if (classic) Modifier else Modifier.glass(RoundedCornerShape(50)))
+                    // (8.91, the owner) Classic: a flat box in the middle, as the other looks' capsules.
+                    .then(if (classic) Modifier.clip(RoundedCornerShape(12.dp)).background(bar, RoundedCornerShape(12.dp)).border(1.dp, line, RoundedCornerShape(12.dp)) else Modifier.glass(RoundedCornerShape(50)))
                     // (8.74) The whole capsule, as in Aura: coming up from the page lands on the open section
                     // (not on the nearest icon), and so does the remote's first visit after the app starts.
                     .focusRestorer(fallback)

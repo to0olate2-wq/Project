@@ -234,8 +234,8 @@ fun AuraTopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modi
                 }
             }
         }
-        // (Balances the picture on the left, so the capsule sits in the middle of the screen.)
-        Spacer(Modifier.width(38.dp))
+        // (8.91) The time on the right, as in the other looks (Settings and the like show it in their own heading).
+        if (screen == Screen.LIBRARY) Clock() else Spacer(Modifier.width(38.dp))
     }
 }
 
@@ -288,7 +288,7 @@ private fun AuraTab(
             .clip(shape)
             .semantics { this.selected = selected }
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = if (word) 14.dp else 0.dp),
+            .padding(horizontal = if (word) 12.dp else 0.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
@@ -320,7 +320,7 @@ private fun AuraTab(
 // ---------------------------------------------------------------------------------------------------------------
 
 /** Height of the Aura look's panel under the menu (TV): a row of big cards still fits under it on 540 dp. */
-val AURA_PANEL = 236.dp
+val AURA_PANEL = HOME_HEAD
 
 /**
  * The title under the remote (or, before a card has the remote, the featured ones in turn): its name in big spaced
@@ -383,19 +383,19 @@ fun AuraPanel(
                         }
                         val story = if (item.kind == Kind.LIVE) Epg.current(epg[item.epgKey], now)?.desc else info?.plot
                         story?.takeIf { it.isNotBlank() }?.let {
-                            Spacer(Modifier.height(10.dp))
-                            Text(it, fontFamily = Sans, fontSize = 15.sp, lineHeight = 21.sp, color = Color.White.copy(alpha = 0.88f), maxLines = 3, overflow = TextOverflow.Ellipsis)
+                            Spacer(Modifier.height(8.dp))
+                            Text(it, fontFamily = Sans, fontSize = 15.sp, lineHeight = 21.sp, color = Color.White.copy(alpha = 0.88f), maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
             }
         }
         if (ch != null) {
-            Row(Modifier.padding(start = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            // (8.91) The button first, at the page's edge as in the other looks; ‹ dots › after it.
+            Row(Modifier.padding(start = 4.dp, bottom = HOME_BUTTONS_BOTTOM), verticalAlignment = Alignment.CenterVertically) {
                 val many = featured && count > 1
                 val prev = { onCurrent((current - 1 + count) % count) }
                 val next = { onCurrent((current + 1) % count) }
-                if (many) AuraArrow(left = true, onClick = prev)
                 AuraButton(
                     when {
                         ch.kind == Kind.LIVE -> "Watch"
@@ -403,7 +403,6 @@ fun AuraPanel(
                         else -> "Play"
                     },
                     Modifier
-                        .padding(horizontal = if (many) 10.dp else 0.dp)
                         .comeBackHere(HERO_ROW, ch.id, also = back)
                         .onPreviewKeyEvent { e ->
                             if (!many || e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
@@ -417,9 +416,10 @@ fun AuraPanel(
                     tap?.invoke(HERO_ROW, ch.id)
                     onPrimary(ch)
                 }
-                if (many) AuraArrow(left = false, onClick = next)
                 if (many) {
-                    Spacer(Modifier.width(18.dp))
+                    Spacer(Modifier.width(14.dp))
+                    AuraArrow(left = true, onClick = prev)
+                    Spacer(Modifier.width(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
                         repeat(count.coerceAtMost(10)) { i ->
                             val on = i == current % 10
@@ -431,6 +431,8 @@ fun AuraPanel(
                             )
                         }
                     }
+                    Spacer(Modifier.width(8.dp))
+                    AuraArrow(left = false, onClick = next)
                 }
             }
         }
