@@ -384,7 +384,7 @@ internal var manageOpenForTest: String? = null
 
 /** A small mark beside a name ("OPENS FIRST", "OPEN NOW"). */
 @Composable
-private fun NameTag(text: String, color: Color) {
+private fun NameTag(text: String, color: Color, first: Boolean = false) {
     Text(
         text.uppercase(),
         fontFamily = Sans,
@@ -394,7 +394,7 @@ private fun NameTag(text: String, color: Color) {
         color = color,
         maxLines = 1,
         modifier = Modifier
-            .padding(start = 8.dp)
+            .padding(start = if (first) 0.dp else 8.dp)
             .clip(RoundedCornerShape(5.dp))
             .background(color.copy(alpha = 0.16f))
             .padding(horizontal = 6.dp, vertical = 2.dp),
@@ -448,58 +448,47 @@ fun ManagePlaylistRow(
         ) {
             PlaylistBadge(p, 44.dp, place)
             Spacer(Modifier.width(14.dp))
+            val counts = PlaylistNotes.countsLine(note)
+            val kindLine = if (counts.isEmpty()) playlistKind(p) else playlistKind(p) + " · " + counts
+            val updated = PlaylistNotes.updatedLine(savedAt, failed = (note?.failedAt ?: 0L) > savedAt, now = System.currentTimeMillis())
+            val endColour = end?.let { if (it.level == 0) Color(0xFF4CC38A) else endColor(it) }
             Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        p.name,
-                        fontFamily = Sans,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 17.sp,
-                        color = Paper,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                    if (opensFirst) NameTag("Opens first", Signal)
-                    if (current) NameTag("Open now", Muted)
+                if (tv) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(p.name, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                        if (opensFirst) NameTag("Opens first", Signal)
+                        if (current) NameTag("Open now", Muted)
+                    }
+                    Text(kindLine, fontFamily = Sans, fontSize = 13.sp, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                } else {
+                    // Phones: the name has the line to itself; the marks, the end date and the update under it.
+                    Text(p.name, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (opensFirst || current) {
+                        Row(Modifier.padding(top = 3.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                            if (opensFirst) NameTag("Opens first", Signal, first = true)
+                            if (current) NameTag("Open now", Muted, first = !opensFirst)
+                        }
+                    }
+                    Text(kindLine, fontFamily = Sans, fontSize = 13.sp, color = Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (end != null && endColour != null) {
+                            Text(end.text, fontFamily = Sans, fontSize = 13.sp, color = endColour, maxLines = 1)
+                            Text("  ·  ", fontFamily = Sans, fontSize = 13.sp, color = Faint)
+                        }
+                        Text(updated, fontFamily = Sans, fontSize = 12.sp, color = Faint, maxLines = 1)
+                    }
                 }
-                val counts = PlaylistNotes.countsLine(note)
-                Text(
-                    if (counts.isEmpty()) playlistKind(p) else playlistKind(p) + " · " + counts,
-                    fontFamily = Sans,
-                    fontSize = 13.sp,
-                    color = Muted,
-                    maxLines = if (tv) 1 else 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
             }
-            Spacer(Modifier.width(12.dp))
-            Column(horizontalAlignment = Alignment.End) {
-                if (end != null) {
-                    Text(
-                        end.text,
-                        fontFamily = Sans,
-                        fontSize = 13.sp,
-                        color = if (end.level == 0) Color(0xFF4CC38A) else endColor(end),
-                        maxLines = 1,
-                    )
+            if (tv) {
+                Spacer(Modifier.width(12.dp))
+                Column(horizontalAlignment = Alignment.End) {
+                    if (end != null && endColour != null) Text(end.text, fontFamily = Sans, fontSize = 13.sp, color = endColour, maxLines = 1)
+                    Text(updated, fontFamily = Sans, fontSize = 12.sp, color = Faint, maxLines = 1)
                 }
-                Text(
-                    PlaylistNotes.updatedLine(savedAt, failed = (note?.failedAt ?: 0L) > savedAt, now = System.currentTimeMillis()),
-                    fontFamily = Sans,
-                    fontSize = 12.sp,
-                    color = Faint,
-                    maxLines = 1,
-                )
             }
         }
         if (shown) {
-            Row(
-                Modifier
-                    .horizontalScroll(rememberScrollState())
-                    .padding(start = if (tv) 64.dp else 6.dp, top = 6.dp, bottom = 4.dp, end = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
+            val buttons = @Composable {
                 GlassButton("Open", Icons.Filled.PlayArrow) { vm.switchTo(p) }
                 GlassButton("Update", Icons.Filled.Refresh) { vm.open(p, refresh = true) }
                 GlassButton("Edit", Icons.Outlined.Edit) { vm.askEdit(p) }
@@ -511,6 +500,14 @@ fun ManagePlaylistRow(
                     vm.movePlaylist(p, 1)
                 }
                 GlassButton("Remove", Icons.Outlined.Delete) { vm.removeAsked = p.id }
+            }
+            if (tv) {
+                Row(
+                    Modifier.horizontalScroll(rememberScrollState()).padding(start = 6.dp, top = 6.dp, bottom = 4.dp, end = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) { buttons() }
+            } else {
+                ChipFlow(Modifier.padding(start = 6.dp, top = 6.dp, bottom = 4.dp, end = 6.dp)) { buttons() }
             }
         }
     }
