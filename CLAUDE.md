@@ -1031,7 +1031,7 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
 - **8.88 (the owner: on the TV pause a film/episode without reaching the Pause pill; phones as before 8.87):** OK on
   the time bar (where the remote lands when the controls come up) pauses / plays on (`barPlayPause`); within
   `BAR_JUMP_MS` (1.5 s) of ◀ ▶ on the bar OK still finishes that jump (Media3's). Live channels unchanged.
-- **8.89 (the owner OK'd "3" of the memory plan after a report from the emulator; published as a trial first):**
+- **8.89 (the owner OK'd "3" of the memory plan after a report from the emulator; a trial pre-release, then a normal release at his word):**
   `Channel` is no data class any more (same `Channel(...)` parameters through `companion invoke`, same `copy`,
   equals/hashCode/toString; JSON through `ChannelSerializer` + `ChannelJson`, the same fields and defaults, so sync,
   backups and older versions read it as before). Links and logos keep their start (up to the last '/') once in
