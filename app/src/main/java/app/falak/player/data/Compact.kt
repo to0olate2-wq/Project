@@ -179,3 +179,76 @@ class TitleKeys private constructor(
 
 /** HashMap's spreading of a hash's high bits (the probing uses the low ones). */
 private fun spread(h: Int): Int = h xor (h ushr 16)
+
+/**
+ * (8.89) The starts of links and logos, each kept once: "http://host:port/movie/user/pass/" is the same for every film
+ * of an Xtream playlist, only "12345.mkv" differs. [headOf] gives a text's start number ([NONE]: kept whole, e.g. no
+ * '/' or a start shorter than [MIN_HEAD]), [tailOf] the rest, [join] the whole text again. A text is always split the
+ * same way: its start, once known, keeps its number, and once the table is full ([MAX]) no start is added. Reading is
+ * without a lock (the playlist is read on 4 cores); a new start is added under one.
+ */
+object Links {
+    const val NONE = 0xFFFF
+    private const val MAX = 60_000
+    private const val MIN_HEAD = 12
+
+    private class Head(@JvmField val text: String, @JvmField val hash: Int, @JvmField val id: Int)
+
+    @Volatile private var slots = arrayOfNulls<Head>(256)
+    @Volatile private var texts = arrayOfNulls<String>(64)
+    private var count = 0
+    private val lock = Any()
+
+    fun headOf(s: String): Int {
+        val cut = s.lastIndexOf('/') + 1
+        if (cut < MIN_HEAD) return NONE
+        var h = 0
+        for (i in 0 until cut) h = 31 * h + s[i].code
+        find(slots, s, cut, h)?.let { return it.id }
+        synchronized(lock) {
+            find(slots, s, cut, h)?.let { return it.id }
+            if (count >= MAX) return NONE
+            val id = count
+            val head = Head(s.substring(0, cut), h, id)
+            var t = texts
+            if (id >= t.size) t = t.copyOf(t.size * 2)
+            t[id] = head.text
+            texts = t
+            count = id + 1
+            var table = slots
+            if (count * 2 > table.size) {
+                val bigger = arrayOfNulls<Head>(table.size * 2)
+                for (e in table) if (e != null) put(bigger, e)
+                table = bigger
+            }
+            put(table, head)
+            slots = table
+            return id
+        }
+    }
+
+    /** The part of [s] kept with the item when its start is [head] (from [headOf] of the same text). */
+    fun tailOf(s: String, head: Int): String = if (head == NONE) s else s.substring(s.lastIndexOf('/') + 1)
+
+    fun join(head: Int, tail: String): String = if (head == NONE) tail else texts[head] + tail
+
+    /** How many starts are kept (tests, memory notes). */
+    val size: Int get() = synchronized(lock) { count }
+
+    private fun find(table: Array<Head?>, s: String, cut: Int, h: Int): Head? {
+        val mask = table.size - 1
+        var i = spread(h) and mask
+        while (true) {
+            val e = table[i] ?: return null
+            if (e.hash == h && e.text.length == cut && s.regionMatches(0, e.text, 0, cut)) return e
+            i = (i + 1) and mask
+        }
+    }
+
+    private fun put(table: Array<Head?>, e: Head) {
+        val mask = table.size - 1
+        var i = spread(e.hash) and mask
+        while (table[i] != null) i = (i + 1) and mask
+        table[i] = e
+    }
+}

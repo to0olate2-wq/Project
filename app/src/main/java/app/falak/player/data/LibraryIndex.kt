@@ -111,7 +111,7 @@ class LibraryIndex(
             for (ch in plainLists[kind].orEmpty()) {
                 h = 31 * h + ch.id.hashCode()
                 h = 31 * h + ch.name.hashCode()
-                h = 31 * h + (if (ch.url.isEmpty()) 0 else 1) + (if (ch.isSeriesFolder) 2 else 0)
+                h = 31 * h + (if (ch.urlEmpty) 0 else 1) + (if (ch.isSeriesFolder) 2 else 0)
             }
         }
         return h

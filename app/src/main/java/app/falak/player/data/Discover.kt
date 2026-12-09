@@ -48,7 +48,7 @@ object Versions {
     /** What copies of one title share; null for what can't have copies (live channels, episodes, short names). */
     fun key(ch: Channel, thisYear: Int = TitleMatch.currentYear()): String? {
         val tag = when {
-            ch.kind == Kind.MOVIE && ch.url.isNotEmpty() -> "m"
+            ch.kind == Kind.MOVIE && !ch.urlEmpty -> "m"
             ch.kind == Kind.SERIES && ch.isSeriesFolder -> "s"
             else -> return null
         }

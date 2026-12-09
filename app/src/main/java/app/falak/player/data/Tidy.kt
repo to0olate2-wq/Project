@@ -26,7 +26,7 @@ object Tidy {
         if (!merge) return Result(tidied, tidied, emptyMap())
         val byKey = LinkedHashMap<String, MutableList<Int>>()
         list.forEachIndexed { i, ch ->
-            if (ch.kind != Kind.LIVE || ch.url.isBlank()) return@forEachIndexed
+            if (ch.kind != Kind.LIVE || ch.urlBlank) return@forEachIndexed
             val key = mergeKey(ch) ?: return@forEachIndexed
             byKey.getOrPut(key) { ArrayList(2) } += i
         }

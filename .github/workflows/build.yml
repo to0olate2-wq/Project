@@ -207,16 +207,23 @@ jobs:
 
       - name: Publish release
         # "[no release]" in main's commit message: only the counter page (stats/) changed, no new APK is published.
-        if: github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, '[no release]')
+        # "[trial]" in a branch's commit message (8.89): a pre-release for the owner to install by hand. The app's
+        # updates read only the latest release, which a pre-release never is, so nobody else gets it.
+        if: (github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, '[no release]')) || (github.ref != 'refs/heads/main' && contains(github.event.head_commit.message, '[trial]'))
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git log -1 --pretty=%B | grep -vE '^(Co-Authored-By|Claude-Session):' > notes.txt
+          git log -1 --pretty=%B | grep -vE '^(Co-Authored-By|Claude-Session):' | sed 's/ *\[trial\]//' > notes.txt
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            kind="--latest"; title="The Player $VNAME (build ${{ github.run_number }})"
+          else
+            kind="--prerelease --latest=false"; title="The Player $VNAME trial (build ${{ github.run_number }})"
+          fi
           gh release create "build-${{ github.run_number }}" out/*.apk \
             --target "${{ github.sha }}" \
-            --title "The Player $VNAME (build ${{ github.run_number }})" \
+            --title "$title" \
             --notes-file notes.txt \
-            --latest
+            $kind
 
   # Draws the main screens with sample data (Robolectric) and publishes them to the
   # "screenshots" branch, for reviewing layout without a device. Never blocks a release.
