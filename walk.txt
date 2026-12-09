@@ -1,0 +1,113 @@
+[02:58:56] form tv, screen 1920x1080
+Success
+Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: app.falak.player/.ui.MainActivity
+TotalTime: 2024
+WaitTime: 2026
+Complete
+[02:59:52] shot 01-start
+[03:00:02] frames drawn in 8 s at rest: 15
+[03:00:20] shot 02-home-scrolled
+  [home] Total frames rendered: 228
+  [home] Janky frames: 228 (100.00%)
+  [home] 50th percentile: 121ms
+  [home] 90th percentile: 300ms
+  [home] 95th percentile: 350ms
+  [home] 99th percentile: 350ms
+  [home] Number Slow UI thread: 133
+  [home] Number Frame deadline missed: 228
+  [home] 50th gpu percentile: 13ms
+  [home] 90th gpu percentile: 4950ms
+  [home] 95th gpu percentile: 4950ms
+  [home] 99th gpu percentile: 4950ms
+[03:00:37] shot 03-home
+[03:00:40] shot 04-menu
+[03:00:44] shot 05-live
+[03:00:58] shot 06-live-scrolled
+  [live] Total frames rendered: 311
+  [live] Janky frames: 311 (100.00%)
+  [live] 50th percentile: 77ms
+  [live] 90th percentile: 113ms
+  [live] 95th percentile: 125ms
+  [live] 99th percentile: 150ms
+  [live] Number Slow UI thread: 156
+  [live] Number Frame deadline missed: 310
+  [live] 50th gpu percentile: 14ms
+  [live] 90th gpu percentile: 4950ms
+  [live] 95th gpu percentile: 4950ms
+  [live] 99th gpu percentile: 4950ms
+[03:01:20] shot 07-films
+[03:01:41] shot 08-films-scrolled
+  [films] Total frames rendered: 359
+  [films] Janky frames: 359 (100.00%)
+  [films] 50th percentile: 117ms
+  [films] 90th percentile: 300ms
+  [films] 95th percentile: 300ms
+  [films] 99th percentile: 350ms
+  [films] Number Slow UI thread: 190
+  [films] Number Frame deadline missed: 359
+  [films] 50th gpu percentile: 13ms
+  [films] 90th gpu percentile: 4950ms
+  [films] 95th gpu percentile: 4950ms
+  [films] 99th gpu percentile: 4950ms
+[03:02:08] shot 09-series
+[03:02:31] shot 10-series-scrolled
+  [series] Total frames rendered: 354
+  [series] Janky frames: 354 (100.00%)
+  [series] 50th percentile: 150ms
+  [series] 90th percentile: 300ms
+  [series] 95th percentile: 350ms
+  [series] 99th percentile: 350ms
+  [series] Number Slow UI thread: 201
+  [series] Number Frame deadline missed: 354
+  [series] 50th gpu percentile: 12ms
+  [series] 90th gpu percentile: 4950ms
+  [series] 95th gpu percentile: 4950ms
+  [series] 99th gpu percentile: 4950ms
+[03:03:07] shot 11-film-page
+[03:03:12] shot 12-film-page-down
+[03:03:16] shot 13-film-page-up
+[03:03:29] shot 14-film-playing
+[03:03:34] shot 15-film-controls
+[03:03:41] shot 16-after-film
+[03:03:55] shot 17-live-list-or-player
+[03:04:03] shot 18-live-playing
+[03:04:16] shot 19-live-zapped
+[03:04:18] shot 20-live-controls
+[03:04:23] shot 21-after-live
+[03:04:27] shot 22-search-open
+[03:04:33] shot 23-search-typed
+[03:04:35] shot 24-search-down
+[03:04:58] shot 25-menu-tools
+[03:05:02] shot 26-tool-opened
+  [settings] Total frames rendered: 127
+  [settings] Janky frames: 127 (100.00%)
+  [settings] 50th percentile: 65ms
+  [settings] 90th percentile: 101ms
+  [settings] 95th percentile: 113ms
+  [settings] 99th percentile: 129ms
+  [settings] Number Slow UI thread: 55
+  [settings] Number Frame deadline missed: 127
+  [settings] 50th gpu percentile: 9ms
+  [settings] 90th gpu percentile: 20ms
+  [settings] 95th gpu percentile: 25ms
+  [settings] 99th gpu percentile: 4950ms
+[03:05:18] shot 27-settings-page
+[03:05:21] shot 28-after-settings
+[03:05:39] shot 29-home-again
+[03:05:49] frames drawn in 8 s at rest: 0
+  [home-again] Total frames rendered: 312
+  [home-again] Janky frames: 312 (100.00%)
+  [home-again] 50th percentile: 113ms
+  [home-again] 90th percentile: 300ms
+  [home-again] 95th percentile: 300ms
+  [home-again] 99th percentile: 350ms
+  [home-again] Number Slow UI thread: 165
+  [home-again] Number Frame deadline missed: 312
+  [home-again] 50th gpu percentile: 12ms
+  [home-again] 90th gpu percentile: 4950ms
+  [home-again] 95th gpu percentile: 4950ms
+  [home-again] 99th gpu percentile: 4950ms
+[03:08:08] shot 30-smooth-check

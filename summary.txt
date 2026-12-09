@@ -1,0 +1,72 @@
+form: tv, screen 1920x1080, walk took 534 s
+app running at the end: yes
+crashes (FATAL EXCEPTION, ours): 0
+not responding (ANR in app.falak.player): 0
+the system paused the app in the background: 0
+smoothness check (the app's own):
+  Smoothness check: Not smooth
+  Screen 60 Hz, look cinema, 2212 items in the playlist
+  Home: Not smooth · 58% slow frames · worst 283 ms · usual 50 ms · 1 jump · opening worst 33 ms
+  Live TV: Not smooth · 44% slow frames · worst 117 ms · usual 17 ms · opening worst 67 ms
+  Films: Not smooth · 86% slow frames · worst 267 ms · usual 67 ms · 1 jump · opening worst 133 ms
+  Series: Not smooth · 91% slow frames · worst 250 ms · usual 67 ms · 1 jump · opening worst 183 ms
+  TV guide: Not smooth · 77% slow frames · worst 117 ms · usual 50 ms · opening worst 167 ms
+  Settings: Not smooth · 64% slow frames · worst 100 ms · usual 33 ms · opening worst 83 ms
+  Version 8.89
+  Compiled ahead of time: can't tell on this Android version
+  Accessibility: off
+  Home: heap 41 of 576 MB, 237 frames, 14 late by one screen frame, 124 by more
+  busy 5180 ms in all, 4760 ms of it waiting for the drawing:
+  4760 ms in HardwareRenderer.nSyncAndDrawFrame (line -2)  <-  (not the app's code)
+  100 ms in BinderProxy.transactNative (line -2)  <-  BringIntoViewOnScreenResponderNode.bringIntoView (line 30)  <-  (not the app's code)
+  60 ms in MessageQueue.nativePollOnce (line -2)  <-  (not the app's code)
+  60 ms in JobKt.getOrCreateCancellableContinuation (line 1)  <-  (not the app's code)
+  20 ms in RoundingUtils.scaleFromProperties (line 218)  <-  ComposerImpl.recomposeToGroupEnd (line 549)  <-  CardsKt.hourMinute (line 15)
+  Live TV: heap 24 of 576 MB, 531 frames, 51 late by one screen frame, 183 by more
+  busy 4300 ms in all, 3820 ms of it waiting for the drawing:
+  3820 ms in HardwareRenderer.nSyncAndDrawFrame (line -2)  <-  (not the app's code)
+  60 ms in MessageQueue.nativePollOnce (line -2)  <-  (not the app's code)
+  40 ms in BinderProxy.transactNative (line -2)  <-  BringIntoViewOnScreenResponderNode.bringIntoView (line 30)  <-  (not the app's code)
+  20 ms in FocusTargetNode.getFocusState (line 58)  <-  (not the app's code)
+  20 ms in CompositionImpl.drainPendingModificationsLocked (line 1)  <-  (not the app's code)
+  Films: heap 22 of 576 MB, 174 frames, 11 late by one screen frame, 139 by more
+  busy 8140 ms in all, 7720 ms of it waiting for the drawing:
+  7720 ms in HardwareRenderer.nSyncAndDrawFrame (line -2)  <-  (not the app's code)
+  160 ms in BinderProxy.transactNative (line -2)  <-  BringIntoViewOnScreenResponderNode.bringIntoView (line 30)  <-  (not the app's code)
+  20 ms in ParcelableSnapshotMutableIntState.setIntValue (line 1)  <-  (not the app's code)
+  20 ms in ParcelableSnapshotMutableIntState.getFirstStateRecord (line 1)  <-  (not the app's code)
+  20 ms in LineBreaker.nComputeLineBreaks (line -2)  <-  StaticLayoutFactory.create (line 132)  <-  (not the app's code)
+  Series: heap 22 of 576 MB, 164 frames, 8 late by one screen frame, 141 by more
+  busy 9560 ms in all, 9160 ms of it waiting for the drawing:
+  9140 ms in HardwareRenderer.nSyncAndDrawFrame (line -2)  <-  (not the app's code)
+  40 ms in MessageQueue.nativePollOnce (line -2)  <-  (not the app's code)
+  40 ms in BinderProxy.transactNative (line -2)  <-  BringIntoViewOnScreenResponderNode.bringIntoView (line 30)  <-  (not the app's code)
+  20 ms in AtomicReferenceArray.checkedByteOffset (line 76)  <-  ChannelSegment.setElementLazy (line 5)  <-  (not the app's code)
+  20 ms in Layout.getParagraphSpans (line 2329)  <-  StaticLayoutFactory.create (line 132)  <-  (not the app's code)
+  TV guide: heap 34 of 576 MB, 262 frames, 49 late by one screen frame, 153 by more
+  busy 4640 ms in all, 4200 ms of it waiting for the drawing:
+  4200 ms in HardwareRenderer.nSyncAndDrawFrame (line -2)  <-  (not the app's code)
+  60 ms in Paint.setStartHyphenEdit (line 1973)  <-  AndroidParagraph.paint (line 49)  <-  (not the app's code)
+  20 ms in RectManager.onLayoutPositionChanged (line 101)  <-  (not the app's code)
+  20 ms in MutableScatterSet.findFirstAvailableSlot (line 1)  <-  (not the app's code)
+  20 ms in MessageQueue.nativePollOnce (line -2)  <-  (not the app's code)
+  Settings: heap 47 of 576 MB, 171 frames, 48 late by one screen frame, 61 by more
+  busy 1920 ms in all, 1740 ms of it waiting for the drawing:
+  1740 ms in HardwareRenderer.nSyncAndDrawFrame (line -2)  <-  (not the app's code)
+  20 ms in BaseRecordingCanvas.nDrawRoundRect (line -2)  <-  AndroidCanvas.drawRoundRect (line 14)  <-  (not the app's code)
+  20 ms in Arrangement.spacedBy-0680j_4 (line 1)  <-  BrandKt.ChipFlow (line 62)
+  20 ms in FocusOwnerImpl.setActiveFocusTargetNode (line 12)  <-  (not the app's code)
+  20 ms in MutableIntSet.add (line 1)  <-  (not the app's code)
+memory:
+  Native Heap    88353    88308        0        0    90208   127500    77532    41166
+           Java Heap:    35056                          52272
+         Native Heap:    88308                          90208
+            Graphics:        0                              0
+           TOTAL PSS:   175508            TOTAL RSS:   314124      TOTAL SWAP (KB):        0
+frames per scrolled page:
+  films      359 frames | 359 (100.00%) janky | 300ms at 90%
+  home-again 312 frames | 312 (100.00%) janky | 300ms at 90%
+  home       228 frames | 228 (100.00%) janky | 300ms at 90%
+  live       311 frames | 311 (100.00%) janky | 113ms at 90%
+  series     354 frames | 354 (100.00%) janky | 300ms at 90%
+  settings   127 frames | 127 (100.00%) janky | 101ms at 90%
