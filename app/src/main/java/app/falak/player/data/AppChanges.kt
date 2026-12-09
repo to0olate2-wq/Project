@@ -268,6 +268,13 @@ object AppChanges {
             "On a TV, Cinema, Classic and Aura now put the menu, the buttons and the first row in the same places, so " +
                 "switching looks changes only how they look. Classic's menu sits in a box in the middle.",
         ),
+        Change(
+            "8.92",
+            "Switch playlists quickly",
+            "With two playlists or more, the Playlists icon in the TV menu (on a phone: tap your picture) switches " +
+                "between them. Each profile opens the one it watched last, or choose \"Ask every time\" in Settings → " +
+                "Look & start → When the app opens.",
+        ),
     )
 
     /** Versions before 8.27 didn't note which one was opened last: taken as this one. */

@@ -384,18 +384,53 @@ internal fun ProfileTile(label: String, tint: Color, kids: Boolean, size: androi
  * the menu's last button switches profiles there.
  */
 @Composable
-fun ProfileCorner(vm: LibraryViewModel, state: AppState, size: androidx.compose.ui.unit.Dp) {
+fun ProfileCorner(vm: LibraryViewModel, state: AppState, size: androidx.compose.ui.unit.Dp, named: Boolean = false) {
     val p = state.profiles.firstOrNull { it.id == state.activeProfile }
     val name = p?.name ?: state.settings.mainProfileName.ifBlank { "Me" }
-    AvatarImage(
-        avatarOf(state, p?.id ?: ""),
-        name,
-        Modifier
-            .size(size)
-            .focusProperties { canFocus = false }
-            .clip(CircleShape)
-            .clickable { if (vm.profilesWanted(state)) vm.choosingProfile = true else vm.screen = Screen.SETTINGS },
-    )
+    // (8.92) Two playlists or more: the picture opens the quick switcher (playlists, then who's watching).
+    val switcher = !vm.kidsActive && state.playlists.size >= 2
+    val onClick = {
+        when {
+            switcher -> vm.switcherOpen = true
+            vm.profilesWanted(state) -> vm.choosingProfile = true
+            else -> vm.screen = Screen.SETTINGS
+        }
+    }
+    val picture = @Composable {
+        AvatarImage(
+            avatarOf(state, p?.id ?: ""),
+            name,
+            Modifier
+                .size(size)
+                .focusProperties { canFocus = false }
+                .clip(CircleShape)
+                .clickable(onClick = onClick),
+        )
+    }
+    val playlistName = vm.playlist?.name
+    if (!named || !switcher || playlistName == null || isTv()) {
+        picture()
+        return
+    }
+    // Phones (8.92): the open playlist's name beside the picture, so you know which one you're in.
+    Row(
+        Modifier.clip(RoundedCornerShape(50)).clickable(onClick = onClick).padding(end = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        picture()
+        Spacer(Modifier.width(8.dp))
+        Text(
+            playlistName,
+            fontFamily = Sans,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 14.sp,
+            color = Paper,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            modifier = Modifier.widthIn(max = 130.dp),
+        )
+        Text(" ▾", fontFamily = Sans, fontSize = 12.sp, color = Muted)
+    }
 }
 
 /** In the top bar when there are profiles: who's watching (tap to switch). */

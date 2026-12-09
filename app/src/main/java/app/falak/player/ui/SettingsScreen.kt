@@ -590,8 +590,45 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         }
         item { SectionTitle("When the app opens") }
         item {
-            SwitchRow("Open last playlist on start", null, s.openLast, focusAt("openLast")) {
-                vm.updateSettings { it.copy(openLast = !it.openLast) }
+            // (8.92) Which playlist opens first: the one watched last (each profile its own), ask, or always one.
+            val mode = app.falak.player.data.StartPlaylist.mode(s)
+            val playlists = state.playlists
+            Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
+                Text("Playlist", style = MaterialTheme.typography.bodyLarge, color = Paper)
+                Text(
+                    when (mode) {
+                        app.falak.player.data.StartPlaylist.ASK -> "\"Which playlist?\" each time the app opens"
+                        app.falak.player.data.StartPlaylist.THIS -> "Always the playlist picked here"
+                        else -> "The one watched last (each profile its own)"
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(8.dp))
+                ChipFlow {
+                    TagChip("Last watched", mode == app.falak.player.data.StartPlaylist.LAST, modifier = focusAt("openLast")) {
+                        vm.updateSettings { it.copy(openWith = app.falak.player.data.StartPlaylist.LAST) }
+                    }
+                    TagChip("Ask every time", mode == app.falak.player.data.StartPlaylist.ASK) {
+                        vm.updateSettings { it.copy(openWith = app.falak.player.data.StartPlaylist.ASK) }
+                    }
+                    if (playlists.size >= 2) {
+                        TagChip("Always the same", mode == app.falak.player.data.StartPlaylist.THIS) {
+                            val keep = s.openWithId.takeIf { id -> playlists.any { it.id == id } }
+                                ?: vm.playlist?.id ?: playlists.first().id
+                            vm.updateSettings { it.copy(openWith = app.falak.player.data.StartPlaylist.THIS, openWithId = keep) }
+                        }
+                    }
+                }
+                if (mode == app.falak.player.data.StartPlaylist.THIS && playlists.size >= 2) {
+                    Spacer(Modifier.height(8.dp))
+                    ChipFlow {
+                        val picked = playlists.firstOrNull { it.id == s.openWithId }?.id ?: state.lastPlaylistId
+                        playlists.forEach { p ->
+                            TagChip(p.name, p.id == picked) { vm.updateSettings { it.copy(openWithId = p.id) } }
+                        }
+                    }
+                }
             }
         }
         item {

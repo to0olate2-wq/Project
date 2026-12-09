@@ -215,6 +215,7 @@ fun TopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modifier
                         // (Classic, 8.75: the guide marked like a section when it sits among them.)
                         TvMenu.GUIDE -> MenuTool(tvMenuIcon(key), "TV guide", selected = screen == Screen.GUIDE, mark = classic) { vm.screen = Screen.GUIDE }
                         TvMenu.SPORTS -> MenuTool(tvMenuIcon(key), "Sports") { vm.openSports() }
+                        TvMenu.PLAYLISTS -> MenuTool(tvMenuIcon(key), "Playlists") { vm.switcherOpen = true }
                         TvMenu.RECORDINGS -> MenuTool(tvMenuIcon(key), "Recordings", selected = screen == Screen.RECORDINGS, dot = recordingNow) {
                             vm.screen = Screen.RECORDINGS
                         }

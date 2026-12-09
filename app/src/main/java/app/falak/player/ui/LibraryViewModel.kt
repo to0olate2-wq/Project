@@ -1813,6 +1813,35 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     /** "Who's watching?" is on screen: each time the app opens while kids mode is on. */
     var choosingProfile by mutableStateOf(false)
 
+    /** (8.92) The "Which playlist?" page (Settings → When the app opens → Ask every time). */
+    var choosingPlaylist by mutableStateOf(false)
+
+    /** (8.92) The quick playlist switcher (the TV menu's Playlists, the phone's profile picture). */
+    var switcherOpen by mutableStateOf(false)
+
+    /** (8.92) "Add a playlist" asked from the switcher or the start page: the Playlists page opens its window. */
+    var addPlaylistAsked by mutableStateOf(false)
+
+    /** Opens [p] from the switcher or the start page. */
+    fun switchTo(p: Playlist) {
+        switcherOpen = false
+        val atStart = choosingPlaylist
+        choosingPlaylist = false
+        if (playlist?.id == p.id) {
+            screen = Screen.LIBRARY
+            return
+        }
+        open(p, atStart = atStart)
+    }
+
+    fun askAddPlaylist() {
+        switcherOpen = false
+        choosingPlaylist = false
+        addPlaylistAsked = true
+        playlistsBack = null
+        screen = Screen.PLAYLISTS
+    }
+
     /** Back on the first page: "Leave The Player?" */
     var confirmExit by mutableStateOf(false)
 
@@ -1833,6 +1862,12 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         kidsUnlocked = false
         group = null
         query = ""
+        // (8.92) Each profile opens the playlist it watched last.
+        if (!choosingPlaylist && playlist != null &&
+            app.falak.player.data.StartPlaylist.mode(state.value.settings) == app.falak.player.data.StartPlaylist.LAST
+        ) {
+            app.falak.player.data.StartPlaylist.lastFor(state.value, id)?.takeIf { it.id != playlist?.id }?.let { open(it) }
+        }
         if (kids && screen in KIDS_LOCKED) screen = if (playlist != null) Screen.LIBRARY else Screen.PLAYLISTS
         if (shortcutWaiting != null) {
             lastChannelPending = false
@@ -2411,8 +2446,12 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         repo.kidsActive = false
         if (!choosingProfile) repo.setActiveProfile("")
         // After a crash, don't reopen the same playlist automatically (avoids a crash loop).
-        if (!crashedLastTime && s.settings.openLast) {
-            s.playlists.firstOrNull { it.id == s.lastPlaylistId }?.let { open(it, atStart = true) }
+        if (!crashedLastTime) {
+            when (val start = app.falak.player.data.StartPlaylist.choose(s, if (choosingProfile) s.activeProfile else "")) {
+                is app.falak.player.data.StartPlaylist.Open -> open(start.playlist, atStart = true)
+                app.falak.player.data.StartPlaylist.Ask -> choosingPlaylist = true
+                else -> Unit
+            }
         }
     }
 }

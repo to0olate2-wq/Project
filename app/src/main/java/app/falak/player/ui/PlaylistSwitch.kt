@@ -1,0 +1,370 @@
+package app.falak.player.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Face
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import app.falak.player.data.Account
+import app.falak.player.data.AccountStore
+import app.falak.player.data.Accounts
+import app.falak.player.data.AppState
+import app.falak.player.data.Playlist
+import app.falak.player.data.SourceType
+import app.falak.player.data.StartPlaylist
+import kotlinx.coroutines.delay
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+/**
+ * (8.92) Several playlists, the owner's picks from the sketches: the "Which playlist?" page as the app opens
+ * (Settings → Look & start → When the app opens → Ask every time) and a quick switcher (the TV menu's Playlists
+ * icon; on a phone, a tap on the profile's picture) without going through the Playlists page.
+ */
+
+/** The kind of playlist in a word or two. */
+internal fun playlistKind(p: Playlist): String = when {
+    p.sources.isNotEmpty() -> "Combined"
+    p.isPortal -> "MAC portal"
+    p.type == SourceType.XTREAM -> "Xtream"
+    p.type == SourceType.M3U_FILE -> "M3U file"
+    else -> "M3U link"
+}
+
+/** The subscription's end as the provider last said it: [level] 0 = fine, 1 = ends within a week, 2 = ended. */
+internal data class EndNote(val text: String, val level: Int)
+
+internal fun endNote(a: Account?, now: Long): EndNote? {
+    if (a == null || a.checkedAt == 0L) return null
+    if (!a.isActive) return EndNote(a.status, 2)
+    val at = a.expires ?: return null
+    val days = Accounts.daysUntil(at, now)
+    return when {
+        days < 0 -> EndNote("Ended", 2)
+        days == 0 -> EndNote("Ends today", 1)
+        days <= 7 -> EndNote(if (days == 1) "Ends tomorrow" else "Ends in $days days", 1)
+        else -> EndNote("Until " + SimpleDateFormat("d MMM yyyy", Locale.ENGLISH).format(Date(at)), 0)
+    }
+}
+
+/** What the provider said when this playlist was last open (kept on the device; nothing is asked here). */
+@Composable
+private fun rememberEndNote(p: Playlist): EndNote? {
+    val ctx = LocalContext.current
+    return remember(p.id, p.url, p.username, p.mac) {
+        AccountStore.get(ctx, p.id)?.takeIf { it.who == Accounts.owner(p) }?.let { endNote(it, System.currentTimeMillis()) }
+    }
+}
+
+@Composable
+private fun endColor(n: EndNote): Color = when (n.level) {
+    2 -> Color(0xFFE5484D)
+    1 -> Amber
+    else -> Muted
+}
+
+/** The playlist's initials on a colour of its own (the same colour every time). */
+@Composable
+private fun PlaylistBadge(p: Playlist, size: Dp) {
+    val tint = ProfileTints[Math.floorMod(p.id.hashCode(), ProfileTints.size)]
+    Box(Modifier.size(size).clip(RoundedCornerShape(size * 0.28f)).background(tint), contentAlignment = Alignment.Center) {
+        Text(
+            initialsOf(p.name).ifEmpty { "•" },
+            fontFamily = Sans,
+            fontWeight = FontWeight.Bold,
+            fontSize = (size.value * 0.36f).sp,
+            color = Color.White,
+            maxLines = 1,
+        )
+    }
+}
+
+/** The remote lands on [first] once the page or panel is up (it may take a frame or two). */
+@Composable
+private fun TakeFocus(first: FocusRequester) {
+    LaunchedEffect(Unit) {
+        repeat(8) {
+            delay(50)
+            if (runCatching { first.requestFocus() }.isSuccess) return@LaunchedEffect
+        }
+    }
+}
+
+/** A playlist as one line: badge, name, kind · end date, a tag ("LAST WATCHED") and ✓ for the open one. */
+@Composable
+private fun PlaylistLine(p: Playlist, tag: String?, current: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(14.dp)
+    val end = rememberEndNote(p)
+    Row(
+        modifier
+            .fillMaxWidth()
+            .focusRing(shape)
+            .clip(shape)
+            .background(if (current) Paper.copy(alpha = 0.08f) else Ink2)
+            .border(1.dp, Hairline, shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        PlaylistBadge(p, 42.dp)
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            if (tag != null) Kicker(tag)
+            Text(p.name, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(playlistKind(p), fontFamily = Sans, fontSize = 13.sp, color = Muted, maxLines = 1)
+                if (end != null) {
+                    Text("  ·  ", fontFamily = Sans, fontSize = 13.sp, color = Faint)
+                    Text(end.text, fontFamily = Sans, fontSize = 13.sp, color = endColor(end), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+        if (current) {
+            Spacer(Modifier.width(10.dp))
+            Icon(Icons.Filled.Check, contentDescription = "Open now", tint = Signal, modifier = Modifier.size(22.dp))
+        }
+    }
+}
+
+/** "Add a playlist", "Manage playlists"…: a plain line with an icon. */
+@Composable
+private fun ActionLine(label: String, icon: ImageVector, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(14.dp)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .focusRing(shape)
+            .clip(shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(42.dp), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = Paper, modifier = Modifier.size(22.dp))
+        }
+        Spacer(Modifier.width(14.dp))
+        Text(label, fontFamily = Sans, fontWeight = FontWeight.Medium, fontSize = 15.sp, color = Paper)
+    }
+}
+
+/** A TV card on the "Which playlist?" page. */
+@Composable
+private fun PlaylistCard(p: Playlist, last: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(18.dp)
+    val end = rememberEndNote(p)
+    Column(
+        modifier
+            .width(230.dp)
+            .height(214.dp)
+            .focusRing(shape)
+            .clip(shape)
+            .background(Ink2)
+            .border(1.dp, Hairline, shape)
+            .clickable(onClick = onClick)
+            .padding(20.dp),
+    ) {
+        PlaylistBadge(p, 56.dp)
+        Spacer(Modifier.height(16.dp))
+        if (last) Kicker("Last watched") else Spacer(Modifier.height(14.dp))
+        Text(p.name, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 19.sp, color = Paper, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.weight(1f))
+        Text(playlistKind(p), fontFamily = Sans, fontSize = 13.sp, color = Muted, maxLines = 1)
+        if (end != null) Text(end.text, fontFamily = Sans, fontSize = 13.sp, color = endColor(end), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** The "Which playlist?" page (8.92): over everything as the app opens, like "Who's watching?". */
+@Composable
+fun PlaylistPicker(vm: LibraryViewModel, state: AppState, onBack: () -> Unit) {
+    val tv = isTv()
+    BackHandler { onBack() }
+    val last = remember(state.playlists, state.activeProfile) { StartPlaylist.lastFor(state, state.activeProfile) }
+    val first = remember { FocusRequester() }
+    TakeFocus(first)
+    val firstId = last?.id ?: state.playlists.firstOrNull()?.id
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Ink)
+            .pointerInput(Unit) { detectTapGestures { } },
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(vertical = 24.dp)) {
+            BrandMark(if (tv) 44.dp else 38.dp)
+            Spacer(Modifier.height(18.dp))
+            Text("Which playlist?", fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = if (tv) 34.sp else 28.sp, color = Paper)
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "Change this in Settings → Look & start → When the app opens",
+                fontFamily = Sans,
+                fontSize = 13.sp,
+                color = Faint,
+                modifier = Modifier.padding(horizontal = 24.dp),
+            )
+            Spacer(Modifier.height(if (tv) 34.dp else 22.dp))
+            if (tv) {
+                Row(
+                    Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 48.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(22.dp),
+                ) {
+                    state.playlists.forEach { p ->
+                        PlaylistCard(p, last = p.id == last?.id, modifier = if (p.id == firstId) Modifier.focusRequester(first) else Modifier) {
+                            vm.switchTo(p)
+                        }
+                    }
+                    val shape = RoundedCornerShape(18.dp)
+                    Column(
+                        Modifier
+                            .width(170.dp)
+                            .height(214.dp)
+                            .focusRing(shape)
+                            .clip(shape)
+                            .border(1.dp, Hairline, shape)
+                            .clickable { vm.askAddPlaylist() }
+                            .padding(20.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        Icon(Icons.Filled.Add, contentDescription = null, tint = Paper, modifier = Modifier.size(34.dp))
+                        Spacer(Modifier.height(10.dp))
+                        Text("Add a playlist", fontFamily = Sans, fontWeight = FontWeight.Medium, fontSize = 15.sp, color = Paper)
+                    }
+                }
+            } else {
+                Column(
+                    Modifier
+                        .widthIn(max = 520.dp)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 22.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    state.playlists.forEach { p ->
+                        PlaylistLine(
+                            p,
+                            tag = if (p.id == last?.id) "Last watched" else null,
+                            current = false,
+                            modifier = if (p.id == firstId) Modifier.focusRequester(first) else Modifier,
+                        ) { vm.switchTo(p) }
+                    }
+                    ActionLine("Add a playlist", Icons.Filled.Add) { vm.askAddPlaylist() }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * The quick switcher (8.92): a panel on the right on a TV, a sheet from the bottom on a phone. The playlists (✓ the
+ * open one, its kind and end date), then Add a playlist, Manage playlists and, on a phone, Who's watching.
+ */
+@Composable
+fun PlaylistSwitcher(vm: LibraryViewModel, state: AppState, onDismiss: () -> Unit) {
+    val tv = isTv()
+    val first = remember { FocusRequester() }
+    TakeFocus(first)
+    val currentId = vm.playlist?.id
+    val firstId = currentId ?: state.playlists.firstOrNull()?.id
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.5f))
+                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismiss),
+            contentAlignment = if (tv) Alignment.CenterEnd else Alignment.BottomCenter,
+        ) {
+            val panel = if (tv) {
+                Modifier.width(440.dp).fillMaxHeight().background(Ink).border(1.dp, Hairline).padding(horizontal = 24.dp, vertical = 28.dp)
+            } else {
+                Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 560.dp)
+                    .clip(RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp))
+                    .background(Ink)
+                    .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 20.dp)
+            }
+            Column(panel.pointerInput(Unit) { detectTapGestures { } }) {
+                if (!tv) {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        Box(Modifier.width(40.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Faint))
+                    }
+                    Spacer(Modifier.height(12.dp))
+                }
+                Text("Playlists", fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = if (tv) 26.sp else 22.sp, color = Paper, modifier = Modifier.padding(horizontal = 4.dp))
+                Spacer(Modifier.height(14.dp))
+                Column(
+                    Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    state.playlists.forEach { p ->
+                        PlaylistLine(
+                            p,
+                            tag = null,
+                            current = p.id == currentId,
+                            modifier = if (p.id == firstId) Modifier.focusRequester(first) else Modifier,
+                        ) { vm.switchTo(p) }
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                Rule()
+                Spacer(Modifier.height(6.dp))
+                ActionLine("Add a playlist", Icons.Filled.Add) { vm.askAddPlaylist() }
+                ActionLine("Manage playlists", Icons.Outlined.Edit) {
+                    vm.switcherOpen = false
+                    vm.playlistsBack = null
+                    vm.screen = Screen.PLAYLISTS
+                }
+                if (!tv && vm.profilesWanted(state)) {
+                    ActionLine("Who's watching?", Icons.Outlined.Face) {
+                        vm.switcherOpen = false
+                        vm.choosingProfile = true
+                    }
+                }
+            }
+        }
+    }
+}

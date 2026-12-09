@@ -1053,6 +1053,18 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   only, as Cinema), word tabs 12 dp padding. Classic: the menu is a rounded box (12 dp, `Ink2` + hairline) in the
   middle, no bar across; Classic Home's column starts where the panels do (no top padding, 4 dp in). Keep a new look
   on these lines.
+- **8.92, several playlists (the owner saw 4 sketches and said "go"; phase 1 of 2):** `data/StartPlaylist.kt`
+  (`StartPlaylistTest`): Settings → Look & start → When the app opens → Playlist: "Last watched" (each profile its
+  own: `AppState.lastPlaylistFor`, written by `repo.setLast`, this device's), "Ask every time" (the "Which playlist?"
+  page, `vm.choosingPlaylist`, after "Who's watching?"), "Always the same" (`openWithId`). `Settings.openWith` /
+  `openWithId` are `DEVICE_SETTINGS`; "" = the old `openLast` (off = Ask). Picking a profile opens its own playlist
+  (Last watched only). **Quick switcher** `ui/PlaylistSwitch.kt` (`vm.switcherOpen`, drawn in MainActivity): a panel on
+  the right on a TV (`TvMenu.PLAYLISTS`, in every look's default after the sections; only with ≥ 2 playlists, not in
+  Kids; a menu arranged before 8.92 doesn't have it until added in "Arrange the menu"), a sheet from the bottom on a
+  phone (`ProfileCorner`: tap the picture; the open playlist's name beside it when the bar has no title). Rows: kind
+  and the provider's end date as last read (`AccountStore`, nothing asked), ✓ the open one; Add a playlist
+  (`vm.askAddPlaylist` → the Playlists page opens its Add window), Manage playlists, phones: Who's watching.
+  Tests: `PlaylistSwitchScreens.kt`. Phase 2 (a manage page with counts and moving) waits for the owner.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

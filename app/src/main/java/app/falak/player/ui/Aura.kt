@@ -204,6 +204,7 @@ fun AuraTopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modi
                         }
                     } else when (key) {
                         TvMenu.SPORTS -> AuraTab(tvMenuIcon(key), "Sports", word = false) { vm.openSports() }
+                        TvMenu.PLAYLISTS -> AuraTab(tvMenuIcon(key), "Playlists", word = false) { vm.switcherOpen = true }
                         TvMenu.SEARCH -> AuraTab(tvMenuIcon(key), "Search", word = false, selected = searching) {
                             if (screen == Screen.LIBRARY) cinemaSearchOpen = true else vm.openSearch()
                         }

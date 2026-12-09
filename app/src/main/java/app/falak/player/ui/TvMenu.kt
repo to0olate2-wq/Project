@@ -70,9 +70,11 @@ internal object TvMenu {
     const val DOWNLOADS = "downloads"
     const val NEWS = "news"
     const val UPDATE = "update"
+    /** (8.92) The quick playlist switcher (shown with two playlists or more). */
+    const val PLAYLISTS = "playlists"
     const val SETTINGS = "settings"
 
-    val ALL = listOf(HOME, LIVE, MOVIES, SERIES, FAVORITES, RECENT, SPORTS, SEARCH, GUIDE, RECORDINGS, DOWNLOADS, NEWS, UPDATE, SETTINGS)
+    val ALL = listOf(HOME, LIVE, MOVIES, SERIES, FAVORITES, RECENT, PLAYLISTS, SPORTS, SEARCH, GUIDE, RECORDINGS, DOWNLOADS, NEWS, UPDATE, SETTINGS)
 
     private val SECTIONS = mapOf(
         HOME to Section.HOME, LIVE to Section.LIVE, MOVIES to Section.MOVIES,
@@ -83,9 +85,9 @@ internal object TvMenu {
 
     /** Each look's menu as it was before 8.77. */
     fun defaultFor(look: String): List<String> = when (look) {
-        "classic" -> listOf(HOME, LIVE, GUIDE, MOVIES, SERIES, FAVORITES, RECENT, SEARCH, RECORDINGS, DOWNLOADS, NEWS, UPDATE, SETTINGS)
-        "aura" -> listOf(HOME, LIVE, SERIES, MOVIES, FAVORITES, RECENT, SPORTS, SEARCH, GUIDE, RECORDINGS, DOWNLOADS, NEWS, UPDATE, SETTINGS)
-        else -> listOf(HOME, LIVE, MOVIES, SERIES, FAVORITES, RECENT, SEARCH, GUIDE, RECORDINGS, DOWNLOADS, NEWS, UPDATE, SETTINGS)
+        "classic" -> listOf(HOME, LIVE, GUIDE, MOVIES, SERIES, FAVORITES, RECENT, PLAYLISTS, SEARCH, RECORDINGS, DOWNLOADS, NEWS, UPDATE, SETTINGS)
+        "aura" -> listOf(HOME, LIVE, SERIES, MOVIES, FAVORITES, RECENT, PLAYLISTS, SPORTS, SEARCH, GUIDE, RECORDINGS, DOWNLOADS, NEWS, UPDATE, SETTINGS)
+        else -> listOf(HOME, LIVE, MOVIES, SERIES, FAVORITES, RECENT, PLAYLISTS, SEARCH, GUIDE, RECORDINGS, DOWNLOADS, NEWS, UPDATE, SETTINGS)
     }
 
     /** What shows, in order: known items once each, Settings always (at the end when it was left out). */
@@ -133,6 +135,7 @@ internal object TvMenu {
 
     fun label(key: String): String = when (key) {
         SPORTS -> "Sports"
+        PLAYLISTS -> "Playlists"
         SEARCH -> "Search"
         GUIDE -> "TV guide"
         RECORDINGS -> "Recordings"
@@ -150,6 +153,7 @@ internal fun tvMenuIcon(key: String): Painter {
     if (section != null) return navIcon(section)
     return when (key) {
         TvMenu.SPORTS -> painterResource(R.drawable.ic_nav_sports)
+        TvMenu.PLAYLISTS -> painterResource(R.drawable.ic_nav_playlists)
         TvMenu.SEARCH -> painterResource(R.drawable.ic_nav_search)
         TvMenu.GUIDE -> painterResource(R.drawable.ic_nav_guide)
         TvMenu.RECORDINGS -> painterResource(R.drawable.ic_pl_record)
@@ -177,9 +181,10 @@ internal fun rememberTvMenu(vm: LibraryViewModel, state: AppState): List<String>
     val kids = vm.kidsActive
     val hasDownloads = !kids && rememberDownloads().isNotEmpty()
     val playlist = vm.playlist
+    val several = state.playlists.size >= 2
     val look = menuLookOf(state.settings)
     val saved = TvMenu.saved(state.settings, look)
-    return remember(sections, hasLive, kids, hasDownloads, playlist != null, look, saved) {
+    return remember(sections, hasLive, kids, hasDownloads, playlist != null, several, look, saved) {
         TvMenu.of(saved, look).filter { key ->
             val s = TvMenu.section(key)
             when {
@@ -189,6 +194,7 @@ internal fun rememberTvMenu(vm: LibraryViewModel, state: AppState): List<String>
                 key == TvMenu.DOWNLOADS -> hasDownloads
                 key == TvMenu.NEWS -> !kids
                 key == TvMenu.UPDATE -> playlist != null
+                key == TvMenu.PLAYLISTS -> several && !kids
                 else -> true
             }
         }
