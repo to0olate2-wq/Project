@@ -93,7 +93,14 @@ fun SpotlightPanel(vm: LibraryViewModel, ch: Channel?, modifier: Modifier = Modi
 }
 
 /** The Cinema look's panel under the menu (TV): always this tall, so the rows under it never move. */
-val CINEMA_PANEL = 190.dp
+/**
+ * (8.91, the owner: the three looks' buttons and rows should sit in the same places) The top block of Home, Films and
+ * Series on a TV is this tall in every look (Cinema's and Aura's panels, Classic's channel watched last), with its
+ * buttons, 44 dp, at its foot ([HOME_BUTTONS_BOTTOM] up): so the buttons and the first row are on the same lines.
+ */
+val HOME_HEAD = 212.dp
+val HOME_BUTTONS_BOTTOM = 6.dp
+val CINEMA_PANEL = HOME_HEAD
 
 /**
  * The Cinema look, TV: what the spotlight says about [ch] (the card the remote is on, or the
@@ -140,7 +147,7 @@ fun CinemaPanel(
             // In the playlist (not something only remembered from Continue watching): it has a page and can go on a list.
             val known = vm.index.byId.containsKey(ch.id)
             // 8.55 (the owner picked "C"): glass buttons; Play keeps its word, the others are round icons.
-            Row(Modifier.padding(start = 4.dp, bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.padding(start = 4.dp, bottom = HOME_BUTTONS_BOTTOM), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 GlassButton(
                     when {
                         ch.kind == Kind.LIVE -> "Watch"

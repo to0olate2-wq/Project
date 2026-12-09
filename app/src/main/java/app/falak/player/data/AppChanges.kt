@@ -262,6 +262,12 @@ object AppChanges {
             "On a TV, while a film or an episode plays, press OK to bring up the controls and OK again on the time bar to " +
                 "pause; OK once more plays it on.",
         ),
+        Change(
+            "8.91",
+            "One layout for every look",
+            "On a TV, Cinema, Classic and Aura now put the menu, the buttons and the first row in the same places, so " +
+                "switching looks changes only how they look. Classic's menu sits in a box in the middle.",
+        ),
     )
 
     /** Versions before 8.27 didn't note which one was opened last: taken as this one. */

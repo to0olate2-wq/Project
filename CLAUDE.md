@@ -1045,6 +1045,14 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   Films and Series rows: posters only (`LocalPosterCaptions`, Cards.kt, provided by `MarqueePage`); the panel above
   names the card. (2) `cardFocus`: a 120 ms tween (`CARD_FOCUS_MS`), no bounce, the shadow on at once (was a bouncy
   spring of ~0.5 s with the shadow growing per frame), for every card on a TV.
+- **8.91, one layout for the three looks (the owner: switching looks moved the buttons; he saw before/after pictures,
+  Design artifact "The Player: one layout for the three looks", and asked Classic's menu in a box like the others):**
+  TV: `HOME_HEAD` (212 dp, Spotlight.kt) is the top block of Home/Films/Series in every look (`CINEMA_PANEL`,
+  `AURA_PANEL`, Classic Home's `head`), its buttons at its foot (`HOME_BUTTONS_BOTTOM` 6 dp), all 44 dp (`GlassButton`,
+  `AuraButton`, `ClassicButton`). Aura: Play first, then ‹ dots ›; story 2 lines; the clock on the right (Library
+  only, as Cinema), word tabs 12 dp padding. Classic: the menu is a rounded box (12 dp, `Ink2` + hairline) in the
+  middle, no bar across; Classic Home's column starts where the panels do (no top padding, 4 dp in). Keep a new look
+  on these lines.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose
