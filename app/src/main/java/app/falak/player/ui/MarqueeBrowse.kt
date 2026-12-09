@@ -647,6 +647,10 @@ fun MarqueePage(
             LocalCardTap provides tapMemory,
             LocalReturnFocus provides returning,
             LocalSpotlight provides spotter,
+            // (8.90, the owner's smoothness check: most of the Films and Series pages' work was laying out the two
+            // lines under each poster as new ones came in) TV, Films and Series: posters only; the panel above names
+            // the one the remote is on, with its year, kind and rating.
+            LocalPosterCaptions provides !(tv && (section == Section.MOVIES || section == Section.SERIES)),
         ) {
             if (tv) {
                 // The card the remote rests on; the one it is on when the panel's buttons have the remote (so Play
