@@ -37,6 +37,7 @@ import app.falak.player.data.Alerts
 import app.falak.player.data.Reminder
 import app.falak.player.data.ProgramAlert
 import app.falak.player.data.Playlist
+import app.falak.player.data.StartPlaylist
 import app.falak.player.data.Program
 import app.falak.player.data.SeriesInfo
 import app.falak.player.data.Settings
@@ -1864,9 +1865,9 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         query = ""
         // (8.92) Each profile opens the playlist it watched last.
         if (!choosingPlaylist && playlist != null &&
-            app.falak.player.data.StartPlaylist.mode(state.value.settings) == app.falak.player.data.StartPlaylist.LAST
+            StartPlaylist.mode(state.value.settings) == StartPlaylist.LAST
         ) {
-            app.falak.player.data.StartPlaylist.lastFor(state.value, id)?.takeIf { it.id != playlist?.id }?.let { open(it) }
+            StartPlaylist.lastFor(state.value, id)?.takeIf { it.id != playlist?.id }?.let { open(it) }
         }
         if (kids && screen in KIDS_LOCKED) screen = if (playlist != null) Screen.LIBRARY else Screen.PLAYLISTS
         if (shortcutWaiting != null) {
@@ -2447,9 +2448,9 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         if (!choosingProfile) repo.setActiveProfile("")
         // After a crash, don't reopen the same playlist automatically (avoids a crash loop).
         if (!crashedLastTime) {
-            when (val start = app.falak.player.data.StartPlaylist.choose(s, if (choosingProfile) s.activeProfile else "")) {
-                is app.falak.player.data.StartPlaylist.Open -> open(start.playlist, atStart = true)
-                app.falak.player.data.StartPlaylist.Ask -> choosingPlaylist = true
+            when (val start = StartPlaylist.choose(s, if (choosingProfile) s.activeProfile else "")) {
+                is StartPlaylist.Open -> open(start.playlist, atStart = true)
+                StartPlaylist.Ask -> choosingPlaylist = true
                 else -> Unit
             }
         }
