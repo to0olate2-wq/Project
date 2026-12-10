@@ -409,8 +409,6 @@ data class GuideSourceStat(
     val applied: Int = 0,
     /** (8.95) Added by the app itself (a free guide for the channels the others leave empty). */
     val auto: Boolean = false,
-    /** (8.95) Minutes the check against the provider moved this source's times. */
-    val autoShift: Int = 0,
     /** Name of the guide it was compared with. */
     val against: String = "",
 )

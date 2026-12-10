@@ -1418,8 +1418,6 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     /** Moves one guide source's times by [minutes] (total), found by comparing it with the others. */
     fun setGuideSourceShift(url: String, minutes: Int) {
         val p = playlist ?: return
-        // (8.95) Undo also takes back what the check against the provider moved.
-        if (minutes == 0) repo.clearAutoShift(p.id, url)
         val next = if (minutes == 0) p.epgSourceShift - url else p.epgSourceShift + (url to minutes.coerceIn(-720, 720))
         updatePlaylist(p.copy(epgSourceShift = next), true)
     }

@@ -79,8 +79,7 @@ The app only makes network connections needed for what you ask it to do:
   "Add free guides by themselves" (Settings → Channels & TV guide), the app also downloads up to
   three of those free guides by itself for channels your provider's guide leaves empty. After each
   guide download it asks your Xtream provider what is on up to 30 of your channels, and
-  what is on the channel you open (the request the app already made for channels without a guide), to check the guide, and reads the time those
-  servers send with their answers to tell whether this device's clock is right. Nothing is sent
+  what is on the channel you open (the request the app already made for channels without a guide), to check the guide. Nothing is sent
   anywhere else.
 - **Film and series details** (Cinemeta, v3-cinemeta.strem.io, and its posters at
   images.metahub.space). To show IMDb ratings, the *Popular now* rows, and to find the IMDb number

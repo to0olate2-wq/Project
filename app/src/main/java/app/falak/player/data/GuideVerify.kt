@@ -86,7 +86,7 @@ object GuideVerify {
         }
     }
 
-    /** What the checks of one guide source say: a fix for its times when most channels agree on one. */
+    /** What the checks say about the provider's times: its offset from the guide when most channels agree on one. */
     class SourceTally {
         private val tally = GuideCheck.Tally()
         var agree = 0
@@ -100,7 +100,11 @@ object GuideVerify {
             }
         }
 
-        /** Minutes to add to the source (0: leave it): four channels or more, and most of the ones compared. */
+        /** True when most channels compared agree at the same times (four or more). */
+        val agreesMostly: Boolean
+            get() = agree >= 4 && agree * 10 >= tally.compared * 6
+
+        /** Minutes the provider is off (0: not off): four channels or more, and most of the ones compared. */
         val shift: Int
             get() {
                 val s = tally.suggestedShift
@@ -137,14 +141,22 @@ object GuideVerify {
 @Serializable
 data class GuideFixes(
     val banned: Map<String, List<String>> = emptyMap(),
-    /** Guide source link → minutes the check moved its times (on top of the playlist's own correction). */
+    /**
+     * 8.95–8.96 only: guide source link → minutes the check moved its times. (8.97) Guides are never moved by the
+     * check any more (the provider's own times were the wrong ones, an hour off on every channel); a file that
+     * still has this makes the saved guide be downloaded again (Repository.loadGuide), then it is emptied.
+     */
     val sourceShift: Map<String, Int> = emptyMap(),
+    /**
+     * (8.97) Minutes the provider's short answers (get_short_epg) are off from the guide on most channels checked:
+     * taken off its answers before they are shown or compared, so they agree with the guide.
+     */
+    val providerShift: Int = 0,
     /** (8.96) Where the next check goes on in the list of channels (each check takes the next ones in turn). */
     val nextFrom: Int = 0,
     /** (8.96) Channels found wrong while watched (their guide channel unknown then): checked first next time. */
     val suspects: List<String> = emptyList(),
     val checkedAt: Long = 0,
-    val fixedTimes: Int = 0,
     val fixedChannels: Int = 0,
 ) {
     fun ban(key: String, guideId: String): GuideFixes {
@@ -156,53 +168,4 @@ data class GuideFixes(
     }
 
     fun bannedSets(): Map<String, Set<String>> = banned.mapValues { it.value.toHashSet() }
-}
-
-/**
- * (8.95) The device's clock against two servers: a box whose clock is wrong shows the wrong programme as "on now".
- * Each guide download and provider answer carries the server's time (`Date`); when two different servers agree
- * that this device is off by more than two minutes, the guide follows the device's clock ([skewMs] is added to every
- * programme, see Repository.publishGuide) and catch-up takes it off again (Catchup.url).
- */
-object GuideClock {
-    const val MIN_SKEW_MS = 2 * 60_000L
-
-    /** Device time − real time, rounded to the minute; 0 = the clock is right (or nothing to tell). */
-    @Volatile var skewMs: Long = 0
-        private set
-
-    private val byHost = LinkedHashMap<String, Long>()
-
-    /** A server's answer: its `Date` header and the device's time when it came. */
-    @Synchronized
-    fun note(host: String, dateHeader: String?, deviceAt: Long) {
-        val server = parseDate(dateHeader) ?: return
-        byHost[host] = deviceAt - server
-        while (byHost.size > 8) byHost.remove(byHost.keys.first())
-        skewMs = skewFrom(byHost.values.toList())
-    }
-
-    /** Two servers or more, all within a minute of each other, and more than two minutes off: that much. */
-    fun skewFrom(samples: List<Long>): Long {
-        if (samples.size < 2) return 0
-        val sorted = samples.sorted()
-        if (sorted.last() - sorted.first() > 60_000L) return 0
-        val mid = sorted[sorted.size / 2]
-        if (kotlin.math.abs(mid) < MIN_SKEW_MS) return 0
-        return Math.round(mid / 60_000.0) * 60_000L
-    }
-
-    fun parseDate(header: String?): Long? {
-        if (header.isNullOrBlank()) return null
-        return runCatching {
-            java.text.SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss zzz", java.util.Locale.US).parse(header.trim())?.time
-        }.getOrNull()
-    }
-
-    @androidx.annotation.VisibleForTesting
-    @Synchronized
-    internal fun resetForTest() {
-        byHost.clear()
-        skewMs = 0
-    }
 }
