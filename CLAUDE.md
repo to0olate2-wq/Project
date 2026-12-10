@@ -1082,6 +1082,26 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   `NoGuideDialog` + `vm.channelsWithoutGuide`. Kept: `LightSemantics`/`ScreenReader` (speed), profileinstaller (the
   baseline profile), the emulator scripts (`smooth.sh`, BenchHot), and the counter worker's "smooth" type (older
   versions may still send one). The 8.71 and 8.77–8.86 notes below describe what was there.
+- **8.95, a guide that checks itself (the owner: add the free guides by themselves, "the best way to cut the
+  mistakes", fix channels whose programmes are wrong), `data/GuideVerify.kt` (`GuideVerifyTest`):** (1) **Free guides
+  by themselves** (`Settings.autoGuides`, on; Settings → Channels & TV guide): after the provider's and the added
+  guides, `suggestGuides` for the live channels still empty → up to `AUTO_GUIDES` (3) epgshare01 files fill them
+  (`GuideSourceStat.auto`; no Remove for them, the switch turns them off). (2) **Checked against the provider**
+  (`Repository.checkGuide`, after each download, before the file is written; not under Robolectric): up to
+  `CHECK_MAX` (30) keys (favourites/recent first, keys found wrong before again) with an Xtream link
+  (`ShortEpg.urlFor`) are asked `get_short_epg` (3 at a time, `guideWork`); `GuideVerify.judge` (provider list with
+  the playlist's own shift taken off): Agrees / Off(min) (`GuideCheck.channelOffset`) / Wrong (none of ≥2 distinct
+  provider names anywhere) / Unknown (other alphabet, too little). A source with Off on ≥4 channels and ≥60% of
+  those compared is moved (`GuideFixes.sourceShift`, this device's, `<id>.guidefix.json` in filesDir; added to the
+  parse shift; `GuideSourceStat.autoShift`; Undo in Guide sources clears it); a Wrong key leaves `merged`, its guide
+  channel is banned for it (`GuideFixes.banned`, last 6; `GuideMatcher(banned)`, `ParsedGuide.fedBy`) and the
+  provider's programmes go into `shortGuides`. The status line says "checked with your provider: …".
+  (3) **Device clock** (`GuideClock`): every guide download / provider answer's `Date` (`noteClock`); two hosts or
+  more agreeing within a minute and > 2 min off → `skewMs` added to the guide in `publishGuide` and to short answers
+  (`withClock`), taken off again in `Catchup.url` (real times for the provider). (4) **"+1"/"+2"/"+3" channels**
+  (`GuideMatcher.delayed`, `SCORE_DELAYED` 0 so a guide of the +1 channel itself wins): the main channel's
+  programmes moved by the hours (`Assignment.delays`). Not done: event/PPV times from names, now/next in the
+  hand-pick window (would parse every programme of every guide). Nothing of it tried on a real provider or box.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

@@ -75,7 +75,13 @@ The app only makes network connections needed for what you ask it to do:
   a set-top box would: the MAC address you entered and device numbers made from it, to sign in,
   list channels, films and series, play them, and play past programmes it recorded (catch-up).
 - **TV guide sources.** If you add a TV guide (XMLTV) source, or pick one of the suggested free
-  sources (epgshare01.online), the app downloads the guide from that address.
+  sources (epgshare01.online), the app downloads the guide from that address. Unless you turn off
+  "Add free guides by themselves" (Settings → Channels & TV guide), the app also downloads up to
+  three of those free guides by itself for channels your provider's guide leaves empty. After each
+  guide download it asks your Xtream provider what is on up to 30 of your channels (the same
+  request the app makes for the channel you watch) to check the guide, and reads the time those
+  servers send with their answers to tell whether this device's clock is right. Nothing is sent
+  anywhere else.
 - **Film and series details** (Cinemeta, v3-cinemeta.strem.io, and its posters at
   images.metahub.space). To show IMDb ratings, the *Popular now* rows, and to find the IMDb number
   of a film or series in your playlist, the app sends the title's name (and year) or IMDb number.

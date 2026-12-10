@@ -407,6 +407,10 @@ data class GuideSourceStat(
     val shiftVotes: Int = 0,
     /** Correction already applied to this source, in minutes. */
     val applied: Int = 0,
+    /** (8.95) Added by the app itself (a free guide for the channels the others leave empty). */
+    val auto: Boolean = false,
+    /** (8.95) Minutes the check against the provider moved this source's times. */
+    val autoShift: Int = 0,
     /** Name of the guide it was compared with. */
     val against: String = "",
 )
@@ -626,6 +630,8 @@ data class Settings(
     val softwareAudio: Boolean = false,
     val preferHls: Boolean = false,
     val openLast: Boolean = true,
+    /** (8.95) Free guides added by themselves for channels without one (Settings → Channels & TV guide). */
+    val autoGuides: Boolean = true,
     /** (8.92) "last" / "ask" / "this" (see StartPlaylist); "" = as [openLast] says. This device's. */
     val openWith: String = "",
     /** (8.92) The playlist opened every time when [openWith] is "this". This device's. */

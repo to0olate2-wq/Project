@@ -192,11 +192,14 @@ class Repository(private val context: Context) {
             runCatching {
                 val req = Request.Builder().url(url).header("User-Agent", userAgent.ifBlank { DEFAULT_UA }).build()
                 // (Its times are plain Unix times: a guide's time correction doesn't apply.)
-                http.newCall(req).execute().use { res -> if (res.isSuccessful) ShortEpg.parse(res.body?.string().orEmpty()) else emptyList() }
+                http.newCall(req).execute().use { res ->
+                    noteClock(res)
+                    if (res.isSuccessful) ShortEpg.parse(res.body?.string().orEmpty()) else emptyList()
+                }
             }.getOrDefault(emptyList())
         }
         if (list.isEmpty() || list.none { it.stop > now }) return
-        shortGuides[key] = list
+        shortGuides[key] = withClock(list)
         publishShort()
     }
 
@@ -411,6 +414,7 @@ class Repository(private val context: Context) {
         File(cacheDir, "$id.bin").delete()
         File(cacheDir, "$id.guide.json").delete()
         File(cacheDir, "$id.guide.bin").delete()
+        guideFixesFile(id).delete()
         tidyNamesFile(id).delete()
         portalExtrasFile(id).delete()
         portals.remove(id)
@@ -433,6 +437,7 @@ class Repository(private val context: Context) {
         if (guide) {
             File(cacheDir, "$id.guide.json").delete()
             File(cacheDir, "$id.guide.bin").delete()
+            guideFixesFile(id).delete()
         }
     }
 
@@ -1148,7 +1153,9 @@ class Repository(private val context: Context) {
             val now = System.currentTimeMillis()
             // [channels] are the visible ones: hidden groups get no guide (no matching, no memory).
             val overrides = _state.value.settings.guideOverrides[p.id].orEmpty()
-            val matcher = GuideMatcher(channels, overrides)
+            // (8.95) What the last check against the provider learnt: pairings never to make again, source times.
+            var fixes = readGuideFixes(p.id)
+            val matcher = GuideMatcher(channels, overrides, fixes.bannedSets())
             // Already in memory, fresh and covering these channels: nothing to read or download.
             guideMemo?.let { m ->
                 if (!force && m.playlistId == p.id && now - m.savedAt < 8 * 3_600_000L && matcher.keys.all { it in m.scope } && rawGuide.isNotEmpty()) {
@@ -1210,8 +1217,12 @@ class Repository(private val context: Context) {
             // (8.71) Two guides are downloaded and read at once (two, for a 32-bit box's memory); they are still
             // merged one after the other in their order, so the first guide keeps its place as before.
             val gate = kotlinx.coroutines.sync.Semaphore(GUIDES_AT_ONCE)
+            // (8.95) Which source and which of its channels fed each key (to check them against the provider).
+            val sourceOf = HashMap<String, String>()
+            val fedBy = HashMap<String, String>()
+            val autoAdded = ArrayList<String>()
             kotlinx.coroutines.coroutineScope {
-            val fetches = sources.map { url ->
+            fun start(url: String) =
                 // (8.80) Downloaded and read at background priority too (they ran beside the screen at normal
                 // priority, the heaviest work in the first minutes after the app opens).
                 async(guideWork) {
@@ -1220,9 +1231,10 @@ class Repository(private val context: Context) {
                             coroutineContext.ensureActive()
                             val req = Request.Builder().url(url).header("User-Agent", p.userAgent.ifBlank { DEFAULT_UA }).build()
                             http.newCall(req).execute().use { res ->
+                                noteClock(res)
                                 val body = res.body
                                 if (!res.isSuccessful || body == null) throw IOException("HTTP ${res.code}")
-                                val applied = p.epgSourceShift[url] ?: 0
+                                val applied = (p.epgSourceShift[url] ?: 0) + (fixes.sourceShift[url] ?: 0)
                                 Result.success(Epg.parse(body.byteStream(), matcher, now, source = sourceLabel(url), shiftMs = applied * 60_000L) { job?.isActive == false })
                             }
                         } catch (e: kotlinx.coroutines.CancellationException) {
@@ -1232,8 +1244,7 @@ class Repository(private val context: Context) {
                         }
                     }
                 }
-            }
-            for ((url, fetch) in sources.zip(fetches)) {
+            suspend fun take(url: String, fetch: kotlinx.coroutines.Deferred<Result<ParsedGuide>>, auto: Boolean) {
                 val isProvider = url in providerUrls
                 val label = if (isProvider) "Your provider's guide" else sourceLabel(url)
                 coroutineContext.ensureActive()
@@ -1251,6 +1262,8 @@ class Repository(private val context: Context) {
                             val earlier = merged[key]
                             if (earlier.isNullOrEmpty()) {
                                 merged[key] = list
+                                sourceOf[key] = url
+                                part.fedBy[key]?.let { fedBy[key] = it }
                                 added++
                             } else if (tally.compared < 400) {
                                 // Both guides cover this channel: do they list the same shows at the same times?
@@ -1264,6 +1277,7 @@ class Repository(private val context: Context) {
                             compared = tally.compared, agree = tally.agree,
                             suggestShift = tally.suggestedShift, shiftVotes = tally.shiftVotes,
                             applied = applied, against = reference,
+                            auto = auto, autoShift = fixes.sourceShift[url] ?: 0,
                         )
                         if (reference.isEmpty() && matched > 0) reference = label
                     }
@@ -1271,7 +1285,7 @@ class Repository(private val context: Context) {
                     throw e
                 } catch (e: Exception) {
                     failed += if (isProvider) "provider guide" else sourceLabel(url)
-                    stats += GuideSourceStat(url, label, isProvider, 0, 0, ok = false)
+                    stats += GuideSourceStat(url, label, isProvider, 0, 0, ok = false, auto = auto)
                 }
                 if (!hadGuide) {
                     // First guide ever: show what we have so far. Otherwise keep showing the saved
@@ -1280,6 +1294,31 @@ class Repository(private val context: Context) {
                     publishGuide(p.epgShiftMinutes)
                 }
             }
+            val fetches = sources.map { start(it) }
+            for ((url, fetch) in sources.zip(fetches)) take(url, fetch, auto = false)
+            // (8.95) The free guides (GuideSources) for the channels still without one, added by themselves (the
+            // owner: "make it do that"): at most three, each only filling what the ones before left empty.
+            if (_state.value.settings.autoGuides) {
+                val missing = channels.filter { it.kind == Kind.LIVE && merged[it.epgKey].isNullOrEmpty() }
+                val picks = suggestGuides(missing, sources).take(AUTO_GUIDES).map { it.source.url }
+                autoAdded += picks
+                val more = picks.map { start(it) }
+                for ((url, fetch) in picks.zip(more)) take(url, fetch, auto = true)
+            }
+            }
+            // (8.95) Checked against the provider's own word, then saved as checked.
+            var checkNote = ""
+            if (job?.isActive != false) {
+                try {
+                    val res = checkGuide(p, channels, merged, sourceOf, fedBy, fixes, now)
+                    fixes = res.fixes
+                    checkNote = res.note
+                    writeGuideFixes(p.id, fixes)
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // A check that fails changes nothing.
+                }
             }
             guideChannels = listed
             GuideLogos.map = logos
@@ -1300,8 +1339,152 @@ class Repository(private val context: Context) {
                 setRawGuide(shown ?: merged)
                 publishGuide(p.epgShiftMinutes)
             }
-            guideStatus(result) + if (failed.isNotEmpty()) " · couldn't load: ${failed.joinToString()}" else ""
+            guideStatus(result) + checkNote + (if (GuideClock.skewMs != 0L) " · this device's clock is ${clockWords(GuideClock.skewMs)}" else "") +
+                if (failed.isNotEmpty()) " · couldn't load: ${failed.joinToString()}" else ""
         }
+
+    /** The playlist time correction last shown (publishGuide), to show the guide again when the clock check changes. */
+    @Volatile private var lastShiftMinutes = 0
+
+    /** (8.95) A server's answer tells its time (GuideClock); a new verdict on this device's clock re-shows the guide. */
+    private fun noteClock(res: okhttp3.Response) {
+        val before = GuideClock.skewMs
+        GuideClock.note(res.request.url.host, res.header("Date"), System.currentTimeMillis())
+        if (GuideClock.skewMs != before && rawGuide.isNotEmpty()) publishGuide(lastShiftMinutes)
+    }
+
+    /** (8.95) The provider's own programmes as this device's clock sees them (see GuideClock). */
+    private fun withClock(list: List<Program>): List<Program> {
+        val d = GuideClock.skewMs
+        return if (d == 0L) list else list.map { it.copy(start = it.start + d, stop = it.stop + d) }
+    }
+
+    private fun guideFixesFile(playlistId: String) = File(context.filesDir, "$playlistId.guidefix.json")
+
+    private fun readGuideFixes(playlistId: String): GuideFixes = try {
+        val f = guideFixesFile(playlistId)
+        if (f.exists()) json.decodeFromString(GuideFixes.serializer(), f.readText()) else GuideFixes()
+    } catch (e: Exception) {
+        GuideFixes()
+    }
+
+    private fun writeGuideFixes(playlistId: String, fixes: GuideFixes) {
+        try {
+            guideFixesFile(playlistId).writeText(json.encodeToString(GuideFixes.serializer(), fixes))
+        } catch (e: Exception) {
+            // only loses what the check learnt
+        }
+    }
+
+    /** (8.95) Settings → Guide sources → Undo on a source the check moved: its own correction goes too. */
+    fun clearAutoShift(playlistId: String, url: String) {
+        val f = readGuideFixes(playlistId)
+        if (url in f.sourceShift) writeGuideFixes(playlistId, f.copy(sourceShift = f.sourceShift - url))
+    }
+
+    /** (8.95) Forget what the checks learnt about a playlist's guide (the guide is downloaded again after). */
+    fun clearGuideFixes(playlistId: String) {
+        guideFixesFile(playlistId).delete()
+    }
+
+    private class GuideChecked(val fixes: GuideFixes, val note: String)
+
+    /** One provider answer for a channel (get_short_epg); empty when it has nothing or fails. */
+    private fun askShort(url: String, userAgent: String): List<Program> = try {
+        val req = Request.Builder().url(url).header("User-Agent", userAgent).build()
+        http.newCall(req).execute().use { res ->
+            noteClock(res)
+            if (res.isSuccessful) ShortEpg.parse(res.body?.string().orEmpty()) else emptyList()
+        }
+    } catch (e: Exception) {
+        emptyList()
+    }
+
+    /**
+     * (8.95) The guide just made, checked against what the provider says is on (see GuideVerify): up to [CHECK_MAX]
+     * channels (favourites and recent ones first, the ones found wrong last time again), asked three at a time at
+     * background priority. A source whose times are off on most of them is moved (kept in [GuideFixes.sourceShift],
+     * this device's); a channel showing another channel's programmes loses that guide for good and shows the
+     * provider's own programmes. [merged] is changed in place. Nothing is asked under Robolectric.
+     */
+    private suspend fun checkGuide(
+        p: Playlist,
+        channels: List<Channel>,
+        merged: HashMap<String, List<Program>>,
+        sourceOf: Map<String, String>,
+        fedBy: Map<String, String>,
+        fixes0: GuideFixes,
+        now: Long,
+    ): GuideChecked {
+        if (android.os.Build.FINGERPRINT == "robolectric") return GuideChecked(fixes0, "")
+        val linkOf = HashMap<String, String>()
+        for (ch in channels) {
+            if (ch.kind != Kind.LIVE) continue
+            val k = ch.epgKey
+            if (k in linkOf || merged[k].isNullOrEmpty() || k !in sourceOf) continue
+            ShortEpg.urlFor(ch.url)?.let { linkOf[k] = it }
+        }
+        if (linkOf.isEmpty()) return GuideChecked(fixes0, "")
+        val s = _state.value
+        val mine = s.mine(p.id)
+        val watched = (s.favorites[mine].orEmpty() + s.recents[mine].orEmpty()).toHashSet()
+        val first = channels.filter { it.id in watched }.map { it.epgKey }
+        val again = fixes0.banned.keys.filter { it in linkOf }
+        val keys = (again + GuideVerify.sample(linkOf.keys.toList(), first, CHECK_MAX)).distinct().take(CHECK_MAX + 10)
+        val ua = p.userAgent.ifBlank { DEFAULT_UA }
+        val gate = kotlinx.coroutines.sync.Semaphore(3)
+        val answers = kotlinx.coroutines.coroutineScope {
+            keys.map { k -> async(guideWork) { gate.withPermit { k to askShort(linkOf.getValue(k), ua) } } }.map { it.await() }
+        }
+        val shiftMs = p.epgShiftMinutes * 60_000L
+        val tallies = HashMap<String, GuideVerify.SourceTally>()
+        val wrong = ArrayList<Pair<String, List<Program>>>()
+        var compared = 0
+        for ((k, provider) in answers) {
+            if (provider.isEmpty()) continue
+            val guide = merged[k] ?: continue
+            val src = sourceOf[k] ?: continue
+            // The provider's times against the guide as shown (with the playlist's own time correction).
+            val theirs = if (shiftMs == 0L) provider else provider.map { it.copy(start = it.start - shiftMs, stop = it.stop - shiftMs) }
+            val v = GuideVerify.judge(guide, theirs, now)
+            if (v != GuideVerify.Unknown) compared++
+            if (v == GuideVerify.Wrong) wrong += k to provider else tallies.getOrPut(src) { GuideVerify.SourceTally() }.add(v)
+        }
+        var fixes = fixes0
+        var timesFixed = 0
+        for ((src, tally) in tallies) {
+            val sh = tally.shift
+            if (sh == 0) continue
+            val d = sh * 60_000L
+            for (k in merged.keys.filter { sourceOf[it] == src }) {
+                merged[k] = merged.getValue(k).map { it.copy(start = it.start + d, stop = it.stop + d) }
+            }
+            fixes = fixes.copy(sourceShift = fixes.sourceShift + (src to ((fixes.sourceShift[src] ?: 0) + sh).coerceIn(-720, 720)))
+            timesFixed++
+        }
+        for ((k, provider) in wrong) {
+            merged.remove(k)
+            fedBy[k]?.let { fixes = fixes.ban(k, it) }
+            shortGuides[k] = withClock(provider)
+            shortAsked[k] = now
+        }
+        fixes = fixes.copy(checkedAt = now, fixedTimes = timesFixed, fixedChannels = wrong.size)
+        val parts = ArrayList<String>()
+        if (wrong.isNotEmpty()) parts += "${wrong.size} wrong channel guide" + (if (wrong.size == 1) "" else "s") + " replaced"
+        if (timesFixed > 0) parts += "times corrected"
+        val note = when {
+            compared == 0 -> ""
+            parts.isEmpty() -> " · checked with your provider"
+            else -> " · checked with your provider: " + parts.joinToString(", ")
+        }
+        return GuideChecked(fixes, note)
+    }
+
+    private fun clockWords(skewMs: Long): String {
+        val min = kotlin.math.abs(skewMs) / 60_000L
+        val amount = if (min % 60 == 0L) "${min / 60} h" else if (min > 60) "${min / 60} h ${min % 60} min" else "$min min"
+        return amount + if (skewMs > 0) " fast (the guide follows it)" else " slow (the guide follows it)"
+    }
 
     private fun guideStatsFile(playlistId: String) = File(cacheDir, "$playlistId.guide-stats.json")
 
@@ -1351,7 +1534,9 @@ class Repository(private val context: Context) {
     /** Applies the playlist's guide time correction without downloading again. */
     @Synchronized
     fun publishGuide(shiftMinutes: Int) {
-        val delta = shiftMinutes * 60_000L - rawShift
+        lastShiftMinutes = shiftMinutes
+        // (8.95) A device whose clock is off: the guide follows its clock (see GuideClock).
+        val delta = shiftMinutes * 60_000L + GuideClock.skewMs - rawShift
         if (delta != 0L) {
             rawGuide = rawGuide.mapValues { (_, list) -> list.map { it.copy(start = it.start + delta, stop = it.stop + delta) } }
             rawShift += delta
@@ -1522,6 +1707,10 @@ class Repository(private val context: Context) {
     companion object {
         /** (8.71) How many TV guides are downloaded and read at once. */
         const val GUIDES_AT_ONCE = 2
+        /** (8.95) Free guides added by themselves at most, for the channels the others leave empty. */
+        const val AUTO_GUIDES = 3
+        /** (8.95) Channels checked against the provider after each guide download. */
+        const val CHECK_MAX = 30
 
         /** "epgshare01.online/…/epg_ripper_UK1.xml.gz" → "UK1 · epgshare01.online" */
         fun sourceLabel(url: String): String {
