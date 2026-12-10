@@ -1123,7 +1123,7 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   `SwitchRow` / `ClickRow(more = …)` and `ChoiceBlock(title, short, more) { chips }` (SettingsScreen.kt) show the
   details (`SettingWords`) only when asked: on a TV once the remote rests on the setting (`MORE_REST_MS` 350, focus
   within for chips), on a phone with "More" / "Less" under it. Keep new settings' words to one line + `more`.
-  (2) **Connection & troubleshooting** (`SettingsPage.CONNECTION`, parent PLAYBACK, a row at the end of Player like
+  (2) **Connection & troubleshooting** (`SettingsPage.CONNECTION` "Connection", parent PLAYBACK, a row at the end of Player like
   Subtitle style under Sound): Check the connection, Blocked server names, Larger buffer, Smooth interlaced, Prefer
   HLS. Not in the list of pages: the TV's list has no room for an 11th without scrolling. Offered and not picked yet:
   a search of the settings, and "Settings → …" hints that open the setting itself.

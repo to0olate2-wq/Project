@@ -125,7 +125,7 @@ enum class SettingsPage(val title: String) {
     REMINDERS("Reminders & alerts"),
     // 8.98 (the owner): the Player page's connection settings, which few people need, on a page of their own
     // opened from Player (the TV's list of pages has no room for another without scrolling).
-    CONNECTION("Connection & troubleshooting"),
+    CONNECTION("Connection"),
     ;
 
     /** A page opened from another page (Back goes there), not from the list. */
@@ -720,23 +720,23 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             val view = androidx.compose.ui.platform.LocalView.current
             if (remember(context) { detectTv(context) }) {
                 val rates = remember(view) { FrameRateMatch.offeredRates(view.display) }
-                Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
-                    Text("Match frame rate", style = MaterialTheme.typography.bodyLarge, color = Paper)
-                    Text(
-                        "Switches the TV to the video's own rate (24, 25, 50 or 60 Hz) so motion is smooth, with no judder. " +
-                            "The screen goes dark for a moment when it switches. " +
-                            if (rates.size > 1) {
-                                "This TV offers ${rates.joinToString(", ") { FrameRateMatch.label(it) }} Hz." +
-                                    if (android.os.Build.VERSION.SDK_INT >= 31) " If it never switches, set the box's “Match content frame rate” to Always." else ""
-                            } else {
-                                "This screen runs at one rate only" + (rates.firstOrNull()?.let { " (${FrameRateMatch.label(it)} Hz)" } ?: "") + ", so there's nothing to switch."
-                            },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Muted,
-                    )
+                ChoiceBlock(
+                    "Match frame rate",
+                    if (rates.size > 1) {
+                        "The TV takes the video's own rate, so motion is smooth"
+                    } else {
+                        "This screen runs at one rate only" + (rates.firstOrNull()?.let { " (${FrameRateMatch.label(it)} Hz)" } ?: "") + ": nothing to switch"
+                    },
+                    if (rates.size > 1) {
+                        "24, 25, 50 or 60 Hz, with no judder. The screen goes dark for a moment when it switches. " +
+                            "This TV offers ${rates.joinToString(", ") { FrameRateMatch.label(it) }} Hz." +
+                            if (android.os.Build.VERSION.SDK_INT >= 31) " If it never switches, set the box's “Match content frame rate” to Always." else ""
+                    } else {
+                        null
+                    },
+                ) {
                     // One rate only: nothing to choose.
                     if (rates.size > 1) {
-                        Spacer(Modifier.height(8.dp))
                         ChipFlow {
                             listOf("off" to "Off", "vod" to "Films & series", "all" to "Always").forEach { (key, label) ->
                                 TagChip(label, s.frameRate == key) { vm.updateSettings { it.copy(frameRate = key) } }
