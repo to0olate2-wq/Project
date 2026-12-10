@@ -215,8 +215,20 @@ export class Stats extends DurableObject {
         .exec("SELECT version, COUNT(*) AS n FROM installs WHERE last_seen >= ? GROUP BY version ORDER BY n DESC LIMIT 8", now - 28 * DAY)
         .toArray(),
       daily: this.sql.exec("SELECT day, COUNT(*) AS n FROM daily WHERE day >= ? GROUP BY day ORDER BY day", dayOf(now - 29 * DAY)).toArray(),
+      newDaily: this.newPerDay(now),
       crashes: this.crashSummary(now),
     };
+  }
+
+  /** Devices that opened the app for the first time, per day (UAE time), the last 30 days. */
+  newPerDay(now) {
+    const since = new Date(dayOf(now - 29 * DAY) + "T00:00:00Z").getTime() - ZONE_MS;
+    const counts = new Map();
+    for (const r of this.sql.exec("SELECT first_seen FROM installs WHERE first_seen >= ?", since).toArray()) {
+      const day = dayOf(r.first_seen);
+      counts.set(day, (counts.get(day) ?? 0) + 1);
+    }
+    return [...counts].map(([day, n]) => ({ day, n }));
   }
 
   /** Crash reports grouped by cause, newest first, each with its latest report. */
@@ -271,22 +283,30 @@ const num = (n) => Number(n).toLocaleString("en-US");
 /** The stats page: big numbers, then who and which version, then the last 30 days. */
 function page(d) {
   // Every one of the last 30 days, with none for days nobody used it.
-  const byDay = new Map(d.daily.map((r) => [r.day, r.n]));
-  const days = Array.from({ length: 30 }, (_, i) => {
-    const day = dayOf(d.at - (29 - i) * DAY);
-    return { day, n: byDay.get(day) ?? 0 };
-  });
-  const maxDay = Math.max(1, ...days.map((r) => r.n));
+  const last30 = (list) => {
+    const byDay = new Map((list ?? []).map((r) => [r.day, r.n]));
+    return Array.from({ length: 30 }, (_, i) => {
+      const day = dayOf(d.at - (29 - i) * DAY);
+      return { day, n: byDay.get(day) ?? 0 };
+    });
+  };
+  const days = last30(d.daily);
+  const newDays = last30(d.newDaily);
+  const newMonth = newDays.reduce((a, r) => a + r.n, 0);
   const total = d.kinds.reduce((a, r) => a + r.n, 0) || 1;
   const card = (label, value, note) =>
     `<div class="card"><div class="value">${num(value)}</div><div class="label">${esc(label)}</div>${note ? `<div class="note">${esc(note)}</div>` : ""}</div>`;
-  const bars = days
-    .map(
-      (r, i) =>
-        `<div class="bar" title="${esc(r.day)}: ${num(r.n)}"><span style="height:${r.n ? Math.max(2, Math.round((r.n / maxDay) * 100)) : 0}%"></span>` +
-        `${i % 5 === 4 || i === 29 ? `<em>${esc(r.day.slice(8))}</em>` : ""}</div>`,
-    )
-    .join("");
+  // Each bar shows its number above it (a tap shows nothing on a phone, so the title alone wasn't enough).
+  const chart = (list) => {
+    const max = Math.max(1, ...list.map((r) => r.n));
+    return list
+      .map(
+        (r, i) =>
+          `<div class="bar" title="${esc(r.day)}: ${num(r.n)}">${r.n ? `<i>${num(r.n)}</i>` : ""}<span style="height:${r.n ? Math.max(2, Math.round((r.n / max) * 100)) : 0}%"></span>` +
+          `${i % 5 === 4 || i === 29 ? `<em>${esc(r.day.slice(8))}</em>` : ""}</div>`,
+      )
+      .join("");
+  };
   const rows = (list, key, name) =>
     list.length
       ? list.map((r) => `<tr><td>${esc(name(r[key]))}</td><td>${num(r.n)}</td><td>${Math.round((r.n / total) * 100)}%</td></tr>`).join("")
@@ -305,6 +325,7 @@ main{max-width:920px;margin:0 auto;padding:28px 16px 48px}h1{font:600 26px/1.2 G
 h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:30px 0 10px}
 .chart{display:flex;align-items:flex-end;gap:3px;height:150px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 12px 26px}
 .bar{flex:1 1 0;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative}.bar span{display:block;background:var(--accent);border-radius:3px 3px 0 0}
+.bar i{font-style:normal;font-size:9px;color:var(--muted);text-align:center;line-height:1;margin-bottom:2px;white-space:nowrap}
 .bar em{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-style:normal;font-size:10px;color:var(--muted)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 td{padding:9px 14px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}tr:first-child td{border-top:0}td:nth-child(n+2){text-align:right;color:var(--muted)}
@@ -327,7 +348,8 @@ ${card("Last 7 days", d.week)}
 ${card("Last 28 days", d.month)}
 ${card("Ever", d.ever, `${num(d.newThisWeek)} new this week`)}
 </div>
-<h2>Daily users, last 30 days</h2><div class="chart">${bars}</div>
+<h2>Daily users, last 30 days</h2><div class="chart">${chart(days)}</div>
+<h2>New devices per day, last 30 days · ${num(newMonth)} in all</h2><div class="chart">${chart(newDays)}</div>
 <div class="two">
 <div><h2>TV or phone · last 28 days</h2><table>${rows(d.kinds, "kind", (k) => (k === "tv" ? "TV" : "Phone & tablet"))}</table></div>
 <div><h2>App version · last 28 days</h2><table>${rows(d.versions, "version", (v) => (v ? "The Player " + v : "Unknown"))}</table></div>
