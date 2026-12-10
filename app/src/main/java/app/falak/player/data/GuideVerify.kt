@@ -86,7 +86,7 @@ object GuideVerify {
         }
     }
 
-    /** What the checks of one guide source say: a fix for its times when most channels agree on one. */
+    /** What the checks say about the provider's times: its offset from the guide when most channels agree on one. */
     class SourceTally {
         private val tally = GuideCheck.Tally()
         var agree = 0
@@ -100,7 +100,11 @@ object GuideVerify {
             }
         }
 
-        /** Minutes to add to the source (0: leave it): four channels or more, and most of the ones compared. */
+        /** True when most channels compared agree at the same times (four or more). */
+        val agreesMostly: Boolean
+            get() = agree >= 4 && agree * 10 >= tally.compared * 6
+
+        /** Minutes the provider is off (0: not off): four channels or more, and most of the ones compared. */
         val shift: Int
             get() {
                 val s = tally.suggestedShift
