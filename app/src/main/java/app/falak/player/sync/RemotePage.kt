@@ -91,7 +91,7 @@ internal object RemotePage {
 <main>
   <section id="pairing" class="pairing hidden">
     <h2>Pair this phone</h2>
-    <p>On the TV, open Settings → Phone remote and scan the code, or type the 6 digits shown there.</p>
+    <p>On the TV, open Settings → Devices &amp; backup and scan the code, or type the 6 digits shown there.</p>
     <div class="type"><input id="code" inputmode="numeric" maxlength="6" placeholder="6-digit code" autocomplete="off"><button class="btn" id="pairBtn">Pair</button></div>
     <div class="hint" id="pairMsg"></div>
   </section>

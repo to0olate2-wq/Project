@@ -123,6 +123,9 @@ enum class SettingsPage(val title: String) {
     ADDONS("Add-ons"),
     SUBTITLE_STYLE("Subtitle style"),
     REMINDERS("Reminders & alerts"),
+    // 8.98 (the owner): the Player page's connection settings, which few people need, on a page of their own
+    // opened from Player (the TV's list of pages has no room for another without scrolling).
+    CONNECTION("Connection & troubleshooting"),
     ;
 
     /** A page opened from another page (Back goes there), not from the list. */
@@ -130,6 +133,7 @@ enum class SettingsPage(val title: String) {
         get() = when (this) {
             SUBTITLE_STYLE -> SOUND
             REMINDERS -> RECORDINGS
+            CONNECTION -> PLAYBACK
             else -> null
         }
 }
@@ -485,7 +489,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             Column(Modifier.padding(start = 4.dp, end = 4.dp, top = 10.dp, bottom = 4.dp)) {
                 Text("Colour", style = MaterialTheme.typography.bodyLarge, color = Paper)
                 Text(
-                    "${picked.name}. For what's live, progress bars and what's selected, in the app and the player.",
+                    "${picked.name} · for what's live, progress and what's selected",
                     style = MaterialTheme.typography.bodySmall,
                     color = Muted,
                 )
@@ -574,16 +578,17 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         item {
             SwitchRow(
                 "Ambient screen",
-                "A slideshow with the clock after 5 minutes idle, or 90 seconds with a video paused",
+                "A clock and slideshow when the app sits idle",
                 s.ambient,
+                more = "After 5 minutes with nothing pressed, or 90 seconds with a video paused.",
             ) { vm.updateSettings { it.copy(ambient = !it.ambient) } }
         }
         if (!tvLayout) {
             item {
                 SwitchRow(
                     "Turn with the phone",
-                    if (s.turnWithPhone) "Every page turns when you turn the phone, even with rotation locked in the phone's settings"
-                    else "Pages follow the phone's own rotation setting (the player turns as set in it)",
+                    if (s.turnWithPhone) "Pages turn even with rotation locked"
+                    else "Pages follow the phone's rotation setting",
                     s.turnWithPhone,
                 ) { vm.updateSettings { it.copy(turnWithPhone = !it.turnWithPhone) } }
             }
@@ -634,8 +639,9 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         item {
             SwitchRow(
                 "Start with the last channel",
-                "When the app was fully closed, it opens playing the channel you watched last",
+                "Opens playing the channel you watched last",
                 s.startLastChannel,
+                more = "When the app was fully closed. Coming back to an app left open keeps the page you were on.",
             ) {
                 vm.updateSettings { it.copy(startLastChannel = !it.startLastChannel) }
             }
@@ -644,7 +650,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
                 Text("Open on", style = MaterialTheme.typography.bodyLarge, color = Paper)
                 Text(
-                    "The page a playlist opens on, on this device. Live TV suits you if you mostly watch channels.",
+                    "The page a playlist opens on, on this device",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -677,7 +683,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                         when {
                             !s.startOnBoot -> "Off: The Player opens when you choose it"
                             !allowed -> "Needs “Display over other apps” allowed for The Player"
-                            else -> "The Player opens by itself when the TV starts (and when it wakes, if it was left open)"
+                            else -> "Opens by itself when the TV starts or wakes"
                         },
                         s.startOnBoot,
                         focusAt("boot"),
@@ -700,10 +706,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
 
         item { SectionTitle("Picture") }
         item {
-            Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
-                Text("Picture size", style = MaterialTheme.typography.bodyLarge, color = Paper)
-                Text("How the video fills the screen. The picture button in the player changes it while you watch", style = MaterialTheme.typography.bodySmall, color = Muted)
-                Spacer(Modifier.height(8.dp))
+            ChoiceBlock("Picture size", "How the video fills the screen", "The picture button in the player changes it while you watch.") {
                 ChipFlow {
                     listOf("Fit", "Fill", "Zoom").forEachIndexed { i, label ->
                         TagChip(label, s.aspect == i) { vm.updateSettings { it.copy(aspect = i) } }
@@ -748,20 +751,18 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         item {
             SwitchRow(
                 "Play the next episode automatically",
-                "Series: the next episode starts 10 seconds into the credits (OK plays it now, Back keeps watching)",
+                "Series: the next episode starts during the credits",
                 s.autoNextEpisode,
+                more = "10 seconds into the credits. OK plays it at once; Back keeps watching this one.",
             ) { vm.updateSettings { it.copy(autoNextEpisode = !it.autoNextEpisode) } }
         }
         // 8.45: what the player's information shows.
         item {
-            Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
-                Text("What the player shows", style = MaterialTheme.typography.bodyLarge, color = Paper)
-                Text(
-                    "When you change channel and at the top of the controls. The name always shows.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Muted,
-                )
-                Spacer(Modifier.height(8.dp))
+            ChoiceBlock(
+                "What the player shows",
+                "When you change channel, and with the controls",
+                "The channel's or title's name always shows.",
+            ) {
                 ChipFlow {
                     PlayerInfo.CHOICES.forEach { (key, label) ->
                         TagChip(label, key in s.playerInfo) {
@@ -772,15 +773,11 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             }
         }
         item {
-            Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
-                Text("Ask “Still watching?”", style = MaterialTheme.typography.bodyLarge, color = Paper)
-                Text(
-                    "After this long with no button pressed or screen touched, the player asks. With no answer in a minute it " +
-                        "stops (a live channel lets go of your provider's connection). This device only.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Muted,
-                )
-                Spacer(Modifier.height(8.dp))
+            ChoiceBlock(
+                "Ask “Still watching?”",
+                "After this long with nothing pressed",
+                "With no answer in a minute the player stops (a live channel lets go of your provider's connection). This device only.",
+            ) {
                 ChipFlow {
                     listOf(0, 2, 3, 4).forEach { h ->
                         TagChip(if (h == 0) "Never" else "$h hours", s.stillWatchingHours == h) {
@@ -793,19 +790,19 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         item {
             SwitchRow(
                 "Skip intro and credits buttons",
-                "A button shows while the intro, a recap or the end credits play; press it to skip, or leave it and it plays on. " +
-                    "The times come from introdb.app, a free list kept by its users. It is asked with the title's IMDb number, season " +
-                    "and episode; for your provider's films and series that number is first found by the title's name on Cinemeta " +
-                    "(Stremio's free list). Nothing about you is sent. Not every title is in the list.",
+                "A Skip button while the intro, a recap or the credits play",
                 s.skipLookup,
+                more = "Press it to skip, or leave it and the show plays on. The times come from introdb.app, a free list kept by " +
+                    "its users, asked with the title's IMDb number, season and episode (for your provider's titles that number is " +
+                    "found by name on Cinemeta, Stremio's free list). Nothing about you is sent. Not every title is in the list.",
             ) { vm.updateSettings { it.copy(skipLookup = !it.skipLookup) } }
         }
         item {
             SwitchRow(
                 "Mini player",
-                "Back from a live channel keeps it playing small in a corner while you look around. " +
-                    (if (tvLayout) "OK on it goes back to full screen, Back closes it." else "Tap it for full screen; × closes it."),
+                "Back from a live channel keeps it playing in a corner",
                 s.miniPlayer,
+                more = if (tvLayout) "OK on it goes back to full screen, Back closes it. Hold OK on it to move it." else "Tap it for full screen; × closes it. Drag it anywhere.",
             ) { vm.updateSettings { it.copy(miniPlayer = !it.miniPlayer) } }
         }
         if (tvLayout) {
@@ -823,73 +820,27 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             if (!remember(context) { detectTv(context) }) {
                 SwitchRow(
                     "Listen mode",
-                    "The sound carries on when the screen turns off or you leave the app (radio, Quran, news, a match), " +
-                        "with play and pause on the lock screen. Coming back brings the picture back.",
+                    "The sound carries on with the screen off or the app left",
                     s.listenMode,
+                    more = "For radio, Quran, news or a match: play and pause on the lock screen. Coming back brings the picture back.",
                 ) { vm.updateSettings { it.copy(listenMode = !it.listenMode) } }
             }
         }
-        item { SectionTitle("Connection") }
         item {
             ClickRow(
-                "Check the connection",
-                "How fast your internet is, and whether your provider answers, and how quickly. Try it when channels stutter.",
-                focusAt("connection"),
-            ) { connectionCheck = true }
-        }
-        item {
-            Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
-                Text("Blocked server names", style = MaterialTheme.typography.bodyLarge, color = Paper)
-                Text(
-                    when (s.secureDns) {
-                        app.falak.player.data.SecureDns.ALWAYS ->
-                            "Every server name is looked up privately (Cloudflare, then Google), never by your internet " +
-                                "provider. For providers that send you to a block page instead of your server."
-                        app.falak.player.data.SecureDns.OFF ->
-                            "Server names are looked up by your internet provider only."
-                        else ->
-                            "If your internet provider blocks your playlist's server name, the app looks it up privately " +
-                                "(Cloudflare, then Google) and connects anyway. No VPN needed."
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Muted,
-                )
-                Spacer(Modifier.height(8.dp))
-                ChipFlow {
-                    listOf(
-                        app.falak.player.data.SecureDns.AUTO to "Automatic",
-                        app.falak.player.data.SecureDns.ALWAYS to "Always private",
-                        app.falak.player.data.SecureDns.OFF to "Off",
-                    ).forEach { (key, name) ->
-                        TagChip(name, s.secureDns == key) { vm.updateSettings { it.copy(secureDns = key) } }
-                    }
-                }
-            }
-        }
-        item {
-            SwitchRow("Larger buffer", "Fewer pauses on slow connections; channels start a little slower", s.bigBuffer) {
-                vm.updateSettings { it.copy(bigBuffer = !it.bigBuffer) }
-            }
-        }
-        item {
-            SwitchRow(
-                "Smooth interlaced channels",
-                "Removes the comb-like lines some 1080i channels (often sports) show in fast movement. Live channels then play " +
-                    "with VLC, which uses more power: turn it off if channels stutter.",
-                s.deinterlace,
-            ) { vm.updateSettings { it.copy(deinterlace = !it.deinterlace) } }
-        }
-        item {
-            SwitchRow("Prefer HLS for Xtream live TV", "Try this if channels freeze or keep stopping", s.preferHls) {
-                vm.updateSettings { it.copy(preferHls = !it.preferHls) }
-            }
+                "Connection & troubleshooting",
+                "Check the connection · blocked server names · buffer",
+                focusAt(SettingsPage.CONNECTION.name),
+                arrow = true,
+            ) { openPage(SettingsPage.CONNECTION) }
         }
         if (app.falak.player.torrent.Torrents.available) {
             item {
                 SwitchRow(
                     "Ask before torrents use mobile data",
-                    "A film from a torrent link can use several gigabytes. Off: it starts on mobile data without asking.",
+                    "A torrent film can use several gigabytes",
                     !s.torrentOnData,
+                    more = "Off: it starts on mobile data without asking.",
                 ) { vm.updateSettings { it.copy(torrentOnData = !it.torrentOnData) } }
             }
         }
@@ -900,14 +851,15 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         item {
             SwitchRow(
                 "Pause & rewind live TV",
-                if (s.liveBuffer == "on") {
-                    "Live channels play from a buffer on this device: pause, rewind up to ${s.liveBufferMinutes} minutes and catch up again. " +
-                        "It uses storage while you watch and is cleared when you change channel."
-                } else {
-                    "Off: live channels play straight from your provider (pausing may jump back to live)."
-                },
+                if (s.liveBuffer == "on") "Pause and rewind up to ${s.liveBufferMinutes} minutes" else "Off: live channels play straight from your provider",
                 s.liveBuffer == "on",
                 focusAt("first"),
+                more = if (s.liveBuffer == "on") {
+                    "Live channels play from a buffer on this device, so you can catch up again. It uses storage while you watch " +
+                        "and is cleared when you change channel."
+                } else {
+                    "Pausing may jump back to live."
+                },
             ) { vm.updateSettings { it.copy(liveBuffer = if (it.liveBuffer == "on") "off" else "on") } }
         }
         if (s.liveBuffer == "on") {
@@ -939,7 +891,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
                 Text("Save recordings to", style = MaterialTheme.typography.bodyLarge, color = Paper)
                 Text(
-                    "A USB drive or memory card shows here while it's plugged in. Recordings stay until you delete them (removing the app removes them too).",
+                    "A USB drive or memory card shows here while plugged in",
                     style = MaterialTheme.typography.bodySmall,
                     color = Muted,
                 )
@@ -957,7 +909,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         item {
             Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
                 Text("Start early, end late", style = MaterialTheme.typography.bodyLarge, color = Paper)
-                Text("Programmes recorded from the guide start a little before and end a little after, as shows rarely run to the minute.", style = MaterialTheme.typography.bodySmall, color = Muted)
+                Text("For recordings from the guide: shows rarely run to the minute", style = MaterialTheme.typography.bodySmall, color = Muted)
                 Spacer(Modifier.height(8.dp))
                 Kicker("Early", color = Muted)
                 Spacer(Modifier.height(4.dp))
@@ -1017,15 +969,12 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         item { SectionTitle("Sound", first = true) }
         item {
             // Sound timing (8.29): also in the player (Player → Sound timing), where it can be heard.
-            Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
-                Text("Sound timing", style = MaterialTheme.typography.bodyLarge, color = Paper)
-                Text(
-                    app.falak.player.player.SoundTiming.label(s.audioDelayMs) + ". For sound out of step with the picture on this device " +
-                        "(a soundbar often makes it late: move it earlier). Easiest to set while watching: Player → Sound timing.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Muted,
-                )
-                Spacer(Modifier.height(8.dp))
+            ChoiceBlock(
+                "Sound timing",
+                app.falak.player.player.SoundTiming.label(s.audioDelayMs) + " · for sound out of step with the picture",
+                "A soundbar often makes the sound late: move it earlier. Easiest to set while watching: in the player, " +
+                    "Player → Sound timing. This device only.",
+            ) {
                 ChipFlow {
                     TagChip("− 50 ms", false) { vm.updateSettings { it.copy(audioDelayMs = app.falak.player.player.SoundTiming.clamp(it.audioDelayMs - 50)) } }
                     TagChip("In step", s.audioDelayMs == 0) { vm.updateSettings { it.copy(audioDelayMs = 0) } }
@@ -1036,9 +985,10 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         item {
             SwitchRow(
                 "Even out volume between channels",
-                "Turns quiet channels up and loud ones down to a similar level (not for Dolby sent to a receiver)",
+                "Quiet channels up, loud ones down",
                 s.levelVolume,
                 focusAt("first"),
+                more = "Not for Dolby sound sent on to a receiver.",
             ) { vm.updateSettings { it.copy(levelVolume = !it.levelVolume) } }
         }
         item {
@@ -1082,8 +1032,9 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         item {
             SwitchRow(
                 "Software audio decoding",
-                "Turn on if some channels or movies play without sound (Dolby/DTS on TV boxes)",
+                "Turn on if some channels or films play without sound",
                 s.softwareAudio,
+                more = "Usually Dolby or DTS sound on TV boxes.",
             ) { vm.updateSettings { it.copy(softwareAudio = !it.softwareAudio) } }
         }
 
@@ -1091,8 +1042,8 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         item {
             SwitchRow(
                 "Show subtitles automatically",
-                if (s.subtitlesOn) "On: whenever a film, episode or channel has subtitles or closed captions"
-                else "Off: subtitles are still there, turn them on with the Subtitles button in the player",
+                if (s.subtitlesOn) "On: whenever there are subtitles or captions"
+                else "Off: turn them on with the player's Subtitles button",
                 s.subtitlesOn,
             ) {
                 vm.updateSettings { it.copy(subtitlesOn = !it.subtitlesOn) }
@@ -1134,15 +1085,21 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 "Auto captions (English · beta)",
                 when (val st = speech) {
                     is app.falak.player.player.SpeechModel.State.Ready ->
-                        "Ready on this device (${model.SIZE_LABEL}). Turn them on for a live channel with its Subtitles button; " +
-                            "channels with captions of their own keep those. Select to remove the speech model. ${model.CREDIT}"
+                        "Ready on this device (${model.SIZE_LABEL}) · select to remove"
                     is app.falak.player.player.SpeechModel.State.Downloading ->
                         "Downloading the speech model… ${(st.fraction * 100).toInt()}%"
                     is app.falak.player.player.SpeechModel.State.Failed ->
                         "Couldn't download the speech model: ${st.message}. Select to try again."
                     else ->
-                        "Captions for English channels that have none, made on this device: nothing is sent anywhere. " +
-                            "Turn them on with the Subtitles button on a live channel. Select to download the speech model now (${model.SIZE_LABEL})."
+                        "For English channels with none · select to download (${model.SIZE_LABEL})"
+                },
+                more = when (speech) {
+                    is app.falak.player.player.SpeechModel.State.Ready ->
+                        "Turn them on for a live channel with its Subtitles button; channels with captions of their own keep " +
+                            "those. ${model.CREDIT}"
+                    is app.falak.player.player.SpeechModel.State.Downloading, is app.falak.player.player.SpeechModel.State.Failed -> null
+                    else ->
+                        "Made on this device: nothing is sent anywhere. Turn them on with the Subtitles button on a live channel."
                 },
             ) {
                 when (speech) {
@@ -1154,6 +1111,64 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         }
         }
 
+        SettingsPage.CONNECTION -> {
+        item { SectionTitle("When channels stutter or don't open", first = true) }
+        item {
+            ClickRow(
+                "Check the connection",
+                "Your internet's speed and how your provider answers",
+                focusAt("first"),
+                more = "Checks the internet, your provider and the channel watched last, one after another, and says what's wrong.",
+            ) { connectionCheck = true }
+        }
+        item {
+            ChoiceBlock(
+                "Blocked server names",
+                when (s.secureDns) {
+                    app.falak.player.data.SecureDns.ALWAYS -> "Every name looked up privately"
+                    app.falak.player.data.SecureDns.OFF -> "Looked up by your internet provider only"
+                    else -> "Connects even when your internet provider blocks your server"
+                },
+                when (s.secureDns) {
+                    app.falak.player.data.SecureDns.ALWAYS ->
+                        "Server names are looked up privately (Cloudflare, then Google), never by your internet provider. " +
+                            "For providers that send you to a block page instead of your server."
+                    app.falak.player.data.SecureDns.OFF -> null
+                    else ->
+                        "If your internet provider blocks your playlist's server name, the app looks it up privately " +
+                            "(Cloudflare, then Google) and connects anyway. No VPN needed."
+                },
+            ) {
+                ChipFlow {
+                    listOf(
+                        app.falak.player.data.SecureDns.AUTO to "Automatic",
+                        app.falak.player.data.SecureDns.ALWAYS to "Always private",
+                        app.falak.player.data.SecureDns.OFF to "Off",
+                    ).forEach { (key, name) ->
+                        TagChip(name, s.secureDns == key) { vm.updateSettings { it.copy(secureDns = key) } }
+                    }
+                }
+            }
+        }
+        item {
+            SwitchRow("Larger buffer", "Fewer pauses on slow connections; channels start a little slower", s.bigBuffer) {
+                vm.updateSettings { it.copy(bigBuffer = !it.bigBuffer) }
+            }
+        }
+        item {
+            SwitchRow(
+                "Smooth interlaced channels",
+                "Removes the comb-like lines of some 1080i channels",
+                s.deinterlace,
+                more = "Often sports, in fast movement. Live channels then play with VLC, which uses more power: turn it off if channels stutter.",
+            ) { vm.updateSettings { it.copy(deinterlace = !it.deinterlace) } }
+        }
+        item {
+            SwitchRow("Prefer HLS for Xtream live TV", "Try this if channels freeze or keep stopping", s.preferHls) {
+                vm.updateSettings { it.copy(preferHls = !it.preferHls) }
+            }
+        }
+        }
         SettingsPage.REMINDERS -> {
             remindersPage(vm, state, focusAt("first"), notificationsOff) { addAlertWord = true }
         }
@@ -1163,33 +1178,36 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         item {
             SwitchRow(
                 "Clean channel names",
-                "“AR: MBC 1 FHD ᴴᴰ” shows as “MBC 1” with a small FHD mark. The guide, favorites and search work as before.",
+                "“AR: MBC 1 FHD ᴴᴰ” shows as “MBC 1”",
                 s.cleanNames,
+                more = "With a small FHD mark beside it. The guide, favorites and search work as before.",
             ) { vm.updateSettings { it.copy(cleanNames = !it.cleanNames) } }
         }
         item {
             SwitchRow(
                 "Merge duplicate channels",
-                "A channel a group lists in several qualities shows once. The best one plays, and a lighter one " +
-                    "takes over by itself if it keeps stopping to load. Versions in other languages stay apart.",
+                "A channel listed in several qualities shows once",
                 s.mergeDuplicates,
+                more = "The best one plays, and a lighter one takes over by itself if it keeps stopping to load. " +
+                    "Versions in other languages stay apart.",
             ) { vm.updateSettings { it.copy(mergeDuplicates = !it.mergeDuplicates) } }
         }
         item {
             SwitchRow(
                 "Group folders",
-                "Live TV: groups whose names start the same way (“UK | Sports”, “UK | News”) are kept in one folder (“UK”). " +
-                    "Turn off to see every group in one list.",
+                "“UK | Sports” and “UK | News” go in one “UK” folder",
                 s.groupFolders,
+                more = "Live TV: groups whose names start the same way share a folder. Turn off to see every group in one list.",
             ) { vm.updateSettings { it.copy(groupFolders = !it.groupFolders) } }
         }
         item {
             val hiddenNow = remember(state.dead) { state.dead.values.sumOf { app.falak.player.data.DeadChannels.hidden(it, System.currentTimeMillis()).size } }
             SwitchRow(
                 "Hide channels that don't work",
-                "Live TV: a channel that can't be opened is left out of the rows and lists for a week, then shown again to be tried. " +
-                    "Favorites and the search still have it." + if (hiddenNow > 0) " Hidden now: $hiddenNow." else "",
+                "Left out of Live TV for a week" + if (hiddenNow > 0) " · hidden now: $hiddenNow" else "",
                 s.hideDead,
+                more = "A channel that can't be opened leaves the rows and lists, then shows again to be tried. " +
+                    "Favorites and the search still have it.",
             ) { vm.updateSettings { it.copy(hideDead = !it.hideDead) } }
             if (hiddenNow > 0) {
                 TextButton(onClick = { vm.forgetDeadChannels() }) { Text("Show them all again") }
@@ -1269,8 +1287,9 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             ) { }
             SwitchRow(
                 "Tell me what's new",
-                "A notification when a refresh finds new channels, films or series (What's new always lists them)",
+                "A notification when new channels, films or series come",
                 s.notifyNew,
+                more = "What's new always lists them, with or without this.",
             ) {
                 val on = !s.notifyNew
                 vm.updateSettings { it.copy(notifyNew = on, askedNotify = true) }
@@ -1325,8 +1344,10 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 // (8.95) Free guides for the channels the provider's guide leaves empty, without asking.
                 SwitchRow(
                     "Add free guides by themselves",
-                    "For channels without a guide. Guides are also checked against your provider and fixed when wrong",
+                    "For channels your guide leaves empty",
                     s.autoGuides,
+                    more = "Free guides from epgshare01. Your guide is also checked against your provider: a channel showing " +
+                        "another channel's programmes gets its own.",
                 ) {
                     vm.updateSettings { it.copy(autoGuides = !it.autoGuides) }
                     vm.loadGuide(force = true, delayMs = 1_500)
@@ -1389,11 +1410,12 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 SwitchRow(
                     "Kids mode",
                     if (s.kidsMode) {
-                        "On: the app asks who's watching when it opens. The Kids profile shows only the groups you choose"
+                        "On: the app asks who's watching when it opens"
                     } else {
                         "Adds a Kids profile you can pick when the app opens"
                     },
                     s.kidsMode,
+                    more = "The Kids profile shows only the groups you choose, with the time limits set below.",
                 ) {
                     if (s.kidsMode) {
                         guarded { vm.setKidsMode(false) }
@@ -1430,8 +1452,8 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                     Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
                         Text("Watching time a day", style = MaterialTheme.typography.bodyLarge, color = Paper)
                         Text(
-                            (if (s.kidsDailyMinutes > 0) "When it's used up, what's on finishes if it ends soon, then playing stops until tomorrow. " else "") +
-                                "Today: ${app.falak.player.data.KidsTime.duration(used)} watched in the Kids profile",
+                            "Today: ${app.falak.player.data.KidsTime.duration(used)} watched in the Kids profile" +
+                                if (s.kidsDailyMinutes > 0) ". When it's used up, playing stops until tomorrow" else "",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -1518,7 +1540,12 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             // (A TV often has no file picker: linking a phone is its way.)
             val noPicker = "This device can't open a file picker. On a TV, link your phone in Your devices instead."
             Column {
-                ClickRow("Save a backup file", "Playlists with their logins, favorites, lists, where you left films, add-ons and settings", focusAt("backup")) {
+                ClickRow(
+                    "Save a backup file",
+                    "Everything, in one file you keep",
+                    focusAt("backup"),
+                    more = "Playlists with their logins, favorites, lists, where you left films, add-ons and settings.",
+                ) {
                     try {
                         save.launch(app.falak.player.data.Backup.fileName(System.currentTimeMillis()))
                     } catch (e: android.content.ActivityNotFoundException) {
@@ -1567,7 +1594,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         item {
             ClickRow(
                 "Your devices",
-                "Copy your playlists to other TVs and phones, or manage them from a phone or computer",
+                "Link your TVs and phones, or manage from a computer",
                 focusAt("devices"),
                 arrow = true,
             ) { go("devices") { vm.screen = Screen.SYNC } }
@@ -1700,9 +1727,9 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         item {
             SwitchRow(
                 "In time with the speech",
-                "Each word shows as it's said, instead of about a second later: the captions hear the sound " +
-                    "2 seconds before you do. From the next channel you open.",
+                "Each word shows as it's said, not a second later",
                 s.syncedCaptions,
+                more = "The captions hear the sound 2 seconds before you do. From the next channel you open.",
             ) { vm.updateSettings { it.copy(syncedCaptions = !it.syncedCaptions) } }
         }
         item {
@@ -2591,17 +2618,24 @@ private fun LanguageRow(title: String, subtitle: String?, selected: String, onSe
 }
 
 @Composable
-private fun SwitchRow(title: String, subtitle: String?, checked: Boolean, modifier: Modifier = Modifier, onToggle: () -> Unit) {
+private fun SwitchRow(
+    title: String,
+    subtitle: String?,
+    checked: Boolean,
+    modifier: Modifier = Modifier,
+    more: String? = null,
+    onToggle: () -> Unit,
+) {
     val shape = RoundedCornerShape(10.dp)
+    var focused by remember { mutableStateOf(false) }
     Row(
-        modifier.fillMaxWidth().focusRing(shape).clip(shape).clickable(onClick = onToggle).padding(vertical = 10.dp, horizontal = 4.dp),
+        modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused }.focusRing(shape).clip(shape).clickable(onClick = onToggle)
+            .padding(vertical = 10.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, color = Paper)
-            if (subtitle != null) {
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            SettingWords(subtitle, more, focused)
         }
         Spacer(Modifier.width(12.dp))
         Switch(
@@ -2616,6 +2650,68 @@ private fun SwitchRow(title: String, subtitle: String?, checked: Boolean, modifi
                 uncheckedBorderColor = Faint,
             ),
         )
+    }
+}
+
+/**
+ * (8.98, the owner: shorter words under the settings) A setting's [short] line, and its details ([more]) only when
+ * asked: on a TV once the remote rests on the setting ([focused], `MORE_REST_MS`), on a phone with "More" under it.
+ */
+@Composable
+private fun SettingWords(short: String?, more: String?, focused: Boolean) {
+    if (short != null) Text(short, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    if (more == null) return
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val tv = remember(context) { detectTv(context) }
+    var open by remember { mutableStateOf(false) }
+    if (tv) {
+        LaunchedEffect(focused) {
+            if (!focused) {
+                open = false
+            } else {
+                delay(MORE_REST_MS)
+                open = true
+            }
+        }
+    }
+    if (open) {
+        Text(
+            more,
+            style = MaterialTheme.typography.bodySmall,
+            color = Muted,
+            modifier = Modifier.padding(top = 4.dp),
+        )
+    }
+    if (!tv) {
+        Text(
+            if (open) "Less" else "More",
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = Signal,
+            modifier = Modifier
+                .padding(top = 2.dp)
+                .clip(RoundedCornerShape(6.dp))
+                .clickable { open = !open }
+                .padding(vertical = 4.dp, horizontal = 2.dp),
+        )
+    }
+}
+
+/** How long the remote rests on a setting before its details show (moving along the list shows none). */
+private const val MORE_REST_MS = 350L
+
+/**
+ * (8.98) A setting with chips under it: its name, [short] line and details ([more], see [SettingWords]), the
+ * details shown on a TV while the remote is on one of its chips.
+ */
+@Composable
+private fun ChoiceBlock(title: String, short: String?, more: String? = null, content: @Composable () -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+    Column(Modifier.onFocusChanged { focused = it.hasFocus }.padding(horizontal = 4.dp, vertical = 8.dp)) {
+        Text(title, style = MaterialTheme.typography.bodyLarge, color = Paper)
+        SettingWords(short, more, focused)
+        Spacer(Modifier.height(8.dp))
+        content()
     }
 }
 
@@ -2701,15 +2797,24 @@ private fun ReportLine(label: String, value: String) {
 }
 
 @Composable
-private fun ClickRow(title: String, subtitle: String, modifier: Modifier = Modifier, arrow: Boolean = false, onClick: () -> Unit) {
+private fun ClickRow(
+    title: String,
+    subtitle: String,
+    modifier: Modifier = Modifier,
+    arrow: Boolean = false,
+    more: String? = null,
+    onClick: () -> Unit,
+) {
     val shape = RoundedCornerShape(10.dp)
+    var focused by remember { mutableStateOf(false) }
     Row(
-        modifier.fillMaxWidth().focusRing(shape).clip(shape).clickable(onClick = onClick).padding(vertical = 10.dp, horizontal = 4.dp),
+        modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused }.focusRing(shape).clip(shape).clickable(onClick = onClick)
+            .padding(vertical = 10.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, color = Paper)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            SettingWords(subtitle, more, focused)
         }
         // Opens a page of its own.
         if (arrow) {
