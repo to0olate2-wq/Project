@@ -1110,6 +1110,15 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   now asked even when it has a guide: `judge(rawGuide[key], provider + rawShift)`; Wrong → `providerOnly` (its short
   answer stays over the guide: `GuideWithShort.dropCovered(keep)`) and `GuideFixes.suspects` (the guide channel is
   unknown then; the next download's check takes suspects first and bans). Tests in `GuideVerifyTest`.
+- **8.97 (the owner, a day after 8.96: on every channel films were over while the guide gave them an hour more):**
+  8.95's check moved a whole guide source to the provider's `get_short_epg` times, and those were an hour off (Xtream
+  panels often get their timestamps wrong by their server's zone); the device-clock check (`GuideClock`, from
+  servers' `Date` headers) could do the same. **The guide's times are never moved automatically any more**, and
+  `GuideClock` is gone (Catchup as before 8.95). The check now keeps the provider's usual offset
+  (`GuideFixes.providerShift`: Off on ≥4 and ≥60% of the channels compared; mostly Agrees = 0; too few answers keep
+  the last) and takes it off the provider's answers (`fromProvider`: short guides, wrong channels' replacements).
+  A guidefix file with the old `sourceShift` deletes the saved guide (it was saved moved) so it downloads again.
+  Wrong-channel detection and "+1" stay. The manual per-source "Fix times" in Guide sources stays.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

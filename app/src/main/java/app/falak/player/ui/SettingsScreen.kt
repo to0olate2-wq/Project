@@ -2451,12 +2451,6 @@ private fun GuideSourcesDialog(vm: LibraryViewModel, p: app.falak.player.data.Pl
                             }
                             Text(detail, fontSize = 12.sp, color = if (weak) Signal else Faint)
                             if (st.auto) Text("Added by the app for channels without a guide", fontSize = 12.sp, color = Faint)
-                            if (st.autoShift != 0) {
-                                Text(
-                                    "Times moved ${shiftWords(st.autoShift, earlier = false)} after checking with your provider",
-                                    fontSize = 12.sp, lineHeight = 17.sp, color = Faint,
-                                )
-                            }
                             // Checked against the guide before it, channel by channel (see GuideCheck).
                             val against = st.against.ifBlank { "the other guides" }
                             when {
@@ -2478,7 +2472,7 @@ private fun GuideSourcesDialog(vm: LibraryViewModel, p: app.falak.player.data.Pl
                         Column(horizontalAlignment = Alignment.End) {
                             if (st.suggestShift != 0 && st.url.isNotEmpty()) {
                                 TextButton(onClick = { vm.setGuideSourceShift(st.url, st.applied + st.suggestShift) }) { Text("Fix times") }
-                            } else if ((st.applied != 0 || st.autoShift != 0) && st.url.isNotEmpty()) {
+                            } else if (st.applied != 0 && st.url.isNotEmpty()) {
                                 TextButton(onClick = { vm.setGuideSourceShift(st.url, 0) }) { Text("Undo") }
                             }
                             if (!st.provider && !st.auto && st.url.isNotEmpty()) {

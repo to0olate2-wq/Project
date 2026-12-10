@@ -197,15 +197,14 @@ class Repository(private val context: Context) {
                 val req = Request.Builder().url(url).header("User-Agent", userAgent.ifBlank { DEFAULT_UA }).build()
                 // (Its times are plain Unix times: a guide's time correction doesn't apply.)
                 http.newCall(req).execute().use { res ->
-                    noteClock(res)
-                    if (res.isSuccessful) ShortEpg.parse(res.body?.string().orEmpty()) else emptyList()
+                    if (res.isSuccessful) fromProvider(ShortEpg.parse(res.body?.string().orEmpty())) else emptyList()
                 }
             }.getOrDefault(emptyList())
         }
         if (list.isEmpty() || list.none { it.stop > now }) return
         if (covered && guide != null) {
-            // The guide in memory carries the playlist's time correction and the clock's (rawShift): the provider's
-            // plain times get the same before they are compared.
+            // The guide in memory carries the playlist's time correction (rawShift): the provider's times get the
+            // same before they are compared.
             val shownShift = rawShift
             val theirs = list.map { it.copy(start = it.start + shownShift, stop = it.stop + shownShift) }
             if (GuideVerify.judge(guide, theirs, now) != GuideVerify.Wrong) return
@@ -214,7 +213,7 @@ class Repository(private val context: Context) {
             providerOnly += key
             guideFixesFor?.let { id -> markSuspect(id, key) }
         }
-        shortGuides[key] = withClock(list)
+        shortGuides[key] = list
         publishShort()
     }
 
@@ -223,6 +222,18 @@ class Repository(private val context: Context) {
 
     /** (8.96) The playlist whose guide is in memory (its notes take a channel found wrong while watched). */
     @Volatile private var guideFixesFor: String? = null
+
+    /**
+     * (8.97) Minutes × 60,000 the provider's short answers are off from the guide on most channels (see
+     * [GuideFixes.providerShift]); taken off by [fromProvider].
+     */
+    @Volatile private var providerShiftMs = 0L
+
+    /** The provider's own programmes with its usual offset from the guide taken off. */
+    private fun fromProvider(list: List<Program>): List<Program> {
+        val d = providerShiftMs
+        return if (d == 0L || list.isEmpty()) list else list.map { it.copy(start = it.start - d, stop = it.stop - d) }
+    }
 
     private fun markSuspect(playlistId: String, key: String) {
         val f = readGuideFixes(playlistId)
@@ -1182,6 +1193,16 @@ class Repository(private val context: Context) {
             guideFixesFor = p.id
             // (8.95) What the last check against the provider learnt: pairings never to make again, source times.
             var fixes = readGuideFixes(p.id)
+            if (fixes.sourceShift.isNotEmpty()) {
+                // (8.97) 8.95–8.96 moved guides by the provider's times, which were the wrong ones (the owner: films
+                // over while the guide gave them an hour more, on every channel). The saved guide carries that move:
+                // it is downloaded again, unmoved.
+                fixes = fixes.copy(sourceShift = emptyMap())
+                writeGuideFixes(p.id, fixes)
+                file.delete()
+                guideMemo = null
+            }
+            providerShiftMs = fixes.providerShift * 60_000L
             val matcher = GuideMatcher(channels, overrides, fixes.bannedSets())
             // Already in memory, fresh and covering these channels: nothing to read or download.
             guideMemo?.let { m ->
@@ -1258,10 +1279,9 @@ class Repository(private val context: Context) {
                             coroutineContext.ensureActive()
                             val req = Request.Builder().url(url).header("User-Agent", p.userAgent.ifBlank { DEFAULT_UA }).build()
                             http.newCall(req).execute().use { res ->
-                                noteClock(res)
                                 val body = res.body
                                 if (!res.isSuccessful || body == null) throw IOException("HTTP ${res.code}")
-                                val applied = (p.epgSourceShift[url] ?: 0) + (fixes.sourceShift[url] ?: 0)
+                                val applied = p.epgSourceShift[url] ?: 0
                                 Result.success(Epg.parse(body.byteStream(), matcher, now, source = sourceLabel(url), shiftMs = applied * 60_000L) { job?.isActive == false })
                             }
                         } catch (e: kotlinx.coroutines.CancellationException) {
@@ -1304,7 +1324,7 @@ class Repository(private val context: Context) {
                             compared = tally.compared, agree = tally.agree,
                             suggestShift = tally.suggestedShift, shiftVotes = tally.shiftVotes,
                             applied = applied, against = reference,
-                            auto = auto, autoShift = fixes.sourceShift[url] ?: 0,
+                            auto = auto,
                         )
                         if (reference.isEmpty() && matched > 0) reference = label
                     }
@@ -1366,25 +1386,9 @@ class Repository(private val context: Context) {
                 setRawGuide(shown ?: merged)
                 publishGuide(p.epgShiftMinutes)
             }
-            guideStatus(result) + checkNote + (if (GuideClock.skewMs != 0L) " · this device's clock is ${clockWords(GuideClock.skewMs)}" else "") +
+            guideStatus(result) + checkNote +
                 if (failed.isNotEmpty()) " · couldn't load: ${failed.joinToString()}" else ""
         }
-
-    /** The playlist time correction last shown (publishGuide), to show the guide again when the clock check changes. */
-    @Volatile private var lastShiftMinutes = 0
-
-    /** (8.95) A server's answer tells its time (GuideClock); a new verdict on this device's clock re-shows the guide. */
-    private fun noteClock(res: okhttp3.Response) {
-        val before = GuideClock.skewMs
-        GuideClock.note(res.request.url.host, res.header("Date"), System.currentTimeMillis())
-        if (GuideClock.skewMs != before && rawGuide.isNotEmpty()) publishGuide(lastShiftMinutes)
-    }
-
-    /** (8.95) The provider's own programmes as this device's clock sees them (see GuideClock). */
-    private fun withClock(list: List<Program>): List<Program> {
-        val d = GuideClock.skewMs
-        return if (d == 0L) list else list.map { it.copy(start = it.start + d, stop = it.stop + d) }
-    }
 
     private fun guideFixesFile(playlistId: String) = File(context.filesDir, "$playlistId.guidefix.json")
 
@@ -1403,12 +1407,6 @@ class Repository(private val context: Context) {
         }
     }
 
-    /** (8.95) Settings → Guide sources → Undo on a source the check moved: its own correction goes too. */
-    fun clearAutoShift(playlistId: String, url: String) {
-        val f = readGuideFixes(playlistId)
-        if (url in f.sourceShift) writeGuideFixes(playlistId, f.copy(sourceShift = f.sourceShift - url))
-    }
-
     /** (8.95) Forget what the checks learnt about a playlist's guide (the guide is downloaded again after). */
     fun clearGuideFixes(playlistId: String) {
         guideFixesFile(playlistId).delete()
@@ -1420,7 +1418,6 @@ class Repository(private val context: Context) {
     private fun askShort(url: String, userAgent: String): List<Program> = try {
         val req = Request.Builder().url(url).header("User-Agent", userAgent).build()
         http.newCall(req).execute().use { res ->
-            noteClock(res)
             if (res.isSuccessful) ShortEpg.parse(res.body?.string().orEmpty()) else emptyList()
         }
     } catch (e: Exception) {
@@ -1430,9 +1427,11 @@ class Repository(private val context: Context) {
     /**
      * (8.95) The guide just made, checked against what the provider says is on (see GuideVerify): up to [CHECK_MAX]
      * channels (favourites and recent ones first, the ones found wrong last time again), asked three at a time at
-     * background priority. A source whose times are off on most of them is moved (kept in [GuideFixes.sourceShift],
-     * this device's); a channel showing another channel's programmes loses that guide for good and shows the
+     * background priority. A channel showing another channel's programmes loses that guide for good and shows the
      * provider's own programmes. [merged] is changed in place. Nothing is asked under Robolectric.
+     * (8.97) The guide's times are never moved by it: in 8.95–8.96 they were moved to the provider's, and the
+     * provider's were an hour off (the owner's every channel). When the provider's answers are off from the guide on
+     * most channels, that offset is kept ([GuideFixes.providerShift]) and taken off its answers instead.
      */
     private suspend fun checkGuide(
         p: Playlist,
@@ -1466,55 +1465,47 @@ class Repository(private val context: Context) {
             keys.map { k -> async(guideWork) { gate.withPermit { k to askShort(linkOf.getValue(k), ua) } } }.map { it.await() }
         }
         val shiftMs = p.epgShiftMinutes * 60_000L
-        val tallies = HashMap<String, GuideVerify.SourceTally>()
+        val tally = GuideVerify.SourceTally()
         val wrong = ArrayList<Pair<String, List<Program>>>()
         var compared = 0
         for ((k, provider) in answers) {
             if (provider.isEmpty()) continue
             val guide = merged[k] ?: continue
-            val src = sourceOf[k] ?: continue
+            if (k !in sourceOf) continue
             // The provider's times against the guide as shown (with the playlist's own time correction).
             val theirs = if (shiftMs == 0L) provider else provider.map { it.copy(start = it.start - shiftMs, stop = it.stop - shiftMs) }
             val v = GuideVerify.judge(guide, theirs, now)
             if (v != GuideVerify.Unknown) compared++
-            if (v == GuideVerify.Wrong) wrong += k to provider else tallies.getOrPut(src) { GuideVerify.SourceTally() }.add(v)
+            if (v == GuideVerify.Wrong) wrong += k to provider else tally.add(v)
         }
         var fixes = fixes0
-        var timesFixed = 0
-        for ((src, tally) in tallies) {
-            val sh = tally.shift
-            if (sh == 0) continue
-            val d = sh * 60_000L
-            for (k in merged.keys.filter { sourceOf[it] == src }) {
-                merged[k] = merged.getValue(k).map { it.copy(start = it.start + d, stop = it.stop + d) }
-            }
-            fixes = fixes.copy(sourceShift = fixes.sourceShift + (src to ((fixes.sourceShift[src] ?: 0) + sh).coerceIn(-720, 720)))
-            timesFixed++
+        // The provider's usual offset: kept until a check says otherwise (too few answers keep the last one).
+        val offset = when {
+            tally.shift != 0 -> tally.shift.coerceIn(-720, 720)
+            tally.agreesMostly -> 0
+            else -> fixes0.providerShift
         }
+        providerShiftMs = offset * 60_000L
         for ((k, provider) in wrong) {
             merged.remove(k)
             fedBy[k]?.let { fixes = fixes.ban(k, it) }
-            shortGuides[k] = withClock(provider)
+            shortGuides[k] = fromProvider(provider)
             shortAsked[k] = now
         }
-        fixes = fixes.copy(checkedAt = now, fixedTimes = timesFixed, fixedChannels = wrong.size, nextFrom = nextFrom, suspects = emptyList())
+        fixes = fixes.copy(
+            checkedAt = now, fixedChannels = wrong.size, nextFrom = nextFrom, suspects = emptyList(),
+            providerShift = offset,
+        )
         providerOnly.clear()
         providerOnly += wrong.map { it.first }
         val parts = ArrayList<String>()
         if (wrong.isNotEmpty()) parts += "${wrong.size} wrong channel guide" + (if (wrong.size == 1) "" else "s") + " replaced"
-        if (timesFixed > 0) parts += "times corrected"
         val note = when {
             compared == 0 -> ""
             parts.isEmpty() -> " · checked with your provider"
             else -> " · checked with your provider: " + parts.joinToString(", ")
         }
         return GuideChecked(fixes, note)
-    }
-
-    private fun clockWords(skewMs: Long): String {
-        val min = kotlin.math.abs(skewMs) / 60_000L
-        val amount = if (min % 60 == 0L) "${min / 60} h" else if (min > 60) "${min / 60} h ${min % 60} min" else "$min min"
-        return amount + if (skewMs > 0) " fast (the guide follows it)" else " slow (the guide follows it)"
     }
 
     private fun guideStatsFile(playlistId: String) = File(cacheDir, "$playlistId.guide-stats.json")
@@ -1565,9 +1556,7 @@ class Repository(private val context: Context) {
     /** Applies the playlist's guide time correction without downloading again. */
     @Synchronized
     fun publishGuide(shiftMinutes: Int) {
-        lastShiftMinutes = shiftMinutes
-        // (8.95) A device whose clock is off: the guide follows its clock (see GuideClock).
-        val delta = shiftMinutes * 60_000L + GuideClock.skewMs - rawShift
+        val delta = shiftMinutes * 60_000L - rawShift
         if (delta != 0L) {
             rawGuide = rawGuide.mapValues { (_, list) -> list.map { it.copy(start = it.start + delta, stop = it.stop + delta) } }
             rawShift += delta
@@ -1732,6 +1721,7 @@ class Repository(private val context: Context) {
         shortAsked.clear()
         providerOnly.clear()
         guideFixesFor = null
+        providerShiftMs = 0L
         guideChannels = emptyList()
         _guideStats.value = emptyList()
         _epg.value = emptyMap()

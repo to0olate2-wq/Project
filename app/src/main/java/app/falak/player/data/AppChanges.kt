@@ -279,8 +279,7 @@ object AppChanges {
             "8.95",
             "A TV guide that checks itself",
             "Channels without a guide get one from free guides by themselves, and the guide is checked against " +
-                "your provider: times that are off are moved, and a channel showing another channel's programmes " +
-                "gets its own. Turn it off in Settings → Channels & TV guide.",
+                "your provider: a channel showing another channel's programmes gets its own. Turn it off in Settings → Channels & TV guide.",
         ),
     )
 

@@ -1,6 +1,7 @@
 package app.falak.player.data
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -54,24 +55,28 @@ class GuideVerifyTest {
     }
 
     @Test
-    fun aSourceIsMovedOnlyWhenMostChannelsAgree() {
+    fun theProvidersOffsetNeedsMostChannels() {
         val t = GuideVerify.SourceTally()
         repeat(3) { t.add(GuideVerify.Off(60)) }
         assertEquals(0, t.shift) // three channels are not enough
         t.add(GuideVerify.Off(60))
         assertEquals(60, t.shift)
+        assertFalse(t.agreesMostly)
         repeat(4) { t.add(GuideVerify.Agrees) }
         assertEquals(0, t.shift) // as many line up as they are
+        val ok = GuideVerify.SourceTally()
+        repeat(5) { ok.add(GuideVerify.Agrees) }
+        ok.add(GuideVerify.Off(60))
+        assertTrue(ok.agreesMostly)
     }
 
     @Test
-    fun theClockNeedsTwoServersThatAgree() {
-        assertEquals(0L, GuideClock.skewFrom(listOf(3_600_000L)))
-        assertEquals(3_600_000L, GuideClock.skewFrom(listOf(3_590_000L, 3_610_000L)))
-        assertEquals(0L, GuideClock.skewFrom(listOf(3_600_000L, 0L)))
-        assertEquals(0L, GuideClock.skewFrom(listOf(30_000L, 50_000L)))
-        assertEquals(1_784_102_400_000L, GuideClock.parseDate("Wed, 15 Jul 2026 08:00:00 GMT"))
-        assertNull(GuideClock.parseDate("not a date"))
+    fun oldFixesStillRead() {
+        val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+        val old = json.decodeFromString(GuideFixes.serializer(), """{"sourceShift":{"http://g":60},"fixedTimes":1,"nextFrom":30}""")
+        assertEquals(mapOf("http://g" to 60), old.sourceShift)
+        assertEquals(0, old.providerShift)
+        assertEquals(30, old.nextFrom)
     }
 
     @Test
