@@ -112,4 +112,21 @@ class GuideVerifyTest {
         assertEquals(listOf("k50", "k77"), picked.take(2))
         assertEquals(10, picked.size)
     }
+
+    @Test
+    fun theRestTakeTurns() {
+        val all = (1..100).map { "k$it" }
+        // The next check goes on where this one stopped, round to the start.
+        assertEquals(listOf("k96", "k97", "k98", "k99", "k100", "k1", "k2"), GuideVerify.sample(all, emptyList(), 7, from = 95))
+        assertEquals(listOf("k1", "k2", "k3"), GuideVerify.sample(all, emptyList(), 3))
+    }
+
+    @Test
+    fun aWrongChannelKeepsTheProvidersProgrammes() {
+        val now = 1_790_000_000_000L
+        val full = mapOf("a" to list(), "b" to list())
+        val short = HashMap(mapOf("a" to list(), "b" to list()))
+        GuideWithShort.dropCovered(short, full, now, keep = setOf("b"))
+        assertEquals(setOf("b"), short.keys)
+    }
 }

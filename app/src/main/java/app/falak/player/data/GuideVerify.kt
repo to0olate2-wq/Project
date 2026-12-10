@@ -113,16 +113,17 @@ object GuideVerify {
      * Which channels to check: the ones watched most (favourites, recent) first, then spread over the rest, only
      * those with a guide and a provider link that can answer. At most [max].
      */
-    fun sample(candidates: List<String>, first: Collection<String>, max: Int): List<String> {
+    fun sample(candidates: List<String>, first: Collection<String>, max: Int, from: Int = 0): List<String> {
         val out = LinkedHashSet<String>()
         val pool = candidates.toHashSet()
         for (k in first) if (k in pool && out.size < max / 2) out += k
+        // (8.96) The rest by turns: each check goes on where the last one stopped ([from]), so over a few guide
+        // updates every channel gets its turn.
         if (candidates.isNotEmpty()) {
-            val step = maxOf(1, candidates.size / maxOf(1, max - out.size))
             var i = 0
             while (i < candidates.size && out.size < max) {
-                out += candidates[i]
-                i += step
+                out += candidates[Math.floorMod(from + i, candidates.size)]
+                i++
             }
         }
         return out.toList()
@@ -138,6 +139,10 @@ data class GuideFixes(
     val banned: Map<String, List<String>> = emptyMap(),
     /** Guide source link → minutes the check moved its times (on top of the playlist's own correction). */
     val sourceShift: Map<String, Int> = emptyMap(),
+    /** (8.96) Where the next check goes on in the list of channels (each check takes the next ones in turn). */
+    val nextFrom: Int = 0,
+    /** (8.96) Channels found wrong while watched (their guide channel unknown then): checked first next time. */
+    val suspects: List<String> = emptyList(),
     val checkedAt: Long = 0,
     val fixedTimes: Int = 0,
     val fixedChannels: Int = 0,

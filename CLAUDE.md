@@ -1102,6 +1102,14 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   (`GuideMatcher.delayed`, `SCORE_DELAYED` 0 so a guide of the +1 channel itself wins): the main channel's
   programmes moved by the hours (`Assignment.delays`). Not done: event/PPV times from names, now/next in the
   hand-pick window (would parse every programme of every guide). Nothing of it tried on a real provider or box.
+- **8.96 (the owner asked why the check had a limit, then "go" for both ways round it):** (1) **By turns:**
+  `GuideFixes.nextFrom`: after the favourites/recent half, `GuideVerify.sample(…, from)` takes the next keys in
+  the list's order from where the last check stopped (wrapping), so every channel gets its turn over a few
+  downloads; still `CHECK_MAX` a time (the limit stays: many requests at once can get an account blocked).
+  (2) **The channel you open or rest on** (`repo.shortGuide`, player + small picture, once per 30 min per key) is
+  now asked even when it has a guide: `judge(rawGuide[key], provider + rawShift)`; Wrong → `providerOnly` (its short
+  answer stays over the guide: `GuideWithShort.dropCovered(keep)`) and `GuideFixes.suspects` (the guide channel is
+  unknown then; the next download's check takes suspects first and bans). Tests in `GuideVerifyTest`.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

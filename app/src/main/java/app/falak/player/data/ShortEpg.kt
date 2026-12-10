@@ -112,9 +112,15 @@ class GuideWithShort(
             if (short.isEmpty()) full else GuideWithShort(full, HashMap(short))
 
         /** Short answers are dropped once the full guide says what's on now on that channel (or they're over). */
-        fun dropCovered(short: MutableMap<String, List<Program>>, full: Map<String, List<Program>>, now: Long) {
+        fun dropCovered(
+            short: MutableMap<String, List<Program>>,
+            full: Map<String, List<Program>>,
+            now: Long,
+            /** (8.96) Channels whose full guide was found to be another channel's: theirs stays over it. */
+            keep: Set<String> = emptySet(),
+        ) {
             short.entries.removeAll { (key, list) ->
-                list.none { it.stop > now } || full[key]?.any { now >= it.start && now < it.stop } == true
+                list.none { it.stop > now } || (key !in keep && full[key]?.any { now >= it.start && now < it.stop } == true)
             }
         }
     }

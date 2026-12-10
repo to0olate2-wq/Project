@@ -183,7 +183,11 @@ class Repository(private val context: Context) {
         if (ch.kind != Kind.LIVE) return
         val now = System.currentTimeMillis()
         val key = ch.epgKey
-        if (_epg.value[key]?.any { now >= it.start && now < it.stop } == true) return
+        // (8.96) A channel with a guide is checked against the provider too (once per half hour, like the others):
+        // the 30 checked after each download are a few of many, this is the one being watched.
+        val guide = rawGuide[key]
+        val covered = _epg.value[key]?.any { now >= it.start && now < it.stop } == true
+        if (covered && (guide.isNullOrEmpty() || key in providerOnly)) return
         val last = shortAsked[key]
         if (last != null && now - last < 30 * 60_000L) return
         val url = ShortEpg.urlFor(ch.url) ?: return
@@ -199,8 +203,30 @@ class Repository(private val context: Context) {
             }.getOrDefault(emptyList())
         }
         if (list.isEmpty() || list.none { it.stop > now }) return
+        if (covered && guide != null) {
+            // The guide in memory carries the playlist's time correction and the clock's (rawShift): the provider's
+            // plain times get the same before they are compared.
+            val shownShift = rawShift
+            val theirs = list.map { it.copy(start = it.start + shownShift, stop = it.stop + shownShift) }
+            if (GuideVerify.judge(guide, theirs, now) != GuideVerify.Wrong) return
+            // Another channel's guide: the provider's own programmes from now on, and the next download's check
+            // takes this channel first and stops pairing it with that guide channel.
+            providerOnly += key
+            guideFixesFor?.let { id -> markSuspect(id, key) }
+        }
         shortGuides[key] = withClock(list)
         publishShort()
+    }
+
+    /** (8.96) Guide keys found to show another channel's programmes this session (their short answers stay on top). */
+    private val providerOnly: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+
+    /** (8.96) The playlist whose guide is in memory (its notes take a channel found wrong while watched). */
+    @Volatile private var guideFixesFor: String? = null
+
+    private fun markSuspect(playlistId: String, key: String) {
+        val f = readGuideFixes(playlistId)
+        if (key !in f.suspects) writeGuideFixes(playlistId, f.copy(suspects = (f.suspects + key).takeLast(50)))
     }
 
     /** (8.74) The short answers of this playlist (guide key → programmes), shown over the full guide. */
@@ -1153,6 +1179,7 @@ class Repository(private val context: Context) {
             val now = System.currentTimeMillis()
             // [channels] are the visible ones: hidden groups get no guide (no matching, no memory).
             val overrides = _state.value.settings.guideOverrides[p.id].orEmpty()
+            guideFixesFor = p.id
             // (8.95) What the last check against the provider learnt: pairings never to make again, source times.
             var fixes = readGuideFixes(p.id)
             val matcher = GuideMatcher(channels, overrides, fixes.bannedSets())
@@ -1429,8 +1456,10 @@ class Repository(private val context: Context) {
         val mine = s.mine(p.id)
         val watched = (s.favorites[mine].orEmpty() + s.recents[mine].orEmpty()).toHashSet()
         val first = channels.filter { it.id in watched }.map { it.epgKey }
-        val again = fixes0.banned.keys.filter { it in linkOf }
-        val keys = (again + GuideVerify.sample(linkOf.keys.toList(), first, CHECK_MAX)).distinct().take(CHECK_MAX + 10)
+        val again = (fixes0.suspects + fixes0.banned.keys).filter { it in linkOf }.distinct()
+        val order = linkOf.keys.toList()
+        val keys = (again + GuideVerify.sample(order, first, CHECK_MAX, fixes0.nextFrom)).distinct().take(CHECK_MAX + 10)
+        val nextFrom = if (order.isEmpty()) 0 else Math.floorMod(fixes0.nextFrom + CHECK_MAX, order.size)
         val ua = p.userAgent.ifBlank { DEFAULT_UA }
         val gate = kotlinx.coroutines.sync.Semaphore(3)
         val answers = kotlinx.coroutines.coroutineScope {
@@ -1468,7 +1497,9 @@ class Repository(private val context: Context) {
             shortGuides[k] = withClock(provider)
             shortAsked[k] = now
         }
-        fixes = fixes.copy(checkedAt = now, fixedTimes = timesFixed, fixedChannels = wrong.size)
+        fixes = fixes.copy(checkedAt = now, fixedTimes = timesFixed, fixedChannels = wrong.size, nextFrom = nextFrom, suspects = emptyList())
+        providerOnly.clear()
+        providerOnly += wrong.map { it.first }
         val parts = ArrayList<String>()
         if (wrong.isNotEmpty()) parts += "${wrong.size} wrong channel guide" + (if (wrong.size == 1) "" else "s") + " replaced"
         if (timesFixed > 0) parts += "times corrected"
@@ -1542,7 +1573,7 @@ class Repository(private val context: Context) {
             rawShift += delta
         }
         // (8.74) Short answers stay on top until this guide says what's on now on their channels.
-        GuideWithShort.dropCovered(shortGuides, rawGuide, System.currentTimeMillis())
+        GuideWithShort.dropCovered(shortGuides, rawGuide, System.currentTimeMillis(), providerOnly)
         _epg.value = GuideWithShort.of(rawGuide, shortGuides)
     }
 
@@ -1699,6 +1730,8 @@ class Repository(private val context: Context) {
         setRawGuide(emptyMap())
         shortGuides.clear()
         shortAsked.clear()
+        providerOnly.clear()
+        guideFixesFor = null
         guideChannels = emptyList()
         _guideStats.value = emptyList()
         _epg.value = emptyMap()
