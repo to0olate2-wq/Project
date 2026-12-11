@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.screens.TvSidebarSearchScreens" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-11T00:21:37" hostname="runnervmdxvd2" time="9.97">
+  <properties/>
+  <testcase name="tvSidebarSearch" classname="app.falak.player.screens.TvSidebarSearchScreens" time="9.97"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

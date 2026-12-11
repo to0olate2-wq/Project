@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.ui.TvMenuTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-11T00:25:26" hostname="runnervmdxvd2" time="0.032">
+  <properties/>
+  <testcase name="movingStopsAtTheEnds" classname="app.falak.player.ui.TvMenuTest" time="0.021"/>
+  <testcase name="sectionsRowEndsAfterTheLastSection" classname="app.falak.player.ui.TvMenuTest" time="0.0"/>
+  <testcase name="settingsAlwaysStaysAndUnknownItemsGo" classname="app.falak.player.ui.TvMenuTest" time="0.0"/>
+  <testcase name="eachLookSavesItsOwnAndTheDefaultIsKeptAsNothing" classname="app.falak.player.ui.TvMenuTest" time="0.008"/>
+  <testcase name="nothingArrangedIsTheLooksOwnMenu" classname="app.falak.player.ui.TvMenuTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
