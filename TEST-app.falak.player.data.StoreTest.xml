@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.data.StoreTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-11T00:30:09" hostname="ip-10-0-130-180" time="0.204">
+  <properties/>
+  <testcase name="tagsAndLogosStayInTheSavedGuide" classname="app.falak.player.data.StoreTest" time="0.029"/>
+  <testcase name="filmsStayFilmsInTheSavedGuide" classname="app.falak.player.data.StoreTest" time="0.002"/>
+  <testcase name="readingInPartsGivesTheSameList" classname="app.falak.player.data.StoreTest" time="0.149"/>
+  <testcase name="guideSkipsChannelsOutsideTheWantedOnes" classname="app.falak.player.data.StoreTest" time="0.006"/>
+  <testcase name="groupsAreListedPerKindInPlaylistOrder" classname="app.falak.player.data.StoreTest" time="0.002"/>
+  <testcase name="episodeNumbersReadAsShown" classname="app.falak.player.data.StoreTest" time="0.015"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

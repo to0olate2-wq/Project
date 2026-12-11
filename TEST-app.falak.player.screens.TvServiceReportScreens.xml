@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.screens.TvServiceReportScreens" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-11T00:56:23" hostname="ip-10-0-130-180" time="12.176">
+  <properties/>
+  <testcase name="tvServiceReport" classname="app.falak.player.screens.TvServiceReportScreens" time="12.176"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

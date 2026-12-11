@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.data.CompactTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-11T00:29:15" hostname="ip-10-0-130-180" time="0.159">
+  <properties/>
+  <testcase name="idLookupIsTheSameAsAssociateBy" classname="app.falak.player.data.CompactTest" time="0.047"/>
+  <testcase name="theSequelCheckNeverSkipsAMark" classname="app.falak.player.data.CompactTest" time="0.019"/>
+  <testcase name="copiesKeepThePlaylistsOrder" classname="app.falak.player.data.CompactTest" time="0.034"/>
+  <testcase name="titleKeysAreTheSameAsAHashMap" classname="app.falak.player.data.CompactTest" time="0.058"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

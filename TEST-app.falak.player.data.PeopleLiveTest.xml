@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.data.PeopleLiveTest" tests="2" skipped="2" failures="0" errors="0" timestamp="2026-12-11T00:29:36" hostname="ip-10-0-130-180" time="4.6">
+  <properties/>
+  <testcase name="anActorTheirPageAndTitles" classname="app.falak.player.data.PeopleLiveTest" time="4.529">
+    <skipped/>
+  </testcase>
+  <testcase name="arabicNamesAndADirector" classname="app.falak.player.data.PeopleLiveTest" time="0.071">
+    <skipped/>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
