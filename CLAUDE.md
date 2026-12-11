@@ -1119,6 +1119,14 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   the last) and takes it off the provider's answers (`fromProvider`: short guides, wrong channels' replacements).
   A guidefix file with the old `sourceShift` deletes the saved guide (it was saved moved) so it downloads again.
   Wrong-channel detection and "+1" stay. The manual per-source "Fix times" in Guide sources stays.
+- **8.98, Settings easier to read (the owner picked 2 and 3 of a list):** (1) **One short line under each setting**:
+  `SwitchRow` / `ClickRow(more = …)` and `ChoiceBlock(title, short, more) { chips }` (SettingsScreen.kt) show the
+  details (`SettingWords`) only when asked: on a TV once the remote rests on the setting (`MORE_REST_MS` 350, focus
+  within for chips), on a phone with "More" / "Less" under it. Keep new settings' words to one line + `more`.
+  (2) **Connection & troubleshooting** (`SettingsPage.CONNECTION` "Connection", parent PLAYBACK, a row at the end of Player like
+  Subtitle style under Sound): Check the connection, Blocked server names, Larger buffer, Smooth interlaced, Prefer
+  HLS. Not in the list of pages: the TV's list has no room for an 11th without scrolling. Offered and not picked yet:
+  a search of the settings, and "Settings → …" hints that open the setting itself.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose
