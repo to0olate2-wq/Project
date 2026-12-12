@@ -24,7 +24,7 @@ class TvSettingsLinkScreens : ScreenshotBase() {
         open(vm, ::drawFrame, "Settings → Channels & TV guide → Show & hide groups", SettingsPage.PLAYLISTS, "groups")
         val t0 = android.os.SystemClock.uptimeMillis()
         shoot("tv-settings-link-1-groups")
-        check(vm.settingsFlash == "groups") { "Not lit any more when drawn: flash=${vm.settingsFlash} after ${android.os.SystemClock.uptimeMillis() - t0} ms" }
+        check(vm.settingsFlash == "groups") { "Not lit any more when drawn: flash=${vm.settingsFlash} after ${android.os.SystemClock.uptimeMillis() - t0} ms, t0=$t0 ${vm.settingsLinkTrace}" }
         open(vm, ::drawFrame, "Settings → Devices & backup → Phone remote", SettingsPage.DEVICES, "remote")
         shoot("tv-settings-link-2-far-down")
         open(vm, ::drawFrame, "Settings → Sound & subtitles → Subtitle style → In time with the speech", SettingsPage.SUBTITLE_STYLE, "inTime")

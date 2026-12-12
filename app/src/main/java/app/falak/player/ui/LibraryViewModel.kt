@@ -113,6 +113,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
 
     /** (8.99) For screen tests: the setting a hint's button reached (the remote on it, or shown on a phone). */
     var settingsLinkReached by mutableStateOf<String?>(null)
+    val settingsLinkTrace = mutableListOf<String>()
 
     /** (8.99) Counts hints opened, so one opened while Settings already shows that page is still found and lit. */
     var settingsFlashTick by mutableStateOf(0)

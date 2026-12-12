@@ -275,6 +275,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             nav.wantPanel = false
             try {
                 val reached = findSetting(flash, flash in HUB_KEYS, twoPane, focus, hubFocus, pageList)
+                vm.settingsLinkTrace += "reached=$reached at ${android.os.SystemClock.uptimeMillis()} page=$page"
                 if (reached) {
                     vm.settingsLinkReached = flash
                     // Lit while it comes into view, not after: scrolling can take a moment.
@@ -288,8 +289,12 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                         if (ms >= GLOW_MS) break
                         glow.snapTo(glowAt(ms))
                     }
+                    vm.settingsLinkTrace += "glow done"
                     glow.snapTo(0f)
                 }
+            } catch (e: Throwable) {
+                vm.settingsLinkTrace += "ended: $e at ${android.os.SystemClock.uptimeMillis()}"
+                throw e
             } finally {
                 // Also when the remote moves on before the light ends: the next page opens as usual.
                 if (vm.settingsFlash == flash) vm.settingsFlash = null
