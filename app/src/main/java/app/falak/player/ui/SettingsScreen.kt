@@ -279,11 +279,12 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                     vm.settingsLinkReached = flash
                     // Lit while it comes into view, not after: scrolling can take a moment.
                     launch { runCatching { flashView.bringIntoView() } }
-                    // By the frames' own clock, not as an animation: with Android's animations turned off
+                    // Each frame by the clock, not as an animation: with Android's animations turned off
                     // an animation ends at once, and the setting would never be lit.
-                    val start = androidx.compose.runtime.withFrameNanos { it }
+                    val start = android.os.SystemClock.uptimeMillis()
                     while (true) {
-                        val ms = (androidx.compose.runtime.withFrameNanos { it } - start) / 1_000_000L
+                        androidx.compose.runtime.withFrameNanos { }
+                        val ms = android.os.SystemClock.uptimeMillis() - start
                         if (ms >= GLOW_MS) break
                         glow.snapTo(glowAt(ms))
                     }
