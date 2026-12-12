@@ -1202,7 +1202,8 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   decoder calls (compared at the 1.9.0 and 1.11.1 tags), and `DefaultRenderersFactory` still loads it by the same
   constructor. When Jellyfin publishes a build matching Media3, move to it. Media3 needs minSdk 23 since 1.9.
   Subtitles: legacy text decoding is turned on in the renderers factory; HLS uses
-  `experimentalParseSubtitlesDuringExtraction(true)`; MKV `S_TEXT/SSA`/`S_TEXT/ASCII` are renamed on read.
+  `experimentalParseSubtitlesDuringExtraction(true)`; MKV `S_TEXT/SSA`/`S_TEXT/ASCII` are renamed on read
+  (Media3 reads `S_TEXT/SSA` itself since 1.8, `S_TEXT/ASCII` still not, as of 1.11.1).
 
 ## Pitfalls already met
 - A `Runnable` lambda that posts itself → "recursive problem" compile error: use `object : Runnable`.
