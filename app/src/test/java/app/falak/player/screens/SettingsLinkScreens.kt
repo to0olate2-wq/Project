@@ -57,6 +57,7 @@ private fun open(vm: LibraryViewModel, settle: () -> Unit, shoot: (String) -> Un
     while (vm.settingsLinkReached != key && tries++ < 60) {
         settle()
         Thread.sleep(150)
+        if (tries == 8) shoot("settings-link-during-$key")
     }
     if (vm.settingsLinkReached != key) shoot("settings-link-not-reached-$key")
     check(vm.settingsLinkReached == key) { "\"$hint\" didn't reach its setting ($key): ${vm.settingsLinkReached} ${vm.settingsLinkTrace}" }

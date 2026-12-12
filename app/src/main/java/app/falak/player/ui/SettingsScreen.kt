@@ -241,6 +241,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
     val glow = remember { Animatable(0f) }
     val flashView = remember { BringIntoViewRequester() }
     val glowColor = Signal
+    val hostView = androidx.compose.ui.platform.LocalView.current
     fun lit(key: String): Modifier = if (key != flashKey) {
         Modifier
     } else {
@@ -279,7 +280,9 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             nav.started = true
             nav.wantPanel = false
             try {
-                val reached = findSetting(flash, flash in HUB_KEYS, twoPane, focus, hubFocus, pageList) { vm.settingsLinkTrace += it }
+                val reached = findSetting(flash, flash in HUB_KEYS, twoPane, focus, hubFocus, pageList) {
+                    vm.settingsLinkTrace += it + " view=${hostView.width}x${hostView.height} laidOut=${hostView.isLaidOut} req=${hostView.isLayoutRequested} att=${hostView.isAttachedToWindow} t=${android.os.SystemClock.uptimeMillis()}"
+                }
                 vm.settingsLinkTrace += "reached=$reached"
                 if (reached) {
                     vm.settingsLinkReached = flash
