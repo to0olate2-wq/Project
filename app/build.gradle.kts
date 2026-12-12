@@ -179,7 +179,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
 
-    val media3 = "1.5.1"
+    val media3 = "1.11.1"
     implementation("androidx.media3:media3-exoplayer:$media3")
     implementation("androidx.media3:media3-exoplayer-hls:$media3")
     implementation("androidx.media3:media3-exoplayer-dash:$media3")
@@ -194,7 +194,10 @@ dependencies {
     // Auto captions: on-device streaming speech recognition (Apache 2.0); its model is downloaded on demand.
     implementation(files(sherpaOnnxAar))
     // FFmpeg audio decoder (Dolby AC-3/E-AC-3, DTS, MP2, TrueHD…) for devices without hardware decoders.
-    implementation("org.jellyfin.media3:media3-ffmpeg-decoder:1.5.0+1")
+    // Jellyfin's newest build is for Media3 1.9.0 (none for 1.10/1.11 yet). Media3 1.11.1 still has every
+    // class, constructor and method it calls (checked against Media3's sources, 12 Dec 2026); bump it when
+    // Jellyfin publishes a 1.11 build.
+    implementation("org.jellyfin.media3:media3-ffmpeg-decoder:1.9.0+1")
     // VLC engine: plays streams ExoPlayer can't, and shows teletext subtitles.
     implementation("org.videolan.android:libvlc-all:3.6.5")
 

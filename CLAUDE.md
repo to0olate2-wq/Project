@@ -370,7 +370,7 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   when it fails). The portal may refuse a Chromecast (another IP, no MAG User-Agent). Tests: `PortalTest`, `TvHomeRowTest`.
 - **Save to gallery (8.36, phones only; the owner: "save only to gallery, no need for share"), `record/GallerySave.kt`:**
   long press a saved recording (phones) → Save to gallery / Delete. The .ts is put in an MP4 as it is by Media3's
-  Transformer (`media3-transformer`, same 1.5.1; nothing re-encoded unless the sound can't go in MP4) in
+  Transformer (`media3-transformer`, same version as the player; nothing re-encoded unless the sound can't go in MP4) in
   `getExternalFilesDir/gallery-<id>.mp4`, then copied to Movies/The Player (Android 10+: MediaStore, IS_PENDING;
   7–9: the folder itself + `WRITE_EXTERNAL_STORAGE` maxSdk 28, asked by the page). Transformer fails → the .ts is
   copied. Progress in `GallerySave.state` (`GalleryLine` on the Recordings page, a toast when done). Needs ~2× the
@@ -381,7 +381,7 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   (`TombstoneTest` runs on the sandbox with JUnit from Gradle's lib). `FreezeWatch` keeps its steps in
   `filesDir/steps.txt` too; `previousSteps` (read at start) go under a native crash or memory report. Likely cause:
   Save to gallery's Transformer used Android's MediaMuxer, which aborts the process on samples it refuses: now
-  `InAppMuxer` (Media3's own writer; errors become `onError` → the .ts is copied). Not proven: the old report
+  `InAppMp4Muxer` (Media3's own writer, `InAppMuxer` before Media3 1.11; errors become `onError` → the .ts is copied). Not proven: the old report
   couldn't say.
 - **8.38 (the owner: cartoon profile pictures; the side-on slideshow can't be moved; "make full use of the space on
   phones… push buttons… not necessarily the same way for both"; asked, he said both the playlist pages and the
@@ -461,7 +461,7 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   only** (`applyIconLabels`: a TV shows the name of the focused one; Sleep and "Back in…" show their time left;
   names are read out). **New icons** (our own line style, 24 vp, 1.8 stroke, round): `ic_pl_*`, `ic_nav_*`
   (incl. new home/favorites/search/guide), `ic_pl_live` (Back to live), and Media3's middle buttons overridden by
-  name (`exo_styled_controls_play/pause/next/previous/rewind/fastforward`, Media3 1.5.1's names). Made by a
+  name (`exo_styled_controls_play/pause/next/previous/rewind/fastforward`, still Media3 1.11.1's names). Made by a
   script (kept in the 8.43 chat): keep new icons in the same style.
 - **8.44 (the owner picked, of a list of what premium apps have: "Films" of "On now by type", the in-player list's
   next programme on TV only; and asked to check the ambient screen):** (1) **Films on now** (`data/Discover.kt`
@@ -1197,7 +1197,10 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
 - **Channel edits:** `AppState.channelEdits` (sync part `edits`), applied in `LibraryIndex.build` after Tidy;
   `Channel.edited` keeps the guide key. Home rows: `HomeRows`; remote button jobs: `KeyActions`
   (`MEDIA_RECORD` = Record by default); "Open when the TV starts": `StartWithTv` (needs the overlay permission).
-- **Media3 is pinned to 1.5.1** with the Jellyfin ffmpeg decoder `1.5.0+1`: bump both together or neither.
+- **Media3 is 1.11.1** (all `androidx.media3` artifacts share one version) with the Jellyfin ffmpeg decoder `1.9.0+1`,
+  Jellyfin's newest (no 1.10/1.11 build as of Dec 2026). 1.11.1 still has every class, constructor and method that
+  decoder calls (compared at the 1.9.0 and 1.11.1 tags), and `DefaultRenderersFactory` still loads it by the same
+  constructor. When Jellyfin publishes a build matching Media3, move to it. Media3 needs minSdk 23 since 1.9.
   Subtitles: legacy text decoding is turned on in the renderers factory; HLS uses
   `experimentalParseSubtitlesDuringExtraction(true)`; MKV `S_TEXT/SSA`/`S_TEXT/ASCII` are renamed on read.
 
