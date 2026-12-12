@@ -277,7 +277,8 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 val reached = findSetting(flash, flash in HUB_KEYS, twoPane, focus, hubFocus, pageList)
                 if (reached) {
                     vm.settingsLinkReached = flash
-                    runCatching { flashView.bringIntoView() }
+                    // Lit while it comes into view, not after: scrolling can take a moment.
+                    launch { runCatching { flashView.bringIntoView() } }
                     // By the frames' own clock, not as an animation: with Android's animations turned off
                     // an animation ends at once, and the setting would never be lit.
                     val start = androidx.compose.runtime.withFrameNanos { it }
