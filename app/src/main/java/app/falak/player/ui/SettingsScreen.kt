@@ -246,7 +246,10 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
     } else {
         Modifier.bringIntoViewRequester(flashView).settingGlow(glowColor) { glow.value }
     }
-    fun focusAt(key: String): Modifier = lit(key).focusRequester(focus.getOrPut(key) { FocusRequester() })
+    fun focusAt(key: String): Modifier = lit(key).focusRequester(focus.getOrPut(key) {
+        if (flashKey != null && vm.settingsLinkTrace.size < 40) vm.settingsLinkTrace += "reg $key map=${System.identityHashCode(focus)}"
+        FocusRequester()
+    })
     // TV: the remote resting on a page in the list shows that page on the right (a moment later,
     // so running down the list doesn't redraw every page on the way).
     var hovered by remember { mutableStateOf<String?>(null) }
@@ -272,7 +275,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         // (8.99) Opened by a "Settings → …" hint: find that setting, put the remote on it, light it once.
         val flash = vm.settingsFlash
         if (flash != null) {
-            vm.settingsLinkTrace += "page=$page want=$want flash=$flash twoPane=$twoPane"
+            vm.settingsLinkTrace += "page=$page want=$want flash=$flash twoPane=$twoPane map=${System.identityHashCode(focus)} list=${System.identityHashCode(pageList)}"
             nav.started = true
             nav.wantPanel = false
             try {
