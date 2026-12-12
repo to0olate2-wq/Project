@@ -50,9 +50,10 @@ private fun open(vm: LibraryViewModel, settle: () -> Unit, hint: String, page: S
     settle()
     val target = checkNotNull(SettingsLinks.target(hint)) { "\"$hint\" leads nowhere" }
     check(target.page == page) { "\"$hint\" opens ${target.page}, not $page" }
+    vm.settingsLinkTrace.clear()
     vm.openSettingsAt(target)
     var tries = 0
     while (vm.settingsLinkReached != key && tries++ < 40) settle()
-    check(vm.settingsLinkReached == key) { "\"$hint\" didn't reach its setting ($key): ${vm.settingsLinkReached}" }
+    check(vm.settingsLinkReached == key) { "\"$hint\" didn't reach its setting ($key): ${vm.settingsLinkReached} ${vm.settingsLinkTrace}" }
     check(vm.screen == Screen.SETTINGS && vm.settingsPage == page) { "\"$hint\" left Settings on ${vm.screen} ${vm.settingsPage}" }
 }
