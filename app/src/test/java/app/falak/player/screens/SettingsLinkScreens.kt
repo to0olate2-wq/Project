@@ -46,7 +46,7 @@ class PhoneSettingsLinkScreens : ScreenshotBase() {
 
 /** Opens the hint's setting from Home, as its button does, and waits until Settings reports reaching it. */
 private fun open(vm: LibraryViewModel, settle: () -> Unit, hint: String, page: SettingsPage, key: String) {
-    vm.screen = Screen.HOME
+    vm.screen = Screen.LIBRARY
     settle()
     val target = checkNotNull(SettingsLinks.target(hint)) { "\"$hint\" leads nowhere" }
     check(target.page == page) { "\"$hint\" opens ${target.page}, not $page" }
