@@ -87,7 +87,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
@@ -279,14 +278,15 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 if (reached) {
                     vm.settingsLinkReached = flash
                     runCatching { flashView.bringIntoView() }
-                    glow.snapTo(0f)
-                    repeat(2) {
-                        glow.animateTo(1f, tween(260))
-                        glow.animateTo(0.35f, tween(420))
+                    // By the frames' own clock, not as an animation: with Android's animations turned off
+                    // an animation ends at once, and the setting would never be lit.
+                    val start = androidx.compose.runtime.withFrameNanos { it }
+                    while (true) {
+                        val ms = (androidx.compose.runtime.withFrameNanos { it } - start) / 1_000_000L
+                        if (ms >= GLOW_MS) break
+                        glow.snapTo(glowAt(ms))
                     }
-                    // Then a moment more, lit softly, to be found from across the room.
-                    glow.animateTo(0.36f, tween(1200))
-                    glow.animateTo(0f, tween(700))
+                    glow.snapTo(0f)
                 }
             } finally {
                 // Also when the remote moves on before the light ends: the next page opens as usual.
@@ -3009,6 +3009,22 @@ private suspend fun findSetting(
         }
     }
     return false
+}
+
+/** (8.99) How long a setting a hint opened stays lit. */
+private const val GLOW_MS = 3300L
+
+/** (8.99) How lit it is [ms] after it was reached: two pulses, a moment held softly, then out. */
+private fun glowAt(ms: Long): Float {
+    fun ease(from: Float, to: Float, t: Float) = from + (to - from) * (1f - (1f - t) * (1f - t))
+    return when {
+        ms < 1360 -> {
+            val inPulse = ms % 680
+            if (inPulse < 260) ease(if (ms < 680) 0f else 0.35f, 1f, inPulse / 260f) else ease(1f, 0.35f, (inPulse - 260) / 420f)
+        }
+        ms < 2600 -> 0.35f
+        else -> ease(0.35f, 0f, ((ms - 2600) / 700f).coerceAtMost(1f))
+    }
 }
 
 /** (8.99) A setting lit for a moment: a soft fill and an edge in the accent colour, at [level] (0..1). */
