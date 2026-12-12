@@ -250,11 +250,13 @@ fun PlaylistPicker(vm: LibraryViewModel, state: AppState, onBack: () -> Unit) {
             Spacer(Modifier.height(18.dp))
             Text("Which playlist?", fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = if (tv) 34.sp else 28.sp, color = Paper)
             Spacer(Modifier.height(6.dp))
-            Text(
+            // (8.99) The hint is a button: Settings opens on "When the app opens".
+            HintText(
                 "Change this in Settings → Look & start → When the app opens",
-                fontFamily = Sans,
+                onOpen = { vm.openSettingsAt(it) },
                 fontSize = 13.sp,
                 color = Faint,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 24.dp),
             )
             Spacer(Modifier.height(if (tv) 34.dp else 22.dp))

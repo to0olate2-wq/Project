@@ -104,7 +104,7 @@ object Accounts {
 
     /** Why a channel was refused, when the account explains it (else null: a problem with the stream itself). */
     fun refusal(a: Account, now: Long, date: (Long) -> String): String? = when {
-        a.status == "Login failed" -> "Your provider refused the login. Check the username and password in Settings."
+        a.status == "Login failed" -> "Your provider refused the login. Check the username and password in Settings → Playlists."
         !a.isActive -> "Your subscription is ${a.status.lowercase()}, so your provider won't play channels. Contact your provider."
         a.expires != null && a.expires <= now -> "Your subscription ended on ${date(a.expires)}. Renew it with your provider to keep watching."
         a.allInUse -> "All ${a.max} " + (if (a.max == 1) "connection" else "connections") +

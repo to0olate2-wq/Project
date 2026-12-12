@@ -152,9 +152,12 @@ fun Modifier.guideAnchor(key: String): Modifier = composed {
     }
 }
 
-/** The guide running now, over everything (nothing when none is). */
+/**
+ * The guide running now, over everything (nothing when none is). (8.99) A step whose words name a setting
+ * ("Settings → Help and about") has a button that ends the guide and opens it ([onSetting]).
+ */
 @Composable
-fun GuideOverlay() {
+fun GuideOverlay(onSetting: (SettingsTarget) -> Unit = {}) {
     val steps = Guide.steps ?: return
     val i = Guide.at.coerceIn(0, steps.lastIndex)
     val step = steps[i]
@@ -163,6 +166,8 @@ fun GuideOverlay() {
     var origin by remember { mutableStateOf(Offset.Zero) }
     val next = remember { FocusRequester() }
     val skip = remember { FocusRequester() }
+    val open = remember { FocusRequester() }
+    val link = remember(step) { SettingsLinks.find(step.text).firstOrNull()?.target }
     BackHandler { Guide.finish() }
     LaunchedEffect(i) {
         delay(60)
@@ -176,7 +181,8 @@ fun GuideOverlay() {
             .fillMaxSize()
             .onGloballyPositioned { origin = it.positionInRoot() }
             .pointerInput(i) { detectTapGestures { Guide.next() } }
-            // The remote stays in the card: Left is Skip, Right is Next, Up and Down do nothing.
+            // The remote stays in the card: Left is Skip, Right is Next; Up is the setting's button (when the step has
+            // one), Down leaves it.
             .onPreviewKeyEvent { e ->
                 val k = e.nativeKeyEvent
                 if (k.action != KeyEvent.ACTION_DOWN) {
@@ -185,7 +191,11 @@ fun GuideOverlay() {
                     when (k.keyCode) {
                         KeyEvent.KEYCODE_DPAD_LEFT -> runCatching { skip.requestFocus() }.let { true }
                         KeyEvent.KEYCODE_DPAD_RIGHT -> runCatching { next.requestFocus() }.let { true }
-                        KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> true
+                        KeyEvent.KEYCODE_DPAD_UP -> {
+                            if (link != null) runCatching { open.requestFocus() }
+                            true
+                        }
+                        KeyEvent.KEYCODE_DPAD_DOWN -> runCatching { next.requestFocus() }.let { true }
                         else -> false
                     }
                 }
@@ -218,7 +228,20 @@ fun GuideOverlay() {
             Spacer(Modifier.height(4.dp))
             Text(step.title, fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = if (tv) 22.sp else 20.sp, color = Paper)
             Spacer(Modifier.height(6.dp))
-            Text(step.text, fontFamily = Sans, fontSize = if (tv) 15.sp else 14.sp, lineHeight = if (tv) 21.sp else 20.sp, color = Paper.copy(alpha = 0.86f))
+            HintText(
+                step.text,
+                onOpen = null,
+                fontSize = if (tv) 15.sp else 14.sp,
+                lineHeight = if (tv) 21.sp else 20.sp,
+                color = Paper.copy(alpha = 0.86f),
+            )
+            if (link != null) {
+                Spacer(Modifier.height(10.dp))
+                SettingsLinkButton(link, Modifier.focusRequester(open)) {
+                    Guide.finish()
+                    onSetting(link)
+                }
+            }
             Spacer(Modifier.height(14.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 if (i + 1 < steps.size) {

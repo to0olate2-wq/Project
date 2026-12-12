@@ -66,6 +66,8 @@ fun CaptionStylePanel(
     note: String?,
     onChange: ((Settings) -> Settings) -> Unit,
     onClose: () -> Unit,
+    /** (8.99) A "Settings → …" hint in [note] pressed: out of the player to that setting (Back comes back). */
+    onSetting: ((SettingsTarget) -> Unit)? = null,
 ) {
     val tv = isTv()
     val atBottom = autoCaptions && CaptionLayout.position(settings.autoCapsPosition) == "top"
@@ -108,7 +110,14 @@ fun CaptionStylePanel(
                         }
                     }
                     if (note != null) {
-                        Text(note, fontFamily = Sans, fontSize = 12.sp, lineHeight = 16.sp, color = Muted, modifier = roomForClose.padding(top = 2.dp, bottom = 4.dp))
+                        HintText(
+                            note,
+                            onOpen = onSetting,
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp,
+                            color = Muted,
+                            modifier = roomForClose.padding(top = 2.dp, bottom = 4.dp),
+                        )
                     }
                     if (!compact) Spacer(Modifier.height(8.dp))
                     if (wide) {

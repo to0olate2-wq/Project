@@ -58,14 +58,14 @@ object AppChanges {
         Change(
             "8.31",
             "Settings in fewer groups",
-            "Settings now has eight groups: Look & start, Player, Sound & subtitles, Playlists & TV guide, " +
+            "Settings now has eight groups: Look & start, Player, Sound & subtitles, Channels & TV guide, " +
                 "Recordings & reminders, Profiles & parental control, Devices & backup, and Help and about.",
             keys = listOf("Settings", "More"),
         ),
         Change(
             "8.31",
             "Frozen streams restart by themselves",
-            "When a channel or film stops moving, the app reconnects on its own. Settings → Player → Check the connection " +
+            "When a channel or film stops moving, the app reconnects on its own. Settings → Player → Connection → Check the connection " +
                 "measures your internet and your provider. On a series' page, press and hold an episode to mark it watched.",
         ),
         Change(
@@ -99,7 +99,7 @@ object AppChanges {
             "More room on your phone",
             "Scroll down and the bars at the top and bottom slide away; scroll up a little and they come back. " +
                 "In the add-ons' portal the search is the magnifier at the top (on the left when the phone is on its side). " +
-                "Profiles have cartoon pictures: tap one in Settings → Profiles to change it.",
+                "Profiles have cartoon pictures: tap one in Settings → Profiles & parental control → Profiles to change it.",
         ),
         Change(
             "8.40",
@@ -120,7 +120,7 @@ object AppChanges {
             "On a phone the tools you set once (Cast, Picture size, Sleep, Lock, Player) sit together at the top right; the rest are one row " +
                 "under the progress bar. On a live channel, \"Back in…\" lets you watch something else and brings you back after " +
                 "5 to 20 minutes, or when the next programme starts. After 3 hours without a button pressed, the player asks " +
-                "\"Still watching?\" (Settings → Player).",
+                "\"Still watching?\" (Settings → Player → Ask “Still watching?”).",
         ),
         Change(
             "8.42",
@@ -166,7 +166,7 @@ object AppChanges {
             "8.50",
             "The Cinema look",
             "The app now uses the Cinema look: big pictures and the menu along the top. " +
-                "Settings → Look & start → Look switches back to Spotlight.",
+                "Settings → Look & start → Look has the others.",
             keys = listOf("Settings"),
         ),
         Change(
@@ -253,7 +253,7 @@ object AppChanges {
             "8.76",
             "Films and Series front pages in Classic",
             "In the Classic look, Films and Series open on their page of rows like the other looks; a row's \"See all\" " +
-                "or a category shows the list. On a phone, Settings → Look & start → \"Arrange tab bar\" works in every look.",
+                "or a category shows the list. On a phone, Settings → Look & start → Arrange tab bar works in every look.",
             keys = listOf("Films"),
         ),
         Change(
@@ -279,7 +279,7 @@ object AppChanges {
             "8.95",
             "A TV guide that checks itself",
             "Channels without a guide get one from free guides by themselves, and the guide is checked against " +
-                "your provider: a channel showing another channel's programmes gets its own. Turn it off in Settings → Channels & TV guide.",
+                "your provider: a channel showing another channel's programmes gets its own. Turn it off in Settings → Channels & TV guide → Add free guides by themselves.",
         ),
     )
 

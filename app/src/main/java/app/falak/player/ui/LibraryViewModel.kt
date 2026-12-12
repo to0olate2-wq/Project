@@ -108,6 +108,33 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     /** The Settings row last opened, so the remote's focus comes back to it. */
     var settingsFocus: String? = null
 
+    /** (8.99) The setting a "Settings → …" hint opened: Settings finds it, puts the remote on it and lights it once. */
+    var settingsFlash by mutableStateOf<String?>(null)
+
+    /** (8.99) For screen tests: the setting a hint's button reached (the remote on it, or shown on a phone). */
+    var settingsLinkReached by mutableStateOf<String?>(null)
+
+    /** (8.99) Counts hints opened, so one opened while Settings already shows that page is still found and lit. */
+    var settingsFlashTick by mutableStateOf(0)
+        private set
+
+    /**
+     * (8.99) A "Settings → …" hint's button: Settings opens on that page with that setting (the remote on it, lit for
+     * a moment). Back from there goes where Back from Settings always goes (to the player when it was opened there).
+     */
+    fun openSettingsAt(t: SettingsTarget) {
+        switcherOpen = false
+        choosingPlaylist = false
+        screen = Screen.SETTINGS
+        // A page with no setting named: its first setting (a page opened from another), or its name in the list.
+        val key = t.key ?: if (t.page.parent != null) "first" else t.page.name
+        settingsPage = t.page
+        settingsFocus = key
+        settingsFlash = key
+        settingsLinkReached = null
+        settingsFlashTick++
+    }
+
     private val screenState = mutableStateOf(Screen.PLAYLISTS)
 
     /** 8.61: the Playlists page opened from Settings: Back goes there. Cleared when the page closes. */
@@ -120,6 +147,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             if (value !in SETTINGS_SCREENS) {
                 settingsPage = null
                 settingsFocus = null
+                settingsFlash = null
             }
             screenState.value = value
         }
@@ -1753,6 +1781,11 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
 
     /** "HOME", "MOVIES", "SETTINGS", "NOTICES"…: opens that page. */
     fun navigate(where: String) {
+        // (8.99) A hint in the player ("SETTINGS:SUBTITLE_STYLE:inTime"): that setting.
+        if (where.startsWith("SETTINGS:")) {
+            SettingsLinks.decode(where)?.let { openSettingsAt(it) } ?: run { screen = Screen.SETTINGS }
+            return
+        }
         when (where) {
             "SETTINGS" -> screen = Screen.SETTINGS
             "NOTICES" -> screen = Screen.NOTICES

@@ -1126,7 +1126,18 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   (2) **Connection & troubleshooting** (`SettingsPage.CONNECTION` "Connection", parent PLAYBACK, a row at the end of Player like
   Subtitle style under Sound): Check the connection, Blocked server names, Larger buffer, Smooth interlaced, Prefer
   HLS. Not in the list of pages: the TV's list has no room for an 11th without scrolling. Offered and not picked yet:
-  a search of the settings, and "Settings → …" hints that open the setting itself.
+  a search of the settings (the hints were picked for 8.99).
+- **8.99, "Settings → …" hints are buttons (the owner picked it from the 8.98 list):** `ui/SettingsLinks.kt` reads a
+  hint (`SettingsLinks.find`: page names, a page opened from another only after it, then at most one setting from
+  `ROWS`, which gives each its focus key in SettingsScreen) and `HintText` shows the text with an "Open …" button
+  under it per place named. The button calls `vm.openSettingsAt(target)`: Settings on that page with
+  `settingsFlash` = the key; SettingsScreen's first `LaunchedEffect` then scrolls the page until the row exists
+  (`findSetting`), puts the remote on it (on a phone only brings it into view) and lights it twice (`settingGlow`).
+  From the player: `leaveTo(target.encode())` ("SETTINGS:PAGE:key", a detour, Back returns to the player);
+  `navigate` decodes it. Old names fixed (Settings → Profiles, Spotlight, Playlists & TV guide, Player → Ask…).
+  Text, not buttons: Groups' first-time hint (it is that page), the Kids tile, the phone remote web page, the TV's
+  own Settings. A new hint must read to its end: `SettingsLinksTest` reads every "Settings → " in the code, and
+  every `ROWS` key needs its `focusAt`. Screens: `TvSettingsLinkScreens` / `PhoneSettingsLinkScreens`.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

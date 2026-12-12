@@ -309,7 +309,7 @@ class MainActivity : ComponentActivity() {
                         // (8.92) The quick playlist switcher.
                         if (vm.switcherOpen) PlaylistSwitcher(vm, state, onDismiss = { vm.switcherOpen = false })
                         // The guide, over everything (when one is running).
-                        GuideOverlay()
+                        GuideOverlay { vm.openSettingsAt(it) }
                     }
                     // The guide to the main buttons (after the welcome page, or asked for in Settings), and
                     // after an update, where its big changes are (AppChanges): once the lists are on screen.
@@ -747,7 +747,17 @@ private fun UpdateDialogs(vm: LibraryViewModel) {
     vm.updateMessage?.let { msg ->
         AlertDialog(
             onDismissRequest = { vm.updateMessage = null },
-            text = { Text(msg) },
+            // (8.99) "Settings → Help and about → Check for updates" in it is a button.
+            text = {
+                HintText(
+                    msg,
+                    onOpen = { t ->
+                        vm.updateMessage = null
+                        vm.openSettingsAt(t)
+                    },
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
             confirmButton = { TextButton(onClick = { vm.updateMessage = null }) { Text("OK") } },
         )
     }

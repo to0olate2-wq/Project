@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 
 package app.falak.player.ui
 
@@ -83,6 +83,12 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
@@ -228,14 +234,26 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
 
     // The remote's focus: the row last opened when coming back to a page, otherwise its first row.
     val focus = remember(page) { LinkedHashMap<String, FocusRequester>() }
-    fun focusAt(key: String): Modifier = Modifier.focusRequester(focus.getOrPut(key) { FocusRequester() })
+    // (8.99) The page's list, so a setting a hint opened can be found further down it.
+    val pageList = remember(page) { LazyListState() }
+    // (8.99) The setting a hint opened: lit for a moment once it's on screen (glow 0..1).
+    val flashKey = vm.settingsFlash
+    val glow = remember { Animatable(0f) }
+    val flashView = remember { BringIntoViewRequester() }
+    val glowColor = Signal
+    fun lit(key: String): Modifier = if (key != flashKey) {
+        Modifier
+    } else {
+        Modifier.bringIntoViewRequester(flashView).settingGlow(glowColor) { glow.value }
+    }
+    fun focusAt(key: String): Modifier = lit(key).focusRequester(focus.getOrPut(key) { FocusRequester() })
     // TV: the remote resting on a page in the list shows that page on the right (a moment later,
     // so running down the list doesn't redraw every page on the way).
     var hovered by remember { mutableStateOf<String?>(null) }
     fun hubAt(key: String): Modifier = if (!twoPane) {
         focusAt(key)
     } else {
-        Modifier
+        lit(key)
             .focusRequester(hubFocus.getOrPut(key) { FocusRequester() })
             .onFocusChanged { if (it.isFocused) hovered = key }
     }
@@ -247,8 +265,27 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             vm.settingsPage = target
         }
     }
-    LaunchedEffect(page, panelTick) {
+    LaunchedEffect(page, panelTick, vm.settingsFlashTick) {
         val want = vm.settingsFocus
+        // (8.99) Opened by a "Settings → …" hint: find that setting, put the remote on it, light it once.
+        val flash = vm.settingsFlash
+        if (flash != null && flash == want) {
+            nav.started = true
+            nav.wantPanel = false
+            val reached = findSetting(flash, flash in HUB_KEYS, twoPane, focus, hubFocus, pageList)
+            if (reached) {
+                vm.settingsLinkReached = flash
+                runCatching { flashView.bringIntoView() }
+                glow.snapTo(0f)
+                repeat(2) {
+                    glow.animateTo(1f, tween(260))
+                    glow.animateTo(0.35f, tween(420))
+                }
+                glow.animateTo(0f, tween(700))
+            }
+            vm.settingsFlash = null
+            return@LaunchedEffect
+        }
         if (twoPane) {
             // Coming in: the list, at the page last opened, unless coming back to a row of a page
             // (from a page of its own, e.g. Hidden groups). Later: only when asked to go in.
@@ -503,7 +540,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         }
 
         item {
-            Column(Modifier.padding(start = 4.dp, end = 4.dp, top = 10.dp, bottom = 4.dp)) {
+            Column(focusAt("look").padding(start = 4.dp, end = 4.dp, top = 10.dp, bottom = 4.dp)) {
                 Text("Look", style = MaterialTheme.typography.bodyLarge, color = Paper)
                 Text(
                     "Changes the menu and the Live TV, Films and Series pages on this device.",
@@ -516,7 +553,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                     LookOption(
                         "Cinema",
                         "A big picture, a big Up next row.",
-                        s.appLook != "classic" && s.appLook != "aura", look = "cinema", Modifier.weight(1f).fillMaxHeight().then(focusAt("look")),
+                        s.appLook != "classic" && s.appLook != "aura", look = "cinema", Modifier.weight(1f).fillMaxHeight(),
                     ) { vm.updateSettings { it.copy(appLook = "cinema") } }
                     LookOption(
                         "Classic",
@@ -536,14 +573,14 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         if (!tvLayout) {
             item {
                 var arranging by remember { mutableStateOf(false) }
-                ClickRow("Arrange tab bar", "Pick the tabs you actually use, and their order", arrow = true) { arranging = true }
+                ClickRow("Arrange tab bar", "Pick the tabs you actually use, and their order", focusAt("arrange"), arrow = true) { arranging = true }
                 if (arranging) ArrangeBarDialog(vm, state) { arranging = false }
             }
         } else {
             // (8.77) A TV's menu along the top, the same idea: what shows and in which order, each look its own.
             item {
                 var arranging by remember { mutableStateOf(false) }
-                ClickRow("Arrange the menu", "Pick what shows in the menu at the top, and its order", arrow = true) { arranging = true }
+                ClickRow("Arrange the menu", "Pick what shows in the menu at the top, and its order", focusAt("arrange"), arrow = true) { arranging = true }
                 if (arranging) ArrangeMenuDialog(vm, state) { arranging = false }
             }
         }
@@ -598,7 +635,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             // (8.92) Which playlist opens first: the one watched last (each profile its own), ask, or always one.
             val mode = app.falak.player.data.StartPlaylist.mode(s)
             val playlists = state.playlists
-            Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
+            Column(focusAt("openLast").padding(horizontal = 4.dp, vertical = 8.dp)) {
                 Text("Playlist", style = MaterialTheme.typography.bodyLarge, color = Paper)
                 Text(
                     when (mode) {
@@ -611,7 +648,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 )
                 Spacer(Modifier.height(8.dp))
                 ChipFlow {
-                    TagChip("Last watched", mode == app.falak.player.data.StartPlaylist.LAST, modifier = focusAt("openLast")) {
+                    TagChip("Last watched", mode == app.falak.player.data.StartPlaylist.LAST) {
                         vm.updateSettings { it.copy(openWith = app.falak.player.data.StartPlaylist.LAST) }
                     }
                     TagChip("Ask every time", mode == app.falak.player.data.StartPlaylist.ASK) {
@@ -777,6 +814,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 "Ask “Still watching?”",
                 "After this long with nothing pressed",
                 "With no answer in a minute the player stops (a live channel lets go of your provider's connection). This device only.",
+                focusAt("stillWatching"),
             ) {
                 ChipFlow {
                     listOf(0, 2, 3, 4).forEach { h ->
@@ -792,6 +830,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 "Skip intro and credits buttons",
                 "A Skip button while the intro, a recap or the credits play",
                 s.skipLookup,
+                focusAt("skips"),
                 more = "Press it to skip, or leave it and the show plays on. The times come from introdb.app, a free list kept by " +
                     "its users, asked with the title's IMDb number, season and episode (for your provider's titles that number is " +
                     "found by name on Cinemeta, Stremio's free list). Nothing about you is sent. Not every title is in the list.",
@@ -974,6 +1013,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 app.falak.player.player.SoundTiming.label(s.audioDelayMs) + " · for sound out of step with the picture",
                 "A soundbar often makes the sound late: move it earlier. Easiest to set while watching: in the player, " +
                     "Player → Sound timing. This device only.",
+                focusAt("soundTiming"),
             ) {
                 ChipFlow {
                     TagChip("− 50 ms", false) { vm.updateSettings { it.copy(audioDelayMs = app.falak.player.player.SoundTiming.clamp(it.audioDelayMs - 50)) } }
@@ -1073,6 +1113,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 title = "Online subtitles (OpenSubtitles.com)",
                 subtitle = if (s.osApiKey.isBlank()) "Find subtitles for movies and episodes that have none · tap to set up"
                 else "On" + if (s.osUser.isNotBlank()) " · signed in as ${s.osUser}" else " · not signed in (fewer downloads per day)",
+                modifier = focusAt("online"),
             ) { editSubs = true }
         }
         // Auto captions: the speech model's state; turned on per channel from the player's Subtitles button.
@@ -1338,6 +1379,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                         1 -> " · 1 extra source"
                         else -> " · $extra extra sources"
                     },
+                    focusAt("guideSources"),
                 ) { guideSources = true }
             }
             item {
@@ -1346,6 +1388,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                     "Add free guides by themselves",
                     "For channels your guide leaves empty",
                     s.autoGuides,
+                    focusAt("autoGuides"),
                     more = "Free guides from epgshare01. Your guide is also checked against your provider: a channel showing " +
                         "another channel's programmes gets its own.",
                 ) {
@@ -1729,6 +1772,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 "In time with the speech",
                 "Each word shows as it's said, not a second later",
                 s.syncedCaptions,
+                focusAt("inTime"),
                 more = "The captions hear the sound 2 seconds before you do. From the next channel you open.",
             ) { vm.updateSettings { it.copy(syncedCaptions = !it.syncedCaptions) } }
         }
@@ -1891,6 +1935,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                         val shown = page ?: SettingsPage.APPEARANCE
                         LazyColumn(
                             Modifier.fillMaxHeight().widthIn(max = 760.dp).fillMaxWidth(),
+                            state = pageList,
                             contentPadding = PaddingValues(bottom = 32.dp),
                         ) {
                             item {
@@ -1917,6 +1962,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         key(page) {
             LazyColumn(
                 Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                state = pageList,
                 contentPadding = PaddingValues(bottom = 32.dp),
             ) {
                 item { Box(Modifier.padding(horizontal = 4.dp)) { PageHeader(page?.title ?: "Settings", onBack = back) } }
@@ -2705,9 +2751,9 @@ private const val MORE_REST_MS = 350L
  * details shown on a TV while the remote is on one of its chips.
  */
 @Composable
-private fun ChoiceBlock(title: String, short: String?, more: String? = null, content: @Composable () -> Unit) {
+private fun ChoiceBlock(title: String, short: String?, more: String? = null, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     var focused by remember { mutableStateOf(false) }
-    Column(Modifier.onFocusChanged { focused = it.hasFocus }.padding(horizontal = 4.dp, vertical = 8.dp)) {
+    Column(modifier.onFocusChanged { focused = it.hasFocus }.padding(horizontal = 4.dp, vertical = 8.dp)) {
         Text(title, style = MaterialTheme.typography.bodyLarge, color = Paper)
         SettingWords(short, more, focused)
         Spacer(Modifier.height(8.dp))
@@ -2917,4 +2963,51 @@ private fun EditPinDialog(hasPin: Boolean, onDismiss: () -> Unit, onSave: (Strin
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
+}
+
+/**
+ * (8.99) Finds the setting a "Settings → …" hint named: [inList] its page's name in the TV's list of pages, else the
+ * row with that focus key, moving the page's list on ([list]) until the row is drawn. True once it's reached (the
+ * remote on it; on a phone, on screen).
+ */
+private suspend fun findSetting(
+    key: String,
+    inList: Boolean,
+    twoPane: Boolean,
+    focus: Map<String, FocusRequester>,
+    hubFocus: Map<String, FocusRequester>,
+    list: LazyListState,
+): Boolean {
+    // A phone opens the page itself: nothing more to find.
+    if (inList && !twoPane) return true
+    var atEnd = 0
+    repeat(80) {
+        delay(50)
+        val r = (if (inList) hubFocus else focus)[key]
+        if (r != null) {
+            // (On a phone a row doesn't take the remote's focus by touch: being drawn is enough.)
+            runCatching { r.requestFocus() }
+            return true
+        }
+        if (inList) return@repeat
+        val info = list.layoutInfo
+        val last = info.visibleItemsInfo.lastOrNull()?.index ?: return@repeat
+        if (last >= info.totalItemsCount - 1) {
+            if (++atEnd > 3) return false
+        } else {
+            list.scrollToItem(last)
+        }
+    }
+    return false
+}
+
+/** (8.99) A setting lit for a moment: a soft fill and an edge in the accent colour, at [level] (0..1). */
+private fun Modifier.settingGlow(color: Color, level: () -> Float): Modifier = drawWithContent {
+    drawContent()
+    val a = level()
+    if (a > 0f) {
+        val corner = androidx.compose.ui.geometry.CornerRadius(10.dp.toPx())
+        drawRoundRect(color.copy(alpha = 0.16f * a), cornerRadius = corner)
+        drawRoundRect(color.copy(alpha = a), cornerRadius = corner, style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
+    }
 }

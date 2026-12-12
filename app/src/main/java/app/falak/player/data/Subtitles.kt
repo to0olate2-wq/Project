@@ -62,7 +62,7 @@ class OpenSubtitles(private val http: OkHttpClient, private val apiKey: String, 
             params.forEach { (k, v) -> addQueryParameter(k, v) }
         }.build()
         http.newCall(request(url.toString()).build()).execute().use { res ->
-            if (res.code == 401 || res.code == 403) throw IOException("OpenSubtitles rejected the API key. Check it in Settings.")
+            if (res.code == 401 || res.code == 403) throw IOException("OpenSubtitles rejected the API key. Check it in Settings → Sound & subtitles → Online subtitles.")
             if (!res.isSuccessful) throw IOException("Subtitle search failed (HTTP ${res.code})")
             val root = Json.parseToJsonElement(res.body?.string().orEmpty()) as? JsonObject ?: return emptyList()
             val data = root["data"] as? JsonArray ?: return emptyList()
@@ -92,7 +92,7 @@ class OpenSubtitles(private val http: OkHttpClient, private val apiKey: String, 
                 val reset = root?.text("reset_time").orEmpty()
                 throw IOException("Daily subtitle download limit reached" + if (reset.isNotEmpty()) " (resets in $reset)" else "")
             }
-            if (res.code == 401) throw IOException("Log in to OpenSubtitles in Settings to download subtitles")
+            if (res.code == 401) throw IOException("Log in to OpenSubtitles in Settings → Sound & subtitles → Online subtitles to download subtitles")
             if (!res.isSuccessful) throw IOException("Subtitle download failed (HTTP ${res.code})")
             root?.text("link").orEmpty()
         }
