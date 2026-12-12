@@ -21,13 +21,13 @@ import org.robolectric.annotation.GraphicsMode
 class TvSettingsLinkScreens : ScreenshotBase() {
     @Test @Config(qualifiers = TV)
     fun tvSettingsLinks() = mainScreens("tv") { vm, shoot ->
-        open(vm, ::settle, shoot, "Settings → Channels & TV guide → Show & hide groups", SettingsPage.PLAYLISTS, "groups")
+        open(vm, ::drawFrame, "Settings → Channels & TV guide → Show & hide groups", SettingsPage.PLAYLISTS, "groups")
         shoot("tv-settings-link-1-groups")
-        open(vm, ::settle, shoot, "Settings → Devices & backup → Phone remote", SettingsPage.DEVICES, "remote")
+        open(vm, ::drawFrame, "Settings → Devices & backup → Phone remote", SettingsPage.DEVICES, "remote")
         shoot("tv-settings-link-2-far-down")
-        open(vm, ::settle, shoot, "Settings → Sound & subtitles → Subtitle style → In time with the speech", SettingsPage.SUBTITLE_STYLE, "inTime")
+        open(vm, ::drawFrame, "Settings → Sound & subtitles → Subtitle style → In time with the speech", SettingsPage.SUBTITLE_STYLE, "inTime")
         shoot("tv-settings-link-3-subpage")
-        open(vm, ::settle, shoot, "Settings → Player → Connection → Check the connection", SettingsPage.CONNECTION, "first")
+        open(vm, ::drawFrame, "Settings → Player → Connection → Check the connection", SettingsPage.CONNECTION, "first")
         shoot("tv-settings-link-4-connection")
     }
 }
@@ -37,29 +37,28 @@ class TvSettingsLinkScreens : ScreenshotBase() {
 class PhoneSettingsLinkScreens : ScreenshotBase() {
     @Test @Config(qualifiers = PHONE)
     fun phoneSettingsLinks() = mainScreens("phone") { vm, shoot ->
-        open(vm, ::settle, shoot, "Settings → Help and about → What changed in this version", SettingsPage.ABOUT, "changes")
-        shoot("phone-settings-link-1-far-down")
-        open(vm, ::settle, shoot, "Settings → Channels & TV guide", SettingsPage.PLAYLISTS, SettingsPage.PLAYLISTS.name)
+        open(vm, ::drawFrame, "Settings → Help and about → What changed in this version", SettingsPage.ABOUT, "changes")
+        shoot("phone-settings-link-1-setting")
+        open(vm, ::drawFrame, "Settings → Channels & TV guide", SettingsPage.PLAYLISTS, SettingsPage.PLAYLISTS.name)
         shoot("phone-settings-link-2-page")
     }
 }
 
-/** Opens the hint's setting from Home, as its button does, and waits until Settings reports reaching it. */
-private fun open(vm: LibraryViewModel, settle: () -> Unit, shoot: (String) -> Unit, hint: String, page: SettingsPage, key: String) {
+/**
+ * Opens the hint's setting from Library, as its button does, and waits (drawing, as the screen would) until
+ * Settings reports reaching it: the picture after it shows the setting lit.
+ */
+private fun open(vm: LibraryViewModel, frame: () -> Unit, hint: String, page: SettingsPage, key: String) {
     vm.screen = Screen.LIBRARY
-    settle()
+    frame()
     val target = checkNotNull(SettingsLinks.target(hint)) { "\"$hint\" leads nowhere" }
     check(target.page == page) { "\"$hint\" opens ${target.page}, not $page" }
-    vm.settingsLinkTrace.clear()
     vm.openSettingsAt(target)
     var tries = 0
-    // Real time as well as frames, as for a picture: the page's text is laid out once its fonts are in.
-    while (vm.settingsLinkReached != key && tries++ < 60) {
-        settle()
-        Thread.sleep(150)
-        if (tries == 8) shoot("settings-link-during-$key")
+    while (vm.settingsLinkReached != key && tries++ < 100) {
+        frame()
+        Thread.sleep(20)
     }
-    if (vm.settingsLinkReached != key) shoot("settings-link-not-reached-$key")
-    check(vm.settingsLinkReached == key) { "\"$hint\" didn't reach its setting ($key): ${vm.settingsLinkReached} ${vm.settingsLinkTrace}" }
+    check(vm.settingsLinkReached == key) { "\"$hint\" didn't reach its setting ($key): ${vm.settingsLinkReached}" }
     check(vm.screen == Screen.SETTINGS && vm.settingsPage == page) { "\"$hint\" left Settings on ${vm.screen} ${vm.settingsPage}" }
 }

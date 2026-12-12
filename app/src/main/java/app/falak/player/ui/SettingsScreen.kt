@@ -241,16 +241,12 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
     val glow = remember { Animatable(0f) }
     val flashView = remember { BringIntoViewRequester() }
     val glowColor = Signal
-    val hostView = androidx.compose.ui.platform.LocalView.current
     fun lit(key: String): Modifier = if (key != flashKey) {
         Modifier
     } else {
         Modifier.bringIntoViewRequester(flashView).settingGlow(glowColor) { glow.value }
     }
-    fun focusAt(key: String): Modifier = lit(key).focusRequester(focus.getOrPut(key) {
-        if (flashKey != null && vm.settingsLinkTrace.size < 40) vm.settingsLinkTrace += "reg $key map=${System.identityHashCode(focus)}"
-        FocusRequester()
-    })
+    fun focusAt(key: String): Modifier = lit(key).focusRequester(focus.getOrPut(key) { FocusRequester() })
     // TV: the remote resting on a page in the list shows that page on the right (a moment later,
     // so running down the list doesn't redraw every page on the way).
     var hovered by remember { mutableStateOf<String?>(null) }
@@ -276,14 +272,10 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         // (8.99) Opened by a "Settings → …" hint: find that setting, put the remote on it, light it once.
         val flash = vm.settingsFlash
         if (flash != null) {
-            vm.settingsLinkTrace += "page=$page want=$want flash=$flash twoPane=$twoPane map=${System.identityHashCode(focus)} list=${System.identityHashCode(pageList)}"
             nav.started = true
             nav.wantPanel = false
             try {
-                val reached = findSetting(flash, flash in HUB_KEYS, twoPane, focus, hubFocus, pageList) {
-                    vm.settingsLinkTrace += it + " view=${hostView.width}x${hostView.height} laidOut=${hostView.isLaidOut} req=${hostView.isLayoutRequested} att=${hostView.isAttachedToWindow} t=${android.os.SystemClock.uptimeMillis()}"
-                }
-                vm.settingsLinkTrace += "reached=$reached"
+                val reached = findSetting(flash, flash in HUB_KEYS, twoPane, focus, hubFocus, pageList)
                 if (reached) {
                     vm.settingsLinkReached = flash
                     runCatching { flashView.bringIntoView() }
@@ -292,12 +284,13 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                         glow.animateTo(1f, tween(260))
                         glow.animateTo(0.35f, tween(420))
                     }
+                    // Then a moment more, lit softly, to be found from across the room.
+                    glow.animateTo(0.36f, tween(1200))
                     glow.animateTo(0f, tween(700))
                 }
             } finally {
                 // Also when the remote moves on before the light ends: the next page opens as usual.
                 if (vm.settingsFlash == flash) vm.settingsFlash = null
-                glow.snapTo(0f)
             }
             return@LaunchedEffect
         }
@@ -2992,7 +2985,6 @@ private suspend fun findSetting(
     focus: Map<String, FocusRequester>,
     hubFocus: Map<String, FocusRequester>,
     list: LazyListState,
-    trace: (String) -> Unit = {},
 ): Boolean {
     // A phone opens the page itself: nothing more to find.
     if (inList && !twoPane) return true
@@ -3009,7 +3001,6 @@ private suspend fun findSetting(
         }
         if (inList) return@repeat
         val info = list.layoutInfo
-        if (it % 10 == 0) trace("try $it: keys=${focus.keys} items=${info.visibleItemsInfo.map { v -> v.index }} of ${info.totalItemsCount}")
         val last = info.visibleItemsInfo.lastOrNull()?.index ?: return@repeat
         if (last >= info.totalItemsCount - 1) {
             if (++atEnd > 3) return false
