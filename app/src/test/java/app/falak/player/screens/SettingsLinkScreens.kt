@@ -53,7 +53,11 @@ private fun open(vm: LibraryViewModel, settle: () -> Unit, shoot: (String) -> Un
     vm.settingsLinkTrace.clear()
     vm.openSettingsAt(target)
     var tries = 0
-    while (vm.settingsLinkReached != key && tries++ < 40) settle()
+    // Real time as well as frames, as for a picture: the page's text is laid out once its fonts are in.
+    while (vm.settingsLinkReached != key && tries++ < 60) {
+        settle()
+        Thread.sleep(150)
+    }
     if (vm.settingsLinkReached != key) shoot("settings-link-not-reached-$key")
     check(vm.settingsLinkReached == key) { "\"$hint\" didn't reach its setting ($key): ${vm.settingsLinkReached} ${vm.settingsLinkTrace}" }
     check(vm.screen == Screen.SETTINGS && vm.settingsPage == page) { "\"$hint\" left Settings on ${vm.screen} ${vm.settingsPage}" }

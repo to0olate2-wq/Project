@@ -2994,9 +2994,10 @@ private suspend fun findSetting(
     // A phone opens the page itself: nothing more to find.
     if (inList && !twoPane) return true
     var atEnd = 0
-    repeat(80) {
-        // Frames, not the clock: the page is laid out a frame at a time (about 50 ms each step).
-        repeat(3) { androidx.compose.runtime.withFrameNanos { } }
+    repeat(100) {
+        // A frame and a moment each step: the page is laid out a frame at a time.
+        androidx.compose.runtime.withFrameNanos { }
+        delay(40)
         val r = (if (inList) hubFocus else focus)[key]
         if (r != null) {
             // (On a phone a row doesn't take the remote's focus by touch: being drawn is enough.)
