@@ -133,7 +133,7 @@ class PlayerActivity : ComponentActivity() {
         /** After ◀ ▶ on the time bar, OK within this finishes the jump instead of pausing (Media3 waits 1 s). */
         private const val BAR_JUMP_MS = 1_500L
         /** Pictures at once, the main one included (8.33). */
-        private const val MAX_SCREENS = 4
+        internal const val MAX_SCREENS = 4
         private const val LEVEL_BRIGHTNESS = 1
         private const val LEVEL_VOLUME = 2
         private const val ASPECT_FIT = 0
@@ -166,9 +166,12 @@ class PlayerActivity : ComponentActivity() {
         private var sessionEngine: Engine? = null
     }
 
-    private lateinit var playerView: PlayerView
-    private lateinit var bannerView: TextView
-    private lateinit var messageView: TextView
+    // Code moved to other Player*.kt files can't read `::view.isInitialized` of this class; these can.
+    internal val dualHintReady: Boolean get() = ::dualHint.isInitialized
+
+    internal lateinit var playerView: PlayerView
+    internal lateinit var bannerView: TextView
+    internal lateinit var messageView: TextView
     private lateinit var seekView: TextView
     private lateinit var aspectButton: TextView
 
@@ -206,7 +209,7 @@ class PlayerActivity : ComponentActivity() {
     private lateinit var handoffButton: TextView
     // 8.28: the screen lock (phones), Chromecast (phones).
     private lateinit var lockButton: TextView
-    private lateinit var castButton: TextView
+    internal lateinit var castButton: TextView
     private var locked = false
     private var lockShield: FrameLayout? = null
     private var unlockPill: TextView? = null
@@ -215,12 +218,12 @@ class PlayerActivity : ComponentActivity() {
             unlockPill?.visibility = View.GONE
         }
     }
-    private var cast: com.google.android.gms.cast.framework.CastContext? = null
+    internal var cast: com.google.android.gms.cast.framework.CastContext? = null
     /** The item this phone itself last started (casting can move on without it). */
-    private var playingHere = -1
+    internal var playingHere = -1
     /** The Chromecast playing what this player had ("Living room TV"), or null. */
-    private var castingTo: String? = null
-    private val castListener = object : com.google.android.gms.cast.framework.SessionManagerListener<com.google.android.gms.cast.framework.CastSession> {
+    internal var castingTo: String? = null
+    internal val castListener = object : com.google.android.gms.cast.framework.SessionManagerListener<com.google.android.gms.cast.framework.CastSession> {
         override fun onSessionStarting(session: com.google.android.gms.cast.framework.CastSession) {}
         override fun onSessionStarted(session: com.google.android.gms.cast.framework.CastSession, sessionId: String) {
             castNow()
@@ -245,7 +248,7 @@ class PlayerActivity : ComponentActivity() {
     private lateinit var topBar: LinearLayout
     private lateinit var titleView: TextView
     private lateinit var browserView: ComposeView
-    private lateinit var root: FrameLayout
+    internal lateinit var root: FrameLayout
 
     /** The Menu (Home, Films, Series, Settings…) is over the picture. */
     private var menuOpen by mutableStateOf(false)
@@ -256,16 +259,16 @@ class PlayerActivity : ComponentActivity() {
     private val commitTyped = Runnable { useTypedNumber() }
 
     /** The channel watched before this one (list and position), for the remote's "last channel". */
-    private var previous: Pair<List<Channel>, Int>? = null
+    internal var previous: Pair<List<Channel>, Int>? = null
 
     /** A channel that wouldn't play, and the copies of it already tried (see [tryBackup]). */
     private var backupOf: String? = null
     private val backupTried = HashSet<String>()
 
     // In-player channel & group browser
-    private var browserOpen by mutableStateOf(false)
+    internal var browserOpen by mutableStateOf(false)
     /** The list of groups is showing beside the channels. */
-    private var browserShowGroups by mutableStateOf(false)
+    internal var browserShowGroups by mutableStateOf(false)
     private var browserGroups by mutableStateOf<Map<String, List<Channel>>>(emptyMap())
     private var currentChannelId by mutableStateOf<String?>(null)
     /** The key that opened/closed the browser: its release must not reach the newly shown views. */
@@ -279,31 +282,31 @@ class PlayerActivity : ComponentActivity() {
     private var currentExtractors: ExtractorsFactory? = null
 
     // Two engines behind the same Player interface: ExoPlayer, or VLC through VlcPlayer.
-    private var exo: ExoPlayer? = null
-    private var vlc: VlcPlayer? = null
+    internal var exo: ExoPlayer? = null
+    internal var vlc: VlcPlayer? = null
 
     /**
      * Lets the rest of the phone or TV control the player: earbud and headset buttons, Bluetooth in
      * the car, Assistant, and the play/pause and next/previous buttons of the picture-in-picture window.
      */
-    private var session: androidx.media3.session.MediaSession? = null
+    internal var session: androidx.media3.session.MediaSession? = null
 
     /** Auto frame rate: TVs only (Settings → Picture & playback → Match frame rate). */
     private val frameMatch by lazy { FrameRateMatch(this) }
     private val isTvDevice by lazy { detectTv(this) }
-    private val player: Player? get() = exo ?: vlc
+    internal val player: Player? get() = exo ?: vlc
     private var engine = Engine.EXO
-    private var vlcLayout: VLCVideoLayout? = null
+    internal var vlcLayout: VLCVideoLayout? = null
     /** Watches the captions of the current item (see Captions.kt). */
     private var sniffer = CaptionSniffer { onCaptionsChanged() }
     /** Teletext asked for from the CC menu: pick a VLC subtitle track once VLC lists them. */
     private var wantVlcSubtitles = false
 
-    private var queue: List<Channel> = emptyList()
-    private var index = 0
-    private var retried = false
-    private var resumePositionMs = C.TIME_UNSET
-    private var inPip = false
+    internal var queue: List<Channel> = emptyList()
+    internal var index = 0
+    internal var retried = false
+    internal var resumePositionMs = C.TIME_UNSET
+    internal var inPip = false
     private var currentUrl = ""
     private var aspect = 0
 
@@ -324,7 +327,7 @@ class PlayerActivity : ComponentActivity() {
     )
     private val aspectNames = arrayOf("Fit", "Fill", "Zoom")
 
-    private val handler = Handler(Looper.getMainLooper())
+    internal val handler = Handler(Looper.getMainLooper())
 
     // While a channel or film is opening (8.22; the owner: "something that the channel is loading,
     // either channel logo or something else, instead of black"): its logo and name over the dark
@@ -352,29 +355,29 @@ class PlayerActivity : ComponentActivity() {
      * The other pictures while several screens are on (8.33: up to four; empty: one picture, as
      * usual). The main player is picture 0; these are 1, 2, 3.
      */
-    private val panes = ArrayList<DualPane>()
+    internal val panes = ArrayList<DualPane>()
 
     /** The second picture: set while two or more screens are on (the many `dual != null` checks). */
-    private val dual: DualPane? get() = panes.firstOrNull()
+    internal val dual: DualPane? get() = panes.firstOrNull()
 
     /** The picture heard and steered: 0 = the main one, 1..3 = [panes]. */
-    private var heard = 0
+    internal var heard = 0
 
-    private val heardPane: DualPane? get() = if (heard > 0) panes.getOrNull(heard - 1) else null
+    internal val heardPane: DualPane? get() = if (heard > 0) panes.getOrNull(heard - 1) else null
 
     /** The channel list is open to pick a channel for a new screen. */
-    private var pickingSecond = false
+    internal var pickingSecond = false
 
     /** Where each picture is (left, top, right, bottom), main first, for taps. */
-    private val rects = Array(MAX_SCREENS) { IntArray(4) }
-    private lateinit var twoButton: TextView
-    private lateinit var dualFrame: View
-    private val dualLabels = ArrayList<TextView>()
-    private lateinit var dualHint: TextView
-    private var addScreenButton: View? = null
-    private lateinit var dualBar: LinearLayout
-    private lateinit var touchLayer: View
-    private val hideDualHint = Runnable { if (::dualHint.isInitialized) dualHint.visibility = View.GONE }
+    internal val rects = Array(MAX_SCREENS) { IntArray(4) }
+    internal lateinit var twoButton: TextView
+    internal lateinit var dualFrame: View
+    internal val dualLabels = ArrayList<TextView>()
+    internal lateinit var dualHint: TextView
+    internal var addScreenButton: View? = null
+    internal lateinit var dualBar: LinearLayout
+    internal lateinit var touchLayer: View
+    internal val hideDualHint = Runnable { if (::dualHint.isInitialized) dualHint.visibility = View.GONE }
 
     /** The channel the list opens on when it isn't the main picture's (two-screen mode). */
     private var browserFocusId by mutableStateOf<String?>(null)
@@ -1426,7 +1429,7 @@ class PlayerActivity : ComponentActivity() {
         openDrawer("Player", rows)
     }
 
-    private fun playCurrent(showInfo: Boolean, overrideUrl: String? = null) {
+    internal fun playCurrent(showInfo: Boolean, overrideUrl: String? = null) {
         val ch = queue.getOrNull(index) ?: return
         internetWait.cancel()
         // Subtitle timing is the title's own (8.72): another one starts in step unless it was moved before.
@@ -1627,7 +1630,7 @@ class PlayerActivity : ComponentActivity() {
         if (showInfo) showBanner(ch)
     }
 
-    private fun zap(delta: Int) {
+    internal fun zap(delta: Int) {
         if (queue.size < 2) return
         if (delta == 1) learnOutro()
         saveProgress()
@@ -1949,7 +1952,7 @@ class PlayerActivity : ComponentActivity() {
     /** The list the channel list opens on (the one played from), or null: the current channel's group. */
     private var browserStart: String? = null
 
-    private fun openBrowser(forChannel: Channel? = null) {
+    internal fun openBrowser(forChannel: Channel? = null) {
         if (inPip) return
         val ch = forChannel ?: queue.getOrNull(index) ?: return
         browserFocusId = forChannel?.id
@@ -1969,7 +1972,7 @@ class PlayerActivity : ComponentActivity() {
         browserView.requestFocus()
     }
 
-    private fun closeBrowser() {
+    internal fun closeBrowser() {
         if (!browserOpen) return
         FreezeWatch.note("channel list closed")
         browserOpen = false
@@ -2024,7 +2027,7 @@ class PlayerActivity : ComponentActivity() {
      * Where the picture goes. Full screen normally; while the browser is open it fits into the free
      * space beside the list (above it on a phone held upright), always whole (Fit), never hidden.
      */
-    private fun applyVideoArea() {
+    internal fun applyVideoArea() {
         if (!::root.isInitialized) return
         val w = root.width
         val h = root.height
@@ -2471,7 +2474,7 @@ class PlayerActivity : ComponentActivity() {
         return !listenWanted
     }
 
-    private fun updatePipParams() {
+    internal fun updatePipParams() {
         if (Build.VERSION.SDK_INT < 31 || !packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) return
         runCatching { setPictureInPictureParams(pipParams()) }
     }
@@ -2591,7 +2594,7 @@ class PlayerActivity : ComponentActivity() {
         android.widget.Toast.makeText(applicationContext, text, android.widget.Toast.LENGTH_SHORT).show()
     }
 
-    private fun saveProgress() {
+    internal fun saveProgress() {
         val p = player ?: return
         val ch = queue.getOrNull(index) ?: return
         // An add-on's film or episode (8.23): where it was left, for the portal's Continue watching.
@@ -2659,7 +2662,7 @@ class PlayerActivity : ComponentActivity() {
 
     // ---- rotation (phone layout) ----
 
-    private var tvLayout = false
+    internal var tvLayout = false
 
     /**
      * The player turns with the phone the way the phone's own rotate setting says (Auto-rotate in
@@ -3216,7 +3219,7 @@ class PlayerActivity : ComponentActivity() {
 
     // ---- online subtitles (OpenSubtitles.com) ----
 
-    private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+    internal fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
 
     private fun searchOnlineSubtitles() {
         val s = repo.state.value.settings
@@ -3431,7 +3434,7 @@ class PlayerActivity : ComponentActivity() {
     )
 
     /** A button of the bottom row: icon and label; turns white and grows a little under the remote's focus. */
-    private fun pill(label: String, icon: Int, onClick: () -> Unit): TextView = TextView(this).apply {
+    internal fun pill(label: String, icon: Int, onClick: () -> Unit): TextView = TextView(this).apply {
         tag = label
         contentDescription = label
         // Icons only (8.42); a TV shows the name under the remote (applyIconLabels).
@@ -3676,7 +3679,7 @@ class PlayerActivity : ComponentActivity() {
         }
     }
 
-    private fun updateTopBar() {
+    internal fun updateTopBar() {
         if (!::titleView.isInitialized || !::clockPill.isInitialized) return
         val ch = queue.getOrNull(index) ?: return
         val info = repo.state.value.settings.playerInfo
@@ -4152,7 +4155,7 @@ class PlayerActivity : ComponentActivity() {
         playCurrent(showInfo = true)
     }
 
-    private fun rememberPrevious() {
+    internal fun rememberPrevious() {
         if (queue.getOrNull(index)?.kind == Kind.LIVE) previous = queue to index
     }
 
@@ -4948,7 +4951,7 @@ class PlayerActivity : ComponentActivity() {
         p.setPlaybackSpeed(if (live) 1f else speed)
     }
 
-    private fun showBanner(ch: Channel) {
+    internal fun showBanner(ch: Channel) {
         if (inPip || browserOpen) return
         // The controls are up: their top already says what's playing.
         if (playerView.isControllerFullyVisible && ::topBar.isInitialized) {
@@ -5096,7 +5099,7 @@ class PlayerActivity : ComponentActivity() {
         true
     }
 
-    private fun showLoading(ch: Channel) {
+    internal fun showLoading(ch: Channel) {
         val page = loadingView ?: return
         // 8.61: opened from its small picture: that picture stays on screen until this one comes (no black wait).
         val frame = PreviewHandoff.take(ch.id)
@@ -5134,7 +5137,7 @@ class PlayerActivity : ComponentActivity() {
     }
 
     /** The picture is there (or nothing more is tried): the loading page fades away. */
-    private fun hideLoading() {
+    internal fun hideLoading() {
         val page = loadingView ?: return
         handoffFrame?.let { f -> if (f.visibility == View.VISIBLE) f.animate().alpha(0f).setDuration(180).withEndAction { f.visibility = View.GONE; f.setImageDrawable(null) }.start() }
         handler.removeCallbacks(loadingTick)
@@ -5142,12 +5145,12 @@ class PlayerActivity : ComponentActivity() {
         page.animate().alpha(0f).setDuration(220).withEndAction { page.visibility = View.GONE }.start()
     }
 
-    private fun showMessage(text: String) {
+    internal fun showMessage(text: String) {
         messageView.text = text
         messageView.visibility = View.VISIBLE
     }
 
-    private fun hideMessage() {
+    internal fun hideMessage() {
         if (::messageView.isInitialized) messageView.visibility = View.GONE
     }
 
@@ -5167,380 +5170,6 @@ class PlayerActivity : ComponentActivity() {
     }
 
     // ---- two channels at once ----
-
-    /** The frame, names, hint and (touch) buttons of two-screen mode, hidden until it's on. */
-    private fun createDualViews() {
-        dualFrame = View(this).apply {
-            background = GradientDrawable().apply {
-                cornerRadius = dp(6).toFloat()
-                setColor(Color.TRANSPARENT)
-                setStroke(dp(3), Color.WHITE)
-            }
-            visibility = View.GONE
-            isFocusable = false
-        }
-        root.addView(dualFrame, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        fun label() = TextView(this).apply {
-            setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) 15f else 13f)
-            typeface = ResourcesCompat.getFont(this@PlayerActivity, R.font.inter_medium)
-            setSingleLine()
-            ellipsize = android.text.TextUtils.TruncateAt.END
-            background = GradientDrawable().apply {
-                cornerRadius = dp(8).toFloat()
-                setColor(0xCC111010.toInt())
-            }
-            setPadding(dp(12), dp(7), dp(12), dp(7))
-            visibility = View.GONE
-        }
-        repeat(MAX_SCREENS) {
-            val v = label()
-            dualLabels += v
-            root.addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.START))
-        }
-        dualHint = TextView(this).apply {
-            setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) 16f else 13f)
-            typeface = ResourcesCompat.getFont(this@PlayerActivity, R.font.inter_medium)
-            gravity = Gravity.CENTER
-            text = dualHintText()
-            background = GradientDrawable().apply {
-                cornerRadius = dp(22).toFloat()
-                setColor(0xE6111010.toInt())
-                setStroke(dp(1), 0x26FFFFFF)
-            }
-            setPadding(dp(22), dp(11), dp(22), dp(11))
-            visibility = View.GONE
-        }
-        root.addView(
-            dualHint,
-            FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL)
-                .apply {
-                    bottomMargin = dp(if (tvLayout) 28 else 76)
-                    leftMargin = dp(16)
-                    rightMargin = dp(16)
-                },
-        )
-        // Touch: which picture is heard, and double-tap for full screen.
-        val taps = android.view.GestureDetector(
-            this,
-            object : android.view.GestureDetector.SimpleOnGestureListener() {
-                override fun onDown(e: android.view.MotionEvent): Boolean = true
-
-                override fun onSingleTapConfirmed(e: android.view.MotionEvent): Boolean {
-                    val at = pictureAt(e)
-                    if (at >= 0 && at != heard) {
-                        heard = at
-                        dualChanged()
-                    }
-                    showDualHint()
-                    return true
-                }
-
-                override fun onDoubleTap(e: android.view.MotionEvent): Boolean {
-                    val at = pictureAt(e)
-                    if (at >= 0) endDual(keep = at)
-                    return true
-                }
-            },
-        )
-        touchLayer = View(this).apply {
-            visibility = View.GONE
-            isFocusable = false
-            setOnTouchListener { _, e -> taps.onTouchEvent(e) }
-        }
-        root.addView(touchLayer, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        // Phones and tablets: a channel list for the picture being heard, and a clear way out.
-        dualBar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            visibility = View.GONE
-            val channels = pill("Channels", R.drawable.ic_pl_channels) { openBrowserForDual() }
-            addScreenButton = pill("Add", R.drawable.ic_pl_two) { startPickingSecond() }
-            val exit = pill("One screen", R.drawable.ic_pl_close) { endDual() }
-            for (b in listOf(channels, addScreenButton, exit)) {
-                addView(b, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42)).apply { setMargins(dp(6), 0, dp(6), 0) })
-            }
-        }
-        root.addView(
-            dualBar,
-            FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL)
-                .apply { bottomMargin = dp(20) },
-        )
-    }
-
-    private fun inRect(r: IntArray, e: android.view.MotionEvent): Boolean =
-        e.x >= r[0] && e.x < r[2] && e.y >= r[1] && e.y < r[3]
-
-    /** "Two screens" (and, once on, "Add a screen"): the channel list opens to pick the next picture's channel. */
-    private fun startPickingSecond() {
-        val ch = queue.getOrNull(index) ?: return
-        if (ch.kind != Kind.LIVE || inPip || panes.size >= MAX_SCREENS - 1) return
-        playerView.hideController()
-        openBrowser()
-        if (!browserOpen) return
-        pickingSecond = true
-        Toast.makeText(
-            this,
-            if (dual == null) "Pick a channel to watch beside “${ch.name}”" else "Pick a channel for the new screen",
-            Toast.LENGTH_LONG,
-        ).show()
-    }
-
-    /** The channels on screen now, main first. */
-    private fun channelsOnScreen(): List<Channel?> = listOf(queue.getOrNull(index)) + panes.map { it.channel }
-
-    /** A channel picked in the list: a new picture (when adding one), or the one being steered. */
-    private fun pickForDual(list: List<Channel>, ch: Channel) {
-        val at = list.indexOfFirst { it.id == ch.id }
-        if (at < 0) return
-        val adding = pickingSecond || dual == null
-        if (adding) {
-            if (channelsOnScreen().any { it?.id == ch.id }) {
-                Toast.makeText(this, "That one is already on screen: pick another channel", Toast.LENGTH_SHORT).show()
-                return
-            }
-            closeBrowser()
-            addScreen(list, at)
-            return
-        }
-        closeBrowser()
-        val steered = heardPane
-        if (steered != null) {
-            steered.play(list, at)
-        } else {
-            saveProgress()
-            queue = list
-            repo.playQueue = list
-            index = at
-            retried = false
-            resumePositionMs = C.TIME_UNSET
-            playCurrent(showInfo = false)
-        }
-        updateDualLabels()
-        showDualHint()
-    }
-
-    /** One more picture (two to four screens). */
-    private fun addScreen(list: List<Channel>, at: Int) {
-        if (panes.size >= MAX_SCREENS - 1) return
-        val first = panes.isEmpty()
-        // One picture's captions over several pictures would only confuse: off with more than one.
-        if (first) stopAutoCaptions()
-        val d = DualPane(
-            this,
-            repo.http,
-            headersFor = { c -> headersFor(c) },
-            preferHls = repo.state.value.settings.preferHls,
-            onChange = { updateDualLabels() },
-        )
-        root.addView(
-            d.container,
-            root.indexOfChild(playerView) + 1 + panes.size,
-            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
-        )
-        panes += d
-        if (first) {
-            heard = 0
-            playerView.hideController()
-            playerView.useController = false
-            bannerView.visibility = View.GONE
-            twoButton.visibility = View.GONE
-            updateHopButton()
-            updateHandoffButton()
-        }
-        d.play(list, at)
-        dualChanged()
-        showDualHint()
-        FreezeWatch.note("screens: ${panes.size + 1}")
-    }
-
-    /**
-     * Back to one screen. [keep]: the picture that goes full screen (0 = the main one); [replay] =
-     * false only tidies up (the player is closing).
-     */
-    private fun endDual(keep: Int = heard, replay: Boolean = true) {
-        if (panes.isEmpty()) return
-        val kept = if (keep > 0) panes.getOrNull(keep - 1) else null
-        val list = kept?.list
-        val at = kept?.index ?: 0
-        val keptChannel = kept?.channel
-        for (d in panes) {
-            d.release()
-            root.removeView(d.container)
-        }
-        panes.clear()
-        updatePipParams()
-        heard = 0
-        handler.removeCallbacks(hideDualHint)
-        for (v in listOf(dualFrame, dualHint, touchLayer, dualBar) + dualLabels) v.visibility = View.GONE
-        playerView.useController = !inPip
-        applyDualVolume()
-        applyVideoArea()
-        FreezeWatch.note("screens: 1")
-        if (!replay) return
-        if (keptChannel != null && list != null) {
-            saveProgress()
-            rememberPrevious()
-            queue = list
-            repo.playQueue = list
-            index = at
-            retried = false
-            resumePositionMs = C.TIME_UNSET
-            playCurrent(showInfo = true)
-        } else {
-            queue.getOrNull(index)?.let {
-                twoButton.visibility = if (it.kind == Kind.LIVE && !it.id.startsWith("cu:")) View.VISIBLE else View.GONE
-                updateHopButton()
-                updateHandoffButton()
-                showBanner(it)
-            }
-        }
-        playerView.requestFocus()
-    }
-
-    /** The picture being heard changed (or a screen came or went). */
-    private fun dualChanged() {
-        if (heard > panes.size) heard = 0
-        applyDualVolume()
-        applyVideoArea()
-        updateDualLabels()
-        updatePipParams()
-        if (::dualHint.isInitialized) dualHint.text = dualHintText()
-        addScreenButton?.visibility = if (panes.size < MAX_SCREENS - 1) View.VISIBLE else View.GONE
-    }
-
-    /** Only the picture being heard makes a sound. */
-    private fun applyDualVolume() {
-        val mainHeard = heard == 0
-        exo?.volume = if (mainHeard) 1f else 0f
-        vlc?.setMuted(!mainHeard)
-        panes.forEachIndexed { i, d -> d.setHeard(i + 1 == heard) }
-    }
-
-    /** How to use several screens (TV: the remote's keys). */
-    private fun dualHintText(): String {
-        val more = panes.size < MAX_SCREENS - 1
-        return if (tvLayout) {
-            if (panes.size <= 1) {
-                "◀ ▶  choose the sound     ▲ ▼  change channel     OK  channel list" + (if (more) "     hold OK  add a screen" else "") + "     BACK  one screen"
-            } else {
-                "◀ ▶ ▲ ▼  choose the sound     CH+ CH−  change channel     OK  channel list" + (if (more) "     hold OK  add a screen" else "") + "     BACK  one screen"
-            }
-        } else {
-            "Tap a picture for its sound · double-tap for full screen"
-        }
-    }
-
-    /** Which picture a touch is on (0 = main), or −1. */
-    private fun pictureAt(e: android.view.MotionEvent): Int {
-        for (i in 0..panes.size) if (inRect(rects[i], e)) return i
-        return -1
-    }
-
-    /**
-     * Two pictures side by side (one above the other on an upright phone); three or four in a
-     * 2×2 grid. The heard one is framed.
-     */
-    private fun layoutDual(w: Int, h: Int) {
-        if (w == 0 || h == 0) return
-        val gap = dp(if (tvLayout) 16 else 6)
-        val none = intArrayOf(0, 0, 0, 0)
-        val n = panes.size + 1
-        val r = Array(n) { none }
-        if (browserOpen) {
-            // The list beside (or below) the picture being steered; the others wait out of sight.
-            r[heard.coerceIn(0, n - 1)] = if (h > w) {
-                intArrayOf(0, 0, w, w * 9 / 16)
-            } else {
-                val panel = dp(BrowserLayout.panelWidthDp(tvLayout, browserShowGroups))
-                // (8.71) the list is on the right now: the picture on the left of it.
-                fit16x9(gap, gap, (w - panel - dp(if (tvLayout) 24 else 12) - gap).coerceAtLeast(dp(120)), h - gap)
-            }
-        } else if (n == 2 && h > w) {
-            val ph = w * 9 / 16
-            val top = ((h - 2 * ph - gap) / 2).coerceAtLeast(0)
-            r[0] = intArrayOf(0, top, w, top + ph)
-            r[1] = intArrayOf(0, top + ph + gap, w, top + 2 * ph + gap)
-        } else if (n == 2) {
-            val pw = (w - 3 * gap) / 2
-            val ph = pw * 9 / 16
-            val top = ((h - ph) / 2).coerceAtLeast(0)
-            r[0] = intArrayOf(gap, top, gap + pw, top + ph)
-            r[1] = intArrayOf(2 * gap + pw, top, 2 * gap + 2 * pw, top + ph)
-        } else if (h > w && n == 3) {
-            // An upright phone, three pictures: one above the other, each the full width.
-            val ph = w * 9 / 16
-            val top = ((h - 3 * ph - 2 * gap) / 2).coerceAtLeast(0)
-            for (i in 0 until n) r[i] = intArrayOf(0, top + i * (ph + gap), w, top + i * (ph + gap) + ph)
-        } else {
-            // A 2×2 grid: main top left, then top right, bottom left, bottom right (kept together
-            // in the middle of an upright phone).
-            val cw = (w - 3 * gap) / 2
-            val ch = if (h > w) cw * 9 / 16 else (h - 3 * gap) / 2
-            val top = if (h > w) ((h - 2 * ch - gap) / 2).coerceAtLeast(0) else gap
-            for (i in 0 until n) {
-                val l = gap + (i % 2) * (cw + gap)
-                val t = top + (i / 2) * (ch + gap)
-                r[i] = fit16x9(l, t, l + cw, t + ch)
-            }
-        }
-        for (i in 0 until MAX_SCREENS) rects[i] = r.getOrNull(i) ?: none
-        for (v in listOfNotNull<View>(playerView, vlcLayout, messageView)) placeIn(v, r[0], w, h)
-        panes.forEachIndexed { i, d -> placeIn(d.container, r[i + 1], w, h) }
-        playerView.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
-        vlc?.setScale(0)
-        val heardRect = r[heard.coerceIn(0, n - 1)]
-        val showing = !browserOpen
-        // The frame sits just outside the heard picture.
-        val pad = dp(4)
-        placeIn(dualFrame, intArrayOf(heardRect[0] - pad, heardRect[1] - pad, heardRect[2] + pad, heardRect[3] + pad), w, h)
-        dualFrame.visibility = if (showing) View.VISIBLE else View.GONE
-        dualLabels.forEachIndexed { i, label ->
-            val rect = r.getOrNull(i) ?: none
-            val lp = label.layoutParams as FrameLayout.LayoutParams
-            lp.leftMargin = rect[0] + dp(10)
-            // A picture reaching the bottom of the screen (three or four screens) has its name at its top:
-            // the keys' hint (TV) and the buttons (phone) sit along the bottom and covered it.
-            if (h - rect[3] < dp(120) && rect[1] > dp(40)) {
-                lp.gravity = Gravity.TOP or Gravity.START
-                lp.topMargin = rect[1] + dp(10)
-                lp.bottomMargin = 0
-            } else {
-                lp.gravity = Gravity.BOTTOM or Gravity.START
-                lp.topMargin = 0
-                lp.bottomMargin = (h - rect[3]) + dp(10)
-            }
-            label.layoutParams = lp
-            label.maxWidth = (rect[2] - rect[0] - dp(20)).coerceAtLeast(dp(80))
-            label.visibility = if (showing && rect[2] > rect[0]) View.VISIBLE else View.GONE
-        }
-        touchLayer.visibility = if (showing && !tvLayout) View.VISIBLE else View.GONE
-        dualBar.visibility = if (showing && !tvLayout) View.VISIBLE else View.GONE
-    }
-
-    /** A view filling [r] (left, top, right, bottom) of a [w]×[h] screen; an empty [r] hides it. */
-    private fun placeIn(v: View, r: IntArray, w: Int, h: Int) {
-        val lp = v.layoutParams as? FrameLayout.LayoutParams ?: return
-        val m = if (r[2] <= r[0] || r[3] <= r[1]) intArrayOf(w, h, 0, 0) else intArrayOf(r[0], r[1], w - r[2], h - r[3])
-        if (lp.leftMargin != m[0] || lp.topMargin != m[1] || lp.rightMargin != m[2] || lp.bottomMargin != m[3]) {
-            lp.setMargins(m[0], m[1], m[2], m[3])
-            v.layoutParams = lp
-        }
-    }
-
-    /** The largest 16:9 area centred in the given box. */
-    private fun fit16x9(l: Int, t: Int, r: Int, b: Int): IntArray {
-        val bw = (r - l).coerceAtLeast(1)
-        val bh = (b - t).coerceAtLeast(1)
-        return if (bw * 9 <= bh * 16) {
-            val hh = bw * 9 / 16
-            intArrayOf(l, t + (bh - hh) / 2, r, t + (bh - hh) / 2 + hh)
-        } else {
-            val ww = bh * 16 / 9
-            intArrayOf(l + (bw - ww) / 2, t, l + (bw - ww) / 2 + ww, b)
-        }
-    }
 
     /** OK went down on the remote (several screens): held, it adds a screen; let go, the channel list. */
     private var dualOkHeld = false
@@ -5641,60 +5270,6 @@ class PlayerActivity : ComponentActivity() {
         // Volume and the rest: as usual.
         return super.dispatchKeyEvent(event)
     }
-
-    /** The next or previous channel in the picture being steered. */
-    private fun dualZap(delta: Int) {
-        if (dual == null) return
-        val steered = heardPane
-        if (steered != null) {
-            steered.zap(delta)
-        } else {
-            if (queue.size < 2) return
-            saveProgress()
-            rememberPrevious()
-            index = (index + delta).mod(queue.size)
-            retried = false
-            resumePositionMs = C.TIME_UNSET
-            playCurrent(showInfo = false)
-        }
-        updateDualLabels()
-        showDualHint()
-    }
-
-    /** The channel list, for the picture being steered. */
-    private fun openBrowserForDual() {
-        if (dual == null) return
-        openBrowser(heardPane?.channel)
-    }
-
-    /** Each picture's channel and what's on, the heard one marked. */
-    private fun updateDualLabels() {
-        if (dual == null || dualLabels.isEmpty()) return
-        val now = System.currentTimeMillis()
-        val epg = repo.epg.value
-        fun line(ch: Channel?, isHeard: Boolean): String {
-            if (ch == null) return ""
-            val on = epg[ch.epgKey]?.firstOrNull { now >= it.start && now < it.stop }?.title
-            return (if (isHeard) "🔊  " else "") + ch.name + (on?.let { "  ·  $it" } ?: "")
-        }
-        val shown = channelsOnScreen()
-        dualLabels.forEachIndexed { i, label ->
-            label.text = line(shown.getOrNull(i), i == heard)
-            label.alpha = if (i == heard) 1f else 0.75f
-        }
-    }
-
-    /** How to use several screens, for a few seconds. */
-    private fun showDualHint() {
-        if (dual == null || browserOpen) return
-        dualHint.visibility = View.VISIBLE
-        handler.removeCallbacks(hideDualHint)
-        handler.postDelayed(hideDualHint, 5_000)
-    }
-
-    /** User agent and referrer for a channel (its own, the playlist's, or the app's). */
-    private fun headersFor(c: Channel): Pair<String, String> =
-        c.userAgent.ifBlank { repo.currentPlaylist?.userAgent.orEmpty() }.ifBlank { Repository.DEFAULT_UA } to c.referrer
 
     /** Screenshot tests: two-screen mode with stand-in players. */
     internal fun previewDual(main: Player, second: Player, secondChannel: Channel, heardSecond: Boolean) =
@@ -6106,7 +5681,7 @@ class PlayerActivity : ComponentActivity() {
 
     private var hop: Hop? = null
 
-    private fun updateHopButton() {
+    internal fun updateHopButton() {
         if (!::hopButton.isInitialized) return
         val ch = queue.getOrNull(index)
         val live = ch != null && ch.kind == Kind.LIVE && !ch.id.startsWith("cu:")
@@ -6209,7 +5784,7 @@ class PlayerActivity : ComponentActivity() {
         )
     }
 
-    private fun updateHandoffButton() {
+    internal fun updateHandoffButton() {
         if (!::handoffButton.isInitialized) return
         val sync = autoSync
         val ch = queue.getOrNull(index)
@@ -6839,7 +6414,7 @@ class PlayerActivity : ComponentActivity() {
         autoCapsLateMs = null
     }
 
-    private fun stopAutoCaptions() {
+    internal fun stopAutoCaptions() {
         autoCapsOn = false
         liveCaptions?.stop()
         handler.removeCallbacks(clearAutoCaps)
@@ -7354,150 +6929,10 @@ class PlayerActivity : ComponentActivity() {
 
     // ---- Chromecast (phones, 8.28) ----
 
-    private fun castClicked() {
-        val c = cast ?: return
-        val session = c.sessionManager.currentCastSession
-        if (session != null && session.isConnected) {
-            android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Playing on ${session.castDevice?.friendlyName ?: "a Chromecast"}")
-                .setPositiveButton("Stop casting") { _, _ -> c.sessionManager.endCurrentSession(true) }
-                .setNegativeButton("Close", null)
-                .show()
-            return
-        }
-        showCastPicker(c)
-    }
-
-    /** The Chromecasts on this Wi-Fi, found as the window is open; picking one starts casting (castListener). */
-    private fun showCastPicker(c: com.google.android.gms.cast.framework.CastContext) {
-        val selector = c.mergedSelector ?: return
-        val router = androidx.mediarouter.media.MediaRouter.getInstance(this)
-        val themed = android.view.ContextThemeWrapper(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-        val names = android.widget.ArrayAdapter<String>(themed, android.R.layout.simple_list_item_1)
-        var routes: List<androidx.mediarouter.media.MediaRouter.RouteInfo> = emptyList()
-        val status = TextView(themed).apply {
-            setPadding(dp(24), dp(8), dp(24), dp(8))
-            text = "Looking for Chromecasts on your Wi-Fi…"
-        }
-        val list = android.widget.ListView(themed).apply { adapter = names }
-        val box = LinearLayout(themed).apply {
-            orientation = LinearLayout.VERTICAL
-            addView(status)
-            addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        }
-        fun refresh() {
-            routes = router.routes.filter { !it.isDefault && it.isEnabled && it.matchesSelector(selector) }
-            names.clear()
-            names.addAll(routes.map { it.name })
-            status.text = if (routes.isEmpty()) "Looking for Chromecasts on your Wi-Fi…" else "Cast to:"
-        }
-        val found = object : androidx.mediarouter.media.MediaRouter.Callback() {
-            override fun onRouteAdded(r: androidx.mediarouter.media.MediaRouter, route: androidx.mediarouter.media.MediaRouter.RouteInfo) = refresh()
-            override fun onRouteRemoved(r: androidx.mediarouter.media.MediaRouter, route: androidx.mediarouter.media.MediaRouter.RouteInfo) = refresh()
-            override fun onRouteChanged(r: androidx.mediarouter.media.MediaRouter, route: androidx.mediarouter.media.MediaRouter.RouteInfo) = refresh()
-        }
-        router.addCallback(selector, found, androidx.mediarouter.media.MediaRouter.CALLBACK_FLAG_REQUEST_DISCOVERY or androidx.mediarouter.media.MediaRouter.CALLBACK_FLAG_PERFORM_ACTIVE_SCAN)
-        refresh()
-        val dialog = android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Cast")
-            .setView(box)
-            .setNegativeButton("Close", null)
-            .create()
-        list.setOnItemClickListener { _, _, which, _ ->
-            routes.getOrNull(which)?.let { router.selectRoute(it) }
-            dialog.dismiss()
-        }
-        dialog.setOnDismissListener { router.removeCallback(found) }
-        dialog.show()
-    }
-
-    private fun markCasting(session: com.google.android.gms.cast.framework.CastSession) {
-        castingTo = session.castDevice?.friendlyName ?: "a Chromecast"
-        castButton.setColorFilterTint(true)
-        player?.pause()
-        showMessage("Playing on $castingTo")
-    }
-
-    /**
-     * Sends what is playing to the Chromecast (its own link: the TV plays it from the provider).
-     * False when it can't go (a torrent, a download, the app's own link): it plays here as before.
-     */
-    private fun castNow(): Boolean {
-        val session = cast?.sessionManager?.currentCastSession ?: return false
-        if (session.remoteMediaClient == null) return false
-        val ch = queue.getOrNull(index) ?: return false
-        // A MAC portal's channel or title (8.35): the portal's own link is asked for first (the app's
-        // 127.0.0.1 link can't be reached from the Chromecast), then that goes.
-        val portal = app.falak.player.data.PortalLinks.fix(ch.url)
-        if (app.falak.player.data.PortalLinks.ours(portal) && app.falak.player.OfflineCenter.fileFor(ch.id) == null) {
-            val at = index
-            showLoading(ch)
-            Thread {
-                val real = runCatching { app.falak.player.data.PortalLinks.real(portal) }
-                runOnUiThread {
-                    if (isFinishing || isDestroyed || index != at) return@runOnUiThread
-                    val s = cast?.sessionManager?.currentCastSession
-                    val url = real.getOrNull()?.let { app.falak.player.cast.CastLinks.castable(it) }
-                    if (s == null || url == null) {
-                        toast(real.exceptionOrNull()?.message?.let { "The Chromecast can't have it ($it): it plays here." }
-                            ?: "This one can't go to a Chromecast: it plays here.")
-                        castBypass = true
-                        playCurrent(false)
-                    } else {
-                        castLoad(s, ch, url)
-                    }
-                }
-            }.start()
-            return true
-        }
-        val url = app.falak.player.cast.CastLinks.castable(ch.url)
-        if (url == null || app.falak.player.OfflineCenter.fileFor(ch.id) != null) {
-            toast("This one can't go to a Chromecast: it plays here (torrent links and downloads stay on this phone).")
-            return false
-        }
-        castLoad(session, ch, url)
-        return true
-    }
-
     /** Casting stopped by a portal link that couldn't go: the next play is here. */
-    private var castBypass = false
+    internal var castBypass = false
 
-    private fun castLoad(session: com.google.android.gms.cast.framework.CastSession, ch: Channel, url: String) {
-        val client = session.remoteMediaClient ?: return
-        val live = ch.kind == Kind.LIVE && !ch.id.startsWith("cu:")
-        val meta = com.google.android.gms.cast.MediaMetadata(
-            if (live) com.google.android.gms.cast.MediaMetadata.MEDIA_TYPE_GENERIC else com.google.android.gms.cast.MediaMetadata.MEDIA_TYPE_MOVIE,
-        ).apply {
-            putString(com.google.android.gms.cast.MediaMetadata.KEY_TITLE, ch.name)
-            if (ch.logo.startsWith("http")) addImage(com.google.android.gms.common.images.WebImage(android.net.Uri.parse(ch.logo)))
-        }
-        val info = com.google.android.gms.cast.MediaInfo.Builder(url)
-            .setStreamType(if (live) com.google.android.gms.cast.MediaInfo.STREAM_TYPE_LIVE else com.google.android.gms.cast.MediaInfo.STREAM_TYPE_BUFFERED)
-            .setContentType(app.falak.player.cast.CastLinks.contentType(url))
-            .setMetadata(meta)
-            .build()
-        val from = if (live) 0L else (player?.currentPosition ?: resumePositionMs.takeIf { it > 0 } ?: 0L)
-        client.load(
-            com.google.android.gms.cast.MediaLoadRequestData.Builder().setMediaInfo(info).setAutoplay(true).setCurrentTime(from).build(),
-        ).setResultCallback { r ->
-            if (!r.status.isSuccess) toast("The Chromecast couldn't play it (a provider may only allow its own app or player)")
-        }
-        hideLoading()
-        updateTopBar()
-        markCasting(session)
-    }
-
-    /** Casting stopped: the picture comes back here, where it was. */
-    private fun castEnded() {
-        if (castingTo == null) return
-        castingTo = null
-        castButton.setColorFilterTint(false)
-        hideMessage()
-        // Moved on to another channel or episode while casting: that one starts here.
-        if (playingHere != index) playCurrent(false) else player?.play()
-    }
-
-    private fun TextView.setColorFilterTint(on: Boolean) {
+    internal fun TextView.setColorFilterTint(on: Boolean) {
         compoundDrawablesRelative.firstOrNull()?.setTint(if (on) accentInt else Color.WHITE)
     }
 
@@ -7678,7 +7113,7 @@ class PlayerActivity : ComponentActivity() {
         }
     }
 
-    private fun dp(v: Int): Int =
+    internal fun dp(v: Int): Int =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
 }
 
