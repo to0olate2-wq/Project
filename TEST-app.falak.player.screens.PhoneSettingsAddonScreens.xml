@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.screens.PhoneSettingsAddonScreens" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-13T05:33:01" hostname="ip-10-0-143-148" time="8.381">
+  <properties/>
+  <testcase name="phoneSettingsAddons" classname="app.falak.player.screens.PhoneSettingsAddonScreens" time="8.381"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
