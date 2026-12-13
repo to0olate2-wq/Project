@@ -123,6 +123,7 @@ struct BrowseView: View {
                 let t = RamadanNow.titles(library, r.0).0
                 return t.first?.kind == kind ? t : []
             }()
+            let collections = kind == .movie && !Prefs.shared.kidsActive ? library.collections() : []
             List {
                 if let error = library.error {
                     Section { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
@@ -136,6 +137,19 @@ struct BrowseView: View {
                                 Text("\(ramadanTitles.count)").foregroundStyle(.secondary).monospacedDigit()
                             }
                         }
+                    }
+                }
+                if !collections.isEmpty {
+                    Section {
+                        NavigationLink(value: Shelf.collections) {
+                            HStack {
+                                Label("Collections", systemImage: "square.stack")
+                                Spacer()
+                                Text("\(collections.count)").foregroundStyle(.secondary).monospacedDigit()
+                            }
+                        }
+                    } footer: {
+                        Text("Films that go together, found in their names: \(collections.prefix(3).map(\.name).joined(separator: ", ")).")
                     }
                 }
                 if !going.isEmpty {
@@ -350,7 +364,7 @@ struct DownloadsLink: Hashable {}
 struct RecordingsLink: Hashable {}
 
 enum Shelf: Hashable {
-    case favorites, recent, continuing, following, ramadan
+    case favorites, recent, continuing, following, ramadan, collections
 
     var title: String {
         switch self {
@@ -359,6 +373,7 @@ enum Shelf: Hashable {
         case .continuing: "Continue watching"
         case .following: "Following"
         case .ramadan: "Ramadan series"
+        case .collections: "Collections"
         }
     }
 }
@@ -383,6 +398,12 @@ struct ShelfList: View {
             case .ramadan:
                 if let span = RamadanNow.span() {
                     ForEach(RamadanNow.titles(library, span).0) { ch in ChannelRow(channel: ch, playing: $playing) }
+                }
+            case .collections:
+                ForEach(library.collections(), id: \.name) { c in
+                    Section(c.name) {
+                        ForEach(c.films) { ch in ChannelRow(channel: ch, playing: $playing) }
+                    }
                 }
             case .following:
                 ForEach(library.followedShows()) { ch in ChannelRow(channel: ch, playing: $playing) }

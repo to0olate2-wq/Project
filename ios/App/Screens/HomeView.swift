@@ -47,8 +47,10 @@ extension Library {
 
     /// The newest of `kind` by the date the provider added them (none when it doesn't say).
     func newest(_ kind: Kind, limit: Int = 20) -> [Channel] {
-        let all = items(kind).filter { $0.added > 0 }
-        return Array(all.sorted { $0.added > $1.added }.prefix(limit))
+        let all = items(kind).filter { $0.added > 0 && (kind != .series || $0.isSeriesFolder) }
+        // One poster per title: copies of one film count once.
+        let top = Array(all.sorted { $0.added > $1.added }.prefix(limit * 3))
+        return Array(Versions.oneEach(top, titleKeys()).prefix(limit))
     }
 }
 
@@ -124,6 +126,9 @@ struct HomeView: View {
             HomeShelf(title: "For this hour") {
                 ForEach(hour) { ch in LiveTile(channel: ch, playing: $playing) }
             }
+        }
+        if !kids {
+            OnTVShelves(playing: $playing)
         }
         if !favLive.isEmpty {
             HomeShelf(title: "Favourite channels", all: favLive.count > 8 ? HomeAll(kind: .live, shelf: .favorites) : nil) {
@@ -319,4 +324,99 @@ struct AccountButton: View {
         }
         .accessibilityLabel("Settings")
     }
+}
+
+/// Matches and races today, and films on TV now, from the TV guide (as Android's sports hub and "Films on now").
+/// Worked out away from the screen, again every few minutes and when the guide changes.
+private struct OnTVShelves: View {
+    @Binding var playing: Channel?
+    @Environment(Library.self) private var library
+    @State private var sports: [OnNow] = []
+    @State private var films: [OnNow] = []
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 300)) { t in
+            VStack(alignment: .leading, spacing: 28) {
+                if !sports.isEmpty {
+                    HomeShelf(title: "Sports today") {
+                        ForEach(sports) { m in OnTVTile(item: m, sports: true, playing: $playing) }
+                    }
+                }
+                if !films.isEmpty {
+                    HomeShelf(title: "Films on TV now") {
+                        ForEach(films) { m in OnTVTile(item: m, sports: false, playing: $playing) }
+                    }
+                }
+            }
+            .task(id: "\(library.currentId ?? "")|\(library.guide.count)|\(library.items(.live).count)|\(Int(t.date.timeIntervalSince1970 / 300))") {
+                let live = library.items(.live)
+                let guide = library.guide
+                let now = nowMs()
+                let found = await Task.detached(priority: .utility) {
+                    (Sports.find(live, guide, now: now, limit: 20), FilmsOnNow.find(live, guide, now: now, limit: 20))
+                }.value
+                sports = found.0
+                films = found.1
+            }
+        }
+    }
+}
+
+/// A match or a film on TV: what it is, when, and where; tapping plays the first channel showing it.
+private struct OnTVTile: View {
+    let item: OnNow
+    let sports: Bool
+    @Binding var playing: Channel?
+    @Environment(Library.self) private var library
+
+    var body: some View {
+        let now = nowMs()
+        let live = item.live(now)
+        Button {
+            if let ch = item.channels.first { playing = ch }
+        } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 6) {
+                    if live && sports {
+                        Text("LIVE").font(.caption2.weight(.bold)).padding(.horizontal, 6).padding(.vertical, 2)
+                            .background(Color.red, in: Capsule()).foregroundStyle(.white)
+                    }
+                    Text(when(now, live: live)).font(.caption.weight(.medium)).foregroundStyle(.secondary)
+                }
+                Text(item.title).font(.subheadline.weight(.semibold)).lineLimit(2).multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Text(item.channels.map(\.name).prefix(2).joined(separator: ", ")
+                     + (item.channels.count > 2 ? " +\(item.channels.count - 2)" : ""))
+                    .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                if live {
+                    let len = Double(item.stop - item.start)
+                    ProgressView(value: len > 0 ? min(max(Double(now - item.start) / len, 0), 1) : 0).tint(Theme.accent)
+                }
+            }
+            .padding(12)
+            .frame(width: 220, height: 128, alignment: .topLeading)
+            .background(.quaternary, in: RoundedRectangle(cornerRadius: 12))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .contextMenu {
+            ForEach(item.channels) { ch in
+                Button { playing = ch } label: { Label("Watch on \(ch.name)", systemImage: "play") }
+            }
+        }
+        .accessibilityLabel("\(item.title), \(when(now, live: live))")
+    }
+
+    private func when(_ now: Int64, live: Bool) -> String {
+        if live {
+            let left = max(0, (item.stop - now) / 60_000)
+            return sports ? "Ends in \(Self.span(left))" : "\(Self.span(left)) left"
+        }
+        let f = DateFormatter()
+        f.timeStyle = .short
+        f.dateStyle = .none
+        return "At " + f.string(from: Date(timeIntervalSince1970: Double(item.start) / 1000))
+    }
+
+    private static func span(_ m: Int64) -> String { m >= 60 ? "\(m / 60) h \(m % 60) min" : "\(m) min" }
 }

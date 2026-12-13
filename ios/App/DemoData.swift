@@ -27,7 +27,8 @@ enum DemoData {
             }
         }
         let films: [(String, [String])] = [
-            ("Action", ["The Long Night", "Harbour Run", "Red Signal", "Iron Coast"]),
+            ("Action", ["The Long Night", "Harbour Run", "Red Signal", "Iron Coast", "Desert Road (2019)", "Desert Road 2 (2022)",
+                        "Desert Road 3 (2025)", "4K - Harbour Run"]),
             ("Drama", ["Quiet Streets", "A Year in Alexandria", "The Letter", "Northern Light"]),
             ("Family", ["The Lost Kite", "Moon Garden", "Paper Boats"]),
         ]
@@ -127,13 +128,19 @@ enum DemoData {
         let now = nowMs()
         let start = now - now % hour - 6 * hour
         var out: [String: [Program]] = [:]
+        // Made-up matches for the sports channels (beIN Sports 1 and 2 show the same one now).
+        let matches = ["LIVE: Harbour City v Riverside", "Football Tonight", "Northfield v Eastport", "Grand Prix Qualifying",
+                       "Sports News", "Westbrook v Lakeside"]
         for (i, ch) in channels.enumerated() where ch.kind == .live {
-            var t = start - Int64(i % 4) * 15 * 60_000
+            let sports = Sports.isSportsChannel(ch)
+            let k = sports && ch.name.hasPrefix("beIN") ? 0 : i
+            var t = start - Int64(k % 4) * 15 * 60_000
             var list: [Program] = []
             for j in 0..<16 {
-                let len = Int64(30 + (i + j) % 4 * 30) * 60_000
-                list.append(Program(start: t, stop: t + len, title: shows[(i + j) % shows.count], desc: "A made-up programme for the demo.",
-                                    tag: j % 5 == 2 ? "New" : ""))
+                let len = Int64(30 + (k + j) % 4 * 30) * 60_000
+                let title = sports ? matches[(k + j + 4) % matches.count] : shows[(i + j) % shows.count]
+                list.append(Program(start: t, stop: t + len, title: title, desc: "A made-up programme for the demo.",
+                                    film: title == "Evening Film", tag: j % 5 == 2 ? "New" : ""))
                 t += len
             }
             out[ch.epgKey] = list

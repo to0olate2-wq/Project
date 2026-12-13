@@ -703,6 +703,33 @@ final class Library {
         return list.reversed().compactMap { shows[$0.seriesId] }
     }
 
+    // MARK: One poster per title, and collections (as Android's Discover)
+
+    @ObservationIgnored private var keysMade: (String, [String: String])?
+    @ObservationIgnored private var collectionsMade: (String, [Collections.Collection])?
+
+    /// What the lists are made of now (a new list makes these again).
+    private var listStamp: String { "\(currentId ?? "")|\(channels.count)|\(channels.first?.id ?? "")|\(channels.last?.id ?? "")" }
+
+    /// Films and series listed more than once (copies of one title): id → the title they share.
+    func titleKeys() -> [String: String] {
+        let stamp = listStamp
+        if let k = keysMade, k.0 == stamp { return k.1 }
+        let keys = Versions.keys(channels.filter { $0.kind == .movie || $0.kind == .series })
+        keysMade = (stamp, keys)
+        return keys
+    }
+
+    /// The film collections found in the names ("Desert Road", "Desert Road 2"…), as shown (hidden groups left out).
+    func collections() -> [Collections.Collection] {
+        let stamp = listStamp + "|\(Prefs.shared.kidsActive)|\(Prefs.shared.unlocked)"
+        if let c = collectionsMade, c.0 == stamp { return c.1 }
+        let films = items(.movie)
+        let found = Collections.find(Versions.oneEach(films, titleKeys()))
+        collectionsMade = (stamp, found)
+        return found
+    }
+
     /// A series' seasons and episodes, from Xtream or a MAC portal.
     func seriesInfo(_ series: Channel) async throws -> SeriesInfo {
         #if DEBUG
