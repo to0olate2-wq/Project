@@ -7,7 +7,7 @@ import UserNotifications
 @MainActor
 enum RamadanNow {
     /// Now, or in the screenshots a moment in Ramadan ("-ramadanNow 2027-02-19T15:30").
-    static func now(_ real: Date = Date()) -> Date {
+    nonisolated static func now(_ real: Date = Date()) -> Date {
         #if DEBUG
         if let s = UserDefaults.standard.string(forKey: "ramadanNow") {
             let f = DateFormatter()
@@ -108,7 +108,7 @@ enum RamadanNow {
     }
 }
 
-/// Live TV during Ramadan: Iftar in…, Suhoor until…, the days before it, and Eid; kept up to date each minute.
+/// Home during Ramadan: Iftar in…, Suhoor until…, the days before it, and Eid; kept up to date each minute.
 struct RamadanCard: View {
     var body: some View {
         TimelineView(.everyMinute) { ctx in
@@ -156,7 +156,7 @@ struct RamadanSettingsSection: View {
         } header: {
             Text("Ramadan")
         } footer: {
-            Text("During Ramadan, Live TV counts down to Iftar and to Imsak (\(Ramadan.imsakMinutes) minutes before Fajr), and Series gathers your provider's Ramadan series.")
+            Text("During Ramadan, Home counts down to Iftar and to Imsak (\(Ramadan.imsakMinutes) minutes before Fajr) and gathers your provider's Ramadan series.")
         }
         if prefs.settings.ramadanMode != "off" {
             let l = Ramadan.limits(calendar: calendar, now: span)
