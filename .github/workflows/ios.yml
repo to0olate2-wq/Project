@@ -63,3 +63,37 @@ jobs:
           xcodebuild -project ThePlayer.xcodeproj -scheme ThePlayer \
             -destination 'generic/platform=iOS Simulator' -configuration Debug \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | xcbeautify --renderer github-actions
+
+      - name: Take pictures of the screens on the iPhone simulator
+        working-directory: ios
+        run: |
+          DEV=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devs = [d for rt, ds in json.load(sys.stdin)["devices"].items() if "iOS" in rt for d in ds]
+          pro = [d for d in devs if "Pro" in d["name"] and "Max" not in d["name"]]
+          print((pro or devs)[-1]["udid"])')
+          xcrun simctl boot "$DEV"
+          xcrun simctl bootstatus "$DEV" -b
+          xcrun simctl status_bar "$DEV" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4
+          xcrun simctl install "$DEV" build/Build/Products/Debug-iphonesimulator/ThePlayer.app
+          mkdir -p screens
+          shot() { # name, then launch arguments
+            local name=$1; shift
+            xcrun simctl launch --terminate-running-process "$DEV" app.falak.player "$@" >/dev/null
+            sleep 5
+            xcrun simctl io "$DEV" screenshot "screens/$name.png" >/dev/null
+          }
+          shot 1-welcome
+          shot 2-live-groups -demo YES -tab 0
+          shot 3-live-channels -demo YES -tab 0 -openGroup "UK | General"
+          shot 4-films -demo YES -tab 1
+          shot 5-series -demo YES -tab 2
+          shot 6-settings -demo YES -tab 3
+          ls -la screens
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-screens
+          path: ios/screens
+          if-no-files-found: ignore

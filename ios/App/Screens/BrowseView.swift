@@ -8,9 +8,11 @@ struct BrowseView: View {
     @Environment(Library.self) private var library
     @State private var search = ""
     @State private var playing: Channel?
+    @State private var path = NavigationPath()
+    @State private var openedAtStart = false
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             content
                 .navigationTitle(title)
                 .navigationDestination(for: String.self) { group in
@@ -26,6 +28,13 @@ struct BrowseView: View {
         }
         .fullScreenCover(item: $playing) { ch in
             PlayerScreen(channel: ch)
+        }
+        .onAppear {
+            // The screenshots open a group with the launch argument "-openGroup".
+            if !openedAtStart, kind == .live, let g = UserDefaults.standard.string(forKey: "openGroup") {
+                path.append(g)
+            }
+            openedAtStart = true
         }
     }
 

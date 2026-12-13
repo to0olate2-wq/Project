@@ -3,20 +3,22 @@ import SwiftUI
 
 struct RootView: View {
     @Environment(Library.self) private var library
+    /// The tab open at start; the screenshots pick one with the launch argument "-tab".
+    @State private var tab = UserDefaults.standard.integer(forKey: "tab")
 
     var body: some View {
         if library.playlists.isEmpty {
             NavigationStack { AddPlaylistView(firstRun: true) }
         } else {
-            TabView {
+            TabView(selection: $tab) {
                 BrowseView(kind: .live, title: "Live TV")
-                    .tabItem { Label("Live TV", systemImage: "tv") }
+                    .tabItem { Label("Live TV", systemImage: "tv") }.tag(0)
                 BrowseView(kind: .movie, title: "Films")
-                    .tabItem { Label("Films", systemImage: "film") }
+                    .tabItem { Label("Films", systemImage: "film") }.tag(1)
                 BrowseView(kind: .series, title: "Series")
-                    .tabItem { Label("Series", systemImage: "play.rectangle.on.rectangle") }
+                    .tabItem { Label("Series", systemImage: "play.rectangle.on.rectangle") }.tag(2)
                 SettingsView()
-                    .tabItem { Label("Settings", systemImage: "gearshape") }
+                    .tabItem { Label("Settings", systemImage: "gearshape") }.tag(3)
             }
         }
     }

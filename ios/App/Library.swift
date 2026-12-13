@@ -23,6 +23,16 @@ final class Library {
     init() {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         dir = base.appendingPathComponent("ThePlayer", isDirectory: true)
+        #if DEBUG
+        if DemoData.on {
+            playlists = [DemoData.playlist]
+            currentId = DemoData.playlist.id
+            channels = DemoData.channels()
+            guide = DemoData.guide(for: channels)
+            savedAt = nowMs() - 20 * 60_000
+            return
+        }
+        #endif
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         if let data = try? Data(contentsOf: dir.appendingPathComponent("playlists.json")) {
             playlists = (try? JSONDecoder().decode([Playlist].self, from: data)) ?? []
