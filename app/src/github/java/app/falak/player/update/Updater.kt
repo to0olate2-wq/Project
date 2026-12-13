@@ -140,43 +140,50 @@ object Updater {
     /** The downloaded file isn't signed by The Player's own key (8.66): it is deleted, never installed. */
     class NotOurs : SecurityException("it isn't signed with The Player's own key")
 
+    /** 9.0: the file's key couldn't be read on this device, so it isn't installed either. */
+    class CantCheck : SecurityException("its key couldn't be checked on this device")
+
     /**
      * 8.66 (the key moved out of the open repo): the update must carry the key this app is signed with now, or a
      * key that proves it took over from it (key rotation). Android refuses any other key anyway; this says so
-     * plainly instead of the installer's "App not installed". A file Android can't read is left to the installer.
+     * plainly instead of the installer's "App not installed". 9.0: a file whose key can't be read is refused too
+     * (it used to be left to the installer), see [app.falak.player.data.UpdateKey].
      */
-    fun signedByUs(context: Context, apk: File): Boolean = try {
+    fun keyOf(context: Context, apk: File): app.falak.player.data.UpdateKey.Verdict = try {
         val pm = context.packageManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             val flags = PackageManager.GET_SIGNING_CERTIFICATES
-            @Suppress("DEPRECATION")
             val mine = pm.getPackageInfo(context.packageName, flags).signingInfo
-            @Suppress("DEPRECATION")
             val theirs = pm.getPackageArchiveInfo(apk.path, flags)?.signingInfo
-            if (mine == null || theirs == null) {
-                true
-            } else {
-                // The key this copy is signed with now; the file must hold it in its proven history.
-                val current = mine.apkContentsSigners.orEmpty().toSet()
-                val proven = theirs.apkContentsSigners.orEmpty().toSet() +
-                    (if (theirs.hasMultipleSigners()) emptySet() else theirs.signingCertificateHistory.orEmpty().toSet())
-                current.isEmpty() || proven.containsAll(current)
+            // The key this copy is signed with now; the file must hold it in its proven history.
+            val current = mine?.apkContentsSigners?.map { it.toCharsString() }?.toSet()
+            val proven = theirs?.let { t ->
+                (t.apkContentsSigners.orEmpty().toList() +
+                    (if (t.hasMultipleSigners()) emptyList() else t.signingCertificateHistory.orEmpty().toList()))
+                    .map { it.toCharsString() }.toSet()
             }
+            app.falak.player.data.UpdateKey.verdict(current, proven, exact = false)
         } else {
             @Suppress("DEPRECATION")
-            val mine = pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNATURES).signatures.orEmpty().toSet()
+            val mine = pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNATURES).signatures
             @Suppress("DEPRECATION")
-            val theirs = pm.getPackageArchiveInfo(apk.path, PackageManager.GET_SIGNATURES)?.signatures?.toSet()
-            theirs == null || mine.isEmpty() || theirs == mine
+            val theirs = pm.getPackageArchiveInfo(apk.path, PackageManager.GET_SIGNATURES)?.signatures
+            app.falak.player.data.UpdateKey.verdict(
+                mine?.map { it.toCharsString() }?.toSet(),
+                theirs?.map { it.toCharsString() }?.toSet(),
+                exact = true,
+            )
         }
     } catch (e: Exception) {
-        true
+        app.falak.player.data.Caught.note("checking an update's key", e)
+        app.falak.player.data.UpdateKey.Verdict.UNREADABLE
     }
 
     fun install(context: Context, apk: File) {
-        if (!signedByUs(context, apk)) {
-            apk.delete()
-            throw NotOurs()
+        when (keyOf(context, apk)) {
+            app.falak.player.data.UpdateKey.Verdict.OURS -> Unit
+            app.falak.player.data.UpdateKey.Verdict.NOT_OURS -> { apk.delete(); throw NotOurs() }
+            app.falak.player.data.UpdateKey.Verdict.UNREADABLE -> { apk.delete(); throw CantCheck() }
         }
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.updates", apk)
         context.startActivity(

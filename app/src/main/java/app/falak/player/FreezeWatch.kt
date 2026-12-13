@@ -44,6 +44,12 @@ object FreezeWatch {
         stepsDir?.let { dir -> writer.execute { runCatching { File(dir, STEPS).writeText(recent()) } } }
     }
 
+    /**
+     * Writes an error the app caught and carried on from into the last steps (9.0), so a later
+     * report shows it. Rate-limited and with addresses taken out, see [app.falak.player.data.Caught].
+     */
+    fun caught(where: String, e: Throwable) = app.falak.player.data.Caught.note(where, e)
+
     private const val STEPS = "steps.txt"
     @Volatile private var stepsDir: File? = null
     private val writer = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "steps").apply { isDaemon = true } }
@@ -59,6 +65,7 @@ object FreezeWatch {
         started = true
         previousSteps = runCatching { File(filesDir, STEPS).readText() }.getOrDefault("")
         stepsDir = filesDir
+        app.falak.player.data.Caught.sink = { note(it) }
         val main = Handler(Looper.getMainLooper())
         val mainThread = Looper.getMainLooper().thread
         Thread({

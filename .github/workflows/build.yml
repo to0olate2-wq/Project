@@ -84,8 +84,62 @@ jobs:
             echo "::error::User counter check: without password $locked (want 401), with password $opened (want 200), bad count $refused (want 400), bad crash report $badcrash (want 400), crash list $crashes (want 1)."
           fi
 
+  # 9.0: Android's own code check (lint) on every push. A new error stops the release (see "Publish release");
+  # the problems known when this started are in app/lint-baseline.xml and aren't reported again. Its findings
+  # are kept with the run (the "lint-results" download).
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Check the code (lint)
+        run: |
+          chmod +x gradlew
+          set -o pipefail
+          ./gradlew lintGithubRelease --no-daemon 2>&1 | tee lint.log | tail -40
+
+      - name: Report lint errors
+        if: failure()
+        run: |
+          grep -E "Error: |errors?, [0-9]+ warnings?|baseline" lint.log | head -40 | while IFS= read -r line; do
+            echo "::error::$line"
+          done
+
+      # The findings (and a baseline lint has just made, when app/lint-baseline.xml isn't in the repo yet) also go
+      # to the branch "lint-<branch>", readable without downloading the run's files.
+      - name: Publish the findings to the lint branch
+        if: always()
+        run: |
+          mkdir -p /tmp/lint
+          cp app/build/reports/lint-results*.xml /tmp/lint/ 2>/dev/null || true
+          git ls-files --error-unmatch app/lint-baseline.xml >/dev/null 2>&1 || cp app/lint-baseline.xml /tmp/lint/ 2>/dev/null || true
+          grep -E "Error: |errors?, [0-9]+ warnings?|baseline|What went wrong" lint.log > /tmp/lint/log.txt 2>/dev/null || true
+          cd /tmp/lint
+          git init -q
+          git checkout -q -b "lint-${GITHUB_REF_NAME}"
+          git add -A
+          git -c user.name="CI" -c user.email="ci@users.noreply.github.com" commit -q -m "Lint for ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "lint-${GITHUB_REF_NAME}"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lint-results
+          path: |
+            app/build/reports/lint-results*
+            app/lint-baseline.xml
+          if-no-files-found: ignore
+
   build:
-    needs: stats
+    needs: [stats, lint]
     # Builds even when the counter is skipped (other branches) or couldn't deploy.
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
@@ -205,11 +259,18 @@ jobs:
           name: ThePlayer-build
           path: out/*
 
+      - name: Held back by the code check
+        if: needs.lint.result != 'success' && github.ref == 'refs/heads/main'
+        run: |
+          echo "::error::The code check (lint) found a new error, so this build isn't published. See the lint job."
+          exit 1
+
       - name: Publish release
         # "[no release]" in main's commit message: only the counter page (stats/) changed, no new APK is published.
         # "[trial]" in a branch's commit message (8.89): a pre-release for the owner to install by hand. The app's
         # updates read only the latest release, which a pre-release never is, so nobody else gets it.
-        if: (github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, '[no release]')) || (github.ref != 'refs/heads/main' && contains(github.event.head_commit.message, '[trial]'))
+        # 9.0: never when the code check (lint) found a new error.
+        if: needs.lint.result == 'success' && ((github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, '[no release]')) || (github.ref != 'refs/heads/main' && contains(github.event.head_commit.message, '[trial]')))
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -312,16 +373,6 @@ jobs:
           set +f
           ./gradlew testPlayDebugUnitTest "${picks[@]}" --no-daemon --stacktrace 2>&1 | tee screens.log | tail -60
 
-      # Android's own code check over every file, when "[lint]" is in the commit's first line (its
-      # findings go to the screenshots branch as lint-results-*.xml).
-      - name: Check the code (lint)
-        continue-on-error: true
-        timeout-minutes: 30
-        run: |
-          if git log -1 --format=%s | grep -q '\[lint\]'; then
-            ./gradlew lintGithubDebug --no-daemon 2>&1 | tail -30
-          fi
-
       # main's screens go to "screenshots"; another branch's (work in progress) to "screenshots-<branch>".
       - name: Publish to the screenshots branch
         if: always()
@@ -335,7 +386,6 @@ jobs:
           # Compile errors first, then the end of the run (the last test started is the one that stuck).
           { grep -E "^e: |^w: .*screens" screens.log | head -40; echo "----- last lines -----"; grep -E "STARTED|PASSED|FAILED|SKIPPED|Exception|Error:|at app\.falak|Caused by" screens.log | tail -120; } > /tmp/screens/log.txt || true
           find app/build/test-results -name "*.xml" -exec cp {} /tmp/screens/ \; 2>/dev/null || true
-          cp app/build/reports/lint-results*.xml /tmp/screens/ 2>/dev/null || true
           # A test that crashed in native code (the torrent library): where, from Java's own crash report.
           find . /tmp -maxdepth 4 -name "hs_err_pid*.log" 2>/dev/null | head -3 | while read -r f; do head -150 "$f" > "/tmp/screens/crash-$(basename "$f" .log).txt"; done || true
           grep -n -B2 -A12 "^# \|fatal error\|exit value 13" screens.log | head -120 > /tmp/screens/crash-log.txt || true

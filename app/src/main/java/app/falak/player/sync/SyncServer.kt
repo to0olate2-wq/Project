@@ -32,6 +32,7 @@ import java.net.Socket
 import java.net.URLDecoder
 import java.security.SecureRandom
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -40,7 +41,8 @@ import java.util.concurrent.atomic.AtomicInteger
  * A phone or computer browser on the same Wi-Fi opens http://<this device>:<port>, enters the
  * 6-digit code shown on screen, and can add, rename and remove playlists (no typing with the TV
  * remote), download a backup, or load one. Another device running The Player uses the same
- * address and code to copy everything across.
+ * address and code to copy everything across: since 9.0 sealed with a key worked out from the
+ * code on both sides ([Pairing]), never sent as it is.
  */
 class SyncServer(
     private val repo: Repository,
@@ -166,7 +168,7 @@ class SyncServer(
     private fun send(out: OutputStream, status: Int, type: String, body: ByteArray, extra: Map<String, String> = emptyMap()) {
         val reason = when (status) {
             200 -> "OK"; 400 -> "Bad Request"; 403 -> "Forbidden"; 404 -> "Not Found"; 413 -> "Payload Too Large"
-            429 -> "Too Many Requests"; 507 -> "Insufficient Storage"
+            426 -> "Upgrade Required"; 429 -> "Too Many Requests"; 507 -> "Insufficient Storage"
             else -> "Error"
         }
         val head = StringBuilder()
@@ -196,12 +198,15 @@ class SyncServer(
             return
         }
         if (req.path == "/api/info") {
-            sendJson(out, 200, buildJsonObject { put("app", "The Player"); put("device", deviceName) }.toString())
+            sendJson(out, 200, buildJsonObject { put("app", "The Player"); put("device", deviceName); put("pairing", Pairing.VERSION) }.toString())
             return
         }
+        // 9.0: another device running The Player proves it has the code without sending it, then seals everything.
+        if (req.method == "POST" && req.path == "/api/pair") return pair(req, out)
+        if (req.method == "POST" && req.path == "/api/sealed") return sealed(req, out, from)
         // Everything else needs the code shown on the TV.
         if (wrongCodes.get() >= MAX_WRONG) {
-            error(out, 429, "Too many wrong codes. Close and reopen sharing on the TV for a new code.")
+            error(out, 429, TOO_MANY)
             return
         }
         val given = req.headers["x-code"] ?: req.query["code"]
@@ -212,6 +217,10 @@ class SyncServer(
         }
         val who = from.hostAddress ?: "another device"
         if (req.tooBig) return error(out, 413, "That's too big to send this way")
+        // Only the browser page may still copy everything in the open (a web page can't do the sealed
+        // exchange); The Player before 9.0 is asked to update instead of sending passwords as they are.
+        val page = req.headers["x-page"] == "1" || req.query["page"] == "1"
+        if (req.path == "/api/link" || (req.path == "/api/bundle" && !page)) return error(out, 426, OLD_APP)
         when ("${req.method} ${req.path}") {
             "GET /api/playlists" -> sendJson(out, 200, playlistsJson())
             "GET /api/bundle" -> {
@@ -237,21 +246,6 @@ class SyncServer(
             }
             "POST /api/playlists" -> addPlaylist(req, out, who)
             "POST $UPLOAD_PATH" -> uploadPlaylist(req, out, who)
-            "POST /api/link" -> {
-                // Another device running The Player links with this one: from now on they sync by themselves.
-                val o = body(req) ?: return error(out, 400, "Bad request")
-                val name = o.str("device").ifBlank { who }
-                val key = repo.syncKeyForLink(o.str("deviceId"), name)
-                sendJson(
-                    out, 200,
-                    buildJsonObject {
-                        put("key", key)
-                        put("deviceId", repo.syncDeviceId())
-                        put("device", deviceName)
-                    }.toString(),
-                )
-                onEvent("Linked with $name: your playlists and favorites now stay in sync")
-            }
             "GET /api/groups" -> {
                 val text = groupsJson(req.query["id"].orEmpty()) ?: return error(out, 404, "No such playlist")
                 sendJson(out, 200, text)
@@ -281,6 +275,102 @@ class SyncServer(
             }
             else -> error(out, 404, "Not found")
         }
+    }
+
+    // ---------- 9.0: sealed linking and copying ----------
+
+    private class Session(val keys: Pairing.Keys, val at: Long) {
+        @Volatile var proven = false
+        var last = 0L
+    }
+
+    private val sessions = ConcurrentHashMap<String, Session>()
+
+    /** The first step: the other device's point; our answer and proof. Every try counts until it proves the code. */
+    private fun pair(req: Request, out: OutputStream) {
+        if (wrongCodes.get() >= MAX_WRONG) return error(out, 429, TOO_MANY)
+        val o = body(req) ?: return error(out, 400, "Bad request")
+        val answer = try {
+            Pairing.answer(code, o.str("t"))
+        } catch (e: IllegalArgumentException) {
+            return error(out, 400, "Bad request")
+        }
+        wrongCodes.incrementAndGet()
+        val now = System.currentTimeMillis()
+        sessions.entries.removeIf { now - it.value.at > SESSION_MS }
+        if (sessions.size >= MAX_SESSIONS) return error(out, 429, TOO_MANY)
+        val id = Pairing.hex(ByteArray(16).also { SecureRandom().nextBytes(it) })
+        sessions[id] = Session(answer.keys, now)
+        sendJson(
+            out, 200,
+            buildJsonObject {
+                put("session", id)
+                put("s", answer.message)
+                put("proof", answer.proof)
+            }.toString(),
+        )
+    }
+
+    /** A sealed request: `{"n": 1, "proof": "…", "op": "link" | "get" | "send", …}`; the answer is sealed too. */
+    private fun sealed(req: Request, out: OutputStream, from: InetAddress) {
+        val id = req.headers["x-session"].orEmpty()
+        val session = sessions[id]
+        if (session == null || System.currentTimeMillis() - session.at > SESSION_MS) {
+            return error(out, 403, "That took too long. Try again.")
+        }
+        if (req.tooBig) return error(out, 413, "That's too big to send this way")
+        val n = req.headers["x-n"]?.toLongOrNull() ?: return error(out, 400, "Bad request")
+        val o = try {
+            val plain = session.keys.open(req.body, Pairing.requestLabel(id, n))
+            Json.parseToJsonElement(String(plain)) as? JsonObject
+        } catch (e: Exception) {
+            null
+        } ?: return error(out, 403, "Wrong code")
+        synchronized(session) {
+            // Each message once, in order: one seen on the way can't be sent again.
+            if (n <= session.last) return error(out, 403, "Wrong code")
+            session.last = n
+            if (!session.proven) {
+                if (!Pairing.clientProofOk(session.keys, o.str("proof"))) return error(out, 403, "Wrong code")
+                session.proven = true
+                wrongCodes.decrementAndGet()
+            }
+        }
+        val who = from.hostAddress ?: "another device"
+        val answer: String = when (o.str("op")) {
+            "link" -> {
+                // Another device running The Player links with this one: from now on they sync by themselves.
+                val name = o.str("device").ifBlank { who }
+                val key = repo.syncKeyForLink(o.str("deviceId"), name)
+                onEvent("Linked with $name: your playlists and favorites now stay in sync")
+                buildJsonObject {
+                    put("key", key)
+                    put("deviceId", repo.syncDeviceId())
+                    put("device", deviceName)
+                }.toString()
+            }
+            "get" -> {
+                val text = json.encodeToString(SyncBundle.serializer(), repo.exportBundle(deviceName))
+                onEvent("Copied your playlists to $who")
+                buildJsonObject { put("bundle", text) }.toString()
+            }
+            "send" -> {
+                val bundle = try {
+                    json.decodeFromString(SyncBundle.serializer(), o.str("bundle"))
+                } catch (e: Exception) {
+                    null
+                }
+                if (bundle == null) {
+                    buildJsonObject { put("error", "That isn't a backup from The Player") }.toString()
+                } else {
+                    val result = repo.importBundle(bundle)
+                    onEvent("${result.describe()} from ${bundle.from.ifBlank { who }}")
+                    buildJsonObject { put("message", result.describe()) }.toString()
+                }
+            }
+            else -> buildJsonObject { put("error", "Update The Player on this device") }.toString()
+        }
+        send(out, 200, "application/octet-stream", session.keys.seal(answer.toByteArray(), Pairing.answerLabel(id, n)))
     }
 
     /** The name given, or the next free "Playlist 3". */
@@ -464,7 +554,13 @@ class SyncServer(
         private const val UPLOAD_PATH = "/api/playlists/upload"
         /** Room left for the app after an upload. */
         private const val SPARE_SPACE = 50L * 1024 * 1024
-        private const val MAX_WRONG = 20
+        private const val MAX_WRONG = Pairing.MAX_TRIES
+        /** A sealed session lasts this long (linking takes two requests, a copy one). */
+        private const val SESSION_MS = 5 * 60_000L
+        private const val MAX_SESSIONS = 32
+        private const val TOO_MANY = "Too many wrong codes. Close and reopen sharing on the TV for a new code."
+        /** What The Player before 9.0 shows when it tries to link or copy with this device. */
+        const val OLD_APP = "The other device has a newer The Player that links more safely. Update The Player on this device to 9.0 or later, then try again."
 
         /** This device's address on the home network (Wi-Fi or Ethernet), e.g. 192.168.1.23. */
         fun localAddress(): String? = try {

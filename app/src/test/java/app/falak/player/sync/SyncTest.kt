@@ -46,11 +46,15 @@ class SyncTest {
             wrong.close()
 
             // Another device copies everything from this one.
-            val bundle = runBlocking { SyncClient.fetch(http, "127.0.0.1:$port", server.code) }
+            val bundle = runBlocking { SyncClient.fetch(SyncClient.connect(http, "127.0.0.1:$port", server.code)) }
             assertEquals(listOf("Home"), bundle.playlists.map { it.playlist.name })
             assertEquals(listOf("ch1"), bundle.favorites["a"])
 
             // A phone browser adds a playlist.
+            // The browser page still copies a backup with the code (marked as the page).
+            http.newCall(Request.Builder().url("$base/api/bundle?page=1").header("X-Code", server.code).build()).execute().use {
+                assertEquals(200, it.code)
+            }
             val add = """{"type":"m3u","name":"From phone","url":"http://example.com/b.m3u"}""".toRequestBody(jsonType)
             http.newCall(Request.Builder().url("$base/api/playlists").header("X-Code", server.code).post(add).build()).execute().use {
                 assertEquals(200, it.code)
@@ -67,7 +71,7 @@ class SyncTest {
                 favorites = mapOf("zz" to listOf("ch9")),
                 favLists = mapOf("zz" to listOf(FavList("other", "sports", listOf("ch3")))),
             )
-            val message = runBlocking { SyncClient.send(http, "127.0.0.1:$port", server.code, incoming) }
+            val message = runBlocking { SyncClient.send(SyncClient.connect(http, "127.0.0.1:$port", server.code), incoming) }
             assertEquals("1 playlist added, 1 updated", message)
             val state = repo.state.value
             assertEquals(listOf("Home renamed", "From phone", "Films"), state.playlists.map { it.name })
@@ -115,6 +119,101 @@ class SyncTest {
             assertEquals(listOf("Drama"), repo.state.value.settings.hiddenGroups["a"])
         } finally {
             server.stop()
+        }
+    }
+
+    /** 9.0: linking is sealed with a key from the code; the code and passwords never cross in the open. */
+    @Test
+    fun sealedLinking() {
+        val repo = ApplicationProvider.getApplicationContext<FalakApp>().repo
+        repo.update { it.copy(playlists = listOf(Playlist("a", "Home", SourceType.XTREAM, "http://example.com", "ahmed", "s3cret"))) }
+        val server = SyncServer(repo, "Test TV") {}
+        val port = server.start()
+        val http = OkHttpClient()
+        val base = "http://127.0.0.1:$port"
+        val address = "127.0.0.1:$port"
+        val jsonType = "application/json".toMediaType()
+        try {
+            val info = http.newCall(Request.Builder().url("$base/api/info").build()).execute().use { it.body!!.string() }
+            assertTrue(info, info.contains("\"pairing\":${Pairing.VERSION}"))
+
+            // Link and copy over one sealed session: the key the TV keeps comes back, the password arrives.
+            val c = runBlocking { SyncClient.connect(http, address, server.code) }
+            val (key, _, name) = runBlocking { SyncClient.link(c, "phone-id", "Phone") }
+            assertEquals(repo.state.value.sync.key, key)
+            assertEquals("Test TV", name)
+            assertEquals("s3cret", runBlocking { SyncClient.fetch(c) }.playlists.single().playlist.password)
+
+            // A wrong code: said plainly, nothing sealed is read.
+            val wrong = String.format(java.util.Locale.US, "%06d", (server.code.toInt() + 1) % 1_000_000)
+            val e = runCatching { runBlocking { SyncClient.connect(http, address, wrong) } }.exceptionOrNull()
+            assertEquals("Wrong code", e?.message)
+
+            // A request seen on the way can't be sent again.
+            val start = Pairing.start(server.code)
+            val pair = http.newCall(
+                Request.Builder().url("$base/api/pair").post("""{"t":"${start.message}"}""".toRequestBody(jsonType)).build(),
+            ).execute().use { kotlinx.serialization.json.Json.parseToJsonElement(it.body!!.string()) as kotlinx.serialization.json.JsonObject }
+            fun str(k: String) = (pair[k] as kotlinx.serialization.json.JsonPrimitive).content
+            val keys = start.finish(str("s"), str("proof"))
+            val ask = """{"op":"get","proof":"${Pairing.clientProof(keys)}"}""".toByteArray()
+            val sealed = keys.seal(ask, Pairing.requestLabel(str("session"), 1))
+            fun post() = http.newCall(
+                Request.Builder().url("$base/api/sealed").header("X-Session", str("session")).header("X-N", "1")
+                    .post(sealed.toRequestBody("application/octet-stream".toMediaType())).build(),
+            ).execute().use { it.code }
+            assertEquals(200, post())
+            assertEquals(403, post())
+
+            // The Player before 9.0 (the code in the open) is asked to update, not answered.
+            for ((path, body) in listOf("/api/link" to "{}", "/api/bundle" to null)) {
+                val b = Request.Builder().url(base + path).header("X-Code", server.code)
+                if (body != null) b.post(body.toRequestBody(jsonType))
+                http.newCall(b.build()).execute().use {
+                    assertEquals(426, it.code)
+                    assertTrue(it.body!!.string().contains("Update The Player on this device"))
+                }
+            }
+        } finally {
+            server.stop()
+        }
+    }
+
+    /** 9.0 talking to a device before 9.0: it says to update that one, and sends nothing. */
+    @Test
+    fun olderDeviceIsNamed() {
+        // A tiny stand-in for an 8.x device (the JDK's own test server isn't on Android's class path).
+        val old = java.net.ServerSocket(0, 10, java.net.InetAddress.getByName("127.0.0.1"))
+        val asked = java.util.concurrent.atomic.AtomicInteger()
+        val serving = Thread {
+            while (!old.isClosed) {
+                val s = try { old.accept() } catch (e: java.io.IOException) { break }
+                s.use { sock ->
+                    val reader = sock.getInputStream().bufferedReader()
+                    val path = reader.readLine().orEmpty().split(' ').getOrElse(1) { "" }.substringBefore('?')
+                    var len = 0
+                    while (true) {
+                        val line = reader.readLine() ?: break
+                        if (line.isEmpty()) break
+                        if (line.startsWith("Content-Length:", ignoreCase = true)) len = line.substringAfter(':').trim().toInt()
+                    }
+                    repeat(len) { reader.read() }
+                    asked.incrementAndGet()
+                    val info = path == "/api/info"
+                    val body = (if (info) """{"app":"The Player","device":"Living room TV"}""" else """{"error":"Wrong code"}""").toByteArray()
+                    val head = "HTTP/1.1 ${if (info) "200 OK" else "403 Forbidden"}\r\nContent-Type: application/json\r\n" +
+                        "Content-Length: ${body.size}\r\nConnection: close\r\n\r\n"
+                    sock.getOutputStream().apply { write(head.toByteArray()); write(body); flush() }
+                }
+            }
+        }.apply { isDaemon = true; start() }
+        try {
+            val e = runCatching { runBlocking { SyncClient.connect(OkHttpClient(), "127.0.0.1:${old.localPort}", "123456") } }.exceptionOrNull()
+            assertEquals(SyncClient.oldDevice("Living room TV"), e?.message)
+            assertEquals(1, asked.get())
+        } finally {
+            old.close()
+            serving.join(2_000)
         }
     }
 

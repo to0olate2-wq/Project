@@ -72,6 +72,7 @@ object Store {
             readPlaylistParallel(file, parts)
         } catch (e: Throwable) {
             if (e is OutOfMemoryError) throw e
+            app.falak.player.data.Caught.note("reading a saved playlist", e)
             readPlaylistPlain(file)
         }
 

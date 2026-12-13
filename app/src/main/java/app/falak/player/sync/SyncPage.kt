@@ -195,7 +195,8 @@ let mode = 'm3u';
 const ${'$'} = id => document.getElementById(id);
 
 async function api(path, body) {
-  const opt = { headers: { 'X-Code': code } };
+  // (9.0) X-Page: this page, not a copy of The Player before 9.0, which must update to link.
+  const opt = { headers: { 'X-Code': code, 'X-Page': '1' } };
   if (body !== undefined) { opt.method = 'POST'; opt.headers['Content-Type'] = 'application/json'; opt.body = typeof body === 'string' ? body : JSON.stringify(body); }
   const r = await fetch(path, opt);
   const data = await r.json().catch(() => ({}));
@@ -219,7 +220,7 @@ async function load() {
   try {
     render(await api('/api/playlists'));
     ${'$'}('login').classList.add('hidden'); ${'$'}('app').classList.remove('hidden');
-    ${'$'}('download').href = '/api/bundle?download=1&code=' + encodeURIComponent(code);
+    ${'$'}('download').href = '/api/bundle?download=1&page=1&code=' + encodeURIComponent(code);
   } catch (e) {
     ${'$'}('app').classList.add('hidden'); ${'$'}('login').classList.remove('hidden');
     if (code) show('loginMsg', e.message, true);

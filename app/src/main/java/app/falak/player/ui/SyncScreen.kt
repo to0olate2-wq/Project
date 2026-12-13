@@ -1,9 +1,6 @@
 package app.falak.player.ui
 
-import android.content.ActivityNotFoundException
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -57,7 +54,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.text.KeyboardOptions
 import app.falak.player.data.AppState
-import app.falak.player.data.SyncBundle
 import app.falak.player.autoSync
 import app.falak.player.repo
 import app.falak.player.sync.Announcer
@@ -70,7 +66,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.Json
 
 /**
  * "Your devices": set playlists up once and use them everywhere.
@@ -130,11 +125,12 @@ fun SyncScreen(vm: LibraryViewModel, state: AppState) {
         result = null
         scope.launch {
             result = try {
+                val c = SyncClient.connect(repo.http, address, code)
                 if (get) {
-                    val bundle = SyncClient.fetch(repo.http, address, code)
+                    val bundle = SyncClient.fetch(c)
                     repo.importBundle(bundle).describe() + " from ${bundle.from.ifBlank { "the other device" }}"
                 } else {
-                    SyncClient.send(repo.http, address, code, repo.exportBundle(me)) + " on the other device"
+                    SyncClient.send(c, repo.exportBundle(me)) + " on the other device"
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -151,9 +147,10 @@ fun SyncScreen(vm: LibraryViewModel, state: AppState) {
         scope.launch {
             result = try {
                 val myId = withContext(Dispatchers.IO) { repo.syncDeviceId() }
-                val (key, peerId, peerName) = SyncClient.link(repo.http, address, code, myId, me)
+                val c = SyncClient.connect(repo.http, address, code)
+                val (key, peerId, peerName) = SyncClient.link(c, myId, me)
                 // Start from what both have; the first sync then gives the other device the lot.
-                val bundle = SyncClient.fetch(repo.http, address, code)
+                val bundle = SyncClient.fetch(c)
                 repo.importBundle(bundle)
                 val name = peerName.ifBlank { bundle.from.ifBlank { "the other device" } }
                 repo.linkSync(key, peerId, name)
@@ -169,36 +166,8 @@ fun SyncScreen(vm: LibraryViewModel, state: AppState) {
         }
     }
 
-    // ---- backup file ----
-    val json = remember { Json { ignoreUnknownKeys = true; encodeDefaults = true } }
-    val saveFile = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            result = try {
-                withContext(Dispatchers.IO) {
-                    context.contentResolver.openOutputStream(uri)?.use {
-                        it.write(json.encodeToString(SyncBundle.serializer(), repo.exportBundle(me)).toByteArray())
-                    }
-                }
-                "Backup saved"
-            } catch (e: Exception) {
-                "Couldn't save the backup"
-            }
-        }
-    }
-    val loadFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            result = try {
-                val text = withContext(Dispatchers.IO) {
-                    context.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
-                } ?: throw IllegalStateException()
-                repo.importBundle(json.decodeFromString(SyncBundle.serializer(), text)).describe()
-            } catch (e: Exception) {
-                "That file isn't a backup from The Player"
-            }
-        }
-    }
+    // ---- backup file (9.0: the same as Settings' Devices & backup, with an optional password) ----
+    val backup = rememberBackup { result = it }
 
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
@@ -444,20 +413,8 @@ fun SyncScreen(vm: LibraryViewModel, state: AppState) {
                 }
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        PaperButton("Save backup") {
-                            try {
-                                saveFile.launch("the-player-backup.json")
-                            } catch (e: ActivityNotFoundException) {
-                                result = "This device can't save files"
-                            }
-                        }
-                        GhostButton("Load backup") {
-                            try {
-                                loadFile.launch(arrayOf("application/json", "text/plain", "*/*"))
-                            } catch (e: ActivityNotFoundException) {
-                                result = "This device can't open files"
-                            }
-                        }
+                        PaperButton("Save backup") { backup.save() }
+                        GhostButton("Load backup") { backup.restore() }
                     }
                 }
             }
