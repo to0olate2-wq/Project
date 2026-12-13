@@ -1,5 +1,6 @@
 package app.falak.player.record
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -39,5 +40,13 @@ class BackgroundLimitTest {
         assertFalse(BackgroundLimit.over(busy + listOf(new), focus = new))
         val close = at(9.0, 10.0)
         assertTrue(BackgroundLimit.over(busy + listOf(close), focus = close))
+    }
+
+    @Test
+    fun theNoteIsAddedOnlyWhenOver() {
+        // 9.1: the player's Record button builds its message with this.
+        val text = "Recording “News” until 21:00. It's saved in Recordings."
+        assertEquals(text, BackgroundLimit.withNote(text, over = false))
+        assertEquals("$text ${BackgroundLimit.NOTE}", BackgroundLimit.withNote(text, over = true))
     }
 }

@@ -262,7 +262,9 @@ internal fun PlayerActivity.startRecording(pl: app.falak.player.data.Playlist, c
         return
     }
     FreezeWatch.note("record now")
-    toast("Recording “${r.title}” until ${time(r.stop)}. It's saved in Recordings.")
+    // 9.1: like the Recordings page, says when the planned recordings go over Android 15's 6 hours a day.
+    val over = app.falak.player.record.RecordCenter.overDailyLimit(r)
+    toast(app.falak.player.record.BackgroundLimit.withNote("Recording “${r.title}” until ${time(r.stop)}. It's saved in Recordings.", over))
     updateRecordButton()
 }
 
