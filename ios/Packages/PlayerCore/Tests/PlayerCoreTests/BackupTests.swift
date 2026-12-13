@@ -29,7 +29,7 @@ final class BackupTests: XCTestCase {
     }
 
     func testIPhoneBackupRoundTrip() throws {
-        let p = Playlist(id: "a", name: "Home", type: .xtream, url: "http://h", username: "u", password: "pw")
+        let p = Playlist(id: "a", name: "Home", type: .xtream, url: "http://h", username: "u", password: "Qz7-secret-word")
         let f = Playlist(id: "f", name: "File", type: .m3uFile, url: "imports/f.m3u")
         var w = Watching()
         w.favorites["a"] = ["live:1", "live:2"]
@@ -39,7 +39,8 @@ final class BackupTests: XCTestCase {
         s.hiddenGroups["a"] = ["Adults"]
         let data = try Backup.make(playlists: [p, f], watching: w, settings: s, device: "iPhone", version: "0.1",
                                    now: 2000, password: "longpass", rounds: 1000)
-        XCTAssertFalse(String(decoding: data, as: UTF8.self).contains("pw"))
+        // Locked: the password can't be read in it (a long, unlikely word, so random bytes never match it).
+        XCTAssertFalse(String(decoding: data, as: UTF8.self).contains("Qz7-secret-word"))
         let b = try Backup.read(data, password: "longpass")
         XCTAssertEqual(b.snapshot.playlists.map(\.playlist.url), ["http://h", ""])
         XCTAssertEqual(Backup.bundle(b).favorites["a"], ["live:1", "live:2"])
