@@ -720,6 +720,24 @@ final class Library {
         return keys
     }
 
+    @ObservationIgnored private var copiesMade: (String, [String: [String]])?
+
+    /// A film's copies (the same title listed again, "EN - Dune (2021)", "4K - Dune (2021)") with what tells each
+    /// apart, in the list's order; empty when it has none.
+    func versions(of ch: Channel) -> [(Channel, String)] {
+        guard ch.kind == .movie, let k = titleKeys()[ch.id] else { return [] }
+        let stamp = listStamp
+        if copiesMade?.0 != stamp {
+            let keys = titleKeys()
+            var by: [String: [String]] = [:]
+            for c in channels { if let key = keys[c.id] { by[key, default: []].append(c.id) } }
+            copiesMade = (stamp, by)
+        }
+        let copies = (copiesMade?.1[k] ?? []).compactMap { channel(id: $0) }
+        guard copies.count > 1 else { return [] }
+        return Array(zip(copies, Versions.labels(copies)))
+    }
+
     /// The film collections found in the names ("Desert Road", "Desert Road 2"…), as shown (hidden groups left out).
     func collections() -> [Collections.Collection] {
         let stamp = listStamp + "|\(Prefs.shared.kidsActive)|\(Prefs.shared.unlocked)"

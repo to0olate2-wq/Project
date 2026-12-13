@@ -452,6 +452,7 @@ struct ChannelRow: View {
                 Button { openGuide(channel) } label: { Label("TV guide", systemImage: "list.bullet.rectangle") }
             } else {
                 DownloadMenuItem(channel: channel)
+                VersionsMenu(channel: channel, playing: $playing)
             }
             if !channel.url.isEmpty {
                 Button { UIPasteboard.general.string = channel.name } label: { Label("Copy name", systemImage: "doc.on.doc") }
@@ -546,5 +547,27 @@ struct Logo: View {
 
     private var initials: String {
         String(name.split(separator: " ").prefix(2).compactMap(\.first)).uppercased()
+    }
+}
+
+/// "Other versions": the same film listed again by the provider (another language or quality), to play instead.
+struct VersionsMenu: View {
+    let channel: Channel
+    @Binding var playing: Channel?
+    @Environment(Library.self) private var library
+
+    var body: some View {
+        let copies = library.versions(of: channel)
+        if copies.count > 1 {
+            Menu {
+                ForEach(copies, id: \.0.id) { ch, label in
+                    Button { playing = DownloadCenter.shared.playable(ch) } label: {
+                        if ch.id == channel.id { Label(label, systemImage: "checkmark") } else { Text(label) }
+                    }
+                }
+            } label: {
+                Label("Versions (\(copies.count))", systemImage: "square.on.square")
+            }
+        }
     }
 }

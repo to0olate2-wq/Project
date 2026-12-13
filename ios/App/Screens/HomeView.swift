@@ -219,6 +219,7 @@ private struct TileButton<Face: View>: View {
                 Button { openGuide(channel) } label: { Label("TV guide", systemImage: "list.bullet.rectangle") }
             } else {
                 DownloadMenuItem(channel: channel)
+                VersionsMenu(channel: channel, playing: $playing)
             }
         }
     }
