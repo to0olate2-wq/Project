@@ -117,6 +117,7 @@ jobs:
           shot 17-kids-list -demo YES -tab 0 -demoKids YES
           shot 18-kids-time -demo YES -tab 0 -demoKids YES -demoKidsBlock timeUp
           shot 19-multi -demo YES -tab 0 -demoMulti 3
+          shot 20-series-follow -demo YES -tab 2 -openSeries "The Crossing" -demoFollow YES
           ls -la screens
 
       - name: Small copies of the pictures in the log

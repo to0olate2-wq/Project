@@ -141,6 +141,15 @@ struct SettingsView: View {
                     ForEach(PLAYER_LANGUAGES, id: \.code) { l in Text(l.name).tag(l.code) }
                 }
             }
+            NavigationLink {
+                OnlineSubtitlesView()
+            } label: {
+                HStack {
+                    Text("Online subtitles")
+                    Spacer()
+                    Text(prefs.settings.osApiKey.isEmpty ? "Off" : "On").foregroundStyle(.secondary)
+                }
+            }
             Toggle("Bigger buffer", isOn: settings.bigBuffer)
             Toggle("Next episode by itself", isOn: settings.autoNextEpisode)
             Picker("Still watching?", selection: settings.stillWatchingHours) {

@@ -53,6 +53,15 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var kidsWakeUp = 7 * 60
     /// iPhone: the PIN windows also open with Face ID (or Touch ID).
     public var unlockWithFaceID = false
+    /// playlistId -> the series followed for new episodes.
+    public var followed: [String: [FollowedSeries]] = [:]
+    /// OpenSubtitles.com: the person's own free API key, and their username (the password is kept in the Keychain).
+    public var osApiKey = ""
+    public var osUser = ""
+    /// Subtitles the player draws: size 0 small … 3 extra large, "white" or "yellow", a "box" behind or an "outline".
+    public var subSize = 1
+    public var subColor = "white"
+    public var subEdge = "box"
     /// playlistId -> show ("s:<series id>" or "n:<name>") -> its learned intro (and "<show>|outro").
     public var intros: [String: [String: Intro]] = [:]
 
@@ -63,6 +72,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case cleanNames, mergeDuplicates, hiddenGroups, pin, lockAdult, lockedGroups, accent, themeMode
         case stillWatchingHours, profilesOn, mainProfileName, profiles, downloadWifiOnly
         case kidsMode, kidsGroups, kidsDailyMinutes, kidsBedtime, kidsWakeUp, unlockWithFaceID, intros
+        case osApiKey, osUser, subSize, subColor, subEdge, followed
     }
 
     /// Missing or unreadable fields keep their defaults, so an older or newer copy always reads.
@@ -101,6 +111,14 @@ public struct AppSettings: Codable, Equatable, Sendable {
         kidsWakeUp = min(max(v(.kidsWakeUp, d.kidsWakeUp), 0), 24 * 60 - 1)
         unlockWithFaceID = v(.unlockWithFaceID, d.unlockWithFaceID)
         intros = v(.intros, d.intros)
+        followed = v(.followed, d.followed)
+        osApiKey = v(.osApiKey, d.osApiKey)
+        osUser = v(.osUser, d.osUser)
+        subSize = min(max(v(.subSize, d.subSize), 0), 3)
+        subColor = v(.subColor, d.subColor)
+        if !["white", "yellow"].contains(subColor) { subColor = "white" }
+        subEdge = v(.subEdge, d.subEdge)
+        if !["box", "outline"].contains(subEdge) { subEdge = "box" }
     }
 
     public func isHidden(_ group: String, in playlistId: String) -> Bool {
@@ -144,6 +162,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         lockedGroups[playlistId] = nil
         kidsGroups[playlistId] = nil
         intros[playlistId] = nil
+        followed[playlistId] = nil
     }
 
     private static func toggled(_ list: [String]?, _ g: String, _ on: Bool) -> [String]? {

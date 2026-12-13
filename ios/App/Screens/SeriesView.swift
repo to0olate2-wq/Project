@@ -24,6 +24,10 @@ struct SeriesView: View {
                         if !facts.isEmpty {
                             Text(facts.joined(separator: " · ")).font(.subheadline).foregroundStyle(.secondary)
                         }
+                        if !series.seriesId.isEmpty {
+                            FollowButton(show: series, episodes: info.map { $0.seasons.reduce(0) { $0 + $1.episodes.count } })
+                                .padding(.top, 6)
+                        }
                     }
                 }
                 if let plot = info?.plot, !plot.isEmpty {
@@ -81,9 +85,20 @@ struct SeriesView: View {
 
     private func load() async {
         do {
-            let got = try await library.seriesInfo(series)
+            var got = try await library.seriesInfo(series)
+            // Each episode knows its series (Continue watching, the show's learned intro, subtitles search).
+            for s in got.seasons.indices {
+                for e in got.seasons[s].episodes.indices where got.seasons[s].episodes[e].seriesId.isEmpty {
+                    got.seasons[s].episodes[e].seriesId = series.seriesId
+                }
+            }
             info = got
             library.episodes = got.seasons.flatMap(\.episodes)
+            library.currentShow = series
+            // A followed series that's opened: what's here now has been seen.
+            if FollowCenter.isFollowed(series, library) {
+                FollowCenter.follow(series, episodes: got.seasons.reduce(0) { $0 + $1.episodes.count }, library)
+            }
         } catch {
             problem = error.localizedDescription
         }

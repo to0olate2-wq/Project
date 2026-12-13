@@ -25,6 +25,11 @@ struct PlayerScreen: View {
     @State private var pickingSecond = false
     /// Skip intro: what the show learned, and the button while it's up.
     @State private var intro = IntroWatch()
+    /// Subtitles found online, drawn over the picture; their button shows for a few seconds after a touch.
+    @State private var subs = SubtitleState()
+    @State private var findingSubs = false
+    @State private var touches = 0
+    @State private var chrome = true
 
     init(channel: Channel) {
         _current = State(initialValue: channel)
@@ -74,6 +79,15 @@ struct PlayerScreen: View {
                 .padding(30)
                 closeButton.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
+            if multi == nil && current.kind != .live && resolved != nil {
+                if subs.on { SubtitleOverlay(subs: subs) }
+                if chrome {
+                    SubtitleMenu(subs: subs) { findingSubs = true }
+                        .padding(.trailing, 16).padding(.top, 70)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                        .transition(.opacity)
+                }
+            }
             if multi == nil && current.kind == .live && (siblings.count > 1 || RecordCenter.canRecord(current) || canMulti) { zapper }
             if let coming { nextUp(coming) }
             if multi == nil, coming == nil, let target = intro.offer {
@@ -101,7 +115,11 @@ struct PlayerScreen: View {
                     .allowsHitTesting(false)
                     .transition(.opacity)
             }
-            TouchWatcher { still.touched() }.frame(width: 0, height: 0)
+            TouchWatcher {
+                still.touched()
+                touches += 1
+            }
+            .frame(width: 0, height: 0)
         }
         .statusBarHidden()
         .onAppear { still.start(hours: Prefs.shared.settings.stillWatchingHours) }
@@ -118,6 +136,16 @@ struct PlayerScreen: View {
         .onDisappear { DownloadCenter.shared.streaming(false) }
         .task(id: current.id) { await resolve() }
         .task(id: current.id) { await intro.watch(current, in: library.currentId) }
+        .task(id: touches) {
+            withAnimation { chrome = true }
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            if !Task.isCancelled { withAnimation { chrome = false } }
+        }
+        .onChange(of: current.id) { subs.off() }
+        .sheet(isPresented: $findingSubs) {
+            SubtitleSearchView(channel: current, subs: subs)
+                .presentationDetents([.medium, .large])
+        }
         .sheet(isPresented: $pickingSecond) {
             MultiPicker(startGroup: current.group, taken: [current.id]) { ch in
                 library.started(ch)

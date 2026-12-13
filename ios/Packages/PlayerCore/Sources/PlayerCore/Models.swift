@@ -205,6 +205,12 @@ public struct SeriesInfo: Hashable, Sendable {
     public var cast: String = ""
     public var year: String = ""
     public var rating: String = ""
+
+    public init(plot: String, cover: String, seasons: [Season], backdrop: String = "", genre: String = "",
+                cast: String = "", year: String = "", rating: String = "") {
+        self.plot = plot; self.cover = cover; self.seasons = seasons; self.backdrop = backdrop
+        self.genre = genre; self.cast = cast; self.year = year; self.rating = rating
+    }
 }
 
 /// A film's details (Xtream get_vod_info).

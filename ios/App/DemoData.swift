@@ -127,5 +127,16 @@ enum DemoData {
         }
         return out
     }
+
+    /// A made-up series page, for "-openSeries" (and "-demoFollow" follows it).
+    static func seriesInfo(_ show: Channel) -> SeriesInfo {
+        let names = ["Arrival", "The Bridge", "Low Tide", "Old Friends", "The Storm", "Home"]
+        let eps = names.enumerated().map { i, n in
+            Channel(id: "\(show.id)-e\(i + 1)", name: n, group: "", url: "http://demo.example/series/d/d/\(i + 1).mkv",
+                    kind: .series, seriesId: show.seriesId, info: "S1 · E\(i + 1) · \(44 + i) min")
+        }
+        return SeriesInfo(plot: "A ferry captain and a customs officer keep running into each other on the night crossing.",
+                          cover: "", seasons: [Season(number: 1, episodes: eps)], genre: "Drama", year: "2025", rating: "8.1")
+    }
 }
 #endif

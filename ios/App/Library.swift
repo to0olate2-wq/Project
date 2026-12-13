@@ -13,6 +13,8 @@ final class Library {
     var requested: Channel?
     /// A tab asked for from outside (the icon's menu).
     var wantedTab: Int?
+    /// A series asked for from outside (a "new episode" notification), by its series id.
+    var wantedSeries: String?
     /// A playlist file opened with The Player, waiting to be added.
     var openedFile: URL?
     private(set) var playlists: [Playlist] = []
@@ -221,6 +223,17 @@ final class Library {
 
     /// The episodes of the series last opened, every season in order (for the next episode).
     @ObservationIgnored var episodes: [Channel] = []
+    /// The series those episodes belong to.
+    @ObservationIgnored var currentShow: Channel?
+
+    /// The show's own name for an episode (for searching subtitles), else the film's name.
+    func titleForSearch(_ ch: Channel) -> String {
+        if ch.kind == .series {
+            if let show = currentShow, !ch.seriesId.isEmpty, show.seriesId == ch.seriesId { return show.name }
+            return Intros.showName(ch.name)
+        }
+        return ch.name
+    }
 
     func nextEpisode(after ch: Channel) -> Channel? {
         guard let i = episodes.firstIndex(where: { $0.id == ch.id }), i + 1 < episodes.count else { return nil }
@@ -330,6 +343,7 @@ final class Library {
                 }
                 loading = nil
             }
+            Task { await FollowCenter.check(self) }
             if let epg = cachedEpgUrl(p) {
                 loadGuide(p, url: epg)
             } else if p.isPortal {
@@ -439,6 +453,16 @@ final class Library {
         for (scope, list) in Backup.ids(b, "kidsg") where !scope.contains("@") {
             if let id = here(scope) { s.kidsGroups[id] = union(s.kidsGroups[id] ?? [], list) }
         }
+        // OpenSubtitles: the key and account, when this iPhone has none yet.
+        if s.osApiKey.isEmpty, case .string(let k)? = Backup.setting(b, "osApiKey") { s.osApiKey = k }
+        if s.osUser.isEmpty, case .string(let u)? = Backup.setting(b, "osUser") {
+            s.osUser = u
+            if Keychain.get("osPass").isEmpty, case .string(let pw)? = Backup.setting(b, "osPass") { Keychain.set("osPass", pw) }
+        }
+        // Followed series: one list, each series once (the one looked at last).
+        for (scope, list) in Backup.followed(b) where !scope.contains("@") {
+            if let id = here(scope) { s.followed[id] = Follow.merged(s.followed[id] ?? [], list) }
+        }
         // Learned intros: this iPhone's own stay; shows it hasn't learned come from the backup.
         for (scope, m) in Backup.intros(b) where !scope.contains("@") {
             if let id = here(scope) { s.intros[id] = m.merging(s.intros[id] ?? [:]) { _, ours in ours } }
@@ -526,8 +550,20 @@ final class Library {
     /// MAC portals: what their list leaves out for films and series, for the open playlist.
     @ObservationIgnored private var extras: [String: PortalExtra] = [:]
 
+    /// The open playlist's followed series, as the lists have them (newest followed first).
+    func followedShows() -> [Channel] {
+        guard let id = currentId else { return [] }
+        let list = Prefs.shared.settings.followed[id] ?? []
+        let shows = Dictionary(items(.series).filter { !$0.seriesId.isEmpty }.map { ($0.seriesId, $0) },
+                               uniquingKeysWith: { a, _ in a })
+        return list.reversed().compactMap { shows[$0.seriesId] }
+    }
+
     /// A series' seasons and episodes, from Xtream or a MAC portal.
     func seriesInfo(_ series: Channel) async throws -> SeriesInfo {
+        #if DEBUG
+        if DemoData.on { return DemoData.seriesInfo(series) }
+        #endif
         guard let p = current else { throw LoadError.empty("Pick a playlist first.") }
         if let portal = try loader.portal(for: p) {
             return try await portal.seriesInfo(series.seriesId, extra: extras[series.id])

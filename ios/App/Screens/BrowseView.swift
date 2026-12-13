@@ -39,6 +39,14 @@ struct BrowseView: View {
                 }
         }
         .environment(\.openGuide) { ch in path.append(GuideFor(channel: ch)) }
+        .onChange(of: library.wantedSeries, initial: true) { _, id in
+            // A "new episode" notification was tapped: open that series.
+            guard kind == .series, let id,
+                  let show = library.items(.series).first(where: { $0.seriesId == id }) else { return }
+            library.wantedSeries = nil
+            path = NavigationPath()
+            path.append(show)
+        }
         .fullScreenCover(item: $playing) { ch in
             PlayerScreen(channel: ch)
         }
@@ -64,6 +72,12 @@ struct BrowseView: View {
             if !openedAtStart, kind == .live, UserDefaults.standard.integer(forKey: "demoMulti") > 1,
                let ch = library.items(.live).first(where: { $0.group == "UK | General" }) {
                 library.requested = ch
+            }
+            // "-openSeries <name>": that series' page ("-demoFollow YES" follows it first).
+            if !openedAtStart, kind == .series, let name = UserDefaults.standard.string(forKey: "openSeries"),
+               let show = library.items(.series).first(where: { $0.name == name }) {
+                if UserDefaults.standard.bool(forKey: "demoFollow") { FollowCenter.follow(show, episodes: 6, library) }
+                path.append(show)
             }
             if !openedAtStart, kind == .movie, UserDefaults.standard.bool(forKey: "openDownloads") {
                 path.append(DownloadsLink())
@@ -94,6 +108,7 @@ struct BrowseView: View {
             let going = kind == .live ? [] : library.continueWatching(kind)
             let favs = library.favorites(kind).count
             let recent = library.recents(kind).count
+            let following = kind == .series ? library.followedShows().count : 0
             List {
                 if let error = library.error {
                     Section { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
@@ -108,7 +123,7 @@ struct BrowseView: View {
                         }
                     }
                 }
-                if favs > 0 || recent > 0 || hasDownloads || hasRecordings {
+                if favs > 0 || recent > 0 || following > 0 || hasDownloads || hasRecordings {
                     Section {
                         if favs > 0 {
                             NavigationLink(value: Shelf.favorites) {
@@ -116,6 +131,15 @@ struct BrowseView: View {
                                     Label("Favourites", systemImage: "star.fill")
                                     Spacer()
                                     Text("\(favs)").foregroundStyle(.secondary).monospacedDigit()
+                                }
+                            }
+                        }
+                        if following > 0 {
+                            NavigationLink(value: Shelf.following) {
+                                HStack {
+                                    Label("Following", systemImage: "bell")
+                                    Spacer()
+                                    Text("\(following)").foregroundStyle(.secondary).monospacedDigit()
                                 }
                             }
                         }
@@ -263,13 +287,14 @@ struct DownloadsLink: Hashable {}
 struct RecordingsLink: Hashable {}
 
 enum Shelf: Hashable {
-    case favorites, recent, continuing
+    case favorites, recent, continuing, following
 
     var title: String {
         switch self {
         case .favorites: "Favourites"
         case .recent: "Recently watched"
         case .continuing: "Continue watching"
+        case .following: "Following"
         }
     }
 }
@@ -291,6 +316,12 @@ struct ShelfList: View {
                 ForEach(library.continueWatching(kind), id: \.0.id) { ch, w in
                     ChannelRow(channel: ch, playing: $playing, watch: w)
                 }
+            case .following:
+                ForEach(library.followedShows()) { ch in ChannelRow(channel: ch, playing: $playing) }
+                    .onDelete { rows in
+                        let shows = library.followedShows()
+                        for i in rows { FollowCenter.unfollow(shows[i], library) }
+                    }
             }
         }
         .listStyle(.plain)

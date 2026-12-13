@@ -179,6 +179,7 @@ public enum Backup {
             parts["hidden|\(p.id)"] = SyncPart(at: now, ids: settings.hiddenGroups[p.id] ?? [])
             parts["locked|\(p.id)"] = SyncPart(at: now, ids: settings.lockedGroups[p.id] ?? [])
             if let kids = settings.kidsGroups[p.id], !kids.isEmpty { parts["kidsg|\(p.id)"] = SyncPart(at: now, ids: kids) }
+            if let f = settings.followed[p.id], !f.isEmpty { parts["followed|\(p.id)"] = SyncPart(at: now, json: JSONValue.from(f)) }
             if let intros = settings.intros[p.id], !intros.isEmpty { parts["intros|\(p.id)"] = SyncPart(at: now, json: JSONValue.from(intros)) }
         }
         // Kids screen time, as Android keeps it, only while kids mode is used here (kids mode itself is
@@ -188,6 +189,9 @@ public enum Backup {
             parts["set|kidsBedtime"] = SyncPart(at: now, json: .int(Int64(settings.kidsBedtime)))
             parts["set|kidsWakeUp"] = SyncPart(at: now, json: .int(Int64(settings.kidsWakeUp)))
         }
+        // The OpenSubtitles key and username, as Android shares them (the password stays in this iPhone's Keychain).
+        if !settings.osApiKey.isEmpty { parts["set|osApiKey"] = SyncPart(at: now, json: .string(settings.osApiKey)) }
+        if !settings.osUser.isEmpty { parts["set|osUser"] = SyncPart(at: now, json: .string(settings.osUser)) }
         // Other profiles' lists, where they have some ("<playlist id>@<profile>").
         for (k, v) in watching.favorites where k.contains("@") && ours(k) && !v.isEmpty { parts["fav|\(k)"] = SyncPart(at: now, ids: v) }
         for (k, v) in watching.recents where k.contains("@") && ours(k) && !v.isEmpty { parts["recents|\(k)"] = SyncPart(at: now, ids: v) }
@@ -301,6 +305,15 @@ public enum Backup {
         var out: [String: [String]] = [:]
         for (key, part) in b.snapshot.parts where key.hasPrefix(kind + "|") {
             if let ids = part.ids { out[String(key.dropFirst(kind.count + 1))] = ids }
+        }
+        return out
+    }
+
+    /// Each playlist's followed series ("followed|<playlist>").
+    public static func followed(_ b: BackupFile) -> [String: [FollowedSeries]] {
+        var out: [String: [FollowedSeries]] = [:]
+        for (key, part) in b.snapshot.parts where key.hasPrefix("followed|") {
+            if let l = part.json?.decoded([FollowedSeries].self) { out[String(key.dropFirst(9))] = l }
         }
         return out
     }

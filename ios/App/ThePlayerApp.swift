@@ -32,6 +32,9 @@ struct ThePlayerApp: App {
                 }
         }
         .onChange(of: phase) { _, now in
+            if now == .active {
+                Task { await FollowCenter.check(library) }
+            }
             if now == .background {
                 QuickActions.update()
                 Spotlight.update()
