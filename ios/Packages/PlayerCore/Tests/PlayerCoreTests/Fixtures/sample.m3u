@@ -1,0 +1,16 @@
+#EXTM3U url-tvg="http://guide.example/epg.xml.gz,http://other.example/b.xml" catchup="default" catchup-days="3"
+#EXTINF:-1 tvg-id="bbcone.uk" tvg-name="BBC One" tvg-logo="http://logo/bbc.png" group-title="UK | General",UK: BBC One HD
+http://example.com/live/1.ts
+#EXTINF:-1 tvg-name="Name, with comma" group-title="News",Al Jazeera, English
+#EXTVLCOPT:http-user-agent=MyAgent/1.0
+#EXTVLCOPT:http-referrer=http://ref.example/
+http://example.com/live/2.ts
+#EXTINF:-1,No Group
+#EXTGRP:Sports
+http://example.com/live/3.ts
+
+#EXTINF:-1 group-title="Films",A Film
+http://example.com/movie/u/p/10.mp4
+#EXTINF:-1 group-title="Shows",A Show
+http://example.com/series/u/p/20.mkv
+http://example.com/live/nameless.ts

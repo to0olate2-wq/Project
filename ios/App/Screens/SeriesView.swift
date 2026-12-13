@@ -1,0 +1,74 @@
+import PlayerCore
+import SwiftUI
+
+/// A series: its details and episodes, read from the provider when opened.
+struct SeriesView: View {
+    let series: Channel
+    @Binding var playing: Channel?
+    @Environment(Library.self) private var library
+    @State private var info: SeriesInfo?
+    @State private var problem: String?
+    @State private var season = 0
+
+    var body: some View {
+        List {
+            Section {
+                HStack(alignment: .top, spacing: 14) {
+                    Logo(url: info?.cover.isEmpty == false ? info!.cover : series.logo, name: series.name, wide: false)
+                        .scaleEffect(1.6, anchor: .topLeading)
+                        .frame(width: 70, height: 102, alignment: .topLeading)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(series.name).font(.headline)
+                        let facts = [info?.year ?? "", info?.genre ?? "", info?.rating.isEmpty == false ? "★ " + info!.rating : ""]
+                            .filter { !$0.isEmpty }
+                        if !facts.isEmpty {
+                            Text(facts.joined(separator: " · ")).font(.subheadline).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                if let plot = info?.plot, !plot.isEmpty {
+                    Text(plot).font(.callout).foregroundStyle(.secondary)
+                }
+            }
+            if let info, !info.seasons.isEmpty {
+                if info.seasons.count > 1 {
+                    Picker("Season", selection: $season) {
+                        ForEach(info.seasons.indices, id: \.self) { i in Text("Season \(info.seasons[i].number)").tag(i) }
+                    }
+                }
+                Section {
+                    ForEach(info.seasons[min(season, info.seasons.count - 1)].episodes) { ep in
+                        Button { playing = ep } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(ep.name).lineLimit(2)
+                                Text(ep.info).font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            } else if let problem {
+                Text(problem).foregroundStyle(.red)
+            } else if info != nil {
+                Text("The provider lists no episodes for this series.").foregroundStyle(.secondary)
+            } else {
+                HStack { Spacer(); ProgressView(); Spacer() }
+            }
+        }
+        .navigationTitle(series.name)
+        .navigationBarTitleDisplayMode(.inline)
+        .task(id: series.id) { await load() }
+    }
+
+    private func load() async {
+        guard let p = library.current, let api = PlaylistLoader().xtream(for: p) else {
+            problem = "This playlist can't list episodes."
+            return
+        }
+        do {
+            info = try await api.seriesInfo(series.seriesId)
+        } catch {
+            problem = error.localizedDescription
+        }
+    }
+}

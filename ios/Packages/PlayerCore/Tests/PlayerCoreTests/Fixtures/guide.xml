@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tv>
+  <channel id="bbcone.uk"><display-name>BBC One</display-name><icon src="http://logo/bbc1.png"/></channel>
+  <channel id="MBC1.ae"><display-name lang="ar">MBC 1</display-name></channel>
+  <channel id="beinsports1.fr"><display-name>beIN Sports 1</display-name></channel>
+  <channel id="unused.uk"><display-name>Nobody Watches</display-name></channel>
+  <programme start="20261020120000 +0000" stop="20261020130000 +0000" channel="bbcone.uk">
+    <title>News at Noon</title><desc>The news.</desc><episode-num system="xmltv_ns">1.4.0/1</episode-num><new/>
+  </programme>
+  <programme start="20261020130000 +0000" stop="20261020150000 +0000" channel="bbcone.uk">
+    <title>Afternoon Film</title><category>Movie / Drama</category>
+  </programme>
+  <programme start="20261020120000 +0000" stop="20261020140000 +0000" channel="MBC1.ae">
+    <title><![CDATA[مسلسل]]></title>
+  </programme>
+  <programme start="20261020120000 +0000" stop="20261020140000 +0000" channel="beinsports1.fr">
+    <title>Ligue 1</title>
+  </programme>
+  <programme start="20261020120000 +0000" stop="20261020140000 +0000" channel="unused.uk">
+    <title>Skipped</title>
+  </programme>
+</tv>

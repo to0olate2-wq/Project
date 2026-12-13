@@ -1,0 +1,65 @@
+name: iPhone app
+
+# Only the iPhone app's own files start this; the Android build ("Build APK") ignores them.
+on:
+  push:
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use the newest Xcode on the machine
+        run: |
+          ls -d /Applications/Xcode*.app || true
+          X=$(python3 - <<'PY'
+          import glob, re
+          best = None
+          for p in glob.glob('/Applications/Xcode_*.app'):
+              m = re.fullmatch(r'/Applications/Xcode_(\d+(?:\.\d+)*)\.app', p)
+              if m:
+                  v = tuple(int(x) for x in m.group(1).split('.'))
+                  if best is None or v > best[0]:
+                      best = (v, p)
+          print(best[1] if best else '/Applications/Xcode.app')
+          PY
+          )
+          sudo xcode-select -s "$X"
+          xcodebuild -version
+          swift --version
+
+      - name: Test the app's logic (playlists, Xtream, TV guide)
+        working-directory: ios/Packages/PlayerCore
+        run: swift test
+
+      - name: Make the Xcode project
+        working-directory: ios
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build for the iPhone simulator
+        working-directory: ios
+        run: |
+          command -v xcbeautify >/dev/null || brew install xcbeautify
+          set -o pipefail
+          xcodebuild -project ThePlayer.xcodeproj -scheme ThePlayer \
+            -destination 'generic/platform=iOS Simulator' -configuration Debug \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | xcbeautify --renderer github-actions

@@ -2,6 +2,10 @@ name: Build APK
 
 on:
   push:
+    # The iPhone app has its own build (ios.yml): changes only there don't build the APK.
+    paths-ignore:
+      - "ios/**"
+      - ".github/workflows/ios.yml"
   workflow_dispatch:
 
 permissions:

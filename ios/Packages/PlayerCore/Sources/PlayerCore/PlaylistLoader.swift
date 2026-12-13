@@ -1,0 +1,110 @@
+import Foundation
+
+/// A playlist as loaded from its provider.
+public struct LoadedPlaylist: Sendable {
+    public var channels: [Channel]
+    /// The provider's guide link ("" when it gives none).
+    public var epgUrl: String
+    /// Xtream server time zone (IANA id), needed to ask for replays at the right time.
+    public var serverTz: String
+    public var savedAt: Int64
+
+    public init(channels: [Channel], epgUrl: String, serverTz: String, savedAt: Int64) {
+        self.channels = channels
+        self.epgUrl = epgUrl
+        self.serverTz = serverTz
+        self.savedAt = savedAt
+    }
+}
+
+/// Loads a playlist the way Android does: Xtream logins through the Xtream API, get.php-style M3U links
+/// through the Xtream API too (many providers block get.php downloads), other links as M3U files.
+public struct PlaylistLoader: Sendable {
+    let http: HTTPClient
+
+    public init(http: HTTPClient = URLSessionHTTP()) { self.http = http }
+
+    /// User agents tried in turn when an M3U download is refused (the same list as Android).
+    static let fallbackAgents = [
+        defaultUserAgent,
+        "IPTVSmartersPro",
+        "Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36",
+    ]
+
+    /// Xtream access for this playlist: Xtream logins and get.php-style M3U links.
+    public func xtream(for p: Playlist) -> XtreamAPI? {
+        if p.isPortal { return nil }
+        switch p.type {
+        case .xtream: return XtreamAPI(server: p.url, user: p.username, pass: p.password, userAgent: p.userAgent, http: http)
+        case .m3uURL:
+            guard let x = XtreamAPI.fromM3uLink(p.url) else { return nil }
+            return XtreamAPI(server: x.server, user: x.user, pass: x.pass, userAgent: p.userAgent, http: http)
+        case .m3uFile: return nil
+        }
+    }
+
+    public func load(_ p: Playlist, progress: (@Sendable (Int) -> Void)? = nil) async throws -> LoadedPlaylist {
+        var out: LoadedPlaylist
+        switch p.type {
+        case .xtream:
+            let api = xtream(for: p)!
+            try await api.login()
+            let list = try await api.loadAll(progress: progress)
+            out = LoadedPlaylist(channels: list, epgUrl: api.epgUrl, serverTz: await api.serverTimezone(), savedAt: nowMs())
+        case .m3uURL:
+            if let viaApi = await xtreamStyleLink(p, progress: progress) {
+                out = viaApi
+            } else {
+                out = try await downloadM3U(p, progress: progress)
+            }
+        case .m3uFile:
+            let r = try M3UParser.parse(file: URL(fileURLWithPath: p.url), progress: progress)
+            out = LoadedPlaylist(channels: r.channels, epgUrl: r.epgUrl, serverTz: "", savedAt: nowMs())
+        }
+        out.channels = ensureUniqueIds(out.channels)
+        if !p.epgUrl.trimmingCharacters(in: .whitespaces).isEmpty { out.epgUrl = p.epgUrl.trimmingCharacters(in: .whitespaces) }
+        return out
+    }
+
+    func xtreamStyleLink(_ p: Playlist, progress: (@Sendable (Int) -> Void)?) async -> LoadedPlaylist? {
+        guard let api = xtream(for: p) else { return nil }
+        guard let list = try? await api.loadAll(progress: progress), !list.isEmpty else { return nil } // fall back to the M3U file
+        return LoadedPlaylist(channels: list, epgUrl: api.epgUrl, serverTz: await api.serverTimezone(), savedAt: nowMs())
+    }
+
+    func downloadM3U(_ p: Playlist, progress: (@Sendable (Int) -> Void)?) async throws -> LoadedPlaylist {
+        guard let url = URL(string: p.url.trimmingCharacters(in: .whitespacesAndNewlines)), url.scheme != nil else {
+            throw LoadError.empty("The playlist link isn't valid. Check it and try again.")
+        }
+        let agents = p.userAgent.trimmingCharacters(in: .whitespaces).isEmpty ? Self.fallbackAgents : [p.userAgent]
+        var lastCode = 0
+        for ua in agents {
+            do {
+                let file = try await Downloads.withRetries { try await http.download(url, userAgent: ua) }
+                defer { try? FileManager.default.removeItem(at: file) }
+                let r = try M3UParser.parse(file: file, progress: progress)
+                return LoadedPlaylist(channels: r.channels, epgUrl: r.epgUrl, serverTz: "", savedAt: nowMs())
+            } catch LoadError.status(let code) {
+                lastCode = code
+            }
+        }
+        if lastCode == 404 { throw LoadError.empty("Playlist not found (HTTP 404). Check the link.") }
+        throw LoadError.empty(
+            "Your provider refused the playlist download (HTTP \(lastCode)). "
+                + "Try adding it with the Xtream option, or check the subscription is active.")
+    }
+
+    /// Downloads and reads one guide source for [channels].
+    public func guide(url: String, channels: [Channel], overrides: [String: String] = [:], shiftMinutes: Int = 0, userAgent: String = "") async throws -> ParsedGuide {
+        guard let u = URL(string: url.trimmingCharacters(in: .whitespacesAndNewlines)) else {
+            throw LoadError.empty("The guide link isn't valid")
+        }
+        let file = try await Downloads.withRetries { try await http.download(u, userAgent: userAgent) }
+        defer { try? FileManager.default.removeItem(at: file) }
+        let now = nowMs()
+        return try await Task.detached(priority: .utility) {
+            try Epg.parse(file: file, matcher: GuideMatcher(channels: channels, overrides: overrides), now: now,
+                          source: url, shiftMs: Int64(shiftMinutes) * 60_000)
+        }.value
+    }
+}
