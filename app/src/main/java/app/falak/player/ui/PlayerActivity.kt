@@ -151,7 +151,7 @@ class PlayerActivity : ComponentActivity() {
         internal val EPISODE_MARK = Regex("(?i)\\s*[-–|:·]?\\s*(\\bS\\d{1,2}\\s*[ .x-]?\\s*E\\d{1,3}\\b|\\bseason\\s*\\d+|\\bepisode\\s*\\d+|\\b\\d{1,2}x\\d{2,3}\\b).*$")
 
         /** Automatic mode: items ExoPlayer couldn't open this session; they go straight to VLC. */
-        private val needsVlc = HashSet<String>()
+        internal val needsVlc = HashSet<String>()
         /** Sound for this long with a picture never drawn = no picture (8.52: was 6 s). */
         internal const val NO_PICTURE_MS = 4_000L
         /** TV glass (8.55): the tint and hairline at rest and under the remote (ARGB). */
@@ -163,7 +163,7 @@ class PlayerActivity : ComponentActivity() {
         const val TITLE_ROOM_DP = 140
 
         /** Player picked in the player for this session (overrides Settings until the app restarts). */
-        private var sessionEngine: Engine? = null
+        internal var sessionEngine: Engine? = null
     }
 
     // Code moved to other Player*.kt files can't read `::view.isInitialized` of this class; these can.
@@ -288,7 +288,7 @@ class PlayerActivity : ComponentActivity() {
     /** The list of groups is showing beside the channels. */
     internal var browserShowGroups by mutableStateOf(false)
     internal var browserGroups by mutableStateOf<Map<String, List<Channel>>>(emptyMap())
-    private var currentChannelId by mutableStateOf<String?>(null)
+    internal var currentChannelId by mutableStateOf<String?>(null)
     /** The key that opened/closed the browser: its release must not reach the newly shown views. */
     private var swallowUpKey = KeyEvent.KEYCODE_UNKNOWN
     internal val hideBrowserView = Runnable { if (!browserOpen && !menuOpen && !styleOpen) browserView.visibility = View.GONE }
@@ -310,7 +310,7 @@ class PlayerActivity : ComponentActivity() {
     internal var session: androidx.media3.session.MediaSession? = null
 
     /** Auto frame rate: TVs only (Settings → Picture & playback → Match frame rate). */
-    private val frameMatch by lazy { FrameRateMatch(this) }
+    internal val frameMatch by lazy { FrameRateMatch(this) }
     internal val isTvDevice by lazy { detectTv(this) }
     internal val player: Player? get() = exo ?: vlc
     internal var engine = Engine.EXO
@@ -1171,36 +1171,10 @@ class PlayerActivity : ComponentActivity() {
 
     // ---- playback ----
 
-    private fun initPlayer() {
-        if (player != null) return
-        playCurrent(showInfo = true)
-    }
-
-    /** Settings' choice, the in-player choice, or (Automatic) what suits this TV and this channel. */
-    private fun desiredEngine(ch: Channel): Engine {
-        sessionEngine?.let { if (it != Engine.EXTERNAL) return it }
-        // A title that came up black here (NoPicture): VLC from the start, decoding the picture itself.
-        if (NoPicture.has(ch.id)) return Engine.VLC
-        // Smooth interlaced channels (8.35): VLC deinterlaces live channels; ExoPlayer can't.
-        if (repo.state.value.settings.deinterlace && ch.kind == Kind.LIVE && !ch.id.startsWith("cu:")) return Engine.VLC
-        val setting = repo.state.value.settings.player
-        val auto = Engine.of(setting) == null
-        val base = EngineAdvisor.resolve(this, setting).let { if (it == Engine.EXTERNAL) EngineAdvisor.advise(this).engine else it }
-        return if (auto && ch.id in needsVlc) Engine.VLC else base
-    }
-
     private val isAutomatic: Boolean
         get() = sessionEngine == null && Engine.of(repo.state.value.settings.player) == null
 
-    private fun startEngine(e: Engine, captions: Boolean = false) {
-        releaseEngine()
-        engine = e
-        if (e == Engine.VLC) createVlc() else createExo(software = e == Engine.EXO_SOFT, captions = captions)
-        setPillLabel(engineButton, "Player  ·  " + e.short)
-        applyDualVolume()
-    }
-
-    private fun createExo(software: Boolean, captions: Boolean = false) {
+    internal fun createExo(software: Boolean, captions: Boolean = false) {
         val s = repo.state.value.settings
         val audio = AudioAttributes.Builder()
             .setUsage(C.USAGE_MEDIA)
@@ -1330,7 +1304,7 @@ class PlayerActivity : ComponentActivity() {
         exoSynced = synced
     }
 
-    private fun createVlc() {
+    internal fun createVlc() {
         val caching = if (repo.state.value.settings.bigBuffer) 5_000 else 1_500
         val st = repo.state.value.settings
         nightSound = null
@@ -1365,301 +1339,7 @@ class PlayerActivity : ComponentActivity() {
         applyVideoArea()
     }
 
-    /** Releases whichever engine is running (keeps the activity's views). */
-    private fun releaseEngine() {
-        // The buffer goes with the player (Listen mode, the mini player and the next start play directly or anew).
-        releaseShift()
-        stopAutoCaptions()
-        exoCaptions = false
-        exoSynced = false
-        releaseSession()
-        playerView.player = null
-        exo?.let {
-            it.removeListener(listener)
-            if (isTvDevice) it.clearVideoFrameMetadataListener(frameMatch.frames)
-            it.release()
-        }
-        exo = null
-        vlc?.let {
-            it.removeListener(listener)
-            it.detach()
-            it.release()
-        }
-        vlc = null
-        vlcLayout?.let { root.removeView(it) }
-        vlcLayout = null
-        playerView.videoSurfaceView?.visibility = View.VISIBLE
-    }
-
-    internal fun releasePlayer() {
-        val p = player ?: return
-        saveProgress()
-        val ch = queue.getOrNull(index)
-        resumePositionMs = if (ch != null && ch.kind != Kind.LIVE) p.currentPosition else C.TIME_UNSET
-        releaseEngine()
-    }
-
-    /** The media session for the engine now playing (Listen mode has its own, "listen"). */
-    private fun startSession() {
-        releaseSession()
-        val zp = playerView.player ?: return
-        session = runCatching {
-            androidx.media3.session.MediaSession.Builder(this, zp).setId("player").build()
-        }.getOrNull()
-        updatePipParams()
-    }
-
-    private fun releaseSession() {
-        session?.let { runCatching { it.release() } }
-        session = null
-    }
-
-    /** Switch player for this session, keeping the position of films and episodes. */
-    internal fun switchEngine(e: Engine) {
-        val ch = queue.getOrNull(index) ?: return
-        if (e == Engine.EXTERNAL) {
-            openExternally()
-            return
-        }
-        player?.let { p -> if (ch.kind != Kind.LIVE) resumePositionMs = p.currentPosition }
-        saveProgress()
-        sessionEngine = e
-        retried = false
-        startEngine(e, captions = e != Engine.VLC && autoCaptionsChosen(ch))
-        playCurrent(showInfo = false)
-        toast("Playing with ${e.short}")
-    }
-
-    internal fun showEngineDialog() {
-        val choices = listOf(Engine.EXO, Engine.EXO_SOFT, Engine.VLC, Engine.EXTERNAL)
-        val advice = EngineAdvisor.advise(this)
-        // (8.71) In the panel on the right: the players (the best one for this TV said), then stream info and the
-        // sound's timing.
-        val rows = choices.map { e ->
-            PlayerDrawer.Row(e.label, if (e == advice.engine) "Best for this TV" else null, checked = e == engine) {
-                if (e != engine || e == Engine.EXTERNAL) switchEngine(e)
-            }
-        } + listOf(
-            PlayerDrawer.Row("") {},
-            PlayerDrawer.Row("Stream info", more = true) { showStreamInfo() },
-            PlayerDrawer.Row("Sound timing", more = true) { showSoundTiming() },
-        )
-        openDrawer("Player", rows)
-    }
-
-    internal fun playCurrent(showInfo: Boolean, overrideUrl: String? = null) {
-        val ch = queue.getOrNull(index) ?: return
-        internetWait.cancel()
-        // Subtitle timing is the title's own (8.72): another one starts in step unless it was moved before.
-        applySubtitleTiming(app.falak.player.player.SubtitleTiming.keptFor(ch.id))
-        frameShown = false
-        soundSinceMs = 0L
-        vlcSoundSinceMs = 0L
-        // Another item: the buffer of the one before goes (a recording of it carries on).
-        releaseShift()
-        // Downloaded ones watched to the end and left behind: deleted now (Delete when watched).
-        deleteWatchedCopies(except = ch.id)
-        droppedFrames = 0
-        // Casting: the next channel or episode goes to the Chromecast, not here.
-        if (castingTo != null && !castBypass && castNow()) return
-        castBypass = false
-        playingHere = index
-        showLoading(ch)
-        loadSkips(ch)
-        serviceStarting(ch)
-        val wanted = desiredEngine(ch)
-        // Auto captions chosen for this channel: the player is built hearing its sound.
-        val captions = wanted != Engine.VLC && dual == null && autoCaptionsChosen(ch)
-        // "In time with the speech" changed since: the sound's head start is part of the player.
-        val resync = captions && repo.state.value.settings.syncedCaptions != exoSynced
-        if (player == null || wanted != engine || captions != exoCaptions || resync) startEngine(wanted, captions)
-        // A new stream: its data rate is measured afresh.
-        rateSamples.clear()
-        rateBps = 0
-        // A new episode: no card or button yet; a resumed episode gets the rest of its series.
-        if (ch.id != currentChannelId) {
-            upNextDismissed = null
-            introSkippedFor = null
-        }
-        upNext = null
-        upNextSecs = null
-        skipIntroShown = false
-        ensureSeriesQueue(ch)
-        // For the phone remote's "now playing" line.
-        repo.nowPlaying = ch.name to if (ch.kind == Kind.LIVE) {
-            val now = System.currentTimeMillis()
-            repo.epg.value[ch.epgKey]?.firstOrNull { now >= it.start && now < it.stop }?.title.orEmpty()
-        } else {
-            ch.info.ifBlank { ch.group }
-        }
-        currentChannelId = ch.id
-        // Auto frame rate for this video (or the screen's own rate back).
-        if (isTvDevice) {
-            frameMatch.start(
-                when (settingsFrameRate()) {
-                    "all" -> true
-                    "vod" -> ch.kind != Kind.LIVE
-                    else -> false
-                },
-            )
-        }
-        FreezeWatch.note("play ${ch.kind.name.lowercase()} with ${wanted.name.lowercase()}")
-        updateFavButton()
-        // Remembered so the list can put the selection back on this item after the player closes.
-        if (!ch.id.startsWith("cu:") && !ch.id.startsWith("addon:")) repo.lastPlayedId = ch.id
-        // And the live channel, to start with it when the app is opened fresh next time.
-        if (ch.kind == Kind.LIVE && !ch.id.startsWith("cu:")) repo.currentPlaylist?.let { repo.setLastLive(it.id, ch.id) }
-        setPillLabel(browseButton, when (ch.kind) {
-            Kind.LIVE -> "Channels"
-            Kind.MOVIE -> "Films"
-            Kind.SERIES -> "Episodes"
-        })
-        // A replay on its own (such as "From the start"): there's no list to browse.
-        browseButton.visibility = if (ch.kind != Kind.LIVE || ((ch.id.startsWith("cu:") || ch.id.startsWith("addon:")) && queue.size <= 1)) View.GONE else View.VISIBLE
-        // (8.71) A film or episode: from the start; a series: its episodes and the next one.
-        restartButton.visibility = if (ch.kind != Kind.LIVE || ch.id.startsWith("cu:")) View.VISIBLE else View.GONE
-        episodesButton.visibility = if (ch.kind == Kind.SERIES && queue.size > 1) View.VISIBLE else View.GONE
-        nextButton.visibility = if (ch.kind == Kind.SERIES && index < queue.size - 1) View.VISIBLE else View.GONE
-        val settings = repo.state.value.settings
-        // A downloaded film or episode plays from its saved copy (no internet needed).
-        val savedCopy = if (overrideUrl == null) app.falak.player.OfflineCenter.fileFor(ch.id) else null
-        val url = overrideUrl
-            ?: savedCopy?.let { android.net.Uri.fromFile(it).toString() }
-            ?: if (settings.preferHls && ch.url.contains("/live/") && ch.url.endsWith(".ts")) {
-                ch.url.removeSuffix(".ts") + ".m3u8"
-            } else {
-                ch.url
-            }
-        currentUrl = url
-        // Streaming from the provider: downloads wait (many providers allow one connection at a time).
-        app.falak.player.OfflineCenter.streaming(this, savedCopy == null)
-        val ua = ch.userAgent
-            .ifBlank { repo.currentPlaylist?.userAgent.orEmpty() }
-            .ifBlank { Repository.DEFAULT_UA }
-        // (8.71) Nothing in the guide for this channel now: its provider is asked about it (once in 30 min).
-        if (ch.kind == Kind.LIVE) lifecycleScope.launch {
-            val before = repo.epg.value
-            runCatching { repo.shortGuide(ch, ua) }
-            if (repo.epg.value !== before && queue.getOrNull(index)?.id == ch.id) updateTopBar()
-        }
-        // Pause & rewind live TV: the channel plays from the buffer kept on this device (one
-        // connection to the provider, shared with a recording of the same channel).
-        val playUrl = openShift(ch, url, ua, savedCopy != null) ?: url
-        updateRecordButton()
-        hintRecording(ch, url)
-
-        // Playing again after the sleep timer stopped it; "at the end of this episode" was for another one.
-        if (sleptByTimer) {
-            sleptByTimer = false
-            playerView.keepScreenOn = true
-        }
-        if (SleepTimer.mode == SleepTimer.Mode.END_OF_ITEM && !SleepTimer.stopsAfter(ch.id)) SleepTimer.cancel()
-        updateSleepButton()
-        // A fresh caption watcher for every item.
-        sniffer = CaptionSniffer { onCaptionsChanged() }
-        autoSubtitlesDone = false
-        audioMemoryDone = false
-        textMemoryDone = false
-        wasReady = false
-        stalls.clear()
-        failedUrl = null
-        twoButton.visibility = if (ch.kind == Kind.LIVE && !ch.id.startsWith("cu:") && dual == null) View.VISIBLE else View.GONE
-        updateHopButton()
-        updateHandoffButton()
-        // A replay of our own "From the start" keeps the way back to live; anything else forgets it.
-        if (!ch.id.startsWith("cu:")) liveBeforeStartOver = null
-        updateShiftViews()
-        offerStartOver(ch)
-        if (captions) startAutoCaptions() else stopAutoCaptions()
-        // Two minutes on a live channel count towards Home's "For this hour".
-        handler.removeCallbacks(noteHabit)
-        if (ch.kind == Kind.LIVE && !ch.id.startsWith("cu:")) handler.postDelayed(noteHabit, 120_000)
-        if (dual != null) updateDualLabels()
-        hideMessage()
-        // Resume movies/episodes where they were left (this session first, then saved progress).
-        val saved = if (ch.id.startsWith("addon:")) {
-            val video = ch.id.removePrefix("addon:")
-            repo.state.value.settings.addonWatch.firstOrNull { it.videoId == video }?.pos?.takeIf { it > 0 }
-        } else {
-            repo.currentPlaylist?.let { pl -> repo.state.value.progress[progressKey(repo.state.value.mine(pl.id), ch.id)]?.takeUnless { it.done }?.pos }
-        }
-        val resume = when {
-            ch.kind == Kind.LIVE -> C.TIME_UNSET
-            resumePositionMs > 0 -> resumePositionMs
-            saved != null -> saved
-            else -> C.TIME_UNSET
-        }
-        resumePositionMs = C.TIME_UNSET
-
-        val v = vlc
-        if (v != null) {
-            currentItem = null
-            currentDataSource = null
-            // (A title that came up black here: VLC decodes the picture itself, 8.52.)
-            v.load(playUrl, ch.name, ua, ch.referrer, if (overrideUrl == null && resume > 0) resume else 0L, hardware = !NoPicture.has(ch.id))
-            updateTrackButtons()
-            applySpeed()
-            if (showInfo) showBanner(ch)
-            return
-        }
-        val p = exo ?: return
-        // Each item starts from Settings' choices; ones picked by hand come back from TrackMemory.
-        p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
-            .clearOverrides()
-            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
-            .build()
-        val httpSource = OkHttpDataSource.Factory(repo.http).setUserAgent(ua).setTransferListener(transferMeter)
-        if (ch.referrer.isNotBlank()) httpSource.setDefaultRequestProperties(mapOf("Referer" to ch.referrer))
-        // DefaultDataSource adds local files (downloaded subtitles) on top of the network source.
-        val dataSource = DefaultDataSource.Factory(this, httpSource)
-        // Media3 only exposes captions embedded in the video when the stream declares them, and
-        // IPTV restreams almost never do: offer CC1–CC3 and CEA-708 and show the ones that carry text.
-        val extractors = SniffingExtractorsFactory(sniffer)
-        currentDataSource = dataSource
-        currentExtractors = extractors
-
-        val itemBuilder = MediaItem.Builder()
-            .setUri(playUrl)
-            .setMediaMetadata(MediaMetadata.Builder().setTitle(ch.name).build())
-        when {
-            playUrl.contains("m3u8", ignoreCase = true) -> itemBuilder.setMimeType(MimeTypes.APPLICATION_M3U8)
-            playUrl.contains(".mpd", ignoreCase = true) -> itemBuilder.setMimeType(MimeTypes.APPLICATION_MPD)
-        }
-        val item = itemBuilder.build()
-        currentItem = item
-        val source = if (playUrl.contains("m3u8", ignoreCase = true)) {
-            // Expose closed captions (CEA-608) carried inside HLS video even when the playlist doesn't declare them.
-            @Suppress("DEPRECATION")
-            HlsMediaSource.Factory(dataSource)
-                .setExtractorFactory(SniffingHlsExtractorFactory(sniffer))
-                // Subtitles (WebVTT and others) read as they arrive, as DefaultMediaSourceFactory
-                // does: this factory is made by hand and otherwise leaves them in a form Media3 1.5
-                // no longer shows.
-                .experimentalParseSubtitlesDuringExtraction(true)
-                .createMediaSource(item)
-        } else {
-            DefaultMediaSourceFactory(dataSource, extractors).createMediaSource(item)
-        }
-        if (overrideUrl == null && resume > 0) p.setMediaSource(source, resume) else p.setMediaSource(source)
-        p.prepare()
-        p.playWhenReady = true
-        updateTrackButtons()
-        applySpeed()
-        if (showInfo) showBanner(ch)
-    }
-
-    internal fun zap(delta: Int) {
-        if (queue.size < 2) return
-        if (delta == 1) learnOutro()
-        saveProgress()
-        rememberPrevious()
-        index = (index + delta).mod(queue.size)
-        retried = false
-        resumePositionMs = C.TIME_UNSET
-        playCurrent(showInfo = true)
-    }
-
-    private val listener = object : Player.Listener {
+    internal val listener = object : Player.Listener {
         override fun onPlayerError(error: PlaybackException) {
             val p = player ?: return
             if (exo != null && error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
@@ -2355,84 +2035,7 @@ class PlayerActivity : ComponentActivity() {
 
     /** Saves how far a movie/episode got; finished or barely started items are cleared. */
     /** Downloaded films and episodes watched to the end here, by id (with their names), to delete on leaving them. */
-    private val watchedCopies = LinkedHashMap<String, String>()
-
-    /** Deletes the saved copies watched to the end, except the one still playing. */
-    private fun deleteWatchedCopies(except: String? = null) {
-        val gone = watchedCopies.keys.filter { it != except }
-        if (gone.isEmpty()) return
-        val names = gone.mapNotNull { watchedCopies[it] }
-        gone.forEach { watchedCopies.remove(it) }
-        app.falak.player.OfflineCenter.deleteMany(gone)
-        val text = if (names.size == 1) "Watched: “${names[0]}” deleted from Downloads" else "Watched: ${names.size} deleted from Downloads"
-        android.widget.Toast.makeText(applicationContext, text, android.widget.Toast.LENGTH_SHORT).show()
-    }
-
-    internal fun saveProgress() {
-        val p = player ?: return
-        val ch = queue.getOrNull(index) ?: return
-        // An add-on's film or episode (8.23): where it was left, for the portal's Continue watching.
-        // (Not with the playlist's: its link can change, so carrying on starts from its page.)
-        if (ch.id.startsWith("addon:")) {
-            val length = p.duration
-            if (length > 0) {
-                val at = p.currentPosition
-                repo.noteAddonProgress(ch.id.removePrefix("addon:"), at, length, p.playbackState == Player.STATE_ENDED || at > length - 120_000)
-            }
-            return
-        }
-        if (ch.kind == Kind.LIVE || ch.id.startsWith("cu:")) return
-        val pl = repo.currentPlaylist ?: return
-        val dur = p.duration
-        if (dur <= 0) return
-        val pos = p.currentPosition
-        val finished = p.playbackState == Player.STATE_ENDED || pos > dur - 120_000
-        val show = repo.currentSeries
-        val meta = metaFor(ch)
-        val key = progressKey(repo.state.value.mine(pl.id), ch.id)
-        // Finished: kept as watched (8.31, see Watch.done); barely started: forgotten.
-        val kept = when {
-            finished -> dur
-            pos < 30_000 -> 0
-            else -> pos
-        }
-        repo.saveProgress(key, kept, dur, meta, show?.seriesId.orEmpty())
-        // Its saved copy goes once the player leaves it (Downloads → Delete when watched).
-        if (finished && repo.state.value.settings.downloadDeleteWatched && app.falak.player.OfflineCenter.fileFor(ch.id) != null) {
-            watchedCopies += ch.id to ch.name
-        } else {
-            watchedCopies.remove(ch.id)
-        }
-        // Android TV home screen row: never for hidden, locked or adult groups, nor in kids mode.
-        val s = repo.state.value.settings
-        val group = if (show != null && ch.kind == Kind.SERIES) show.group else ch.group
-        val onHome = !repo.kidsActive && group !in repo.excludedGroups &&
-            group !in s.lockedGroups[pl.id].orEmpty() && !app.falak.player.data.ADULT_GROUP.containsMatchIn(group)
-        app.falak.player.data.WatchNext.update(this, key, meta, if (finished) 0 else kept, dur, onHome && !ch.id.startsWith("rec:"))
-        if (finished && ch.kind == Kind.SERIES) {
-            // Watched to the end: the next episode waits in Continue watching (and on the TV's
-            // Play next row), and the show is followed for new episodes.
-            nextEpisode()?.let { n ->
-                val nextKey = progressKey(repo.state.value.mine(pl.id), n.id)
-                if (repo.state.value.progress[nextKey] == null) {
-                    val nm = metaFor(n)
-                    repo.saveProgress(nextKey, 1, 0, nm, show?.seriesId.orEmpty())
-                    app.falak.player.data.WatchNext.update(this, nextKey, nm, 1, 0, onHome, next = true)
-                }
-            }
-            if (show != null && show.seriesId.isNotEmpty() && !repo.kidsActive) {
-                repo.follow(pl.id, show, if (queue.size > 1) queue.size else 0)
-            }
-        }
-    }
-
-    /** Episodes are saved with the show's name and artwork so "Continue watching" looks right. */
-    private fun metaFor(ch: Channel): Channel {
-        val show = repo.currentSeries
-        if (show == null || ch.kind != Kind.SERIES) return ch
-        val episode = ch.info.split(" · ").take(2).joinToString(" ").ifBlank { ch.name }
-        return ch.copy(name = "${show.name} · $episode", logo = show.logo.ifBlank { ch.logo })
-    }
+    internal val watchedCopies = LinkedHashMap<String, String>()
 
     // ---- rotation (phone layout) ----
 
@@ -2590,7 +2193,7 @@ class PlayerActivity : ComponentActivity() {
 
     // ---- subtitles look, frame rate ----
 
-    private fun settingsFrameRate(): String = repo.state.value.settings.frameRate
+    internal fun settingsFrameRate(): String = repo.state.value.settings.frameRate
 
     // ---- night sound ----
 
@@ -2610,7 +2213,7 @@ class PlayerActivity : ComponentActivity() {
 
     /** Bytes ExoPlayer has downloaded (VLC keeps its own count). */
     private val bytesIn = java.util.concurrent.atomic.AtomicLong()
-    private val transferMeter = object : androidx.media3.datasource.TransferListener {
+    internal val transferMeter = object : androidx.media3.datasource.TransferListener {
         override fun onTransferInitializing(source: androidx.media3.datasource.DataSource, dataSpec: androidx.media3.datasource.DataSpec, isNetwork: Boolean) {}
         override fun onTransferStart(source: androidx.media3.datasource.DataSource, dataSpec: androidx.media3.datasource.DataSpec, isNetwork: Boolean) {}
         override fun onTransferEnd(source: androidx.media3.datasource.DataSource, dataSpec: androidx.media3.datasource.DataSpec, isNetwork: Boolean) {}
@@ -2921,7 +2524,7 @@ class PlayerActivity : ComponentActivity() {
     // ---- Home's "For this hour" ----
 
     /** The live channel still playing two minutes on: noted on this device (never sent anywhere). */
-    private val noteHabit = Runnable {
+    internal val noteHabit = Runnable {
         val ch = queue.getOrNull(index)
         val pl = repo.currentPlaylist
         if (ch != null && pl != null && ch.kind == Kind.LIVE && !ch.id.startsWith("cu:") && player?.isPlaying == true) {
