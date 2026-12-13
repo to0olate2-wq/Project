@@ -16,6 +16,9 @@ object BackgroundLimit {
     const val NOTE = "Android lets the app record in the background for about 6 hours a day, and your planned " +
         "recordings add up to more. Some may stop early unless The Player is open on screen."
 
+    /** [text] with [NOTE] after it when [over] (9.1: the player's Record button says it too). */
+    fun withNote(text: String, over: Boolean): String = if (over) "$text $NOTE" else text
+
     /**
      * True when [planned] (start to stop, in milliseconds) add up to more than [limit] within some
      * 24 hours. With [focus], only the 24 hours that take in some of that recording count.

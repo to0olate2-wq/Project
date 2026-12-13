@@ -45,7 +45,8 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   - `data/` models (`Models.kt`), `Repository.kt`, Xtream/M3U, EPG, `LibraryIndex.kt` (groups, search,
     your own order), `Combined.kt` (combined playlists), `SyncMerge.kt` (Wi-Fi sync merge), `KidsTime.kt`.
   - `player/` engines (ExoPlayer/Media3 and libVLC), captions, `MatroskaSubtitles.kt`.
-  - `sync/` Wi-Fi link, phone remote. `ui/` Compose screens; `PlayerActivity.kt` is the player (≈4,600 lines).
+  - `sync/` Wi-Fi link, phone remote. `ui/` Compose screens; the player is `PlayerActivity.kt` (≈2,700 lines since
+    9.1) plus its `Player*.kt` parts, see "The player's files" below.
 - `app/src/test/` Robolectric unit tests; `screens/Screens.kt` draws phone and TV screens.
   Subtitle fixtures in `app/src/test/resources/subs/`.
 - `stats/` Cloudflare worker for the user count (deployed by CI from `main` with repository secrets).
@@ -1225,10 +1226,31 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   - **Caught errors in the last steps:** `data/Caught.note(where, e)` (once a minute per kind, 6 a minute in all,
     addresses scrubbed) → `FreezeWatch.note`, so crash and problem reports show them. Used at the places where an
     error used to vanish (saving state, caches, guides, linked devices, recording start, updates, backup). Not
-    added in PlayerActivity (being split up).
+    added in the player's files yet.
   - **6 hours of background recording (Android 15+):** `record/BackgroundLimit` + `RecordCenter.overDailyLimit`;
     RecordingsUi's toasts add `BackgroundLimit.NOTE` when the planned recordings go over in some 24 hours.
-    PlayerActivity's own Record button doesn't say it yet.
+    The player's own Record button says it too since 9.1 (`BackgroundLimit.withNote` in `startRecording`).
+
+- **The player's files (9.1, split from one 7,700-line PlayerActivity.kt; the owner asked, from a review):** the
+  code was moved, not rewritten. `PlayerActivity.kt` keeps the fields (all of them), the companion, lifecycle
+  overrides (onCreate, onStop…), `dispatchKeyEvent` and `dualKey` (they call `super.dispatchKeyEvent`), the engines
+  `createExo`/`createVlc` with the inner `ZapPlayer`, member extensions (`TextView.setColorFilterTint`), and the test
+  hooks (`preview*`, `…ForTest`: screen tests call them on the activity without imports). Everything else is
+  `internal fun PlayerActivity.x()` in: `PlayerPlayback` (engine choice, session, `playCurrent`, zap, progress),
+  `PlayerControls` (bottom row, top bar, seeking, levels, speed, menu, favorites, remote key jobs), `PlayerPausePage`,
+  `PlayerOverlays` (banner, loading page, messages), `PlayerChannels` (channel list in the player, typed numbers,
+  previous channel, backup link), `PlayerTracks` (audio/subtitle tracks, online and add-on subtitles, timing, style,
+  remembered tracks), `PlayerAutoCaptions`, `PlayerEpisodes` (skips, Up next, learned intros/credits),
+  `PlayerRecording` (pause live, start over, Record), `PlayerMultiView` (2–4 screens), `PlayerCast`,
+  `PlayerTimers` (kids time, still watching, sleep, prayer, ambient), `PlayerHandoff` (hop, hand to a device),
+  `PlayerHealth` (internet, no picture, frozen, stalls, account refusal, service log), `PlayerExtras` (PiP, lock,
+  sound timing, stream info, Home, Listen mode, alerts). (`PlayerDrawer`, `PlayerMenu`, `PlayerRestore` were
+  already separate.) Rules for these files: each function carries `@androidx.annotation.OptIn(markerClass =
+  [UnstableApi::class])` (the class's own opt-in doesn't reach them, and lint would stop the release); a field they
+  use is `internal`, not `private`; `::view.isInitialized` only works inside the class, so they read `viewReady`
+  (getters next to the companion); `this@PlayerActivity` is `this@<function name>` there; companion constants are
+  imported (`import app.falak.player.ui.PlayerActivity.Companion.X`). A lint baseline entry names its file: when
+  code moves, its entry has to move with it or lint counts it as new.
 
 ## Pitfalls already met
 - A `Runnable` lambda that posts itself → "recursive problem" compile error: use `object : Runnable`.
