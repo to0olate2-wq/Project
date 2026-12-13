@@ -349,7 +349,7 @@
         errorLine2="                 ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2059"
+            line="1943"
             column="18"/>
     </issue>
 
@@ -360,7 +360,7 @@
         errorLine2="                                                      ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2060"
+            line="1944"
             column="55"/>
     </issue>
 
@@ -371,7 +371,7 @@
         errorLine2="                                                                       ~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2060"
+            line="1944"
             column="72"/>
     </issue>
 
@@ -382,7 +382,7 @@
         errorLine2="                         ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2095"
+            line="1979"
             column="26"/>
     </issue>
 
@@ -393,7 +393,7 @@
         errorLine2="                                          ~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2095"
+            line="1979"
             column="43"/>
     </issue>
 
@@ -404,7 +404,7 @@
         errorLine2="                         ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2107"
+            line="1991"
             column="26"/>
     </issue>
 
@@ -415,7 +415,7 @@
         errorLine2="                                          ~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2107"
+            line="1991"
             column="43"/>
     </issue>
 
@@ -426,7 +426,7 @@
         errorLine2="                                      ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2120"
+            line="2004"
             column="39"/>
     </issue>
 
@@ -437,7 +437,7 @@
         errorLine2="                                                       ~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2120"
+            line="2004"
             column="56"/>
     </issue>
 
@@ -448,7 +448,7 @@
         errorLine2="                                                                 ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2252"
+            line="2136"
             column="66"/>
     </issue>
 
@@ -459,7 +459,7 @@
         errorLine2="                                                                                  ~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2252"
+            line="2136"
             column="83"/>
     </issue>
 
@@ -470,7 +470,7 @@
         errorLine2="                                                           ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2259"
+            line="2143"
             column="60"/>
     </issue>
 
@@ -481,7 +481,7 @@
         errorLine2="                                                                            ~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2259"
+            line="2143"
             column="77"/>
     </issue>
 
@@ -492,7 +492,7 @@
         errorLine2="                     ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="4662"
+            line="2915"
             column="22"/>
     </issue>
 
@@ -503,7 +503,7 @@
         errorLine2="                                      ~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="4662"
+            line="2915"
             column="39"/>
     </issue>
 
@@ -3333,7 +3333,7 @@
         errorLine2="                                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="1221"
+            line="1233"
             column="79"/>
     </issue>
 
@@ -4394,23 +4394,23 @@
     <issue
         id="UseCompatTextViewDrawableApis"
         message="Use `TextViewCompat.setCompoundDrawableTintList()`"
-        errorLine1="        compoundDrawableTintList = contentColors()"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        errorLine1="    compoundDrawableTintList = contentColors()"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2891"
-            column="9"/>
+            file="src/main/java/app/falak/player/ui/PlayerControls.kt"
+            line="249"
+            column="5"/>
     </issue>
 
     <issue
         id="UseCompatTextViewDrawableApis"
         message="Use `TextViewCompat.setCompoundDrawableTintList()`"
-        errorLine1="            b.compoundDrawableTintList = android.content.res.ColorStateList.valueOf(c)"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        errorLine1="        b.compoundDrawableTintList = android.content.res.ColorStateList.valueOf(c)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="3417"
-            column="13"/>
+            file="src/main/java/app/falak/player/ui/PlayerPausePage.kt"
+            line="219"
+            column="9"/>
     </issue>
 
     <issue
@@ -4999,7 +4999,7 @@
         errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="770"
+            line="782"
             column="40"/>
     </issue>
 
@@ -5010,7 +5010,7 @@
         errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="770"
+            line="782"
             column="40"/>
     </issue>
 
@@ -5021,7 +5021,7 @@
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="1346"
+            line="1358"
             column="17"/>
     </issue>
 
@@ -5032,7 +5032,7 @@
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="1814"
+            line="1826"
             column="17"/>
     </issue>
 
@@ -5043,7 +5043,7 @@
         errorLine2="                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="1847"
+            line="1859"
             column="47"/>
     </issue>
 
@@ -5054,7 +5054,7 @@
         errorLine2="            ~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2781"
+            line="2554"
             column="13"/>
     </issue>
 
@@ -5072,23 +5072,23 @@
     <issue
         id="UseKtx"
         message="Use the KTX extension property `View.isGone` instead?"
-        errorLine1="            if (c === titleView || c === gap || c.visibility == View.GONE) continue"
-        errorLine2="                                                ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        errorLine1="        if (c === titleView || c === gap || c.visibility == View.GONE) continue"
+        errorLine2="                                            ~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="3100"
-            column="49"/>
+            file="src/main/java/app/falak/player/ui/PlayerControls.kt"
+            line="466"
+            column="45"/>
     </issue>
 
     <issue
         id="UseKtx"
         message="Use the KTX extension property `View.isVisible` instead?"
-        errorLine1="                if (canSeek() &amp;&amp; bar != null &amp;&amp; bar.visibility == View.VISIBLE) bar.requestFocus() else pausePill.requestFocus()"
-        errorLine2="                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        errorLine1="            if (canSeek() &amp;&amp; bar != null &amp;&amp; bar.visibility == View.VISIBLE) bar.requestFocus() else pausePill.requestFocus()"
+        errorLine2="                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="3477"
-            column="49"/>
+            file="src/main/java/app/falak/player/ui/PlayerControls.kt"
+            line="604"
+            column="45"/>
     </issue>
 
     <issue
@@ -5098,30 +5098,30 @@
         errorLine2="                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="4097"
+            line="2767"
             column="64"/>
     </issue>
 
     <issue
         id="UseKtx"
         message="Use the KTX extension property `View.isVisible` instead?"
-        errorLine1="                val want = if (small &amp;&amp; loadingLogo.visibility == View.VISIBLE) View.GONE else View.VISIBLE"
-        errorLine2="                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        errorLine1="            val want = if (small &amp;&amp; loadingLogo.visibility == View.VISIBLE) View.GONE else View.VISIBLE"
+        errorLine2="                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="4471"
-            column="41"/>
+            file="src/main/java/app/falak/player/ui/PlayerOverlays.kt"
+            line="151"
+            column="37"/>
     </issue>
 
     <issue
         id="UseKtx"
         message="Use the KTX extension property `View.isVisible` instead?"
-        errorLine1="        handoffFrame?.let { f -> if (f.visibility == View.VISIBLE) f.animate().alpha(0f).setDuration(180).withEndAction { f.visibility = View.GONE; f.setImageDrawable(null) }.start() }"
-        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        errorLine1="    handoffFrame?.let { f -> if (f.visibility == View.VISIBLE) f.animate().alpha(0f).setDuration(180).withEndAction { f.visibility = View.GONE; f.setImageDrawable(null) }.start() }"
+        errorLine2="                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="4533"
-            column="38"/>
+            file="src/main/java/app/falak/player/ui/PlayerOverlays.kt"
+            line="216"
+            column="34"/>
     </issue>
 
     <issue
@@ -5362,7 +5362,7 @@
         errorLine2="                                      ^">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="908"
+            line="920"
             column="39"/>
     </issue>
 
@@ -5406,19 +5406,19 @@
         errorLine2="                              ~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="721"
+            line="733"
             column="31"/>
     </issue>
 
     <issue
         id="SetTextI18n"
         message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
-        errorLine1="        seekView.text = &quot;$arrow  $sign${clock(kotlin.math.abs(diff) * 1000, short = true)}   ·   ${clock(target)} / ${clock(duration)}&quot;"
-        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        errorLine1="    seekView.text = &quot;$arrow  $sign${clock(kotlin.math.abs(diff) * 1000, short = true)}   ·   ${clock(target)} / ${clock(duration)}&quot;"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2423"
-            column="25"/>
+            file="src/main/java/app/falak/player/ui/PlayerControls.kt"
+            line="83"
+            column="21"/>
     </issue>
 
     <issue
@@ -5428,7 +5428,7 @@
         errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="5722"
+            line="3932"
             column="21"/>
     </issue>
 
@@ -5439,7 +5439,7 @@
         errorLine2="                                                                    ~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="5734"
+            line="3944"
             column="69"/>
     </issue>
 
@@ -5450,7 +5450,7 @@
         errorLine2="                                                                  ~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="5735"
+            line="3945"
             column="67"/>
     </issue>
 
@@ -5461,7 +5461,7 @@
         errorLine2="                                                                  ~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="5736"
+            line="3946"
             column="67"/>
     </issue>
 

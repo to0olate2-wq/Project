@@ -134,31 +134,31 @@ class PlayerActivity : ComponentActivity() {
         private const val BAR_JUMP_MS = 1_500L
         /** Pictures at once, the main one included (8.33). */
         internal const val MAX_SCREENS = 4
-        private const val LEVEL_BRIGHTNESS = 1
+        internal const val LEVEL_BRIGHTNESS = 1
         private const val LEVEL_VOLUME = 2
         private const val ASPECT_FIT = 0
-        private const val ASPECT_ZOOM = 2
+        internal const val ASPECT_ZOOM = 2
         /** The Up next card comes up this long before an episode ends. */
-        private const val UP_NEXT_MS = 20_000L
+        internal const val UP_NEXT_MS = 20_000L
 
         /** Added to a show's key (see showKey) for where its credits start, kept with the intros. */
-        private const val OUTRO_KEY = "|outro"
+        internal const val OUTRO_KEY = "|outro"
         /** …and the next episode starts after this many seconds. */
-        private const val COUNTDOWN_S = 10
+        internal const val COUNTDOWN_S = 10
         /** A forward jump that starts this early in an episode can be the intro being skipped. */
         private const val INTRO_WINDOW_MS = 6 * 60_000L
         /** "S01E02", "S1 E2", "Season 1", "Episode 2", "1x02" and everything after it. */
-        private val EPISODE_MARK = Regex("(?i)\\s*[-–|:·]?\\s*(\\bS\\d{1,2}\\s*[ .x-]?\\s*E\\d{1,3}\\b|\\bseason\\s*\\d+|\\bepisode\\s*\\d+|\\b\\d{1,2}x\\d{2,3}\\b).*$")
+        internal val EPISODE_MARK = Regex("(?i)\\s*[-–|:·]?\\s*(\\bS\\d{1,2}\\s*[ .x-]?\\s*E\\d{1,3}\\b|\\bseason\\s*\\d+|\\bepisode\\s*\\d+|\\b\\d{1,2}x\\d{2,3}\\b).*$")
 
         /** Automatic mode: items ExoPlayer couldn't open this session; they go straight to VLC. */
         private val needsVlc = HashSet<String>()
         /** Sound for this long with a picture never drawn = no picture (8.52: was 6 s). */
         private const val NO_PICTURE_MS = 4_000L
         /** TV glass (8.55): the tint and hairline at rest and under the remote (ARGB). */
-        private const val GLASS_REST = 0x1AFFFFFF
-        private const val GLASS_REST_EDGE = 0x38FFFFFF
-        private const val GLASS_LIT = 0x42FFFFFF
-        private val GLASS_LIT_EDGE = 0xCCFFFFFF.toInt()
+        internal const val GLASS_REST = 0x1AFFFFFF
+        internal const val GLASS_REST_EDGE = 0x38FFFFFF
+        internal const val GLASS_LIT = 0x42FFFFFF
+        internal val GLASS_LIT_EDGE = 0xCCFFFFFF.toInt()
         /** Phones: the least room the name keeps beside the top buttons before it goes under them. */
         const val TITLE_ROOM_DP = 140
 
@@ -173,12 +173,24 @@ class PlayerActivity : ComponentActivity() {
     internal val recordButtonReady: Boolean get() = ::recordButton.isInitialized
     internal val seekViewReady: Boolean get() = ::seekView.isInitialized
     internal val autoCapsViewReady: Boolean get() = ::autoCapsView.isInitialized
+    internal val clockPillReady: Boolean get() = ::clockPill.isInitialized
+    internal val drawerReady: Boolean get() = ::drawer.isInitialized
+    internal val engineButtonReady: Boolean get() = ::engineButton.isInitialized
+    internal val favButtonReady: Boolean get() = ::favButton.isInitialized
+    internal val handoffButtonReady: Boolean get() = ::handoffButton.isInitialized
+    internal val pausePillReady: Boolean get() = ::pausePill.isInitialized
+    internal val playerViewReady: Boolean get() = ::playerView.isInitialized
+    internal val sleepButtonReady: Boolean get() = ::sleepButton.isInitialized
+    internal val speedButtonReady: Boolean get() = ::speedButton.isInitialized
+    internal val titleViewReady: Boolean get() = ::titleView.isInitialized
+    internal val messageViewReady: Boolean get() = ::messageView.isInitialized
+    internal val topBarReady: Boolean get() = ::topBar.isInitialized
 
     internal lateinit var playerView: PlayerView
     internal lateinit var bannerView: TextView
     internal lateinit var messageView: TextView
     internal lateinit var seekView: TextView
-    private lateinit var aspectButton: TextView
+    internal lateinit var aspectButton: TextView
 
     /** Audio and subtitles in one button (one panel with both lists). */
     internal lateinit var tracksButton: TextView
@@ -187,33 +199,33 @@ class PlayerActivity : ComponentActivity() {
     // the bottom left, and one see-through panel on the right for every list.
     internal lateinit var subsButton: TextView
     internal lateinit var audioButton: TextView
-    private lateinit var restartButton: TextView
-    private lateinit var episodesButton: TextView
-    private lateinit var nextButton: TextView
-    private lateinit var pausePill: TextView
-    private lateinit var clockPill: TextView
-    private lateinit var kickerView: TextView
-    private lateinit var subLineView: TextView
-    private lateinit var badgesRow: LinearLayout
-    private lateinit var infoBlock: LinearLayout
-    private lateinit var drawer: PlayerDrawer
-    private var timesBox: View? = null
-    private lateinit var toolbar: FrameLayout
-    private lateinit var browseButton: TextView
-    private lateinit var engineButton: TextView
-    private lateinit var speedButton: TextView
-    private lateinit var sleepButton: TextView
+    internal lateinit var restartButton: TextView
+    internal lateinit var episodesButton: TextView
+    internal lateinit var nextButton: TextView
+    internal lateinit var pausePill: TextView
+    internal lateinit var clockPill: TextView
+    internal lateinit var kickerView: TextView
+    internal lateinit var subLineView: TextView
+    internal lateinit var badgesRow: LinearLayout
+    internal lateinit var infoBlock: LinearLayout
+    internal lateinit var drawer: PlayerDrawer
+    internal var timesBox: View? = null
+    internal lateinit var toolbar: FrameLayout
+    internal lateinit var browseButton: TextView
+    internal lateinit var engineButton: TextView
+    internal lateinit var speedButton: TextView
+    internal lateinit var sleepButton: TextView
 
     /** The star before the name at the top of the controls: Favorites. */
-    private lateinit var favButton: TextView
-    private lateinit var homeButton: TextView
-    private lateinit var searchButton: TextView
+    internal lateinit var favButton: TextView
+    internal lateinit var homeButton: TextView
+    internal lateinit var searchButton: TextView
     /** Half-time hop (8.42): "Back in 15", then the time left; live channels only. */
-    private lateinit var hopButton: TextView
+    internal lateinit var hopButton: TextView
     /** Hand-off (8.42): "On TV" on a phone, "On phone" on a TV, when a linked device is near. */
-    private lateinit var handoffButton: TextView
+    internal lateinit var handoffButton: TextView
     // 8.28: the screen lock (phones), Chromecast (phones).
-    private lateinit var lockButton: TextView
+    internal lateinit var lockButton: TextView
     internal lateinit var castButton: TextView
     private var locked = false
     private var lockShield: FrameLayout? = null
@@ -250,8 +262,8 @@ class PlayerActivity : ComponentActivity() {
     }
 
     /** The top of the controls: ☆, what's playing (and what's on now); phones also the setting icons. */
-    private lateinit var topBar: LinearLayout
-    private lateinit var titleView: TextView
+    internal lateinit var topBar: LinearLayout
+    internal lateinit var titleView: TextView
     internal lateinit var browserView: ComposeView
     internal lateinit var root: FrameLayout
 
@@ -259,22 +271,22 @@ class PlayerActivity : ComponentActivity() {
     internal var menuOpen by mutableStateOf(false)
 
     /** Digits typed on the remote ("12" → channel 12), shown top-right until they are used. */
-    private val typed = StringBuilder()
-    private lateinit var numberView: TextView
-    private val commitTyped = Runnable { useTypedNumber() }
+    internal val typed = StringBuilder()
+    internal lateinit var numberView: TextView
+    internal val commitTyped = Runnable { useTypedNumber() }
 
     /** The channel watched before this one (list and position), for the remote's "last channel". */
     internal var previous: Pair<List<Channel>, Int>? = null
 
     /** A channel that wouldn't play, and the copies of it already tried (see [tryBackup]). */
-    private var backupOf: String? = null
-    private val backupTried = HashSet<String>()
+    internal var backupOf: String? = null
+    internal val backupTried = HashSet<String>()
 
     // In-player channel & group browser
     internal var browserOpen by mutableStateOf(false)
     /** The list of groups is showing beside the channels. */
     internal var browserShowGroups by mutableStateOf(false)
-    private var browserGroups by mutableStateOf<Map<String, List<Channel>>>(emptyMap())
+    internal var browserGroups by mutableStateOf<Map<String, List<Channel>>>(emptyMap())
     private var currentChannelId by mutableStateOf<String?>(null)
     /** The key that opened/closed the browser: its release must not reach the newly shown views. */
     private var swallowUpKey = KeyEvent.KEYCODE_UNKNOWN
@@ -298,7 +310,7 @@ class PlayerActivity : ComponentActivity() {
 
     /** Auto frame rate: TVs only (Settings → Picture & playback → Match frame rate). */
     private val frameMatch by lazy { FrameRateMatch(this) }
-    private val isTvDevice by lazy { detectTv(this) }
+    internal val isTvDevice by lazy { detectTv(this) }
     internal val player: Player? get() = exo ?: vlc
     internal var engine = Engine.EXO
     internal var vlcLayout: VLCVideoLayout? = null
@@ -312,46 +324,46 @@ class PlayerActivity : ComponentActivity() {
     internal var retried = false
     internal var resumePositionMs = C.TIME_UNSET
     internal var inPip = false
-    private var currentUrl = ""
-    private var aspect = 0
+    internal var currentUrl = ""
+    internal var aspect = 0
 
     /** Phones: a finger sliding up or down sets [LEVEL_BRIGHTNESS] or [LEVEL_VOLUME] (0: neither). */
-    private var levelSwipe = 0
-    private var levelValue = 0f
+    internal var levelSwipe = 0
+    internal var levelValue = 0f
     private var pinching = false
     private var pinchScale = 1f
-    private lateinit var levelView: LinearLayout
-    private lateinit var levelLabel: TextView
-    private lateinit var levelBar: android.widget.ProgressBar
-    private val hideLevel = Runnable { levelView.visibility = View.GONE }
+    internal lateinit var levelView: LinearLayout
+    internal lateinit var levelLabel: TextView
+    internal lateinit var levelBar: android.widget.ProgressBar
+    internal val hideLevel = Runnable { levelView.visibility = View.GONE }
 
-    private val resizeModes = intArrayOf(
+    internal val resizeModes = intArrayOf(
         AspectRatioFrameLayout.RESIZE_MODE_FIT,
         AspectRatioFrameLayout.RESIZE_MODE_FILL,
         AspectRatioFrameLayout.RESIZE_MODE_ZOOM,
     )
-    private val aspectNames = arrayOf("Fit", "Fill", "Zoom")
+    internal val aspectNames = arrayOf("Fit", "Fill", "Zoom")
 
     internal val handler = Handler(Looper.getMainLooper())
 
     // While a channel or film is opening (8.22; the owner: "something that the channel is loading,
     // either channel logo or something else, instead of black"): its logo and name over the dark
     // picture, with three dots taking turns, until the picture is there. See buildLoadingView.
-    private var loadingView: LinearLayout? = null
-    private lateinit var loadingLogo: android.widget.ImageView
-    private lateinit var loadingName: TextView
-    private var loadingDots: List<View> = emptyList()
+    internal var loadingView: LinearLayout? = null
+    internal lateinit var loadingLogo: android.widget.ImageView
+    internal lateinit var loadingName: TextView
+    internal var loadingDots: List<View> = emptyList()
     private var loadingStep = 0
-    private var loadingLogoFor: String? = null
-    private var loadingLogoJob: coil.request.Disposable? = null
-    private val loadingTick = object : Runnable {
+    internal var loadingLogoFor: String? = null
+    internal var loadingLogoJob: coil.request.Disposable? = null
+    internal val loadingTick = object : Runnable {
         override fun run() {
             val lit = loadingStep++ % (loadingDots.size + 1)
             loadingDots.forEachIndexed { i, dot -> dot.alpha = if (i == lit) 1f else 0.28f }
             handler.postDelayed(this, 320)
         }
     }
-    private val hideBanner = Runnable { bannerView.visibility = View.GONE }
+    internal val hideBanner = Runnable { bannerView.visibility = View.GONE }
     private val timeFormat by lazy { android.text.format.DateFormat.getTimeFormat(this) }
 
     // ---- two channels at once ----
@@ -385,7 +397,7 @@ class PlayerActivity : ComponentActivity() {
     internal val hideDualHint = Runnable { if (::dualHint.isInitialized) dualHint.visibility = View.GONE }
 
     /** The channel the list opens on when it isn't the main picture's (two-screen mode). */
-    private var browserFocusId by mutableStateOf<String?>(null)
+    internal var browserFocusId by mutableStateOf<String?>(null)
 
     // ---- start over ----
 
@@ -1417,7 +1429,7 @@ class PlayerActivity : ComponentActivity() {
         toast("Playing with ${e.short}")
     }
 
-    private fun showEngineDialog() {
+    internal fun showEngineDialog() {
         val choices = listOf(Engine.EXO, Engine.EXO_SOFT, Engine.VLC, Engine.EXTERNAL)
         val advice = EngineAdvisor.advise(this)
         // (8.71) In the panel on the right: the players (the best one for this TV said), then stream info and the
@@ -1897,136 +1909,8 @@ class PlayerActivity : ComponentActivity() {
 
     // ---- channel & group browser ----
 
-    /** Groups for the browser: favourites first, then the playlist's visible groups of the same kind. */
-    private fun browserGroupsFor(ch: Channel): Map<String, List<Channel>> {
-        val idx = repo.currentIndex
-        if (ch.kind == Kind.SERIES || ch.id.startsWith("cu:") || idx.all.isEmpty()) {
-            browserStart = null
-            return linkedMapOf((if (ch.kind == Kind.SERIES) "Episodes" else PlayFrom.NOW) to queue)
-        }
-        val out = browserCandidates(ch.kind)
-        // 8.65 (the owner): the list the player steps through is the one it was opened from (Favorites,
-        // Recently watched, a group…); the channel list opens on it, under that name, with exactly the
-        // channels Up/Down go through. Played from a list that's none of these (a search, a match): "Now
-        // playing", first.
-        val fromHere = ch.id == queue.getOrNull(index)?.id
-        val name = if (fromHere) PlayFrom.name(queue, out) else null
-        browserStart = name ?: if (fromHere) PlayFrom.NOW else null
-        // (Recently watched is a choice here only when it was played from: it changes as you watch.)
-        if (name != PlayFrom.RECENT) out.remove(PlayFrom.RECENT)
-        if (fromHere) {
-            if (name != null) {
-                out[name] = queue
-            } else if (out.values.none { l -> l.any { it.id == ch.id } } || queue.size > 1) {
-                val withQueue = LinkedHashMap<String, List<Channel>>()
-                withQueue[PlayFrom.NOW] = queue
-                withQueue.putAll(out)
-                return withQueue
-            }
-        }
-        return out
-    }
-
-    /** Favorites, your lists, Recently watched and the groups, by the names the channel list shows. */
-    private fun browserCandidates(kind: Kind): LinkedHashMap<String, List<Channel>> {
-        val idx = repo.currentIndex
-        val st = repo.state.value
-        val pl = repo.currentPlaylist
-        val me = pl?.let { st.mine(it.id) }
-        return PlayFrom.candidates(
-            kind, idx.byId, idx.groupsOf(kind),
-            favorites = me?.let { st.favorites[it] }.orEmpty(),
-            favLists = me?.let { st.favLists[it] }.orEmpty(),
-            recents = me?.let { st.recents[it] }.orEmpty(),
-            excluded = repo.excludedGroups,
-        )
-    }
-
-    /**
-     * (8.65) The name of the list a live channel was played from, kept for "Open the last channel when the
-     * app opens", which starts in that list again (this device's).
-     */
-    private fun rememberPlayedFrom() {
-        val ch = queue.getOrNull(index) ?: return
-        val pl = repo.currentPlaylist ?: return
-        if (ch.kind != Kind.LIVE || ch.id.startsWith("cu:") || repo.currentIndex.all.isEmpty()) return
-        val name = runCatching { PlayFrom.name(queue, browserCandidates(ch.kind)) }.getOrNull()
-        PlayFrom.keep(this, pl.id, ch.id, name)
-    }
-
     /** The list the channel list opens on (the one played from), or null: the current channel's group. */
-    private var browserStart: String? = null
-
-    internal fun openBrowser(forChannel: Channel? = null) {
-        if (inPip) return
-        val ch = forChannel ?: queue.getOrNull(index) ?: return
-        browserFocusId = forChannel?.id
-        val groups = browserGroupsFor(ch)
-        if (groups.isEmpty()) return
-        browserGroups = groups
-        FreezeWatch.note("channel list opened (${groups.size} groups, ${groups.values.sumOf { it.size }} items)")
-        handler.removeCallbacks(hideBrowserView)
-        // The controls stay away while browsing (they would also pull the remote's focus to themselves).
-        playerView.hideController()
-        playerView.useController = false
-        bannerView.visibility = View.GONE
-        browserView.visibility = View.VISIBLE
-        browserShowGroups = false
-        browserOpen = true
-        applyVideoArea()
-        browserView.requestFocus()
-    }
-
-    internal fun closeBrowser() {
-        if (!browserOpen) return
-        FreezeWatch.note("channel list closed")
-        browserOpen = false
-        browserShowGroups = false
-        pickingSecond = false
-        browserFocusId = null
-        handler.postDelayed(hideBrowserView, 320)
-        playerView.useController = !inPip && dual == null
-        applyVideoArea()
-        if (dual != null) updateDualLabels()
-        playerView.requestFocus()
-    }
-
-    private fun setBrowserGroups(show: Boolean) {
-        if (!browserOpen || browserShowGroups == show) return
-        browserShowGroups = show
-        applyVideoArea()
-    }
-
-    /**
-     * Live channels: the picked channel plays in the picture beside the list and the list stays
-     * open; picking the one already playing goes back to full screen. Films and episodes open
-     * full screen straight away.
-     */
-    private fun pickFromBrowser(list: List<Channel>, ch: Channel) {
-        if (pickingSecond || dual != null) {
-            pickForDual(list, ch)
-            return
-        }
-        val current = queue.getOrNull(index)
-        if (ch.id == current?.id) {
-            closeBrowser()
-            showBanner(ch)
-            return
-        }
-        val at = list.indexOfFirst { it.id == ch.id }
-        if (at < 0) return
-        if (ch.kind != Kind.LIVE) closeBrowser()
-        saveProgress()
-        rememberPrevious()
-        // Zapping now follows the group the channel was picked from.
-        queue = list
-        repo.playQueue = list
-        index = at
-        retried = false
-        resumePositionMs = C.TIME_UNSET
-        if (ch.kind != Kind.SERIES) repo.currentPlaylist?.let { repo.addRecent(it.id, ch.id) }
-        playCurrent(showInfo = !browserOpen)
-    }
+    internal var browserStart: String? = null
 
     /**
      * Where the picture goes. Full screen normally; while the browser is open it fits into the free
@@ -2263,39 +2147,17 @@ class PlayerActivity : ComponentActivity() {
 
     /** Where the pending jump will land; several presses add up before seeking once. */
     internal var pendingSeek: Long? = null
-    private val commitSeek = Runnable {
+    internal val commitSeek = Runnable {
         val target = pendingSeek
         pendingSeek = null
         if (target != null) player?.seekTo(target)
         handler.postDelayed(hideSeek, 900)
     }
     internal val hideSeek = Runnable { if (pendingSeek == null) seekView.visibility = View.GONE }
-    private var seekFrom = 0L
-
-    /** Films, episodes and replays that know their length can be sought; live TV can't. */
-    /**
-     * (8.88, the owner) TV, films and episodes: OK on the time bar pauses, OK again plays on (the controls open with
-     * the remote on the bar, so OK, OK pauses), unless the bar was just moved with ◀ ▶: then OK finishes that jump.
-     */
-    private fun barPlayPause() {
-        val p = player ?: return
-        if (p.playWhenReady) p.pause() else {
-            hidePausePage()
-            p.play()
-        }
-        lastTouchMs = android.os.SystemClock.elapsedRealtime()
-        playerView.showController()
-    }
+    internal var seekFrom = 0L
 
     /** When ◀ ▶ last moved the time bar (its own jump is still waiting for a moment after). */
     private var barMovedAt = 0L
-
-    private fun canSeek(): Boolean {
-        // Live channels never jump back or forward, even when the stream keeps a time window.
-        if (queue.getOrNull(index)?.kind == Kind.LIVE) return false
-        val p = playerView.player ?: return false
-        return p.duration > 0 && p.isCurrentMediaItemSeekable && !inPip
-    }
 
     /** Screenshot tests: the controls (or the channel list) over a stand-in player, nothing playing. */
     @androidx.annotation.VisibleForTesting
@@ -2403,34 +2265,6 @@ class PlayerActivity : ComponentActivity() {
 
     /** Finger position when a sideways swipe started (−1 = not swiping). */
     private var swipeStart = -1L
-
-    private fun seekBy(deltaMs: Long) {
-        val p = player ?: return
-        val from = if (pendingSeek == null) p.currentPosition else seekFrom
-        showSeekTarget(from, (pendingSeek ?: p.currentPosition) + deltaMs, commitDelayMs = 650)
-    }
-
-    /** Shows where a jump will land; it is made [commitDelayMs] after the last change (−1: on release). */
-    private fun showSeekTarget(from: Long, wanted: Long, commitDelayMs: Long) {
-        val p = player ?: return
-        val duration = p.duration.takeIf { it > 0 } ?: return
-        seekFrom = from
-        val target = wanted.coerceIn(0L, (duration - 1_000).coerceAtLeast(0L))
-        pendingSeek = target
-        val diff = (target - from) / 1000
-        val sign = if (diff >= 0) "+" else "−"
-        val arrow = if (diff >= 0) "⏩" else "⏪"
-        seekView.text = "$arrow  $sign${clock(kotlin.math.abs(diff) * 1000, short = true)}   ·   ${clock(target)} / ${clock(duration)}"
-        seekView.visibility = View.VISIBLE
-        handler.removeCallbacks(hideSeek)
-        handler.removeCallbacks(commitSeek)
-        if (commitDelayMs >= 0) handler.postDelayed(commitSeek, commitDelayMs)
-    }
-
-    private fun toggleControls() {
-        if (inPip) return
-        if (playerView.isControllerFullyVisible) playerView.hideController() else playerView.showController()
-    }
 
     /** 1:05:09, 4:07, or with [short] "45s" / "2m 30s". */
     internal fun clock(ms: Long, short: Boolean = false): String {
@@ -2679,68 +2513,7 @@ class PlayerActivity : ComponentActivity() {
         requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_USER
     }
 
-    private fun cycleAspect() = setAspect((aspect + 1) % resizeModes.size, byPinch = false)
-
-    /** The picture's shape: Fit, Fill (stretched) or Zoom (edges cut). Kept for next time. */
-    private fun setAspect(to: Int, byPinch: Boolean) {
-        val changed = to != aspect
-        aspect = to
-        playerView.resizeMode = resizeModes[aspect]
-        vlc?.setScale(aspect)
-        setPillLabel(aspectButton, "Picture size  ·  " + aspectNames[aspect])
-        if (byPinch) {
-            showLevel(if (aspect == ASPECT_ZOOM) "Zoom · fills the screen" else "Fit · the whole picture", null)
-        } else {
-            Toast.makeText(this, "Picture: ${aspectNames[aspect]}", Toast.LENGTH_SHORT).show()
-        }
-        if (changed || !byPinch) repo.updateSettings { it.copy(aspect = aspect) }
-    }
-
     // ---- phones: brightness and volume by sliding a finger ----
-
-    private fun canLevelSwipe(e: android.view.MotionEvent): Boolean =
-        !isTvDevice && !inPip && dual == null && !browserOpen &&
-            // Not where Android's own swipes start (the notification shade, the home bar).
-            e.y > dp(48) && e.y < playerView.height - dp(48)
-
-    private fun beginLevel(kind: Int) {
-        levelSwipe = kind
-        levelValue = if (kind == LEVEL_BRIGHTNESS) {
-            window.attributes.screenBrightness.takeIf { it >= 0f } ?: runCatching {
-                android.provider.Settings.System.getInt(contentResolver, android.provider.Settings.System.SCREEN_BRIGHTNESS) / 255f
-            }.getOrDefault(0.5f)
-        } else {
-            val am = getSystemService(android.media.AudioManager::class.java)
-            if (am == null) 0f else am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC).toFloat() /
-                am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC).coerceAtLeast(1)
-        }.coerceIn(0f, 1f)
-    }
-
-    private fun changeLevel(delta: Float) {
-        levelValue = (levelValue + delta).coerceIn(0f, 1f)
-        if (levelSwipe == LEVEL_BRIGHTNESS) {
-            // This screen only: the phone's own brightness comes back when the player closes.
-            window.attributes = window.attributes.apply { screenBrightness = levelValue.coerceAtLeast(0.01f) }
-            showLevel("Brightness", levelValue)
-        } else {
-            val am = getSystemService(android.media.AudioManager::class.java) ?: return
-            val stream = android.media.AudioManager.STREAM_MUSIC
-            val v = kotlin.math.round(levelValue * am.getStreamMaxVolume(stream)).toInt()
-            if (v != am.getStreamVolume(stream)) runCatching { am.setStreamVolume(stream, v, 0) }
-            showLevel(if (v == 0) "Muted" else "Volume", levelValue)
-        }
-    }
-
-    /** The level in the middle of the picture for a moment ([fraction] null: just the words). */
-    private fun showLevel(text: String, fraction: Float?) {
-        levelLabel.text = if (fraction == null) text else "$text  ${(fraction * 100).toInt()}%"
-        levelBar.visibility = if (fraction == null) View.GONE else View.VISIBLE
-        if (fraction != null) levelBar.progress = (fraction * 100).toInt()
-        seekView.visibility = View.GONE
-        levelView.visibility = View.VISIBLE
-        handler.removeCallbacks(hideLevel)
-        handler.postDelayed(hideLevel, 1_000)
-    }
 
     // ---- overlays ----
 
@@ -2791,32 +2564,10 @@ class PlayerActivity : ComponentActivity() {
         }
     }
 
-    /** (8.71) Opens [PlayerDrawer] with these rows; the controls stay up behind it until it closes. */
-    internal fun openDrawer(title: String, rows: List<PlayerDrawer.Row>, back: (() -> Unit)? = null, focusAt: Int = -1) {
-        if (inPip || !::drawer.isInitialized) return
-        if (tvLayout) {
-            playerView.controllerShowTimeoutMs = 0
-            if (playerView.useController) playerView.showController()
-            drawer.show(title, rows, back, focusAt = focusAt)
-        } else {
-            // A phone has little height: the controls step aside and the panel takes the right side whole.
-            playerView.hideController()
-            drawer.show(title, rows, back, top = dp(12), bottom = dp(12), focusAt = focusAt)
-        }
-    }
-
     // ---- subtitle timing (8.72) ----
 
     /** What ExoPlayer's subtitles are moved by, read on its playback thread. */
     internal val subtitleTiming = app.falak.player.player.SubtitleTiming.Offset()
-
-    /** (8.71) Picture size in the panel: Fit, Fill, Zoom. */
-    private fun showAspectDrawer() {
-        val words = listOf("Fit" to "The whole picture", "Fill" to "Stretched to the screen", "Zoom" to "Cropped to fill the screen")
-        openDrawer("Picture size", words.mapIndexed { i, (name, sub) ->
-            PlayerDrawer.Row(name, sub, checked = i == aspect) { setAspect(i, byPinch = false) }
-        })
-    }
 
     // ---- online subtitles (OpenSubtitles.com) ----
 
@@ -2828,391 +2579,23 @@ class PlayerActivity : ComponentActivity() {
     private val focusInk = 0xFF121110.toInt()
 
     /** The accent colour picked in Settings (8.45), for the player's own views. */
-    private val accentInt: Int get() = Accents.of(repo.state.value.settings.accent).darkArgb.toInt()
-
-    /** White when the remote is on it, soft white while pressed, [normal] otherwise. */
-    private fun focusBackground(oval: Boolean, normal: Int = Color.TRANSPARENT, edge: Int = 0): android.graphics.drawable.StateListDrawable {
-        fun shape(color: Int, stroke: Int = 0) = GradientDrawable().apply {
-            if (oval) shape = GradientDrawable.OVAL else cornerRadius = dp(100).toFloat()
-            setColor(color)
-            if (stroke != 0) setStroke(dp(1), stroke)
-        }
-        return android.graphics.drawable.StateListDrawable().apply {
-            addState(intArrayOf(android.R.attr.state_focused), shape(Color.WHITE))
-            addState(intArrayOf(android.R.attr.state_pressed), shape(0x4DFFFFFF))
-            addState(intArrayOf(), shape(normal, edge))
-        }
-    }
-
-    /**
-     * TV (8.55, the owner picked "C"): see-through glass. [rest] = how it looks without the remote on it: a
-     * light tint and hairline (a button on its own over the picture), or nothing (inside the glass bar). Under
-     * the remote the tint grows and the edge brightens; the icon stays white.
-     */
-    private fun glassBackground(oval: Boolean, rest: Boolean): android.graphics.drawable.StateListDrawable {
-        fun shape(fill: Int, stroke: Int, width: Float) = GradientDrawable().apply {
-            if (oval) shape = GradientDrawable.OVAL else cornerRadius = dp(100).toFloat()
-            setColor(fill)
-            if (stroke != 0) setStroke((width * resources.displayMetrics.density).toInt().coerceAtLeast(1), stroke)
-        }
-        return android.graphics.drawable.StateListDrawable().apply {
-            addState(intArrayOf(android.R.attr.state_focused), shape(GLASS_LIT, GLASS_LIT_EDGE, 1.5f))
-            addState(intArrayOf(android.R.attr.state_pressed), shape(GLASS_LIT, 0, 0f))
-            addState(intArrayOf(), if (rest) shape(GLASS_REST, GLASS_REST_EDGE, 1f) else shape(Color.TRANSPARENT, 0, 0f))
-        }
-    }
-
-    /** Text and icon colours: dark on the white highlight, white otherwise (TV, glass since 8.55: always white). */
-    private fun contentColors(): android.content.res.ColorStateList = android.content.res.ColorStateList(
-        arrayOf(intArrayOf(android.R.attr.state_focused), intArrayOf()),
-        // (Glass since 8.55 on a TV, 8.56 on phones: the icon stays white under the remote or the finger.)
-        intArrayOf(Color.WHITE, Color.WHITE),
-    )
-
-    /** A button of the bottom row: icon and label; turns white and grows a little under the remote's focus. */
-    internal fun pill(label: String, icon: Int, onClick: () -> Unit): TextView = TextView(this).apply {
-        tag = label
-        contentDescription = label
-        // Icons only (8.42); a TV shows the name under the remote (applyIconLabels).
-        text = ""
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) 15f else 13f)
-        typeface = ResourcesCompat.getFont(this@PlayerActivity, R.font.inter_medium)
-        setTextColor(contentColors())
-        setSingleLine()
-        includeFontPadding = false
-        gravity = Gravity.CENTER
-        val size = dp(if (tvLayout) 20 else 17)
-        ResourcesCompat.getDrawable(resources, icon, theme)?.mutate()?.let {
-            it.setBounds(0, 0, size, size)
-            setCompoundDrawablesRelative(it, null, null, null)
-        }
-        // An icon-only button (Settings) is a neat circle-ish pill with even sides.
-        compoundDrawablePadding = 0
-        compoundDrawableTintList = contentColors()
-        // Glass ("C": TV 8.55, phones 8.56).
-        background = glassBackground(oval = false, rest = true)
-        // As wide as it is tall (44 dp on TV, 40 on phones).
-        val side = dp(if (tvLayout) 12 else 11)
-        setPadding(side, 0, side, 0)
-        isFocusable = true
-        isClickable = true
-        setOnClickListener { onClick() }
-        setOnFocusChangeListener { v, focused ->
-            val s = if (focused) 1.08f else 1f
-            v.animate().scaleX(s).scaleY(s).setDuration(120).start()
-            // TV: the button the remote is on shows its name.
-            if (tvLayout) applyIconLabels()
-        }
-    }
-
-    /** The buttons used while watching, with their names (each shows only when it applies). */
-    private fun pills(): List<TextView> = leftGroup() + listOf(speedButton, handoffButton)
-
-    /** (8.71) The row's buttons on the left (after a TV's Pause): what to do with what's playing. */
-    private fun leftGroup(): List<TextView> =
-        listOf(browseButton, subsButton, audioButton, restartButton, episodesButton, nextButton, recordButton, twoButton, hopButton, liveButton)
-
-    /** (8.71) The row's buttons on the right: a TV has the star, Search and the tools here; phones keep theirs at the top. */
-    private fun rightGroup(): List<TextView> =
-        if (tvLayout) listOf(favButton, searchButton, handoffButton, speedButton) + settingIcons() else listOf(handoffButton, speedButton)
-
-    /** The ones set once: icons (phones at the top right, TV at the end of the row). */
-    private fun settingIcons(): List<TextView> = listOf(aspectButton, sleepButton, engineButton)
-
-    private fun pillParams() =
-        // Phones (8.42): 40 dp tall, tighter, so the row reads as one bar (still a finger's size across).
-        LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(if (tvLayout) 44 else 40))
-            .apply { setMargins(dp(if (tvLayout) 6 else 4), 0, dp(if (tvLayout) 6 else 4), 0) }
-
-    internal fun setPillLabel(b: TextView, label: String) {
-        b.tag = label
-        b.contentDescription = label
-        applyIconLabels()
-    }
-
-    /**
-     * 8.42 / 8.49 (the owner): every button is its icon only, also under the remote on a TV; Sleep and
-     * "Back in…" show their time left while they run ("20 min"). Names are read out.
-     */
-    private fun applyIconLabels() {
-        if (!::sleepButton.isInitialized || !::engineButton.isInitialized || !::handoffButton.isInitialized) return
-        for (b in pills() + settingIcons()) {
-            val full = b.tag as? String ?: ""
-            // (8.49, the owner: no names when the remote is on a button, only the icons.)
-            val text = when {
-                // "Sleep 20 min" → "20 min", "Sleep · end" → "end", "Sleep" → "".
-                b === sleepButton -> full.removePrefix("Sleep").trim().removePrefix("·").trim()
-                // "Back in 12 min" → "12 min" (nothing while no hop runs).
-                b === hopButton && hop != null -> full.removePrefix("Back in").trim()
-                else -> ""
-            }
-            if (b.text?.toString() == text) continue
-            b.text = text
-            b.compoundDrawablePadding = if (text.isEmpty()) 0 else dp(if (tvLayout) 8 else 6)
-            // Icon only: as wide as it is tall (44 dp on TV, 40 on phones).
-            val side = if (text.isEmpty()) dp(if (tvLayout) 12 else 11) else dp(if (tvLayout) 16 else 12)
-            b.setPadding(side, 0, if (text.isEmpty()) side else dp(if (tvLayout) 18 else 14), 0)
-        }
-    }
-
-    /** (Every button is an icon since 8.42: nothing to fit; kept for the places that ask.) */
-    private fun fitPills() = applyIconLabels()
-
-    private fun fitTvPills() = applyIconLabels()
-
-    /**
-     * The top of the controls: the star (Favorites), then what's playing and, on a live channel,
-     * what's on now. Phones also have the setting icons on the right (TV has them in the row).
-     */
-    private fun buildTopBar(): LinearLayout = LinearLayout(this).apply {
-        // (8.71) The top keeps only the clock pill ("21:41 | ends at 23:08") on the right; the name and what's on
-        // went to the bottom left ([buildInfoBlock]). Phones keep Home and Search on the left and their tools
-        // (star, Cast, picture size, sleep, lock, player) in one group on the right, the clock under them.
-        orientation = LinearLayout.VERTICAL
-        clipToPadding = false
-        clipChildren = false
-        clockPill = TextView(this@PlayerActivity).apply {
-            setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) 17f else 13f)
-            typeface = ResourcesCompat.getFont(this@PlayerActivity, R.font.inter_medium)
-            fontFeatureSettings = "tnum"
-            setSingleLine()
-            background = GradientDrawable().apply {
-                cornerRadius = dp(100).toFloat()
-                setColor(0x730D0C0B)
-                setStroke(dp(1), 0x2EF3EEE6)
-            }
-            setPadding(dp(if (tvLayout) 16 else 12), dp(if (tvLayout) 7 else 5), dp(if (tvLayout) 16 else 12), dp(if (tvLayout) 7 else 5))
-        }
-        if (tvLayout) {
-            addView(clockPill, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.END })
-        } else {
-            val row = LinearLayout(this@PlayerActivity).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                clipToPadding = false
-                clipChildren = false
-            }
-            row.addView(homeButton, pillParams())
-            row.addView(searchButton, pillParams())
-            row.addView(android.widget.Space(this@PlayerActivity), LinearLayout.LayoutParams(0, 1, 1f))
-            val group = LinearLayout(this@PlayerActivity).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                background = GradientDrawable().apply {
-                    cornerRadius = dp(100).toFloat()
-                    setColor(GLASS_REST)
-                    setStroke(dp(1), GLASS_REST_EDGE)
-                }
-                setPadding(dp(3), 0, dp(3), 0)
-                for (b in listOf(favButton, castButton) + settingIcons().take(2) + listOf(lockButton) + settingIcons().drop(2)) {
-                    b.background = glassBackground(oval = true, rest = false)
-                    addView(b, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(40)))
-                }
-            }
-            row.addView(group, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(44)).apply { marginStart = dp(8) })
-            addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-            addView(clockPill, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                gravity = Gravity.END
-                topMargin = dp(8)
-            })
-        }
-    }
-
-    /**
-     * (8.71) Bottom left, over the seek bar: LIVE · number (live), the name in the app's serif, a line about it
-     * (what's on, time left and next; an episode's number) and small badges (4K, HDR, 5.1, Replay).
-     */
-    private fun buildInfoBlock() {
-        val sans = ResourcesCompat.getFont(this, R.font.inter_medium)
-        kickerView = TextView(this).apply {
-            setTextColor(accentInt)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) 15f else 12f)
-            typeface = ResourcesCompat.getFont(this@PlayerActivity, R.font.inter_semibold)
-            letterSpacing = 0.12f
-            setSingleLine()
-            visibility = View.GONE
-        }
-        titleView = TextView(this).apply {
-            setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) 34f else 22f)
-            typeface = ResourcesCompat.getFont(this@PlayerActivity, R.font.lora_bold)
-            maxLines = 1
-            ellipsize = android.text.TextUtils.TruncateAt.END
-            setShadowLayer(dp(6).toFloat(), 0f, 0f, 0x99000000.toInt())
-        }
-        subLineView = TextView(this).apply {
-            setTextColor(0xFFD9D2C7.toInt())
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) 17f else 13f)
-            typeface = sans
-            maxLines = 1
-            ellipsize = android.text.TextUtils.TruncateAt.END
-            setShadowLayer(dp(4).toFloat(), 0f, 0f, 0x99000000.toInt())
-        }
-        badgesRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        infoBlock = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            addView(kickerView)
-            addView(titleView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-            addView(subLineView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(2) })
-            addView(badgesRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(if (tvLayout) 10 else 6) })
-        }
-    }
-
-    /** Small outlined chips: "4K", "HDR10", "5.1", "Replay". */
-    private fun setBadges(labels: List<String>) {
-        if (badgesRow.tag == labels) return
-        badgesRow.tag = labels
-        badgesRow.removeAllViews()
-        for (l in labels) {
-            badgesRow.addView(
-                TextView(this).apply {
-                    text = l
-                    setTextColor(Color.WHITE)
-                    setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) 13f else 11f)
-                    typeface = ResourcesCompat.getFont(this@PlayerActivity, R.font.inter_medium)
-                    background = GradientDrawable().apply {
-                        cornerRadius = dp(8).toFloat()
-                        setColor(0x660D0C0B)
-                        setStroke(dp(1), 0x33F3EEE6)
-                    }
-                    setPadding(dp(8), dp(2), dp(8), dp(3))
-                },
-                LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(6) },
-            )
-        }
-        badgesRow.visibility = if (labels.isEmpty()) View.GONE else View.VISIBLE
-    }
+    internal val accentInt: Int get() = Accents.of(repo.state.value.settings.accent).darkArgb.toInt()
 
     /** Phones: the row of buttons the name shares when it fits ([fitTitle]). */
-    private var titleRow: LinearLayout? = null
-    private var titleGap: View? = null
-    private var titleBelow = false
-
-    /** Phones: the name beside the buttons when it gets [TITLE_ROOM_DP], else on a line of its own under them. */
-    private fun fitTitle() {
-        val row = titleRow ?: return
-        val gap = titleGap ?: return
-        if (row.width == 0) return
-        var others = 0
-        for (i in 0 until row.childCount) {
-            val c = row.getChildAt(i)
-            if (c === titleView || c === gap || c.visibility == View.GONE) continue
-            val m = c.layoutParams as? ViewGroup.MarginLayoutParams
-            others += c.width + (m?.marginStart ?: 0) + (m?.marginEnd ?: 0)
-        }
-        val below = row.width - row.paddingLeft - row.paddingRight - others < dp(TITLE_ROOM_DP)
-        if (below == titleBelow) return
-        titleBelow = below
-        (titleView.parent as? ViewGroup)?.removeView(titleView)
-        (gap.parent as? ViewGroup)?.removeView(gap)
-        val at = row.indexOfChild(searchButton) + 1
-        if (below) {
-            row.addView(gap, at, LinearLayout.LayoutParams(0, 1, 1f))
-            topBar.addView(titleView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(4) })
-        } else {
-            row.addView(titleView, at, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        }
-    }
-
-    internal fun updateTopBar() {
-        if (!::titleView.isInitialized || !::clockPill.isInitialized) return
-        val ch = queue.getOrNull(index) ?: return
-        val info = repo.state.value.settings.playerInfo
-        val nowMs = System.currentTimeMillis()
-        val live = ch.kind == Kind.LIVE && !ch.id.startsWith("cu:")
-        // (8.71) LIVE · number over a live channel's name; nothing over a film's.
-        kickerView.text = when {
-            live -> "●  LIVE" + if (PlayerInfo.NUMBER in info) "  ·  ${index + 1}" else ""
-            ch.id.startsWith("cu:") -> "⟲  REPLAY"
-            else -> ""
-        }
-        kickerView.visibility = if (kickerView.text.isEmpty()) View.GONE else View.VISIBLE
-        titleView.text = ch.name
-        var endsAt: Long? = null
-        val line = if (live) {
-            val programs = repo.epg.value[ch.epgKey]
-            val now = Epg.current(programs, nowMs)
-            val next = Epg.next(programs, nowMs)
-            endsAt = now?.stop
-            val left = now?.let { ((it.stop - nowMs) / 60_000).coerceAtLeast(0) }
-            listOfNotNull(
-                now?.shownTitle?.takeIf { PlayerInfo.NOW in info },
-                left?.takeIf { PlayerInfo.LEFT in info && it > 0 }?.let { "$it min left" },
-                next?.takeIf { PlayerInfo.NEXT in info }?.let { "Next: ${it.title}" },
-            ).joinToString("  ·  ").ifEmpty { ch.group }
-        } else {
-            val p = player ?: playerView.player
-            val dur = p?.duration?.takeIf { it > 0 && it != C.TIME_UNSET }
-            // Paused too: when it would end if it carried on now (NuvioTV's pause page shows it).
-            if (dur != null) endsAt = nowMs + ((dur - p.currentPosition).coerceAtLeast(0) / speed).toLong()
-            listOfNotNull(
-                episodeLabel(ch).takeIf { it.isNotBlank() && ch.kind == Kind.SERIES },
-                ch.info.takeIf { it.isNotBlank() && ch.kind != Kind.SERIES },
-                dur?.let { lengthWords(it) },
-            ).joinToString("  ·  ")
-        }
-        subLineView.text = line
-        subLineView.visibility = if (line.isEmpty()) View.GONE else View.VISIBLE
-        val badges = ArrayList<String>()
-        if (PlayerInfo.QUALITY in info) {
-            qualityLabel()?.let { badges += it }
-            exo?.videoFormat?.let { f ->
-                when {
-                    f.sampleMimeType == MimeTypes.VIDEO_DOLBY_VISION -> badges += "Dolby Vision"
-                    f.colorInfo?.colorTransfer == C.COLOR_TRANSFER_ST2084 -> badges += "HDR10"
-                    f.colorInfo?.colorTransfer == C.COLOR_TRANSFER_HLG -> badges += "HLG"
-                }
-            }
-        }
-        if (PlayerInfo.TRACKS in info) {
-            exo?.audioFormat?.channelCount?.let { n ->
-                when {
-                    n >= 8 -> badges += "7.1"
-                    n >= 6 -> badges += "5.1"
-                    n == 2 -> badges += "Stereo"
-                }
-            }
-        }
-        if (live && ch.hasCatchup) badges += "⟲ Replay"
-        setBadges(badges)
-        // The clock pill: the time, and when what's on (or this film, at this speed) ends.
-        val pill = SpannableStringBuilder(time(nowMs))
-        if (endsAt != null) {
-            val start = pill.length
-            pill.append("   |   ends at ").append(time(endsAt))
-            pill.setSpan(ForegroundColorSpan(0xFFA59D92.toInt()), start, pill.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-        }
-        clockPill.text = pill
-        clockShownAt = nowMs / 60_000
-    }
-
-    /** (8.71) The panel on the right is open. */
-    private fun drawerOpen() = ::drawer.isInitialized && drawer.isOpen
-
-    /** (8.71) TV: the Pause button says what it does ("Pause" while playing, "Play" when paused). */
-    private fun updatePausePill() {
-        if (!::pausePill.isInitialized || !tvLayout) return
-        val p = player ?: playerView.player
-        val playing = p != null && p.playWhenReady && p.playbackState != Player.STATE_ENDED
-        val word = if (playing) "Pause" else "Play"
-        if (pausePill.text?.toString() == word) return
-        pausePill.text = word
-        pausePill.contentDescription = word
-        setPillIcon(pausePill, if (playing) R.drawable.exo_styled_controls_pause else R.drawable.exo_styled_controls_play)
-        pausePill.compoundDrawablePadding = dp(10)
-    }
+    internal var titleRow: LinearLayout? = null
+    internal var titleGap: View? = null
+    internal var titleBelow = false
 
     // ---- (8.71) the page shown while paused ----
 
-    private var pausePage: FrameLayout? = null
-    private var pauseButtons: List<TextView> = emptyList()
-    private var pauseAt = 0
+    internal var pausePage: FrameLayout? = null
+    internal var pauseButtons: List<TextView> = emptyList()
+    internal var pauseAt = 0
     /** A film's story and cast for the page, read once per film. */
-    private var pauseDetailsFor: String? = null
-    private var pauseDetails: app.falak.player.data.VodInfo? = null
+    internal var pauseDetailsFor: String? = null
+    internal var pauseDetails: app.falak.player.data.VodInfo? = null
 
-    private val pauseCheck = object : Runnable {
+    internal val pauseCheck = object : Runnable {
         override fun run() {
             val p = player ?: return
             if (p.playWhenReady || p.playbackState == Player.STATE_ENDED || p.playbackState == Player.STATE_IDLE) return
@@ -3226,767 +2609,54 @@ class PlayerActivity : ComponentActivity() {
         }
     }
 
-    /** Paused (by you): the page comes after a little while; playing again: it goes. */
-    private fun pauseChanged() {
-        handler.removeCallbacks(pauseCheck)
-        val p = player ?: return
-        if (p.playWhenReady || FREEZE_OFF) {
-            hidePausePage()
-            return
-        }
-        if (inPip || dual != null || castingTo != null) return
-        handler.postDelayed(pauseCheck, 1_000)
-    }
-
-    private fun hidePausePage() {
-        val page = pausePage ?: return
-        if (page.visibility != View.VISIBLE) return
-        page.animate().cancel()
-        page.visibility = View.GONE
-        // Still paused: the page comes back after another quiet while.
-        handler.removeCallbacks(pauseCheck)
-        if (player?.playWhenReady == false) handler.postDelayed(pauseCheck, 1_000)
-    }
-
-    /**
-     * A film or episode: its name, episode, year · length · rating, story and cast over the paused picture (no
-     * buttons: OK carries on). A live channel: the programme's page, with Resume / From the start (when the
-     * provider keeps it) / Back to live (when watching behind live).
-     */
-    private fun showPausePage() {
-        val ch = queue.getOrNull(index) ?: return
-        val page = pausePage ?: FrameLayout(this).apply {
-            background = android.graphics.drawable.LayerDrawable(arrayOf(
-                GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(0xD9080706.toInt(), 0x66080706, 0x00080706)),
-                GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, intArrayOf(0xCC080706.toInt(), 0x00080706)),
-            ))
-            isClickable = true
-            setOnClickListener { hidePausePage(); playerView.showController() }
-            root.addView(this, root.indexOfChild(playerView) + 1, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-            pausePage = this
-        }
-        page.removeAllViews()
-        playerView.hideController()
-        val now = System.currentTimeMillis()
-        val live = ch.kind == Kind.LIVE && !ch.id.startsWith("cu:")
-        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        fun text(t: String, sp: Float, color: Int, font: Int = R.font.inter_medium, lines: Int = 1) = TextView(this).apply {
-            text = t
-            setTextColor(color)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) sp else sp * 0.62f)
-            typeface = ResourcesCompat.getFont(this@PlayerActivity, font)
-            maxLines = lines
-            ellipsize = android.text.TextUtils.TruncateAt.END
-            setShadowLayer(dp(6).toFloat(), 0f, 0f, 0x99000000.toInt())
-        }
-        fun gap(d: Int) = android.widget.Space(this).also { col.addView(it, LinearLayout.LayoutParams(1, dp(if (tvLayout) d else d * 2 / 3))) }
-        val buttons = ArrayList<TextView>()
-        if (live) {
-            val programs = repo.epg.value[ch.epgKey]
-            val cur = Epg.current(programs, now)
-            val next = Epg.next(programs, now)
-            col.addView(text("❚❚  PAUSED  ·  ${index + 1}  ·  ${ch.name.uppercase()}", 18f, accentInt, R.font.inter_semibold))
-            cur?.let { col.addView(text("${time(it.start)} – ${time(it.stop)}  ·  ${((it.stop - now) / 60_000).coerceAtLeast(0)} min left", 18f, 0xFFA59D92.toInt())) }
-            gap(18)
-            col.addView(text(cur?.shownTitle ?: ch.name, 52f, Color.WHITE, R.font.lora_bold, 2))
-            cur?.desc?.takeIf { it.isNotBlank() }?.let {
-                gap(12)
-                col.addView(text(it, 20f, 0xFFB9B1A6.toInt(), lines = 3))
-            }
-            next?.let {
-                gap(16)
-                col.addView(text("Next  ·  ${time(it.start)}   ${it.title}", 19f, 0xFFC9C1B6.toInt()))
-            }
-            buttons += pauseButton("Resume", R.drawable.exo_styled_controls_play) { hidePausePage(); player?.play() }
-            if (cur != null && app.falak.player.data.Catchup.canReplay(ch, cur, now)) {
-                buttons += pauseButton("From the start", R.drawable.ic_pl_restart) {
-                    hidePausePage()
-                    startOverOffer = ch to cur
-                    startOver()
-                }
-            }
-            if (shift != null) buttons += pauseButton("Back to live", R.drawable.ic_pl_live) { hidePausePage(); shiftToLive(); player?.play() }
-        } else {
-            col.addView(text(ch.name, 60f, Color.WHITE, R.font.lora_bold, 2))
-            if (ch.kind == Kind.SERIES) episodeLabel(ch).takeIf { it.isNotBlank() }?.let {
-                gap(24)
-                col.addView(text(it, 24f, Color.WHITE, R.font.inter_semibold))
-            }
-            val d = pauseDetails?.takeIf { pauseDetailsFor == ch.id }
-            val dur = (player ?: playerView.player)?.duration?.takeIf { it > 0 && it != C.TIME_UNSET }
-            val meta = listOfNotNull(
-                (d?.year ?: "").takeIf { it.isNotBlank() },
-                dur?.let { lengthWords(it) },
-                (d?.rating ?: ch.rating).takeIf { it.isNotBlank() && it != "0" }?.let { "★ $it" },
-            ).joinToString("  ·  ")
-            if (meta.isNotEmpty()) {
-                gap(6)
-                col.addView(text(meta, 19f, 0xFFA59D92.toInt()))
-            }
-            d?.plot?.takeIf { it.isNotBlank() }?.let {
-                gap(14)
-                col.addView(text(it, 20f, 0xFFB9B1A6.toInt(), lines = 3))
-            }
-            val cast = d?.cast.orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }.take(5)
-            if (cast.isNotEmpty()) {
-                gap(26)
-                col.addView(text("Cast", 19f, Color.WHITE, R.font.inter_semibold))
-                gap(10)
-                col.addView(LinearLayout(this).apply {
-                    for (n in cast) addView(text(n, 18f, Color.WHITE).apply {
-                        background = GradientDrawable().apply {
-                            cornerRadius = dp(100).toFloat()
-                            setColor(0x660D0C0B)
-                            setStroke(dp(1), 0x33F3EEE6)
-                        }
-                        setPadding(dp(if (tvLayout) 16 else 10), dp(if (tvLayout) 7 else 4), dp(if (tvLayout) 16 else 10), dp(if (tvLayout) 7 else 4))
-                    }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(8) })
-                })
-            }
-            // A provider's film: its story and cast, asked once (the film's page asks the same).
-            if (d == null && !FREEZE_OFF && ch.kind == Kind.MOVIE && ch.id.startsWith("m") && pauseDetailsFor != ch.id) {
-                pauseDetailsFor = ch.id
-                val pl = repo.currentPlaylist
-                if (pl != null) lifecycleScope.launch {
-                    pauseDetails = runCatching { repo.loadVodInfo(pl, ch.id.removePrefix("m")) }.getOrNull()
-                    if (pausePage?.visibility == View.VISIBLE && queue.getOrNull(index)?.id == ch.id && pauseDetails != null) showPausePage()
-                }
-            }
-        }
-        if (buttons.isNotEmpty()) {
-            gap(30)
-            col.addView(LinearLayout(this).apply {
-                for (b in buttons) addView(b, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(if (tvLayout) 48 else 40)).apply { marginEnd = dp(12) })
-            })
-        }
-        pauseButtons = buttons
-        pauseAt = 0
-        markPauseButtons()
-        page.addView(col, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL or Gravity.START).apply {
-            val side = dp(if (tvLayout) 48 else 24)
-            setMargins(side, dp(if (tvLayout) 80 else 40), (root.width * 0.42f).toInt().coerceAtLeast(side), dp(if (tvLayout) 60 else 30))
-        })
-        // The clock pill stays at the top right.
-        val clock = TextView(this).apply {
-            text = clockPill.text
-            setTextColor(Color.WHITE)
-            textSize = clockPill.textSize / resources.displayMetrics.scaledDensity
-            typeface = clockPill.typeface
-            background = clockPill.background?.constantState?.newDrawable()?.mutate()
-            setPadding(clockPill.paddingLeft, clockPill.paddingTop, clockPill.paddingRight, clockPill.paddingBottom)
-        }
-        page.addView(clock, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply {
-            setMargins(0, dp(if (tvLayout) 28 else 12), dp(if (tvLayout) 48 else 16), 0)
-        })
-        if (page.visibility != View.VISIBLE) {
-            page.alpha = 0f
-            page.visibility = View.VISIBLE
-            page.animate().alpha(1f).setDuration(220).start()
-        }
-    }
-
-    private fun pauseButton(label: String, icon: Int, action: () -> Unit) = TextView(this).apply {
-        text = label
-        tag = action
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) 17f else 14f)
-        typeface = ResourcesCompat.getFont(this@PlayerActivity, R.font.inter_semibold)
-        gravity = Gravity.CENTER
-        setSingleLine()
-        val size = dp(if (tvLayout) 20 else 16)
-        ResourcesCompat.getDrawable(resources, icon, theme)?.mutate()?.let {
-            it.setBounds(0, 0, size, size)
-            setCompoundDrawablesRelative(it, null, null, null)
-        }
-        compoundDrawablePadding = dp(10)
-        setPadding(dp(22), 0, dp(24), 0)
-        isClickable = true
-        setOnClickListener { action() }
-    }
-
-    /** The button the remote is on: white with dark writing; the others see-through. */
-    private fun markPauseButtons() {
-        for ((i, b) in pauseButtons.withIndex()) {
-            val on = i == pauseAt
-            b.background = GradientDrawable().apply {
-                cornerRadius = dp(100).toFloat()
-                setColor(if (on) 0xFFF3EEE6.toInt() else 0x33F3EEE6)
-                setStroke(dp(1), if (on) 0xFFF3EEE6.toInt() else 0x40F3EEE6)
-            }
-            val c = if (on) 0xFF151312.toInt() else Color.WHITE
-            b.setTextColor(c)
-            b.compoundDrawableTintList = android.content.res.ColorStateList.valueOf(c)
-        }
-    }
-
-    /** The remote while the paused page is up: ◀ ▶ choose, OK does it; any other key brings the controls back. */
-    private fun pauseKeys(event: KeyEvent): Boolean {
-        val page = pausePage ?: return false
-        if (page.visibility != View.VISIBLE) return false
-        val code = event.keyCode
-        if (code == KeyEvent.KEYCODE_MEDIA_PLAY || code == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || code == KeyEvent.KEYCODE_MEDIA_PAUSE) {
-            hidePausePage()
-            return false
-        }
-        if (event.action != KeyEvent.ACTION_DOWN) return true
-        when (code) {
-            KeyEvent.KEYCODE_DPAD_LEFT -> if (pauseButtons.isNotEmpty()) { pauseAt = (pauseAt - 1).coerceAtLeast(0); markPauseButtons() }
-            KeyEvent.KEYCODE_DPAD_RIGHT -> if (pauseButtons.isNotEmpty()) { pauseAt = (pauseAt + 1).coerceAtMost(pauseButtons.size - 1); markPauseButtons() }
-            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
-                @Suppress("UNCHECKED_CAST")
-                val act = pauseButtons.getOrNull(pauseAt)?.tag as? () -> Unit
-                if (act != null) act() else { hidePausePage(); player?.play() }
-            }
-            else -> {
-                hidePausePage()
-                playerView.showController()
-            }
-        }
-        lastTouchMs = android.os.SystemClock.elapsedRealtime()
-        return true
-    }
-
-    /** "1 h 32 min", "54 min". */
-    private fun lengthWords(ms: Long): String {
-        val m = (ms / 60_000).toInt()
-        return if (m >= 60) "${m / 60} h ${m % 60} min" else "$m min"
-    }
-
     /** The minute the top bar's clock shows (-1: no clock); the tick redraws it when the minute turns. */
-    private var clockShownAt = -1L
-
-    /** "   21:42", quieter than the name it follows. */
-    private fun appendClock(text: SpannableStringBuilder, now: Long) {
-        text.append("   ")
-        val start = text.length
-        text.append(time(now))
-        text.setSpan(ForegroundColorSpan(0xB3FFFFFF.toInt()), start, text.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-        text.setSpan(android.text.style.RelativeSizeSpan(0.85f), start, text.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-    }
-
-    /** Controls shown: the top says what's playing, so the zap banner (same place) goes. */
-    private fun onControlsShown() {
-        bannerView.visibility = View.GONE
-        hidePausePage()
-        updateTopBar()
-        updatePausePill()
-        // (8.71) TV: a film's controls come up with the remote on the time bar (◀ ▶ = 10 s, held = faster,
-        // ▼ = the buttons); a live channel's on the Pause button (▲ ▼ still change the channel).
-        if (tvLayout && !drawerOpen()) {
-            playerView.post {
-                val bar = playerView.findViewById<View>(androidx.media3.ui.R.id.exo_progress)
-                if (canSeek() && bar != null && bar.visibility == View.VISIBLE) bar.requestFocus() else pausePill.requestFocus()
-            }
-        }
-        // Clear of a phone's camera cut-out (the picture goes under it).
-        val cut = androidx.core.view.ViewCompat.getRootWindowInsets(root)
-            ?.getInsets(WindowInsetsCompat.Type.displayCutout())
-        val side = dp(if (tvLayout) 48 else 12)
-        topBar.setPadding(side + (cut?.left ?: 0), dp(if (tvLayout) 28 else 10) + (cut?.top ?: 0), side + (cut?.right ?: 0), 0)
-    }
-
-    /**
-     * Puts the button row on the bottom line of the player controls; the seek bar, the time and
-     * the play buttons move up to make room. Inside the controls, the row appears, hides and stays
-     * on screen while the remote is used exactly like the rest of them.
-     */
-    private fun attachToolbar() {
-        val rowHeight = dp(if (tvLayout) 68 else 60)
-        val controls = playerView.findViewById<FrameLayout>(androidx.media3.ui.R.id.exo_controller)
-        if (controls != null) {
-            // No slide-away animation: the row and the bars above it disappear together.
-            playerView.setControllerAnimationEnabled(false)
-            tidyMediaControls(controls)
-            // Media3 keeps the seek bar (48 dp tall) 52 dp above the bottom of the controls: with this
-            // padding it sits just above the row.
-            val pad = (rowHeight - dp(48)).coerceAtLeast(0)
-            controls.clipToPadding = false
-            controls.setPadding(0, 0, 0, pad)
-            controls.addView(
-                toolbar,
-                FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, rowHeight, Gravity.BOTTOM)
-                    .apply { bottomMargin = -pad },
-            )
-            controls.addView(topBar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP))
-            // (Phones: the lock is in the top group since 8.42; it was alone at the left edge.)
-            playerView.setControllerVisibilityListener(
-                PlayerView.ControllerVisibilityListener { visibility -> if (visibility == View.VISIBLE) onControlsShown() },
-            )
-        } else {
-            // Fallback: a separate row at the bottom of the screen (and the top bar) that follow the controls.
-            toolbar.visibility = View.GONE
-            topBar.visibility = View.GONE
-            root.addView(toolbar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, rowHeight, Gravity.BOTTOM))
-            root.addView(topBar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP))
-            playerView.setControllerVisibilityListener(
-                PlayerView.ControllerVisibilityListener { visibility ->
-                    toolbar.visibility = if (inPip) View.GONE else visibility
-                    topBar.visibility = if (inPip) View.GONE else visibility
-                    if (visibility == View.VISIBLE) onControlsShown()
-                },
-            )
-        }
-    }
-
-    /** Media3's own buttons (play, previous/next, ±10 s): the same white highlight. */
-    private fun styleControls(v: View) {
-        when (v) {
-            is android.widget.ImageButton -> {
-                // TV (8.55): glass circles over the picture.
-                v.background = glassBackground(oval = true, rest = true)
-                v.imageTintList = contentColors()
-            }
-            // The "10" rewind/forward buttons: the icon is the button's background, in a frame that
-            // takes on the button's focus.
-            is android.widget.Button -> {
-                v.backgroundTintList = contentColors()
-                v.setTextColor(contentColors())
-                // (TV, 8.55: glass at rest only on a frame of its own; when the parent is the whole middle row, seen
-                // on the TV emulator, a tinted oval lay behind every button.)
-                val frame = v.parent as? ViewGroup
-                frame?.background = glassBackground(oval = true, rest = frame?.childCount == 1)
-            }
-            is ViewGroup -> for (i in 0 until v.childCount) styleControls(v.getChildAt(i))
-        }
-    }
+    internal var clockShownAt = -1L
 
     // ---- channel numbers and last channel (remote control) ----
 
-    private fun typeDigit(d: Int) {
-        if (typed.length >= 4) typed.setLength(0)
-        typed.append(d)
-        handler.removeCallbacks(commitTyped)
-        val n = typed.toString().toInt()
-        val target = queue.getOrNull(n - 1)?.takeIf { n > 0 }
-        val text = SpannableStringBuilder()
-        text.append(typed.toString(), StyleSpan(Typeface.BOLD), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-        text.setSpan(android.text.style.RelativeSizeSpan(1.8f), 0, text.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-        when {
-            typed.toString() == "0" -> text.append("\nLast channel")
-            target != null -> text.append("\n${target.name}")
-            else -> text.append("\nNo channel $n here")
-        }
-        numberView.text = text
-        numberView.visibility = View.VISIBLE
-        // Like a TV: the number is used once you stop typing (or press OK).
-        handler.postDelayed(commitTyped, if (typed.length >= 4) 300 else 1_600)
-    }
-
-    private fun useTypedNumber() {
-        val s = typed.toString()
-        typed.setLength(0)
-        numberView.visibility = View.GONE
-        if (s.isEmpty()) return
-        // A lone 0 flips back to the channel watched before, as on most remotes.
-        if (s == "0") {
-            recallPrevious()
-            return
-        }
-        val i = s.toInt() - 1
-        if (i !in queue.indices || i == index) return
-        saveProgress()
-        rememberPrevious()
-        index = i
-        retried = false
-        resumePositionMs = C.TIME_UNSET
-        playCurrent(showInfo = true)
-    }
-
-    internal fun rememberPrevious() {
-        if (queue.getOrNull(index)?.kind == Kind.LIVE) previous = queue to index
-    }
-
-    /** Back to the channel watched before this one (the remote's "last channel"). */
-    private fun recallPrevious() {
-        val (list, at) = previous ?: return
-        if (at !in list.indices) return
-        saveProgress()
-        val here = queue to index
-        queue = list
-        repo.playQueue = list
-        index = at
-        previous = here
-        retried = false
-        resumePositionMs = C.TIME_UNSET
-        playCurrent(showInfo = true)
-    }
-
     // ---- backup streams ----
-
-    /**
-     * A live channel that won't play: try the same channel listed elsewhere in the playlist (another
-     * group or quality): same quality first, then lower, then higher. Returns false when there is
-     * nothing left to try.
-     */
-    private fun tryBackup(ch: Channel): Boolean {
-        if (ch.kind != Kind.LIVE || ch.id.startsWith("cu:")) return false
-        if (backupOf != ch.id) {
-            backupOf = ch.id
-            backupTried.clear()
-        }
-        if (backupTried.size >= 4) return false
-        // Tidy channel list merged other versions of it: those first.
-        repo.currentIndex.versions[ch.id]?.firstOrNull { it.url != ch.url && it.url != currentUrl && it.url !in backupTried }?.let { v ->
-            backupTried += v.url
-            FreezeWatch.note("backup stream for a channel that failed")
-            showMessage("${ch.name} isn't playing\nTrying another version of it…")
-            retried = false
-            handler.post { playCurrent(showInfo = false, overrideUrl = v.url) }
-            return true
-        }
-        val excluded = repo.excludedGroups
-        val key = app.falak.player.data.sameChannelKey(ch)
-        val rank = app.falak.player.data.qualityRank(ch)
-        val alt = repo.currentIndex.live.asSequence()
-            .filter { it.id != ch.id && it.url != ch.url && it.url !in backupTried && it.group !in excluded }
-            .filter { app.falak.player.data.sameChannelKey(it) == key }
-            .sortedBy { c ->
-                val r = app.falak.player.data.qualityRank(c)
-                when {
-                    r == rank -> 0
-                    r < rank -> 10 + (rank - r)
-                    else -> 20 + (r - rank)
-                }
-            }
-            .firstOrNull() ?: return false
-        backupTried += alt.url
-        FreezeWatch.note("backup stream for a channel that failed")
-        showMessage("${ch.name} isn't playing\nTrying it from ${alt.group}…")
-        retried = false
-        handler.post { playCurrent(showInfo = false, overrideUrl = alt.url) }
-        return true
-    }
 
     // ---- series: up next, skip intro ----
 
     private lateinit var extrasView: ComposeView
     /** The next episode, while its card is up; null otherwise. */
-    private var upNext by mutableStateOf<Channel?>(null)
-    private var upNextLabel by mutableStateOf("")
+    internal var upNext by mutableStateOf<Channel?>(null)
+    internal var upNextLabel by mutableStateOf("")
     /** Seconds until it starts by itself (null: no countdown, "Play next" only). */
-    private var upNextSecs by mutableStateOf<Int?>(null)
+    internal var upNextSecs by mutableStateOf<Int?>(null)
     /** "Keep watching" was chosen for this episode: no card, no automatic next. */
-    private var upNextDismissed: String? = null
-    private var skipIntroShown by mutableStateOf(false)
-    private var introSkippedFor: String? = null
-    private var skippingIntro = false
+    internal var upNextDismissed: String? = null
+    internal var skipIntroShown by mutableStateOf(false)
+    internal var introSkippedFor: String? = null
+    internal var skippingIntro = false
 
     // What the skip button says and where it jumps (8.25): a part from introdb.app (an add-on's
     // film or episode, see SkipSegments) or the show's learned intro.
-    private var skipLabel by mutableStateOf("Skip intro")
-    private var skipTarget = -1L
+    internal var skipLabel by mutableStateOf("Skip intro")
+    internal var skipTarget = -1L
     /** "<channel id>|<kind>" of the looked-up part on offer; null for a learned intro. */
-    private var skipPart: String? = null
+    internal var skipPart: String? = null
     /** Parts skipped, or passed over with Back, in this session: not offered again. */
-    private val skipsDone = HashSet<String>()
-    private var skips: List<app.falak.player.data.SkipSegments.Part> = emptyList()
-    private var skipsFor: String? = null
-    private var skipsJob: kotlinx.coroutines.Job? = null
-
-    /**
-     * A film or episode starts: where its intro, recap and credits are, if introdb.app knows. An
-     * add-on's has its IMDb number in its id; a provider's is found by its name (8.27, see
-     * TitleMatch), only when it surely is that title.
-     */
-    private fun loadSkips(ch: Channel) {
-        if (skipsFor == ch.id) return
-        skipsJob?.cancel()
-        skips = emptyList()
-        skipsFor = ch.id
-        val lookup = repo.state.value.settings.skipLookup
-        if (!lookup || ch.id.startsWith("cu:")) return
-        val addon = ch.id.startsWith("addon:")
-        if (!addon && ch.kind != Kind.MOVIE && ch.kind != Kind.SERIES) return
-        val show = if (!addon && ch.kind == Kind.SERIES) (repo.currentSeries?.name ?: episodeShow(ch.name)) else null
-        val label = if (!addon && ch.kind == Kind.SERIES) episodeLabel(ch) else ""
-        skipsJob = lifecycleScope.launch {
-            val video = if (addon) ch.id.removePrefix("addon:") else withContext(Dispatchers.IO) { providerVideoId(ch, show, label) }
-            val url = video?.let { app.falak.player.data.SkipSegments.url(it) } ?: return@launch
-            val found = try {
-                withContext(Dispatchers.IO) {
-                    val request = okhttp3.Request.Builder().url(url).header("User-Agent", "ThePlayer/${app.falak.player.BuildConfig.VERSION_NAME}").build()
-                    repo.http.newCall(request).execute().use { r ->
-                        if (r.isSuccessful) app.falak.player.data.SkipSegments.parse(r.body?.string().orEmpty()) else emptyList()
-                    }
-                }
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                emptyList()
-            }
-            if (skipsFor == ch.id) skips = found
-        }
-    }
-
-    /** "tt0133093" for a provider's film, "tt0903747:1:2" for its episode; null when the title isn't surely known. */
-    private fun providerVideoId(ch: Channel, show: String?, label: String): String? {
-        // (The year in the name, else the one the provider gave on its page.)
-        if (ch.kind == Kind.MOVIE) {
-            val (name, year) = app.falak.player.data.TitleMatch.clean(ch.name)
-            return repo.imdbFor("movie", name, year ?: repo.providerYears["m" + ch.id.removePrefix("m")])
-        }
-        val se = Regex("S(\\d+) E(\\d+)").find(label) ?: return null
-        val (name, year) = app.falak.player.data.TitleMatch.clean(show ?: return null)
-        val sid = repo.currentSeries?.seriesId.orEmpty()
-        val imdb = repo.imdbFor("series", name, year ?: repo.providerYears["s$sid"]) ?: return null
-        return "$imdb:${se.groupValues[1].toInt()}:${se.groupValues[2].toInt()}"
-    }
-
-    /** A film or episode with no Up next card: the looked-up part playing now, else its show's learned intro. */
-    private fun addonSkipTick(p: Player, ch: Channel) {
-        // (Not over the loading page, or a picture that has stopped to load more.)
-        if (p.playbackState != Player.STATE_READY) {
-            skipIntroShown = false
-            return
-        }
-        val dur = p.duration.coerceAtLeast(0)
-        val pos = p.currentPosition
-        val known = if (skipsFor == ch.id) skips else emptyList()
-        val part = app.falak.player.data.SkipSegments.offer(known, pos, dur)?.takeIf { "${ch.id}|${it.kind}" !in skipsDone }
-        if (part != null) {
-            skipLabel = part.kind.label
-            skipTarget = app.falak.player.data.SkipSegments.target(part, dur)
-            skipPart = "${ch.id}|${part.kind}"
-            skipIntroShown = true
-            return
-        }
-        // (The list has no intro for it: the one learned from your own skip, as for the playlist's series.)
-        val intro = if (known.any { it.kind == app.falak.player.data.SkipSegments.Kind.INTRO }) null else showKey(ch)?.let { repo.state.value.intros[it] }
-        val show = intro != null && introSkippedFor != ch.id && dur > 0 && pos >= intro.start - 2_000 && pos < intro.end - 6_000
-        if (show && intro != null) {
-            skipLabel = "Skip intro"
-            skipTarget = intro.end
-            skipPart = null
-        }
-        skipIntroShown = show
-    }
-
-    /** "Show Name" from "Show Name S01E02", "Show Name - S1 E2 - Title", "Show 1x02"… */
-    private fun episodeShow(name: String): String =
-        name.replace(EPISODE_MARK, "").trim().trimEnd('-', '–', '|', ':', '·').trim()
-
-    /** The episode after this one, if it's the same show (across seasons for Xtream series). */
-    private fun nextEpisode(): Channel? {
-        val ch = queue.getOrNull(index) ?: return null
-        if (ch.kind != Kind.SERIES || ch.id.startsWith("cu:")) return null
-        val n = queue.getOrNull(index + 1) ?: return null
-        if (n.kind != Kind.SERIES) return null
-        // An Xtream series' queue is its own episodes; in other lists, only the same show follows.
-        if (repo.currentSeries == null) {
-            val a = episodeShow(ch.name)
-            if (a.isEmpty() || !a.equals(episodeShow(n.name), ignoreCase = true)) return null
-        }
-        return n
-    }
-
-    /** "S1 E3", from the episode's details or its name. */
-    private fun episodeLabel(ch: Channel): String {
-        ch.info.split(" · ").take(2).joinToString(" ").takeIf { it.startsWith("S") }?.let { return it }
-        val m = Regex("(?i)\\bS(\\d{1,2})\\s*[ .x-]?\\s*E(\\d{1,3})\\b").find(ch.name) ?: return ""
-        return "S${m.groupValues[1].toInt()} E${m.groupValues[2].toInt()}"
-    }
-
-    /** The show an episode belongs to, for its learned intro: "playlistId|s:<series id>" or "|n:<name>". */
-    internal fun showKey(ch: Channel): String? {
-        // An add-on's episode ("addon:tt…:1:2"): its series, whichever add-on's link plays.
-        if (ch.id.startsWith("addon:")) {
-            val parts = ch.id.removePrefix("addon:").split(':')
-            return if (parts.size >= 3) "addon|${parts[0]}" else null
-        }
-        if (ch.kind != Kind.SERIES) return null
-        val pl = repo.currentPlaylist ?: return null
-        val sid = repo.currentSeries?.seriesId?.takeIf { it.isNotEmpty() }
-            ?: repo.state.value.progress[progressKey(repo.state.value.mine(pl.id), ch.id)]?.seriesId?.takeIf { it.isNotEmpty() }
-        val show = sid?.let { "s:$it" } ?: episodeShow(ch.name).takeIf { it.isNotBlank() }?.let { "n:" + it.lowercase() } ?: return null
-        return "${pl.id}|$show"
-    }
-
-    /** Once a second while an episode plays: the Skip intro button and the Up next card. */
-    private fun seriesTick() {
-        val p = player
-        val ch = queue.getOrNull(index)
-        if (p != null && ch != null && !inPip && (ch.id.startsWith("addon:") || (ch.kind == Kind.MOVIE && !ch.id.startsWith("cu:")))) {
-            if (upNext != null) upNext = null
-            addonSkipTick(p, ch)
-            return
-        }
-        if (p == null || ch == null || ch.kind != Kind.SERIES || inPip) {
-            if (upNext != null) upNext = null
-            skipIntroShown = false
-            return
-        }
-        val dur = p.duration
-        val pos = p.currentPosition
-        val next = nextEpisode()
-        // Looked up (8.27): the intro and a recap get the button; the credits bring the Up next card
-        // (or, after the last episode, "Skip credits").
-        val listed = if (skipsFor == ch.id && p.playbackState == Player.STATE_READY) skips else emptyList()
-        val part = app.falak.player.data.SkipSegments.offer(listed.filter { it.kind != app.falak.player.data.SkipSegments.Kind.OUTRO || next == null }, pos, dur.coerceAtLeast(0))
-            ?.takeIf { "${ch.id}|${it.kind}" !in skipsDone }
-        val intro = if (listed.any { it.kind == app.falak.player.data.SkipSegments.Kind.INTRO }) null else showKey(ch)?.let { repo.state.value.intros[it] }
-        if (part != null) {
-            skipLabel = part.kind.label
-            skipTarget = app.falak.player.data.SkipSegments.target(part, dur.coerceAtLeast(0))
-            skipPart = "${ch.id}|${part.kind}"
-            skipIntroShown = true
-        } else {
-            skipIntroShown = intro != null && introSkippedFor != ch.id && dur > 0 &&
-                pos >= intro.start - 2_000 && pos < intro.end - 6_000
-            if (skipIntroShown && intro != null) {
-                skipLabel = "Skip intro"
-                skipTarget = intro.end
-                skipPart = null
-            }
-        }
-        val ended = p.playbackState == Player.STATE_ENDED
-        // The credits: the last twenty seconds, or from where you went on to the next episode
-        // yourself in this show before (learned, see learnOutro).
-        val auto = repo.state.value.settings.autoNextEpisode
-        val learnedOutro = showKey(ch)?.let { repo.state.value.intros[it + OUTRO_KEY] }?.start ?: 0L
-        val listedOutro = listed.firstOrNull { it.kind == app.falak.player.data.SkipSegments.Kind.OUTRO && dur > 0 && it.start > dur / 2 }?.let { dur - it.start } ?: 0L
-        val early = maxOf(learnedOutro, listedOutro)
-        val lastStretch = ended || dur - pos <= UP_NEXT_MS
-        val credits = dur > 5 * 60_000 && dur - pos <= maxOf(UP_NEXT_MS, early)
-        if (next == null || upNextDismissed == ch.id || SleepTimer.stopsAfter(ch.id) || kidsFinishing != null || !(ended || credits)) {
-            if (upNext != null) {
-                upNext = null
-                upNextSecs = null
-            }
-            return
-        }
-        if (upNext?.id != next.id) {
-            upNext = next
-            upNextLabel = episodeLabel(next)
-            // (Shown early because you skipped the credits before: it only offers. The countdown is
-            // for the last stretch, as it was: left alone, the credits play on.)
-            upNextSecs = if (auto && lastStretch) COUNTDOWN_S else null
-            return
-        }
-        if (upNextSecs == null && auto && lastStretch) {
-            upNextSecs = COUNTDOWN_S
-            return
-        }
-        val secs = upNextSecs ?: return
-        // Counts down while playing (a pause holds it).
-        if (p.isPlaying || ended) {
-            if (secs <= 1) playUpNext() else upNextSecs = secs - 1
-        }
-    }
-
-    private fun playUpNext() {
-        upNext = null
-        upNextSecs = null
-        if (nextEpisode() == null) return
-        FreezeWatch.note("up next")
-        // (From the card: nothing new to learn about where the credits start.)
-        outroOffered = true
-        zap(1)
-    }
-
-    private fun dismissUpNext() {
-        val ch = queue.getOrNull(index)
-        // "Keep watching" on a card that came early: the credits of this show don't start there after all.
-        val p = player
-        if (ch != null && p != null && p.duration - p.currentPosition > UP_NEXT_MS + 2_000) {
-            showKey(ch)?.let { key -> if (repo.state.value.intros[key + OUTRO_KEY] != null) repo.setIntro(key + OUTRO_KEY, 0, 0) }
-        }
-        upNextDismissed = ch?.id
-        upNext = null
-        upNextSecs = null
-    }
+    internal val skipsDone = HashSet<String>()
+    internal var skips: List<app.falak.player.data.SkipSegments.Part> = emptyList()
+    internal var skipsFor: String? = null
+    internal var skipsJob: kotlinx.coroutines.Job? = null
 
     /** Set while the next episode is being started from the Up next card. */
-    private var outroOffered = false
-
-    /**
-     * Learning where a show's credits start (8.25), as its intro is learned: going on to the next
-     * episode yourself late in an episode, before the Up next card is there, is kept (as the time
-     * left) and the card comes at that point in the show's next episodes. Kept with the intros,
-     * under the show's key + [OUTRO_KEY] (its "start" is the time left).
-     */
-    private fun learnOutro() {
-        if (outroOffered) {
-            outroOffered = false
-            return
-        }
-        val ch = queue.getOrNull(index) ?: return
-        val p = player ?: return
-        if (ch.kind != Kind.SERIES || ch.id.startsWith("addon:") || upNext != null || nextEpisode() == null) return
-        val dur = p.duration
-        val pos = p.currentPosition
-        val left = dur - pos
-        if (dur > 5 * 60_000 && pos > dur * 6 / 10 && left in (UP_NEXT_MS + 5_000)..(10 * 60_000L)) {
-            showKey(ch)?.let { repo.setIntro(it + OUTRO_KEY, left, 0) }
-        }
-    }
-
-    private fun skipIntro() {
-        val ch = queue.getOrNull(index) ?: return
-        if (skipTarget < 0) return
-        // (A looked-up part isn't offered again; a learned intro, not again in this episode.)
-        skipPart?.let { skipsDone += it } ?: run { introSkippedFor = ch.id }
-        skipIntroShown = false
-        skippingIntro = true
-        player?.seekTo(skipTarget)
-    }
+    internal var outroOffered = false
 
     // Learning a show's intro: a jump forward early in an episode (one drag, or several presses
     // in a row), 20 s to 4 min long, is taken as "skip the intro" for the show's next episodes.
-    private var introFrom = -1L
-    private var introTo = -1L
-    private var introAt = 0L
-    private val saveIntro = Runnable {
+    internal var introFrom = -1L
+    internal var introTo = -1L
+    internal var introAt = 0L
+    internal val saveIntro = Runnable {
         val ch = queue.getOrNull(index)
         val key = ch?.let { showKey(it) }
         val from = introFrom
         val to = introTo
         introFrom = -1L
         if (key != null && from in 0..INTRO_WINDOW_MS && to - from in 20_000L..240_000L) repo.setIntro(key, from, to)
-    }
-
-    private fun learnIntro(from: Long, to: Long) {
-        val ch = queue.getOrNull(index) ?: return
-        // (The playlist's series, and an add-on's series when the list has no intro for it.)
-        if (ch.kind != Kind.SERIES && showKey(ch) == null) return
-        if (skippingIntro) {
-            skippingIntro = false // our own Skip intro: nothing new to learn
-            return
-        }
-        val now = android.os.SystemClock.elapsedRealtime()
-        if (introFrom >= 0 && now - introAt < 10_000) {
-            // More presses, or a small step back after going too far: still the same skip.
-            if (to > introFrom) introTo = to else introFrom = -1L
-        } else {
-            if (to <= from) return
-            introFrom = from
-            introTo = to
-        }
-        introAt = now
-        handler.removeCallbacks(saveIntro)
-        if (introFrom >= 0) handler.postDelayed(saveIntro, 4_000)
-    }
-
-    /** An episode resumed on its own (Continue watching): fetch the rest of its series for Up next. */
-    private fun ensureSeriesQueue(ch: Channel) {
-        if (ch.kind != Kind.SERIES || queue.size > 1) return
-        val pl = repo.currentPlaylist ?: return
-        val sid = repo.currentSeries?.seriesId?.takeIf { it.isNotEmpty() }
-            ?: repo.state.value.progress[progressKey(repo.state.value.mine(pl.id), ch.id)]?.seriesId?.takeIf { it.isNotEmpty() }
-            ?: return
-        val show = repo.currentSeries?.takeIf { it.seriesId == sid } ?: repo.currentIndex.series.firstOrNull { it.seriesId == sid }
-        lifecycleScope.launch {
-            val info = try {
-                repo.loadSeries(pl, sid)
-            } catch (e: Exception) {
-                return@launch
-            }
-            val all = info.seasons.flatMap { it.episodes }
-            val at = all.indexOfFirst { it.id == ch.id }
-            if (at < 0 || queue.size != 1 || queue[0].id != ch.id) return@launch
-            queue = all
-            index = at
-            repo.playQueue = all
-            if (show != null) repo.currentSeries = show
-        }
     }
 
     // ---- ambient screen ----
@@ -4080,8 +2750,8 @@ class PlayerActivity : ComponentActivity() {
             if (isNetwork) bytesIn.addAndGet(bytesTransferred.toLong())
         }
     }
-    private val rateSamples = ArrayDeque<Pair<Long, Long>>()
-    private var rateBps = 0L
+    internal val rateSamples = ArrayDeque<Pair<Long, Long>>()
+    internal var rateBps = 0L
 
     /** Once a second: how fast the stream is coming in, over the last few seconds. */
     private val rateTick = object : Runnable {
@@ -4109,296 +2779,16 @@ class PlayerActivity : ComponentActivity() {
         }
     }
 
-    /** "5.2 Mbps", "850 kbps"; null until there's something to show. */
-    private fun rateLabel(): String? {
-        if (rateSamples.size < 2 || rateBps <= 0) return null
-        return if (rateBps >= 1_000_000) String.format(java.util.Locale.US, "%.1f Mbps", rateBps / 1_000_000.0) else "${rateBps / 1_000} kbps"
-    }
-
     // ---- picture quality ----
-
-    /** "4K", "1080p", "720p"… from the size of the video being played; null until it is known. */
-    private fun qualityLabel(): String? {
-        val vs = player?.videoSize ?: return null
-        val w = vs.width
-        val h = vs.height
-        if (w <= 0 || h <= 0) return null
-        val lines = minOf(w, h) // a portrait video is measured across
-        val long = maxOf(w, h)
-        return when {
-            lines >= 2000 || long >= 3600 -> "4K"
-            lines >= 1400 || long >= 2500 -> "1440p"
-            lines >= 1000 || long >= 1800 -> "1080p"
-            lines >= 700 || long >= 1200 -> "720p"
-            lines >= 560 -> "576p"
-            lines >= 470 -> "480p"
-            else -> "${lines}p"
-        }
-    }
 
     // ---- leaving for other parts of the app ----
 
-    /** The places the Menu offers, for this playlist. */
-    private fun menuPlaces(): List<MenuPlace> {
-        val idx = repo.currentIndex
-        return buildList {
-            add(MenuPlace("HOME", "Home", Section.HOME))
-            if (idx.live.isNotEmpty()) add(MenuPlace("LIVE", "Live TV", Section.LIVE))
-            if (idx.movies.isNotEmpty()) add(MenuPlace("MOVIES", "Films", Section.MOVIES))
-            if (idx.series.isNotEmpty()) add(MenuPlace("SERIES", "Series", Section.SERIES))
-            add(MenuPlace("FAVORITES", "Favorites", Section.FAVORITES))
-            if (idx.live.isNotEmpty()) add(MenuPlace("GUIDE", "TV guide"))
-            // Kids mode: no way out to grown-up pages from the player.
-            if (!repo.kidsActive) {
-                if (app.falak.player.record.RecordCenter.book.value.recordings.isNotEmpty()) add(MenuPlace("RECORDINGS", "Recordings"))
-                add(MenuPlace("NOTICES", "What's new"))
-                add(MenuPlace("SETTINGS", "Settings"))
-            }
-        }
-    }
-
-    /** Films, Series, the guide, Settings… from inside the player, in the app's own side menu. */
-    private fun showAppMenu() {
-        if (inPip || menuOpen) return
-        if (browserOpen) closeBrowser()
-        handler.removeCallbacks(hideBrowserView)
-        playerView.hideController()
-        playerView.useController = false
-        bannerView.visibility = View.GONE
-        browserView.visibility = View.VISIBLE
-        menuOpen = true
-        browserView.requestFocus()
-    }
-
-    private fun closeMenu() {
-        if (!menuOpen) return
-        menuOpen = false
-        handler.postDelayed(hideBrowserView, 300)
-        playerView.useController = !inPip
-        playerView.requestFocus()
-    }
-
-    internal fun leaveTo(where: String) {
-        FreezeWatch.note("player → $where")
-        repo.pendingNav = where
-        // ("SETTINGS:PAGE:key", 8.99: a hint's button, a setting of Settings.)
-        val page = where.substringBefore(':')
-        // Settings, the guide and What's new are a detour: Back there brings this back.
-        repo.pendingReturnIndex = if (page in setOf("SETTINGS", "GUIDE", "NOTICES")) index else null
-        // Settings, Recordings, What's new: a live channel carries on in the mini player meanwhile
-        // (the guide has its own preview).
-        if (page in setOf("SETTINGS", "NOTICES", "RECORDINGS", "DOWNLOADS")) offerMini(takeFocus = false)
-        finish()
-    }
-
     // ---- favorites ----
-
-    /** Channels, films and series of the open playlist can be favorites (not replays or single episodes). */
-    private fun canFavorite(ch: Channel): Boolean =
-        repo.currentPlaylist != null && !ch.id.startsWith("cu:") && repo.currentIndex.byId.containsKey(ch.id)
-
-    private fun isFavorite(ch: Channel): Boolean {
-        val pl = repo.currentPlaylist ?: return false
-        return ch.id in repo.state.value.favorites[repo.state.value.mine(pl.id)].orEmpty()
-    }
-
-    private fun toggleFavorite(ch: Channel) {
-        val pl = repo.currentPlaylist ?: return
-        if (!canFavorite(ch)) return
-        val adding = !isFavorite(ch)
-        repo.toggleFavorite(pl.id, ch.id)
-        Toast.makeText(this, if (adding) "Added to Favorites" else "Removed from Favorites", Toast.LENGTH_SHORT).show()
-        updateFavButton()
-        // The browser's "★ Favorites" group follows at once.
-        if (browserOpen) queue.getOrNull(index)?.let { cur -> browserGroups = browserGroupsFor(cur) }
-    }
-
-    private fun updateFavButton() {
-        if (!::favButton.isInitialized) return
-        updateTopBar()
-        val ch = queue.getOrNull(index)
-        if (ch == null || !canFavorite(ch)) {
-            favButton.visibility = View.GONE
-            return
-        }
-        val fav = isFavorite(ch)
-        favButton.visibility = View.VISIBLE
-        // Just the star (filled when it's a favorite); read out as what it does.
-        favButton.contentDescription = if (fav) "Remove from Favorites" else "Add to Favorites"
-        setPillIcon(favButton, if (fav) R.drawable.ic_pl_star else R.drawable.ic_pl_star_outline)
-    }
-
-    internal fun setPillIcon(b: TextView, icon: Int) {
-        val size = dp(if (tvLayout) 20 else 18)
-        ResourcesCompat.getDrawable(resources, icon, theme)?.mutate()?.let {
-            it.setBounds(0, 0, size, size)
-            b.setCompoundDrawablesRelative(it, null, null, null)
-        }
-    }
-
-    /** Live channels have no real position or length: hide "00:13 · 00:00" and the empty seek bar. */
-    private fun updateTimeViews() {
-        if (!::playerView.isInitialized) return
-        val seekable = canSeek()
-        val state = if (seekable) View.VISIBLE else View.INVISIBLE
-        for (id in intArrayOf(androidx.media3.ui.R.id.exo_position, androidx.media3.ui.R.id.exo_duration, androidx.media3.ui.R.id.exo_progress)) {
-            playerView.findViewById<View>(id)?.visibility = state
-        }
-        timesBox?.visibility = state
-        if (::speedButton.isInitialized) speedButton.visibility = if (seekable) View.VISIBLE else View.GONE
-        // Live channels: no ±10 s buttons (nothing moves a channel back or forward).
-        val live = queue.getOrNull(index)?.kind == Kind.LIVE
-        playerView.setShowRewindButton(!live)
-        playerView.setShowFastForwardButton(!live)
-    }
-
-    /**
-     * Media3's bottom bar goes: its settings gear only held speed and audio, which are buttons in our
-     * row now, and its time readout moves to either end of the seek bar. One line for the seek bar,
-     * one for the buttons.
-     */
-    private fun tidyMediaControls(controls: FrameLayout) {
-        val position = controls.findViewById<TextView>(androidx.media3.ui.R.id.exo_position)
-        val duration = controls.findViewById<TextView>(androidx.media3.ui.R.id.exo_duration)
-        controls.findViewById<View>(androidx.media3.ui.R.id.exo_bottom_bar)?.let { (it.parent as? ViewGroup)?.removeView(it) }
-        // (8.71) The bar from the left edge, "23:16 / 54:10" at its right end.
-        val side = dp(if (tvLayout) 36 else 8)
-        val timeWidth = dp(if (tvLayout) 200 else 124)
-        controls.findViewById<View>(androidx.media3.ui.R.id.exo_progress)?.let { bar ->
-            (bar.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
-                lp.leftMargin = side
-                lp.rightMargin = timeWidth
-                bar.layoutParams = lp
-            }
-        }
-        // TV: the Pause button in the row does what Media3's middle buttons did (phones keep them in the middle).
-        if (tvLayout) controls.findViewById<View>(androidx.media3.ui.R.id.exo_center_controls)?.let { (it.parent as? ViewGroup)?.removeView(it) }
-        // Live from the buffer: how far back it goes, where the picture is, and LIVE.
-        liveBar = LiveTimeline(this, onSeek = { behind -> shiftToBehind(behind) }, onLive = { shiftToLive() }).apply {
-            accent = accentInt
-            visibility = View.GONE
-            val pad = dp(if (tvLayout) 40 else 20)
-            setPadding(pad, 0, pad, 0)
-        }
-        controls.addView(liveBar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48), Gravity.BOTTOM).apply { bottomMargin = dp(52) })
-        val times = LinearLayout(this).apply {
-            timesBox = this
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL or Gravity.START
-        }
-        for ((i, label) in listOf(position, duration).withIndex()) {
-            if (label == null) continue
-            (label.parent as? ViewGroup)?.removeView(label)
-            label.setTextColor(if (i == 0) 0xF2FFFFFF.toInt() else 0xFFA59D92.toInt())
-            label.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) 16f else 12f)
-            label.typeface = ResourcesCompat.getFont(this, R.font.inter_medium)
-            label.fontFeatureSettings = "tnum"
-            label.setPadding(0, 0, 0, 0)
-            if (i == 1) {
-                times.addView(TextView(this).apply {
-                    text = " / "
-                    setTextColor(0xFFA59D92.toInt())
-                    setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) 16f else 12f)
-                })
-            }
-            times.addView(label)
-        }
-        // Same height and distance from the bottom as the seek bar, so the numbers sit level with it.
-        controls.addView(times, FrameLayout.LayoutParams(timeWidth, dp(48), Gravity.BOTTOM or Gravity.END).apply { bottomMargin = dp(52) })
-        // The name and what's on, over the bar on the left.
-        (infoBlock.parent as? ViewGroup)?.removeView(infoBlock)
-        controls.addView(infoBlock, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.START).apply {
-            bottomMargin = dp(52 + 44)
-            leftMargin = dp(if (tvLayout) 48 else 20)
-            rightMargin = dp(if (tvLayout) 48 else 20)
-        })
-    }
 
     // ---- playback speed (films and episodes) ----
 
-    private var speed = 1f
-    private val speeds = floatArrayOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f)
-
-    private fun speedLabel(s: Float): String = if (s == 1f) "Speed" else formatSpeed(s)
-
-    private fun formatSpeed(s: Float): String =
-        (if (s == s.toInt().toFloat()) s.toInt().toString() else s.toString().trimEnd('0')) + "×"
-
-    private fun showSpeedDialog() {
-        openDrawer("Speed", speeds.map { sp ->
-            PlayerDrawer.Row(if (sp == 1f) "Normal" else formatSpeed(sp), if (sp == 1f) "1×" else null, checked = sp == speed) {
-                speed = sp
-                setPillLabel(speedButton, speedLabel(speed))
-                applySpeed()
-            }
-        })
-    }
-
-    /** The chosen speed for films and episodes; live channels always play at normal speed. */
-    private fun applySpeed() {
-        val p = playerView.player ?: return
-        if (!p.isCommandAvailable(Player.COMMAND_SET_SPEED_AND_PITCH)) return
-        val live = queue.getOrNull(index)?.kind == Kind.LIVE
-        p.setPlaybackSpeed(if (live) 1f else speed)
-    }
-
-    internal fun showBanner(ch: Channel) {
-        if (inPip || browserOpen) return
-        // The controls are up: their top already says what's playing.
-        if (playerView.isControllerFullyVisible && ::topBar.isInitialized) {
-            updateTopBar()
-            return
-        }
-        renderBanner(ch)
-        bannerView.visibility = View.VISIBLE
-        handler.removeCallbacks(hideBanner)
-        handler.postDelayed(hideBanner, 4500)
-    }
-
-    internal fun renderBanner(ch: Channel) {
-        bannerFor = ch
-        val now = System.currentTimeMillis()
-        val programs = repo.epg.value[ch.epgKey]
-        val current = Epg.current(programs, now)
-        val next = Epg.next(programs, now)
-
-        // What shows is picked in Settings → Player (8.45; all of it but the clock unless changed).
-        val info = repo.state.value.settings.playerInfo
-        val text = SpannableStringBuilder()
-        if (ch.kind == Kind.LIVE && PlayerInfo.NUMBER in info) {
-            text.append("${index + 1}   ", ForegroundColorSpan(accentInt), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-        }
-        text.append(ch.name, StyleSpan(Typeface.BOLD), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-        if (PlayerInfo.CLOCK in info) appendClock(text, now)
-        // The picture's real quality, from the video being played (not from the channel's name), and
-        // how fast the stream is coming in.
-        (if (PlayerInfo.QUALITY in info) listOfNotNull(qualityLabel(), rateLabel()).joinToString(" · ") else "").takeIf { it.isNotEmpty() }?.let { q ->
-            text.append("   ")
-            val start = text.length
-            text.append(q)
-            text.setSpan(ForegroundColorSpan(0xFFF2B33D.toInt()), start, text.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-            text.setSpan(StyleSpan(Typeface.BOLD), start, text.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-            text.setSpan(android.text.style.RelativeSizeSpan(0.85f), start, text.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-        }
-        val showNow = PlayerInfo.NOW in info
-        val showLeft = PlayerInfo.LEFT in info
-        if (current != null && (showNow || showLeft)) {
-            val left = ((current.stop - now) / 60_000).coerceAtLeast(0)
-            val leftText = if (showLeft && left > 0) "$left min left" else ""
-            text.append(
-                if (showNow) "\nNow   ${time(current.start)}–${time(current.stop)}   ${current.title}" + (if (leftText.isNotEmpty()) "   ·   $leftText" else "")
-                else if (leftText.isNotEmpty()) "\n$leftText" else "",
-            )
-        }
-        if (next != null && PlayerInfo.NEXT in info) {
-            text.append("\nNext  ${time(next.start)}   ${next.title}")
-        }
-        if (current == null && next == null && (showNow || PlayerInfo.NEXT in info)) text.append("\n${ch.group}")
-        val tracks = if (PlayerInfo.TRACKS in info) trackSummary() else ""
-        if (tracks.isNotEmpty()) text.append("\n$tracks")
-
-        bannerView.text = text
-    }
+    internal var speed = 1f
+    internal val speeds = floatArrayOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f)
 
     /**
      * The page shown while a channel or film opens. It sits in the player view's own overlay: over
@@ -4406,144 +2796,7 @@ class PlayerActivity : ComponentActivity() {
      * under the controls, the banner and the messages, which stay usable while it is up.
      */
     /** The small picture's last frame while this player connects (8.61, [PreviewHandoff]). */
-    private var handoffFrame: android.widget.ImageView? = null
-
-    private fun showHandoffFrame(frame: android.graphics.Bitmap?) {
-        if (frame == null) {
-            handoffFrame?.let { it.animate().cancel(); it.visibility = View.GONE; it.setImageDrawable(null) }
-            return
-        }
-        val view = handoffFrame ?: android.widget.ImageView(this).apply {
-            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
-            setBackgroundColor(Color.BLACK)
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            // Under the loading dots and the controls, over the (still black) picture.
-            (playerView.overlayFrameLayout ?: root).addView(
-                this,
-                0,
-                FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
-            )
-        }.also { handoffFrame = it }
-        view.animate().cancel()
-        view.alpha = 1f
-        view.setImageBitmap(frame)
-        view.visibility = View.VISIBLE
-    }
-
-    private fun buildLoadingView() {
-        val name = TextView(this).apply {
-            setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
-            typeface = ResourcesCompat.getFont(this@PlayerActivity, R.font.inter_semibold)
-            gravity = Gravity.CENTER
-            maxLines = 2
-            ellipsize = android.text.TextUtils.TruncateAt.END
-            setPadding(dp(28), dp(16), dp(28), 0)
-        }
-        val logo = android.widget.ImageView(this).apply {
-            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
-            visibility = View.GONE
-        }
-        val dots = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-        }
-        loadingDots = List(3) {
-            View(this).apply {
-                background = GradientDrawable().apply {
-                    shape = GradientDrawable.OVAL
-                    setColor(accentInt)
-                }
-                alpha = 0.28f
-            }.also { dot -> dots.addView(dot, LinearLayout.LayoutParams(dp(7), dp(7)).apply { setMargins(dp(4), 0, dp(4), 0) }) }
-        }
-        val page = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setBackgroundColor(0xFF0D0C0C.toInt())
-            visibility = View.GONE
-            addView(logo, LinearLayout.LayoutParams(dp(148), dp(96)))
-            addView(name, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-            addView(dots, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(18) })
-            // The small window (picture in picture, the mini player) has room for the logo only.
-            addOnLayoutChangeListener { v, _, top, _, bottom, _, _, _, _ ->
-                val small = bottom - top < dp(190)
-                val want = if (small && loadingLogo.visibility == View.VISIBLE) View.GONE else View.VISIBLE
-                if (name.visibility != want) v.post { name.visibility = want }
-            }
-        }
-        loadingLogo = logo
-        loadingName = name
-        loadingView = page
-        (playerView.overlayFrameLayout ?: root).addView(
-            page,
-            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
-        )
-    }
-
-    /** The device has a working internet connection (not known: taken as yes). */
-    internal fun online(): Boolean = try {
-        val cm = getSystemService(android.net.ConnectivityManager::class.java)
-        val caps = cm?.activeNetwork?.let { cm.getNetworkCapabilities(it) }
-        caps == null && cm == null || caps?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
-    } catch (e: Exception) {
-        true
-    }
-
-    internal fun showLoading(ch: Channel) {
-        val page = loadingView ?: return
-        // 8.61: opened from its small picture: that picture stays on screen until this one comes (no black wait).
-        val frame = PreviewHandoff.take(ch.id)
-        showHandoffFrame(frame)
-        page.setBackgroundColor(if (frame != null) Color.TRANSPARENT else 0xFF0D0C0C.toInt())
-        loadingName.alpha = if (frame != null) 0f else 1f
-        loadingLogo.alpha = if (frame != null) 0f else 1f
-        loadingName.text = ch.name
-        page.contentDescription = "Loading ${ch.name}"
-        if (loadingLogoFor != ch.id) {
-            loadingLogoFor = ch.id
-            loadingLogoJob?.dispose()
-            loadingLogo.setImageDrawable(null)
-            loadingLogo.visibility = View.GONE
-            if (ch.logo.isNotBlank()) {
-                // (No logo, or its link fails: the name alone.)
-                loadingLogoJob = coil.Coil.imageLoader(this).enqueue(
-                    coil.request.ImageRequest.Builder(this)
-                        .data(ch.logo)
-                        .target(
-                            onSuccess = { picture ->
-                                loadingLogo.setImageDrawable(picture)
-                                loadingLogo.visibility = View.VISIBLE
-                            },
-                        )
-                        .build(),
-                )
-            }
-        }
-        page.animate().cancel()
-        page.alpha = 1f
-        page.visibility = View.VISIBLE
-        handler.removeCallbacks(loadingTick)
-        handler.post(loadingTick)
-    }
-
-    /** The picture is there (or nothing more is tried): the loading page fades away. */
-    internal fun hideLoading() {
-        val page = loadingView ?: return
-        handoffFrame?.let { f -> if (f.visibility == View.VISIBLE) f.animate().alpha(0f).setDuration(180).withEndAction { f.visibility = View.GONE; f.setImageDrawable(null) }.start() }
-        handler.removeCallbacks(loadingTick)
-        if (page.visibility != View.VISIBLE) return
-        page.animate().alpha(0f).setDuration(220).withEndAction { page.visibility = View.GONE }.start()
-    }
-
-    internal fun showMessage(text: String) {
-        messageView.text = text
-        messageView.visibility = View.VISIBLE
-    }
-
-    internal fun hideMessage() {
-        if (::messageView.isInitialized) messageView.visibility = View.GONE
-    }
+    internal var handoffFrame: android.widget.ImageView? = null
 
     internal fun time(ms: Long): String = timeFormat.format(java.util.Date(ms))
 
@@ -4748,7 +3001,7 @@ class PlayerActivity : ComponentActivity() {
         playCurrent(showInfo = false)
     }
     /** (Screen tests: their stand-in players never move; nothing is started again there.) */
-    private val FREEZE_OFF = android.os.Build.FINGERPRINT == "robolectric"
+    internal val FREEZE_OFF = android.os.Build.FINGERPRINT == "robolectric"
 
     /** (8.71) Paused this long without a key or a touch: the page about what's paused comes. */
     private val PAUSE_PAGE_MS = 5_000L
@@ -5009,7 +3262,7 @@ class PlayerActivity : ComponentActivity() {
     // ---- kids screen time ----
 
     /** Kids' time ran out but what's on ends soon: it finishes, then this stops playing. */
-    private var kidsFinishing: app.falak.player.data.KidsTime.Block? = null
+    internal var kidsFinishing: app.falak.player.data.KidsTime.Block? = null
     /** For a live programme: when it ends (epoch ms); 0 = when the film or episode ends. */
     private var kidsFinishAt = 0L
     private var kidsWarned = false
@@ -5068,9 +3321,9 @@ class PlayerActivity : ComponentActivity() {
     // ---- half-time hop (8.42) ----
 
     /** Zapped away for a while: back to [id] (the [at]th of [list]) at [until] (wall clock). */
-    private class Hop(val list: List<Channel>, val at: Int, val id: String, val name: String, val until: Long)
+    internal class Hop(val list: List<Channel>, val at: Int, val id: String, val name: String, val until: Long)
 
-    private var hop: Hop? = null
+    internal var hop: Hop? = null
 
     internal fun updateHopButton() {
         if (!::hopButton.isInitialized) return
@@ -5251,7 +3504,7 @@ class PlayerActivity : ComponentActivity() {
     // ---- still watching? (8.42) ----
 
     /** The last key or touch (elapsed time). */
-    private var lastTouchMs = android.os.SystemClock.elapsedRealtime()
+    internal var lastTouchMs = android.os.SystemClock.elapsedRealtime()
     private var stillDialog: android.app.AlertDialog? = null
     private var stillLeft = 0
 
@@ -5329,7 +3582,7 @@ class PlayerActivity : ComponentActivity() {
         if (sleepButton.tag != label) setPillLabel(sleepButton, label)
     }
 
-    private fun showSleepDialog() {
+    internal fun showSleepDialog() {
         val ch = queue.getOrNull(index) ?: return
         val now = android.os.SystemClock.elapsedRealtime()
         val choices = ArrayList<Pair<String, () -> Unit>>()
@@ -5443,49 +3696,6 @@ class PlayerActivity : ComponentActivity() {
     // ---- recording ----
 
     // ---- remote buttons given a job (Settings → Remote buttons) ----
-
-    /** Does what [job] says; false when it doesn't apply here (the button does what it usually does). */
-    private fun runKeyAction(job: String): Boolean {
-        val ch = queue.getOrNull(index)
-        val live = ch != null && ch.kind == Kind.LIVE && !ch.id.startsWith("cu:")
-        when (job) {
-            KeyActions.CHANNELS -> openBrowser()
-            KeyActions.GUIDE -> leaveTo("GUIDE")
-            KeyActions.FAVORITE -> if (ch != null && canFavorite(ch)) toggleFavorite(ch) else return false
-            KeyActions.RECORD -> if (live) showRecordDialog() else return false
-            KeyActions.RECORDINGS -> leaveTo("RECORDINGS")
-            KeyActions.AUDIO -> showTrackDialog(C.TRACK_TYPE_AUDIO)
-            KeyActions.SUBTITLES -> showTrackDialog(C.TRACK_TYPE_TEXT)
-            KeyActions.PICTURE -> cycleAspect()
-            KeyActions.LAST -> recallPrevious()
-            KeyActions.TWO -> if (live && dual == null) startPickingSecond() else return false
-            KeyActions.SLEEP -> showSleepDialog()
-            KeyActions.REWIND -> when {
-                canSeek() -> seekBy(-30_000L)
-                live && shift != null -> shiftBy(-30_000L)
-                else -> return false
-            }
-            KeyActions.FORWARD -> when {
-                canSeek() -> seekBy(30_000L)
-                live && shift != null -> shiftBy(30_000L)
-                else -> return false
-            }
-            KeyActions.LIVE -> when {
-                liveBeforeStartOver != null -> backToLive()
-                shift != null -> shiftToLive()
-                else -> return false
-            }
-            KeyActions.PLAY_PAUSE -> {
-                val p = player ?: return false
-                if (p.isPlaying) p.pause() else p.play()
-            }
-            KeyActions.INFO -> if (ch != null) showBanner(ch) else return false
-            KeyActions.MENU -> showAppMenu()
-            KeyActions.PLAYER -> showEngineDialog()
-            else -> return false
-        }
-        return true
-    }
 
     // ---- Subscription watch: why a channel was refused ----
 
@@ -5841,7 +4051,7 @@ class PlayerActivity : ComponentActivity() {
         finish()
     }
 
-    private fun offerMini(takeFocus: Boolean = true) {
+    internal fun offerMini(takeFocus: Boolean = true) {
         val ch = queue.getOrNull(index) ?: return
         val p = player ?: return
         if (!repo.state.value.settings.miniPlayer || inPip || dual != null) return
