@@ -14,6 +14,8 @@ struct BrowseView: View {
     @State private var openedAtStart = false
     /// A locked group waiting for the PIN.
     @State private var askingPin: String?
+    /// Arrange groups is open.
+    @State private var arranging: ArrangeAsk?
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -50,6 +52,7 @@ struct BrowseView: View {
         .fullScreenCover(item: $playing) { ch in
             PlayerScreen(channel: ch)
         }
+        .sheet(item: $arranging) { ask in ArrangeView(kind: kind, group: ask.group) }
         .sheet(item: Binding(get: { askingPin.map { PinAsk(group: $0) } }, set: { askingPin = $0?.group })) { ask in
             PinEntry(title: "Enter the PIN", message: "\(ask.group) is locked.") {
                 prefs.unlocked = true
@@ -81,6 +84,9 @@ struct BrowseView: View {
             }
             if !openedAtStart, kind == .movie, UserDefaults.standard.bool(forKey: "openDownloads") {
                 path.append(DownloadsLink())
+            }
+            if !openedAtStart, kind == .live, UserDefaults.standard.bool(forKey: "openArrange") {
+                arranging = ArrangeAsk(group: nil)
             }
             if !openedAtStart, kind == .live, UserDefaults.standard.string(forKey: "openShelf") == "favorites" {
                 path.append(Shelf.favorites)
@@ -234,6 +240,10 @@ struct BrowseView: View {
     }
 
     @ViewBuilder private func groupMenu(_ g: String) -> some View {
+        if library.groups(kind).first != g {
+            Button { library.groupToTop(kind, g) } label: { Label("Move to top", systemImage: "arrow.up.to.line") }
+        }
+        Button { arranging = ArrangeAsk(group: nil) } label: { Label("Arrange groups", systemImage: "arrow.up.arrow.down") }
         Button { library.setHidden(g, true) } label: { Label("Hide this group", systemImage: "eye.slash") }
         if !prefs.settings.pin.isEmpty && !(prefs.settings.lockAdult && isAdultGroup(g)) {
             let on = prefs.settings.lockedGroups[library.currentId ?? ""]?.contains(g) ?? false
@@ -260,6 +270,8 @@ struct ChannelList: View {
     let group: String
     @Binding var playing: Channel?
     @Environment(Library.self) private var library
+    @Environment(Prefs.self) private var prefs
+    @State private var arranging: ArrangeAsk?
 
     var body: some View {
         let list = library.channels.filter { $0.kind == kind && $0.group == group }
@@ -269,7 +281,23 @@ struct ChannelList: View {
         .listStyle(.plain)
         .navigationTitle(group)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if !prefs.kidsActive && list.count > 1 {
+                ToolbarItem(placement: .primaryAction) {
+                    Button { arranging = ArrangeAsk(group: group) } label: {
+                        Label("Arrange", systemImage: "arrow.up.arrow.down")
+                    }
+                }
+            }
+        }
+        .sheet(item: $arranging) { ask in ArrangeView(kind: kind, group: ask.group) }
     }
+}
+
+/// Arrange asked for: the groups (nil) or one group's channels.
+struct ArrangeAsk: Identifiable {
+    let group: String?
+    var id: String { group ?? "" }
 }
 
 /// Opens a channel's guide (a separate type from Channel, which opens a series).
@@ -336,7 +364,9 @@ struct ChannelRow: View {
     /// Where a film was left, to show how far in it is.
     var watch: Watch? = nil
     @Environment(Library.self) private var library
+    @Environment(Prefs.self) private var prefs
     @Environment(\.openGuide) private var openGuide
+    @State private var editing = false
 
     var body: some View {
         Group {
@@ -365,7 +395,14 @@ struct ChannelRow: View {
             if !channel.url.isEmpty {
                 Button { UIPasteboard.general.string = channel.name } label: { Label("Copy name", systemImage: "doc.on.doc") }
             }
+            if !prefs.kidsActive && library.channel(id: channel.id) != nil {
+                if library.groupItems(channel.kind, channel.group).first?.id != channel.id {
+                    Button { library.channelToTop(channel) } label: { Label("Move to top", systemImage: "arrow.up.to.line") }
+                }
+                Button { editing = true } label: { Label("Rename or change picture", systemImage: "pencil") }
+            }
         }
+        .sheet(isPresented: $editing) { EditChannelView(channel: channel) }
     }
 
     private var fav: Bool { library.isFavorite(channel) }

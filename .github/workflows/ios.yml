@@ -88,15 +88,17 @@ jobs:
           xcrun simctl list devices available | grep "$DEV"
           xcrun simctl boot "$DEV"
           xcrun simctl bootstatus "$DEV" -b
-          xcrun simctl ui "$DEV" appearance dark
-          xcrun simctl status_bar "$DEV" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4
-          xcrun simctl install "$DEV" build/Build/Products/Debug-iphonesimulator/ThePlayer.app
+          # A simulator command that hangs gives up after a while, so one stuck picture doesn't stop the rest.
+          limit() { perl -e 'alarm shift; exec @ARGV' "$@"; }
+          limit 120 xcrun simctl ui "$DEV" appearance dark || true
+          limit 120 xcrun simctl status_bar "$DEV" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
+          limit 600 xcrun simctl install "$DEV" build/Build/Products/Debug-iphonesimulator/ThePlayer.app
           mkdir -p screens
           shot() { # name, then launch arguments
             local name=$1; shift
-            xcrun simctl launch --terminate-running-process "$DEV" app.falak.player "$@" >/dev/null
+            limit 120 xcrun simctl launch --terminate-running-process "$DEV" app.falak.player "$@" >/dev/null || echo "$name: the app didn't open in time"
             sleep 5
-            xcrun simctl io "$DEV" screenshot "screens/$name.png" >/dev/null
+            limit 60 xcrun simctl io "$DEV" screenshot "screens/$name.png" >/dev/null || echo "$name: no picture"
           }
           shot 1-welcome
           shot 2-live-groups -demo YES -tab 0
@@ -118,6 +120,7 @@ jobs:
           shot 18-kids-time -demo YES -tab 0 -demoKids YES -demoKidsBlock timeUp
           shot 19-multi -demo YES -tab 0 -demoMulti 3
           shot 20-series-follow -demo YES -tab 2 -openSeries "The Crossing" -demoFollow YES
+          shot 21-arrange -demo YES -tab 0 -openArrange YES
           ls -la screens
 
       - name: Small copies of the pictures in the log

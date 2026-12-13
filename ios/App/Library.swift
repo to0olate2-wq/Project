@@ -153,9 +153,96 @@ final class Library {
         tidiedAs = (s.cleanNames, s.mergeDuplicates)
         raw = list
         let t = Tidy.apply(list, clean: s.cleanNames, merge: s.mergeDuplicates)
-        channels = t.shown
+        // Names and pictures changed by hand, then your own order.
+        let edits = s.channelEdits[currentId ?? ""] ?? [:]
+        let shown = edits.isEmpty ? t.shown : t.shown.map { Arrange.edited($0, edits[$0.id]) }
+        natural = shown
+        channels = Arrange.apply(shown, s.arranged[currentId ?? ""] ?? Arrangement())
         versions = t.versions
-        byId = Dictionary(t.all.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        byId = Dictionary(t.all.map { Arrange.edited($0, edits[$0.id]) }.map { ($0.id, $0) },
+                          uniquingKeysWith: { a, _ in a })
+    }
+
+    /// The open playlist's lists in the provider's order (with the hand-made names): what Arrange measures against.
+    @ObservationIgnored private var natural: [Channel] = []
+
+    /// Your order or a name changed: the lists are made again.
+    private func reshow() { show(raw) }
+
+    // MARK: Your own order, and names changed by hand
+
+    /// [kind]'s groups, hidden ones too, in the order shown.
+    func arrangedGroups(_ kind: Kind) -> [String] { allGroups(kind) }
+
+    /// A whole new order of [kind]'s groups.
+    func setGroupOrder(_ kind: Kind, _ order: [String]) {
+        guard let id = currentId else { return }
+        var seen = Set<String>()
+        let natural = self.natural.compactMap { $0.kind == kind && seen.insert($0.group).inserted ? $0.group : nil }
+        let a = Prefs.shared.settings.arranged[id] ?? Arrangement()
+        let new = Arrange.settingGroups(a, kind, order, natural: natural)
+        Prefs.shared.settings.arranged[id] = new.isEmpty ? nil : new
+        reshow()
+    }
+
+    func groupToTop(_ kind: Kind, _ group: String) {
+        let now = arrangedGroups(kind)
+        setGroupOrder(kind, [group] + now.filter { $0 != group })
+    }
+
+    /// The channels (films, series) of [group] as shown.
+    func groupItems(_ kind: Kind, _ group: String) -> [Channel] {
+        channels.filter { $0.kind == kind && $0.group == group }
+    }
+
+    /// A whole new order of a group's channels, by id.
+    func setChannelOrder(_ kind: Kind, _ group: String, _ ids: [String]) {
+        guard let id = currentId else { return }
+        let natural = self.natural.filter { $0.kind == kind && $0.group == group }.map(\.id)
+        let a = Prefs.shared.settings.arranged[id] ?? Arrangement()
+        let new = Arrange.settingChannels(a, kind, group, ids, natural: natural)
+        Prefs.shared.settings.arranged[id] = new.isEmpty ? nil : new
+        reshow()
+    }
+
+    func channelToTop(_ ch: Channel) {
+        let now = groupItems(ch.kind, ch.group).map(\.id)
+        setChannelOrder(ch.kind, ch.group, [ch.id] + now.filter { $0 != ch.id })
+    }
+
+    /// Back to the playlist's own order for [kind] (groups and the channels in them).
+    func resetOrder(_ kind: Kind) {
+        guard let id = currentId, var a = Prefs.shared.settings.arranged[id] else { return }
+        a.groups[kind.rawValue] = nil
+        a.channels = a.channels.filter { !$0.key.hasPrefix(kind.rawValue + "|") }
+        Prefs.shared.settings.arranged[id] = a.isEmpty ? nil : a
+        reshow()
+    }
+
+    func hasOwnOrder(_ kind: Kind) -> Bool {
+        guard let id = currentId, let a = Prefs.shared.settings.arranged[id] else { return false }
+        return !(a.groups[kind.rawValue] ?? []).isEmpty
+            || a.channels.contains { !$0.value.isEmpty && $0.key.hasPrefix(kind.rawValue + "|") }
+    }
+
+    /// The name and picture [ch] was given by hand, if any.
+    func edit(of ch: Channel) -> ChannelEdit? {
+        guard let id = currentId else { return nil }
+        return Prefs.shared.settings.channelEdits[id]?[ch.id]
+    }
+
+    /// The name the provider gives [ch] (after Tidy channel list).
+    func originalName(_ ch: Channel) -> String {
+        raw.first { $0.id == ch.id }?.name ?? ch.name
+    }
+
+    /// Renames [ch] or gives it another picture; empty fields put back the provider's.
+    func setEdit(_ ch: Channel, _ e: ChannelEdit) {
+        guard let id = currentId else { return }
+        var all = Prefs.shared.settings.channelEdits[id] ?? [:]
+        all[ch.id] = e.isEmpty ? nil : e
+        Prefs.shared.settings.channelEdits[id] = all.isEmpty ? nil : all
+        reshow()
     }
 
     func nowPlaying(_ ch: Channel) -> Program? { Epg.current(guide[ch.epgKey], nowMs()) }
@@ -459,6 +546,13 @@ final class Library {
             s.osUser = u
             if Keychain.get("osPass").isEmpty, case .string(let pw)? = Backup.setting(b, "osPass") { Keychain.set("osPass", pw) }
         }
+        // Your own order and hand-made names: the backup's where this iPhone has none; names this iPhone changed stay.
+        for (scope, a) in Backup.arranged(b) where !scope.contains("@") {
+            if let id = here(scope), s.arranged[id]?.isEmpty ?? true { s.arranged[id] = a }
+        }
+        for (scope, e) in Backup.edits(b) where !scope.contains("@") {
+            if let id = here(scope) { s.channelEdits[id] = e.merging(s.channelEdits[id] ?? [:]) { _, ours in ours } }
+        }
         // Followed series: one list, each series once (the one looked at last).
         for (scope, list) in Backup.followed(b) where !scope.contains("@") {
             if let id = here(scope) { s.followed[id] = Follow.merged(s.followed[id] ?? [], list) }
@@ -483,6 +577,7 @@ final class Library {
             s.mainProfileName = name
         }
         Prefs.shared.settings = s
+        reshow()
         var progress: [String: Watch] = [:]
         for (key, w) in b.snapshot.progress {
             let bits = key.split(separator: "|", maxSplits: 1).map(String.init)

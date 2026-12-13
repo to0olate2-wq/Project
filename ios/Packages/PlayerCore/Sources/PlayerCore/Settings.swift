@@ -53,6 +53,10 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var kidsWakeUp = 7 * 60
     /// iPhone: the PIN windows also open with Face ID (or Touch ID).
     public var unlockWithFaceID = false
+    /// playlistId -> its own order of groups and channels (Arrange).
+    public var arranged: [String: Arrangement] = [:]
+    /// playlistId -> channel id -> its name or picture changed by hand.
+    public var channelEdits: [String: [String: ChannelEdit]] = [:]
     /// playlistId -> the series followed for new episodes.
     public var followed: [String: [FollowedSeries]] = [:]
     /// OpenSubtitles.com: the person's own free API key, and their username (the password is kept in the Keychain).
@@ -72,7 +76,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case cleanNames, mergeDuplicates, hiddenGroups, pin, lockAdult, lockedGroups, accent, themeMode
         case stillWatchingHours, profilesOn, mainProfileName, profiles, downloadWifiOnly
         case kidsMode, kidsGroups, kidsDailyMinutes, kidsBedtime, kidsWakeUp, unlockWithFaceID, intros
-        case osApiKey, osUser, subSize, subColor, subEdge, followed
+        case osApiKey, osUser, subSize, subColor, subEdge, followed, arranged, channelEdits
     }
 
     /// Missing or unreadable fields keep their defaults, so an older or newer copy always reads.
@@ -112,6 +116,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
         unlockWithFaceID = v(.unlockWithFaceID, d.unlockWithFaceID)
         intros = v(.intros, d.intros)
         followed = v(.followed, d.followed)
+        arranged = v(.arranged, d.arranged)
+        channelEdits = v(.channelEdits, d.channelEdits)
         osApiKey = v(.osApiKey, d.osApiKey)
         osUser = v(.osUser, d.osUser)
         subSize = min(max(v(.subSize, d.subSize), 0), 3)
@@ -163,6 +169,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
         kidsGroups[playlistId] = nil
         intros[playlistId] = nil
         followed[playlistId] = nil
+        arranged[playlistId] = nil
+        channelEdits[playlistId] = nil
     }
 
     private static func toggled(_ list: [String]?, _ g: String, _ on: Bool) -> [String]? {

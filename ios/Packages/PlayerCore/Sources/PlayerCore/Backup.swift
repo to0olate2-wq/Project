@@ -179,6 +179,8 @@ public enum Backup {
             parts["hidden|\(p.id)"] = SyncPart(at: now, ids: settings.hiddenGroups[p.id] ?? [])
             parts["locked|\(p.id)"] = SyncPart(at: now, ids: settings.lockedGroups[p.id] ?? [])
             if let kids = settings.kidsGroups[p.id], !kids.isEmpty { parts["kidsg|\(p.id)"] = SyncPart(at: now, ids: kids) }
+            if let a = settings.arranged[p.id], !a.isEmpty { parts["arranged|\(p.id)"] = SyncPart(at: now, json: JSONValue.from(a)) }
+            if let e = settings.channelEdits[p.id], !e.isEmpty { parts["edits|\(p.id)"] = SyncPart(at: now, json: JSONValue.from(e)) }
             if let f = settings.followed[p.id], !f.isEmpty { parts["followed|\(p.id)"] = SyncPart(at: now, json: JSONValue.from(f)) }
             if let intros = settings.intros[p.id], !intros.isEmpty { parts["intros|\(p.id)"] = SyncPart(at: now, json: JSONValue.from(intros)) }
         }
@@ -305,6 +307,24 @@ public enum Backup {
         var out: [String: [String]] = [:]
         for (key, part) in b.snapshot.parts where key.hasPrefix(kind + "|") {
             if let ids = part.ids { out[String(key.dropFirst(kind.count + 1))] = ids }
+        }
+        return out
+    }
+
+    /// Each playlist's own order ("arranged|<playlist>").
+    public static func arranged(_ b: BackupFile) -> [String: Arrangement] {
+        var out: [String: Arrangement] = [:]
+        for (key, part) in b.snapshot.parts where key.hasPrefix("arranged|") {
+            if let a = part.json?.decoded(Arrangement.self) { out[String(key.dropFirst(9))] = a }
+        }
+        return out
+    }
+
+    /// Each playlist's channels renamed or given another picture ("edits|<playlist>").
+    public static func edits(_ b: BackupFile) -> [String: [String: ChannelEdit]] {
+        var out: [String: [String: ChannelEdit]] = [:]
+        for (key, part) in b.snapshot.parts where key.hasPrefix("edits|") {
+            if let e = part.json?.decoded([String: ChannelEdit].self) { out[String(key.dropFirst(6))] = e }
         }
         return out
     }
