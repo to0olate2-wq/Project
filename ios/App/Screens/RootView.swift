@@ -4,8 +4,16 @@ import SwiftUI
 struct RootView: View {
     @Environment(Library.self) private var library
     @Environment(Prefs.self) private var prefs
-    /// The tab open at start; the screenshots pick one with the launch argument "-tab".
-    @State private var tab = UserDefaults.standard.integer(forKey: "tab")
+    /// The tab open at start: Home, or the one the screenshots pick with the launch argument "-tab" (3 = Settings,
+    /// which opens over Home).
+    @State private var tab = RootView.startTab
+    @State private var startedSettings = false
+
+    private static var startTab: Int {
+        let d = UserDefaults.standard
+        let t = d.object(forKey: "tab") == nil ? 5 : d.integer(forKey: "tab")
+        return [0, 1, 2, 4, 5].contains(t) ? t : 5
+    }
 
     var body: some View {
         @Bindable var library = library
@@ -21,9 +29,18 @@ struct RootView: View {
             .onChange(of: library.wantedTab) { _, t in
                 if let t { tab = t; library.wantedTab = nil }
             }
-            // Kids mode: Settings opened with the PIN closes again on leaving it.
-            .onChange(of: tab) { _, t in if t != 3 { prefs.kidsSettingsOpen = false } }
-            .onChange(of: prefs.kidsActive) { _, on in if on && tab == 3 { tab = 0 } }
+            .onChange(of: prefs.kidsActive) { _, on in if on { prefs.settingsOpen = false } }
+            .sheet(isPresented: Binding(get: { prefs.settingsOpen && !library.playlists.isEmpty }, set: { prefs.settingsOpen = $0 })) {
+                Group {
+                    if prefs.kidsActive && !prefs.kidsSettingsOpen { KidsLockView() } else { SettingsView() }
+                }
+            }
+            .task {
+                guard !startedSettings else { return }
+                startedSettings = true
+                let d = UserDefaults.standard
+                if d.object(forKey: "tab") != nil && d.integer(forKey: "tab") == 3 { prefs.settingsOpen = true }
+            }
             // Kids screen time is up, or it's bedtime: a friendly page over everything.
             .fullScreenCover(isPresented: Binding(get: { KidsClock.shared.blocked != nil && prefs.kidsActive && library.requested == nil },
                                                   set: { if !$0 { KidsClock.shared.dismiss() } })) {
@@ -36,6 +53,8 @@ struct RootView: View {
             NavigationStack { AddPlaylistView(firstRun: true) }
         } else {
             TabView(selection: $tab) {
+                HomeView()
+                    .tabItem { Label("Home", systemImage: "house") }.tag(5)
                 BrowseView(kind: .live, title: "Live TV")
                     .tabItem { Label("Live TV", systemImage: "tv") }.tag(0)
                 BrowseView(kind: .movie, title: "Films")
@@ -44,10 +63,6 @@ struct RootView: View {
                     .tabItem { Label("Series", systemImage: "play.rectangle.on.rectangle") }.tag(2)
                 SearchView()
                     .tabItem { Label("Search", systemImage: "magnifyingglass") }.tag(4)
-                Group {
-                    if prefs.kidsActive && !prefs.kidsSettingsOpen { KidsLockView() } else { SettingsView() }
-                }
-                .tabItem { Label("Settings", systemImage: "gearshape") }.tag(3)
             }
         }
     }

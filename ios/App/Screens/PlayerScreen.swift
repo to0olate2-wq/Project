@@ -391,7 +391,13 @@ struct PlayerScreen: View {
         for _ in 0..<120 {
             try? await Task.sleep(for: .seconds(1))
             if Task.isCancelled || multi != nil || current.id != ch.id { return }
-            if PlayState.playing() { library.livePlayed(ch); return }
+            if PlayState.playing() {
+                library.livePlayed(ch)
+                // Watched for two minutes: Home's "For this hour" learns it.
+                try? await Task.sleep(for: .seconds(120))
+                if !Task.isCancelled, multi == nil, current.id == ch.id, let scope = library.scope { HabitBook.record(ch, scope: scope) }
+                return
+            }
             if gaveUp || (useVLC && PlayState.failed()) { library.liveFailed(ch); return }
         }
     }

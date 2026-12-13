@@ -1,0 +1,322 @@
+import PlayerCore
+import SwiftUI
+
+/// The viewings "For this hour" learns from (Habits), kept on this iPhone only.
+@MainActor
+enum HabitBook {
+    private static var file: URL {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        return base.appendingPathComponent("ThePlayer/habits.json")
+    }
+
+    private static var cached: [Habits.Seen]?
+
+    static var seen: [Habits.Seen] {
+        if let c = cached { return c }
+        #if DEBUG
+        if DemoData.on { cached = DemoData.habits(); return cached! }
+        #endif
+        let list = (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode([Habits.Seen].self, from: $0) } ?? []
+        cached = list
+        return list
+    }
+
+    /// A live channel watched for two minutes.
+    static func record(_ ch: Channel, scope: String) {
+        let list = Habits.record(seen, key: scope, id: ch.id, now: nowMs())
+        cached = list
+        #if DEBUG
+        if DemoData.on { return }
+        #endif
+        if let data = try? JSONEncoder().encode(list) { try? data.write(to: file, options: .atomic) }
+    }
+
+    /// Everything learned goes (Settings → "Forget what I usually watch").
+    static func forget() {
+        cached = []
+        try? FileManager.default.removeItem(at: file)
+    }
+}
+
+extension Library {
+    /// The live channels usually watched around now, best first.
+    func forThisHour() -> [Channel] {
+        guard let key = scope else { return [] }
+        return Habits.forNow(HabitBook.seen, key: key, now: nowMs()).compactMap { channel(id: $0) }.filter { $0.kind == .live && isShown($0) }
+    }
+
+    /// The newest of `kind` by the date the provider added them (none when it doesn't say).
+    func newest(_ kind: Kind, limit: Int = 20) -> [Channel] {
+        let all = items(kind).filter { $0.added > 0 }
+        return Array(all.sorted { $0.added > $1.added }.prefix(limit))
+    }
+}
+
+/// A shelf on Home that opens in full.
+struct HomeAll: Hashable {
+    let kind: Kind
+    let shelf: Shelf
+}
+
+/// Home: Ramadan, Continue watching, the channels usually watched at this hour, favourites and what's new, in
+/// shelves to swipe through, as on Android's Home.
+struct HomeView: View {
+    @Environment(Library.self) private var library
+    @Environment(Prefs.self) private var prefs
+    @State private var playing: Channel?
+    @State private var path = NavigationPath()
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 28) { shelves }
+                    .padding(.vertical, 12)
+            }
+            .navigationTitle(prefs.settings.profilesOn || prefs.kidsActive ? "Hi, \(prefs.activeName)" : "Home")
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { AccountButton() } }
+            .navigationDestination(for: Channel.self) { series in SeriesView(series: series, playing: $playing) }
+            .navigationDestination(for: HomeAll.self) { all in ShelfList(kind: all.kind, shelf: all.shelf, playing: $playing) }
+            .navigationDestination(for: GuideFor.self) { g in ScheduleView(channel: g.channel, playing: $playing) }
+            .refreshable {
+                if let p = library.current { library.open(p, refresh: true) }
+            }
+        }
+        .environment(\.openGuide) { ch in path.append(GuideFor(channel: ch)) }
+        .fullScreenCover(item: $playing) { ch in PlayerScreen(channel: ch) }
+    }
+
+    @ViewBuilder private var shelves: some View {
+        let kids = prefs.kidsActive
+        let ramadan = kids ? nil : RamadanNow.phase()
+        let ramadanTitles: [Channel] = ramadan.map { r in r.1.isEid ? [] : RamadanNow.titles(library, r.0).0 } ?? []
+        let going = library.continueWatching().filter { $0.0.kind != .live }
+        let hour = library.forThisHour()
+        let favLive = library.favorites(.live)
+        let recentLive = library.recents(.live)
+        let newFilms = library.newest(.movie)
+        let newSeries = library.newest(.series)
+        let favVod = library.favorites(.movie) + library.favorites(.series)
+
+        if let error = library.error {
+            Label(error, systemImage: "exclamationmark.triangle")
+                .foregroundStyle(.orange)
+                .padding(.horizontal)
+        }
+        if ramadan != nil {
+            RamadanCard()
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.secondary.opacity(0.15), in: RoundedRectangle(cornerRadius: 16))
+                .padding(.horizontal)
+        }
+        if !ramadanTitles.isEmpty {
+            HomeShelf(title: ramadanTitles.first?.kind == .movie ? "Ramadan films" : "Ramadan series") {
+                ForEach(ramadanTitles) { ch in PosterTile(channel: ch, playing: $playing) }
+            }
+        }
+        if !going.isEmpty {
+            HomeShelf(title: "Continue watching") {
+                ForEach(going.prefix(20), id: \.0.id) { ch, w in PosterTile(channel: ch, playing: $playing, watch: w) }
+            }
+        }
+        if !hour.isEmpty {
+            HomeShelf(title: "For this hour") {
+                ForEach(hour) { ch in LiveTile(channel: ch, playing: $playing) }
+            }
+        }
+        if !favLive.isEmpty {
+            HomeShelf(title: "Favourite channels", all: favLive.count > 8 ? HomeAll(kind: .live, shelf: .favorites) : nil) {
+                ForEach(favLive.prefix(12)) { ch in LiveTile(channel: ch, playing: $playing) }
+            }
+        }
+        if !recentLive.isEmpty {
+            HomeShelf(title: "Recently watched", all: recentLive.count > 8 ? HomeAll(kind: .live, shelf: .recent) : nil) {
+                ForEach(recentLive.prefix(12)) { ch in LiveTile(channel: ch, playing: $playing) }
+            }
+        }
+        if !newFilms.isEmpty {
+            HomeShelf(title: "New films") {
+                ForEach(newFilms) { ch in PosterTile(channel: ch, playing: $playing) }
+            }
+        }
+        if !newSeries.isEmpty {
+            HomeShelf(title: "New series") {
+                ForEach(newSeries) { ch in PosterTile(channel: ch, playing: $playing) }
+            }
+        }
+        if !favVod.isEmpty {
+            HomeShelf(title: "Favourite films & series") {
+                ForEach(favVod) { ch in PosterTile(channel: ch, playing: $playing) }
+            }
+        }
+        if going.isEmpty && hour.isEmpty && favLive.isEmpty && recentLive.isEmpty && newFilms.isEmpty && newSeries.isEmpty
+            && favVod.isEmpty && ramadan == nil {
+            if let loading = library.loading {
+                ProgressView(loading).frame(maxWidth: .infinity).padding(.top, 80)
+            } else {
+                ContentUnavailableView("Your Home fills up as you watch",
+                                       systemImage: "house",
+                                       description: Text("Favourites, what you were watching, the channels you usually watch at this hour and new films and series show here."))
+                    .padding(.top, 40)
+            }
+        }
+    }
+}
+
+/// A titled row of tiles that swipes sideways.
+struct HomeShelf<Content: View>: View {
+    let title: String
+    var all: HomeAll? = nil
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(title).font(.title3.weight(.semibold))
+                Spacer()
+                if let all {
+                    NavigationLink("See all", value: all).font(.subheadline)
+                }
+            }
+            .padding(.horizontal)
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(alignment: .top, spacing: 12) { content }
+                    .padding(.horizontal)
+            }
+        }
+    }
+}
+
+/// Opens a tile: a series' page, or the player.
+private struct TileButton<Face: View>: View {
+    let channel: Channel
+    @Binding var playing: Channel?
+    @ViewBuilder let label: Face
+    @Environment(Library.self) private var library
+    @Environment(\.openGuide) private var openGuide
+
+    var body: some View {
+        Group {
+            if channel.kind == .series && channel.isSeriesFolder {
+                NavigationLink(value: channel) { label }
+            } else {
+                Button { playing = DownloadCenter.shared.playable(channel) } label: { label }
+            }
+        }
+        .buttonStyle(.plain)
+        .contextMenu {
+            let fav = library.isFavorite(channel)
+            Button { library.toggleFavorite(channel) } label: {
+                Label(fav ? "Remove from Favourites" : "Add to Favourites", systemImage: fav ? "star.slash" : "star")
+            }
+            if channel.kind == .live {
+                Button { openGuide(channel) } label: { Label("TV guide", systemImage: "list.bullet.rectangle") }
+            } else {
+                DownloadMenuItem(channel: channel)
+            }
+        }
+    }
+}
+
+/// A film or series: its poster, name and, part-watched, how far in.
+struct PosterTile: View {
+    let channel: Channel
+    @Binding var playing: Channel?
+    var watch: Watch? = nil
+    @Environment(Library.self) private var library
+
+    var body: some View {
+        TileButton(channel: channel, playing: $playing) {
+            VStack(alignment: .leading, spacing: 6) {
+                ZStack(alignment: .bottom) {
+                    AsyncImage(url: URL(string: channel.logo)) { phase in
+                        if let image = phase.image {
+                            image.resizable().aspectRatio(contentMode: .fill)
+                        } else {
+                            Text(channel.name)
+                                .font(.system(.callout, design: .serif, weight: .semibold))
+                                .multilineTextAlignment(.center)
+                                .foregroundStyle(.secondary)
+                                .padding(10)
+                        }
+                    }
+                    .frame(width: 116, height: 172)
+                    .background(LinearGradient(colors: [.gray.opacity(0.35), .gray.opacity(0.15)], startPoint: .top, endPoint: .bottom))
+                    .clipped()
+                    if let w = watch ?? library.watch(channel), !w.done, channel.kind != .live {
+                        ProgressView(value: w.fraction)
+                            .tint(Theme.accent)
+                            .padding(.horizontal, 8)
+                            .padding(.bottom, 8)
+                    }
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(.white.opacity(0.08), lineWidth: 0.5))
+                Text(channel.name)
+                    .font(.footnote)
+                    .lineLimit(2)
+                    .frame(width: 116, alignment: .leading)
+            }
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel(channel.name)
+    }
+}
+
+/// A live channel: its logo, name and what's on now.
+struct LiveTile: View {
+    let channel: Channel
+    @Binding var playing: Channel?
+    @Environment(Library.self) private var library
+
+    var body: some View {
+        TileButton(channel: channel, playing: $playing) {
+            VStack(alignment: .leading, spacing: 6) {
+                AsyncImage(url: URL(string: channel.logo.isEmpty ? (library.guideLogos[channel.epgKey] ?? "") : channel.logo)) { phase in
+                    if let image = phase.image {
+                        image.resizable().aspectRatio(contentMode: .fit).padding(14)
+                    } else {
+                        Text(channel.name)
+                            .font(.headline)
+                            .multilineTextAlignment(.center)
+                            .foregroundStyle(.secondary)
+                            .padding(10)
+                    }
+                }
+                .frame(width: 164, height: 92)
+                .background(.quaternary, in: RoundedRectangle(cornerRadius: 10))
+                Text(channel.name).font(.footnote.weight(.semibold)).lineLimit(1)
+                if let now = library.nowPlaying(channel) {
+                    Text(now.title).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    let len = Double(now.stop - now.start)
+                    ProgressView(value: len > 0 ? min(max(Double(nowMs() - now.start) / len, 0), 1) : 0)
+                        .tint(Theme.accent)
+                }
+            }
+            .frame(width: 164, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel(channel.name)
+    }
+}
+
+/// The button at the top right of each tab that opens Settings; with profiles, it shows who is watching.
+struct AccountButton: View {
+    @Environment(Prefs.self) private var prefs
+
+    var body: some View {
+        Button { prefs.settingsOpen = true } label: {
+            if prefs.kidsActive {
+                KidsBadge(size: 30)
+            } else if prefs.settings.profilesOn {
+                ProfileBadge(name: prefs.activeName,
+                             tint: ProfileTints.of(prefs.settings.profiles.first { $0.id == prefs.activeProfile }),
+                             size: 30)
+            } else {
+                Image(systemName: "gearshape")
+            }
+        }
+        .accessibilityLabel("Settings")
+    }
+}

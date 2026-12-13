@@ -34,7 +34,7 @@ enum DemoData {
         for (group, names) in films {
             for name in names {
                 out.append(Channel(id: "m\(n)", name: name, group: group, url: "http://demo.example/movie/d/d/\(n).mp4",
-                                   kind: .movie, rating: String(format: "%.1f", 6 + Double(n % 30) / 10)))
+                                   kind: .movie, added: Int64(1_765_000_000 + n * 3_600), rating: String(format: "%.1f", 6 + Double(n % 30) / 10)))
                 n += 1
             }
         }
@@ -44,6 +44,18 @@ enum DemoData {
                 out.append(Channel(id: "s\(n)", name: name, group: group, url: "", kind: .series, seriesId: "\(n)", added: Int64(n)))
                 n += 1
             }
+        }
+        return out
+    }
+
+    /// Home's "For this hour": a few channels watched around now on the past evenings.
+    static func habits() -> [Habits.Seen] {
+        let byName = Dictionary(channels().map { ($0.name, $0.id) }, uniquingKeysWith: { a, _ in a })
+        var out: [Habits.Seen] = []
+        let now = nowMs()
+        for (name, days) in [("Al Jazeera English", [1, 2, 3, 5]), ("MBC 1", [1, 3, 7]), ("beIN Sports 1", [2, 6])] {
+            guard let id = byName[name] else { continue }
+            for d in days { out.append(Habits.Seen(key: playlist.id, id: id, at: now - Int64(d) * 86_400_000 - 600_000)) }
         }
         return out
     }

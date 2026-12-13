@@ -122,8 +122,9 @@ jobs:
           shot 20-series-follow -demo YES -tab 2 -openSeries "The Crossing" -demoFollow YES
           shot 21-arrange -demo YES -tab 0 -openArrange YES
           shot 22-prayer -demo YES -tab 3 -openPrayer YES
-          shot 23-ramadan-live -demo YES -tab 0 -ramadanNow 2027-02-19T15:30
+          shot 23-ramadan-home -demo YES -tab 5 -ramadanNow 2027-02-19T15:30
           shot 24-ramadan-series -demo YES -tab 2 -ramadanNow 2027-02-19T03:30
+          shot 25-home -demo YES
           ls -la screens
 
       - name: Small copies of the pictures in the log

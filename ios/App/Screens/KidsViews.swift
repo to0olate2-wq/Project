@@ -29,6 +29,9 @@ struct KidsLockView: View {
             .frame(maxWidth: .infinity)
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { prefs.settingsOpen = false } }
+            }
             .sheet(isPresented: $asking) {
                 PinEntry(title: "Enter the PIN", message: "Settings open with a grown-up's PIN.") {
                     prefs.kidsSettingsOpen = true

@@ -97,6 +97,9 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Settings")
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { prefs.settingsOpen = false } }
+            }
             .navigationDestination(isPresented: $showDevices) { DevicesView() }
             .navigationDestination(isPresented: $showPrayer) { PrayerSettingsView() }
             .sheet(isPresented: $adding) {
@@ -190,6 +193,9 @@ struct SettingsView: View {
             }
             if prefs.settings.hideDead && !library.deadNow().isEmpty {
                 Button("Show them all again") { library.forgetDead() }
+            }
+            if !HabitBook.seen.isEmpty {
+                Button("Forget the channels I usually watch") { HabitBook.forget() }
             }
             Picker("Reload the playlist", selection: settings.autoRefreshHours) {
                 Text("Only when I ask").tag(0)

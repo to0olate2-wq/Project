@@ -21,6 +21,7 @@ struct BrowseView: View {
         NavigationStack(path: $path) {
             content
                 .navigationTitle(title)
+                .toolbar { ToolbarItem(placement: .topBarTrailing) { AccountButton() } }
                 .navigationDestination(for: String.self) { group in
                     ChannelList(kind: kind, group: group, playing: $playing)
                 }
@@ -115,7 +116,7 @@ struct BrowseView: View {
             let favs = library.favorites(kind).count
             let recent = library.recents(kind).count
             let following = kind == .series ? library.followedShows().count : 0
-            // Ramadan: the countdown on Live TV, and the provider's Ramadan series (or films, when it has none).
+            // Ramadan: the provider's Ramadan series (or films, when it has none); the countdown is on Home.
             let ramadan = Prefs.shared.kidsActive ? nil : RamadanNow.phase()
             let ramadanTitles: [Channel] = {
                 guard let r = ramadan, !r.1.isEid, kind != .live else { return [] }
@@ -125,9 +126,6 @@ struct BrowseView: View {
             List {
                 if let error = library.error {
                     Section { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
-                }
-                if kind == .live, ramadan != nil {
-                    Section { RamadanCard() }
                 }
                 if !ramadanTitles.isEmpty {
                     Section {

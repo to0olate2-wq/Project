@@ -21,8 +21,12 @@ final class Prefs {
     }
     /// "Who's watching?" is asked when the app opens and profiles or kids mode are on.
     var askWho = false
-    /// Kids mode: Settings opened with the PIN, until another tab is picked.
+    /// Kids mode: Settings opened with the PIN, until Settings is closed.
     var kidsSettingsOpen = false
+    /// Settings is open (from the button at the top right of each tab).
+    var settingsOpen = false {
+        didSet { if !settingsOpen { kidsSettingsOpen = false } }
+    }
 
     /// The Kids profile is the one watching.
     var kidsActive: Bool { settings.kidsMode && activeProfile == KIDS_PROFILE }
