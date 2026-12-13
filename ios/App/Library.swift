@@ -144,7 +144,7 @@ final class Library {
         select(p.id)
         apply(p, got)
         writeCache(p, got)
-        loadGuide(p, url: got.epgUrl)
+        if p.isPortal && got.epgUrl.isEmpty { loadPortalGuide(p) } else { loadGuide(p, url: got.epgUrl) }
     }
 
     func select(_ id: String) {
@@ -181,7 +181,11 @@ final class Library {
                 }
                 loading = nil
             }
-            if let epg = cachedEpgUrl(p) { loadGuide(p, url: epg) }
+            if let epg = cachedEpgUrl(p) {
+                loadGuide(p, url: epg)
+            } else if p.isPortal {
+                loadPortalGuide(p)
+            }
         }
     }
 
@@ -208,10 +212,29 @@ final class Library {
         savedAt = got.savedAt
         epgUrls[p.id] = got.epgUrl
         serverTz = got.serverTz
+        extras = got.extras
     }
 
     @ObservationIgnored private var epgUrls: [String: String] = [:]
     @ObservationIgnored private(set) var serverTz = ""
+
+    /// MAC portals: what their list leaves out for films and series, for the open playlist.
+    @ObservationIgnored private var extras: [String: PortalExtra] = [:]
+
+    /// A series' seasons and episodes, from Xtream or a MAC portal.
+    func seriesInfo(_ series: Channel) async throws -> SeriesInfo {
+        guard let p = current else { throw LoadError.empty("Pick a playlist first.") }
+        if let portal = try loader.portal(for: p) {
+            return try await portal.seriesInfo(series.seriesId, extra: extras[series.id])
+        }
+        guard let api = loader.xtream(for: p) else { throw LoadError.empty("This playlist can't list episodes.") }
+        return try await api.seriesInfo(series.seriesId)
+    }
+
+    /// What the player opens: a MAC portal's link is asked for now; others as they are.
+    func playable(_ ch: Channel) async throws -> Channel {
+        try await loader.playable(ch, in: current)
+    }
 
     /// The replay of a past programme, ready to play, or nil when the channel keeps none for it.
     func replay(_ ch: Channel, _ prog: Program) -> Channel? {
@@ -223,6 +246,17 @@ final class Library {
     private func cachedEpgUrl(_ p: Playlist) -> String? {
         let u = (epgUrls[p.id] ?? "").trimmingCharacters(in: .whitespaces)
         return u.isEmpty ? nil : u
+    }
+
+    /// A MAC portal's own guide (two days), when no guide link is set.
+    private func loadPortalGuide(_ p: Playlist) {
+        Task {
+            guard let api = try? loader.portal(for: p), let got = try? await api.guide(hours: 48), !got.isEmpty,
+                  p.id == currentId else { return }
+            var g: [String: [Program]] = [:]
+            for ch in channels where ch.kind == .live { if let list = got[ch.id] { g[ch.epgKey] = list } }
+            guide = g
+        }
     }
 
     private func loadGuide(_ p: Playlist, url: String) {
@@ -255,10 +289,12 @@ final class Library {
         var epgUrl: String
         var serverTz: String
         var savedAt: Int64
+        var extras: [String: PortalExtra]?
     }
 
     private func writeCache(_ p: Playlist, _ got: LoadedPlaylist) {
-        let c = Cache(channels: got.channels, epgUrl: got.epgUrl, serverTz: got.serverTz, savedAt: got.savedAt)
+        let c = Cache(channels: got.channels, epgUrl: got.epgUrl, serverTz: got.serverTz, savedAt: got.savedAt,
+                      extras: got.extras.isEmpty ? nil : got.extras)
         let file = cacheFile(p)
         Task.detached(priority: .utility) {
             if let data = try? JSONEncoder().encode(c) { try? data.write(to: file, options: .atomic) }
@@ -267,6 +303,6 @@ final class Library {
 
     private func readCache(_ p: Playlist) -> LoadedPlaylist? {
         guard let data = try? Data(contentsOf: cacheFile(p)), let c = try? JSONDecoder().decode(Cache.self, from: data) else { return nil }
-        return LoadedPlaylist(channels: c.channels, epgUrl: c.epgUrl, serverTz: c.serverTz, savedAt: c.savedAt)
+        return LoadedPlaylist(channels: c.channels, epgUrl: c.epgUrl, serverTz: c.serverTz, savedAt: c.savedAt, extras: c.extras ?? [:])
     }
 }

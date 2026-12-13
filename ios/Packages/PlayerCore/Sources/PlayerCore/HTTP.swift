@@ -34,6 +34,11 @@ public protocol HTTPClient: Sendable {
 }
 
 extension HTTPClient {
+    /// A request with headers of its own (MAC portals want several). The test stand-in answers it like [get].
+    public func get(_ url: URL, headers: [String: String]) async throws -> Data {
+        try await get(url, userAgent: headers["User-Agent"] ?? "")
+    }
+
     public func download(_ url: URL, userAgent: String) async throws -> URL {
         let data = try await get(url, userAgent: userAgent)
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("dl-\(UUID().uuidString)")
@@ -53,6 +58,19 @@ public struct URLSessionHTTP: HTTPClient {
     public func get(_ url: URL, userAgent: String) async throws -> Data {
         var req = URLRequest(url: url, timeoutInterval: 60)
         req.setValue(userAgent.isEmpty ? defaultUserAgent : userAgent, forHTTPHeaderField: "User-Agent")
+        let (data, res) = try await session.data(for: req)
+        if let http = res as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
+            throw LoadError.status(http.statusCode)
+        }
+        return data
+    }
+
+    public func get(_ url: URL, headers: [String: String]) async throws -> Data {
+        var req = URLRequest(url: url, timeoutInterval: 60)
+        // The portal's cookie is sent as given, not mixed with ones the phone kept.
+        req.httpShouldHandleCookies = false
+        for (k, v) in headers { req.setValue(v, forHTTPHeaderField: k) }
+        if headers["User-Agent"] == nil { req.setValue(defaultUserAgent, forHTTPHeaderField: "User-Agent") }
         let (data, res) = try await session.data(for: req)
         if let http = res as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
             throw LoadError.status(http.statusCode)

@@ -23,6 +23,8 @@ public enum Catchup {
         let durSec = max((prog.stop - prog.start) / 1000, 60)
         let type = ch.catchupType
 
+        // A MAC portal: the portal is asked for the recording at play time.
+        if type == "stb" { return Portal.archiveLink(channelId: ch.id, startMs: start) }
         if type == "xc" || type.hasPrefix("xtream") || type.hasPrefix("xstream") || type.isEmpty {
             if let u = xtream(ch.url, start: start, durSec: durSec, serverTz: serverTz) { return u }
         }

@@ -61,12 +61,8 @@ struct SeriesView: View {
     }
 
     private func load() async {
-        guard let p = library.current, let api = PlaylistLoader().xtream(for: p) else {
-            problem = "This playlist can't list episodes."
-            return
-        }
         do {
-            info = try await api.seriesInfo(series.seriesId)
+            info = try await library.seriesInfo(series)
         } catch {
             problem = error.localizedDescription
         }

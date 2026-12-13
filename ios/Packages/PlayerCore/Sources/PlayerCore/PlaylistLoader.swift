@@ -8,12 +8,32 @@ public struct LoadedPlaylist: Sendable {
     /// Xtream server time zone (IANA id), needed to ask for replays at the right time.
     public var serverTz: String
     public var savedAt: Int64
+    /// MAC portals: what their list leaves out for films and series (by item id).
+    public var extras: [String: PortalExtra]
 
-    public init(channels: [Channel], epgUrl: String, serverTz: String, savedAt: Int64) {
+    public init(channels: [Channel], epgUrl: String, serverTz: String, savedAt: Int64, extras: [String: PortalExtra] = [:]) {
         self.channels = channels
         self.epgUrl = epgUrl
         self.serverTz = serverTz
         self.savedAt = savedAt
+        self.extras = extras
+    }
+}
+
+/// One session per MAC portal, kept while the app runs (portals don't like a new one for every call).
+final class PortalSessions: @unchecked Sendable {
+    static let shared = PortalSessions()
+    private let lock = NSLock()
+    private var apis: [String: PortalAPI] = [:]
+
+    func api(for p: Playlist, http: HTTPClient) throws -> PortalAPI {
+        let key = "\(p.url)|\(p.mac)|\(p.userAgent)"
+        return try lock.withLock {
+            if let a = apis[key] { return a }
+            let a = try PortalAPI(portalUrl: p.url, mac: p.mac, userAgent: p.userAgent, http: http)
+            apis[key] = a
+            return a
+        }
     }
 }
 
@@ -43,8 +63,30 @@ public struct PlaylistLoader: Sendable {
         }
     }
 
+    /// The MAC portal session of a portal playlist.
+    public func portal(for p: Playlist) throws -> PortalAPI? {
+        p.isPortal ? try PortalSessions.shared.api(for: p, http: http) : nil
+    }
+
+    /// What to hand the player: a portal channel's link is asked of the portal now (they last a short while).
+    public func playable(_ ch: Channel, in p: Playlist?) async throws -> Channel {
+        guard let link = Portal.parseLink(ch.url) else { return ch }
+        guard let p, let api = try portal(for: p) else { throw LoadError.empty("This channel's portal isn't in your playlists any more.") }
+        var out = ch
+        out.url = try await api.playLink(link)
+        if out.userAgent.isEmpty { out.userAgent = p.userAgent.isEmpty ? Portal.magUA : p.userAgent }
+        return out
+    }
+
     public func load(_ p: Playlist, progress: (@Sendable (Int) -> Void)? = nil) async throws -> LoadedPlaylist {
         var out: LoadedPlaylist
+        if let api = try portal(for: p) {
+            let (list, extras) = try await api.loadAll(progress: progress)
+            if list.isEmpty { throw LoadError.empty("The portal accepted the MAC address but sent no channels.") }
+            out = LoadedPlaylist(channels: list, epgUrl: "", serverTz: "", savedAt: nowMs(), extras: extras)
+            if !p.epgUrl.trimmingCharacters(in: .whitespaces).isEmpty { out.epgUrl = p.epgUrl.trimmingCharacters(in: .whitespaces) }
+            return out
+        }
         switch p.type {
         case .xtream:
             let api = xtream(for: p)!

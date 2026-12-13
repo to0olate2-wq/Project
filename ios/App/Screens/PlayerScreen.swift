@@ -4,60 +4,255 @@ import SwiftUI
 
 /// Full-screen playback. Apple's player (picture in picture, AirPlay, its own controls) for what it can open;
 /// VLC for the rest (.ts links, .mkv films, rtmp/udp), and also when Apple's player gives up on a link.
+/// Live channels switch up and down within their group, or from the channel list.
 struct PlayerScreen: View {
-    let channel: Channel
     @Environment(\.dismiss) private var dismiss
     @Environment(Library.self) private var library
+    @State private var current: Channel
+    /// [current] as the player opens it (a MAC portal's link is asked for first).
+    @State private var resolved: Channel?
+    @State private var problem: String?
     @State private var useVLC: Bool
+    @State private var showList = false
+    @State private var sleep = SleepTimer()
 
     init(channel: Channel) {
-        self.channel = channel
+        _current = State(initialValue: channel)
+        _resolved = State(initialValue: Portal.parseLink(channel.url) == nil ? channel : nil)
         _useVLC = State(initialValue: Sources.vlcAvailable && Sources.prefersVLC(channel))
     }
 
+    /// The channels to switch through: the live channel's group.
+    private var siblings: [Channel] {
+        guard current.kind == .live else { return [] }
+        return library.items(.live).filter { $0.group == current.group }
+    }
+
     var body: some View {
-        Group {
-            if useVLC {
-                vlc
+        ZStack {
+            Color.black.ignoresSafeArea()
+            if let resolved {
+                Group {
+                    if useVLC {
+                        vlc(resolved)
+                    } else {
+                        system(resolved)
+                    }
+                }
+                .id(current.id + (useVLC ? "~vlc" : ""))
             } else {
-                system
+                VStack(spacing: 12) {
+                    if let problem {
+                        Image(systemName: "exclamationmark.triangle").font(.largeTitle)
+                        Text(problem).multilineTextAlignment(.center)
+                    } else {
+                        ProgressView().controlSize(.large).tint(.white)
+                        Text("Asking the portal for the stream…").foregroundStyle(.secondary)
+                    }
+                }
+                .foregroundStyle(.white)
+                .padding(30)
+                closeButton.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
+            if current.kind == .live && siblings.count > 1 { zapper }
         }
         .statusBarHidden()
-        .onAppear { library.started(channel) }
+        .onAppear { library.started(current) }
+        .task(id: current.id) { await resolve() }
+        .sheet(isPresented: $showList) {
+            PlayerChannelList(channels: siblings, current: current) { switchTo($0) }
+                .presentationDetents([.medium, .large])
+        }
+        .onChange(of: sleep.fired) { _, fired in if fired { dismiss() } }
+    }
+
+    private func switchTo(_ ch: Channel) {
+        guard ch.id != current.id else { return }
+        current = ch
+        problem = nil
+        if Portal.parseLink(ch.url) == nil {
+            resolved = ch
+            useVLC = Sources.vlcAvailable && Sources.prefersVLC(ch)
+        } else {
+            resolved = nil
+        }
+        library.started(ch)
+    }
+
+    private func resolve() async {
+        guard resolved == nil else { return }
+        do {
+            let r = try await library.playable(current)
+            useVLC = Sources.vlcAvailable && Sources.prefersVLC(r)
+            resolved = r
+        } catch {
+            problem = error.localizedDescription
+        }
+    }
+
+    private var closeButton: some View {
+        Button {
+            dismiss()
+        } label: {
+            Image(systemName: "xmark")
+                .font(.headline)
+                .padding(12)
+                .background(.ultraThinMaterial, in: Circle())
+        }
+        .accessibilityLabel("Close")
+        .padding()
+    }
+
+    private func step(_ by: Int) {
+        let list = siblings
+        guard let i = list.firstIndex(where: { $0.id == current.id }), !list.isEmpty else { return }
+        switchTo(list[(i + by + list.count) % list.count])
+    }
+
+    /// Up, list and down, on the right edge.
+    private var zapper: some View {
+        HStack {
+            Spacer()
+            VStack(spacing: 18) {
+                Button { step(-1) } label: { Image(systemName: "chevron.up") }
+                    .accessibilityLabel("Previous channel")
+                Button { showList = true } label: { Image(systemName: "list.bullet") }
+                    .accessibilityLabel("Channels")
+                Menu {
+                    SleepMenu(sleep: sleep)
+                } label: {
+                    Image(systemName: sleep.endsAt == nil ? "moon.zzz" : "moon.zzz.fill")
+                }
+                .accessibilityLabel("Sleep timer")
+                Button { step(1) } label: { Image(systemName: "chevron.down") }
+                    .accessibilityLabel("Next channel")
+            }
+            .font(.title3)
+            .foregroundStyle(.white)
+            .padding(.vertical, 16)
+            .padding(.horizontal, 12)
+            .background(.ultraThinMaterial, in: Capsule())
+            .padding(.trailing, 12)
+        }
     }
 
     private func stopped(_ pos: Int64, _ dur: Int64, _ ended: Bool) {
-        library.stopped(channel, at: pos, of: dur, ended: ended)
+        library.stopped(current, at: pos, of: dur, ended: ended)
     }
 
-    @ViewBuilder private var vlc: some View {
+    @ViewBuilder private func vlc(_ ch: Channel) -> some View {
         #if canImport(MobileVLCKit)
-        VLCPlayerView(channel: channel, title: channel.name, startAt: library.resumeAt(channel),
+        VLCPlayerView(channel: ch, title: title, startAt: library.resumeAt(current),
                       stopped: stopped) { dismiss() }
         #else
         EmptyView()
         #endif
     }
 
-    private var system: some View {
+    private var title: String {
+        if current.kind == .live, let now = library.nowPlaying(current) { return "\(current.name) · \(now.title)" }
+        return current.name
+    }
+
+    private func system(_ ch: Channel) -> some View {
         ZStack(alignment: .topLeading) {
-            Color.black.ignoresSafeArea()
-            SystemPlayer(channel: channel, title: channel.name, subtitle: library.nowPlaying(channel)?.title,
-                         startAt: library.resumeAt(channel), stopped: stopped) {
+            SystemPlayer(channel: ch, title: current.name, subtitle: library.nowPlaying(current)?.title,
+                         startAt: library.resumeAt(current), stopped: stopped) {
                 if Sources.vlcAvailable { useVLC = true }
             }
             .ignoresSafeArea()
-            Button {
-                dismiss()
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.headline)
-                    .padding(12)
-                    .background(.ultraThinMaterial, in: Circle())
+            closeButton
+        }
+    }
+}
+
+/// The live channels of the group, with what's on, to jump to one.
+struct PlayerChannelList: View {
+    let channels: [Channel]
+    let current: Channel
+    let pick: (Channel) -> Void
+    @Environment(Library.self) private var library
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollViewReader { reader in
+                List(channels) { ch in
+                    Button {
+                        pick(ch)
+                        dismiss()
+                    } label: {
+                        HStack(spacing: 12) {
+                            Logo(url: ch.logo.isEmpty ? (library.guideLogos[ch.epgKey] ?? "") : ch.logo, name: ch.name)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(ch.name).lineLimit(1)
+                                if let now = library.nowPlaying(ch) {
+                                    Text(now.title).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                                }
+                            }
+                            Spacer()
+                            if ch.id == current.id {
+                                Image(systemName: "speaker.wave.2.fill").foregroundStyle(Theme.accent)
+                                    .accessibilityLabel("Playing")
+                            }
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .id(ch.id)
+                }
+                .listStyle(.plain)
+                .onAppear { reader.scrollTo(current.id, anchor: .center) }
             }
-            .accessibilityLabel("Close")
-            .padding()
+            .navigationTitle(current.group)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+        }
+    }
+}
+
+/// Stops playback after a while, for falling asleep to the TV.
+@Observable
+@MainActor
+final class SleepTimer {
+    private(set) var endsAt: Date?
+    private(set) var fired = false
+    @ObservationIgnored private var task: Task<Void, Never>?
+
+    func set(minutes: Int?) {
+        task?.cancel()
+        guard let minutes else { endsAt = nil; return }
+        let end = Date().addingTimeInterval(Double(minutes) * 60)
+        endsAt = end
+        task = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(minutes) * 60 * 1_000_000_000)
+            guard !Task.isCancelled else { return }
+            self?.fired = true
+        }
+    }
+}
+
+struct SleepMenu: View {
+    let sleep: SleepTimer
+
+    private func label(_ m: Int) -> String {
+        switch m {
+        case ..<60: "\(m) minutes"
+        case 60: "1 hour"
+        case 90: "1 hour 30 minutes"
+        default: "\(m / 60) hours"
+        }
+    }
+
+    var body: some View {
+        if let end = sleep.endsAt {
+            Text("Stops at \(end.formatted(date: .omitted, time: .shortened))")
+            Button("Turn off the sleep timer", role: .destructive) { sleep.set(minutes: nil) }
+        }
+        ForEach([15, 30, 45, 60, 90, 120], id: \.self) { m in
+            Button(label(m)) {
+                sleep.set(minutes: m)
+            }
         }
     }
 }

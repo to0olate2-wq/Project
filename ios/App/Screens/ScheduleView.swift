@@ -56,7 +56,8 @@ struct ScheduleView: View {
         Button { picked = p } label: {
             HStack(alignment: .top, spacing: 12) {
                 Text(time(p.start)).monospacedDigit().foregroundStyle(isNow ? Theme.accent : .secondary)
-                    .frame(width: 56, alignment: .leading)
+                    .lineLimit(1).minimumScaleFactor(0.75)
+                    .frame(width: 76, alignment: .leading)
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
                         Text(p.title).fontWeight(isNow ? .semibold : .regular).lineLimit(2)

@@ -1,7 +1,7 @@
 import PlayerCore
 import SwiftUI
 
-/// Adds a playlist: an Xtream login or an M3U link. It is loaded before it is saved, so a wrong
+/// Adds a playlist: an Xtream login, an M3U link or a MAC portal. It is loaded before it is saved, so a wrong
 /// address or login is said straight away.
 struct AddPlaylistView: View {
     var firstRun = false
@@ -11,6 +11,7 @@ struct AddPlaylistView: View {
     enum Way: String, CaseIterable, Identifiable {
         case xtream = "Xtream login"
         case m3u = "M3U link"
+        case portal = "MAC portal"
         var id: String { rawValue }
     }
 
@@ -20,6 +21,7 @@ struct AddPlaylistView: View {
     @State private var username = ""
     @State private var password = ""
     @State private var link = ""
+    @State private var mac = ""
     @State private var epg = ""
     @State private var busy = false
     @State private var problem: String?
@@ -59,6 +61,17 @@ struct AddPlaylistView: View {
                     TextField("http://…", text: $link, axis: .vertical)
                         .keyboardType(.URL)
                 }
+            case .portal:
+                Section {
+                    TextField("Portal address", text: $server)
+                        .keyboardType(.URL)
+                    TextField("MAC address (00:1A:79:…)", text: $mac)
+                        .font(.body.monospaced())
+                } header: {
+                    Text("Your provider's portal")
+                } footer: {
+                    Text("The portal address and the MAC address your provider activated, as they gave them.")
+                }
             }
             Section {
                 TextField("TV guide link (optional)", text: $epg)
@@ -91,6 +104,7 @@ struct AddPlaylistView: View {
         switch way {
         case .xtream: return !server.isBlank && !username.isBlank && !password.isEmpty
         case .m3u: return !link.isBlank
+        case .portal: return !server.isBlank && Portal.normalizeMac(mac) != nil
         }
     }
 
@@ -107,6 +121,9 @@ struct AddPlaylistView: View {
         case .m3u:
             p = Playlist(id: id, name: name.isBlank ? "My TV" : name.trimmed, type: .m3uURL, url: link.trimmed,
                          epgUrl: epg.trimmed)
+        case .portal:
+            p = Playlist(id: id, name: name.isBlank ? "My TV" : name.trimmed, type: .m3uURL, url: server.trimmed,
+                         epgUrl: epg.trimmed, userAgent: Portal.magUA, mac: Portal.normalizeMac(mac) ?? mac.trimmed)
         }
         do {
             try await library.add(p)
