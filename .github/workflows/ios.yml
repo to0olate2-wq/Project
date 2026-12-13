@@ -109,6 +109,7 @@ jobs:
           shot 9-locked-group -demo YES -tab 0 -demoPin YES
           shot 10-settings-light -demo YES -tab 3 -themeMode light
           shot 11-search -demo YES -tab 4 -searchFor "bbc"
+          shot 12-devices -demo YES -tab 3 -showDevices YES
           ls -la screens
 
       - name: Small copies of the pictures in the log

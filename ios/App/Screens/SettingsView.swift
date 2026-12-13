@@ -7,6 +7,7 @@ struct SettingsView: View {
     @State private var adding = false
     @State private var removing: Playlist?
     @State private var settingPin = false
+    @State private var showDevices = UserDefaults.standard.bool(forKey: "showDevices")
 
     var body: some View {
         NavigationStack {
@@ -56,6 +57,15 @@ struct SettingsView: View {
                         }
                     }
                 }
+                Section {
+                    NavigationLink {
+                        DevicesView()
+                    } label: {
+                        Label("Copy to or from another device", systemImage: "arrow.left.arrow.right")
+                    }
+                } footer: {
+                    Text("Your playlists and favourites from The Player on an Android phone or TV, over Wi-Fi.")
+                }
                 playerSection
                 listsSection
                 lockSection
@@ -65,6 +75,7 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Settings")
+            .navigationDestination(isPresented: $showDevices) { DevicesView() }
             .sheet(isPresented: $adding) {
                 NavigationStack { AddPlaylistView() }
             }

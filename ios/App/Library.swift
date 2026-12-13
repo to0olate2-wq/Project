@@ -233,7 +233,7 @@ final class Library {
         loading = "Loading \(p.name)…"
         error = nil
         defer { loading = nil }
-        let got = try await loader.load(p)
+        let got = try await loader.load(resolved(p))
         if got.channels.isEmpty { throw LoadError.empty("The playlist is empty.") }
         playlists.append(p)
         savePlaylists()
@@ -266,7 +266,7 @@ final class Library {
             if refresh || stale {
                 loading = "Loading \(p.name)…"
                 do {
-                    let got = try await loader.load(p)
+                    let got = try await loader.load(resolved(p))
                     if Task.isCancelled { return }
                     apply(p, got)
                     writeCache(p, got)
@@ -301,6 +301,68 @@ final class Library {
     }
 
     func clearError() { error = nil }
+
+    // MARK: Other devices (Wi-Fi copy with The Player on Android)
+
+    /// A file playlist copied from another device keeps its file here, by a path from this folder (the app's
+    /// folder can move when iOS updates the app, so no full path is saved).
+    private func resolved(_ p: Playlist) -> Playlist {
+        guard p.type == .m3uFile, !p.url.hasPrefix("/") else { return p }
+        var r = p
+        r.url = dir.appendingPathComponent(p.url).path
+        return r
+    }
+
+    /// Everything another device needs to show the same playlists and favourites.
+    func exportBundle(device: String) -> SyncBundle {
+        let list = playlists.map { p -> SyncPlaylist in
+            guard p.type == .m3uFile else { return SyncPlaylist(playlist: p) }
+            let url = URL(fileURLWithPath: resolved(p).url)
+            let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+            let text = size > 0 && size < 40 * 1024 * 1024 ? (try? String(contentsOf: url, encoding: .utf8)) : nil
+            return SyncPlaylist(playlist: p, m3u: text)
+        }
+        return SyncBundle(device: device, createdAt: nowMs(), playlists: list,
+                          favorites: watching.favorites, hiddenGroups: Prefs.shared.settings.hiddenGroups)
+    }
+
+    /// Adds what [bundle] has and this iPhone doesn't (Android's rules: nothing here is removed).
+    func importBundle(_ bundle: SyncBundle) -> ImportResult {
+        let plan = BundleMerge.plan(bundle, into: playlists, favorites: watching.favorites,
+                                    hiddenGroups: Prefs.shared.settings.hiddenGroups,
+                                    fileURL: { "imports/\($0).m3u" })
+        let folder = dir.appendingPathComponent("imports", isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        var result = plan.result
+        for p in plan.playlists {
+            if let text = plan.files[p.id] {
+                let file = folder.appendingPathComponent("\(p.id).m3u")
+                do {
+                    try Data(text.utf8).write(to: file, options: .atomic)
+                } catch {
+                    result.added -= 1
+                    continue
+                }
+            }
+            if let i = playlists.firstIndex(where: { $0.id == p.id }) {
+                playlists[i] = p
+                // Its logins or link changed: the saved channels may be out of date.
+                try? FileManager.default.removeItem(at: cacheFile(p))
+            } else {
+                playlists.append(p)
+            }
+        }
+        savePlaylists()
+        watching.favorites = plan.favorites
+        saveWatching()
+        Prefs.shared.settings.hiddenGroups = plan.hiddenGroups
+        if let p = current, plan.playlists.contains(where: { $0.id == p.id }) {
+            open(p, refresh: true)
+        } else if current == nil, let first = playlists.first {
+            open(first)
+        }
+        return result
+    }
 
     private func apply(_ p: Playlist, _ got: LoadedPlaylist) {
         guard p.id == currentId else { return }
