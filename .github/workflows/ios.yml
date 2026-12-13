@@ -82,8 +82,10 @@ jobs:
           DEV=$(xcrun simctl list devices available -j | python3 -c '
           import json, sys
           devs = [d for rt, ds in json.load(sys.stdin)["devices"].items() if "iOS" in rt for d in ds]
-          pro = [d for d in devs if "Pro" in d["name"] and "Max" not in d["name"]]
-          print((pro or devs)[-1]["udid"])')
+          phones = [d for d in devs if d["name"].startswith("iPhone")]
+          pro = [d for d in phones if "Pro" in d["name"] and "Max" not in d["name"]]
+          print((pro or phones)[-1]["udid"])')
+          xcrun simctl list devices available | grep "$DEV"
           xcrun simctl boot "$DEV"
           xcrun simctl bootstatus "$DEV" -b
           xcrun simctl status_bar "$DEV" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4
@@ -101,6 +103,7 @@ jobs:
           shot 4-films -demo YES -tab 1
           shot 5-series -demo YES -tab 2
           shot 6-settings -demo YES -tab 3
+          shot 7-favourites -demo YES -tab 0 -openShelf favorites
           ls -la screens
 
       - name: Small copies of the pictures in the log
@@ -111,9 +114,11 @@ jobs:
           for f in screens/*.png; do
             [ -e "$f" ] || continue
             n=$(basename "$f" .png)
-            sips -Z 900 -s format jpeg -s formatOptions 60 "$f" --out "small/$n.jpg" >/dev/null
-            echo "=====BEGIN $n"
-            base64 -i "small/$n.jpg" | fold -w 76
+            sips -Z 800 -s format jpeg -s formatOptions 50 "$f" --out "small/$n.jpg" >/dev/null
+            echo "=====BEGIN $n $(shasum -a 256 "small/$n.jpg" | cut -c1-16)"
+            # Slowly, so the log keeps every line.
+            base64 -i "small/$n.jpg" | fold -w 76 | while IFS= read -r line; do echo "$line"; sleep 0.01; done
+            echo
             echo "=====END $n"
           done
 

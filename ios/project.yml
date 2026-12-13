@@ -25,7 +25,7 @@ targets:
       - package: PlayerCore
       # VideoLAN's VLC player (LGPL), fetched by scripts/fetch-vlckit.sh into Vendor (not kept in git).
       - framework: Vendor/MobileVLCKit.xcframework
-        embed: false
+        embed: true
       - sdk: libc++.tbd
       - sdk: libxml2.tbd
       - sdk: libz.tbd

@@ -17,7 +17,10 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
     @Published var lengthText = ""
     @Published var seekable = false
 
-    init(channel: Channel) {
+    /// Where it was when it closed, its length (ms) and whether it played to the end.
+    var stopped: (Int64, Int64, Bool) -> Void = { _, _, _ in }
+
+    init(channel: Channel, startAt: Int64) {
         super.init()
         guard let url = URL(string: channel.url.trimmingCharacters(in: .whitespacesAndNewlines)) else {
             failed = true
@@ -27,6 +30,7 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
         media.addOption(":http-user-agent=\(channel.userAgent.isEmpty ? defaultUserAgent : channel.userAgent)")
         if !channel.referrer.isEmpty { media.addOption(":http-referrer=\(channel.referrer)") }
         media.addOption(":network-caching=\(channel.kind == .live ? 3000 : 1500)")
+        if startAt > 0 { media.addOption(":start-time=\(Double(startAt) / 1000)") }
         player.media = media
         player.delegate = self
     }
@@ -37,6 +41,9 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
     }
 
     func stop() {
+        let pos = Int64(player.time.intValue)
+        let dur = Int64(player.media?.length.intValue ?? 0)
+        if dur > 0 { stopped(pos, dur, ended) }
         player.stop()
         player.drawable = nil
     }
@@ -118,11 +125,16 @@ struct VLCPlayerView: View {
     @State private var controls = true
     @State private var scrub: Float?
 
-    init(channel: Channel, title: String, close: @escaping () -> Void) {
+    init(channel: Channel, title: String, startAt: Int64 = 0,
+         stopped: @escaping (Int64, Int64, Bool) -> Void = { _, _, _ in }, close: @escaping () -> Void) {
         self.channel = channel
         self.title = title
         self.close = close
-        _model = StateObject(wrappedValue: VLCModel(channel: channel))
+        _model = StateObject(wrappedValue: {
+            let model = VLCModel(channel: channel, startAt: startAt)
+            model.stopped = stopped
+            return model
+        }())
     }
 
     var body: some View {

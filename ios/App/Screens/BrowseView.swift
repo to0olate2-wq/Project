@@ -1,4 +1,5 @@
 import PlayerCore
+import UIKit
 import SwiftUI
 
 /// One tab: the groups of live channels, films or series, and a search over them.
@@ -18,6 +19,9 @@ struct BrowseView: View {
                 .navigationDestination(for: String.self) { group in
                     ChannelList(kind: kind, group: group, playing: $playing)
                 }
+                .navigationDestination(for: Shelf.self) { shelf in
+                    ShelfList(kind: kind, shelf: shelf, playing: $playing)
+                }
                 .navigationDestination(for: Channel.self) { series in
                     SeriesView(series: series, playing: $playing)
                 }
@@ -33,6 +37,9 @@ struct BrowseView: View {
             // The screenshots open a group with the launch argument "-openGroup".
             if !openedAtStart, kind == .live, let g = UserDefaults.standard.string(forKey: "openGroup") {
                 path.append(g)
+            }
+            if !openedAtStart, kind == .live, UserDefaults.standard.string(forKey: "openShelf") == "favorites" {
+                path.append(Shelf.favorites)
             }
             openedAtStart = true
         }
@@ -54,10 +61,46 @@ struct BrowseView: View {
             }
         } else {
             let groups = library.groups(kind)
+            let going = kind == .live ? [] : library.continueWatching(kind)
+            let favs = library.favorites(kind).count
+            let recent = library.recents(kind).count
             List {
                 if let error = library.error {
                     Section { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
                 }
+                if !going.isEmpty {
+                    Section("Continue watching") {
+                        ForEach(going.prefix(5), id: \.0.id) { ch, w in
+                            ChannelRow(channel: ch, playing: $playing, watch: w)
+                        }
+                        if going.count > 5 {
+                            NavigationLink("All \(going.count)", value: Shelf.continuing)
+                        }
+                    }
+                }
+                if favs > 0 || recent > 0 {
+                    Section {
+                        if favs > 0 {
+                            NavigationLink(value: Shelf.favorites) {
+                                HStack {
+                                    Label("Favourites", systemImage: "star.fill")
+                                    Spacer()
+                                    Text("\(favs)").foregroundStyle(.secondary).monospacedDigit()
+                                }
+                            }
+                        }
+                        if recent > 0 {
+                            NavigationLink(value: Shelf.recent) {
+                                HStack {
+                                    Label("Recently watched", systemImage: "clock")
+                                    Spacer()
+                                    Text("\(recent)").foregroundStyle(.secondary).monospacedDigit()
+                                }
+                            }
+                        }
+                    }
+                }
+                Section(favs > 0 || recent > 0 || !going.isEmpty ? "Groups" : "") {
                 ForEach(groups, id: \.self) { g in
                     NavigationLink(value: g) {
                         HStack {
@@ -66,6 +109,7 @@ struct BrowseView: View {
                             Text("\(count(g))").foregroundStyle(.secondary).monospacedDigit()
                         }
                     }
+                }
                 }
             }
             .overlay {
@@ -103,27 +147,94 @@ struct ChannelList: View {
     }
 }
 
-struct ChannelRow: View {
-    let channel: Channel
+/// The lists every tab has above its groups.
+enum Shelf: Hashable {
+    case favorites, recent, continuing
+
+    var title: String {
+        switch self {
+        case .favorites: "Favourites"
+        case .recent: "Recently watched"
+        case .continuing: "Continue watching"
+        }
+    }
+}
+
+struct ShelfList: View {
+    let kind: Kind
+    let shelf: Shelf
     @Binding var playing: Channel?
     @Environment(Library.self) private var library
 
     var body: some View {
-        if channel.kind == .series && channel.isSeriesFolder {
-            NavigationLink(value: channel) { row }
-        } else {
-            Button { playing = channel } label: { row }
-                .buttonStyle(.plain)
+        List {
+            switch shelf {
+            case .favorites:
+                ForEach(library.favorites(kind)) { ch in ChannelRow(channel: ch, playing: $playing) }
+            case .recent:
+                ForEach(library.recents(kind)) { ch in ChannelRow(channel: ch, playing: $playing) }
+            case .continuing:
+                ForEach(library.continueWatching(kind), id: \.0.id) { ch, w in
+                    ChannelRow(channel: ch, playing: $playing, watch: w)
+                }
+            }
+        }
+        .listStyle(.plain)
+        .navigationTitle(shelf.title)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+struct ChannelRow: View {
+    let channel: Channel
+    @Binding var playing: Channel?
+    /// Where a film was left, to show how far in it is.
+    var watch: Watch? = nil
+    @Environment(Library.self) private var library
+
+    var body: some View {
+        Group {
+            if channel.kind == .series && channel.isSeriesFolder {
+                NavigationLink(value: channel) { row }
+            } else {
+                Button { playing = channel } label: { row }
+                    .buttonStyle(.plain)
+            }
+        }
+        .swipeActions(edge: .leading) {
+            Button { library.toggleFavorite(channel) } label: {
+                Label(fav ? "Remove from Favourites" : "Add to Favourites", systemImage: fav ? "star.slash" : "star")
+            }
+            .tint(.yellow)
+        }
+        .contextMenu {
+            Button { library.toggleFavorite(channel) } label: {
+                Label(fav ? "Remove from Favourites" : "Add to Favourites", systemImage: fav ? "star.slash" : "star")
+            }
+            if !channel.url.isEmpty {
+                Button { UIPasteboard.general.string = channel.name } label: { Label("Copy name", systemImage: "doc.on.doc") }
+            }
         }
     }
+
+    private var fav: Bool { library.isFavorite(channel) }
 
     private var row: some View {
         HStack(spacing: 12) {
             Logo(url: channel.logo.isEmpty ? (library.guideLogos[channel.epgKey] ?? "") : channel.logo,
                  name: channel.name, wide: channel.kind == .live)
             VStack(alignment: .leading, spacing: 2) {
-                Text(channel.name).lineLimit(1)
-                if channel.kind == .live, let now = library.nowPlaying(channel) {
+                HStack(spacing: 4) {
+                    Text(channel.name).lineLimit(1)
+                    if fav {
+                        Image(systemName: "star.fill").font(.caption2).foregroundStyle(.yellow)
+                            .accessibilityLabel("Favourite")
+                    }
+                }
+                if let w = watch ?? library.watch(channel), !w.done, channel.kind != .live {
+                    Text(left(w)).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                    ProgressView(value: w.fraction).tint(Theme.accent)
+                } else if channel.kind == .live, let now = library.nowPlaying(channel) {
                     Text(now.title).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
                     ProgressView(value: progress(now)).tint(Theme.accent)
                 } else if !channel.info.isEmpty {
@@ -139,6 +250,11 @@ struct ChannelRow: View {
             }
         }
         .contentShape(Rectangle())
+    }
+
+    private func left(_ w: Watch) -> String {
+        let mins = Int((w.dur - w.pos) / 60_000)
+        return mins >= 60 ? "\(mins / 60) h \(mins % 60) min left" : "\(max(mins, 1)) min left"
     }
 
     private func progress(_ p: Program) -> Double {

@@ -47,6 +47,20 @@ enum DemoData {
         return out
     }
 
+    /// A few favourites, recent channels and films stopped part-way.
+    static func watching(_ channels: [Channel]) -> Watching {
+        var w = Watching()
+        let byName = Dictionary(channels.map { ($0.name, $0) }, uniquingKeysWith: { a, _ in a })
+        for n in ["BBC One", "beIN Sports 1", "MBC 1", "Al Jazeera English"] { if let c = byName[n] { w.toggleFavorite(playlist.id, c.id) } }
+        for n in ["Sky News", "MBC 1", "BBC One"] { if let c = byName[n] { w.addRecent(playlist.id, c.id) } }
+        for (n, part) in [("Red Signal", 0.35), ("A Year in Alexandria", 0.7)] {
+            if let c = byName[n] {
+                w.saveProgress(progressKey(playlist.id, c.id), pos: Int64(6_000_000 * part), dur: 6_000_000, item: c)
+            }
+        }
+        return w
+    }
+
     static func guide(for channels: [Channel]) -> [String: [Program]] {
         let shows = ["Breakfast", "Morning Live", "Match of the Day", "World News", "The Big Quiz", "Evening Film",
                      "Late Debate", "Football Tonight", "Documentary: The Nile", "Cooking Together", "Weather"]

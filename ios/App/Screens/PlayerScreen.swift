@@ -16,16 +16,25 @@ struct PlayerScreen: View {
     }
 
     var body: some View {
-        if useVLC {
-            vlc.statusBarHidden()
-        } else {
-            system.statusBarHidden()
+        Group {
+            if useVLC {
+                vlc
+            } else {
+                system
+            }
         }
+        .statusBarHidden()
+        .onAppear { library.started(channel) }
+    }
+
+    private func stopped(_ pos: Int64, _ dur: Int64, _ ended: Bool) {
+        library.stopped(channel, at: pos, of: dur, ended: ended)
     }
 
     @ViewBuilder private var vlc: some View {
         #if canImport(MobileVLCKit)
-        VLCPlayerView(channel: channel, title: channel.name) { dismiss() }
+        VLCPlayerView(channel: channel, title: channel.name, startAt: library.resumeAt(channel),
+                      stopped: stopped) { dismiss() }
         #else
         EmptyView()
         #endif
@@ -34,7 +43,8 @@ struct PlayerScreen: View {
     private var system: some View {
         ZStack(alignment: .topLeading) {
             Color.black.ignoresSafeArea()
-            SystemPlayer(channel: channel, title: channel.name, subtitle: library.nowPlaying(channel)?.title) {
+            SystemPlayer(channel: channel, title: channel.name, subtitle: library.nowPlaying(channel)?.title,
+                         startAt: library.resumeAt(channel), stopped: stopped) {
                 if Sources.vlcAvailable { useVLC = true }
             }
             .ignoresSafeArea()
@@ -56,11 +66,18 @@ struct SystemPlayer: UIViewControllerRepresentable {
     let channel: Channel
     let title: String
     let subtitle: String?
+    /// Where to start, in ms (a film stopped part-way).
+    var startAt: Int64 = 0
+    /// Where it was when it closed, its length (ms) and whether it played to the end.
+    var stopped: (Int64, Int64, Bool) -> Void = { _, _, _ in }
     /// Called once if Apple's player can't open the link.
     var failed: () -> Void = {}
 
     final class Coordinator {
         var watch: NSKeyValueObservation?
+        var stopped: (Int64, Int64, Bool) -> Void = { _, _, _ in }
+        var ended = false
+        var endWatch: NSObjectProtocol?
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -83,6 +100,14 @@ struct SystemPlayer: UIViewControllerRepresentable {
         let player = AVPlayer(playerItem: item)
         player.allowsExternalPlayback = true
         vc.player = player
+        let c = context.coordinator
+        c.stopped = stopped
+        c.endWatch = NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: item, queue: .main) { _ in
+            c.ended = true
+        }
+        if startAt > 0 {
+            player.seek(to: CMTime(value: startAt, timescale: 1000), toleranceBefore: .zero, toleranceAfter: .positiveInfinity)
+        }
         player.play()
         return vc
     }
@@ -91,6 +116,14 @@ struct SystemPlayer: UIViewControllerRepresentable {
 
     static func dismantleUIViewController(_ vc: AVPlayerViewController, coordinator: Coordinator) {
         coordinator.watch = nil
+        if let o = coordinator.endWatch { NotificationCenter.default.removeObserver(o) }
+        if let p = vc.player, let item = p.currentItem {
+            let pos = p.currentTime().seconds
+            let dur = item.duration.seconds
+            if pos.isFinite, dur.isFinite, dur > 0 {
+                coordinator.stopped(Int64(pos * 1000), Int64(dur * 1000), coordinator.ended)
+            }
+        }
         vc.player?.pause()
         vc.player = nil
     }

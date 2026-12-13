@@ -15,6 +15,9 @@ final class Library {
     private(set) var loading: String?
     private(set) var error: String?
     private(set) var savedAt: Int64 = 0
+    /// Favourites, recently watched and where films were left, for every playlist.
+    private(set) var watching = Watching()
+    @ObservationIgnored private var byId: [String: Channel] = [:]
 
     @ObservationIgnored private let dir: URL
     @ObservationIgnored private let loader = PlaylistLoader()
@@ -30,12 +33,17 @@ final class Library {
             channels = DemoData.channels()
             guide = DemoData.guide(for: channels)
             savedAt = nowMs() - 20 * 60_000
+            byId = Dictionary(channels.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+            watching = DemoData.watching(channels)
             return
         }
         #endif
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         if let data = try? Data(contentsOf: dir.appendingPathComponent("playlists.json")) {
             playlists = (try? JSONDecoder().decode([Playlist].self, from: data)) ?? []
+        }
+        if let data = try? Data(contentsOf: dir.appendingPathComponent("watching.json")) {
+            watching = (try? JSONDecoder().decode(Watching.self, from: data)) ?? Watching()
         }
         let last = UserDefaults.standard.string(forKey: "currentPlaylist")
         currentId = playlists.contains { $0.id == last } ? last : playlists.first?.id
@@ -57,6 +65,70 @@ final class Library {
     func nowPlaying(_ ch: Channel) -> Program? { Epg.current(guide[ch.epgKey], nowMs()) }
     func upNext(_ ch: Channel) -> Program? { Epg.next(guide[ch.epgKey], nowMs()) }
     func schedule(_ ch: Channel) -> [Program] { guide[ch.epgKey] ?? [] }
+
+    // MARK: Favourites, recently watched, Continue watching
+
+    func isFavorite(_ ch: Channel) -> Bool {
+        guard let id = currentId else { return false }
+        return watching.isFavorite(id, ch.id)
+    }
+
+    func toggleFavorite(_ ch: Channel) {
+        guard let id = currentId else { return }
+        watching.toggleFavorite(id, ch.id)
+        saveWatching()
+    }
+
+    func favorites(_ kind: Kind) -> [Channel] {
+        guard let id = currentId else { return [] }
+        return (watching.favorites[id] ?? []).compactMap { byId[$0] }.filter { $0.kind == kind }
+    }
+
+    func recents(_ kind: Kind) -> [Channel] {
+        guard let id = currentId else { return [] }
+        return (watching.recents[id] ?? []).compactMap { byId[$0] }.filter { $0.kind == kind }
+    }
+
+    func continueWatching(_ kind: Kind? = nil) -> [(Channel, Watch)] {
+        guard let id = currentId else { return [] }
+        return watching.continueWatching(id, byId: byId, limit: 60).filter { kind == nil || $0.0.kind == kind }
+    }
+
+    func started(_ ch: Channel) {
+        guard let id = currentId else { return }
+        watching.addRecent(id, ch.id)
+        saveWatching()
+    }
+
+    /// Where to start a film again, in ms.
+    func resumeAt(_ ch: Channel) -> Int64 {
+        guard let id = currentId, ch.kind != .live else { return 0 }
+        return watching.resumeAt(id, ch.id)
+    }
+
+    func watch(_ ch: Channel) -> Watch? {
+        guard let id = currentId else { return nil }
+        return watching.progress[progressKey(id, ch.id)]
+    }
+
+    /// Called when a film or episode stops: keeps where it was left (Android's rules).
+    func stopped(_ ch: Channel, at pos: Int64, of dur: Int64, ended: Bool) {
+        guard let id = currentId, ch.kind != .live, dur > 0 else { return }
+        let kept = Watching.kept(pos: pos, dur: dur, ended: ended)
+        let key = progressKey(id, ch.id)
+        if kept == 0 && watching.progress[key] == nil { return }
+        watching.saveProgress(key, pos: kept, dur: dur, item: ch, seriesId: ch.seriesId)
+        saveWatching()
+    }
+
+    private func saveWatching() {
+        #if DEBUG
+        if DemoData.on { return }
+        #endif
+        if let data = try? JSONEncoder().encode(watching) {
+            try? data.write(to: dir.appendingPathComponent("watching.json"), options: .atomic)
+        }
+    }
 
     // MARK: Adding and opening
 
@@ -90,6 +162,7 @@ final class Library {
             apply(p, cached)
         } else {
             channels = []
+            byId = [:]
             guide = [:]
         }
         let stale = cached.map { nowMs() - $0.savedAt > 6 * 3_600_000 } ?? true
@@ -116,6 +189,8 @@ final class Library {
         playlists.removeAll { $0.id == p.id }
         savePlaylists()
         try? FileManager.default.removeItem(at: cacheFile(p))
+        watching.forget(p.id)
+        saveWatching()
         if currentId == p.id {
             channels = []
             guide = [:]
@@ -129,6 +204,7 @@ final class Library {
     private func apply(_ p: Playlist, _ got: LoadedPlaylist) {
         guard p.id == currentId else { return }
         channels = got.channels
+        byId = Dictionary(got.channels.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         savedAt = got.savedAt
         epgUrls[p.id] = got.epgUrl
     }
