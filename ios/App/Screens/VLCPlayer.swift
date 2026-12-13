@@ -19,6 +19,9 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
 
     /// Where it was when it closed, its length (ms) and whether it played to the end.
     var stopped: (Int64, Int64, Bool) -> Void = { _, _, _ in }
+    private let prefs = Prefs.shared.settings
+    private weak var surface: UIView?
+    private var settled = false
 
     init(channel: Channel, startAt: Int64) {
         super.init()
@@ -29,13 +32,15 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
         let media = VLCMedia(url: url)
         media.addOption(":http-user-agent=\(channel.userAgent.isEmpty ? defaultUserAgent : channel.userAgent)")
         if !channel.referrer.isEmpty { media.addOption(":http-referrer=\(channel.referrer)") }
-        media.addOption(":network-caching=\(channel.kind == .live ? 3000 : 1500)")
+        let caching = channel.kind == .live ? (prefs.bigBuffer ? 8000 : 3000) : (prefs.bigBuffer ? 5000 : 1500)
+        media.addOption(":network-caching=\(caching)")
         if startAt > 0 { media.addOption(":start-time=\(Double(startAt) / 1000)") }
         player.media = media
         player.delegate = self
     }
 
     func start(on view: UIView) {
+        surface = view
         player.drawable = view
         player.play()
     }
@@ -90,6 +95,35 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
         ended = s == .ended
         seekable = player.isSeekable
         if playing { buffering = false }
+        if playing && !settled {
+            settled = true
+            settle()
+        }
+    }
+
+    /// Once it plays: the picture size and the audio and subtitle languages picked in Settings.
+    private func settle() {
+        if prefs.aspect != 0, let v = surface, v.bounds.width > 0, v.bounds.height > 0 {
+            let ratio = "\(Int(v.bounds.width)):\(Int(v.bounds.height))"
+            if prefs.aspect == 1 {
+                player.videoAspectRatio = strdup(ratio)
+            } else {
+                player.videoCropGeometry = strdup(ratio)
+            }
+        }
+        if !prefs.audioLang.isEmpty, !trackMatches(name(of: audioTrack, in: audioTracks), language: prefs.audioLang),
+           let t = audioTracks.first(where: { trackMatches($0.1, language: prefs.audioLang) }) {
+            setAudio(t.0)
+        }
+        if prefs.subtitlesOn {
+            if let t = subtitleTracks.first(where: { trackMatches($0.1, language: prefs.subtitleLang) }) { setSubtitle(t.0) }
+        } else if subtitleTrack != -1 {
+            setSubtitle(-1)
+        }
+    }
+
+    private func name(of id: Int32, in list: [(Int32, String)]) -> String {
+        list.first { $0.0 == id }?.1 ?? ""
     }
 
     private func refreshTime() {
@@ -121,13 +155,16 @@ struct VLCPlayerView: View {
     let channel: Channel
     let title: String
     let close: () -> Void
+    var finished: () -> Void = {}
     @StateObject private var model: VLCModel
     @State private var controls = true
     @State private var scrub: Float?
 
     init(channel: Channel, title: String, startAt: Int64 = 0,
-         stopped: @escaping (Int64, Int64, Bool) -> Void = { _, _, _ in }, close: @escaping () -> Void) {
+         stopped: @escaping (Int64, Int64, Bool) -> Void = { _, _, _ in }, finished: @escaping () -> Void = {},
+         close: @escaping () -> Void) {
         self.channel = channel
+        self.finished = finished
         self.title = title
         self.close = close
         _model = StateObject(wrappedValue: {
@@ -157,6 +194,7 @@ struct VLCPlayerView: View {
             if controls { overlay.transition(.opacity) }
         }
         .onDisappear { model.stop() }
+        .onChange(of: model.ended) { _, ended in if ended && channel.kind != .live { finished() } }
         .task {
             // Controls fade after a few seconds, as in Apple's player.
             try? await Task.sleep(nanoseconds: 4_000_000_000)

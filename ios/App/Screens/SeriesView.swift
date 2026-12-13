@@ -62,7 +62,9 @@ struct SeriesView: View {
 
     private func load() async {
         do {
-            info = try await library.seriesInfo(series)
+            let got = try await library.seriesInfo(series)
+            info = got
+            library.episodes = got.seasons.flatMap(\.episodes)
         } catch {
             problem = error.localizedDescription
         }

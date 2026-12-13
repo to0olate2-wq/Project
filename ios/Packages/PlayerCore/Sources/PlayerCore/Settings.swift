@@ -1,0 +1,129 @@
+import Foundation
+
+/// The iPhone app's settings. Keys and values follow Android's `Settings` where both apps have the
+/// setting, so a linked Android device and this iPhone can read each other's later on.
+public struct AppSettings: Codable, Equatable, Sendable {
+    /// Video player: "auto" (Apple's, VLC for what Apple's can't open), "apple" or "vlc".
+    public var player = "auto"
+    /// 0 = fit, 1 = fill (stretch), 2 = zoom (crop).
+    public var aspect = 0
+    /// Keep more of the stream ahead (fewer pauses on a slow line, a slower start).
+    public var bigBuffer = false
+    /// ISO 639 code like "ar" or "en"; "" = what the stream prefers.
+    public var audioLang = "en"
+    public var subtitlesOn = false
+    public var subtitleLang = "en"
+    /// Series: the next episode starts by itself at the end of one.
+    public var autoNextEpisode = true
+    /// Refresh the playlist when the saved copy is older than this; 0 = never by itself.
+    public var autoRefreshHours = 6
+    /// Tidy channel list: names without provider labels and quality tags ("AR: MBC 1 FHD" → "MBC 1").
+    public var cleanNames = false
+    /// Tidy channel list: one entry for a channel a group lists in several qualities.
+    public var mergeDuplicates = false
+    /// playlistId -> group names the user doesn't want to see.
+    public var hiddenGroups: [String: [String]] = [:]
+    /// The PIN that opens locked groups; "" = none set.
+    public var pin = ""
+    /// Adult groups need the PIN.
+    public var lockAdult = true
+    /// playlistId -> group names that need the PIN.
+    public var lockedGroups: [String: [String]] = [:]
+    /// The accent colour: "orange", "red", "pink", "purple", "blue", "teal", "green".
+    public var accent = "orange"
+    /// "auto" (as the iPhone is set), "light" or "dark".
+    public var themeMode = "auto"
+    /// "Still watching?" after this many hours with no touch; 0 = never.
+    public var stillWatchingHours = 3
+
+    public init() {}
+
+    private enum CodingKeys: String, CodingKey {
+        case player, aspect, bigBuffer, audioLang, subtitlesOn, subtitleLang, autoNextEpisode, autoRefreshHours
+        case cleanNames, mergeDuplicates, hiddenGroups, pin, lockAdult, lockedGroups, accent, themeMode
+        case stillWatchingHours
+    }
+
+    /// Missing or unreadable fields keep their defaults, so an older or newer copy always reads.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        func v<T: Decodable>(_ k: CodingKeys, _ d: T) -> T { (try? c.decodeIfPresent(T.self, forKey: k)) ?? d }
+        let d = AppSettings()
+        player = v(.player, d.player)
+        if !["auto", "apple", "vlc"].contains(player) { player = "auto" }
+        aspect = min(max(v(.aspect, d.aspect), 0), 2)
+        bigBuffer = v(.bigBuffer, d.bigBuffer)
+        audioLang = v(.audioLang, d.audioLang)
+        subtitlesOn = v(.subtitlesOn, d.subtitlesOn)
+        subtitleLang = v(.subtitleLang, d.subtitleLang)
+        autoNextEpisode = v(.autoNextEpisode, d.autoNextEpisode)
+        autoRefreshHours = max(v(.autoRefreshHours, d.autoRefreshHours), 0)
+        cleanNames = v(.cleanNames, d.cleanNames)
+        mergeDuplicates = v(.mergeDuplicates, d.mergeDuplicates)
+        hiddenGroups = v(.hiddenGroups, d.hiddenGroups)
+        pin = v(.pin, d.pin)
+        lockAdult = v(.lockAdult, d.lockAdult)
+        lockedGroups = v(.lockedGroups, d.lockedGroups)
+        accent = v(.accent, d.accent)
+        themeMode = v(.themeMode, d.themeMode)
+        if !["auto", "light", "dark"].contains(themeMode) { themeMode = "auto" }
+        stillWatchingHours = max(v(.stillWatchingHours, d.stillWatchingHours), 0)
+    }
+
+    public func isHidden(_ group: String, in playlistId: String) -> Bool {
+        hiddenGroups[playlistId]?.contains(group) ?? false
+    }
+
+    /// The group needs the PIN (only once a PIN is set).
+    public func isLocked(_ group: String, in playlistId: String) -> Bool {
+        guard !pin.isEmpty else { return false }
+        if lockAdult && isAdultGroup(group) { return true }
+        return lockedGroups[playlistId]?.contains(group) ?? false
+    }
+
+    public mutating func setHidden(_ group: String, in playlistId: String, _ on: Bool) {
+        hiddenGroups[playlistId] = Self.toggled(hiddenGroups[playlistId], group, on)
+    }
+
+    public mutating func setLocked(_ group: String, in playlistId: String, _ on: Bool) {
+        lockedGroups[playlistId] = Self.toggled(lockedGroups[playlistId], group, on)
+    }
+
+    /// A playlist removed: its hidden and locked groups go too.
+    public mutating func forget(_ playlistId: String) {
+        hiddenGroups[playlistId] = nil
+        lockedGroups[playlistId] = nil
+    }
+
+    private static func toggled(_ list: [String]?, _ g: String, _ on: Bool) -> [String]? {
+        var l = (list ?? []).filter { $0 != g }
+        if on { l.append(g) }
+        return l.isEmpty ? nil : l
+    }
+}
+
+/// Languages the player can be set to prefer, by ISO 639-1 code.
+public let PLAYER_LANGUAGES: [(code: String, name: String)] = [
+    ("ar", "Arabic"), ("en", "English"), ("fr", "French"), ("de", "German"), ("es", "Spanish"), ("it", "Italian"),
+    ("pt", "Portuguese"), ("tr", "Turkish"), ("hi", "Hindi"), ("ur", "Urdu"), ("fa", "Persian"), ("ru", "Russian"),
+    ("nl", "Dutch"), ("pl", "Polish"), ("el", "Greek"), ("zh", "Chinese"), ("ja", "Japanese"), ("ko", "Korean"),
+]
+
+/// A track's language matches [code]: "ara", "Arabic", "ar-EG", "[Arabic]" all match "ar".
+public func trackMatches(_ track: String, language code: String) -> Bool {
+    guard !code.isEmpty else { return false }
+    let t = track.lowercased()
+    let words = t.split { !$0.isLetter }.map(String.init)
+    let three: [String: [String]] = [
+        "ar": ["ara", "arb"], "en": ["eng"], "fr": ["fra", "fre"], "de": ["ger", "deu"], "es": ["spa", "esp"],
+        "it": ["ita"], "pt": ["por"], "tr": ["tur"], "hi": ["hin"], "ur": ["urd"], "fa": ["per", "fas"],
+        "ru": ["rus"], "nl": ["nld", "dut"], "pl": ["pol"], "el": ["gre", "ell"], "zh": ["chi", "zho"],
+        "ja": ["jpn"], "ko": ["kor"],
+    ]
+    let name = PLAYER_LANGUAGES.first { $0.code == code }?.name.lowercased()
+    for w in words {
+        if w == code || (three[code] ?? []).contains(w) || (name != nil && w == name) { return true }
+    }
+    if code == "ar" && t.contains("عرب") { return true }
+    return false
+}

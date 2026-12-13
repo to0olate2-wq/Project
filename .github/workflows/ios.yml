@@ -88,6 +88,7 @@ jobs:
           xcrun simctl list devices available | grep "$DEV"
           xcrun simctl boot "$DEV"
           xcrun simctl bootstatus "$DEV" -b
+          xcrun simctl ui "$DEV" appearance dark
           xcrun simctl status_bar "$DEV" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4
           xcrun simctl install "$DEV" build/Build/Products/Debug-iphonesimulator/ThePlayer.app
           mkdir -p screens
@@ -105,6 +106,8 @@ jobs:
           shot 6-settings -demo YES -tab 3
           shot 7-favourites -demo YES -tab 0 -openShelf favorites
           shot 8-guide -demo YES -tab 0 -openGuide "ITV 1"
+          shot 9-locked-group -demo YES -tab 0 -demoPin YES
+          shot 10-settings-light -demo YES -tab 3 -themeMode light
           ls -la screens
 
       - name: Small copies of the pictures in the log

@@ -23,6 +23,11 @@ final class Library {
     /// Favourites, recently watched and where films were left, for every playlist.
     private(set) var watching = Watching()
     @ObservationIgnored private var byId: [String: Channel] = [:]
+    /// The open playlist as the provider lists it (before Tidy channel list).
+    @ObservationIgnored private var raw: [Channel] = []
+    /// Tidy channel list: a merged channel's versions, best first, by the shown one's id.
+    @ObservationIgnored private(set) var versions: [String: [Channel]] = [:]
+    @ObservationIgnored private var tidiedAs: (Bool, Bool) = (false, false)
 
     @ObservationIgnored private let dir: URL
     @ObservationIgnored private let loader = PlaylistLoader()
@@ -36,6 +41,7 @@ final class Library {
             playlists = [DemoData.playlist]
             currentId = DemoData.playlist.id
             channels = DemoData.channels()
+            raw = channels
             guide = DemoData.guide(for: channels)
             savedAt = nowMs() - 20 * 60_000
             byId = Dictionary(channels.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
@@ -57,14 +63,65 @@ final class Library {
 
     var current: Playlist? { playlists.first { $0.id == currentId } }
 
-    func items(_ kind: Kind) -> [Channel] { channels.filter { $0.kind == kind } }
+    /// Everything of [kind] the lists show: hidden groups left out, and locked ones until the PIN is given.
+    func items(_ kind: Kind) -> [Channel] {
+        let s = Prefs.shared.settings
+        let open = Prefs.shared.unlocked
+        guard let id = currentId, s.hiddenGroups[id] != nil || (!s.pin.isEmpty && !open) else {
+            return channels.filter { $0.kind == kind }
+        }
+        var shown: [String: Bool] = [:]
+        return channels.filter { ch in
+            guard ch.kind == kind else { return false }
+            if let ok = shown[ch.group] { return ok }
+            let ok = !s.isHidden(ch.group, in: id) && (open || !s.isLocked(ch.group, in: id))
+            shown[ch.group] = ok
+            return ok
+        }
+    }
 
-    /// Groups in the order the playlist gives them.
-    func groups(_ kind: Kind) -> [String] {
+    /// Groups in the order the playlist gives them; [hidden] ones only when asked for.
+    func groups(_ kind: Kind, hidden: Bool = false) -> [String] {
         var seen = Set<String>()
         var out: [String] = []
-        for ch in channels where ch.kind == kind && seen.insert(ch.group).inserted { out.append(ch.group) }
+        let s = Prefs.shared.settings
+        for ch in channels where ch.kind == kind && seen.insert(ch.group).inserted {
+            if let id = currentId, s.isHidden(ch.group, in: id) != hidden { continue }
+            out.append(ch.group)
+        }
         return out
+    }
+
+    func isLocked(_ group: String) -> Bool {
+        guard let id = currentId else { return false }
+        return Prefs.shared.settings.isLocked(group, in: id)
+    }
+
+    func setHidden(_ group: String, _ on: Bool) {
+        guard let id = currentId else { return }
+        Prefs.shared.settings.setHidden(group, in: id, on)
+    }
+
+    func setLocked(_ group: String, _ on: Bool) {
+        guard let id = currentId else { return }
+        Prefs.shared.settings.setLocked(group, in: id, on)
+    }
+
+    /// Tidy channel list switched on or off: the lists are made again from the provider's.
+    func retidy() {
+        let s = Prefs.shared.settings
+        guard tidiedAs != (s.cleanNames, s.mergeDuplicates) else { return }
+        show(raw)
+    }
+
+    private func show(_ list: [Channel]) {
+        let s = Prefs.shared.settings
+        tidiedAs = (s.cleanNames, s.mergeDuplicates)
+        raw = list
+        let t = Tidy.apply(list, clean: s.cleanNames, merge: s.mergeDuplicates)
+        channels = t.shown
+        versions = t.versions
+        byId = Dictionary(t.all.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
     }
 
     func nowPlaying(_ ch: Channel) -> Program? { Epg.current(guide[ch.epgKey], nowMs()) }
@@ -86,17 +143,17 @@ final class Library {
 
     func favorites(_ kind: Kind) -> [Channel] {
         guard let id = currentId else { return [] }
-        return (watching.favorites[id] ?? []).compactMap { byId[$0] }.filter { $0.kind == kind }
+        return (watching.favorites[id] ?? []).compactMap { byId[$0] }.filter { $0.kind == kind && isShown($0) }
     }
 
     func recents(_ kind: Kind) -> [Channel] {
         guard let id = currentId else { return [] }
-        return (watching.recents[id] ?? []).compactMap { byId[$0] }.filter { $0.kind == kind }
+        return (watching.recents[id] ?? []).compactMap { byId[$0] }.filter { $0.kind == kind && isShown($0) }
     }
 
     func continueWatching(_ kind: Kind? = nil) -> [(Channel, Watch)] {
         guard let id = currentId else { return [] }
-        return watching.continueWatching(id, byId: byId, limit: 60).filter { kind == nil || $0.0.kind == kind }
+        return watching.continueWatching(id, byId: byId, limit: 60).filter { (kind == nil || $0.0.kind == kind) && isShown($0.0) }
     }
 
     func started(_ ch: Channel) {
@@ -108,12 +165,27 @@ final class Library {
 
     func channel(id: String) -> Channel? { byId[id] }
 
+    /// The episodes of the series last opened, every season in order (for the next episode).
+    @ObservationIgnored var episodes: [Channel] = []
+
+    func nextEpisode(after ch: Channel) -> Channel? {
+        guard let i = episodes.firstIndex(where: { $0.id == ch.id }), i + 1 < episodes.count else { return nil }
+        return episodes[i + 1]
+    }
+
+    /// Not in a hidden group, and not in a locked one while it is locked.
+    func isShown(_ ch: Channel) -> Bool {
+        guard let id = currentId else { return true }
+        let s = Prefs.shared.settings
+        return !s.isHidden(ch.group, in: id) && (Prefs.shared.unlocked || !s.isLocked(ch.group, in: id))
+    }
+
     /// Live channels whose names have every word of [text] (for Siri and the Shortcuts app).
     func findLive(_ text: String, limit: Int = 30) -> [Channel] {
         let words = text.lowercased().split(separator: " ")
         if words.isEmpty { return [] }
         var out: [Channel] = []
-        for ch in channels where ch.kind == .live {
+        for ch in channels where ch.kind == .live && isShown(ch) {
             let n = ch.name.lowercased()
             if words.allSatisfy({ n.contains($0) }) {
                 out.append(ch)
@@ -185,11 +257,11 @@ final class Library {
         if let cached {
             apply(p, cached)
         } else {
-            channels = []
-            byId = [:]
+            show([])
             guide = [:]
         }
-        let stale = cached.map { nowMs() - $0.savedAt > 6 * 3_600_000 } ?? true
+        let hours = Int64(Prefs.shared.settings.autoRefreshHours)
+        let stale = cached.map { hours > 0 && nowMs() - $0.savedAt > hours * 3_600_000 } ?? true
         openTask = Task {
             if refresh || stale {
                 loading = "Loading \(p.name)…"
@@ -219,8 +291,9 @@ final class Library {
         try? FileManager.default.removeItem(at: cacheFile(p))
         watching.forget(p.id)
         saveWatching()
+        Prefs.shared.settings.forget(p.id)
         if currentId == p.id {
-            channels = []
+            show([])
             guide = [:]
             currentId = nil
             if let next = playlists.first { open(next) }
@@ -231,8 +304,7 @@ final class Library {
 
     private func apply(_ p: Playlist, _ got: LoadedPlaylist) {
         guard p.id == currentId else { return }
-        channels = got.channels
-        byId = Dictionary(got.channels.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        show(got.channels)
         savedAt = got.savedAt
         epgUrls[p.id] = got.epgUrl
         serverTz = got.serverTz

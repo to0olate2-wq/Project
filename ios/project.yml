@@ -52,7 +52,6 @@ targets:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
-        UIUserInterfaceStyle: Dark
         ITSAppUsesNonExemptEncryption: false
         # Most providers' playlists, guides and streams are plain http.
         NSAppTransportSecurity:

@@ -15,6 +15,9 @@ struct PlayerScreen: View {
     @State private var useVLC: Bool
     @State private var showList = false
     @State private var sleep = SleepTimer()
+    @State private var still = StillWatching()
+    /// Series: the episode that starts by itself in a few seconds.
+    @State private var coming: Channel?
 
     init(channel: Channel) {
         _current = State(initialValue: channel)
@@ -55,8 +58,18 @@ struct PlayerScreen: View {
                 closeButton.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
             if current.kind == .live && siblings.count > 1 { zapper }
+            if let coming { nextUp(coming) }
+            TouchWatcher { still.touched() }.frame(width: 0, height: 0)
         }
         .statusBarHidden()
+        .onAppear { still.start(hours: Prefs.shared.settings.stillWatchingHours) }
+        .onChange(of: still.gaveUp) { _, gave in if gave { dismiss() } }
+        .alert("Still watching?", isPresented: Binding(get: { still.asking }, set: { if !$0 { still.touched() } })) {
+            Button("Keep watching") { still.touched() }
+            Button("Stop", role: .cancel) { dismiss() }
+        } message: {
+            Text("It stops in a minute if nobody answers.")
+        }
         .onAppear { library.started(current) }
         .task(id: current.id) { await resolve() }
         .sheet(isPresented: $showList) {
@@ -68,6 +81,7 @@ struct PlayerScreen: View {
 
     private func switchTo(_ ch: Channel) {
         guard ch.id != current.id else { return }
+        coming = nil
         current = ch
         problem = nil
         if Portal.parseLink(ch.url) == nil {
@@ -136,14 +150,43 @@ struct PlayerScreen: View {
         }
     }
 
-    private func stopped(_ pos: Int64, _ dur: Int64, _ ended: Bool) {
-        library.stopped(current, at: pos, of: dur, ended: ended)
+    /// Saves where [item] was left; made when its player opens, so a switch to the next episode keeps them apart.
+    private func stopped(for item: Channel) -> (Int64, Int64, Bool) -> Void {
+        let library = self.library
+        return { pos, dur, ended in library.stopped(item, at: pos, of: dur, ended: ended) }
+    }
+
+    /// A film or episode played to the end: the next episode comes after a short countdown.
+    private func finished() {
+        guard Prefs.shared.settings.autoNextEpisode, let next = library.nextEpisode(after: current) else { return }
+        coming = next
+    }
+
+    private func nextUp(_ next: Channel) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Next episode").font(.caption).foregroundStyle(.secondary)
+            Text(next.name).font(.headline).lineLimit(2)
+            HStack {
+                Button("Play now") { switchTo(next) }.buttonStyle(.borderedProminent)
+                Button("Cancel") { coming = nil }.buttonStyle(.bordered)
+            }
+        }
+        .foregroundStyle(.white)
+        .padding(16)
+        .frame(maxWidth: 320, alignment: .leading)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
+        .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+        .task(id: next.id) {
+            try? await Task.sleep(nanoseconds: 8_000_000_000)
+            if !Task.isCancelled, coming?.id == next.id { switchTo(next) }
+        }
     }
 
     @ViewBuilder private func vlc(_ ch: Channel) -> some View {
         #if canImport(MobileVLCKit)
         VLCPlayerView(channel: ch, title: title, startAt: library.resumeAt(current),
-                      stopped: stopped) { dismiss() }
+                      stopped: stopped(for: current), finished: finished) { dismiss() }
         #else
         EmptyView()
         #endif
@@ -157,7 +200,7 @@ struct PlayerScreen: View {
     private func system(_ ch: Channel) -> some View {
         ZStack(alignment: .topLeading) {
             SystemPlayer(channel: ch, title: current.name, subtitle: library.nowPlaying(current)?.title,
-                         startAt: library.resumeAt(current), stopped: stopped) {
+                         startAt: library.resumeAt(current), stopped: stopped(for: current), finished: finished) {
                 if Sources.vlcAvailable { useVLC = true }
             }
             .ignoresSafeArea()
@@ -265,6 +308,8 @@ struct SystemPlayer: UIViewControllerRepresentable {
     var startAt: Int64 = 0
     /// Where it was when it closed, its length (ms) and whether it played to the end.
     var stopped: (Int64, Int64, Bool) -> Void = { _, _, _ in }
+    /// Played to the end.
+    var finished: () -> Void = {}
     /// Called once if Apple's player can't open the link.
     var failed: () -> Void = {}
 
@@ -282,7 +327,10 @@ struct SystemPlayer: UIViewControllerRepresentable {
         vc.allowsPictureInPicturePlayback = true
         vc.canStartPictureInPictureAutomaticallyFromInline = true
         vc.updatesNowPlayingInfoCenter = true
+        let prefs = Prefs.shared.settings
+        vc.videoGravity = [AVLayerVideoGravity.resizeAspect, .resize, .resizeAspectFill][prefs.aspect]
         let item = AVPlayerItem(asset: Sources.asset(for: channel))
+        if prefs.bigBuffer { item.preferredForwardBufferDuration = channel.kind == .live ? 20 : 40 }
         var meta: [AVMetadataItem] = [Sources.metadata(.commonIdentifierTitle, title)]
         if let subtitle { meta.append(Sources.metadata(.iTunesMetadataTrackSubTitle, subtitle)) }
         item.externalMetadata = meta
@@ -294,11 +342,23 @@ struct SystemPlayer: UIViewControllerRepresentable {
         }
         let player = AVPlayer(playerItem: item)
         player.allowsExternalPlayback = true
+        if !prefs.audioLang.isEmpty {
+            player.setMediaSelectionCriteria(
+                AVPlayerMediaSelectionCriteria(preferredLanguages: [prefs.audioLang], preferredMediaCharacteristics: nil),
+                forMediaCharacteristic: .audible)
+        }
+        if prefs.subtitlesOn {
+            player.setMediaSelectionCriteria(
+                AVPlayerMediaSelectionCriteria(preferredLanguages: [prefs.subtitleLang], preferredMediaCharacteristics: nil),
+                forMediaCharacteristic: .legible)
+        }
         vc.player = player
         let c = context.coordinator
         c.stopped = stopped
+        let finished = self.finished
         c.endWatch = NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: item, queue: .main) { _ in
             c.ended = true
+            finished()
         }
         if startAt > 0 {
             player.seek(to: CMTime(value: startAt, timescale: 1000), toleranceBefore: .zero, toleranceAfter: .positiveInfinity)
@@ -333,10 +393,14 @@ enum Sources {
 
     /// Links Apple's player can't open go straight to VLC: raw MPEG-TS, Matroska and the like, stream
     /// protocols other than http, and provider links with no file ending (nearly always MPEG-TS).
-    static func prefersVLC(_ ch: Channel) -> Bool {
+    /// The player picked in Settings decides first: "vlc" always, "apple" unless Apple's can't open the link at all.
+    @MainActor static func prefersVLC(_ ch: Channel) -> Bool {
+        let choice = Prefs.shared.settings.player
+        if choice == "vlc" { return true }
         let raw = ch.url.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let u = URL(string: raw), let scheme = u.scheme?.lowercased() else { return true }
         if scheme != "http" && scheme != "https" { return scheme != "file" }
+        if choice == "apple" { return false }
         let ext = u.pathExtension.lowercased()
         if ch.kind == .live, ext == "ts", u.path.contains("/live/") { return false } // asked for as .m3u8
         if ["m3u8", "m3u", "mp4", "m4v", "mov", "mp3", "aac", "m4a", "wav"].contains(ext) { return false }
@@ -370,4 +434,77 @@ enum Sources {
         m.extendedLanguageTag = "und"
         return m.copy() as! AVMetadataItem
     }
+}
+
+/// "Still watching?": asks after the hours set in Settings without a touch, and gives up a minute later.
+@Observable
+@MainActor
+final class StillWatching {
+    private(set) var asking = false
+    private(set) var gaveUp = false
+    @ObservationIgnored private var hours = 0
+    @ObservationIgnored private var task: Task<Void, Never>?
+
+    func start(hours: Int) {
+        self.hours = hours
+        touched()
+    }
+
+    func touched() {
+        task?.cancel()
+        asking = false
+        guard hours > 0 else { return }
+        let wait = UInt64(hours) * 3_600 * 1_000_000_000
+        task = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: wait)
+            guard !Task.isCancelled else { return }
+            self?.asking = true
+            try? await Task.sleep(nanoseconds: 60 * 1_000_000_000)
+            guard !Task.isCancelled else { return }
+            self?.gaveUp = true
+        }
+    }
+}
+
+/// Tells of every touch on the screen (the players' own controls included), without taking any.
+struct TouchWatcher: UIViewRepresentable {
+    let touched: () -> Void
+
+    final class Spy: UIView, UIGestureRecognizerDelegate {
+        var touched: () -> Void = {}
+        private var recognizer: UILongPressGestureRecognizer?
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            if let r = recognizer { r.view?.removeGestureRecognizer(r); recognizer = nil }
+            guard let window else { return }
+            let r = UILongPressGestureRecognizer(target: self, action: #selector(seen(_:)))
+            r.minimumPressDuration = 0
+            r.cancelsTouchesInView = false
+            r.delaysTouchesBegan = false
+            r.delaysTouchesEnded = false
+            r.delegate = self
+            window.addGestureRecognizer(r)
+            recognizer = r
+        }
+
+        @objc private func seen(_ r: UIGestureRecognizer) {
+            if r.state == .began { touched() }
+        }
+
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool { false }
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldRequireFailureOf other: UIGestureRecognizer) -> Bool { false }
+    }
+
+    func makeUIView(context: Context) -> Spy {
+        let v = Spy()
+        v.isUserInteractionEnabled = false
+        v.touched = touched
+        return v
+    }
+
+    func updateUIView(_ v: Spy, context: Context) { v.touched = touched }
+
+    static func dismantleUIView(_ v: Spy, coordinator: ()) { v.removeFromSuperview() }
 }

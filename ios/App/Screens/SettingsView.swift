@@ -3,8 +3,10 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(Library.self) private var library
+    @Environment(Prefs.self) private var prefs
     @State private var adding = false
     @State private var removing: Playlist?
+    @State private var settingPin = false
 
     var body: some View {
         NavigationStack {
@@ -53,6 +55,10 @@ struct SettingsView: View {
                         }
                     }
                 }
+                playerSection
+                listsSection
+                lockSection
+                lookSection
                 Section("About") {
                     LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
                 }
@@ -61,6 +67,9 @@ struct SettingsView: View {
             .sheet(isPresented: $adding) {
                 NavigationStack { AddPlaylistView() }
             }
+            .sheet(isPresented: $settingPin) { PinSetup() }
+            .onChange(of: prefs.settings.cleanNames) { library.retidy() }
+            .onChange(of: prefs.settings.mergeDuplicates) { library.retidy() }
             .confirmationDialog("Remove \(removing?.name ?? "")?", isPresented: Binding(
                 get: { removing != nil }, set: { if !$0 { removing = nil } }
             ), titleVisibility: .visible) {
@@ -74,6 +83,109 @@ struct SettingsView: View {
         }
     }
 
+    private var settings: Binding<AppSettings> {
+        Binding(get: { prefs.settings }, set: { prefs.settings = $0 })
+    }
+
+    private var playerSection: some View {
+        Section {
+            Picker("Player", selection: settings.player) {
+                Text("Automatic").tag("auto")
+                Text("Apple's player").tag("apple")
+                Text("VLC").tag("vlc")
+            }
+            Picker("Picture", selection: settings.aspect) {
+                Text("Fit the screen").tag(0)
+                Text("Fill (stretched)").tag(1)
+                Text("Zoom (edges cut)").tag(2)
+            }
+            Picker("Audio language", selection: settings.audioLang) {
+                Text("As the stream sends it").tag("")
+                ForEach(PLAYER_LANGUAGES, id: \.code) { l in Text(l.name).tag(l.code) }
+            }
+            Toggle("Subtitles", isOn: settings.subtitlesOn)
+            if prefs.settings.subtitlesOn {
+                Picker("Subtitle language", selection: settings.subtitleLang) {
+                    ForEach(PLAYER_LANGUAGES, id: \.code) { l in Text(l.name).tag(l.code) }
+                }
+            }
+            Toggle("Bigger buffer", isOn: settings.bigBuffer)
+            Toggle("Next episode by itself", isOn: settings.autoNextEpisode)
+            Picker("Still watching?", selection: settings.stillWatchingHours) {
+                Text("Never").tag(0)
+                ForEach([1, 2, 3, 4, 6], id: \.self) { h in Text(h == 1 ? "After 1 hour" : "After \(h) hours").tag(h) }
+            }
+        } header: {
+            Text("Player")
+        } footer: {
+            Text("Automatic plays with Apple's player (picture in picture, AirPlay) and switches to VLC for links Apple's can't open. A bigger buffer means fewer pauses on a slow line and a slower start. \"Still watching?\" asks after that long without a touch, and stops a minute later with no answer.")
+        }
+    }
+
+    private var listsSection: some View {
+        Section {
+            Toggle("Tidy channel names", isOn: settings.cleanNames)
+            Toggle("One entry per channel", isOn: settings.mergeDuplicates)
+            Picker("Reload the playlist", selection: settings.autoRefreshHours) {
+                Text("Only when I ask").tag(0)
+                ForEach([3, 6, 12, 24], id: \.self) { h in Text("Every \(h) hours").tag(h) }
+            }
+            let hidden = Kind.allCases.reduce(0) { $0 + library.groups($1, hidden: true).count }
+            NavigationLink {
+                HiddenGroupsView()
+            } label: {
+                HStack {
+                    Text("Hidden groups")
+                    Spacer()
+                    Text(hidden == 0 ? "None" : "\(hidden)").foregroundStyle(.secondary)
+                }
+            }
+        } header: {
+            Text("Channel lists")
+        } footer: {
+            Text("Tidy names shows \"AR: MBC 1 FHD\" as \"MBC 1\" with a small FHD mark. One entry per channel shows a channel a group lists in several qualities once, and plays the best. To hide a group, swipe it to the left in the list.")
+        }
+    }
+
+    private var lockSection: some View {
+        Section {
+            Button(prefs.settings.pin.isEmpty ? "Set a PIN" : "Change or remove the PIN") { settingPin = true }
+            if !prefs.settings.pin.isEmpty {
+                Toggle("Lock adult groups", isOn: settings.lockAdult)
+                if prefs.unlocked {
+                    Button("Lock the groups again") { prefs.unlocked = false }
+                }
+            }
+        } header: {
+            Text("PIN lock")
+        } footer: {
+            Text(prefs.settings.pin.isEmpty
+                 ? "With a PIN, adult groups and any group you lock open only after it. To lock a group, touch and hold it in the list."
+                 : "To lock a group, touch and hold it in the list. Locked groups stay open until the app is closed.")
+        }
+    }
+
+    private var lookSection: some View {
+        Section("Look") {
+            Picker("Appearance", selection: settings.themeMode) {
+                Text("As the iPhone").tag("auto")
+                Text("Light").tag("light")
+                Text("Dark").tag("dark")
+            }
+            Picker("Colour", selection: settings.accent) {
+                ForEach(Accents.all, id: \.key) { a in
+                    Label {
+                        Text(a.name)
+                    } icon: {
+                        Image(systemName: "circle.fill").foregroundStyle(Accents.color(a.key))
+                    }
+                    .tag(a.key)
+                }
+            }
+            .pickerStyle(.navigationLink)
+        }
+    }
+
     private func kindName(_ p: Playlist) -> String {
         if p.isPortal { return "MAC portal" }
         switch p.type {
@@ -81,5 +193,38 @@ struct SettingsView: View {
         case .m3uURL: return "M3U link"
         case .m3uFile: return "M3U file"
         }
+    }
+}
+
+/// Groups hidden from the lists, to bring back.
+struct HiddenGroupsView: View {
+    @Environment(Library.self) private var library
+
+    var body: some View {
+        let parts: [(Kind, String)] = [(.live, "Live TV"), (.movie, "Films"), (.series, "Series")]
+        List {
+            ForEach(parts, id: \.0) { kind, title in
+                let groups = library.groups(kind, hidden: true)
+                if !groups.isEmpty {
+                    Section(title) {
+                        ForEach(groups, id: \.self) { g in
+                            HStack {
+                                Text(g)
+                                Spacer()
+                                Button("Show") { library.setHidden(g, false) }.buttonStyle(.borderless)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        .overlay {
+            if Kind.allCases.allSatisfy({ library.groups($0, hidden: true).isEmpty }) {
+                ContentUnavailableView("No hidden groups", systemImage: "eye",
+                                       description: Text("Swipe a group to the left in the list to hide it."))
+            }
+        }
+        .navigationTitle("Hidden groups")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

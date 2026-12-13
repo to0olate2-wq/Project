@@ -7,10 +7,13 @@ struct BrowseView: View {
     let kind: Kind
     let title: String
     @Environment(Library.self) private var library
+    @Environment(Prefs.self) private var prefs
     @State private var search = ""
     @State private var playing: Channel?
     @State private var path = NavigationPath()
     @State private var openedAtStart = false
+    /// A locked group waiting for the PIN.
+    @State private var askingPin: String?
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -36,6 +39,12 @@ struct BrowseView: View {
         .environment(\.openGuide) { ch in path.append(GuideFor(channel: ch)) }
         .fullScreenCover(item: $playing) { ch in
             PlayerScreen(channel: ch)
+        }
+        .sheet(item: Binding(get: { askingPin.map { PinAsk(group: $0) } }, set: { askingPin = $0?.group })) { ask in
+            PinEntry(title: "Enter the PIN", message: "\(ask.group) is locked.") {
+                prefs.unlocked = true
+                path.append(ask.group)
+            }
         }
         .onAppear {
             // The screenshots open a group with the launch argument "-openGroup".
@@ -109,15 +118,7 @@ struct BrowseView: View {
                     }
                 }
                 Section(favs > 0 || recent > 0 || !going.isEmpty ? "Groups" : "") {
-                ForEach(groups, id: \.self) { g in
-                    NavigationLink(value: g) {
-                        HStack {
-                            Text(g)
-                            Spacer()
-                            Text("\(count(g))").foregroundStyle(.secondary).monospacedDigit()
-                        }
-                    }
-                }
+                    ForEach(groups, id: \.self) { g in groupRow(g) }
                 }
             }
             .overlay {
@@ -128,6 +129,48 @@ struct BrowseView: View {
                         ContentUnavailableView("Nothing here", systemImage: "tray",
                                                description: Text("This playlist has no \(title.lowercased())."))
                     }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private func groupRow(_ g: String) -> some View {
+        let locked = library.isLocked(g) && !prefs.unlocked
+        Group {
+            if locked {
+                Button {
+                    askingPin = g
+                } label: {
+                    HStack {
+                        Text(g).foregroundStyle(.primary)
+                        Spacer()
+                        Image(systemName: "lock.fill").foregroundStyle(.secondary)
+                            .accessibilityLabel("Locked")
+                    }
+                }
+            } else {
+                NavigationLink(value: g) {
+                    HStack {
+                        Text(g)
+                        if library.isLocked(g) {
+                            Image(systemName: "lock.open").font(.caption).foregroundStyle(.secondary)
+                                .accessibilityLabel("Locked, open for now")
+                        }
+                        Spacer()
+                        Text("\(count(g))").foregroundStyle(.secondary).monospacedDigit()
+                    }
+                }
+            }
+        }
+        .swipeActions {
+            Button { library.setHidden(g, true) } label: { Label("Hide", systemImage: "eye.slash") }
+        }
+        .contextMenu {
+            Button { library.setHidden(g, true) } label: { Label("Hide this group", systemImage: "eye.slash") }
+            if !prefs.settings.pin.isEmpty && !(prefs.settings.lockAdult && isAdultGroup(g)) {
+                let on = prefs.settings.lockedGroups[library.currentId ?? ""]?.contains(g) ?? false
+                Button { library.setLocked(g, !on) } label: {
+                    Label(on ? "Don't lock this group" : "Lock with the PIN", systemImage: on ? "lock.open" : "lock")
                 }
             }
         }
@@ -248,6 +291,11 @@ struct ChannelRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
                     Text(channel.name).lineLimit(1)
+                    if let q = channel.tidyQuality {
+                        Text(q).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                            .padding(.horizontal, 4).padding(.vertical, 1)
+                            .overlay(RoundedRectangle(cornerRadius: 3).stroke(.secondary.opacity(0.6), lineWidth: 0.5))
+                    }
                     if fav {
                         Image(systemName: "star.fill").font(.caption2).foregroundStyle(.yellow)
                             .accessibilityLabel("Favourite")

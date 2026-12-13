@@ -97,6 +97,10 @@ public struct Channel: Codable, Hashable, Identifiable, Sendable {
     /// "xc" (Xtream), "default", "append", "shift", "flussonic"…
     public var catchupType: String
     public var catchupSource: String
+    /// Tidy channel list: the guide key of the provider's own name, kept when the name shown is cleaned. Not saved.
+    public var guideKey: String?
+    /// Tidy channel list: the cleaned-away name's quality ("FHD"), shown as a small mark. Not saved.
+    public var tidyQuality: String?
 
     public init(
         id: String, name: String, group: String, url: String, logo: String = "", tvgId: String = "",
@@ -136,9 +140,19 @@ public struct Channel: Codable, Hashable, Identifiable, Sendable {
 
     /// Guide key: the tvg-id, or the cleaned-up name (with its country) when the playlist has no id.
     public var epgKey: String {
+        if let guideKey { return guideKey }
         let id = tvgId.lowercased()
         if !id.isEmpty { return id }
         return "name:" + (countryOf(name: name, group: group) ?? "") + ":" + normName(name)
+    }
+
+    /// A copy shown as [display] (Tidy channel list): the same id and guide, the old name's [quality] as a mark.
+    public func tidied(_ display: String, quality: String?) -> Channel {
+        var c = self
+        c.guideKey = epgKey
+        c.name = display
+        c.tidyQuality = quality
+        return c
     }
 
     public var isSeriesFolder: Bool { !seriesId.isEmpty && url.isEmpty }
