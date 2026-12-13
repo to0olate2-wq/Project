@@ -289,6 +289,7 @@ final class Library {
         playlists.removeAll { $0.id == p.id }
         savePlaylists()
         try? FileManager.default.removeItem(at: cacheFile(p))
+        dropFile(p)
         watching.forget(p.id)
         saveWatching()
         Prefs.shared.settings.forget(p.id)
@@ -311,6 +312,30 @@ final class Library {
         var r = p
         r.url = dir.appendingPathComponent(p.url).path
         return r
+    }
+
+    /// Copies a picked playlist file into the app (the picked one may be in iCloud or go away), and gives the
+    /// path to save in the playlist.
+    func keepFile(_ picked: URL, id: String) throws -> String {
+        let scoped = picked.startAccessingSecurityScopedResource()
+        defer { if scoped { picked.stopAccessingSecurityScopedResource() } }
+        let folder = dir.appendingPathComponent("imports", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let kept = folder.appendingPathComponent("\(id).m3u")
+        try? FileManager.default.removeItem(at: kept)
+        var failed: Error?
+        // Files in iCloud Drive may still need downloading: the coordinator waits for them.
+        NSFileCoordinator().coordinate(readingItemAt: picked, options: [], error: nil) { url in
+            do { try FileManager.default.copyItem(at: url, to: kept) } catch { failed = error }
+        }
+        if let failed { throw failed }
+        return "imports/\(id).m3u"
+    }
+
+    /// A kept file whose playlist is gone (or never got added).
+    func dropFile(_ p: Playlist) {
+        guard p.type == .m3uFile, !p.url.hasPrefix("/") else { return }
+        try? FileManager.default.removeItem(at: dir.appendingPathComponent(p.url))
     }
 
     /// Everything another device needs to show the same playlists and favourites.
