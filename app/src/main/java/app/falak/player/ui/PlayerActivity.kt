@@ -986,6 +986,7 @@ class PlayerActivity : ComponentActivity() {
                         note = styleNote,
                         onChange = { changeCaptionStyle(it) },
                         onClose = { closeCaptionStyle() },
+                        onSetting = { leaveTo(it.encode()) },
                     )
                 }
             }
@@ -3221,7 +3222,9 @@ class PlayerActivity : ComponentActivity() {
         val s = repo.state.value.settings
         val ch = queue.getOrNull(index) ?: return
         if (s.osApiKey.isBlank()) {
-            toast("Add your free OpenSubtitles API key in Settings → Sound & subtitles")
+            // (8.99) Straight to the setting (Settings → Sound & subtitles → Online subtitles, lit); Back comes back here.
+            toast("Add your free OpenSubtitles API key, then press Back to come back to this")
+            leaveTo(SettingsTarget(SettingsPage.SOUND, "online", "Online subtitles").encode())
             return
         }
         val show = repo.currentSeries
@@ -4784,11 +4787,13 @@ class PlayerActivity : ComponentActivity() {
     private fun leaveTo(where: String) {
         FreezeWatch.note("player → $where")
         repo.pendingNav = where
+        // ("SETTINGS:PAGE:key", 8.99: a hint's button, a setting of Settings.)
+        val page = where.substringBefore(':')
         // Settings, the guide and What's new are a detour: Back there brings this back.
-        repo.pendingReturnIndex = if (where in setOf("SETTINGS", "GUIDE", "NOTICES")) index else null
+        repo.pendingReturnIndex = if (page in setOf("SETTINGS", "GUIDE", "NOTICES")) index else null
         // Settings, Recordings, What's new: a live channel carries on in the mini player meanwhile
         // (the guide has its own preview).
-        if (where in setOf("SETTINGS", "NOTICES", "RECORDINGS", "DOWNLOADS")) offerMini(takeFocus = false)
+        if (page in setOf("SETTINGS", "NOTICES", "RECORDINGS", "DOWNLOADS")) offerMini(takeFocus = false)
         finish()
     }
 
@@ -7009,7 +7014,7 @@ class PlayerActivity : ComponentActivity() {
         if (late < 150) return "Auto captions: in time with the speech"
         val behind = String.format(java.util.Locale.US, "%.1f", late / 1000)
         return "Auto captions: about $behind s behind the speech" +
-            if (exoSynced) "" else " (Settings → Sound & subtitles → Subtitle style: In time with the speech)"
+            if (exoSynced) "" else " (Settings → Sound & subtitles → Subtitle style → In time with the speech)"
     }
 
     /** The panel's sample while nothing is said: its words, and whether it's auto captions'; null: none. */

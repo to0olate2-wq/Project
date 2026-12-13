@@ -20,7 +20,6 @@ import androidx.media3.extractor.TrackOutput
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -122,9 +121,9 @@ class SubtitleExtractionTest {
 
     @Test
     fun olderSsaNameInMkv() {
-        // Media3 on its own skips these subtitles (VLC shows them)...
-        assertNull(extract("ssa.mkv", DefaultExtractorsFactory()).text())
-        // ...the player reads them.
+        // Media3 skipped these subtitles until 1.8; since then it reads them too...
+        assertNotNull(extract("ssa.mkv", DefaultExtractorsFactory()).text())
+        // ...and the player (which renames them to S_TEXT/ASS on the way in) still shows them.
         assertShowable(extract("ssa.mkv", appFactory()).text(), MimeTypes.TEXT_SSA)
     }
 

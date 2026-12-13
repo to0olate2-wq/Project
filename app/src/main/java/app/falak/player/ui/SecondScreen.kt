@@ -119,9 +119,15 @@ fun SecondScreenDialog(vm: LibraryViewModel, onClose: () -> Unit) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp)) {
                 val now = answer?.now
                 when {
-                    devices.isEmpty() -> Hint(
+                    devices.isEmpty() -> HintText(
                         "No linked TV found on this Wi-Fi. Open The Player on the TV (linked in Settings → Devices & backup), " +
                             "on the same Wi-Fi as this phone.",
+                        onOpen = { t ->
+                            onClose()
+                            vm.openSettingsAt(t)
+                        },
+                        fontSize = 15.sp,
+                        modifier = Modifier.padding(vertical = 24.dp),
                     )
                     !asked -> Hint("Asking $deviceName…")
                     answer?.ok == false -> Hint(answer?.message.orEmpty())

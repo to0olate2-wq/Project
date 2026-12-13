@@ -130,6 +130,7 @@ abstract class ScreenshotBase {
     ) = watched {
         seed(layout, theme, hidden, look, watching, kids, kidsOn, linked, profiles, prayerMode, liveOnly, reminder, habits, messy, ramadan)
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        shownActivity = activity
         val vm = ViewModelProvider(activity)[LibraryViewModel::class.java]
         waitFor { vm.index.all.isNotEmpty() && !vm.index.waiting }
         app.repo.showGuideForTest(sampleGuide(vm.index.live))
@@ -237,6 +238,19 @@ abstract class ScreenshotBase {
 
     /** Lets the player lay itself out (after the picture's shape changed). */
     protected fun settle() = idle(400)
+
+    /** The activity [mainScreens] shows. */
+    private var shownActivity: Activity? = null
+
+    /**
+     * (8.99) A frame drawn. Compose lays a page out when it is drawn, and nothing draws here between pictures:
+     * a test waiting for something laid out (a row scrolled to) draws as it waits.
+     */
+    protected fun drawFrame() {
+        idle(100)
+        val root = shownActivity?.window?.decorView ?: return
+        root.draw(Canvas(Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)))
+    }
 
     /**
      * A screen test that hangs (it happens now and then on CI) writes where every thread is after

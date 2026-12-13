@@ -207,7 +207,14 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
         }
         if (vm.guideLoading) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (vm.guideStatus.isNotEmpty()) {
-            Text(vm.guideStatus, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // (8.99) "Add one in Settings → Channels & TV guide": a button that opens it.
+            HintText(
+                vm.guideStatus,
+                onOpen = { vm.openSettingsAt(it) },
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 12.sp,
+                modifier = Modifier.padding(bottom = 6.dp),
+            )
         }
         preview?.let { ch ->
             GuidePreviewPane(
@@ -304,9 +311,12 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
                             Spacer(Modifier.height(12.dp))
                             PaperButton("Show all channels with a guide") { vm.group = null }
                         }
-                        else -> Text(
+                        else -> HintText(
                             "No guide information yet. Add guide sources in Settings → Channels & TV guide.",
+                            // (The line above may have its button already.)
+                            onOpen = if (SettingsLinks.find(vm.guideStatus).isEmpty()) ({ t -> vm.openSettingsAt(t) }) else null,
                             color = Muted,
+                            fontSize = 16.sp,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                         )
                     }

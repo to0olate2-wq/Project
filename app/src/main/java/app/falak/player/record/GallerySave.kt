@@ -19,7 +19,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.transformer.Composition
 import androidx.media3.transformer.ExportException
 import androidx.media3.transformer.ExportResult
-import androidx.media3.transformer.InAppMuxer
+import androidx.media3.transformer.InAppMp4Muxer
 import androidx.media3.transformer.ProgressHolder
 import androidx.media3.transformer.Transformer
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -110,8 +110,8 @@ object GallerySave {
         FreezeWatch.note("gallery save: making an MP4 (${OfflineCenter.sizeLabel(src.length())})")
         val t = Transformer.Builder(app)
             // 8.37: Media3's own MP4 writer, not Android's MediaMuxer, which stops the whole app
-            // (a native abort, no way to catch it) on samples it doesn't like.
-            .setMuxerFactory(InAppMuxer.Factory.Builder().build())
+            // (a native abort, no way to catch it) on samples it doesn't like. (InAppMuxer until Media3 1.11.)
+            .setMuxerFactory(InAppMp4Muxer.Factory())
             .addListener(object : Transformer.Listener {
                 override fun onCompleted(composition: Composition, exportResult: ExportResult) {
                     FreezeWatch.note("gallery save: MP4 made, copying")
