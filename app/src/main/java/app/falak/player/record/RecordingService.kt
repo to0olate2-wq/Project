@@ -86,6 +86,7 @@ class RecordingService : Service() {
             val n = notification()
             if (Build.VERSION.SDK_INT >= 29) startForeground(NOTE_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC) else startForeground(NOTE_ID, n)
         } catch (e: Exception) {
+            app.falak.player.data.Caught.note("starting a recording", e)
             // Android won't let it run in the background now: the alarm tries again.
             RecordCenter.planAlarm()
             stopSelf()

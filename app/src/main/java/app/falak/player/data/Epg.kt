@@ -298,6 +298,7 @@ object Epg {
                 event = parser.next()
             }
         } catch (e: Exception) {
+            app.falak.player.data.Caught.note("reading a guide file", e)
             // Broken guide files are common; keep whatever was read.
         }
         for (list in out.values) {

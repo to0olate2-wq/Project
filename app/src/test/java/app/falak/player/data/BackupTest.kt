@@ -1,6 +1,7 @@
 package app.falak.player.data
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -61,5 +62,61 @@ class BackupTest {
             assertTrue(text, failed)
         }
         assertEquals("ThePlayer-backup-2023-11-14.json", Backup.fileName(t0))
+    }
+
+    /** 9.0: an optional password locks the file; files without one read as before. */
+    @Test
+    fun aPasswordLocksTheFile() {
+        val text = Backup.make(phone(), "Pixel 8", "9.0", t0, password = "open sesame", rounds = 1_000)
+        // Nothing of the playlists is readable in the file; when and where it was made still is.
+        for (secret in listOf("s3cret", "ahmed", "Home TV", "host:8080", "torrentio")) assertFalse(secret, text.contains(secret))
+        val outside = Backup.outside(text)
+        assertTrue(Backup.isLocked(outside))
+        assertEquals("Pixel 8", outside.device)
+        assertEquals(t0, outside.made)
+        // The Player before 9.0 reads v 2 as "made by a newer version" (it checked v > 1).
+        assertEquals(Backup.LOCKED_V, outside.v)
+
+        assertFailsWith(Backup.NeedsPassword().message!!) { Backup.read(text) }
+        assertFailsWith(Backup.WRONG_PASSWORD) { Backup.read(text, "open sesame ") }
+        val b = Backup.read(text, "open sesame")
+        assertFalse(Backup.isLocked(b))
+        assertEquals("1 playlist, 2 favorites, 1 add-on", Backup.summary(b))
+        // Opened once, it restores from its unlocked text without the password.
+        val again = Backup.read(Backup.text(b))
+        val (fresh, _) = Backup.restore(AppState(), again, t0 + 60_000)
+        assertEquals("s3cret", fresh.playlists.single().password)
+
+        // A file changed on the way doesn't open, even with the password.
+        val changed = text.replace(Backup.outside(text).lock!!.data.take(20), "A".repeat(20))
+        assertFailsWith(Backup.WRONG_PASSWORD) { Backup.read(changed, "open sesame") }
+        // No password: the old open file, readable by every version since 8.28.
+        assertEquals(1, Backup.outside(Backup.make(phone(), "Pixel 8", "9.0", t0, password = "")).v)
+    }
+
+    @Test
+    fun keyMakingMatchesTheJdk() {
+        val salt = "salt and pepper".toByteArray()
+        for ((pw, rounds) in listOf("password" to 1, "password" to 2, "pässwörd ✓" to 4096)) {
+            val jdk = javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
+                .generateSecret(javax.crypto.spec.PBEKeySpec(pw.toCharArray(), salt, rounds, 256)).encoded
+            assertTrue("$pw $rounds", jdk.contentEquals(Backup.pbkdf2(pw, salt, rounds)))
+        }
+        val r = java.util.Random(7)
+        for (n in 0..40) {
+            val bytes = ByteArray(n).also { r.nextBytes(it) }
+            val std = java.util.Base64.getEncoder().encodeToString(bytes)
+            assertEquals(std, B64.encode(bytes))
+            assertTrue(B64.decode(std).contentEquals(bytes))
+        }
+    }
+
+    private fun assertFailsWith(message: String, block: () -> Unit) {
+        try {
+            block()
+            org.junit.Assert.fail("no error, wanted: $message")
+        } catch (e: IllegalArgumentException) {
+            assertEquals(message, e.message)
+        }
     }
 }

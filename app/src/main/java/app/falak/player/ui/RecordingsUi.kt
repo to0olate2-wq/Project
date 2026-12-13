@@ -621,10 +621,13 @@ fun RecordChannelDialog(vm: LibraryViewModel, ch: Channel, epg: Map<String, List
     val recordLate = vm.state.collectAsState().value.settings.recordLate
     val late = recordLate.coerceIn(0, 60) * 60_000L
     fun done(r: Recording?) {
+        // 9.0: said when the planned recordings go over Android 15's 6 hours a day in the background.
+        val over = r != null && RecordCenter.overDailyLimit(r)
         android.widget.Toast.makeText(
             context,
-            if (r == null) "This channel can't be recorded" else if (r.state == RecState.SCHEDULED) "Planned: it's in Recordings" else "Recording “${r.title}”: it's in Recordings",
-            android.widget.Toast.LENGTH_SHORT,
+            (if (r == null) "This channel can't be recorded" else if (r.state == RecState.SCHEDULED) "Planned: it's in Recordings" else "Recording “${r.title}”: it's in Recordings") +
+                (if (over) ". " + app.falak.player.record.BackgroundLimit.NOTE else ""),
+            if (over) android.widget.Toast.LENGTH_LONG else android.widget.Toast.LENGTH_SHORT,
         ).show()
         onDismiss()
     }
@@ -671,6 +674,13 @@ fun GuideRecordActions(vm: LibraryViewModel, ch: Channel, prog: Program, now: Lo
     val rule = rules.firstOrNull { it.channelId == ch.id && app.falak.player.record.RecordRules.matches(it, prog) }
     val epg = vm.epg.collectAsState().value
     fun say(text: String) = android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_SHORT).show()
+    // 9.0: Android 15+ stops background recording after about 6 hours a day; said as more is planned.
+    fun sayWithLimit(text: String, r: Recording?) =
+        if (RecordCenter.overDailyLimit(r)) {
+            android.widget.Toast.makeText(context, text + ". " + app.falak.player.record.BackgroundLimit.NOTE, android.widget.Toast.LENGTH_LONG).show()
+        } else {
+            say(text)
+        }
     Column(Modifier.padding(top = 10.dp)) {
         ChipFlow {
             if (prog.stop > now) {
@@ -679,7 +689,8 @@ fun GuideRecordActions(vm: LibraryViewModel, ch: Channel, prog: Program, now: Lo
                     planned != null -> TagChip("✓ Recording planned · cancel", true) { RecordCenter.cancel(planned.id) }
                     else -> TagChip("⏺ Record", false) {
                         val r = RecordCenter.schedule(p, ch, prog)
-                        say(if (r == null) "This programme can't be recorded" else if (r.state == RecState.SCHEDULED) "Planned: it's in Recordings" else "Recording now: it's in Recordings")
+                        if (r == null) say("This programme can't be recorded")
+                        else sayWithLimit(if (r.state == RecState.SCHEDULED) "Planned: it's in Recordings" else "Recording now: it's in Recordings", r)
                     }
                 }
                 if (rule != null) {
@@ -687,7 +698,7 @@ fun GuideRecordActions(vm: LibraryViewModel, ch: Channel, prog: Program, now: Lo
                 } else if (prog.title.isNotBlank()) {
                     TagChip("Record series", false) {
                         RecordCenter.addRule(p, ch, prog) { key -> epg[key] }
-                        say("Every “${prog.title}” on ${ch.name} will be recorded")
+                        sayWithLimit("Every “${prog.title}” on ${ch.name} will be recorded", null)
                     }
                 }
             } else if (Catchup.canReplay(ch, prog, now)) {
@@ -699,8 +710,8 @@ fun GuideRecordActions(vm: LibraryViewModel, ch: Channel, prog: Program, now: Lo
                         if (url == null) {
                             say("This programme can't be saved")
                         } else {
-                            RecordCenter.saveReplay(p, ch, prog, url)
-                            say("Saving the replay: it's in Recordings")
+                            val r = RecordCenter.saveReplay(p, ch, prog, url)
+                            sayWithLimit("Saving the replay: it's in Recordings", r)
                         }
                     }
                 }

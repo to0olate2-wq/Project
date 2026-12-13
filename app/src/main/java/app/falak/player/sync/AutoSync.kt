@@ -238,6 +238,7 @@ class AutoSync(private val context: Context, private val repo: Repository) {
                 if (exchange(address, c)) changed = true
                 reached++
             } catch (e: Exception) {
+                app.falak.player.data.Caught.note("sending changes to a linked device", e)
                 // that device went to sleep or left the network: next time
             }
         }
@@ -328,6 +329,7 @@ class AutoSync(private val context: Context, private val repo: Repository) {
                 FreezeWatch.note("synced with another device")
                 if (changed && peers.size > 1) kick.trySend(Unit)
             } catch (e: Exception) {
+                app.falak.player.data.Caught.note("taking changes from a linked device", e)
                 // a dropped connection: the other side tries again later
             }
         }

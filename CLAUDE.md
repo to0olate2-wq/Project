@@ -20,6 +20,9 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
    `versionCode` is CI's run number; releases are tagged `build-<run>`.
 2. `tools/kcheck.sh $(find app/src -name "*.kt")` (syntax only), commit, push `dev`.
 3. Wait for CI (background loop on `gh run list -R to0olate2-wq/Project --branch dev -L 1 --json status,conclusion,databaseId`).
+   - `lint` (lintGithubRelease, 9.0) must pass: a new lint error stops the release ("Publish release" needs it).
+     Problems known when it started are in `app/lint-baseline.xml`; fix one and remove it from there. Findings:
+     the run's `lint-results` download.
    - `build` (assembleGithubRelease) must pass. Compile errors: `gh api repos/to0olate2-wq/Project/check-runs/<job id>/annotations`.
    - `screens` (`testPlayDebugUnitTest`, all unit + screen tests, ~30 min since 8.73; the step stops at 50) must pass.
      A step cut off by its time limit shows green with NO `TEST-*.xml` (8.73's runs and one 8.74 run did). Results go to
@@ -493,8 +496,7 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   (`toggled` / `movedSettings`), so the defaults stop applying without moving anything else. "Default rows" empties
   both. Test: `HomeRowsTest`. AppChanges entry "A shorter Home".
 - **8.47 (the owner: "line by line review… fix it all"):** an all-over check of the CI pictures, the code and
-  Android lint (`[lint]` in a commit's first line runs `lintGithubDebug`; `lint-results-*.xml` go to the screenshots
-  branch). Fixed: the 3–4 screens' names went under the hint bar (now at the top of a bottom pane); the tour named
+  Android lint (since 9.0 its own CI job on every push, see Release flow; `[lint]` is gone). Fixed: the 3–4 screens' names went under the hint bar (now at the top of a bottom pane); the tour named
   the player's house on a TV (phones only); alert windows ignored the colour; the second screen's "stop" could be
   cut off as its page closed; `/link` read an oversized body before refusing it (`MAX_LINK` first); divider lines in
   the TV peek list looked like channels (now a quiet heading). Lint's remaining errors were checked: Media3
@@ -1204,6 +1206,29 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   Subtitles: legacy text decoding is turned on in the renderers factory; HLS uses
   `experimentalParseSubtitlesDuringExtraction(true)`; MKV `S_TEXT/SSA`/`S_TEXT/ASCII` are renamed on read
   (Media3 reads `S_TEXT/SSA` itself since 1.8, `S_TEXT/ASCII` still not, as of 1.11.1).
+
+- **9.0 (the owner picked "security gaps" and "small cleanups" from a review):**
+  - **Linking is sealed from the first message:** `sync/Pairing.kt` = SPAKE2 (RFC 9382) on P-256 from the 6-digit code
+    (`PairingTest` checks the curve against the JDK's). App to app: `POST /api/pair` (no code sent) then every request
+    `POST /api/sealed` (AES-GCM, numbered, `X-Session`/`X-N`; ops link / get / send). Someone on the Wi-Fi who sees
+    it learns nothing, and changing it costs them one code guess (after 20 wrong codes a new code is needed, as before). `/api/info` has
+    `pairing` (2): a phone that finds 0 names the older device ("Update The Player there"); the old plain
+    `/api/link` and `/api/bundle` answer 426 with `SyncServer.OLD_APP`. The browser page (SyncPage) stays plain
+    http with the code (`X-Page: 1`): a page served over plain http can't be protected from someone who rewrites it.
+    AutoSync (already sealed with the link key) is unchanged.
+  - **Backup password:** `Backup.make(…, password)` → file v 2 with `lock` (PBKDF2-SHA256 200,000 rounds, written by
+    hand as Android's needs API 26; AES-256-GCM). `Backup.outside` reads the header, `Backup.read(text, password)`
+    opens it. Unlocked files (v 1) and Your devices' older JSON restore as before (`ui/BackupUi.kt`, shared by
+    Settings and Your devices). 8.x reads a v 2 file as "made by a newer version".
+  - **Update key check fails closed:** `data/UpdateKey.verdict`; a file whose key can't be read is deleted and
+    refused (`Updater.CantCheck`), not left to the installer.
+  - **Caught errors in the last steps:** `data/Caught.note(where, e)` (once a minute per kind, 6 a minute in all,
+    addresses scrubbed) → `FreezeWatch.note`, so crash and problem reports show them. Used at the places where an
+    error used to vanish (saving state, caches, guides, linked devices, recording start, updates, backup). Not
+    added in PlayerActivity (being split up).
+  - **6 hours of background recording (Android 15+):** `record/BackgroundLimit` + `RecordCenter.overDailyLimit`;
+    RecordingsUi's toasts add `BackgroundLimit.NOTE` when the planned recordings go over in some 24 hours.
+    PlayerActivity's own Record button doesn't say it yet.
 
 ## Pitfalls already met
 - A `Runnable` lambda that posts itself → "recursive problem" compile error: use `object : Runnable`.

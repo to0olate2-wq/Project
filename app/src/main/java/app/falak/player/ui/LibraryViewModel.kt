@@ -339,6 +339,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                app.falak.player.data.Caught.note("loading details", e)
                 // details are optional; the page still works with the basics
             } finally {
                 detailsLoading = false
@@ -786,6 +787,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                app.falak.player.data.Caught.note("checking for updates", e)
                 if (manual) updateMessage = "Couldn't check for updates: ${e.message}"
             } finally {
                 updateChecking = false
@@ -838,7 +840,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: SecurityException) {
-                // 8.66: the file isn't signed with the app's own key (Updater.signedByUs); it was deleted.
+                // 8.66: the file isn't signed with the app's own key, or (9.0) its key couldn't be read (Updater.keyOf); it was deleted.
                 updateProgress = null
                 updateMessage = "The update wasn't installed: ${e.message}. Get The Player only from ${Updater.page}"
             } catch (e: Exception) {
@@ -1187,6 +1189,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            app.falak.player.data.Caught.note("updating a playlist", e)
             // Keep the saved copy; we'll try again next time. Said above the lists (it used to be silent).
             if (loadToken === token) noteUpdate(UpdateNote(ok = false, added = 0, auto = true))
             app.falak.player.data.PlaylistNotes.failed(getApplication(), p.id)
@@ -1671,6 +1674,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                app.falak.player.data.Caught.note("checking for new episodes", e)
                 continue // the server didn't answer: try again next time
             }
             val known = f.episodes

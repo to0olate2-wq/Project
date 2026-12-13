@@ -22,7 +22,7 @@ android {
         targetSdk = 36
         // CI passes the GitHub run number, so every published build is a newer version.
         versionCode = (System.getenv("VERSION_CODE") ?: "1").toInt()
-        versionName = "8.99"
+        versionName = "9.0"
         buildConfigField("String", "UPDATE_REPO", "\"to0olate2-wq/Project\"")
         // The user counter's address (stats/), passed by CI once it's deployed; empty = no counting.
         val statsUrl = (project.findProperty("statsUrl") as String?).orEmpty().trim()
@@ -119,9 +119,13 @@ android {
             useLegacyPackaging = true
         }
     }
+    // 9.0: Android's code check runs before every release (CI's "lint" job, see .github/workflows/build.yml) and
+    // stops it on a new error. The problems already there when this started are listed in lint-baseline.xml and
+    // not reported again; fix them over time and the list shrinks. (The release build itself doesn't run it.)
     lint {
-        abortOnError = false
+        abortOnError = true
         checkReleaseBuilds = false
+        baseline = file("lint-baseline.xml")
     }
     // Screenshot tests (app/src/test/.../screens): Robolectric draws the real screens with sample
     // data, so layout changes can be checked without a device. CI publishes them to the

@@ -160,7 +160,10 @@ class DeviceFinder(
     }
 }
 
-/** Talks to another device's sharing page: copy its playlists here, or send ours there. */
+/**
+ * Talks to another device's sharing page: copy its playlists here, send ours there, or link. Since 9.0 every
+ * step is sealed with a key both devices work out from the code ([Pairing]); the code itself never travels.
+ */
 object SyncClient {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
@@ -169,43 +172,93 @@ object SyncClient {
         return "http://" + if (a.contains(':') && !a.endsWith("]")) a else "$a:${SyncServer.PORT}"
     }
 
-    suspend fun fetch(http: OkHttpClient, address: String, code: String): SyncBundle = withContext(Dispatchers.IO) {
-        val req = Request.Builder().url(base(address) + "/api/bundle").header("X-Code", code.trim()).build()
-        http.newCall(req).execute().use { res ->
-            val text = res.body?.string().orEmpty()
-            if (!res.isSuccessful) throw IOException(errorOf(text) ?: "The other device said no (${res.code})")
-            json.decodeFromString(SyncBundle.serializer(), text)
-        }
-    }
+    /** One sealed session with the device at [address] (good for a few minutes). */
+    class Connection internal constructor(
+        private val http: OkHttpClient,
+        private val base: String,
+        private val session: String,
+        private val keys: Pairing.Keys,
+    ) {
+        private var n = 0L
 
-    suspend fun send(http: OkHttpClient, address: String, code: String, bundle: SyncBundle): String = withContext(Dispatchers.IO) {
-        val body = json.encodeToString(SyncBundle.serializer(), bundle).toRequestBody("application/json".toMediaType())
-        val req = Request.Builder().url(base(address) + "/api/bundle").header("X-Code", code.trim()).post(body).build()
-        http.newCall(req).execute().use { res ->
-            val text = res.body?.string().orEmpty()
-            if (!res.isSuccessful) throw IOException(errorOf(text) ?: "The other device said no (${res.code})")
-            ((Json.parseToJsonElement(text) as? JsonObject)?.get("message") as? JsonPrimitive)?.content ?: "Sent"
-        }
-    }
-
-    /** Links this device with the one showing [code]: returns its shared secret, id and name. */
-    suspend fun link(http: OkHttpClient, address: String, code: String, myId: String, myName: String): Triple<String, String, String> =
-        withContext(Dispatchers.IO) {
-            val payload = kotlinx.serialization.json.buildJsonObject {
-                put("deviceId", JsonPrimitive(myId))
-                put("device", JsonPrimitive(myName))
-            }.toString()
-            val req = Request.Builder().url(base(address) + "/api/link").header("X-Code", code.trim())
-                .post(payload.toRequestBody("application/json".toMediaType())).build()
+        internal fun call(op: String, fill: kotlinx.serialization.json.JsonObjectBuilder.() -> Unit = {}): JsonObject {
+            n++
+            val ask = kotlinx.serialization.json.buildJsonObject {
+                put("op", JsonPrimitive(op))
+                if (n == 1L) put("proof", JsonPrimitive(Pairing.clientProof(keys)))
+                fill()
+            }.toString().toByteArray()
+            val body = keys.seal(ask, Pairing.requestLabel(session, n)).toRequestBody("application/octet-stream".toMediaType())
+            val req = Request.Builder().url("$base/api/sealed").header("X-Session", session).header("X-N", n.toString()).post(body).build()
             http.newCall(req).execute().use { res ->
-                val text = res.body?.string().orEmpty()
-                if (!res.isSuccessful) throw IOException(errorOf(text) ?: "The other device said no (${res.code})")
-                val o = Json.parseToJsonElement(text) as? JsonObject ?: throw IOException("Unexpected answer")
-                fun str(k: String) = (o[k] as? JsonPrimitive)?.content.orEmpty()
-                if (str("key").isEmpty()) throw IOException("That device can't sync yet: update it to The Player 5.0")
-                Triple(str("key"), str("deviceId"), str("device"))
+                val bytes = res.body?.bytes() ?: ByteArray(0)
+                if (!res.isSuccessful) throw IOException(errorOf(String(bytes)) ?: "The other device said no (${res.code})")
+                val plain = try {
+                    keys.open(bytes, Pairing.answerLabel(session, n))
+                } catch (e: IOException) {
+                    throw IOException("The answer was changed on the way. Try again on your home Wi-Fi.")
+                }
+                val o = Json.parseToJsonElement(String(plain)) as? JsonObject ?: throw IOException("Unexpected answer")
+                (o["error"] as? JsonPrimitive)?.content?.let { throw IOException(it) }
+                return o
             }
         }
+    }
+
+    /**
+     * Opens a sealed session with [code]. Throws IOException with a plain reason: the wrong code, or a device with
+     * The Player before 9.0 (which would only take the code and passwords in the open, so it's asked to update).
+     */
+    suspend fun connect(http: OkHttpClient, address: String, code: String): Connection = withContext(Dispatchers.IO) {
+        val base = base(address)
+        val info = http.newCall(Request.Builder().url("$base/api/info").build()).execute().use { res ->
+            val text = res.body?.string().orEmpty()
+            if (!res.isSuccessful) throw IOException("The other device said no (${res.code})")
+            Json.parseToJsonElement(text) as? JsonObject ?: throw IOException("Unexpected answer")
+        }
+        val name = (info["device"] as? JsonPrimitive)?.content?.ifBlank { null } ?: "The other device"
+        val version = (info["pairing"] as? JsonPrimitive)?.content?.toIntOrNull() ?: 0
+        if (version < Pairing.VERSION) throw IOException(oldDevice(name))
+        val start = Pairing.start(code)
+        val payload = kotlinx.serialization.json.buildJsonObject { put("t", JsonPrimitive(start.message)) }.toString()
+        val req = Request.Builder().url("$base/api/pair").post(payload.toRequestBody("application/json".toMediaType())).build()
+        http.newCall(req).execute().use { res ->
+            val text = res.body?.string().orEmpty()
+            if (!res.isSuccessful) throw IOException(errorOf(text) ?: "The other device said no (${res.code})")
+            val o = Json.parseToJsonElement(text) as? JsonObject ?: throw IOException("Unexpected answer")
+            fun str(k: String) = (o[k] as? JsonPrimitive)?.content.orEmpty()
+            val keys = try {
+                start.finish(str("s"), str("proof"))
+            } catch (e: IllegalArgumentException) {
+                throw IOException("Unexpected answer")
+            }
+            Connection(http, base, str("session"), keys)
+        }
+    }
+
+    /** What a device before 9.0 is told it needs. */
+    fun oldDevice(name: String) = "$name has an older The Player. Update The Player there to 9.0 or later, then try again."
+
+    suspend fun fetch(c: Connection): SyncBundle = withContext(Dispatchers.IO) {
+        val text = (c.call("get")["bundle"] as? JsonPrimitive)?.content ?: throw IOException("Unexpected answer")
+        json.decodeFromString(SyncBundle.serializer(), text)
+    }
+
+    suspend fun send(c: Connection, bundle: SyncBundle): String = withContext(Dispatchers.IO) {
+        val text = json.encodeToString(SyncBundle.serializer(), bundle)
+        (c.call("send") { put("bundle", JsonPrimitive(text)) }["message"] as? JsonPrimitive)?.content ?: "Sent"
+    }
+
+    /** Links this device with the one showing the code: returns its shared secret, id and name. */
+    suspend fun link(c: Connection, myId: String, myName: String): Triple<String, String, String> = withContext(Dispatchers.IO) {
+        val o = c.call("link") {
+            put("deviceId", JsonPrimitive(myId))
+            put("device", JsonPrimitive(myName))
+        }
+        fun str(k: String) = (o[k] as? JsonPrimitive)?.content.orEmpty()
+        if (str("key").isEmpty()) throw IOException("Unexpected answer")
+        Triple(str("key"), str("deviceId"), str("device"))
+    }
 
     private fun errorOf(text: String): String? = try {
         ((Json.parseToJsonElement(text) as? JsonObject)?.get("error") as? JsonPrimitive)?.content

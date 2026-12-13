@@ -322,7 +322,8 @@ class Repository(private val context: Context) {
     }
 
     /** A backup file's text (Settings → Devices → Save a backup file; see Backup). */
-    fun backupText(device: String, version: String): String = Backup.make(_state.value, device, version, System.currentTimeMillis())
+    fun backupText(device: String, version: String, password: String? = null): String =
+        Backup.make(_state.value, device, version, System.currentTimeMillis(), password)
 
     /** Restores a backup file; returns what came back ("2 playlists, 14 favorites"). Throws IllegalArgumentException when it isn't one. */
     fun restoreBackup(text: String): String {
@@ -405,6 +406,7 @@ class Repository(private val context: Context) {
             try {
                 SafeFile.write(stateFile, json.encodeToString(AppState.serializer(), _state.value))
             } catch (e: Throwable) {
+                app.falak.player.data.Caught.note("saving the app's state", e)
                 // a full disk must never crash the app; the next change tries again
             }
         }
@@ -987,6 +989,7 @@ class Repository(private val context: Context) {
                 val read = Store.readPlaylist(bin)
                 return@withContext if (p.isPortal) mendPortalLinks(read) else read
             } catch (e: Exception) {
+                app.falak.player.data.Caught.note("reading the channel cache", e)
                 bin.delete()
             }
         }
@@ -1102,6 +1105,7 @@ class Repository(private val context: Context) {
             Store.writePlaylist(File(cacheDir, "${p.id}.bin"), result)
             File(cacheDir, "${p.id}.json").delete()
         } catch (e: Throwable) {
+            app.falak.player.data.Caught.note("saving the channel cache", e)
             File(cacheDir, "${p.id}.bin").delete() // the cache is only a speed-up
         }
         result
@@ -1254,6 +1258,7 @@ class Repository(private val context: Context) {
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     throw e
                 } catch (e: Exception) {
+                    app.falak.player.data.Caught.note("portal guide", e)
                     failed += "portal guide"
                     stats += GuideSourceStat("portal", "Your portal's guide", true, 0, 0, ok = false)
                 }
@@ -1331,6 +1336,7 @@ class Repository(private val context: Context) {
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     throw e
                 } catch (e: Exception) {
+                    app.falak.player.data.Caught.note("loading a guide", e)
                     failed += if (isProvider) "provider guide" else sourceLabel(url)
                     stats += GuideSourceStat(url, label, isProvider, 0, 0, ok = false, auto = auto)
                 }
@@ -1379,6 +1385,7 @@ class Repository(private val context: Context) {
                 Store.writeGuide(file, result)
                 Store.readGuide(file, only = matcher.keys).programs
             } catch (e: Throwable) {
+                app.falak.player.data.Caught.note("saving the guide", e)
                 file.delete()
                 null
             }

@@ -191,6 +191,19 @@ object RecordCenter {
         return r
     }
 
+    /**
+     * 9.0: true when the planned recordings go over what Android 15+ lets the app record in the background in a
+     * day ([BackgroundLimit]). With [r], only the day around it counts. Always false on older Android.
+     */
+    fun overDailyLimit(r: Recording? = null): Boolean {
+        if (android.os.Build.VERSION.SDK_INT < BackgroundLimit.SINCE_SDK) return false
+        val now = System.currentTimeMillis()
+        val planned = _book.value.recordings
+            .filter { (it.state == RecState.SCHEDULED || it.state == RecState.RECORDING) && it.stop > now - BackgroundLimit.DAY_MS }
+            .map { it.start to it.stop }
+        return BackgroundLimit.over(planned, r?.let { it.start to it.stop })
+    }
+
     /** "Record series": every programme called [prog]'s name on [ch], this one too. */
     fun addRule(p: Playlist, ch: Channel, prog: Program, programsOf: (String) -> List<Program>?): SeriesRule {
         val existing = _book.value.rules.firstOrNull { it.playlistId == p.id && it.channelId == ch.id && RecordRules.key(it.title) == RecordRules.key(prog.title) }
