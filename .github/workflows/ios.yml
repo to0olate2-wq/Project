@@ -121,6 +121,7 @@ jobs:
           shot 19-multi -demo YES -tab 0 -demoMulti 3
           shot 20-series-follow -demo YES -tab 2 -openSeries "The Crossing" -demoFollow YES
           shot 21-arrange -demo YES -tab 0 -openArrange YES
+          shot 22-prayer -demo YES -tab 3 -openPrayer YES
           ls -la screens
 
       - name: Small copies of the pictures in the log

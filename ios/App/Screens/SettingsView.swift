@@ -9,6 +9,8 @@ struct SettingsView: View {
     @State private var settingPin = false
     @State private var deletingDownloads = false
     @State private var showDevices = UserDefaults.standard.bool(forKey: "showDevices")
+    /// The screenshots open Prayer times with "-openPrayer YES".
+    @State private var showPrayer = UserDefaults.standard.bool(forKey: "openPrayer")
 
     var body: some View {
         NavigationStack {
@@ -96,6 +98,7 @@ struct SettingsView: View {
             }
             .navigationTitle("Settings")
             .navigationDestination(isPresented: $showDevices) { DevicesView() }
+            .navigationDestination(isPresented: $showPrayer) { PrayerSettingsView() }
             .sheet(isPresented: $adding) {
                 NavigationStack { AddPlaylistView() }
             }
@@ -150,6 +153,16 @@ struct SettingsView: View {
                     Text(prefs.settings.osApiKey.isEmpty ? "Off" : "On").foregroundStyle(.secondary)
                 }
             }
+            NavigationLink {
+                PrayerSettingsView()
+            } label: {
+                HStack {
+                    Text("Prayer times")
+                    Spacer()
+                    Text(["remind": "Remind me", "pause": "Remind and pause"][prefs.settings.prayerMode] ?? "Off")
+                        .foregroundStyle(.secondary)
+                }
+            }
             Toggle("Bigger buffer", isOn: settings.bigBuffer)
             Toggle("Next episode by itself", isOn: settings.autoNextEpisode)
             Picker("Still watching?", selection: settings.stillWatchingHours) {
@@ -167,6 +180,17 @@ struct SettingsView: View {
         Section {
             Toggle("Tidy channel names", isOn: settings.cleanNames)
             Toggle("One entry per channel", isOn: settings.mergeDuplicates)
+            Toggle(isOn: settings.hideDead) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Hide channels that don't work")
+                    let now = library.deadNow().count
+                    Text(now > 0 ? "Left out of Live TV for a week · hidden now: \(now)" : "Left out of Live TV for a week")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            if prefs.settings.hideDead && !library.deadNow().isEmpty {
+                Button("Show them all again") { library.forgetDead() }
+            }
             Picker("Reload the playlist", selection: settings.autoRefreshHours) {
                 Text("Only when I ask").tag(0)
                 ForEach([3, 6, 12, 24], id: \.self) { h in Text("Every \(h) hours").tag(h) }
@@ -184,7 +208,7 @@ struct SettingsView: View {
         } header: {
             Text("Channel lists")
         } footer: {
-            Text("Tidy names shows \"AR: MBC 1 FHD\" as \"MBC 1\" with a small FHD mark. One entry per channel shows a channel a group lists in several qualities once, and plays the best. To hide a group, swipe it to the left in the list.")
+            Text("Tidy names shows \"AR: MBC 1 FHD\" as \"MBC 1\" with a small FHD mark. One entry per channel shows a channel a group lists in several qualities once, and plays the best. To hide a group, swipe it to the left in the list; hold it to move it or arrange your groups. A channel that can't be opened leaves the lists once another one plays, and shows again a week later; Favourites and the search still have it.")
         }
     }
 

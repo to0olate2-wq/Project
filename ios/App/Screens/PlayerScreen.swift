@@ -13,6 +13,8 @@ struct PlayerScreen: View {
     @State private var resolved: Channel?
     @State private var problem: String?
     @State private var useVLC: Bool
+    /// Apple's player couldn't open it and there's no VLC to try.
+    @State private var gaveUp = false
     @State private var showList = false
     @State private var sleep = SleepTimer()
     @State private var still = StillWatching()
@@ -136,6 +138,8 @@ struct PlayerScreen: View {
         .onDisappear { DownloadCenter.shared.streaming(false) }
         .task(id: current.id) { await resolve() }
         .task(id: current.id) { await intro.watch(current, in: library.currentId) }
+        .task(id: current.id) { await watchHealth(current) }
+        .task { await watchPrayers() }
         .task(id: touches) {
             withAnimation { chrome = true }
             try? await Task.sleep(nanoseconds: 4_000_000_000)
@@ -356,11 +360,47 @@ struct PlayerScreen: View {
         return current.name
     }
 
+    /// Prayer times (Settings): a note at each prayer, and with "pause", what's playing pauses.
+    private func watchPrayers() async {
+        while !Task.isCancelled {
+            guard Prefs.shared.settings.prayerMode != "off", let coming = PrayerCenter.next() else {
+                try? await Task.sleep(for: .seconds(60))
+                continue
+            }
+            let (p, when) = coming
+            let wait = when.timeIntervalSinceNow
+            if wait > 60 {
+                // Look again in a while: the settings or the clock may change.
+                try? await Task.sleep(for: .seconds(min(wait - 30, 600)))
+                continue
+            }
+            try? await Task.sleep(for: .seconds(max(wait, 0)))
+            if Task.isCancelled { return }
+            let mode = Prefs.shared.settings.prayerMode
+            guard mode != "off" else { continue }
+            if mode == "pause" { PlayState.pause() }
+            show("\(p.name) · \(PrayerCenter.label(p.minute))")
+            try? await Task.sleep(for: .seconds(90))
+        }
+    }
+
+    /// Channels that don't work: a live channel that plays, or one nothing could open (see DeadChannels).
+    private func watchHealth(_ ch: Channel) async {
+        guard ch.kind == .live, !ch.id.hasPrefix("cu:") else { return }
+        gaveUp = false
+        for _ in 0..<120 {
+            try? await Task.sleep(for: .seconds(1))
+            if Task.isCancelled || multi != nil || current.id != ch.id { return }
+            if PlayState.playing() { library.livePlayed(ch); return }
+            if gaveUp || (useVLC && PlayState.failed()) { library.liveFailed(ch); return }
+        }
+    }
+
     private func system(_ ch: Channel) -> some View {
         ZStack(alignment: .topLeading) {
             SystemPlayer(channel: ch, title: current.name, subtitle: library.nowPlaying(current)?.title,
                          startAt: library.resumeAt(current), stopped: stopped(for: current), finished: finished) {
-                if Sources.vlcAvailable { useVLC = true }
+                if Sources.vlcAvailable { useVLC = true } else { gaveUp = true }
             }
             .ignoresSafeArea()
             closeButton
@@ -619,7 +659,7 @@ struct SystemPlayer: UIViewControllerRepresentable {
             return Int64(t * 1000)
         }, seek: { [weak player] ms in
             player?.seek(to: CMTime(value: ms, timescale: 1000), toleranceBefore: .zero, toleranceAfter: .zero)
-        })
+        }, pause: { [weak player] in player?.pause() })
         return vc
     }
 

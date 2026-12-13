@@ -53,6 +53,16 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var kidsWakeUp = 7 * 60
     /// iPhone: the PIN windows also open with Face ID (or Touch ID).
     public var unlockWithFaceID = false
+    /// Prayer time reminders: "off", "remind" (a notification) or "pause" (and the player pauses), as on Android.
+    public var prayerMode = "off"
+    /// Calculation method key (PrayerTimes.methods); "" = the usual one where the user is.
+    public var prayerMethod = ""
+    /// Asr: "std", "hanafi", or "" for the local custom.
+    public var prayerAsr = ""
+    /// Live TV: channels that didn't work are left out of the lists for a week (DeadChannels).
+    public var hideDead = true
+    /// playlistId -> channel id -> when it didn't work. This iPhone's own (not in backups).
+    public var dead: [String: [String: Int64]] = [:]
     /// playlistId -> its own order of groups and channels (Arrange).
     public var arranged: [String: Arrangement] = [:]
     /// playlistId -> channel id -> its name or picture changed by hand.
@@ -76,7 +86,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case cleanNames, mergeDuplicates, hiddenGroups, pin, lockAdult, lockedGroups, accent, themeMode
         case stillWatchingHours, profilesOn, mainProfileName, profiles, downloadWifiOnly
         case kidsMode, kidsGroups, kidsDailyMinutes, kidsBedtime, kidsWakeUp, unlockWithFaceID, intros
-        case osApiKey, osUser, subSize, subColor, subEdge, followed, arranged, channelEdits
+        case osApiKey, osUser, subSize, subColor, subEdge, followed, arranged, channelEdits, hideDead, dead, prayerMode, prayerMethod, prayerAsr
     }
 
     /// Missing or unreadable fields keep their defaults, so an older or newer copy always reads.
@@ -117,6 +127,14 @@ public struct AppSettings: Codable, Equatable, Sendable {
         intros = v(.intros, d.intros)
         followed = v(.followed, d.followed)
         arranged = v(.arranged, d.arranged)
+        hideDead = v(.hideDead, d.hideDead)
+        prayerMode = v(.prayerMode, d.prayerMode)
+        if !["off", "remind", "pause"].contains(prayerMode) { prayerMode = "off" }
+        prayerMethod = v(.prayerMethod, d.prayerMethod)
+        if PrayerTimes.method(prayerMethod) == nil { prayerMethod = "" }
+        prayerAsr = v(.prayerAsr, d.prayerAsr)
+        if !["", "std", "hanafi"].contains(prayerAsr) { prayerAsr = "" }
+        dead = v(.dead, d.dead)
         channelEdits = v(.channelEdits, d.channelEdits)
         osApiKey = v(.osApiKey, d.osApiKey)
         osUser = v(.osUser, d.osUser)
@@ -170,6 +188,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         intros[playlistId] = nil
         followed[playlistId] = nil
         arranged[playlistId] = nil
+        dead[playlistId] = nil
         channelEdits[playlistId] = nil
     }
 

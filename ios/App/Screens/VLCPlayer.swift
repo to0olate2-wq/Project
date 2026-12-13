@@ -57,7 +57,7 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
             return Int64(p.time.intValue)
         }, seek: { [weak self] ms in
             self?.player.time = VLCTime(int: Int32(clamping: ms))
-        })
+        }, failed: { [weak self] in self?.failed ?? false }, pause: { [weak self] in self?.player.pause() })
         // Play and pause from the lock screen, Control Center and headphones.
         let c = MPRemoteCommandCenter.shared()
         commands = [

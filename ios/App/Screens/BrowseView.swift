@@ -272,11 +272,27 @@ struct ChannelList: View {
     @Environment(Library.self) private var library
     @Environment(Prefs.self) private var prefs
     @State private var arranging: ArrangeAsk?
+    /// Channels that didn't work are shown too.
+    @State private var showDead = false
 
     var body: some View {
-        let list = library.channels.filter { $0.kind == kind && $0.group == group }
-        List(list) { ch in
-            ChannelRow(channel: ch, playing: $playing)
+        let all = library.channels.filter { $0.kind == kind && $0.group == group }
+        let dead = kind == .live && !showDead ? library.deadNow() : []
+        let list = dead.isEmpty ? all : all.filter { !dead.contains($0.id) }
+        let hidden = all.count - list.count
+        List {
+            ForEach(list) { ch in ChannelRow(channel: ch, playing: $playing) }
+            if hidden > 0 {
+                Section {
+                    Button {
+                        showDead = true
+                    } label: {
+                        Text(hidden == 1 ? "1 channel that didn't work lately is hidden. Show it"
+                                         : "\(hidden) channels that didn't work lately are hidden. Show them")
+                            .font(.footnote)
+                    }
+                }
+            }
         }
         .listStyle(.plain)
         .navigationTitle(group)

@@ -106,12 +106,19 @@ enum PlayState {
     /// Told when the person jumps ahead or back in a film or episode (from, to, in ms): the player screen
     /// learns a show's intro from it.
     static var jumped: (Int64, Int64) -> Void = { _, _ in }
+    /// The player gave up on what it was opening (everything was tried).
+    static var failed: () -> Bool = { false }
+    /// Pauses what's playing (a prayer time).
+    static var pause: () -> Void = {}
     /// The player that set these, so one closing after the next one opened leaves them be.
     private static var owner: ObjectIdentifier?
 
     static func set(_ by: AnyObject, playing: @escaping () -> Bool, left: @escaping () -> Int64?,
-                    position: @escaping () -> Int64? = { nil }, seek: @escaping (Int64) -> Void = { _ in }) {
+                    position: @escaping () -> Int64? = { nil }, seek: @escaping (Int64) -> Void = { _ in },
+                    failed: @escaping () -> Bool = { false }, pause: @escaping () -> Void = {}) {
         owner = ObjectIdentifier(by)
+        Self.failed = failed
+        Self.pause = pause
         Self.playing = playing
         Self.left = left
         Self.position = position
@@ -125,6 +132,8 @@ enum PlayState {
         left = { nil }
         position = { nil }
         seek = { _ in }
+        failed = { false }
+        pause = {}
     }
 }
 

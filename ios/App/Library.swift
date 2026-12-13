@@ -163,6 +163,9 @@ final class Library {
                           uniquingKeysWith: { a, _ in a })
     }
 
+    /// Which live channels failed lately and wait for another to play (see DeadChannels).
+    @ObservationIgnored let deadTracker = DeadChannels.Tracker()
+
     /// The open playlist's lists in the provider's order (with the hand-made names): what Arrange measures against.
     @ObservationIgnored private var natural: [Channel] = []
 
