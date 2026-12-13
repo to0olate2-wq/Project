@@ -125,6 +125,7 @@ jobs:
           shot 23-ramadan-home -demo YES -tab 5 -ramadanNow 2027-02-19T15:30
           shot 24-ramadan-series -demo YES -tab 2 -ramadanNow 2027-02-19T03:30
           shot 25-home -demo YES
+          shot 26-edit-playlist -demo YES -tab 3 -editPlaylist YES
           ls -la screens
 
       - name: Small copies of the pictures in the log

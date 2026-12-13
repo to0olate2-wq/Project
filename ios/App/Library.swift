@@ -430,6 +430,20 @@ final class Library {
         }
     }
 
+    /// A playlist's details changed in Settings. New logins or a new link download it afresh; a new guide reads the
+    /// guide again.
+    func editPlaylist(_ changed: Playlist) {
+        guard let i = playlists.firstIndex(where: { $0.id == changed.id }) else { return }
+        let old = playlists[i]
+        guard changed != old else { return }
+        playlists[i] = changed
+        savePlaylists()
+        let reached = old.type != changed.type || old.url != changed.url || old.username != changed.username
+            || old.password != changed.password || old.mac != changed.mac || old.userAgent != changed.userAgent
+        if reached { try? FileManager.default.removeItem(at: cacheFile(old)) }
+        if currentId == changed.id { open(changed, refresh: reached) }
+    }
+
     func select(_ id: String) {
         currentId = id
         UserDefaults.standard.set(id, forKey: "currentPlaylist")

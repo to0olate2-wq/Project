@@ -6,6 +6,7 @@ struct SettingsView: View {
     @Environment(Prefs.self) private var prefs
     @State private var adding = false
     @State private var combining: CombineAsk?
+    @State private var editingPlaylist: Playlist?
     @State private var removing: Playlist?
     @State private var settingPin = false
     @State private var deletingDownloads = false
@@ -34,10 +35,20 @@ struct SettingsView: View {
                             }
                         }
                         .tint(.primary)
+                        .contextMenu {
+                            Button("Edit", systemImage: "pencil") { editingPlaylist = p }
+                            if p.isCombined {
+                                Button("Choose its playlists", systemImage: "square.stack.3d.up") {
+                                    combining = CombineAsk(editing: p)
+                                }
+                            }
+                            Button("Remove", systemImage: "trash", role: .destructive) { removing = p }
+                        }
                         .swipeActions {
                             Button("Remove", role: .destructive) { removing = p }
+                            Button("Edit") { editingPlaylist = p }.tint(.blue)
                             if p.isCombined {
-                                Button("Edit") { combining = CombineAsk(editing: p) }.tint(.blue)
+                                Button("Playlists") { combining = CombineAsk(editing: p) }.tint(.indigo)
                             }
                         }
                     }
@@ -119,6 +130,15 @@ struct SettingsView: View {
             }
             .sheet(isPresented: $settingPin) { PinSetup() }
             .sheet(item: $combining) { ask in CombineView(editing: ask.editing) }
+            .sheet(item: $editingPlaylist) { p in EditPlaylistView(p) }
+            #if DEBUG
+            .task {
+                if UserDefaults.standard.bool(forKey: "editPlaylist"), editingPlaylist == nil {
+                    try? await Task.sleep(for: .milliseconds(600))
+                    editingPlaylist = library.current
+                }
+            }
+            #endif
             .onChange(of: prefs.settings.cleanNames) { library.retidy() }
             .onChange(of: prefs.settings.mergeDuplicates) { library.retidy() }
             .confirmationDialog("Remove \(removing?.name ?? "")?", isPresented: Binding(
