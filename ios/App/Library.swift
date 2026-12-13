@@ -389,14 +389,45 @@ final class Library {
         loading = "Loading \(p.name)…"
         error = nil
         defer { loading = nil }
-        let got = try await loader.load(resolved(p))
+        let got = p.isCombined ? try await loadCombined(p, refresh: false) : try await loader.load(resolved(p))
         if got.channels.isEmpty { throw LoadError.empty("The playlist is empty.") }
         playlists.append(p)
         savePlaylists()
         select(p.id)
         apply(p, got)
         writeCache(p, got)
-        if p.isPortal && got.epgUrl.isEmpty { loadPortalGuide(p) } else { loadGuide(p, url: got.epgUrl) }
+        let links = Combined.guideLinks(got.epgUrl, extra: p.extraEpg)
+        if p.isPortal && links.isEmpty { loadPortalGuide(p) } else { loadGuide(p, urls: links) }
+    }
+
+    /// A new combined playlist made of `sources` (in that order), as Android makes them.
+    func addCombined(name: String, sources: [String]) async throws {
+        var seen = Set<String>()
+        let ids = sources.filter { id in seen.insert(id).inserted && playlists.contains { $0.id == id && !$0.isCombined } }
+        guard ids.count >= 2 else { throw LoadError.empty("Choose at least two playlists.") }
+        // A file playlist with no file, as on Android (older versions there leave it alone).
+        let p = Playlist(id: UUID().uuidString.lowercased(), name: name.isEmpty ? "All my playlists" : name, type: .m3uFile,
+                         url: "", sources: ids)
+        try await add(p)
+    }
+
+    /// A combined playlist's name and playlists changed.
+    func editCombined(_ p: Playlist, name: String, sources: [String]) {
+        guard let i = playlists.firstIndex(where: { $0.id == p.id }) else { return }
+        var seen = Set<String>()
+        let ids = sources.filter { id in seen.insert(id).inserted && playlists.contains { $0.id == id && !$0.isCombined } }
+        guard ids.count >= 2 else { return }
+        var changed = p
+        if !name.isEmpty { changed.name = name }
+        changed.sources = ids
+        guard changed != p else { return }
+        playlists[i] = changed
+        savePlaylists()
+        if changed.sources != p.sources {
+            // Other playlists in it: put together again from their saved copies.
+            try? FileManager.default.removeItem(at: cacheFile(p))
+            if currentId == p.id { open(changed) }
+        }
     }
 
     func select(_ id: String) {
@@ -422,7 +453,7 @@ final class Library {
             if refresh || stale {
                 loading = "Loading \(p.name)…"
                 do {
-                    let got = try await loader.load(resolved(p))
+                    let got = p.isCombined ? try await loadCombined(p, refresh: refresh) : try await loader.load(resolved(p))
                     if Task.isCancelled { return }
                     apply(p, got)
                     writeCache(p, got)
@@ -434,8 +465,9 @@ final class Library {
                 loading = nil
             }
             Task { await FollowCenter.check(self) }
-            if let epg = cachedEpgUrl(p) {
-                loadGuide(p, url: epg)
+            let links = Combined.guideLinks(epgUrls[p.id] ?? "", extra: p.extraEpg)
+            if !links.isEmpty {
+                loadGuide(p, urls: links)
             } else if p.isPortal {
                 loadPortalGuide(p)
             }
@@ -663,23 +695,66 @@ final class Library {
         if DemoData.on { return DemoData.seriesInfo(series) }
         #endif
         guard let p = current else { throw LoadError.empty("Pick a playlist first.") }
+        if p.isCombined {
+            // A combined playlist: asked of the playlist the series came from, its episodes marked with it.
+            guard let t = Combined.tagOf(series.seriesId),
+                  let src = Combined.sourcesOf(p, playlists).first(where: { $0.1 == t })?.0 else {
+                throw LoadError.empty("This series' playlist isn't in your playlists any more.")
+            }
+            var plain = series
+            plain.id = Combined.untag(series.id)
+            plain.seriesId = Combined.untag(series.seriesId)
+            return Combined.markEpisodes(try await seriesInfo(plain, in: src, extra: nil), src, t)
+        }
+        return try await seriesInfo(series, in: p, extra: extras[series.id])
+    }
+
+    private func seriesInfo(_ series: Channel, in p: Playlist, extra: PortalExtra?) async throws -> SeriesInfo {
         if let portal = try loader.portal(for: p) {
-            return try await portal.seriesInfo(series.seriesId, extra: extras[series.id])
+            return try await portal.seriesInfo(series.seriesId, extra: extra)
         }
         guard let api = loader.xtream(for: p) else { throw LoadError.empty("This playlist can't list episodes.") }
         return try await api.seriesInfo(series.seriesId)
     }
 
+    /// A combined playlist: each of its playlists from its saved copy (or downloaded when there is none, it's
+    /// old, or [refresh]), put together.
+    private func loadCombined(_ p: Playlist, refresh: Bool) async throws -> LoadedPlaylist {
+        let hours = Int64(Prefs.shared.settings.autoRefreshHours)
+        var parts: [(Playlist, String, LoadedPlaylist)] = []
+        var failed: Error?
+        for (src, t) in Combined.sourcesOf(p, playlists) {
+            let saved = readCache(src)
+            let old = saved.map { hours > 0 && nowMs() - $0.savedAt > hours * 3_600_000 } ?? true
+            if let saved, !refresh, !old {
+                parts.append((src, t, saved))
+                continue
+            }
+            do {
+                let got = try await loader.load(resolved(src))
+                writeCache(src, got)
+                parts.append((src, t, got))
+            } catch {
+                if Task.isCancelled { throw error }
+                failed = error
+                if let saved { parts.append((src, t, saved)) }
+            }
+        }
+        if parts.isEmpty { throw failed ?? LoadError.empty("This combined playlist has none of your playlists in it any more.") }
+        return Combined.combine(parts)
+    }
+
     /// What the player opens: a MAC portal's link is asked for now; others as they are.
     func playable(_ ch: Channel) async throws -> Channel {
-        try await loader.playable(ch, in: current)
+        guard let p = current, p.isCombined else { return try await loader.playable(ch, in: current) }
+        return try await loader.playable(ch, in: Combined.sourceFor(p, id: ch.id, playlists))
     }
 
     /// The replay of a past programme, ready to play, or nil when the channel keeps none for it.
     func replay(_ ch: Channel, _ prog: Program) -> Channel? {
         let now = nowMs()
         guard Catchup.canReplay(ch, prog, now: now),
-              let url = Catchup.url(ch, prog, serverTz: serverTz, now: now) else { return nil }
+              let url = Catchup.url(ch, prog, serverTz: Combined.zoneFor(serverTz, id: ch.id), now: now) else { return nil }
         return Catchup.item(ch, prog, url: url)
     }
 
@@ -690,11 +765,6 @@ final class Library {
                               uniquingKeysWith: { a, _ in a })
         let g = guide
         RecordCenter.shared.planRules(p, programsOf: { g[$0] }, channels: live)
-    }
-
-    private func cachedEpgUrl(_ p: Playlist) -> String? {
-        let u = (epgUrls[p.id] ?? "").trimmingCharacters(in: .whitespaces)
-        return u.isEmpty ? nil : u
     }
 
     /// A MAC portal's own guide (two days), when no guide link is set.
@@ -709,19 +779,25 @@ final class Library {
         }
     }
 
-    private func loadGuide(_ p: Playlist, url: String) {
+    /// Reads the guide links in turn (a combined playlist has one per provider, and any playlist can have extra
+    /// ones): the first that has a channel's programmes gives them, the others fill the gaps.
+    private func loadGuide(_ p: Playlist, urls: [String]) {
         let live = channels.filter { $0.kind == .live }
-        guard !url.isEmpty, !live.isEmpty else { return }
+        guard !urls.isEmpty, !live.isEmpty else { return }
         Task {
-            do {
-                let g = try await loader.guide(url: url, channels: live, shiftMinutes: p.epgShiftMinutes, userAgent: p.userAgent)
-                guard p.id == currentId else { return }
-                guide = g.programs
-                guideLogos = g.logos
-                planRecordings()
-            } catch {
-                // The guide is extra: channels play without it.
+            var programs: [String: [Program]] = [:]
+            var logos: [String: String] = [:]
+            for url in urls {
+                guard let g = try? await loader.guide(url: url, channels: live, shiftMinutes: p.epgShiftMinutes + (p.epgSourceShift[url] ?? 0),
+                                                      userAgent: p.userAgent),
+                      p.id == currentId else { continue }
+                // The guide is extra: channels play without it, so a link that fails is passed over.
+                programs.merge(g.programs) { mine, _ in mine }
+                logos.merge(g.logos) { mine, _ in mine }
+                guide = programs
+                guideLogos = logos
             }
+            if p.id == currentId && !programs.isEmpty { planRecordings() }
         }
     }
 

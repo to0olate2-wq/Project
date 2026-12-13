@@ -5,6 +5,7 @@ struct SettingsView: View {
     @Environment(Library.self) private var library
     @Environment(Prefs.self) private var prefs
     @State private var adding = false
+    @State private var combining: CombineAsk?
     @State private var removing: Playlist?
     @State private var settingPin = false
     @State private var deletingDownloads = false
@@ -23,7 +24,8 @@ struct SettingsView: View {
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(p.name).foregroundStyle(.primary)
-                                    Text(kindName(p) + " · " + maskHost(p.url)).font(.caption).foregroundStyle(.secondary)
+                                    Text(p.isCombined ? combinedLine(p) : kindName(p) + " · " + maskHost(p.url))
+                                        .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                                 }
                                 Spacer()
                                 if p.id == library.currentId {
@@ -34,12 +36,22 @@ struct SettingsView: View {
                         .tint(.primary)
                         .swipeActions {
                             Button("Remove", role: .destructive) { removing = p }
+                            if p.isCombined {
+                                Button("Edit") { combining = CombineAsk(editing: p) }.tint(.blue)
+                            }
                         }
                     }
                     Button {
                         adding = true
                     } label: {
                         Label("Add playlist", systemImage: "plus")
+                    }
+                    if library.playlists.filter({ !$0.isCombined }).count >= 2 {
+                        Button {
+                            combining = CombineAsk(editing: nil)
+                        } label: {
+                            Label("Combine my playlists", systemImage: "square.stack.3d.up")
+                        }
                     }
                 }
                 if let p = library.current {
@@ -106,6 +118,7 @@ struct SettingsView: View {
                 NavigationStack { AddPlaylistView() }
             }
             .sheet(isPresented: $settingPin) { PinSetup() }
+            .sheet(item: $combining) { ask in CombineView(editing: ask.editing) }
             .onChange(of: prefs.settings.cleanNames) { library.retidy() }
             .onChange(of: prefs.settings.mergeDuplicates) { library.retidy() }
             .confirmationDialog("Remove \(removing?.name ?? "")?", isPresented: Binding(
@@ -311,6 +324,11 @@ struct SettingsView: View {
         }
     }
 
+    private func combinedLine(_ p: Playlist) -> String {
+        let names = Combined.sourcesOf(p, library.playlists).map(\.0.name)
+        return names.isEmpty ? "Combined · none of its playlists are here" : "Combined · " + names.joined(separator: " + ")
+    }
+
     private func kindName(_ p: Playlist) -> String {
         if p.isPortal { return "MAC portal" }
         switch p.type {
@@ -352,4 +370,10 @@ struct HiddenGroupsView: View {
         .navigationTitle("Hidden groups")
         .navigationBarTitleDisplayMode(.inline)
     }
+}
+
+/// The combine sheet: a new combined playlist, or one being edited.
+struct CombineAsk: Identifiable {
+    let id = UUID()
+    let editing: Playlist?
 }
