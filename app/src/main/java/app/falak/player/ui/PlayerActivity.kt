@@ -119,15 +119,15 @@ class PlayerActivity : ComponentActivity() {
     companion object {
         const val EXTRA_INDEX = "index"
         /** The picture-in-picture window's buttons (8.50). */
-        private const val PIP_ACTION = "app.falak.player.PIP"
-        private const val PIP_DO = "pip_do"
-        private const val PIP_TOGGLE = 1
-        private const val PIP_NEXT = 2
-        private const val PIP_PREVIOUS = 3
+        internal const val PIP_ACTION = "app.falak.player.PIP"
+        internal const val PIP_DO = "pip_do"
+        internal const val PIP_TOGGLE = 1
+        internal const val PIP_NEXT = 2
+        internal const val PIP_PREVIOUS = 3
         /** The half-time hop's button (8.42). */
-        private const val HOP_LABEL = "Back in…"
+        internal const val HOP_LABEL = "Back in…"
         /** "Still watching?": seconds to answer before it stops. */
-        private const val STILL_ANSWER_S = 60
+        internal const val STILL_ANSWER_S = 60
         private const val SEEK_STEP_MS = 10_000L
 
         /** After ◀ ▶ on the time bar, OK within this finishes the jump instead of pausing (Media3 waits 1 s). */
@@ -153,7 +153,7 @@ class PlayerActivity : ComponentActivity() {
         /** Automatic mode: items ExoPlayer couldn't open this session; they go straight to VLC. */
         private val needsVlc = HashSet<String>()
         /** Sound for this long with a picture never drawn = no picture (8.52: was 6 s). */
-        private const val NO_PICTURE_MS = 4_000L
+        internal const val NO_PICTURE_MS = 4_000L
         /** TV glass (8.55): the tint and hairline at rest and under the remote (ARGB). */
         internal const val GLASS_REST = 0x1AFFFFFF
         internal const val GLASS_REST_EDGE = 0x38FFFFFF
@@ -185,6 +185,7 @@ class PlayerActivity : ComponentActivity() {
     internal val titleViewReady: Boolean get() = ::titleView.isInitialized
     internal val messageViewReady: Boolean get() = ::messageView.isInitialized
     internal val topBarReady: Boolean get() = ::topBar.isInitialized
+    internal val hopButtonReady: Boolean get() = ::hopButton.isInitialized
 
     internal lateinit var playerView: PlayerView
     internal lateinit var bannerView: TextView
@@ -227,10 +228,10 @@ class PlayerActivity : ComponentActivity() {
     // 8.28: the screen lock (phones), Chromecast (phones).
     internal lateinit var lockButton: TextView
     internal lateinit var castButton: TextView
-    private var locked = false
-    private var lockShield: FrameLayout? = null
-    private var unlockPill: TextView? = null
-    private val hideUnlockPill = object : Runnable {
+    internal var locked = false
+    internal var lockShield: FrameLayout? = null
+    internal var unlockPill: TextView? = null
+    internal val hideUnlockPill = object : Runnable {
         override fun run() {
             unlockPill?.visibility = View.GONE
         }
@@ -254,7 +255,7 @@ class PlayerActivity : ComponentActivity() {
         override fun onSessionSuspended(session: com.google.android.gms.cast.framework.CastSession, reason: Int) {}
     }
     /** Frames the picture dropped since this item started (Stream info). */
-    private var droppedFrames = 0
+    internal var droppedFrames = 0
     private val statsListener = object : androidx.media3.exoplayer.analytics.AnalyticsListener {
         override fun onDroppedVideoFrames(eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, droppedFrames: Int, elapsedMs: Long) {
             this@PlayerActivity.droppedFrames += droppedFrames
@@ -451,10 +452,10 @@ class PlayerActivity : ComponentActivity() {
     // ---- Listen mode (phones): the sound carries on in the background ----
 
     /** The sound is with ListenService while this player is off screen. */
-    private var listening = false
+    internal var listening = false
 
     /** Handing the stream to another app: not a reason to listen on. */
-    private var handingOff = false
+    internal var handingOff = false
 
     // ---- Auto captions: English speech made into captions on this device ----
 
@@ -1390,7 +1391,7 @@ class PlayerActivity : ComponentActivity() {
         playerView.videoSurfaceView?.visibility = View.VISIBLE
     }
 
-    private fun releasePlayer() {
+    internal fun releasePlayer() {
         val p = player ?: return
         saveProgress()
         val ch = queue.getOrNull(index)
@@ -2300,66 +2301,6 @@ class PlayerActivity : ComponentActivity() {
         }
     }
 
-    /**
-     * Android 12+: the small window opens as the Home gesture starts (smooth), when it would open
-     * anyway: something playing, one screen, and Listen mode not taking over the sound. Otherwise
-     * onUserLeaveHint decides, as before.
-     */
-    private fun pipAuto(): Boolean {
-        if (isTvDevice) return false
-        val p = player ?: return false
-        if (!p.isPlaying || dual != null || listening || handingOff || isFinishing) return false
-        val listenWanted = repo.state.value.settings.listenMode && !isTvDevice && !repo.kidsActive
-        return !listenWanted
-    }
-
-    internal fun updatePipParams() {
-        if (Build.VERSION.SDK_INT < 31 || !packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) return
-        runCatching { setPictureInPictureParams(pipParams()) }
-    }
-
-    @RequiresApi(Build.VERSION_CODES.O)
-    private fun pipParams(): PictureInPictureParams {
-        val vs = player?.videoSize
-        var ratio = if (vs != null && vs.width > 0 && vs.height > 0) {
-            vs.width * vs.pixelWidthHeightRatio / vs.height
-        } else {
-            16f / 9f
-        }
-        ratio = ratio.coerceIn(0.42f, 2.38f)
-        return PictureInPictureParams.Builder()
-            .setAspectRatio(Rational((ratio * 1000).toInt(), 1000))
-            .setActions(pipActions())
-            .apply { if (Build.VERSION.SDK_INT >= 31) setAutoEnterEnabled(pipAuto()) }
-            .build()
-    }
-
-    /**
-     * The small window's buttons (8.50; it had none, so nothing could be paused or changed there):
-     * previous, play / pause, next — channels for live TV, episodes or the list's next item otherwise.
-     */
-    @RequiresApi(Build.VERSION_CODES.O)
-    private fun pipActions(): List<android.app.RemoteAction> {
-        fun action(code: Int, icon: Int, title: String): android.app.RemoteAction {
-            val intent = Intent(PIP_ACTION).setPackage(packageName).putExtra(PIP_DO, code)
-            val pending = android.app.PendingIntent.getBroadcast(
-                this, code, intent,
-                android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE,
-            )
-            return android.app.RemoteAction(android.graphics.drawable.Icon.createWithResource(this, icon), title, title, pending)
-        }
-        val out = ArrayList<android.app.RemoteAction>()
-        val several = queue.size > 1
-        if (several) out += action(PIP_PREVIOUS, R.drawable.exo_styled_controls_previous, "Previous")
-        out += if (player?.isPlaying == true) {
-            action(PIP_TOGGLE, R.drawable.exo_styled_controls_pause, "Pause")
-        } else {
-            action(PIP_TOGGLE, R.drawable.exo_styled_controls_play, "Play")
-        }
-        if (several) out += action(PIP_NEXT, R.drawable.exo_styled_controls_next, "Next")
-        return out
-    }
-
     private var pipReceiverOn = false
 
     private val pipReceiver = object : android.content.BroadcastReceiver() {
@@ -2371,12 +2312,6 @@ class PlayerActivity : ComponentActivity() {
             }
             updatePipButtons()
         }
-    }
-
-    /** The window's play / pause button follows the player (any Android with picture-in-picture). */
-    private fun updatePipButtons() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || !inPip) return
-        runCatching { setPictureInPictureParams(pipParams()) }
     }
 
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
@@ -2546,24 +2481,6 @@ class PlayerActivity : ComponentActivity() {
         }
     }
 
-    /** Hands the stream to VLC or another player (for teletext subtitles, rare codecs, …). */
-    private fun openExternally() {
-        val ch = queue.getOrNull(index) ?: return
-        val url = currentUrl.ifBlank { ch.url }
-        val intent = app.falak.player.player.ExternalPlayer.intent(
-            Uri.parse(url), ch.name, ch.userAgent.ifBlank { repo.currentPlaylist?.userAgent.orEmpty() }, ch.referrer,
-        )
-        try {
-            handingOff = true
-            // No small window on the way to the other player.
-            updatePipParams()
-            startActivity(intent)
-        } catch (e: Exception) {
-            handingOff = false
-            toast("No other video player is installed. VLC for Android is free.")
-        }
-    }
-
     // ---- subtitle timing (8.72) ----
 
     /** What ExoPlayer's subtitles are moved by, read on its playback thread. */
@@ -2661,64 +2578,15 @@ class PlayerActivity : ComponentActivity() {
 
     // ---- ambient screen ----
 
-    private var ambientOn by mutableStateOf(false)
-    private var ambientSlides: List<AmbientSlide> = emptyList()
-    private var pausedSecs = 0
-
-    /** Once a second: paused long enough (and nothing else on screen)? */
-    private fun ambientTick() {
-        val p = player
-        val resting = p != null && !p.playWhenReady && p.playbackState != Player.STATE_IDLE && p.playbackState != Player.STATE_ENDED &&
-            !browserOpen && !menuOpen && !styleOpen && upNext == null && !inPip
-        pausedSecs = if (resting) pausedSecs + 1 else 0
-        if (!ambientOn && pausedSecs >= AMBIENT_PAUSED_S && repo.state.value.settings.ambient) {
-            val idx = repo.currentIndex
-            ambientSlides = ambientSlides(idx.movies, idx.series, emptyMap(), repo.excludedGroups)
-            ambientOn = true
-            FreezeWatch.note("ambient screen")
-        }
-    }
-
-    private fun hideAmbient() {
-        ambientOn = false
-        pausedSecs = 0
-        playerView.showController()
-    }
+    internal var ambientOn by mutableStateOf(false)
+    internal var ambientSlides: List<AmbientSlide> = emptyList()
+    internal var pausedSecs = 0
 
     // ---- prayer times ----
 
     /** Paused by a prayer reminder (Settings → Prayer times → Reminder and pause). */
-    private var prayerPaused by mutableStateOf(false)
-    private var prayerSeen = 0L
-
-    /** A new reminder: pause what's playing, if that's what was chosen. */
-    private fun onPrayer(alert: app.falak.player.PrayerAlerts.Alert?) {
-        if (alert == null) {
-            prayerPaused = false
-            return
-        }
-        if (alert.at == prayerSeen) return
-        prayerSeen = alert.at
-        if (repo.state.value.settings.prayerMode == "pause" && dual != null) endDual(keep = 0, replay = false)
-        val p = player ?: return
-        if (repo.state.value.settings.prayerMode == "pause" && p.isPlaying) {
-            p.pause()
-            prayerPaused = true
-            FreezeWatch.note("paused for prayer")
-        }
-    }
-
-    private fun endPrayerPause(resume: Boolean) {
-        val wasPaused = prayerPaused
-        prayerPaused = false
-        app.falak.player.PrayerAlerts.dismiss()
-        if (resume && wasPaused) {
-            val p = player ?: return
-            // Live TV picks up where the channel is now, not where it stopped.
-            if (queue.getOrNull(index)?.kind == Kind.LIVE) p.seekToDefaultPosition()
-            p.play()
-        }
-    }
+    internal var prayerPaused by mutableStateOf(false)
+    internal var prayerSeen = 0L
 
     // ---- subtitles look, frame rate ----
 
@@ -2943,63 +2811,14 @@ class PlayerActivity : ComponentActivity() {
 
     // ---- a stream that freezes is started again (8.31, see FreezeRule) ----
 
-    private val freezeRule = app.falak.player.player.FreezeRule()
+    internal val freezeRule = app.falak.player.player.FreezeRule()
 
     /** (8.74) Waiting for the internet to come back (see [waitForInternet]). */
-    private val internetWait = app.falak.player.player.InternetWait { internetGone() }
+    internal val internetWait = app.falak.player.player.InternetWait { internetGone() }
 
     /** The network had Android's "works" mark at some point while the player was open. */
-    private var sawValidated = false
+    internal var sawValidated = false
 
-    /**
-     * (8.74) The internet is gone: no network at all, or the network lost the "works" mark (VALIDATED) Android
-     * gives it after it had it here. Some places block Android's own check, so a network that never had the mark
-     * is taken as working (as before: the old error path).
-     */
-    private fun internetGone(): Boolean = try {
-        val cm = getSystemService(android.net.ConnectivityManager::class.java)
-        val net = cm?.activeNetwork
-        when {
-            cm == null -> false
-            net == null -> true
-            else -> {
-                val ok = cm.getNetworkCapabilities(net)
-                    ?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
-                if (ok) sawValidated = true
-                sawValidated && !ok
-            }
-        }
-    } catch (e: Exception) {
-        false
-    }
-
-    /**
-     * (8.74) The internet went away while [ch] played: keep its place, stop, say so, and play it again by itself
-     * once the connection is back ([internetTick], every 2 s). Before: one more try, then VLC (kept for that
-     * title until the app closed), then "Can't play", and nothing when the connection came back.
-     */
-    private fun waitForInternet(ch: Channel) {
-        val p = player
-        if (p != null && (ch.kind != Kind.LIVE || ch.id.startsWith("cu:"))) {
-            val at = p.currentPosition
-            if (at > 0) resumePositionMs = at
-        }
-        saveProgress()
-        runCatching { p?.stop() }
-        if (internetWait.waitingFor != ch.id) FreezeWatch.note("no internet: waiting")
-        internetWait.start(ch.id)
-        hideLoading()
-        showMessage("No internet connection\nIt goes on by itself when the connection is back")
-    }
-
-    private fun internetTick() {
-        val id = internetWait.tick() ?: return
-        val ch = queue.getOrNull(index) ?: return
-        if (ch.id != id) return
-        FreezeWatch.note("internet back: playing again")
-        retried = false
-        playCurrent(showInfo = false)
-    }
     /** (Screen tests: their stand-in players never move; nothing is started again there.) */
     internal val FREEZE_OFF = android.os.Build.FINGERPRINT == "robolectric"
 
@@ -3017,25 +2836,7 @@ class PlayerActivity : ComponentActivity() {
 
     /** (8.70) The item whose progress [keepProgress] saved last, and when. */
     internal var keptFor: String? = null
-    private var keptAt = 0L
-
-    /**
-     * (8.70; the owner: films opened before the app closed "for any reason" weren't in Continue watching) The
-     * progress was saved only when the player closed normally: a crash, Android closing the app or the power going
-     * left nothing. Now a film or episode playing is saved once it is past 45 s (Continue watching keeps nothing
-     * under 30 s), then every 2 minutes (one small write, off the main thread).
-     */
-    private fun keepProgress() {
-        val p = player ?: return
-        val ch = queue.getOrNull(index) ?: return
-        if (ch.kind == Kind.LIVE || ch.id.startsWith("cu:") || !p.isPlaying) return
-        val now = android.os.SystemClock.elapsedRealtime()
-        val due = if (keptFor != ch.id) p.currentPosition >= 45_000 else now - keptAt >= 120_000
-        if (!due) return
-        keptFor = ch.id
-        keptAt = now
-        saveProgress()
-    }
+    internal var keptAt = 0L
 
     /** The screen shows Dolby Vision (asked when ExoPlayer is made). */
     private var screenDolby = false
@@ -3043,280 +2844,37 @@ class PlayerActivity : ComponentActivity() {
     private val toldDolby = HashSet<String>()
 
     /** A picture was drawn for the item playing (ExoPlayer); when sound began without one. */
-    private var frameShown = false
-    private var soundSinceMs = 0L
-
-    /**
-     * Sound and subtitles but a black screen (8.51, the owner): ExoPlayer took the picture but never
-     * drew a frame (a decoder that accepts it and shows nothing: some HEVC 10-bit, Dolby Vision, MPEG-2
-     * or 4K on boxes that can't). After [NO_PICTURE_MS] of sound the item moves to VLC, at the same place.
-     */
-    private fun checkPicture() {
-        // Only while the picture is on screen: in the background (Listen mode, screen off) there is none to draw.
-        if (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) {
-            soundSinceMs = 0L
-            vlcSoundSinceMs = 0L
-            return
-        }
-        vlc?.let { checkVlcPicture(it) }
-        val p = exo ?: return
-        val ch = queue.getOrNull(index) ?: return
-        if (engine == Engine.VLC || frameShown || castingTo != null || dual != null || NoPicture.has(ch.id)) return
-        val hasVideo = p.currentTracks.groups.any { it.type == C.TRACK_TYPE_VIDEO && it.isSelected }
-        if (!hasVideo || !p.isPlaying) {
-            soundSinceMs = 0L
-            return
-        }
-        val now = android.os.SystemClock.elapsedRealtime()
-        if (soundSinceMs == 0L) {
-            soundSinceMs = now
-            return
-        }
-        if (now - soundSinceMs >= NO_PICTURE_MS) noPictureSwitch(ch, "no frame in ${(now - soundSinceMs) / 1000} s")
-    }
+    internal var frameShown = false
+    internal var soundSinceMs = 0L
 
     /**
      * VLC with the hardware decoder and still no picture output after [NO_PICTURE_MS] of sound (8.52:
      * VLC used the same decoder that showed black): the title plays again with VLC decoding it itself.
      */
-    private var vlcSoundSinceMs = 0L
-
-    private fun checkVlcPicture(v: VlcPlayer) {
-        val ch = queue.getOrNull(index) ?: return
-        if (NoPicture.has(ch.id) || castingTo != null || dual != null || !v.isPlaying || v.vouts > 0 || !v.hasVideo()) {
-            vlcSoundSinceMs = 0L
-            return
-        }
-        val now = android.os.SystemClock.elapsedRealtime()
-        if (vlcSoundSinceMs == 0L) {
-            vlcSoundSinceMs = now
-            return
-        }
-        if (now - vlcSoundSinceMs < NO_PICTURE_MS) return
-        vlcSoundSinceMs = 0L
-        NoPicture.note(ch.id, null)
-        FreezeWatch.note("no picture with VLC's hardware decoding: VLC decoding itself")
-        if (ch.kind != Kind.LIVE || ch.id.startsWith("cu:")) resumePositionMs = v.currentPosition
-        saveProgress()
-        showMessage("No picture · Trying again…")
-        playCurrent(showInfo = false)
-    }
-
-    private fun noPictureSwitch(ch: Channel, why: String, picture: androidx.media3.common.Format? = null) {
-        if (NoPicture.has(ch.id) || engine == Engine.VLC || queue.getOrNull(index)?.id != ch.id) return
-        NoPicture.note(ch.id, picture ?: exo?.videoFormat)
-        FreezeWatch.note("no picture with ${engine.short} ($why): VLC")
-        player?.let { p -> if (ch.kind != Kind.LIVE || ch.id.startsWith("cu:")) resumePositionMs = p.currentPosition }
-        saveProgress()
-        retried = false
-        showMessage("No picture with this player · Trying VLC…")
-        playCurrent(showInfo = false)
-    }
-
-    private fun checkFrozen() {
-        val p = player ?: return
-        val ch = queue.getOrNull(index) ?: return
-        val state = p.playbackState
-        // A torrent waits for its pieces (its own window says how it's going): not a freeze.
-        val torrent = ch.id.startsWith("addon:") && currentUrl.contains("127.0.0.1")
-        val watching = p.playWhenReady && castingTo == null && dual == null && !torrent &&
-            state != Player.STATE_IDLE && state != Player.STATE_ENDED
-        val live = ch.kind == Kind.LIVE && !ch.id.startsWith("cu:") && liveBeforeStartOver == null
-        val action = freezeRule.step(
-            now = android.os.SystemClock.elapsedRealtime(),
-            itemId = ch.id,
-            watching = watching,
-            buffering = state == Player.STATE_BUFFERING,
-            ready = state == Player.STATE_READY,
-            playing = p.isPlaying,
-            position = p.currentPosition,
-            moves = exo != null,
-            started = wasReady,
-            live = live,
-        )
-        // (8.74) Stuck because the internet went away: wait for it instead of restarting or giving up.
-        if (action != app.falak.player.player.FreezeRule.Action.NONE && internetWait.goneNow()) {
-            waitForInternet(ch)
-            return
-        }
-        when (action) {
-            app.falak.player.player.FreezeRule.Action.RESTART -> {
-                FreezeWatch.note("stuck: started again")
-                showMessage("Reconnecting…")
-                retried = false
-                if (live) {
-                    handler.post { playCurrent(showInfo = false) }
-                } else if (exo != null) {
-                    // A film or episode: opened again where it was.
-                    val at = p.currentPosition
-                    p.stop()
-                    p.prepare()
-                    p.seekTo(at)
-                    p.playWhenReady = true
-                }
-            }
-            app.falak.player.player.FreezeRule.Action.GIVE_UP -> {
-                FreezeWatch.note("stuck: gave up")
-                val what = if (ch.kind == Kind.LIVE) "channel" else "video"
-                val hint = if (engine != Engine.VLC) "\nTry another channel, or the ${engine.short} button below → VLC" else "\nTry another channel"
-                showMessage("This $what keeps freezing$hint")
-            }
-            app.falak.player.player.FreezeRule.Action.NONE -> {}
-        }
-    }
+    internal var vlcSoundSinceMs = 0L
 
     // ---- a lighter version when the stream keeps stalling (merged duplicates) ----
 
-    private var wasReady = false
-    private val stalls = ArrayDeque<Long>()
-
-    private fun onStall() {
-        val ch = queue.getOrNull(index) ?: return
-        if (ch.kind != Kind.LIVE || dual != null) return
-        val versions = repo.currentIndex.versions[ch.id] ?: return
-        val now = android.os.SystemClock.elapsedRealtime()
-        stalls.addLast(now)
-        while (stalls.isNotEmpty() && now - stalls.first() > 60_000L) stalls.removeFirst()
-        if (stalls.size < 3) return
-        fun base(u: String) = u.removeSuffix(".m3u8").removeSuffix(".ts")
-        val playing = versions.indexOfFirst { base(it.url) == base(currentUrl) }.coerceAtLeast(0)
-        val rank = app.falak.player.data.qualityRank(versions[playing])
-        val next = versions.drop(playing + 1).firstOrNull { app.falak.player.data.qualityRank(it) < rank } ?: return
-        stalls.clear()
-        wasReady = false
-        FreezeWatch.note("lighter version after stalls")
-        val label = next.tidyQuality ?: app.falak.player.data.Tidy.qualityLabel(next.name)
-        showMessage("Switching to a lighter version" + (label?.let { " ($it)" } ?: "") + " for smoother playback…")
-        retried = false
-        handler.post { playCurrent(showInfo = false, overrideUrl = next.url) }
-    }
+    internal var wasReady = false
+    internal val stalls = ArrayDeque<Long>()
 
     // ---- service report (Settings → Playlists & TV guide) ----
 
     /** When the live channel being started was chosen (elapsedRealtime); 0 once it plays or fails. */
-    private var serviceStartAt = 0L
-    private var serviceStartFor: String? = null
+    internal var serviceStartAt = 0L
+    internal var serviceStartFor: String? = null
     /** Live TV watched since it was last written down. */
-    private var serviceWatchedMs = 0L
-    private var serviceTicks = 0
-    private var lastSeekAt = 0L
-
-    /** Live channels only: films and episodes start and stop to load differently (seeking, big files). */
-    private fun countsForService(ch: Channel?): Boolean = ch != null && ch.kind == Kind.LIVE && !ch.id.startsWith("cu:") && dual == null
-
-    private fun serviceLog(change: (app.falak.player.data.ServiceLog) -> app.falak.player.data.ServiceLog) {
-        val id = repo.currentPlaylist?.id ?: return
-        app.falak.player.data.ServiceLogStore.update(filesDir, id, change)
-    }
-
-    private fun serviceStarting(ch: Channel) {
-        if (!countsForService(ch)) {
-            serviceStartAt = 0L
-            return
-        }
-        // Tried again in another format or from a backup copy: still the same start.
-        if (ch.id != serviceStartFor || serviceStartAt == 0L) {
-            serviceStartFor = ch.id
-            serviceStartAt = android.os.SystemClock.elapsedRealtime()
-        }
-    }
-
-    private fun serviceReady() {
-        val at = serviceStartAt
-        if (at == 0L) return
-        serviceStartAt = 0L
-        val took = android.os.SystemClock.elapsedRealtime() - at
-        if (took in 0L..60_000L) serviceLog { app.falak.player.data.ServiceReport.add(it, System.currentTimeMillis(), startMs = took) }
-    }
-
-    private fun serviceStall() {
-        if (!countsForService(queue.getOrNull(index))) return
-        if (android.os.SystemClock.elapsedRealtime() - lastSeekAt < 3_000L) return
-        serviceLog { app.falak.player.data.ServiceReport.add(it, System.currentTimeMillis(), stalls = 1) }
-    }
-
-    private fun serviceFailed(ch: Channel) {
-        serviceStartAt = 0L
-        if (!countsForService(ch)) return
-        serviceLog { app.falak.player.data.ServiceReport.add(it, System.currentTimeMillis(), failed = ch.name) }
-    }
-
-    /** Once a second: live TV watched, written down every minute (and to the file every 5). */
-    private fun serviceTick() {
-        if (player?.isPlaying == true && countsForService(queue.getOrNull(index))) serviceWatchedMs += 1_000L
-        serviceTicks++
-        if (serviceTicks % 60 == 0) flushWatched()
-        if (serviceTicks % 300 == 0) {
-            val dir = filesDir
-            Thread { app.falak.player.data.ServiceLogStore.save(dir) }.start()
-        }
-    }
-
-    private fun flushWatched() {
-        val ms = serviceWatchedMs
-        if (ms <= 0L) return
-        serviceWatchedMs = 0L
-        serviceLog { app.falak.player.data.ServiceReport.add(it, System.currentTimeMillis(), watchedMs = ms) }
-    }
+    internal var serviceWatchedMs = 0L
+    internal var serviceTicks = 0
+    internal var lastSeekAt = 0L
 
     // ---- kids screen time ----
 
     /** Kids' time ran out but what's on ends soon: it finishes, then this stops playing. */
     internal var kidsFinishing: app.falak.player.data.KidsTime.Block? = null
     /** For a live programme: when it ends (epoch ms); 0 = when the film or episode ends. */
-    private var kidsFinishAt = 0L
-    private var kidsWarned = false
-
-    /** Once a second in the Kids profile: time watched, "10 minutes left", and time up or bedtime. */
-    private fun kidsTick() {
-        if (!repo.kidsActive) return
-        val p = player
-        if (p?.isPlaying == true) app.falak.player.data.KidsClock.watched(this, 1_000L)
-        val st = app.falak.player.data.KidsClock.state(this, repo.state.value.settings)
-        val left = st.minutesLeft
-        if (left != null && left in 1..10 && !kidsWarned && st.block == null) {
-            kidsWarned = true
-            android.widget.Toast.makeText(this, if (left == 1) "1 minute of watching left today" else "$left minutes of watching left today", android.widget.Toast.LENGTH_LONG).show()
-        }
-        val block = st.block ?: return
-        val waiting = kidsFinishing
-        if (waiting != null) {
-            if (kidsFinishAt > 0L && System.currentTimeMillis() >= kidsFinishAt) kidsStop(waiting)
-            return
-        }
-        // What's on ends soon: it finishes first.
-        val ch = queue.getOrNull(index)
-        val wall = System.currentTimeMillis()
-        if (ch != null && p != null) {
-            if (ch.kind != Kind.LIVE || ch.id.startsWith("cu:")) {
-                val rest = p.duration - p.currentPosition
-                if (p.duration > 0 && rest in 0L..app.falak.player.data.KidsTime.GRACE_MS) {
-                    kidsFinishing = block
-                    kidsFinishAt = 0L
-                    android.widget.Toast.makeText(this, "That's all after this one", android.widget.Toast.LENGTH_LONG).show()
-                    return
-                }
-            } else {
-                val prog = repo.epg.value[ch.epgKey]?.firstOrNull { wall >= it.start && wall < it.stop }
-                if (prog != null && prog.stop - wall in 0L..app.falak.player.data.KidsTime.GRACE_MS) {
-                    kidsFinishing = block
-                    kidsFinishAt = prog.stop
-                    android.widget.Toast.makeText(this, "That's all after “${prog.title}”", android.widget.Toast.LENGTH_LONG).show()
-                    return
-                }
-            }
-        }
-        kidsStop(block)
-    }
-
-    private fun kidsStop(block: app.falak.player.data.KidsTime.Block) {
-        kidsFinishing = null
-        FreezeWatch.note("kids screen time: stopped")
-        app.falak.player.data.KidsClock.flush(this)
-        saveProgress()
-        app.falak.player.data.KidsClock.stop(block)
-        finish()
-    }
+    internal var kidsFinishAt = 0L
+    internal var kidsWarned = false
 
     // ---- half-time hop (8.42) ----
 
@@ -3325,369 +2883,27 @@ class PlayerActivity : ComponentActivity() {
 
     internal var hop: Hop? = null
 
-    internal fun updateHopButton() {
-        if (!::hopButton.isInitialized) return
-        val ch = queue.getOrNull(index)
-        val live = ch != null && ch.kind == Kind.LIVE && !ch.id.startsWith("cu:")
-        val h = hop
-        val v = if (h != null || (live && dual == null && !inPip)) View.VISIBLE else View.GONE
-        val changed = hopButton.visibility != v
-        hopButton.visibility = v
-        val label = if (h == null) {
-            HOP_LABEL
-        } else {
-            val left = ((h.until - System.currentTimeMillis()) / 1000).coerceAtLeast(0)
-            "Back in " + if (left >= 60) "${(left + 59) / 60} min" else "$left s"
-        }
-        if (hopButton.tag != label) setPillLabel(hopButton, label)
-        if (changed && ::sleepButton.isInitialized) {
-            if (tvLayout) fitTvPills() else fitPills()
-        }
-    }
-
-    private fun hopClicked() {
-        val h = hop
-        if (h != null) {
-            android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Back to ${h.name} at ${time(h.until)}")
-                .setItems(arrayOf("Go back now", "Stay here (cancel)")) { d, which ->
-                    d.dismiss()
-                    if (which == 0) hopBack() else hop = null
-                    updateHopButton()
-                }
-                .setNegativeButton("Close", null)
-                .show()
-            return
-        }
-        val ch = queue.getOrNull(index) ?: return
-        val wall = System.currentTimeMillis()
-        val choices = ArrayList<Pair<String, Long>>()
-        for (m in listOf(5, 10, 15, 20)) choices += "In $m minutes" to wall + m * 60_000L
-        // The guide: when this channel's next programme starts (the match after the studio talk).
-        val progs = repo.epg.value[ch.epgKey]
-        val nextStart = progs?.firstOrNull { wall >= it.start && wall < it.stop }?.stop ?: progs?.firstOrNull { it.start > wall }?.start
-        val next = progs?.firstOrNull { it.start == nextStart }
-        if (nextStart != null && nextStart - wall in 60_000L..4 * 3_600_000L) {
-            choices += (if (next != null) "When “${next.title}” starts (${time(nextStart)})" else "When the next programme starts (${time(nextStart)})") to nextStart
-        }
-        android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Watch something else, then back to ${ch.name}")
-            .setItems(choices.map { it.first }.toTypedArray()) { d, which ->
-                d.dismiss()
-                val until = choices[which].second
-                hop = Hop(queue, index, ch.id, ch.name, until)
-                updateHopButton()
-                Toast.makeText(this, "Back to ${ch.name} at ${time(until)}. Change channel as you like.", Toast.LENGTH_LONG).show()
-                openBrowser()
-            }
-            .setNegativeButton("Close", null)
-            .show()
-    }
-
-    /** Once a second: the time left on the button, and back when it's time. */
-    private fun hopTick() {
-        val h = hop ?: return
-        if (System.currentTimeMillis() >= h.until) hopBack() else updateHopButton()
-    }
-
-    private fun hopBack() {
-        val h = hop ?: return
-        hop = null
-        updateHopButton()
-        // Already there, stopped by the sleep timer or "Still watching?": nothing to do.
-        if (queue.getOrNull(index)?.id == h.id || sleptByTimer || h.at !in h.list.indices) return
-        saveProgress()
-        rememberPrevious()
-        queue = h.list
-        repo.playQueue = h.list
-        index = h.at
-        retried = false
-        resumePositionMs = C.TIME_UNSET
-        playCurrent(showInfo = true)
-        Toast.makeText(this, "Back to ${h.name}", Toast.LENGTH_SHORT).show()
-    }
-
     // ---- hand-off and the second screen (8.42) ----
-
-    /** What plays here, as a linked device would play it (null for what only this device can open). */
-    private fun handItem(): app.falak.player.data.HandItem? {
-        val ch = queue.getOrNull(index) ?: return null
-        val pl = repo.currentPlaylist ?: return null
-        if (!app.falak.player.data.Handoff.canHand(ch, pl.isPortal)) return null
-        val p = player
-        val live = ch.kind == Kind.LIVE && !ch.id.startsWith("cu:")
-        val state = repo.state.value
-        val seriesId = repo.currentSeries?.seriesId?.takeIf { ch.kind == Kind.SERIES }
-            ?: state.progress[progressKey(state.mine(pl.id), ch.id)]?.seriesId.orEmpty()
-        return app.falak.player.data.HandItem(
-            playlist = app.falak.player.data.SyncMerge.syncId(state, pl.id),
-            channel = ch,
-            pos = if (live) 0 else p?.currentPosition?.coerceAtLeast(0) ?: 0,
-            dur = if (live) 0 else p?.duration?.takeIf { it > 0 } ?: 0,
-            seriesId = seriesId,
-        )
-    }
-
-    internal fun updateHandoffButton() {
-        if (!::handoffButton.isInitialized) return
-        val sync = autoSync
-        val ch = queue.getOrNull(index)
-        val show = ch != null && dual == null && castingTo == null && !inPip && sync.runningKey != null && sync.anyNearby &&
-            app.falak.player.data.Handoff.canHand(ch, repo.currentPlaylist?.isPortal == true)
-        val v = if (show) View.VISIBLE else View.GONE
-        if (handoffButton.visibility != v) {
-            handoffButton.visibility = v
-            if (tvLayout) fitTvPills() else fitPills()
-        }
-    }
-
-    private fun handoffClicked() {
-        val devices = autoSync.nearby()
-        when (devices.size) {
-            0 -> toast("No linked device found on this Wi-Fi. Open The Player on it and try again.")
-            1 -> handTo(devices[0].first, devices[0].second)
-            else -> android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Play this on")
-                .setItems(devices.map { it.first }.toTypedArray()) { d, which ->
-                    d.dismiss()
-                    handTo(devices[which].first, devices[which].second)
-                }
-                .setNegativeButton("Close", null)
-                .show()
-        }
-    }
-
-    /** Sends what plays to [name]; once it plays there, it stops here. */
-    private fun handTo(name: String, address: String) {
-        val item = handItem() ?: return toast("This can't play on another device")
-        saveProgress()
-        Toast.makeText(this, "Sending to $name…", Toast.LENGTH_SHORT).show()
-        val sync = autoSync
-        Thread({
-            val answer = sync.ask(address, app.falak.player.data.LinkAsk("play", System.currentTimeMillis(), item = item))
-            runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                if (answer.ok) {
-                    Toast.makeText(this, "Playing on $name", Toast.LENGTH_SHORT).show()
-                    FreezeWatch.note("handed to another device")
-                    finish()
-                } else {
-                    toast("$name: ${answer.message}")
-                }
-            }
-        }, "handoff").start()
-    }
-
-    /** Once a second: what plays, for a linked phone's second screen; the hand-off button. */
-    private fun linkTick() {
-        updateHandoffButton()
-        // The top bar's clock (8.45), when the minute turns while the controls are up.
-        if (clockShownAt >= 0 && clockShownAt != System.currentTimeMillis() / 60_000 && playerView.isControllerFullyVisible) updateTopBar()
-        val item = handItem()
-        if (item == null) {
-            repo.handNow = null
-            return
-        }
-        val ch = item.channel
-        val wall = System.currentTimeMillis()
-        val progs = if (ch.kind == Kind.LIVE) repo.epg.value[ch.epgKey] else null
-        val now = progs?.firstOrNull { wall >= it.start && wall < it.stop }
-        val next = progs?.firstOrNull { it.start >= (now?.stop ?: wall) }
-        repo.handNow = app.falak.player.data.NowState(
-            item = item,
-            playing = player?.playWhenReady == true && !sleptByTimer,
-            now = now?.let { app.falak.player.data.HandProgram(it.start, it.stop, it.title, it.desc.take(600)) },
-            next = next?.let { app.falak.player.data.HandProgram(it.start, it.stop, it.title, it.desc.take(300)) },
-        )
-    }
 
     // ---- still watching? (8.42) ----
 
     /** The last key or touch (elapsed time). */
     internal var lastTouchMs = android.os.SystemClock.elapsedRealtime()
-    private var stillDialog: android.app.AlertDialog? = null
-    private var stillLeft = 0
+    internal var stillDialog: android.app.AlertDialog? = null
+    internal var stillLeft = 0
 
     override fun onUserInteraction() {
         super.onUserInteraction()
         lastTouchMs = android.os.SystemClock.elapsedRealtime()
     }
 
-    /** Once a second: hours without a key or touch → ask; a minute without an answer → stop. */
-    private fun stillTick() {
-        val d = stillDialog
-        if (d != null) {
-            stillLeft--
-            if (stillLeft <= 0) {
-                stillDialog = null
-                runCatching { d.dismiss() }
-                stillStop()
-            } else {
-                d.setMessage(stillText())
-            }
-            return
-        }
-        val hours = repo.state.value.settings.stillWatchingHours
-        val now = android.os.SystemClock.elapsedRealtime()
-        // Paused, stopped or sent to a Chromecast: nothing is used up here; the count starts again.
-        if (hours <= 0 || sleptByTimer || castingTo != null || inPip || player?.playWhenReady != true) {
-            lastTouchMs = now
-            return
-        }
-        if (now - lastTouchMs < hours * 3_600_000L) return
-        showStillDialog()
-    }
-
-    private fun showStillDialog() {
-        stillLeft = STILL_ANSWER_S
-        stillDialog = android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Still watching?")
-            .setMessage(stillText())
-            .setPositiveButton("Keep watching") { _, _ ->
-                stillDialog = null
-                lastTouchMs = android.os.SystemClock.elapsedRealtime()
-            }
-            .setNegativeButton("Stop") { _, _ ->
-                stillDialog = null
-                stillStop()
-            }
-            .setOnCancelListener {
-                // Back: as Keep watching (someone is there).
-                stillDialog = null
-                lastTouchMs = android.os.SystemClock.elapsedRealtime()
-            }
-            .show()
-    }
-
-    private fun stillText() = "Nothing pressed for a while. It stops in $stillLeft s to save your data and your provider's connection."
-
-    private fun stillStop() {
-        FreezeWatch.note("still watching: no answer, stopped")
-        if (dual != null) endDual(keep = 0, replay = false)
-        stopForNow("Stopped: nobody seemed to be watching\n${if (tvLayout) "OK" else "Play"} carries on")
-        lastTouchMs = android.os.SystemClock.elapsedRealtime()
-    }
-
     // ---- sleep timer ----
 
     /** Stopped by the sleep timer: the message is up and OK carries on. */
-    private var sleptByTimer = false
+    internal var sleptByTimer = false
 
     /** The fade's volume as last set (1 = full). */
-    private var sleepVolume = 1f
-
-    private fun updateSleepButton() {
-        if (!::sleepButton.isInitialized) return
-        val label = SleepTimer.buttonLabel(android.os.SystemClock.elapsedRealtime())
-        if (sleepButton.tag != label) setPillLabel(sleepButton, label)
-    }
-
-    internal fun showSleepDialog() {
-        val ch = queue.getOrNull(index) ?: return
-        val now = android.os.SystemClock.elapsedRealtime()
-        val choices = ArrayList<Pair<String, () -> Unit>>()
-        if (SleepTimer.isOn) choices += "Off" to { SleepTimer.cancel() }
-        val live = ch.kind == Kind.LIVE && !ch.id.startsWith("cu:")
-        if (!live) {
-            val what = when (ch.kind) {
-                Kind.SERIES -> "episode"
-                Kind.MOVIE -> "film"
-                else -> "programme"
-            }
-            choices += "At the end of this $what" to { SleepTimer.endOf(ch.id, "End of this $what") }
-        } else {
-            // The programme on now, from the guide: stop when it ends.
-            val wall = System.currentTimeMillis()
-            val prog = repo.epg.value[ch.epgKey]?.firstOrNull { wall >= it.start && wall < it.stop }
-            if (prog != null && prog.stop - wall in 2 * 60_000L..6 * 3_600_000L) {
-                choices += "At the end of “${prog.title}” (${time(prog.stop)})" to {
-                    SleepTimer.at(android.os.SystemClock.elapsedRealtime() + (prog.stop - System.currentTimeMillis()), "End of the programme")
-                }
-            }
-        }
-        for (m in listOf(15, 30, 45, 60, 90, 120)) {
-            val label = when (m) {
-                60 -> "In 1 hour"
-                90 -> "In 1½ hours"
-                120 -> "In 2 hours"
-                else -> "In $m minutes"
-            }
-            choices += label to { SleepTimer.after(m, android.os.SystemClock.elapsedRealtime()) }
-        }
-        val title = when (SleepTimer.mode) {
-            SleepTimer.Mode.OFF -> "Sleep timer"
-            SleepTimer.Mode.END_OF_ITEM -> "Sleep timer · ${SleepTimer.label}"
-            SleepTimer.Mode.AT_TIME -> "Sleep timer · stops at ${time(System.currentTimeMillis() + (SleepTimer.remaining(now) ?: 0L))}"
-        }
-        // (8.71) In the panel on the right, like every list of the player.
-        openDrawer(title, choices.map { (label, act) ->
-            PlayerDrawer.Row(label, muted = label == "Off") {
-                act()
-                if (dual == null && !SleepTimer.isOn) setSleepVolume(1f)
-                updateSleepButton()
-            }
-        })
-    }
-
-    /** Once a second: the button's time left, the fade over the last minute, and the stop. */
-    private fun sleepTick() {
-        updateSleepButton()
-        val now = android.os.SystemClock.elapsedRealtime()
-        if (!SleepTimer.isOn) {
-            if (dual == null) setSleepVolume(1f)
-            return
-        }
-        // Set every second while it runs: a new stream (or player) starts at full volume.
-        if (dual == null) setSleepVolume(SleepTimer.volume(now), always = true)
-        if (SleepTimer.due(now)) sleepStop()
-    }
-
-    private fun setSleepVolume(v: Float, always: Boolean = false) {
-        if (v == sleepVolume && !always) return
-        sleepVolume = v
-        exo?.volume = v
-        vlc?.setLevel(v)
-    }
-
-    /** Time's up: what plays stops (a live channel lets go of its connection) and the screen may sleep. */
-    private fun sleepStop() {
-        SleepTimer.cancel()
-        FreezeWatch.note("sleep timer stopped playback")
-        stopForNow("Stopped by the sleep timer\n${if (tvLayout) "OK" else "Play"} carries on")
-    }
-
-    /** What plays stops (a live channel lets go of its connection), [message] shows, and OK carries on. */
-    private fun stopForNow(message: String) {
-        saveProgress()
-        val ch = queue.getOrNull(index)
-        val p = player
-        if (ch != null && ch.kind == Kind.LIVE && !ch.id.startsWith("cu:")) {
-            p?.stop()
-            releaseShift()
-        } else {
-            p?.pause()
-        }
-        stopAutoCaptions()
-        if (dual == null) setSleepVolume(1f)
-        sleptByTimer = true
-        playerView.keepScreenOn = false
-        playerView.hideController()
-        showMessage(message)
-        updateSleepButton()
-    }
-
-    private fun wakeFromSleep() {
-        sleptByTimer = false
-        playerView.keepScreenOn = true
-        hideMessage()
-        val ch = queue.getOrNull(index) ?: return
-        if (ch.kind == Kind.LIVE && !ch.id.startsWith("cu:")) {
-            playCurrent(showInfo = true)
-        } else {
-            player?.play()
-            resumeAutoCaptions()
-        }
-    }
+    internal var sleepVolume = 1f
 
     // ---- start over ----
 
@@ -3700,28 +2916,7 @@ class PlayerActivity : ComponentActivity() {
     // ---- Subscription watch: why a channel was refused ----
 
     /** The stream that failed for good, while its explanation is being looked up. */
-    private var failedUrl: String? = null
-
-    /**
-     * Xtream logins: asks the provider about the account, and when it explains the refusal (every
-     * connection in use, the subscription ended or suspended) says so instead of a bare error.
-     */
-    private fun explainRefusal() {
-        // A combined playlist: the account of the playlist this channel came from.
-        val pl = repo.currentPlaylist?.let { cur -> queue.getOrNull(index)?.let { repo.sourceOf(cur, it.id) } ?: cur } ?: return
-        val api = repo.xtreamFor(pl) ?: return
-        val url = currentUrl
-        failedUrl = url
-        lifecycleScope.launch {
-            val read = withContext(Dispatchers.IO) { runCatching { api.account() }.getOrNull() } ?: return@launch
-            val a = read.copy(who = app.falak.player.data.Accounts.owner(pl))
-            app.falak.player.data.AccountStore.put(applicationContext, pl.id, a)
-            val format = android.text.format.DateFormat.getMediumDateFormat(this@PlayerActivity)
-            val why = app.falak.player.data.Accounts.refusal(a, System.currentTimeMillis()) { format.format(java.util.Date(it)) }
-                ?: return@launch
-            if (failedUrl == url && !isFinishing) showMessage(why)
-        }
-    }
+    internal var failedUrl: String? = null
 
     // ---- Home's "For this hour" ----
 
@@ -3780,47 +2975,6 @@ class PlayerActivity : ComponentActivity() {
 
     // ---- Listen mode ----
 
-    private fun screenOn(): Boolean =
-        getSystemService(android.os.PowerManager::class.java)?.isInteractive ?: true
-
-    /**
-     * Phones with Listen mode on, leaving the player (Home, another app) or turning the screen off
-     * while something plays: the sound carries on in ListenService, and this player lets go of the
-     * stream. Coming back (onStart) takes it back. False when it doesn't apply.
-     */
-    private fun startListening(): Boolean {
-        if (listening) return true
-        if (isFinishing) return false
-        val ch = queue.getOrNull(index) ?: return false
-        val p = player ?: return false
-        if (!repo.state.value.settings.listenMode || isTvDevice || inPip || dual != null || handingOff || repo.kidsActive) return false
-        if (p.playerError != null || !p.playWhenReady || currentUrl.isBlank()) return false
-        val live = ch.kind == Kind.LIVE
-        val now = System.currentTimeMillis()
-        val onNow = if (live) repo.epg.value[ch.epgKey]?.firstOrNull { now >= it.start && now < it.stop }?.title.orEmpty() else ""
-        val language = exo?.currentTracks?.groups
-            ?.firstOrNull { it.type == C.TRACK_TYPE_AUDIO && it.isSelected }
-            ?.let { g -> (0 until g.length).firstOrNull { g.isTrackSelected(it) }?.let { g.getTrackFormat(it).language } }
-        val (ua, referrer) = headersFor(ch)
-        val item = app.falak.player.ListenService.Item(
-            url = currentUrl,
-            title = ch.name,
-            subtitle = onNow,
-            userAgent = ua,
-            referrer = referrer,
-            position = if (live) C.TIME_UNSET else p.currentPosition,
-            live = live,
-            audioLanguage = language,
-            index = index,
-        )
-        if (!app.falak.player.ListenService.start(this, item)) return false
-        listening = true
-        FreezeWatch.note("listen mode")
-        // The service connects once this player has let go (one connection at a time).
-        releasePlayer()
-        return true
-    }
-
     // ---- mini player ----
 
     /**
@@ -3829,24 +2983,6 @@ class PlayerActivity : ComponentActivity() {
      * connection at a time.
      */
     // ---- the screen lock (phones, 8.28) ----
-
-    /** Touches do nothing until the lock is pressed again (Back too); the picture and sound go on. */
-    private fun lockScreen() {
-        if (locked) return
-        locked = true
-        playerView.hideController()
-        playerView.useController = false
-        val shield = FrameLayout(this).apply {
-            isClickable = true
-            setOnClickListener { showUnlockPill() }
-        }
-        val pill = pill("Tap to unlock", R.drawable.ic_pl_lock_open) { unlockScreen() }
-        shield.addView(pill, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(48), Gravity.START or Gravity.CENTER_VERTICAL).apply { marginStart = dp(18) })
-        root.addView(shield, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        lockShield = shield
-        unlockPill = pill
-        showUnlockPill()
-    }
 
     /** Screen tests: the lock and the stream info window, as if pressed. */
     /** Screen tests (8.42): the hand-off button as if a linked TV were near, and a hop 12 minutes from its end. */
@@ -3888,143 +3024,12 @@ class PlayerActivity : ComponentActivity() {
         return streamInfoText().toString()
     }
 
-    private fun showUnlockPill() {
-        val pill = unlockPill ?: return
-        pill.visibility = View.VISIBLE
-        handler.removeCallbacks(hideUnlockPill)
-        handler.postDelayed(hideUnlockPill, 3_000)
-    }
-
-    private fun unlockScreen() {
-        handler.removeCallbacks(hideUnlockPill)
-        lockShield?.let { root.removeView(it) }
-        lockShield = null
-        unlockPill = null
-        locked = false
-        playerView.useController = true
-        playerView.showController()
-    }
-
     // ---- sound timing (8.29) ----
 
     /** What ExoPlayer's sound clock is moved by, read on its playback thread. */
-    private val soundTiming = app.falak.player.player.SoundTiming.Offset()
-
-    private fun applySoundTiming(ms: Int) {
-        soundTiming.us = ms * 1000L
-        vlc?.setAudioDelay(ms)
-    }
-
-    /** Player → Sound timing: the sound earlier or later in steps of 50 ms, heard at once, kept for this device. */
-    internal fun showSoundTiming() {
-        var ms = repo.state.value.settings.audioDelayMs
-        val themed = android.view.ContextThemeWrapper(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-        val value = TextView(themed).apply {
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
-            gravity = Gravity.CENTER
-            setPadding(dp(16), dp(12), dp(16), dp(4))
-        }
-        val hint = TextView(themed).apply {
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-            alpha = 0.7f
-            gravity = Gravity.CENTER
-            setPadding(dp(20), 0, dp(20), dp(12))
-            text = "Lips move after you hear the words: sound later. Words come after the lips (a soundbar): sound earlier."
-        }
-        fun show() {
-            value.text = app.falak.player.player.SoundTiming.label(ms)
-        }
-        fun step(by: Int) {
-            ms = app.falak.player.player.SoundTiming.clamp(ms + by)
-            show()
-            applySoundTiming(ms)
-            val keep = ms
-            repo.updateSettings { it.copy(audioDelayMs = keep) }
-        }
-        val earlier = android.widget.Button(themed).apply { text = "− Earlier"; setOnClickListener { step(-50) } }
-        val reset = android.widget.Button(themed).apply { text = "In step"; setOnClickListener { step(-ms) } }
-        val later = android.widget.Button(themed).apply { text = "Later +"; setOnClickListener { step(50) } }
-        val buttons = LinearLayout(themed).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            for (b in listOf(earlier, reset, later)) addView(b, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(dp(4), 0, dp(4), 0) })
-        }
-        val box = LinearLayout(themed).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(12), dp(4), dp(12), dp(4))
-            addView(value)
-            addView(hint)
-            addView(buttons)
-        }
-        show()
-        android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Sound timing")
-            .setView(box)
-            .setNegativeButton("Done", null)
-            .create()
-            .apply { setOnShowListener { later.requestFocus() } }
-            .show()
-    }
+    internal val soundTiming = app.falak.player.player.SoundTiming.Offset()
 
     // ---- stream info (8.28) ----
-
-    /** Player → Stream info: what is playing, in figures, kept up to date each second. */
-    private fun showStreamInfo() {
-        val text = TextView(this).apply {
-            setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) 16f else 15f)
-            typeface = ResourcesCompat.getFont(this@PlayerActivity, R.font.inter_medium)
-            setLineSpacing(0f, 1.3f)
-            setPadding(dp(24), dp(8), dp(24), dp(8))
-        }
-        val dialog = android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Stream info")
-            .setView(text)
-            .setNegativeButton("Close", null)
-            .create()
-        val tick = object : Runnable {
-            override fun run() {
-                text.text = streamInfoText()
-                if (dialog.isShowing) handler.postDelayed(this, 1_000)
-            }
-        }
-        dialog.setOnShowListener { handler.post(tick) }
-        dialog.setOnDismissListener { handler.removeCallbacks(tick) }
-        dialog.show()
-    }
-
-    private fun streamInfoText(): CharSequence {
-        val ch = queue.getOrNull(index)
-        val p = player
-        val v = exo?.videoFormat
-        val a = exo?.audioFormat
-        val size = p?.videoSize
-        val lines = app.falak.player.player.StreamInfo.lines(
-            engine = engine.short,
-            width = v?.width?.takeIf { it > 0 } ?: size?.width ?: 0,
-            height = v?.height?.takeIf { it > 0 } ?: size?.height ?: 0,
-            fps = v?.frameRate?.takeIf { it > 0f } ?: vlc?.frameRate() ?: -1f,
-            videoMime = v?.sampleMimeType,
-            declaredBps = listOfNotNull(v?.peakBitrate, v?.averageBitrate, v?.bitrate).firstOrNull { it > 0 }?.toLong() ?: 0L,
-            audioMime = a?.sampleMimeType,
-            channels = a?.channelCount ?: 0,
-            sampleRate = a?.sampleRate ?: 0,
-            audioLang = a?.language,
-            incomingBps = if (rateSamples.size >= 2) rateBps else 0L,
-            bufferedMs = p?.let { (it.bufferedPosition - it.currentPosition).coerceAtLeast(0) } ?: 0L,
-            dropped = droppedFrames,
-            link = app.falak.player.player.StreamInfo.linkKind(currentUrl.ifEmpty { ch?.url.orEmpty() }),
-        )
-        val out = SpannableStringBuilder()
-        ch?.let { out.append(it.name, StyleSpan(Typeface.BOLD), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE).append("\n") }
-        for ((label, value) in lines) {
-            val start = out.length
-            out.append(label).append("   ")
-            out.setSpan(ForegroundColorSpan(0x99FFFFFF.toInt()), start, out.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-            out.append(value).append("\n")
-        }
-        return out.trimEnd()
-    }
 
     // ---- Chromecast (phones, 8.28) ----
 
@@ -4035,58 +3040,7 @@ class PlayerActivity : ComponentActivity() {
         compoundDrawablesRelative.firstOrNull()?.setTint(if (on) accentInt else Color.WHITE)
     }
 
-    /**
-     * The Home button: out of the player onto the app's Home, whichever page it was opened from
-     * (a film's page, the add-ons' portal, the guide). A live channel carries on in the mini
-     * player, as with Back (Settings → Mini player).
-     */
-    private fun goHome(where: String = "HOME") {
-        saveProgress()
-        offerMini()
-        startActivity(
-            Intent(this, MainActivity::class.java)
-                .putExtra(app.falak.player.data.Notifier.EXTRA_OPEN, where)
-                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
-        )
-        finish()
-    }
-
-    internal fun offerMini(takeFocus: Boolean = true) {
-        val ch = queue.getOrNull(index) ?: return
-        val p = player ?: return
-        if (!repo.state.value.settings.miniPlayer || inPip || dual != null) return
-        if (ch.kind != Kind.LIVE || ch.id.startsWith("cu:") || p.playerError != null || !p.playWhenReady) return
-        val list = queue
-        val at = index
-        val ua = headersFor(ch).first
-        releasePlayer()
-        MiniPlayerState.show(list, at, ua, repo.currentPlaylist?.id, takeFocus)
-    }
-
     // ---- programme reminders ----
-
-    /** "Watch now" on a reminder: its channel, with its group to zap through. */
-    private fun watchAlert(a: ProgramAlert) {
-        ProgramAlerts.dismiss()
-        val idx = repo.currentIndex
-        val ch = idx.byId[a.channelId]
-        if (ch == null || repo.currentPlaylist?.id != a.playlistId || ch.group in repo.excludedGroups) {
-            Toast.makeText(this, "“${a.channelName}” isn't in this playlist", Toast.LENGTH_SHORT).show()
-            return
-        }
-        if (dual != null) endDual(keep = 0, replay = false)
-        if (browserOpen) closeBrowser()
-        val list = idx.groupsOf(Kind.LIVE)[ch.group] ?: listOf(ch)
-        saveProgress()
-        rememberPrevious()
-        queue = list
-        repo.playQueue = list
-        index = list.indexOfFirst { it.id == ch.id }.coerceAtLeast(0)
-        retried = false
-        resumePositionMs = C.TIME_UNSET
-        repo.currentPlaylist?.let { repo.addRecent(it.id, ch.id) }
-        playCurrent(showInfo = true)
-    }
 
     // ---- audio and subtitles picked by hand, remembered ----
 

@@ -349,7 +349,7 @@
         errorLine2="                 ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="1943"
+            line="1944"
             column="18"/>
     </issue>
 
@@ -360,7 +360,7 @@
         errorLine2="                                                      ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="1944"
+            line="1945"
             column="55"/>
     </issue>
 
@@ -371,7 +371,7 @@
         errorLine2="                                                                       ~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="1944"
+            line="1945"
             column="72"/>
     </issue>
 
@@ -382,7 +382,7 @@
         errorLine2="                         ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="1979"
+            line="1980"
             column="26"/>
     </issue>
 
@@ -393,7 +393,7 @@
         errorLine2="                                          ~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="1979"
+            line="1980"
             column="43"/>
     </issue>
 
@@ -404,7 +404,7 @@
         errorLine2="                         ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="1991"
+            line="1992"
             column="26"/>
     </issue>
 
@@ -415,7 +415,7 @@
         errorLine2="                                          ~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="1991"
+            line="1992"
             column="43"/>
     </issue>
 
@@ -426,7 +426,7 @@
         errorLine2="                                      ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2004"
+            line="2005"
             column="39"/>
     </issue>
 
@@ -437,7 +437,7 @@
         errorLine2="                                                       ~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2004"
+            line="2005"
             column="56"/>
     </issue>
 
@@ -448,7 +448,7 @@
         errorLine2="                                                                 ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2136"
+            line="2137"
             column="66"/>
     </issue>
 
@@ -459,7 +459,7 @@
         errorLine2="                                                                                  ~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2136"
+            line="2137"
             column="83"/>
     </issue>
 
@@ -470,7 +470,7 @@
         errorLine2="                                                           ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2143"
+            line="2144"
             column="60"/>
     </issue>
 
@@ -481,7 +481,7 @@
         errorLine2="                                                                            ~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2143"
+            line="2144"
             column="77"/>
     </issue>
 
@@ -492,7 +492,7 @@
         errorLine2="                     ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2915"
+            line="2783"
             column="22"/>
     </issue>
 
@@ -503,7 +503,7 @@
         errorLine2="                                      ~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2915"
+            line="2783"
             column="39"/>
     </issue>
 
@@ -3333,7 +3333,7 @@
         errorLine2="                                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="1233"
+            line="1234"
             column="79"/>
     </issue>
 
@@ -4999,7 +4999,7 @@
         errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="782"
+            line="783"
             column="40"/>
     </issue>
 
@@ -5010,7 +5010,7 @@
         errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="782"
+            line="783"
             column="40"/>
     </issue>
 
@@ -5021,7 +5021,7 @@
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="1358"
+            line="1359"
             column="17"/>
     </issue>
 
@@ -5032,7 +5032,7 @@
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="1826"
+            line="1827"
             column="17"/>
     </issue>
 
@@ -5043,19 +5043,19 @@
         errorLine2="                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="1859"
+            line="1860"
             column="47"/>
     </issue>
 
     <issue
         id="UseKtx"
         message="Use the KTX extension function `String.toUri` instead?"
-        errorLine1="            Uri.parse(url), ch.name, ch.userAgent.ifBlank { repo.currentPlaylist?.userAgent.orEmpty() }, ch.referrer,"
-        errorLine2="            ~~~~~~~~~~~~~~">
+        errorLine1="        Uri.parse(url), ch.name, ch.userAgent.ifBlank { repo.currentPlaylist?.userAgent.orEmpty() }, ch.referrer,"
+        errorLine2="        ~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2554"
-            column="13"/>
+            file="src/main/java/app/falak/player/ui/PlayerExtras.kt"
+            line="123"
+            column="9"/>
     </issue>
 
     <issue
@@ -5098,7 +5098,7 @@
         errorLine2="                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2767"
+            line="2635"
             column="64"/>
     </issue>
 
@@ -5362,7 +5362,7 @@
         errorLine2="                                      ^">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="920"
+            line="921"
             column="39"/>
     </issue>
 
@@ -5406,7 +5406,7 @@
         errorLine2="                              ~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="733"
+            line="734"
             column="31"/>
     </issue>
 
@@ -5424,45 +5424,45 @@
     <issue
         id="SetTextI18n"
         message="String literal in `setText` can not be translated. Use Android resources instead."
-        errorLine1="            text = &quot;Lips move after you hear the words: sound later. Words come after the lips (a soundbar): sound earlier.&quot;"
-        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        errorLine1="        text = &quot;Lips move after you hear the words: sound later. Words come after the lips (a soundbar): sound earlier.&quot;"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="3932"
-            column="21"/>
+            file="src/main/java/app/falak/player/ui/PlayerExtras.kt"
+            line="238"
+            column="17"/>
     </issue>
 
     <issue
         id="SetTextI18n"
         message="String literal in `setText` can not be translated. Use Android resources instead."
-        errorLine1="        val earlier = android.widget.Button(themed).apply { text = &quot;− Earlier&quot;; setOnClickListener { step(-50) } }"
-        errorLine2="                                                                    ~~~~~~~~~">
+        errorLine1="    val earlier = android.widget.Button(themed).apply { text = &quot;− Earlier&quot;; setOnClickListener { step(-50) } }"
+        errorLine2="                                                                ~~~~~~~~~">
         <location
-            file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="3944"
-            column="69"/>
+            file="src/main/java/app/falak/player/ui/PlayerExtras.kt"
+            line="250"
+            column="65"/>
     </issue>
 
     <issue
         id="SetTextI18n"
         message="String literal in `setText` can not be translated. Use Android resources instead."
-        errorLine1="        val reset = android.widget.Button(themed).apply { text = &quot;In step&quot;; setOnClickListener { step(-ms) } }"
-        errorLine2="                                                                  ~~~~~~~">
+        errorLine1="    val reset = android.widget.Button(themed).apply { text = &quot;In step&quot;; setOnClickListener { step(-ms) } }"
+        errorLine2="                                                              ~~~~~~~">
         <location
-            file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="3945"
-            column="67"/>
+            file="src/main/java/app/falak/player/ui/PlayerExtras.kt"
+            line="251"
+            column="63"/>
     </issue>
 
     <issue
         id="SetTextI18n"
         message="String literal in `setText` can not be translated. Use Android resources instead."
-        errorLine1="        val later = android.widget.Button(themed).apply { text = &quot;Later +&quot;; setOnClickListener { step(50) } }"
-        errorLine2="                                                                  ~~~~~~~">
+        errorLine1="    val later = android.widget.Button(themed).apply { text = &quot;Later +&quot;; setOnClickListener { step(50) } }"
+        errorLine2="                                                              ~~~~~~~">
         <location
-            file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="3946"
-            column="67"/>
+            file="src/main/java/app/falak/player/ui/PlayerExtras.kt"
+            line="252"
+            column="63"/>
     </issue>
 
     <issue
