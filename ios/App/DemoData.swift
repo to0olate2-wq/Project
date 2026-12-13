@@ -66,14 +66,15 @@ enum DemoData {
                      "Late Debate", "Football Tonight", "Documentary: The Nile", "Cooking Together", "Weather"]
         let hour: Int64 = 3_600_000
         let now = nowMs()
-        let start = now - now % hour - hour
+        let start = now - now % hour - 6 * hour
         var out: [String: [Program]] = [:]
         for (i, ch) in channels.enumerated() where ch.kind == .live {
             var t = start - Int64(i % 4) * 15 * 60_000
             var list: [Program] = []
-            for j in 0..<8 {
+            for j in 0..<16 {
                 let len = Int64(30 + (i + j) % 4 * 30) * 60_000
-                list.append(Program(start: t, stop: t + len, title: shows[(i + j) % shows.count], desc: "A demo programme."))
+                list.append(Program(start: t, stop: t + len, title: shows[(i + j) % shows.count], desc: "A made-up programme for the demo.",
+                                    tag: j % 5 == 2 ? "New" : ""))
                 t += len
             }
             out[ch.epgKey] = list

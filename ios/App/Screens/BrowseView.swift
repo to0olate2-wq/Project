@@ -19,17 +19,21 @@ struct BrowseView: View {
                 .navigationDestination(for: String.self) { group in
                     ChannelList(kind: kind, group: group, playing: $playing)
                 }
+                .navigationDestination(for: GuideFor.self) { g in
+                    ScheduleView(channel: g.channel, playing: $playing)
+                }
                 .navigationDestination(for: Shelf.self) { shelf in
                     ShelfList(kind: kind, shelf: shelf, playing: $playing)
                 }
                 .navigationDestination(for: Channel.self) { series in
                     SeriesView(series: series, playing: $playing)
                 }
-                .searchable(text: $search, prompt: "Search \(title.lowercased())")
+                .searchable(text: $search, prompt: kind == .live ? "Search channels" : "Search \(title.lowercased())")
                 .refreshable {
                     if let p = library.current { library.open(p, refresh: true) }
                 }
         }
+        .environment(\.openGuide) { ch in path.append(GuideFor(channel: ch)) }
         .fullScreenCover(item: $playing) { ch in
             PlayerScreen(channel: ch)
         }
@@ -37,6 +41,10 @@ struct BrowseView: View {
             // The screenshots open a group with the launch argument "-openGroup".
             if !openedAtStart, kind == .live, let g = UserDefaults.standard.string(forKey: "openGroup") {
                 path.append(g)
+            }
+            if !openedAtStart, kind == .live, let name = UserDefaults.standard.string(forKey: "openGuide"),
+               let ch = library.items(.live).first(where: { $0.name == name }) {
+                path.append(GuideFor(channel: ch))
             }
             if !openedAtStart, kind == .live, UserDefaults.standard.string(forKey: "openShelf") == "favorites" {
                 path.append(Shelf.favorites)
@@ -147,6 +155,16 @@ struct ChannelList: View {
     }
 }
 
+/// Opens a channel's guide (a separate type from Channel, which opens a series).
+struct GuideFor: Hashable {
+    let channel: Channel
+}
+
+extension EnvironmentValues {
+    /// Shows a channel's guide in the tab it was picked in.
+    @Entry var openGuide: (Channel) -> Void = { _ in }
+}
+
 /// The lists every tab has above its groups.
 enum Shelf: Hashable {
     case favorites, recent, continuing
@@ -191,6 +209,7 @@ struct ChannelRow: View {
     /// Where a film was left, to show how far in it is.
     var watch: Watch? = nil
     @Environment(Library.self) private var library
+    @Environment(\.openGuide) private var openGuide
 
     var body: some View {
         Group {
@@ -210,6 +229,9 @@ struct ChannelRow: View {
         .contextMenu {
             Button { library.toggleFavorite(channel) } label: {
                 Label(fav ? "Remove from Favourites" : "Add to Favourites", systemImage: fav ? "star.slash" : "star")
+            }
+            if channel.kind == .live {
+                Button { openGuide(channel) } label: { Label("TV guide", systemImage: "list.bullet.rectangle") }
             }
             if !channel.url.isEmpty {
                 Button { UIPasteboard.general.string = channel.name } label: { Label("Copy name", systemImage: "doc.on.doc") }
@@ -244,9 +266,15 @@ struct ChannelRow: View {
                 }
             }
             Spacer(minLength: 0)
-            if channel.hasCatchup {
-                Image(systemName: "clock.arrow.circlepath").foregroundStyle(.secondary)
-                    .accessibilityLabel("Replay")
+            if channel.kind == .live && (channel.hasCatchup || !library.schedule(channel).isEmpty) {
+                Button { openGuide(channel) } label: {
+                    Image(systemName: channel.hasCatchup ? "clock.arrow.circlepath" : "list.bullet.rectangle")
+                        .foregroundStyle(.secondary)
+                        .frame(width: 36, height: 36)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(channel.hasCatchup ? "TV guide and replay" : "TV guide")
             }
         }
         .contentShape(Rectangle())

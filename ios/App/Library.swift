@@ -207,9 +207,19 @@ final class Library {
         byId = Dictionary(got.channels.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         savedAt = got.savedAt
         epgUrls[p.id] = got.epgUrl
+        serverTz = got.serverTz
     }
 
     @ObservationIgnored private var epgUrls: [String: String] = [:]
+    @ObservationIgnored private(set) var serverTz = ""
+
+    /// The replay of a past programme, ready to play, or nil when the channel keeps none for it.
+    func replay(_ ch: Channel, _ prog: Program) -> Channel? {
+        let now = nowMs()
+        guard Catchup.canReplay(ch, prog, now: now),
+              let url = Catchup.url(ch, prog, serverTz: serverTz, now: now) else { return nil }
+        return Catchup.item(ch, prog, url: url)
+    }
     private func cachedEpgUrl(_ p: Playlist) -> String? {
         let u = (epgUrls[p.id] ?? "").trimmingCharacters(in: .whitespaces)
         return u.isEmpty ? nil : u
