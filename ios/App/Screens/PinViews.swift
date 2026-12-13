@@ -7,7 +7,8 @@ struct PinAsk: Identifiable {
     var id: String { group }
 }
 
-/// Asks for the PIN; [done] runs once it's right.
+/// Asks for the PIN; [done] runs once it's right. After five wrong PINs in a row each try waits
+/// 30 seconds (as on Android), and Face ID can stand in for the PIN when it's switched on.
 struct PinEntry: View {
     let title: String
     let message: String
@@ -16,7 +17,11 @@ struct PinEntry: View {
     @Environment(\.dismiss) private var dismiss
     @State private var typed = ""
     @State private var wrong = false
+    @State private var waitLeft = PinGuard.app.secondsLeft()
+    @State private var askedFace = false
     @FocusState private var focused: Bool
+
+    private var face: String? { prefs.settings.unlockWithFaceID ? Biometrics.name : nil }
 
     var body: some View {
         NavigationStack {
@@ -32,18 +37,33 @@ struct PinEntry: View {
                     .background(.quaternary, in: RoundedRectangle(cornerRadius: 10))
                     .frame(maxWidth: 220)
                     .focused($focused)
+                    .disabled(waitLeft > 0)
                     .onChange(of: typed) { _, t in
                         wrong = false
+                        guard waitLeft == 0 else { typed = ""; return }
                         if t == prefs.settings.pin {
-                            dismiss()
-                            done()
+                            PinGuard.app.noted(right: true)
+                            finish()
                         } else if t.count >= max(prefs.settings.pin.count, 4) {
+                            PinGuard.app.noted(right: false)
+                            waitLeft = PinGuard.app.secondsLeft()
                             wrong = true
                             typed = ""
                         }
                     }
-                if wrong {
+                if waitLeft > 0 {
+                    Text("Too many wrong PINs. Try again in \(waitLeft) s.").foregroundStyle(.red).font(.subheadline)
+                        .monospacedDigit()
+                } else if wrong {
                     Text("That's not the PIN.").foregroundStyle(.red).font(.subheadline)
+                }
+                if let face {
+                    Button {
+                        Task { await useFace() }
+                    } label: {
+                        Label("Use \(face)", systemImage: face == "Touch ID" ? "touchid" : "faceid")
+                    }
+                    .buttonStyle(.bordered)
                 }
                 Spacer()
             }
@@ -52,13 +72,40 @@ struct PinEntry: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
             .onAppear { focused = true }
+            .task {
+                if face != nil && !askedFace {
+                    askedFace = true
+                    await useFace()
+                }
+            }
+            .task(id: waitLeft > 0) {
+                while waitLeft > 0 {
+                    try? await Task.sleep(nanoseconds: 1_000_000_000)
+                    if Task.isCancelled { return }
+                    waitLeft = PinGuard.app.secondsLeft()
+                }
+            }
         }
         .presentationDetents([.medium])
+    }
+
+    private func useFace() async {
+        if await Biometrics.check(message) {
+            PinGuard.app.noted(right: true)
+            finish()
+        }
+    }
+
+    private func finish() {
+        dismiss()
+        done()
     }
 }
 
 /// Sets a new PIN (typed twice), or changes it after the old one.
 struct PinSetup: View {
+    /// Runs once a new PIN is saved.
+    var saved: () -> Void = {}
     @Environment(Prefs.self) private var prefs
     @Environment(\.dismiss) private var dismiss
     @State private var first = ""
@@ -92,18 +139,20 @@ struct PinSetup: View {
                     if !second.isEmpty && second.count >= first.count && second != first {
                         Text("The two don't match.").foregroundStyle(.red)
                     } else {
-                        Text("Locked groups and adult groups open only with this PIN.")
+                        Text("Locked groups, adult groups and, in kids mode, Settings and the grown-ups' profiles open only with this PIN.")
                     }
                 }
                 if needsOld {
                     Section {
                         Button("Remove the PIN", role: .destructive) {
                             prefs.settings.pin = ""
+                            // No PIN, no lock: kids mode can't stay on without one.
+                            if prefs.settings.kidsMode { prefs.setKidsMode(false) }
                             dismiss()
                         }
                         .disabled(!oldOk)
                     } footer: {
-                        Text("Without a PIN, no group is locked.")
+                        Text(prefs.settings.kidsMode ? "Without a PIN, no group is locked and kids mode goes off." : "Without a PIN, no group is locked.")
                     }
                 }
             }
@@ -116,6 +165,7 @@ struct PinSetup: View {
                         prefs.settings.pin = String(first.prefix(8))
                         prefs.unlocked = false
                         dismiss()
+                        saved()
                     }
                     .disabled(!oldOk || !valid || first != second)
                 }

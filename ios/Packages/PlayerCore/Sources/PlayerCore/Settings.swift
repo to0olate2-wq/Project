@@ -42,6 +42,17 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var profiles: [Profile] = []
     /// Downloads wait for Wi-Fi (no mobile data).
     public var downloadWifiOnly = true
+    /// Kids mode: a Kids profile that shows only [kidsGroups]; Settings and the other profiles need the PIN.
+    public var kidsMode = false
+    /// playlistId -> the groups the Kids profile shows.
+    public var kidsGroups: [String: [String]] = [:]
+    /// Kids profile: minutes of watching a day; 0 = no limit.
+    public var kidsDailyMinutes = 0
+    /// Kids profile: bedtime in minutes after midnight (-1 = none), until [kidsWakeUp].
+    public var kidsBedtime = -1
+    public var kidsWakeUp = 7 * 60
+    /// iPhone: the PIN windows also open with Face ID (or Touch ID).
+    public var unlockWithFaceID = false
 
     public init() {}
 
@@ -49,6 +60,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case player, aspect, bigBuffer, audioLang, subtitlesOn, subtitleLang, autoNextEpisode, autoRefreshHours
         case cleanNames, mergeDuplicates, hiddenGroups, pin, lockAdult, lockedGroups, accent, themeMode
         case stillWatchingHours, profilesOn, mainProfileName, profiles, downloadWifiOnly
+        case kidsMode, kidsGroups, kidsDailyMinutes, kidsBedtime, kidsWakeUp, unlockWithFaceID
     }
 
     /// Missing or unreadable fields keep their defaults, so an older or newer copy always reads.
@@ -79,6 +91,13 @@ public struct AppSettings: Codable, Equatable, Sendable {
         mainProfileName = v(.mainProfileName, d.mainProfileName)
         profiles = v(.profiles, d.profiles)
         downloadWifiOnly = v(.downloadWifiOnly, d.downloadWifiOnly)
+        kidsMode = v(.kidsMode, d.kidsMode)
+        kidsGroups = v(.kidsGroups, d.kidsGroups)
+        kidsDailyMinutes = max(v(.kidsDailyMinutes, d.kidsDailyMinutes), 0)
+        kidsBedtime = v(.kidsBedtime, d.kidsBedtime)
+        if kidsBedtime >= 24 * 60 { kidsBedtime = -1 }
+        kidsWakeUp = min(max(v(.kidsWakeUp, d.kidsWakeUp), 0), 24 * 60 - 1)
+        unlockWithFaceID = v(.unlockWithFaceID, d.unlockWithFaceID)
     }
 
     public func isHidden(_ group: String, in playlistId: String) -> Bool {
@@ -90,6 +109,22 @@ public struct AppSettings: Codable, Equatable, Sendable {
         guard !pin.isEmpty else { return false }
         if lockAdult && isAdultGroup(group) { return true }
         return lockedGroups[playlistId]?.contains(group) ?? false
+    }
+
+    /// The Kids profile may see [group].
+    public func isKidsGroup(_ group: String, in playlistId: String) -> Bool {
+        kidsGroups[playlistId]?.contains(group) ?? false
+    }
+
+    public mutating func setKidsGroups(_ groups: [String], in playlistId: String, _ on: Bool) {
+        var l = kidsGroups[playlistId] ?? []
+        if on {
+            for g in groups where !l.contains(g) { l.append(g) }
+        } else {
+            let off = Set(groups)
+            l.removeAll { off.contains($0) }
+        }
+        kidsGroups[playlistId] = l.isEmpty ? nil : l
     }
 
     public mutating func setHidden(_ group: String, in playlistId: String, _ on: Bool) {
@@ -104,6 +139,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public mutating func forget(_ playlistId: String) {
         hiddenGroups[playlistId] = nil
         lockedGroups[playlistId] = nil
+        kidsGroups[playlistId] = nil
     }
 
     private static func toggled(_ list: [String]?, _ g: String, _ on: Bool) -> [String]? {

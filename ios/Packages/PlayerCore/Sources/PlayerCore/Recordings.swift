@@ -87,6 +87,20 @@ public struct SeriesRule: Codable, Hashable, Identifiable, Sendable {
         self.id = id; self.playlistId = playlistId; self.channelId = channelId; self.channelName = channelName
         self.title = title; self.logo = logo; self.addedAt = addedAt
     }
+
+    /// Android leaves out fields at their defaults (logo, addedAt), so those may be missing.
+    public init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        playlistId = (try? c.decodeIfPresent(String.self, forKey: .playlistId)) ?? ""
+        channelId = (try? c.decodeIfPresent(String.self, forKey: .channelId)) ?? ""
+        channelName = (try? c.decodeIfPresent(String.self, forKey: .channelName)) ?? ""
+        title = (try? c.decodeIfPresent(String.self, forKey: .title)) ?? ""
+        logo = (try? c.decodeIfPresent(String.self, forKey: .logo)) ?? ""
+        addedAt = (try? c.decodeIfPresent(Int64.self, forKey: .addedAt)) ?? 0
+    }
+
+    private enum CodingKeys: String, CodingKey { case id, playlistId, channelId, channelName, title, logo, addedAt }
 }
 
 public struct RecordBook: Codable, Equatable, Sendable {

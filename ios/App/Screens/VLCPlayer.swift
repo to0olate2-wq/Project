@@ -49,6 +49,10 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
         surface = view
         player.drawable = view
         player.play()
+        PlayState.set(self, playing: { [weak self] in self?.player.isPlaying ?? false }, left: { [weak self] in
+            guard let p = self?.player, let length = p.media?.length.intValue, length > 0 else { return nil }
+            return Int64(max(length - p.time.intValue, 0))
+        })
         // Play and pause from the lock screen, Control Center and headphones.
         let c = MPRemoteCommandCenter.shared()
         commands = [
@@ -84,6 +88,7 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
         let pos = Int64(player.time.intValue)
         let dur = Int64(player.media?.length.intValue ?? 0)
         if dur > 0 { stopped(pos, dur, ended) }
+        PlayState.clear(self)
         player.stop()
         player.drawable = nil
         let c = MPRemoteCommandCenter.shared()

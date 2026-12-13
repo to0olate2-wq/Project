@@ -217,17 +217,38 @@ struct SettingsView: View {
             Button(prefs.settings.pin.isEmpty ? "Set a PIN" : "Change or remove the PIN") { settingPin = true }
             if !prefs.settings.pin.isEmpty {
                 Toggle("Lock adult groups", isOn: settings.lockAdult)
+                if let face = Biometrics.name {
+                    Toggle("Open with \(face)", isOn: settings.unlockWithFaceID)
+                }
                 if prefs.unlocked {
                     Button("Lock the groups again") { prefs.unlocked = false }
                 }
             }
+            NavigationLink {
+                KidsSettingsView()
+            } label: {
+                HStack {
+                    Text("Kids mode")
+                    Spacer()
+                    Text(prefs.settings.kidsMode ? "On" : "Off").foregroundStyle(.secondary)
+                }
+            }
         } header: {
-            Text("PIN lock")
+            Text("PIN lock and kids")
         } footer: {
-            Text(prefs.settings.pin.isEmpty
-                 ? "With a PIN, adult groups and any group you lock open only after it. To lock a group, touch and hold it in the list."
-                 : "To lock a group, touch and hold it in the list. Locked groups stay open until the app is closed.")
+            Text(lockNote)
         }
+    }
+
+    private var lockNote: String {
+        if prefs.settings.pin.isEmpty {
+            return "With a PIN, adult groups and any group you lock open only after it. To lock a group, touch and hold it in the list."
+        }
+        var note = "To lock a group, touch and hold it in the list. Locked groups stay open until the app is closed. After five wrong PINs, each try waits 30 seconds."
+        if prefs.settings.unlockWithFaceID, let face = Biometrics.name {
+            note += " Anyone whose \(face == "Touch ID" ? "finger" : "face") opens this iPhone can open them too."
+        }
+        return note
     }
 
     private var lookSection: some View {

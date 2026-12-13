@@ -113,6 +113,9 @@ jobs:
           shot 13-who -demo YES -tab 0 -demoProfiles YES
           shot 14-downloads -demo YES -tab 1 -openDownloads YES
           shot 15-recordings -demo YES -tab 0 -openRecordings YES
+          shot 16-kids-who -demo YES -tab 0 -demoKids YES -demoProfiles YES
+          shot 17-kids-list -demo YES -tab 0 -demoKids YES
+          shot 18-kids-time -demo YES -tab 0 -demoKids YES -demoKidsBlock timeUp
           ls -la screens
 
       - name: Small copies of the pictures in the log

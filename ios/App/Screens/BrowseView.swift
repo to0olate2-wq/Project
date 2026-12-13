@@ -194,24 +194,31 @@ struct BrowseView: View {
             }
         }
         .swipeActions {
-            Button { library.setHidden(g, true) } label: { Label("Hide", systemImage: "eye.slash") }
+            // Children can't hide or lock groups.
+            if !prefs.kidsActive {
+                Button { library.setHidden(g, true) } label: { Label("Hide", systemImage: "eye.slash") }
+            }
         }
         .contextMenu {
-            Button { library.setHidden(g, true) } label: { Label("Hide this group", systemImage: "eye.slash") }
-            if !prefs.settings.pin.isEmpty && !(prefs.settings.lockAdult && isAdultGroup(g)) {
-                let on = prefs.settings.lockedGroups[library.currentId ?? ""]?.contains(g) ?? false
-                Button { library.setLocked(g, !on) } label: {
-                    Label(on ? "Don't lock this group" : "Lock with the PIN", systemImage: on ? "lock.open" : "lock")
-                }
+            if !prefs.kidsActive { groupMenu(g) }
+        }
+    }
+
+    @ViewBuilder private func groupMenu(_ g: String) -> some View {
+        Button { library.setHidden(g, true) } label: { Label("Hide this group", systemImage: "eye.slash") }
+        if !prefs.settings.pin.isEmpty && !(prefs.settings.lockAdult && isAdultGroup(g)) {
+            let on = prefs.settings.lockedGroups[library.currentId ?? ""]?.contains(g) ?? false
+            Button { library.setLocked(g, !on) } label: {
+                Label(on ? "Don't lock this group" : "Lock with the PIN", systemImage: on ? "lock.open" : "lock")
             }
         }
     }
 
     /// Films and Series show the Downloads link once anything is saved or on its way.
-    private var hasDownloads: Bool { kind != .live && !DownloadCenter.shared.items.isEmpty }
+    private var hasDownloads: Bool { kind != .live && !prefs.kidsActive && !DownloadCenter.shared.items.isEmpty }
     /// Live TV shows the Recordings link once anything is recorded or planned.
     private var hasRecordings: Bool {
-        kind == .live && (!RecordCenter.shared.book.recordings.isEmpty || !RecordCenter.shared.book.rules.isEmpty)
+        kind == .live && !prefs.kidsActive && (!RecordCenter.shared.book.recordings.isEmpty || !RecordCenter.shared.book.rules.isEmpty)
     }
 
     private func count(_ group: String) -> Int {

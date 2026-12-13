@@ -18,6 +18,8 @@ struct PlayerScreen: View {
     @State private var still = StillWatching()
     /// Series: the episode that starts by itself in a few seconds.
     @State private var coming: Channel?
+    /// Kids profile: a short note ("10 minutes of watching left today") for a few seconds.
+    @State private var kidsNote: String?
 
     init(channel: Channel) {
         _current = State(initialValue: channel)
@@ -59,6 +61,17 @@ struct PlayerScreen: View {
             }
             if current.kind == .live && (siblings.count > 1 || RecordCenter.canRecord(current)) { zapper }
             if let coming { nextUp(coming) }
+            if let kidsNote {
+                Text(kidsNote)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 16).padding(.vertical, 10)
+                    .background(.ultraThinMaterial, in: Capsule())
+                    .padding(.top, 50)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    .allowsHitTesting(false)
+                    .transition(.opacity)
+            }
             TouchWatcher { still.touched() }.frame(width: 0, height: 0)
         }
         .statusBarHidden()
@@ -80,6 +93,61 @@ struct PlayerScreen: View {
                 .presentationDetents([.medium, .large])
         }
         .onChange(of: sleep.fired) { _, fired in if fired { dismiss() } }
+        .task { await kidsClock() }
+    }
+
+    /// Once a second in the Kids profile: time watched, "10 minutes left", and time up or bedtime. What's
+    /// on finishes first when it ends within 20 minutes, then playing stops with the friendly page.
+    private func kidsClock() async {
+        guard Prefs.shared.kidsActive else { return }
+        let clock = KidsClock.shared
+        // Nothing new starts once time is up or at bedtime.
+        if let block = clock.state(Prefs.shared.settings).block { stopForKids(block); return }
+        var warned = false
+        var finishing: KidsTime.Block?
+        var finishAt: Int64 = 0
+        while !Task.isCancelled {
+            if PlayState.playing() { clock.watched(1_000) }
+            let st = clock.state(Prefs.shared.settings)
+            if let left = st.minutesLeft, (1...10).contains(left), !warned, st.block == nil {
+                warned = true
+                show(left == 1 ? "1 minute of watching left today" : "\(left) minutes of watching left today")
+            }
+            if let block = st.block {
+                let now = Int64(Date().timeIntervalSince1970 * 1000)
+                if let waiting = finishing {
+                    if finishAt > 0 && now >= finishAt { stopForKids(waiting); return }
+                } else if current.kind != .live, let rest = PlayState.left(), (0...KidsTime.graceMs).contains(rest) {
+                    // A film or episode that ends soon finishes first (its end closes the player).
+                    finishing = block
+                    finishAt = now + rest + 5_000
+                    show("That's all after this one")
+                } else if current.kind == .live, let prog = library.nowPlaying(current),
+                          (0...KidsTime.graceMs).contains(prog.stop - now) {
+                    finishing = block
+                    finishAt = prog.stop
+                    show("That's all after \u{201C}\(prog.title)\u{201D}")
+                } else {
+                    stopForKids(block)
+                    return
+                }
+            }
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
+        }
+    }
+
+    private func show(_ note: String) {
+        withAnimation { kidsNote = note }
+        Task {
+            try? await Task.sleep(nanoseconds: 5_000_000_000)
+            withAnimation { if kidsNote == note { kidsNote = nil } }
+        }
+    }
+
+    private func stopForKids(_ block: KidsTime.Block) {
+        coming = nil
+        KidsClock.shared.stop(block)
+        dismiss()
     }
 
     private func switchTo(_ wanted: Channel) {
@@ -176,6 +244,8 @@ struct PlayerScreen: View {
     /// A film or episode played to the end: the next episode comes after a short countdown.
     private func finished() {
         guard Prefs.shared.settings.autoNextEpisode, let next = library.nextEpisode(after: current) else { return }
+        // Kids' time is up: the episode that just ended was the last one.
+        if Prefs.shared.kidsActive, KidsClock.shared.state(Prefs.shared.settings).block != nil { return }
         coming = next
     }
 
@@ -381,12 +451,19 @@ struct SystemPlayer: UIViewControllerRepresentable {
             player.seek(to: CMTime(value: startAt, timescale: 1000), toleranceBefore: .zero, toleranceAfter: .positiveInfinity)
         }
         player.play()
+        PlayState.set(c, playing: { [weak player] in player?.timeControlStatus == .playing }, left: { [weak player] in
+            guard let p = player, let item = p.currentItem else { return nil }
+            let dur = item.duration.seconds, pos = p.currentTime().seconds
+            guard dur.isFinite, pos.isFinite, dur > 0 else { return nil }
+            return Int64(max(dur - pos, 0) * 1000)
+        })
         return vc
     }
 
     func updateUIViewController(_ vc: AVPlayerViewController, context: Context) {}
 
     static func dismantleUIViewController(_ vc: AVPlayerViewController, coordinator: Coordinator) {
+        PlayState.clear(coordinator)
         coordinator.watch = nil
         if let o = coordinator.endWatch { NotificationCenter.default.removeObserver(o) }
         if let p = vc.player, let item = p.currentItem {

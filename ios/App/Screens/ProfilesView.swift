@@ -29,16 +29,46 @@ struct ProfileBadge: View {
     }
 }
 
-/// "Who's watching?": shown when the app opens with profiles on, and from the profile button.
+/// The Kids profile's colour (Android's amber).
+let KidsTint = Color(red: 0xF2 / 255, green: 0xC1 / 255, blue: 0x4E / 255)
+
+/// The Kids profile's round picture: a smiling face on amber.
+struct KidsBadge: View {
+    var size: CGFloat = 44
+
+    var body: some View {
+        Image(systemName: "face.smiling")
+            .font(.system(size: size * 0.5, weight: .semibold))
+            .foregroundStyle(.black.opacity(0.75))
+            .frame(width: size, height: size)
+            .background(KidsTint.gradient, in: Circle())
+            .accessibilityHidden(true)
+    }
+}
+
+/// "Who's watching?": shown when the app opens with profiles or kids mode on, and from the profile button.
+/// With kids mode on, the grown-ups' profiles need the PIN (or the Kids profile would be one tap from everything).
 struct WhoView: View {
     @Environment(Prefs.self) private var prefs
     @Environment(\.dismiss) private var dismiss
+    @State private var asking: PinAsk?
 
-    private var choices: [(id: String, name: String, tint: Color)] {
-        let s = prefs.settings
-        return [("", s.mainProfileName.isEmpty ? "Me" : s.mainProfileName, ProfileTints.of(nil))]
-            + s.profiles.map { ($0.id, $0.name, ProfileTints.of($0)) }
+    private struct Choice: Identifiable {
+        let id: String
+        let name: String
+        let tint: Color
+        var kids: Bool { id == KIDS_PROFILE }
     }
+
+    private var choices: [Choice] {
+        let s = prefs.settings
+        var out = [Choice(id: "", name: s.mainProfileName.isEmpty ? "Me" : s.mainProfileName, tint: ProfileTints.of(nil))]
+        if s.profilesOn { out += s.profiles.map { Choice(id: $0.id, name: $0.name, tint: ProfileTints.of($0)) } }
+        if s.kidsMode { out.append(Choice(id: KIDS_PROFILE, name: "Kids", tint: KidsTint)) }
+        return out
+    }
+
+    private var needsPin: Bool { prefs.settings.kidsMode && !prefs.settings.pin.isEmpty }
 
     var body: some View {
         VStack(spacing: 32) {
@@ -46,20 +76,31 @@ struct WhoView: View {
             Text("Who's watching?")
                 .font(.system(.largeTitle, design: .serif, weight: .semibold))
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 24)], spacing: 28) {
-                ForEach(choices, id: \.id) { c in
+                ForEach(choices) { c in
+                    let locked = needsPin && !c.kids
                     Button {
-                        prefs.activeProfile = c.id
-                        prefs.askWho = false
-                        dismiss()
+                        if locked {
+                            asking = PinAsk(group: c.id)
+                        } else {
+                            pick(c.id)
+                        }
                     } label: {
                         VStack(spacing: 10) {
-                            ProfileBadge(name: c.name, tint: c.tint, size: 88)
-                                .overlay(Circle().strokeBorder(.white.opacity(c.id == prefs.activeProfile ? 0.9 : 0), lineWidth: 3))
+                            Group {
+                                if c.kids { KidsBadge(size: 88) } else { ProfileBadge(name: c.name, tint: c.tint, size: 88) }
+                            }
+                            .overlay(Circle().strokeBorder(.white.opacity(c.id == prefs.activeProfile ? 0.9 : 0), lineWidth: 3))
+                            .overlay(alignment: .bottomTrailing) {
+                                if locked {
+                                    Image(systemName: "lock.fill").font(.caption.weight(.bold))
+                                        .padding(6).background(.thinMaterial, in: Circle())
+                                }
+                            }
                             Text(c.name).font(.headline).foregroundStyle(.primary).lineLimit(1)
                         }
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(c.name)
+                    .accessibilityLabel(locked ? "\(c.name), needs the PIN" : c.name)
                 }
             }
             .padding(.horizontal, 32)
@@ -68,6 +109,17 @@ struct WhoView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(.systemBackground))
+        .sheet(item: $asking) { ask in
+            let name = choices.first { $0.id == ask.group }?.name ?? ""
+            PinEntry(title: "Enter the PIN", message: "\(name)'s profile needs a grown-up's PIN while kids mode is on.") {
+                pick(ask.group)
+            }
+        }
+    }
+
+    private func pick(_ id: String) {
+        prefs.choose(id)
+        dismiss()
     }
 }
 
@@ -89,7 +141,7 @@ struct ProfilesView: View {
             Section {
                 Toggle("Profiles", isOn: Binding(get: { prefs.settings.profilesOn }, set: { on in
                     prefs.settings.profilesOn = on
-                    if !on { prefs.activeProfile = "" }
+                    if !on && !prefs.kidsActive { prefs.activeProfile = "" }
                 }))
             } footer: {
                 Text("Each person gets their own favourites, recent channels and Continue watching. The Player asks who's watching when it opens.")

@@ -19,12 +19,39 @@ final class Prefs {
     var activeProfile = UserDefaults.standard.string(forKey: "activeProfile") ?? "" {
         didSet { UserDefaults.standard.set(activeProfile, forKey: "activeProfile") }
     }
-    /// "Who's watching?" is asked when the app opens and profiles are on.
+    /// "Who's watching?" is asked when the app opens and profiles or kids mode are on.
     var askWho = false
+    /// Kids mode: Settings opened with the PIN, until another tab is picked.
+    var kidsSettingsOpen = false
+
+    /// The Kids profile is the one watching.
+    var kidsActive: Bool { settings.kidsMode && activeProfile == KIDS_PROFILE }
 
     /// The name of the profile watching.
     var activeName: String {
-        settings.profiles.first { $0.id == activeProfile }?.name ?? settings.mainProfileName
+        if kidsActive { return "Kids" }
+        return settings.profiles.first { $0.id == activeProfile }?.name ?? settings.mainProfileName
+    }
+
+    /// [id]: "" the main profile, [KIDS_PROFILE], or one of the other profiles.
+    func choose(_ id: String) {
+        KidsClock.shared.dismiss()
+        if id == KIDS_PROFILE {
+            // Groups opened with the PIN close again for the children.
+            unlocked = false
+        }
+        kidsSettingsOpen = false
+        activeProfile = id
+        askWho = false
+    }
+
+    /// Kids mode on adds the Kids profile; off takes it away (back to the main profile if it was on).
+    func setKidsMode(_ on: Bool) {
+        settings.kidsMode = on
+        if !on {
+            if activeProfile == KIDS_PROFILE { activeProfile = "" }
+            KidsClock.shared.dismiss()
+        }
     }
 
     @ObservationIgnored private let file: URL
@@ -39,8 +66,9 @@ final class Prefs {
         } else {
             settings = AppSettings()
         }
-        if !settings.profiles.contains(where: { $0.id == activeProfile }) { activeProfile = "" }
-        askWho = settings.profilesOn && !settings.profiles.isEmpty
+        let known = settings.profiles.contains { $0.id == activeProfile } || (settings.kidsMode && activeProfile == KIDS_PROFILE)
+        if !known { activeProfile = "" }
+        askWho = settings.kidsMode || (settings.profilesOn && !settings.profiles.isEmpty)
         #if DEBUG
         if DemoData.on {
             settings = AppSettings()
@@ -51,6 +79,15 @@ final class Prefs {
                 settings.mainProfileName = "Ahmed"
                 settings.profiles = [Profile(id: "p1", name: "Sara", color: 0), Profile(id: "p2", name: "Omar", color: 1), Profile(id: "p3", name: "Mona", color: 2)]
                 askWho = true
+            }
+            if UserDefaults.standard.bool(forKey: "demoKids") {
+                settings.pin = "1234"
+                settings.kidsMode = true
+                settings.kidsDailyMinutes = 60
+                settings.kidsBedtime = 20 * 60
+                settings.kidsGroups[DemoData.playlist.id] = ["Kids"]
+                activeProfile = KIDS_PROFILE
+                askWho = UserDefaults.standard.bool(forKey: "demoProfiles")
             }
             if let mode = UserDefaults.standard.string(forKey: "themeMode") { settings.themeMode = mode }
             if UserDefaults.standard.bool(forKey: "demoPin") {

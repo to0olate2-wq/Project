@@ -84,10 +84,11 @@ public struct OfflineItem: Codable, Hashable, Identifiable, Sendable {
 public enum Offline {
     /// A file name from an id ("m123" → "m123"; anything odd becomes "_").
     public static func safeName(_ id: String) -> String {
-        String(String(id.unicodeScalars.map { s -> Character in
-            let ok = (s >= "A" && s <= "Z") || (s >= "a" && s <= "z") || (s >= "0" && s <= "9") || s == "." || s == "_" || s == "-"
-            return ok ? Character(s) : "_"
-        }).prefix(80))
+        // Counted in UTF-16 units, as Kotlin does, so both apps name the same download the same way.
+        String(id.utf16.prefix(80).map { u -> Character in
+            let ok = (u >= 65 && u <= 90) || (u >= 97 && u <= 122) || (u >= 48 && u <= 57) || u == 46 || u == 95 || u == 45
+            return ok ? Character(UnicodeScalar(UInt8(u))) : "_"
+        })
     }
 
     /// The finished file's extension: from the address, else the type the server gave, else mp4.

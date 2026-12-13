@@ -21,6 +21,14 @@ struct RootView: View {
             .onChange(of: library.wantedTab) { _, t in
                 if let t { tab = t; library.wantedTab = nil }
             }
+            // Kids mode: Settings opened with the PIN closes again on leaving it.
+            .onChange(of: tab) { _, t in if t != 3 { prefs.kidsSettingsOpen = false } }
+            .onChange(of: prefs.kidsActive) { _, on in if on && tab == 3 { tab = 0 } }
+            // Kids screen time is up, or it's bedtime: a friendly page over everything.
+            .fullScreenCover(isPresented: Binding(get: { KidsClock.shared.blocked != nil && prefs.kidsActive && library.requested == nil },
+                                                  set: { if !$0 { KidsClock.shared.dismiss() } })) {
+                KidsTimePage()
+            }
     }
 
     @ViewBuilder private var content: some View {
@@ -36,8 +44,10 @@ struct RootView: View {
                     .tabItem { Label("Series", systemImage: "play.rectangle.on.rectangle") }.tag(2)
                 SearchView()
                     .tabItem { Label("Search", systemImage: "magnifyingglass") }.tag(4)
-                SettingsView()
-                    .tabItem { Label("Settings", systemImage: "gearshape") }.tag(3)
+                Group {
+                    if prefs.kidsActive && !prefs.kidsSettingsOpen { KidsLockView() } else { SettingsView() }
+                }
+                .tabItem { Label("Settings", systemImage: "gearshape") }.tag(3)
             }
         }
     }

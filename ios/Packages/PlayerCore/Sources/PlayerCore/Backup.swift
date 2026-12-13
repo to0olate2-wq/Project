@@ -178,6 +178,14 @@ public enum Backup {
             parts["recents|\(p.id)"] = SyncPart(at: now, ids: watching.recents[p.id] ?? [])
             parts["hidden|\(p.id)"] = SyncPart(at: now, ids: settings.hiddenGroups[p.id] ?? [])
             parts["locked|\(p.id)"] = SyncPart(at: now, ids: settings.lockedGroups[p.id] ?? [])
+            if let kids = settings.kidsGroups[p.id], !kids.isEmpty { parts["kidsg|\(p.id)"] = SyncPart(at: now, ids: kids) }
+        }
+        // Kids screen time, as Android keeps it, only while kids mode is used here (kids mode itself is
+        // each device's own), so restoring this on Android never clears its own limits.
+        if settings.kidsMode {
+            parts["set|kidsDailyMinutes"] = SyncPart(at: now, json: .int(Int64(settings.kidsDailyMinutes)))
+            parts["set|kidsBedtime"] = SyncPart(at: now, json: .int(Int64(settings.kidsBedtime)))
+            parts["set|kidsWakeUp"] = SyncPart(at: now, json: .int(Int64(settings.kidsWakeUp)))
         }
         // Other profiles' lists, where they have some ("<playlist id>@<profile>").
         for (k, v) in watching.favorites where k.contains("@") && ours(k) && !v.isEmpty { parts["fav|\(k)"] = SyncPart(at: now, ids: v) }
@@ -299,6 +307,15 @@ public enum Backup {
     /// The other profiles the backup has.
     public static func profiles(_ b: BackupFile) -> [Profile] {
         b.snapshot.parts["profiles|*"]?.json?.decoded([Profile].self) ?? []
+    }
+
+    /// A whole-number setting ("set|<name>"), however the file wrote it.
+    public static func intSetting(_ b: BackupFile, _ name: String) -> Int? {
+        switch setting(b, name) {
+        case .int(let i)?: return Int(i)
+        case .double(let d)? where d.isFinite: return Int(d)
+        default: return nil
+        }
     }
 
     /// A shared setting's value as Android keeps it ("set|<name>").

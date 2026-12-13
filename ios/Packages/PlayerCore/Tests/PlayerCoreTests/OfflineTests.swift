@@ -21,7 +21,7 @@ final class OfflineTests: XCTestCase {
 
     func testSafeName() {
         XCTAssertEqual(Offline.safeName("m123"), "m123")
-        XCTAssertEqual(Offline.safeName("s 1/é:2"), "s_1__2")
+        XCTAssertEqual(Offline.safeName("s 1/é:2"), "s_1___2")
         XCTAssertEqual(Offline.safeName(String(repeating: "a", count: 100)).count, 80)
     }
 

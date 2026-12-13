@@ -67,33 +67,61 @@ final class Library {
 
     var current: Playlist? { playlists.first { $0.id == currentId } }
 
-    /// Everything of [kind] the lists show: hidden groups left out, and locked ones until the PIN is given.
+    /// Everything of [kind] the lists show: hidden groups left out, locked ones until the PIN is given,
+    /// and, in the Kids profile, every group not chosen for kids.
     func items(_ kind: Kind) -> [Channel] {
         let s = Prefs.shared.settings
         let open = Prefs.shared.unlocked
-        guard let id = currentId, s.hiddenGroups[id] != nil || (!s.pin.isEmpty && !open) else {
+        let kids = Prefs.shared.kidsActive
+        guard let id = currentId, kids || s.hiddenGroups[id] != nil || (!s.pin.isEmpty && !open) else {
             return channels.filter { $0.kind == kind }
         }
         var shown: [String: Bool] = [:]
         return channels.filter { ch in
             guard ch.kind == kind else { return false }
             if let ok = shown[ch.group] { return ok }
-            let ok = !s.isHidden(ch.group, in: id) && (open || !s.isLocked(ch.group, in: id))
+            let ok = groupShown(ch.group, in: id, s, open: open, kids: kids)
             shown[ch.group] = ok
             return ok
         }
     }
 
-    /// Groups in the order the playlist gives them; [hidden] ones only when asked for.
+    private func groupShown(_ g: String, in id: String, _ s: AppSettings, open: Bool, kids: Bool) -> Bool {
+        if kids && !s.isKidsGroup(g, in: id) { return false }
+        return !s.isHidden(g, in: id) && (open || !s.isLocked(g, in: id))
+    }
+
+    /// Groups in the order the playlist gives them; [hidden] ones only when asked for. The Kids profile
+    /// sees only its own groups.
     func groups(_ kind: Kind, hidden: Bool = false) -> [String] {
         var seen = Set<String>()
         var out: [String] = []
         let s = Prefs.shared.settings
+        let kids = Prefs.shared.kidsActive && !hidden
         for ch in channels where ch.kind == kind && seen.insert(ch.group).inserted {
-            if let id = currentId, s.isHidden(ch.group, in: id) != hidden { continue }
+            if let id = currentId {
+                if s.isHidden(ch.group, in: id) != hidden { continue }
+                if kids && !s.isKidsGroup(ch.group, in: id) { continue }
+            }
             out.append(ch.group)
         }
         return out
+    }
+
+    /// Every group of [kind], hidden or not (for choosing the Kids profile's groups).
+    func allGroups(_ kind: Kind) -> [String] {
+        var seen = Set<String>()
+        return channels.compactMap { ch in ch.kind == kind && seen.insert(ch.group).inserted ? ch.group : nil }
+    }
+
+    /// Groups whose names look made for children: a starting point the first time kids mode is set up.
+    func kidsSuggestions() -> [String] {
+        Kind.allCases.flatMap { allGroups($0).filter(looksForKids) }
+    }
+
+    func setKidsGroups(_ groups: [String], _ on: Bool) {
+        guard let id = currentId else { return }
+        Prefs.shared.settings.setKidsGroups(groups, in: id, on)
     }
 
     func isLocked(_ group: String) -> Bool {
@@ -202,8 +230,7 @@ final class Library {
     /// Not in a hidden group, and not in a locked one while it is locked.
     func isShown(_ ch: Channel) -> Bool {
         guard let id = currentId else { return true }
-        let s = Prefs.shared.settings
-        return !s.isHidden(ch.group, in: id) && (Prefs.shared.unlocked || !s.isLocked(ch.group, in: id))
+        return groupShown(ch.group, in: id, Prefs.shared.settings, open: Prefs.shared.unlocked, kids: Prefs.shared.kidsActive)
     }
 
     /// Live channels whose names have every word of [text] (for Siri and the Shortcuts app).
@@ -408,6 +435,17 @@ final class Library {
         var s = Prefs.shared.settings
         for (scope, list) in Backup.ids(b, "locked") where !scope.contains("@") {
             if let id = here(scope) { s.lockedGroups[id] = union(s.lockedGroups[id] ?? [], list) }
+        }
+        for (scope, list) in Backup.ids(b, "kidsg") where !scope.contains("@") {
+            if let id = here(scope) { s.kidsGroups[id] = union(s.kidsGroups[id] ?? [], list) }
+        }
+        // Kids screen time, and the PIN when this iPhone has none yet (so the locks it brings work).
+        if let m = Backup.intSetting(b, "kidsDailyMinutes"), m >= 0 { s.kidsDailyMinutes = m }
+        if let m = Backup.intSetting(b, "kidsBedtime"), m < 24 * 60 { s.kidsBedtime = max(m, -1) }
+        if let m = Backup.intSetting(b, "kidsWakeUp"), (0..<(24 * 60)).contains(m) { s.kidsWakeUp = m }
+        if s.pin.isEmpty, case .string(let pin)? = Backup.setting(b, "pin"), (4...8).contains(pin.count),
+           pin.allSatisfy(\.isNumber) {
+            s.pin = pin
         }
         for pr in Backup.profiles(b) where !s.profiles.contains(where: { $0.id == pr.id }) && s.profiles.count < Profile.most {
             s.profiles.append(pr)
