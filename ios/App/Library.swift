@@ -131,6 +131,7 @@ final class Library {
     func nowPlaying(_ ch: Channel) -> Program? { Epg.current(guide[ch.epgKey], nowMs()) }
     func upNext(_ ch: Channel) -> Program? { Epg.next(guide[ch.epgKey], nowMs()) }
     func schedule(_ ch: Channel) -> [Program] { guide[ch.epgKey] ?? [] }
+    func scheduleFor(key: String) -> [Program]? { guide[key] }
 
     // MARK: Favourites, recently watched, Continue watching
 
@@ -505,6 +506,16 @@ final class Library {
               let url = Catchup.url(ch, prog, serverTz: serverTz, now: now) else { return nil }
         return Catchup.item(ch, prog, url: url)
     }
+
+    /// The guide was read: "Record series" rules plan what's coming up.
+    func planRecordings() {
+        guard let p = current else { return }
+        let live = Dictionary(channels.filter { $0.kind == .live && RecordCenter.canRecord($0) }.map { ($0.id, $0) },
+                              uniquingKeysWith: { a, _ in a })
+        let g = guide
+        RecordCenter.shared.planRules(p, programsOf: { g[$0] }, channels: live)
+    }
+
     private func cachedEpgUrl(_ p: Playlist) -> String? {
         let u = (epgUrls[p.id] ?? "").trimmingCharacters(in: .whitespaces)
         return u.isEmpty ? nil : u
@@ -518,6 +529,7 @@ final class Library {
             var g: [String: [Program]] = [:]
             for ch in channels where ch.kind == .live { if let list = got[ch.id] { g[ch.epgKey] = list } }
             guide = g
+            planRecordings()
         }
     }
 
@@ -530,6 +542,7 @@ final class Library {
                 guard p.id == currentId else { return }
                 guide = g.programs
                 guideLogos = g.logos
+                planRecordings()
             } catch {
                 // The guide is extra: channels play without it.
             }

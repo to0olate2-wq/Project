@@ -57,7 +57,7 @@ struct PlayerScreen: View {
                 .padding(30)
                 closeButton.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
-            if current.kind == .live && siblings.count > 1 { zapper }
+            if current.kind == .live && (siblings.count > 1 || RecordCenter.canRecord(current)) { zapper }
             if let coming { nextUp(coming) }
             TouchWatcher { still.touched() }.frame(width: 0, height: 0)
         }
@@ -132,18 +132,31 @@ struct PlayerScreen: View {
         HStack {
             Spacer()
             VStack(spacing: 18) {
-                Button { step(-1) } label: { Image(systemName: "chevron.up") }
-                    .accessibilityLabel("Previous channel")
-                Button { showList = true } label: { Image(systemName: "list.bullet") }
-                    .accessibilityLabel("Channels")
+                if siblings.count > 1 {
+                    Button { step(-1) } label: { Image(systemName: "chevron.up") }
+                        .accessibilityLabel("Previous channel")
+                    Button { showList = true } label: { Image(systemName: "list.bullet") }
+                        .accessibilityLabel("Channels")
+                }
+                if RecordCenter.canRecord(current) {
+                    Menu {
+                        RecordMenu(channel: current)
+                    } label: {
+                        Image(systemName: RecordCenter.shared.busyNow(current.id) == nil ? "record.circle" : "record.circle.fill")
+                            .foregroundStyle(RecordCenter.shared.busyNow(current.id) == nil ? Color.white : Color.red)
+                    }
+                    .accessibilityLabel(RecordCenter.shared.busyNow(current.id) == nil ? "Record" : "Recording")
+                }
                 Menu {
                     SleepMenu(sleep: sleep)
                 } label: {
                     Image(systemName: sleep.endsAt == nil ? "moon.zzz" : "moon.zzz.fill")
                 }
                 .accessibilityLabel("Sleep timer")
-                Button { step(1) } label: { Image(systemName: "chevron.down") }
-                    .accessibilityLabel("Next channel")
+                if siblings.count > 1 {
+                    Button { step(1) } label: { Image(systemName: "chevron.down") }
+                        .accessibilityLabel("Next channel")
+                }
             }
             .font(.title3)
             .foregroundStyle(.white)

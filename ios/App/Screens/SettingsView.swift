@@ -182,6 +182,11 @@ struct SettingsView: View {
     private var downloadsSection: some View {
         Section {
             NavigationLink {
+                RecordingsView()
+            } label: {
+                Label("Recordings", systemImage: "record.circle")
+            }
+            NavigationLink {
                 DownloadsView()
             } label: {
                 HStack {
@@ -200,7 +205,7 @@ struct SettingsView: View {
                 Button("Delete all downloads", role: .destructive) { deletingDownloads = true }
             }
         } footer: {
-            Text("Films and episodes you download play without internet. Downloads wait while you watch, so your provider sees one stream at a time.")
+            Text("Recordings and downloads play without internet. Downloads wait while you watch, so your provider sees one stream at a time.")
         }
         .confirmationDialog("Delete all downloads?", isPresented: $deletingDownloads, titleVisibility: .visible) {
             Button("Delete all", role: .destructive) { DownloadCenter.shared.deleteAll() }

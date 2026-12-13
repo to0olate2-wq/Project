@@ -1,0 +1,635 @@
+import CommonCrypto
+import Foundation
+import PlayerCore
+import UIKit
+import UserNotifications
+
+/// Recordings of live TV: "Record" in the player and in the TV guide, "Record series", and replays saved from
+/// the provider's archive. Android's RecordCenter, made for the iPhone: iOS doesn't let an app wake itself to
+/// record, so a planned recording runs while The Player is open (or playing in the background), and a
+/// notification at its start time is the reminder to open it.
+@Observable
+@MainActor
+final class RecordCenter {
+    static let shared = RecordCenter()
+
+    private(set) var book = RecordBook()
+    @ObservationIgnored let folder: URL
+    @ObservationIgnored private let bookFile: URL
+    @ObservationIgnored private var running: [String: Task<Void, Never>] = [:]
+    @ObservationIgnored private var captures: [String: Capture] = [:]
+    @ObservationIgnored private var timer: Timer?
+    @ObservationIgnored private var background: UIBackgroundTaskIdentifier = .invalid
+
+    private init() {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("ThePlayer", isDirectory: true)
+        folder = base.appendingPathComponent("Recordings", isDirectory: true)
+        bookFile = base.appendingPathComponent("recordings.json")
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        var url = folder
+        var keep = URLResourceValues()
+        keep.isExcludedFromBackup = true
+        try? url.setResourceValues(keep)
+        #if DEBUG
+        if DemoData.on {
+            book = DemoData.recordings()
+            return
+        }
+        #endif
+        if let data = try? Data(contentsOf: bookFile), let b = try? JSONDecoder().decode(RecordBook.self, from: data) {
+            book = b
+        }
+        // Recordings that were under way when the app was closed.
+        let now = nowMs()
+        for i in book.recordings.indices where book.recordings[i].state == .recording {
+            closeUp(i, note: "Stopped when The Player was closed.", now: now)
+        }
+        save()
+        timer = Timer.scheduledTimer(withTimeInterval: 10, repeats: true) { _ in
+            Task { @MainActor in RecordCenter.shared.tick() }
+        }
+        tick()
+    }
+
+    // MARK: What the screens ask
+
+    /// A live channel with a web address (a MAC portal's channels aren't recorded yet).
+    static func canRecord(_ ch: Channel) -> Bool {
+        ch.kind == .live && (ch.url.hasPrefix("http://") || ch.url.hasPrefix("https://"))
+    }
+
+    func recording(_ id: String) -> Recording? { book.recordings.first { $0.id == id } }
+
+    /// A recording planned or under way for [prog] on [channelId].
+    func planned(_ channelId: String, _ prog: Program) -> Recording? {
+        book.recordings.first { $0.channelId == channelId && $0.progStart == prog.start && ($0.state == .scheduled || $0.state == .recording) }
+    }
+
+    /// The recording [channelId] is being recorded by now, if any.
+    func busyNow(_ channelId: String) -> Recording? {
+        book.recordings.first { $0.channelId == channelId && $0.state == .recording }
+    }
+
+    func ruleFor(_ channelId: String, _ title: String) -> SeriesRule? {
+        book.rules.first { $0.channelId == channelId && RecordRules.key($0.title) == RecordRules.key(title) }
+    }
+
+    var usedSpace: Int64 { book.recordings.filter { $0.state == .done || $0.state == .recording }.reduce(0) { $0 + $1.size } }
+
+    /// A saved recording as something the player plays (the file).
+    func playable(_ r: Recording) -> Channel? {
+        guard !r.file.isEmpty else { return nil }
+        let url = folder.appendingPathComponent(r.file)
+        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
+        return Channel(id: "rec:" + r.id, name: r.title, group: r.channelName, url: url.absoluteString, logo: r.logo, kind: .movie,
+                       info: r.channelName)
+    }
+
+    // MARK: Changes
+
+    private var early: Int64 { 2 * 60_000 }
+    private var late: Int64 { 5 * 60_000 }
+
+    private func newId() -> String { String(Int64(Date().timeIntervalSince1970 * 1000), radix: 36) + String(Int.random(in: 1000 ... 9999)) }
+
+    private func make(_ p: Playlist?, _ ch: Channel, _ prog: Program?, start: Int64, stop: Int64, ruleId: String = "") -> Recording {
+        Recording(id: newId(), playlistId: p?.id ?? "", channel: ch, program: prog, start: start, stop: stop, url: ch.url,
+                  userAgent: ch.userAgent.isEmpty ? (p?.userAgent ?? "") : ch.userAgent, ruleId: ruleId, now: nowMs())
+    }
+
+    /// Records [ch] now until [until].
+    @discardableResult
+    func recordNow(_ p: Playlist?, _ ch: Channel, _ prog: Program?, until: Int64) -> Recording? {
+        guard Self.canRecord(ch) else { return nil }
+        if let busy = busyNow(ch.id) { return busy }
+        let now = nowMs()
+        let r = make(p, ch, prog, start: now, stop: max(until, now + 60_000))
+        book.recordings.append(r)
+        save()
+        tick()
+        return r
+    }
+
+    /// Plans [prog] on [ch] (from the TV guide); if it's on now, it starts at once.
+    @discardableResult
+    func schedule(_ p: Playlist?, _ ch: Channel, _ prog: Program, ruleId: String = "") -> Recording? {
+        guard Self.canRecord(ch) else { return nil }
+        if let r = planned(ch.id, prog) { return r }
+        let now = nowMs()
+        guard prog.stop > now else { return nil }
+        let r = make(p, ch, prog, start: max(prog.start - early, now), stop: prog.stop + late, ruleId: ruleId)
+        book.recordings.append(r)
+        save()
+        remind(r)
+        tick()
+        return r
+    }
+
+    /// Saves a past programme from the provider's archive ([url]: its replay).
+    @discardableResult
+    func saveReplay(_ p: Playlist?, _ ch: Channel, _ prog: Program, url: String) -> Recording {
+        if let r = planned(ch.id, prog), r.replay { return r }
+        let now = nowMs()
+        var r = make(p, ch, prog, start: now, stop: now + (prog.stop - prog.start) + 20 * 60_000)
+        r.url = url
+        r.replay = true
+        book.recordings.append(r)
+        save()
+        tick()
+        return r
+    }
+
+    /// "Record series": every programme called [prog]'s name on [ch], this one too.
+    func addRule(_ p: Playlist?, _ ch: Channel, _ prog: Program, programsOf: (String) -> [Program]?) {
+        let rule: SeriesRule
+        if let r = ruleFor(ch.id, prog.title) {
+            rule = r
+        } else {
+            rule = SeriesRule(id: newId(), playlistId: p?.id ?? "", channelId: ch.id, channelName: ch.name, title: prog.title,
+                              logo: ch.logo, addedAt: nowMs())
+            book.rules.append(rule)
+        }
+        schedule(p, ch, prog, ruleId: rule.id)
+        planRules(p, programsOf: programsOf, channels: [ch.id: ch])
+    }
+
+    func removeRule(_ id: String) {
+        let gone = book.recordings.filter { $0.ruleId == id && $0.state == .scheduled }
+        book.rules.removeAll { $0.id == id }
+        book.recordings.removeAll { $0.ruleId == id && $0.state == .scheduled }
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: gone.map { "rec:" + $0.id })
+        save()
+    }
+
+    /// The guide was read: the series rules plan what's on in the next 3 days.
+    func planRules(_ p: Playlist?, programsOf: (String) -> [Program]?, channels: [String: Channel]) {
+        guard let p, book.rules.contains(where: { $0.playlistId == p.id }) else { return }
+        let now = nowMs()
+        let added = RecordRules.plan(book, playlistId: p.id, programsOf: { id in channels[id].flatMap { programsOf($0.epgKey) } },
+                                     now: now, horizonMs: 3 * 86_400_000) { rule, prog in
+            guard let ch = channels[rule.channelId] else { return nil }
+            return make(p, ch, prog, start: max(prog.start - early, now), stop: prog.stop + late, ruleId: rule.id)
+        }
+        guard !added.isEmpty else { return }
+        book.recordings += added
+        save()
+        added.forEach(remind)
+        tick()
+    }
+
+    /// Stops a recording now, keeping what it has (or cancels a planned one).
+    func stop(_ id: String) {
+        guard let r = recording(id) else { return }
+        if r.state == .scheduled { return cancel(id) }
+        captures[id]?.stop()
+    }
+
+    /// A planned recording is called off (a series rule won't plan it again).
+    func cancel(_ id: String) {
+        guard let r = recording(id) else { return }
+        book.recordings.removeAll { $0.id == id }
+        if !r.ruleId.isEmpty { book.skipped = Array((book.skipped + [r.slot]).suffix(300)) }
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["rec:" + id])
+        save()
+    }
+
+    /// Removes a recording and its file (stopping it first if it's being made).
+    func delete(_ id: String) {
+        guard let r = recording(id) else { return }
+        captures[id]?.stop()
+        running[id]?.cancel()
+        running[id] = nil
+        captures[id] = nil
+        book.recordings.removeAll { $0.id == id }
+        if !r.ruleId.isEmpty { book.skipped = Array((book.skipped + [r.slot]).suffix(300)) }
+        if !r.file.isEmpty { try? FileManager.default.removeItem(at: folder.appendingPathComponent(r.file)) }
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["rec:" + id])
+        save()
+    }
+
+    // MARK: Running
+
+    /// Starts what is due, and gives up on what was missed.
+    func tick() {
+        #if DEBUG
+        if DemoData.on { return }
+        #endif
+        let now = nowMs()
+        var changed = false
+        for i in book.recordings.indices {
+            let r = book.recordings[i]
+            guard r.state == .scheduled else { continue }
+            if r.stop <= now {
+                book.recordings[i].state = .failed
+                book.recordings[i].note = "The Player wasn't open while it was on."
+                changed = true
+            } else if r.start <= now {
+                begin(i, now: now)
+                changed = true
+            }
+        }
+        if changed { save() }
+        holdOnInBackground()
+    }
+
+    private func begin(_ i: Int, now: Int64) {
+        let r = book.recordings[i]
+        let name = uniqueName(RecordRules.fileName(r))
+        book.recordings[i].state = .recording
+        book.recordings[i].startedAt = now
+        book.recordings[i].file = name
+        let capture = Capture(url: r.url, userAgent: r.userAgent.isEmpty ? defaultUserAgent : r.userAgent, referrer: r.referrer,
+                              file: folder.appendingPathComponent(name), stopAt: r.stop, finite: r.replay)
+        captures[r.id] = capture
+        let id = r.id
+        running[id] = Task.detached(priority: .utility) {
+            let problem = await capture.run { bytes in
+                Task { @MainActor in RecordCenter.shared.grew(id, bytes) }
+            }
+            await MainActor.run { RecordCenter.shared.ended(id, problem: problem, bytes: capture.bytes) }
+        }
+    }
+
+    private func grew(_ id: String, _ bytes: Int64) {
+        guard let i = book.recordings.firstIndex(where: { $0.id == id }) else { return }
+        book.recordings[i].size = bytes
+    }
+
+    private func ended(_ id: String, problem: String?, bytes: Int64) {
+        running[id] = nil
+        captures[id] = nil
+        guard let i = book.recordings.firstIndex(where: { $0.id == id }) else { return }
+        book.recordings[i].size = bytes
+        closeUp(i, note: problem, now: nowMs())
+        save()
+        holdOnInBackground()
+    }
+
+    /// Done if anything was saved, else failed.
+    private func closeUp(_ i: Int, note: String?, now: Int64) {
+        let r = book.recordings[i]
+        let url = folder.appendingPathComponent(r.file)
+        let size = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? NSNumber)?.int64Value ?? 0
+        book.recordings[i].size = size
+        book.recordings[i].endedAt = now
+        if size > 0 {
+            book.recordings[i].state = .done
+            book.recordings[i].note = note ?? ""
+        } else {
+            book.recordings[i].state = .failed
+            book.recordings[i].note = note ?? "Nothing came from the provider."
+            if !r.file.isEmpty { try? FileManager.default.removeItem(at: url) }
+        }
+    }
+
+    private func uniqueName(_ base: String) -> String {
+        var name = base + ".ts"
+        var n = 2
+        while FileManager.default.fileExists(atPath: folder.appendingPathComponent(name).path)
+            || book.recordings.contains(where: { $0.file == name }) {
+            name = "\(base) (\(n)).ts"
+            n += 1
+        }
+        return name
+    }
+
+    /// While something records, ask iOS for the time it allows after the app leaves the screen.
+    private func holdOnInBackground() {
+        let busy = !captures.isEmpty
+        if busy && background == .invalid {
+            background = UIApplication.shared.beginBackgroundTask(withName: "Recording") {
+                Task { @MainActor in
+                    // iOS won't give more time: what's recorded so far is kept.
+                    for c in RecordCenter.shared.captures.values { c.stop(note: "Stopped when The Player left the screen.") }
+                    RecordCenter.shared.endBackground()
+                }
+            }
+        } else if !busy {
+            endBackground()
+        }
+    }
+
+    private func endBackground() {
+        guard background != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(background)
+        background = .invalid
+    }
+
+    /// A notification at the start time, so the app can be opened to record.
+    private func remind(_ r: Recording) {
+        let now = nowMs()
+        guard r.start > now + 30_000 else { return }
+        let center = UNUserNotificationCenter.current()
+        let title = r.title
+        let channel = r.channelName
+        let id = "rec:" + r.id
+        let seconds = Double(r.start - now) / 1000
+        center.requestAuthorization(options: [.alert, .sound]) { ok, _ in
+            guard ok else { return }
+            let content = UNMutableNotificationContent()
+            content.title = "Recording \(title)"
+            content.body = "\(channel) starts now. Open The Player to record it."
+            content.sound = .default
+            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, seconds), repeats: false)
+            center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+        }
+    }
+
+    private func save() {
+        #if DEBUG
+        if DemoData.on { return }
+        #endif
+        if let data = try? JSONEncoder().encode(book) { try? data.write(to: bookFile, options: .atomic) }
+    }
+}
+
+/// One channel (or replay) read from the provider and written to a file: a plain stream (MPEG-TS) or HLS
+/// parts (MPEG-TS or fMP4, AES-128 too). A dropped connection is opened again until the stop time; a
+/// [finite] one (a replay) ends with what the provider sends. Android's Capture, without its pause buffer.
+final class Capture: NSObject, URLSessionDataDelegate, @unchecked Sendable {
+    let url: String
+    let userAgent: String
+    let referrer: String
+    let file: URL
+    let stopAt: Int64
+    let finite: Bool
+
+    private let lock = NSLock()
+    private var out: FileHandle?
+    private var stopped = false
+    private var stopNote: String?
+    private var _bytes: Int64 = 0
+    private var reported: Int64 = 0
+    private var session: URLSession?
+    private var current: URLSessionDataTask?
+    // One fetch at a time: its head (to tell a playlist from a stream) and its end.
+    private var head = Data()
+    private var deciding = true
+    private var isPlaylist = false
+    private var playlistText = Data()
+    private var finalURL: URL?
+    private var status = 200
+    private var done: CheckedContinuation<Error?, Never>?
+    private var onGrow: (@Sendable (Int64) -> Void)?
+
+    var bytes: Int64 { lock.lock(); defer { lock.unlock() }; return _bytes }
+
+    init(url: String, userAgent: String, referrer: String, file: URL, stopAt: Int64, finite: Bool) {
+        self.url = url; self.userAgent = userAgent; self.referrer = referrer; self.file = file; self.stopAt = stopAt; self.finite = finite
+    }
+
+    func stop(note: String? = nil) {
+        lock.lock()
+        stopped = true
+        if stopNote == nil { stopNote = note }
+        let t = current
+        lock.unlock()
+        t?.cancel()
+    }
+
+    private var isStopped: Bool { lock.lock(); defer { lock.unlock() }; return stopped || nowMs() >= stopAt }
+
+    /// Records until the stop time (or the end of a replay). Returns why it ended early, if it did.
+    func run(onGrow: @escaping @Sendable (Int64) -> Void) async -> String? {
+        self.onGrow = onGrow
+        FileManager.default.createFile(atPath: file.path, contents: nil)
+        guard let h = try? FileHandle(forWritingTo: file) else { return "Couldn't make the file." }
+        out = h
+        let config = URLSessionConfiguration.default
+        config.timeoutIntervalForRequest = 30
+        config.requestCachePolicy = .reloadIgnoringLocalCacheData
+        session = URLSession(configuration: config, delegate: self, delegateQueue: nil)
+        defer {
+            try? out?.close()
+            out = nil
+            session?.invalidateAndCancel()
+        }
+        let stopTimer = Task { [weak self] in
+            guard let self else { return }
+            let wait = Double(self.stopAt - nowMs()) / 1000
+            if wait > 0 { try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000)) }
+            if !Task.isCancelled { self.stop() }
+        }
+        defer { stopTimer.cancel() }
+
+        var problem: String?
+        var drops = 0
+        var target = URL(string: url)
+        while !isStopped, let u = target {
+            let error = await fetch(u, writing: true)
+            if isStopped { break }
+            if isPlaylist {
+                let text = String(decoding: playlistText, as: UTF8.self)
+                problem = await hls(text, base: (finalURL ?? u).absoluteString)
+                break
+            }
+            if !(200 ..< 300).contains(status) {
+                problem = "Your provider answered with error \(status)."
+                if bytes > 0 || drops >= 3 { break }
+            } else if finite && error == nil {
+                break // the whole replay came
+            } else if error != nil {
+                problem = "The connection dropped."
+            }
+            drops += 1
+            if finite && drops >= 3 { break }
+            if finite {
+                // A replay is sent again from its start: begin the file again.
+                try? out?.truncate(atOffset: 0)
+                setBytes(0)
+            }
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            target = URL(string: url)
+        }
+        lock.lock()
+        let note = stopNote
+        lock.unlock()
+        if let note { return note }
+        if finite { return bytes > 0 && problem == nil ? nil : (problem ?? "Nothing came from the provider.") }
+        return bytes > 0 && nowMs() >= stopAt - 2000 ? nil : problem
+    }
+
+    // MARK: HLS
+
+    private func hls(_ firstText: String, base firstBase: String) async -> String? {
+        var text = firstText
+        var base = firstBase
+        if Hls.isMaster(text) {
+            let master = Hls.parseMaster(text, base: base)
+            guard let v = Hls.pick(master) else { return "This channel's sound comes apart from its picture, so it can't be recorded." }
+            guard let got = await getText(v.uri) else { return "The channel's stream didn't answer." }
+            text = got.text
+            base = got.base
+        }
+        var lastSeq: Int64 = -1
+        var keys: [String: Data] = [:]
+        var wroteMap: String?
+        var misses = 0
+        while !isStopped {
+            let media = Hls.parseMedia(text, base: base)
+            var parts = media.segments.filter { $0.sequence > lastSeq }
+            if lastSeq < 0 && !finite && parts.count > 3 { parts = Array(parts.suffix(3)) } // start near live
+            for seg in parts {
+                if isStopped { break }
+                if let map = seg.map, map != wroteMap, let head = await getData(map) {
+                    write(head)
+                    wroteMap = map
+                }
+                guard var data = await getData(seg.uri) else { continue }
+                if let key = seg.key {
+                    guard key.method == "AES-128", let ku = key.uri else { return "This channel is locked in a way that can't be recorded." }
+                    if keys[ku] == nil { keys[ku] = await getData(ku) }
+                    guard let k = keys[ku], let plain = Self.decrypt(data, key: k, iv: Hls.iv(key, sequence: seg.sequence)) else { continue }
+                    data = plain
+                }
+                write(data)
+                lastSeq = seg.sequence
+            }
+            if media.ended { return nil }
+            if isStopped { break }
+            let pause = max(1.0, Double(media.targetMs) / 2000)
+            try? await Task.sleep(nanoseconds: UInt64(pause * 1_000_000_000))
+            if let got = await getText(base) {
+                text = got.text
+                misses = 0
+            } else {
+                misses += 1
+                if misses > 10 { return "The connection dropped." }
+            }
+        }
+        return nil
+    }
+
+    private func request(_ u: URL) -> URLRequest {
+        var req = URLRequest(url: u)
+        req.setValue(userAgent, forHTTPHeaderField: "User-Agent")
+        if !referrer.isEmpty { req.setValue(referrer, forHTTPHeaderField: "Referer") }
+        return req
+    }
+
+    private func getData(_ s: String) async -> Data? {
+        guard let u = URL(string: s), let session else { return nil }
+        guard let got = try? await session.data(for: request(u)),
+              ((got.1 as? HTTPURLResponse)?.statusCode ?? 200) < 400 else { return nil }
+        return got.0
+    }
+
+    /// A playlist's text and the address it came from (after any redirect).
+    private func getText(_ s: String) async -> (text: String, base: String)? {
+        guard let u = URL(string: s), let session else { return nil }
+        guard let got = try? await session.data(for: request(u)),
+              ((got.1 as? HTTPURLResponse)?.statusCode ?? 200) < 400 else { return nil }
+        let text = String(decoding: got.0, as: UTF8.self)
+        return Hls.isPlaylist(text) ? (text, got.1.url?.absoluteString ?? s) : nil
+    }
+
+    static func decrypt(_ data: Data, key: Data, iv: [UInt8]) -> Data? {
+        guard key.count == kCCKeySizeAES128 else { return nil }
+        var out = Data(count: data.count + kCCBlockSizeAES128)
+        var moved = 0
+        let outCount = out.count
+        let status = out.withUnsafeMutableBytes { o in
+            data.withUnsafeBytes { d in
+                key.withUnsafeBytes { k in
+                    iv.withUnsafeBytes { v in
+                        CCCrypt(CCOperation(kCCDecrypt), CCAlgorithm(kCCAlgorithmAES), CCOptions(kCCOptionPKCS7Padding),
+                                k.baseAddress, key.count, v.baseAddress, d.baseAddress, data.count, o.baseAddress, outCount, &moved)
+                    }
+                }
+            }
+        }
+        guard status == CCCryptorStatus(kCCSuccess) else { return nil }
+        return out.prefix(moved)
+    }
+
+    // MARK: Plain stream
+
+    /// One GET: writes what comes to the file, unless it turns out to be a playlist (kept in memory).
+    private func fetch(_ u: URL, writing: Bool) async -> Error? {
+        guard let session else { return nil }
+        head = Data(); deciding = true; isPlaylist = false; playlistText = Data(); status = 200; finalURL = nil
+        return await withCheckedContinuation { (c: CheckedContinuation<Error?, Never>) in
+            lock.lock()
+            done = c
+            let t = session.dataTask(with: request(u))
+            current = t
+            let skip = stopped
+            lock.unlock()
+            if skip { t.cancel() }
+            t.resume()
+        }
+    }
+
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
+                    completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
+        status = (response as? HTTPURLResponse)?.statusCode ?? 200
+        finalURL = response.url
+        completionHandler(.allow)
+    }
+
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
+        guard (200 ..< 300).contains(status) else { return }
+        if deciding {
+            head.append(data)
+            if head.count < 16 { return }
+            deciding = false
+            if Hls.isPlaylist(String(decoding: head.prefix(64), as: UTF8.self)) {
+                isPlaylist = true
+                playlistText = head
+            } else {
+                write(head)
+            }
+            head = Data()
+            return
+        }
+        if isPlaylist {
+            if playlistText.count < 4_000_000 { playlistText.append(data) }
+        } else {
+            write(data)
+        }
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        if deciding && !head.isEmpty {
+            deciding = false
+            if Hls.isPlaylist(String(decoding: head.prefix(64), as: UTF8.self)) {
+                isPlaylist = true
+                playlistText = head
+            } else if (200 ..< 300).contains(status) {
+                write(head)
+            }
+        }
+        lock.lock()
+        let c = done
+        done = nil
+        current = nil
+        lock.unlock()
+        c?.resume(returning: error)
+    }
+
+    private func write(_ data: Data) {
+        guard let out, !data.isEmpty else { return }
+        do {
+            try out.write(contentsOf: data)
+        } catch {
+            stop(note: "There's no room left on this iPhone.")
+            return
+        }
+        lock.lock()
+        _bytes += Int64(data.count)
+        let b = _bytes
+        let report = b - reported >= 1_000_000
+        if report { reported = b }
+        lock.unlock()
+        if report { onGrow?(b) }
+    }
+
+    private func setBytes(_ b: Int64) {
+        lock.lock()
+        _bytes = b
+        reported = b
+        lock.unlock()
+        onGrow?(b)
+    }
+}

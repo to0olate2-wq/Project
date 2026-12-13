@@ -131,10 +131,48 @@ struct ProgramSheet: View {
                             .foregroundStyle(.secondary)
                     }
                 }
+                if RecordCenter.canRecord(channel) { recordSection(now) }
             }
             .navigationTitle(channel.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+        }
+    }
+
+    @ViewBuilder private func recordSection(_ now: Int64) -> some View {
+        let center = RecordCenter.shared
+        Section {
+            if program.stop > now {
+                if let r = center.planned(channel.id, program) {
+                    Button(role: .destructive) { r.state == .recording ? center.stop(r.id) : center.cancel(r.id) } label: {
+                        Label(r.state == .recording ? "Stop recording" : "Don't record", systemImage: "record.circle")
+                    }
+                } else {
+                    Button { center.schedule(library.current, channel, program) } label: {
+                        Label("Record", systemImage: "record.circle")
+                    }
+                }
+                if let rule = center.ruleFor(channel.id, program.title) {
+                    Button(role: .destructive) { center.removeRule(rule.id) } label: {
+                        Label("Stop recording every time", systemImage: "repeat")
+                    }
+                } else {
+                    Button {
+                        let g = library
+                        center.addRule(library.current, channel, program, programsOf: { g.scheduleFor(key: $0) })
+                    } label: {
+                        Label("Record every time it's on", systemImage: "repeat")
+                    }
+                }
+            } else if let r = library.replay(channel, program), center.planned(channel.id, program)?.replay != true {
+                Button { center.saveReplay(library.current, channel, program, url: r.url) } label: {
+                    Label("Save to this iPhone", systemImage: "arrow.down.circle")
+                }
+            }
+        } footer: {
+            if program.stop > now {
+                Text("Recordings are made while The Player is open or playing. You get a reminder when it starts.")
+            }
         }
     }
 

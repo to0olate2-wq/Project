@@ -61,6 +61,31 @@ enum DemoData {
         return w
     }
 
+    /// Recordings in each state, for the Recordings screenshot.
+    static func recordings() -> RecordBook {
+        let live = channels().filter { $0.kind == .live }
+        let now = nowMs()
+        func rec(_ ch: Channel, _ title: String, _ state: RecState, start: Int64, mins: Int64, size: Int64 = 0, note: String = "") -> Recording {
+            let prog = Program(start: start, stop: start + mins * 60_000, title: title)
+            var r = Recording(id: "r\(ch.id)\(start)", playlistId: playlist.id, channel: ch, program: prog, start: start,
+                              stop: prog.stop, url: ch.url, userAgent: "", now: now)
+            r.state = state; r.size = size; r.note = note
+            if state == .done { r.file = "demo.ts" }
+            return r
+        }
+        var b = RecordBook()
+        b.recordings = [
+            rec(live[0], "Six O'Clock News", .recording, start: now - 20 * 60_000, mins: 30, size: 412_000_000),
+            rec(live[8], "Match of the Day", .scheduled, start: now + 3 * 3_600_000, mins: 90),
+            rec(live[15], "Evening Drama", .scheduled, start: now + 26 * 3_600_000, mins: 60),
+            rec(live[2], "Coronation Street", .done, start: now - 26 * 3_600_000, mins: 30, size: 980_000_000),
+            rec(live[4], "World Tonight", .failed, start: now - 50 * 3_600_000, mins: 30, note: "The Player wasn't open while it was on."),
+        ]
+        b.rules = [SeriesRule(id: "rule1", playlistId: playlist.id, channelId: live[15].id, channelName: live[15].name,
+                              title: "Evening Drama", addedAt: now)]
+        return b
+    }
+
     /// Downloads in each state, for the Downloads screenshot.
     static func downloads() -> [OfflineItem] {
         let films = channels().filter { $0.kind == .movie }

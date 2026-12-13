@@ -32,6 +32,7 @@ struct BrowseView: View {
                     SeriesView(series: series, playing: $playing)
                 }
                 .navigationDestination(for: DownloadsLink.self) { _ in DownloadsView() }
+                .navigationDestination(for: RecordingsLink.self) { _ in RecordingsView() }
                 .searchable(text: $search, prompt: kind == .live ? "Search channels" : "Search \(title.lowercased())")
                 .refreshable {
                     if let p = library.current { library.open(p, refresh: true) }
@@ -55,6 +56,9 @@ struct BrowseView: View {
             if !openedAtStart, kind == .live, let name = UserDefaults.standard.string(forKey: "openGuide"),
                let ch = library.items(.live).first(where: { $0.name == name }) {
                 path.append(GuideFor(channel: ch))
+            }
+            if !openedAtStart, kind == .live, UserDefaults.standard.bool(forKey: "openRecordings") {
+                path.append(RecordingsLink())
             }
             if !openedAtStart, kind == .movie, UserDefaults.standard.bool(forKey: "openDownloads") {
                 path.append(DownloadsLink())
@@ -99,7 +103,7 @@ struct BrowseView: View {
                         }
                     }
                 }
-                if favs > 0 || recent > 0 || hasDownloads {
+                if favs > 0 || recent > 0 || hasDownloads || hasRecordings {
                     Section {
                         if favs > 0 {
                             NavigationLink(value: Shelf.favorites) {
@@ -119,6 +123,19 @@ struct BrowseView: View {
                                 }
                             }
                         }
+                        if hasRecordings {
+                            NavigationLink(value: RecordingsLink()) {
+                                HStack {
+                                    Label("Recordings", systemImage: "record.circle")
+                                    Spacer()
+                                    if !RecordCenter.shared.book.recordings.filter({ $0.state == .recording }).isEmpty {
+                                        Text("Recording").font(.caption.weight(.semibold)).foregroundStyle(.red)
+                                    } else {
+                                        Text("\(RecordCenter.shared.book.recordings.count)").foregroundStyle(.secondary).monospacedDigit()
+                                    }
+                                }
+                            }
+                        }
                         if hasDownloads {
                             NavigationLink(value: DownloadsLink()) {
                                 HStack {
@@ -130,7 +147,7 @@ struct BrowseView: View {
                         }
                     }
                 }
-                Section(favs > 0 || recent > 0 || hasDownloads || !going.isEmpty ? "Groups" : "") {
+                Section(favs > 0 || recent > 0 || hasDownloads || hasRecordings || !going.isEmpty ? "Groups" : "") {
                     ForEach(groups, id: \.self) { g in groupRow(g) }
                 }
             }
@@ -192,6 +209,10 @@ struct BrowseView: View {
 
     /// Films and Series show the Downloads link once anything is saved or on its way.
     private var hasDownloads: Bool { kind != .live && !DownloadCenter.shared.items.isEmpty }
+    /// Live TV shows the Recordings link once anything is recorded or planned.
+    private var hasRecordings: Bool {
+        kind == .live && (!RecordCenter.shared.book.recordings.isEmpty || !RecordCenter.shared.book.rules.isEmpty)
+    }
 
     private func count(_ group: String) -> Int {
         library.channels.reduce(0) { $0 + ($1.kind == kind && $1.group == group ? 1 : 0) }
@@ -227,6 +248,7 @@ extension EnvironmentValues {
 
 /// The lists every tab has above its groups.
 struct DownloadsLink: Hashable {}
+struct RecordingsLink: Hashable {}
 
 enum Shelf: Hashable {
     case favorites, recent, continuing
