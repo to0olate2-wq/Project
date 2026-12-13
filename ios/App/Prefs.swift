@@ -15,6 +15,17 @@ final class Prefs {
     }
     /// Locked groups opened with the PIN since the app was last opened.
     var unlocked = false
+    /// The profile watching: "" = the main one.
+    var activeProfile = UserDefaults.standard.string(forKey: "activeProfile") ?? "" {
+        didSet { UserDefaults.standard.set(activeProfile, forKey: "activeProfile") }
+    }
+    /// "Who's watching?" is asked when the app opens and profiles are on.
+    var askWho = false
+
+    /// The name of the profile watching.
+    var activeName: String {
+        settings.profiles.first { $0.id == activeProfile }?.name ?? settings.mainProfileName
+    }
 
     @ObservationIgnored private let file: URL
 
@@ -28,9 +39,19 @@ final class Prefs {
         } else {
             settings = AppSettings()
         }
+        if !settings.profiles.contains(where: { $0.id == activeProfile }) { activeProfile = "" }
+        askWho = settings.profilesOn && !settings.profiles.isEmpty
         #if DEBUG
         if DemoData.on {
             settings = AppSettings()
+            askWho = false
+            activeProfile = ""
+            if UserDefaults.standard.bool(forKey: "demoProfiles") {
+                settings.profilesOn = true
+                settings.mainProfileName = "Ahmed"
+                settings.profiles = [Profile(id: "p1", name: "Sara", color: 0), Profile(id: "p2", name: "Omar", color: 1), Profile(id: "p3", name: "Mona", color: 2)]
+                askWho = true
+            }
             if let mode = UserDefaults.standard.string(forKey: "themeMode") { settings.themeMode = mode }
             if UserDefaults.standard.bool(forKey: "demoPin") {
                 settings.pin = "1234"

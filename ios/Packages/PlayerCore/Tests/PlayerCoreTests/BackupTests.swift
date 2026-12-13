@@ -56,6 +56,39 @@ final class BackupTests: XCTestCase {
         XCTAssertNotNil(parts["fav|a"])
     }
 
+    func testProfilesTravel() throws {
+        let p = Playlist(id: "a", name: "Home", type: .xtream, url: "http://h", username: "u", password: "pw")
+        var w = Watching()
+        w.favorites["a@k1"] = ["live:5"]
+        w.saveProgress("a@k1|movie:3", pos: 90_000, dur: 600_000, now: 1000)
+        w.favorites["zzz@k1"] = ["live:9"] // a playlist that's gone
+        var s = AppSettings()
+        s.profilesOn = true
+        s.mainProfileName = "Ahmed"
+        s.profiles = [Profile(id: "k1", name: "Sara", color: -16_711_936)]
+        let b = try Backup.read(try Backup.make(playlists: [p], watching: w, settings: s, device: "iPhone", version: "0.1", now: 5))
+        XCTAssertEqual(Backup.profiles(b), s.profiles)
+        XCTAssertEqual(Backup.ids(b, "fav")["a@k1"], ["live:5"])
+        XCTAssertNil(Backup.ids(b, "fav")["zzz@k1"])
+        XCTAssertEqual(b.snapshot.progress["a@k1|movie:3"]?.pos, 90_000)
+        XCTAssertEqual(Backup.setting(b, "mainProfileName"), .string("Ahmed"))
+        // Whole numbers stay whole in the file (Android reads the colour as a number with no point).
+        let text = String(decoding: try Backup.make(playlists: [p], watching: w, settings: s, device: "iPhone", version: "0.1", now: 5), as: UTF8.self)
+        XCTAssertTrue(text.contains("-16711936"))
+        XCTAssertFalse(text.contains("-16711936.0"))
+    }
+
+    func testForgetKeepsOtherPlaylists() {
+        var w = Watching()
+        w.favorites["a"] = ["1"]; w.favorites["a@k"] = ["2"]; w.favorites["ab"] = ["3"]
+        w.saveProgress("a@k|m", pos: 5000, dur: 100_000)
+        w.forget("a@k")
+        XCTAssertEqual(w.favorites.keys.sorted(), ["a", "ab"])
+        XCTAssertNil(w.progress["a@k|m"])
+        w.forget("a")
+        XCTAssertEqual(w.favorites.keys.sorted(), ["ab"])
+    }
+
     func testNotABackup() {
         XCTAssertThrowsError(try Backup.read(Data("{}".utf8))) { XCTAssertEqual($0 as? Backup.Problem, .notABackup) }
         XCTAssertThrowsError(try Backup.read(Data(#"{"app":"The Player","kind":"backup","v":3}"#.utf8))) { XCTAssertEqual($0 as? Backup.Problem, .newer) }
@@ -77,5 +110,16 @@ final class BackupTests: XCTestCase {
 
     func testFileName() {
         XCTAssertTrue(Backup.fileName(1_765_600_000_000).hasPrefix("ThePlayer-backup-2025-12-1"))
+    }
+
+    func testForgetProfileKeepsOthers() {
+        var w = Watching()
+        w.favorites = ["a": ["1"], "a@p1": ["2"], "b@p1": ["3"], "a@p2": ["4"]]
+        w.recents = ["a@p1": ["2"], "a": ["1"]]
+        w.forgetProfile("p1")
+        XCTAssertEqual(Set(w.favorites.keys), ["a", "a@p2"])
+        XCTAssertEqual(Set(w.recents.keys), ["a"])
+        w.forgetProfile("")
+        XCTAssertEqual(Set(w.favorites.keys), ["a", "a@p2"])
     }
 }

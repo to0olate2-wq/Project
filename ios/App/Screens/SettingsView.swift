@@ -59,6 +59,19 @@ struct SettingsView: View {
                 }
                 Section {
                     NavigationLink {
+                        ProfilesView()
+                    } label: {
+                        HStack {
+                            Label("Profiles", systemImage: "person.2")
+                            Spacer()
+                            if prefs.settings.profilesOn {
+                                Text(prefs.activeName).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
+                Section {
+                    NavigationLink {
                         DevicesView()
                     } label: {
                         Label("Copy to or from another device", systemImage: "arrow.left.arrow.right")

@@ -134,34 +134,48 @@ final class Library {
 
     // MARK: Favourites, recently watched, Continue watching
 
+    /// Where the open playlist's personal lists are kept for the profile watching: the playlist id for the main
+    /// profile, "<playlist id>@<profile>" for the others (Android's keys, so backups and linking agree).
+    var scope: String? {
+        guard let id = currentId else { return nil }
+        let who = Prefs.shared.activeProfile
+        return who.isEmpty ? id : "\(id)@\(who)"
+    }
+
+    /// A profile was deleted: its lists go too.
+    func forgetProfile(_ profile: String) {
+        watching.forgetProfile(profile)
+        saveWatching()
+    }
+
     func isFavorite(_ ch: Channel) -> Bool {
-        guard let id = currentId else { return false }
+        guard let id = scope else { return false }
         return watching.isFavorite(id, ch.id)
     }
 
     func toggleFavorite(_ ch: Channel) {
-        guard let id = currentId else { return }
+        guard let id = scope else { return }
         watching.toggleFavorite(id, ch.id)
         saveWatching()
     }
 
     func favorites(_ kind: Kind) -> [Channel] {
-        guard let id = currentId else { return [] }
+        guard let id = scope else { return [] }
         return (watching.favorites[id] ?? []).compactMap { byId[$0] }.filter { $0.kind == kind && isShown($0) }
     }
 
     func recents(_ kind: Kind) -> [Channel] {
-        guard let id = currentId else { return [] }
+        guard let id = scope else { return [] }
         return (watching.recents[id] ?? []).compactMap { byId[$0] }.filter { $0.kind == kind && isShown($0) }
     }
 
     func continueWatching(_ kind: Kind? = nil) -> [(Channel, Watch)] {
-        guard let id = currentId else { return [] }
+        guard let id = scope else { return [] }
         return watching.continueWatching(id, byId: byId, limit: 60).filter { (kind == nil || $0.0.kind == kind) && isShown($0.0) }
     }
 
     func started(_ ch: Channel) {
-        guard let id = currentId else { return }
+        guard let id = scope else { return }
         watching.addRecent(id, ch.id)
         saveWatching()
         if ch.kind == .live { ShortcutsDonation.update() }
@@ -171,7 +185,9 @@ final class Library {
 
     /// Plays a channel asked for from outside the app (the icon's menu, the iPhone's search).
     func play(id: String) {
-        if let ch = byId[id], isShown(ch) { requested = ch }
+        guard let ch = byId[id], isShown(ch) else { return }
+        Prefs.shared.askWho = false // asked for from outside: play it for the profile last watching
+        requested = ch
     }
 
     /// The episodes of the series last opened, every season in order (for the next episode).
@@ -207,18 +223,18 @@ final class Library {
 
     /// Where to start a film again, in ms.
     func resumeAt(_ ch: Channel) -> Int64 {
-        guard let id = currentId, ch.kind != .live else { return 0 }
+        guard let id = scope, ch.kind != .live else { return 0 }
         return watching.resumeAt(id, ch.id)
     }
 
     func watch(_ ch: Channel) -> Watch? {
-        guard let id = currentId else { return nil }
+        guard let id = scope else { return nil }
         return watching.progress[progressKey(id, ch.id)]
     }
 
     /// Called when a film or episode stops: keeps where it was left (Android's rules).
     func stopped(_ ch: Channel, at pos: Int64, of dur: Int64, ended: Bool) {
-        guard let id = currentId, ch.kind != .live, dur > 0 else { return }
+        guard let id = scope, ch.kind != .live, dur > 0 else { return }
         let kept = Watching.kept(pos: pos, dur: dur, ended: ended)
         let key = progressKey(id, ch.id)
         if kept == 0 && watching.progress[key] == nil { return }
@@ -371,22 +387,40 @@ final class Library {
     func restore(_ b: BackupFile) -> ImportResult {
         let bundle = Backup.bundle(b)
         let (result, idMap) = mergeBundle(bundle)
-        for (theirs, list) in Backup.ids(b, "recents") {
-            if let id = idMap[theirs] { watching.mergeRecents(id, list) }
+        /// "<their playlist id>[@<profile>]" as kept here.
+        func here(_ scope: String) -> String? {
+            let bits = scope.split(separator: "@", maxSplits: 1).map(String.init)
+            guard let first = bits.first, let id = idMap[first] else { return nil }
+            return bits.count == 2 ? "\(id)@\(bits[1])" : id
         }
-        var locked = Prefs.shared.settings.lockedGroups
-        for (theirs, list) in Backup.ids(b, "locked") {
-            if let id = idMap[theirs] {
-                var seen = Set<String>()
-                locked[id] = ((locked[id] ?? []) + list).filter { seen.insert($0).inserted }
-            }
+        func union(_ a: [String], _ b: [String]) -> [String] {
+            var seen = Set<String>()
+            return (a + b).filter { seen.insert($0).inserted }
         }
-        Prefs.shared.settings.lockedGroups = locked
+        // The main profile's favourites came with the playlists; the other profiles' come here.
+        for (scope, list) in Backup.ids(b, "fav") where scope.contains("@") {
+            if let k = here(scope) { watching.favorites[k] = union(watching.favorites[k] ?? [], list) }
+        }
+        for (scope, list) in Backup.ids(b, "recents") {
+            if let k = here(scope) { watching.mergeRecents(k, list) }
+        }
+        var s = Prefs.shared.settings
+        for (scope, list) in Backup.ids(b, "locked") where !scope.contains("@") {
+            if let id = here(scope) { s.lockedGroups[id] = union(s.lockedGroups[id] ?? [], list) }
+        }
+        for pr in Backup.profiles(b) where !s.profiles.contains(where: { $0.id == pr.id }) && s.profiles.count < Profile.most {
+            s.profiles.append(pr)
+        }
+        if Backup.setting(b, "profilesOn") == .bool(true) { s.profilesOn = true }
+        if case .string(let name)? = Backup.setting(b, "mainProfileName"), s.mainProfileName == "Me", !name.isEmpty {
+            s.mainProfileName = name
+        }
+        Prefs.shared.settings = s
         var progress: [String: Watch] = [:]
         for (key, w) in b.snapshot.progress {
             let bits = key.split(separator: "|", maxSplits: 1).map(String.init)
-            guard bits.count == 2, !bits[0].contains("@"), let id = idMap[bits[0]] else { continue }
-            progress["\(id)|\(bits[1])"] = w
+            guard bits.count == 2, let scope = here(bits[0]) else { continue }
+            progress["\(scope)|\(bits[1])"] = w
         }
         watching.mergeProgress(progress)
         saveWatching()

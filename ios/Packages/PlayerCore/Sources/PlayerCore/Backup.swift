@@ -81,10 +81,12 @@ public struct SyncPart: Codable, Sendable {
     public var ids: [String]?
     public var lists: [FavList]?
     public var map: [String: String]?
+    /// Whole-app parts (profiles, settings) as Android writes them.
+    public var json: JSONValue?
 
-    public init(at: Int64, ids: [String]? = nil) { self.at = at; self.ids = ids }
+    public init(at: Int64, ids: [String]? = nil, json: JSONValue? = nil) { self.at = at; self.ids = ids; self.json = json }
 
-    private enum CodingKeys: String, CodingKey { case at, ids, lists, map }
+    private enum CodingKeys: String, CodingKey { case at, ids, lists, map, json }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -92,6 +94,47 @@ public struct SyncPart: Codable, Sendable {
         ids = try? c.decodeIfPresent([String].self, forKey: .ids)
         lists = try? c.decodeIfPresent([FavList].self, forKey: .lists)
         map = try? c.decodeIfPresent([String: String].self, forKey: .map)
+        json = try? c.decodeIfPresent(JSONValue.self, forKey: .json)
+    }
+}
+
+/// Any JSON, kept as it came (whole numbers stay whole, as Android's reader wants them).
+public enum JSONValue: Codable, Sendable, Equatable {
+    case null, bool(Bool), int(Int64), double(Double), string(String), array([JSONValue]), object([String: JSONValue])
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.singleValueContainer()
+        if c.decodeNil() { self = .null }
+        else if let b = try? c.decode(Bool.self) { self = .bool(b) }
+        else if let i = try? c.decode(Int64.self) { self = .int(i) }
+        else if let d = try? c.decode(Double.self) { self = .double(d) }
+        else if let s = try? c.decode(String.self) { self = .string(s) }
+        else if let a = try? c.decode([JSONValue].self) { self = .array(a) }
+        else { self = .object(try c.decode([String: JSONValue].self)) }
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.singleValueContainer()
+        switch self {
+        case .null: try c.encodeNil()
+        case .bool(let b): try c.encode(b)
+        case .int(let i): try c.encode(i)
+        case .double(let d): try c.encode(d)
+        case .string(let s): try c.encode(s)
+        case .array(let a): try c.encode(a)
+        case .object(let o): try c.encode(o)
+        }
+    }
+
+    /// Through JSON: any Codable value as a JSONValue, and back.
+    public static func from<T: Encodable>(_ value: T) -> JSONValue? {
+        guard let data = try? JSONEncoder().encode(value) else { return nil }
+        return try? JSONDecoder().decode(JSONValue.self, from: data)
+    }
+
+    public func decoded<T: Decodable>(_ type: T.Type) -> T? {
+        guard let data = try? JSONEncoder().encode(self) else { return nil }
+        return try? JSONDecoder().decode(type, from: data)
     }
 }
 
@@ -128,11 +171,22 @@ public enum Backup {
         var snap = SyncSnapshot()
         snap.device = device
         var parts: [String: SyncPart] = [:]
+        let ids = Set(playlists.map(\.id))
+        func ours(_ scope: some StringProtocol) -> Bool { ids.contains(String(scope.split(separator: "@", maxSplits: 1).first ?? "")) }
         for p in playlists {
             parts["fav|\(p.id)"] = SyncPart(at: now, ids: watching.favorites[p.id] ?? [])
             parts["recents|\(p.id)"] = SyncPart(at: now, ids: watching.recents[p.id] ?? [])
             parts["hidden|\(p.id)"] = SyncPart(at: now, ids: settings.hiddenGroups[p.id] ?? [])
             parts["locked|\(p.id)"] = SyncPart(at: now, ids: settings.lockedGroups[p.id] ?? [])
+        }
+        // Other profiles' lists, where they have some ("<playlist id>@<profile>").
+        for (k, v) in watching.favorites where k.contains("@") && ours(k) && !v.isEmpty { parts["fav|\(k)"] = SyncPart(at: now, ids: v) }
+        for (k, v) in watching.recents where k.contains("@") && ours(k) && !v.isEmpty { parts["recents|\(k)"] = SyncPart(at: now, ids: v) }
+        // Profiles go only when they are in use here, so restoring this on Android never turns its own off.
+        if settings.profilesOn {
+            parts["profiles|*"] = SyncPart(at: now, json: JSONValue.from(settings.profiles))
+            parts["set|profilesOn"] = SyncPart(at: now, json: .bool(true))
+            parts["set|mainProfileName"] = SyncPart(at: now, json: .string(settings.mainProfileName))
         }
         snap.parts = parts
         // A playlist loaded from a file keeps its contents on this device, as on Android: only its name goes.
@@ -141,8 +195,7 @@ public enum Backup {
             if p.type == .m3uFile { shared.url = "" }
             return SyncedPlaylist(at: now, playlist: shared)
         }
-        let ids = Set(playlists.map(\.id))
-        snap.progress = watching.progress.filter { ids.contains(String($0.key.split(separator: "|", maxSplits: 1).first ?? "")) }
+        snap.progress = watching.progress.filter { ours($0.key.split(separator: "|", maxSplits: 1).first ?? "") }
         var file = BackupFile()
         file.app = app
         file.kind = kind
@@ -234,15 +287,22 @@ public enum Backup {
         return out
     }
 
-    /// A part's ids by playlist id ("recents", "locked"), main profile only.
+    /// A part's ids by its scope ("<playlist id>" or "<playlist id>@<profile>") for one kind ("fav", "recents").
     public static func ids(_ b: BackupFile, _ kind: String) -> [String: [String]] {
         var out: [String: [String]] = [:]
         for (key, part) in b.snapshot.parts where key.hasPrefix(kind + "|") {
-            let id = String(key.dropFirst(kind.count + 1))
-            if !id.contains("@"), let ids = part.ids { out[id] = ids }
+            if let ids = part.ids { out[String(key.dropFirst(kind.count + 1))] = ids }
         }
         return out
     }
+
+    /// The other profiles the backup has.
+    public static func profiles(_ b: BackupFile) -> [Profile] {
+        b.snapshot.parts["profiles|*"]?.json?.decoded([Profile].self) ?? []
+    }
+
+    /// A shared setting's value as Android keeps it ("set|<name>").
+    public static func setting(_ b: BackupFile, _ name: String) -> JSONValue? { b.snapshot.parts["set|\(name)"]?.json }
 
     /// PBKDF2-HMAC-SHA256, 32 bytes (an empty password counts as one zero byte, as on Android).
     static func pbkdf2(_ password: String, salt: Data, rounds: Int) -> Data {

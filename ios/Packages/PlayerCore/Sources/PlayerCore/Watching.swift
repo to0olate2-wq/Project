@@ -115,10 +115,24 @@ public struct Watching: Codable, Equatable, Sendable {
     }
 
     /// Forgets everything kept for a playlist that was removed.
+    /// A playlist's lists, every profile's ("<id>", "<id>@<profile>"); or one profile's when given its scope.
     public mutating func forget(_ playlistId: String) {
-        favorites[playlistId] = nil
-        recents[playlistId] = nil
-        for key in progressOrder where key.hasPrefix(playlistId + "|") { progress[key] = nil }
-        progressOrder.removeAll { $0.hasPrefix(playlistId + "|") }
+        func mine(_ scope: Substring) -> Bool { scope == playlistId || (!playlistId.contains("@") && scope.hasPrefix(playlistId + "@")) }
+        for k in favorites.keys where mine(Substring(k)) { favorites[k] = nil }
+        for k in recents.keys where mine(Substring(k)) { recents[k] = nil }
+        func gone(_ key: String) -> Bool { mine(key.split(separator: "|", maxSplits: 1).first ?? "") }
+        for key in progressOrder where gone(key) { progress[key] = nil }
+        progressOrder.removeAll(where: gone)
+    }
+
+    /// Forgets everything a profile kept, on every playlist (Android's deleteProfile).
+    public mutating func forgetProfile(_ profileId: String) {
+        guard !profileId.isEmpty else { return }
+        let tag = "@" + profileId
+        for k in favorites.keys where k.hasSuffix(tag) { favorites[k] = nil }
+        for k in recents.keys where k.hasSuffix(tag) { recents[k] = nil }
+        func gone(_ key: String) -> Bool { (key.split(separator: "|", maxSplits: 1).first ?? "").hasSuffix(tag) }
+        for key in progressOrder where gone(key) { progress[key] = nil }
+        progressOrder.removeAll(where: gone)
     }
 }

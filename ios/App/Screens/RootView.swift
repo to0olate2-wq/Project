@@ -3,6 +3,7 @@ import SwiftUI
 
 struct RootView: View {
     @Environment(Library.self) private var library
+    @Environment(Prefs.self) private var prefs
     /// The tab open at start; the screenshots pick one with the launch argument "-tab".
     @State private var tab = UserDefaults.standard.integer(forKey: "tab")
 
@@ -12,6 +13,10 @@ struct RootView: View {
             .fullScreenCover(item: $library.requested) { ch in PlayerScreen(channel: ch) }
             .sheet(isPresented: Binding(get: { library.openedFile != nil }, set: { if !$0 { library.openedFile = nil } })) {
                 NavigationStack { AddPlaylistView(initialFile: library.openedFile) }
+            }
+            .fullScreenCover(isPresented: Binding(get: { prefs.askWho && !library.playlists.isEmpty && library.openedFile == nil },
+                                                  set: { if !$0 { prefs.askWho = false } })) {
+                WhoView()
             }
             .onChange(of: library.wantedTab) { _, t in
                 if let t { tab = t; library.wantedTab = nil }

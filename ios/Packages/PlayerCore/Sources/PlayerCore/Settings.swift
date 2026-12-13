@@ -35,13 +35,18 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var themeMode = "auto"
     /// "Still watching?" after this many hours with no touch; 0 = never.
     public var stillWatchingHours = 3
+    /// Profiles: each person gets their own favourites, recently watched and Continue watching.
+    public var profilesOn = false
+    public var mainProfileName = "Me"
+    /// The other profiles (the main one isn't listed).
+    public var profiles: [Profile] = []
 
     public init() {}
 
     private enum CodingKeys: String, CodingKey {
         case player, aspect, bigBuffer, audioLang, subtitlesOn, subtitleLang, autoNextEpisode, autoRefreshHours
         case cleanNames, mergeDuplicates, hiddenGroups, pin, lockAdult, lockedGroups, accent, themeMode
-        case stillWatchingHours
+        case stillWatchingHours, profilesOn, mainProfileName, profiles
     }
 
     /// Missing or unreadable fields keep their defaults, so an older or newer copy always reads.
@@ -68,6 +73,9 @@ public struct AppSettings: Codable, Equatable, Sendable {
         themeMode = v(.themeMode, d.themeMode)
         if !["auto", "light", "dark"].contains(themeMode) { themeMode = "auto" }
         stillWatchingHours = max(v(.stillWatchingHours, d.stillWatchingHours), 0)
+        profilesOn = v(.profilesOn, d.profilesOn)
+        mainProfileName = v(.mainProfileName, d.mainProfileName)
+        profiles = v(.profiles, d.profiles)
     }
 
     public func isHidden(_ group: String, in playlistId: String) -> Bool {
@@ -126,4 +134,30 @@ public func trackMatches(_ track: String, language code: String) -> Bool {
     }
     if code == "ar" && t.contains("عرب") { return true }
     return false
+}
+
+/// A person who watches on this iPhone besides the main profile: Android's `Profile`.
+public struct Profile: Codable, Hashable, Identifiable, Sendable {
+    public var id: String
+    public var name: String
+    /// Android's colour number: the profile is drawn in tint (color + 1) of six.
+    public var color: Int
+    public var avatar: String
+
+    public init(id: String, name: String, color: Int = 0, avatar: String = "") {
+        self.id = id; self.name = name; self.color = color; self.avatar = avatar
+    }
+
+    private enum CodingKeys: String, CodingKey { case id, name, color, avatar }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        color = (try? c.decodeIfPresent(Int.self, forKey: .color)) ?? 0
+        avatar = (try? c.decodeIfPresent(String.self, forKey: .avatar)) ?? ""
+    }
+
+    /// Android allows this many besides the main one.
+    public static let most = 5
 }
