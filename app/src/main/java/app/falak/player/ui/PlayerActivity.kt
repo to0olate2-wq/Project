@@ -172,6 +172,7 @@ class PlayerActivity : ComponentActivity() {
     internal val liveButtonReady: Boolean get() = ::liveButton.isInitialized
     internal val recordButtonReady: Boolean get() = ::recordButton.isInitialized
     internal val seekViewReady: Boolean get() = ::seekView.isInitialized
+    internal val autoCapsViewReady: Boolean get() = ::autoCapsView.isInitialized
 
     internal lateinit var playerView: PlayerView
     internal lateinit var bannerView: TextView
@@ -180,12 +181,12 @@ class PlayerActivity : ComponentActivity() {
     private lateinit var aspectButton: TextView
 
     /** Audio and subtitles in one button (one panel with both lists). */
-    private lateinit var tracksButton: TextView
+    internal lateinit var tracksButton: TextView
     // (8.71, the new player the owner OK'd) Subtitles and audio as two buttons, a film's start over, a series'
     // episodes and next one, a TV's Pause button with its word, the clock with "ends at", the name and what's on at
     // the bottom left, and one see-through panel on the right for every list.
-    private lateinit var subsButton: TextView
-    private lateinit var audioButton: TextView
+    internal lateinit var subsButton: TextView
+    internal lateinit var audioButton: TextView
     private lateinit var restartButton: TextView
     private lateinit var episodesButton: TextView
     private lateinit var nextButton: TextView
@@ -251,11 +252,11 @@ class PlayerActivity : ComponentActivity() {
     /** The top of the controls: ☆, what's playing (and what's on now); phones also the setting icons. */
     private lateinit var topBar: LinearLayout
     private lateinit var titleView: TextView
-    private lateinit var browserView: ComposeView
+    internal lateinit var browserView: ComposeView
     internal lateinit var root: FrameLayout
 
     /** The Menu (Home, Films, Series, Settings…) is over the picture. */
-    private var menuOpen by mutableStateOf(false)
+    internal var menuOpen by mutableStateOf(false)
 
     /** Digits typed on the remote ("12" → channel 12), shown top-right until they are used. */
     private val typed = StringBuilder()
@@ -277,10 +278,10 @@ class PlayerActivity : ComponentActivity() {
     private var currentChannelId by mutableStateOf<String?>(null)
     /** The key that opened/closed the browser: its release must not reach the newly shown views. */
     private var swallowUpKey = KeyEvent.KEYCODE_UNKNOWN
-    private val hideBrowserView = Runnable { if (!browserOpen && !menuOpen && !styleOpen) browserView.visibility = View.GONE }
-    private val trackNames by lazy { DefaultTrackNameProvider(resources) }
-    private var autoSubtitlesDone = false
-    private var bannerFor: Channel? = null
+    internal val hideBrowserView = Runnable { if (!browserOpen && !menuOpen && !styleOpen) browserView.visibility = View.GONE }
+    internal val trackNames by lazy { DefaultTrackNameProvider(resources) }
+    internal var autoSubtitlesDone = false
+    internal var bannerFor: Channel? = null
     internal var currentItem: MediaItem? = null
     internal var currentDataSource: DataSource.Factory? = null
     internal var currentExtractors: ExtractorsFactory? = null
@@ -299,12 +300,12 @@ class PlayerActivity : ComponentActivity() {
     private val frameMatch by lazy { FrameRateMatch(this) }
     private val isTvDevice by lazy { detectTv(this) }
     internal val player: Player? get() = exo ?: vlc
-    private var engine = Engine.EXO
+    internal var engine = Engine.EXO
     internal var vlcLayout: VLCVideoLayout? = null
     /** Watches the captions of the current item (see Captions.kt). */
-    private var sniffer = CaptionSniffer { onCaptionsChanged() }
+    internal var sniffer = CaptionSniffer { onCaptionsChanged() }
     /** Teletext asked for from the CC menu: pick a VLC subtitle track once VLC lists them. */
-    private var wantVlcSubtitles = false
+    internal var wantVlcSubtitles = false
 
     internal var queue: List<Channel> = emptyList()
     internal var index = 0
@@ -446,60 +447,60 @@ class PlayerActivity : ComponentActivity() {
     // ---- Auto captions: English speech made into captions on this device ----
 
     /** The speech engine (made when a channel with auto captions plays; let go when the player stops). */
-    private var liveCaptions: LiveCaptions? = null
+    internal var liveCaptions: LiveCaptions? = null
 
     /** The ExoPlayer was built hearing the sound for auto captions. */
-    private var exoCaptions = false
+    internal var exoCaptions = false
 
     /** ... and with the head start that shows each word as it's said ("In time with the speech"). */
-    private var exoSynced = false
+    internal var exoSynced = false
 
     /** Auto captions are running for what's playing. */
-    private var autoCapsOn = false
+    internal var autoCapsOn = false
 
     /** A channel waiting for the speech model to arrive before its auto captions start. */
-    private var autoCapsPending: String? = null
-    private lateinit var autoCapsView: androidx.media3.ui.SubtitleView
+    internal var autoCapsPending: String? = null
+    internal lateinit var autoCapsView: androidx.media3.ui.SubtitleView
 
     /**
      * What auto captions say now, all of it ([renderAutoCaption] shows the words heard by now and
      * fits them to the lines chosen); null: nothing.
      */
-    private var autoCapsWords: List<Word>? = null
-    private val clearAutoCaps = Runnable {
+    internal var autoCapsWords: List<Word>? = null
+    internal val clearAutoCaps = Runnable {
         autoCapsWords = null
         renderAutoCaption()
     }
 
     /** The next word is due: show it. */
-    private val nextAutoCaption = Runnable { renderAutoCaption() }
+    internal val nextAutoCaption = Runnable { renderAutoCaption() }
 
     /** How late words come out of the speech engine, smoothed (ms; null: not measured yet). */
-    private var autoCapsLateMs: Double? = null
+    internal var autoCapsLateMs: Double? = null
 
     /** Measures auto captions' lines as they'll be drawn (the size and typeface of the captions). */
-    private val capsPaint = android.text.TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    internal val capsPaint = android.text.TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG)
 
     /** How wide a line of auto captions may be, in pixels (0: not known yet). */
-    private var capsLineWidth = 0f
+    internal var capsLineWidth = 0f
     private val refitCaptions = Runnable { fitCaptions() }
 
     /** The stream's own captions have words on screen. */
-    private var streamCuesShowing = false
+    internal var streamCuesShowing = false
 
     /** The caption style panel is over the picture. */
-    private var styleOpen by mutableStateOf(false)
+    internal var styleOpen by mutableStateOf(false)
 
     /** Auto captions' place and lines are in the panel. */
-    private var styleAuto by mutableStateOf(false)
+    internal var styleAuto by mutableStateOf(false)
 
     /** A line under the panel's title (null: none). */
-    private var styleNote by mutableStateOf<String?>(null)
+    internal var styleNote by mutableStateOf<String?>(null)
 
     // ---- audio and subtitle choices remembered per channel, film or series ----
-    private val trackMemory by lazy { TrackMemory(this) }
-    private var audioMemoryDone = false
-    private var textMemoryDone = false
+    internal val trackMemory by lazy { TrackMemory(this) }
+    internal var audioMemoryDone = false
+    internal var textMemoryDone = false
     private var alertJob: kotlinx.coroutines.Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -1401,7 +1402,7 @@ class PlayerActivity : ComponentActivity() {
     }
 
     /** Switch player for this session, keeping the position of films and episodes. */
-    private fun switchEngine(e: Engine) {
+    internal fun switchEngine(e: Engine) {
         val ch = queue.getOrNull(index) ?: return
         if (e == Engine.EXTERNAL) {
             openExternally()
@@ -2746,137 +2747,14 @@ class PlayerActivity : ComponentActivity() {
     // ---- audio & subtitle tracks ----
 
     /** [memo]: what to remember when it's picked (see TrackMemory). */
-    private class TrackOption(val label: String, val selected: Boolean, val memo: String? = null, val sub: String? = null, val select: () -> Unit)
+    internal class TrackOption(val label: String, val selected: Boolean, val memo: String? = null, val sub: String? = null, val select: () -> Unit)
 
-    /** A caption track we added that turned out to carry text, or any track the stream declared. */
-    private fun isReal(f: androidx.media3.common.Format): Boolean =
-        !Captions.isProbe(f) || (sniffer.found and Captions.bitOf(f)) != 0
-
-    private fun trackOptions(type: Int): List<TrackOption> {
-        vlc?.let { return vlcTrackOptions(it, type) }
-        val p = exo ?: return emptyList()
-        val out = ArrayList<TrackOption>()
-        if (type == C.TRACK_TYPE_TEXT) {
-            val anyOn = p.currentTracks.groups.any { it.type == type && it.isSelected }
-            out += TrackOption("Off", !anyOn && !autoCapsOn, "off") {
-                stopAutoCaptions()
-                p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
-                    .clearOverridesOfType(type)
-                    .setTrackTypeDisabled(type, true)
-                    .build()
-            }
-        }
-        val seen = HashMap<String, Int>()
-        for (g in p.currentTracks.groups) {
-            if (g.type != type) continue
-            for (i in 0 until g.length) {
-                if (!g.isTrackSupported(i)) {
-                    // Subtitles this player can't show: offered with VLC rather than left out.
-                    val f = g.getTrackFormat(i)
-                    if (type == C.TRACK_TYPE_TEXT && !Captions.isProbe(f)) {
-                        out += TrackOption("${trackLabel(f)}  (plays with VLC)", false) {
-                            wantVlcSubtitles = true
-                            switchEngine(Engine.VLC)
-                        }
-                    }
-                    continue
-                }
-                if (type == C.TRACK_TYPE_TEXT && !isReal(g.getTrackFormat(i))) continue
-                val base = trackLabel(g.getTrackFormat(i))
-                val n = (seen[base] ?: 0) + 1
-                seen[base] = n
-                val label = if (n > 1) "$base ($n)" else base
-                val f = g.getTrackFormat(i)
-                out += TrackOption(label, g.isTrackSelected(i), TrackMatch.valueFor(f.language, base), if (type == C.TRACK_TYPE_AUDIO) audioDetail(f) else null) {
-                    p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
-                        .setTrackTypeDisabled(type, false)
-                        .setOverrideForType(TrackSelectionOverride(g.mediaTrackGroup, i))
-                        .build()
-                    if (type == C.TRACK_TYPE_TEXT) watchCaptions()
-                }
-            }
-        }
-        // Teletext subtitles: Media3 can't draw them, VLC can.
-        if (type == C.TRACK_TYPE_TEXT) {
-            for (lang in sniffer.teletext) {
-                out += TrackOption("Teletext subtitles · ${languageName(lang) ?: lang.uppercase()}  (plays with VLC)", false) {
-                    wantVlcSubtitles = true
-                    switchEngine(Engine.VLC)
-                }
-            }
-            // Auto captions: only for live channels without captions of their own.
-            if (autoCaptionsOffered() && countTracks(C.TRACK_TYPE_TEXT) == 0) {
-                val ready = SpeechModel.isReady(this)
-                out += TrackOption(
-                    "Auto captions (English · beta)" + if (ready) "" else "  · ${SpeechModel.SIZE_LABEL} download",
-                    autoCapsOn,
-                    if (ready) "auto" else null,
-                ) { chooseAutoCaptions() }
-            }
-        }
-        return out
-    }
-
-    private fun vlcTrackOptions(v: VlcPlayer, type: Int): List<TrackOption> {
-        val out = ArrayList<TrackOption>()
-        if (type == C.TRACK_TYPE_TEXT) {
-            out += TrackOption("Off", v.selectedSubtitle < 0, "off") { v.selectSubtitle(-1) }
-            for (t in v.subtitleTracks()) {
-                out += TrackOption(t.name.ifBlank { "Subtitles ${t.id}" }, t.id == v.selectedSubtitle, "name:${t.name}") { v.selectSubtitle(t.id) }
-            }
-        } else if (type == C.TRACK_TYPE_AUDIO) {
-            for (t in v.audioTracks()) out += TrackOption(t.name.ifBlank { "Audio ${t.id}" }, t.id == v.selectedAudio, "name:${t.name}") { v.selectAudio(t.id) }
-        }
-        return out
-    }
-
-    /** VLC lists subtitles a moment after starting: turn them on when asked to (teletext) or by Settings. */
-    private fun pickVlcSubtitle() {
-        val v = vlc ?: return
-        val subtitlesOn = repo.state.value.settings.subtitlesOn
-        if (!wantVlcSubtitles && (!subtitlesOn || autoSubtitlesDone)) return
-        val tracks = v.subtitleTracks()
-        if (tracks.isEmpty()) return
-        if (v.selectedSubtitle >= 0) {
-            wantVlcSubtitles = false
-            autoSubtitlesDone = true
-            return
-        }
-        val lang = repo.state.value.settings.subtitleLang
-        val langName = languageName(lang)
-        val pick = tracks.firstOrNull { t -> langName != null && t.name.contains(langName, ignoreCase = true) }
-            ?: tracks.firstOrNull { it.name.contains("teletext", ignoreCase = true) && wantVlcSubtitles }
-            ?: tracks.first()
-        v.selectSubtitle(pick.id)
-        wantVlcSubtitles = false
-        autoSubtitlesDone = true
-    }
-
-    private fun languageName(code: String): String? =
-        code.takeIf { it.isNotBlank() && it != "und" }?.let { java.util.Locale(it).displayLanguage.replaceFirstChar(Char::uppercase) }
-
-    /** Names that say what a track really is (CC vs DVB subtitles), with the language. */
-    private fun trackLabel(f: androidx.media3.common.Format): String {
-        val lang = f.language?.takeIf { it.isNotBlank() && it != "und" }
-            ?.let { java.util.Locale(it).displayLanguage.replaceFirstChar(Char::uppercase) }
-        return when (f.sampleMimeType) {
-            MimeTypes.APPLICATION_CEA608 -> buildString {
-                append("Closed captions")
-                if (f.accessibilityChannel != androidx.media3.common.Format.NO_VALUE) append(" (CC").append(f.accessibilityChannel).append(")")
-                if (lang != null) append(" · ").append(lang)
-            }
-            MimeTypes.APPLICATION_CEA708 -> "Closed captions (digital)" + (lang?.let { " · $it" } ?: "")
-            MimeTypes.APPLICATION_DVBSUBS -> "Subtitles" + (lang?.let { " · $it" } ?: "") + " (DVB)"
-            else -> trackNames.getTrackName(f)
-        }
-    }
-
-    private var captionsSeen = false
+    internal var captionsSeen = false
 
     /** Films and episodes: where it was when subtitles were turned on (their first line can be minutes in). */
-    private var captionWatchFrom = 0L
+    internal var captionWatchFrom = 0L
 
-    private val captionWatch = object : Runnable {
+    internal val captionWatch = object : Runnable {
         override fun run() {
             val p = exo ?: return
             val textOn = p.currentTracks.groups.any { it.type == C.TRACK_TYPE_TEXT && it.isSelected }
@@ -2893,14 +2771,6 @@ class PlayerActivity : ComponentActivity() {
                 toast("This channel isn't sending captions right now. Try another track, or switch the player to VLC.")
             }
         }
-    }
-
-    /** Many streams advertise captions but send none; tell the user instead of showing nothing. */
-    private fun watchCaptions() {
-        captionsSeen = false
-        captionWatchFrom = exo?.currentPosition ?: 0L
-        handler.removeCallbacks(captionWatch)
-        handler.postDelayed(captionWatch, 25_000)
     }
 
     /** Hands the stream to VLC or another player (for teletext subtitles, rare codecs, …). */
@@ -2921,33 +2791,8 @@ class PlayerActivity : ComponentActivity() {
         }
     }
 
-    private fun countTracks(type: Int): Int {
-        vlc?.let { v ->
-            return if (type == C.TRACK_TYPE_AUDIO) v.audioTracks().size else v.subtitleTracks().size
-        }
-        val groups = exo?.currentTracks?.groups ?: return 0
-        val real = groups.filter { it.type == type }.sumOf { g ->
-            (0 until g.length).count { i ->
-                g.isTrackSupported(i) && (type != C.TRACK_TYPE_TEXT || isReal(g.getTrackFormat(i)))
-            }
-        }
-        return real + if (type == C.TRACK_TYPE_TEXT) sniffer.teletext.size else 0
-    }
-
-    /** The caption watcher found text (or teletext): refresh the CC button, maybe turn captions on. */
-    private fun onCaptionsChanged() {
-        if (exo == null) return
-        updateTrackButtons()
-        applyRememberedTracks()
-        maybeAutoSubtitles()
-        if (bannerView.visibility == View.VISIBLE) bannerFor?.let { renderBanner(it) }
-    }
-
-    /** The remote's Audio or Subtitles key (and the button when only one of them has a choice). */
-    private fun showTrackDialog(type: Int) = showTracksDrawer(type)
-
     /** (8.71) Opens [PlayerDrawer] with these rows; the controls stay up behind it until it closes. */
-    private fun openDrawer(title: String, rows: List<PlayerDrawer.Row>, back: (() -> Unit)? = null, focusAt: Int = -1) {
+    internal fun openDrawer(title: String, rows: List<PlayerDrawer.Row>, back: (() -> Unit)? = null, focusAt: Int = -1) {
         if (inPip || !::drawer.isInitialized) return
         if (tvLayout) {
             playerView.controllerShowTimeoutMs = 0
@@ -2963,132 +2808,7 @@ class PlayerActivity : ComponentActivity() {
     // ---- subtitle timing (8.72) ----
 
     /** What ExoPlayer's subtitles are moved by, read on its playback thread. */
-    private val subtitleTiming = app.falak.player.player.SubtitleTiming.Offset()
-
-    private fun applySubtitleTiming(ms: Int) {
-        subtitleTiming.us = ms * 1000L
-        vlc?.setSubtitleDelay(ms)
-    }
-
-    /**
-     * Subtitles → Subtitle timing: the lines earlier or later in steps of 0.5 s or 0.1 s, seen at the next line,
-     * kept for this title while the app is open (another file's subtitles are in step again).
-     */
-    private fun showSubtitleTiming(focusAt: Int = 0) {
-        val ch = queue.getOrNull(index) ?: return
-        val ms = app.falak.player.player.SubtitleTiming.keptFor(ch.id)
-        val steps = listOf(
-            Triple("Later", 500, "The words come before the speech"),
-            Triple("Earlier", -500, "The words come after the speech"),
-            Triple("A little later", 100, null),
-            Triple("A little earlier", -100, null),
-        )
-        val rows = ArrayList<PlayerDrawer.Row>()
-        for ((i, t) in steps.withIndex()) {
-            val (name, by, sub) = t
-            rows += PlayerDrawer.Row(
-                label = name,
-                sub = sub,
-                trailing = app.falak.player.player.SubtitleTiming.label(by),
-                keepOpen = true,
-            ) { setSubtitleTiming(ch.id, ms + by, i) }
-        }
-        rows += PlayerDrawer.Row("") {}
-        rows += PlayerDrawer.Row("In step", checked = ms == 0, keepOpen = true) { setSubtitleTiming(ch.id, 0, 5) }
-        openDrawer(
-            "Subtitle timing · " + app.falak.player.player.SubtitleTiming.label(ms),
-            rows,
-            back = { showTracksDrawer(C.TRACK_TYPE_TEXT) },
-            focusAt = focusAt,
-        )
-    }
-
-    private fun setSubtitleTiming(id: String, ms: Int, at: Int) {
-        val keep = app.falak.player.player.SubtitleTiming.clamp(ms)
-        app.falak.player.player.SubtitleTiming.keep(id, keep)
-        applySubtitleTiming(keep)
-        // The list again with the new figure, the remote on the same row (the line isn't a row: "In step" is 4).
-        showSubtitleTiming(if (at >= 5) 4 else at)
-    }
-
-    /** A choice's name without the little picture in front ("🔎  Find subtitles online…" → "Find subtitles online"). */
-    private fun plainChoice(label: String): String =
-        label.replace(Regex("^(🧩|🔎|▶|Aa)\\s+"), "").removeSuffix("…")
-
-    /**
-     * (8.71) Subtitles or audio in the panel on the right: the tracks (the one in use ticked; subtitles found
-     * online say so, audio tracks say how they sound), then what opens more (subtitles from the add-ons, found
-     * online, VLC, the captions' style; the sound's timing).
-     */
-    private fun showTracksDrawer(type: Int) {
-        val options = trackChoices(type)
-        if (options == null) {
-            val what = if (type == C.TRACK_TYPE_AUDIO) "Only one audio track" else "No subtitles"
-            Toast.makeText(this, "$what in this stream", Toast.LENGTH_SHORT).show()
-            return
-        }
-        val rows = ArrayList<PlayerDrawer.Row>()
-        var lined = false
-        for (o in options) {
-            val action = o.memo == null && !o.selected && (o.label.endsWith("…") || o.label.startsWith("▶") || o.label.contains("(plays with VLC)"))
-            if (action && !lined) {
-                rows += PlayerDrawer.Row("") {}
-                lined = true
-            }
-            rows += PlayerDrawer.Row(
-                label = plainChoice(o.label).removePrefix("Online (").let { if (it != plainChoice(o.label)) it.removeSuffix(")") else it },
-                sub = when {
-                    o.sub != null -> o.sub
-                    o.label.startsWith("Online (") -> "Found online"
-                    else -> null
-                },
-                checked = o.selected,
-                more = action,
-                muted = o.memo == "off" && !o.selected,
-            ) {
-                o.select()
-                o.memo?.takeIf { it != "off" || type == C.TRACK_TYPE_TEXT }?.let { rememberTrack(type, it) }
-            }
-        }
-        if (type == C.TRACK_TYPE_AUDIO) {
-            rows += PlayerDrawer.Row("") {}
-            val ms = repo.state.value.settings.audioDelayMs
-            rows += PlayerDrawer.Row("Sound timing", trailing = (if (ms > 0) "+" else "") + String.format(java.util.Locale.US, "%.2f s", ms / 1000.0), more = true) { showSoundTiming() }
-        }
-        if (type == C.TRACK_TYPE_TEXT && options.any { it.selected && it.memo != "off" }) {
-            // (8.72) Subtitles out of step with the speech: moved here, for this title.
-            rows += PlayerDrawer.Row("") {}
-            val ms = queue.getOrNull(index)?.let { app.falak.player.player.SubtitleTiming.keptFor(it.id) } ?: 0
-            rows += PlayerDrawer.Row("Subtitle timing", trailing = app.falak.player.player.SubtitleTiming.label(ms), keepOpen = true) { showSubtitleTiming() }
-        }
-        openDrawer(if (type == C.TRACK_TYPE_AUDIO) "Audio" else "Subtitles", rows)
-    }
-
-    /** (8.71) How an audio track sounds: "Dolby Digital Plus · 5.1", "AAC · Stereo". */
-    private fun audioDetail(f: androidx.media3.common.Format): String? {
-        val codec = when (f.sampleMimeType) {
-            MimeTypes.AUDIO_AC3 -> "Dolby Digital"
-            MimeTypes.AUDIO_E_AC3 -> "Dolby Digital Plus"
-            MimeTypes.AUDIO_E_AC3_JOC -> "Dolby Atmos"
-            MimeTypes.AUDIO_AC4 -> "Dolby AC-4"
-            MimeTypes.AUDIO_TRUEHD -> "Dolby TrueHD"
-            MimeTypes.AUDIO_DTS, MimeTypes.AUDIO_DTS_HD, MimeTypes.AUDIO_DTS_EXPRESS -> "DTS"
-            MimeTypes.AUDIO_AAC -> "AAC"
-            MimeTypes.AUDIO_OPUS -> "Opus"
-            MimeTypes.AUDIO_MPEG, MimeTypes.AUDIO_MPEG_L2 -> "MP3"
-            MimeTypes.AUDIO_FLAC -> "FLAC"
-            else -> null
-        }
-        val channels = when (val n = f.channelCount) {
-            1 -> "Mono"
-            2 -> "Stereo"
-            6 -> "5.1"
-            8 -> "7.1"
-            androidx.media3.common.Format.NO_VALUE -> null
-            else -> "$n channels"
-        }
-        return listOfNotNull(codec, channels).joinToString(" · ").ifEmpty { null }
-    }
+    internal val subtitleTiming = app.falak.player.player.SubtitleTiming.Offset()
 
     /** (8.71) Picture size in the panel: Fit, Fill, Zoom. */
     private fun showAspectDrawer() {
@@ -3098,297 +2818,9 @@ class PlayerActivity : ComponentActivity() {
         })
     }
 
-    /**
-     * The Audio and subtitles button: both lists in one panel, the ones in use ticked. When only
-     * one of them has anything to choose, just that list.
-     */
-    private fun showTracksPanel() {
-        if (inPip) return
-        val audio = trackChoices(C.TRACK_TYPE_AUDIO)
-        val text = trackChoices(C.TRACK_TYPE_TEXT)
-        if (audio == null || text == null) {
-            if (audio == null && text == null) {
-                Toast.makeText(this, "No other audio or subtitles in this stream", Toast.LENGTH_SHORT).show()
-            } else {
-                showTrackDialog(if (audio != null) C.TRACK_TYPE_AUDIO else C.TRACK_TYPE_TEXT)
-            }
-            return
-        }
-        // A heading (option null) or a choice.
-        class Row(val label: String, val type: Int, val option: TrackOption?)
-        val rows = ArrayList<Row>()
-        rows += Row("Audio", C.TRACK_TYPE_AUDIO, null)
-        audio.forEach { rows += Row(it.label, C.TRACK_TYPE_AUDIO, it) }
-        rows += Row("Subtitles", C.TRACK_TYPE_TEXT, null)
-        text.forEach { rows += Row(it.label, C.TRACK_TYPE_TEXT, it) }
-        val builder = android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-        val themed = builder.context
-        val adapter = object : android.widget.BaseAdapter() {
-            override fun getCount() = rows.size
-            override fun getItem(position: Int): Any = rows[position]
-            override fun getItemId(position: Int) = position.toLong()
-            override fun areAllItemsEnabled() = false
-            override fun isEnabled(position: Int) = rows[position].option != null
-            override fun getViewTypeCount() = 2
-            override fun getItemViewType(position: Int) = if (rows[position].option == null) 0 else 1
-            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-                val row = rows[position]
-                val tv = convertView as? TextView
-                    ?: (android.view.LayoutInflater.from(themed).inflate(android.R.layout.simple_list_item_1, parent, false) as TextView)
-                val o = row.option
-                if (o == null) {
-                    tv.text = row.label
-                    tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-                    tv.setTypeface(null, Typeface.BOLD)
-                    tv.alpha = 0.7f
-                    tv.minHeight = dp(36)
-                    tv.setPadding(dp(24), dp(if (position == 0) 4 else 16), dp(24), dp(4))
-                } else {
-                    // The one in use: ticked and bold.
-                    tv.text = if (o.selected) "✓  " + o.label else o.label
-                    tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-                    tv.setTypeface(null, if (o.selected) Typeface.BOLD else Typeface.NORMAL)
-                    tv.alpha = 1f
-                    tv.minHeight = dp(48)
-                    tv.setPadding(dp(if (o.selected) 24 else 46), 0, dp(24), 0)
-                }
-                return tv
-            }
-        }
-        builder.setTitle("Audio and subtitles")
-            .setAdapter(adapter) { d, which ->
-                val row = rows.getOrNull(which) ?: return@setAdapter
-                val o = row.option ?: return@setAdapter
-                d.dismiss()
-                o.select()
-                // Picked by hand: this channel, film or series gets it again next time.
-                o.memo?.let { rememberTrack(row.type, it) }
-            }
-            .setNegativeButton("Close", null)
-            .show()
-    }
-
-    /** What the Audio or Subtitles list offers, or null when there's nothing to choose. */
-    private fun trackChoices(type: Int): List<TrackOption>? {
-        val options = ArrayList(trackOptions(type))
-        val real = if (type == C.TRACK_TYPE_TEXT) options.size - 1 else options.size
-        // Movies and episodes can also fetch subtitles online.
-        val vod = queue.getOrNull(index)?.kind?.let { it != Kind.LIVE } == true
-        if (type == C.TRACK_TYPE_TEXT && vod) {
-            // An add-on's film or episode: the subtitles the add-ons have for it (8.24).
-            val fromAddons = addonSubtitles()
-            if (fromAddons.isNotEmpty()) {
-                options += TrackOption("🧩  Subtitles from your add-ons (${fromAddons.size})…", false) { pickAddonSubtitle(fromAddons) }
-            }
-            options += TrackOption("🔎  Find subtitles online…", false) { searchOnlineSubtitles() }
-            // Some films carry subtitles only VLC can read: VLC takes over from here and turns them on.
-            if (exo != null) {
-                options += TrackOption("▶  Open with VLC (finds more subtitles)", false) {
-                    wantVlcSubtitles = true
-                    switchEngine(Engine.VLC)
-                }
-            }
-        }
-        // The captions' look (and auto captions' place and lines), changed as you watch.
-        if (type == C.TRACK_TYPE_TEXT) {
-            options += TrackOption("Aa  Caption style…", false) { showCaptionStyle() }
-        }
-        if ((real <= 0 && !(type == C.TRACK_TYPE_TEXT && vod)) || (type == C.TRACK_TYPE_AUDIO && real == 1)) return null
-        return options
-    }
-
-    private fun updateTrackButtons() {
-        val audio = countTracks(C.TRACK_TYPE_AUDIO)
-        val text = countTracks(C.TRACK_TYPE_TEXT)
-        val vod = queue.getOrNull(index)?.kind?.let { it != Kind.LIVE } == true
-        val audioChoice = audio > 1
-        val textChoice = text > 0 || vod || autoCaptionsOffered()
-        // (8.71) Two buttons now, each opening its own list in the panel on the right.
-        tracksButton.visibility = View.GONE
-        subsButton.visibility = if (textChoice) View.VISIBLE else View.GONE
-        audioButton.visibility = if (audioChoice) View.VISIBLE else View.GONE
-        // Named for what it holds.
-        setPillLabel(
-            tracksButton,
-            when {
-                audioChoice && textChoice -> "Audio and subtitles"
-                audioChoice -> "Audio ($audio)"
-                else -> "Subtitles"
-            },
-        )
-        setPillIcon(tracksButton, if (audioChoice && !textChoice) R.drawable.ic_pl_audio else R.drawable.ic_pl_subtitles)
-        // The channel turned out to have captions of its own: never auto captions on top of them.
-        if (autoCapsOn && text > 0) providerCaptionsTakeOver()
-    }
-
     // ---- online subtitles (OpenSubtitles.com) ----
 
     internal fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
-
-    private fun searchOnlineSubtitles() {
-        val s = repo.state.value.settings
-        val ch = queue.getOrNull(index) ?: return
-        if (s.osApiKey.isBlank()) {
-            // (8.99) Straight to the setting (Settings → Sound & subtitles → Online subtitles, lit); Back comes back here.
-            toast("Add your free OpenSubtitles API key, then press Back to come back to this")
-            leaveTo(SettingsTarget(SettingsPage.SOUND, "online", "Online subtitles").encode())
-            return
-        }
-        val show = repo.currentSeries
-        val (title, year) = OpenSubtitles.cleanTitle(if (show != null && ch.kind == Kind.SERIES) show.name else ch.name)
-        val se = Regex("S(\\d+) · E(\\d+)").find(ch.info)
-        val season = se?.groupValues?.get(1)?.toIntOrNull()
-        val episode = se?.groupValues?.get(2)?.toIntOrNull()
-        val langs = listOf(s.subtitleLang.ifEmpty { "en" }, "en").distinct()
-        val client = OpenSubtitles(repo.http, s.osApiKey, s.osUser, s.osPass)
-        toast("Searching subtitles for “$title”…")
-        lifecycleScope.launch {
-            val results = try {
-                withContext(Dispatchers.IO) { client.search(title, year, season, episode, langs) }
-            } catch (e: Exception) {
-                toast(e.message ?: "Subtitle search failed")
-                return@launch
-            }
-            if (results.isEmpty()) {
-                toast("No subtitles found for “$title”")
-                return@launch
-            }
-            val shown = results.take(40)
-            android.app.AlertDialog.Builder(this@PlayerActivity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Subtitles · $title")
-                .setItems(shown.map { "${it.language.uppercase()}  ·  ${it.release}  (${it.downloads}↓)" }.toTypedArray()) { _, which ->
-                    downloadSubtitle(client, shown[which])
-                }
-                .setNegativeButton("Close", null)
-                .show()
-        }
-    }
-
-    private fun downloadSubtitle(client: OpenSubtitles, result: SubtitleResult) {
-        lifecycleScope.launch {
-            val file = try {
-                withContext(Dispatchers.IO) { client.download(result, java.io.File(cacheDir, "subs")) }
-            } catch (e: Exception) {
-                toast(e.message ?: "Subtitle download failed")
-                return@launch
-            }
-            attachSubtitle(file, result.language)
-        }
-    }
-
-    /** The subtitles the add-ons offer for what is playing, your language first. */
-    private fun addonSubtitles(): List<app.falak.player.data.AddonSub> {
-        val ch = queue.getOrNull(index) ?: return emptyList()
-        if (!ch.id.startsWith("addon:")) return emptyList()
-        val known = repo.addonSubs?.takeIf { it.first == ch.id.removePrefix("addon:") }?.second ?: return emptyList()
-        return app.falak.player.data.Addons.sortSubs(known, repo.state.value.settings.subtitleLang.ifEmpty { "en" })
-    }
-
-    private fun pickAddonSubtitle(subs: List<app.falak.player.data.AddonSub>) {
-        val shown = subs.take(60)
-        android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Subtitles from your add-ons")
-            .setItems(shown.map { "${app.falak.player.data.Addons.langName(it.lang)}  ·  ${it.addonName}" }.toTypedArray()) { _, which ->
-                downloadAddonSubtitle(shown[which])
-            }
-            .setNegativeButton("Close", null)
-            .show()
-    }
-
-    /** Fetches the file, makes it UTF-8 (old Arabic, Russian… files aren't), and shows it. */
-    private fun downloadAddonSubtitle(sub: app.falak.player.data.AddonSub) {
-        toast("Getting the subtitles…")
-        lifecycleScope.launch {
-            val lang = app.falak.player.data.Addons.langCode(sub.lang).ifEmpty { "und" }
-            val got = try {
-                withContext(Dispatchers.IO) {
-                    val request = okhttp3.Request.Builder().url(sub.url).header("User-Agent", app.falak.player.data.Repository.DEFAULT_UA).build()
-                    val bytes = repo.http.newCall(request).execute().use { r ->
-                        if (!r.isSuccessful) throw java.io.IOException("The add-on answered ${r.code}")
-                        val body = r.body ?: throw java.io.IOException("Empty answer")
-                        if (body.contentLength() > 4_000_000) throw java.io.IOException("Too big to be subtitles")
-                        body.bytes()
-                    }
-                    val text = app.falak.player.data.Addons.subtitleText(bytes, sub.lang)
-                    val vtt = text.trimStart().startsWith("WEBVTT")
-                    val dir = java.io.File(cacheDir, "subs").apply { mkdirs() }
-                    val file = java.io.File(dir, "addon-${sub.url.hashCode().toUInt()}.${if (vtt) "vtt" else "srt"}")
-                    file.writeText(text, Charsets.UTF_8)
-                    file to vtt
-                }
-            } catch (e: Exception) {
-                toast(e.message ?: "Couldn't get the subtitles")
-                return@launch
-            }
-            attachSubtitle(got.first, lang, if (got.second) MimeTypes.TEXT_VTT else MimeTypes.APPLICATION_SUBRIP, "Add-on (${lang.uppercase()})")
-        }
-    }
-
-    /** Re-prepares the current video with the downloaded subtitle, keeping the position. */
-    private fun attachSubtitle(file: java.io.File, lang: String, mime: String = MimeTypes.APPLICATION_SUBRIP, label: String = "Online (${lang.uppercase()})") {
-        vlc?.let {
-            it.addSubtitleFile(file)
-            toast("Subtitles added")
-            return
-        }
-        val p = exo ?: return
-        val item = currentItem ?: return
-        val dataSource = currentDataSource ?: return
-        val sub = MediaItem.SubtitleConfiguration.Builder(Uri.fromFile(file))
-            .setMimeType(mime)
-            .setLanguage(lang)
-            .setLabel(label)
-            .setSelectionFlags(C.SELECTION_FLAG_DEFAULT)
-            .build()
-        val withSub = item.buildUpon().setSubtitleConfigurations(listOf(sub)).build()
-        val source = DefaultMediaSourceFactory(dataSource, currentExtractors ?: return).createMediaSource(withSub)
-        val pos = p.currentPosition
-        p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
-            .clearOverridesOfType(C.TRACK_TYPE_TEXT)
-            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
-            .setPreferredTextLanguage(lang)
-            .build()
-        p.setMediaSource(source, pos)
-        p.prepare()
-        toast("Subtitles added")
-    }
-
-    /** With "Show subtitles automatically" on, turn on the first matching subtitle track. */
-    private fun maybeAutoSubtitles() {
-        val p = exo ?: return
-        if (autoSubtitlesDone || !repo.state.value.settings.subtitlesOn) return
-        // Only subtitles this player can show (and captions that really carry text).
-        val cands = ArrayList<Pair<androidx.media3.common.Tracks.Group, Int>>()
-        for (g in p.currentTracks.groups) {
-            if (g.type != C.TRACK_TYPE_TEXT) continue
-            for (i in 0 until g.length) if (g.isTrackSupported(i) && isReal(g.getTrackFormat(i))) cands += g to i
-        }
-        if (cands.isEmpty()) return
-        autoSubtitlesDone = true
-        if (cands.any { (g, i) -> g.isTrackSelected(i) }) return
-        val lang = repo.state.value.settings.subtitleLang
-        fun fmt(c: Pair<androidx.media3.common.Tracks.Group, Int>) = c.first.getTrackFormat(c.second)
-        fun inLang(c: Pair<androidx.media3.common.Tracks.Group, Int>) = lang.isNotEmpty() && fmt(c).language?.startsWith(lang) == true
-        // "Forced" subtitles only translate the odd foreign line: a full track comes first.
-        fun full(c: Pair<androidx.media3.common.Tracks.Group, Int>) = fmt(c).selectionFlags and C.SELECTION_FLAG_FORCED == 0
-        val pick = cands.firstOrNull { inLang(it) && full(it) }
-            ?: cands.firstOrNull { inLang(it) }
-            ?: cands.firstOrNull { full(it) }
-            ?: cands.first()
-        p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
-            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
-            .setOverrideForType(TrackSelectionOverride(pick.first.mediaTrackGroup, pick.second))
-            .build()
-        watchCaptions()
-    }
-
-    /** e.g. "Audio: Arabic, English · Subtitles: 2" */
-    private fun trackSummary(): String {
-        // The audio languages aren't listed (the Audio button has them); only whether there are subtitles.
-        if (vlc == null && exo == null) return ""
-        val subs = countTracks(C.TRACK_TYPE_TEXT)
-        return if (subs > 0) "Subtitles: $subs" else ""
-    }
 
     // ---- player controls: layout & the remote's highlight ----
 
@@ -4354,7 +3786,7 @@ class PlayerActivity : ComponentActivity() {
     }
 
     /** The show an episode belongs to, for its learned intro: "playlistId|s:<series id>" or "|n:<name>". */
-    private fun showKey(ch: Channel): String? {
+    internal fun showKey(ch: Channel): String? {
         // An add-on's episode ("addon:tt…:1:2"): its series, whichever add-on's link plays.
         if (ch.id.startsWith("addon:")) {
             val parts = ch.id.removePrefix("addon:").split(':')
@@ -4622,51 +4054,6 @@ class PlayerActivity : ComponentActivity() {
 
     private fun settingsFrameRate(): String = repo.state.value.settings.frameRate
 
-    /** ExoPlayer's subtitles and auto captions in the look chosen (unchanged when nothing was chosen). */
-    private fun applySubtitleStyle() {
-        val s = repo.state.value.settings
-        playerView.subtitleView?.let { SubtitleStyle.applyTo(it, s.subSize, s.subColor, s.subEdge) }
-        // Auto captions look like the stream's own.
-        if (::autoCapsView.isInitialized) SubtitleStyle.applyTo(autoCapsView, s.subSize, s.subColor, s.subEdge)
-        fitCaptions()
-    }
-
-    /**
-     * Both kinds of captions fitted to the picture's box (see [CaptionLayout]): kept on the part
-     * that's on screen and given one size, and auto captions' lines measured at that size.
-     */
-    private fun fitCaptions() {
-        if (!::autoCapsView.isInitialized) return
-        val box = autoCapsView.parent as? View ?: return
-        val outer = box.parent as? View ?: return
-        if (box.width <= 0 || box.height <= 0 || outer.width <= 0 || outer.height <= 0) return
-        val pad = CaptionLayout.padding(box.left, box.top, box.right, box.bottom, outer.width, outer.height)
-        val w = box.width - pad[0] - pad[2]
-        val h = box.height - pad[1] - pad[3]
-        if (w <= 0 || h <= 0) return
-        val s = repo.state.value.settings
-        val asItComes = SubtitleStyle.isDefault(s.subSize, s.subColor, s.subEdge)
-        // As it comes, the size and typeface are the ones set in the system's caption settings.
-        val system = getSystemService(android.view.accessibility.CaptioningManager::class.java)?.takeIf { it.isEnabled }
-        val scale = if (asItComes) system?.fontScale ?: 1f else SubtitleStyle.scale(s.subSize)
-        val px = CaptionLayout.textPx(w, h, scale)
-        for (v in listOfNotNull(playerView.subtitleView?.takeIf { it.parent === box }, autoCapsView)) {
-            if (v.paddingLeft != pad[0] || v.paddingTop != pad[1] || v.paddingRight != pad[2] || v.paddingBottom != pad[3]) {
-                v.setPadding(pad[0], pad[1], pad[2], pad[3])
-            }
-            v.setFixedTextSize(TypedValue.COMPLEX_UNIT_PX, px)
-        }
-        val typeface = if (asItComes) {
-            system?.let { runCatching { androidx.media3.ui.CaptionStyleCompat.createFromCaptionStyle(it.userStyle).typeface }.getOrNull() }
-        } else {
-            Typeface.DEFAULT
-        }
-        capsPaint.typeface = typeface ?: Typeface.DEFAULT
-        capsPaint.textSize = px
-        capsLineWidth = CaptionLayout.lineWidth(w, px)
-        renderAutoCaption()
-    }
-
     // ---- night sound ----
 
     /** ExoPlayer's night-sound stage (null with VLC or when it's set to Off). */
@@ -4841,7 +4228,7 @@ class PlayerActivity : ComponentActivity() {
         setPillIcon(favButton, if (fav) R.drawable.ic_pl_star else R.drawable.ic_pl_star_outline)
     }
 
-    private fun setPillIcon(b: TextView, icon: Int) {
+    internal fun setPillIcon(b: TextView, icon: Int) {
         val size = dp(if (tvLayout) 20 else 18)
         ResourcesCompat.getDrawable(resources, icon, theme)?.mutate()?.let {
             it.setBounds(0, 0, size, size)
@@ -4968,7 +4355,7 @@ class PlayerActivity : ComponentActivity() {
         handler.postDelayed(hideBanner, 4500)
     }
 
-    private fun renderBanner(ch: Channel) {
+    internal fun renderBanner(ch: Channel) {
         bannerFor = ch
         val now = System.currentTimeMillis()
         val programs = repo.epg.value[ch.epgKey]
@@ -5095,7 +4482,7 @@ class PlayerActivity : ComponentActivity() {
     }
 
     /** The device has a working internet connection (not known: taken as yes). */
-    private fun online(): Boolean = try {
+    internal fun online(): Boolean = try {
         val cm = getSystemService(android.net.ConnectivityManager::class.java)
         val caps = cm?.activeNetwork?.let { cm.getNetworkCapabilities(it) }
         caps == null && cm == null || caps?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
@@ -5376,7 +4763,7 @@ class PlayerActivity : ComponentActivity() {
     }
 
     /** (8.70) The item whose progress [keepProgress] saved last, and when. */
-    private var keptFor: String? = null
+    internal var keptFor: String? = null
     private var keptAt = 0L
 
     /**
@@ -6141,262 +5528,7 @@ class PlayerActivity : ComponentActivity() {
 
     // ---- Auto captions ----
 
-    /** Auto captions can be offered for what's playing: a live channel, in ExoPlayer, one picture. */
-    private fun autoCaptionsOffered(): Boolean {
-        val ch = queue.getOrNull(index) ?: return false
-        return ch.kind == Kind.LIVE && !ch.id.startsWith("cu:") && exo != null && dual == null
-    }
-
-    /** Auto captions were chosen for [ch] (and the speech model is here). */
-    private fun autoCaptionsChosen(ch: Channel): Boolean {
-        if (ch.kind != Kind.LIVE || ch.id.startsWith("cu:")) return false
-        val key = trackKey() ?: return false
-        return trackMemory.get(key)?.text == "auto" && SpeechModel.isReady(this)
-    }
-
-    /** The speech engine, made when first needed. */
-    private fun captionsEngine(): LiveCaptions =
-        liveCaptions ?: LiveCaptions(SpeechModel.dir(this), { showAutoCaption(it) }, { onAutoCaptionsProblem(it) })
-            .also { liveCaptions = it }
-
-    private fun startAutoCaptions() {
-        if (dual != null || inPip || !exoCaptions) return
-        // Captions of the channel's own already found: those, never auto captions.
-        if (countTracks(C.TRACK_TYPE_TEXT) > 0) {
-            providerCaptionsTakeOver()
-            return
-        }
-        captionsEngine().start()
-        autoCapsOn = true
-        autoCapsLateMs = null
-    }
-
-    internal fun stopAutoCaptions() {
-        autoCapsOn = false
-        liveCaptions?.stop()
-        handler.removeCallbacks(clearAutoCaps)
-        autoCapsWords = null
-        renderAutoCaption()
-    }
-
-    /** Back from the little window: captions again, if this channel has them on. */
-    private fun resumeAutoCaptions() {
-        val ch = queue.getOrNull(index) ?: return
-        if (!autoCapsOn && exoCaptions && autoCaptionsChosen(ch)) startAutoCaptions()
-    }
-
-    /** Subtitles → Auto captions: on for this channel (after the one-time download). */
-    private fun chooseAutoCaptions() {
-        val key = trackKey() ?: return
-        if (!SpeechModel.isReady(this)) {
-            askForSpeechModel(key)
-            return
-        }
-        trackMemory.setText(key, "auto")
-        // English only: say so when the stream says its sound is in another language.
-        val lang = exo?.currentTracks?.groups
-            ?.firstOrNull { it.type == C.TRACK_TYPE_AUDIO && it.isSelected }
-            ?.let { g -> (0 until g.length).firstOrNull { g.isTrackSelected(it) }?.let { g.getTrackFormat(it).language } }
-            ?.lowercase()
-        if (lang != null && lang != "und" && !lang.startsWith("en")) {
-            toast("Auto captions understand English only")
-        }
-        retried = false
-        playCurrent(showInfo = false)
-    }
-
-    private fun askForSpeechModel(key: String) {
-        android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Auto captions (English)")
-            .setMessage(
-                "Captions for what's said on English channels, made on this device as the channel plays " +
-                    "(about a second behind the speech). Nothing you watch or hear is sent anywhere.\n\n" +
-                    "The first time, the speech model needs a one-time download (${SpeechModel.SIZE_LABEL}). " +
-                    "Channels with captions of their own keep those.",
-            )
-            .setPositiveButton("Download") { _, _ ->
-                autoCapsPending = key
-                SpeechModel.download(this, repo.http)
-                toast("Downloading the speech model. Keep watching: captions start when it's ready")
-            }
-            .setNegativeButton("Not now", null)
-            .show()
-    }
-
-    /** The speech model arrived (or couldn't): start the captions that were waiting for it. */
-    private fun onSpeechModel(state: SpeechModel.State) {
-        val key = autoCapsPending ?: return
-        when (state) {
-            is SpeechModel.State.Ready -> {
-                autoCapsPending = null
-                trackMemory.setText(key, "auto")
-                if (key == trackKey() && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) && !isFinishing) {
-                    retried = false
-                    playCurrent(showInfo = false)
-                    toast("Auto captions are on for this channel")
-                }
-            }
-            is SpeechModel.State.Failed -> {
-                autoCapsPending = null
-                toast("Couldn't download the speech model: ${state.message}")
-            }
-            else -> Unit
-        }
-    }
-
-    /** The channel has captions of its own: those are shown, and auto captions stop. */
-    private fun providerCaptionsTakeOver() {
-        stopAutoCaptions()
-        val p = exo
-        val group = p?.currentTracks?.groups?.firstOrNull { g ->
-            g.type == C.TRACK_TYPE_TEXT && (0 until g.length).any { g.isTrackSupported(it) && isReal(g.getTrackFormat(it)) }
-        }
-        if (p != null && group != null) {
-            val i = (0 until group.length).first { group.isTrackSupported(it) && isReal(group.getTrackFormat(it)) }
-            p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
-                .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
-                .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, i))
-                .build()
-            val f = group.getTrackFormat(i)
-            rememberTrack(C.TRACK_TYPE_TEXT, TrackMatch.valueFor(f.language, trackLabel(f)))
-            watchCaptions()
-            toast("This channel has its own captions, so those are shown instead of auto captions")
-        } else {
-            // Teletext only (VLC draws it): no auto captions here from now on either.
-            rememberTrack(C.TRACK_TYPE_TEXT, "off")
-            toast("This channel has its own subtitles: pick them with the Subtitles button")
-        }
-    }
-
-    /**
-     * Words from the speech engine (null: clear), each with when it's heard. They fade 6 seconds
-     * after the last one shows.
-     */
-    private fun showAutoCaption(words: List<Word>?) {
-        if (!::autoCapsView.isInitialized) return
-        handler.removeCallbacks(clearAutoCaps)
-        val before = autoCapsWords
-        autoCapsWords = words?.takeIf { autoCapsOn && it.isNotEmpty() }
-        val nowUs = liveCaptions?.heardNowUs(exo?.isPlaying == true)
-        // How late the newest word came out of the engine, against when it's heard (smoothed;
-        // early counts as on time). The caption style panel shows it.
-        val newest = autoCapsWords?.lastOrNull { it.atUs != Word.NOW }?.atUs
-        if (nowUs != null && newest != null && newest != before?.lastOrNull { it.atUs != Word.NOW }?.atUs) {
-            val lateMs = ((nowUs - newest) / 1000.0).coerceAtLeast(0.0)
-            autoCapsLateMs = autoCapsLateMs?.let { it * 0.8 + lateMs * 0.2 } ?: lateMs
-        }
-        renderAutoCaption()
-        val shown = autoCapsWords ?: return
-        // In time with the speech, the last word may still be on its way to being heard.
-        val lastUs = shown.last().atUs
-        val waitMs = if (exoSynced && nowUs != null && lastUs != Word.NOW) ((lastUs - nowUs) / 1000).coerceIn(0L, 3_000L) else 0L
-        handler.postDelayed(clearAutoCaps, 6_000 + waitMs)
-    }
-
-    /**
-     * Auto captions on screen as chosen: in time with the speech, the words heard by now (the next
-     * one shows when it's heard); as many lines as fit the picture's width (never more than the
-     * lines chosen), in their place. While the caption style panel is open and nothing is being
-     * said, its sample shows instead.
-     */
-    private fun renderAutoCaption() {
-        if (!::autoCapsView.isInitialized) return
-        handler.removeCallbacks(nextAutoCaption)
-        if (styleOpen) {
-            styleAuto = autoCaptionsInPanel()
-            styleNote = captionNote()
-        }
-        val s = repo.state.value.settings
-        val words = autoCapsWords?.takeIf { autoCapsOn }
-        val nowUs = if (words != null && exoSynced) liveCaptions?.heardNowUs(exo?.isPlaying == true) else null
-        val (heard, nextUs) = if (words != null) CaptionText.showing(words, nowUs) else (null to null)
-        if (nextUs != null && nowUs != null) handler.postDelayed(nextAutoCaption, ((nextUs - nowUs) / 1000).coerceIn(15L, 500L))
-        val live = heard?.takeIf { it.isNotEmpty() }?.let { CaptionText.join(it) }
-        val sample = if (live == null && styleOpen) captionSample() else null
-        val text = live ?: sample?.first
-        val auto = live != null || sample?.second == true
-        val width = capsLineWidth * 0.97f
-        val shown = text?.let {
-            CaptionText.rollUp(it, if (auto) CaptionLayout.lines(s.autoCapsLines) else 1) { line ->
-                line.length <= CaptionLayout.MAX_LINE_CHARS && (width <= 0f || capsPaint.measureText(line) <= width)
-            }
-        }
-        if (shown == null) {
-            autoCapsView.setCues(emptyList())
-            return
-        }
-        val cue = androidx.media3.common.text.Cue.Builder().setText(shown)
-        if (auto) {
-            CaptionLayout.line(CaptionLayout.position(s.autoCapsPosition))?.let { (line, anchor) ->
-                cue.setLine(line, androidx.media3.common.text.Cue.LINE_TYPE_FRACTION).setLineAnchor(anchor)
-            }
-        }
-        autoCapsView.setCues(listOf(cue.build()))
-    }
-
-    /** The caption style panel shows auto captions' place and lines: they're on, or could be for this channel. */
-    private fun autoCaptionsInPanel(): Boolean =
-        autoCapsOn || (autoCaptionsOffered() && countTracks(C.TRACK_TYPE_TEXT) == 0)
-
-    /** The line under the caption style panel's title: VLC's look waits; how auto captions keep time. */
-    private fun captionNote(): String? {
-        if (vlc != null) return "This stream plays in VLC: its subtitles take the new look from the next video."
-        if (!autoCapsOn) return null
-        val late = autoCapsLateMs ?: return null
-        if (late < 150) return "Auto captions: in time with the speech"
-        val behind = String.format(java.util.Locale.US, "%.1f", late / 1000)
-        return "Auto captions: about $behind s behind the speech" +
-            if (exoSynced) "" else " (Settings → Sound & subtitles → Subtitle style → In time with the speech)"
-    }
-
-    /** The panel's sample while nothing is said: its words, and whether it's auto captions'; null: none. */
-    private fun captionSample(): Pair<String, Boolean>? = when {
-        autoCaptionsInPanel() -> CaptionLayout.SAMPLE to true
-        // VLC draws the stream's captions itself, and the stream's own words are the best sample.
-        vlc != null || streamCuesShowing -> null
-        else -> CaptionLayout.STREAM_SAMPLE to false
-    }
-
     // ---- Caption style: the look of captions (and auto captions' place and lines), as you watch ----
-
-    private fun showCaptionStyle() {
-        if (inPip || styleOpen || menuOpen || browserOpen) return
-        handler.removeCallbacks(hideBrowserView)
-        playerView.hideController()
-        playerView.useController = false
-        bannerView.visibility = View.GONE
-        styleAuto = autoCaptionsInPanel()
-        styleNote = captionNote()
-        browserView.visibility = View.VISIBLE
-        styleOpen = true
-        browserView.requestFocus()
-        renderAutoCaption()
-    }
-
-    private fun closeCaptionStyle() {
-        if (!styleOpen) return
-        styleOpen = false
-        handler.postDelayed(hideBrowserView, 300)
-        playerView.useController = !inPip
-        playerView.requestFocus()
-        renderAutoCaption()
-    }
-
-    /** A change in the panel: saved, and on screen at once. */
-    private fun changeCaptionStyle(change: (Settings) -> Settings) {
-        repo.updateSettings(change)
-        applySubtitleStyle()
-    }
-
-    private fun onAutoCaptionsProblem(problem: LiveCaptions.Problem) {
-        stopAutoCaptions()
-        toast(
-            when (problem) {
-                LiveCaptions.Problem.UNAVAILABLE -> "Auto captions can't run on this device"
-                LiveCaptions.Problem.TOO_SLOW -> "This device can't keep up with auto captions on this channel, so they're off for now"
-            },
-        )
-    }
 
     /** Screenshot tests: auto captions over the picture. */
     @androidx.annotation.VisibleForTesting
@@ -6574,7 +5706,7 @@ class PlayerActivity : ComponentActivity() {
     }
 
     /** Player → Sound timing: the sound earlier or later in steps of 50 ms, heard at once, kept for this device. */
-    private fun showSoundTiming() {
+    internal fun showSoundTiming() {
         var ms = repo.state.value.settings.audioDelayMs
         val themed = android.view.ContextThemeWrapper(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
         val value = TextView(themed).apply {
@@ -6747,128 +5879,6 @@ class PlayerActivity : ComponentActivity() {
     }
 
     // ---- audio and subtitles picked by hand, remembered ----
-
-    /** Where this item's choices are kept: the series for an episode, else the channel or film. */
-    private fun trackKey(): String? {
-        val ch = queue.getOrNull(index) ?: return null
-        if (ch.id.startsWith("cu:")) return null
-        return showKey(ch) ?: ((repo.currentPlaylist?.id ?: "") + "|" + ch.id)
-    }
-
-    private fun rememberTrack(type: Int, value: String) {
-        val key = trackKey() ?: return
-        if (type == C.TRACK_TYPE_AUDIO) trackMemory.setAudio(key, value) else if (type == C.TRACK_TYPE_TEXT) trackMemory.setText(key, value)
-    }
-
-    /** ExoPlayer: the audio and subtitles picked last time for this item, once its tracks are known. */
-    private fun applyRememberedTracks() {
-        val p = exo ?: return
-        if (audioMemoryDone && textMemoryDone) return
-        val saved = trackKey()?.let { trackMemory.get(it) }
-        if (saved == null) {
-            audioMemoryDone = true
-            textMemoryDone = true
-            return
-        }
-        val groups = p.currentTracks.groups
-        if (!audioMemoryDone) {
-            val want = saved.audio
-            if (want == null) {
-                audioMemoryDone = true
-            } else {
-                val cands = ArrayList<Pair<androidx.media3.common.Tracks.Group, Int>>()
-                for (g in groups) if (g.type == C.TRACK_TYPE_AUDIO) for (i in 0 until g.length) if (g.isTrackSupported(i)) cands += g to i
-                if (cands.isNotEmpty()) {
-                    audioMemoryDone = true
-                    val at = TrackMatch.pick(want, cands.map { (g, i) -> g.getTrackFormat(i).let { it.language to trackLabel(it) } })
-                    if (at >= 0) {
-                        val (g, i) = cands[at]
-                        if (!g.isTrackSelected(i)) {
-                            p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
-                                .setOverrideForType(TrackSelectionOverride(g.mediaTrackGroup, i))
-                                .build()
-                        }
-                    }
-                }
-            }
-        }
-        if (!textMemoryDone) {
-            val want = saved.text
-            when {
-                want == null -> textMemoryDone = true
-                want == "off" -> {
-                    textMemoryDone = true
-                    autoSubtitlesDone = true
-                    p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
-                        .clearOverridesOfType(C.TRACK_TYPE_TEXT)
-                        .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
-                        .build()
-                }
-                else -> {
-                    val cands = ArrayList<Pair<androidx.media3.common.Tracks.Group, Int>>()
-                    for (g in groups) {
-                        if (g.type != C.TRACK_TYPE_TEXT) continue
-                        for (i in 0 until g.length) if (g.isTrackSupported(i) && isReal(g.getTrackFormat(i))) cands += g to i
-                    }
-                    if (cands.isNotEmpty()) {
-                        val at = TrackMatch.pick(want, cands.map { (g, i) -> g.getTrackFormat(i).let { it.language to trackLabel(it) } })
-                        if (at >= 0) {
-                            textMemoryDone = true
-                            autoSubtitlesDone = true
-                            val (g, i) = cands[at]
-                            p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
-                                .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
-                                .setOverrideForType(TrackSelectionOverride(g.mediaTrackGroup, i))
-                                .build()
-                            watchCaptions()
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    /** VLC: the same, by track name (VLC lists names like "Arabic - [ara]"). */
-    private fun applyRememberedVlc(v: VlcPlayer) {
-        if (audioMemoryDone && textMemoryDone) return
-        val saved = trackKey()?.let { trackMemory.get(it) }
-        if (saved == null) {
-            audioMemoryDone = true
-            textMemoryDone = true
-            return
-        }
-        if (!audioMemoryDone) {
-            val want = saved.audio
-            val tracks = v.audioTracks()
-            if (want == null) {
-                audioMemoryDone = true
-            } else if (tracks.isNotEmpty()) {
-                audioMemoryDone = true
-                val at = TrackMatch.pick(want, tracks.map { null to it.name })
-                if (at >= 0 && tracks[at].id != v.selectedAudio) v.selectAudio(tracks[at].id)
-            }
-        }
-        if (!textMemoryDone) {
-            val want = saved.text
-            val tracks = v.subtitleTracks()
-            when {
-                want == null -> textMemoryDone = true
-                want == "off" -> {
-                    textMemoryDone = true
-                    autoSubtitlesDone = true
-                    if (v.selectedSubtitle >= 0 && !wantVlcSubtitles) v.selectSubtitle(-1)
-                }
-                tracks.isNotEmpty() -> {
-                    val at = TrackMatch.pick(want, tracks.map { null to it.name })
-                    if (at >= 0) {
-                        textMemoryDone = true
-                        autoSubtitlesDone = true
-                        if (tracks[at].id != v.selectedSubtitle) v.selectSubtitle(tracks[at].id)
-                    }
-                }
-            }
-        }
-    }
 
     internal fun dp(v: Int): Int =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
