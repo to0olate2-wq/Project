@@ -7,6 +7,12 @@ struct RootView: View {
     @State private var tab = UserDefaults.standard.integer(forKey: "tab")
 
     var body: some View {
+        @Bindable var library = library
+        content
+            .fullScreenCover(item: $library.requested) { ch in PlayerScreen(channel: ch) }
+    }
+
+    @ViewBuilder private var content: some View {
         if library.playlists.isEmpty {
             NavigationStack { AddPlaylistView(firstRun: true) }
         } else {

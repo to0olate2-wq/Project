@@ -6,6 +6,11 @@ import PlayerCore
 @Observable
 @MainActor
 final class Library {
+    /// The one the app and Siri's shortcuts share.
+    static let shared = Library()
+
+    /// Something to play that came from outside the lists: a Siri shortcut, the Shortcuts app.
+    var requested: Channel?
     private(set) var playlists: [Playlist] = []
     private(set) var currentId: String?
     private(set) var channels: [Channel] = []
@@ -98,6 +103,25 @@ final class Library {
         guard let id = currentId else { return }
         watching.addRecent(id, ch.id)
         saveWatching()
+        if ch.kind == .live { ShortcutsDonation.update() }
+    }
+
+    func channel(id: String) -> Channel? { byId[id] }
+
+    /// Live channels whose names have every word of [text] (for Siri and the Shortcuts app).
+    func findLive(_ text: String, limit: Int = 30) -> [Channel] {
+        let words = text.lowercased().split(separator: " ")
+        if words.isEmpty { return [] }
+        var out: [Channel] = []
+        for ch in channels where ch.kind == .live {
+            let n = ch.name.lowercased()
+            if words.allSatisfy({ n.contains($0) }) {
+                out.append(ch)
+                if out.count >= limit { break }
+            }
+        }
+        // Exact names first ("BBC One" before "BBC One HD").
+        return out.sorted { ($0.name.lowercased() == text.lowercased() ? 0 : 1, $0.name.count) < ($1.name.lowercased() == text.lowercased() ? 0 : 1, $1.name.count) }
     }
 
     /// Where to start a film again, in ms.
@@ -213,6 +237,7 @@ final class Library {
         epgUrls[p.id] = got.epgUrl
         serverTz = got.serverTz
         extras = got.extras
+        ShortcutsDonation.update()
     }
 
     @ObservationIgnored private var epgUrls: [String: String] = [:]

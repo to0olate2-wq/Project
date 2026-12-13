@@ -3,7 +3,7 @@ import SwiftUI
 
 @main
 struct ThePlayerApp: App {
-    @State private var library = Library()
+    @State private var library = Library.shared
 
     init() {
         // Plays with the ring/silent switch on, in the background and in picture in picture.
