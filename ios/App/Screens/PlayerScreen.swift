@@ -20,11 +20,21 @@ struct PlayerScreen: View {
     @State private var coming: Channel?
     /// Kids profile: a short note ("10 minutes of watching left today") for a few seconds.
     @State private var kidsNote: String?
+    /// Two to four channels at once, while on.
+    @State private var multi: [Channel]?
+    @State private var pickingSecond = false
+    /// Skip intro: what the show learned, and the button while it's up.
+    @State private var intro = IntroWatch()
 
     init(channel: Channel) {
         _current = State(initialValue: channel)
         _resolved = State(initialValue: Portal.parseLink(channel.url) == nil ? channel : nil)
         _useVLC = State(initialValue: Sources.vlcAvailable && Sources.prefersVLC(channel))
+        let demo = UserDefaults.standard.integer(forKey: "demoMulti")
+        if demo > 1, UserDefaults.standard.bool(forKey: "demo") {
+            let group = Library.shared.items(.live).filter { $0.group == channel.group }
+            _multi = State(initialValue: Array(group.prefix(min(demo, MultiView.maxScreens))))
+        }
     }
 
     /// The channels to switch through: the live channel's group.
@@ -36,7 +46,12 @@ struct PlayerScreen: View {
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
-            if let resolved {
+            if multi != nil {
+                MultiView(channels: Binding(get: { multi ?? [] }, set: { multi = $0 })) { keep in
+                    multi = nil
+                    if keep.id != current.id { switchTo(keep) }
+                }
+            } else if let resolved {
                 Group {
                     if useVLC {
                         vlc(resolved)
@@ -59,8 +74,22 @@ struct PlayerScreen: View {
                 .padding(30)
                 closeButton.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
-            if current.kind == .live && (siblings.count > 1 || RecordCenter.canRecord(current)) { zapper }
+            if multi == nil && current.kind == .live && (siblings.count > 1 || RecordCenter.canRecord(current) || canMulti) { zapper }
             if let coming { nextUp(coming) }
+            if multi == nil, coming == nil, let target = intro.offer {
+                Button {
+                    intro.skip(current, to: target)
+                } label: {
+                    Label("Skip intro", systemImage: "forward.end.fill")
+                        .font(.headline)
+                        .foregroundStyle(.black)
+                        .padding(.horizontal, 18).padding(.vertical, 12)
+                        .background(.white, in: Capsule())
+                }
+                .padding(.trailing, 24).padding(.bottom, 96)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                .transition(.opacity)
+            }
             if let kidsNote {
                 Text(kidsNote)
                     .font(.subheadline.weight(.semibold))
@@ -88,6 +117,14 @@ struct PlayerScreen: View {
         .onChange(of: current.url, initial: true) { _, url in DownloadCenter.shared.streaming(!url.hasPrefix("file:")) }
         .onDisappear { DownloadCenter.shared.streaming(false) }
         .task(id: current.id) { await resolve() }
+        .task(id: current.id) { await intro.watch(current, in: library.currentId) }
+        .sheet(isPresented: $pickingSecond) {
+            MultiPicker(startGroup: current.group, taken: [current.id]) { ch in
+                library.started(ch)
+                multi = [current, ch]
+            }
+            .presentationDetents([.medium, .large])
+        }
         .sheet(isPresented: $showList) {
             PlayerChannelList(channels: siblings, current: current) { switchTo($0) }
                 .presentationDetents([.medium, .large])
@@ -195,6 +232,9 @@ struct PlayerScreen: View {
         switchTo(list[(i + by + list.count) % list.count])
     }
 
+    /// Two to four live channels at once; not in the Kids profile.
+    private var canMulti: Bool { current.kind == .live && !Prefs.shared.kidsActive && !library.items(.live).isEmpty }
+
     /// Up, list and down, on the right edge.
     private var zapper: some View {
         HStack {
@@ -205,6 +245,10 @@ struct PlayerScreen: View {
                         .accessibilityLabel("Previous channel")
                     Button { showList = true } label: { Image(systemName: "list.bullet") }
                         .accessibilityLabel("Channels")
+                }
+                if canMulti {
+                    Button { pickingSecond = true } label: { Image(systemName: "rectangle.split.2x1") }
+                        .accessibilityLabel("Watch two at once")
                 }
                 if RecordCenter.canRecord(current) {
                     Menu {
@@ -341,6 +385,62 @@ struct PlayerChannelList: View {
     }
 }
 
+/// Skip intro, as on Android: jumping ahead early in an episode (one drag, or several presses) teaches the
+/// show's intro, and its next episodes offer "Skip intro" while it plays.
+@Observable
+@MainActor
+final class IntroWatch {
+    /// Where the button jumps to, while it's up.
+    private(set) var offer: Int64?
+    private var learner = IntroLearner()
+    /// The episode whose intro was skipped (no button again in it).
+    private var skippedFor: String?
+    /// Our own Skip intro: nothing new to learn from that jump.
+    private var skipping = false
+    /// Which episode's watch set the jump hook (the one before may finish after the next one starts).
+    private var turn = 0
+
+    func skip(_ ch: Channel, to ms: Int64) {
+        skippedFor = ch.id
+        skipping = true
+        offer = nil
+        PlayState.seek(ms)
+    }
+
+    /// Once a second while [ch] plays: the button, and a skip to keep for the show.
+    func watch(_ ch: Channel, in playlist: String?) async {
+        learner.reset()
+        offer = nil
+        guard ch.kind == .series, let playlist, let key = Intros.showKey(seriesId: ch.seriesId, name: ch.name) else { return }
+        turn += 1
+        let mine = turn
+        PlayState.jumped = { [weak self] from, to in
+            guard let self else { return }
+            if self.skipping {
+                self.skipping = false
+                return
+            }
+            self.learner.jumped(from: from, to: to, now: KidsClock.nowMs())
+        }
+        defer { if turn == mine { PlayState.jumped = { _, _ in } } }
+        while !Task.isCancelled {
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
+            if Task.isCancelled { break }
+            if let learned = learner.take(now: KidsClock.nowMs()) {
+                Prefs.shared.settings.intros[playlist, default: [:]][key] = learned
+                skippedFor = ch.id // it was just skipped by hand
+            }
+            let known = Prefs.shared.settings.intros[playlist]?[key]
+            if skippedFor != ch.id, PlayState.playing(), let pos = PlayState.position(), let left = PlayState.left(),
+               Intros.offer(known, pos: pos, dur: pos + left), let known {
+                if offer != known.end { offer = known.end }
+            } else if offer != nil {
+                offer = nil
+            }
+        }
+    }
+}
+
 /// Stops playback after a while, for falling asleep to the TV.
 @Observable
 @MainActor
@@ -405,6 +505,14 @@ struct SystemPlayer: UIViewControllerRepresentable {
         var stopped: (Int64, Int64, Bool) -> Void = { _, _, _ in }
         var ended = false
         var endWatch: NSObjectProtocol?
+        var tick: Any?
+        var lastWall: Int64 = 0
+        var wasPlaying = false
+        weak var player: AVPlayer?
+        /// Where it was at the last tick, to know where a jump started.
+        var lastMs: Int64 = -1
+        /// Jumps count only once it has started where it should (not the jump to where it was left).
+        var settled = false
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -447,8 +555,30 @@ struct SystemPlayer: UIViewControllerRepresentable {
             c.ended = true
             finished()
         }
+        c.player = player
         if startAt > 0 {
-            player.seek(to: CMTime(value: startAt, timescale: 1000), toleranceBefore: .zero, toleranceAfter: .positiveInfinity)
+            player.seek(to: CMTime(value: startAt, timescale: 1000), toleranceBefore: .zero, toleranceAfter: .positiveInfinity) { _ in
+                DispatchQueue.main.async { c.settled = true }
+            }
+        } else {
+            c.settled = true
+        }
+        // A jump ahead or back by the person (the bar, or Apple's 10-second buttons): Skip intro learns
+        // from it. Seen as the time moving much more than the clock did since the last look.
+        c.tick = player.addPeriodicTimeObserver(forInterval: CMTime(value: 1, timescale: 2), queue: .main) { [weak c] t in
+            guard let c, c.settled, t.seconds.isFinite, let p = c.player else { return }
+            let ms = Int64(t.seconds * 1000)
+            let wall = Int64(ProcessInfo.processInfo.systemUptime * 1000)
+            if c.lastMs >= 0 {
+                let expected = c.lastMs + (c.wasPlaying ? wall - c.lastWall : 0)
+                if abs(ms - expected) > 3_000 {
+                    let from = c.lastMs
+                    MainActor.assumeIsolated { PlayState.jumped(from, ms) }
+                }
+            }
+            c.lastMs = ms
+            c.lastWall = wall
+            c.wasPlaying = p.timeControlStatus == .playing
         }
         player.play()
         PlayState.set(c, playing: { [weak player] in player?.timeControlStatus == .playing }, left: { [weak player] in
@@ -456,6 +586,11 @@ struct SystemPlayer: UIViewControllerRepresentable {
             let dur = item.duration.seconds, pos = p.currentTime().seconds
             guard dur.isFinite, pos.isFinite, dur > 0 else { return nil }
             return Int64(max(dur - pos, 0) * 1000)
+        }, position: { [weak player] in
+            guard let t = player?.currentTime().seconds, t.isFinite else { return nil }
+            return Int64(t * 1000)
+        }, seek: { [weak player] ms in
+            player?.seek(to: CMTime(value: ms, timescale: 1000), toleranceBefore: .zero, toleranceAfter: .zero)
         })
         return vc
     }
@@ -466,6 +601,7 @@ struct SystemPlayer: UIViewControllerRepresentable {
         PlayState.clear(coordinator)
         coordinator.watch = nil
         if let o = coordinator.endWatch { NotificationCenter.default.removeObserver(o) }
+        if let t = coordinator.tick { vc.player?.removeTimeObserver(t) }
         if let p = vc.player, let item = p.currentItem {
             let pos = p.currentTime().seconds
             let dur = item.duration.seconds

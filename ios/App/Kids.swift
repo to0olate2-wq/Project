@@ -99,13 +99,23 @@ enum PlayState {
     static var playing: () -> Bool = { false }
     /// Milliseconds left in the film or episode (nil: live, or not known yet).
     static var left: () -> Int64? = { nil }
+    /// Where it is, in ms (nil: not known yet).
+    static var position: () -> Int64? = { nil }
+    /// Go to a point, in ms (Skip intro).
+    static var seek: (Int64) -> Void = { _ in }
+    /// Told when the person jumps ahead or back in a film or episode (from, to, in ms): the player screen
+    /// learns a show's intro from it.
+    static var jumped: (Int64, Int64) -> Void = { _, _ in }
     /// The player that set these, so one closing after the next one opened leaves them be.
     private static var owner: ObjectIdentifier?
 
-    static func set(_ by: AnyObject, playing: @escaping () -> Bool, left: @escaping () -> Int64?) {
+    static func set(_ by: AnyObject, playing: @escaping () -> Bool, left: @escaping () -> Int64?,
+                    position: @escaping () -> Int64? = { nil }, seek: @escaping (Int64) -> Void = { _ in }) {
         owner = ObjectIdentifier(by)
         Self.playing = playing
         Self.left = left
+        Self.position = position
+        Self.seek = seek
     }
 
     static func clear(_ by: AnyObject) {
@@ -113,6 +123,8 @@ enum PlayState {
         owner = nil
         playing = { false }
         left = { nil }
+        position = { nil }
+        seek = { _ in }
     }
 }
 

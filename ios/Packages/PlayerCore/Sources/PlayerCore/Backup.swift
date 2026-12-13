@@ -179,6 +179,7 @@ public enum Backup {
             parts["hidden|\(p.id)"] = SyncPart(at: now, ids: settings.hiddenGroups[p.id] ?? [])
             parts["locked|\(p.id)"] = SyncPart(at: now, ids: settings.lockedGroups[p.id] ?? [])
             if let kids = settings.kidsGroups[p.id], !kids.isEmpty { parts["kidsg|\(p.id)"] = SyncPart(at: now, ids: kids) }
+            if let intros = settings.intros[p.id], !intros.isEmpty { parts["intros|\(p.id)"] = SyncPart(at: now, json: JSONValue.from(intros)) }
         }
         // Kids screen time, as Android keeps it, only while kids mode is used here (kids mode itself is
         // each device's own), so restoring this on Android never clears its own limits.
@@ -300,6 +301,15 @@ public enum Backup {
         var out: [String: [String]] = [:]
         for (key, part) in b.snapshot.parts where key.hasPrefix(kind + "|") {
             if let ids = part.ids { out[String(key.dropFirst(kind.count + 1))] = ids }
+        }
+        return out
+    }
+
+    /// Each playlist's learned intros ("intros|<playlist>": show -> intro).
+    public static func intros(_ b: BackupFile) -> [String: [String: Intro]] {
+        var out: [String: [String: Intro]] = [:]
+        for (key, part) in b.snapshot.parts where key.hasPrefix("intros|") {
+            if let m = part.json?.decoded([String: Intro].self) { out[String(key.dropFirst(7))] = m }
         }
         return out
     }

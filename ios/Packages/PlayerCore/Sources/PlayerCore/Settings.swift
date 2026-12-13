@@ -53,6 +53,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var kidsWakeUp = 7 * 60
     /// iPhone: the PIN windows also open with Face ID (or Touch ID).
     public var unlockWithFaceID = false
+    /// playlistId -> show ("s:<series id>" or "n:<name>") -> its learned intro (and "<show>|outro").
+    public var intros: [String: [String: Intro]] = [:]
 
     public init() {}
 
@@ -60,7 +62,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case player, aspect, bigBuffer, audioLang, subtitlesOn, subtitleLang, autoNextEpisode, autoRefreshHours
         case cleanNames, mergeDuplicates, hiddenGroups, pin, lockAdult, lockedGroups, accent, themeMode
         case stillWatchingHours, profilesOn, mainProfileName, profiles, downloadWifiOnly
-        case kidsMode, kidsGroups, kidsDailyMinutes, kidsBedtime, kidsWakeUp, unlockWithFaceID
+        case kidsMode, kidsGroups, kidsDailyMinutes, kidsBedtime, kidsWakeUp, unlockWithFaceID, intros
     }
 
     /// Missing or unreadable fields keep their defaults, so an older or newer copy always reads.
@@ -98,6 +100,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         if kidsBedtime >= 24 * 60 { kidsBedtime = -1 }
         kidsWakeUp = min(max(v(.kidsWakeUp, d.kidsWakeUp), 0), 24 * 60 - 1)
         unlockWithFaceID = v(.unlockWithFaceID, d.unlockWithFaceID)
+        intros = v(.intros, d.intros)
     }
 
     public func isHidden(_ group: String, in playlistId: String) -> Bool {
@@ -140,6 +143,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         hiddenGroups[playlistId] = nil
         lockedGroups[playlistId] = nil
         kidsGroups[playlistId] = nil
+        intros[playlistId] = nil
     }
 
     private static func toggled(_ list: [String]?, _ g: String, _ on: Bool) -> [String]? {

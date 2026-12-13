@@ -52,6 +52,11 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
         PlayState.set(self, playing: { [weak self] in self?.player.isPlaying ?? false }, left: { [weak self] in
             guard let p = self?.player, let length = p.media?.length.intValue, length > 0 else { return nil }
             return Int64(max(length - p.time.intValue, 0))
+        }, position: { [weak self] in
+            guard let p = self?.player, p.isPlaying || p.state == .paused else { return nil }
+            return Int64(p.time.intValue)
+        }, seek: { [weak self] ms in
+            self?.player.time = VLCTime(int: Int32(clamping: ms))
         })
         // Play and pause from the lock screen, Control Center and headphones.
         let c = MPRemoteCommandCenter.shared()
@@ -106,11 +111,15 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
     }
 
     func seek(to fraction: Float) {
+        let from = Int64(player.time.intValue)
         player.position = fraction
+        if let len = player.media?.length.intValue, len > 0 { PlayState.jumped(from, Int64(Double(len) * Double(fraction))) }
     }
 
     func jump(_ seconds: Int32) {
+        let from = Int64(player.time.intValue)
         if seconds >= 0 { player.jumpForward(seconds) } else { player.jumpBackward(-seconds) }
+        PlayState.jumped(from, max(from + Int64(seconds) * 1000, 0))
     }
 
     /// Audio and subtitle tracks as VLC names them, with the one in use.

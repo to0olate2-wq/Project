@@ -439,6 +439,10 @@ final class Library {
         for (scope, list) in Backup.ids(b, "kidsg") where !scope.contains("@") {
             if let id = here(scope) { s.kidsGroups[id] = union(s.kidsGroups[id] ?? [], list) }
         }
+        // Learned intros: this iPhone's own stay; shows it hasn't learned come from the backup.
+        for (scope, m) in Backup.intros(b) where !scope.contains("@") {
+            if let id = here(scope) { s.intros[id] = m.merging(s.intros[id] ?? [:]) { _, ours in ours } }
+        }
         // Kids screen time, and the PIN when this iPhone has none yet (so the locks it brings work).
         if let m = Backup.intSetting(b, "kidsDailyMinutes"), m >= 0 { s.kidsDailyMinutes = m }
         if let m = Backup.intSetting(b, "kidsBedtime"), m < 24 * 60 { s.kidsBedtime = max(m, -1) }

@@ -60,6 +60,11 @@ struct BrowseView: View {
             if !openedAtStart, kind == .live, UserDefaults.standard.bool(forKey: "openRecordings") {
                 path.append(RecordingsLink())
             }
+            // "-demoMulti 3": the player with three pictures at once.
+            if !openedAtStart, kind == .live, UserDefaults.standard.integer(forKey: "demoMulti") > 1,
+               let ch = library.items(.live).first(where: { $0.group == "UK | General" }) {
+                library.requested = ch
+            }
             if !openedAtStart, kind == .movie, UserDefaults.standard.bool(forKey: "openDownloads") {
                 path.append(DownloadsLink())
             }
