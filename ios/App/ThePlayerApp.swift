@@ -22,6 +22,7 @@ struct ThePlayerApp: App {
                 .preferredColorScheme(prefs.colorScheme)
                 .tint(Theme.accent)
                 .onContinueUserActivity(CSSearchableItemActionType) { Spotlight.handle($0) }
+                .task { _ = DownloadCenter.shared } // picks up downloads iOS carried on while the app was closed
                 .onOpenURL { url in
                     // A playlist file opened with The Player from Files, Mail or Safari.
                     if url.isFileURL { library.openedFile = url }

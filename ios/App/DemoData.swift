@@ -61,6 +61,27 @@ enum DemoData {
         return w
     }
 
+    /// Downloads in each state, for the Downloads screenshot.
+    static func downloads() -> [OfflineItem] {
+        let films = channels().filter { $0.kind == .movie }
+        let show = Channel(id: "s90", name: "Cairo Nights", group: "Series", url: "", kind: .series, seriesId: "90")
+        func item(_ ch: Channel, _ state: OfflineState, _ done: Int64, _ size: Int64, note: String = "", show: Channel? = nil) -> OfflineItem {
+            var i = OfflineItem(channel: ch, playlistId: playlist.id, userAgent: "", show: show, now: 0)
+            i.state = state; i.done = done; i.size = size; i.note = note
+            if state == .done { i.file = "demo.mp4" }
+            return i
+        }
+        let ep1 = Channel(id: "e1", name: "The Old Market", group: "", url: "http://demo.example/series/d/d/1.mkv", kind: .series, info: "S1 · E1 · 48 min")
+        let ep2 = Channel(id: "e2", name: "Night Train", group: "", url: "http://demo.example/series/d/d/2.mkv", kind: .series, info: "S1 · E2 · 51 min")
+        return [
+            item(films[1], .done, 1_800_000_000, 1_800_000_000),
+            item(ep1, .done, 950_000_000, 950_000_000, show: show),
+            item(films[4], .running, 620_000_000, 2_100_000_000),
+            item(ep2, .queued, 0, 0, show: show),
+            item(films[7], .failed, 120_000_000, 1_400_000_000, note: "The internet connection dropped. Tap to carry on."),
+        ]
+    }
+
     static func guide(for channels: [Channel]) -> [String: [Program]] {
         let shows = ["Breakfast", "Morning Live", "Match of the Day", "World News", "The Big Quiz", "Evening Film",
                      "Late Debate", "Football Tonight", "Documentary: The Nile", "Cooking Together", "Weather"]

@@ -71,6 +71,9 @@ struct PlayerScreen: View {
             Text("It stops in a minute if nobody answers.")
         }
         .onAppear { library.started(current) }
+        // Downloads wait while the provider streams (many allow one stream at once).
+        .onChange(of: current.url, initial: true) { _, url in DownloadCenter.shared.streaming(!url.hasPrefix("file:")) }
+        .onDisappear { DownloadCenter.shared.streaming(false) }
         .task(id: current.id) { await resolve() }
         .sheet(isPresented: $showList) {
             PlayerChannelList(channels: siblings, current: current) { switchTo($0) }
@@ -79,8 +82,9 @@ struct PlayerScreen: View {
         .onChange(of: sleep.fired) { _, fired in if fired { dismiss() } }
     }
 
-    private func switchTo(_ ch: Channel) {
-        guard ch.id != current.id else { return }
+    private func switchTo(_ wanted: Channel) {
+        guard wanted.id != current.id else { return }
+        let ch = DownloadCenter.shared.playable(wanted)
         coming = nil
         current = ch
         problem = nil

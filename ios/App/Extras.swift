@@ -18,6 +18,15 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         c.delegateClass = SceneDelegate.self
         return c
     }
+
+    /// iOS woke the app because downloads finished while it was closed.
+    func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String,
+                     completionHandler: @escaping () -> Void) {
+        guard identifier == DownloadCenter.sessionId else { return completionHandler() }
+        Task { @MainActor in
+            DownloadCenter.shared.backgroundDone = completionHandler
+        }
+    }
 }
 
 final class SceneDelegate: NSObject, UIWindowSceneDelegate {

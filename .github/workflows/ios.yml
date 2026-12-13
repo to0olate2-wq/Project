@@ -111,6 +111,7 @@ jobs:
           shot 11-search -demo YES -tab 4 -searchFor "bbc"
           shot 12-devices -demo YES -tab 3 -showDevices YES
           shot 13-who -demo YES -tab 0 -demoProfiles YES
+          shot 14-downloads -demo YES -tab 1 -openDownloads YES
           ls -la screens
 
       - name: Small copies of the pictures in the log

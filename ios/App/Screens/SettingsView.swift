@@ -7,6 +7,7 @@ struct SettingsView: View {
     @State private var adding = false
     @State private var removing: Playlist?
     @State private var settingPin = false
+    @State private var deletingDownloads = false
     @State private var showDevices = UserDefaults.standard.bool(forKey: "showDevices")
 
     var body: some View {
@@ -84,6 +85,7 @@ struct SettingsView: View {
                 } footer: {
                     Text("Copy over Wi-Fi with The Player on an Android phone or TV, or keep everything in a backup file.")
                 }
+                downloadsSection
                 playerSection
                 listsSection
                 lockSection
@@ -174,6 +176,34 @@ struct SettingsView: View {
             Text("Channel lists")
         } footer: {
             Text("Tidy names shows \"AR: MBC 1 FHD\" as \"MBC 1\" with a small FHD mark. One entry per channel shows a channel a group lists in several qualities once, and plays the best. To hide a group, swipe it to the left in the list.")
+        }
+    }
+
+    private var downloadsSection: some View {
+        Section {
+            NavigationLink {
+                DownloadsView()
+            } label: {
+                HStack {
+                    Label("Downloads", systemImage: "arrow.down.circle")
+                    Spacer()
+                    if DownloadCenter.shared.usedSpace > 0 {
+                        Text(Offline.sizeText(DownloadCenter.shared.usedSpace)).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            Toggle("Download on Wi-Fi only", isOn: Binding(get: { prefs.settings.downloadWifiOnly }, set: {
+                prefs.settings.downloadWifiOnly = $0
+                DownloadCenter.shared.networkRuleChanged()
+            }))
+            if !DownloadCenter.shared.items.isEmpty {
+                Button("Delete all downloads", role: .destructive) { deletingDownloads = true }
+            }
+        } footer: {
+            Text("Films and episodes you download play without internet. Downloads wait while you watch, so your provider sees one stream at a time.")
+        }
+        .confirmationDialog("Delete all downloads?", isPresented: $deletingDownloads, titleVisibility: .visible) {
+            Button("Delete all", role: .destructive) { DownloadCenter.shared.deleteAll() }
         }
     }
 

@@ -40,13 +40,15 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var mainProfileName = "Me"
     /// The other profiles (the main one isn't listed).
     public var profiles: [Profile] = []
+    /// Downloads wait for Wi-Fi (no mobile data).
+    public var downloadWifiOnly = true
 
     public init() {}
 
     private enum CodingKeys: String, CodingKey {
         case player, aspect, bigBuffer, audioLang, subtitlesOn, subtitleLang, autoNextEpisode, autoRefreshHours
         case cleanNames, mergeDuplicates, hiddenGroups, pin, lockAdult, lockedGroups, accent, themeMode
-        case stillWatchingHours, profilesOn, mainProfileName, profiles
+        case stillWatchingHours, profilesOn, mainProfileName, profiles, downloadWifiOnly
     }
 
     /// Missing or unreadable fields keep their defaults, so an older or newer copy always reads.
@@ -76,6 +78,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         profilesOn = v(.profilesOn, d.profilesOn)
         mainProfileName = v(.mainProfileName, d.mainProfileName)
         profiles = v(.profiles, d.profiles)
+        downloadWifiOnly = v(.downloadWifiOnly, d.downloadWifiOnly)
     }
 
     public func isHidden(_ group: String, in playlistId: String) -> Bool {

@@ -36,15 +36,34 @@ struct SeriesView: View {
                         ForEach(info.seasons.indices, id: \.self) { i in Text("Season \(info.seasons[i].number)").tag(i) }
                     }
                 }
+                let episodes = info.seasons[min(season, info.seasons.count - 1)].episodes
                 Section {
-                    ForEach(info.seasons[min(season, info.seasons.count - 1)].episodes) { ep in
-                        Button { playing = ep } label: {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(ep.name).lineLimit(2)
-                                Text(ep.info).font(.caption).foregroundStyle(.secondary)
+                    ForEach(episodes) { ep in
+                        Button { playing = DownloadCenter.shared.playable(ep) } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(ep.name).lineLimit(2)
+                                    Text(ep.info).font(.caption).foregroundStyle(.secondary)
+                                }
+                                Spacer(minLength: 0)
+                                DownloadMark(id: ep.id)
                             }
+                            .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .contextMenu { DownloadMenuItem(channel: ep, show: series) }
+                    }
+                } footer: {
+                    let left = episodes.filter { DownloadCenter.shared.canDownload($0) && DownloadCenter.shared.item($0.id) == nil }
+                    if !left.isEmpty {
+                        Button {
+                            for ep in left { DownloadCenter.shared.download(ep, playlist: library.current, show: series) }
+                        } label: {
+                            Label(left.count == episodes.count ? "Download this season" : "Download the other \(left.count) episodes",
+                                  systemImage: "arrow.down.circle")
+                                .font(.subheadline)
+                        }
+                        .padding(.top, 6)
                     }
                 }
             } else if let problem {

@@ -31,6 +31,7 @@ struct BrowseView: View {
                 .navigationDestination(for: Channel.self) { series in
                     SeriesView(series: series, playing: $playing)
                 }
+                .navigationDestination(for: DownloadsLink.self) { _ in DownloadsView() }
                 .searchable(text: $search, prompt: kind == .live ? "Search channels" : "Search \(title.lowercased())")
                 .refreshable {
                     if let p = library.current { library.open(p, refresh: true) }
@@ -54,6 +55,9 @@ struct BrowseView: View {
             if !openedAtStart, kind == .live, let name = UserDefaults.standard.string(forKey: "openGuide"),
                let ch = library.items(.live).first(where: { $0.name == name }) {
                 path.append(GuideFor(channel: ch))
+            }
+            if !openedAtStart, kind == .movie, UserDefaults.standard.bool(forKey: "openDownloads") {
+                path.append(DownloadsLink())
             }
             if !openedAtStart, kind == .live, UserDefaults.standard.string(forKey: "openShelf") == "favorites" {
                 path.append(Shelf.favorites)
@@ -95,7 +99,7 @@ struct BrowseView: View {
                         }
                     }
                 }
-                if favs > 0 || recent > 0 {
+                if favs > 0 || recent > 0 || hasDownloads {
                     Section {
                         if favs > 0 {
                             NavigationLink(value: Shelf.favorites) {
@@ -115,9 +119,18 @@ struct BrowseView: View {
                                 }
                             }
                         }
+                        if hasDownloads {
+                            NavigationLink(value: DownloadsLink()) {
+                                HStack {
+                                    Label("Downloads", systemImage: "arrow.down.circle")
+                                    Spacer()
+                                    Text("\(DownloadCenter.shared.items.count)").foregroundStyle(.secondary).monospacedDigit()
+                                }
+                            }
+                        }
                     }
                 }
-                Section(favs > 0 || recent > 0 || !going.isEmpty ? "Groups" : "") {
+                Section(favs > 0 || recent > 0 || hasDownloads || !going.isEmpty ? "Groups" : "") {
                     ForEach(groups, id: \.self) { g in groupRow(g) }
                 }
             }
@@ -177,6 +190,9 @@ struct BrowseView: View {
         }
     }
 
+    /// Films and Series show the Downloads link once anything is saved or on its way.
+    private var hasDownloads: Bool { kind != .live && !DownloadCenter.shared.items.isEmpty }
+
     private func count(_ group: String) -> Int {
         library.channels.reduce(0) { $0 + ($1.kind == kind && $1.group == group ? 1 : 0) }
     }
@@ -210,6 +226,8 @@ extension EnvironmentValues {
 }
 
 /// The lists every tab has above its groups.
+struct DownloadsLink: Hashable {}
+
 enum Shelf: Hashable {
     case favorites, recent, continuing
 
@@ -260,7 +278,7 @@ struct ChannelRow: View {
             if channel.kind == .series && channel.isSeriesFolder {
                 NavigationLink(value: channel) { row }
             } else {
-                Button { playing = channel } label: { row }
+                Button { playing = DownloadCenter.shared.playable(channel) } label: { row }
                     .buttonStyle(.plain)
             }
         }
@@ -276,6 +294,8 @@ struct ChannelRow: View {
             }
             if channel.kind == .live {
                 Button { openGuide(channel) } label: { Label("TV guide", systemImage: "list.bullet.rectangle") }
+            } else {
+                DownloadMenuItem(channel: channel)
             }
             if !channel.url.isEmpty {
                 Button { UIPasteboard.general.string = channel.name } label: { Label("Copy name", systemImage: "doc.on.doc") }
@@ -301,6 +321,7 @@ struct ChannelRow: View {
                         Image(systemName: "star.fill").font(.caption2).foregroundStyle(.yellow)
                             .accessibilityLabel("Favourite")
                     }
+                    if channel.kind != .live { DownloadMark(id: channel.id) }
                 }
                 if let w = watch ?? library.watch(channel), !w.done, channel.kind != .live {
                     Text(left(w)).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
