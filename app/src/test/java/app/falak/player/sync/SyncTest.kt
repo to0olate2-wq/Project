@@ -182,22 +182,38 @@ class SyncTest {
     /** 9.0 talking to a device before 9.0: it says to update that one, and sends nothing. */
     @Test
     fun olderDeviceIsNamed() {
-        val old = com.sun.net.httpserver.HttpServer.create(java.net.InetSocketAddress("127.0.0.1", 0), 0)
-        var asked = 0
-        old.createContext("/") { x ->
-            asked++
-            val answer = if (x.requestURI.path == "/api/info") """{"app":"The Player","device":"Living room TV"}""" else """{"error":"Wrong code"}"""
-            val bytes = answer.toByteArray()
-            x.sendResponseHeaders(if (x.requestURI.path == "/api/info") 200 else 403, bytes.size.toLong())
-            x.responseBody.use { it.write(bytes) }
-        }
-        old.start()
+        // A tiny stand-in for an 8.x device (the JDK's own test server isn't on Android's class path).
+        val old = java.net.ServerSocket(0, 10, java.net.InetAddress.getByName("127.0.0.1"))
+        val asked = java.util.concurrent.atomic.AtomicInteger()
+        val serving = Thread {
+            while (!old.isClosed) {
+                val s = try { old.accept() } catch (e: java.io.IOException) { break }
+                s.use { sock ->
+                    val reader = sock.getInputStream().bufferedReader()
+                    val path = reader.readLine().orEmpty().split(' ').getOrElse(1) { "" }.substringBefore('?')
+                    var len = 0
+                    while (true) {
+                        val line = reader.readLine() ?: break
+                        if (line.isEmpty()) break
+                        if (line.startsWith("Content-Length:", ignoreCase = true)) len = line.substringAfter(':').trim().toInt()
+                    }
+                    repeat(len) { reader.read() }
+                    asked.incrementAndGet()
+                    val info = path == "/api/info"
+                    val body = (if (info) """{"app":"The Player","device":"Living room TV"}""" else """{"error":"Wrong code"}""").toByteArray()
+                    val head = "HTTP/1.1 ${if (info) "200 OK" else "403 Forbidden"}\r\nContent-Type: application/json\r\n" +
+                        "Content-Length: ${body.size}\r\nConnection: close\r\n\r\n"
+                    sock.getOutputStream().apply { write(head.toByteArray()); write(body); flush() }
+                }
+            }
+        }.apply { isDaemon = true; start() }
         try {
-            val e = runCatching { runBlocking { SyncClient.connect(OkHttpClient(), "127.0.0.1:${old.address.port}", "123456") } }.exceptionOrNull()
+            val e = runCatching { runBlocking { SyncClient.connect(OkHttpClient(), "127.0.0.1:${old.localPort}", "123456") } }.exceptionOrNull()
             assertEquals(SyncClient.oldDevice("Living room TV"), e?.message)
-            assertEquals(1, asked)
+            assertEquals(1, asked.get())
         } finally {
-            old.stop(0)
+            old.close()
+            serving.join(2_000)
         }
     }
 

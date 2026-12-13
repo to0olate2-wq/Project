@@ -113,6 +113,22 @@ jobs:
             echo "::error::$line"
           done
 
+      # The findings (and a baseline lint has just made, when app/lint-baseline.xml isn't in the repo yet) also go
+      # to the branch "lint-<branch>", readable without downloading the run's files.
+      - name: Publish the findings to the lint branch
+        if: always()
+        run: |
+          mkdir -p /tmp/lint
+          cp app/build/reports/lint-results*.xml /tmp/lint/ 2>/dev/null || true
+          git ls-files --error-unmatch app/lint-baseline.xml >/dev/null 2>&1 || cp app/lint-baseline.xml /tmp/lint/ 2>/dev/null || true
+          grep -E "Error: |errors?, [0-9]+ warnings?|baseline|What went wrong" lint.log > /tmp/lint/log.txt 2>/dev/null || true
+          cd /tmp/lint
+          git init -q
+          git checkout -q -b "lint-${GITHUB_REF_NAME}"
+          git add -A
+          git -c user.name="CI" -c user.email="ci@users.noreply.github.com" commit -q -m "Lint for ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "lint-${GITHUB_REF_NAME}"
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
