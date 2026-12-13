@@ -7,3 +7,4 @@ Info.plist
 DerivedData/
 build/
 *.xcresult
+Vendor/

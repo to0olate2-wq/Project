@@ -1,0 +1,232 @@
+#if canImport(MobileVLCKit)
+import Combine
+import MobileVLCKit
+import PlayerCore
+import SwiftUI
+
+/// The second player, VideoLAN's VLC: it opens what Apple's player can't (.ts links, .mkv films, rtmp, udp).
+@MainActor
+final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
+    let player = VLCMediaPlayer()
+    @Published var playing = false
+    @Published var buffering = true
+    @Published var failed = false
+    @Published var ended = false
+    @Published var position: Float = 0
+    @Published var timeText = ""
+    @Published var lengthText = ""
+    @Published var seekable = false
+
+    init(channel: Channel) {
+        super.init()
+        guard let url = URL(string: channel.url.trimmingCharacters(in: .whitespacesAndNewlines)) else {
+            failed = true
+            return
+        }
+        let media = VLCMedia(url: url)
+        media.addOption(":http-user-agent=\(channel.userAgent.isEmpty ? defaultUserAgent : channel.userAgent)")
+        if !channel.referrer.isEmpty { media.addOption(":http-referrer=\(channel.referrer)") }
+        media.addOption(":network-caching=\(channel.kind == .live ? 3000 : 1500)")
+        player.media = media
+        player.delegate = self
+    }
+
+    func start(on view: UIView) {
+        player.drawable = view
+        player.play()
+    }
+
+    func stop() {
+        player.stop()
+        player.drawable = nil
+    }
+
+    func toggle() {
+        if player.isPlaying { player.pause() } else { player.play() }
+    }
+
+    func seek(to fraction: Float) {
+        player.position = fraction
+    }
+
+    func jump(_ seconds: Int32) {
+        if seconds >= 0 { player.jumpForward(seconds) } else { player.jumpBackward(-seconds) }
+    }
+
+    /// Audio and subtitle tracks as VLC names them, with the one in use.
+    var audioTracks: [(Int32, String)] { tracks(player.audioTrackIndexes, player.audioTrackNames) }
+    var subtitleTracks: [(Int32, String)] { tracks(player.videoSubTitlesIndexes, player.videoSubTitlesNames) }
+    var audioTrack: Int32 { player.currentAudioTrackIndex }
+    var subtitleTrack: Int32 { player.currentVideoSubTitleIndex }
+    func setAudio(_ i: Int32) { player.currentAudioTrackIndex = i; objectWillChange.send() }
+    func setSubtitle(_ i: Int32) { player.currentVideoSubTitleIndex = i; objectWillChange.send() }
+
+    private func tracks(_ ids: [Any]?, _ names: [Any]?) -> [(Int32, String)] {
+        let i = (ids ?? []).compactMap { ($0 as? NSNumber)?.int32Value }
+        let n = (names ?? []).map { "\($0)" }
+        return zip(i, n).map { ($0, $1) }
+    }
+
+    nonisolated func mediaPlayerStateChanged(_ aNotification: Notification) {
+        Task { @MainActor in self.refresh() }
+    }
+
+    nonisolated func mediaPlayerTimeChanged(_ aNotification: Notification) {
+        Task { @MainActor in self.refreshTime() }
+    }
+
+    private func refresh() {
+        let s = player.state
+        playing = player.isPlaying
+        buffering = s == .buffering || s == .opening
+        failed = s == .error
+        ended = s == .ended
+        seekable = player.isSeekable
+        if playing { buffering = false }
+    }
+
+    private func refreshTime() {
+        position = player.position
+        timeText = player.time.stringValue
+        lengthText = player.media?.length.stringValue ?? ""
+        if player.isPlaying { buffering = false; playing = true }
+        seekable = player.isSeekable
+    }
+}
+
+/// The view VLC draws into.
+struct VLCSurface: UIViewRepresentable {
+    let model: VLCModel
+
+    func makeUIView(context: Context) -> UIView {
+        let v = UIView()
+        v.backgroundColor = .black
+        model.start(on: v)
+        return v
+    }
+
+    func updateUIView(_ uiView: UIView, context: Context) {}
+
+    static func dismantleUIView(_ uiView: UIView, coordinator: ()) {}
+}
+
+struct VLCPlayerView: View {
+    let channel: Channel
+    let title: String
+    let close: () -> Void
+    @StateObject private var model: VLCModel
+    @State private var controls = true
+    @State private var scrub: Float?
+
+    init(channel: Channel, title: String, close: @escaping () -> Void) {
+        self.channel = channel
+        self.title = title
+        self.close = close
+        _model = StateObject(wrappedValue: VLCModel(channel: channel))
+    }
+
+    var body: some View {
+        ZStack {
+            Color.black.ignoresSafeArea()
+            VLCSurface(model: model).ignoresSafeArea()
+                .onTapGesture { withAnimation(.easeOut(duration: 0.2)) { controls.toggle() } }
+            if model.buffering && !model.failed {
+                ProgressView().controlSize(.large).tint(.white)
+            }
+            if model.failed {
+                VStack(spacing: 10) {
+                    Image(systemName: "exclamationmark.triangle").font(.largeTitle)
+                    Text("This channel isn't playing right now.").font(.headline)
+                    Text("The provider didn't send the stream. Try again in a moment, or try another channel.")
+                        .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                }
+                .padding(30)
+            }
+            if controls { overlay.transition(.opacity) }
+        }
+        .onDisappear { model.stop() }
+        .task {
+            // Controls fade after a few seconds, as in Apple's player.
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            withAnimation { controls = false }
+        }
+    }
+
+    private var overlay: some View {
+        VStack {
+            HStack(spacing: 14) {
+                Button(action: close) {
+                    Image(systemName: "xmark").font(.headline).padding(12).background(.ultraThinMaterial, in: Circle())
+                }
+                .accessibilityLabel("Close")
+                Text(title).font(.headline).lineLimit(1)
+                Spacer()
+                tracksMenu
+            }
+            Spacer()
+            HStack(spacing: 40) {
+                if model.seekable {
+                    Button { model.jump(-10) } label: { Image(systemName: "gobackward.10") }
+                        .accessibilityLabel("Back 10 seconds")
+                }
+                Button { model.toggle() } label: {
+                    Image(systemName: model.playing ? "pause.fill" : "play.fill").font(.system(size: 44))
+                }
+                .accessibilityLabel(model.playing ? "Pause" : "Play")
+                if model.seekable {
+                    Button { model.jump(10) } label: { Image(systemName: "goforward.10") }
+                        .accessibilityLabel("Forward 10 seconds")
+                }
+            }
+            .font(.title)
+            Spacer()
+            if model.seekable && channel.kind != .live {
+                HStack {
+                    Text(model.timeText).monospacedDigit()
+                    Slider(value: Binding(
+                        get: { Double(scrub ?? model.position) },
+                        set: { scrub = Float($0) }
+                    ), in: 0...1) { editing in
+                        if !editing, let s = scrub { model.seek(to: s); scrub = nil }
+                    }
+                    Text(model.lengthText).monospacedDigit()
+                }
+                .font(.caption)
+            }
+        }
+        .foregroundStyle(.white)
+        .padding()
+        .background(LinearGradient(colors: [.black.opacity(0.6), .clear, .clear, .black.opacity(0.6)],
+                                   startPoint: .top, endPoint: .bottom).ignoresSafeArea().allowsHitTesting(false))
+    }
+
+    private var tracksMenu: some View {
+        Menu {
+            let audio = model.audioTracks
+            if audio.count > 1 {
+                Section("Audio") {
+                    ForEach(audio, id: \.0) { t in
+                        Button { model.setAudio(t.0) } label: {
+                            if t.0 == model.audioTrack { Label(t.1, systemImage: "checkmark") } else { Text(t.1) }
+                        }
+                    }
+                }
+            }
+            let subs = model.subtitleTracks
+            if !subs.isEmpty {
+                Section("Subtitles") {
+                    ForEach(subs, id: \.0) { t in
+                        Button { model.setSubtitle(t.0) } label: {
+                            if t.0 == model.subtitleTrack { Label(t.1, systemImage: "checkmark") } else { Text(t.1) }
+                        }
+                    }
+                }
+            }
+            if audio.count <= 1 && subs.isEmpty { Text("No other audio or subtitles") }
+        } label: {
+            Image(systemName: "captions.bubble").font(.headline).padding(12).background(.ultraThinMaterial, in: Circle())
+        }
+        .accessibilityLabel("Audio and subtitles")
+    }
+}
+#endif

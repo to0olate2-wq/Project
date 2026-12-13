@@ -2,17 +2,42 @@ import AVKit
 import PlayerCore
 import SwiftUI
 
-/// Full-screen playback with Apple's own controls: picture in picture, AirPlay, subtitles and audio tracks.
+/// Full-screen playback. Apple's player (picture in picture, AirPlay, its own controls) for what it can open;
+/// VLC for the rest (.ts links, .mkv films, rtmp/udp), and also when Apple's player gives up on a link.
 struct PlayerScreen: View {
     let channel: Channel
     @Environment(\.dismiss) private var dismiss
     @Environment(Library.self) private var library
+    @State private var useVLC: Bool
+
+    init(channel: Channel) {
+        self.channel = channel
+        _useVLC = State(initialValue: Sources.vlcAvailable && Sources.prefersVLC(channel))
+    }
 
     var body: some View {
+        if useVLC {
+            vlc.statusBarHidden()
+        } else {
+            system.statusBarHidden()
+        }
+    }
+
+    @ViewBuilder private var vlc: some View {
+        #if canImport(MobileVLCKit)
+        VLCPlayerView(channel: channel, title: channel.name) { dismiss() }
+        #else
+        EmptyView()
+        #endif
+    }
+
+    private var system: some View {
         ZStack(alignment: .topLeading) {
             Color.black.ignoresSafeArea()
-            SystemPlayer(channel: channel, title: channel.name, subtitle: library.nowPlaying(channel)?.title)
-                .ignoresSafeArea()
+            SystemPlayer(channel: channel, title: channel.name, subtitle: library.nowPlaying(channel)?.title) {
+                if Sources.vlcAvailable { useVLC = true }
+            }
+            .ignoresSafeArea()
             Button {
                 dismiss()
             } label: {
@@ -24,7 +49,6 @@ struct PlayerScreen: View {
             .accessibilityLabel("Close")
             .padding()
         }
-        .statusBarHidden()
     }
 }
 
@@ -32,6 +56,14 @@ struct SystemPlayer: UIViewControllerRepresentable {
     let channel: Channel
     let title: String
     let subtitle: String?
+    /// Called once if Apple's player can't open the link.
+    var failed: () -> Void = {}
+
+    final class Coordinator {
+        var watch: NSKeyValueObservation?
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeUIViewController(context: Context) -> AVPlayerViewController {
         let vc = AVPlayerViewController()
@@ -42,6 +74,12 @@ struct SystemPlayer: UIViewControllerRepresentable {
         var meta: [AVMetadataItem] = [Sources.metadata(.commonIdentifierTitle, title)]
         if let subtitle { meta.append(Sources.metadata(.iTunesMetadataTrackSubTitle, subtitle)) }
         item.externalMetadata = meta
+        let failed = self.failed
+        context.coordinator.watch = item.observe(\.status) { item, _ in
+            if item.status == .failed {
+                DispatchQueue.main.async { failed() }
+            }
+        }
         let player = AVPlayer(playerItem: item)
         player.allowsExternalPlayback = true
         vc.player = player
@@ -51,13 +89,32 @@ struct SystemPlayer: UIViewControllerRepresentable {
 
     func updateUIViewController(_ vc: AVPlayerViewController, context: Context) {}
 
-    static func dismantleUIViewController(_ vc: AVPlayerViewController, coordinator: ()) {
+    static func dismantleUIViewController(_ vc: AVPlayerViewController, coordinator: Coordinator) {
+        coordinator.watch = nil
         vc.player?.pause()
         vc.player = nil
     }
 }
 
 enum Sources {
+    #if canImport(MobileVLCKit)
+    static let vlcAvailable = true
+    #else
+    static let vlcAvailable = false
+    #endif
+
+    /// Links Apple's player can't open go straight to VLC: raw MPEG-TS, Matroska and the like, stream
+    /// protocols other than http, and provider links with no file ending (nearly always MPEG-TS).
+    static func prefersVLC(_ ch: Channel) -> Bool {
+        let raw = ch.url.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let u = URL(string: raw), let scheme = u.scheme?.lowercased() else { return true }
+        if scheme != "http" && scheme != "https" { return scheme != "file" }
+        let ext = u.pathExtension.lowercased()
+        if ch.kind == .live, ext == "ts", u.path.contains("/live/") { return false } // asked for as .m3u8
+        if ["m3u8", "m3u", "mp4", "m4v", "mov", "mp3", "aac", "m4a", "wav"].contains(ext) { return false }
+        return true
+    }
+
     /// What Apple's player is asked to open. Xtream live channels are asked for as HLS (".m3u8"), which
     /// Apple's player reads; the ".ts" form Android uses needs the second player (coming with VLC).
     static func url(for ch: Channel) -> URL? {

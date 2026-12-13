@@ -17,9 +17,7 @@ final class FakeHTTP: HTTPClient, @unchecked Sendable {
     init(_ replies: [(String, Data)]) { self.replies = replies }
 
     func get(_ url: URL, userAgent: String) async throws -> Data {
-        lock.lock()
-        asked.append(url)
-        lock.unlock()
+        lock.withLock { asked.append(url) }
         for (part, data) in replies where url.absoluteString.contains(part) { return data }
         throw LoadError.status(404)
     }

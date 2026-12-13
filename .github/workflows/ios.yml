@@ -49,6 +49,18 @@ jobs:
         working-directory: ios/Packages/PlayerCore
         run: swift test
 
+      - uses: actions/cache@v4
+        with:
+          path: ios/Vendor
+          key: vlckit-3.7.5
+
+      - name: Get the VLC player (VideoLAN's MobileVLCKit)
+        working-directory: ios
+        run: |
+          scripts/fetch-vlckit.sh
+          B=$(find Vendor/MobileVLCKit.xcframework -path '*simulator*' -name MobileVLCKit -type f | head -1)
+          file "$B"
+
       - name: Make the Xcode project
         working-directory: ios
         run: |
@@ -90,6 +102,20 @@ jobs:
           shot 5-series -demo YES -tab 2
           shot 6-settings -demo YES -tab 3
           ls -la screens
+
+      - name: Small copies of the pictures in the log
+        if: always()
+        working-directory: ios
+        run: |
+          mkdir -p small
+          for f in screens/*.png; do
+            [ -e "$f" ] || continue
+            n=$(basename "$f" .png)
+            sips -Z 900 -s format jpeg -s formatOptions 60 "$f" --out "small/$n.jpg" >/dev/null
+            echo "=====BEGIN $n"
+            base64 -i "small/$n.jpg" | fold -w 76
+            echo "=====END $n"
+          done
 
       - uses: actions/upload-artifact@v4
         if: always()

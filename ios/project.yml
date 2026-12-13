@@ -23,6 +23,22 @@ targets:
       - path: App
     dependencies:
       - package: PlayerCore
+      # VideoLAN's VLC player (LGPL), fetched by scripts/fetch-vlckit.sh into Vendor (not kept in git).
+      - framework: Vendor/MobileVLCKit.xcframework
+        embed: false
+      - sdk: libc++.tbd
+      - sdk: libxml2.tbd
+      - sdk: libz.tbd
+      - sdk: libbz2.tbd
+      - sdk: libiconv.tbd
+      - sdk: AudioToolbox.framework
+      - sdk: VideoToolbox.framework
+      - sdk: CoreMedia.framework
+      - sdk: CoreText.framework
+      - sdk: QuartzCore.framework
+      - sdk: OpenGLES.framework
+      - sdk: Security.framework
+      - sdk: CFNetwork.framework
     info:
       path: Info.plist
       properties:
