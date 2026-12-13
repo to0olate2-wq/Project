@@ -48,6 +48,12 @@ targets:
         UILaunchScreen: {}
         UIBackgroundModes: [audio]
         UIApplicationSupportsIndirectInputEvents: true
+        # "Open in The Player" for .m3u playlist files from Files, Mail or Safari (a copy is kept).
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: M3U playlist
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.m3u-playlist]
+        LSSupportsOpeningDocumentsInPlace: false
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft

@@ -1,8 +1,11 @@
 import AVFoundation
+import CoreSpotlight
 import SwiftUI
 
 @main
 struct ThePlayerApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
+    @Environment(\.scenePhase) private var phase
     @State private var library = Library.shared
     @State private var prefs = Prefs.shared
 
@@ -18,6 +21,17 @@ struct ThePlayerApp: App {
                 .environment(prefs)
                 .preferredColorScheme(prefs.colorScheme)
                 .tint(Theme.accent)
+                .onContinueUserActivity(CSSearchableItemActionType) { Spotlight.handle($0) }
+                .onOpenURL { url in
+                    // A playlist file opened with The Player from Files, Mail or Safari.
+                    if url.isFileURL { library.openedFile = url }
+                }
+        }
+        .onChange(of: phase) { _, now in
+            if now == .background {
+                QuickActions.update()
+                Spotlight.update()
+            }
         }
     }
 }

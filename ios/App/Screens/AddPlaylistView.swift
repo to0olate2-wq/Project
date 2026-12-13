@@ -6,6 +6,8 @@ import UniformTypeIdentifiers
 /// address or login is said straight away.
 struct AddPlaylistView: View {
     var firstRun = false
+    /// A file opened with The Player from another app.
+    var initialFile: URL?
     @Environment(Library.self) private var library
     @Environment(\.dismiss) private var dismiss
 
@@ -114,6 +116,13 @@ struct AddPlaylistView: View {
         .autocorrectionDisabled()
         .textInputAutocapitalization(.never)
         .navigationTitle(firstRun ? "The Player" : "Add playlist")
+        .onAppear {
+            if let initialFile, file == nil {
+                way = .file
+                file = initialFile
+                if name.isBlank { name = initialFile.deletingPathExtension().lastPathComponent }
+            }
+        }
         .fileImporter(isPresented: $picking, allowedContentTypes: Self.playlistTypes) { result in
             switch result {
             case .success(let url):

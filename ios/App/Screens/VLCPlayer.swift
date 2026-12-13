@@ -1,5 +1,6 @@
 #if canImport(MobileVLCKit)
 import Combine
+import MediaPlayer
 import MobileVLCKit
 import PlayerCore
 import SwiftUI
@@ -22,8 +23,13 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
     private let prefs = Prefs.shared.settings
     private weak var surface: UIView?
     private var settled = false
+    /// What the lock screen and Control Center show while it plays.
+    var title = ""
+    private let live: Bool
+    private var commands: [Any] = []
 
     init(channel: Channel, startAt: Int64) {
+        live = channel.kind == .live
         super.init()
         guard let url = URL(string: channel.url.trimmingCharacters(in: .whitespacesAndNewlines)) else {
             failed = true
@@ -43,6 +49,35 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
         surface = view
         player.drawable = view
         player.play()
+        // Play and pause from the lock screen, Control Center and headphones.
+        let c = MPRemoteCommandCenter.shared()
+        commands = [
+            c.playCommand.addTarget { [weak self] _ in
+                MainActor.assumeIsolated { self?.player.play() }
+                return .success
+            },
+            c.pauseCommand.addTarget { [weak self] _ in
+                MainActor.assumeIsolated { self?.player.pause() }
+                return .success
+            },
+            c.togglePlayPauseCommand.addTarget { [weak self] _ in
+                MainActor.assumeIsolated { self?.toggle() }
+                return .success
+            },
+        ]
+    }
+
+    private func showNowPlaying() {
+        var info: [String: Any] = [
+            MPMediaItemPropertyTitle: title,
+            MPNowPlayingInfoPropertyIsLiveStream: live,
+            MPNowPlayingInfoPropertyPlaybackRate: playing ? 1.0 : 0.0,
+        ]
+        if !live, let len = player.media?.length.intValue, len > 0 {
+            info[MPMediaItemPropertyPlaybackDuration] = Double(len) / 1000
+            info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = Double(player.time.intValue) / 1000
+        }
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = info
     }
 
     func stop() {
@@ -51,6 +86,14 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
         if dur > 0 { stopped(pos, dur, ended) }
         player.stop()
         player.drawable = nil
+        let c = MPRemoteCommandCenter.shared()
+        for t in commands {
+            c.playCommand.removeTarget(t)
+            c.pauseCommand.removeTarget(t)
+            c.togglePlayPauseCommand.removeTarget(t)
+        }
+        commands = []
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
     }
 
     func toggle() {
@@ -95,6 +138,7 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
         ended = s == .ended
         seekable = player.isSeekable
         if playing { buffering = false }
+        if s != .buffering { showNowPlaying() }
         if playing && !settled {
             settled = true
             settle()
@@ -170,6 +214,7 @@ struct VLCPlayerView: View {
         _model = StateObject(wrappedValue: {
             let model = VLCModel(channel: channel, startAt: startAt)
             model.stopped = stopped
+            model.title = title
             return model
         }())
     }

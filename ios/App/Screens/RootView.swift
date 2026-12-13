@@ -10,6 +10,12 @@ struct RootView: View {
         @Bindable var library = library
         content
             .fullScreenCover(item: $library.requested) { ch in PlayerScreen(channel: ch) }
+            .sheet(isPresented: Binding(get: { library.openedFile != nil }, set: { if !$0 { library.openedFile = nil } })) {
+                NavigationStack { AddPlaylistView(initialFile: library.openedFile) }
+            }
+            .onChange(of: library.wantedTab) { _, t in
+                if let t { tab = t; library.wantedTab = nil }
+            }
     }
 
     @ViewBuilder private var content: some View {

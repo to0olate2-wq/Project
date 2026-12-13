@@ -11,6 +11,10 @@ final class Library {
 
     /// Something to play that came from outside the lists: a Siri shortcut, the Shortcuts app.
     var requested: Channel?
+    /// A tab asked for from outside (the icon's menu).
+    var wantedTab: Int?
+    /// A playlist file opened with The Player, waiting to be added.
+    var openedFile: URL?
     private(set) var playlists: [Playlist] = []
     private(set) var currentId: String?
     private(set) var channels: [Channel] = []
@@ -164,6 +168,11 @@ final class Library {
     }
 
     func channel(id: String) -> Channel? { byId[id] }
+
+    /// Plays a channel asked for from outside the app (the icon's menu, the iPhone's search).
+    func play(id: String) {
+        if let ch = byId[id], isShown(ch) { requested = ch }
+    }
 
     /// The episodes of the series last opened, every season in order (for the next episode).
     @ObservationIgnored var episodes: [Channel] = []
