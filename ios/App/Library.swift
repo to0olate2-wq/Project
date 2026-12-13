@@ -360,8 +360,43 @@ final class Library {
                           favorites: watching.favorites, hiddenGroups: Prefs.shared.settings.hiddenGroups)
     }
 
+    /// A backup file of what this iPhone has (the same file Android makes and reads).
+    func makeBackup(device: String, password: String?) throws -> Data {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        return try Backup.make(playlists: playlists, watching: watching, settings: Prefs.shared.settings,
+                               device: device, version: version, now: nowMs(), password: password)
+    }
+
+    /// Brings back what a backup has, joined with what is here (nothing here is removed).
+    func restore(_ b: BackupFile) -> ImportResult {
+        let bundle = Backup.bundle(b)
+        let (result, idMap) = mergeBundle(bundle)
+        for (theirs, list) in Backup.ids(b, "recents") {
+            if let id = idMap[theirs] { watching.mergeRecents(id, list) }
+        }
+        var locked = Prefs.shared.settings.lockedGroups
+        for (theirs, list) in Backup.ids(b, "locked") {
+            if let id = idMap[theirs] {
+                var seen = Set<String>()
+                locked[id] = ((locked[id] ?? []) + list).filter { seen.insert($0).inserted }
+            }
+        }
+        Prefs.shared.settings.lockedGroups = locked
+        var progress: [String: Watch] = [:]
+        for (key, w) in b.snapshot.progress {
+            let bits = key.split(separator: "|", maxSplits: 1).map(String.init)
+            guard bits.count == 2, !bits[0].contains("@"), let id = idMap[bits[0]] else { continue }
+            progress["\(id)|\(bits[1])"] = w
+        }
+        watching.mergeProgress(progress)
+        saveWatching()
+        return result
+    }
+
     /// Adds what [bundle] has and this iPhone doesn't (Android's rules: nothing here is removed).
-    func importBundle(_ bundle: SyncBundle) -> ImportResult {
+    func importBundle(_ bundle: SyncBundle) -> ImportResult { mergeBundle(bundle).0 }
+
+    private func mergeBundle(_ bundle: SyncBundle) -> (ImportResult, [String: String]) {
         let plan = BundleMerge.plan(bundle, into: playlists, favorites: watching.favorites,
                                     hiddenGroups: Prefs.shared.settings.hiddenGroups,
                                     fileURL: { "imports/\($0).m3u" })
@@ -395,7 +430,7 @@ final class Library {
         } else if current == nil, let first = playlists.first {
             open(first)
         }
-        return result
+        return (result, plan.idMap)
     }
 
     private func apply(_ p: Playlist, _ got: LoadedPlaylist) {

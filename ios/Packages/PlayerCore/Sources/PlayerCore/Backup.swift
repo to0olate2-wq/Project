@@ -1,0 +1,276 @@
+import CommonCrypto
+import CryptoKit
+import Foundation
+
+/// A backup file, the same as Android's (8.28, locked with a password since 9.0): a backup made on the iPhone
+/// restores on Android, and one made on Android restores here. Only what both apps have is read and written:
+/// playlists with their logins, favourites, recently watched, where films were left, hidden and locked groups.
+public struct BackupFile: Codable, Sendable {
+    public var app = ""
+    public var kind = ""
+    public var v = 1
+    /// When it was made (epoch ms).
+    public var made: Int64 = 0
+    public var version = ""
+    public var device = ""
+    public var snapshot = SyncSnapshot()
+    public var lock: BackupLock?
+
+    public init() {}
+
+    private enum CodingKeys: String, CodingKey { case app, kind, v, made, version, device, snapshot, lock }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        app = (try? c.decodeIfPresent(String.self, forKey: .app)) ?? ""
+        kind = (try? c.decodeIfPresent(String.self, forKey: .kind)) ?? ""
+        v = (try? c.decodeIfPresent(Int.self, forKey: .v)) ?? 1
+        made = (try? c.decodeIfPresent(Int64.self, forKey: .made)) ?? 0
+        version = (try? c.decodeIfPresent(String.self, forKey: .version)) ?? ""
+        device = (try? c.decodeIfPresent(String.self, forKey: .device)) ?? ""
+        snapshot = try c.decodeIfPresent(SyncSnapshot.self, forKey: .snapshot) ?? SyncSnapshot()
+        lock = try? c.decodeIfPresent(BackupLock.self, forKey: .lock)
+    }
+}
+
+public struct BackupLock: Codable, Sendable {
+    public var kdf = ""
+    public var rounds = 0
+    public var salt = ""
+    public var data = ""
+}
+
+/// Android's linking data (SyncMerge.kt): playlists, and "parts" by "<kind>|<playlist id>".
+public struct SyncSnapshot: Codable, Sendable {
+    public var v = 1
+    public var deviceId = ""
+    public var device = ""
+    public var playlists: [SyncedPlaylist] = []
+    public var removed: [String: Int64] = [:]
+    public var parts: [String: SyncPart] = [:]
+    public var progress: [String: Watch] = [:]
+    public var progressGone: [String: Int64] = [:]
+
+    public init() {}
+
+    private enum CodingKeys: String, CodingKey { case v, deviceId, device, playlists, removed, parts, progress, progressGone }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        func v<T: Decodable>(_ k: CodingKeys, _ d: T) -> T { (try? c.decodeIfPresent(T.self, forKey: k)) ?? d }
+        self.v = v(.v, 1)
+        deviceId = v(.deviceId, "")
+        device = v(.device, "")
+        playlists = try c.decodeIfPresent([SyncedPlaylist].self, forKey: .playlists) ?? []
+        removed = v(.removed, [:])
+        parts = v(.parts, [:])
+        progress = v(.progress, [:])
+        progressGone = v(.progressGone, [:])
+    }
+}
+
+public struct SyncedPlaylist: Codable, Sendable {
+    public var at: Int64
+    public var playlist: Playlist
+}
+
+/// One part: only the field for its kind is set. Parts the iPhone has no use for (settings, add-ons) are
+/// read past.
+public struct SyncPart: Codable, Sendable {
+    public var at: Int64 = 0
+    public var ids: [String]?
+    public var lists: [FavList]?
+    public var map: [String: String]?
+
+    public init(at: Int64, ids: [String]? = nil) { self.at = at; self.ids = ids }
+
+    private enum CodingKeys: String, CodingKey { case at, ids, lists, map }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        at = (try? c.decodeIfPresent(Int64.self, forKey: .at)) ?? 0
+        ids = try? c.decodeIfPresent([String].self, forKey: .ids)
+        lists = try? c.decodeIfPresent([FavList].self, forKey: .lists)
+        map = try? c.decodeIfPresent([String: String].self, forKey: .map)
+    }
+}
+
+public enum Backup {
+    public static let app = "The Player"
+    public static let kind = "backup"
+    public static let lockedV = 2
+    public static let kdf = "pbkdf2-sha256"
+    public static let rounds = 200_000
+    public static let minPassword = 6
+    static let aad = "The Player backup v2"
+
+    public static let notABackup = "This isn't a backup file of The Player."
+    public static let wrongPassword = "That password doesn't open this backup."
+
+    public enum Problem: LocalizedError, Equatable {
+        case notABackup, newer, needsPassword, wrongPassword
+
+        public var errorDescription: String? {
+            switch self {
+            case .notABackup: return Backup.notABackup
+            case .newer: return "This backup was made by a newer version of The Player: update the app first."
+            case .needsPassword: return "This backup is locked with a password."
+            case .wrongPassword: return Backup.wrongPassword
+            }
+        }
+    }
+
+    /// What this iPhone has, as a backup file's text; locked when there is a [password].
+    public static func make(
+        playlists: [Playlist], watching: Watching, settings: AppSettings,
+        device: String, version: String, now: Int64, password: String? = nil, rounds: Int = rounds
+    ) throws -> Data {
+        var snap = SyncSnapshot()
+        snap.device = device
+        var parts: [String: SyncPart] = [:]
+        for p in playlists {
+            parts["fav|\(p.id)"] = SyncPart(at: now, ids: watching.favorites[p.id] ?? [])
+            parts["recents|\(p.id)"] = SyncPart(at: now, ids: watching.recents[p.id] ?? [])
+            parts["hidden|\(p.id)"] = SyncPart(at: now, ids: settings.hiddenGroups[p.id] ?? [])
+            parts["locked|\(p.id)"] = SyncPart(at: now, ids: settings.lockedGroups[p.id] ?? [])
+        }
+        snap.parts = parts
+        // A playlist loaded from a file keeps its contents on this device, as on Android: only its name goes.
+        snap.playlists = playlists.map { p in
+            var shared = p
+            if p.type == .m3uFile { shared.url = "" }
+            return SyncedPlaylist(at: now, playlist: shared)
+        }
+        let ids = Set(playlists.map(\.id))
+        snap.progress = watching.progress.filter { ids.contains(String($0.key.split(separator: "|", maxSplits: 1).first ?? "")) }
+        var file = BackupFile()
+        file.app = app
+        file.kind = kind
+        file.made = now
+        file.version = version
+        file.device = device
+        file.snapshot = snap
+        let text = try JSONEncoder().encode(file)
+        guard let password, !password.isEmpty else { return text }
+
+        let salt = Data((0..<16).map { _ in UInt8.random(in: 0...255) })
+        let box = try AES.GCM.seal(text, using: SymmetricKey(data: pbkdf2(password, salt: salt, rounds: rounds)),
+                                   authenticating: Data(aad.utf8))
+        guard let sealed = box.combined else { throw Problem.notABackup }
+        var locked = BackupFile()
+        locked.app = app
+        locked.kind = kind
+        locked.v = lockedV
+        locked.made = now
+        locked.version = version
+        locked.device = device
+        locked.lock = BackupLock(kdf: kdf, rounds: rounds, salt: salt.base64EncodedString(), data: sealed.base64EncodedString())
+        return try JSONEncoder().encode(locked)
+    }
+
+    /// The file's outside (when and where it was made, whether it's locked).
+    public static func outside(_ data: Data) throws -> BackupFile {
+        var d = data
+        if d.starts(with: [0xEF, 0xBB, 0xBF]) { d = d.dropFirst(3) }
+        guard let b = try? JSONDecoder().decode(BackupFile.self, from: d), b.app == app, b.kind == kind else {
+            throw Problem.notABackup
+        }
+        if b.v > lockedV || (b.v == lockedV && b.lock?.kdf != kdf) { throw Problem.newer }
+        return b
+    }
+
+    public static func isLocked(_ b: BackupFile) -> Bool { b.v == lockedV && b.lock != nil }
+
+    /// Reads a backup; a locked one needs its [password] and comes back unlocked.
+    public static func read(_ data: Data, password: String? = nil) throws -> BackupFile {
+        let b = try outside(data)
+        guard isLocked(b), let lock = b.lock else { return b }
+        guard let password, !password.isEmpty else { throw Problem.needsPassword }
+        let plain: Data
+        do {
+            guard let salt = Data(base64Encoded: lock.salt, options: .ignoreUnknownCharacters),
+                  let sealed = Data(base64Encoded: lock.data, options: .ignoreUnknownCharacters) else { throw Problem.wrongPassword }
+            let key = pbkdf2(password, salt: salt, rounds: min(max(lock.rounds, 1), 10_000_000))
+            plain = try AES.GCM.open(AES.GCM.SealedBox(combined: sealed), using: SymmetricKey(data: key), authenticating: Data(aad.utf8))
+        } catch {
+            throw Problem.wrongPassword
+        }
+        let inner = try outside(plain)
+        if isLocked(inner) { throw Problem.notABackup }
+        return inner
+    }
+
+    /// "3 playlists, 12 favourites" for the screen.
+    public static func summary(_ b: BackupFile) -> String {
+        let n = b.snapshot.playlists.count
+        let favs = b.snapshot.parts.filter { $0.key.hasPrefix("fav|") }.values.reduce(0) { $0 + ($1.ids?.count ?? 0) }
+        var parts = ["\(n) playlist" + (n == 1 ? "" : "s")]
+        if favs > 0 { parts.append("\(favs) favourite" + (favs == 1 ? "" : "s")) }
+        return parts.joined(separator: ", ")
+    }
+
+    /// "ThePlayer-backup-2026-12-13.json", as Android names it.
+    public static func fileName(_ now: Int64) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd"
+        return "ThePlayer-backup-" + f.string(from: Date(timeIntervalSince1970: Double(now) / 1000)) + ".json"
+    }
+
+    /// The playlists of [b] as a bundle (the main profile's parts), to join what is here by the Wi-Fi copy's
+    /// rules. A playlist from a file comes without its contents, so it is left out, as on Android.
+    public static func bundle(_ b: BackupFile) -> SyncBundle {
+        var out = SyncBundle(device: b.device, createdAt: b.made)
+        out.playlists = b.snapshot.playlists.map { SyncPlaylist(playlist: $0.playlist) }
+        for (key, part) in b.snapshot.parts {
+            let bits = key.split(separator: "|", maxSplits: 1).map(String.init)
+            guard bits.count == 2, !bits[1].contains("@"), let ids = part.ids else { continue }
+            switch bits[0] {
+            case "fav": out.favorites[bits[1]] = ids
+            case "hidden": out.hiddenGroups[bits[1]] = ids
+            default: break
+            }
+        }
+        return out
+    }
+
+    /// A part's ids by playlist id ("recents", "locked"), main profile only.
+    public static func ids(_ b: BackupFile, _ kind: String) -> [String: [String]] {
+        var out: [String: [String]] = [:]
+        for (key, part) in b.snapshot.parts where key.hasPrefix(kind + "|") {
+            let id = String(key.dropFirst(kind.count + 1))
+            if !id.contains("@"), let ids = part.ids { out[id] = ids }
+        }
+        return out
+    }
+
+    /// PBKDF2-HMAC-SHA256, 32 bytes (an empty password counts as one zero byte, as on Android).
+    static func pbkdf2(_ password: String, salt: Data, rounds: Int) -> Data {
+        var pw = Array(password.utf8).map { CChar(bitPattern: $0) }
+        if pw.isEmpty { pw = [0] }
+        var out = [UInt8](repeating: 0, count: 32)
+        let saltBytes = [UInt8](salt)
+        _ = CCKeyDerivationPBKDF(CCPBKDFAlgorithm(kCCPBKDF2), pw, pw.count, saltBytes, saltBytes.count,
+                                 CCPseudoRandomAlgorithm(kCCPRFHmacAlgSHA256), UInt32(rounds), &out, out.count)
+        return Data(out)
+    }
+}
+
+extension Watching {
+    /// Where films were left on another device: kept where it is newer than what's here.
+    public mutating func mergeProgress(_ theirs: [String: Watch]) {
+        for (key, w) in theirs.sorted(by: { $0.value.at < $1.value.at }) {
+            if let mine = progress[key], mine.at >= w.at { continue }
+            progressOrder.removeAll { $0 == key }
+            progress[key] = w
+            progressOrder.append(key)
+        }
+        while progressOrder.count > 300 { progress[progressOrder.removeFirst()] = nil }
+    }
+
+    /// Recently watched from another device after this one's, 40 at most.
+    public mutating func mergeRecents(_ playlistId: String, _ theirs: [String]) {
+        var seen = Set<String>()
+        recents[playlistId] = Array(((recents[playlistId] ?? []) + theirs).filter { seen.insert($0).inserted }.prefix(40))
+    }
+}

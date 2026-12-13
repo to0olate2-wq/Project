@@ -101,6 +101,8 @@ public enum BundleMerge {
         public var favorites: [String: [String]] = [:]
         public var hiddenGroups: [String: [String]] = [:]
         public var result = ImportResult()
+        /// The bundle's playlist ids, by their ids here.
+        public var idMap: [String: String] = [:]
     }
 
     /// [fileURL] is where a new file playlist's text will be saved, given its id.
@@ -116,7 +118,7 @@ public enum BundleMerge {
         for sp in bundle.playlists {
             let inc = sp.playlist
             let match = before.first { $0.id == inc.id } ?? before.first {
-                $0.type == inc.type && $0.type != .m3uFile && same($0.url, inc.url) && $0.username == inc.username
+                $0.type == inc.type && $0.type != .m3uFile && same($0.url, inc.url) && $0.username == inc.username && $0.mac == inc.mac
             }
             if let match {
                 idMap[inc.id] = match.id
@@ -148,6 +150,7 @@ public enum BundleMerge {
             let mapped = p.sources.compactMap { s in idMap[s] ?? (before.contains { $0.id == s } ? s : nil) }
             plan.playlists[i].sources = mapped.isEmpty ? p.sources : mapped
         }
+        plan.idMap = idMap
         plan.favorites = favorites
         for (k, list) in bundle.favorites { if let id = idMap[k] { plan.favorites[id] = unique((plan.favorites[id] ?? []) + list) } }
         plan.hiddenGroups = hiddenGroups

@@ -63,8 +63,13 @@ struct SettingsView: View {
                     } label: {
                         Label("Copy to or from another device", systemImage: "arrow.left.arrow.right")
                     }
+                    NavigationLink {
+                        BackupView()
+                    } label: {
+                        Label("Backup", systemImage: "externaldrive")
+                    }
                 } footer: {
-                    Text("Your playlists and favourites from The Player on an Android phone or TV, over Wi-Fi.")
+                    Text("Copy over Wi-Fi with The Player on an Android phone or TV, or keep everything in a backup file.")
                 }
                 playerSection
                 listsSection
