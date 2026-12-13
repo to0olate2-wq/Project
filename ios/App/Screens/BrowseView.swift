@@ -148,6 +148,7 @@ struct BrowseView: View {
                             .accessibilityLabel("Locked")
                     }
                 }
+                .tint(.primary)
             } else {
                 NavigationLink(value: g) {
                     HStack {

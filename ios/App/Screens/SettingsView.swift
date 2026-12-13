@@ -27,6 +27,7 @@ struct SettingsView: View {
                                 }
                             }
                         }
+                        .tint(.primary)
                         .swipeActions {
                             Button("Remove", role: .destructive) { removing = p }
                         }

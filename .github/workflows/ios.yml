@@ -108,6 +108,7 @@ jobs:
           shot 8-guide -demo YES -tab 0 -openGuide "ITV 1"
           shot 9-locked-group -demo YES -tab 0 -demoPin YES
           shot 10-settings-light -demo YES -tab 3 -themeMode light
+          shot 11-search -demo YES -tab 4 -searchFor "bbc"
           ls -la screens
 
       - name: Small copies of the pictures in the log

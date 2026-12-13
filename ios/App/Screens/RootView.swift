@@ -23,6 +23,8 @@ struct RootView: View {
                     .tabItem { Label("Films", systemImage: "film") }.tag(1)
                 BrowseView(kind: .series, title: "Series")
                     .tabItem { Label("Series", systemImage: "play.rectangle.on.rectangle") }.tag(2)
+                SearchView()
+                    .tabItem { Label("Search", systemImage: "magnifyingglass") }.tag(4)
                 SettingsView()
                     .tabItem { Label("Settings", systemImage: "gearshape") }.tag(3)
             }
