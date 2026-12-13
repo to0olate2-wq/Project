@@ -349,7 +349,7 @@
         errorLine2="                 ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2054"
+            line="2058"
             column="18"/>
     </issue>
 
@@ -360,7 +360,7 @@
         errorLine2="                                                      ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2055"
+            line="2059"
             column="55"/>
     </issue>
 
@@ -371,7 +371,7 @@
         errorLine2="                                                                       ~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2055"
+            line="2059"
             column="72"/>
     </issue>
 
@@ -382,7 +382,7 @@
         errorLine2="                         ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2090"
+            line="2094"
             column="26"/>
     </issue>
 
@@ -393,7 +393,7 @@
         errorLine2="                                          ~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2090"
+            line="2094"
             column="43"/>
     </issue>
 
@@ -404,7 +404,7 @@
         errorLine2="                         ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2102"
+            line="2106"
             column="26"/>
     </issue>
 
@@ -415,7 +415,7 @@
         errorLine2="                                          ~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2102"
+            line="2106"
             column="43"/>
     </issue>
 
@@ -426,7 +426,7 @@
         errorLine2="                                      ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2115"
+            line="2119"
             column="39"/>
     </issue>
 
@@ -437,7 +437,7 @@
         errorLine2="                                                       ~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2115"
+            line="2119"
             column="56"/>
     </issue>
 
@@ -448,7 +448,7 @@
         errorLine2="                                                                 ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2247"
+            line="2251"
             column="66"/>
     </issue>
 
@@ -459,7 +459,7 @@
         errorLine2="                                                                                  ~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2247"
+            line="2251"
             column="83"/>
     </issue>
 
@@ -470,7 +470,7 @@
         errorLine2="                                                           ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2254"
+            line="2258"
             column="60"/>
     </issue>
 
@@ -481,7 +481,7 @@
         errorLine2="                                                                            ~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2254"
+            line="2258"
             column="77"/>
     </issue>
 
@@ -492,7 +492,7 @@
         errorLine2="                     ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="5271"
+            line="5275"
             column="22"/>
     </issue>
 
@@ -503,7 +503,7 @@
         errorLine2="                                      ~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="5271"
+            line="5275"
             column="39"/>
     </issue>
 
@@ -3333,7 +3333,7 @@
         errorLine2="                                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="1216"
+            line="1220"
             column="79"/>
     </issue>
 
@@ -4398,7 +4398,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="3455"
+            line="3459"
             column="9"/>
     </issue>
 
@@ -4409,7 +4409,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="3981"
+            line="3985"
             column="13"/>
     </issue>
 
@@ -4999,7 +4999,7 @@
         errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="765"
+            line="769"
             column="40"/>
     </issue>
 
@@ -5010,7 +5010,7 @@
         errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="765"
+            line="769"
             column="40"/>
     </issue>
 
@@ -5021,7 +5021,7 @@
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="1341"
+            line="1345"
             column="17"/>
     </issue>
 
@@ -5032,7 +5032,7 @@
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="1809"
+            line="1813"
             column="17"/>
     </issue>
 
@@ -5043,7 +5043,7 @@
         errorLine2="                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="1842"
+            line="1846"
             column="47"/>
     </issue>
 
@@ -5054,7 +5054,7 @@
         errorLine2="            ~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2907"
+            line="2911"
             column="13"/>
     </issue>
 
@@ -5065,7 +5065,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2939"
+            line="2943"
             column="13"/>
     </issue>
 
@@ -5076,7 +5076,7 @@
         errorLine2="                                                ~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="3664"
+            line="3668"
             column="49"/>
     </issue>
 
@@ -5087,7 +5087,7 @@
         errorLine2="                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="4041"
+            line="4045"
             column="49"/>
     </issue>
 
@@ -5098,7 +5098,7 @@
         errorLine2="                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="4706"
+            line="4710"
             column="64"/>
     </issue>
 
@@ -5109,7 +5109,7 @@
         errorLine2="                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="5080"
+            line="5084"
             column="41"/>
     </issue>
 
@@ -5120,7 +5120,7 @@
         errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="5142"
+            line="5146"
             column="38"/>
     </issue>
 
@@ -5362,7 +5362,7 @@
         errorLine2="                                      ^">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="903"
+            line="907"
             column="39"/>
     </issue>
 
@@ -5406,7 +5406,7 @@
         errorLine2="                              ~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="716"
+            line="720"
             column="31"/>
     </issue>
 
@@ -5417,7 +5417,7 @@
         errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="2418"
+            line="2422"
             column="25"/>
     </issue>
 
@@ -5428,7 +5428,7 @@
         errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="6833"
+            line="6590"
             column="21"/>
     </issue>
 
@@ -5439,7 +5439,7 @@
         errorLine2="                                                                    ~~~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="6845"
+            line="6602"
             column="69"/>
     </issue>
 
@@ -5450,7 +5450,7 @@
         errorLine2="                                                                  ~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="6846"
+            line="6603"
             column="67"/>
     </issue>
 
@@ -5461,7 +5461,7 @@
         errorLine2="                                                                  ~~~~~~~">
         <location
             file="src/main/java/app/falak/player/ui/PlayerActivity.kt"
-            line="6847"
+            line="6604"
             column="67"/>
     </issue>
 

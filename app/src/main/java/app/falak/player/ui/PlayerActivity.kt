@@ -168,11 +168,15 @@ class PlayerActivity : ComponentActivity() {
 
     // Code moved to other Player*.kt files can't read `::view.isInitialized` of this class; these can.
     internal val dualHintReady: Boolean get() = ::dualHint.isInitialized
+    internal val liveBarReady: Boolean get() = ::liveBar.isInitialized
+    internal val liveButtonReady: Boolean get() = ::liveButton.isInitialized
+    internal val recordButtonReady: Boolean get() = ::recordButton.isInitialized
+    internal val seekViewReady: Boolean get() = ::seekView.isInitialized
 
     internal lateinit var playerView: PlayerView
     internal lateinit var bannerView: TextView
     internal lateinit var messageView: TextView
-    private lateinit var seekView: TextView
+    internal lateinit var seekView: TextView
     private lateinit var aspectButton: TextView
 
     /** Audio and subtitles in one button (one panel with both lists). */
@@ -277,9 +281,9 @@ class PlayerActivity : ComponentActivity() {
     private val trackNames by lazy { DefaultTrackNameProvider(resources) }
     private var autoSubtitlesDone = false
     private var bannerFor: Channel? = null
-    private var currentItem: MediaItem? = null
-    private var currentDataSource: DataSource.Factory? = null
-    private var currentExtractors: ExtractorsFactory? = null
+    internal var currentItem: MediaItem? = null
+    internal var currentDataSource: DataSource.Factory? = null
+    internal var currentExtractors: ExtractorsFactory? = null
 
     // Two engines behind the same Player interface: ExoPlayer, or VLC through VlcPlayer.
     internal var exo: ExoPlayer? = null
@@ -385,27 +389,27 @@ class PlayerActivity : ComponentActivity() {
     // ---- start over ----
 
     /** A show already under way on a channel with replay: offered from its start for a few seconds. */
-    private var startOverOffer by mutableStateOf<Pair<Channel, app.falak.player.data.Program>?>(null)
+    internal var startOverOffer by mutableStateOf<Pair<Channel, app.falak.player.data.Program>?>(null)
 
     /** The live list and place to go back to from a replay started with "From the start". */
-    private var liveBeforeStartOver: Pair<List<Channel>, Int>? = null
-    private val hideStartOver = Runnable { startOverOffer = null }
-    private lateinit var liveButton: TextView
+    internal var liveBeforeStartOver: Pair<List<Channel>, Int>? = null
+    internal val hideStartOver = Runnable { startOverOffer = null }
+    internal lateinit var liveButton: TextView
 
     /** Pause & rewind live TV: the buffer as a bar where the seek bar is for films. */
-    private lateinit var liveBar: LiveTimeline
+    internal lateinit var liveBar: LiveTimeline
     /** Live TV: record this channel (or stop recording it). */
-    private lateinit var recordButton: TextView
+    internal lateinit var recordButton: TextView
 
     /** Pause & rewind live TV: the buffer the live channel plays from (null: it plays directly). */
-    private var shift: app.falak.player.record.Timeshift? = null
+    internal var shift: app.falak.player.record.Timeshift? = null
 
     /** Live channels that wouldn't play through the buffer this time: they play directly. */
-    private val noShift = HashSet<String>()
+    internal val noShift = HashSet<String>()
 
     /** "A recording uses a connection" said once. */
-    private var recordHintShown = false
-    private val shiftTick = object : Runnable {
+    internal var recordHintShown = false
+    internal val shiftTick = object : Runnable {
         override fun run() {
             // The provider refused the buffer's connection: the channel plays directly, at once.
             val t = shift
@@ -2257,14 +2261,14 @@ class PlayerActivity : ComponentActivity() {
     // ---- precise seeking ----
 
     /** Where the pending jump will land; several presses add up before seeking once. */
-    private var pendingSeek: Long? = null
+    internal var pendingSeek: Long? = null
     private val commitSeek = Runnable {
         val target = pendingSeek
         pendingSeek = null
         if (target != null) player?.seekTo(target)
         handler.postDelayed(hideSeek, 900)
     }
-    private val hideSeek = Runnable { if (pendingSeek == null) seekView.visibility = View.GONE }
+    internal val hideSeek = Runnable { if (pendingSeek == null) seekView.visibility = View.GONE }
     private var seekFrom = 0L
 
     /** Films, episodes and replays that know their length can be sought; live TV can't. */
@@ -2428,7 +2432,7 @@ class PlayerActivity : ComponentActivity() {
     }
 
     /** 1:05:09, 4:07, or with [short] "45s" / "2m 30s". */
-    private fun clock(ms: Long, short: Boolean = false): String {
+    internal fun clock(ms: Long, short: Boolean = false): String {
         val total = ms / 1000
         val h = total / 3600
         val m = (total % 3600) / 60
@@ -3488,7 +3492,7 @@ class PlayerActivity : ComponentActivity() {
         LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(if (tvLayout) 44 else 40))
             .apply { setMargins(dp(if (tvLayout) 6 else 4), 0, dp(if (tvLayout) 6 else 4), 0) }
 
-    private fun setPillLabel(b: TextView, label: String) {
+    internal fun setPillLabel(b: TextView, label: String) {
         b.tag = label
         b.contentDescription = label
         applyIconLabels()
@@ -4787,7 +4791,7 @@ class PlayerActivity : ComponentActivity() {
         playerView.requestFocus()
     }
 
-    private fun leaveTo(where: String) {
+    internal fun leaveTo(where: String) {
         FreezeWatch.note("player → $where")
         repo.pendingNav = where
         // ("SETTINGS:PAGE:key", 8.99: a hint's button, a setting of Settings.)
@@ -5154,7 +5158,7 @@ class PlayerActivity : ComponentActivity() {
         if (::messageView.isInitialized) messageView.visibility = View.GONE
     }
 
-    private fun time(ms: Long): String = timeFormat.format(java.util.Date(ms))
+    internal fun time(ms: Long): String = timeFormat.format(java.util.Date(ms))
 
     private fun hideSystemBars() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -6047,256 +6051,9 @@ class PlayerActivity : ComponentActivity() {
 
     // ---- start over ----
 
-    /** Live, with replay, and the show started 3+ minutes ago: offer it from the start for 12 seconds. */
-    private fun offerStartOver(ch: Channel) {
-        handler.removeCallbacks(hideStartOver)
-        startOverOffer = null
-        if (ch.kind != Kind.LIVE || !ch.hasCatchup || ch.id.startsWith("cu:") || inPip) return
-        val now = System.currentTimeMillis()
-        val prog = repo.epg.value[ch.epgKey]?.firstOrNull { now >= it.start && now < it.stop } ?: return
-        if (now - prog.start < 3 * 60_000L || !app.falak.player.data.Catchup.canReplay(ch, prog, now)) return
-        startOverOffer = ch to prog
-        handler.postDelayed(hideStartOver, 12_000)
-    }
-
-    /** The show on now, from its start (a replay); Back or "Back to live" returns to the channel. */
-    private fun startOver() {
-        val (ch, prog) = startOverOffer ?: return
-        startOverOffer = null
-        handler.removeCallbacks(hideStartOver)
-        val now = System.currentTimeMillis()
-        val url = try {
-            app.falak.player.data.Catchup.url(ch, prog, repo.openLibrary?.serverTz.orEmpty(), now)
-        } catch (e: Exception) {
-            null
-        }
-        if (url == null) {
-            toast("This programme can't be replayed")
-            return
-        }
-        val item = app.falak.player.data.Catchup.asItem(ch, prog, url)
-        saveProgress()
-        liveBeforeStartOver = queue to index
-        queue = listOf(item)
-        repo.playQueue = queue
-        index = 0
-        retried = false
-        resumePositionMs = C.TIME_UNSET
-        FreezeWatch.note("start over")
-        playCurrent(showInfo = true)
-    }
-
-    /** From a show watched from its start, back to the live channel and its list. */
-    private fun backToLive() {
-        val (list, at) = liveBeforeStartOver ?: return
-        liveBeforeStartOver = null
-        queue = list
-        repo.playQueue = list
-        index = at.coerceIn(0, (list.size - 1).coerceAtLeast(0))
-        retried = false
-        resumePositionMs = C.TIME_UNSET
-        playCurrent(showInfo = true)
-    }
-
     // ---- pause & rewind live TV ----
 
-    /** Plays [ch] from the buffer when it can: the address to play, or null to play [url] directly. */
-    private fun openShift(ch: Channel, url: String, ua: String, saved: Boolean): String? {
-        val s = repo.state.value.settings
-        if (s.liveBuffer != "on" || ch.kind != Kind.LIVE || ch.id.startsWith("cu:") || ch.id.startsWith("rec:") || saved) return null
-        if (dual != null || ch.id in noShift || url.contains(".mpd", ignoreCase = true) || !url.startsWith("http")) return null
-        return try {
-            val t = app.falak.player.record.Timeshift.open(this, url, ua, ch.referrer, s.liveBufferMinutes)
-            shift = t
-            handler.removeCallbacks(shiftTick)
-            handler.postDelayed(shiftTick, 300)
-            FreezeWatch.note("live from the buffer")
-            t.live()
-        } catch (e: Exception) {
-            shift = null
-            null
-        }
-    }
-
-    /** The buffer goes (a recording of the same channel keeps its connection). */
-    private fun releaseShift() {
-        val t = shift ?: return
-        shift = null
-        handler.removeCallbacks(shiftTick)
-        runCatching { t.release() }
-        updateShiftViews()
-    }
-
-    /** Back or forward [deltaMs] in the buffer; catching up with live goes to live. */
-    private fun shiftBy(deltaMs: Long) {
-        val t = shift ?: return
-        val p = player ?: return
-        val now = System.currentTimeMillis()
-        val target = t.showingAt(p.currentPosition) + deltaMs
-        if (target >= now - 5_000) {
-            shiftToLive()
-            return
-        }
-        val oldest = t.oldest()
-        val at = if (oldest != null) maxOf(target, oldest) else target
-        reopenShift(t.at(at))
-        val edge = if (oldest != null && target < oldest) "  ·  as far back as it goes" else ""
-        showShiftNote((if (deltaMs < 0) "⏪  " else "⏩  ") + clock((now - at).coerceAtLeast(0)) + " behind live" + edge)
-    }
-
-    /** To [behind] ms behind live (the live bar tapped or dragged on a phone). */
-    private fun shiftToBehind(behind: Long) {
-        val t = shift ?: return
-        val p = player ?: return
-        val now = System.currentTimeMillis()
-        shiftBy((now - behind) - t.showingAt(p.currentPosition))
-    }
-
-    /** From a paused or rewound live channel to what's on now. */
-    private fun shiftToLive() {
-        val t = shift ?: return
-        reopenShift(t.live())
-        showShiftNote("Live")
-    }
-
-    /** Opens the buffer at another point (the rest of the player stays as it is). */
-    private fun reopenShift(url: String) {
-        val ch = queue.getOrNull(index) ?: return
-        val v = vlc
-        if (v != null) {
-            v.load(url, ch.name, headersFor(ch).first, ch.referrer, 0L, hardware = true)
-            updateShiftViews()
-            return
-        }
-        val p = exo ?: return
-        val ds = currentDataSource ?: return
-        val ex = currentExtractors ?: return
-        val item = MediaItem.Builder()
-            .setUri(url)
-            .setMediaMetadata(MediaMetadata.Builder().setTitle(ch.name).build())
-            .build()
-        currentItem = item
-        p.setMediaSource(DefaultMediaSourceFactory(ds, ex).createMediaSource(item))
-        p.prepare()
-        p.playWhenReady = true
-        updateShiftViews()
-    }
-
-    private fun showShiftNote(text: String) {
-        if (!::seekView.isInitialized || pendingSeek != null) return
-        seekView.text = text
-        seekView.visibility = View.VISIBLE
-        handler.removeCallbacks(hideSeek)
-        handler.postDelayed(hideSeek, 1_800)
-    }
-
-    /** "Live · −1:20" on the button while paused or rewound; "Back to live" after From the start. */
-    private fun updateShiftViews() {
-        if (!::liveButton.isInitialized) return
-        val t = shift
-        val p = player
-        val behind = if (t != null && p != null) t.behind(p.currentPosition) else 0L
-        val label = when {
-            liveBeforeStartOver != null -> "Back to live"
-            t != null && behind > 10_000 -> "Live  ·  −" + clock(behind)
-            else -> null
-        }
-        liveButton.visibility = if (label != null) View.VISIBLE else View.GONE
-        if (label != null && liveButton.tag != label) setPillLabel(liveButton, label)
-        // The live bar: playing from the buffer, on a live channel (not a show from its start).
-        if (::liveBar.isInitialized) {
-            val bar = t != null && p != null && liveBeforeStartOver == null && queue.getOrNull(index)?.kind == Kind.LIVE && !inPip
-            liveBar.visibility = if (bar) View.VISIBLE else View.GONE
-            if (bar && t != null) {
-                val now = System.currentTimeMillis()
-                val window = repo.state.value.settings.liveBufferMinutes.coerceAtLeast(1) * 60_000L
-                val held = t.oldest()?.let { now - it } ?: 0L
-                liveBar.set(window, held, behind)
-            }
-        }
-    }
-
     // ---- recording ----
-
-    /** Live TV: the Record button, and "Recording" while this channel is being recorded. */
-    private fun updateRecordButton() {
-        if (!::recordButton.isInitialized) return
-        val ch = queue.getOrNull(index)
-        val show = ch != null && ch.kind == Kind.LIVE && !ch.id.startsWith("cu:") && dual == null &&
-            repo.currentPlaylist != null && !repo.kidsActive && !inPip
-        recordButton.visibility = if (show) View.VISIBLE else View.GONE
-        if (ch == null || !show) return
-        val label = if (app.falak.player.record.RecordCenter.busyNow(ch.id) != null) "● Recording" else "Record"
-        if (recordButton.tag != label) setPillLabel(recordButton, label)
-    }
-
-    /** Record this channel: the programme on now (from its start when the buffer has it), or for a while; or stop. */
-    private fun showRecordDialog() {
-        val ch = queue.getOrNull(index) ?: return
-        val pl = repo.currentPlaylist ?: return
-        if (ch.kind != Kind.LIVE || ch.id.startsWith("cu:")) return
-        val rc = app.falak.player.record.RecordCenter
-        val busy = rc.busyNow(ch.id)
-        if (busy != null) {
-            android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Recording “${busy.title}”")
-                .setMessage(
-                    "Since ${time(busy.startedAt.takeIf { it > 0 } ?: busy.start)}, until ${time(busy.stop)}  ·  " +
-                        app.falak.player.OfflineCenter.sizeLabel(busy.size),
-                )
-                .setPositiveButton("Stop recording") { _, _ ->
-                    rc.stop(busy.id)
-                    toast("Saved in Recordings")
-                }
-                .setNegativeButton("Keep recording", null)
-                .setNeutralButton("Recordings") { _, _ -> leaveTo("RECORDINGS") }
-                .show()
-            return
-        }
-        val now = System.currentTimeMillis()
-        val late = repo.state.value.settings.recordLate.coerceIn(0, 60) * 60_000L
-        val prog = repo.epg.value[ch.epgKey]?.firstOrNull { now >= it.start && now < it.stop }
-        val choices = ArrayList<Pair<String, () -> Unit>>()
-        if (prog != null && prog.stop > now + 60_000L) {
-            // From its start when the buffer still has it.
-            val fromStart = shift?.oldest()?.let { it <= prog.start } == true
-            choices += "“${prog.title}” until ${time(prog.stop + late)}" + (if (fromStart) " (from its start)" else "") to {
-                startRecording(pl, ch, prog, prog.stop + late)
-            }
-        }
-        for ((label, minutes) in listOf("30 minutes" to 30, "1 hour" to 60, "2 hours" to 120, "3 hours" to 180)) {
-            choices += "For $label" to { startRecording(pl, ch, null, System.currentTimeMillis() + minutes * 60_000L) }
-        }
-        android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Record ${ch.name}")
-            .setItems(choices.map { it.first }.toTypedArray()) { d, which ->
-                d.dismiss()
-                choices[which].second()
-            }
-            .setNegativeButton("Close", null)
-            .show()
-    }
-
-    private fun startRecording(pl: app.falak.player.data.Playlist, ch: Channel, prog: app.falak.player.data.Program?, until: Long) {
-        val r = app.falak.player.record.RecordCenter.recordNow(pl, ch, prog, until)
-        if (r == null) {
-            toast("This channel can't be recorded")
-            return
-        }
-        FreezeWatch.note("record now")
-        toast("Recording “${r.title}” until ${time(r.stop)}. It's saved in Recordings.")
-        updateRecordButton()
-    }
-
-    /** A recording of another channel uses a connection: said once (many providers allow only one). */
-    private fun hintRecording(ch: Channel, url: String) {
-        if (recordHintShown || ch.kind != Kind.LIVE) return
-        val rec = app.falak.player.record.RecordCenter.book.value.recordings.firstOrNull {
-            it.state == app.falak.player.record.RecState.RECORDING && it.channelId != ch.id && it.url != url
-        } ?: return
-        recordHintShown = true
-        toast("Recording “${rec.title}” on ${rec.channelName}. If your subscription allows one connection, this channel may not play until it ends.")
-    }
 
     // ---- remote buttons given a job (Settings → Remote buttons) ----
 
