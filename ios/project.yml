@@ -46,7 +46,8 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
-        UIBackgroundModes: [audio]
+        UIBackgroundModes: [audio, fetch]
+        BGTaskSchedulerPermittedIdentifiers: [app.falak.player.refresh]
         UIApplicationSupportsIndirectInputEvents: true
         # "Open in The Player" for .m3u playlist files from Files, Mail or Safari (a copy is kept).
         CFBundleDocumentTypes:

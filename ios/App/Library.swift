@@ -709,6 +709,11 @@ final class Library {
         if DemoData.on { return DemoData.seriesInfo(series) }
         #endif
         guard let p = current else { throw LoadError.empty("Pick a playlist first.") }
+        return try await seriesInfo(series, of: p, extra: extras[series.id])
+    }
+
+    /// A series' seasons and episodes in [p], which need not be the open playlist.
+    func seriesInfo(_ series: Channel, of p: Playlist, extra: PortalExtra?) async throws -> SeriesInfo {
         if p.isCombined {
             // A combined playlist: asked of the playlist the series came from, its episodes marked with it.
             guard let t = Combined.tagOf(series.seriesId),
@@ -720,7 +725,14 @@ final class Library {
             plain.seriesId = Combined.untag(series.seriesId)
             return Combined.markEpisodes(try await seriesInfo(plain, in: src, extra: nil), src, t)
         }
-        return try await seriesInfo(series, in: p, extra: extras[series.id])
+        return try await seriesInfo(series, in: p, extra: extra)
+    }
+
+    /// A playlist's series as last read (the open one's as shown, any other's from its saved copy).
+    func savedSeries(_ p: Playlist) -> (shows: [Channel], extras: [String: PortalExtra])? {
+        if p.id == currentId, !channels.isEmpty { return (channels.filter { $0.kind == .series }, extras) }
+        guard let c = readCache(p) else { return nil }
+        return (c.channels.filter { $0.kind == .series }, c.extras)
     }
 
     private func seriesInfo(_ series: Channel, in p: Playlist, extra: PortalExtra?) async throws -> SeriesInfo {

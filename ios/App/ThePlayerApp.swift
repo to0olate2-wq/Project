@@ -40,7 +40,11 @@ struct ThePlayerApp: App {
             if now == .background {
                 QuickActions.update()
                 Spotlight.update()
+                BackgroundRefresh.ask()
             }
+        }
+        .backgroundTask(.appRefresh(BackgroundRefresh.id)) {
+            await BackgroundRefresh.run()
         }
     }
 }

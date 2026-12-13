@@ -33,39 +33,44 @@ enum FollowCenter {
         Prefs.shared.settings.followed[id] = Follow.unfollow(list(library), show.seriesId)
     }
 
-    /// Looks at the followed series that are due, a few at a time (the app was opened or a playlist read).
+    /// Looks at the followed series that are due, a few at a time, in every playlist (the app was opened, a
+    /// playlist read, or iOS woke the app in the background).
     static func check(_ library: Library) async {
-        guard !checking, let pid = library.currentId, let name = library.current?.name else { return }
+        guard !checking else { return }
         #if DEBUG
         if DemoData.on { return }
         #endif
-        let due = Follow.due(list(library), now: nowMs())
-        guard !due.isEmpty else { return }
         checking = true
         defer { checking = false }
-        let shows = Dictionary(library.items(.series).map { ($0.seriesId, $0) }, uniquingKeysWith: { a, _ in a })
-        for f in due {
-            guard library.currentId == pid else { return }
-            guard let show = shows[f.seriesId] else { continue }
-            guard let info = try? await library.seriesInfo(show) else { continue }
-            let count = info.seasons.reduce(0) { $0 + $1.episodes.count }
-            let fresh = Follow.newEpisodes(was: f.episodes, now: count)
-            var all = Prefs.shared.settings.followed[pid] ?? []
-            guard let i = all.firstIndex(where: { $0.seriesId == f.seriesId }) else { continue }
-            all[i].episodes = count
-            all[i].checkedAt = nowMs()
-            Prefs.shared.settings.followed[pid] = all
-            if fresh > 0 { tell(show, fresh, playlistName: name) }
+        for p in library.playlists {
+            let due = Follow.due(Prefs.shared.settings.followed[p.id] ?? [], now: nowMs())
+            guard !due.isEmpty, let saved = library.savedSeries(p) else { continue }
+            let shows = Dictionary(saved.shows.filter { !$0.seriesId.isEmpty }.map { ($0.seriesId, $0) },
+                                   uniquingKeysWith: { a, _ in a })
+            for f in due {
+                guard library.playlists.contains(where: { $0.id == p.id }) else { break }
+                guard let show = shows[f.seriesId],
+                      let info = try? await library.seriesInfo(show, of: p, extra: saved.extras[show.id]) else { continue }
+                let count = info.seasons.reduce(0) { $0 + $1.episodes.count }
+                let fresh = Follow.newEpisodes(was: f.episodes, now: count)
+                var all = Prefs.shared.settings.followed[p.id] ?? []
+                guard let i = all.firstIndex(where: { $0.seriesId == f.seriesId }) else { continue }
+                all[i].episodes = count
+                all[i].checkedAt = nowMs()
+                Prefs.shared.settings.followed[p.id] = all
+                if fresh > 0 { tell(show, fresh, playlist: p) }
+            }
         }
     }
 
-    private static func tell(_ show: Channel, _ fresh: Int, playlistName: String) {
+    private static func tell(_ show: Channel, _ fresh: Int, playlist p: Playlist) {
         let c = UNMutableNotificationContent()
         c.title = show.name
         c.body = fresh == 1 ? "A new episode is out." : "\(fresh) new episodes are out."
         c.sound = .default
         c.threadIdentifier = "followed"
-        c.userInfo = ["series": show.seriesId]
+        if Library.shared.playlists.count > 1 { c.subtitle = p.name }
+        c.userInfo = ["series": show.seriesId, "playlist": p.id]
         let r = UNNotificationRequest(identifier: "follow-\(show.seriesId)-\(nowMs())", content: c, trigger: nil)
         UNUserNotificationCenter.current().add(r)
     }
@@ -76,9 +81,16 @@ final class NotificationTaps: NSObject, UNUserNotificationCenterDelegate {
     static let shared = NotificationTaps()
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
-        guard let id = response.notification.request.content.userInfo["series"] as? String else { return }
+        let info = response.notification.request.content.userInfo
+        guard let id = info["series"] as? String else { return }
+        let playlist = info["playlist"] as? String
         await MainActor.run {
-            Library.shared.wantedSeries = id
+            let library = Library.shared
+            // A series in another playlist: that playlist opens first.
+            if let playlist, playlist != library.currentId, let p = library.playlists.first(where: { $0.id == playlist }) {
+                library.open(p)
+            }
+            library.wantedSeries = id
             Library.shared.wantedTab = 2
         }
     }
