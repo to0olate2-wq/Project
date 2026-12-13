@@ -89,7 +89,7 @@ object Backup {
     /** The file's outside (when and where it was made, whether it's locked), without its password. */
     fun outside(text: String): BackupFile {
         val b = try {
-            json.decodeFromString(BackupFile.serializer(), text.trim().removePrefix("﻿"))
+            json.decodeFromString(BackupFile.serializer(), text.trim().removePrefix("\uFEFF"))
         } catch (e: Exception) {
             throw IllegalArgumentException(NOT_A_BACKUP)
         }
