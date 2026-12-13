@@ -115,9 +115,30 @@ struct BrowseView: View {
             let favs = library.favorites(kind).count
             let recent = library.recents(kind).count
             let following = kind == .series ? library.followedShows().count : 0
+            // Ramadan: the countdown on Live TV, and the provider's Ramadan series (or films, when it has none).
+            let ramadan = Prefs.shared.kidsActive ? nil : RamadanNow.phase()
+            let ramadanTitles: [Channel] = {
+                guard let r = ramadan, !r.1.isEid, kind != .live else { return [] }
+                let t = RamadanNow.titles(library, r.0).0
+                return t.first?.kind == kind ? t : []
+            }()
             List {
                 if let error = library.error {
                     Section { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
+                }
+                if kind == .live, ramadan != nil {
+                    Section { RamadanCard() }
+                }
+                if !ramadanTitles.isEmpty {
+                    Section {
+                        NavigationLink(value: Shelf.ramadan) {
+                            HStack {
+                                Label("Ramadan series", systemImage: "moon.stars")
+                                Spacer()
+                                Text("\(ramadanTitles.count)").foregroundStyle(.secondary).monospacedDigit()
+                            }
+                        }
+                    }
                 }
                 if !going.isEmpty {
                     Section("Continue watching") {
@@ -331,7 +352,7 @@ struct DownloadsLink: Hashable {}
 struct RecordingsLink: Hashable {}
 
 enum Shelf: Hashable {
-    case favorites, recent, continuing, following
+    case favorites, recent, continuing, following, ramadan
 
     var title: String {
         switch self {
@@ -339,6 +360,7 @@ enum Shelf: Hashable {
         case .recent: "Recently watched"
         case .continuing: "Continue watching"
         case .following: "Following"
+        case .ramadan: "Ramadan series"
         }
     }
 }
@@ -359,6 +381,10 @@ struct ShelfList: View {
             case .continuing:
                 ForEach(library.continueWatching(kind), id: \.0.id) { ch, w in
                     ChannelRow(channel: ch, playing: $playing, watch: w)
+                }
+            case .ramadan:
+                if let span = RamadanNow.span() {
+                    ForEach(RamadanNow.titles(library, span).0) { ch in ChannelRow(channel: ch, playing: $playing) }
                 }
             case .following:
                 ForEach(library.followedShows()) { ch in ChannelRow(channel: ch, playing: $playing) }

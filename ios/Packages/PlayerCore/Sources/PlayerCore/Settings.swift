@@ -59,6 +59,12 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var prayerMethod = ""
     /// Asr: "std", "hanafi", or "" for the local custom.
     public var prayerAsr = ""
+    /// Ramadan mode: "auto" (on during Ramadan) or "off".
+    public var ramadanMode = "auto"
+    /// Ramadan dates moved by hand, by Hijri year: "1448" -> "2027-02-07|2027-03-08" (Ramadan.encode).
+    public var ramadanDates: [String: String] = [:]
+    /// A notification this many minutes before Imsak during Ramadan; 0 = none.
+    public var suhoorReminder = 0
     /// Live TV: channels that didn't work are left out of the lists for a week (DeadChannels).
     public var hideDead = true
     /// playlistId -> channel id -> when it didn't work. This iPhone's own (not in backups).
@@ -87,6 +93,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case stillWatchingHours, profilesOn, mainProfileName, profiles, downloadWifiOnly
         case kidsMode, kidsGroups, kidsDailyMinutes, kidsBedtime, kidsWakeUp, unlockWithFaceID, intros
         case osApiKey, osUser, subSize, subColor, subEdge, followed, arranged, channelEdits, hideDead, dead, prayerMode, prayerMethod, prayerAsr
+        case ramadanMode, ramadanDates, suhoorReminder
     }
 
     /// Missing or unreadable fields keep their defaults, so an older or newer copy always reads.
@@ -134,6 +141,11 @@ public struct AppSettings: Codable, Equatable, Sendable {
         if PrayerTimes.method(prayerMethod) == nil { prayerMethod = "" }
         prayerAsr = v(.prayerAsr, d.prayerAsr)
         if !["", "std", "hanafi"].contains(prayerAsr) { prayerAsr = "" }
+        ramadanMode = v(.ramadanMode, d.ramadanMode)
+        if !["auto", "off"].contains(ramadanMode) { ramadanMode = "auto" }
+        ramadanDates = v(.ramadanDates, d.ramadanDates)
+        suhoorReminder = v(.suhoorReminder, d.suhoorReminder)
+        if ![0, 30, 60].contains(suhoorReminder) { suhoorReminder = 0 }
         dead = v(.dead, d.dead)
         channelEdits = v(.channelEdits, d.channelEdits)
         osApiKey = v(.osApiKey, d.osApiKey)

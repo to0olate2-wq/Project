@@ -35,6 +35,7 @@ struct ThePlayerApp: App {
             if now == .active {
                 Task { await FollowCenter.check(library) }
                 PrayerCenter.plan()
+                RamadanNow.plan()
             }
             if now == .background {
                 QuickActions.update()

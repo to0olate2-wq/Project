@@ -38,9 +38,10 @@ enum DemoData {
                 n += 1
             }
         }
-        for (group, names) in [("Series", ["The Crossing", "Cairo Nights", "Deep Water", "The Archive"])] {
+        for (group, names) in [("Series", ["The Crossing", "Cairo Nights", "Deep Water", "The Archive"]),
+                               ("مسلسلات رمضان 2027", ["The Lantern Street", "Sea of Dates", "Grandmother's House"])] {
             for name in names {
-                out.append(Channel(id: "s\(n)", name: name, group: group, url: "", kind: .series, seriesId: "\(n)"))
+                out.append(Channel(id: "s\(n)", name: name, group: group, url: "", kind: .series, seriesId: "\(n)", added: Int64(n)))
                 n += 1
             }
         }

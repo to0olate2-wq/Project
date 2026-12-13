@@ -134,13 +134,14 @@ struct PrayerSettingsView: View {
             } footer: {
                 Text("Reminders come as notifications at each prayer, even when the app is closed. \"Remind me and pause\" also pauses what's playing.")
             }
+            RamadanSettingsSection()
         }
         .navigationTitle("Prayer times")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: prefs.settings.prayerMode) { old, new in
             if old == "off" && new != "off" { PrayerCenter.turnedOn() } else { PrayerCenter.plan() }
         }
-        .onChange(of: prefs.settings.prayerMethod) { PrayerCenter.plan() }
-        .onChange(of: prefs.settings.prayerAsr) { PrayerCenter.plan() }
+        .onChange(of: prefs.settings.prayerMethod) { PrayerCenter.plan(); RamadanNow.plan() }
+        .onChange(of: prefs.settings.prayerAsr) { PrayerCenter.plan(); RamadanNow.plan() }
     }
 }
