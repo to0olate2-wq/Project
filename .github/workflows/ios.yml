@@ -243,6 +243,13 @@ jobs:
               lipo "$FWBIN" -thin arm64 -output "$FWBIN.arm64" && mv "$FWBIN.arm64" "$FWBIN"
             fi
           done
+          # Sign it for no one in particular ("ad hoc"): each program then already carries a signature, which
+          # sideloading tools (Sideloadly, Feather and the like) replace with the person's own. Some of them stall
+          # on programs that were never signed at all.
+          for FW in ipa/Payload/ThePlayer.app/Frameworks/*.framework; do codesign -f -s - "$FW"; done
+          codesign -f -s - ipa/Payload/ThePlayer.app
+          codesign --verify --deep --strict ipa/Payload/ThePlayer.app
+          plutil -p ipa/Payload/ThePlayer.app/Info.plist
           (cd ipa && zip -qry ThePlayer.ipa Payload)
           # What a sideloading tool reads: the app's and each framework's own details.
           for P in ipa/Payload/ThePlayer.app/Info.plist ipa/Payload/ThePlayer.app/Frameworks/*.framework/Info.plist; do
