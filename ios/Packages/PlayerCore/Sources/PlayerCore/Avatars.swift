@@ -15,8 +15,21 @@ public enum Avatars {
     /// The Kids profile's picture when none was picked.
     public static let kidsDefault = "octopus"
 
-    /// One of ours.
-    public static func usable(_ key: String) -> Bool { keys.contains(key) }
+    /// Your own photo: "photo:<file>" in [photoDir] (set at start). The file stays on the iPhone it was picked on;
+    /// other devices show the profile's cartoon (as on Android).
+    public static let photo = "photo:"
+    nonisolated(unsafe) public static var photoDir: URL?
+
+    public static func photoFile(_ key: String) -> URL? {
+        guard key.hasPrefix(photo), let dir = photoDir else { return nil }
+        let name = String(key.dropFirst(photo.count))
+        guard !name.isEmpty, !name.contains("/"), !name.hasPrefix(".") else { return nil }
+        let url = dir.appendingPathComponent(name)
+        return FileManager.default.fileExists(atPath: url.path) ? url : nil
+    }
+
+    /// One of ours, or a photo that is on this iPhone.
+    public static func usable(_ key: String) -> Bool { keys.contains(key) || photoFile(key) != nil }
 
     /// [chosen] when it is one of ours, else a steady pick from [id].
     public static func of(_ id: String, chosen: String = "") -> String {

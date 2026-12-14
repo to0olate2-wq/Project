@@ -1,3 +1,4 @@
+import PlayerCore
 import AVFoundation
 import CoreSpotlight
 import SwiftUI
@@ -12,6 +13,7 @@ struct ThePlayerApp: App {
     init() {
         // Plays with the ring/silent switch on, in the background and in picture in picture.
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
+        Avatars.photoDir = ProfilePhotos.dir
     }
 
     var body: some Scene {

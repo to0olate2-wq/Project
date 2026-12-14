@@ -1,5 +1,7 @@
 import PlayerCore
+import PhotosUI
 import SwiftUI
+import UIKit
 
 /// Profile colours, the same as on Android: the main profile has the first, others `(color + 1) % 6`.
 enum ProfileTints {
@@ -19,12 +21,68 @@ struct ProfileBadge: View {
     var size: CGFloat = 44
 
     var body: some View {
-        Image("avatar_" + (Avatars.usable(avatar) ? avatar : Avatars.keys[0]))
+        picture
             .resizable()
             .scaledToFill()
             .frame(width: size, height: size)
             .clipShape(Circle())
             .accessibilityHidden(true)
+    }
+
+    private var picture: Image {
+        if let url = Avatars.photoFile(avatar), let ui = ProfilePhotos.image(url) { return Image(uiImage: ui) }
+        return Image("avatar_" + (Avatars.keys.contains(avatar) ? avatar : Avatars.keys[0]))
+    }
+}
+
+/// Profile photos picked from the iPhone's photos: small square copies in the app's own folder (they don't go
+/// into backups or to other devices, which show the profile's cartoon instead).
+enum ProfilePhotos {
+    static let dir: URL = {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        let d = base.appendingPathComponent("avatars", isDirectory: true)
+        try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        return d
+    }()
+
+    private static let cache = NSCache<NSURL, UIImage>()
+
+    @MainActor static func image(_ url: URL) -> UIImage? {
+        if let hit = cache.object(forKey: url as NSURL) { return hit }
+        guard let img = UIImage(contentsOfFile: url.path) else { return nil }
+        cache.setObject(img, forKey: url as NSURL)
+        return img
+    }
+
+    /// Saves the middle square of a photo, 320 points across, and gives its key ("photo:<file>").
+    static func save(_ data: Data) -> String? {
+        guard let img = UIImage(data: data) else { return nil }
+        let side = min(img.size.width, img.size.height)
+        guard side > 0 else { return nil }
+        let out = CGSize(width: 320, height: 320)
+        let scale = out.width / side
+        let drawn = CGSize(width: img.size.width * scale, height: img.size.height * scale)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let square = UIGraphicsImageRenderer(size: out, format: format).image { _ in
+            img.draw(in: CGRect(x: (out.width - drawn.width) / 2, y: (out.height - drawn.height) / 2,
+                                width: drawn.width, height: drawn.height))
+        }
+        guard let jpg = square.jpegData(compressionQuality: 0.85) else { return nil }
+        let name = UUID().uuidString.lowercased() + ".jpg"
+        do {
+            try jpg.write(to: dir.appendingPathComponent(name), options: .atomic)
+        } catch {
+            return nil
+        }
+        return Avatars.photo + name
+    }
+
+    /// Deletes a photo no profile uses any more.
+    static func forget(_ key: String, unlessIn s: AppSettings) {
+        guard let url = Avatars.photoFile(key) else { return }
+        let inUse = [s.mainAvatar, s.kidsAvatar] + s.profiles.map(\.avatar)
+        if !inUse.contains(key) { try? FileManager.default.removeItem(at: url) }
     }
 }
 
@@ -240,6 +298,7 @@ struct ProfilesView: View {
 
     private func delete(_ p: Profile) {
         prefs.settings.profiles.removeAll { $0.id == p.id }
+        ProfilePhotos.forget(p.avatar, unlessIn: prefs.settings)
         if prefs.activeProfile == p.id { prefs.activeProfile = "" }
         library.forgetProfile(p.id)
     }
@@ -251,6 +310,7 @@ struct ProfileEditor: View {
     @Environment(\.dismiss) private var dismiss
     let id: String
     @State private var name = ""
+    @State private var photoItem: PhotosPickerItem?
 
     private var kids: Bool { id == KIDS_PROFILE }
 
@@ -271,6 +331,10 @@ struct ProfileEditor: View {
                             .onSubmit(saveName)
                             .padding(.horizontal, 40)
                     }
+                    PhotosPicker(selection: $photoItem, matching: .images) {
+                        Label("Use a photo", systemImage: "photo.on.rectangle")
+                    }
+                    .buttonStyle(.bordered)
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 64), spacing: 14)], spacing: 14) {
                         ForEach(Avatars.keys, id: \.self) { key in
                             let others = pics.contains { $0.key != id && $0.value == key }
@@ -287,7 +351,7 @@ struct ProfileEditor: View {
                         }
                     }
                     .padding(.horizontal)
-                    Text("Faded pictures belong to another profile; you can still pick one.")
+                    Text("Faded pictures belong to another profile; you can still pick one. A photo stays on this iPhone; other devices show a cartoon.")
                         .font(.footnote).foregroundStyle(.secondary)
                         .multilineTextAlignment(.center).padding(.horizontal)
                 }
@@ -302,6 +366,15 @@ struct ProfileEditor: View {
             }
         }
         .onAppear { name = currentName }
+        .onChange(of: photoItem) { _, item in
+            guard let item else { return }
+            Task {
+                if let data = try? await item.loadTransferable(type: Data.self), let key = ProfilePhotos.save(data) {
+                    pick(key)
+                }
+                photoItem = nil
+            }
+        }
     }
 
     private var currentName: String {
@@ -320,6 +393,8 @@ struct ProfileEditor: View {
     }
 
     private func pick(_ key: String) {
+        let old = Avatars.all(prefs.settings)[id] ?? ""
+        defer { if old != key { ProfilePhotos.forget(old, unlessIn: prefs.settings) } }
         if id.isEmpty {
             prefs.settings.mainAvatar = key
         } else if kids {
