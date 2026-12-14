@@ -300,12 +300,14 @@ struct PlayerScreen: View {
     private var canMulti: Bool { current.kind == .live && !Prefs.shared.kidsActive && !library.items(.live).isEmpty }
 
     /// Up, list and down, on the right edge.
-    private var zapper: some View {
-        HStack {
-            Spacer()
-            VStack(spacing: 18) {
+    /// Live TV's buttons in one glass bar along the bottom, as the iPhone's own player keeps its controls: previous and
+    /// next channel at the ends, the channel list, two at once, record, Chromecast and the sleep timer between. They
+    /// fade with the other controls and come back with a touch.
+    @ViewBuilder private var zapper: some View {
+        if chrome || UserDefaults.standard.bool(forKey: "playLive") {
+            HStack(spacing: 22) {
                 if siblings.count > 1 {
-                    Button { step(-1) } label: { Image(systemName: "chevron.up") }
+                    Button { step(-1) } label: { Image(systemName: "chevron.backward") }
                         .accessibilityLabel("Previous channel")
                     Button { showList = true } label: { Image(systemName: "list.bullet") }
                         .accessibilityLabel("Channels")
@@ -324,7 +326,7 @@ struct PlayerScreen: View {
                     .accessibilityLabel(RecordCenter.shared.busyNow(current.id) == nil ? "Record" : "Recording")
                 }
                 CastButton()
-                    .frame(width: 26, height: 26)
+                    .frame(width: 24, height: 24)
                 Menu {
                     SleepMenu(sleep: sleep)
                 } label: {
@@ -332,16 +334,18 @@ struct PlayerScreen: View {
                 }
                 .accessibilityLabel("Sleep timer")
                 if siblings.count > 1 {
-                    Button { step(1) } label: { Image(systemName: "chevron.down") }
+                    Button { step(1) } label: { Image(systemName: "chevron.forward") }
                         .accessibilityLabel("Next channel")
                 }
             }
             .font(.title3)
             .foregroundStyle(.white)
-            .padding(.vertical, 16)
-            .padding(.horizontal, 12)
+            .padding(.vertical, 12)
+            .padding(.horizontal, 20)
             .background(.ultraThinMaterial, in: Capsule())
-            .padding(.trailing, 12)
+            .padding(.bottom, 110)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+            .transition(.opacity)
         }
     }
 

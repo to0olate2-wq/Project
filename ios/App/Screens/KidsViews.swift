@@ -13,7 +13,7 @@ struct KidsLockView: View {
                 Spacer()
                 KidsBadge(size: 72)
                 Text("Kids mode is on")
-                    .font(.system(.title, design: .serif, weight: .semibold))
+                    .font(.title.bold())
                 Text("A grown-up's PIN opens Settings.")
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -66,7 +66,7 @@ struct KidsTimePage: View {
                 .frame(width: 84, height: 84)
                 .background(Color.blue.opacity(0.2), in: Circle())
             Text(bedtime ? "It's bedtime" : "That's all for today")
-                .font(.system(.largeTitle, design: .serif, weight: .semibold))
+                .font(.largeTitle.bold())
                 .multilineTextAlignment(.center)
             Text(bedtime
                  ? "Sleep well! Watching starts again at \(clockText(prefs.settings.kidsWakeUp))."

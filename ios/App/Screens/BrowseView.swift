@@ -129,77 +129,53 @@ struct BrowseView: View {
                 return t.first?.kind == kind ? t : []
             }()
             let collections = kind == .movie && !Prefs.shared.kidsActive ? library.collections() : []
+            let newest = kind == .live ? [] : library.newest(kind, limit: 20)
             List {
                 if let error = library.error {
                     Section { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
                 }
                 if !ramadanTitles.isEmpty {
                     Section {
-                        NavigationLink(value: Shelf.ramadan) {
-                            HStack {
-                                Label("Ramadan series", systemImage: "moon.stars")
-                                Spacer()
-                                Text("\(ramadanTitles.count)").foregroundStyle(.secondary).monospacedDigit()
-                            }
-                        }
+                        shelfRow(Shelf.ramadan, "Ramadan series", "moon.stars.fill", .teal, "\(ramadanTitles.count)")
                     }
                 }
                 if !collections.isEmpty {
                     Section {
-                        NavigationLink(value: Shelf.collections) {
-                            HStack {
-                                Label("Collections", systemImage: "square.stack")
-                                Spacer()
-                                Text("\(collections.count)").foregroundStyle(.secondary).monospacedDigit()
-                            }
-                        }
+                        shelfRow(Shelf.collections, "Collections", "square.stack.fill", .orange, "\(collections.count)")
                     } footer: {
                         Text("Films that go together, found in their names: \(collections.prefix(3).map(\.name).joined(separator: ", ")).")
                     }
                 }
                 if !going.isEmpty {
-                    Section("Continue watching") {
-                        ForEach(going.prefix(5), id: \.0.id) { ch, w in
-                            ChannelRow(channel: ch, playing: $playing, watch: w)
-                        }
-                        if going.count > 5 {
-                            NavigationLink("All \(going.count)", value: Shelf.continuing)
-                        }
+                    Section {
+                        posterShelf(going.prefix(20).map { ($0.0, Optional($0.1)) })
+                    } header: {
+                        shelfHeader("Continue watching", all: going.count > 3 ? Shelf.continuing : nil)
+                    }
+                }
+                if kind != .live && !newest.isEmpty {
+                    Section {
+                        posterShelf(newest.map { ($0, nil) })
+                    } header: {
+                        shelfHeader("Newly added", all: nil)
                     }
                 }
                 if favs > 0 || recent > 0 || following > 0 || hasDownloads || hasRecordings {
                     Section {
                         if favs > 0 {
-                            NavigationLink(value: Shelf.favorites) {
-                                HStack {
-                                    Label("Favourites", systemImage: "star.fill")
-                                    Spacer()
-                                    Text("\(favs)").foregroundStyle(.secondary).monospacedDigit()
-                                }
-                            }
+                            shelfRow(Shelf.favorites, "Favourites", "star.fill", .yellow, "\(favs)")
                         }
                         if following > 0 {
-                            NavigationLink(value: Shelf.following) {
-                                HStack {
-                                    Label("Following", systemImage: "bell")
-                                    Spacer()
-                                    Text("\(following)").foregroundStyle(.secondary).monospacedDigit()
-                                }
-                            }
+                            shelfRow(Shelf.following, "Following", "bell.fill", .red, "\(following)")
                         }
                         if recent > 0 {
-                            NavigationLink(value: Shelf.recent) {
-                                HStack {
-                                    Label("Recently watched", systemImage: "clock")
-                                    Spacer()
-                                    Text("\(recent)").foregroundStyle(.secondary).monospacedDigit()
-                                }
-                            }
+                            shelfRow(Shelf.recent, "Recently watched", "clock.fill", .blue, "\(recent)")
                         }
                         if hasRecordings {
                             NavigationLink(value: RecordingsLink()) {
-                                HStack {
-                                    Label("Recordings", systemImage: "record.circle")
+                                HStack(spacing: 12) {
+                                    IconTile(symbol: "record.circle", color: .red)
+                                    Text("Recordings")
                                     Spacer()
                                     if !RecordCenter.shared.book.recordings.filter({ $0.state == .recording }).isEmpty {
                                         Text("Recording").font(.caption.weight(.semibold)).foregroundStyle(.red)
@@ -211,8 +187,9 @@ struct BrowseView: View {
                         }
                         if hasDownloads {
                             NavigationLink(value: DownloadsLink()) {
-                                HStack {
-                                    Label("Downloads", systemImage: "arrow.down.circle")
+                                HStack(spacing: 12) {
+                                    IconTile(symbol: "arrow.down.circle.fill", color: .blue)
+                                    Text("Downloads")
                                     Spacer()
                                     Text("\(DownloadCenter.shared.items.count)").foregroundStyle(.secondary).monospacedDigit()
                                 }
@@ -235,6 +212,43 @@ struct BrowseView: View {
                 }
             }
         }
+    }
+
+    /// A row to one of the tab's own lists, with a coloured picture as the iPhone's Settings has.
+    private func shelfRow(_ shelf: Shelf, _ title: String, _ symbol: String, _ color: Color, _ count: String) -> some View {
+        NavigationLink(value: shelf) {
+            HStack(spacing: 12) {
+                IconTile(symbol: symbol, color: color)
+                Text(title)
+                Spacer()
+                Text(count).foregroundStyle(.secondary).monospacedDigit()
+            }
+        }
+    }
+
+    /// A title over a row of posters, with See All when there are more.
+    private func shelfHeader(_ title: String, all: Shelf?) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(title).font(.title3.weight(.semibold)).foregroundStyle(.primary)
+            Spacer()
+            if let all {
+                NavigationLink("See All", value: all).font(.subheadline)
+            }
+        }
+        .textCase(nil)
+        .padding(.horizontal, -4)
+    }
+
+    /// Posters side by side, swiped across, as the iPhone's TV app shows them.
+    private func posterShelf(_ items: [(Channel, Watch?)]) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            LazyHStack(alignment: .top, spacing: 12) {
+                ForEach(items, id: \.0.id) { ch, w in PosterTile(channel: ch, playing: $playing, watch: w) }
+            }
+            .padding(.horizontal, 16)
+        }
+        .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+        .listRowBackground(Color.clear)
     }
 
     @ViewBuilder private func groupRow(_ g: String) -> some View {
@@ -318,6 +332,35 @@ struct ChannelList: View {
         let dead = kind == .live && !showDead ? library.deadNow() : []
         let list = dead.isEmpty ? all : all.filter { !dead.contains($0.id) }
         let hidden = all.count - list.count
+        Group {
+            if kind == .live {
+                channelList(list, hidden: hidden)
+            } else {
+                // Films and series: their posters in a grid, as the iPhone's TV app.
+                ScrollView {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 104, maximum: 150), spacing: 12, alignment: .top)],
+                              spacing: 18) {
+                        ForEach(list) { ch in PosterTile(channel: ch, playing: $playing, fill: true) }
+                    }
+                    .padding(16)
+                }
+            }
+        }
+        .navigationTitle(group)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if !prefs.kidsActive && list.count > 1 {
+                ToolbarItem(placement: .primaryAction) {
+                    Button { arranging = ArrangeAsk(group: group) } label: {
+                        Label("Arrange", systemImage: "arrow.up.arrow.down")
+                    }
+                }
+            }
+        }
+        .sheet(item: $arranging) { ask in ArrangeView(kind: kind, group: ask.group) }
+    }
+
+    private func channelList(_ list: [Channel], hidden: Int) -> some View {
         List {
             ForEach(list) { ch in ChannelRow(channel: ch, playing: $playing) }
             if hidden > 0 {
@@ -333,18 +376,6 @@ struct ChannelList: View {
             }
         }
         .listStyle(.plain)
-        .navigationTitle(group)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if !prefs.kidsActive && list.count > 1 {
-                ToolbarItem(placement: .primaryAction) {
-                    Button { arranging = ArrangeAsk(group: group) } label: {
-                        Label("Arrange", systemImage: "arrow.up.arrow.down")
-                    }
-                }
-            }
-        }
-        .sheet(item: $arranging) { ask in ArrangeView(kind: kind, group: ask.group) }
     }
 }
 

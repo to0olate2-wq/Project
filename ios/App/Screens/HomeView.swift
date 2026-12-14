@@ -230,26 +230,32 @@ struct PosterTile: View {
     let channel: Channel
     @Binding var playing: Channel?
     var watch: Watch? = nil
+    /// As wide as its column in a grid (a group's films), instead of the shelves' fixed width.
+    var fill = false
     @Environment(Library.self) private var library
 
     var body: some View {
         TileButton(channel: channel, playing: $playing) {
             VStack(alignment: .leading, spacing: 6) {
                 ZStack(alignment: .bottom) {
-                    AsyncImage(url: URL(string: channel.logo)) { phase in
-                        if let image = phase.image {
-                            image.resizable().aspectRatio(contentMode: .fill)
-                        } else {
-                            Text(channel.name)
-                                .font(.system(.callout, design: .serif, weight: .semibold))
-                                .multilineTextAlignment(.center)
-                                .foregroundStyle(.secondary)
-                                .padding(10)
+                    Color.clear
+                        .aspectRatio(116.0 / 172.0, contentMode: .fit)
+                        .frame(width: fill ? nil : 116)
+                        .overlay {
+                            AsyncImage(url: URL(string: channel.logo)) { phase in
+                                if let image = phase.image {
+                                    image.resizable().aspectRatio(contentMode: .fill)
+                                } else {
+                                    Text(channel.name)
+                                        .font(.system(.callout, design: .serif, weight: .semibold))
+                                        .multilineTextAlignment(.center)
+                                        .foregroundStyle(.secondary)
+                                        .padding(10)
+                                }
+                            }
                         }
-                    }
-                    .frame(width: 116, height: 172)
-                    .background(LinearGradient(colors: [.gray.opacity(0.35), .gray.opacity(0.15)], startPoint: .top, endPoint: .bottom))
-                    .clipped()
+                        .background(LinearGradient(colors: [.gray.opacity(0.35), .gray.opacity(0.15)], startPoint: .top, endPoint: .bottom))
+                        .clipped()
                     if let w = watch ?? library.watch(channel), !w.done, channel.kind != .live {
                         ProgressView(value: w.fraction)
                             .tint(Theme.accent)
@@ -262,7 +268,8 @@ struct PosterTile: View {
                 Text(channel.name)
                     .font(.footnote)
                     .lineLimit(2)
-                    .frame(width: 116, alignment: .leading)
+                    .frame(width: fill ? nil : 116, alignment: .leading)
+                    .frame(maxWidth: fill ? .infinity : nil, alignment: .leading)
             }
             .contentShape(Rectangle())
         }

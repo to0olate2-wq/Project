@@ -22,6 +22,22 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             List {
+                Section {
+                    NavigationLink {
+                        ProfilesView()
+                    } label: {
+                        HStack(spacing: 14) {
+                            ProfileBadge(avatar: Avatars.all(prefs.settings)[prefs.activeProfile] ?? Avatars.of(prefs.activeProfile),
+                                         size: 58)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(prefs.activeName).font(.title3.weight(.semibold))
+                                Text(prefs.settings.profilesOn ? "Profiles, pictures and Kids" : "Add profiles for your family")
+                                    .font(.subheadline).foregroundStyle(.secondary)
+                            }
+                        }
+                        .padding(.vertical, 4)
+                    }
+                }
                 Section("Playlists") {
                     ForEach(library.playlists) { p in
                         // As the iPhone's Wi-Fi list: tap a row to use it, the ⓘ for its page.
@@ -100,18 +116,11 @@ struct SettingsView: View {
                         }
                     }
                 }
-                if AddonStore.enabled {
-                    Section {
-                        NavigationLink {
+                Section {
+                    if AddonStore.enabled {
+                        row("Add-ons", "puzzlepiece.extension.fill", .purple,
+                            value: prefs.settings.addons.isEmpty ? nil : "\(prefs.settings.addons.count)") {
                             AddonsManageView(inSettings: true)
-                        } label: {
-                            HStack {
-                                Label("Add-ons", systemImage: "puzzlepiece.extension")
-                                Spacer()
-                                if !prefs.settings.addons.isEmpty {
-                                    Text("\(prefs.settings.addons.count)").foregroundStyle(.secondary)
-                                }
-                            }
                         }
                         if !prefs.settings.addons.isEmpty {
                             Button {
@@ -122,48 +131,56 @@ struct SettingsView: View {
                                     prefs.addonsOpen = true
                                 }
                             } label: {
-                                Label("Open add-ons", systemImage: "play.square.stack")
-                            }
-                        }
-                    } footer: {
-                        Text("Films and series from Stremio-style add-ons, with links that play in the app.")
-                    }
-                }
-                Section {
-                    NavigationLink {
-                        ProfilesView()
-                    } label: {
-                        HStack {
-                            Label("Profiles", systemImage: "person.2")
-                            Spacer()
-                            if prefs.settings.profilesOn {
-                                Text(prefs.activeName).foregroundStyle(.secondary)
+                                HStack(spacing: 12) {
+                                    IconTile(symbol: "play.square.stack.fill", color: .purple)
+                                    Text("Open Add-ons").foregroundStyle(.primary)
+                                }
                             }
                         }
                     }
+                    row("Downloads and Recordings", "arrow.down.circle.fill", .blue,
+                        value: DownloadCenter.shared.usedSpace > 0 ? Offline.sizeText(DownloadCenter.shared.usedSpace) : nil) {
+                        page("Downloads and Recordings") { downloadsSection }
+                    }
                 }
                 Section {
-                    NavigationLink {
-                        DevicesView()
-                    } label: {
-                        Label("Copy to or from another device", systemImage: "arrow.left.arrow.right")
+                    row("Player and Subtitles", "play.rectangle.fill", .gray) {
+                        page("Player and Subtitles") { playerSection }
                     }
-                    NavigationLink {
-                        BackupView()
-                    } label: {
-                        Label("Backup", systemImage: "externaldrive")
+                    row("Channel Lists", "list.bullet.rectangle.fill", .green) {
+                        page("Channel Lists") { listsSection }
                     }
+                    row("Prayer Times", "moon.stars.fill", .teal,
+                        value: ["remind": "Remind me", "pause": "Remind and pause"][prefs.settings.prayerMode] ?? "Off") {
+                        PrayerSettingsView()
+                    }
+                    row("PIN Lock and Kids", "lock.fill", .red,
+                        value: prefs.settings.pin.isEmpty ? (prefs.settings.kidsMode ? "Kids on" : "Off") : "On") {
+                        page("PIN Lock and Kids") { lockSection }
+                    }
+                    row("Appearance", "paintbrush.fill", .blue) {
+                        page("Appearance") { lookSection }
+                    }
+                }
+                Section {
+                    row("Copy to or from Another Device", "arrow.left.arrow.right", .cyan) { DevicesView() }
+                    row("Backup", "externaldrive.fill", .gray) { BackupView() }
                 } footer: {
                     Text("Copy over Wi-Fi with The Player on an Android phone or TV, or keep everything in a backup file.")
                 }
-                downloadsSection
-                playerSection
-                listsSection
-                lockSection
-                lookSection
-                Section("About") {
-                    Button { showTour = true } label: { Label("See the welcome tour again", systemImage: "sparkles") }
-                    LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
+                Section {
+                    Button {
+                        showTour = true
+                    } label: {
+                        HStack(spacing: 12) {
+                            IconTile(symbol: "sparkles", color: .orange)
+                            Text("What's in The Player").foregroundStyle(.primary)
+                        }
+                    }
+                    HStack(spacing: 12) {
+                        IconTile(symbol: "info", color: .gray)
+                        LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
+                    }
                 }
             }
             .navigationTitle("Settings")
@@ -202,6 +219,28 @@ struct SettingsView: View {
                 Text("Its saved channels are deleted from this iPhone.")
             }
         }
+    }
+
+    /// A row as the iPhone's Settings has them: a coloured picture, the name, what it's set to, and a page behind it.
+    private func row<D: View>(_ title: String, _ symbol: String, _ color: Color, value: String? = nil,
+                              @ViewBuilder _ destination: @escaping () -> D) -> some View {
+        NavigationLink {
+            destination()
+        } label: {
+            HStack(spacing: 12) {
+                IconTile(symbol: symbol, color: color)
+                Text(title).lineLimit(1).minimumScaleFactor(0.85)
+                Spacer(minLength: 4)
+                if let value { Text(value).foregroundStyle(.secondary).lineLimit(1) }
+            }
+        }
+    }
+
+    /// One part of Settings on a page of its own.
+    private func page<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
+        Form { content() }
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
     }
 
     private var settings: Binding<AppSettings> {
