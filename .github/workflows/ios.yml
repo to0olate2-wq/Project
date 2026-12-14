@@ -257,6 +257,33 @@ jobs:
           ls -la ipa/ThePlayer.ipa
           shasum -a 256 ipa/ThePlayer.ipa
 
+      - name: Check the app the way an installer would
+        working-directory: ios
+        continue-on-error: true
+        run: |
+          APP=ipa/Payload/ThePlayer.app
+          echo "== Links inside the app (installers can refuse these)"
+          find "$APP" -type l -exec ls -l {} \;
+          echo "== Folders"
+          find "$APP" -maxdepth 3 -type d | sort
+          echo "== Each program inside"
+          for B in "$APP/ThePlayer" "$APP"/Frameworks/*.framework/*; do
+            [ -f "$B" ] || continue
+            file "$B" | grep -q "Mach-O\|ar archive" || continue
+            echo "-- $B"
+            file "$B"
+            otool -hv "$B" | tail -1
+            otool -l "$B" | grep -A4 "LC_BUILD_VERSION\|LC_VERSION_MIN_IPHONEOS\|LC_ENCRYPTION_INFO" | grep "cmd\|platform\|minos\|cryptid" || true
+            otool -L "$B" | head -4
+          done
+          echo "== Where the app looks for its frameworks"
+          otool -l "$APP/ThePlayer" | grep -A2 LC_RPATH | grep path || true
+          echo "== Sign a copy for this Mac only, as a signing tool would, and verify it"
+          rm -rf check && mkdir check && cp -R "$APP" check/
+          for F in check/ThePlayer.app/Frameworks/*.framework; do codesign -f -s - "$F" || echo "COULD NOT SIGN $F"; done
+          codesign -f -s - check/ThePlayer.app || echo "COULD NOT SIGN the app"
+          codesign --verify --deep --strict --verbose=2 check/ThePlayer.app || echo "VERIFY FAILED"
+
       - uses: actions/upload-artifact@v4
         with:
           name: ThePlayer-iPhone-ipa
