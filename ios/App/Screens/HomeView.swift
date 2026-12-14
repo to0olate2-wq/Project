@@ -44,14 +44,6 @@ extension Library {
         guard let key = scope else { return [] }
         return Habits.forNow(HabitBook.seen, key: key, now: nowMs()).compactMap { channel(id: $0) }.filter { $0.kind == .live && isShown($0) }
     }
-
-    /// The newest of `kind` by the date the provider added them (none when it doesn't say).
-    func newest(_ kind: Kind, limit: Int = 20) -> [Channel] {
-        let all = items(kind).filter { $0.added > 0 && (kind != .series || $0.isSeriesFolder) }
-        // One poster per title: copies of one film count once.
-        let top = Array(all.sorted { $0.added > $1.added }.prefix(limit * 3))
-        return Array(Versions.oneEach(top, titleKeys()).prefix(limit))
-    }
 }
 
 /// A shelf on Home that opens in full.

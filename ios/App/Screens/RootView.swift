@@ -34,6 +34,9 @@ struct RootView: View {
     var body: some View {
         @Bindable var library = library
         content
+            #if DEBUG
+            .task { await stallCheck() }
+            #endif
             .fullScreenCover(item: $library.requested) { ch in PlayerScreen(channel: ch) }
             .sheet(isPresented: Binding(get: { library.openedFile != nil }, set: { if !$0 { library.openedFile = nil } })) {
                 NavigationStack { AddPlaylistView(initialFile: library.openedFile) }
@@ -123,4 +126,31 @@ struct RootView: View {
         default: HomeView()
         }
     }
+
+    #if DEBUG
+    /// "-stallCheck YES": goes through the tabs and writes the longest time the screen couldn't move on each
+    /// (Documents/stalls.txt), for the checks on GitHub with a big list.
+    private func stallCheck() async {
+        guard UserDefaults.standard.bool(forKey: "stallCheck") else { return }
+        var lines: [String] = []
+        func watch(_ label: String, seconds: Int) async {
+            var last = Date(), most = 0.0
+            for _ in 0..<(seconds * 20) {
+                try? await Task.sleep(nanoseconds: 50_000_000)
+                let now = Date()
+                most = max(most, now.timeIntervalSince(last) - 0.05)
+                last = now
+            }
+            lines.append("\(label): longest stall \(Int(most * 1000)) ms")
+        }
+        await watch("start", seconds: 4)
+        for (t, name) in [(1, "Films"), (2, "Series"), (0, "Live TV"), (4, "Search"), (5, "Home"), (1, "Films again")] {
+            tab = t
+            await watch(name, seconds: 2)
+        }
+        lines.insert("\(library.channels.count) items", at: 0)
+        let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("stalls.txt")
+        try? lines.joined(separator: "\n").write(to: url, atomically: true, encoding: .utf8)
+    }
+    #endif
 }

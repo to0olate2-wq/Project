@@ -11,8 +11,15 @@ final class Prefs {
     static let shared = Prefs()
 
     var settings: AppSettings {
-        didSet { if settings != oldValue { save() } }
+        didSet {
+            if settings != oldValue {
+                settingsVersion &+= 1
+                save()
+            }
+        }
     }
+    /// Goes up with each change to the settings: lists made from them are made again.
+    private(set) var settingsVersion = 0
     /// Locked groups opened with the PIN since the app was last opened.
     var unlocked = false
     /// The profile watching: "" = the main one.

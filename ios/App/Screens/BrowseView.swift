@@ -104,11 +104,9 @@ struct BrowseView: View {
     @ViewBuilder private var content: some View {
         if !search.isBlank {
             let words = search.lowercased().split(separator: " ")
-            let found = library.items(kind).filter { ch in
-                let n = ch.name.lowercased()
-                return words.allSatisfy { n.contains($0) }
-            }
-            List(found.prefix(300)) { ch in
+            let found = library.lowerNames(kind).lazy.filter { pair in words.allSatisfy { pair.1.contains($0) } }.map { $0.0 }
+                .prefix(300).map { $0 }
+            List(found) { ch in
                 ChannelRow(channel: ch, playing: $playing)
             }
             .listStyle(.plain)
@@ -299,7 +297,7 @@ struct BrowseView: View {
     }
 
     private func count(_ group: String) -> Int {
-        library.channels.reduce(0) { $0 + ($1.kind == kind && $1.group == group ? 1 : 0) }
+        library.groupCount(kind, group)
     }
 }
 
@@ -314,7 +312,7 @@ struct ChannelList: View {
     @State private var showDead = false
 
     var body: some View {
-        let all = library.channels.filter { $0.kind == kind && $0.group == group }
+        let all = library.groupItems(kind, group)
         let dead = kind == .live && !showDead ? library.deadNow() : []
         let list = dead.isEmpty ? all : all.filter { !dead.contains($0.id) }
         let hidden = all.count - list.count

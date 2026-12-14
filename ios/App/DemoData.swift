@@ -46,6 +46,26 @@ enum DemoData {
                 n += 1
             }
         }
+        // "-demoBig 120000": a provider's size of list (live, films with sequels and copies, series) to time the app with.
+        let big = UserDefaults.standard.integer(forKey: "demoBig")
+        if big > 0 {
+            let tags = ["EN - ", "AR - ", "4K - ", "", "", "MULTI | "]
+            for i in 0..<big {
+                switch i % 10 {
+                case 0, 1, 2:
+                    out.append(Channel(id: "bl\(i)", name: "Channel \(i) HD", group: "Live \(i % 400)",
+                                       url: "http://demo.example/live/d/d/b\(i).ts", tvgId: "big\(i)"))
+                case 3, 4, 5, 6, 7:
+                    let title = "Film \(i / 30)" + (i % 30 < 3 ? "" : " \(i % 30 / 3 + 1)") + " (\(1990 + i % 35))"
+                    out.append(Channel(id: "bm\(i)", name: tags[i % tags.count] + title, group: "Films \(i % 250)",
+                                       url: "http://demo.example/movie/d/d/b\(i).mkv", kind: .movie,
+                                       added: Int64(1_700_000_000 + i)))
+                default:
+                    out.append(Channel(id: "bs\(i)", name: "Series \(i)", group: "Series \(i % 150)", url: "", kind: .series,
+                                       seriesId: "b\(i)", added: Int64(1_700_000_000 + i)))
+                }
+            }
+        }
         return out
     }
 

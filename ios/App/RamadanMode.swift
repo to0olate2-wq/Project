@@ -65,7 +65,9 @@ enum RamadanNow {
 
     /// The Ramadan series (or films) of the open playlist, newest first, and the group to open for all of them.
     static func titles(_ library: Library, _ span: Ramadan.Span) -> ([Channel], String?) {
-        Ramadan.titles(series: library.items(.series), movies: library.items(.movie), span: span, excluded: [])
+        library.ramadanTitles("\(span)") {
+            Ramadan.titles(series: library.items(.series), movies: library.items(.movie), span: span, excluded: [])
+        }
     }
 
     // MARK: Suhoor reminders

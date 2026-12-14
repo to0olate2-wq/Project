@@ -41,7 +41,7 @@ struct PlayerScreen: View {
         _useVLC = State(initialValue: Sources.vlcAvailable && Sources.prefersVLC(channel))
         let demo = UserDefaults.standard.integer(forKey: "demoMulti")
         if demo > 1, UserDefaults.standard.bool(forKey: "demo") {
-            let group = Library.shared.items(.live).filter { $0.group == channel.group }
+            let group = Library.shared.groupItems(.live, channel.group)
             _multi = State(initialValue: Array(group.prefix(min(demo, MultiView.maxScreens))))
         }
     }
@@ -49,7 +49,7 @@ struct PlayerScreen: View {
     /// The channels to switch through: the live channel's group.
     private var siblings: [Channel] {
         guard current.kind == .live else { return [] }
-        return library.items(.live).filter { $0.group == current.group }
+        return library.groupItems(.live, current.group)
     }
 
     var body: some View {

@@ -48,7 +48,7 @@ final class Library {
             currentId = DemoData.playlist.id
             channels = DemoData.channels()
             raw = channels
-            guide = DemoData.guide(for: channels)
+            guide = DemoData.guide(for: Array(channels.prefix(3_000)))
             savedAt = nowMs() - 20 * 60_000
             byId = Dictionary(channels.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
             watching = DemoData.watching(channels)
@@ -72,6 +72,14 @@ final class Library {
     /// Everything of [kind] the lists show: hidden groups left out, locked ones until the PIN is given,
     /// and, in the Kids profile, every group not chosen for kids.
     func items(_ kind: Kind) -> [Channel] {
+        let stamp = shownStamp
+        if let m = itemsMade[kind], m.0 == stamp { return m.1 }
+        let list = makeItems(kind)
+        itemsMade[kind] = (stamp, list)
+        return list
+    }
+
+    private func makeItems(_ kind: Kind) -> [Channel] {
         let s = Prefs.shared.settings
         let open = Prefs.shared.unlocked
         let kids = Prefs.shared.kidsActive
@@ -96,6 +104,14 @@ final class Library {
     /// Groups in the order the playlist gives them; [hidden] ones only when asked for. The Kids profile
     /// sees only its own groups.
     func groups(_ kind: Kind, hidden: Bool = false) -> [String] {
+        let stamp = shownStamp, key = "\(kind.rawValue)|\(hidden)"
+        if let m = groupsMade[key], m.0 == stamp { return m.1 }
+        let list = makeGroups(kind, hidden: hidden)
+        groupsMade[key] = (stamp, list)
+        return list
+    }
+
+    private func makeGroups(_ kind: Kind, hidden: Bool) -> [String] {
         var seen = Set<String>()
         var out: [String] = []
         let s = Prefs.shared.settings
@@ -158,6 +174,7 @@ final class Library {
         let shown = edits.isEmpty ? t.shown : t.shown.map { Arrange.edited($0, edits[$0.id]) }
         natural = shown
         channels = Arrange.apply(shown, s.arranged[currentId ?? ""] ?? Arrangement())
+        listVersion &+= 1
         versions = t.versions
         byId = Dictionary(t.all.map { Arrange.edited($0, edits[$0.id]) }.map { ($0.id, $0) },
                           uniquingKeysWith: { a, _ in a })
@@ -195,8 +212,48 @@ final class Library {
 
     /// The channels (films, series) of [group] as shown.
     func groupItems(_ kind: Kind, _ group: String) -> [Channel] {
-        channels.filter { $0.kind == kind && $0.group == group }
+        byGroup()["\(kind.rawValue)|\(group)"] ?? []
     }
+
+    /// How many [group] of [kind] holds.
+    func groupCount(_ kind: Kind, _ group: String) -> Int { groupItems(kind, group).count }
+
+    /// Every list's channels, by kind and group, made once for each new list.
+    private func byGroup() -> [String: [Channel]] {
+        let v = listVersion
+        if let m = byGroupMade, m.0 == v { return m.1 }
+        var by: [String: [Channel]] = [:]
+        for ch in channels { by["\(ch.kind.rawValue)|\(ch.group)", default: []].append(ch) }
+        byGroupMade = (v, by)
+        return by
+    }
+
+    /// [kind]'s shown items with their names in lower case, for the search box at the top of each tab.
+    func lowerNames(_ kind: Kind) -> [(Channel, String)] {
+        let stamp = shownStamp
+        if let m = lowerMade[kind], m.0 == stamp { return m.1 }
+        let list = items(kind).map { ($0, $0.name.lowercased()) }
+        lowerMade[kind] = (stamp, list)
+        return list
+    }
+
+    // MARK: Made once, not on every redraw (a provider's lists can hold 100,000 titles)
+
+    /// Goes up each time the lists are made again.
+    private(set) var listVersion = 0
+    /// Goes up when something made in the background (one poster per title, collections) is ready.
+    private(set) var madeVersion = 0
+    /// What the shown lists depend on: the list, the settings, the PIN given, the profile.
+    private var shownStamp: String {
+        "\(currentId ?? "")|\(listVersion)|\(Prefs.shared.settingsVersion)|\(Prefs.shared.unlocked)|\(Prefs.shared.kidsActive)"
+    }
+    @ObservationIgnored private var itemsMade: [Kind: (String, [Channel])] = [:]
+    @ObservationIgnored private var groupsMade: [String: (String, [String])] = [:]
+    @ObservationIgnored private var lowerMade: [Kind: (String, [(Channel, String)])] = [:]
+    @ObservationIgnored private var byGroupMade: (Int, [String: [Channel]])?
+    @ObservationIgnored private var newestMade: [Kind: (String, [Channel])] = [:]
+    @ObservationIgnored private var showsMade: (String, [String: Channel])?
+    @ObservationIgnored private var ramadanMade: (String, ([Channel], String?))?
 
     /// A whole new order of a group's channels, by id.
     func setChannelOrder(_ kind: Kind, _ group: String, _ ids: [String]) {
@@ -703,8 +760,15 @@ final class Library {
     func followedShows() -> [Channel] {
         guard let id = currentId else { return [] }
         let list = Prefs.shared.settings.followed[id] ?? []
-        let shows = Dictionary(items(.series).filter { !$0.seriesId.isEmpty }.map { ($0.seriesId, $0) },
+        let stamp = shownStamp
+        let shows: [String: Channel]
+        if let m = showsMade, m.0 == stamp {
+            shows = m.1
+        } else {
+            shows = Dictionary(items(.series).filter { !$0.seriesId.isEmpty }.map { ($0.seriesId, $0) },
                                uniquingKeysWith: { a, _ in a })
+            showsMade = (stamp, shows)
+        }
         return list.reversed().compactMap { shows[$0.seriesId] }
     }
 
@@ -714,15 +778,27 @@ final class Library {
     @ObservationIgnored private var collectionsMade: (String, [Collections.Collection])?
 
     /// What the lists are made of now (a new list makes these again).
-    private var listStamp: String { "\(currentId ?? "")|\(channels.count)|\(channels.first?.id ?? "")|\(channels.last?.id ?? "")" }
+    private var listStamp: String { "\(currentId ?? "")|\(listVersion)" }
+    @ObservationIgnored private var keysMaking: String?
+    @ObservationIgnored private var collectionsMaking: String?
 
-    /// Films and series listed more than once (copies of one title): id → the title they share.
+    /// Films and series listed more than once (copies of one title): id → the title they share. Worked out in the
+    /// background (every title's name is read); the last ones (or none) until it's ready.
     func titleKeys() -> [String: String] {
+        _ = madeVersion
         let stamp = listStamp
         if let k = keysMade, k.0 == stamp { return k.1 }
-        let keys = Versions.keys(channels.filter { $0.kind == .movie || $0.kind == .series })
-        keysMade = (stamp, keys)
-        return keys
+        if keysMaking != stamp {
+            keysMaking = stamp
+            let vod = channels.filter { $0.kind == .movie || $0.kind == .series }
+            Task { [weak self] in
+                let keys = await Task.detached(priority: .userInitiated) { Versions.keys(vod) }.value
+                guard let self, self.listStamp == stamp else { return }
+                self.keysMade = (stamp, keys)
+                self.madeVersion &+= 1
+            }
+        }
+        return keysMade?.1 ?? [:]
     }
 
     @ObservationIgnored private var copiesMade: (String, [String: [String]])?
@@ -745,12 +821,44 @@ final class Library {
 
     /// The film collections found in the names ("Desert Road", "Desert Road 2"…), as shown (hidden groups left out).
     func collections() -> [Collections.Collection] {
-        let stamp = listStamp + "|\(Prefs.shared.kidsActive)|\(Prefs.shared.unlocked)"
+        _ = madeVersion
+        let keys = titleKeys()
+        // Made with one poster per title, so only once those are known.
+        guard keysMade?.0 == listStamp else { return [] }
+        let stamp = shownStamp
         if let c = collectionsMade, c.0 == stamp { return c.1 }
-        let films = items(.movie)
-        let found = Collections.find(Versions.oneEach(films, titleKeys()))
-        collectionsMade = (stamp, found)
-        return found
+        if collectionsMaking != stamp {
+            collectionsMaking = stamp
+            let films = items(.movie)
+            Task { [weak self] in
+                let found = await Task.detached(priority: .userInitiated) { Collections.find(Versions.oneEach(films, keys)) }.value
+                guard let self else { return }
+                self.collectionsMade = (stamp, found)
+                self.madeVersion &+= 1
+            }
+        }
+        return collectionsMade?.1 ?? []
+    }
+
+    /// The newest of [kind] by the date the provider added them, one poster per title (none when it doesn't say).
+    func newest(_ kind: Kind, limit: Int = 20) -> [Channel] {
+        _ = madeVersion
+        let stamp = shownStamp + "|\(keysMade?.0 ?? "")|\(limit)"
+        if let m = newestMade[kind], m.0 == stamp { return m.1 }
+        let all = items(kind).filter { $0.added > 0 && (kind != .series || $0.isSeriesFolder) }
+        let top = Array(all.sorted { $0.added > $1.added }.prefix(limit * 3))
+        let list = Array(Versions.oneEach(top, titleKeys()).prefix(limit))
+        newestMade[kind] = (stamp, list)
+        return list
+    }
+
+    /// The Ramadan titles, made once for each list and Ramadan.
+    func ramadanTitles(_ tag: String, make: () -> ([Channel], String?)) -> ([Channel], String?) {
+        let stamp = shownStamp + "|" + tag
+        if let m = ramadanMade, m.0 == stamp { return m.1 }
+        let got = make()
+        ramadanMade = (stamp, got)
+        return got
     }
 
     /// A series' seasons and episodes, from Xtream or a MAC portal.
