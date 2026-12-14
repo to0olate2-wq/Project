@@ -151,3 +151,65 @@ jobs:
           name: iphone-screens
           path: ios/screens
           if-no-files-found: ignore
+
+  # An unsigned copy of the app for a real iPhone (ThePlayer.ipa), to install with a sideloading tool such as
+  # Sideloadly, which signs it with the person's own Apple account. Not for the App Store; nothing is signed here.
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use the newest Xcode on the machine
+        run: |
+          X=$(ls -d /Applications/Xcode_*.app | python3 -c '
+          import re, sys
+          paths = [p.strip() for p in sys.stdin if re.fullmatch(r"/Applications/Xcode_\d+(\.\d+)*\.app", p.strip())]
+          paths.sort(key=lambda p: tuple(int(x) for x in re.findall(r"\d+", p)))
+          print(paths[-1] if paths else "/Applications/Xcode.app")')
+          sudo xcode-select -s "$X"
+          xcodebuild -version
+
+      - uses: actions/cache@v4
+        with:
+          path: ios/Vendor
+          key: vlckit-3.7.5
+
+      - name: Get the VLC player (VideoLAN's MobileVLCKit)
+        working-directory: ios
+        run: scripts/fetch-vlckit.sh
+
+      - name: Make the Xcode project
+        working-directory: ios
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build for a real iPhone (unsigned)
+        working-directory: ios
+        run: |
+          command -v xcbeautify >/dev/null || brew install xcbeautify
+          set -o pipefail
+          xcodebuild -project ThePlayer.xcodeproj -scheme ThePlayer \
+            -destination 'generic/platform=iOS' -configuration Release \
+            -derivedDataPath build-device \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | xcbeautify --renderer github-actions
+
+      - name: Pack ThePlayer.ipa
+        working-directory: ios
+        run: |
+          APP=build-device/Build/Products/Release-iphoneos/ThePlayer.app
+          [ -d "$APP" ] || { echo "No app was built"; exit 1; }
+          lipo -info "$APP/ThePlayer"
+          ls "$APP/Frameworks" || true
+          rm -rf ipa && mkdir -p ipa/Payload
+          cp -R "$APP" ipa/Payload/
+          (cd ipa && zip -qry ThePlayer.ipa Payload)
+          ls -la ipa/ThePlayer.ipa
+          shasum -a 256 ipa/ThePlayer.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ThePlayer-iPhone-ipa
+          path: ios/ipa/ThePlayer.ipa
+          retention-days: 30
