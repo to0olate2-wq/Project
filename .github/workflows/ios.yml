@@ -209,6 +209,12 @@ jobs:
           ls "$APP/Frameworks" || true
           rm -rf ipa && mkdir -p ipa/Payload
           cp -R "$APP" ipa/Payload/
+          # VideoLAN's framework still carries old 32-bit parts (armv7, armv7s) that no iPhone running iOS 17 uses,
+          # and that installers and sideloading tools can refuse: keep only arm64.
+          FWBIN=ipa/Payload/ThePlayer.app/Frameworks/MobileVLCKit.framework/MobileVLCKit
+          if [ -f "$FWBIN" ] && lipo -info "$FWBIN" | grep -q armv7; then
+            lipo "$FWBIN" -thin arm64 -output "$FWBIN.arm64" && mv "$FWBIN.arm64" "$FWBIN"
+          fi
           (cd ipa && zip -qry ThePlayer.ipa Payload)
           # What a sideloading tool reads: the app's and the VLC framework's own details.
           for P in "$APP/Info.plist" "$APP/Frameworks/MobileVLCKit.framework/Info.plist"; do
@@ -217,7 +223,7 @@ jobs:
               echo "$K: $(/usr/libexec/PlistBuddy -c "Print :$K" "$P" 2>/dev/null || echo MISSING)"
             done
           done
-          lipo -info "$APP/Frameworks/MobileVLCKit.framework/MobileVLCKit" || true
+          lipo -info ipa/Payload/ThePlayer.app/Frameworks/MobileVLCKit.framework/MobileVLCKit || true
           unzip -l ipa/ThePlayer.ipa | head -8
           ls -la ipa/ThePlayer.ipa
           shasum -a 256 ipa/ThePlayer.ipa
