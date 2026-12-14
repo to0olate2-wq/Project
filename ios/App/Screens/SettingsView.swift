@@ -9,6 +9,7 @@ struct SettingsView: View {
     @State private var editingPlaylist: Playlist?
     @State private var removing: Playlist?
     @State private var settingPin = false
+    @State private var showTour = false
     @State private var deletingDownloads = false
     @State private var showDevices = UserDefaults.standard.bool(forKey: "showDevices")
     /// The screenshots open Prayer times with "-openPrayer YES".
@@ -145,6 +146,7 @@ struct SettingsView: View {
                 lockSection
                 lookSection
                 Section("About") {
+                    Button { showTour = true } label: { Label("See the welcome tour again", systemImage: "sparkles") }
                     LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
                 }
             }
@@ -158,6 +160,7 @@ struct SettingsView: View {
                 NavigationStack { AddPlaylistView() }
             }
             .sheet(isPresented: $settingPin) { PinSetup() }
+            .sheet(isPresented: $showTour) { WelcomeTour() }
             .sheet(item: $combining) { ask in CombineView(editing: ask.editing) }
             .sheet(item: $editingPlaylist) { p in EditPlaylistView(p) }
             #if DEBUG
