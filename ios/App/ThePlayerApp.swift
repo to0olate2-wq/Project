@@ -14,6 +14,7 @@ struct ThePlayerApp: App {
         // Plays with the ring/silent switch on, in the background and in picture in picture.
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
         Avatars.photoDir = ProfilePhotos.dir
+        CastCenter.setUp()
     }
 
     var body: some Scene {

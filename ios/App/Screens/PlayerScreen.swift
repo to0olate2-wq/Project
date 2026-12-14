@@ -32,6 +32,8 @@ struct PlayerScreen: View {
     @State private var findingSubs = false
     @State private var touches = 0
     @State private var chrome = true
+    /// Chromecast: connected, and what was sent to it.
+    @State private var cast = CastCenter.shared
 
     init(channel: Channel) {
         _current = State(initialValue: channel)
@@ -84,13 +86,22 @@ struct PlayerScreen: View {
             if multi == nil && current.kind != .live && resolved != nil {
                 if subs.on { SubtitleOverlay(subs: subs) }
                 if chrome {
-                    SubtitleMenu(subs: subs, addonSubs: AddonStore.shared.subtitles[current.id] ?? []) { findingSubs = true }
-                        .padding(.trailing, 16).padding(.top, 70)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                        .transition(.opacity)
+                    VStack(alignment: .trailing, spacing: 14) {
+                        SubtitleMenu(subs: subs, addonSubs: AddonStore.shared.subtitles[current.id] ?? []) { findingSubs = true }
+                        CastButton()
+                            .frame(width: 26, height: 26)
+                            .padding(9)
+                            .background(.ultraThinMaterial, in: Circle())
+                    }
+                    .padding(.trailing, 16).padding(.top, 70)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                    .transition(.opacity)
                 }
             }
-            if multi == nil && current.kind == .live && (siblings.count > 1 || RecordCenter.canRecord(current) || canMulti) { zapper }
+            if multi == nil, let device = cast.device, resolved != nil, cast.sentId == resolved?.id {
+                CastingCard(device: device, title: title) { cast.stop() }
+            }
+            if multi == nil && current.kind == .live { zapper }
             if let coming { nextUp(coming) }
             if multi == nil, coming == nil, let target = intro.offer {
                 Button {
@@ -164,6 +175,26 @@ struct PlayerScreen: View {
         }
         .onChange(of: sleep.fired) { _, fired in if fired { dismiss() } }
         .task { await kidsClock() }
+        .task {
+            while !Task.isCancelled {
+                cast.refresh()
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+            }
+        }
+        .onChange(of: cast.device) { old, new in if old == nil && new != nil { castNow() } }
+        .onChange(of: resolved?.id) { _, _ in if cast.device != nil { castNow() } }
+    }
+
+    /// A Chromecast is connected: what's open goes to it (its own link) and this player pauses. A download or
+    /// a link only this iPhone can reach plays here as before.
+    private func castNow() {
+        guard multi == nil, let r = resolved, cast.sentId != r.id else { return }
+        let from = r.kind == .live ? 0 : (PlayState.position() ?? library.resumeAt(current))
+        if cast.send(r, from: from) {
+            PlayState.pause()
+        } else {
+            show("This one can't go to a Chromecast, so it plays here (downloads stay on this iPhone).")
+        }
     }
 
     /// Once a second in the Kids profile: time watched, "10 minutes left", and time up or bedtime. What's
@@ -292,6 +323,8 @@ struct PlayerScreen: View {
                     }
                     .accessibilityLabel(RecordCenter.shared.busyNow(current.id) == nil ? "Record" : "Recording")
                 }
+                CastButton()
+                    .frame(width: 26, height: 26)
                 Menu {
                     SleepMenu(sleep: sleep)
                 } label: {
