@@ -48,6 +48,7 @@ struct ScheduleView: View {
                 }
             }
         }
+        .brandPage()
         .navigationTitle("TV guide")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $picked) { p in
@@ -63,7 +64,7 @@ struct ScheduleView: View {
             HStack(spacing: 14) {
                 Logo(url: channel.logo, name: channel.name)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(channel.name).font(.title2.bold()).lineLimit(2)
+                    Text(channel.name).brandHeading(26, relativeTo: .title2).lineLimit(2)
                     Text(channel.group).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer(minLength: 0)
@@ -205,7 +206,7 @@ struct ProgramSheet: View {
             List {
                 Section {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(program.title).font(.title3.bold())
+                        Text(program.title).brandHeading(22, relativeTo: .title3)
                         Text(when).foregroundStyle(.secondary)
                         if !program.tag.isEmpty { Text(program.tag).font(.subheadline).foregroundStyle(Theme.accent) }
                     }
@@ -226,6 +227,7 @@ struct ProgramSheet: View {
                 }
                 if RecordCenter.canRecord(channel) { recordSection(now) }
             }
+            .brandPage()
             .navigationTitle(channel.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }

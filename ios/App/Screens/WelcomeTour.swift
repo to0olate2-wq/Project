@@ -11,9 +11,11 @@ struct WelcomeView: View {
             ScrollView {
                 VStack(spacing: 30) {
                     AppLogo(size: 92).padding(.top, 48)
-                    Text("Welcome to\nThe Player")
-                        .font(.largeTitle.bold())
-                        .multilineTextAlignment(.center)
+                    VStack(spacing: 14) {
+                        Text("Welcome to").font(.title3).foregroundStyle(.secondary)
+                        Wordmark(size: 46)
+                        Capsule().fill(Theme.accent).frame(width: 56, height: 3)
+                    }
                     VStack(alignment: .leading, spacing: 26) {
                         FeatureRow(symbol: "play.tv.fill", title: "Your TV, films and series",
                                    text: "Live channels with the TV guide, and films and series from the playlist your provider gave you.")
@@ -45,6 +47,7 @@ struct WelcomeView: View {
             .padding(.bottom, 12)
             .frame(maxWidth: 560)
         }
+        .background { Backdrop().ignoresSafeArea() }
         .toolbar(.hidden, for: .navigationBar)
         .navigationDestination(isPresented: $adding) { AddPlaylistView(firstRun: true) }
         .navigationDestination(isPresented: $copying) { DevicesView() }
@@ -92,7 +95,7 @@ struct WelcomeTour: View {
                     VStack(spacing: 14) {
                         AppLogo(size: 72)
                         Text("What's in\nThe Player")
-                            .font(.largeTitle.bold())
+                            .brandHeading(34, relativeTo: .largeTitle)
                             .multilineTextAlignment(.center)
                     }
                     .padding(.top, 44)

@@ -99,6 +99,9 @@ public struct AppSettings: Codable, Equatable, Sendable {
     /// The main profile's and the Kids profile's pictures (Avatars; "" = a steady one). Android's names.
     public var mainAvatar = ""
     public var kidsAvatar = ""
+    /// The app's look: "cinema" (warm near-black, serif headings), "classic" (cool and plain) or "aura" (violet).
+    /// Android's name for it.
+    public var appLook = "cinema"
 
     public init() {}
 
@@ -109,7 +112,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case kidsMode, kidsGroups, kidsDailyMinutes, kidsBedtime, kidsWakeUp, unlockWithFaceID, intros
         case osApiKey, osUser, subSize, subColor, subEdge, followed, arranged, channelEdits, hideDead, dead, prayerMode, prayerMethod, prayerAsr
         case ramadanMode, ramadanDates, suhoorReminder
-        case addons, addonPick, addonSaved, addonWatch, startOn, phoneTabs, mainAvatar, kidsAvatar
+        case addons, addonPick, addonSaved, addonWatch, startOn, phoneTabs, mainAvatar, kidsAvatar, appLook
     }
 
     /// Missing or unreadable fields keep their defaults, so an older or newer copy always reads.
@@ -179,6 +182,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
         phoneTabs = v(.phoneTabs, d.phoneTabs)
         mainAvatar = v(.mainAvatar, d.mainAvatar)
         kidsAvatar = v(.kidsAvatar, d.kidsAvatar)
+        appLook = v(.appLook, d.appLook)
+        if !["cinema", "classic", "aura"].contains(appLook) { appLook = "cinema" }
     }
 
     public func isHidden(_ group: String, in playlistId: String) -> Bool {

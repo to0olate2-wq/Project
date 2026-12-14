@@ -75,6 +75,7 @@ struct EditPlaylistView: View {
                         .frame(maxWidth: .infinity)
                 }
             }
+            .brandPage()
             .navigationTitle(p.name.isBlank ? original.name : p.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -102,7 +103,7 @@ struct EditPlaylistView: View {
             VStack(spacing: 10) {
                 IconTile(symbol: p.tileSymbol, color: p.tileColor, size: 64)
                 Text(p.name.isBlank ? original.name : p.name)
-                    .font(.title2.bold())
+                    .brandHeading(26, relativeTo: .title2)
                     .multilineTextAlignment(.center)
                 Text(p.kindTitle).font(.subheadline).foregroundStyle(.secondary)
                 if original.id == library.currentId {

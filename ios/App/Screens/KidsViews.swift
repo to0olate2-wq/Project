@@ -66,7 +66,7 @@ struct KidsTimePage: View {
                 .frame(width: 84, height: 84)
                 .background(Color.blue.opacity(0.2), in: Circle())
             Text(bedtime ? "It's bedtime" : "That's all for today")
-                .font(.largeTitle.bold())
+                .brandHeading(34, relativeTo: .largeTitle)
                 .multilineTextAlignment(.center)
             Text(bedtime
                  ? "Sleep well! Watching starts again at \(clockText(prefs.settings.kidsWakeUp))."

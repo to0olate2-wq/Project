@@ -37,6 +37,7 @@ struct DownloadsView: View {
                                        description: Text("Touch and hold a film or an episode and choose Download to watch it without internet."))
             }
         }
+        .brandPage()
         .navigationTitle("Downloads")
         .fullScreenCover(item: $playing) { ch in PlayerScreen(channel: ch) }
         .confirmationDialog("Delete \(deleting?.title ?? "")?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),

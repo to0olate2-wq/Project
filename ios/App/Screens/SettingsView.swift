@@ -9,7 +9,6 @@ struct SettingsView: View {
     @State private var editingPlaylist: Playlist?
     @State private var removing: Playlist?
     @State private var settingPin = false
-    @State private var showTour = false
     @State private var deletingDownloads = false
     @State private var showDevices = UserDefaults.standard.bool(forKey: "showDevices")
     /// The screenshots open Prayer times with "-openPrayer YES".
@@ -117,6 +116,18 @@ struct SettingsView: View {
                     }
                 }
                 Section {
+                    row("Look", "paintpalette.fill", .orange, value: (Look(rawValue: prefs.settings.appLook) ?? .cinema).name) {
+                        page("Look") {
+                            LookPicker()
+                            lookSection
+                        }
+                    }
+                    row("PIN Lock and Kids", "lock.fill", .red,
+                        value: prefs.settings.pin.isEmpty ? (prefs.settings.kidsMode ? "Kids on" : "Off") : "On") {
+                        page("PIN Lock and Kids") { lockSection }
+                    }
+                }
+                Section {
                     if AddonStore.enabled {
                         row("Add-ons", "puzzlepiece.extension.fill", .purple,
                             value: prefs.settings.addons.isEmpty ? nil : "\(prefs.settings.addons.count)") {
@@ -154,13 +165,6 @@ struct SettingsView: View {
                         value: ["remind": "Remind me", "pause": "Remind and pause"][prefs.settings.prayerMode] ?? "Off") {
                         PrayerSettingsView()
                     }
-                    row("PIN Lock and Kids", "lock.fill", .red,
-                        value: prefs.settings.pin.isEmpty ? (prefs.settings.kidsMode ? "Kids on" : "Off") : "On") {
-                        page("PIN Lock and Kids") { lockSection }
-                    }
-                    row("Appearance", "paintbrush.fill", .blue) {
-                        page("Appearance") { lookSection }
-                    }
                 }
                 Section {
                     row("Copy to or from Another Device", "arrow.left.arrow.right", .cyan) { DevicesView() }
@@ -170,11 +174,16 @@ struct SettingsView: View {
                 }
                 Section {
                     Button {
-                        showTour = true
+                        // The guide points at the tabs, so Settings closes first.
+                        prefs.settingsOpen = false
+                        Task {
+                            try? await Task.sleep(for: .milliseconds(700))
+                            Guide.shared.start()
+                        }
                     } label: {
                         HStack(spacing: 12) {
                             IconTile(symbol: "sparkles", color: .orange)
-                            Text("What's in The Player").foregroundStyle(.primary)
+                            Text("Show the Guide Again").foregroundStyle(.primary)
                         }
                     }
                     HStack(spacing: 12) {
@@ -183,6 +192,7 @@ struct SettingsView: View {
                     }
                 }
             }
+            .brandPage()
             .navigationTitle("Settings")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { prefs.settingsOpen = false } }
@@ -195,7 +205,6 @@ struct SettingsView: View {
                 NavigationStack { AddPlaylistView() }
             }
             .sheet(isPresented: $settingPin) { PinSetup() }
-            .sheet(isPresented: $showTour) { WelcomeTour() }
             .sheet(item: $combining) { ask in CombineView(editing: ask.editing) }
             .sheet(item: $editingPlaylist) { p in EditPlaylistView(p) }
             #if DEBUG
@@ -239,6 +248,7 @@ struct SettingsView: View {
     /// One part of Settings on a page of its own.
     private func page<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
         Form { content() }
+            .brandPage()
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
     }
@@ -413,7 +423,7 @@ struct SettingsView: View {
     }
 
     private var lookSection: some View {
-        Section("Look") {
+        Section("Colours and start") {
             Picker("Appearance", selection: settings.themeMode) {
                 Text("As the iPhone").tag("auto")
                 Text("Light").tag("light")
@@ -485,6 +495,7 @@ struct HiddenGroupsView: View {
                                        description: Text("Swipe a group to the left in the list to hide it."))
             }
         }
+        .brandPage()
         .navigationTitle("Hidden groups")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -540,6 +551,7 @@ struct TabBarSettings: View {
             }
         }
         .environment(\.editMode, .constant(.active))
+        .brandPage()
         .navigationTitle("Tab bar")
         .navigationBarTitleDisplayMode(.inline)
     }

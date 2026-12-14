@@ -20,6 +20,7 @@ struct BrowseView: View {
     var body: some View {
         NavigationStack(path: $path) {
             content
+                .brandPage()
                 .navigationTitle(title)
                 .toolbar { ToolbarItem(placement: .topBarTrailing) { AccountButton() } }
                 .navigationDestination(for: String.self) { group in
@@ -229,7 +230,7 @@ struct BrowseView: View {
     /// A title over a row of posters, with See All when there are more.
     private func shelfHeader(_ title: String, all: Shelf?) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(title).font(.title3.weight(.semibold)).foregroundStyle(.primary)
+            Text(title).brandHeading(21, relativeTo: .title3).foregroundStyle(.primary)
             Spacer()
             if let all {
                 NavigationLink("See All", value: all).font(.subheadline)
@@ -346,6 +347,7 @@ struct ChannelList: View {
                 }
             }
         }
+        .brandPage()
         .navigationTitle(group)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -450,6 +452,7 @@ struct ShelfList: View {
             }
         }
         .listStyle(.plain)
+        .brandPage()
         .navigationTitle(shelf.title)
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -569,15 +572,19 @@ struct Logo: View {
 
     var body: some View {
         let size = wide ? CGSize(width: 64, height: 40) : CGSize(width: 44, height: 64)
-        AsyncImage(url: URL(string: url)) { phase in
-            if let image = phase.image {
-                image.resizable().aspectRatio(contentMode: .fit)
+        RemoteImage(url: url, points: max(size.width, size.height), fit: wide) {
+            if wide {
+                DrawnLogo(name: name).padding(.vertical, 2)
             } else {
-                Text(initials).font(.caption.bold()).foregroundStyle(.secondary)
+                let (top, bottom) = Artwork.hue(name)
+                ZStack {
+                    LinearGradient(colors: [top, bottom], startPoint: .top, endPoint: .bottom)
+                    Text(initials).font(.caption.bold()).foregroundStyle(.white.opacity(0.9))
+                }
             }
         }
         .frame(width: size.width, height: size.height)
-        .background(.quaternary, in: RoundedRectangle(cornerRadius: 6))
+        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
         .accessibilityHidden(true)
     }
 

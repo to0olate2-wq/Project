@@ -31,6 +31,7 @@ struct SeriesView: View {
             .padding(.bottom, 30)
         }
         .ignoresSafeArea(edges: .top)
+        .brandPage()
         .navigationTitle(series.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
@@ -43,24 +44,22 @@ struct SeriesView: View {
     private var hero: some View {
         VStack(alignment: .leading, spacing: 14) {
             ZStack(alignment: .bottomLeading) {
-                AsyncImage(url: URL(string: cover)) { phase in
-                    if let image = phase.image {
-                        image.resizable().aspectRatio(contentMode: .fill).blur(radius: 28).opacity(0.7)
-                    } else {
-                        Theme.accent.opacity(0.25)
-                    }
+                RemoteImage(url: cover, points: 300) {
+                    LinearGradient(colors: [Artwork.hue(series.name).0, .clear], startPoint: .top, endPoint: .bottom)
                 }
+                .blur(radius: 28)
+                .opacity(0.75)
                 .frame(height: 300)
                 .frame(maxWidth: .infinity)
                 .clipped()
-                .overlay(LinearGradient(colors: [.clear, Color(.systemBackground)], startPoint: .center, endPoint: .bottom))
+                .overlay(LinearGradient(colors: [.clear, Palette.current.ink], startPoint: .center, endPoint: .bottom))
                 HStack(alignment: .bottom, spacing: 16) {
                     Logo(url: cover, name: series.name, wide: false)
                         .scaleEffect(2.4, anchor: .bottomLeading)
                         .frame(width: 106, height: 154, alignment: .bottomLeading)
                         .shadow(color: .black.opacity(0.4), radius: 10, y: 4)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(series.name).font(.title2.bold()).lineLimit(3)
+                        Text(series.name).brandHeading(26, relativeTo: .title2).lineLimit(3)
                         let facts = [info?.year ?? "", info?.genre ?? "", info?.rating.isEmpty == false ? "★ " + info!.rating : ""]
                             .filter { !$0.isEmpty }
                         if !facts.isEmpty {

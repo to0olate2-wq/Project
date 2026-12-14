@@ -62,11 +62,20 @@ struct HomeView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
+            let hero = heroItems
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 28) { shelves }
-                    .padding(.vertical, 12)
+                LazyVStack(alignment: .leading, spacing: 28) {
+                    if !hero.isEmpty { HomeHero(items: hero, playing: $playing) }
+                    shelves
+                }
+                .padding(.bottom, 12)
+                .padding(.top, hero.isEmpty ? 12 : 0)
             }
-            .navigationTitle(prefs.settings.profilesOn || prefs.kidsActive ? "Hi, \(prefs.activeName)" : "Home")
+            .ignoresSafeArea(edges: hero.isEmpty ? [] : .top)
+            .brandPage()
+            .navigationTitle(hero.isEmpty ? (prefs.settings.profilesOn || prefs.kidsActive ? "Hi, \(prefs.activeName)" : "Home") : "")
+            .navigationBarTitleDisplayMode(hero.isEmpty ? .large : .inline)
+            .toolbarBackground(hero.isEmpty ? .automatic : .hidden, for: .navigationBar)
             .toolbar {
                 if AddonStore.enabled && !prefs.kidsActive && !prefs.settings.addons.isEmpty {
                     ToolbarItem(placement: .topBarLeading) {
@@ -85,6 +94,19 @@ struct HomeView: View {
         }
         .environment(\.openGuide) { ch in path.append(GuideFor(channel: ch)) }
         .fullScreenCover(item: $playing) { ch in PlayerScreen(channel: ch) }
+    }
+
+    /// The top of Home: the newest films and series with a picture (those without after), a few of each.
+    private var heroItems: [(Channel, String)] {
+        if prefs.kidsActive { return [] }
+        let films = library.newest(.movie).sorted { !$0.logo.isEmpty && $1.logo.isEmpty }.prefix(3).map { ($0, "New film") }
+        let series = library.newest(.series).sorted { !$0.logo.isEmpty && $1.logo.isEmpty }.prefix(3).map { ($0, "New series") }
+        var out: [(Channel, String)] = []
+        for i in 0..<max(films.count, series.count) {
+            if i < films.count { out.append(films[i]) }
+            if i < series.count { out.append(series[i]) }
+        }
+        return out
     }
 
     @ViewBuilder private var shelves: some View {
@@ -178,10 +200,14 @@ struct HomeShelf<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text(title).font(.title3.weight(.semibold))
+                Text(title).brandHeading(21, relativeTo: .title3)
                 Spacer()
                 if let all {
-                    NavigationLink("See all", value: all).font(.subheadline)
+                    NavigationLink(value: all) {
+                        HStack(spacing: 3) { Text("See all"); Image(systemName: "arrow.right") }
+                    }
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(.secondary)
                 }
             }
             .padding(.horizontal)
@@ -242,25 +268,8 @@ struct PosterTile: View {
                         .aspectRatio(116.0 / 172.0, contentMode: .fit)
                         .frame(width: fill ? nil : 116)
                         .overlay {
-                            AsyncImage(url: URL(string: channel.logo)) { phase in
-                                if let image = phase.image {
-                                    image.resizable().aspectRatio(contentMode: .fill)
-                                } else {
-                                    VStack(spacing: 8) {
-                                        Image(systemName: channel.kind == .series ? "play.rectangle.on.rectangle" : "film")
-                                            .font(.title2)
-                                            .foregroundStyle(.tertiary)
-                                        Text(channel.name)
-                                            .font(.footnote.weight(.semibold))
-                                            .multilineTextAlignment(.center)
-                                            .lineLimit(3)
-                                            .foregroundStyle(.secondary)
-                                    }
-                                    .padding(10)
-                                }
-                            }
+                            RemoteImage(url: channel.logo, points: fill ? 160 : 172) { DrawnPoster(name: channel.name) }
                         }
-                        .background(LinearGradient(colors: [.gray.opacity(0.35), .gray.opacity(0.15)], startPoint: .top, endPoint: .bottom))
                         .clipped()
                     if let w = watch ?? library.watch(channel), !w.done, channel.kind != .live {
                         ProgressView(value: w.fraction)
@@ -292,19 +301,12 @@ struct LiveTile: View {
     var body: some View {
         TileButton(channel: channel, playing: $playing) {
             VStack(alignment: .leading, spacing: 6) {
-                AsyncImage(url: URL(string: channel.logo.isEmpty ? (library.guideLogos[channel.epgKey] ?? "") : channel.logo)) { phase in
-                    if let image = phase.image {
-                        image.resizable().aspectRatio(contentMode: .fit).padding(14)
-                    } else {
-                        Text(channel.name)
-                            .font(.headline)
-                            .multilineTextAlignment(.center)
-                            .foregroundStyle(.secondary)
-                            .padding(10)
-                    }
+                RemoteImage(url: channel.logo.isEmpty ? (library.guideLogos[channel.epgKey] ?? "") : channel.logo, points: 140, fit: true) {
+                    DrawnLogo(name: channel.name).frame(width: 52, height: 52)
                 }
+                .padding(14)
                 .frame(width: 164, height: 92)
-                .background(.quaternary, in: RoundedRectangle(cornerRadius: 10))
+                .background(Palette.current.ink3, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 Text(channel.name).font(.footnote.weight(.semibold)).lineLimit(1)
                 if let now = library.nowPlaying(channel) {
                     Text(now.title).font(.caption).foregroundStyle(.secondary).lineLimit(1)
@@ -335,6 +337,7 @@ struct AccountButton: View {
             }
         }
         .accessibilityLabel("Settings")
+        .guideAnchor("settings")
     }
 }
 

@@ -82,6 +82,7 @@ struct AddPlaylistView: View {
                 Text("Not sure? Most providers send an Xtream login. Your playlist stays on this iPhone.")
             }
         }
+        .brandPage()
         .navigationTitle("Add playlist")
         .toolbar {
             if !firstRun {
@@ -138,7 +139,7 @@ struct PlaylistForm: View {
                 HStack(spacing: 14) {
                     IconTile(symbol: way.symbol, color: way.color, size: 48)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(way.title).font(.title3.bold())
+                        Text(way.title).brandHeading(22, relativeTo: .title3)
                         Text(way.detail).font(.footnote).foregroundStyle(.secondary)
                     }
                 }
@@ -173,6 +174,7 @@ struct PlaylistForm: View {
         .scrollDismissesKeyboard(.interactively)
         .onSubmit { if ready && !busy { Task { await add() } } }
         .safeAreaInset(edge: .bottom) { addButton }
+        .brandPage()
         .navigationTitle(way.title)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {

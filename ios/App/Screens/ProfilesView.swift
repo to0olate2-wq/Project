@@ -129,7 +129,7 @@ struct WhoView: View {
         VStack(spacing: 32) {
             Spacer()
             Text("Who's watching?")
-                .font(.largeTitle.bold())
+                .brandHeading(34, relativeTo: .largeTitle)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 24)], spacing: 28) {
                 ForEach(choices) { c in
                     let locked = needsPin && !c.kids

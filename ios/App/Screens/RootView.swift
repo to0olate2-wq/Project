@@ -58,7 +58,15 @@ struct RootView: View {
                     if prefs.kidsActive && !prefs.kidsSettingsOpen { KidsLockView() } else { SettingsView() }
                 }
             }
-            .sheet(isPresented: $touring, onDismiss: { WelcomeTour.seen = true }) { WelcomeTour() }
+            .overlay { GuideOverlay() }
+            .onChange(of: touring) { _, on in
+                guard on else { return }
+                touring = false
+                Task {
+                    try? await Task.sleep(for: .seconds(1.5)) // the tab bar laid out first
+                    Guide.shared.start()
+                }
+            }
             .onChange(of: library.playlists.isEmpty) { _, empty in if !empty { offerTour() } }
             .fullScreenCover(isPresented: Binding(get: { prefs.addonsOpen && !prefs.kidsActive }, set: { prefs.addonsOpen = $0 })) {
                 AddonsPortal()
@@ -95,6 +103,12 @@ struct RootView: View {
     }
 
     @ViewBuilder private var content: some View {
+        // Drawn again when the look changes, so every title bar takes its face.
+        looked.id(prefs.settings.appLook)
+            .onChange(of: prefs.settings.appLook) { _, l in BrandFont.styleBars(Look(rawValue: l) ?? .cinema) }
+    }
+
+    @ViewBuilder private var looked: some View {
         if library.playlists.isEmpty {
             NavigationStack { WelcomeView() }
         } else {

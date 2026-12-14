@@ -103,6 +103,7 @@ final class Prefs {
                 askWho = UserDefaults.standard.bool(forKey: "demoProfiles")
             }
             if let mode = UserDefaults.standard.string(forKey: "themeMode") { settings.themeMode = mode }
+            if let look = UserDefaults.standard.string(forKey: "appLook") { settings.appLook = look }
             if UserDefaults.standard.bool(forKey: "demoPin") {
                 settings.pin = "1234"
                 settings.setLocked("Sports", in: DemoData.playlist.id, true)

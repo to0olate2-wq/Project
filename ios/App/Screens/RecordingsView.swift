@@ -58,6 +58,7 @@ struct RecordingsView: View {
                                        description: Text("Record a channel from the player, or a programme from the TV guide."))
             }
         }
+        .brandPage()
         .navigationTitle("Recordings")
         .fullScreenCover(item: $playing) { ch in PlayerScreen(channel: ch) }
         .confirmationDialog(deleting?.state == .scheduled ? "Cancel \(deleting?.title ?? "")?" : "Delete \(deleting?.title ?? "")?",

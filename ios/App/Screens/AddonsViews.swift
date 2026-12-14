@@ -296,20 +296,7 @@ struct AddonArt: View {
     let title: String
 
     var body: some View {
-        AsyncImage(url: URL(string: url)) { phase in
-            if let image = phase.image {
-                image.resizable().scaledToFill()
-            } else {
-                ZStack {
-                    LinearGradient(colors: [Theme.accent.opacity(0.55), Theme.accent.opacity(0.2)], startPoint: .topLeading, endPoint: .bottomTrailing)
-                    Text(title)
-                        .font(.footnote.weight(.semibold))
-                        .multilineTextAlignment(.center)
-                        .foregroundStyle(.white)
-                        .padding(8)
-                }
-            }
-        }
+        RemoteImage(url: url, points: 220) { DrawnPoster(name: title) }
         .clipShape(RoundedRectangle(cornerRadius: 10))
     }
 }
