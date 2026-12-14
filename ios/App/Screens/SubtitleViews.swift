@@ -66,10 +66,21 @@ struct SubtitleOverlay: View {
 /// The menu on the player: find subtitles, earlier or later, and off.
 struct SubtitleMenu: View {
     let subs: SubtitleState
+    /// Subtitles the add-ons have for a film or episode of theirs.
+    var addonSubs: [AddonSub] = []
     let find: () -> Void
 
     var body: some View {
         Menu {
+            if !addonSubs.isEmpty {
+                Section("From your add-ons") {
+                    ForEach(Array(addonSubs.prefix(12).enumerated()), id: \.offset) { _, sub in
+                        Button("\(Addons.langName(sub.lang)) · \(sub.addonName)") {
+                            Task { await AddonSubtitles.use(sub, in: subs) }
+                        }
+                    }
+                }
+            }
             Button { find() } label: { Label("Find subtitles online", systemImage: "magnifyingglass") }
             if subs.on {
                 Section(subs.label) {
@@ -89,6 +100,30 @@ struct SubtitleMenu: View {
                 .background(.ultraThinMaterial, in: Circle())
         }
         .accessibilityLabel("Subtitles")
+    }
+}
+
+/// Subtitles from add-ons: one picked from the menu, or the first in the subtitle language, when subtitles are on.
+@MainActor
+enum AddonSubtitles {
+    static func use(_ sub: AddonSub, in subs: SubtitleState) async {
+        guard let text = try? await AddonStore.shared.subtitleText(sub), !SubtitleFile.parse(text).isEmpty else { return }
+        subs.use(text, label: "\(Addons.langName(sub.lang)) · \(sub.addonName)")
+    }
+
+    /// Waits a little for the add-ons' answer, then puts on the first in the language picked in Settings.
+    static func auto(for ch: Channel, in subs: SubtitleState) async {
+        let s = Prefs.shared.settings
+        guard AddonStore.isAddon(ch), s.subtitlesOn, !s.subtitleLang.isEmpty else { return }
+        for _ in 0..<20 {
+            if Task.isCancelled || subs.on { return }
+            let all = AddonStore.shared.subtitles[ch.id] ?? []
+            if let sub = all.first(where: { Addons.langCode($0.lang) == s.subtitleLang }) {
+                await use(sub, in: subs)
+                return
+            }
+            try? await Task.sleep(for: .milliseconds(500))
+        }
     }
 }
 

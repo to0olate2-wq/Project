@@ -84,7 +84,7 @@ struct PlayerScreen: View {
             if multi == nil && current.kind != .live && resolved != nil {
                 if subs.on { SubtitleOverlay(subs: subs) }
                 if chrome {
-                    SubtitleMenu(subs: subs) { findingSubs = true }
+                    SubtitleMenu(subs: subs, addonSubs: AddonStore.shared.subtitles[current.id] ?? []) { findingSubs = true }
                         .padding(.trailing, 16).padding(.top, 70)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                         .transition(.opacity)
@@ -139,6 +139,7 @@ struct PlayerScreen: View {
         .task(id: current.id) { await resolve() }
         .task(id: current.id) { await intro.watch(current, in: library.currentId) }
         .task(id: current.id) { await watchHealth(current) }
+        .task(id: current.id) { await AddonSubtitles.auto(for: current, in: subs) }
         .task { await watchPrayers() }
         .task(id: touches) {
             withAnimation { chrome = true }

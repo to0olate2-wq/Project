@@ -75,7 +75,15 @@ struct HomeView: View {
                     .padding(.vertical, 12)
             }
             .navigationTitle(prefs.settings.profilesOn || prefs.kidsActive ? "Hi, \(prefs.activeName)" : "Home")
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { AccountButton() } }
+            .toolbar {
+                if AddonStore.enabled && !prefs.kidsActive && !prefs.settings.addons.isEmpty {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button { prefs.addonsOpen = true } label: { Image(systemName: "puzzlepiece.extension") }
+                            .accessibilityLabel("Add-ons")
+                    }
+                }
+                ToolbarItem(placement: .topBarTrailing) { AccountButton() }
+            }
             .navigationDestination(for: Channel.self) { series in SeriesView(series: series, playing: $playing) }
             .navigationDestination(for: HomeAll.self) { all in ShelfList(kind: all.kind, shelf: all.shelf, playing: $playing) }
             .navigationDestination(for: GuideFor.self) { g in ScheduleView(channel: g.channel, playing: $playing) }

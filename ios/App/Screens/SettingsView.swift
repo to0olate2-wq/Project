@@ -83,6 +83,35 @@ struct SettingsView: View {
                         }
                     }
                 }
+                if AddonStore.enabled {
+                    Section {
+                        NavigationLink {
+                            AddonsManageView(inSettings: true)
+                        } label: {
+                            HStack {
+                                Label("Add-ons", systemImage: "puzzlepiece.extension")
+                                Spacer()
+                                if !prefs.settings.addons.isEmpty {
+                                    Text("\(prefs.settings.addons.count)").foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                        if !prefs.settings.addons.isEmpty {
+                            Button {
+                                prefs.settingsOpen = false
+                                // (Once Settings has slid away: one screen at a time.)
+                                Task {
+                                    try? await Task.sleep(for: .milliseconds(600))
+                                    prefs.addonsOpen = true
+                                }
+                            } label: {
+                                Label("Open add-ons", systemImage: "play.square.stack")
+                            }
+                        }
+                    } footer: {
+                        Text("Films and series from Stremio-style add-ons, with links that play in the app.")
+                    }
+                }
                 Section {
                     NavigationLink {
                         ProfilesView()

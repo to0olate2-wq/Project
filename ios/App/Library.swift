@@ -296,7 +296,7 @@ final class Library {
     }
 
     func started(_ ch: Channel) {
-        guard let id = scope else { return }
+        guard let id = scope, !AddonStore.isAddon(ch) else { return }
         watching.addRecent(id, ch.id)
         saveWatching()
         if ch.kind == .live { ShortcutsDonation.update() }
@@ -354,6 +354,7 @@ final class Library {
 
     /// Where to start a film again, in ms.
     func resumeAt(_ ch: Channel) -> Int64 {
+        if AddonStore.isAddon(ch) { return AddonStore.shared.resumeAt(ch) }
         guard let id = scope, ch.kind != .live else { return 0 }
         return watching.resumeAt(id, ch.id)
     }
@@ -365,6 +366,8 @@ final class Library {
 
     /// Called when a film or episode stops: keeps where it was left (Android's rules).
     func stopped(_ ch: Channel, at pos: Int64, of dur: Int64, ended: Bool) {
+        // Add-on films and episodes keep their place in the add-ons' Continue watching, not in a playlist.
+        if AddonStore.isAddon(ch) { if dur > 0 { AddonStore.shared.stopped(ch, at: pos, of: dur, ended: ended) }; return }
         guard let id = scope, ch.kind != .live, dur > 0 else { return }
         let kept = Watching.kept(pos: pos, dur: dur, ended: ended)
         let key = progressKey(id, ch.id)
@@ -625,6 +628,8 @@ final class Library {
         if case .string(let name)? = Backup.setting(b, "mainProfileName"), s.mainProfileName == "Me", !name.isEmpty {
             s.mainProfileName = name
         }
+        // Add-ons: the backup's that this iPhone hasn't added yet, after its own.
+        for link in Backup.addons(b) where !s.addons.contains(link) { s.addons.append(link) }
         Prefs.shared.settings = s
         reshow()
         var progress: [String: Watch] = [:]

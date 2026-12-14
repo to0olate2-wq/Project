@@ -23,6 +23,8 @@ final class Prefs {
     var askWho = false
     /// Kids mode: Settings opened with the PIN, until Settings is closed.
     var kidsSettingsOpen = false
+    /// The add-ons' place is open (from Home or Settings).
+    var addonsOpen = false
     /// Settings is open (from the button at the top right of each tab).
     var settingsOpen = false {
         didSet { if !settingsOpen { kidsSettingsOpen = false } }

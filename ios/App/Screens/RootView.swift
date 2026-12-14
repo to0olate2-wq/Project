@@ -35,11 +35,17 @@ struct RootView: View {
                     if prefs.kidsActive && !prefs.kidsSettingsOpen { KidsLockView() } else { SettingsView() }
                 }
             }
+            .fullScreenCover(isPresented: Binding(get: { prefs.addonsOpen && !prefs.kidsActive }, set: { prefs.addonsOpen = $0 })) {
+                AddonsPortal()
+            }
             .task {
                 guard !startedSettings else { return }
                 startedSettings = true
                 let d = UserDefaults.standard
                 if d.object(forKey: "tab") != nil && d.integer(forKey: "tab") == 3 { prefs.settingsOpen = true }
+                #if DEBUG
+                if d.bool(forKey: "addons") { prefs.addonsOpen = true }
+                #endif
             }
             // Kids screen time is up, or it's bedtime: a friendly page over everything.
             .fullScreenCover(isPresented: Binding(get: { KidsClock.shared.blocked != nil && prefs.kidsActive && library.requested == nil },

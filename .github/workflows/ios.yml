@@ -127,6 +127,8 @@ jobs:
           shot 25-home -demo YES
           shot 26-edit-playlist -demo YES -tab 3 -editPlaylist YES
           shot 27-films-collections -demo YES -tab 1
+          shot 28-addons -demo YES -addons YES
+          shot 29-addon-title -demo YES -addons YES -addonTitle YES
           ls -la screens
 
       - name: Small copies of the pictures in the log
