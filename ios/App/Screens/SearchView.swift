@@ -96,7 +96,7 @@ struct SearchView: View {
     @ViewBuilder private func part(_ title: String, _ items: [Channel], all kind: Kind) -> some View {
         if !items.isEmpty {
             Section(title) {
-                ForEach(items.prefix(6)) { ch in ChannelRow(channel: ch, playing: $playing) }
+                ForEach(items.prefix(6)) { ch in ChannelRow(channel: ch, playing: $playing, onPage: false) }
                 if items.count > 6 {
                     NavigationLink("All \(items.count)\(items.count >= limit ? "+" : "")",
                                    value: SearchMore(title: title, items: items))

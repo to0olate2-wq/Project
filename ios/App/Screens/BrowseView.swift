@@ -230,7 +230,7 @@ struct BrowseView: View {
     /// A title over a row of posters, with See All when there are more.
     private func shelfHeader(_ title: String, all: Shelf?) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(title).brandHeading(21, relativeTo: .title3).foregroundStyle(.primary)
+            Text(title).brandHeading(21, relativeTo: .title3).foregroundStyle(Color.primary)
             Spacer()
             if let all {
                 NavigationLink("See All", value: all).font(.subheadline)
@@ -463,6 +463,8 @@ struct ChannelRow: View {
     @Binding var playing: Channel?
     /// Where a film was left, to show how far in it is.
     var watch: Watch? = nil
+    /// In a plain list the row lies on the page's own background; in a card list it keeps the card.
+    var onPage = true
     @Environment(Library.self) private var library
     @Environment(Prefs.self) private var prefs
     @Environment(\.openGuide) private var openGuide
@@ -477,6 +479,7 @@ struct ChannelRow: View {
                     .buttonStyle(.plain)
             }
         }
+        .listRowBackground(onPage ? Color.clear : nil)
         .swipeActions(edge: .leading) {
             Button { library.toggleFavorite(channel) } label: {
                 Label(fav ? "Remove from Favourites" : "Add to Favourites", systemImage: fav ? "star.slash" : "star")
