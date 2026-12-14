@@ -77,6 +77,11 @@ struct BrowseView: View {
                let ch = library.items(.live).first(where: { $0.group == "UK | General" }) {
                 library.requested = ch
             }
+            // "-playLive YES": one channel in the player, with its buttons (cast, record, sleep).
+            if !openedAtStart, kind == .live, UserDefaults.standard.bool(forKey: "playLive"),
+               let ch = library.items(.live).first(where: { $0.group == "UK | General" }) {
+                library.requested = ch
+            }
             // "-openSeries <name>": that series' page ("-demoFollow YES" follows it first).
             if !openedAtStart, kind == .series, let name = UserDefaults.standard.string(forKey: "openSeries"),
                let show = library.items(.series).first(where: { $0.name == name }) {

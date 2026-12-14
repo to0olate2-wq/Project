@@ -76,7 +76,7 @@ jobs:
             -destination 'generic/platform=iOS Simulator' -configuration Debug \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | xcbeautify --renderer github-actions
 
-      - name: Take pictures of the screens on the iPhone simulator
+      - name: Take pictures of the screens on the iPhone and iPad simulators
         working-directory: ios
         run: |
           DEV=$(xcrun simctl list devices available -j | python3 -c '
@@ -132,6 +132,32 @@ jobs:
           shot 30-tour -demo YES -tour YES
           shot 31-tab-bar -demo YES -tab 3 -tabBar YES
           shot 32-avatars -demo YES -demoProfiles YES -tab 3 -openProfiles YES -pickAvatar YES
+          shot 33-player-cast -demo YES -tab 0 -playLive YES
+          limit 120 xcrun simctl shutdown "$DEV" || true
+          # The same app on an iPad.
+          PAD=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devs = [d for rt, ds in json.load(sys.stdin)["devices"].items() if "iOS" in rt for d in ds]
+          pads = [d for d in devs if d["name"].startswith("iPad")]
+          air = [d for d in pads if "Air" in d["name"] and "13" not in d["name"]]
+          print((air or pads)[-1]["udid"] if pads else "")')
+          if [ -n "$PAD" ]; then
+            xcrun simctl list devices available | grep "$PAD"
+            DEV=$PAD
+            xcrun simctl boot "$DEV"
+            xcrun simctl bootstatus "$DEV" -b
+            limit 120 xcrun simctl ui "$DEV" appearance dark || true
+            limit 120 xcrun simctl status_bar "$DEV" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 || true
+            limit 600 xcrun simctl install "$DEV" build/Build/Products/Debug-iphonesimulator/ThePlayer.app
+            shot 40-ipad-home -demo YES
+            shot 41-ipad-live -demo YES -tab 0 -openGroup "UK | General"
+            shot 42-ipad-films -demo YES -tab 1
+            shot 43-ipad-series -demo YES -tab 2 -openSeries "The Crossing" -demoFollow YES
+            shot 44-ipad-settings -demo YES -tab 3
+            shot 45-ipad-guide -demo YES -tab 0 -openGuide "ITV 1"
+          else
+            echo "No iPad simulator on this machine"
+          fi
           ls -la screens
 
       - name: Small copies of the pictures in the log
@@ -210,20 +236,23 @@ jobs:
           rm -rf ipa && mkdir -p ipa/Payload
           cp -R "$APP" ipa/Payload/
           # VideoLAN's framework still carries old 32-bit parts (armv7, armv7s) that no iPhone running iOS 17 uses,
-          # and that installers and sideloading tools can refuse: keep only arm64.
-          FWBIN=ipa/Payload/ThePlayer.app/Frameworks/MobileVLCKit.framework/MobileVLCKit
-          if [ -f "$FWBIN" ] && lipo -info "$FWBIN" | grep -q armv7; then
-            lipo "$FWBIN" -thin arm64 -output "$FWBIN.arm64" && mv "$FWBIN.arm64" "$FWBIN"
-          fi
+          # and that installers and sideloading tools can refuse: keep only arm64, in every framework.
+          for FW in ipa/Payload/ThePlayer.app/Frameworks/*.framework; do
+            FWBIN="$FW/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$FW/Info.plist")"
+            if [ -f "$FWBIN" ] && lipo -info "$FWBIN" | grep -q armv7; then
+              lipo "$FWBIN" -thin arm64 -output "$FWBIN.arm64" && mv "$FWBIN.arm64" "$FWBIN"
+            fi
+          done
           (cd ipa && zip -qry ThePlayer.ipa Payload)
-          # What a sideloading tool reads: the app's and the VLC framework's own details.
-          for P in "$APP/Info.plist" "$APP/Frameworks/MobileVLCKit.framework/Info.plist"; do
+          # What a sideloading tool reads: the app's and each framework's own details.
+          for P in ipa/Payload/ThePlayer.app/Info.plist ipa/Payload/ThePlayer.app/Frameworks/*.framework/Info.plist; do
             echo "== $P"
             for K in CFBundleIdentifier CFBundleExecutable CFBundleShortVersionString CFBundleVersion MinimumOSVersion; do
               echo "$K: $(/usr/libexec/PlistBuddy -c "Print :$K" "$P" 2>/dev/null || echo MISSING)"
             done
+            B="$(dirname "$P")/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$P")"
+            lipo -info "$B" || true
           done
-          lipo -info ipa/Payload/ThePlayer.app/Frameworks/MobileVLCKit.framework/MobileVLCKit || true
           unzip -l ipa/ThePlayer.ipa | head -8
           ls -la ipa/ThePlayer.ipa
           shasum -a 256 ipa/ThePlayer.ipa
