@@ -24,22 +24,34 @@ struct SettingsView: View {
             List {
                 Section("Playlists") {
                     ForEach(library.playlists) { p in
-                        Button {
-                            library.open(p)
-                        } label: {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(p.name).foregroundStyle(.primary)
-                                    Text(p.isCombined ? combinedLine(p) : kindName(p) + " · " + maskHost(p.url))
-                                        .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        // As the iPhone's Wi-Fi list: tap a row to use it, the ⓘ for its page.
+                        HStack(spacing: 12) {
+                            Button {
+                                library.open(p)
+                            } label: {
+                                HStack(spacing: 12) {
+                                    IconTile(symbol: p.tileSymbol, color: p.tileColor)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(p.name).foregroundStyle(.primary)
+                                        Text(p.isCombined ? combinedLine(p) : kindName(p) + " · " + maskHost(p.url))
+                                            .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                                    }
+                                    Spacer(minLength: 0)
+                                    if p.id == library.currentId {
+                                        Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(Theme.accent)
+                                    }
                                 }
-                                Spacer()
-                                if p.id == library.currentId {
-                                    Image(systemName: "checkmark").foregroundStyle(Theme.accent)
-                                }
+                                .contentShape(Rectangle())
                             }
+                            .buttonStyle(.plain)
+                            Button {
+                                editingPlaylist = p
+                            } label: {
+                                Image(systemName: "info.circle").font(.title3).foregroundStyle(Theme.accent)
+                            }
+                            .buttonStyle(.borderless)
+                            .accessibilityLabel("About \(p.name)")
                         }
-                        .tint(.primary)
                         .contextMenu {
                             Button("Edit", systemImage: "pencil") { editingPlaylist = p }
                             if p.isCombined {

@@ -101,6 +101,8 @@ jobs:
             limit 60 xcrun simctl io "$DEV" screenshot "screens/$name.png" >/dev/null || echo "$name: no picture"
           }
           shot 1-welcome
+          shot 1b-add-ways -addStep ways
+          shot 1c-add-xtream -addStep xtream
           shot 2-live-groups -demo YES -tab 0
           shot 3-live-channels -demo YES -tab 0 -openGroup "UK | General"
           shot 4-films -demo YES -tab 1

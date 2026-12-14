@@ -1,14 +1,15 @@
 import PlayerCore
 import SwiftUI
 
-/// A playlist's details: its name, its link or logins, and its TV guides, as Android's playlist editor has them.
+/// A playlist's page, as the iPhone's Settings shows a Wi-Fi network or a mail account: what it is at the top, then its
+/// name, its link or login and its TV guides with a label beside each, and Remove at the bottom.
 struct EditPlaylistView: View {
     let original: Playlist
     @Environment(Library.self) private var library
     @Environment(\.dismiss) private var dismiss
     @State private var p: Playlist
     @State private var newGuide = ""
-    @State private var showPassword = false
+    @State private var removing = false
 
     init(_ playlist: Playlist) {
         original = playlist
@@ -18,117 +19,142 @@ struct EditPlaylistView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Name") {
-                    TextField(original.name, text: $p.name)
+                header
+                Section {
+                    FormField(label: "Name", text: $p.name, prompt: original.name)
+                        .textInputAutocapitalization(.words)
                 }
                 if !p.isCombined {
                     connection
                 }
                 Section {
-                    TextField("Your provider's guide", text: $p.epgUrl)
+                    FormField(label: "Guide link", text: $p.epgUrl, prompt: "Your provider's")
                         .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-                } header: {
-                    Text("TV guide link")
-                } footer: {
-                    Text("Leave it empty to use the guide your provider sends.")
-                }
-                Section {
                     ForEach(p.extraEpg, id: \.self) { link in
-                        Text(link).font(.callout).lineLimit(2).textSelection(.enabled)
+                        HStack(spacing: 12) {
+                            Text("Extra").frame(width: 92, alignment: .leading)
+                            Text(link).font(.callout).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                        }
                     }
                     .onDelete { p.extraEpg.remove(atOffsets: $0) }
-                    HStack {
-                        TextField("Add a guide link", text: $newGuide)
+                    HStack(spacing: 12) {
+                        Image(systemName: "plus.circle.fill")
+                            .foregroundStyle(.green)
+                            .frame(width: 92, alignment: .leading)
+                            .accessibilityHidden(true)
+                        TextField("Add another guide link", text: $newGuide)
                             .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                             .onSubmit(addGuide)
-                        Button("Add", action: addGuide)
-                            .disabled(!newGuide.lowercased().hasPrefix("http"))
+                        if newGuide.lowercased().hasPrefix("http") {
+                            Button("Add", action: addGuide).buttonStyle(.borderless).fontWeight(.semibold)
+                        }
+                    }
+                    Stepper(value: $p.epgShiftMinutes, in: -720...720, step: 30) {
+                        HStack(spacing: 12) {
+                            Text("Time fix").frame(width: 92, alignment: .leading)
+                            Text(shiftText(p.epgShiftMinutes)).foregroundStyle(.secondary)
+                        }
                     }
                 } header: {
-                    Text("Extra TV guides")
+                    Text("TV guide")
                 } footer: {
-                    Text("Read after the main guide, for channels it leaves out. Swipe left on a link to remove it.")
-                }
-                Section {
-                    Stepper(value: $p.epgShiftMinutes, in: -720...720, step: 30) {
-                        LabeledContent("Guide time fix", value: shiftText(p.epgShiftMinutes))
-                    }
-                } footer: {
-                    Text("If the guide shows programmes an hour early or late, move it here.")
+                    Text("Leave the guide link empty to use your provider's. Extra guides fill in channels it leaves out; swipe left on one to remove it. If programmes show an hour early or late, use Time fix.")
                 }
                 if !p.isCombined {
                     Section {
-                        TextField("The Player's own", text: $p.userAgent)
+                        FormField(label: "User agent", text: $p.userAgent, prompt: "The Player's own")
                             .textInputAutocapitalization(.never).autocorrectionDisabled()
                     } header: {
-                        Text("User agent")
+                        Text("Advanced")
                     } footer: {
                         Text("Only if your provider asks for a particular one.")
                     }
                 }
+                Section {
+                    Button("Remove This Playlist", role: .destructive) { removing = true }
+                        .frame(maxWidth: .infinity)
+                }
             }
-            .navigationTitle("Edit playlist")
+            .navigationTitle(p.name.isBlank ? original.name : p.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
-                        addGuide()
-                        var done = p
-                        done.name = done.name.trimmingCharacters(in: .whitespaces)
-                        if done.name.isEmpty { done.name = original.name }
-                        done.url = done.url.trimmingCharacters(in: .whitespacesAndNewlines)
-                        done.username = done.username.trimmingCharacters(in: .whitespaces)
-                        done.epgUrl = done.epgUrl.trimmingCharacters(in: .whitespacesAndNewlines)
-                        done.userAgent = done.userAgent.trimmingCharacters(in: .whitespaces)
-                        library.editPlaylist(done)
-                        dismiss()
-                    }
-                    .disabled(!p.isCombined && p.type != .m3uFile && p.url.trimmingCharacters(in: .whitespaces).isEmpty)
+                    Button("Save", action: save)
+                        .fontWeight(.semibold)
+                        .disabled(!p.isCombined && p.type != .m3uFile && p.url.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
+            }
+            .confirmationDialog("Remove \(original.name)?", isPresented: $removing, titleVisibility: .visible) {
+                Button("Remove", role: .destructive) {
+                    library.remove(original)
+                    dismiss()
+                }
+            } message: {
+                Text("Its saved channels are deleted from this iPhone.")
             }
         }
     }
 
+    /// The playlist's picture, kind and whether it's the one open, as the top of an iPhone settings page.
+    private var header: some View {
+        Section {
+            VStack(spacing: 10) {
+                IconTile(symbol: p.tileSymbol, color: p.tileColor, size: 64)
+                Text(p.name.isBlank ? original.name : p.name)
+                    .font(.title2.bold())
+                    .multilineTextAlignment(.center)
+                Text(p.kindTitle).font(.subheadline).foregroundStyle(.secondary)
+                if original.id == library.currentId {
+                    Label("Watching now", systemImage: "checkmark.circle.fill")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Theme.accent)
+                } else {
+                    Button {
+                        library.open(original)
+                        dismiss()
+                    } label: {
+                        Text("Use This Playlist").font(.subheadline.weight(.semibold))
+                    }
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.capsule)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 4)
+        }
+        .listRowBackground(Color.clear)
+    }
+
     @ViewBuilder private var connection: some View {
         if p.isPortal {
-            Section("Your provider's portal") {
-                TextField("Portal address", text: $p.url)
+            Section("Portal") {
+                FormField(label: "Address", text: $p.url, prompt: "http://example.com/c/")
                     .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-                TextField("MAC address", text: $p.mac).font(.body.monospaced())
+                FormField(label: "MAC", text: $p.mac, prompt: "00:1A:79:…")
+                    .font(.body.monospaced())
                     .textInputAutocapitalization(.characters).autocorrectionDisabled()
             }
         } else {
             switch p.type {
             case .xtream:
-                Section("Your provider's login") {
-                    TextField("Server address", text: $p.url)
+                Section("Login") {
+                    FormField(label: "Server", text: $p.url, prompt: "http://example.com:8080")
                         .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-                    TextField("Username", text: $p.username)
+                    FormField(label: "Username", text: $p.username, prompt: "Required")
                         .textContentType(.username).textInputAutocapitalization(.never).autocorrectionDisabled()
-                    HStack {
-                        if showPassword {
-                            TextField("Password", text: $p.password)
-                                .textInputAutocapitalization(.never).autocorrectionDisabled()
-                        } else {
-                            SecureField("Password", text: $p.password)
-                        }
-                        Button {
-                            showPassword.toggle()
-                        } label: {
-                            Image(systemName: showPassword ? "eye.slash" : "eye")
-                        }
-                        .buttonStyle(.borderless)
-                    }
+                    FormField(label: "Password", text: $p.password, prompt: "Required", secure: true)
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
                 }
             case .m3uURL:
                 Section("Playlist link") {
                     TextField("http://…", text: $p.url, axis: .vertical)
+                        .lineLimit(1...4)
                         .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                 }
             case .m3uFile:
                 Section {
-                    Text("A playlist file kept in The Player.").foregroundStyle(.secondary)
+                    Label("A playlist file kept in The Player", systemImage: "doc.fill").foregroundStyle(.secondary)
                 } header: {
                     Text("Playlist file")
                 } footer: {
@@ -136,6 +162,19 @@ struct EditPlaylistView: View {
                 }
             }
         }
+    }
+
+    private func save() {
+        addGuide()
+        var done = p
+        done.name = done.name.trimmingCharacters(in: .whitespaces)
+        if done.name.isEmpty { done.name = original.name }
+        done.url = done.url.trimmingCharacters(in: .whitespacesAndNewlines)
+        done.username = done.username.trimmingCharacters(in: .whitespaces)
+        done.epgUrl = done.epgUrl.trimmingCharacters(in: .whitespacesAndNewlines)
+        done.userAgent = done.userAgent.trimmingCharacters(in: .whitespaces)
+        library.editPlaylist(done)
+        dismiss()
     }
 
     private func addGuide() {

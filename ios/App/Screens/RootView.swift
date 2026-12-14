@@ -96,7 +96,7 @@ struct RootView: View {
 
     @ViewBuilder private var content: some View {
         if library.playlists.isEmpty {
-            NavigationStack { AddPlaylistView(firstRun: true) }
+            NavigationStack { WelcomeView() }
         } else {
             TabView(selection: $tab) {
                 ForEach(PhoneTabs.of(prefs.settings.phoneTabs), id: \.self) { t in

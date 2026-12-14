@@ -104,8 +104,10 @@ struct BrowseView: View {
     @ViewBuilder private var content: some View {
         if !search.isBlank {
             let words = search.lowercased().split(separator: " ")
-            let found = library.lowerNames(kind).lazy.filter { pair in words.allSatisfy { pair.1.contains($0) } }.map { $0.0 }
-                .prefix(300).map { $0 }
+            let found: [Channel] = Array(library.lowerNames(kind).lazy
+                .filter { pair in words.allSatisfy { pair.1.contains($0) } }
+                .prefix(300)
+                .map { $0.0 })
             List(found) { ch in
                 ChannelRow(channel: ch, playing: $playing)
             }
