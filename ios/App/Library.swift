@@ -178,6 +178,28 @@ final class Library {
         versions = t.versions
         byId = Dictionary(t.all.map { Arrange.edited($0, edits[$0.id]) }.map { ($0.id, $0) },
                           uniquingKeysWith: { a, _ in a })
+        prewarm()
+    }
+
+    @ObservationIgnored private var warming: Task<Void, Never>?
+
+    /// Makes each tab's lists a moment after a new list is in, a piece at a time, so the first open of
+    /// Films or Series with a big list doesn't make the screen wait.
+    private func prewarm() {
+        warming?.cancel()
+        warming = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(400))
+            guard let self, !Task.isCancelled else { return }
+            _ = self.byGroup()
+            for kind in [Kind.movie, .series, .live] {
+                await Task.yield()
+                if Task.isCancelled { return }
+                _ = self.items(kind)
+                await Task.yield()
+                if Task.isCancelled { return }
+                _ = self.groups(kind)
+            }
+        }
     }
 
     /// Which live channels failed lately and wait for another to play (see DeadChannels).

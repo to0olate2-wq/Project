@@ -100,6 +100,9 @@ jobs:
             sleep 5
             limit 60 xcrun simctl io "$DEV" screenshot "screens/$name.png" >/dev/null || echo "$name: no picture"
           }
+          # The first start after installing is slow on the simulator (it shows a spinner), so start it once first.
+          limit 120 xcrun simctl launch "$DEV" app.falak.player >/dev/null || true
+          sleep 25
           shot 1-welcome
           shot 1b-add-ways -addStep ways
           shot 1c-add-xtream -addStep xtream
