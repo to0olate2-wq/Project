@@ -92,6 +92,10 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var addonSaved: [AddonItem] = []
     /// Add-ons: Continue watching, newest first (Addons.noteStart).
     public var addonWatch: [AddonWatch] = []
+    /// The tab The Player opens on: "home" or "live" (Android's name for it).
+    public var startOn = "home"
+    /// The iPhone's tab bar, in order (PhoneTabs); empty is the bar as it comes.
+    public var phoneTabs: [String] = []
 
     public init() {}
 
@@ -102,7 +106,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case kidsMode, kidsGroups, kidsDailyMinutes, kidsBedtime, kidsWakeUp, unlockWithFaceID, intros
         case osApiKey, osUser, subSize, subColor, subEdge, followed, arranged, channelEdits, hideDead, dead, prayerMode, prayerMethod, prayerAsr
         case ramadanMode, ramadanDates, suhoorReminder
-        case addons, addonPick, addonSaved, addonWatch
+        case addons, addonPick, addonSaved, addonWatch, startOn, phoneTabs
     }
 
     /// Missing or unreadable fields keep their defaults, so an older or newer copy always reads.
@@ -168,6 +172,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
         addonPick = v(.addonPick, d.addonPick)
         addonSaved = v(.addonSaved, d.addonSaved)
         addonWatch = v(.addonWatch, d.addonWatch)
+        startOn = v(.startOn, d.startOn) == "live" ? "live" : "home"
+        phoneTabs = v(.phoneTabs, d.phoneTabs)
     }
 
     public func isHidden(_ group: String, in playlistId: String) -> Bool {

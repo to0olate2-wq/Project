@@ -14,6 +14,8 @@ struct SettingsView: View {
     @State private var showDevices = UserDefaults.standard.bool(forKey: "showDevices")
     /// The screenshots open Prayer times with "-openPrayer YES".
     @State private var showPrayer = UserDefaults.standard.bool(forKey: "openPrayer")
+    /// And the tab bar with "-tabBar YES".
+    @State private var showTabBar = UserDefaults.standard.bool(forKey: "tabBar")
 
     var body: some View {
         NavigationStack {
@@ -156,6 +158,7 @@ struct SettingsView: View {
             }
             .navigationDestination(isPresented: $showDevices) { DevicesView() }
             .navigationDestination(isPresented: $showPrayer) { PrayerSettingsView() }
+            .navigationDestination(isPresented: $showTabBar) { TabBarSettings() }
             .sheet(isPresented: $adding) {
                 NavigationStack { AddPlaylistView() }
             }
@@ -373,6 +376,15 @@ struct SettingsView: View {
                 }
             }
             .pickerStyle(.navigationLink)
+            Picker("Opens on", selection: settings.startOn) {
+                Text("Home").tag("home")
+                Text("Live TV").tag("live")
+            }
+            NavigationLink {
+                TabBarSettings()
+            } label: {
+                Text("Tab bar")
+            }
         }
     }
 
@@ -428,4 +440,53 @@ struct HiddenGroupsView: View {
 struct CombineAsk: Identifiable {
     let id = UUID()
     let editing: Playlist?
+}
+
+/// The tab bar: drag to put the tabs in the order wanted, and add Downloads or Recordings to it.
+struct TabBarSettings: View {
+    @Environment(Prefs.self) private var prefs
+
+    var body: some View {
+        let bar = PhoneTabs.of(prefs.settings.phoneTabs)
+        List {
+            Section {
+                ForEach(bar, id: \.self) { t in
+                    Label(PhoneTabs.label(t), systemImage: PhoneTabs.icon(t))
+                        .deleteDisabled(!PhoneTabs.extras.contains(t))
+                }
+                .onMove { from, to in
+                    prefs.settings.phoneTabs = PhoneTabs.move(prefs.settings.phoneTabs, from: from, to: to)
+                }
+                .onDelete { rows in
+                    for i in rows { prefs.settings.phoneTabs = PhoneTabs.toggle(bar[i], in: prefs.settings.phoneTabs) }
+                }
+            } header: {
+                Text("On the bar")
+            } footer: {
+                Text(bar.count > 5
+                     ? "Drag a tab by its handle to move it. The first four show at the bottom of the screen, and the rest are under More."
+                     : "Drag a tab by its handle to move it.")
+            }
+            let off = PhoneTabs.extras.filter { !bar.contains($0) }
+            if !off.isEmpty {
+                Section("Add to the bar") {
+                    ForEach(off, id: \.self) { t in
+                        Button {
+                            prefs.settings.phoneTabs = PhoneTabs.toggle(t, in: prefs.settings.phoneTabs)
+                        } label: {
+                            Label(PhoneTabs.label(t), systemImage: PhoneTabs.icon(t))
+                        }
+                    }
+                }
+            }
+            if !prefs.settings.phoneTabs.isEmpty {
+                Section {
+                    Button("Put the tabs back as they came") { prefs.settings.phoneTabs = [] }
+                }
+            }
+        }
+        .environment(\.editMode, .constant(.active))
+        .navigationTitle("Tab bar")
+        .navigationBarTitleDisplayMode(.inline)
+    }
 }

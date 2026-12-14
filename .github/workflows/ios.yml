@@ -130,6 +130,7 @@ jobs:
           shot 28-addons -demo YES -addons YES
           shot 29-addon-title -demo YES -addons YES -addonTitle YES
           shot 30-tour -demo YES -tour YES
+          shot 31-tab-bar -demo YES -tab 3 -tabBar YES
           ls -la screens
 
       - name: Small copies of the pictures in the log

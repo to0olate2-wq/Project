@@ -4,8 +4,8 @@ import SwiftUI
 struct RootView: View {
     @Environment(Library.self) private var library
     @Environment(Prefs.self) private var prefs
-    /// The tab open at start: Home, or the one the screenshots pick with the launch argument "-tab" (3 = Settings,
-    /// which opens over Home).
+    /// The tab open at start: the one chosen in Settings (Home or Live TV), or the one the screenshots pick with the
+    /// launch argument "-tab" (3 = Settings, which opens over Home).
     @State private var tab = RootView.startTab
     @State private var startedSettings = false
     /// The welcome tour: once, when the first playlist is in.
@@ -13,8 +13,22 @@ struct RootView: View {
 
     private static var startTab: Int {
         let d = UserDefaults.standard
-        let t = d.object(forKey: "tab") == nil ? 5 : d.integer(forKey: "tab")
-        return [0, 1, 2, 4, 5].contains(t) ? t : 5
+        if d.object(forKey: "tab") == nil { return tag(PhoneTabs.start(Prefs.shared.settings.startOn)) }
+        let t = d.integer(forKey: "tab")
+        return [0, 1, 2, 4, 5, 6, 7].contains(t) ? t : 5
+    }
+
+    /// Each tab's number, as the rest of the app asks for them (Library.wantedTab).
+    static func tag(_ tab: String) -> Int {
+        switch tab {
+        case PhoneTabs.live: return 0
+        case PhoneTabs.movies: return 1
+        case PhoneTabs.series: return 2
+        case PhoneTabs.search: return 4
+        case PhoneTabs.downloads: return 6
+        case PhoneTabs.recordings: return 7
+        default: return 5
+        }
     }
 
     var body: some View {
@@ -32,6 +46,10 @@ struct RootView: View {
                 if let t { tab = t; library.wantedTab = nil }
             }
             .onChange(of: prefs.kidsActive) { _, on in if on { prefs.settingsOpen = false } }
+            .onChange(of: prefs.settings.phoneTabs) { _, saved in
+                let tags = PhoneTabs.of(saved).map(Self.tag)
+                if !tags.contains(tab) { tab = tags.first ?? 5 }
+            }
             .sheet(isPresented: Binding(get: { prefs.settingsOpen && !library.playlists.isEmpty }, set: { prefs.settingsOpen = $0 })) {
                 Group {
                     if prefs.kidsActive && !prefs.kidsSettingsOpen { KidsLockView() } else { SettingsView() }
@@ -78,17 +96,31 @@ struct RootView: View {
             NavigationStack { AddPlaylistView(firstRun: true) }
         } else {
             TabView(selection: $tab) {
-                HomeView()
-                    .tabItem { Label("Home", systemImage: "house") }.tag(5)
-                BrowseView(kind: .live, title: "Live TV")
-                    .tabItem { Label("Live TV", systemImage: "tv") }.tag(0)
-                BrowseView(kind: .movie, title: "Films")
-                    .tabItem { Label("Films", systemImage: "film") }.tag(1)
-                BrowseView(kind: .series, title: "Series")
-                    .tabItem { Label("Series", systemImage: "play.rectangle.on.rectangle") }.tag(2)
-                SearchView()
-                    .tabItem { Label("Search", systemImage: "magnifyingglass") }.tag(4)
+                ForEach(PhoneTabs.of(prefs.settings.phoneTabs), id: \.self) { t in
+                    screen(t)
+                        .tabItem { Label(PhoneTabs.label(t), systemImage: PhoneTabs.icon(t)) }
+                        .tag(Self.tag(t))
+                }
             }
+        }
+    }
+
+    /// One tab's screen. Downloads and Recordings, kept in Settings, get their own title bar when on the bar.
+    @ViewBuilder private func screen(_ t: String) -> some View {
+        switch t {
+        case PhoneTabs.live: BrowseView(kind: .live, title: "Live TV")
+        case PhoneTabs.movies: BrowseView(kind: .movie, title: "Films")
+        case PhoneTabs.series: BrowseView(kind: .series, title: "Series")
+        case PhoneTabs.search: SearchView()
+        case PhoneTabs.downloads:
+            NavigationStack {
+                DownloadsView().toolbar { ToolbarItem(placement: .topBarTrailing) { AccountButton() } }
+            }
+        case PhoneTabs.recordings:
+            NavigationStack {
+                RecordingsView().toolbar { ToolbarItem(placement: .topBarTrailing) { AccountButton() } }
+            }
+        default: HomeView()
         }
     }
 }
