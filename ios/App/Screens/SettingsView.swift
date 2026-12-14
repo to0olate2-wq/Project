@@ -16,6 +16,8 @@ struct SettingsView: View {
     @State private var showPrayer = UserDefaults.standard.bool(forKey: "openPrayer")
     /// And the tab bar with "-tabBar YES".
     @State private var showTabBar = UserDefaults.standard.bool(forKey: "tabBar")
+    /// And Profiles with "-openProfiles YES".
+    @State private var showProfiles = UserDefaults.standard.bool(forKey: "openProfiles")
 
     var body: some View {
         NavigationStack {
@@ -159,6 +161,7 @@ struct SettingsView: View {
             .navigationDestination(isPresented: $showDevices) { DevicesView() }
             .navigationDestination(isPresented: $showPrayer) { PrayerSettingsView() }
             .navigationDestination(isPresented: $showTabBar) { TabBarSettings() }
+            .navigationDestination(isPresented: $showProfiles) { ProfilesView() }
             .sheet(isPresented: $adding) {
                 NavigationStack { AddPlaylistView() }
             }

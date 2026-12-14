@@ -131,6 +131,7 @@ jobs:
           shot 29-addon-title -demo YES -addons YES -addonTitle YES
           shot 30-tour -demo YES -tour YES
           shot 31-tab-bar -demo YES -tab 3 -tabBar YES
+          shot 32-avatars -demo YES -demoProfiles YES -tab 3 -openProfiles YES -pickAvatar YES
           ls -la screens
 
       - name: Small copies of the pictures in the log
@@ -209,6 +210,15 @@ jobs:
           rm -rf ipa && mkdir -p ipa/Payload
           cp -R "$APP" ipa/Payload/
           (cd ipa && zip -qry ThePlayer.ipa Payload)
+          # What a sideloading tool reads: the app's and the VLC framework's own details.
+          for P in "$APP/Info.plist" "$APP/Frameworks/MobileVLCKit.framework/Info.plist"; do
+            echo "== $P"
+            for K in CFBundleIdentifier CFBundleExecutable CFBundleShortVersionString CFBundleVersion MinimumOSVersion; do
+              echo "$K: $(/usr/libexec/PlistBuddy -c "Print :$K" "$P" 2>/dev/null || echo MISSING)"
+            done
+          done
+          lipo -info "$APP/Frameworks/MobileVLCKit.framework/MobileVLCKit" || true
+          unzip -l ipa/ThePlayer.ipa | head -8
           ls -la ipa/ThePlayer.ipa
           shasum -a 256 ipa/ThePlayer.ipa
 

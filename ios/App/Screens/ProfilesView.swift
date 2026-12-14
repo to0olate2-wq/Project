@@ -13,18 +13,17 @@ enum ProfileTints {
     }
 }
 
-/// A round picture with the profile's first letter.
+/// A profile's round picture: one of the cartoon characters (Avatars), the same as on Android.
 struct ProfileBadge: View {
-    let name: String
-    let tint: Color
+    let avatar: String
     var size: CGFloat = 44
 
     var body: some View {
-        Text(String(name.trimmingCharacters(in: .whitespaces).prefix(1)).uppercased())
-            .font(.system(size: size * 0.42, weight: .semibold, design: .rounded))
-            .foregroundStyle(.white)
+        Image("avatar_" + (Avatars.usable(avatar) ? avatar : Avatars.keys[0]))
+            .resizable()
+            .scaledToFill()
             .frame(width: size, height: size)
-            .background(tint.gradient, in: Circle())
+            .clipShape(Circle())
             .accessibilityHidden(true)
     }
 }
@@ -32,17 +31,13 @@ struct ProfileBadge: View {
 /// The Kids profile's colour (Android's amber).
 let KidsTint = Color(red: 0xF2 / 255, green: 0xC1 / 255, blue: 0x4E / 255)
 
-/// The Kids profile's round picture: a smiling face on amber.
+/// The Kids profile's round picture (the octopus unless another was picked).
 struct KidsBadge: View {
+    @Environment(Prefs.self) private var prefs
     var size: CGFloat = 44
 
     var body: some View {
-        Image(systemName: "face.smiling")
-            .font(.system(size: size * 0.5, weight: .semibold))
-            .foregroundStyle(.black.opacity(0.75))
-            .frame(width: size, height: size)
-            .background(KidsTint.gradient, in: Circle())
-            .accessibilityHidden(true)
+        ProfileBadge(avatar: Avatars.all(prefs.settings)[KIDS_PROFILE] ?? Avatars.kidsDefault, size: size)
     }
 }
 
@@ -56,15 +51,17 @@ struct WhoView: View {
     private struct Choice: Identifiable {
         let id: String
         let name: String
-        let tint: Color
+        let avatar: String
         var kids: Bool { id == KIDS_PROFILE }
     }
 
     private var choices: [Choice] {
         let s = prefs.settings
-        var out = [Choice(id: "", name: s.mainProfileName.isEmpty ? "Me" : s.mainProfileName, tint: ProfileTints.of(nil))]
-        if s.profilesOn { out += s.profiles.map { Choice(id: $0.id, name: $0.name, tint: ProfileTints.of($0)) } }
-        if s.kidsMode { out.append(Choice(id: KIDS_PROFILE, name: "Kids", tint: KidsTint)) }
+        let pics = Avatars.all(s)
+        func pic(_ id: String) -> String { pics[id] ?? Avatars.of(id) }
+        var out = [Choice(id: "", name: s.mainProfileName.isEmpty ? "Me" : s.mainProfileName, avatar: pic(""))]
+        if s.profilesOn { out += s.profiles.map { Choice(id: $0.id, name: $0.name, avatar: pic($0.id)) } }
+        if s.kidsMode { out.append(Choice(id: KIDS_PROFILE, name: "Kids", avatar: pic(KIDS_PROFILE))) }
         return out
     }
 
@@ -87,7 +84,7 @@ struct WhoView: View {
                     } label: {
                         VStack(spacing: 10) {
                             Group {
-                                if c.kids { KidsBadge(size: 88) } else { ProfileBadge(name: c.name, tint: c.tint, size: 88) }
+                                ProfileBadge(avatar: c.avatar, size: 88)
                             }
                             .overlay(Circle().strokeBorder(.white.opacity(c.id == prefs.activeProfile ? 0.9 : 0), lineWidth: 3))
                             .overlay(alignment: .bottomTrailing) {
@@ -128,6 +125,7 @@ struct ProfilesView: View {
     @Environment(Library.self) private var library
     @Environment(Prefs.self) private var prefs
     @State private var naming: Naming?
+    @State private var editing: Editing?
     @State private var deleting: Profile?
     @State private var choosing = false
 
@@ -135,6 +133,9 @@ struct ProfilesView: View {
         let id: String // "" = main, "+" = new
         var text: String
     }
+
+    /// A profile whose name and picture are being changed ("" = main, KIDS_PROFILE = Kids).
+    private struct Editing: Identifiable { let id: String }
 
     var body: some View {
         List {
@@ -148,12 +149,15 @@ struct ProfilesView: View {
             }
             if prefs.settings.profilesOn {
                 Section("Who's watching") {
-                    row(id: "", name: prefs.settings.mainProfileName, tint: ProfileTints.of(nil), note: "Main profile")
+                    row(id: "", name: prefs.settings.mainProfileName, note: "Main profile")
                     ForEach(prefs.settings.profiles) { p in
-                        row(id: p.id, name: p.name, tint: ProfileTints.of(p), note: nil)
+                        row(id: p.id, name: p.name, note: nil)
                             .swipeActions {
                                 Button("Delete", role: .destructive) { deleting = p }
                             }
+                    }
+                    if prefs.settings.kidsMode {
+                        row(id: KIDS_PROFILE, name: "Kids", note: "Kids mode")
                     }
                     if prefs.settings.profiles.count < Profile.most {
                         Button {
@@ -166,7 +170,7 @@ struct ProfilesView: View {
                 Section {
                     Button("Switch profile") { choosing = true }
                 } footer: {
-                    Text("Watching now: \(prefs.activeName). Swipe a profile to delete it.")
+                    Text("Watching now: \(prefs.activeName). Tap a profile to rename it or pick its picture; swipe it to delete it.")
                 }
             }
         }
@@ -185,14 +189,23 @@ struct ProfilesView: View {
             Text("Their favourites, recent channels and Continue watching go too.")
         }
         .fullScreenCover(isPresented: $choosing) { WhoView() }
+        .sheet(item: $editing) { e in ProfileEditor(id: e.id) }
+        #if DEBUG
+        .task {
+            if UserDefaults.standard.bool(forKey: "pickAvatar") {
+                try? await Task.sleep(for: .milliseconds(600))
+                editing = Editing(id: prefs.settings.profiles.first?.id ?? "")
+            }
+        }
+        #endif
     }
 
-    private func row(id: String, name: String, tint: Color, note: String?) -> some View {
+    private func row(id: String, name: String, note: String?) -> some View {
         Button {
-            naming = Naming(id: id, text: name)
+            editing = Editing(id: id)
         } label: {
             HStack(spacing: 12) {
-                ProfileBadge(name: name, tint: tint, size: 36)
+                ProfileBadge(avatar: Avatars.all(prefs.settings)[id] ?? Avatars.of(id), size: 36)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(name).foregroundStyle(.primary)
                     if let note { Text(note).font(.caption).foregroundStyle(.secondary) }
@@ -215,7 +228,8 @@ struct ProfilesView: View {
         case "+":
             guard s.profiles.count < Profile.most else { return }
             let id = "p" + UUID().uuidString.lowercased().prefix(8)
-            s.profiles.append(Profile(id: id, name: name.isEmpty ? "Profile" : name, color: s.profiles.count % 6))
+            s.profiles.append(Profile(id: id, name: name.isEmpty ? "Profile" : name, color: s.profiles.count % 6,
+                                      avatar: Avatars.random(taken: Array(Avatars.all(s).values))))
         case "":
             if !name.isEmpty { s.mainProfileName = name }
         default:
@@ -228,5 +242,90 @@ struct ProfilesView: View {
         prefs.settings.profiles.removeAll { $0.id == p.id }
         if prefs.activeProfile == p.id { prefs.activeProfile = "" }
         library.forgetProfile(p.id)
+    }
+}
+
+/// A profile's name and picture. The Kids profile keeps its name; its picture can change.
+struct ProfileEditor: View {
+    @Environment(Prefs.self) private var prefs
+    @Environment(\.dismiss) private var dismiss
+    let id: String
+    @State private var name = ""
+
+    private var kids: Bool { id == KIDS_PROFILE }
+
+    var body: some View {
+        let pics = Avatars.all(prefs.settings)
+        let current = pics[id] ?? Avatars.of(id)
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 24) {
+                    ProfileBadge(avatar: current, size: 110)
+                        .padding(.top, 8)
+                    if !kids {
+                        TextField("Name", text: $name)
+                            .textFieldStyle(.roundedBorder)
+                            .multilineTextAlignment(.center)
+                            .font(.title3.weight(.semibold))
+                            .submitLabel(.done)
+                            .onSubmit(saveName)
+                            .padding(.horizontal, 40)
+                    }
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 64), spacing: 14)], spacing: 14) {
+                        ForEach(Avatars.keys, id: \.self) { key in
+                            let others = pics.contains { $0.key != id && $0.value == key }
+                            Button {
+                                pick(key)
+                            } label: {
+                                ProfileBadge(avatar: key, size: 64)
+                                    .overlay(Circle().strokeBorder(Theme.accent, lineWidth: key == current ? 3 : 0))
+                                    .opacity(others && key != current ? 0.45 : 1)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(key.capitalized + (others ? ", another profile has it" : ""))
+                            .accessibilityAddTraits(key == current ? .isSelected : [])
+                        }
+                    }
+                    .padding(.horizontal)
+                    Text("Faded pictures belong to another profile; you can still pick one.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center).padding(.horizontal)
+                }
+                .padding(.bottom, 24)
+            }
+            .navigationTitle(kids ? "Kids" : "Profile")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { saveName(); dismiss() }
+                }
+            }
+        }
+        .onAppear { name = currentName }
+    }
+
+    private var currentName: String {
+        if id.isEmpty { return prefs.settings.mainProfileName }
+        return prefs.settings.profiles.first { $0.id == id }?.name ?? ""
+    }
+
+    private func saveName() {
+        let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !kids, !n.isEmpty, n != currentName else { return }
+        if id.isEmpty {
+            prefs.settings.mainProfileName = n
+        } else if let i = prefs.settings.profiles.firstIndex(where: { $0.id == id }) {
+            prefs.settings.profiles[i].name = n
+        }
+    }
+
+    private func pick(_ key: String) {
+        if id.isEmpty {
+            prefs.settings.mainAvatar = key
+        } else if kids {
+            prefs.settings.kidsAvatar = key
+        } else if let i = prefs.settings.profiles.firstIndex(where: { $0.id == id }) {
+            prefs.settings.profiles[i].avatar = key
+        }
     }
 }

@@ -84,7 +84,7 @@ final class Prefs {
                 settings.profilesOn = true
                 settings.mainProfileName = "Ahmed"
                 settings.profiles = [Profile(id: "p1", name: "Sara", color: 0), Profile(id: "p2", name: "Omar", color: 1), Profile(id: "p3", name: "Mona", color: 2)]
-                askWho = true
+                askWho = !UserDefaults.standard.bool(forKey: "pickAvatar")
             }
             if UserDefaults.standard.bool(forKey: "demoKids") {
                 settings.pin = "1234"

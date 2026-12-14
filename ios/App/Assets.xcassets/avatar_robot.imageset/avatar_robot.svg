@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+  <path d="M0,0 H100 V100 H0 Z" fill="#F28C38"/>
+  <path d="M50,24 L50,11" fill="none" stroke="#9AA5B1" stroke-width="3" stroke-linecap="round"/>
+  <path d="M45.5,10 a4.5,4.5 0 1,0 9.0,0 a4.5,4.5 0 1,0 -9.0,0 Z" fill="#E84C3D"/>
+  <path d="M16,44 H18 Q22,44 22,48 V62 Q22,66 18,66 H16 Q12,66 12,62 V48 Q12,44 16,44 Z" fill="#9AA5B1"/>
+  <path d="M82,44 H84 Q88,44 88,48 V62 Q88,66 84,66 H82 Q78,66 78,62 V48 Q78,44 82,44 Z" fill="#9AA5B1"/>
+  <path d="M32,22 H68 Q80,22 80,34 V70 Q80,82 68,82 H32 Q20,82 20,70 V34 Q20,22 32,22 Z" fill="#C9D3DC"/>
+  <path d="M37,32 H63 Q72,32 72,41 V63 Q72,72 63,72 H37 Q28,72 28,63 V41 Q28,32 37,32 Z" fill="#24323F"/>
+  <path d="M34.5,48 a5.5,5.5 0 1,0 11.0,0 a5.5,5.5 0 1,0 -11.0,0 Z" fill="#5CE1E6"/>
+  <path d="M54.5,48 a5.5,5.5 0 1,0 11.0,0 a5.5,5.5 0 1,0 -11.0,0 Z" fill="#5CE1E6"/>
+  <path d="M39,60 Q50,67 61,60" fill="none" stroke="#5CE1E6" stroke-width="3" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+  <path d="M0,0 H100 V100 H0 Z" fill="#2D2A5A"/>
+  <path d="M22,46 L50,4 L78,46 Z" fill="#6B4FD8"/>
+  <path d="M43.5,22 a2.5,2.5 0 1,0 5.0,0 a2.5,2.5 0 1,0 -5.0,0 Z" fill="#F9D56E"/>
+  <path d="M58,32 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 Z" fill="#F9D56E"/>
+  <path d="M38.2,36 a1.8,1.8 0 1,0 3.6,0 a1.8,1.8 0 1,0 -3.6,0 Z" fill="#F9D56E"/>
+  <path d="M18,46 a32,6 0 1,0 64,0 a32,6 0 1,0 -64,0 Z" fill="#5A3FC0"/>
+  <path d="M30,62 a20,18 0 1,0 40,0 a20,18 0 1,0 -40,0 Z" fill="#F2C9A0"/>
+  <path d="M30,66 Q50,104 70,66 Q60,74 50,72 Q40,74 30,66 Z" fill="#F5F5F7"/>
+  <path d="M40,58 a3,4 0 1,0 6,0 a3,4 0 1,0 -6,0 Z" fill="#2B2F3A"/>
+  <path d="M54,58 a3,4 0 1,0 6,0 a3,4 0 1,0 -6,0 Z" fill="#2B2F3A"/>
+  <path d="M38,51 L47,53" fill="none" stroke="#F5F5F7" stroke-width="3" stroke-linecap="round"/>
+  <path d="M62,51 L53,53" fill="none" stroke="#F5F5F7" stroke-width="3" stroke-linecap="round"/>
+  <path d="M46.5,65 a3.5,2.6 0 1,0 7.0,0 a3.5,2.6 0 1,0 -7.0,0 Z" fill="#E8A07A"/>
+</svg>

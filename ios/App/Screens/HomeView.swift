@@ -324,9 +324,7 @@ struct AccountButton: View {
             if prefs.kidsActive {
                 KidsBadge(size: 30)
             } else if prefs.settings.profilesOn {
-                ProfileBadge(name: prefs.activeName,
-                             tint: ProfileTints.of(prefs.settings.profiles.first { $0.id == prefs.activeProfile }),
-                             size: 30)
+                ProfileBadge(avatar: Avatars.all(prefs.settings)[prefs.activeProfile] ?? Avatars.of(prefs.activeProfile), size: 30)
             } else {
                 Image(systemName: "gearshape")
             }
