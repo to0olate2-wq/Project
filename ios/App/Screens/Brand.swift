@@ -74,34 +74,34 @@ struct Palette {
     }
 }
 
-/// The headings' faces: Lora in Cinema (as on Android), the iPhone's own in Classic and Aura.
+/// The headings' faces: a serif in Cinema (the iPhone's own New York, close to the Android app's Lora), the iPhone's
+/// own sans in Classic and Aura. Built into iOS, so the app carries no font files.
 enum BrandFont {
-    static let lora = "Lora-Regular" // the SemiBold file's name inside it
-    static let loraItalic = "Lora-Italic"
+    /// Kept for the start-up call; nothing to load since the faces are the iPhone's own.
+    static func setUp() {}
 
-    /// Makes Lora known to the app (once, at start).
-    static func setUp() {
-        for file in ["Lora-SemiBold", "Lora-Italic"] {
-            guard let url = Bundle.main.url(forResource: file, withExtension: "ttf") else { continue }
-            CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
-        }
-    }
-
-    /// A heading in the look's face, growing with the iPhone's text size.
+    /// A heading in the look's face.
     static func heading(_ size: CGFloat, look: Look, relativeTo style: Font.TextStyle = .title) -> Font {
         switch look {
-        case .cinema: .custom(lora, size: size, relativeTo: style)
+        case .cinema: .system(size: size, weight: .semibold, design: .serif)
         case .classic: .system(size: size, weight: .semibold)
         case .aura: .system(size: size, weight: .medium)
         }
     }
 
+    /// The iPhone's serif at a size, for the title bars.
+    static func serif(_ size: CGFloat, _ weight: UIFont.Weight) -> UIFont {
+        let base = UIFont.systemFont(ofSize: size, weight: weight)
+        guard let d = base.fontDescriptor.withDesign(.serif) else { return base }
+        return UIFont(descriptor: d, size: size)
+    }
+
     /// The title bars in the look's face (new bars; the root is drawn again when the look changes).
     @MainActor static func styleBars(_ look: Look) {
         let bar = UINavigationBar.appearance()
-        if look == .cinema, let big = UIFont(name: lora, size: 34), let small = UIFont(name: lora, size: 18) {
-            bar.largeTitleTextAttributes = [.font: UIFontMetrics(forTextStyle: .largeTitle).scaledFont(for: big)]
-            bar.titleTextAttributes = [.font: UIFontMetrics(forTextStyle: .headline).scaledFont(for: small)]
+        if look == .cinema {
+            bar.largeTitleTextAttributes = [.font: UIFontMetrics(forTextStyle: .largeTitle).scaledFont(for: serif(34, .semibold))]
+            bar.titleTextAttributes = [.font: UIFontMetrics(forTextStyle: .headline).scaledFont(for: serif(18, .semibold))]
         } else if look == .aura {
             bar.largeTitleTextAttributes = [.font: UIFont.systemFont(ofSize: 30, weight: .medium), .kern: 2.5]
             bar.titleTextAttributes = [.font: UIFont.systemFont(ofSize: 15, weight: .semibold), .kern: 1.5]
@@ -453,16 +453,16 @@ private struct HeroPage: View {
     }
 }
 
-/// "The Player." as on the store pages: "The" in italic, "Player" in Lora, and the orange dot.
+/// "The Player." as on the store pages: "The" in italic, "Player" in the serif, and the orange dot.
 struct Wordmark: View {
     var size: CGFloat = 44
     var body: some View {
         HStack(alignment: .lastTextBaseline, spacing: size * 0.18) {
             Text("The")
-                .font(.custom(BrandFont.loraItalic, size: size * 0.86))
+                .font(.system(size: size * 0.86, design: .serif).italic())
                 .foregroundStyle(.secondary)
             HStack(alignment: .lastTextBaseline, spacing: size * 0.06) {
-                Text("Player").font(.custom(BrandFont.lora, size: size))
+                Text("Player").font(.system(size: size, weight: .semibold, design: .serif))
                 Circle().fill(Theme.accent).frame(width: size * 0.2, height: size * 0.2)
             }
         }

@@ -239,6 +239,7 @@ jobs:
           xcodebuild -project ThePlayer.xcodeproj -scheme ThePlayer \
             -destination 'generic/platform=iOS' -configuration Release \
             -derivedDataPath build-device \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | xcbeautify --renderer github-actions
 
       - name: Pack ThePlayer.ipa
