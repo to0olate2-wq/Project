@@ -229,7 +229,7 @@ struct SettingsView: View {
         } label: {
             HStack(spacing: 12) {
                 IconTile(symbol: symbol, color: color)
-                Text(title).lineLimit(1).minimumScaleFactor(0.85)
+                Text(title).lineLimit(2)
                 Spacer(minLength: 4)
                 if let value { Text(value).foregroundStyle(.secondary).lineLimit(1) }
             }

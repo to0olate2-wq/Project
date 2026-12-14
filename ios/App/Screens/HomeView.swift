@@ -246,11 +246,17 @@ struct PosterTile: View {
                                 if let image = phase.image {
                                     image.resizable().aspectRatio(contentMode: .fill)
                                 } else {
-                                    Text(channel.name)
-                                        .font(.system(.callout, design: .serif, weight: .semibold))
-                                        .multilineTextAlignment(.center)
-                                        .foregroundStyle(.secondary)
-                                        .padding(10)
+                                    VStack(spacing: 8) {
+                                        Image(systemName: channel.kind == .series ? "play.rectangle.on.rectangle" : "film")
+                                            .font(.title2)
+                                            .foregroundStyle(.tertiary)
+                                        Text(channel.name)
+                                            .font(.footnote.weight(.semibold))
+                                            .multilineTextAlignment(.center)
+                                            .lineLimit(3)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    .padding(10)
                                 }
                             }
                         }

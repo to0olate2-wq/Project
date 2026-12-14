@@ -198,7 +198,13 @@ final class Library {
                 await Task.yield()
                 if Task.isCancelled { return }
                 _ = self.groups(kind)
+                if kind != .live {
+                    await Task.yield()
+                    if Task.isCancelled { return }
+                    _ = self.newestAll(kind)
+                }
             }
+            _ = self.titleKeys()
         }
     }
 
@@ -867,12 +873,22 @@ final class Library {
         _ = madeVersion
         let stamp = shownStamp + "|\(keysMade?.0 ?? "")|\(limit)"
         if let m = newestMade[kind], m.0 == stamp { return m.1 }
-        let all = items(kind).filter { $0.added > 0 && (kind != .series || $0.isSeriesFolder) }
-        let top = Array(all.sorted { $0.added > $1.added }.prefix(limit * 3))
+        let top = Array(newestAll(kind).prefix(limit * 3))
         let list = Array(Versions.oneEach(top, titleKeys()).prefix(limit))
         newestMade[kind] = (stamp, list)
         return list
     }
+
+    /// The 300 newest of [kind] by the date the provider added them, sorted once for each list.
+    private func newestAll(_ kind: Kind) -> [Channel] {
+        let stamp = shownStamp
+        if let m = addedMade[kind], m.0 == stamp { return m.1 }
+        let all = items(kind).filter { $0.added > 0 && (kind != .series || $0.isSeriesFolder) }
+        let top = Array(all.sorted { $0.added > $1.added }.prefix(300))
+        addedMade[kind] = (stamp, top)
+        return top
+    }
+    @ObservationIgnored private var addedMade: [Kind: (String, [Channel])] = [:]
 
     /// The Ramadan titles, made once for each list and Ramadan.
     func ramadanTitles(_ tag: String, make: () -> ([Channel], String?)) -> ([Channel], String?) {
