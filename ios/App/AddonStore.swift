@@ -265,7 +265,7 @@ final class AddonStore {
                                videoId: videoId, label: label)
         let now = Int64(Date().timeIntervalSince1970 * 1000)
         prefs.settings.addonWatch = Addons.noteStart(watching, entry, now: now)
-        let name = video.map { "\(meta?.name ?? title.name) · \(label)" } ?? (meta?.name ?? title.name)
+        let name = video.map { _ in "\(meta?.name ?? title.name) · \(label)" } ?? (meta?.name ?? title.name)
         let ch = Channel(
             id: Self.channelId(videoId), name: name, group: Self.group, url: s.url,
             logo: entry.poster, kind: title.type == "series" ? .series : .movie,

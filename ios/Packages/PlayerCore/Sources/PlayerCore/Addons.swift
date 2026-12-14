@@ -35,6 +35,10 @@ public struct AddonResource: Hashable, Sendable {
     public var name: String
     public var types: [String]?
     public var idPrefixes: [String]?
+
+    public init(name: String, types: [String]? = nil, idPrefixes: [String]? = nil) {
+        self.name = name; self.types = types; self.idPrefixes = idPrefixes
+    }
 }
 
 public struct Addon: Hashable, Identifiable, Sendable {
@@ -50,6 +54,13 @@ public struct Addon: Hashable, Identifiable, Sendable {
     public var idPrefixes: [String]?
     /// It has to be set up on its own web page first (its link then carries the settings).
     public var configurationRequired: Bool
+
+    public init(url: String, id: String, name: String, description: String, logo: String, types: [String],
+                catalogs: [AddonCatalog], resources: [AddonResource], idPrefixes: [String]?, configurationRequired: Bool) {
+        self.url = url; self.id = id; self.name = name; self.description = description; self.logo = logo
+        self.types = types; self.catalogs = catalogs; self.resources = resources; self.idPrefixes = idPrefixes
+        self.configurationRequired = configurationRequired
+    }
 
     /// It answers [resource] for this type and id (by its declared types and id prefixes).
     public func supports(_ resource: String, type: String, id: String) -> Bool {
@@ -149,6 +160,11 @@ public struct AddonVideo: Hashable, Identifiable, Sendable {
     public var episode: Int
     public var released: String
     public var overview: String
+
+    public init(id: String, title: String, season: Int, episode: Int, released: String, overview: String) {
+        self.id = id; self.title = title; self.season = season; self.episode = episode
+        self.released = released; self.overview = overview
+    }
 }
 
 public struct AddonMeta: Hashable, Sendable {
@@ -165,6 +181,14 @@ public struct AddonMeta: Hashable, Sendable {
     public var videos: [AddonVideo]
     public var cast: [String]
     public var director: [String]
+
+    public init(id: String, type: String, name: String, poster: String, background: String, description: String,
+                year: String, runtime: String, genres: [String], rating: String, videos: [AddonVideo],
+                cast: [String], director: [String]) {
+        self.id = id; self.type = type; self.name = name; self.poster = poster; self.background = background
+        self.description = description; self.year = year; self.runtime = runtime; self.genres = genres
+        self.rating = rating; self.videos = videos; self.cast = cast; self.director = director
+    }
 }
 
 /// A subtitle file an add-on offers for a film or episode. [lang] as the add-on writes it ("ara", "en", "Arabic").
@@ -172,6 +196,10 @@ public struct AddonSub: Hashable, Sendable {
     public var addonName: String
     public var lang: String
     public var url: String
+
+    public init(addonName: String, lang: String, url: String) {
+        self.addonName = addonName; self.lang = lang; self.url = url
+    }
 }
 
 /// A link the player can open, from one add-on.
