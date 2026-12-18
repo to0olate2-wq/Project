@@ -2543,7 +2543,7 @@ private fun GuideSourcesDialog(vm: LibraryViewModel, p: app.falak.player.data.Pl
 }
 
 private val LANGUAGES = listOf(
-    "" to "Default", "ar" to "Arabic", "en" to "English", "fr" to "French", "hi" to "Hindi",
+    "" to "This device's language", "ar" to "Arabic", "en" to "English", "fr" to "French", "hi" to "Hindi",
     "ur" to "Urdu", "es" to "Spanish", "tr" to "Turkish", "de" to "German", "it" to "Italian",
     "pt" to "Portuguese", "ru" to "Russian", "fa" to "Persian", "ml" to "Malayalam", "ta" to "Tamil",
 )

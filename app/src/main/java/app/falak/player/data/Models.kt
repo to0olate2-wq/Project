@@ -635,7 +635,7 @@ data class Settings(
     /** (8.92) The playlist opened every time when [openWith] is "this". This device's. */
     val openWithId: String = "",
     /** ISO 639 code like "ar" or "en"; empty = what the stream prefers. English unless changed. */
-    val audioLang: String = "en",
+    val audioLang: String = "", // "" = this device's language (9.3; was "en")
     /** Show subtitles/closed captions automatically when a stream has them. */
     val subtitlesOn: Boolean = false,
     val subtitleLang: String = "en",
@@ -747,7 +747,7 @@ data class Settings(
     /** Tidy channel list: names without provider labels and quality tags ("AR: MBC 1 FHD" → "MBC 1"). */
     val cleanNames: Boolean = false,
     /** Tidy channel list: one entry for a channel a group lists in several qualities. */
-    val mergeDuplicates: Boolean = false,
+    val mergeDuplicates: Boolean = true, // on since 9.3 (the owner: the best default)
     /** Back from a live channel keeps it playing small in a corner of the lists. */
     val miniPlayer: Boolean = true,
     /** TV, Live (list): the channel the remote rests on plays small in the preview beside the list. */

@@ -2496,6 +2496,14 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         if (android.os.Build.FINGERPRINT != "robolectric" && state.value.settings.appLook == "spotlight") {
             updateSettings { it.copy(appLook = "classic") }
         }
+        // (9.3, the owner OK'd it) A new install on a TV starts in Classic, the smoothest look on TV boxes (his
+        // Formuler's checks); phones keep Cinema. Only before the welcome page is passed (`seenVersion` ""), so
+        // nobody who uses the app already is moved.
+        if (android.os.Build.FINGERPRINT != "robolectric" && state.value.settings.seenVersion.isEmpty() &&
+            state.value.settings.appLook == "cinema" && detectTv(getApplication())
+        ) {
+            updateSettings { it.copy(appLook = "classic") }
+        }
         // Read and cleared: nothing is shown; the report (personal details taken out) goes to
         // the developer's counter (see CrashReports), with anything that couldn't go before.
         val crash = repo.takeCrashReport()
