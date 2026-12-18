@@ -6,6 +6,7 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.MimeTypes
+import androidx.media3.common.Timeline
 import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
@@ -13,6 +14,10 @@ import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.LoadControl
+import androidx.media3.exoplayer.analytics.PlayerId
+import androidx.media3.exoplayer.source.TrackGroupArray
+import androidx.media3.exoplayer.trackselection.ExoTrackSelection
+import androidx.media3.exoplayer.upstream.Allocator
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -74,6 +79,35 @@ internal object ExoBuild {
 
         override fun shouldContinueLoading(parameters: LoadControl.Parameters): Boolean =
             if (small && parameters.bufferedDurationUs >= SMALL_US) false else inner.shouldContinueLoading(parameters)
+
+        // Kotlin's `by` doesn't pass on an interface's Java default methods: each one ExoPlayer calls is passed on
+        // here by hand (the deprecated ones it no longer calls are left out).
+        override fun onPrepared(playerId: PlayerId) = inner.onPrepared(playerId)
+
+        override fun onTracksSelected(
+            parameters: LoadControl.Parameters,
+            trackGroups: TrackGroupArray,
+            trackSelections: Array<ExoTrackSelection?>,
+        ) = inner.onTracksSelected(parameters, trackGroups, trackSelections)
+
+        override fun onStopped(playerId: PlayerId) = inner.onStopped(playerId)
+
+        override fun onReleased(playerId: PlayerId) = inner.onReleased(playerId)
+
+        override fun getAllocator(playerId: PlayerId): Allocator = inner.getAllocator(playerId)
+
+        override fun getBackBufferDurationUs(playerId: PlayerId): Long = inner.getBackBufferDurationUs(playerId)
+
+        override fun retainBackBufferFromKeyframe(playerId: PlayerId): Boolean = inner.retainBackBufferFromKeyframe(playerId)
+
+        override fun shouldContinuePreloading(
+            playerId: PlayerId,
+            timeline: Timeline,
+            mediaPeriodId: MediaSource.MediaPeriodId,
+            bufferedDurationUs: Long,
+        ): Boolean = inner.shouldContinuePreloading(playerId, timeline, mediaPeriodId, bufferedDurationUs)
+
+        override fun shouldStartPlayback(parameters: LoadControl.Parameters): Boolean = inner.shouldStartPlayback(parameters)
     }
 
     private const val SMALL_US = 10_000_000L
