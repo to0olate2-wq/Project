@@ -163,7 +163,7 @@ class LibraryIndex(
 
     companion object {
         /** Bump when [Versions.keys] changes what it answers: kept answers are then worked out again. */
-        private const val COPIES_VERSION = 1
+        private const val COPIES_VERSION = 2
 
         val EMPTY = build(emptyList())
 
