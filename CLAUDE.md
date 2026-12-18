@@ -1141,6 +1141,14 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   Text, not buttons: Groups' first-time hint (it is that page), the Kids tile, the phone remote web page, the TV's
   own Settings. A new hint must read to its end: `SettingsLinksTest` reads every "Settings → " in the code, and
   every `ROWS` key needs its `focusAt`. Screens: `TvSettingsLinkScreens` / `PhoneSettingsLinkScreens`.
+- **9.2, versions found in more names (the owner: the same film's copies weren't offered on its page):** `Versions.core`
+  (Discover.kt) = the name copies share: `title`, then only what comes before the year when something follows it
+  ("Joker 2019 4K HDR", "Joker (2019) Arabic Dubbed", "The.Matrix.1999.1080p"; `beforeYear`; a second cleaning only
+  then), dubbed/subtitled marks at the end (`dropTrailing`, the language before them too), Arabic letters and digits
+  one way (`oneWay`: أإآٱ→ا, ة→ه, ى→ي, ٠-٩). `keys` joins a copy without a year to the copies with one when they all
+  have the same year ("Dune 4K" + "Dune (2021)"; not with "Dune (1984)" there too). `labels` use `core`, so a chip says
+  "4K · HDR". `COPIES_VERSION` 2 (kept keys worked out again). Tests: `DiscoverTest.copiesNamedOtherWaysGoTogether`.
+  This work was on the branch `versions` (dev on GitHub is old: other chats released 8.99–9.1 from other branches).
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

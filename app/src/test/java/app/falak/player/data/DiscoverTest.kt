@@ -34,6 +34,39 @@ class DiscoverTest {
     }
 
     @Test
+    fun copiesNamedOtherWaysGoTogether() {
+        // 9.2: words after the year, a copy without a year, dubbed marks, Arabic written two ways.
+        val l = listOf(
+            film("1", "Joker (2019)"),
+            film("2", "Joker 2019 4K HDR"),
+            film("3", "Joker (2019) Arabic Dubbed"),
+            film("4", "Joker"),
+            film("5", "The.Matrix.1999.1080p"),
+            film("6", "[4K] The Matrix (1999)"),
+            film("7", "AR - الفيل الأزرق ٢ (2019)"),
+            film("8", "الفيل الازرق 2 (2019) مدبلج"),
+            film("9", "Dune (1984)"),
+            film("10", "Dune (2021)"),
+            film("11", "Dune 4K"),
+            film("12", "1917 (2019)"),
+            film("13", "1917 2019 FHD"),
+        )
+        val keys = Versions.keys(l, 2026)
+        fun same(vararg ids: String) = assertEquals(ids.toList().toString(), 1, ids.map { keys[it] }.toSet().size)
+        same("1", "2", "3", "4")
+        same("5", "6")
+        same("7", "8")
+        same("12", "13")
+        assertTrue(keys["1"] != null && keys["5"] != null && keys["7"] != null)
+        // Two Dunes: the one without a year can't say which it is.
+        assertNull(keys["11"])
+        assertNull(keys["9"])
+        assertEquals(listOf("Films", "4K · HDR", "Arabic · Dubbed"), Versions.labels(listOf(l[0], l[1], l[2]), 2026))
+        // A title that has a year in its name keeps it.
+        assertEquals("blade runner 2049" to 2017, Versions.core("Blade Runner 2049 (2017) 4K", 2026))
+    }
+
+    @Test
     fun findsCollectionsInNames() {
         assertEquals("John Wick" to true, Collections.stem("John Wick: Chapter 3 - Parabellum"))
         assertEquals("The Godfather" to true, Collections.stem("The Godfather Part II"))

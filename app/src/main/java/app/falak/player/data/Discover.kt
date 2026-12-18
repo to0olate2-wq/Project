@@ -9,9 +9,12 @@ import java.util.Locale
 
 /**
  * One poster per film or series: providers list the same title several times ("EN - Dune (2021)",
- * "4K - Dune (2021)", "MULTI-SUB | Dune (2021)"). Copies share their cleaned name and year (a title
- * without a year only goes with others without one). The lists of everything (All films, Home's rows)
- * show one; its page offers the others as versions; a group's own list keeps its copies.
+ * "4K - Dune (2021)", "MULTI-SUB | Dune (2021)"). Copies share their cleaned name and year. (9.2, the owner
+ * found no versions on his films) Words after the year are the copy's own ("Joker 2019 4K HDR", "Joker (2019)
+ * Arabic Dubbed"), so are dubbed/subtitled marks at the end, Arabic letters and digits are written one way,
+ * and a title without a year goes with the copies that have one when they all have the same year ("Dune",
+ * "Dune 4K" and "Dune (2021)"; not when "Dune (1984)" is there too). The lists of everything (All films,
+ * Home's rows) show one; its page offers the others as versions; a group's own list keeps its copies.
  */
 object Versions {
     private val LEAD = Regex("^\\s*([A-Za-z0-9][A-Za-z0-9+/_ -]{0,14}?)\\s*[|:–—-]\\s+")
@@ -45,25 +48,125 @@ object Versions {
     /** A title's cleaned name and year. */
     fun title(name: String, thisYear: Int = TitleMatch.currentYear()): Pair<String, Int?> = TitleMatch.clean(withoutTags(name), thisYear)
 
-    /** What copies of one title share; null for what can't have copies (live channels, episodes, short names). */
-    fun key(ch: Channel, thisYear: Int = TitleMatch.currentYear()): String? {
+    /**
+     * (9.2) The name copies share and the year: [title], then only what comes before the year, without
+     * dubbed/subtitled marks at the end, Arabic letters and digits written one way.
+     */
+    fun core(name: String, thisYear: Int = TitleMatch.currentYear()): Pair<String, Int?> {
+        val base = withoutTags(name)
+        val (clean, year) = TitleMatch.clean(base, thisYear)
+        var n = TitleMatch.norm(clean)
+        if (year != null) {
+            // What comes after the year is this copy's own: "Joker 2019 4K HDR", "The.Matrix.1999.1080p".
+            // (Most names end with their year: nothing to do, and no second cleaning.)
+            val cut = beforeYear(base, year)
+            if (cut != null && afterYear(base, cut, year).any(Char::isLetterOrDigit)) {
+                TitleMatch.norm(TitleMatch.clean(cut, thisYear).first)
+                    .takeIf { it.count(Char::isLetter) >= 2 }
+                    ?.let { n = it }
+            }
+        }
+        // (With a year, what came after it is gone already.)
+        return oneWay(dropTrailing(n, marked = year == null && DUB_MARK.containsMatchIn(name))) to year
+    }
+
+    /** [name] up to its year (the one in brackets if any, else the last written), or null. */
+    internal fun beforeYear(name: String, year: Int): String? {
+        val y = year.toString()
+        var at = maxOf(name.lastIndexOf("($y"), name.lastIndexOf("[$y"))
+        if (at < 0) {
+            var i = name.lastIndexOf(y)
+            while (i >= 0) {
+                val before = i == 0 || !name[i - 1].isDigit()
+                val after = i + 4 >= name.length || !name[i + 4].isDigit()
+                if (before && after) break
+                i = if (i == 0) -1 else name.lastIndexOf(y, i - 1)
+            }
+            at = i
+        }
+        if (at <= 0) return null
+        return name.substring(0, at)
+    }
+
+    /** What follows [year] in [name] after [beforeYear] cut it there. */
+    private fun afterYear(name: String, cut: String, year: Int): String {
+        val rest = name.substring(cut.length)
+        val i = rest.indexOf(year.toString())
+        return if (i < 0) "" else rest.substring(i + 4)
+    }
+
+    // Marks at the end of a name that say how a copy is dubbed or subtitled, and the language before them.
+    private val TRAILING = setOf("dubbed", "dub", "subbed", "subtitled", "sub", "subs", "multi", "multisub",
+        "مدبلج", "مدبلجه", "مترجم", "مترجمه")
+    private val LANGUAGES = setOf("arabic", "english", "french", "turkish", "spanish", "german", "hindi", "عربي", "انجليزي")
+
+    // A name that says it is dubbed or subtitled ("Inception Arabic Dubbed": the mark may be gone already).
+    private val DUB_MARK = Regex("(?i)\\b(?:dub|dubbed|subbed|subtitled|multi[- ]?subs?)\\b|مدبلج|مترجم")
+
+    /** [n] without dubbed/subtitled marks at its end, and the language before them ([marked]: the name had one). */
+    internal fun dropTrailing(n: String, marked: Boolean = false): String {
+        val words = n.split(' ').filter { it.isNotEmpty() }.toMutableList()
+        var dropped = marked
+        while (words.size > 1 && words.last() in TRAILING) { words.removeAt(words.size - 1); dropped = true }
+        if (dropped && words.size > 1 && words.last() in LANGUAGES) words.removeAt(words.size - 1)
+        return words.joinToString(" ")
+    }
+
+    /** Arabic letters that are written several ways (أ إ آ ا, ة ه, ى ي) and Arabic digits, one way. */
+    internal fun oneWay(n: String): String {
+        if (n.all { it.code < 128 }) return n
+        val b = StringBuilder(n.length)
+        for (c in n) {
+            b.append(
+                when (c) {
+                    'أ', 'إ', 'آ', 'ٱ' -> 'ا'
+                    'ة' -> 'ه'
+                    'ى' -> 'ي'
+                    in '٠'..'٩' -> '0' + (c - '٠')
+                    in '۰'..'۹' -> '0' + (c - '۰')
+                    else -> c
+                },
+            )
+        }
+        return b.toString()
+    }
+
+    /** What copies of one title share, before titles without a year are joined to theirs (see [keys]). */
+    private fun parts(ch: Channel, thisYear: Int): Pair<String, Int?>? {
         val tag = when {
             ch.kind == Kind.MOVIE && !ch.urlEmpty -> "m"
             ch.kind == Kind.SERIES && ch.isSeriesFolder -> "s"
             else -> return null
         }
-        val (name, year) = title(ch.name, thisYear)
-        val n = TitleMatch.norm(name)
+        val (n, year) = core(ch.name, thisYear)
         if (n.length < 2) return null
-        return "$tag|$n|${year ?: ""}"
+        return "$tag|$n" to year
     }
+
+    /** What copies of one title share; null for what can't have copies (live channels, episodes, short names). */
+    fun key(ch: Channel, thisYear: Int = TitleMatch.currentYear()): String? =
+        parts(ch, thisYear)?.let { (n, year) -> "$n|${year ?: ""}" }
 
     /** Each title with copies: id → its key (titles listed once aren't in it). */
     fun keys(list: List<Channel>, thisYear: Int = TitleMatch.currentYear()): Map<String, String> {
+        val partsOf = arrayOfNulls<Pair<String, Int?>>(list.size)
+        // The years each name is listed with: a copy without one joins them when there is only one.
+        val years = HashMap<String, Any>()
+        list.forEachIndexed { i, ch ->
+            val p = parts(ch, thisYear) ?: return@forEachIndexed
+            partsOf[i] = p
+            val y = p.second ?: return@forEachIndexed
+            when (val seen = years[p.first]) {
+                null -> years[p.first] = y
+                is Int -> if (seen != y) years[p.first] = MANY
+            }
+        }
         val byKey = HashMap<String, MutableList<String>>()
         val keyOf = arrayOfNulls<String>(list.size)
         list.forEachIndexed { i, ch ->
-            val k = key(ch, thisYear) ?: return@forEachIndexed
+            val (n, y) = partsOf[i] ?: return@forEachIndexed
+            val year = y ?: (years[n] as? Int)
+            val k = "$n|${year ?: ""}"
             keyOf[i] = k
             byKey.getOrPut(k) { ArrayList(1) } += ch.id
         }
@@ -75,6 +178,8 @@ object Versions {
         }
         return out.build()
     }
+
+    private val MANY = Any()
 
     /** [list] with each title once (its first copy), in the same order. */
     fun oneEach(list: List<Channel>, keys: Map<String, String>): List<Channel> {
@@ -89,10 +194,10 @@ object Versions {
      */
     fun labels(copies: List<Channel>, thisYear: Int = TitleMatch.currentYear()): List<String> {
         val raw = copies.map { ch ->
-            val (name, year) = title(ch.name, thisYear)
-            val titleWords = TitleMatch.norm(name).split(' ').filter { it.isNotEmpty() }.toSet()
+            val (name, year) = core(ch.name, thisYear)
+            val titleWords = name.split(' ').filter { it.isNotEmpty() }.toSet()
             ch.name.split(Regex("[^\\p{L}\\p{N}+]+"))
-                .filter { it.isNotEmpty() && TitleMatch.norm(it) !in titleWords && it != year?.toString() }
+                .filter { it.isNotEmpty() && oneWay(TitleMatch.norm(it)) !in titleWords && it != year?.toString() }
                 .distinctBy { it.uppercase(Locale.ROOT) }
                 .joinToString(" · ")
                 .ifEmpty { ch.group.ifBlank { "Version" } }
