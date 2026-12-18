@@ -1149,6 +1149,24 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   have the same year ("Dune 4K" + "Dune (2021)"; not with "Dune (1984)" there too). `labels` use `core`, so a chip says
   "4K · HDR". `COPIES_VERSION` 2 (kept keys worked out again). Tests: `DiscoverTest.copiesNamedOtherWaysGoTogether`.
   This work was on the branch `versions` (dev on GitHub is old: other chats released 8.99–9.1 from other branches).
+- **9.3, a small picture goes on full screen (the owner picked Haven 0.5.4's "seamless Live TV", way "a"), and new
+  defaults:** `ui/ExoBuild.kt` builds the ExoPlayer the full player plays with (moved out of `createExo` unchanged:
+  renderers, sound chain `Chain` = SoundTiming/SubtitleTiming offsets + NightSound, Dolby Vision selector, seek
+  step, buffer, language choices) and opens streams the same way (`ExoBuild.source`: sniffing extractors, HLS
+  subtitles). `PreviewPlayers.take` builds the small pictures' players with it (`small`: `ExoBuild.Load` holds the
+  buffer to 10 s ahead), noting each one's `Made` (chain, load, `Recipe`). Opening the channel playing small
+  (`PreviewHandoff.grab`, from MainActivity.play / openMini) no longer stops it: `handOver` puts it in `handed`
+  (8 s, else `letGo` stops and releases it) and marks it `gone` (its PreviewPicture leaves it alone and takes a new
+  player on ON_START). `playCurrent` claims it on the first play; `canTakeOver` (live, not catch-up/add-on, the
+  same link, ExoPlayer wanted, no auto captions, one screen, not casting, the same `Recipe`) → `adoptExo` (its
+  chain, sniffer and data-rate count become the player's; buffer grows) and `caughtUp` replays its state to the
+  listener; else `letGo` at once (the provider's one connection) and the channel opens as before. A channel taken
+  over plays **without the pause-live buffer** (the owner's choice "a"); the next channel uses it again. The copied
+  frame (8.61) still covers the moment the picture moves to the new surface. Not tried on a device: whether a box
+  shows a black moment when the surface changes. **Defaults:** `Settings.mergeDuplicates` true, `audioLang` ""
+  = this device's language (`ExoBuild.audioLanguage`, ExoPlayer and VLC; Settings shows "This device's language").
+  Saved settings leave defaults out, so this reaches everyone who never changed them. `cleanNames` stays off.
+  Test: `ExoBuildTest`.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

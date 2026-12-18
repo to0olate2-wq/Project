@@ -128,7 +128,7 @@ class PlayerActivity : ComponentActivity() {
         internal const val HOP_LABEL = "Back in…"
         /** "Still watching?": seconds to answer before it stops. */
         internal const val STILL_ANSWER_S = 60
-        private const val SEEK_STEP_MS = 10_000L
+        internal const val SEEK_STEP_MS = 10_000L
 
         /** After ◀ ▶ on the time bar, OK within this finishes the jump instead of pausing (Media3 waits 1 s). */
         private const val BAR_JUMP_MS = 1_500L
@@ -1176,13 +1176,6 @@ class PlayerActivity : ComponentActivity() {
 
     internal fun createExo(software: Boolean, captions: Boolean = false) {
         val s = repo.state.value.settings
-        val audio = AudioAttributes.Builder()
-            .setUsage(C.USAGE_MEDIA)
-            .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
-            .build()
-        // FFmpeg takes over audio the device can't decode (AC-3, E-AC-3, DTS, MP2…),
-        // or all audio when "Software audio" is on.
-        val level = s.levelVolume
         // Night sound stays in the chain whenever it's not off, so it can come on at sunset mid-film.
         val night = if (s.nightSound != "off") app.falak.player.player.NightSound().also { it.enabled = nightNow() } else null
         nightSound = night
@@ -1191,106 +1184,45 @@ class PlayerActivity : ComponentActivity() {
         // "In time with the speech": the audio output holds 2 seconds, so the captions hear each
         // word that long before you do (the picture follows the sound, so lips stay in sync).
         val synced = captions && s.syncedCaptions
-        val renderers = object : DefaultRenderersFactory(this) {
-            // Subtitles that reach the player still in their file's own format (SRT, ASS, WebVTT,
-            // PGS…) are read here too, instead of the subtitles failing.
-            @Suppress("DEPRECATION")
-            override fun buildTextRenderers(
-                context: android.content.Context,
-                output: androidx.media3.exoplayer.text.TextOutput,
-                outputLooper: android.os.Looper,
-                extensionRendererMode: Int,
-                out: java.util.ArrayList<androidx.media3.exoplayer.Renderer>,
-            ) {
-                val start = out.size
-                super.buildTextRenderers(context, output, outputLooper, extensionRendererMode, out)
-                for (i in start until out.size) {
-                    (out[i] as? androidx.media3.exoplayer.text.TextRenderer)?.experimentalSetLegacyDecodingEnabled(true)
-                    // Subtitle timing (8.72): the subtitles see the position moved by the setting.
-                    out[i] = app.falak.player.player.SubtitleTiming.Delayed(out[i], subtitleTiming)
-                }
-            }
-
-            // Volume levelling and night sound run inside the audio output, for every decoder (hardware or FFmpeg).
-            override fun buildAudioSink(
-                context: android.content.Context,
-                enableFloatOutput: Boolean,
-                enableAudioTrackPlaybackParams: Boolean,
-            ): androidx.media3.exoplayer.audio.AudioSink? {
-                val processors = listOfNotNull<androidx.media3.common.audio.AudioProcessor>(
-                    tap,
-                    if (level) app.falak.player.player.VolumeLeveler() else null,
-                    night,
-                )
-                if (processors.isEmpty()) {
-                    val plain = super.buildAudioSink(context, enableFloatOutput, enableAudioTrackPlaybackParams) ?: return null
-                    return app.falak.player.player.SoundTiming.wrap(plain, soundTiming)
-                }
-                // With auto captions the sound is always decoded here, never passed on encoded to a
-                // sound system (Dolby to a soundbar), so the captions can hear it.
-                @Suppress("DEPRECATION")
-                val sink = if (tap != null) {
-                    androidx.media3.exoplayer.audio.DefaultAudioSink.Builder()
-                        .setAudioCapabilities(androidx.media3.exoplayer.audio.AudioCapabilities.DEFAULT_AUDIO_CAPABILITIES)
-                } else {
-                    androidx.media3.exoplayer.audio.DefaultAudioSink.Builder(context)
-                }
-                if (synced) {
-                    sink.setAudioTrackBufferSizeProvider(
-                        androidx.media3.exoplayer.audio.DefaultAudioTrackBufferSizeProvider.Builder()
-                            .setMinPcmBufferDurationUs(LiveCaptions.HEAD_START_US)
-                            .setMaxPcmBufferDurationUs(LiveCaptions.HEAD_START_US)
-                            .build(),
-                    )
-                }
-                val built = sink
-                    .setEnableFloatOutput(false) // all of them work on 16-bit sound
-                    .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
-                    .setAudioProcessors(processors.toTypedArray())
-                    .build()
-                // Auto captions also see when each piece of sound is heard.
-                val heard = if (tap != null) captionsEngine().watch(built) else built
-                // Sound timing (8.29): the picture follows the sound's clock, moved by the setting.
-                return app.falak.player.player.SoundTiming.wrap(heard, soundTiming)
-            }
-        }
-            .setEnableDecoderFallback(true)
-            .setExtensionRendererMode(
-                if (s.softwareAudio || software) DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER
-                else DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON,
-            )
-        // Software decoding puts software decoders first: slower, but avoids broken hardware decoders
-        // (green or frozen picture). Dolby Vision the screen can't show goes to the HEVC decoder (8.53).
+        // Software decoding puts software decoders first; Dolby Vision the screen can't show goes to HEVC (8.53).
         screenDolby = app.falak.player.player.DolbyVision.screenShowsIt(this)
-        renderers.setMediaCodecSelector(app.falak.player.player.DolbyVision.selector(screenDolby, software))
-        val builder = ExoPlayer.Builder(this, renderers)
-            .setAudioAttributes(audio, true)
-            .setHandleAudioBecomingNoisy(true)
-            .setSeekBackIncrementMs(SEEK_STEP_MS)
-            .setSeekForwardIncrementMs(SEEK_STEP_MS)
-        // Buffered video sits in the app's own memory. ExoPlayer's default limit (~140 MB) fills up
-        // with 4K films and, next to a big playlist, ran phones out of memory: size it to this device.
-        val bufferBytes = (Runtime.getRuntime().maxMemory() / 6).coerceIn(24L shl 20, 96L shl 20).toInt()
-        builder.setLoadControl(
-            DefaultLoadControl.Builder()
-                .apply {
-                    if (s.bigBuffer) setBufferDurationsMs(30_000, 120_000, 4_000, 8_000)
-                }
-                .setTargetBufferBytes(bufferBytes)
-                .setPrioritizeTimeOverSizeThresholds(false)
-                .build(),
+        // (9.3) Built in ExoBuild, as the small pictures' players are, so one can be taken over (adoptExo).
+        val built = ExoBuild.build(
+            this, s, ExoBuild.Chain(soundTiming, subtitleTiming, night), software, screenDolby, SEEK_STEP_MS,
+            tap = tap,
+            heard = if (tap != null) { sink -> captionsEngine().watch(sink) } else null,
+            headStartUs = if (synced) LiveCaptions.HEAD_START_US.toLong() else 0L,
         )
-        val p = builder.build()
+        attachExo(built.player, captions, synced)
+    }
+
+    /**
+     * (9.3) The small picture's player taken over as it plays ([PreviewHandoff]): the same kind of player createExo
+     * builds ([ExoBuild], the same [ExoBuild.Recipe]), so it goes on with its own sound and subtitle chain and its
+     * buffer grows to the full player's. Nothing is opened again.
+     */
+    internal fun adoptExo(h: PreviewHandoff.Handed) {
+        releaseEngine()
+        engine = Engine.EXO
+        soundTiming = h.chain.sound
+        subtitleTiming = h.chain.subtitles
+        nightSound = h.chain.night?.also { it.enabled = nightNow() }
+        screenDolby = h.recipe.dolby
+        h.load.small = false
+        sniffer = h.sniffer
+        h.onCaptions = { onCaptionsChanged() }
+        h.meter.to = transferMeter
+        attachExo(h.player, captions = false, synced = false)
+        setPillLabel(engineButton, "Player  ·  " + Engine.EXO.short)
+        applyDualVolume()
+    }
+
+    /** What createExo and adoptExo both do with the player built. */
+    private fun attachExo(p: ExoPlayer, captions: Boolean, synced: Boolean) {
+        p.setAudioAttributes(ExoBuild.movieAudio, true)
+        p.setHandleAudioBecomingNoisy(true)
         p.addAnalyticsListener(statsListener)
         soundTiming.us = repo.state.value.settings.audioDelayMs * 1000L
-        // Language preferences from Settings.
-        p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().apply {
-            if (s.audioLang.isNotEmpty()) setPreferredAudioLanguage(s.audioLang)
-            if (s.subtitlesOn) {
-                setPreferredTextLanguage(s.subtitleLang.ifEmpty { null })
-                setSelectUndeterminedTextLanguage(true)
-            }
-        }.build()
         p.addListener(listener)
         if (isTvDevice) p.setVideoFrameMetadataListener(frameMatch.frames)
         p.playWhenReady = true
@@ -1311,7 +1243,7 @@ class PlayerActivity : ComponentActivity() {
         val v = VlcPlayer(
             this, caching, st.levelVolume,
             nightSound = nightNow(),
-            audioLang = st.audioLang,
+            audioLang = ExoBuild.audioLanguage(st).orEmpty(),
             subtitleLang = if (st.subtitlesOn) st.subtitleLang.ifBlank { "en" } else "",
             subtitleLook = SubtitleStyle.vlcOptions(st.subSize, st.subColor, st.subEdge),
             deinterlace = st.deinterlace,
@@ -2087,7 +2019,7 @@ class PlayerActivity : ComponentActivity() {
     // ---- subtitle timing (8.72) ----
 
     /** What ExoPlayer's subtitles are moved by, read on its playback thread. */
-    internal val subtitleTiming = app.falak.player.player.SubtitleTiming.Offset()
+    internal var subtitleTiming = app.falak.player.player.SubtitleTiming.Offset()
 
     // ---- online subtitles (OpenSubtitles.com) ----
 
@@ -2630,7 +2562,7 @@ class PlayerActivity : ComponentActivity() {
     // ---- sound timing (8.29) ----
 
     /** What ExoPlayer's sound clock is moved by, read on its playback thread. */
-    internal val soundTiming = app.falak.player.player.SoundTiming.Offset()
+    internal var soundTiming = app.falak.player.player.SoundTiming.Offset()
 
     // ---- stream info (8.28) ----
 

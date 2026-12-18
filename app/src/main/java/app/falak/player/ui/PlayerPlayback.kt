@@ -162,6 +162,14 @@ internal fun PlayerActivity.showEngineDialog() {
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.playCurrent(showInfo: Boolean, overrideUrl: String? = null) {
     val ch = queue.getOrNull(index) ?: return
+    // (9.3) Opened from its small picture: that picture's player, still playing, carries on here (PreviewHandoff).
+    val handed = if (player == null) PreviewHandoff.claim(ch.id) else null
+    val takeOver = handed?.takeIf { canTakeOver(it, ch, overrideUrl) }
+    // (Not usable here: stopped at once, so the provider's one connection is free for this player.)
+    if (handed != null && takeOver == null) {
+        PreviewHandoff.letGo(handed)
+        FreezeWatch.note("small picture not taken over")
+    }
     internetWait.cancel()
     // Subtitle timing is the title's own (8.72): another one starts in step unless it was moved before.
     applySubtitleTiming(app.falak.player.player.SubtitleTiming.keptFor(ch.id))
@@ -185,7 +193,12 @@ internal fun PlayerActivity.playCurrent(showInfo: Boolean, overrideUrl: String? 
     val captions = wanted != Engine.VLC && dual == null && autoCaptionsChosen(ch)
     // "In time with the speech" changed since: the sound's head start is part of the player.
     val resync = captions && repo.state.value.settings.syncedCaptions != exoSynced
-    if (player == null || wanted != engine || captions != exoCaptions || resync) startEngine(wanted, captions)
+    if (takeOver != null) {
+        adoptExo(takeOver)
+        FreezeWatch.note("small picture taken over")
+    } else if (player == null || wanted != engine || captions != exoCaptions || resync) {
+        startEngine(wanted, captions)
+    }
     // A new stream: its data rate is measured afresh.
     rateSamples.clear()
     rateBps = 0
@@ -257,7 +270,8 @@ internal fun PlayerActivity.playCurrent(showInfo: Boolean, overrideUrl: String? 
     }
     // Pause & rewind live TV: the channel plays from the buffer kept on this device (one
     // connection to the provider, shared with a recording of the same channel).
-    val playUrl = openShift(ch, url, ua, savedCopy != null) ?: url
+    // (9.3) A channel taken over from its small picture plays on directly: the buffer starts with the next channel.
+    val playUrl = if (takeOver != null) url else openShift(ch, url, ua, savedCopy != null) ?: url
     updateRecordButton()
     hintRecording(ch, url)
 
@@ -269,7 +283,7 @@ internal fun PlayerActivity.playCurrent(showInfo: Boolean, overrideUrl: String? 
     if (SleepTimer.mode == SleepTimer.Mode.END_OF_ITEM && !SleepTimer.stopsAfter(ch.id)) SleepTimer.cancel()
     updateSleepButton()
     // A fresh caption watcher for every item.
-    sniffer = CaptionSniffer { onCaptionsChanged() }
+    if (takeOver == null) sniffer = CaptionSniffer { onCaptionsChanged() }
     autoSubtitlesDone = false
     audioMemoryDone = false
     textMemoryDone = false
@@ -340,6 +354,16 @@ internal fun PlayerActivity.playCurrent(showInfo: Boolean, overrideUrl: String? 
     }
     val item = itemBuilder.build()
     currentItem = item
+    if (takeOver != null) {
+        // Already playing: only what the player's own listeners would have heard is caught up on.
+        currentItem = p.currentMediaItem ?: item
+        if (p.videoSize.width > 0) frameShown = true
+        updateTrackButtons()
+        applySpeed()
+        if (showInfo) showBanner(ch)
+        handler.post { caughtUp(p) }
+        return
+    }
     val source = if (playUrl.contains("m3u8", ignoreCase = true)) {
         // Expose closed captions (CEA-608) carried inside HLS video even when the playlist doesn't declare them.
         @Suppress("DEPRECATION")
@@ -359,6 +383,41 @@ internal fun PlayerActivity.playCurrent(showInfo: Boolean, overrideUrl: String? 
     updateTrackButtons()
     applySpeed()
     if (showInfo) showBanner(ch)
+}
+
+/**
+ * (9.3) Whether the small picture's player can carry on here: a live channel, played by ExoPlayer as this player
+ * would build it ([ExoBuild.Recipe]), the same link, nothing else asked of it (auto captions, several screens,
+ * casting, another link). Otherwise the channel is opened again, as before.
+ */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.canTakeOver(h: PreviewHandoff.Handed, ch: Channel, overrideUrl: String?): Boolean {
+    if (overrideUrl != null || ch.kind != Kind.LIVE || ch.id.startsWith("cu:") || ch.id.startsWith("addon:")) return false
+    if (dual != null || castingTo != null) return false
+    if (h.player.playerError != null || h.player.playbackState == Player.STATE_IDLE || h.player.playbackState == Player.STATE_ENDED) return false
+    if (app.falak.player.OfflineCenter.fileFor(ch.id) != null) return false
+    if (desiredEngine(ch) != Engine.EXO || autoCaptionsChosen(ch)) return false
+    val settings = repo.state.value.settings
+    val url = if (settings.preferHls && ch.url.contains("/live/") && ch.url.endsWith(".ts")) ch.url.removeSuffix(".ts") + ".m3u8" else ch.url
+    if (url != h.url) return false
+    return h.recipe == ExoBuild.recipe(settings, false, app.falak.player.player.DolbyVision.screenShowsIt(this))
+}
+
+/** (9.3) A player taken over as it plays: its listeners hear now what it already went through. */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.caughtUp(p: ExoPlayer) {
+    if (exo !== p) return
+    listener.onTracksChanged(p.currentTracks)
+    listener.onVideoSizeChanged(p.videoSize)
+    listener.onPlaybackStateChanged(p.playbackState)
+    listener.onEvents(
+        p,
+        Player.Events(
+            androidx.media3.common.FlagSet.Builder()
+                .addAll(Player.EVENT_PLAYBACK_STATE_CHANGED, Player.EVENT_IS_PLAYING_CHANGED, Player.EVENT_TIMELINE_CHANGED)
+                .build(),
+        ),
+    )
 }
 
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])

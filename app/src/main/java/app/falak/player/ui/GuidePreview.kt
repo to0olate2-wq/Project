@@ -156,9 +156,14 @@ internal fun PreviewPicture(
     val repo = remember { (context.applicationContext as FalakApp).repo }
     var status by remember { mutableStateOf(PreviewStatus.LOADING) }
     var view by remember { mutableStateOf<PlayerView?>(null) }
+    var shownUrl by remember { mutableStateOf("") }
     // (8.69) The player is kept between pictures (PreviewPlayers): building one and releasing it on every move
     // stopped the screen each time on a TV box (releasing waits for the decoder to let go).
-    val exo = remember { PreviewPlayers.take(context) }
+    // (9.3) A player taken over by the full player (PreviewHandoff) is its now: coming back here gets a new one.
+    var exo by remember { mutableStateOf(PreviewPlayers.take(context)) }
+    // The full player's way of reading captions in the stream, and its data-rate count, go with the player.
+    val sniffHolder = remember(exo) { PreviewHandoff.SnifferHolder() }
+    val meter = remember(exo) { PreviewHandoff.Meter() }
     // (8.71) A channel the guide knows nothing about now: its provider is asked about this one channel.
     LaunchedEffect(ch.id) { runCatching { repo.shortGuide(ch, userAgent) } }
     DisposableEffect(exo) {
@@ -181,7 +186,8 @@ internal fun PreviewPicture(
             exo.removeListener(listener)
             repo.previewOpen = false
             app.falak.player.OfflineCenter.streaming(exo, false)
-            PreviewPlayers.give(exo)
+            // (Taken over by the full player: not this picture's to stop or keep.)
+            if (!PreviewHandoff.isGone(exo)) PreviewPlayers.give(exo)
         }
     }
     // The Kids profile: this counts as watching too, and stops when time is up or it's bedtime.
@@ -189,6 +195,7 @@ internal fun PreviewPicture(
         while (true) {
             kotlinx.coroutines.delay(1_000)
             if (!repo.kidsActive) continue
+            if (PreviewHandoff.isGone(exo)) break
             if (exo.isPlaying) app.falak.player.data.KidsClock.watched(context, 1_000L)
             val block = app.falak.player.data.KidsClock.state(context, repo.state.value.settings).block ?: continue
             exo.stop()
@@ -199,8 +206,12 @@ internal fun PreviewPicture(
     }
     // 8.61: while it plays, opening this channel full screen starts from its picture (PreviewHandoff).
     val shownView = view
-    DisposableEffect(shownView, ch.id, status) {
-        val mine = if (shownView != null && status == PreviewStatus.PLAYING) PreviewHandoff.Live(ch.id, shownView, exo) else null
+    DisposableEffect(shownView, ch.id, status, exo) {
+        val mine = if (shownView != null && status == PreviewStatus.PLAYING) {
+            PreviewHandoff.Live(ch.id, shownView, exo, shownUrl, sniffHolder, meter)
+        } else {
+            null
+        }
         if (mine != null) PreviewHandoff.live = mine
         onDispose { if (mine != null && PreviewHandoff.live === mine) PreviewHandoff.live = null }
     }
@@ -210,11 +221,15 @@ internal fun PreviewPicture(
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_STOP -> {
-                    exo.stop()
+                    // (A player the full player took over plays on there.)
+                    if (!PreviewHandoff.isGone(exo)) exo.stop()
                     app.falak.player.OfflineCenter.streaming(exo, false)
                     PreviewPlayers.drop()
                 }
-                Lifecycle.Event.ON_START -> if (exo.mediaItemCount > 0) {
+                // Back from the full player that took this picture's player: a new one plays the channel again.
+                Lifecycle.Event.ON_START -> if (PreviewHandoff.isGone(exo)) {
+                    exo = PreviewPlayers.take(context)
+                } else if (exo.mediaItemCount > 0) {
                     app.falak.player.OfflineCenter.streaming(exo, true)
                     exo.prepare()
                     exo.playWhenReady = true
@@ -225,7 +240,7 @@ internal fun PreviewPicture(
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
     }
-    LaunchedEffect(ch.id, ch.url) {
+    LaunchedEffect(ch.id, ch.url, exo) {
         status = PreviewStatus.LOADING
         exo.stop()
         exo.clearMediaItems()
@@ -235,21 +250,12 @@ internal fun PreviewPicture(
         } else {
             ch.url
         }
-        val http = OkHttpDataSource.Factory(repo.http).setUserAgent(userAgent.ifBlank { Repository.DEFAULT_UA })
+        val http = OkHttpDataSource.Factory(repo.http).setUserAgent(userAgent.ifBlank { Repository.DEFAULT_UA }).setTransferListener(meter)
         if (ch.referrer.isNotBlank()) http.setDefaultRequestProperties(mapOf("Referer" to ch.referrer))
         val data = DefaultDataSource.Factory(context, http)
-        val item = MediaItem.Builder().setUri(url).apply {
-            when {
-                url.contains("m3u8", ignoreCase = true) -> setMimeType(MimeTypes.APPLICATION_M3U8)
-                url.contains(".mpd", ignoreCase = true) -> setMimeType(MimeTypes.APPLICATION_MPD)
-            }
-        }.build()
-        val source = if (url.contains("m3u8", ignoreCase = true)) {
-            HlsMediaSource.Factory(data).createMediaSource(item)
-        } else {
-            val extractors = DefaultExtractorsFactory().setTsExtractorFlags(DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES)
-            DefaultMediaSourceFactory(data, extractors).createMediaSource(item)
-        }
+        // (9.3) Opened as the full player opens it (ExoBuild.source), so the full player can go on with it.
+        val source = ExoBuild.source(data, url, ch.name, sniffHolder.sniffer).second
+        shownUrl = url
         exo.setMediaSource(source)
         exo.prepare()
         exo.playWhenReady = true
@@ -267,6 +273,7 @@ internal fun PreviewPicture(
                     player = exo
                 }.also { view = it }
             },
+            update = { if (it.player !== exo) it.player = exo },
             onRelease = { it.player = null },
             modifier = Modifier.fillMaxSize(),
         )
@@ -292,6 +299,7 @@ internal fun PreviewPicture(
  * thread for a moment each time the remote moved on (release waits for the decoder). One spare is kept stopped
  * and empty; it is released after [IDLE_MS] without a picture, or when the app goes to the background.
  */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal object PreviewPlayers {
     private const val IDLE_MS = 60_000L
     private var spare: ExoPlayer? = null
@@ -305,17 +313,26 @@ internal object PreviewPlayers {
             spare = null
             return it
         }
-        // A small buffer: it is only a preview, and the full player may start right after it.
-        val load = DefaultLoadControl.Builder()
-            .setBufferDurationsMs(2_000, 10_000, 800, 1_500)
-            .setTargetBufferBytes(10 * 1024 * 1024)
-            .setPrioritizeTimeOverSizeThresholds(false)
-            .build()
-        val renderers = DefaultRenderersFactory(context.applicationContext)
-            .setEnableDecoderFallback(true)
-            .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
-        return ExoPlayer.Builder(context.applicationContext, renderers).setLoadControl(load).build()
+        // (9.3) Built as the full player builds its own (ExoBuild), so opening the channel full screen can go on with
+        // it; its buffer is held small while it is a preview (ExoBuild.Load).
+        val appContext = context.applicationContext
+        val s = (appContext as FalakApp).repo.state.value.settings
+        val dolby = screenDolby ?: app.falak.player.player.DolbyVision.screenShowsIt(appContext).also { screenDolby = it }
+        val night = if (s.nightSound != "off") app.falak.player.player.NightSound() else null
+        val chain = ExoBuild.Chain(night = night)
+        val built = ExoBuild.build(appContext, s, chain, software = false, screenDolby = dolby, seekStepMs = PlayerActivity.SEEK_STEP_MS, small = true)
+        made[built.player] = Made(chain, built.load, ExoBuild.recipe(s, false, dolby))
+        return built.player
     }
+
+    private var screenDolby: Boolean? = null
+
+    /** How each small picture's player was built (for the full player to take it over). */
+    class Made(val chain: ExoBuild.Chain, val load: ExoBuild.Load, val recipe: ExoBuild.Recipe)
+
+    private val made = java.util.WeakHashMap<ExoPlayer, Made>()
+
+    fun made(exo: ExoPlayer): Made? = made[exo]
 
     /** A small picture is gone: its player is stopped and kept for the next one (main thread). */
     fun give(exo: ExoPlayer) {
@@ -339,6 +356,12 @@ internal object PreviewPlayers {
         spare?.release()
         spare = null
     }
+
+    /** A player taken over by the full player is never kept here (its own now). */
+    fun forget(exo: ExoPlayer) {
+        made.remove(exo)
+        if (spare === exo) spare = null
+    }
 }
 
 /**
@@ -347,8 +370,97 @@ internal object PreviewPlayers {
  * ([grab], PixelCopy), stops it (the provider gets its one connection back at once) and starts the player with a
  * zoom from where the picture was. The player shows the copied frame ([take]) until its own picture comes.
  */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal object PreviewHandoff {
-    class Live(val channelId: String, val view: PlayerView, val player: Player)
+    class Live(
+        val channelId: String,
+        val view: PlayerView,
+        val player: Player,
+        val url: String = "",
+        val sniffer: SnifferHolder? = null,
+        val meter: Meter? = null,
+    )
+
+    /** The caption finder a small picture's stream is opened with; the full player gets its news once it takes over. */
+    class SnifferHolder {
+        @Volatile var onChange: (() -> Unit)? = null
+        val sniffer = app.falak.player.player.CaptionSniffer { onChange?.invoke() }
+    }
+
+    /** The data-rate count of a small picture's stream, passed on to the full player's once it takes over. */
+    class Meter : androidx.media3.datasource.TransferListener {
+        @Volatile var to: androidx.media3.datasource.TransferListener? = null
+        override fun onTransferInitializing(source: androidx.media3.datasource.DataSource, dataSpec: androidx.media3.datasource.DataSpec, isNetwork: Boolean) {
+            to?.onTransferInitializing(source, dataSpec, isNetwork)
+        }
+        override fun onTransferStart(source: androidx.media3.datasource.DataSource, dataSpec: androidx.media3.datasource.DataSpec, isNetwork: Boolean) {
+            to?.onTransferStart(source, dataSpec, isNetwork)
+        }
+        override fun onBytesTransferred(source: androidx.media3.datasource.DataSource, dataSpec: androidx.media3.datasource.DataSpec, isNetwork: Boolean, bytesTransferred: Int) {
+            to?.onBytesTransferred(source, dataSpec, isNetwork, bytesTransferred)
+        }
+        override fun onTransferEnd(source: androidx.media3.datasource.DataSource, dataSpec: androidx.media3.datasource.DataSpec, isNetwork: Boolean) {
+            to?.onTransferEnd(source, dataSpec, isNetwork)
+        }
+    }
+
+    /**
+     * (9.3, the owner picked Haven's "seamless Live TV", way "a": no rewinding for that channel) A small picture's
+     * player handed to the full player as it plays: [claim]ed by it, the channel goes on with no new connection.
+     * Not claimed within [HAND_MS] (the full player didn't start, or can't use it) it is stopped and let go.
+     */
+    class Handed(
+        val channelId: String,
+        val player: ExoPlayer,
+        val url: String,
+        val chain: ExoBuild.Chain,
+        val load: ExoBuild.Load,
+        val recipe: ExoBuild.Recipe,
+        val sniffer: app.falak.player.player.CaptionSniffer,
+        private val holder: SnifferHolder,
+        val meter: Meter,
+    ) {
+        var onCaptions: (() -> Unit)?
+            get() = holder.onChange
+            set(v) {
+                holder.onChange = v
+            }
+    }
+
+    private const val HAND_MS = 8_000L
+    private var handed: Handed? = null
+    private val gone = java.util.Collections.newSetFromMap(java.util.WeakHashMap<Player, Boolean>())
+    private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val expire = Runnable { handed?.let { letGo(it) } }
+
+    /** True for a player the full player has (or had) taken over: its small picture leaves it alone. */
+    fun isGone(player: Player): Boolean = player in gone
+
+    /** The player handed over for [id], once (main thread); null if none. */
+    fun claim(id: String): Handed? {
+        val h = handed?.takeIf { it.channelId == id } ?: return null
+        handed = null
+        mainHandler.removeCallbacks(expire)
+        return h
+    }
+
+    /** A handed player the full player didn't use: stopped and released (the provider's connection is free). */
+    fun letGo(h: Handed) {
+        if (handed === h) {
+            handed = null
+            mainHandler.removeCallbacks(expire)
+        }
+        runCatching {
+            h.player.stop()
+            h.player.release()
+        }
+        app.falak.player.OfflineCenter.streaming(h.player, false)
+    }
+
+    /** Whatever was handed and not claimed yet is let go (a new hand-over, or nothing is to play it). */
+    fun letGoAll() {
+        handed?.let { letGo(it) }
+    }
 
     /** The small picture playing now (main thread only). */
     var live: Live? = null
@@ -363,6 +475,22 @@ internal object PreviewHandoff {
         frame = null
         frameFor = null
         return f
+    }
+
+    /** [l]'s player handed to the full player (still playing), or null when it can't be (then it is stopped). */
+    private fun handOver(l: Live): Unit? {
+        val exo = l.player as? ExoPlayer ?: return null
+        val made = PreviewPlayers.made(exo) ?: return null
+        val holder = l.sniffer ?: return null
+        val meter = l.meter ?: return null
+        if (l.url.isEmpty() || exo.playerError != null) return null
+        letGoAll()
+        gone += exo
+        PreviewPlayers.forget(exo)
+        handed = Handed(l.channelId, exo, l.url, made.chain, made.load, made.recipe, holder.sniffer, holder, meter)
+        mainHandler.removeCallbacks(expire)
+        mainHandler.postDelayed(expire, HAND_MS)
+        return Unit
     }
 
     /** Copies [id]'s small picture if it is the one playing, then [then] with where it was in the window (or null). */
@@ -386,7 +514,7 @@ internal object PreviewHandoff {
                 frameFor = id
                 at = android.os.SystemClock.uptimeMillis()
             }
-            l.player.stop()
+            handOver(l) ?: l.player.stop()
             then(rect)
         }
         if (sv == null || sv.width <= 0 || sv.height <= 0 || !sv.holder.surface.isValid) {
