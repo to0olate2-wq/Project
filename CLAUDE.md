@@ -1166,7 +1166,9 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   shows a black moment when the surface changes. **Defaults:** `Settings.mergeDuplicates` true, `audioLang` ""
   = this device's language (`ExoBuild.audioLanguage`, ExoPlayer and VLC; Settings shows "This device's language").
   Saved settings leave defaults out, so this reaches everyone who never changed them. `cleanNames` stays off.
-  Test: `ExoBuildTest`.
+  Test: `ExoBuildTest`. **Look:** a new install on a TV starts in Classic (LibraryViewModel's init: `seenVersion` ""
+  and the default "cinema" and `detectTv`); phones keep Cinema; nobody already using the app is moved. ExoBuild
+  opts in to `ExperimentalApi` too (`experimentalSetLegacyDecodingEnabled`; lint stops the release otherwise).
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

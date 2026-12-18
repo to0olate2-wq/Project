@@ -32,7 +32,7 @@ import app.falak.player.player.SubtitleTiming
  * [PlayerActivity.adoptExo] takes such a player over when its [Recipe] matches what the full player would build.
  * Moved here from createExo unchanged, except the language choices now set while building.
  */
-@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class, androidx.media3.common.util.ExperimentalApi::class])
 internal object ExoBuild {
 
     /** The parts of the sound and subtitle chain the player's own controls move (kept with the player). */
