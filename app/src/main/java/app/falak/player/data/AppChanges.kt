@@ -294,7 +294,7 @@ object AppChanges {
             "A new look: Grid",
             "Settings → Look & start → Look: on a TV, Grid opens Live TV on the guide, with what's on and the picture " +
                 "above the channels and their programmes. Press Left for the groups, Left again for the menu; Films and " +
-                "Series are categories beside the posters. On a phone it looks like Classic.",
+                "Series are categories beside the posters. It is offered on TVs only.",
             keys = listOf("Settings"),
         ),
     )

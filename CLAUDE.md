@@ -1196,7 +1196,8 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   channel → `GridGroupsPanel` (`gridPanel` in LibraryScreen), Left again → `GridMenuPanel` beside it (TV, TV guide,
   Films, Series, Favorites, Recordings, Search, Settings), Right/Back close. Films/Series = `ClassicCategories`
   (8.60's, `onLeft` = the menu) beside `PosterGrid`. The player: OK on a live channel = the channel list, as Classic.
-  Tests: `GridScreens.kt` (`gridPanelForTest`). Not tried on a device.
+  Tests: `GridScreens.kt` (`gridPanelForTest`). Not tried on a device. **9.9 (the owner: no use on a phone):** the Look
+  setting offers Grid on a TV only (`tvLayout`); a phone already on "grid" is moved to "classic" at start.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose
