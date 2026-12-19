@@ -291,6 +291,13 @@ class PlayerActivity : ComponentActivity() {
     internal var currentChannelId by mutableStateOf<String?>(null)
     /** The key that opened/closed the browser: its release must not reach the newly shown views. */
     private var swallowUpKey = KeyEvent.KEYCODE_UNKNOWN
+
+    /**
+     * (9.6) ▲ ▼ (and CH + / −) on a live channel: +1 / −1 while the key is down and not yet held, 0 otherwise.
+     * A press changes the channel when the key comes up; a key held opens the channel list instead (before, every
+     * repeat of a held key opened another channel on the provider, about twenty a second).
+     */
+    private var heldZap = 0
     internal val hideBrowserView = Runnable { if (!browserOpen && !menuOpen && !styleOpen) browserView.visibility = View.GONE }
     internal val trackNames by lazy { DefaultTrackNameProvider(resources) }
     internal var autoSubtitlesDone = false
@@ -1685,6 +1692,33 @@ class PlayerActivity : ComponentActivity() {
             }
             return true
         }
+        val zapKey = when (event.keyCode) {
+            KeyEvent.KEYCODE_CHANNEL_UP -> 1
+            KeyEvent.KEYCODE_CHANNEL_DOWN -> -1
+            KeyEvent.KEYCODE_DPAD_UP -> if (live && !controlsShown) 1 else 0
+            KeyEvent.KEYCODE_DPAD_DOWN -> if (live && !controlsShown) -1 else 0
+            else -> 0
+        }
+        if (zapKey != 0) {
+            // (9.6) Held: the channel list, which the key's next repeats move through; OK there plays one.
+            if (event.action == KeyEvent.ACTION_DOWN) {
+                if (event.repeatCount == 0) {
+                    heldZap = zapKey
+                } else if (heldZap != 0) {
+                    heldZap = 0
+                    openBrowser()
+                    FreezeWatch.note("channel key held: channel list")
+                }
+                return true
+            }
+            if (event.action == KeyEvent.ACTION_UP) {
+                if (heldZap != 0) {
+                    heldZap = 0
+                    zap(zapKey)
+                }
+                return true
+            }
+        }
         if (event.action == KeyEvent.ACTION_DOWN) {
             when (event.keyCode) {
                 KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER ->
@@ -1708,10 +1742,6 @@ class PlayerActivity : ComponentActivity() {
                         return true
                     }
                 KeyEvent.KEYCODE_LAST_CHANNEL -> { recallPrevious(); return true }
-                KeyEvent.KEYCODE_CHANNEL_UP -> { zap(1); return true }
-                KeyEvent.KEYCODE_CHANNEL_DOWN -> { zap(-1); return true }
-                KeyEvent.KEYCODE_DPAD_UP -> if (live && !controlsShown) { zap(1); return true }
-                KeyEvent.KEYCODE_DPAD_DOWN -> if (live && !controlsShown) { zap(-1); return true }
                 // Films and episodes: left/right jump 10 s per press, faster while held; the jump
                 // happens once you stop pressing, so it is quick and precise.
                 // Live channels: Left opens the channel list (Right brings up the controls).
@@ -1774,6 +1804,22 @@ class PlayerActivity : ComponentActivity() {
 
     /** Screenshot tests: the controls (or the channel list) over a stand-in player, nothing playing. */
     @androidx.annotation.VisibleForTesting
+    /**
+     * (9.6) Screen tests: ▲ held on a live channel with the controls hidden, then let go. "" when the channel list
+     * opened and the channel didn't change; else what went wrong.
+     */
+    internal fun holdUpForTest(): String {
+        playerView.hideController()
+        val before = index
+        val t = android.os.SystemClock.uptimeMillis()
+        dispatchKeyEvent(KeyEvent(t, t, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_UP, 0))
+        if (index != before) return "the first press already changed the channel"
+        dispatchKeyEvent(KeyEvent(t, t + 500, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_UP, 1))
+        if (!browserOpen) return "holding ▲ didn't open the channel list"
+        dispatchKeyEvent(KeyEvent(t, t + 900, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_UP, 0))
+        return if (index != before) "letting go changed the channel" else ""
+    }
+
     internal fun previewControls(stand: Player, browser: Boolean = false, groups: Boolean = false, menu: Boolean = false) {
         handler.removeCallbacksAndMessages(null)
         releaseEngine()
