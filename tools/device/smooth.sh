@@ -105,23 +105,6 @@ if [ "$FORM" = tv ]; then
   begin cinema-films; keys 4 KEYCODE_DPAD_DOWN 0.5; keys 12 KEYCODE_DPAD_RIGHT 0.25; keys 4 KEYCODE_DPAD_UP 0.5; finish cinema-films
   search cinema
 
-  look aura
-  begin aura-home; keys 6 KEYCODE_DPAD_DOWN 0.5; keys 10 KEYCODE_DPAD_RIGHT 0.25; keys 6 KEYCODE_DPAD_UP 0.5; finish aura-home
-  keys 3 KEYCODE_DPAD_UP 0.4; key KEYCODE_DPAD_RIGHT; sleep 4; key KEYCODE_DPAD_DOWN; sleep 2; shot aura-live
-  begin aura-channels-fast; keys 25 KEYCODE_DPAD_DOWN 0.25; finish aura-channels-fast
-  begin aura-channels-preview; keys 6 KEYCODE_DPAD_DOWN 2.0; finish aura-channels-preview
-  shot aura-live-preview
-  key KEYCODE_DPAD_LEFT; sleep 1
-  begin aura-lists-fast; keys 25 KEYCODE_DPAD_DOWN 0.25; finish aura-lists-fast
-  begin aura-lists-rest; keys 6 KEYCODE_DPAD_DOWN 1.2; finish aura-lists-rest
-  shot aura-lists
-  key KEYCODE_DPAD_RIGHT; sleep 1; keys 30 KEYCODE_DPAD_UP 0.1; key KEYCODE_DPAD_DOWN; key KEYCODE_DPAD_CENTER; sleep 4; shot aura-guide
-  begin aura-guide; key KEYCODE_DPAD_DOWN; keys 20 KEYCODE_DPAD_DOWN 0.25; keys 6 KEYCODE_DPAD_RIGHT 0.4; keys 6 KEYCODE_DPAD_DOWN 2.0; finish aura-guide
-  shot aura-guide-moved
-  key KEYCODE_BACK; sleep 2
-  keys 8 KEYCODE_DPAD_UP 0.3; key KEYCODE_DPAD_RIGHT; sleep 4; shot aura-series
-  begin aura-series; keys 4 KEYCODE_DPAD_DOWN 0.5; keys 12 KEYCODE_DPAD_RIGHT 0.25; keys 4 KEYCODE_DPAD_UP 0.5; finish aura-series
-  search aura
 else
   look classic
   shot classic-phone
@@ -130,10 +113,6 @@ else
   look cinema
   begin cinema-phone-scroll; for _ in 1 2 3 4 5; do swipe $((SW / 2)) $((SH * 3 / 4)) $((SW / 2)) $((SH / 4)) 300; sleep 0.6; done; finish cinema-phone-scroll
   search cinema
-  look aura
-  shot aura-phone
-  begin aura-phone-scroll; for _ in 1 2 3 4 5; do swipe $((SW / 2)) $((SH * 3 / 4)) $((SW / 2)) $((SH / 4)) 300; sleep 0.6; done; finish aura-phone-scroll
-  search aura
 fi
 log "app running at the end: $(adb shell pidof $PKG > /dev/null && echo yes || echo NO)"
 log "crashes: $(adb logcat -d -b crash | grep -c 'FATAL EXCEPTION')"

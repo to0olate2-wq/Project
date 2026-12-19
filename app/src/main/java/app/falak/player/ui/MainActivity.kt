@@ -132,9 +132,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             val state by vm.state.collectAsStateWithLifecycle()
             val s = state.settings
-            // (The Aura look is dark only, 8.73: its glass and glowing colours are drawn for a dark page.)
-            val dark = rememberDarkTheme(s.themeMode) || s.appLook == "aura"
-            FalakTheme(dark, s.layout, cinema = s.appLook != "spotlight", accent = s.accent, classic = s.appLook == "classic", aura = s.appLook == "aura") {
+            val dark = rememberDarkTheme(s.themeMode)
+            FalakTheme(dark, s.layout, accent = s.accent, classic = s.appLook == "classic") {
                 // Status-bar icons follow the theme (dark icons on the light theme).
                 LaunchedEffect(dark) {
                     val transparent = android.graphics.Color.TRANSPARENT
@@ -177,7 +176,7 @@ class MainActivity : ComponentActivity() {
                         val picking = vm.choosingProfile && vm.profilesWanted(state)
                         // Sidebar look: the menu stays beside the lists and the pages opened from them
                         // (a rail on the left, or a bar along the bottom of a phone held upright).
-                        val shell = if (picking) ShellMode.NONE else shellMode(vm.playlist != null, vm.screen, tv, maxWidth, isCinema(), isClassic())
+                        val shell = if (picking) ShellMode.NONE else shellMode(vm.playlist != null, vm.screen, tv, maxWidth)
                         // Kids mode on: who's watching, each time the app opens (nothing else on screen meanwhile).
                         if (picking) {
                             ProfilePicker(vm, state, onBack = { vm.confirmExit = true })

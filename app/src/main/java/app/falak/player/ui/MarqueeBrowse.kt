@@ -113,12 +113,11 @@ val LocalMarqueeStage = staticCompositionLocalOf<MarqueeStageInfo?> { null }
  * How much of the page the picture covers: most of a TV, a little more of a short screen. Home's
  * is shorter, so the row under it (Continue watching) is in view at once.
  */
-private fun marqueeFraction(height: Dp, section: Section? = null, portrait: Boolean = false, tv: Boolean = false, cinema: Boolean = false): Float = when {
-    // A phone held upright: the picture takes the top of the page, the first row in view under it
-    // (the Cinema look: more of the page, the Up next row still in view).
-    portrait -> if (cinema) 0.68f else 0.56f
-    // TV: behind the bar and the spotlight, fading out behind the first row (the Cinema look: the whole screen).
-    tv -> if (cinema) 1f else 0.62f
+private fun marqueeFraction(height: Dp, section: Section? = null, portrait: Boolean = false, tv: Boolean = false): Float = when {
+    // A phone held upright: the picture takes the top of the page, the Up next row still in view under it.
+    portrait -> 0.68f
+    // TV: the whole screen, behind the menu and the panel.
+    tv -> 1f
     // A phone on its side (8.38): less picture, so the first row shows under it.
     height < 480.dp -> 0.7f
     section == Section.HOME -> 0.6f
@@ -166,18 +165,17 @@ fun MarqueeStage(
 ) {
     val top = remember { floatArrayOf(0f) }
     val tv = isTv()
-    val cinema = isCinema()
     BoxWithConstraints(modifier.onGloballyPositioned { top[0] = it.positionInRoot().y }) {
         val height = maxHeight
         // TV, tablets and phones on their side: a wide picture; a phone held upright: its poster, edge to edge.
         val wide = tv || maxWidth >= 640.dp
         // A phone held upright: never taller than the poster shown across the width can fill (very tall screens).
-        val portraitArt = minOf(height * marqueeFraction(height, portrait = true, cinema = cinema), maxWidth * (if (cinema) 1.55f else 1.3f))
+        val portraitArt = minOf(height * marqueeFraction(height, portrait = true), maxWidth * 1.55f)
         val info = remember(height, wide, portraitArt) { MarqueeStageInfo(height, wide, portraitArt) { top[0] } }
         if (landing != null) {
             MarqueeBackdropFor(
                 vm, landing, excluded, portrait = !wide,
-                modifier = Modifier.fillMaxWidth().height(if (wide) height * marqueeFraction(height, landing, tv = tv, cinema = cinema) else portraitArt),
+                modifier = Modifier.fillMaxWidth().height(if (wide) height * marqueeFraction(height, landing, tv = tv) else portraitArt),
             )
         }
         CompositionLocalProvider(LocalMarqueeStage provides info) { content() }
@@ -247,7 +245,7 @@ private fun MarqueeBackdropFor(vm: LibraryViewModel, section: Section, excluded:
         },
         // TV: the spotlight stays put, so its picture does too.
         scrolls = !tv,
-        full = tv && isCinema(),
+        full = tv,
         modifier = modifier,
     )
 }
@@ -469,7 +467,6 @@ fun MarqueeBrowse(
     val sheet: (Channel) -> Unit = { ch -> vm.listSheetFor = ch }
 
     val tv = isTv()
-    val cinema = isCinema()
     MarqueePage(vm, section, featured, onPlay) {
         item(key = "groups") {
             GroupPicker(
@@ -487,8 +484,8 @@ fun MarqueeBrowse(
                 Box(Modifier.padding(top = if (tv) 10.dp else 16.dp)) {
                     ContinueRow(
                         continueOfKind, vm.heroArt, state.progress, me,
-                        title = if (cinema && !isAura()) UP_NEXT else "Continue watching",
-                        width = upNextWidth(cinema, tv),
+                        title = UP_NEXT,
+                        width = upNextWidth(tv),
                         onRemove = { vm.removeFromContinue(it) },
                     ) { ch -> onPlay(listOf(ch), ch) }
                 }
@@ -566,8 +563,6 @@ fun MarqueePage(
     rows: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
 ) {
     val tv = isTv()
-    val cinema = isCinema()
-    val aura = isAura()
     val listState = vm.marqueeStateFor(section)
     val scope = rememberCoroutineScope()
     val inheritedSpec = LocalBringIntoViewSpec.current
@@ -658,22 +653,7 @@ fun MarqueePage(
                 val rested = rememberRested(spot, PANEL_REST_MS)
                 val panelSpot = if (heroFocused) spot else rested
                 Column(Modifier.fillMaxSize()) {
-                    if (aura) {
-                        // The Aura look (8.73): the title in big spaced letters, ‹ button › and dots for the featured ones.
-                        AuraPanel(
-                            vm, panelSpot ?: item,
-                            featured = panelSpot == null,
-                            count = featured.size,
-                            current = current,
-                            onCurrent = { vm.marqueeIndex[section] = it },
-                            onPrimary = onPrimary,
-                            onFocus = { heroFocused = it },
-                        )
-                    } else if (cinema) {
-                        CinemaPanel(vm, panelSpot ?: item, onPrimary, onFocus = { heroFocused = it })
-                    } else {
-                        SpotlightPanel(vm, panelSpot ?: item)
-                    }
+                    CinemaPanel(vm, panelSpot ?: item, onPrimary, onFocus = { heroFocused = it })
                     LazyColumn(
                         Modifier.weight(1f).fillMaxWidth().onPlaced { scroller?.viewport = it },
                         state = listState,
@@ -714,7 +694,7 @@ fun MarqueePage(
                                     onCurrent = { vm.marqueeIndex[section] = it },
                                     onPrimary = onPrimary,
                                     onDetails = { ch -> vm.openDetails(ch) },
-                                    onList = if (cinema) ({ ch -> vm.listSheetFor = ch }) else null,
+                                    onList = { ch -> vm.listSheetFor = ch },
                                 )
                             }
                         }
@@ -793,15 +773,12 @@ private fun PhoneHero(
                         }
                     }
                     Spacer(Modifier.height(6.dp))
-                    // (8.75) Aura: the name in spaced capitals, as on its TV pages.
-                    val aura = isAura()
                     Text(
-                        if (aura) ch.name.uppercase() else ch.name,
+                        ch.name,
                         fontFamily = Serif,
                         fontWeight = FontWeight.Bold,
-                        fontSize = if (aura) 26.sp else 28.sp,
+                        fontSize = 28.sp,
                         lineHeight = 32.sp,
-                        letterSpacing = if (aura) 3.sp else 0.sp,
                         color = Paper,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -827,12 +804,7 @@ private fun PhoneHero(
             // The buttons stay put while the titles change; they act on the one shown.
             // 8.56 (the owner picked "C" for phones): glass; Play keeps its word, the others are round icons.
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-                // (8.75) Aura: its one white button.
-                if (isAura()) {
-                    AuraButton(if (item.isSeriesFolder) "Episodes" else "Play") { onPrimary(item) }
-                } else {
-                    GlassButton(if (item.isSeriesFolder) "Episodes" else "Play", Icons.Filled.PlayArrow) { onPrimary(item) }
-                }
+                GlassButton(if (item.isSeriesFolder) "Episodes" else "Play", Icons.Filled.PlayArrow) { onPrimary(item) }
                 if (!item.isSeriesFolder) GlassButton(null, Icons.Outlined.Info, label = "More info") { onDetails(item) }
                 if (onList != null) GlassButton(null, Icons.Filled.FavoriteBorder, label = "My list") { onList(item) }
             }
@@ -1017,16 +989,11 @@ private fun HeroArrow(next: Boolean, onClick: () -> Unit) {
     }
 }
 
-/** The Cinema look's name for the Continue watching row. */
+/** The Continue watching row's name. */
 const val UP_NEXT = "Up next"
 
-/** How wide the Continue watching cards are: bigger in the Cinema look ("Up next"). */
-fun upNextWidth(cinema: Boolean, tv: Boolean): Dp = when {
-    cinema && tv -> 280.dp
-    cinema -> 252.dp
-    tv -> 220.dp
-    else -> 180.dp
-}
+/** How wide the Continue watching ("Up next") cards are. */
+fun upNextWidth(tv: Boolean): Dp = if (tv) 280.dp else 252.dp
 
 /** The group chips' row, and the "All" chip in it, for coming back to the one picked (see [ReturnFocus]). */
 const val GROUP_ROW = "\u0000groups"

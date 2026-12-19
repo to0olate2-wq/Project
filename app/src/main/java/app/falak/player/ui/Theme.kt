@@ -140,14 +140,6 @@ val ClassicLightPalette = Palette(
     signal = Color(0xFFDC3A1C), amber = Color(0xFFA86F12), grain = 0f,
 )
 
-/** (8.75) The Aura look: violet black (always dark, 8.73). */
-val AuraPalette = Palette(
-    "Aura", true,
-    ink = Color(0xFF0C0A12), ink2 = Color(0xFF15121D), ink3 = Color(0xFF221D2C), hairline = Color(0x29FFFFFF),
-    paper = Color(0xFFF5F2FB), muted = Color(0xFFD2CCE0), faint = Color(0xFF9C95B0),
-    signal = Color(0xFFFF5A3C), amber = Color(0xFFF5C518), grain = 0.2f,
-)
-
 val LocalPalette = staticCompositionLocalOf { DarkPalette }
 
 val Ink: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.ink
@@ -174,11 +166,11 @@ private val Lora = FontFamily(
 )
 
 /**
- * The headings' face: Lora in Cinema. Classic and Aura write them in Inter (8.75: each look its own face; the
- * owner OK'd the pictures, Classic plain and quick, Aura with its spaced capitals).
+ * The headings' face: Lora in Cinema, Inter in Classic (8.75: each look its own face; the owner OK'd the
+ * pictures, Classic plain and quick).
  */
 val Serif: FontFamily @Composable @ReadOnlyComposable get() =
-    if (LocalClassic.current || LocalAura.current) Sans else Lora
+    if (LocalClassic.current) Sans else Lora
 
 val Sans = FontFamily(
     Font(R.font.inter_regular, FontWeight.Normal),
@@ -239,12 +231,11 @@ private fun typeFor(Serif: FontFamily) = Typography().let { t ->
 }
 
 @Composable
-fun FalakTheme(dark: Boolean = true, layout: String = "auto", cinema: Boolean = false, accent: String = "orange", classic: Boolean = false, aura: Boolean = false, content: @Composable () -> Unit) {
+fun FalakTheme(dark: Boolean = true, layout: String = "auto", accent: String = "orange", classic: Boolean = false, content: @Composable () -> Unit) {
     // (Remembered: a new palette each time would redraw every page.)
-    // (8.75) Each look its own ground: Classic cool slate, Aura violet black, Cinema warm.
-    val palette = remember(dark, accent, classic, aura) {
+    // (8.75) Each look its own ground: Classic cool slate, Cinema warm.
+    val palette = remember(dark, accent, classic) {
         when {
-            aura -> AuraPalette
             classic -> if (dark) ClassicDarkPalette else ClassicLightPalette
             else -> if (dark) DarkPalette else LightPalette
         }.withAccent(Accents.of(accent))
@@ -260,10 +251,10 @@ fun FalakTheme(dark: Boolean = true, layout: String = "auto", cinema: Boolean = 
     // match the screen only that way. A device in Arabic used to mirror every page. Arabic names still read
     // right to left inside their own text.
     CompositionLocalProvider(
-        LocalPalette provides palette, LocalIsTv provides tv, LocalCinema provides cinema, LocalClassic provides classic, LocalAura provides aura,
+        LocalPalette provides palette, LocalIsTv provides tv, LocalClassic provides classic,
         androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
     ) {
-        val type = remember(classic, aura) { typeFor(if (classic || aura) Sans else Lora) }
+        val type = remember(classic) { typeFor(if (classic) Sans else Lora) }
         MaterialTheme(colorScheme = scheme, typography = type) {
             // Text and icons without an explicit colour use the theme's text colour
             // (Compose's default is black, which disappeared on the dark themes).
@@ -303,36 +294,17 @@ val LocalIsTv = staticCompositionLocalOf { false }
 @ReadOnlyComposable
 fun isTv(): Boolean = LocalIsTv.current
 
-/** The Cinema look is chosen (Settings → Appearance → Look), rather than Spotlight; see Cinema.kt. */
-val LocalCinema = staticCompositionLocalOf { false }
-
-@Composable
-@ReadOnlyComposable
-fun isCinema(): Boolean = LocalCinema.current
-
 /**
  * The Classic look (8.60; the owner asked for TiviMate's way of working under our own name, saw the pictures and
  * said "Okay"): the menu as a rail at the side (TV) or TV / Guide / Films / Series / More (phones), no Home, Live TV
  * as the picture and what's on above a guide of the channels, groups in a panel from the left, Films and Series as
- * categories beside a grid. Everything else is the Cinema look's ([isCinema] is true too). See `ui/Classic.kt`.
+ * categories beside a grid. Everything else is the Cinema look's. See `ui/Classic.kt`.
  */
 val LocalClassic = staticCompositionLocalOf { false }
 
 @Composable
 @ReadOnlyComposable
 fun isClassic(): Boolean = LocalClassic.current
-
-/**
- * The Aura look (8.73; the owner sent another app's pictures and asked for a new look "with the same details"):
- * one glass capsule menu along the top with words for the sections, the page's colour glowing behind it, Live TV
- * as groups | channels | picture and what's next, and a guide view. Everything it doesn't replace is the Cinema
- * look's ([isCinema] is true too). See `ui/Aura.kt`.
- */
-val LocalAura = staticCompositionLocalOf { false }
-
-@Composable
-@ReadOnlyComposable
-fun isAura(): Boolean = LocalAura.current
 
 /**
  * Many Android TV boxes don't report themselves as televisions, so also look for the TV

@@ -169,7 +169,7 @@ fun SportsShelf(vm: LibraryViewModel, state: AppState, matches: List<Sports.Matc
 }
 
 /**
- * The day's matches as a window (8.73, the Aura look's Sports in the menu): on now plays (a choice of channel when
+ * The day's matches as a window (8.73, Sports in the menu): on now plays (a choice of channel when
  * several show it), later sets a reminder. Says so when the TV guide has none.
  */
 @Composable

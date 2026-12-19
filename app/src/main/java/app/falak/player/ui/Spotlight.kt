@@ -42,10 +42,10 @@ import app.falak.player.data.VodInfo
 import kotlinx.coroutines.delay
 
 /*
- * The Spotlight look (8.14), TV: the top of Home, Films and Series shows the card the remote is
- * on. A channel: what's on now, how long is left and what's next. A film or series: its rating,
- * year and story, with its picture behind (see MarqueeStage). The rows fill the screen under it.
- * Before the remote is on a card, the page's featured titles take turns there.
+ * TV: the top of Home, Films and Series shows the card the remote is on ([CinemaPanel]; 8.14's Spotlight look,
+ * removed in 9.7, started it). A channel: what's on now, how long is left and what's next. A film or series: its
+ * rating, year and story, with its picture behind (see MarqueeStage). Before the remote is on a card, the page's
+ * featured titles take turns there.
  */
 
 /** TV: cards tell the page which one the remote is on (null: the page has no spotlight). */
@@ -60,42 +60,9 @@ fun Modifier.spotlights(ch: Channel): Modifier {
     return this.onFocusChanged { if (it.isFocused) spot(ch, row) }
 }
 
-/** The spotlight's height: always the same, so the rows under it never move. */
-val SPOTLIGHT_HEIGHT = 138.dp
-
-/** What the spotlight says about [ch]: nothing to press, the card itself opens it. */
-@Composable
-fun SpotlightPanel(vm: LibraryViewModel, ch: Channel?, modifier: Modifier = Modifier) {
-    val epg by vm.epg.collectAsStateWithLifecycle()
-    val now by produceState(System.currentTimeMillis()) {
-        while (true) {
-            delay(30_000)
-            value = System.currentTimeMillis()
-        }
-    }
-    Box(modifier.fillMaxWidth().height(SPOTLIGHT_HEIGHT)) {
-        if (ch != null) {
-            AnimatedContent(
-                targetState = ch,
-                contentKey = { it.id },
-                transitionSpec = { fadeIn(tween(160)).togetherWith(fadeOut(tween(90))) },
-                label = "spotlight",
-                modifier = Modifier.fillMaxWidth(0.58f).padding(start = 4.dp),
-            ) { item ->
-                if (item.kind == Kind.LIVE) {
-                    LiveSpot(item, epg[item.epgKey], now)
-                } else {
-                    TitleSpot(item, vm.heroInfo[item.id])
-                }
-            }
-        }
-    }
-}
-
-/** The Cinema look's panel under the menu (TV): always this tall, so the rows under it never move. */
 /**
  * (8.91, the owner: the three looks' buttons and rows should sit in the same places) The top block of Home, Films and
- * Series on a TV is this tall in every look (Cinema's and Aura's panels, Classic's channel watched last), with its
+ * Series on a TV is this tall in every look (Cinema's panel, Classic's channel watched last), with its
  * buttons, 44 dp, at its foot ([HOME_BUTTONS_BOTTOM] up): so the buttons and the first row are on the same lines.
  */
 val HOME_HEAD = 212.dp
@@ -136,9 +103,9 @@ fun CinemaPanel(
                     label = "cinemaPanel",
                 ) { item ->
                     if (item.kind == Kind.LIVE) {
-                        LiveSpot(item, epg[item.epgKey], now, big = true)
+                        LiveSpot(item, epg[item.epgKey], now)
                     } else {
-                        TitleSpot(item, vm.heroInfo[item.id], big = true)
+                        TitleSpot(item, vm.heroInfo[item.id])
                     }
                 }
             }
@@ -173,7 +140,7 @@ fun CinemaPanel(
 }
 
 @Composable
-private fun LiveSpot(ch: Channel, guide: List<Program>?, now: Long, big: Boolean = false) {
+private fun LiveSpot(ch: Channel, guide: List<Program>?, now: Long) {
     val current = Epg.current(guide, now)
     val next = Epg.next(guide, now)
     val time = rememberTimeFormat()
@@ -188,7 +155,7 @@ private fun LiveSpot(ch: Channel, guide: List<Program>?, now: Long, big: Boolean
             }
         }
         Spacer(Modifier.height(6.dp))
-        SpotTitle(current?.title?.takeIf { it.isNotBlank() } ?: ch.name, big)
+        SpotTitle(current?.title?.takeIf { it.isNotBlank() } ?: ch.name)
         Spacer(Modifier.height(4.dp))
         SpotLine(
             if (current != null) {
@@ -217,7 +184,7 @@ private fun LiveSpot(ch: Channel, guide: List<Program>?, now: Long, big: Boolean
 }
 
 @Composable
-private fun TitleSpot(ch: Channel, details: VodInfo?, big: Boolean = false) {
+private fun TitleSpot(ch: Channel, details: VodInfo?) {
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Kicker(
@@ -234,7 +201,7 @@ private fun TitleSpot(ch: Channel, details: VodInfo?, big: Boolean = false) {
             }
         }
         Spacer(Modifier.height(6.dp))
-        SpotTitle(ch.name, big)
+        SpotTitle(ch.name)
         val meta = listOfNotNull(
             ratingLabel(details?.rating?.takeIf { it.isNotBlank() } ?: ch.rating),
             details?.year?.takeIf { it.isNotBlank() }?.take(4),
@@ -252,13 +219,13 @@ private fun TitleSpot(ch: Channel, details: VodInfo?, big: Boolean = false) {
 }
 
 @Composable
-private fun SpotTitle(text: String, big: Boolean = false) {
+private fun SpotTitle(text: String) {
     Text(
         text,
         fontFamily = Serif,
         fontWeight = FontWeight.Bold,
-        fontSize = if (big) 36.sp else 30.sp,
-        lineHeight = if (big) 42.sp else 36.sp,
+        fontSize = 36.sp,
+        lineHeight = 42.sp,
         color = Paper,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,

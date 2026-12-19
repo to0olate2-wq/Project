@@ -1,7 +1,6 @@
 package app.falak.player.screens
 
 import app.falak.player.ui.Section
-import app.falak.player.ui.railOpenForTest
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -9,28 +8,21 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The Spotlight look on a TV (8.14): the top of the page shows the card the remote is on (set here
- * as the remote would), and the rail opens with names while the remote is on it.
+ * A TV (8.14, the Cinema panel since 9.7): the top of the page shows the card the remote is on (set here as the
+ * remote would), the featured titles before it is on one.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class TvSpotlightScreens : ScreenshotBase() {
+class TvPanelScreens : ScreenshotBase() {
     @Test @Config(qualifiers = ScreenshotBase.TV)
-    fun tvSpotlight() = mainScreens("tv", watching = true) { vm, shoot ->
-        try {
-            shoot("tv-70-spotlight-featured")
-            vm.spotlight[Section.HOME] = vm.index.live.first()
-            shoot("tv-71-spotlight-channel")
-            vm.spotlight[Section.HOME] = vm.index.movies.first()
-            shoot("tv-72-spotlight-film")
-            railOpenForTest = true
-            shoot("tv-73-rail-open")
-            railOpenForTest = false
-            vm.section = Section.SERIES
-            shoot("tv-74-spotlight-series")
-        } finally {
-            railOpenForTest = false
-        }
+    fun tvPanel() = mainScreens("tv", watching = true) { vm, shoot ->
+        shoot("tv-70-panel-featured")
+        vm.spotlight[Section.HOME] = vm.index.live.first()
+        shoot("tv-71-panel-channel")
+        vm.spotlight[Section.HOME] = vm.index.movies.first()
+        shoot("tv-72-panel-film")
+        vm.section = Section.SERIES
+        shoot("tv-74-panel-series")
     }
 }
 

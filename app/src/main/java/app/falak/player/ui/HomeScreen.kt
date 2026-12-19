@@ -152,11 +152,10 @@ fun HomeContent(
         if (r.second is app.falak.player.data.Ramadan.Phase.Eid) null else app.falak.player.data.Ramadan.titles(index, r.first, locked)
     }
     LaunchedEffect(hero, continueWatching) { vm.loadHeroArt(hero + continueWatching) }
-    // The Cinema look: the row is "Up next", bigger, with the live channel watched last in it.
-    val cinema = isCinema()
+    // The row is "Up next", bigger, with the live channel watched last in it.
     val lastLiveId = state.lastLive[me]
-    val upNext = remember(cinema, continueWatching, lastLiveId, index, locked) {
-        val live = if (cinema) lastLiveId?.let { index.byId[it] }?.takeIf { it.kind == Kind.LIVE && ok(it) } else null
+    val upNext = remember(continueWatching, lastLiveId, index, locked) {
+        val live = lastLiveId?.let { index.byId[it] }?.takeIf { it.kind == Kind.LIVE && ok(it) }
         if (live == null) continueWatching else continueWatching.take(2) + live + continueWatching.drop(2)
     }
 
@@ -216,8 +215,8 @@ fun HomeContent(
                         Box(Modifier.padding(top = if (tvHome) 10.dp else 16.dp)) {
                             ContinueRow(
                                 upNext, vm.heroArt, state.progress, me,
-                                title = if (cinema && !isAura()) UP_NEXT else "Continue watching",
-                                width = upNextWidth(cinema, tvHome),
+                                title = UP_NEXT,
+                                width = upNextWidth(tvHome),
                                 onRemove = { vm.removeFromContinue(it) },
                             ) { ch ->
                                 // A channel: with its group, so the next and previous channel work.
