@@ -1169,6 +1169,12 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   Test: `ExoBuildTest`. **Look:** a new install on a TV starts in Classic (LibraryViewModel's init: `seenVersion` ""
   and the default "cinema" and `detectTv`); phones keep Cinema; nobody already using the app is moved. ExoBuild
   opts in to `ExperimentalApi` too (`experimentalSetLegacyDecodingEnabled`; lint stops the release otherwise).
+- **9.4, updates when GitHub's API says 403 (the owner: "Couldn't check for update: Update server returned HTTP 403"):**
+  the API answers 60 questions an hour per internet address without a key (a phone company's or VPN's shared
+  address uses them up). On 403/429/5xx `Updater.check` reads the web pages instead (`data/ReleasePage.kt`,
+  `ReleasePageTest` runs on the sandbox): `releases/latest` → its redirect's `tag/<tag>` + the notes
+  (`markdown-body`), `releases/expanded_assets/<tag>` → the APK link (`ThePlayer-<ver>-build<n>.apk`). Keep the APK's
+  name in that form. The download is still checked by `signedByUs`.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose
