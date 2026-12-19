@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.data.UpdateKeyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-19T09:57:45" hostname="ip-10-0-140-2" time="0.013">
+  <properties/>
+  <testcase name="aKeyThatCantBeReadIsRefusedToo" classname="app.falak.player.data.UpdateKeyTest" time="0.005"/>
+  <testcase name="ourKeyPasses" classname="app.falak.player.data.UpdateKeyTest" time="0.008"/>
+  <testcase name="anotherKeyIsRefused" classname="app.falak.player.data.UpdateKeyTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
