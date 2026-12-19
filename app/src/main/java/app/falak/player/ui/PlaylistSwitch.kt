@@ -503,14 +503,9 @@ fun ManagePlaylistRow(
                 }
                 GlassButton("Remove", Icons.Outlined.Delete) { vm.removeAsked = p.id }
             }
-            if (tv) {
-                Row(
-                    Modifier.horizontalScroll(rememberScrollState()).padding(start = 6.dp, top = 6.dp, bottom = 4.dp, end = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) { buttons() }
-            } else {
-                ChipFlow(Modifier.padding(start = 6.dp, top = 6.dp, bottom = 4.dp, end = 6.dp)) { buttons() }
-            }
+            // (9.5) TVs wrap them too: with the safe area's margins "Remove" went out of view at the end of a
+            // sideways-scrolling row.
+            ChipFlow(Modifier.padding(start = 6.dp, top = 6.dp, bottom = 4.dp, end = 6.dp)) { buttons() }
         }
     }
     if (vm.removeAsked == p.id) RemovePlaylistDialog(vm, p) { vm.removeAsked = null }

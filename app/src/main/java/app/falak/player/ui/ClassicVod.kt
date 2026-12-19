@@ -194,7 +194,8 @@ private fun Modifier.drawLeftMark(color: Color): Modifier = drawBehind {
 @Composable
 private fun ClassicTitlePane(ch: Channel, info: VodInfo?, series: Boolean, onOpen: (Channel) -> Unit, onPlay: (Channel) -> Unit, modifier: Modifier) {
     Row(modifier) {
-        Box(Modifier.width(210.dp).height(315.dp).clip(RoundedCornerShape(6.dp)).background(Ink3)) {
+        // (9.5) 30 dp narrower than before: the TV's safe area took that much, and "More" was cut.
+        Box(Modifier.width(180.dp).height(270.dp).clip(RoundedCornerShape(6.dp)).background(Ink3)) {
             LogoOr(url = info?.poster?.takeIf { it.isNotBlank() } ?: ch.shownLogo, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Initials(ch.name, 30.sp) }
             }

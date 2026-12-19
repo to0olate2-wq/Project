@@ -186,7 +186,8 @@ fun SidebarFrame(
         // The Films and Series pages' picture goes behind the top bar too.
         // (While the Cinema look's search box is open the page has no picture: it would sit under the box.)
         MarqueeStage(vm, if (searching) null else landing, excluded, Modifier.fillMaxSize()) {
-            Column(Modifier.fillMaxSize().padding(horizontal = if (tv) 28.dp else 16.dp).padding(top = if (topMenu) TOP_MENU_HEIGHT else 0.dp)) {
+            // (9.5) TV: the page's own 4 dp inside make the safe area's 48 dp.
+            Column(Modifier.fillMaxSize().padding(horizontal = if (tv) TV_SAFE_SIDE - 4.dp else 16.dp).padding(top = if (topMenu) TOP_MENU_HEIGHT else 0.dp)) {
                 // Phones (8.38): the bar slides away while the page is scrolled down ([Chrome]), never
                 // while something is typed in it.
                 val chrome = LocalChrome.current

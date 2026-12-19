@@ -1175,6 +1175,20 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   `ReleasePageTest` runs on the sandbox): `releases/latest` → its redirect's `tag/<tag>` + the notes
   (`markdown-body`), `releases/expanded_assets/<tag>` → the APK link (`ThePlayer-<ver>-build<n>.apk`). Keep the APK's
   name in that form. The download is still checked by `signedByUs`.
+- **9.5 (the owner picked 1 3 4 5 of a design review with before/after pictures):** (1) **TV safe area**
+  (Google's TV layouts: 48 dp sides, 27 dp top): `TV_SAFE_SIDE` / `TV_SAFE_TOP` (Cinema.kt); `TOP_MENU_HEIGHT` =
+  56 dp + 22 dp (TopMenu and AuraTopMenu pad their top), SidebarFrame / TV Settings `TV_SAFE_SIDE - 4.dp`,
+  `pageMargin()` on a TV = 48 dp. Pictures behind pages still fill the screen. (3) **Phone player:**
+  `fitLoadingToControls` hides the loading page's logo and name while the controls are up (the middle buttons sat
+  over the name); the dots stay. (4) **Phone TV guide** (`isPhone()`): `PhoneChannelColumn` 104 dp (smaller logo,
+  name on two lines at 11 sp), `PhoneRowHeight` 56 dp, each programme one line + its times (`compactTimes`); TVs
+  unchanged. (5) **Free guides for a playlist with no guide link** (an M3U without url-tvg): `loadGuide` used to stop
+  at "No TV guide for this playlist yet" (`NO_GUIDE`) before 8.95's free guides were tried; now `freeOnly` goes on
+  to them (not under Robolectric) and says `NO_GUIDE` only when none had the channels. Offered and not picked:
+  the TV menu icon's name under the remote (2a), the phone tab's name (2b), "Update playlist" moved to More (6).
+  The 40 dp the safe area took came out of: Aura's menu (tools 38 dp, words' padding 10 dp, capsule room 4 dp:
+  Settings had gone out of view), Aura's Live TV (lists 216 dp, gaps 14 dp), Classic's film pane (poster 180 dp:
+  "More" was cut) and Settings → Playlists' buttons (they wrap on a TV too). Phone guide times are "8:30–9:00".
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

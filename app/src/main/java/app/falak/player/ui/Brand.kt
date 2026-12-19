@@ -472,7 +472,7 @@ fun SearchAnywhereButton(modifier: Modifier = Modifier) {
 /** Side margin of full-width pages: wide on TV (TV safe area), narrow on phones. */
 @Composable
 @androidx.compose.runtime.ReadOnlyComposable
-fun pageMargin(): androidx.compose.ui.unit.Dp = if (isTv()) 40.dp else 16.dp
+fun pageMargin(): androidx.compose.ui.unit.Dp = if (isTv()) TV_SAFE_SIDE else 16.dp
 
 /** Choice chips that wrap onto more lines when they don't fit (every option stays in view). */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
