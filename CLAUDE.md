@@ -1189,6 +1189,13 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   The 40 dp the safe area took came out of: Aura's menu (tools 38 dp, words' padding 10 dp, capsule room 4 dp:
   Settings had gone out of view), Aura's Live TV (lists 216 dp, gaps 14 dp), Classic's film pane (poster 180 dp:
   "More" was cut) and Settings → Playlists' buttons (they wrap on a TV too). Phone guide times are "8:30–9:00".
+- **9.6, a channel key held (the owner picked 1 of a comparison with TiviMate, OTT Navigator, Televizo, UHF and
+  Channels):** in the player, ▲ ▼ on a live channel with the controls hidden, and CH + / − anywhere, change the
+  channel when the key comes UP (`heldZap`); a key held (its first repeat) opens the channel list
+  (`openBrowser`), whose next repeats move through it, and nothing more plays until OK there. Before, every
+  repeat of a held key called `zap` (another channel opened on the provider ~20 times a second). Not picked: a
+  year filter for films and series (years are in `titleKeys`' "name|year"). Test: `TvHoldChannelKeyScreens`
+  (`holdUpForTest`).
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose
