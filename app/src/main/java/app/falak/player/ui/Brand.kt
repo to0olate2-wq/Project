@@ -265,7 +265,7 @@ fun GlassButton(
     val paper = Paper
     Row(
         modifier
-            // (8.91) 44 dp, as Aura's and Classic's buttons: one size in every look.
+            // (8.91) 44 dp, as Classic's buttons: one size in every look.
             .then(if (text == null) Modifier.size(44.dp) else Modifier.height(44.dp))
             .onFocusChanged { focused = it.isFocused }
             .drawBehind {
@@ -329,18 +329,16 @@ fun GhostButton(text: String, icon: ImageVector? = null, modifier: Modifier = Mo
 fun TagChip(text: String, selected: Boolean, onLongClick: (() -> Unit)? = null, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val shape = RoundedCornerShape(50)
     // 8.57 ("C" everywhere): see-through glass; the one picked is lit, with a bright edge.
-    // (8.75) Aura: the one picked is a white pill with dark letters, as in its pictures.
-    val aura = isAura()
     val paper = Paper
     val fill by animateColorAsState(
-        if (aura && selected) Color.White else paper.copy(alpha = if (selected) GLASS_LIT_FILL else if (aura) 0f else GLASS_FILL),
+        paper.copy(alpha = if (selected) GLASS_LIT_FILL else GLASS_FILL),
         tween(220),
         label = "chipBg",
     )
-    val edge by animateColorAsState(paper.copy(alpha = if (selected) 0.8f else if (aura) 0.28f else GLASS_EDGE), tween(220), label = "chipEdge")
+    val edge by animateColorAsState(paper.copy(alpha = if (selected) 0.8f else GLASS_EDGE), tween(220), label = "chipEdge")
     Text(
         text,
-        color = if (aura && selected) Color(0xFF111214) else paper,
+        color = paper,
         fontFamily = Sans,
         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
         fontSize = 13.sp,

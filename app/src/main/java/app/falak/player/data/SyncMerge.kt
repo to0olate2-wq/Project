@@ -112,15 +112,13 @@ object SyncMerge {
         "audioDelayMs",
         // 8.15: the page a playlist opens on (a TV may open on Live TV, the phone on Home).
         "startOn",
-        // 8.18: the look (a TV may be on Cinema, the phone on Spotlight).
+        // 8.18: the look (a TV may be on Classic, the phone on Cinema).
         "appLook",
-        // 8.73: the Aura look's bar on this phone.
-        "auraTabs",
+        // 8.76: each look's phone bar and TV menu.
         "cinemaTabs",
         "classicTabs",
         "cinemaMenu",
         "classicMenu",
-        "auraMenu",
         // 8.92: which playlist opens first is this device's (ids differ between devices).
         "openWith", "openWithId",
         // 8.27: each device has its own welcome, guide and update notes.

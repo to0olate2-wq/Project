@@ -235,18 +235,16 @@ object AppChanges {
         ),
         Change(
             "8.73",
-            "A new look: Aura",
-            "Settings → Look & start → Look: Aura has one glass menu with names, the colour of the channel you're on " +
-                "behind Live TV, the lists beside the channels with what's on next, and a guide view. On a phone you " +
-                "can arrange its bar. In Classic the menu is along the top now.",
+            "Classic's menu along the top",
+            "In the Classic look the TV menu is along the top now, as in Cinema.",
             keys = listOf("Settings"),
         ),
         Change(
             "8.75",
             "Each look its own",
             "Classic has its own Home (the channel you watched last, your channels, Continue watching), a flat menu " +
-                "with the date, and Films and Series as a list with the title's story beside it. Aura has white " +
-                "buttons and its own colours. Your profile picture is on the left in every look.",
+                "with the date, and Films and Series as a list with the title's story beside it." +
+                " Your profile picture is on the left in every look.",
             keys = listOf("Settings"),
         ),
         Change(
@@ -265,7 +263,7 @@ object AppChanges {
         Change(
             "8.91",
             "One layout for every look",
-            "On a TV, Cinema, Classic and Aura now put the menu, the buttons and the first row in the same places, so " +
+            "On a TV, Cinema and Classic now put the menu, the buttons and the first row in the same places, so " +
                 "switching looks changes only how they look. Classic's menu sits in a box in the middle.",
         ),
         Change(
@@ -280,6 +278,16 @@ object AppChanges {
             "A TV guide that checks itself",
             "Channels without a guide get one from free guides by themselves, and the guide is checked against " +
                 "your provider: a channel showing another channel's programmes gets its own. Turn it off in Settings → Channels & TV guide → Add free guides by themselves.",
+        ),
+        Change(
+            "9.7",
+            "A shorter menu, two looks",
+            "On a TV the menu keeps Home, Live TV, Films, Series, Favorites, Search, the TV guide and Settings. Recently " +
+                "watched is a row on Home; Recordings are in Settings → Recordings & reminders, What's new in Settings → " +
+                "Help and about, updating a playlist in Settings → Playlists. Put any of them back with Settings → Look & " +
+                "start → Arrange the menu. The Aura look is gone: if you used it, this device is now in Classic (TV) or " +
+                "Cinema (phone).",
+            keys = listOf("Settings"),
         ),
     )
 

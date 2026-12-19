@@ -57,18 +57,16 @@ import app.falak.player.data.AppState
 import app.falak.player.record.RecState
 
 /*
- * The Cinema look (8.18; Settings → Appearance → Look, this device's). What differs from Spotlight:
- *  - TV: the menu is words along the top of the screen (ShellMode.TOP) instead of the rail, with
- *    the tools (search, guide, recordings…) as icons beside them that show their name while the
- *    remote is on them. The page's own top bar is only drawn while searching.
+ * The Cinema look (8.18; Settings → Look & start → Look, this device's; the default, and the base of Classic):
+ *  - TV: the menu along the top of the screen (ShellMode.TOP, icons since 8.42). The page's own top bar is only
+ *    drawn while searching.
  *  - TV, Home / Films / Series: the picture fills the screen behind everything; the panel under
  *    the menu (CinemaPanel, Spotlight.kt) shows the card the remote is on, with Play, More info and
  *    My list; the rows move under it.
  *  - Everywhere: "Continue watching" is a row of big cards named "Up next", on Home with the
  *    live channel watched last in it.
  *  - A phone held upright: a taller picture and a My list button; the bar along the bottom stays.
- * Tablets and phones on their side keep the rail. Live TV, the player, Settings and the other
- * pages are the same in both looks.
+ * Tablets and phones on their side keep the rail.
  */
 
 /** The height of the menu along the top of a TV (the Cinema look). */
@@ -193,7 +191,7 @@ fun TopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modifier
                 Modifier
                     // (8.91, the owner) Classic: a flat box in the middle, as the other looks' capsules.
                     .then(if (classic) Modifier.clip(RoundedCornerShape(12.dp)).background(bar, RoundedCornerShape(12.dp)).border(1.dp, line, RoundedCornerShape(12.dp)) else Modifier.glass(RoundedCornerShape(50)))
-                    // (8.74) The whole capsule, as in Aura: coming up from the page lands on the open section
+                    // (8.74) The whole capsule: coming up from the page lands on the open section
                     // (not on the nearest icon), and so does the remote's first visit after the app starts.
                     .focusRestorer(fallback)
                     .firstFocusOnSection(requesters[current]?.takeIf { fallback != androidx.compose.ui.focus.FocusRequester.Default }, startFocus)
@@ -345,39 +343,11 @@ internal fun LookOption(label: String, about: String, selected: Boolean, look: S
         Box(
             Modifier.fillMaxWidth().height(84.dp).clip(RoundedCornerShape(8.dp))
                 .then(
-                    if (look == "aura") {
-                        Modifier.background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(0xFF243038), Color(0xFF4A3226), Color(0xFF1C1B1E))))
-                    } else {
-                        Modifier.background(if (cinema) Ink3 else Ink2)
-                    },
+                    Modifier.background(if (cinema) Ink3 else Ink2),
                 )
                 .padding(7.dp),
         ) {
-            if (look == "aura") {
-                // Aura (8.73): a capsule menu in the middle, the lists, the channels, the picture and what's next.
-                Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                        Row(
-                            Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.14f)).padding(horizontal = 4.dp, vertical = 2.dp),
-                            horizontalArrangement = Arrangement.spacedBy(3.dp),
-                        ) {
-                            repeat(4) { i -> Box(Modifier.width(12.dp).height(4.dp).clip(block).background(if (i == 1) Color.White else Color.White.copy(alpha = 0.4f))) }
-                        }
-                    }
-                    Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Column(Modifier.width(16.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            repeat(5) { i -> Box(Modifier.fillMaxWidth().height(3.dp).clip(block).background(Color.White.copy(alpha = if (i == 3) 0.8f else 0.3f))) }
-                        }
-                        Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            repeat(5) { i -> Box(Modifier.fillMaxWidth().weight(1f).clip(block).background(Color.White.copy(alpha = if (i == 0) 0.3f else 0.1f))) }
-                        }
-                        Column(Modifier.width(26.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Box(Modifier.fillMaxWidth().height(17.dp).clip(block).background(Color.Black.copy(alpha = 0.6f)))
-                            Box(Modifier.fillMaxWidth().weight(1f).clip(block).background(Color.White.copy(alpha = 0.12f)))
-                        }
-                    }
-                }
-            } else if (cinema) {
+            if (cinema) {
                 // Words along the top, a name over a full picture, big cards along the bottom.
                 Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {

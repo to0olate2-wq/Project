@@ -392,16 +392,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     /** (8.64, Classic's Live TV) the group opened last: back on the groups page it is on top, the remote on it. */
     var classicLiveGroup: String? = null
 
-    /** The Aura look's Live TV (8.73): the line picked in its side list (a group, or one of [AURA_LINES]). */
-    var auraLiveGroup by mutableStateOf<String?>(null)
-
-    /** The Aura look's Live TV shows the guide view (the picked list's channels and their programmes). */
-    var auraGuide by mutableStateOf(false)
-
-    /** The colour behind the Aura look's Live TV: the logo of the channel the remote is on (drawn very soft). */
-    var auraGlow by mutableStateOf<String?>(null)
-
-    /** Sports asked for from the menu (the Aura look): the day's matches open over the lists. */
+    /** Sports asked for from the menu (an item "Arrange the menu" can add): the day's matches open over the lists. */
     var sportsAsked by mutableStateOf(false)
 
     /** Live TV's front page: the folder whose groups its rows show (null: every group). */
@@ -2491,10 +2482,11 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         watchAlerts()
         forgetDetourOnLeave()
         renameAddressNamedPlaylists()
-        // 8.60 (the owner: "remove spotlight… replace it" with the TiviMate-like look): Spotlight is no longer
-        // offered; a device that had it gets Classic. (Screen tests still draw Spotlight's pages: not changed there.)
-        if (android.os.Build.FINGERPRINT != "robolectric" && state.value.settings.appLook == "spotlight") {
-            updateSettings { it.copy(appLook = "classic") }
+        // The looks that are gone (Spotlight 8.60, Aura 9.7; the owner: "from its roots"): a device still on one
+        // gets the look new installs get there, Classic on a TV, Cinema on a phone.
+        if (state.value.settings.appLook.let { it != "cinema" && it != "classic" }) {
+            val look = if (detectTv(getApplication())) "classic" else "cinema"
+            updateSettings { it.copy(appLook = look) }
         }
         // (9.3, the owner OK'd it) A new install on a TV starts in Classic, the smoothest look on TV boxes (his
         // Formuler's checks); phones keep Cinema. Only before the welcome page is passed (`seenVersion` ""), so

@@ -87,7 +87,7 @@ val BAR_HEIGHT = 56.dp
 val SHELL_SCREENS: Set<Screen> = setOf(Screen.LIBRARY, Screen.MORE, Screen.RECORDINGS, Screen.DOWNLOADS, Screen.NOTICES) + SETTINGS_SCREENS
 
 /** The menu for [screen]: none before a playlist is open, or on full-screen pages. */
-fun shellMode(hasPlaylist: Boolean, screen: Screen, tv: Boolean, width: Dp, cinema: Boolean = false, classic: Boolean = false): ShellMode = when {
+fun shellMode(hasPlaylist: Boolean, screen: Screen, tv: Boolean, width: Dp): ShellMode = when {
     !hasPlaylist || screen !in SHELL_SCREENS -> ShellMode.NONE
     // TVs (8.42; the owner: the menu "up, not down or on the side", icons only): every look uses the menu along
     // the top (Classic too since 8.73: the owner, "the icons all on top"; it had the rail at the side, 8.60);
@@ -145,7 +145,6 @@ fun greeting(hour: Int = java.util.Calendar.getInstance().get(java.util.Calendar
 fun AppShell(vm: LibraryViewModel, state: AppState, mode: ShellMode, content: @Composable () -> Unit) {
     // Phones (8.38): the bars slide away while a page is scrolled down, back on the way up ([Chrome]).
     val phone = isPhone()
-    val aura = isAura()
     val chrome = remember { Chrome() }
     LaunchedEffect(vm.screen, vm.section, vm.group, mode) { chrome.show() }
     // 8.59 (the device check): while the keyboard is up the bar went over the results just above it: away then.
@@ -161,10 +160,6 @@ fun AppShell(vm: LibraryViewModel, state: AppState, mode: ShellMode, content: @C
     // The menu along the top: the lists draw their picture behind it (and leave its room themselves).
     val top = if (mode == ShellMode.TOP && vm.screen != Screen.LIBRARY) TOP_MENU_HEIGHT else 0.dp
     Box(Modifier.fillMaxSize()) {
-        // The Aura look's Live TV (8.73): the colour of the channel the remote is on glows behind the whole page.
-        if (aura && mode == ShellMode.TOP && vm.screen == Screen.LIBRARY && vm.section == Section.LIVE && vm.query.isEmpty()) {
-            AuraGlow(vm.auraGlow)
-        }
         Box(
             Modifier
                 .fillMaxSize()
@@ -175,12 +170,8 @@ fun AppShell(vm: LibraryViewModel, state: AppState, mode: ShellMode, content: @C
         }
         when (mode) {
             ShellMode.RAIL -> ShellRail(vm, state, Modifier.align(Alignment.CenterStart).fillMaxHeight())
-            ShellMode.BAR -> if (aura) {
-                AuraBar(vm, state, Modifier.align(Alignment.BottomCenter).fillMaxWidth().offset(y = barGone))
-            } else {
-                BottomBar(vm, state, Modifier.align(Alignment.BottomCenter).fillMaxWidth().offset(y = barGone))
-            }
-            ShellMode.TOP -> if (aura) AuraTopMenu(vm, state, Modifier.align(Alignment.TopCenter)) else TopMenu(vm, state, Modifier.align(Alignment.TopCenter))
+            ShellMode.BAR -> BottomBar(vm, state, Modifier.align(Alignment.BottomCenter).fillMaxWidth().offset(y = barGone))
+            ShellMode.TOP -> TopMenu(vm, state, Modifier.align(Alignment.TopCenter))
             ShellMode.NONE -> Unit
         }
     }
@@ -227,11 +218,11 @@ private fun ShellRail(vm: LibraryViewModel, state: AppState, modifier: Modifier)
 private fun BottomBar(vm: LibraryViewModel, state: AppState, modifier: Modifier) {
     val sections = rememberSections(vm, state)
     val classic = isClassic()
-    // (8.76) Cinema's and Classic's bars can be arranged like Aura's (Settings → Look & start → Arrange tab bar);
+    // (8.76) Each look's bar can be arranged (Settings → Look & start → Arrange tab bar);
     // nothing arranged = the bar as before (Classic: the TV guide right after TV, as in TiviMate's menu).
     val look = if (classic) "classic" else "cinema"
     val usable = rememberUsableTabs(vm, state)
-    val tabs = AuraTabs.of(AuraTabs.saved(state.settings, look), look).filter(usable)
+    val tabs = BarTabs.of(BarTabs.saved(state.settings, look), look).filter(usable)
     val current = vm.section.takeIf { it in sections } ?: sections.firstOrNull()
     val screen = vm.screen
     val unread = if (vm.kidsActive) 0 else state.notices.count { !it.read }
@@ -239,35 +230,35 @@ private fun BottomBar(vm: LibraryViewModel, state: AppState, modifier: Modifier)
     // Favorites, Recent and the pages opened from More light up More (when no tab of their own is on the bar).
     val lit = tabs.firstOrNull { tab ->
         when (tab) {
-            AuraTabs.MORE -> false
-            AuraTabs.SETTINGS -> screen in SETTINGS_SCREENS
-            AuraTabs.RECORDINGS -> screen == Screen.RECORDINGS
-            AuraTabs.DOWNLOADS -> screen == Screen.DOWNLOADS
-            AuraTabs.GUIDE -> screen == Screen.GUIDE
-            AuraTabs.SEARCH, AuraTabs.SPORTS -> false
-            else -> screen == Screen.LIBRARY && AuraTabs.section(tab) == current
+            BarTabs.MORE -> false
+            BarTabs.SETTINGS -> screen in SETTINGS_SCREENS
+            BarTabs.RECORDINGS -> screen == Screen.RECORDINGS
+            BarTabs.DOWNLOADS -> screen == Screen.DOWNLOADS
+            BarTabs.GUIDE -> screen == Screen.GUIDE
+            BarTabs.SEARCH, BarTabs.SPORTS -> false
+            else -> screen == Screen.LIBRARY && BarTabs.section(tab) == current
         }
     }
     if (arrangeBarForTest) ArrangeBarDialog(vm, state) { arrangeBarForTest = false }
     FloatingBar(modifier, overPage = true) {
         tabs.forEach { tab ->
-            val section = AuraTabs.section(tab)
+            val section = BarTabs.section(tab)
             BarTab(
                 icon = { tint ->
                     when {
-                        tab == AuraTabs.MORE -> MoreDots(tint)
+                        tab == BarTabs.MORE -> MoreDots(tint)
                         section != null -> Icon(navIcon(section), contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
-                        else -> Icon(auraTabIcon(tab), contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+                        else -> Icon(barTabIcon(tab), contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
                     }
                 },
                 label = when {
-                    classic && tab == AuraTabs.LIVE -> "TV"
+                    classic && tab == BarTabs.LIVE -> "TV"
                     section != null -> section.label
-                    else -> AuraTabs.label(tab)
+                    else -> BarTabs.label(tab)
                 },
-                selected = if (tab == AuraTabs.MORE) lit == null else tab == lit,
+                selected = if (tab == BarTabs.MORE) lit == null else tab == lit,
                 // A red dot: something new in What's new, or a recording under way.
-                dot = (tab == AuraTabs.MORE && (unread > 0 || recordingNow)) || (tab == AuraTabs.RECORDINGS && recordingNow),
+                dot = (tab == BarTabs.MORE && (unread > 0 || recordingNow)) || (tab == BarTabs.RECORDINGS && recordingNow),
             ) { vm.openTab(tab) }
         }
     }

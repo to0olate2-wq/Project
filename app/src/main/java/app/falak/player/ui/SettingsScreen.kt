@@ -334,7 +334,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 HubRow(
                     { ThemeGlyph(Paper) },
                     "Look & start",
-                    "$theme theme · ${when (s.appLook) { "classic" -> "Classic"; "aura" -> "Aura"; else -> "Cinema" }} look · Opens on ${if (s.startOn == "live") "Live TV" else "Home"}",
+                    "$theme theme · ${if (s.appLook == "classic") "Classic" else "Cinema"} look · Opens on ${if (s.startOn == "live") "Live TV" else "Home"}",
                     hubAt(SettingsPage.APPEARANCE.name),
                     selected = twoPane && (page == SettingsPage.APPEARANCE || page?.parent == SettingsPage.APPEARANCE),
                 ) { openPage(SettingsPage.APPEARANCE) }
@@ -558,28 +558,22 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                     color = Muted,
                 )
                 Spacer(Modifier.height(10.dp))
-                // (8.76) The three boxes are one size (the owner: they grew with their words): as tall as the tallest.
-                Row(Modifier.fillMaxWidth().widthIn(max = 660.dp).height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                // (8.76) The boxes are one size (the owner: they grew with their words): as tall as the tallest.
+                Row(Modifier.fillMaxWidth().widthIn(max = 440.dp).height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     LookOption(
                         "Cinema",
                         "A big picture, a big Up next row.",
-                        s.appLook != "classic" && s.appLook != "aura", look = "cinema", Modifier.weight(1f).fillMaxHeight(),
+                        s.appLook != "classic", look = "cinema", Modifier.weight(1f).fillMaxHeight(),
                     ) { vm.updateSettings { it.copy(appLook = "cinema") } }
                     LookOption(
                         "Classic",
                         "Channels and their programmes, plain lists.",
                         s.appLook == "classic", look = "classic", Modifier.weight(1f).fillMaxHeight(),
                     ) { vm.updateSettings { it.copy(appLook = "classic") } }
-                    // 8.73 (the owner's pictures): a glass capsule menu with words, the page's colour glowing behind.
-                    LookOption(
-                        "Aura",
-                        "Dark glass, the colour of what you're on.",
-                        s.appLook == "aura", look = "aura", Modifier.weight(1f).fillMaxHeight(),
-                    ) { vm.updateSettings { it.copy(appLook = "aura") } }
                 }
             }
         }
-        // A phone's bar is yours to arrange, in every look (Aura 8.73, Cinema and Classic 8.76; each look its own).
+        // A phone's bar is yours to arrange, in every look (8.76; each look its own).
         if (!tvLayout) {
             item {
                 var arranging by remember { mutableStateOf(false) }
@@ -1800,6 +1794,14 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             ClickRow("What changed in this version", "Where the big changes are", focusAt("changes")) {
                 vm.changesAgain = true
                 vm.navigate("HOME")
+            }
+        }
+        // (9.7) What's new left the TV menu's default: here too (new channels, films and series, alerts).
+        if (!vm.kidsActive) {
+            item {
+                ClickRow("What's new", "New channels, films and series in your playlists", focusAt("news"), arrow = true) {
+                    go("news") { vm.screen = Screen.NOTICES }
+                }
             }
         }
         item {

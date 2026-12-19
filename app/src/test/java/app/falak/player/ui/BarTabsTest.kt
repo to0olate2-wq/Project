@@ -1,0 +1,39 @@
+package app.falak.player.ui
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class BarTabsTest {
+    @Test
+    fun theBarKeepsMoreAndFiveAtMost() {
+        assertEquals(listOf("home", "live", "movies", "series", "more"), BarTabs.of(emptyList(), "cinema"))
+        // Unknown and repeated tabs leave; More comes back at the end when it was left out.
+        assertEquals(listOf("home", "search", "more"), BarTabs.of(listOf("home", "nope", "search", "home"), "cinema"))
+        // Six asked for: five, with More kept.
+        assertEquals(
+            listOf("home", "live", "series", "movies", "more"),
+            BarTabs.of(listOf("home", "live", "series", "movies", "search", "more"), "cinema"),
+        )
+        // More can be anywhere.
+        assertEquals(listOf("more", "home", "live"), BarTabs.of(listOf("more", "home", "live"), "cinema"))
+    }
+
+    @Test
+    fun eachLookKeepsItsOwnBar() {
+        // Nothing arranged: each look's bar as it was before 8.76.
+        assertEquals(listOf("home", "live", "movies", "series", "more"), BarTabs.of(emptyList(), "cinema"))
+        assertEquals(listOf("home", "live", "guide", "movies", "series", "more"), BarTabs.of(emptyList(), "classic"))
+        assertEquals("cinema", BarTabs.lookOf("spotlight"))
+        assertEquals("cinema", BarTabs.lookOf("aura"))
+        // Classic holds six, the others five.
+        val six = listOf("home", "live", "guide", "movies", "series", "search", "more")
+        assertEquals(listOf("home", "live", "guide", "movies", "series", "more"), BarTabs.of(six, "classic"))
+        assertEquals(listOf("home", "live", "guide", "movies", "more"), BarTabs.of(six, "cinema"))
+        // Saving writes only that look's list; its own default is kept as "nothing arranged".
+        val s = app.falak.player.data.Settings()
+        val c = BarTabs.save(s, "classic", listOf("live", "search", "more"))
+        assertEquals(listOf("live", "search", "more"), c.classicTabs)
+        assertEquals(emptyList<String>(), c.cinemaTabs)
+        assertEquals(emptyList<String>(), BarTabs.save(c, "classic", BarTabs.defaultFor("classic")).classicTabs)
+    }
+}

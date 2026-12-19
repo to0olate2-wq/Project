@@ -714,24 +714,17 @@ data class Settings(
     /** The page a playlist opens on: "home" or "live" (Live TV, for people who mostly watch channels). This device's. */
     val startOn: String = "home",
     /**
-     * The look of the menu and of Home, Films and Series: "spotlight" or "cinema" (8.18: the menu as
-     * words along the top of a TV, a full-screen picture, a big "Up next" row). This device's.
-     * (Not [look]: older versions still sync that one.) Cinema is the default since 8.50 (the owner asked):
-     * everyone who hadn't picked a look gets it; Settings → Look & start switches back.
+     * The look: "cinema" or "classic" (9.7: Spotlight and Aura are gone; a device still on one is moved at start).
+     * This device's. (Not [look]: older versions still sync that one.) Cinema is the default; a new install on a
+     * TV starts in Classic (9.3).
      */
     val appLook: String = "cinema",
-    /**
-     * The Aura look's bar on a phone (8.73, "Arrange tab bar"): its tabs in order ([AuraTabs] keys); empty = the
-     * default bar. This device's.
-     */
-    val auraTabs: List<String> = emptyList(),
-    /** (8.76) The phone bar's tabs in the Cinema and Classic looks, arranged like Aura's (empty = the look's own). */
+    /** (8.76) The phone bar's tabs in each look, "Arrange tab bar" ([BarTabs] keys; empty = the look's own). */
     val cinemaTabs: List<String> = emptyList(),
     val classicTabs: List<String> = emptyList(),
     /** (8.77) The TV menu of each look, arranged (empty = the look's own; see ui/TvMenu.kt). */
     val cinemaMenu: List<String> = emptyList(),
     val classicMenu: List<String> = emptyList(),
-    val auraMenu: List<String> = emptyList(),
     /** Live TV: groups whose names start the same way ("UK | Sports", "UK | News") fold into folders (8.20). */
     val groupFolders: Boolean = true,
     /** Kids mode: only [kidsGroups] are shown; Settings and group pages need the PIN. */

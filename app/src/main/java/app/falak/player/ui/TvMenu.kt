@@ -51,8 +51,8 @@ import app.falak.player.data.Settings
 
 /**
  * (8.77, the owner: the TV menu arranged like the phone's bar) The TV's top menu as an ordered list of what shows:
- * the sections and the tools, each look its own (`Settings.cinemaMenu` / `classicMenu` / `auraMenu`, this device's;
- * empty = the look's menu as before). Settings always stays (it is the way back here). The menu draws the items in
+ * the sections and the tools, each look its own (`Settings.cinemaMenu` / `classicMenu`, this device's;
+ * empty = the look's own menu). Settings always stays (it is the way back here). The menu draws the items in
  * this order: everything up to the last section in the sections' row (where the remote lands first), then the rest
  * after a thin line, as before.
  */
@@ -83,11 +83,15 @@ internal object TvMenu {
 
     fun section(key: String): Section? = SECTIONS[key]
 
-    /** Each look's menu as it was before 8.77. */
+    /**
+     * Each look's menu as it comes. (9.7, the owner OK'd it: 12 icons were too many) Recently watched, Recordings,
+     * What's new and Update playlist are left out (Home's rows, Settings → Recordings & reminders, Settings → Help
+     * and about, Settings → Playlists have them); "Arrange the menu" puts them back. Playlists and Downloads show
+     * only when there is something behind them (two playlists or more, a download).
+     */
     fun defaultFor(look: String): List<String> = when (look) {
-        "classic" -> listOf(HOME, LIVE, GUIDE, MOVIES, SERIES, FAVORITES, RECENT, PLAYLISTS, SEARCH, RECORDINGS, DOWNLOADS, NEWS, UPDATE, SETTINGS)
-        "aura" -> listOf(HOME, LIVE, SERIES, MOVIES, FAVORITES, RECENT, PLAYLISTS, SPORTS, SEARCH, GUIDE, RECORDINGS, DOWNLOADS, NEWS, UPDATE, SETTINGS)
-        else -> listOf(HOME, LIVE, MOVIES, SERIES, FAVORITES, RECENT, PLAYLISTS, SEARCH, GUIDE, RECORDINGS, DOWNLOADS, NEWS, UPDATE, SETTINGS)
+        "classic" -> listOf(HOME, LIVE, GUIDE, MOVIES, SERIES, FAVORITES, PLAYLISTS, SEARCH, DOWNLOADS, SETTINGS)
+        else -> listOf(HOME, LIVE, MOVIES, SERIES, FAVORITES, PLAYLISTS, SEARCH, GUIDE, DOWNLOADS, SETTINGS)
     }
 
     /** What shows, in order: known items once each, Settings always (at the end when it was left out). */
@@ -97,7 +101,6 @@ internal object TvMenu {
     }
 
     fun saved(s: Settings, look: String): List<String> = when (look) {
-        "aura" -> s.auraMenu
         "classic" -> s.classicMenu
         else -> s.cinemaMenu
     }
@@ -105,7 +108,6 @@ internal object TvMenu {
     fun save(s: Settings, look: String, shown: List<String>): Settings {
         val kept = of(shown, look).let { if (it == defaultFor(look)) emptyList() else it }
         return when (look) {
-            "aura" -> s.copy(auraMenu = kept)
             "classic" -> s.copy(classicMenu = kept)
             else -> s.copy(cinemaMenu = kept)
         }
@@ -167,8 +169,8 @@ internal fun tvMenuIcon(key: String): Painter {
 /** Screen tests: the arranging window over the page (opened by the menu, always on screen on a TV). */
 internal var arrangeMenuForTest by mutableStateOf(false)
 
-/** The look whose menu is drawn ("cinema", "classic" or "aura"). */
-internal fun menuLookOf(s: Settings): String = AuraTabs.lookOf(s.appLook)
+/** The look whose menu is drawn ("cinema" or "classic"). */
+internal fun menuLookOf(s: Settings): String = BarTabs.lookOf(s.appLook)
 
 /**
  * What the TV menu shows right now, in the order chosen: items with nothing behind them stay out (a section with

@@ -317,10 +317,6 @@ fun SideRail(
 /** The rail's width on a TV while the remote is on it (icons with their names). */
 private val RAIL_OPEN = 212.dp
 
-/** Screen tests: the TV rail drawn open, as when the remote is on it. */
-@androidx.annotation.VisibleForTesting
-internal var railOpenForTest by mutableStateOf(false)
-
 /**
  * One button of the rail: a square icon ([closedWidth] wide rail), or with the rail [open] the
  * icon and its name. Closed, the name is only read out by TalkBack.
@@ -984,9 +980,7 @@ private fun FinishDialog(items: List<Channel>, progress: Map<String, Watch>, pla
 @Composable
 @OptIn(ExperimentalFoundationApi::class)
 private fun ContinueCard(ch: Channel, backdrop: String?, watched: Watch?, width: Dp, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
-    // (8.75) Aura: rounder, the name in spaced capitals and the progress a white line inside the card.
-    val aura = isAura()
-    val shape = RoundedCornerShape(if (aura) 20.dp else 12.dp)
+    val shape = RoundedCornerShape(12.dp)
     val row = LocalRow.current
     val tap = LocalCardTap.current
     Box(
@@ -1024,11 +1018,10 @@ private fun ContinueCard(ch: Channel, backdrop: String?, watched: Watch?, width:
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.35f to Color.Transparent, 1f to Color(0xE6000000))))
         Column(Modifier.align(Alignment.BottomStart).padding(start = 14.dp, end = 14.dp, bottom = 14.dp)) {
             Text(
-                if (aura) ch.name.uppercase() else ch.name,
+                ch.name,
                 fontFamily = Sans,
-                fontWeight = if (aura) FontWeight.Bold else FontWeight.SemiBold,
-                fontSize = if (aura) 14.sp else 15.sp,
-                letterSpacing = if (aura) 1.2.sp else 0.sp,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 15.sp,
                 color = Color.White,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -1045,14 +1038,8 @@ private fun ContinueCard(ch: Channel, backdrop: String?, watched: Watch?, width:
         }
         if (watched != null && watched.dur > 0) {
             val done = (watched.pos.toFloat() / watched.dur).coerceIn(0f, 1f)
-            if (aura) {
-                Box(Modifier.align(Alignment.BottomCenter).padding(start = 14.dp, end = 14.dp, bottom = 7.dp).fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x40FFFFFF))) {
-                    Box(Modifier.fillMaxWidth(done).height(3.dp).background(Color.White))
-                }
-            } else {
-                Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(3.dp).background(Color(0x55FFFFFF))) {
-                    Box(Modifier.fillMaxWidth(done).height(3.dp).background(Signal))
-                }
+            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(3.dp).background(Color(0x55FFFFFF))) {
+                Box(Modifier.fillMaxWidth(done).height(3.dp).background(Signal))
             }
         }
     }

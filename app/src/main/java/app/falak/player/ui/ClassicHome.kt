@@ -131,7 +131,7 @@ internal fun ClassicHome(
     }
 
     if (tv) {
-        // (8.91) The top block as tall as Cinema's and Aura's panels and starting where they do, with its buttons on
+        // (8.91) The top block as tall as Cinema's panel and starting where it does, with its buttons on
         // the same line; the page's left edge where theirs is.
         Column(Modifier.fillMaxSize().padding(start = 4.dp, bottom = 16.dp)) {
             head(Modifier.fillMaxWidth().height(HOME_HEAD))
