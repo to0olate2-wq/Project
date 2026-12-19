@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.sync.PairingTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-19T22:18:54" hostname="runnervmdxvd2" time="0.815">
+  <properties/>
+  <testcase name="garbledPointsAreRefused" classname="app.falak.player.sync.PairingTest" time="0.121"/>
+  <testcase name="curveMatchesTheJdksP256" classname="app.falak.player.sync.PairingTest" time="0.304"/>
+  <testcase name="aWrongCodeIsCaughtOnBothSides" classname="app.falak.player.sync.PairingTest" time="0.169"/>
+  <testcase name="hkdfMatchesRfc5869" classname="app.falak.player.sync.PairingTest" time="0.001"/>
+  <testcase name="fixedPointsAreOnTheCurveAndDiffer" classname="app.falak.player.sync.PairingTest" time="0.001"/>
+  <testcase name="changedOrReplayedMessagesAreRefused" classname="app.falak.player.sync.PairingTest" time="0.062"/>
+  <testcase name="bothSidesAgreeWithTheSameCode" classname="app.falak.player.sync.PairingTest" time="0.154"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
