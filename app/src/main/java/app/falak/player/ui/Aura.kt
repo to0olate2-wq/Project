@@ -174,7 +174,9 @@ fun AuraTopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modi
         // showed Up landing on it, the nearest thing to the page's left edge); switching profiles is the capsule's
         // last button when there are profiles. A touch on it still opens the switch.
         ProfileCorner(vm, state, 38.dp)
-        Box(Modifier.weight(1f).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+        // (9.5) The safe area took 40 dp of the row: the capsule's room, the words' padding and the tools are a
+        // little tighter so every item still shows (Settings had gone out of view at the end).
+        Box(Modifier.weight(1f).padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
             Row(
                 Modifier
                     .clip(RoundedCornerShape(50))
@@ -269,7 +271,7 @@ private fun AuraTab(
     Row(
         Modifier
             .height(38.dp)
-            .then(if (word) Modifier else Modifier.width(40.dp))
+            .then(if (word) Modifier else Modifier.width(38.dp))
             .guideAnchor(label)
             .then(if (requester != null) Modifier.focusRequester(requester) else Modifier)
             .openOnRest(openOnFocus && enabled && word, onOpen = onClick)
@@ -289,7 +291,7 @@ private fun AuraTab(
             .clip(shape)
             .semantics { this.selected = selected }
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = if (word) 12.dp else 0.dp),
+            .padding(horizontal = if (word) 10.dp else 0.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
@@ -303,7 +305,7 @@ private fun AuraTab(
             if (dot) Box(Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-3).dp).size(7.dp).background(Signal, CircleShape))
         }
         if (word) {
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(6.dp))
             Text(
                 label,
                 fontFamily = Sans,
@@ -656,9 +658,10 @@ internal fun AuraLive(
             vm, title, groups, tree, favorites.size, recent.size, added.size, locked, picked,
             requesters = sideRequesters,
             toList = { runCatching { listRequester.requestFocus() } },
-            modifier = Modifier.width(232.dp).fillMaxHeight().focusRequester(sideRequester),
+            // (9.5) 16 dp narrower, and the gaps 8 dp each: the safe area's room comes out of these, not the names.
+            modifier = Modifier.width(216.dp).fillMaxHeight().focusRequester(sideRequester),
         )
-        Spacer(Modifier.width(22.dp))
+        Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f).fillMaxHeight()) {
             // "DOCU & REALITY ›": OK opens the guide view of this list.
             Row(
@@ -731,7 +734,7 @@ internal fun AuraLive(
             }
         }
         if (livePreview) {
-            Spacer(Modifier.width(22.dp))
+            Spacer(Modifier.width(14.dp))
             AuraPreviewColumn(vm, shownCh, epg, now, active = inList, modifier = Modifier.width(292.dp).fillMaxHeight()) {
                 shownCh?.let { c -> onPlay(channels.filter { !isDividerName(it.name) }, c) }
             }

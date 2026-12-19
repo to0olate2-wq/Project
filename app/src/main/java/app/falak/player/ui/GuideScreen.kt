@@ -163,6 +163,11 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
     }
     val replayDays = remember(channels) { channels.maxOfOrNull { it.catchupDays }?.coerceAtMost(3) ?: 0 }
     val timeFormat = rememberTimeFormat()
+    // (9.5) A phone's programme boxes: "8:30–9:00", no AM/PM (a half-hour box has room for that much).
+    val guideContext = LocalContext.current
+    val shortTimes = remember(guideContext) {
+        java.text.SimpleDateFormat(if (android.text.format.DateFormat.is24HourFormat(guideContext)) "HH:mm" else "h:mm", java.util.Locale.getDefault())
+    }
     var details by remember { mutableStateOf<Pair<Channel, Program>?>(null) }
     // The channel playing small above the guide (picking it again opens it full screen) and the
     // programme search (null = closed). Kept in the view model so tests can set them up.
@@ -356,7 +361,7 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
                                 },
                                 onProgramLong = { prog -> details = ch to prog },
                                 reminded = remindedAt[ch.id].orEmpty(),
-                                compactTimes = if (phoneGuide) timeFormat else null,
+                                compactTimes = if (phoneGuide) shortTimes else null,
                             )
                         }
                     }
@@ -544,7 +549,7 @@ private fun GuideRow(
                                 )
                                 if (compactTimes != null) {
                                     Text(
-                                        "${compactTimes.format(Date(prog.start))} – ${compactTimes.format(Date(prog.stop))}",
+                                        "${compactTimes.format(Date(prog.start))}–${compactTimes.format(Date(prog.stop))}",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = colors.onSurfaceVariant,
                                         maxLines = 1,
