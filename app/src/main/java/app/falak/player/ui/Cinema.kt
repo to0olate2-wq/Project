@@ -72,7 +72,14 @@ import app.falak.player.record.RecState
  */
 
 /** The height of the menu along the top of a TV (the Cinema look). */
-val TOP_MENU_HEIGHT = 56.dp
+/**
+ * (9.5) The TV's safe area (Google's TV layouts: 48 dp at the sides, 27 dp at the top), so a TV or box that zooms
+ * the picture a little (overscan) never cuts the menu or the first letters of a page. Pictures behind the pages
+ * still fill the screen. The menu row keeps its 56 dp; [TOP_MENU_HEIGHT] adds the room above it.
+ */
+val TV_SAFE_TOP = 22.dp
+val TV_SAFE_SIDE = 48.dp
+val TOP_MENU_HEIGHT = 56.dp + TV_SAFE_TOP
 
 /** The Cinema look on a TV: the search box is open under the menu (it is also shown while there is something typed). */
 internal var cinemaSearchOpen by mutableStateOf(false)
@@ -170,7 +177,7 @@ fun TopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modifier
         modifier
             .fillMaxWidth()
             .height(TOP_MENU_HEIGHT)
-            .padding(horizontal = 28.dp),
+            .padding(start = TV_SAFE_SIDE, end = TV_SAFE_SIDE, top = TV_SAFE_TOP),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // (8.91) The same room on both sides, so the menu sits in the middle of the screen whatever is on the right.

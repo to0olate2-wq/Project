@@ -82,12 +82,21 @@ import java.util.Date
 private val MinuteWidth = 4.dp
 private val RowHeight = 62.dp
 private val ChannelColumn = 150.dp
+
+/**
+ * (9.5) Phones upright: the channels took 150 dp of a 411 dp screen, so programmes were cut ("Th", "Na"). There the
+ * column is narrower (a smaller logo, the name on two lines), the rows lower, and each programme says its times.
+ */
+private val PhoneChannelColumn = 104.dp
+private val PhoneRowHeight = 56.dp
 private const val HALF_HOUR = 30 * 60_000L
 
 /** Timeline guide: channels down the side, programmes across, all rows scroll together. */
 @Composable
 fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, Channel) -> Unit) {
     vm.playlist ?: return
+    val phoneGuide = isPhone()
+    val channelColumn = if (phoneGuide) PhoneChannelColumn else ChannelColumn
     val epg by vm.epg.collectAsStateWithLifecycle()
     val now by produceState(System.currentTimeMillis()) {
         while (true) {
@@ -272,7 +281,7 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
 
             // Time ruler
             Row(Modifier.fillMaxWidth().height(26.dp)) {
-                Spacer(Modifier.width(ChannelColumn + 4.dp))
+                Spacer(Modifier.width(channelColumn + 4.dp))
                 Box(Modifier.weight(1f).fillMaxHeight().horizontalScroll(hScroll)) {
                     Box(Modifier.width(totalWidth).fillMaxHeight()) {
                         var t = windowStart
@@ -347,6 +356,7 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
                                 },
                                 onProgramLong = { prog -> details = ch to prog },
                                 reminded = remindedAt[ch.id].orEmpty(),
+                                compactTimes = if (phoneGuide) timeFormat else null,
                             )
                         }
                     }
@@ -419,33 +429,43 @@ private fun GuideRow(
     onProgramLong: (Program) -> Unit,
     /** Start times of this channel's programmes with a reminder. */
     reminded: Set<Long> = emptySet(),
+    /** (9.5) A phone: the narrow layout, each programme with its times in this format. */
+    compactTimes: java.text.DateFormat? = null,
 ) {
+    val compact = compactTimes != null
     val colors = MaterialTheme.colorScheme
     val cellShape = RoundedCornerShape(10.dp)
-    Row(Modifier.fillMaxWidth().height(RowHeight).padding(vertical = 2.dp)) {
+    Row(Modifier.fillMaxWidth().height(if (compact) PhoneRowHeight else RowHeight).padding(vertical = 2.dp)) {
         Row(
             Modifier
-                .width(ChannelColumn)
+                .width(if (compact) PhoneChannelColumn else ChannelColumn)
                 .fillMaxHeight()
                 .focusRing(cellShape)
                 .panel(cellShape, raised = true)
                 .then(if (previewing) Modifier.border(1.5.dp, Signal, cellShape) else Modifier)
                 .combinedClickable(onClick = onChannel, onLongClick = onChannelLong)
                 .oneNode(ch.name)
-                .padding(6.dp),
+                .padding(if (compact) 5.dp else 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(36.dp, 28.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(if (compact) 26.dp else 36.dp, if (compact) 22.dp else 28.dp), contentAlignment = Alignment.Center) {
                 LogoOr(
                     url = ch.shownLogo,
                     contentDescription = null,
                     contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxSize(),
-                ) { Initials(ch.name, 11.sp) }
+                ) { Initials(ch.name, if (compact) 9.sp else 11.sp) }
             }
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(if (compact) 4.dp else 6.dp))
             Column {
-                Text(ch.name, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(
+                    ch.name,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontSize = if (compact) 11.sp else androidx.compose.ui.unit.TextUnit.Unspecified,
+                    lineHeight = if (compact) 13.sp else androidx.compose.ui.unit.TextUnit.Unspecified,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
                 if (ch.hasCatchup) {
                     Text("⟲ ${ch.catchupDays}d replay", style = MaterialTheme.typography.labelSmall, color = Signal)
                 }
@@ -497,13 +517,7 @@ private fun GuideRow(
                                 .oneNode(prog.title)
                                 .padding(horizontal = 8.dp, vertical = 6.dp),
                         ) {
-                            Text(
-                                (if (prog.start in reminded) "🔔 " else "") +
-                                    (if (Catchup.canReplay(ch, prog, now) && !live) "⟲ " else "") + prog.title,
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = if (live) FontWeight.SemiBold else FontWeight.Normal,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
+                            Column(
                                 // A programme that started before the visible part keeps its title in view
                                 // (read while placing, so scrolling doesn't recompose the guide).
                                 modifier = Modifier.layout { measurable, constraints ->
@@ -519,7 +533,25 @@ private fun GuideRow(
                                         layout(constraints.maxWidth, placeable.height) { placeable.place(hidden, 0) }
                                     }
                                 },
-                            )
+                            ) {
+                                Text(
+                                    (if (prog.start in reminded) "🔔 " else "") +
+                                        (if (Catchup.canReplay(ch, prog, now) && !live) "⟲ " else "") + prog.title,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = if (live) FontWeight.SemiBold else FontWeight.Normal,
+                                    maxLines = if (compact) 1 else 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                if (compactTimes != null) {
+                                    Text(
+                                        "${compactTimes.format(Date(prog.start))} – ${compactTimes.format(Date(prog.stop))}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = colors.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
                         }
                     }
                 }

@@ -637,7 +637,10 @@ internal fun PlayerActivity.attachToolbar() {
         controls.addView(topBar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP))
         // (Phones: the lock is in the top group since 8.42; it was alone at the left edge.)
         playerView.setControllerVisibilityListener(
-            PlayerView.ControllerVisibilityListener { visibility -> if (visibility == View.VISIBLE) onControlsShown() },
+            PlayerView.ControllerVisibilityListener { visibility ->
+                fitLoadingToControls()
+                if (visibility == View.VISIBLE) onControlsShown()
+            },
         )
     } else {
         // Fallback: a separate row at the bottom of the screen (and the top bar) that follow the controls.
@@ -649,6 +652,7 @@ internal fun PlayerActivity.attachToolbar() {
             PlayerView.ControllerVisibilityListener { visibility ->
                 toolbar.visibility = if (inPip) View.GONE else visibility
                 topBar.visibility = if (inPip) View.GONE else visibility
+                fitLoadingToControls()
                 if (visibility == View.VISIBLE) onControlsShown()
             },
         )

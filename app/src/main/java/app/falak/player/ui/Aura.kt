@@ -167,7 +167,7 @@ fun AuraTopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modi
     // Up from the page lands on the section open (not on the picture on the left, the nearest to the page's
     // left edge: the TV emulator showed it, 8.73).
     Row(
-        modifier.fillMaxWidth().height(TOP_MENU_HEIGHT).focusRestorer(fallback).firstFocusOnSection(requesters[current], startFocus).padding(horizontal = 28.dp),
+        modifier.fillMaxWidth().height(TOP_MENU_HEIGHT).focusRestorer(fallback).firstFocusOnSection(requesters[current], startFocus).padding(start = TV_SAFE_SIDE, end = TV_SAFE_SIDE, top = TV_SAFE_TOP),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // Who's watching: the profile's picture, as in the pictures. Only a picture for the remote (the TV emulator

@@ -178,9 +178,8 @@ internal fun PlayerActivity.showLoading(ch: Channel) {
     val frame = PreviewHandoff.take(ch.id)
     showHandoffFrame(frame)
     page.setBackgroundColor(if (frame != null) Color.TRANSPARENT else 0xFF0D0C0C.toInt())
-    loadingName.alpha = if (frame != null) 0f else 1f
-    loadingLogo.alpha = if (frame != null) 0f else 1f
     loadingName.text = ch.name
+    fitLoadingToControls()
     page.contentDescription = "Loading ${ch.name}"
     if (loadingLogoFor != ch.id) {
         loadingLogoFor = ch.id
@@ -207,6 +206,21 @@ internal fun PlayerActivity.showLoading(ch: Channel) {
     page.visibility = View.VISIBLE
     handler.removeCallbacks(loadingTick)
     handler.post(loadingTick)
+}
+
+/**
+ * (9.5) The loading page's logo and name show unless something covers them: the last frame of the small picture
+ * (8.61), or, on a phone, the controls, whose middle buttons sat right over the name. The dots stay (they are under
+ * the buttons). Called when loading starts and whenever the controls come or go.
+ */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.fitLoadingToControls() {
+    if (loadingView == null) return
+    val covered = handoffFrame?.visibility == View.VISIBLE ||
+        (!isTvDevice && playerView.isControllerFullyVisible)
+    val a = if (covered) 0f else 1f
+    loadingName.alpha = a
+    loadingLogo.alpha = a
 }
 
 /** The picture is there (or nothing more is tried): the loading page fades away. */

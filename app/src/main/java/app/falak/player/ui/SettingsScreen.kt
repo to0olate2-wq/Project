@@ -1844,7 +1844,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
     val shell = LocalShell.current
     if (twoPane) {
         // TV: the list on the left, the page on the right.
-        Column(Modifier.fillMaxSize().padding(horizontal = if (shell == ShellMode.RAIL || shell == ShellMode.TOP) 28.dp else pageMargin())) {
+        Column(Modifier.fillMaxSize().padding(horizontal = if (shell == ShellMode.TOP) TV_SAFE_SIDE - 4.dp else if (shell == ShellMode.RAIL) 28.dp else pageMargin())) {
             // (8.76, the owner: the sizes felt off on the TV) a slimmer heading, a narrower list with shorter
             // lines, so all ten pages show without scrolling on a 960 × 540 dp screen under the menu.
             Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {

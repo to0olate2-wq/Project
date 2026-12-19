@@ -1238,7 +1238,13 @@ class Repository(private val context: Context) {
             // A combined playlist's providers each have a guide: one link a line.
             val providerUrls = providerUrl.split('\n').map { it.trim() }.filter { it.isNotEmpty() }
             val sources = (providerUrls + p.extraEpg).map { it.trim() }.filter { it.isNotEmpty() }.distinct()
-            if (sources.isEmpty() && !p.isPortal) return@withContext "No TV guide for this playlist yet"
+            // (9.5) A playlist with no guide link of its own (an M3U without url-tvg) still gets the free guides
+            // when they are on; before, it stopped here and they were never tried. (Not under Robolectric: nothing
+            // is downloaded there for a playlist without a guide.)
+            val freeOnly = sources.isEmpty() && !p.isPortal
+            if (freeOnly && (!_state.value.settings.autoGuides || android.os.Build.FINGERPRINT == "robolectric")) {
+                return@withContext NO_GUIDE
+            }
             if (matcher.keys.isEmpty()) return@withContext ""
             val merged = HashMap<String, List<Program>>()
             val logos = HashMap<String, String>()
@@ -1359,6 +1365,8 @@ class Repository(private val context: Context) {
                 for ((url, fetch) in picks.zip(more)) take(url, fetch, auto = true)
             }
             }
+            // (9.5) Only free guides were tried and none had these channels: nothing to save or show.
+            if (freeOnly && merged.isEmpty()) return@withContext NO_GUIDE
             // (8.95) Checked against the provider's own word, then saved as checked.
             var checkNote = ""
             if (job?.isActive != false) {
@@ -1739,6 +1747,9 @@ class Repository(private val context: Context) {
         const val GUIDES_AT_ONCE = 2
         /** (8.95) Free guides added by themselves at most, for the channels the others leave empty. */
         const val AUTO_GUIDES = 3
+
+        /** The guide line when a playlist has no guide (GuideScreen shows its own hint under it). */
+        const val NO_GUIDE = "No TV guide for this playlist yet"
         /** (8.95) Channels checked against the provider after each guide download. */
         const val CHECK_MAX = 30
 
