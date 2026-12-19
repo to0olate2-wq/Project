@@ -146,7 +146,13 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     // (8.76, the owner: Films and Series "on the portal" like the other looks) Films and Series open on their front
     // page of rows too; a row's "See all" or a category is Classic's list (ClassicVodPage), Back returns to the rows.
     val classic = isClassic()
-    val group = if (showGroups) vm.group else null
+    // (9.8) The Grid look on a TV: Live TV, Films and Series open on their list of everything (no front page);
+    // the groups and the menu open over it from the left ([gridPanel], Grid.kt).
+    val gridTv = isGrid() && isTv()
+    val gridList = gridTv && vm.query.isBlank() && (section == Section.LIVE || section == Section.MOVIES || section == Section.SERIES)
+    var gridPanel by remember { mutableStateOf(GridPanel.NONE) }
+    LaunchedEffect(section) { gridPanel = GridPanel.NONE }
+    val group = if (showGroups) (vm.group ?: if (gridList) ALL_FILTER else null) else null
     val q = vm.query.trim()
     // (8.70, the owner: the results changed as he opened Live TV, Films, Series or History) Something typed opens
     // the search's own page, everything that matches, whatever section was open; only its "See all" shows one
@@ -365,7 +371,17 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     DisposableEffect(Unit) { onDispose { vm.searchFocused = false } }
     val showRecent = !vm.kidsActive && (vm.searchFocused || assistFocused)
 
-    BackHandler(enabled = searchOn || (if (classic) vm.group != null else group != null) || (liveFront && vm.liveFolder != null) || (section != Section.HOME && Section.HOME in sections)) {
+    // (9.8) Grid: Home is only where the search shows; with nothing searched Live TV opens instead.
+    LaunchedEffect(gridTv, section, vm.query.isEmpty(), cinemaSearchOpen) {
+        if (gridTv && section == Section.HOME && vm.query.isEmpty() && !cinemaSearchOpen) {
+            sections.firstOrNull { it == Section.LIVE || it == Section.MOVIES || it == Section.SERIES }?.let { vm.openSection(it) }
+        }
+    }
+    BackHandler(enabled = gridPanel != GridPanel.NONE || gridPanelForTest != GridPanel.NONE) {
+        gridPanel = GridPanel.NONE
+        gridPanelForTest = GridPanel.NONE
+    }
+    BackHandler(enabled = searchOn || (if (classic) vm.group != null else group != null) || (liveFront && vm.liveFolder != null) || (!gridTv && section != Section.HOME && Section.HOME in sections)) {
         when {
             // "See all" from the results: back to them (over the section that was open), search kept.
             searchOn && vm.searchFromHome -> {
@@ -550,10 +566,11 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                             val compact = !tv && !wide
                             // The Classic look on a TV (8.60): the picture, what's on, and the channels' programmes.
                             val classicTv = classic && tv && wide && shown == Section.LIVE && noQuery && !(shown.name in state.settings.gridSections)
-                            val classicVod = classic && tv && wide && (shown == Section.MOVIES || shown == Section.SERIES) && noQuery
+                            val classicVod = classic && !gridTv && tv && wide && (shown == Section.MOVIES || shown == Section.SERIES) && noQuery
+                            val gridVod = gridTv && wide && (shown == Section.MOVIES || shown == Section.SERIES) && noQuery
                             val peek = !classicTv && shown == Section.LIVE && (tv && wide || compact) && noQuery && !(shown.name in state.settings.gridSections)
                             // Classic (8.61): the groups are Live TV's first page; going "to the groups" goes back there.
-                            val openGroups: () -> Unit = { if (classic) vm.group = null else groupFinderOpen = true }
+                            val openGroups: () -> Unit = { if (gridTv) gridPanel = GridPanel.GROUPS else if (classic) vm.group = null else groupFinderOpen = true }
                             val groupsVisible = showGroups && q.isEmpty() && groupMap.size > 1
                             val content: @Composable (Modifier) -> Unit = { m ->
                                 when {
@@ -577,6 +594,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                             onLongPress = { ch -> vm.listSheetFor = ch },
                                             onGroups = openGroups,
                                             modifier = Modifier.fillMaxSize(),
+                                            grid = gridTv,
                                         )
                                     }
                                     peek -> Box(m) {
@@ -737,6 +755,38 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                             Column(Modifier.fillMaxSize()) {
                                 if (peek || classicTv) {
                                     content(Modifier.weight(1f).fillMaxWidth())
+                                } else if (gridVod) {
+                                    // (9.8) Grid: the categories beside the posters; Left on the categories opens the menu.
+                                    ClassicCategories(
+                                        label = if (shown == Section.MOVIES) "Films" else "Series",
+                                        groups = groupMap, tree = liveTree, total = visibleTotal, favorites = favOfKind.size,
+                                        selected = pickedGroup, locked = locked, onSelect = selectGroup,
+                                        onOptions = { if (!vm.kidsActive) groupMenu = it },
+                                        onManage = { vm.screen = Screen.GROUPS },
+                                        onLeft = { gridPanel = GridPanel.MENU },
+                                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                                    ) { cm ->
+                                        Column(cm) {
+                                            SectionHead(
+                                                title = when (pickedGroup) {
+                                                    null -> if (shown == Section.MOVIES) "All films" else "All series"
+                                                    FAV_FILTER -> "Favorites"
+                                                    else -> pickedGroup.removePrefix(COLLECTION_FILTER)
+                                                },
+                                                count = list.size,
+                                                unit = if (shown == Section.MOVIES) (if (list.size == 1) "film" else "films") else "series",
+                                                sorts = sorts,
+                                                sort = sort,
+                                                onSort = { vm.sort = it },
+                                                grid = null,
+                                                onGrid = { vm.setGridView(shown, it) },
+                                            )
+                                            PosterGrid(
+                                                list, vm.gridStateFor(shown), state.progress, p.id, focusId, openItem,
+                                                { ch -> vm.listSheetFor = ch }, Modifier.weight(1f).fillMaxWidth(),
+                                            )
+                                        }
+                                    }
                                 } else if (classicVod) {
                                     // Classic (8.75, "option A" of the pictures): category buttons on top, the titles as a
                                     // list and the one the remote is on beside it (was 8.60's categories beside a grid).
@@ -854,6 +904,28 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     }
 
     SidebarFrame(vm, state, p, sections, section, landing, excluded, onPlay, hasDownloads = !vm.kidsActive && downloads.isNotEmpty()) { m -> Body(m) }
+
+    // (9.8) The Grid look on a TV: the groups (Live TV) and the menu over the page, from the left.
+    val panel = if (gridPanelForTest != GridPanel.NONE) gridPanelForTest else gridPanel
+    if (gridTv && panel != GridPanel.NONE) {
+        val close = { gridPanel = GridPanel.NONE; gridPanelForTest = GridPanel.NONE }
+        if (section == Section.LIVE) {
+            GridGroupsPanel(
+                groupMap, liveTree, visibleTotal, favOfKind.size, pickedGroup, locked,
+                menuOpen = panel == GridPanel.MENU,
+                onSelect = selectGroup,
+                onOptions = { if (!vm.kidsActive) groupMenu = it },
+                onManage = { vm.screen = Screen.GROUPS },
+                onMenu = { gridPanel = GridPanel.MENU },
+                onClose = close,
+            ) { mm -> GridMenuPanel(vm, state, mm) { if (panel == GridPanel.MENU) gridPanel = GridPanel.GROUPS else close() } }
+        } else {
+            Box(Modifier.fillMaxSize()) {
+                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)).clickable(onClick = close))
+                GridMenuPanel(vm, state, Modifier.width(200.dp).fillMaxHeight(), onClose = close)
+            }
+        }
+    }
 
     editList?.let { l -> ListEditDialog(vm, l) { editList = null } }
     if (newList) {

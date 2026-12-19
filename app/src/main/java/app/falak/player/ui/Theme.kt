@@ -231,7 +231,9 @@ private fun typeFor(Serif: FontFamily) = Typography().let { t ->
 }
 
 @Composable
-fun FalakTheme(dark: Boolean = true, layout: String = "auto", accent: String = "orange", classic: Boolean = false, content: @Composable () -> Unit) {
+fun FalakTheme(dark: Boolean = true, layout: String = "auto", accent: String = "orange", classic: Boolean = false, grid: Boolean = false, content: @Composable () -> Unit) {
+    // (9.8) The Grid look is Classic's, with its own Live TV, Films and Series on a TV ([isGrid]).
+    val classic = classic || grid
     // (Remembered: a new palette each time would redraw every page.)
     // (8.75) Each look its own ground: Classic cool slate, Cinema warm.
     val palette = remember(dark, accent, classic) {
@@ -251,7 +253,7 @@ fun FalakTheme(dark: Boolean = true, layout: String = "auto", accent: String = "
     // match the screen only that way. A device in Arabic used to mirror every page. Arabic names still read
     // right to left inside their own text.
     CompositionLocalProvider(
-        LocalPalette provides palette, LocalIsTv provides tv, LocalClassic provides classic,
+        LocalPalette provides palette, LocalIsTv provides tv, LocalClassic provides classic, LocalGrid provides grid,
         androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
     ) {
         val type = remember(classic) { typeFor(if (classic) Sans else Lora) }
@@ -305,6 +307,19 @@ val LocalClassic = staticCompositionLocalOf { false }
 @Composable
 @ReadOnlyComposable
 fun isClassic(): Boolean = LocalClassic.current
+
+/**
+ * The Grid look (9.8; the owner asked for TiviMate's way of working under another name, saw the pictures and said
+ * yes; not the default): on a TV, Live TV opens on the guide (what's on and the picture above, the channels and their
+ * programmes under it), Left opens the groups, Left again the menu; Films and Series are categories beside the
+ * posters; no menu along the top on those pages. Everything else is Classic's ([isClassic] is true too), phones
+ * included. See `ui/Grid.kt`.
+ */
+val LocalGrid = staticCompositionLocalOf { false }
+
+@Composable
+@ReadOnlyComposable
+fun isGrid(): Boolean = LocalGrid.current
 
 /**
  * Many Android TV boxes don't report themselves as televisions, so also look for the TV

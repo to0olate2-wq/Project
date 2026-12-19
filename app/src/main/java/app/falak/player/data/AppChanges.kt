@@ -289,6 +289,14 @@ object AppChanges {
                 "Cinema (phone).",
             keys = listOf("Settings"),
         ),
+        Change(
+            "9.8",
+            "A new look: Grid",
+            "Settings → Look & start → Look: on a TV, Grid opens Live TV on the guide, with what's on and the picture " +
+                "above the channels and their programmes. Press Left for the groups, Left again for the menu; Films and " +
+                "Series are categories beside the posters. On a phone it looks like Classic.",
+            keys = listOf("Settings"),
+        ),
     )
 
     /** Versions before 8.27 didn't note which one was opened last: taken as this one. */

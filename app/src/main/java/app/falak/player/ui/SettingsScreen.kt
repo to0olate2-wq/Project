@@ -334,7 +334,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 HubRow(
                     { ThemeGlyph(Paper) },
                     "Look & start",
-                    "$theme theme · ${if (s.appLook == "classic") "Classic" else "Cinema"} look · Opens on ${if (s.startOn == "live") "Live TV" else "Home"}",
+                    "$theme theme · ${when (s.appLook) { "classic" -> "Classic"; "grid" -> "Grid"; else -> "Cinema" }} look · Opens on ${if (s.startOn == "live") "Live TV" else "Home"}",
                     hubAt(SettingsPage.APPEARANCE.name),
                     selected = twoPane && (page == SettingsPage.APPEARANCE || page?.parent == SettingsPage.APPEARANCE),
                 ) { openPage(SettingsPage.APPEARANCE) }
@@ -559,17 +559,24 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 )
                 Spacer(Modifier.height(10.dp))
                 // (8.76) The boxes are one size (the owner: they grew with their words): as tall as the tallest.
-                Row(Modifier.fillMaxWidth().widthIn(max = 440.dp).height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.fillMaxWidth().widthIn(max = 660.dp).height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     LookOption(
                         "Cinema",
                         "A big picture, a big Up next row.",
-                        s.appLook != "classic", look = "cinema", Modifier.weight(1f).fillMaxHeight(),
+                        s.appLook != "classic" && s.appLook != "grid", look = "cinema", Modifier.weight(1f).fillMaxHeight(),
                     ) { vm.updateSettings { it.copy(appLook = "cinema") } }
                     LookOption(
                         "Classic",
                         "Channels and their programmes, plain lists.",
                         s.appLook == "classic", look = "classic", Modifier.weight(1f).fillMaxHeight(),
                     ) { vm.updateSettings { it.copy(appLook = "classic") } }
+                    // (9.8, the owner OK'd the pictures) TiviMate's way of working under our own name; a phone
+                    // shows it as Classic.
+                    LookOption(
+                        "Grid",
+                        if (tvLayout) "Opens on the guide; Left for groups and the menu." else "On a TV: the guide first. Here: as Classic.",
+                        s.appLook == "grid", look = "grid", Modifier.weight(1f).fillMaxHeight(),
+                    ) { vm.updateSettings { it.copy(appLook = "grid") } }
                 }
             }
         }

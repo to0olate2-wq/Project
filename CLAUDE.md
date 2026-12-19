@@ -62,7 +62,9 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
 - **Your own order (Arrange):** `Arrangement.trimmed` keeps only the changed prefix;
   `LibraryIndex.rearranged()` applies an order instantly, without rebuilding the index.
 - **D-pad wrap-around:** `ui/FocusLoop.kt` (`focusLoop` / `loopItem`).
-- **One look, Spotlight (8.14; owner asked for a Netflix/Apple TV-like layout; no longer offered since 8.60, see Classic):** Classic and the Look setting are
+- **Spotlight (8.14) is gone since 9.7** (the look and its code: `SpotlightPanel`, `isCinema`/`LocalCinema`, the
+  `!cinema` branches; screen tests seed "cinema"). What it started stays: `vm.spotlight` (the card the remote is on)
+  feeds `CinemaPanel`. The history: **One look, Spotlight (8.14; owner asked for a Netflix/Apple TV-like layout):** Classic and the Look setting are
   gone (`Settings.look` is left unread: older versions sync it; a second look gets a NEW field). Home and the Films
   and Series front pages are `MarqueePage` (MarqueeBrowse.kt) inside `MarqueeStage` (draws the picture behind the
   top bar; `ArtMode`). **TV:** `SpotlightPanel` (Spotlight.kt, fixed 138 dp, nothing to press) shows the card the
@@ -852,30 +854,10 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   `SubtitleTiming.Delayed` (Media3 1.5.1's `ForwardingRenderer`; `render(positionUs − offset)`), so + = later;
   a change shows from the next line. VLC: `setSpuDelay` (set again at each Playing, like the sound's). Per title,
   kept while the app is open (`SubtitleTiming.keep`, applied in `playCurrent`), not saved. Test: `SubtitleTimingTest`.
-- **The Aura look (8.73; the owner sent 7 pictures of another app from Reddit: "make it a new look under a new name,
-  the same details, without mistakes"), `ui/Aura.kt`:** `Settings.appLook` "aura" (Look offers Cinema / Classic /
-  Aura), `isAura()` (`LocalAura`; `isCinema()` is true too, so everything Aura doesn't replace is Cinema's). **TV:**
-  `AuraTopMenu` (ShellMode.TOP): the profile's picture left, ONE dark glass capsule in the middle: Home, Live TV,
-  Series, Movies as icon + word (`AuraTab`, the one open lit; open on rest), Favorites/Recent and the tools as icons
-  (Sports → `vm.openSports()` → `SportsDayDialog` (DiscoverUi.kt), Search, TV guide, Recordings, Downloads, What's
-  new, Update, Settings). Home/Series/Movies: `MarqueePage` with `AuraPanel` (`AURA_PANEL` 236 dp): the name in big
-  spaced capitals (no title logo art: we write it), year · kinds · length, rating chips (IMDb via `rememberScores`
-  once the details are read, else the provider's), story, one white pill (`AuraButton`) with ‹ › (Left/Right on it)
-  and dots while the featured ones turn; "Continue watching" (not "Up next"). **Live TV** (`AuraLive`, TV, not grid):
-  the lists (`AuraSide`: the playlist's name, ♥ Favorites, the playlist folded open with Recently watched, Recently
-  added (stamped in 30 days, not when > 30% were stamped at once; worked out off the main thread) and the groups,
-  folders folding) | the channels (`AuraChannelRow`: logo, NAME, programme, times + progress; ▶ on the one playing)
-  | `AuraPreviewColumn` (picture after 1 s rest with LIVE, programme, story; "UP NEXT" 5 programmes; gone when
-  previews are off). Resting on a list line shows it (300 ms); Right/OK goes into the channels; Left from a channel
-  goes back to the line picked. "GROUP ›" opens `AuraGuide` (`vm.auraGuide`, Back closes): picture + the picked
-  programme over a 3 h grid from the half hour before now; Left/Right pick a programme (white), OK on now/past
-  plays, later = reminder. `vm.auraLiveGroup` keeps the list picked. `AuraGlow` (AppShell, Live TV only): the
-  focused channel's logo decoded at 12×8 px and stretched (no blur needed), darkened. **Phones:** `AuraBar` (icons
-  with names) from `Settings.auraTabs` (this device's; `AuraTabs.of`: five at most, More always kept),
-  Settings → Look & start → "Arrange tab bar" (`ArrangeBarDialog`: long-press drag sideways = move, down = out; tap
-  = out; chips = add; Restore defaults). Not taken: music. Tests: `AuraScreens.kt` (`auraFocusedForTest`,
-  `arrangeBarForTest`), `AuraTabsTest`. `[aura]` in a commit's first line runs the emulator walk in Aura; smooth.sh
-  checks all three looks.
+- **The Aura look (8.73) was removed in 9.7** (the owner: "from its roots"): `ui/Aura.kt`, `isAura`/`LocalAura`,
+  `AuraPalette`, `Settings.auraTabs`/`auraMenu`, `vm.aura*`, its tests and `[aura]` are gone. What all looks used
+  moved to `ui/TabBar.kt` (`BarTabs`, was `AuraTabs`; `barTabIcon`, `ArrangeBarDialog`, `openTab`, `openSports`).
+  Older notes below that name Aura describe what was there.
 - **Classic's TV menu is along the top (8.73, the owner: "the icons all on top" in Classic and Cinema):** `shellMode`
   gives TOP on every TV; Classic's groups page says "▲ Menu". **Pages that take the remote as they open leave it in
   the menu when they were opened by resting on a tab** (`NavKeys.restOpened()`, set by `openOnRest`: 2 s): Down
@@ -1196,6 +1178,25 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   repeat of a held key called `zap` (another channel opened on the provider ~20 times a second). Not picked: a
   year filter for films and series (years are in `titleKeys`' "name|year"). Test: `TvHoldChannelKeyScreens`
   (`holdUpForTest`).
+- **9.7 (the owner, after a comparison with TiviMate, Chillio, IPTVX and iMPlayer: "do all three"):** Aura and
+  Spotlight removed (above); a device still on either is moved at start to Classic on a TV, Cinema on a phone
+  (LibraryViewModel's init). **TV menu by default** (`TvMenu.defaultFor`): Home, Live, (Classic: guide), Films,
+  Series, Favorites, Playlists*, Search, (Cinema: guide), Downloads*, Settings (* only when there is something
+  behind them); Recently watched, Recordings, What's new and Update playlist left out ("Arrange the menu" adds them;
+  What's new got a row in Settings → Help and about). Menus arranged before keep theirs. APK ~82.5 MB: almost all of
+  it is the players' and torrents' native code; the looks were ~0.1 MB.
+- **The Grid look (9.8; the owner asked for TiviMate's way of working under another name, not the default, and OK'd
+  the pictures), `ui/Grid.kt`:** `Settings.appLook` "grid"; `FalakTheme(grid)` → `LocalGrid`/`isGrid()`, and
+  `LocalClassic` is true too (phones and every page Grid doesn't replace are Classic's; `BarTabs.lookOf` and the TV
+  menu treat it as Classic). **TV only:** `shellMode(grid)` = no menu along the top on the lists (other pages keep it);
+  SidebarFrame draws no bar there except while searching (`bare`). Live TV, Films and Series open on everything
+  (`group` = ALL_FILTER while `vm.group` is null and nothing typed; Back then leaves the app); Home only shows search
+  results (with nothing searched Live TV opens). Live TV = `ClassicLive(grid = true)`: what's on at the left and the
+  picture at the right (`ClassicHead(grid)`, clock there), the programme under the remote a light box. Left on a
+  channel → `GridGroupsPanel` (`gridPanel` in LibraryScreen), Left again → `GridMenuPanel` beside it (TV, TV guide,
+  Films, Series, Favorites, Recordings, Search, Settings), Right/Back close. Films/Series = `ClassicCategories`
+  (8.60's, `onLeft` = the menu) beside `PosterGrid`. The player: OK on a live channel = the channel list, as Classic.
+  Tests: `GridScreens.kt` (`gridPanelForTest`). Not tried on a device.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

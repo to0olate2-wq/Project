@@ -15,14 +15,15 @@ player built for the remote as much as for touch.
 
 > **No channels are included.** The Player plays only the playlists you add from your own provider.
 
-## Two looks, your choice
+## Three looks, your choice
 
-<p align="center"><img src="docs/images/looks.jpg" alt="The Cinema and Classic looks" width="100%"></p>
+<p align="center"><img src="docs/images/looks.jpg" alt="The Cinema, Classic and Grid looks" width="100%"></p>
 
 Pick the look that suits you in **Settings → Look & start**:
 
 - **Cinema**: big artwork and rows, like the streaming apps.
 - **Classic**: a familiar IPTV layout, with groups and channels first and a guide row for each channel.
+- **Grid** (TV): Live TV opens on the guide; press Left for the groups and Left again for the menu.
 
 Each look has seven accent colours, and the menu on the TV and the tab bar on the phone can be rearranged.
 
