@@ -8,6 +8,7 @@ import androidx.core.content.FileProvider
 import android.provider.Settings
 import android.os.Build
 import app.falak.player.BuildConfig
+import app.falak.player.data.ReleasePage
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -43,6 +44,9 @@ object Updater {
             .build()
         http.newCall(req).execute().use { res ->
             if (res.code == 404) return null // no releases yet
+            // 9.4: GitHub's API answers 60 questions an hour per internet address without a key; behind a phone
+            // company's or a VPN's shared address it says 403 (or 429). Its web pages have no such limit.
+            if (res.code == 403 || res.code == 429 || res.code >= 500) return fromPages(http, res.code)
             if (!res.isSuccessful) throw IOException("Update server returned HTTP ${res.code}")
             val root = Json.parseToJsonElement(res.body?.string().orEmpty()) as? JsonObject ?: return null
             val tag = root.text("tag_name")
@@ -60,6 +64,32 @@ object Updater {
                 sizeBytes = asset.text("size").toLongOrNull() ?: 0L,
             )
         }
+    }
+
+    /** The newest release read from GitHub's web pages ([ReleasePage]), when its API refused (HTTP [apiCode]). */
+    private fun fromPages(http: OkHttpClient, apiCode: Int): UpdateInfo? {
+        val repo = BuildConfig.UPDATE_REPO
+        fun get(url: String) = Request.Builder().url(url).header("User-Agent", agent).build()
+        val (tag, notes) = http.newCall(get(ReleasePage.latestUrl(repo))).execute().use { res ->
+            if (res.code == 404) return null
+            if (!res.isSuccessful) throw IOException("Update server returned HTTP $apiCode, its page HTTP ${res.code}")
+            val tag = ReleasePage.tagOf(res.request.url.toString())
+                ?: throw IOException("Update server returned HTTP $apiCode, its page had no release")
+            tag to ReleasePage.notesOf(res.body?.string().orEmpty())
+        }
+        val build = ReleasePage.buildOf(tag) ?: return null
+        if (build <= BuildConfig.VERSION_CODE) return null
+        val apk = http.newCall(get(ReleasePage.assetsUrl(repo, tag))).execute().use { res ->
+            if (!res.isSuccessful) throw IOException("Update server returned HTTP $apiCode, its files HTTP ${res.code}")
+            ReleasePage.apkOf(res.body?.string().orEmpty())
+        } ?: return null
+        return UpdateInfo(
+            build = build,
+            title = "The Player ${apk.version} (build $build)",
+            notes = notes,
+            apkUrl = "https://github.com" + apk.path,
+            sizeBytes = 0L,
+        )
     }
 
     /** Where the newest release is, for a device with no browser (typed into a Downloader app). */
