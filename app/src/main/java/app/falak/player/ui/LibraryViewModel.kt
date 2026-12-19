@@ -2488,6 +2488,10 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             val look = if (detectTv(getApplication())) "classic" else "cinema"
             updateSettings { it.copy(appLook = look) }
         }
+        // (9.9) Grid is a TV look: a phone that picked it in 9.8 (where it showed Classic's pages) gets Classic.
+        if (state.value.settings.appLook == "grid" && !detectTv(getApplication())) {
+            updateSettings { it.copy(appLook = "classic") }
+        }
         // (9.3, the owner OK'd it) A new install on a TV starts in Classic, the smoothest look on TV boxes (his
         // Formuler's checks); phones keep Cinema. Only before the welcome page is passed (`seenVersion` ""), so
         // nobody who uses the app already is moved.

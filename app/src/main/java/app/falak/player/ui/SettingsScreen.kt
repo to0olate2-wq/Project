@@ -559,7 +559,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 )
                 Spacer(Modifier.height(10.dp))
                 // (8.76) The boxes are one size (the owner: they grew with their words): as tall as the tallest.
-                Row(Modifier.fillMaxWidth().widthIn(max = 660.dp).height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.fillMaxWidth().widthIn(max = if (tvLayout) 660.dp else 440.dp).height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     LookOption(
                         "Cinema",
                         "A big picture, a big Up next row.",
@@ -570,13 +570,15 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                         "Channels and their programmes, plain lists.",
                         s.appLook == "classic", look = "classic", Modifier.weight(1f).fillMaxHeight(),
                     ) { vm.updateSettings { it.copy(appLook = "classic") } }
-                    // (9.8, the owner OK'd the pictures) TiviMate's way of working under our own name; a phone
-                    // shows it as Classic.
-                    LookOption(
-                        "Grid",
-                        if (tvLayout) "Opens on the guide; Left for groups and the menu." else "On a TV: the guide first. Here: as Classic.",
-                        s.appLook == "grid", look = "grid", Modifier.weight(1f).fillMaxHeight(),
-                    ) { vm.updateSettings { it.copy(appLook = "grid") } }
+                    // (9.8, the owner OK'd the pictures) TiviMate's way of working under our own name. TV only
+                    // (9.9, the owner: on a phone it was Classic, so it isn't offered there).
+                    if (tvLayout) {
+                        LookOption(
+                            "Grid",
+                            "Opens on the guide; Left for groups and the menu.",
+                            s.appLook == "grid", look = "grid", Modifier.weight(1f).fillMaxHeight(),
+                        ) { vm.updateSettings { it.copy(appLook = "grid") } }
+                    }
                 }
             }
         }
