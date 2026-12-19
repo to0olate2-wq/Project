@@ -200,8 +200,8 @@ internal fun ClassicGroupsPage(
 }
 
 /**
- * TV, Films and Series in the Classic look: the categories (all, favorites, the provider's groups) in a column
- * beside [content] (the grid with its heading). OK on one shows it.
+ * TV, Films and Series in the Grid look (8.60's Classic, back in 9.8): the categories (all, favorites, the provider's
+ * groups) in a column beside [content] (the grid with its heading). OK on one shows it.
  */
 @Composable
 internal fun ClassicCategories(
@@ -216,10 +216,20 @@ internal fun ClassicCategories(
     onOptions: (String) -> Unit,
     onManage: () -> Unit,
     modifier: Modifier,
+    /** (9.8, the Grid look) Left on the categories (the menu). */
+    onLeft: (() -> Unit)? = null,
     content: @Composable (Modifier) -> Unit,
 ) {
     Row(modifier) {
-        Column(Modifier.width(240.dp).fillMaxHeight().background(Ink2, RoundedCornerShape(14.dp)).padding(horizontal = 10.dp, vertical = 12.dp)) {
+        Column(
+            Modifier.width(240.dp).fillMaxHeight().background(Ink2, RoundedCornerShape(14.dp))
+                .then(
+                    if (onLeft == null) Modifier else Modifier.onPreviewKeyEvent { e ->
+                        if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft) { onLeft(); true } else false
+                    },
+                )
+                .padding(horizontal = 10.dp, vertical = 12.dp),
+        ) {
             Text(
                 "${label.uppercase()} · ${countLabel(total)}",
                 fontFamily = Sans,
@@ -261,6 +271,8 @@ internal fun ClassicLive(
     onLongPress: (Channel) -> Unit,
     onGroups: () -> Unit,
     modifier: Modifier,
+    /** (9.8) The Grid look: what's on at the left and the picture at the right, the programme under the remote lit. */
+    grid: Boolean = false,
 ) {
     var focusedId by remember { mutableStateOf<String?>(null) }
     var here by remember { mutableStateOf(false) }
@@ -285,7 +297,7 @@ internal fun ClassicLive(
     val windowStart = remember(now / HALF_HOUR) { now / HALF_HOUR * HALF_HOUR }
     val timeFormat = rememberTimeFormat()
     Column(modifier.onFocusChanged { here = it.hasFocus }) {
-        ClassicHead(vm, ch, at + 1, groupTitle, epg, now, active = here && !opened, livePreview = livePreview) {
+        ClassicHead(vm, ch, at + 1, groupTitle, epg, now, active = here && !opened, livePreview = livePreview, grid = grid) {
             ch?.let { c -> opened = true; onOpen(c) }
         }
         Spacer(Modifier.height(14.dp))
@@ -311,7 +323,7 @@ internal fun ClassicLive(
                     )
                 }
             }
-            Text("◀ Back to groups", fontFamily = Sans, fontSize = 12.sp, color = Faint, modifier = Modifier.padding(start = 12.dp, end = 4.dp))
+            Text(if (grid) "◀ Groups" else "◀ Back to groups", fontFamily = Sans, fontSize = 12.sp, color = Faint, modifier = Modifier.padding(start = 12.dp, end = 4.dp))
         }
         Spacer(Modifier.height(4.dp))
         if (list.isEmpty()) {
@@ -359,6 +371,7 @@ internal fun ClassicLive(
                         onLongClick = onLong,
                         onLeft = toGroups,
                         modifier = Modifier.loopItem(loop, i),
+                        grid = grid,
                     )
                 }
             }
@@ -381,6 +394,7 @@ private fun ClassicHead(
     now: Long,
     active: Boolean,
     livePreview: Boolean,
+    grid: Boolean = false,
     onOpen: () -> Unit,
 ) {
     var playing by remember { mutableStateOf<Channel?>(null) }
@@ -396,7 +410,7 @@ private fun ClassicHead(
     }
     LaunchedEffect(playing) { if (playing != null) MiniPlayerState.close() }
     val timeFormat = rememberTimeFormat()
-    Row(Modifier.fillMaxWidth().height(232.dp)) {
+    val picture: @Composable () -> Unit = {
         Box(Modifier.fillMaxHeight().aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp)).background(Color.Black)) {
             val shown = playing
             if (ch != null && shown != null && shown.id == ch.id) {
@@ -428,7 +442,12 @@ private fun ClassicHead(
                 )
             }
         }
-        Spacer(Modifier.width(26.dp))
+    }
+    Row(Modifier.fillMaxWidth().height(if (grid) 240.dp else 232.dp)) {
+        if (!grid) {
+            picture()
+            Spacer(Modifier.width(26.dp))
+        }
         Column(Modifier.weight(1f).fillMaxHeight().padding(top = 2.dp)) {
             if (ch == null) return@Column
             val programs = epg[ch.epgKey]
@@ -450,7 +469,8 @@ private fun ClassicHead(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                // (The clock is in the top bar beside the search box.)
+                // (The clock is in the top bar beside the search box; the Grid look has none: here.)
+                if (grid) Clock()
             }
             Spacer(Modifier.height(10.dp))
             Text(
@@ -500,6 +520,10 @@ private fun ClassicHead(
                 )
             }
         }
+        if (grid) {
+            Spacer(Modifier.width(26.dp))
+            picture()
+        }
     }
 }
 
@@ -521,6 +545,7 @@ private fun ClassicGuideRow(
     onLongClick: () -> Unit,
     onLeft: () -> Unit,
     modifier: Modifier,
+    grid: Boolean = false,
 ) {
     val focus = remember { FocusRequester() }
     var focused by remember { mutableStateOf(false) }
@@ -599,6 +624,8 @@ private fun ClassicGuideRow(
         // The programmes, placed by their times over the window.
         Box(Modifier.width(gridWidth - 8.dp).fillMaxHeight()) {
             val end = windowStart + WINDOW_MS
+            val paper = Paper
+            val ink = Ink
             val shownProgs = remember(Same(programs), windowStart) { programs.orEmpty().filter { it.stop > windowStart && it.start < end } }
             val density = LocalDensity.current
             if (shownProgs.isEmpty()) {
@@ -621,6 +648,8 @@ private fun ClassicGuideRow(
                         .clip(cellShape)
                         .background(
                             when {
+                                // (9.8) Grid: the programme under the remote is a light box with dark letters.
+                                grid && onNow && lit -> paper
                                 onNow && (lit || shown) -> Color.White.copy(alpha = GLASS_LIT_FILL)
                                 onNow -> Color.White.copy(alpha = 0.09f)
                                 else -> Color.White.copy(alpha = 0.04f)
@@ -636,7 +665,7 @@ private fun ClassicGuideRow(
                             fontFamily = Sans,
                             fontWeight = if (onNow && lit) FontWeight.SemiBold else FontWeight.Medium,
                             fontSize = 14.sp,
-                            color = if (onNow) Paper else Muted,
+                            color = if (grid && onNow && lit) ink else if (onNow) Paper else Muted,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )

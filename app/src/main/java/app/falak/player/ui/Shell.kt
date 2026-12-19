@@ -87,8 +87,10 @@ val BAR_HEIGHT = 56.dp
 val SHELL_SCREENS: Set<Screen> = setOf(Screen.LIBRARY, Screen.MORE, Screen.RECORDINGS, Screen.DOWNLOADS, Screen.NOTICES) + SETTINGS_SCREENS
 
 /** The menu for [screen]: none before a playlist is open, or on full-screen pages. */
-fun shellMode(hasPlaylist: Boolean, screen: Screen, tv: Boolean, width: Dp): ShellMode = when {
+fun shellMode(hasPlaylist: Boolean, screen: Screen, tv: Boolean, width: Dp, grid: Boolean = false): ShellMode = when {
     !hasPlaylist || screen !in SHELL_SCREENS -> ShellMode.NONE
+    // (9.8) The Grid look's lists on a TV: no menu along the top; Left opens the groups, then the menu (Grid.kt).
+    tv && grid && screen == Screen.LIBRARY -> ShellMode.NONE
     // TVs (8.42; the owner: the menu "up, not down or on the side", icons only): every look uses the menu along
     // the top (Classic too since 8.73: the owner, "the icons all on top"; it had the rail at the side, 8.60);
     // tablets and phones on their side keep the rail.

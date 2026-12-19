@@ -168,16 +168,20 @@ fun SidebarFrame(
     // The Cinema look on a TV: the menu along the top has the sections and the tools, so this
     // page's own bar is only drawn for searching (opened from the menu's Search).
     val topMenu = shell == ShellMode.TOP
-    val searching = topMenu && (cinemaSearchOpen || vm.query.isNotEmpty())
-    BackHandler(enabled = topMenu && cinemaSearchOpen && vm.query.isEmpty()) { cinemaSearchOpen = false }
+    // (9.8) The Grid look's lists on a TV have no menu along the top and no bar of their own either (Grid.kt): the
+    // bar only while searching, as under the top menu.
+    val gridTv = tv && isGrid() && shell == ShellMode.NONE
+    val bare = topMenu || gridTv
+    val searching = bare && (cinemaSearchOpen || vm.query.isNotEmpty())
+    BackHandler(enabled = bare && cinemaSearchOpen && vm.query.isEmpty()) { cinemaSearchOpen = false }
     // TV: the page's name (a greeting on Home) at the top left; the search is a box beside it.
     val title = if (!tv) null else when {
-        topMenu -> "Search"
+        bare -> "Search"
         vm.query.isNotEmpty() -> "Search"
         section == Section.HOME -> greeting()
         else -> navLabel(section)
     }
-    val subtitle = if (!tv || topMenu || vm.query.isNotEmpty()) null else when (val g = vm.group) {
+    val subtitle = if (!tv || bare || vm.query.isNotEmpty()) null else when (val g = vm.group) {
         null, ALL_FILTER -> null
         FAV_FILTER -> "Favorites"
         else -> g
@@ -187,7 +191,7 @@ fun SidebarFrame(
         // (While the Cinema look's search box is open the page has no picture: it would sit under the box.)
         MarqueeStage(vm, if (searching) null else landing, excluded, Modifier.fillMaxSize()) {
             // (9.5) TV: the page's own 4 dp inside make the safe area's 48 dp.
-            Column(Modifier.fillMaxSize().padding(horizontal = if (tv) TV_SAFE_SIDE - 4.dp else 16.dp).padding(top = if (topMenu) TOP_MENU_HEIGHT else 0.dp)) {
+            Column(Modifier.fillMaxSize().padding(horizontal = if (tv) TV_SAFE_SIDE - 4.dp else 16.dp).padding(top = if (topMenu) TOP_MENU_HEIGHT else if (gridTv) TV_SAFE_TOP else 0.dp)) {
                 // Phones (8.38): the bar slides away while the page is scrolled down ([Chrome]), never
                 // while something is typed in it.
                 val chrome = LocalChrome.current
@@ -196,7 +200,7 @@ fun SidebarFrame(
                     enter = androidx.compose.animation.expandVertically(),
                     exit = androidx.compose.animation.shrinkVertically(),
                 ) {
-                if (!topMenu || searching) SidebarTopBar(
+                if (!bare || searching) SidebarTopBar(
                     query = vm.query,
                     scope = section.label,
                     onQuery = { vm.query = it },
@@ -224,9 +228,9 @@ fun SidebarFrame(
                     subtitle = subtitle,
                     brand = shell == ShellMode.BAR,
                     corner = { ProfileCorner(vm, state, 34.dp, named = title == null) },
-                    tools = !topMenu,
+                    tools = !bare,
                     // Opened from the menu: the box takes the remote, ready to type in.
-                    focusSearch = topMenu && cinemaSearchOpen,
+                    focusSearch = bare && cinemaSearchOpen,
                     searchAsked = vm.searchAsked,
                 )
                 }

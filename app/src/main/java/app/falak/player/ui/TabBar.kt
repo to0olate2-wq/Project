@@ -144,8 +144,8 @@ internal object BarTabs {
         return if (MORE in known) known.take(max).let { if (MORE in it) it else it.dropLast(1) + MORE } else known.take(max - 1) + MORE
     }
 
-    /** "cinema" or "classic" (anything else counts as Cinema). */
-    fun lookOf(appLook: String): String = if (appLook == "classic") appLook else "cinema"
+    /** "cinema" or "classic" (Grid is Classic's on a phone and in the TV menu; anything else counts as Cinema). */
+    fun lookOf(appLook: String): String = if (appLook == "classic" || appLook == "grid") "classic" else "cinema"
 
     /** Each look's bar as it comes (Classic's as before 8.76: the TV guide after Live TV, six tabs). */
     fun defaultFor(look: String): List<String> = when (look) {

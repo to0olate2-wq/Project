@@ -2484,7 +2484,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         renameAddressNamedPlaylists()
         // The looks that are gone (Spotlight 8.60, Aura 9.7; the owner: "from its roots"): a device still on one
         // gets the look new installs get there, Classic on a TV, Cinema on a phone.
-        if (state.value.settings.appLook.let { it != "cinema" && it != "classic" }) {
+        if (state.value.settings.appLook !in setOf("cinema", "classic", "grid")) {
             val look = if (detectTv(getApplication())) "classic" else "cinema"
             updateSettings { it.copy(appLook = look) }
         }

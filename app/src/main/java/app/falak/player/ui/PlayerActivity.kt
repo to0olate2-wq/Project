@@ -1731,7 +1731,7 @@ class PlayerActivity : ComponentActivity() {
                     } else if (!controlsShown && event.repeatCount == 0) {
                         // The Classic look (8.60, TiviMate-like): OK on a live channel opens the channel list;
                         // Right brings up the controls. Otherwise OK always brings up the controls.
-                        if (live && tvLayout && repo.state.value.settings.appLook == "classic") openBrowser() else playerView.showController()
+                        if (live && tvLayout && repo.state.value.settings.appLook.let { it == "classic" || it == "grid" }) openBrowser() else playerView.showController()
                         swallowUpKey = event.keyCode
                         return true
                     }
@@ -1749,7 +1749,7 @@ class PlayerActivity : ComponentActivity() {
                     if (event.repeatCount == 0) openBrowser()
                     swallowUpKey = event.keyCode
                     return true
-                } else if (live && !controlsShown && tvLayout && repo.state.value.settings.appLook == "classic") {
+                } else if (live && !controlsShown && tvLayout && repo.state.value.settings.appLook.let { it == "classic" || it == "grid" }) {
                     // (Classic) Right on a live channel: the controls (OK opened the list).
                     if (event.repeatCount == 0) playerView.showController()
                     swallowUpKey = event.keyCode
