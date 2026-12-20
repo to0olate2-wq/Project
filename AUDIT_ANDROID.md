@@ -218,6 +218,55 @@ What follows from it:
 | Real streams playing | not run: the provider refuses GitHub's machines (HTTP 511) |
 | Crash reports | they go to the owner's counter page (`stats/`), which this audit doesn't read. **The owner reports none in the last 14 days, with the latest versions** (reported by the owner, 20 Dec 2026). The app only sends a report when it can (crash, freeze, slow opening), so a quiet page is a good sign, not proof |
 
-## Phase 4: interface tests (not started)
+## Phase 4: the interface (done)
+
+How it was run:
+- **Emulators** (GitHub CI, the `device` job): an Android 11 TV (1080p, like the owner's Formuler) and an Android 14
+  phone, both with **2 GB of memory** (flag `[lowram]`, this branch only), against the made-up Xtream provider in
+  `tools/device/server.py` at **~300,000 items** (`[owner]` = SCALE 43: 10,081 channels, 232,200 films, 25,800
+  series). Three runs: the walk (`[device] [lowram]`, run 587), smoothness (`[smooth]`, run 588), opening time and
+  memory (`[huge]`, run 589). Results: branches `device-tv`, `device-phone`, `device-*-smooth`, `device-*-huge`.
+- **Screen tests** (Robolectric, `app/src/test/.../audit/AuditUiScreens.kt`, 6 classes, all passed): Back on every
+  page, the main tasks, and four phone shapes, with an Arabic playlist served from the test machine. Pictures:
+  branch `audit-results-3`, folder `pics/`. With them the whole suite is **540 tests, 0 failed** (run 591; 9
+  skipped: the 8 online ones and the owner's playlist, which runs only when asked).
+- **Emulators draw with the processor** (CLAUDE.md, 8.69): their frame times compare pages, not a real box's feel.
+  Their 2 cores are x86, not the Formuler's ARM: opening times there are a guide, not the box's.
+
+### What was found
+
+| # | Finding | Label | Evidence | Fix |
+|---|---|---|---|---|
+| 1 | **Opening a big playlist spends most of its time in one step, "tidy": 8–10 s on the TV emulator and 12–13 s on the phone, at every opening**, even from the saved copy. Before 9.3 the same step took 0.1–0.9 s after the first opening (8.68's measurement). What changed in 9.3: "merge duplicate channels" became on by default. The channel-name cleaning is remembered between openings (`Tidy.kt:55-70`); the duplicate check isn't: it works out a key for every live channel with several patterns at each opening (`Tidy.kt:27-32`, `mergeKey` 163-172). The owner's box has ~57,600 live channels (5.7× the emulator's) on slower cores | **Likely** (strong: the times are measured; which half of "tidy" is slow is inferred) | `device-tv-huge/summary.txt`: "tidy 9357 / 8578 / 7882 ms"; `device-phone-huge`: "tidy 12723 / 12916 ms"; "Tidy names true, merge true" | First a run with merging off to prove it (one emulator run), then remember the merge keys like the cleaned names |
+| 2 | Opening is "ready" after 11.6–13.7 s on the TV emulator and 17–18 s on the phone emulator from the saved copy; the first opening (download included) 36 s / 76 s | Confirmed (emulator) | same files, "ready after … ms" | Mostly finding 1 |
+| 3 | The screen freezes 0.5–1.0 s once or twice in the first 15 s of each opening | Confirmed (emulator) | "stalls in the first 15 s: 1-2 stalls, biggest 31-49 frames (~517-818 ms)" | Look at it after finding 1 |
+| 4 | Memory with ~300,000 items on a 2 GB TV: the app used 393 MB in all (Java 142 MB, native 193 MB) and **stayed running, no crash, no "not responding"**; the first opening ran the garbage collector 60 times (27 s in all, 3 times it stopped the app) | Confirmed (emulator) | `device-tv-huge/summary.txt` (memory, garbage collection) | — |
+| 5 | On a small phone (320 dp wide) the top bar's last buttons go off the screen: the bell is cut and the refresh button is missing; "Automatic" in Look & start is cut to "Automati" | Confirmed (picture) | `pics/audit-phone-small-home.png`, `…-live.png`, `…-settings.png` vs the 411 dp phone | Let the tools fold into a "more" or drop the refresh button below a width |
+| 6 | An Arabic name with a year shows "(1976)" on the other side under the poster than on the poster itself | Suspected, minor | `pics/audit-phone-arabic-films.png` | Give the caption the text's own direction (as the poster does) |
+| 7 | One 4.3 s freeze when the phone's keyboard first opened for the search | Suspected: the emulator's keyboard starting | `device-phone-smooth/summary.txt` "classic-search … biggest 256 frames"; the busy places are Android's own, plus waiting in the search box's focus request | Check on a real phone |
+
+### What works (Confirmed)
+
+| Check | Result | Evidence |
+|---|---|---|
+| Back on every page (TV) | Settings, Recordings, Downloads, What's new, TV guide, Groups, Playlists, Arrange → back to the lists; Profiles, Devices, Phone remote, Locks → back to Settings; a film's page → back; a Live TV group → the groups; Home → asks "Leave The Player?" (Stay / Exit). Nothing stuck, the app never closed by itself | `summary.txt` "tv back…", `pics/audit-tv-back-on-home.png` |
+| Add a playlist | an M3U with Arabic names added through the app's own Add path; the first-time "What do you want to see?" page shows the Arabic groups | `pics/audit-tv-added.png` |
+| Search | "العربية" and "news" each find 2 | `summary.txt` "tv search" |
+| Favorites | added, saved, and listed on the Favorites page (Arabic name shown right) | `pics/audit-tv-favorites.png` |
+| Open a channel | the player starts | `summary.txt` "tv open a channel: player started: true" |
+| D-pad focus (TV emulator) | the remote's place is visible on cards, the menu, buttons and the player's pills; the walk reached every page and came back | `device-tv/*.png` (03-home, 04-menu, 11-film-page, 15-film-controls) |
+| Crashes and "not responding" | 0 in every emulator run (walk, smoothness, opening ×4 each) | each `summary.txt` |
+| Search speed with ~300,000 items | 65–650 ms per letter on the phone emulator | `device-phone-smooth/summary.txt` |
+| Phone on its side, tablet | laid out without anything cut | `pics/audit-phone-land-*.png`, `pics/audit-tablet-*.png` |
+| Arabic phone (Egypt) | the app stays left to right on purpose (8.74); Arabic names and groups read correctly | `pics/audit-phone-arabic-*.png` |
+
+### Not done
+
+- **A real TV box with 1–2 GB.** The emulator had 2 GB but different cores; the owner's own "Slow to open" reports
+  from the Formuler are the real measure. None arrived in the last 14 days (owner), but they are sent once per
+  version only.
+- The saved state's size on the owner's box (Phase 2, finding 5): not measured.
+- Typing into the Add window by hand (the tests use the app's own Add path with the address filled in).
+
 ## Phase 5: market comparison (not started)
 ## Fix plan (after all phases)
