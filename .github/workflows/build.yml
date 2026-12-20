@@ -463,7 +463,7 @@ jobs:
         run: |
           # [big] (8.57): a big provider, and timing.sh instead of the walk. [huge] (8.67): ~300,000 items, the
           # size of the owner's playlist (it took ~36 s to open on his Formuler).
-          SCALE=${{ (contains(github.event.head_commit.message, '[huge]') || contains(github.event.head_commit.message, '[smooth]')) && '34' || (contains(github.event.head_commit.message, '[big]') && '8' || '1') }} nohup python3 tools/device/server.py media 8080 > server.log 2>&1 &
+          SCALE=${{ contains(github.event.head_commit.message, '[owner]') && '43' || ((contains(github.event.head_commit.message, '[huge]') || contains(github.event.head_commit.message, '[smooth]')) && '34' || (contains(github.event.head_commit.message, '[big]') && '8' || '1')) }} nohup python3 tools/device/server.py media 8080 > server.log 2>&1 &
           sleep 10
           curl -s "http://127.0.0.1:8080/player_api.php?username=u&password=p" | head -c 120; echo
 
@@ -480,7 +480,7 @@ jobs:
           target: ${{ matrix.target }}
           arch: ${{ matrix.arch }}
           profile: ${{ matrix.profile }}
-          ram-size: 4096M
+          ram-size: ${{ contains(github.event.head_commit.message, '[lowram]') && '2048M' || '4096M' }}
           disk-size: 6G
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
@@ -498,10 +498,10 @@ jobs:
           cp server.log /tmp/dev/ 2>/dev/null || true
           cd /tmp/dev
           git init -q
-          git checkout -q -b "device-${{ matrix.form }}"
+          git checkout -q -b "device-${{ matrix.form }}${{ contains(github.event.head_commit.message, '[smooth]') && '-smooth' || (contains(github.event.head_commit.message, '[huge]') && '-huge' || '') }}"
           git add -A
           git -c user.name="CI" -c user.email="ci@users.noreply.github.com" commit -q -m "Device check ${{ matrix.form }}, run ${{ github.run_number }} (${{ github.sha }})"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "device-${{ matrix.form }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "device-${{ matrix.form }}${{ contains(github.event.head_commit.message, '[smooth]') && '-smooth' || (contains(github.event.head_commit.message, '[huge]') && '-huge' || '') }}"
 
       - name: Keep what it saw
         if: always()

@@ -192,7 +192,7 @@ class LibraryIndex(
                 took?.invoke(step, (t - mark) / 1_000_000)
                 mark = t
             }
-            val tidy = if (cleanNames || mergeDuplicates) Tidy.apply(list, cleanNames, mergeDuplicates) else null
+            val tidy = if (cleanNames || mergeDuplicates) Tidy.apply(list, cleanNames, mergeDuplicates, took) else null
             lap("tidy")
             // Names and logos chosen by hand go over whatever Tidy made of them.
             fun edit(l: List<Channel>): List<Channel> =

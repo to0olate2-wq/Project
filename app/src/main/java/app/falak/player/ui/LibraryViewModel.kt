@@ -1011,7 +1011,8 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         val pid = playlist?.id
         val (list, added, built) = withContext(if (quiet) quietWork else Dispatchers.Default) {
             // (8.67) The channel names Tidy cleaned last time (cleaning them all took 25 s on the owner's box).
-            if (tidy.first && pid != null) {
+            // (10.0) And the keys merging works out (on by default since 9.3): kept in the same file.
+            if ((tidy.first || tidy.second) && pid != null) {
                 val tm = android.os.SystemClock.elapsedRealtime()
                 app.falak.player.data.Tidy.loadMemo(repo.tidyNamesFile(pid), pid)
                 steps.append("names kept read ${android.os.SystemClock.elapsedRealtime() - tm} ms, ")
@@ -1037,10 +1038,10 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         android.util.Log.i("FalakTiming", "lists: $steps")
         openSteps = steps.toString()
         // (8.67) Names cleaned now are kept for the next opening (on the quiet thread: the lists are up).
-        if (tidy.first && pid != null && app.falak.player.data.Tidy.memoGrew()) {
-            val names = list.mapNotNull { ch -> ch.name.takeIf { ch.kind == Kind.LIVE } }
+        if ((tidy.first || tidy.second) && pid != null && app.falak.player.data.Tidy.memoGrew()) {
+            val live = list.filter { it.kind == Kind.LIVE }
             viewModelScope.launch(quietWork) {
-                runCatching { app.falak.player.data.Tidy.saveMemo(repo.tidyNamesFile(pid), names) }
+                runCatching { app.falak.player.data.Tidy.saveMemo(repo.tidyNamesFile(pid), live) }
             }
         }
         // The player keeps its own reference for its channel list: point it at the new copy so

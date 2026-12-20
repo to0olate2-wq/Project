@@ -1198,6 +1198,17 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   (8.60's, `onLeft` = the menu) beside `PosterGrid`. The player: OK on a live channel = the channel list, as Classic.
   Tests: `GridScreens.kt` (`gridPanelForTest`). Not tried on a device. **9.9 (the owner: no use on a phone):** the Look
   setting offers Grid on a TV only (`tvLayout`); a phone already on "grid" is moved to "classic" at start.
+- **10.0, a big playlist opens quicker (the audit, `AUDIT_ANDROID.md` on the branch `audit/android`, Phase 4):** on the
+  emulators with ~300,000 items (`[device] [huge] [owner] [lowram]`: SCALE 43, 2 GB) "tidy" took 8-13 s of every
+  opening since 9.3 turned "merge duplicates" on by default: `Tidy.mergeKey` works a key out of every live channel's
+  name (`normName`, `sameChannelKey`, bracket words: several patterns each). Now the name-and-group part of the key is
+  remembered (`Tidy.keys`, by name + \u0001 + group) and kept in the same file as the cleaned names
+  (`cacheDir/<id>.tidy`, `MEMO_VERSION` 2: older files are read as nothing and written anew); new ones are worked out
+  on up to 4 cores (`spread`, shared with the names). The memo is loaded and saved when names are cleaned OR channels
+  merged (`LibraryViewModel.show`). The opening's steps say "tidy names … ms, tidy merge … ms". Same results:
+  `OpeningSpeedTest.keptMergeKeysAreTheSame`. **Workflow flags (from the audit):** `[owner]` = SCALE 43 (~300,000
+  items, the owner's size), `[lowram]` = 2 GB emulators; results of `[smooth]` / `[huge]` runs go to
+  `device-<form>-smooth` / `device-<form>-huge`.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose
