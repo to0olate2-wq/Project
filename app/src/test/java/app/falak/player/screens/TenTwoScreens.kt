@@ -24,6 +24,8 @@ class PhoneSmallTopBarScreens : ScreenshotBase() {
     fun phoneSmallTopBar() = mainScreens("phone", watching = true) { vm, shoot ->
         vm.updateSettings { it.copy(appLook = "cinema") }
         morePlaylists(vm)
+        // A long playlist name, as in the audit's picture where the last buttons went off the screen.
+        vm.playlist = vm.playlist?.copy(name = "Audit Arabic Family")
         settle()
         shoot("small-1-home")
         vm.screen = Screen.SETTINGS
