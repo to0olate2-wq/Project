@@ -1,5 +1,7 @@
 package app.falak.player.ui
 
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import app.falak.player.data.PlayFrom
 import app.falak.player.FreezeWatch
 import android.app.PictureInPictureParams
@@ -960,13 +962,16 @@ class PlayerActivity : ComponentActivity() {
                         PrayerBanner(prayer, paused = prayerPaused) { endPrayerPause(resume = false) }
                         // A programme reminder (not for the channel already on screen).
                         val alert by ProgramAlerts.current.collectAsState()
+                        val reminderSwitch by remember {
+                            repo.state.map { it.settings.reminderSwitch }.distinctUntilChanged()
+                        }.collectAsState(true)
                         ProgramAlertCard(
                             alert?.takeIf { it.channelId != currentChannelId },
                             keysHint = true,
                             onWatch = { watchAlert(it) },
                             onDismiss = { ProgramAlerts.dismiss() },
                             // Not while several screens play (switching would end them).
-                            autoSwitch = repo.state.value.settings.reminderSwitch && dual == null,
+                            autoSwitch = reminderSwitch && dual == null,
                         )
                         // Paused for a while: the ambient screen, over everything.
                         if (ambientOn) AmbientScreen(ambientSlides, paused = queue.getOrNull(index)?.name) { hideAmbient() }
