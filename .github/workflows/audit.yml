@@ -1,0 +1,62 @@
+name: Audit
+
+# The audit (AUDIT_ANDROID.md) on its own branch only: every build kind, lint without its baseline (every finding,
+# unused resources included), detekt, and R8's list of the code it removed as unused. Results go to the branch
+# "audit-results". Nothing here is published.
+on:
+  push:
+    branches: [audit/android]
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Lint every finding (no baseline)
+        run: |
+          chmod +x gradlew
+          mkdir -p /tmp/audit
+          sed -i 's/^\(\s*\)baseline = file("lint-baseline.xml")/\1\/\/ audit: no baseline/; s/abortOnError = true/abortOnError = false/' app/build.gradle.kts
+          ./gradlew lintGithubRelease --no-daemon > /tmp/audit/lint.log 2>&1; echo "lint exit $?" >> /tmp/audit/steps.txt
+          cp app/build/reports/lint-results*.xml /tmp/audit/ 2>/dev/null || true
+          git checkout app/build.gradle.kts
+
+      - name: Build every kind (R8 lists what it removed)
+        run: |
+          echo "-printusage build/outputs/r8-usage.txt" >> app/proguard-rules.pro
+          for t in assembleGithubDebug assemblePlayDebug assembleGithubRelease assemblePlayRelease; do
+            ./gradlew $t --no-daemon > /tmp/audit/$t.log 2>&1; echo "$t exit $?" >> /tmp/audit/steps.txt
+            grep -E "^(w|e): |warning:|Missing class|R8: " /tmp/audit/$t.log | sort -u | head -300 > /tmp/audit/$t-warnings.txt || true
+          done
+          cp app/build/outputs/r8-usage.txt /tmp/audit/ 2>/dev/null || true
+          ls -l app/build/outputs/apk/*/*/*.apk >> /tmp/audit/steps.txt 2>&1 || true
+          git checkout app/proguard-rules.pro
+
+      - name: detekt
+        run: |
+          curl -sSL -o /tmp/detekt.jar https://github.com/detekt/detekt/releases/download/v1.23.7/detekt-cli-1.23.7-all.jar
+          java -jar /tmp/detekt.jar --input app/src/main/java --report txt:/tmp/audit/detekt.txt > /tmp/audit/detekt.log 2>&1; echo "detekt exit $?" >> /tmp/audit/steps.txt
+
+      - name: Publish to the branch audit-results
+        if: always()
+        run: |
+          cd /tmp/audit
+          git init -q
+          git config user.name "audit"
+          git config user.email "audit@users.noreply.github.com"
+          git checkout -q -b audit-results
+          git add -A
+          git commit -q -m "Audit results for ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" audit-results
