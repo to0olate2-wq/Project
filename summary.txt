@@ -1,0 +1,119 @@
+### classic-groups-fast
+  Total frames rendered: 402
+  Janky frames: 402 (100.00%)
+  50th percentile: 65ms
+  90th percentile: 93ms
+  99th percentile: 150ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  search list ready in 254 ms
+  == classic-groups-fast: main thread busy (>100 ms at a time) for about 1500 ms, 75 samples
+    31 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+    23 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    5 × Object.wait:-2  <-  (not the app's code)
+    4 × NodeChain.structuralUpdate:9  <-  (not the app's code)
+    1 × Object.wait:-2  <-  AccountStore.get:19
+    1 × ArrayList$Itr.next:859  <-  LibraryViewModel.show:331
+    1 × LineBreaker.nComputeLineBreaks:-2  <-  AddonsUiKt$$ExternalSyntheticLambda3.invoke:1026
+    1 × Paint.nGetRunAdvance:-2  <-  AddonsUiKt$$ExternalSyntheticLambda3.invoke:867
+    1 × View.transformFromViewToWindowSpace:24854  <-  (not the app's code)
+    1 × JobKt.invokeOnCompletion:1  <-  BrandKt$$ExternalSyntheticLambda2.invoke:1315
+    1 × FunctionReference.<init>:7  <-  ThemeKt$openOnRest$1$1.<init>:1
+    1 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    1 × Bitmap.nativePrepareToDraw:-2  <-  (not the app's code)
+    1 × Intrinsics.checkNotNullParameter:1  <-  ProfilesKt.AvatarImage:580
+    1 × PersistentHashMap.getSize:1  <-  CardsKt$Shelf$1$1.invoke:2610
+### classic-groups-preview
+  Total frames rendered: 376
+  Janky frames: 376 (100.00%)
+  50th percentile: 65ms
+  90th percentile: 89ms
+  99th percentile: 125ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == classic-groups-preview: main thread busy (>100 ms at a time) for about 100 ms, 5 samples
+    5 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+### classic-channels-fast
+  Total frames rendered: 267
+  Janky frames: 267 (100.00%)
+  50th percentile: 48ms
+  90th percentile: 73ms
+  99th percentile: 97ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == classic-channels-fast: main thread busy (>100 ms at a time) for about 40 ms, 2 samples
+    1 × Choreographer$CallbackQueue.extractDueCallbacksLocked:985  <-  (not the app's code)
+    1 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+### classic-channels-preview
+  Total frames rendered: 379
+  Janky frames: 379 (100.00%)
+  50th percentile: 61ms
+  90th percentile: 85ms
+  99th percentile: 113ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == classic-channels-preview: main thread busy (>100 ms at a time) for about 20 ms, 1 samples
+    1 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+### classic-all-fast
+  Total frames rendered: 314
+  Janky frames: 314 (100.00%)
+  50th percentile: 48ms
+  90th percentile: 69ms
+  99th percentile: 89ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == classic-all-fast: main thread busy (>100 ms at a time) for about 60 ms, 3 samples
+    3 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+### classic-search
+  Total frames rendered: 129
+  Janky frames: 129 (100.00%)
+  50th percentile: 69ms
+  90th percentile: 93ms
+  99th percentile: 117ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == classic-search: main thread busy (>100 ms at a time) for about 280 ms, 14 samples
+    10 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    2 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+    1 × XmlBlock$Parser.getAttributeValue:243  <-  GuideKt.loadVectorResourceInner:742
+    1 × View.canHaveDisplayList:21161  <-  (not the app's code)
+### cinema-home
+  Total frames rendered: 287
+  Janky frames: 287 (100.00%)
+  50th percentile: 93ms
+  90th percentile: 200ms
+  99th percentile: 250ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == cinema-home: main thread busy (>100 ms at a time) for about 5040 ms, 252 samples
+    213 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    29 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+    2 × NodeCoordinator.toCoordinator:1  <-  OfflineCenter$$ExternalSyntheticLambda5.invoke:757
+    1 × Thread.nativeCreate:-2  <-  AddonsUiKt$$ExternalSyntheticLambda3.invoke:867
+    1 × MainActivity.onUserInteraction:4  <-  MainActivity.onUserInteraction:4
+    1 × ContinuationImpl.releaseIntercepted:1  <-  (not the app's code)
+    1 × Placeable.getMeasuredWidth:1  <-  (not the app's code)
+    1 × BaseRecordingCanvas.nDrawTextRun:-2  <-  (not the app's code)
+    1 × RecomposeScopeImpl.<init>:4  <-  CardsKt$Shelf$1$1.invoke:2610
+    1 × IntOffset.plus-qkQi6aY:0  <-  XtreamApi$$ExternalSyntheticLambda4.invoke:331
+    1 × AndroidUiFrameClock$withFrameNanos$2$callback$1.doFrame:1  <-  (not the app's code)
+### cinema-live
+  Total frames rendered: 339
+  Janky frames: 339 (100.00%)
+  50th percentile: 57ms
+  90th percentile: 77ms
+  99th percentile: 105ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == cinema-live: main thread busy (>100 ms at a time) for about 20 ms, 1 samples
+    1 × Message.recycleUnchecked:327  <-  (not the app's code)
+### cinema-films
+  Total frames rendered: 306
+  Janky frames: 306 (100.00%)
+  50th percentile: 53ms
+  90th percentile: 73ms
+  99th percentile: 97ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == cinema-films: main thread busy (>100 ms at a time) for about 0 ms, 0 samples
+### cinema-search
+  Total frames rendered: 48
+  Janky frames: 48 (100.00%)
+  50th percentile: 85ms
+  90th percentile: 200ms
+  99th percentile: 200ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == cinema-search: main thread busy (>100 ms at a time) for about 740 ms, 37 samples
+    33 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    4 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
