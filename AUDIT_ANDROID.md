@@ -317,7 +317,7 @@ Navigator), MAC portals (OTT Navigator, Sparkle, XCIPTV), sleep timer (Sparkle 2
 | Feature | The Player | Who offers it (source) | Impact | Difficulty |
 |---|---|---|---|---|
 | A reminder that switches to the channel by itself when the programme starts | No: a notification and a banner with "Watch" (`ProgramAlerts.kt:169-206`) | TiviMate Premium, "reminder to automatically play the channel" (TROYPOINT) | Medium-high (sports, the start of a match) | S |
-| Recordings into a folder the person picks: a USB drive, or a network drive (NAS) | Partly: the app's own folders on the device or an SD card (`RecordCenter.kt:100-113`) | TiviMate, to a NAS (Reported only by sellers' pages: weak) | Medium (boxes have 8-16 GB) | M for a picked folder (Android's folder picker); L for network drives |
+| Recordings into a folder the person picks: a USB drive, or a network drive (NAS) | **Correction (10.2): a USB drive or memory card can already be picked** (Settings → Recordings, `RecordCenter.places`, `getExternalFilesDirs`); only a network drive is missing | TiviMate, to a NAS (Reported only by sellers' pages: weak) | Medium (boxes have 8-16 GB) | M for a picked folder (Android's folder picker); L for network drives |
 | A smaller download | 82.5 MB (one APK for every processor) | TiviMate 5.3.2: 9 MB (TV build) / 20 MB; Sparkle 2.4.1: 14 MB (APKMirror, APKCombo) | Medium (each update on a slow box) | M: one APK per processor type (armeabi-v7a for the Formuler) needs the updater to pick the right one and the release to carry 2-3 APKs (an exception to "only the APK" to agree first) |
 | Home TV servers: Tvheadend, Enigma2, HDHomeRun, Jellyfin, DVBLink, DVBViewer | No (only M3U, Xtream, MAC portals, add-ons) | Sparkle (its store text names them) | Low for the owner's users (IPTV providers) | L |
 | Files on the home network (DLNA/UPnP) | No | OTT Navigator (alternatives site, weak) | Low | M |
@@ -337,8 +337,7 @@ The Player's GitHub copy doesn't depend on the Play Store.
    the player is open. Proposed: when the programme starts and the app is open (lists or player), a 10 s
    countdown "Switching to … · Stay" then the channel. The app closed: a notification only, as now. A setting to
    turn it off.
-2. **Recordings into a folder you pick, USB included** (M). This needs a check on the Formuler of where a USB drive
-   shows up.
+2. ~~Recordings into a folder you pick, USB included~~: already there (USB drive or memory card); a network drive (NAS) is L and only weakly reported.
 3. **A smaller download** (M), with the owner's OK on the release carrying more than one APK.
 4. **Home TV servers** (L): only if the owner's users ask.
 5. **DLNA** (M): only if asked.
@@ -362,13 +361,13 @@ Nothing below is started without the owner's OK. Ordered by value for the effort
 | # | What | From | Size | Notes |
 |---|---|---|---|---|
 | ✓ | Big playlists open quicker | Phase 4 #1-2 | done | 10.0, below |
-| 1 | Small safe fixes, one release: the M3U channel with an unclosed quote keeps its name; the Remove window reads the state properly (`PlaylistSwitch.kt:517`); phone Home reads the scroll in `derivedStateOf` (`MarqueeBrowse.kt:629`); the 3 checks that never change anything | Phase 2 #6-8, Phase 3 | S | nothing the owner sees changes, except the M3U name |
+| ✓ 1 | (10.1) Small safe fixes, one release: the M3U channel with an unclosed quote keeps its name; the Remove window reads the state properly (`PlaylistSwitch.kt:517`); phone Home reads the scroll in `derivedStateOf` (`MarqueeBrowse.kt:629`); the 3 checks that never change anything | Phase 2 #6-8, Phase 3 | S | nothing the owner sees changes, except the M3U name |
 | 2 | Small phones (320 dp): the top bar's tools fit (the refresh button moves to More below a width); "Automatic" not cut | Phase 4 #5 | S | pictures before/after first |
 | 3 | The reminder that switches to the channel | Phase 5 top 1 | S | pictures first |
-| 4 | Security: phone-to-phone transfer copies nothing (`dataExtractionRules`), and "device started" accepted from the system only | Phase 2 #2-3 | S | the owner decides on #2: a new phone would then start empty (his backup file or Wi-Fi linking bring things over) |
-| 5 | Remove the dead code (the list in Phase 2) | Phase 2 | S | only with the owner's OK; nothing the owner sees changes |
+| ✓ 4 | (10.1, the owner: "a new phone starts empty") Security: phone-to-phone transfer copies nothing (`dataExtractionRules`), and "device started" accepted from the system only | Phase 2 #2-3 | S | the owner decides on #2: a new phone would then start empty (his backup file or Wi-Fi linking bring things over) |
+| ✓ 5 | (10.1) Remove the dead code (the list in Phase 2) | Phase 2 | S | only with the owner's OK; nothing the owner sees changes |
 | 6 | Measure the freezes of 0.5-1 s after opening, then fix what they show | Phase 4 #3 | M | emulator run first |
-| 7 | Recordings into a folder you pick, USB included | Phase 5 top 2 | M | needs a USB check on the Formuler |
+| 7 | ~~Recordings to USB~~: already in the app (Settings → Recordings); a network drive only if the owner wants it | Phase 5 top 2 | — | correction |
 | 8 | A smaller download (one APK per processor) | Phase 5 top 3 | M | changes the release rule "only the APK": owner's OK |
 | — | Not proposed: keeping half of a cut-off Xtream list (Phase 3); it would replace a good saved copy with fewer channels. The Arabic caption's direction (Phase 4 #6, Suspected) and the keyboard freeze (Phase 4 #7) wait for a real phone | | | |
 
