@@ -1,5 +1,6 @@
 package app.falak.player.audit
 
+import app.falak.player.data.Kind
 import app.falak.player.data.SourceType
 import app.falak.player.screens.ScreenshotBase
 import app.falak.player.ui.LibraryViewModel
@@ -74,7 +75,7 @@ private fun note(name: String, text: String) = println("AUDIT|$name|$text")
 class TvAuditBackScreens : ScreenshotBase() {
     @Test @Config(qualifiers = ScreenshotBase.TV)
     fun tvBack() = mainScreens("tv", look = "classic", watching = true) { vm, shoot ->
-        val a = activityForTest ?: return@mainScreens
+        val a = activityForTest as? androidx.activity.ComponentActivity ?: return@mainScreens
         fun back(): Screen {
             a.onBackPressedDispatcher.onBackPressed()
             settle(400)
@@ -106,7 +107,7 @@ class TvAuditBackScreens : ScreenshotBase() {
         // Live TV in a group: Back leaves the group first.
         vm.screen = Screen.LIBRARY
         vm.section = Section.LIVE
-        vm.group = vm.index.groupsOf(app.falak.player.data.Kind.LIVE).keys.firstOrNull()
+        vm.group = vm.index.groupsOf(Kind.LIVE).keys.firstOrNull()
         settle(400)
         shoot("audit-tv-live-group")
         val g = vm.group
@@ -174,7 +175,7 @@ abstract class PhoneAuditBase : ScreenshotBase() {
             shoot("audit-$tag-$name")
         }
         vm.section = Section.LIVE
-        vm.group = vm.index.groupsOf(app.falak.player.data.Kind.LIVE).keys.firstOrNull()
+        vm.group = vm.index.groupsOf(Kind.LIVE).keys.firstOrNull()
         settle(500)
         shoot("audit-$tag-live-group")
         vm.group = null
