@@ -1226,6 +1226,13 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   (`timing.sh` now logs BenchHot after each opening, labels without spaces: `am` splits them) showed the stalls after
   opening are ~90% drawing (emulators draw with the processor); the app's own work was < 5%. Tests: `TenTwoScreens.kt`.
   Recording to a USB drive or memory card already existed (Settings → Recordings); only a network drive doesn't.
+- **10.3, one bar for every look (the owner: "the same bar when I change the look", glass, icons only, no names):**
+  TV: `TopMenu` is the glass capsule in every look (Classic's flat box, its `MenuTool` squares and bars and
+  `ClassicDateTime` are gone), the same icons and order (`BarTabs.lookOf` / `menuLookOf` answer "cinema" for every
+  look, so Cinema's `defaultFor`, `cinemaMenu` and `cinemaTabs` are read; `classicMenu` / `classicTabs` are left
+  unread), the time (`Clock`) on the right on every page (`side` 110 dp; Classic's date line was cut off), so
+  Settings and Recordings no longer show their own clock under the menu (`shell != ShellMode.TOP`). Phones:
+  `FloatingBar` / `BarTab` are the glass icons in every look (Classic's flat bar with names is gone), five tabs.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

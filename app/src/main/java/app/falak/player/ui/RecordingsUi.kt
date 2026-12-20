@@ -214,7 +214,8 @@ fun RecordingsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channe
                     Text("Recordings", fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 24.sp, color = Paper)
                     Text(storage, fontFamily = Sans, fontSize = 13.sp, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                Clock()
+                // (10.3) With the menu along the top, the time is in the menu.
+                if (shell != ShellMode.TOP) Clock()
             }
         } else {
             PageHeader("Recordings", onBack = back, subtitle = storage)

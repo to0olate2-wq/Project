@@ -144,8 +144,9 @@ internal object BarTabs {
         return if (MORE in known) known.take(max).let { if (MORE in it) it else it.dropLast(1) + MORE } else known.take(max - 1) + MORE
     }
 
-    /** "cinema" or "classic" (Grid is Classic's on a phone and in the TV menu; anything else counts as Cinema). */
-    fun lookOf(appLook: String): String = if (appLook == "classic" || appLook == "grid") "classic" else "cinema"
+    /** (10.3, the owner: the same bar and menu in every look) every look reads Cinema's arrangement and order now;
+     *  `classicTabs` / `classicMenu` are left unread (older versions still write them). */
+    fun lookOf(@Suppress("UNUSED_PARAMETER") appLook: String): String = "cinema"
 
     /** Each look's bar as it comes (Classic's as before 8.76: the TV guide after Live TV, six tabs). */
     fun defaultFor(look: String): List<String> = when (look) {

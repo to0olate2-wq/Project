@@ -82,23 +82,6 @@ val TOP_MENU_HEIGHT = 56.dp + TV_SAFE_TOP
 /** The Cinema look on a TV: the search box is open under the menu (it is also shown while there is something typed). */
 internal var cinemaSearchOpen by mutableStateOf(false)
 
-/** (8.75) Classic's menu: the day and the time ("Sat 6 Dec · 20:45"), as on a set-top box. */
-@Composable
-private fun ClassicDateTime() {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val format = remember(context) {
-        val time = if (android.text.format.DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a"
-        java.text.SimpleDateFormat("EEE d MMM · $time", java.util.Locale.getDefault())
-    }
-    val now by androidx.compose.runtime.produceState(System.currentTimeMillis()) {
-        while (true) {
-            kotlinx.coroutines.delay(15_000)
-            value = System.currentTimeMillis()
-        }
-    }
-    Text(format.format(java.util.Date(now)), style = Tabular.copy(fontSize = 15.sp), color = Paper, maxLines = 1, softWrap = false)
-}
-
 /** (8.74) A key was pressed while the remote was in the top menu, in this run of the app: [firstFocusOnSection] is done. */
 private var menuKeyPressed = false
 
@@ -167,10 +150,9 @@ fun TopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modifier
     // 8.55 (the owner picked "C, floating dock"): every section and tool as an icon in one see-through capsule in
     // the middle, the clock on the right. No names: the icons speak for themselves. On the left the profile's
     // picture (8.75; it was the app's mark), as in every look.
-    // (8.75) Classic: one flat bar across the screen, the icons from the left, the date and time on the right.
-    val classic = isClassic()
-    val bar = Ink2
-    val line = Hairline
+    // (10.3, the owner: "the same bar in every look", glass, icons only) one menu for every look: the glass capsule,
+    // the same icons in the same order (Classic's flat box and its date line are gone), the time on the right on
+    // every page.
     Row(
         modifier
             .fillMaxWidth()
@@ -179,7 +161,7 @@ fun TopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modifier
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // (8.91) The same room on both sides, so the menu sits in the middle of the screen whatever is on the right.
-        val side = if (classic) 150.dp else 72.dp
+        val side = 110.dp
         Box(Modifier.width(side), contentAlignment = Alignment.CenterStart) { ProfileCorner(vm, state, 38.dp) }
         Box(Modifier.weight(1f).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
             // 8.49: the remote resting on a section opens it; coming up from the page lands on the one open.
@@ -189,8 +171,7 @@ fun TopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modifier
             val startFocus = remember { MenuStartFocus() }
             Row(
                 Modifier
-                    // (8.91, the owner) Classic: a flat box in the middle, as the other looks' capsules.
-                    .then(if (classic) Modifier.clip(RoundedCornerShape(12.dp)).background(bar, RoundedCornerShape(12.dp)).border(1.dp, line, RoundedCornerShape(12.dp)) else Modifier.glass(RoundedCornerShape(50)))
+                    .glass(RoundedCornerShape(50))
                     // (8.74) The whole capsule: coming up from the page lands on the open section
                     // (not on the nearest icon), and so does the remote's first visit after the app starts.
                     .focusRestorer(fallback)
@@ -217,8 +198,7 @@ fun TopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modifier
                             // On the lists: their own search (this section's). From any other page (8.48): everything.
                             if (screen == Screen.LIBRARY) cinemaSearchOpen = true else vm.openSearch()
                         }
-                        // (Classic, 8.75: the guide marked like a section when it sits among them.)
-                        TvMenu.GUIDE -> MenuTool(tvMenuIcon(key), "TV guide", selected = screen == Screen.GUIDE, mark = classic) { vm.screen = Screen.GUIDE }
+                        TvMenu.GUIDE -> MenuTool(tvMenuIcon(key), "TV guide", selected = screen == Screen.GUIDE) { vm.screen = Screen.GUIDE }
                         TvMenu.SPORTS -> MenuTool(tvMenuIcon(key), "Sports") { vm.openSports() }
                         TvMenu.PLAYLISTS -> MenuTool(tvMenuIcon(key), "Playlists") { vm.switcherOpen = true }
                         TvMenu.RECORDINGS -> MenuTool(tvMenuIcon(key), "Recordings", selected = screen == Screen.RECORDINGS, dot = recordingNow) {
@@ -248,10 +228,8 @@ fun TopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modifier
                 }
             }
         }
-        // (Settings, Recordings and the like show the time in their own heading.)
-        Box(Modifier.width(side), contentAlignment = Alignment.CenterEnd) {
-            if (classic) ClassicDateTime() else if (screen == Screen.LIBRARY) Clock()
-        }
+        // (10.3) The time on every page, in the same place (Settings and Recordings no longer show their own).
+        Box(Modifier.width(side), contentAlignment = Alignment.CenterEnd) { Clock() }
     }
 }
 
@@ -283,8 +261,6 @@ private fun MenuTool(
     val paper = Paper
     val signal = Signal
     val markIt = mark && selected
-    // (8.75) Classic: flat, a rounded square under the remote and a bar under the open section.
-    val flat = isClassic()
     Box(
         Modifier
             .size(40.dp)
@@ -293,25 +269,13 @@ private fun MenuTool(
             .openOnRest(openOnFocus && enabled && mark, onOpen = onClick)
             .onFocusChanged { focused = it.isFocused }
             .drawBehind {
-                if (flat) {
-                    val r = androidx.compose.ui.geometry.CornerRadius(6.dp.toPx())
-                    if (lit > 0.01f) {
-                        drawRoundRect(paper.copy(alpha = 0.14f * lit), cornerRadius = r)
-                        drawRoundRect(paper.copy(alpha = 0.85f * lit), cornerRadius = r, style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()))
-                    }
-                    if (markIt) {
-                        val w = 3.dp.toPx()
-                        drawRect(signal, topLeft = androidx.compose.ui.geometry.Offset(8.dp.toPx(), size.height - w), size = androidx.compose.ui.geometry.Size(size.width - 16.dp.toPx(), w))
-                    }
-                    return@drawBehind
-                }
                 if (lit > 0.01f) {
                     drawCircle(paper.copy(alpha = GLASS_LIT_FILL * lit))
                     drawCircle(paper.copy(alpha = 0.8f * lit), style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()))
                 }
                 if (markIt) drawCircle(signal, radius = 2.dp.toPx(), center = androidx.compose.ui.geometry.Offset(size.width / 2, size.height - 4.dp.toPx()))
             }
-            .clip(if (flat) RoundedCornerShape(6.dp) else CircleShape)
+            .clip(CircleShape)
             .semantics { this.selected = selected }
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,

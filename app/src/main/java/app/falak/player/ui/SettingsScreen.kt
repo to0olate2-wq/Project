@@ -1867,7 +1867,8 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                     color = Paper,
                     modifier = Modifier.weight(1f),
                 )
-                Clock()
+                // (10.3) With the menu along the top, the time is in the menu (one place on every page).
+                if (shell != ShellMode.TOP) Clock()
             }
             Row(Modifier.fillMaxSize()) {
                 LazyColumn(
