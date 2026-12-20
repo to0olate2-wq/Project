@@ -84,8 +84,11 @@ jobs:
           TEST_PLAYLIST_URL: ${{ secrets.TEST_PLAYLIST_URL }}
         run: |
           chmod +x gradlew
-          ./gradlew testPlayDebugUnitTest --tests 'app.falak.player.audit.*' --no-daemon > /tmp/test.log 2>&1; echo "exit $?" > /tmp/exit.txt
-          tail -5 /tmp/test.log | grep -vE "https?://" || true
+          set +e
+          ./gradlew testPlayDebugUnitTest --tests 'app.falak.player.audit.*' --no-daemon > /tmp/test.log 2>&1
+          echo "exit $?" > /tmp/exit.txt
+          grep -E "^e: |FAILED|tests completed|BUILD|What went wrong" /tmp/test.log | grep -vE "https?://" | head -40
+          exit 0
 
       - name: Collect and check the results
         env:
