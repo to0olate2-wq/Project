@@ -268,8 +268,102 @@ How it was run:
 - The saved state's size on the owner's box (Phase 2, finding 5): not measured.
 - Typing into the Add window by hand (the tests use the app's own Add path with the address filled in).
 
-## Phase 5: market comparison (not started)
+## Phase 5: market comparison (done)
+
+How it was done: web searches (20 Dec 2026) for TiviMate, OTT Navigator, IPTV Smarters Pro, Sparkle TV and XCIPTV.
+Most search results about these apps are IPTV sellers' advertising pages (many PDFs on unrelated sites); they were
+not used as proof. Used instead:
+- the developers' own words: APKMirror copies of their release notes and store descriptions, Sparkle's own subreddit;
+- the Samsung store listing (Smarters);
+- TROYPOINT's app pages (a known review site).
+
+Google Play pages could not be opened from here (they need the owner's OK for each address).
+**Reported** = what one of those sources says; not tried in the apps.
+The Player's column was checked in the code (file named).
+
+### The brief's list: The Player has all of it
+
+| Feature | The Player | Who offers it | Label |
+|---|---|---|---|
+| TV guide grid | Yes (`ui/GuideScreen`, Classic/Grid rows) | all five | Confirmed (code) |
+| Catch-up / pause live | Yes (`Catchup`, `record/Capture` ring, 8.7) | TiviMate Premium, Sparkle Plus, XCIPTV, Smarters | Confirmed / Reported |
+| Recording, scheduled | Yes (`record/RecordCenter`, series rules) | TiviMate Premium, Sparkle Plus, XCIPTV | Confirmed / Reported |
+| Several screens | Yes, up to 4 (`PlayerMultiView`, `MAX_SCREENS`) | TiviMate, Sparkle, Smarters (4), XCIPTV | Confirmed / Reported |
+| Parental PIN | Yes, with a wait after 5 wrong tries (`PinGuard`, 8.74) | all five | Confirmed / Reported |
+| Auto frame rate | Yes, TVs (`player/FrameRateMatch.kt`, Settings "Match frame rate") | TiviMate Premium, Sparkle, OTT Navigator | Confirmed / Reported |
+| Continue watching | Yes (films, series, add-ons) | Smarters ("progress"), OTT Navigator | Confirmed / Reported |
+| One search for everything | Yes (8.70 search page, people, "On TV now") | Smarters, Sparkle (channels, programmes, films, series) | Confirmed / Reported |
+| Several playlists | Yes, with a quick switcher (8.92-8.93) | TiviMate Premium, Sparkle Plus, Smarters | Confirmed / Reported |
+| Arrange and hide groups | Yes (Arrange, Groups page, pins) | TiviMate, Sparkle (custom categories, 1.9.6) | Confirmed / Reported |
+| Backup and restore | Yes, password option (9.0) | Sparkle (with sort order, 2.0.2), XCIPTV, Smarters | Confirmed / Reported |
+| Last channel on start | Yes (Settings "When the app opens") | TiviMate Premium | Confirmed / Reported |
+| Typing a channel number | Yes (`PlayerChannels`, typed numbers) | Sparkle ("index as channel number") | Confirmed / Reported |
+| Another player app | Yes, with headers (`player/ExternalPlayer.kt`, 8.35) | XCIPTV, Smarters | Confirmed / Reported |
+
+Also present and offered by others: profiles (OTT Navigator), pin to Home (OTT Navigator), Chromecast (OTT
+Navigator), MAC portals (OTT Navigator, Sparkle, XCIPTV), sleep timer (Sparkle 2.1.0), remote key jobs
+(TiviMate, Sparkle), account end date (Smarters), connection check (Smarters' speed test), cleaning names
+(TiviMate's prefixes and suffixes).
+
+### What others have and The Player doesn't
+
+| Feature | The Player | Who offers it (source) | Impact | Difficulty |
+|---|---|---|---|---|
+| A reminder that switches to the channel by itself when the programme starts | No: a notification and a banner with "Watch" (`ProgramAlerts.kt:169-206`) | TiviMate Premium, "reminder to automatically play the channel" (TROYPOINT) | Medium-high (sports, the start of a match) | S |
+| Recordings into a folder the person picks: a USB drive, or a network drive (NAS) | Partly: the app's own folders on the device or an SD card (`RecordCenter.kt:100-113`) | TiviMate, to a NAS (Reported only by sellers' pages: weak) | Medium (boxes have 8-16 GB) | M for a picked folder (Android's folder picker); L for network drives |
+| A smaller download | 82.5 MB (one APK for every processor) | TiviMate 5.3.2: 9 MB (TV build) / 20 MB; Sparkle 2.4.1: 14 MB (APKMirror, APKCombo) | Medium (each update on a slow box) | M: one APK per processor type (armeabi-v7a for the Formuler) needs the updater to pick the right one and the release to carry 2-3 APKs (an exception to "only the APK" to agree first) |
+| Home TV servers: Tvheadend, Enigma2, HDHomeRun, Jellyfin, DVBLink, DVBViewer | No (only M3U, Xtream, MAC portals, add-ons) | Sparkle (its store text names them) | Low for the owner's users (IPTV providers) | L |
+| Files on the home network (DLNA/UPnP) | No | OTT Navigator (alternatives site, weak) | Low | M |
+| More than 4 screens | 4 | TiviMate up to 9 (Reported, sellers' pages: weak) | Low: **the owner's account allows 1 connection at a time** (Phase 3), so even 2 screens need a second account | S |
+
+Not recommended:
+- **Cloud sync** (OTT Navigator Premium): the owner chose Wi-Fi linking only (CLAUDE.md, 8.2).
+- **A built-in VPN**: XCIPTV dropped its own in 6.0.
+
+**Not a feature but worth knowing (Reported, free-codecs.com):** TiviMate left Google Play again in 2026. A push by
+sports rights holders also took down 36 IPTV players, among them XCIPTV, IPTV Smarters Pro and Televizo.
+The Player's GitHub copy doesn't depend on the Play Store.
+
+### Top 5
+
+1. **The reminder that switches to the channel** (S). The others: a notification only, or a switch only while
+   the player is open. Proposed: when the programme starts and the app is open (lists or player), a 10 s
+   countdown "Switching to … · Stay" then the channel. The app closed: a notification only, as now. A setting to
+   turn it off.
+2. **Recordings into a folder you pick, USB included** (M). This needs a check on the Formuler of where a USB drive
+   shows up.
+3. **A smaller download** (M), with the owner's OK on the release carrying more than one APK.
+4. **Home TV servers** (L): only if the owner's users ask.
+5. **DLNA** (M): only if asked.
+
+Sources (pages read for this phase):
+- [TROYPOINT: TiviMate](https://troypoint.com/tivimate-iptv-player/)
+- [r/SparklePlayer: release 2.1.0 and features](https://axebps-redlib.hf.space/r/SparklePlayer)
+- [APKMirror: Sparkle TV 1.9.6](https://www.apkmirror.com/apk/hede-konsulttjanst-ab/sparkle-tv-iptv-player/sparkle-tv-iptv-player-1-9-6-release/), [2.0.2](https://www.apkmirror.com/apk/hede-konsulttjanst-ab/sparkle-tv-iptv-player/sparkle-tv-iptv-player-2-0-2-release/), [2.0.0](https://apkmirror.com/apk/hede-konsulttjanst-ab/sparkle-tv-iptv-player/sparkle-tv-iptv-player-2-0-0-release/sparkle-tv-iptv-player-2-0-0-android-apk-download)
+- [APKCombo: Sparkle TV 2.4.1](https://apkcombo.com/sparkle/se.hedekonsult.sparkle/)
+- [APKMirror: OTT Navigator 1.6.7.7](https://www.apkmirror.com/apk/sia-scillarium-studio/ott-navigator-iptv/ott-navigator-iptv-1-6-7-7-release/), [1.6.9.4](https://apkmirror.com/apk/sia-scillarium-studio/ott-navigator-iptv)
+- [APKMirror: XCIPTV 2.0.0 description](https://www.apkmirror.com/?p=5487703), [XCIPTV 6.0](https://www.apkmirror.com/apk/ottrun/xciptv-player/xciptv-player-6-0-release/)
+- [Samsung store: IPTV Smarters Pro](https://www.samsung.com/us/appstore/app/G20264015560)
+- [TROYPOINT: IPTV players](https://troypoint.com/iptv-players/)
+- [APKMirror: TiviMate 5.3.2 (TV)](https://www.apkmirror.com/?p=14174376)
+- [free-codecs.com: TiviMate left the Play Store](https://free-codecs.com/news/tivimate-has-vanished-from-the-play-store-again.htm)
+
 ## Fix plan (after all phases)
+
+Nothing below is started without the owner's OK. Ordered by value for the effort; each is one release.
+
+| # | What | From | Size | Notes |
+|---|---|---|---|---|
+| ✓ | Big playlists open quicker | Phase 4 #1-2 | done | 10.0, below |
+| 1 | Small safe fixes, one release: the M3U channel with an unclosed quote keeps its name; the Remove window reads the state properly (`PlaylistSwitch.kt:517`); phone Home reads the scroll in `derivedStateOf` (`MarqueeBrowse.kt:629`); the 3 checks that never change anything | Phase 2 #6-8, Phase 3 | S | nothing the owner sees changes, except the M3U name |
+| 2 | Small phones (320 dp): the top bar's tools fit (the refresh button moves to More below a width); "Automatic" not cut | Phase 4 #5 | S | pictures before/after first |
+| 3 | The reminder that switches to the channel | Phase 5 top 1 | S | pictures first |
+| 4 | Security: phone-to-phone transfer copies nothing (`dataExtractionRules`), and "device started" accepted from the system only | Phase 2 #2-3 | S | the owner decides on #2: a new phone would then start empty (his backup file or Wi-Fi linking bring things over) |
+| 5 | Remove the dead code (the list in Phase 2) | Phase 2 | S | only with the owner's OK; nothing the owner sees changes |
+| 6 | Measure the freezes of 0.5-1 s after opening, then fix what they show | Phase 4 #3 | M | emulator run first |
+| 7 | Recordings into a folder you pick, USB included | Phase 5 top 2 | M | needs a USB check on the Formuler |
+| 8 | A smaller download (one APK per processor) | Phase 5 top 3 | M | changes the release rule "only the APK": owner's OK |
+| — | Not proposed: keeping half of a cut-off Xtream list (Phase 3); it would replace a good saved copy with fewer channels. The Arabic caption's direction (Phase 4 #6, Suspected) and the keyboard freeze (Phase 4 #7) wait for a real phone | | | |
 
 ### Phase 4, finding 1: fixed in 10.0 (build-594, approved by the owner)
 - Cause confirmed: `Tidy.mergeKey` (merge duplicates, on by default since 9.3) was worked out for every live channel at every opening, and `qualityRank` (three regexes) ran inside the sort's comparator.
