@@ -60,7 +60,7 @@ adb shell am start -n $PKG/.BenchSeedActivity --es server http://10.0.2.2:8080 -
 wait_ready 900
 log "stalls in the first 20 s: $(sleep 20; stalls)"
 log "garbage collection (first open): $(gcs)"
-hot "first open"
+hot first-open
 shot first-open
 adb logcat -d > "$OUT/logcat-first.txt"
 
@@ -94,7 +94,7 @@ for i in 1 2 3; do
   wait_ready 400
   log "stalls in the first 15 s (opening $i): $(sleep 15; stalls)"
   log "garbage collection (opening $i): $(gcs)"
-  hot "opening $i"
+  hot "opening-$i"
   adb logcat -d > "$OUT/logcat-open$i.txt"
   [ $i = 1 ] && shot reopen
 done
