@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.audit.TabletAuditScreens" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-20T07:07:51" hostname="runnervmdxvd2" time="20.769">
+  <properties/>
+  <testcase name="tablet" classname="app.falak.player.audit.TabletAuditScreens" time="20.769"/>
+  <system-out><![CDATA[AUDIT|add a playlist (tablet)|added and opened in 4 ms: 0 live, 0 films
+AUDIT|tablet pages|pictures audit-tablet-*
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

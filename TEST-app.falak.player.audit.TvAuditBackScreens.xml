@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.audit.TvAuditBackScreens" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-20T07:08:13" hostname="runnervmdxvd2" time="14.536">
+  <properties/>
+  <testcase name="tvBack" classname="app.falak.player.audit.TvAuditBackScreens" time="14.536"/>
+  <system-out><![CDATA[AUDIT|tv back on each page|settings → library; recordings → library; downloads → library; notices → library; guide → library; groups → library; playlists → library; arrange → library; profiles → settings; sync → settings; remote → settings; locks → settings
+AUDIT|tv back from a film's page|library
+AUDIT|tv back in a Live TV group|group before 'a group', after: the groups page; app closed: false
+AUDIT|tv back on Home|app closed: false; screen library (picture audit-tv-back-on-home shows any question)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

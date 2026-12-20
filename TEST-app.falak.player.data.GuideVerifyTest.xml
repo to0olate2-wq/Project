@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.data.GuideVerifyTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-20T07:09:02" hostname="runnervmdxvd2" time="3.643">
+  <properties/>
+  <testcase name="theProvidersOffsetNeedsMostChannels" classname="app.falak.player.data.GuideVerifyTest" time="3.202"/>
+  <testcase name="theWatchedOnesAreCheckedFirst" classname="app.falak.player.data.GuideVerifyTest" time="0.059"/>
+  <testcase name="theRestTakeTurns" classname="app.falak.player.data.GuideVerifyTest" time="0.049"/>
+  <testcase name="twoAlphabetsOrTooLittleSayNothing" classname="app.falak.player.data.GuideVerifyTest" time="0.051"/>
+  <testcase name="plusOneChannelsTakeTheMainGuideLater" classname="app.falak.player.data.GuideVerifyTest" time="0.066"/>
+  <testcase name="aWrongChannelKeepsTheProvidersProgrammes" classname="app.falak.player.data.GuideVerifyTest" time="0.036"/>
+  <testcase name="aGuideAnHourEarlyIsMovedAnHour" classname="app.falak.player.data.GuideVerifyTest" time="0.033"/>
+  <testcase name="anotherChannelsGuideIsWrong" classname="app.falak.player.data.GuideVerifyTest" time="0.031"/>
+  <testcase name="sameProgrammesAgree" classname="app.falak.player.data.GuideVerifyTest" time="0.029"/>
+  <testcase name="aPairingFoundWrongIsNeverMadeAgain" classname="app.falak.player.data.GuideVerifyTest" time="0.032"/>
+  <testcase name="oldFixesStillRead" classname="app.falak.player.data.GuideVerifyTest" time="0.054"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

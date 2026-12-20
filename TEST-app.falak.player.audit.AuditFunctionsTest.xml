@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.audit.AuditFunctionsTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-20T07:06:27" hostname="runnervmdxvd2" time="16.395">
+  <properties/>
+  <testcase name="m3uArabicUtf8" classname="app.falak.player.audit.AuditFunctionsTest" time="3.38"/>
+  <testcase name="m3uHealthy" classname="app.falak.player.audit.AuditFunctionsTest" time="0.059"/>
+  <testcase name="favoritesAndSettingsSurviveARestart" classname="app.falak.player.audit.AuditFunctionsTest" time="0.375"/>
+  <testcase name="xtreamBadJson" classname="app.falak.player.audit.AuditFunctionsTest" time="9.159"/>
+  <testcase name="guideBig" classname="app.falak.player.audit.AuditFunctionsTest" time="1.24"/>
+  <testcase name="m3uBrokenLines" classname="app.falak.player.audit.AuditFunctionsTest" time="0.046"/>
+  <testcase name="m3uHuge" classname="app.falak.player.audit.AuditFunctionsTest" time="0.823"/>
+  <testcase name="m3uNoTvgId" classname="app.falak.player.audit.AuditFunctionsTest" time="0.047"/>
+  <testcase name="xtreamWrongLogin" classname="app.falak.player.audit.AuditFunctionsTest" time="0.05"/>
+  <testcase name="guideTimeZones" classname="app.falak.player.audit.AuditFunctionsTest" time="0.053"/>
+  <testcase name="guideChannelWithout" classname="app.falak.player.audit.AuditFunctionsTest" time="0.035"/>
+  <testcase name="damagedSaveDoesNotEmptyTheApp" classname="app.falak.player.audit.AuditFunctionsTest" time="0.039"/>
+  <testcase name="xtreamTimeout" classname="app.falak.player.audit.AuditFunctionsTest" time="1.043"/>
+  <testcase name="xtreamExpired" classname="app.falak.player.audit.AuditFunctionsTest" time="0.044"/>
+  <system-out><![CDATA[AUDIT|m3u Arabic / UTF-8 with a byte-order mark|2 of 2 read, Arabic names and groups unchanged
+AUDIT|m3u healthy|3 of 3 read; name, group, tvg-id, logo, link and guide link right; kinds: live, live, movie
+AUDIT|favorites and settings after a restart|read back from the saved file as a new start would: favorite kept, 2 settings kept
+AUDIT|xtream broken JSON|login answers: IOException: Not an Xtream server, or the server URL is wrong | IOException: Not an Xtream server, or the server URL is wrong | IOException: Not an Xtream server, or the server URL is wrong | accepted; a channel list cut off: the whole list failed: EOFException: End of input
+AUDIT|guide 150,000 programmes|27 MB XMLTV (1331 KB gzipped) read in 275 ms; 1,000 of 1,000 channels fed; 99000 programmes kept (the next 48 h only)
+AUDIT|m3u broken lines|no crash; 5 kept of 5 links: 'Good 1' (A); 'Good 2' (A); 'link-without-info.ts' (Uncategorized); '3.ts' (Uncategorized); '4.ts' (Uncategorized)
+AUDIT|m3u 60,000 channels|60000 read in 289 ms on the CI machine (8 MB of text)
+AUDIT|m3u without tvg-id|guide key 'name::plainname'; matched by name in a guide: 3 programmes
+AUDIT|xtream wrong login|refused with: IOException: Login failed: check username and password
+AUDIT|guide time zones|the same programme written in +0000, +0300 and -0500 gives the same time (4 programmes compared)
+AUDIT|guide: a channel it doesn't have|no crash; that channel simply has no programmes, the other keeps its 4
+AUDIT|a damaged save file|recovered the last good copy: [c]
+AUDIT|xtream timeout|gave up after 1006 ms with: SocketTimeoutException: timeout
+AUDIT|xtream expired account|refused with: IOException: Account status: Expired; account read as 'Expired', end date known: true
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

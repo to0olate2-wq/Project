@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.audit.TvAuditFlowScreens" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-20T07:08:29" hostname="runnervmdxvd2" time="13.507">
+  <properties/>
+  <testcase name="tvFlows" classname="app.falak.player.audit.TvAuditFlowScreens" time="13.507"/>
+  <system-out><![CDATA[AUDIT|add a playlist (tv)|added and opened in 4 ms: 0 live, 0 films
+AUDIT|tv search|'العربية' finds 2; 'news' finds 2 (pictures audit-tv-search-*)
+AUDIT|tv favorites|added one; saved: true (picture audit-tv-favorites)
+AUDIT|tv open a channel|player started: true
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.audit.AuditRealPlaylistTest" tests="1" skipped="1" failures="0" errors="0" timestamp="2026-12-20T07:06:44" hostname="runnervmdxvd2" time="3.301">
+  <properties/>
+  <testcase name="ownersPlaylist" classname="app.falak.player.audit.AuditRealPlaylistTest" time="3.301">
+    <skipped/>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.audit.PhoneLandAuditScreens" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-20T07:07:10" hostname="runnervmdxvd2" time="20.779">
+  <properties/>
+  <testcase name="landscape" classname="app.falak.player.audit.PhoneLandAuditScreens" time="20.779"/>
+  <system-out><![CDATA[AUDIT|add a playlist (phone-land)|added and opened in 5 ms: 0 live, 0 films
+AUDIT|phone-land pages|pictures audit-phone-land-*
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
