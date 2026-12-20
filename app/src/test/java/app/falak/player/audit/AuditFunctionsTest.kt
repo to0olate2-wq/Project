@@ -9,7 +9,6 @@ import app.falak.player.data.GuideMatcher
 import app.falak.player.data.M3uParser
 import app.falak.player.data.XtreamApi
 import app.falak.player.data.mine
-import com.sun.net.httpserver.HttpServer
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
 import org.junit.Assert.assertEquals
@@ -22,7 +21,6 @@ import java.io.BufferedReader
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.StringReader
-import java.net.InetSocketAddress
 import java.util.TimeZone
 import java.util.concurrent.TimeUnit
 import java.util.zip.GZIPOutputStream
@@ -145,22 +143,39 @@ class AuditFunctionsTest {
 
     // ---- Xtream ----
 
-    private fun server(answer: (String) -> Pair<Int, String>, delayMs: Long = 0): HttpServer {
-        val s = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
-        s.createContext("/") { ex ->
-            if (delayMs > 0) Thread.sleep(delayMs)
-            val (code, body) = answer(ex.requestURI.toString())
-            val b = body.toByteArray()
-            ex.sendResponseHeaders(code, b.size.toLong())
-            ex.responseBody.use { it.write(b) }
+    /** A tiny HTTP server on this machine (Android's test classpath has no com.sun.net.httpserver). */
+    private class Fake(val answer: (String) -> Pair<Int, String>, val delayMs: Long) : AutoCloseable {
+        private val socket = java.net.ServerSocket(0, 50, java.net.InetAddress.getByName("127.0.0.1"))
+        val port: Int get() = socket.localPort
+        init {
+            Thread {
+                while (!socket.isClosed) {
+                    val c = try { socket.accept() } catch (e: Exception) { break }
+                    Thread {
+                        c.use { s ->
+                            val r = s.getInputStream().bufferedReader()
+                            val first = r.readLine() ?: return@use
+                            while (true) { val l = r.readLine() ?: break; if (l.isEmpty()) break }
+                            if (delayMs > 0) Thread.sleep(delayMs)
+                            val (code, body) = answer(first.split(" ").getOrElse(1) { "/" })
+                            val b = body.toByteArray()
+                            val o = s.getOutputStream()
+                            o.write("HTTP/1.1 $code X\r\nContent-Type: application/json\r\nContent-Length: ${b.size}\r\nConnection: close\r\n\r\n".toByteArray())
+                            o.write(b)
+                            o.flush()
+                        }
+                    }.apply { isDaemon = true }.start()
+                }
+            }.apply { isDaemon = true }.start()
         }
-        s.start()
-        return s
+        override fun close() = socket.close()
     }
 
-    private fun xtream(s: HttpServer, timeoutS: Long = 10): XtreamApi {
+    private fun server(delayMs: Long = 0, answer: (String) -> Pair<Int, String>) = Fake(answer, delayMs)
+
+    private fun xtream(s: Fake, timeoutS: Long = 10): XtreamApi {
         val http = OkHttpClient.Builder().readTimeout(timeoutS, TimeUnit.SECONDS).connectTimeout(timeoutS, TimeUnit.SECONDS).build()
-        return XtreamApi(http, "http://127.0.0.1:${s.address.port}", "user", "pass", "")
+        return XtreamApi(http, "http://127.0.0.1:${s.port}", "user", "pass", "")
     }
 
     private fun loginProblem(api: XtreamApi): String? = try {
@@ -177,7 +192,7 @@ class AuditFunctionsTest {
             val p = loginProblem(xtream(s))
             assertTrue(p != null && "Login failed" in p)
             note("xtream wrong login", "refused with: $p")
-        } finally { s.stop(0) }
+        } finally { s.close() }
     }
 
     @Test
@@ -191,19 +206,19 @@ class AuditFunctionsTest {
             val acc = api.account()
             assertEquals(false, acc.isActive)
             note("xtream expired account", "refused with: $p; account read as '${acc.status}', end date known: ${acc.expires != null}")
-        } finally { s.stop(0) }
+        } finally { s.close() }
     }
 
     @Test
     fun xtreamTimeout() {
-        val s = server({ 200 to """{"user_info":{"auth":1}}""" }, delayMs = 4_000)
+        val s = server(delayMs = 4_000) { 200 to """{"user_info":{"auth":1}}""" }
         try {
             val t0 = System.nanoTime()
             val p = loginProblem(xtream(s, timeoutS = 1))
             val ms = (System.nanoTime() - t0) / 1_000_000
             assertTrue(p != null)
             note("xtream timeout", "gave up after $ms ms with: $p")
-        } finally { s.stop(0) }
+        } finally { s.close() }
     }
 
     @Test
@@ -216,7 +231,7 @@ class AuditFunctionsTest {
         )
         val results = bodies.map { body ->
             val s = server { 200 to body }
-            try { loginProblem(xtream(s)) ?: "accepted" } finally { s.stop(0) }
+            try { loginProblem(xtream(s)) ?: "accepted" } finally { s.close() }
         }
         assertTrue(results.take(3).all { it != "accepted" })
         // The lists themselves: a broken answer in the middle of the channels.
@@ -232,7 +247,7 @@ class AuditFunctionsTest {
             "${xtream(s).loadAll().size} channels kept"
         } catch (e: Exception) {
             "the whole list failed: ${e.javaClass.simpleName}: ${e.message}"
-        } finally { s.stop(0) }
+        } finally { s.close() }
         note("xtream broken JSON", "login answers: " + results.joinToString(" | ") + "; a channel list cut off: $lists")
     }
 
