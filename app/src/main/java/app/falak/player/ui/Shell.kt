@@ -219,10 +219,9 @@ private fun ShellRail(vm: LibraryViewModel, state: AppState, modifier: Modifier)
 @Composable
 private fun BottomBar(vm: LibraryViewModel, state: AppState, modifier: Modifier) {
     val sections = rememberSections(vm, state)
-    val classic = isClassic()
-    // (8.76) Each look's bar can be arranged (Settings → Look & start → Arrange tab bar);
-    // nothing arranged = the bar as before (Classic: the TV guide right after TV, as in TiviMate's menu).
-    val look = if (classic) "classic" else "cinema"
+    // (8.76) The bar can be arranged (Settings → Look & start → Arrange tab bar). (10.3, the owner) one bar for every
+    // look: the same glass icons in the same order.
+    val look = BarTabs.lookOf(state.settings.appLook)
     val usable = rememberUsableTabs(vm, state)
     val tabs = BarTabs.of(BarTabs.saved(state.settings, look), look).filter(usable)
     val current = vm.section.takeIf { it in sections } ?: sections.firstOrNull()
@@ -254,7 +253,6 @@ private fun BottomBar(vm: LibraryViewModel, state: AppState, modifier: Modifier)
                     }
                 },
                 label = when {
-                    classic && tab == BarTabs.LIVE -> "TV"
                     section != null -> section.label
                     else -> BarTabs.label(tab)
                 },
@@ -276,21 +274,7 @@ internal val BAR_FLOAT = 14.dp
 @Composable
 internal fun FloatingBar(modifier: Modifier, overPage: Boolean = false, content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
     val ink = Ink
-    // (8.75) Classic: a flat bar across the bottom, the tabs with their names (its pictures).
-    if (isClassic()) {
-        val line = Hairline
-        Row(
-            modifier
-                .fillMaxWidth()
-                .height(BAR_HEIGHT)
-                .background(Ink2)
-                .drawBehind { drawRect(line, size = androidx.compose.ui.geometry.Size(size.width, 1.dp.toPx())) },
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            content = content,
-        )
-        return
-    }
+    // (10.3, the owner: the same bar in every look) Classic's flat bar with names is gone.
     Box(
         modifier
             .height(if (overPage) BAR_HEIGHT + BAR_FLOAT else BAR_HEIGHT)
@@ -327,28 +311,6 @@ internal fun BarTab(
     // Icons only (8.42, the owner: "just the logo is enough"); the name is still read out by TalkBack.
     // 8.56 ("C"): the page you're on is a lit see-through circle.
     val paper = Paper
-    if (isClassic()) {
-        // (8.75) Classic: the icon with its name under it; the open page has a bar on top.
-        val signal = Signal
-        Column(
-            modifier
-                .width(64.dp)
-                .height(BAR_HEIGHT)
-                .guideAnchor(label)
-                .drawBehind { if (selected) drawRect(signal, topLeft = androidx.compose.ui.geometry.Offset(size.width * 0.25f, 0f), size = androidx.compose.ui.geometry.Size(size.width * 0.5f, 3.dp.toPx())) }
-                .semantics { this.selected = selected }
-                .clickable(role = Role.Tab, onClick = onClick),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Box {
-                icon(if (selected) paper else Muted)
-                if (dot) Box(Modifier.align(Alignment.TopEnd).padding(start = 18.dp).size(7.dp).clip(CircleShape).background(Signal))
-            }
-            Text(label, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, color = if (selected) paper else Muted, maxLines = 1)
-        }
-        return
-    }
     Box(
         modifier
             .size(44.dp)
