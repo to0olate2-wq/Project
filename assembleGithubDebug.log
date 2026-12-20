@@ -1,0 +1,79 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.11.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preGithubDebugBuild UP-TO-DATE
+> Task :app:mergeGithubDebugNativeDebugMetadata NO-SOURCE
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:generateGithubDebugBuildConfig
+> Task :app:generateGithubDebugResValues
+> Task :app:checkGithubDebugAarMetadata
+> Task :app:mapGithubDebugSourceSetPaths
+> Task :app:generateGithubDebugResources
+> Task :app:packageGithubDebugResources
+> Task :app:createGithubDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksGithubDebug
+> Task :app:mergeGithubDebugResources
+> Task :app:parseGithubDebugLocalResources
+> Task :app:processGithubDebugMainManifest
+> Task :app:processGithubDebugManifest
+> Task :app:javaPreCompileGithubDebug
+> Task :app:mergeGithubDebugShaders
+> Task :app:compileGithubDebugShaders NO-SOURCE
+> Task :app:generateGithubDebugAssets UP-TO-DATE
+> Task :app:mergeGithubDebugAssets
+> Task :app:compressGithubDebugAssets
+> Task :app:processGithubDebugManifestForPackage
+> Task :app:checkGithubDebugDuplicateClasses
+> Task :app:mergeGithubDebugJniLibFolders
+> Task :app:mergeLibDexGithubDebug
+> Task :app:processGithubDebugResources
+> Task :app:mergeGithubDebugNativeLibs
+> Task :app:validateSigningGithubDebug
+> Task :app:writeGithubDebugAppMetadata
+> Task :app:writeGithubDebugSigningConfigVersions
+
+> Task :app:stripGithubDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libc++_shared.so, libffmpegJNI.so, libonnxruntime.so, libsherpa-onnx-jni.so, libtorrent4j.so, libvlc.so, libvlcjni.so.
+
+> Task :app:desugarGithubDebugFileDependencies
+> Task :app:compileGithubDebugKotlin
+> Task :app:mergeExtDexGithubDebug
+
+> Task :app:compileGithubDebugKotlin
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/data/Addons.kt:455:86 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/data/Addons.kt:459:75 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/data/Addons.kt:466:30 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/data/PeopleClient.kt:41:73 'val id: Long' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/player/DolbyVision.kt:31:54 'val supportedHdrTypes: IntArray!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/player/LiveCaptions.kt:280:22 This declaration overrides a deprecated member but is not marked as deprecated itself. Please add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/player/NightSound.kt:113:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Please add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/player/StreamInfo.kt:118:83 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/player/TrackMemory.kt:80:35 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/player/TrackMemory.kt:115:109 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/player/TrackMemory.kt:116:31 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/player/VolumeLeveler.kt:69:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Please add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/ui/ChannelBrowser.kt:255:51 'val Icons.Filled.KeyboardArrowLeft: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.KeyboardArrowLeft.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/ui/ExoBuild.kt:177:26 'fun setAudioTrackBufferSizeProvider(p0: DefaultAudioSink.AudioTrackBufferSizeProvider): DefaultAudioSink.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/ui/ExoBuild.kt:179:30 'fun setMinPcmBufferDurationUs(p0: Int): DefaultAudioTrackBufferSizeProvider.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/ui/ExoBuild.kt:180:30 'fun setMaxPcmBufferDurationUs(p0: Int): DefaultAudioTrackBufferSizeProvider.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/ui/ExoBuild.kt:186:22 'fun setEnableAudioTrackPlaybackParams(p0: Boolean): DefaultAudioSink.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/ui/PlayerEpisodes.kt:97:17 Condition is always 'true'.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/ui/PlayerPausePage.kt:173:66 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/ui/PlayerRecording.kt:187:20 Condition is always 'true'.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/ui/PlayerTracks.kt:153:69 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/ui/PlayerTracks.kt:159:27 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/ui/RamadanUi.kt:129:51 Condition is always 'false'.
+
+> Task :app:compileGithubDebugJavaWithJavac
+> Task :app:dexBuilderGithubDebug
+> Task :app:mergeGithubDebugGlobalSynthetics
+> Task :app:processGithubDebugJavaRes
+> Task :app:mergeProjectDexGithubDebug
+> Task :app:mergeGithubDebugJavaResource
+> Task :app:packageGithubDebug
+> Task :app:createGithubDebugApkListingFileRedirect
+> Task :app:assembleGithubDebug
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1797740852382.json
+
+BUILD SUCCESSFUL in 3m 31s
+37 actionable tasks: 37 executed

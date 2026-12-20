@@ -1,0 +1,60 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.11.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preGithubReleaseBuild UP-TO-DATE
+> Task :app:mergeGithubReleaseJniLibFolders
+> Task :app:buildKotlinToolingMetadata UP-TO-DATE
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:generateGithubReleaseBuildConfig UP-TO-DATE
+> Task :app:mergeGithubReleaseNativeLibs
+> Task :app:checkGithubReleaseDuplicateClasses
+> Task :app:checkGithubReleaseAarMetadata UP-TO-DATE
+> Task :app:generateGithubReleaseResValues UP-TO-DATE
+> Task :app:mapGithubReleaseSourceSetPaths UP-TO-DATE
+> Task :app:generateGithubReleaseResources UP-TO-DATE
+> Task :app:mergeGithubReleaseResources UP-TO-DATE
+> Task :app:packageGithubReleaseResources UP-TO-DATE
+> Task :app:parseGithubReleaseLocalResources UP-TO-DATE
+> Task :app:createGithubReleaseCompatibleScreenManifests UP-TO-DATE
+
+> Task :app:stripGithubReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libc++_shared.so, libffmpegJNI.so, libonnxruntime.so, libsherpa-onnx-jni.so, libtorrent4j.so, libvlc.so, libvlcjni.so.
+
+> Task :app:extractDeepLinksGithubRelease UP-TO-DATE
+> Task :app:extractGithubReleaseNativeSymbolTables
+> Task :app:processGithubReleaseMainManifest UP-TO-DATE
+> Task :app:mergeGithubReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:processGithubReleaseManifest UP-TO-DATE
+> Task :app:processGithubReleaseManifestForPackage UP-TO-DATE
+> Task :app:processGithubReleaseResources UP-TO-DATE
+> Task :app:compileGithubReleaseKotlin UP-TO-DATE
+> Task :app:javaPreCompileGithubRelease UP-TO-DATE
+> Task :app:compileGithubReleaseJavaWithJavac UP-TO-DATE
+> Task :app:extractProguardFiles UP-TO-DATE
+> Task :app:mergeGithubReleaseGeneratedProguardFiles
+> Task :app:mergeGithubReleaseArtProfile
+> Task :app:processGithubReleaseJavaRes
+> Task :app:mergeGithubReleaseStartupProfile
+> Task :app:mergeGithubReleaseShaders
+> Task :app:compileGithubReleaseShaders NO-SOURCE
+> Task :app:generateGithubReleaseAssets UP-TO-DATE
+> Task :app:mergeGithubReleaseAssets
+> Task :app:compressGithubReleaseAssets
+> Task :app:extractGithubReleaseVersionControlInfo
+> Task :app:collectGithubReleaseDependencies
+> Task :app:sdkGithubReleaseDependencyData
+> Task :app:validateSigningGithubRelease
+> Task :app:writeGithubReleaseAppMetadata
+> Task :app:writeGithubReleaseSigningConfigVersions
+> Task :app:optimizeGithubReleaseResources
+> Task :app:mergeGithubReleaseJavaResource
+> Task :app:expandGithubReleaseArtProfileWildcards
+> Task :app:minifyGithubReleaseWithR8
+> Task :app:compileGithubReleaseArtProfile
+> Task :app:packageGithubRelease
+> Task :app:createGithubReleaseApkListingFileRedirect
+> Task :app:assembleGithubRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1797741224354.json
+
+BUILD SUCCESSFUL in 3m 34s
+44 actionable tasks: 25 executed, 19 up-to-date

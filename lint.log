@@ -1,0 +1,63 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.11.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:buildKotlinToolingMetadata
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preGithubReleaseBuild UP-TO-DATE
+> Task :app:generateGithubReleaseBuildConfig
+> Task :app:generateGithubReleaseResValues
+> Task :app:checkGithubReleaseAarMetadata
+> Task :app:mapGithubReleaseSourceSetPaths
+> Task :app:generateGithubReleaseResources
+> Task :app:packageGithubReleaseResources
+> Task :app:createGithubReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksGithubRelease
+> Task :app:parseGithubReleaseLocalResources
+> Task :app:processGithubReleaseMainManifest
+> Task :app:mergeGithubReleaseResources
+> Task :app:processGithubReleaseManifest
+> Task :app:javaPreCompileGithubRelease
+> Task :app:extractProguardFiles
+> Task :app:preGithubReleaseUnitTestBuild UP-TO-DATE
+> Task :app:processGithubReleaseManifestForPackage
+> Task :app:processGithubReleaseResources
+> Task :app:compileGithubReleaseKotlin
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/data/Addons.kt:455:86 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/data/Addons.kt:459:75 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/data/Addons.kt:466:30 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/data/PeopleClient.kt:41:73 'val id: Long' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/player/DolbyVision.kt:31:54 'val supportedHdrTypes: IntArray!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/player/LiveCaptions.kt:280:22 This declaration overrides a deprecated member but is not marked as deprecated itself. Please add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/player/NightSound.kt:113:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Please add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/player/StreamInfo.kt:118:83 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/player/TrackMemory.kt:80:35 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/player/TrackMemory.kt:115:109 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/player/TrackMemory.kt:116:31 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/player/VolumeLeveler.kt:69:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Please add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/ui/ChannelBrowser.kt:255:51 'val Icons.Filled.KeyboardArrowLeft: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.KeyboardArrowLeft.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/ui/ExoBuild.kt:177:26 'fun setAudioTrackBufferSizeProvider(p0: DefaultAudioSink.AudioTrackBufferSizeProvider): DefaultAudioSink.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/ui/ExoBuild.kt:179:30 'fun setMinPcmBufferDurationUs(p0: Int): DefaultAudioTrackBufferSizeProvider.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/ui/ExoBuild.kt:180:30 'fun setMaxPcmBufferDurationUs(p0: Int): DefaultAudioTrackBufferSizeProvider.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/ui/ExoBuild.kt:186:22 'fun setEnableAudioTrackPlaybackParams(p0: Boolean): DefaultAudioSink.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/ui/PlayerEpisodes.kt:97:17 Condition is always 'true'.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/ui/PlayerPausePage.kt:173:66 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/ui/PlayerRecording.kt:187:20 Condition is always 'true'.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/ui/PlayerTracks.kt:153:69 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/ui/PlayerTracks.kt:159:27 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Project/Project/app/src/main/java/app/falak/player/ui/RamadanUi.kt:129:51 Condition is always 'false'.
+
+> Task :app:compileGithubReleaseJavaWithJavac
+> Task :app:generateGithubReleaseLintReportModel
+> Task :app:bundleGithubReleaseClassesToCompileJar
+> Task :app:generateGithubReleaseUnitTestLintModel
+> Task :app:lintAnalyzeGithubRelease
+> Task :app:lintAnalyzeGithubReleaseUnitTest
+
+> Task :app:lintReportGithubRelease
+Wrote HTML report to file:///home/runner/work/Project/Project/app/build/reports/lint-results-githubRelease.html
+
+> Task :app:lintGithubRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797740542055.json
+
+BUILD SUCCESSFUL in 5m 13s
+26 actionable tasks: 26 executed
