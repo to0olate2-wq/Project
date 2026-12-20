@@ -161,7 +161,63 @@ Media3's own pictures, which its style uses by name (Media3 1.11.1 `res/values/s
 style (3,022 numbers written in place, 2,017 long lines, 314 Compose function names); its 3 "large class" findings
 (`Repository`, `LibraryViewModel`, `PlayerActivity`) are known; they aren't faults.
 
-## Phase 3: function tests (not started)
+## Phase 3: function tests (done)
+
+How it was run: new tests in `app/src/test/java/app/falak/player/audit/` (this branch only), run by the
+`functions` job of `.github/workflows/audit.yml` on GitHub's CI. The owner's playlist is the repository secret
+`TEST_PLAYLIST_URL`; the test prints only counts and times, and the job publishes only those lines (branch
+`audit-results-3`, file `summary.txt`) after checking no part of the secret is in them. **15 of 15 tests passed**
+(run 50588482242). The existing 519 tests also passed on this branch (Phase 2).
+
+### Made-up inputs (no network)
+
+| Test | Result | Label |
+|---|---|---|
+| M3U, a healthy file | 3 of 3 read; name, group, tvg-id, logo, link and the guide link right | Confirmed |
+| M3U, 60,000 channels | read in 427 ms on the CI machine (8 MB) | Confirmed (a TV box is several times slower) |
+| M3U, Arabic names, UTF-8 with a byte-order mark | names and groups unchanged | Confirmed |
+| M3U, broken lines (info without a link, a link without info, a blank line, Windows line ends, an unclosed quote, an empty name, a last line without a link) | no crash; the 2 good channels right; the 3 links without usable info are kept, **named after the file** ("4.ts") in "Uncategorized"; **the channel with the unclosed quote loses its name** | Confirmed, minor |
+| M3U, no tvg-id | gets a guide key from its name (`name::plainname`) and is fed by a guide that names it the same | Confirmed |
+| Xtream, wrong login | refused: "Login failed: check username and password" | Confirmed |
+| Xtream, expired account | refused: "Account status: Expired"; the end date is read | Confirmed |
+| Xtream, no answer | gives up at the time limit (1 s in the test) with a timeout | Confirmed |
+| Xtream, broken answers | not JSON, cut-off JSON, empty: all refused clearly. **A channel list cut off half-way fails the whole list** (EOFException) instead of keeping what came; the app then keeps its saved copy (`Downloads.withRetries` tries again first) | Confirmed, low |
+| TV guide, 150,000 programmes (27 MB, gzipped) | read in 495 ms; 1,000 of 1,000 channels fed; only the next 48 h kept (99,000) | Confirmed |
+| TV guide, time zones | the same programme written in +0000, +0300 and −0500 lands at the same time | Confirmed |
+| TV guide, a channel it doesn't have | no crash; that channel has no programmes | Confirmed |
+| Favorites and settings after a restart | read back from `state.json` as a new start does: favorite and 2 settings kept | Confirmed |
+| A save file cut off by a power cut | the last good copy (`.bak`) is used, the app doesn't start empty | Confirmed |
+
+### The owner's playlist (from GitHub's machines, not from the owner's box)
+
+| Check | Result | Label |
+|---|---|---|
+| The M3U link (`get.php`) | **refused with HTTP 884.** The app already knows this provider habit: it loads such links through Xtream instead (`Repository.kt:1139-1141`, `XtreamApi.kt:324-331`) | Confirmed |
+| Xtream login and account | login in 777 ms; Active, 168 days left, 0 of 1 connections in use; the server gives no time zone | Confirmed |
+| Xtream lists | **299,146 items in 15.4 s** (57,647 live, 190,173 films, 51,326 series); download and reading together, on a fast machine | Confirmed |
+| The provider's TV guide | 78.4 MB read in 4.5 s; it lists 4,430 channels; **only 4,860 of 47,528 live channels (10%) get programmes from it**, 4,705 have one on now | Confirmed |
+| The provider's short guide (`get_short_epg`) | HTTP 500 | Confirmed from CI; it may answer from a home connection |
+| 5 live streams | all HTTP 511 | Confirmed from CI. Providers often block data centres; **not a verdict on playback** |
+
+What follows from it:
+1. **Size:** this is the owner's ~297,000-item playlist from his Formuler reports (CLAUDE.md, 8.67-8.68). 15 s on
+   a fast machine means much longer on the box: opening speed and memory on it stay the main risks (Phase 4).
+2. **Guide coverage:** the provider's guide feeds about 1 live channel in 10. The free guides the app adds by
+   itself (8.95) fill more on the device; how many wasn't measured here (they come from another site).
+3. **Short guide answering 500:** if it does that at home too, the app's guide check against the provider
+   (8.95-8.97) does nothing for this provider. Suspected, needs a check from the owner's network.
+
+### Not tested here (needs a phone or TV)
+
+| Brief item | Status |
+|---|---|
+| Fast channel changes | not run; the held key (9.6) has a screen test (`HoldChannelKeyScreens.kt`) |
+| Network lost and back | not run; the rule is unit-tested (`InternetWaitTest`, `FreezeRuleTest`) |
+| Several audio and subtitle tracks | not run; timing and memory are unit-tested (`SubtitleTimingTest`, `SoundTimingTest`) |
+| Back from the background, picture-in-picture | not run (no unit test for PiP) |
+| Real streams playing | not run: the provider refuses GitHub's machines (HTTP 511) |
+| Crash reports | they go to the owner's counter page (`stats/`), which this audit can't read without its password, and it won't ask for it. If the owner pastes recent reports, each can be traced to its code |
+
 ## Phase 4: interface tests (not started)
 ## Phase 5: market comparison (not started)
 ## Fix plan (after all phases)
