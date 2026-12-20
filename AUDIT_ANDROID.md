@@ -148,8 +148,7 @@ made, but it mixes in code that was only moved or merged, so it wasn't used as p
 | `focusInk` | `ui/PlayerActivity.kt:2077` |
 | `FontSpan` (the class) | `ui/PlayerActivity.kt:2633` |
 | `focusBackground` | `ui/PlayerControls.kt:189` |
-| `round` (private) | `data/TitleMatch.kt:134` |
-| Parameters never read: `state` (`ArrangeUi.kt:136`), `sections` and `onPlay` (`Sidebar.kt:154,159`), `onGuide` (`Classic.kt:106`) | |
+| Parameters never read: `state` (`ArrangeUi.kt:136`), `sections` and `onPlay` (`Sidebar.kt:154,159`), `onGuide` (`Classic.kt:106`); a loop counter never read, `round` (`TitleMatch.kt:134`, harmless) | |
 
 **Used only by tests** (kept on purpose): about 30 `…ForTest` / `preview…` hooks, plus `Hls.durationMs`
 (`record/Hls.kt:24`) and `Ring.newestTime` (`record/Ring.kt:122`).
