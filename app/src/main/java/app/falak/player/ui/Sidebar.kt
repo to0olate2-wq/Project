@@ -543,9 +543,14 @@ fun SidebarTopBar(
                 Icon(Icons.Outlined.Menu, contentDescription = "Menu", tint = Paper)
             }
         }
+        // (10.2, the audit: on a 320 dp phone the bell and the refresh button went off the screen) the picture and
+        // the playlist's name take only the room the buttons leave; the name is cut first.
+        val cornerFills = brand && folded && title == null
         if (brand) {
-            if (corner != null) corner() else BrandMark(28.dp)
-            Spacer(Modifier.width(10.dp))
+            Box(if (cornerFills) Modifier.weight(1f) else Modifier, contentAlignment = Alignment.CenterStart) {
+                if (corner != null) corner() else BrandMark(28.dp)
+            }
+            if (!cornerFills) Spacer(Modifier.width(10.dp))
         }
         // TV with the menu along the top (8.51): the box right beside "Search", on the left, above the
         // results, so Down from it lands on the first result (from the right it reached "See all").
@@ -559,7 +564,7 @@ fun SidebarTopBar(
         val shape = RoundedCornerShape(12.dp)
         val glassTool = if (folding) Modifier.padding(start = 6.dp).size(40.dp).glass(CircleShape) else Modifier
         if (folded) {
-            Spacer(Modifier.weight(1f))
+            if (!cornerFills) Spacer(Modifier.weight(1f))
             IconButton(
                 onClick = {
                     open = true

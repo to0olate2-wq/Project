@@ -965,6 +965,8 @@ class PlayerActivity : ComponentActivity() {
                             keysHint = true,
                             onWatch = { watchAlert(it) },
                             onDismiss = { ProgramAlerts.dismiss() },
+                            // Not while several screens play (switching would end them).
+                            autoSwitch = repo.state.value.settings.reminderSwitch && dual == null,
                         )
                         // Paused for a while: the ambient screen, over everything.
                         if (ambientOn) AmbientScreen(ambientSlides, paused = queue.getOrNull(index)?.name) { hideAmbient() }

@@ -260,6 +260,7 @@ class MainActivity : ComponentActivity() {
                                 vm.channelForAlert(a)?.let { (list, ch) -> play(list, ch) }
                             },
                             onDismiss = { app.falak.player.ProgramAlerts.dismiss() },
+                            autoSwitch = state.settings.reminderSwitch && !vm.kidsActive,
                         )
                         // Subscription watch: ending within a week, once a day on the lists (a reminder comes first).
                         val subscriptionNote = vm.account

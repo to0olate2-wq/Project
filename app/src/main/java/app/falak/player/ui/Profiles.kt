@@ -427,7 +427,8 @@ fun ProfileCorner(vm: LibraryViewModel, state: AppState, size: androidx.compose.
             color = Paper,
             maxLines = 1,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-            modifier = Modifier.widthIn(max = 130.dp),
+            // (10.2) Shrinks on a narrow phone so the top bar's buttons keep their room.
+            modifier = Modifier.weight(1f, fill = false).widthIn(max = 130.dp),
         )
         Text(" ▾", fontFamily = Sans, fontSize = 12.sp, color = Muted)
     }

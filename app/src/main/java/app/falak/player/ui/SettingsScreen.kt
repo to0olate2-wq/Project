@@ -2335,7 +2335,8 @@ private fun ThemeOption(label: String, selected: Boolean, palettes: List<Palette
         Text(
             label,
             fontFamily = Sans,
-            fontSize = 13.sp,
+            // (10.2) A 320 dp phone cut "Automatic" to "Automati".
+            fontSize = if (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 360) 11.sp else 13.sp,
             fontWeight = FontWeight.Medium,
             color = if (selected) Paper else Muted,
             maxLines = 1,
@@ -2612,7 +2613,7 @@ private fun LanguageRow(title: String, subtitle: String?, selected: String, onSe
 }
 
 @Composable
-private fun SwitchRow(
+internal fun SwitchRow(
     title: String,
     subtitle: String?,
     checked: Boolean,
