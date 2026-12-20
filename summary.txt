@@ -1,0 +1,53 @@
+AUDIT|m3u Arabic / UTF-8 with a byte-order mark|2 of 2 read, Arabic names and groups unchanged
+AUDIT|m3u healthy|3 of 3 read; name, group, tvg-id, logo, link and guide link right; kinds: live, live, movie
+AUDIT|favorites and settings after a restart|read back from the saved file as a new start would: favorite kept, 2 settings kept
+AUDIT|xtream broken JSON|login answers: IOException: Not an Xtream server, or the server URL is wrong | IOException: Not an Xtream server, or the server URL is wrong | IOException: Not an Xtream server, or the server URL is wrong | accepted; a channel list cut off: the whole list failed: EOFException: End of input
+AUDIT|guide 150,000 programmes|27 MB XMLTV (1331 KB gzipped) read in 304 ms; 1,000 of 1,000 channels fed; 99000 programmes kept (the next 48 h only)
+AUDIT|m3u broken lines|no crash; 5 kept of 5 links: 'Good 1' (A); 'Good 2' (A); 'link-without-info.ts' (Uncategorized); '3.ts' (Uncategorized); '4.ts' (Uncategorized)
+AUDIT|m3u 60,000 channels|60000 read in 178 ms on the CI machine (8 MB of text)
+AUDIT|m3u without tvg-id|guide key 'name::plainname'; matched by name in a guide: 3 programmes
+AUDIT|xtream wrong login|refused with: IOException: Login failed: check username and password
+AUDIT|guide time zones|the same programme written in +0000, +0300 and -0500 gives the same time (4 programmes compared)
+AUDIT|guide: a channel it doesn't have|no crash; that channel simply has no programmes, the other keeps its 4
+AUDIT|a damaged save file|recovered the last good copy: [c]
+AUDIT|xtream timeout|gave up after 1002 ms with: SocketTimeoutException: timeout
+AUDIT|xtream expired account|refused with: IOException: Account status: Expired; account read as 'Expired', end date known: true
+AUDIT|add a playlist (phone-arabic)|added and opened in 3 ms: 0 live, 0 films
+AUDIT|phone-arabic pages|pictures audit-phone-arabic-*
+AUDIT|add a playlist (phone-land)|added and opened in 3 ms: 0 live, 0 films
+AUDIT|phone-land pages|pictures audit-phone-land-*
+AUDIT|add a playlist (phone-small)|added and opened in 5 ms: 0 live, 0 films
+AUDIT|phone-small pages|pictures audit-phone-small-*
+AUDIT|add a playlist (tablet)|added and opened in 3 ms: 0 live, 0 films
+AUDIT|tablet pages|pictures audit-tablet-*
+AUDIT|tv back on each page|settings → library; recordings → library; downloads → library; notices → library; guide → library; groups → library; playlists → library; arrange → library; profiles → settings; sync → settings; remote → settings; locks → settings
+AUDIT|tv back from a film's page|library
+AUDIT|tv back in a Live TV group|group before 'a group', after: the groups page; app closed: false
+AUDIT|tv back on Home|app closed: false; screen library (picture audit-tv-back-on-home shows any question)
+AUDIT|add a playlist (tv)|added and opened in 4 ms: 0 live, 0 films
+AUDIT|tv search|'العربية' finds 2; 'news' finds 2 (pictures audit-tv-search-*)
+AUDIT|tv favorites|added one; saved: true (picture audit-tv-favorites)
+AUDIT|tv open a channel|player started: true
+
+passed	AuditFunctionsTest.m3uArabicUtf8	
+passed	AuditFunctionsTest.m3uHealthy	
+passed	AuditFunctionsTest.favoritesAndSettingsSurviveARestart	
+passed	AuditFunctionsTest.xtreamBadJson	
+passed	AuditFunctionsTest.guideBig	
+passed	AuditFunctionsTest.m3uBrokenLines	
+passed	AuditFunctionsTest.m3uHuge	
+passed	AuditFunctionsTest.m3uNoTvgId	
+passed	AuditFunctionsTest.xtreamWrongLogin	
+passed	AuditFunctionsTest.guideTimeZones	
+passed	AuditFunctionsTest.guideChannelWithout	
+passed	AuditFunctionsTest.damagedSaveDoesNotEmptyTheApp	
+passed	AuditFunctionsTest.xtreamTimeout	
+passed	AuditFunctionsTest.xtreamExpired	
+skipped	AuditRealPlaylistTest.ownersPlaylist	
+passed	PhoneArabicAuditScreens.arabic	
+passed	PhoneLandAuditScreens.landscape	
+passed	PhoneSmallAuditScreens.small	
+passed	TabletAuditScreens.tablet	
+passed	TvAuditBackScreens.tvBack	
+passed	TvAuditFlowScreens.tvFlows	
+exit 0
