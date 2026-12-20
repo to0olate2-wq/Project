@@ -1,0 +1,119 @@
+app running at the end: yes
+crashes: 0
+[13:39:16] ready after 42782 ms (wall clock): playlist ready: downloaded in 34162 ms, lists made in 7503 ms, 301348 items, heap 113 of 512 MB
+[13:39:38] stalls in the first 20 s: 2 stalls, 118 frames skipped in all, biggest 83 frames (~1386 ms)
+[13:39:39] garbage collection (first open): 58 collections, 31707 ms in all, 2 waits for a blocking GC
+[13:39:40]   hot: == first-open: main thread busy (>100 ms at a time) for about 3060 ms, 153 samples
+[13:39:40]   hot:   90 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+[13:39:40]   hot:   41 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+[13:39:40]   hot:   3 × LineBreaker.nComputeLineBreaks:-2  <-  AddonsUiKt$$ExternalSyntheticLambda3.invoke:1026
+[13:39:40]   hot:   2 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+[13:39:40]   hot:   2 × Reference.getReferent:-2  <-  (not the app's code)
+[13:39:40]   hot:   1 × HardwareRenderer.nPause:-2  <-  (not the app's code)
+[13:39:40]   hot:   1 × ChildHandleNode.<init>:4  <-  (not the app's code)
+[13:39:40]   hot:   1 × RulerKt.times-UQTWf7w:42  <-  (not the app's code)
+[13:39:40]   hot:   1 × Placeable.<init>:1  <-  AddonsUiKt$$ExternalSyntheticLambda3.invoke:867
+[13:39:40]   hot:   1 × BinderProxy.transactNative:-2  <-  (not the app's code)
+[13:39:40]   hot:   1 × BaseRecordingCanvas.nDrawText:-2  <-  (not the app's code)
+[13:39:40]   hot:   1 × ArrayList.remove:502  <-  LibraryScreenKt.LibraryScreen:308
+[13:39:40]   hot:   1 × Layout.getLineEnd:1675  <-  AddonsUiKt$$ExternalSyntheticLambda3.invoke:867
+[13:39:40]   hot:   1 × SpannableStringInternal.length:165  <-  AddonsUiKt$$ExternalSyntheticLambda3.invoke:867
+[13:39:40]   hot:   1 × Channel.getKind:1  <-  Channel.getKind:1
+[13:40:26] stalls opening Films: 0 stalls, 0 frames skipped in all, biggest 0 frames (~0 ms)
+[13:40:33] stalls opening Live TV: 0 stalls, 0 frames skipped in all, biggest 0 frames (~0 ms)
+[13:40:46] ready after 10485 ms (wall clock): playlist ready: saved copy read in 4266 ms, lists made in 5284 ms, 301348 items, heap 202 of 512 MB
+[13:41:01] stalls in the first 15 s (opening 1): 2 stalls, 100 frames skipped in all, biggest 54 frames (~901 ms)
+[13:41:01] garbage collection (opening 1): 14 collections, 5184 ms in all, 2 waits for a blocking GC
+[13:41:02]   hot: == opening-1: main thread busy (>100 ms at a time) for about 2140 ms, 107 samples
+[13:41:02]   hot:   66 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+[13:41:02]   hot:   29 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+[13:41:02]   hot:   2 × AssetManager.nativeAssetRead:-2  <-  SunTimes.table:87
+[13:41:02]   hot:   1 × GraphicsLayer.<init>:14  <-  (not the app's code)
+[13:41:02]   hot:   1 × BinderProxy.transactNative:-2  <-  MainActivity$$ExternalSyntheticLambda0.invoke:243
+[13:41:02]   hot:   1 × EmptyMap.size:0  <-  GuideKt.ProgramAlertCard:200
+[13:41:02]   hot:   1 × LayoutNode.isPlaced:3  <-  (not the app's code)
+[13:41:02]   hot:   1 × RamadanUiKt.rememberRamadan:1  <-  RamadanUiKt.rememberRamadan:1
+[13:41:02]   hot:   1 × Paint.setClassVariablesFrom:636  <-  AddonsUiKt$$ExternalSyntheticLambda3.invoke:867
+[13:41:02]   hot:   1 × BinderProxy.transactNative:-2  <-  (not the app's code)
+[13:41:02]   hot:   1 × Color.equals-impl0:0  <-  CardsKt.PosterCard-UcWoP3I:968
+[13:41:02]   hot:   1 × Placeable$PlacementScope.placeRelativeWithLayer$default:3  <-  (not the app's code)
+[13:41:02]   hot:   1 × Reference.getReferent:-2  <-  (not the app's code)
+[13:41:14] ready after 8987 ms (wall clock): playlist ready: saved copy read in 2783 ms, lists made in 5029 ms, 301348 items, heap 159 of 512 MB
+[13:41:29] stalls in the first 15 s (opening 2): 2 stalls, 89 frames skipped in all, biggest 49 frames (~818 ms)
+[13:41:29] garbage collection (opening 2): 9 collections, 7344 ms in all, 1 waits for a blocking GC
+[13:41:30]   hot: == opening-2: main thread busy (>100 ms at a time) for about 2140 ms, 107 samples
+[13:41:30]   hot:   63 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+[13:41:30]   hot:   20 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+[13:41:30]   hot:   10 × BinderProxy.transactNative:-2  <-  (not the app's code)
+[13:41:30]   hot:   1 × InlineList.updateThreadContext:1  <-  CardsKt.PosterCard-UcWoP3I:616
+[13:41:30]   hot:   1 × Accent.<init>:6  <-  Accent.<init>:6
+[13:41:30]   hot:   1 × LookaheadAlignmentLines.getQueried$ui_release:1  <-  AddonsUiKt$$ExternalSyntheticLambda3.invoke:1018
+[13:41:30]   hot:   1 × Placeable$PlacementScope.place$default:2  <-  XtreamApi$$ExternalSyntheticLambda4.invoke:331
+[13:41:30]   hot:   1 × ScrollableKt.<clinit>:17  <-  (not the app's code)
+[13:41:30]   hot:   1 × NodeCoordinator.<clinit>:70  <-  (not the app's code)
+[13:41:30]   hot:   1 × HardwareRenderer.nCreateProxy:-2  <-  (not the app's code)
+[13:41:30]   hot:   1 × AssetManager.nativeAssetRead:-2  <-  AddonsUiKt$$ExternalSyntheticLambda3.invoke:1026
+[13:41:30]   hot:   1 × Wrapper_androidKt.setContent:89  <-  (not the app's code)
+[13:41:30]   hot:   1 × DrawResult.<init>:1  <-  ArrangeUiKt$$ExternalSyntheticLambda3.invoke:248
+[13:41:30]   hot:   1 × StringBuilder.append:137  <-  AddonsUiKt$$ExternalSyntheticLambda3.invoke:867
+[13:41:30]   hot:   1 × MessageSamplingConfig.getSampledOpCode:98  <-  (not the app's code)
+[13:41:40] ready after 6973 ms (wall clock): playlist ready: saved copy read in 3305 ms, lists made in 3207 ms, 301348 items, heap 184 of 512 MB
+[13:41:55] stalls in the first 15 s (opening 3): 3 stalls, 105 frames skipped in all, biggest 38 frames (~634 ms)
+[13:41:55] garbage collection (opening 3): 6 collections, 5531 ms in all, 1 waits for a blocking GC
+[13:41:56]   hot: == opening-3: main thread busy (>100 ms at a time) for about 1980 ms, 99 samples
+[13:41:56]   hot:   57 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+[13:41:56]   hot:   27 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+[13:41:56]   hot:   1 × AtomicReferenceFieldUpdater$AtomicReferenceFieldUpdaterImpl.get:448  <-  Repository.cachedChannels:11
+[13:41:56]   hot:   1 × SlotWriter.groupIndexToAddress:1  <-  SpotlightKt.CinemaPanel:521
+[13:41:56]   hot:   1 × RenderNode.setHasOverlappingRendering:873  <-  (not the app's code)
+[13:41:56]   hot:   1 × ColorKt.Color:0  <-  ThemeKt.<clinit>:323
+[13:41:56]   hot:   1 × SlotWriter.node:28  <-  AddonsUiKt$$ExternalSyntheticLambda3.invoke:867
+[13:41:56]   hot:   1 × TextUnit.getType-UIouoOA:13  <-  AddonsUiKt$$ExternalSyntheticLambda3.invoke:1026
+[13:41:56]   hot:   1 × ImageKt.Image:245  <-  BrandKt.BrandMark--orJrPs:196
+[13:41:56]   hot:   1 × DisplayListCanvas.<init>:35  <-  ThemeKt$$ExternalSyntheticLambda3.invoke:219
+[13:41:56]   hot:   1 × ArrayList.isEmpty:301  <-  BrandKt$$ExternalSyntheticLambda2.invoke:1315
+[13:41:56]   hot:   1 × RealNetworkObserver.get:12  <-  MainActivity$onCreate$3.invoke:1354
+[13:41:56]   hot:   1 × Constraints.getHasFixedHeight-impl:0  <-  AddonsUiKt$$ExternalSyntheticLambda3.invoke:1026
+[13:41:56]   hot:   1 × Object.wait:-2  <-  ExitReasons.read:118
+[13:41:56]   hot:   1 × Unsafe.unpark:-2  <-  Repository.cachedChannels:11
+lists: names kept read 14 ms, unique ids 233 ms, tidy names 533 ms, tidy merge 5779 ms, tidy 6313 ms, groups 175 ms, copies 0 ms, lists 567 ms, top 10 0 ms, back on the main thread 47 ms
+playlist ready: downloaded in 34162 ms, lists made in 7503 ms, 301348 items, heap 113 of 512 MB
+lists: names kept read 116 ms, unique ids 381 ms, tidy names 114 ms, tidy merge 3907 ms, tidy 4021 ms, groups 95 ms, copies 0 ms, lists 571 ms, top 10 0 ms, back on the main thread 53 ms
+playlist ready: saved copy read in 4266 ms, lists made in 5284 ms, 301348 items, heap 202 of 512 MB
+copies and Top 10 (kept) in 3777 ms
+search list ready in 1094 ms
+lists: names kept read 176 ms, unique ids 852 ms, tidy names 254 ms, tidy merge 3087 ms, tidy 3341 ms, groups 288 ms, copies 0 ms, lists 245 ms, top 10 0 ms, back on the main thread 104 ms
+playlist ready: saved copy read in 2783 ms, lists made in 5029 ms, 301348 items, heap 159 of 512 MB
+copies and Top 10 (kept) in 3006 ms
+search list ready in 537 ms
+lists: names kept read 81 ms, unique ids 154 ms, tidy names 86 ms, tidy merge 1849 ms, tidy 1936 ms, groups 212 ms, copies 0 ms, lists 738 ms, top 10 0 ms, back on the main thread 42 ms
+playlist ready: saved copy read in 3305 ms, lists made in 3207 ms, 301348 items, heap 184 of 512 MB
+copies and Top 10 (kept) in 2798 ms
+search list ready in 802 ms
+  Native Heap   166001   165984        0       26   166844   194304   123131    61502
+           Java Heap:   145820                         157072
+         Native Heap:   165984                         166844
+           TOTAL PSS:   370509            TOTAL RSS:   481964       TOTAL SWAP PSS:      203
+heap:
+not a heap dump (0 bytes, starts b'')
+slow-opening report (bench sends it after 1 s):
+  The Player 10.1 · Android 11 (SDK 30) · Google AOSP TV on x86
+  
+  Slow to open a playlist: 9 s from its saved copy
+  playlist ready: saved copy read in 4266 ms, lists made in 5284 ms, 301348 items, heap 202 of 512 MB
+  Making the lists: names kept read 116 ms, unique ids 381 ms, tidy names 114 ms, tidy merge 3907 ms, tidy 4021 ms, groups 95 ms, copies 0 ms, lists 571 ms, top 10 0 ms, back on the main thread 53 ms
+  Playlist: XTREAM · 10081 channels, 232200 films, 25800 series · groups 211/120/60
+  Tidy names true, merge true, own order false, own names 0
+  Device: 2 cores, x86, 32-bit app
+  
+  The Player 10.1 · Android 11 (SDK 30) · Google AOSP TV on x86
+  
+  Slow to open a playlist: 7 s from its saved copy
+  playlist ready: saved copy read in 2783 ms, lists made in 5029 ms, 301348 items, heap 159 of 512 MB
+  Making the lists: names kept read 176 ms, unique ids 852 ms, tidy names 254 ms, tidy merge 3087 ms, tidy 3341 ms, groups 288 ms, copies 0 ms, lists 245 ms, top 10 0 ms, back on the main thread 104 ms
+  Playlist: XTREAM · 10081 channels, 232200 films, 25800 series · groups 211/120/60
+  Tidy names true, merge true, own order false, own names 0
+  Device: 2 cores, x86, 32-bit app
+  
+  The Player 10.1 · Android 11 (SDK 30) · Google AOSP TV on x86
+  
