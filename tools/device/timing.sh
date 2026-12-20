@@ -13,6 +13,8 @@ PKG=app.falak.player
 mkdir -p "$OUT"
 n=0
 log() { echo "[$(date +%H:%M:%S)] $*" | tee -a "$OUT/walk.txt"; }
+# (10.3) Where the main thread was busy (> 100 ms at a time) since the app started: BenchHot's samples.
+hot() { adb shell am broadcast -a app.falak.player.BENCH_HOT --es label "$1" > /dev/null; sleep 1; adb logcat -d -s FalakHot:I | sed -n 's/.*FalakHot: //p' | sed -n '/== '"$1"'/,$p' | head -16 | while IFS= read -r l; do log "  hot: $l"; done; }
 shot() { n=$((n + 1)); f=$(printf "%02d-%s" "$n" "$1"); adb exec-out screencap -p > "$OUT/$f.png"; log "shot $f"; }
 keys() { local c=$1 k=$2 d=${3:-0.35}; for _ in $(seq "$c"); do adb shell input keyevent "$k"; sleep "$d"; done; }
 gfx_start() { adb shell dumpsys gfxinfo $PKG reset > /dev/null; }
@@ -58,6 +60,7 @@ adb shell am start -n $PKG/.BenchSeedActivity --es server http://10.0.2.2:8080 -
 wait_ready 900
 log "stalls in the first 20 s: $(sleep 20; stalls)"
 log "garbage collection (first open): $(gcs)"
+hot first-open
 shot first-open
 adb logcat -d > "$OUT/logcat-first.txt"
 
@@ -91,6 +94,7 @@ for i in 1 2 3; do
   wait_ready 400
   log "stalls in the first 15 s (opening $i): $(sleep 15; stalls)"
   log "garbage collection (opening $i): $(gcs)"
+  hot "opening-$i"
   adb logcat -d > "$OUT/logcat-open$i.txt"
   [ $i = 1 ] && shot reopen
 done
@@ -122,7 +126,7 @@ adb shell dumpsys meminfo $PKG | grep -E "TOTAL PSS|TOTAL:|Java Heap|Native Heap
 {
   echo "app running at the end: $(adb shell pidof $PKG > /dev/null && echo yes || echo NO)"
   echo "crashes: $(adb logcat -d -b crash | grep -c "FATAL EXCEPTION")"
-  grep -E "ready after|stalls|garbage" "$OUT/walk.txt"
+  grep -E "ready after|stalls|garbage|hot:" "$OUT/walk.txt"
   cat "$OUT/logcat-first.txt" "$OUT"/logcat-open*.txt | grep "FalakTiming" | sed "s/.*FalakTiming: //"
   cat "$OUT/memory.txt"
   echo "heap:"; head -80 "$OUT/heap.txt"

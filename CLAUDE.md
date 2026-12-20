@@ -1215,6 +1215,17 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   empty"); `QUICKBOOT_POWERON` counts only in the first 10 minutes after the device started (other apps can send
   it); dead code removed (`resetToday`, `listIds`, `clearGuideFixes`, `ruleFor`, `toggleLockedGroup`,
   `renamePlaylist`, `focusInk`, `FontSpan`, `focusBackground`, `Settings.playerRotation`, unused parameters).
+- **10.2 (the audit's plan items 2, 3, 6; the owner OK'd the pictures):** (1) a 320 dp phone's top bar: the picture
+  and playlist name take only the room the buttons leave (`cornerFills` in `SidebarTopBar`, the name `weight(fill =
+  false)` in `ProfileCorner`); the Look boxes' words 11 sp under 360 dp. (2) **A reminder switches to its channel**
+  (TiviMate's "reminder that plays the channel"): `ProgramAlertCard(autoSwitch)` counts `SWITCH_SECONDS` (10) from the
+  start, then `onWatch`; "Stay here" / Back stops it; reminders set by hand only (not alert words), not in Kids, not
+  with several screens; `Settings.reminderSwitch` (on, syncs; Settings → Recordings & reminders → Reminders & alerts).
+  With the app closed: a notification only, as before. (3) Settings files the first page reads are asked for in
+  `FalakApp.onCreate` (`EARLY_PREFS`) so Android loads them before the page waits on them. The emulator check
+  (`timing.sh` now logs BenchHot after each opening, labels without spaces: `am` splits them) showed the stalls after
+  opening are ~90% drawing (emulators draw with the processor); the app's own work was < 5%. Tests: `TenTwoScreens.kt`.
+  Recording to a USB drive or memory card already existed (Settings → Recordings); only a network drive doesn't.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose
