@@ -4,6 +4,13 @@ Branch `audit/android`, from `main` at 9.9 (da6ed84). Nothing is deleted or chan
 owner's OK. Each finding is labelled **Confirmed** (seen in code or in the output of a command that was run),
 **Likely** or **Suspected**. Anything that could not be run is marked as such.
 
+## Summary (5 lines)
+1. Builds, lint and 540 tests pass; no crash or "not responding" on the emulators, even with 300,000 items on 2 GB.
+2. The one big fault was slow opening of big playlists ("tidy", 8-13 s every time): fixed in 10.0 (4-6 s).
+3. No serious security fault; two small ones (phone-to-phone transfer, the "device started" signal) and some dead code.
+4. The interface works on TV and phone; small phones (320 dp) cut the top bar's last buttons.
+5. The app already has everything on the brief's market list; the best new idea is a reminder that switches to the channel.
+
 The test playlist the owner gave is never written in this file or anywhere in this public repository.
 
 ---
