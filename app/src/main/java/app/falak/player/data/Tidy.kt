@@ -45,7 +45,9 @@ object Tidy {
         val versions = HashMap<String, List<Channel>>()
         for (at in byKey.values) {
             if (at.size < 2) continue
-            val best = at.sortedWith(compareByDescending<Int> { qualityRank(list[it]) }.thenBy { it })
+            // Each version's quality once (three patterns), not at every comparison of the sort.
+            val rank = IntArray(at.size) { qualityRank(list[at[it]]) }
+            val best = at.indices.sortedWith(compareByDescending<Int> { rank[it] }.thenBy { at[it] }).map { at[it] }
             // The best version takes the place of the first one the playlist lists.
             shownAt[at.first()] = best.first()
             for (i in at) if (i != at.first()) hidden += i
@@ -196,7 +198,8 @@ object Tidy {
 
     /** Same group, same channel (country and name without quality tags), same words in brackets. */
     internal fun mergeKey(ch: Channel): String? {
-        val part = keys[keyOf(ch)] ?: keyPart(ch).also { if (keys.putIfAbsent(keyOf(ch), it) == null) memoAdded.incrementAndGet() }
+        val k = keyOf(ch)
+        val part = keys[k] ?: keyPart(ch).also { if (keys.putIfAbsent(k, it) == null) memoAdded.incrementAndGet() }
         return if (part.isEmpty()) null else ch.group + "|" + part
     }
 
