@@ -1,7 +1,10 @@
 package app.falak.player.screens
 
 import app.falak.player.ProgramAlerts
+import androidx.compose.runtime.MutableState
+import app.falak.player.data.Playlist
 import app.falak.player.data.ProgramAlert
+import app.falak.player.ui.LibraryViewModel
 import app.falak.player.ui.Screen
 import app.falak.player.ui.SettingsPage
 import org.junit.Test
@@ -25,7 +28,11 @@ class PhoneSmallTopBarScreens : ScreenshotBase() {
         vm.updateSettings { it.copy(appLook = "cinema") }
         morePlaylists(vm)
         // A long playlist name, as in the audit's picture where the last buttons went off the screen.
-        vm.playlist = vm.playlist?.copy(name = "Audit Arabic Family")
+        // (Its setter is private: the state behind it is set directly.)
+        @Suppress("UNCHECKED_CAST")
+        val open = LibraryViewModel::class.java.getDeclaredField("playlist\$delegate")
+            .apply { isAccessible = true }.get(vm) as MutableState<Playlist?>
+        open.value = open.value?.copy(name = "Audit Arabic Family")
         settle()
         shoot("small-1-home")
         vm.screen = Screen.SETTINGS
