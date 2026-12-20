@@ -216,7 +216,7 @@ What follows from it:
 | Several audio and subtitle tracks | not run; timing and memory are unit-tested (`SubtitleTimingTest`, `SoundTimingTest`) |
 | Back from the background, picture-in-picture | not run (no unit test for PiP) |
 | Real streams playing | not run: the provider refuses GitHub's machines (HTTP 511) |
-| Crash reports | they go to the owner's counter page (`stats/`), which this audit can't read without its password, and it won't ask for it. If the owner pastes recent reports, each can be traced to its code |
+| Crash reports | they go to the owner's counter page (`stats/`), which this audit doesn't read. **The owner reports none in the last 14 days, with the latest versions** (reported by the owner, 20 Dec 2026). The app only sends a report when it can (crash, freeze, slow opening), so a quiet page is a good sign, not proof |
 
 ## Phase 4: interface tests (not started)
 ## Phase 5: market comparison (not started)
