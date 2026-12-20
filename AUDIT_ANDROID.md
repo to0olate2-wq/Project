@@ -362,11 +362,11 @@ Nothing below is started without the owner's OK. Ordered by value for the effort
 |---|---|---|---|---|
 | ✓ | Big playlists open quicker | Phase 4 #1-2 | done | 10.0, below |
 | ✓ 1 | (10.1) Small safe fixes, one release: the M3U channel with an unclosed quote keeps its name; the Remove window reads the state properly (`PlaylistSwitch.kt:517`); phone Home reads the scroll in `derivedStateOf` (`MarqueeBrowse.kt:629`); the 3 checks that never change anything | Phase 2 #6-8, Phase 3 | S | nothing the owner sees changes, except the M3U name |
-| 2 | Small phones (320 dp): the top bar's tools fit (the refresh button moves to More below a width); "Automatic" not cut | Phase 4 #5 | S | pictures before/after first |
-| 3 | The reminder that switches to the channel | Phase 5 top 1 | S | pictures first |
+| ✓ 2 | (10.2) Small phones (320 dp): the top bar's tools fit (the refresh button moves to More below a width); "Automatic" not cut | Phase 4 #5 | S | pictures before/after first |
+| ✓ 3 | (10.2) The reminder that switches to the channel | Phase 5 top 1 | S | pictures first |
 | ✓ 4 | (10.1, the owner: "a new phone starts empty") Security: phone-to-phone transfer copies nothing (`dataExtractionRules`), and "device started" accepted from the system only | Phase 2 #2-3 | S | the owner decides on #2: a new phone would then start empty (his backup file or Wi-Fi linking bring things over) |
 | ✓ 5 | (10.1) Remove the dead code (the list in Phase 2) | Phase 2 | S | only with the owner's OK; nothing the owner sees changes |
-| 6 | Measure the freezes of 0.5-1 s after opening, then fix what they show | Phase 4 #3 | M | emulator run first |
+| ✓ 6 | (10.2) Measured: ~90% drawing (the emulators draw with the processor), the app's own work < 5%; settings files now read early. Measure the freezes of 0.5-1 s after opening, then fix what they show | Phase 4 #3 | M | emulator run first |
 | 7 | ~~Recordings to USB~~: already in the app (Settings → Recordings); a network drive only if the owner wants it | Phase 5 top 2 | — | correction |
 | 8 | A smaller download (one APK per processor) | Phase 5 top 3 | M | changes the release rule "only the APK": owner's OK |
 | — | Not proposed: keeping half of a cut-off Xtream list (Phase 3); it would replace a good saved copy with fewer channels. The Arabic caption's direction (Phase 4 #6, Suspected) and the keyboard freeze (Phase 4 #7) wait for a real phone | | | |
