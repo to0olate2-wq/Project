@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.ui.LeftToRightTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-20T18:56:19" hostname="runnervmdxvd2" time="5.15">
+  <properties/>
+  <testcase name="theAppDoesNotAskForMirroredViews" classname="app.falak.player.ui.LeftToRightTest" time="4.717"/>
+  <testcase name="pagesStayLeftToRightOnAnArabicDevice" classname="app.falak.player.ui.LeftToRightTest" time="0.433"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

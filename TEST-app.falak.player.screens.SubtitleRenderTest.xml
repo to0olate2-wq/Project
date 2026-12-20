@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.screens.SubtitleRenderTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-20T18:41:34" hostname="runnervmdxvd2" time="5.543">
+  <properties/>
+  <testcase name="defaultLookChangesNothingForVlc" classname="app.falak.player.screens.SubtitleRenderTest" time="3.989"/>
+  <testcase name="everyKindOfSubtitleShowsInEveryLook" classname="app.falak.player.screens.SubtitleRenderTest" time="1.554"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
