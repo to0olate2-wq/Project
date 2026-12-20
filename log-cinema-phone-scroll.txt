@@ -1,0 +1,304 @@
+--------- beginning of system
+12-20 07:09:21.938   522  2487 D ActivityManager: freezer override set to true
+12-20 07:09:21.938   522  2487 D ActivityManager: sync unfroze 1140 com.android.bluetooth for 19
+12-20 07:09:21.938   522  2487 D ActivityManager: sync unfroze 1441 com.android.carrierconfig for 19
+12-20 07:09:21.938   522  2487 D ActivityManager: sync unfroze 1307 com.android.cellbroadcastreceiver for 19
+12-20 07:09:21.938   522  2487 D ActivityManager: sync unfroze 1726 com.google.android.googlesdksetup for 19
+12-20 07:09:21.938   522  2487 D ActivityManager: sync unfroze 1848 com.android.printspooler for 19
+12-20 07:09:21.938   522  2487 D ActivityManager: sync unfroze 2047 com.android.carrierdefaultapp for 19
+12-20 07:09:21.938   522  2487 D ActivityManager: sync unfroze 2937 com.google.android.webview:webview_service for 19
+12-20 07:09:21.938   522  2487 D ActivityManager: sync unfroze 3280 com.android.traceur for 19
+12-20 07:09:21.938   522  2487 D ActivityManager: sync unfroze 3345 com.google.android.onetimeinitializer for 19
+12-20 07:09:21.939   522  2487 D ActivityManager: sync unfroze 3400 com.android.camera2 for 19
+12-20 07:09:21.939   522  2487 D ActivityManager: sync unfroze 1273 com.google.android.cellbroadcastreceiver for 19
+12-20 07:09:21.939   522  2487 D ActivityManager: sync unfroze 2271 com.android.imsserviceentitlement for 19
+12-20 07:09:21.939   522  2487 D ActivityManager: sync unfroze 1998 com.android.providers.calendar for 19
+12-20 07:09:21.939   522  2487 D ActivityManager: sync unfroze 4290 com.android.emergency for 19
+12-20 07:09:21.939   522  2487 D ActivityManager: sync unfroze 4341 com.google.android.healthconnect.controller for 19
+12-20 07:09:21.939   522  2487 D ActivityManager: sync unfroze 3758 com.google.android.rkpdapp for 19
+12-20 07:09:21.939   522  2487 D ActivityManager: sync unfroze 2427 com.google.android.apps.wallpaper for 19
+12-20 07:09:21.939   522  2487 D ActivityManager: sync unfroze 4302 com.google.android.marvin.talkback for 19
+12-20 07:09:21.939   522  2487 D ActivityManager: sync unfroze 3785 com.google.android.projection.gearhead:shared for 19
+12-20 07:09:21.939   522  2487 D ActivityManager: sync unfroze 2813 com.google.android.tts for 19
+12-20 07:09:21.939   522  2487 D ActivityManager: sync unfroze 1946 com.google.android.partnersetup for 19
+12-20 07:09:21.939   522  2487 D ActivityManager: sync unfroze 5068 com.google.android.googlequicksearchbox for 19
+12-20 07:09:21.939   522  2487 D ActivityManager: sync unfroze 1787 com.google.android.youtube for 19
+12-20 07:09:21.940   522  2487 D ActivityManager: sync unfroze 2042 com.google.android.as.oss for 19
+12-20 07:09:21.940   522  2487 D ActivityManager: sync unfroze 2196 android.process.media for 19
+12-20 07:09:21.943   522  2487 D ActivityManager: sync unfroze 3617 com.google.android.configupdater for 19
+12-20 07:09:21.943   522  2487 D ActivityManager: sync unfroze 1555 com.google.android.apps.wellbeing for 19
+12-20 07:09:21.943   522  2487 D ActivityManager: sync unfroze 5964 com.google.android.gms.ui for 19
+12-20 07:09:21.943   522  2487 D ActivityManager: sync unfroze 3159 com.google.android.documentsui for 19
+12-20 07:09:21.944   522  2487 D ActivityManager: sync unfroze 1711 com.google.android.apps.youtube.music for 19
+12-20 07:09:21.944   522  2487 D ActivityManager: sync unfroze 2672 com.android.chrome for 19
+12-20 07:09:21.944   522  2487 D ActivityManager: sync unfroze 1959 com.google.process.gapps for 19
+12-20 07:09:21.944   522  2487 D ActivityManager: sync unfroze 5478 com.google.android.settings.intelligence for 19
+12-20 07:09:21.944   522  2487 D ActivityManager: sync unfroze 3922 com.google.android.gm for 19
+12-20 07:09:21.944   522  2487 D ActivityManager: sync unfroze 6519 com.google.android.webview for 19
+--------- beginning of main
+12-20 07:09:21.949  5964  6010 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10131; state: ENABLED
+12-20 07:09:21.953   522  2487 D ActivityManager: freezer override set to false
+12-20 07:09:21.969  3159  3159 I ProvidersCache: Updating roots due to change on user 0at content://com.android.externalstorage.documents/
+12-20 07:09:21.971  5068  5079 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10132; state: ENABLED
+12-20 07:09:21.988   522   908 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10086; state: DISABLED
+12-20 07:09:21.988   522   908 D CompatibilityChangeReporter: Compat change id reported: 177438394; UID 10086; state: DISABLED
+12-20 07:09:21.988   522   908 D CompatibilityChangeReporter: Compat change id reported: 135772972; UID 10086; state: DISABLED
+12-20 07:09:21.988   522   908 D CompatibilityChangeReporter: Compat change id reported: 135754954; UID 10086; state: ENABLED
+12-20 07:09:21.989   522   551 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10086; state: ENABLED
+12-20 07:09:21.991   336  6654 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10156 0}
+12-20 07:09:21.992   336  6655 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-20 07:09:21.992   336  6655 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x762ce8a9fdd0
+12-20 07:09:21.992   336  6655 I resolv  : doQuery: rcode=0, ancount=8, return value=265
+12-20 07:09:22.000   336  6656 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-20 07:09:22.003   337   337 D Zygote  : Forked child process 6659
+12-20 07:09:22.003   522   551 I ActivityManager: Start proc 6659:com.android.externalstorage/u0a86 for content provider {com.android.externalstorage/com.android.externalstorage.ExternalStorageProvider}
+12-20 07:09:22.005   336  6656 I resolv  : res_nsend: used send_dg 169 terrno: 0
+12-20 07:09:22.005   336  6656 I resolv  : doQuery: rcode=0, ancount=8, return value=169
+12-20 07:09:22.022  6659  6659 I externalstorage: Using CollectorTypeCC GC.
+12-20 07:09:22.023  6659  6659 W externalstorage: Unexpected CPU variant for x86: x86_64.
+12-20 07:09:22.023  6659  6659 W externalstorage: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-20 07:09:22.024  6659  6659 E externalstorage: Not starting debugger since process cannot load the jdwp agent.
+12-20 07:09:22.029   522   908 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10086; state: DISABLED
+12-20 07:09:22.029   522   908 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 10086; state: DISABLED
+12-20 07:09:22.032   522   603 D CompatibilityChangeReporter: Compat change id reported: 265195908; UID 10086; state: ENABLED
+12-20 07:09:22.037  1093  1093 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1800.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=228332, downTime=228332, deviceId=-1, source=0x1002, displayId=0, eventId=-933488975 }
+12-20 07:09:22.067  1711  2787 W YouTubeMusic: Could not register for notifications with InnerTube: 
+12-20 07:09:22.067  1711  2787 W YouTubeMusic: abqx: zvm: Precondition check failed.
+12-20 07:09:22.067  1711  2787 W YouTubeMusic: 	at abqn.apply(Unknown Source:4)
+12-20 07:09:22.067  1711  2787 W YouTubeMusic: 	at yyi.r(PG:5)
+12-20 07:09:22.067  1711  2787 W YouTubeMusic: 	at yyi.b(PG:2)
+12-20 07:09:22.067  1711  2787 W YouTubeMusic: 	at abqp.d(PG:4)
+12-20 07:09:22.067  1711  2787 W YouTubeMusic: 	at agsb.c(PG:63)
+12-20 07:09:22.067  1711  2787 W YouTubeMusic: 	at agsb.j(PG:38)
+12-20 07:09:22.067  1711  2787 W YouTubeMusic: 	at agsb.d(PG:3)
+12-20 07:09:22.067  1711  2787 W YouTubeMusic: 	at agrz.run(Unknown Source:2)
+12-20 07:09:22.067  1711  2787 W YouTubeMusic: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-20 07:09:22.067  1711  2787 W YouTubeMusic: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-20 07:09:22.067  1711  2787 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 07:09:22.067  1711  2787 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 07:09:22.067  1711  2787 W YouTubeMusic: 	at smg.run(PG:2)
+12-20 07:09:22.067  1711  2787 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+12-20 07:09:22.067  1711  2787 W YouTubeMusic: 	at snu.run(PG:5)
+12-20 07:09:22.067  1711  2787 W YouTubeMusic: Caused by: zvm: Precondition check failed.
+12-20 07:09:22.067  1711  2787 W YouTubeMusic: 	at abpb.e(PG:5)
+12-20 07:09:22.067  1711  2787 W YouTubeMusic: 	at zhp.f(PG:1)
+12-20 07:09:22.067  1711  2787 W YouTubeMusic: 	at zhp.e(PG:1)
+12-20 07:09:22.067  1711  2787 W YouTubeMusic: 	at zgl.run(PG:19)
+12-20 07:09:22.067  1711  2787 W YouTubeMusic: 	at aosb.run(PG:3)
+12-20 07:09:22.067  1711  2787 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 07:09:22.067  1711  2787 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 07:09:22.067  1711  2787 W YouTubeMusic: 	at yxr.run(PG:11)
+12-20 07:09:22.067  1711  2787 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+12-20 07:09:22.067  1711  2787 W YouTubeMusic: Caused by: efc
+12-20 07:09:22.067  1711  2787 W YouTubeMusic: 	at zgl.run(PG:13)
+12-20 07:09:22.067  1711  2787 W YouTubeMusic: 	... 5 more
+12-20 07:09:22.069  6290  6290 D CompatibilityChangeReporter: Compat change id reported: 289878283; UID 10192; state: ENABLED
+12-20 07:09:22.070  6659  6659 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10086; state: ENABLED
+12-20 07:09:22.070  6659  6659 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10086; state: ENABLED
+12-20 07:09:22.071   522   908 D CompatibilityChangeReporter: Compat change id reported: 170503758; UID 10086; state: ENABLED
+12-20 07:09:22.072  6659  6659 D CompatibilityChangeReporter: Compat change id reported: 3400644; UID 10086; state: ENABLED
+12-20 07:09:22.119  6659  6659 D nativeloader: Configuring clns-shared-6 for other apk /system/priv-app/ExternalStorageProvider/ExternalStorageProvider.apk. target_sdk_version=34, uses_libraries=, library_path=/system/priv-app/ExternalStorageProvider/lib/x86_64:/system/lib64:/system_ext/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.android.externalstorage:/system/priv-app/ExternalStorageProvider:/system/lib64:/system_ext/lib64
+12-20 07:09:22.124  6290  6315 D EGL_emulation: app_time_stats: avg=240.93ms min=61.43ms max=985.51ms count=7
+12-20 07:09:22.124  6659  6659 V GraphicsEnvironment: Currently set values for:
+12-20 07:09:22.124  6659  6659 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-20 07:09:22.124  6659  6659 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-20 07:09:22.124  6659  6659 V GraphicsEnvironment: ANGLE GameManagerService for com.android.externalstorage: false
+12-20 07:09:22.125  6659  6659 V GraphicsEnvironment: com.android.externalstorage is not listed in per-application setting
+12-20 07:09:22.125  6659  6659 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-20 07:09:22.206  6290  6298 I pp.falak.player: NativeAlloc concurrent copying GC freed 666839(19MB) AllocSpace objects, 0(0B) LOS objects, 15% free, 131MB/155MB, paused 2.175ms,20us total 369.413ms
+12-20 07:09:22.259  6659  6659 D ExternalStorage: After updating volumes, found 1 active roots
+12-20 07:09:22.267   522   908 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10086. pid: 6659
+12-20 07:09:22.303  3159  6648 W oid.documentsui: Long monitor contention with owner pool-20-thread-1 (6644) at void com.android.documentsui.roots.ProvidersCache$MultiProviderUpdateTask.handleDocumentsProvider(android.content.pm.ProviderInfo, com.android.documentsui.base.UserId)(ProvidersCache.java:645) waiters=0 in void com.android.documentsui.roots.ProvidersCache$MultiProviderUpdateTask.handleDocumentsProvider(android.content.pm.ProviderInfo, com.android.documentsui.base.UserId) for 304ms
+12-20 07:09:22.304  3159  6645 W oid.documentsui: Long monitor contention with owner pool-20-thread-1 (6644) at void com.android.documentsui.roots.ProvidersCache$MultiProviderUpdateTask.handleDocumentsProvider(android.content.pm.ProviderInfo, com.android.documentsui.base.UserId)(ProvidersCache.java:645) waiters=1 in void com.android.documentsui.roots.ProvidersCache$MultiProviderUpdateTask.handleDocumentsProvider(android.content.pm.ProviderInfo, com.android.documentsui.base.UserId) for 317ms
+12-20 07:09:22.304  3159  6647 W oid.documentsui: Long monitor contention with owner pool-20-thread-1 (6644) at void com.android.documentsui.roots.ProvidersCache$MultiProviderUpdateTask.handleDocumentsProvider(android.content.pm.ProviderInfo, com.android.documentsui.base.UserId)(ProvidersCache.java:645) waiters=2 in void com.android.documentsui.roots.ProvidersCache$MultiProviderUpdateTask.handleDocumentsProvider(android.content.pm.ProviderInfo, com.android.documentsui.base.UserId) for 317ms
+12-20 07:09:22.356  1711  2787 W YouTubeMusic: Could not register for notifications with InnerTube: 
+12-20 07:09:22.356  1711  2787 W YouTubeMusic: abqx: zvm: Precondition check failed.
+12-20 07:09:22.356  1711  2787 W YouTubeMusic: 	at abqn.apply(Unknown Source:4)
+12-20 07:09:22.356  1711  2787 W YouTubeMusic: 	at yyi.r(PG:5)
+12-20 07:09:22.356  1711  2787 W YouTubeMusic: 	at yyi.b(PG:2)
+12-20 07:09:22.356  1711  2787 W YouTubeMusic: 	at abqp.d(PG:4)
+12-20 07:09:22.356  1711  2787 W YouTubeMusic: 	at agsb.c(PG:63)
+12-20 07:09:22.356  1711  2787 W YouTubeMusic: 	at agsb.i(PG:4)
+12-20 07:09:22.356  1711  2787 W YouTubeMusic: 	at agsb.c(PG:92)
+12-20 07:09:22.356  1711  2787 W YouTubeMusic: 	at agsb.j(PG:38)
+12-20 07:09:22.356  1711  2787 W YouTubeMusic: 	at agsb.d(PG:3)
+12-20 07:09:22.356  1711  2787 W YouTubeMusic: 	at agrz.run(Unknown Source:2)
+12-20 07:09:22.356  1711  2787 W YouTubeMusic: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-20 07:09:22.356  1711  2787 W YouTubeMusic: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-20 07:09:22.356  1711  2787 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 07:09:22.356  1711  2787 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 07:09:22.356  1711  2787 W YouTubeMusic: 	at smg.run(PG:2)
+12-20 07:09:22.356  1711  2787 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+12-20 07:09:22.356  1711  2787 W YouTubeMusic: 	at snu.run(PG:5)
+12-20 07:09:22.356  1711  2787 W YouTubeMusic: Caused by: zvm: Precondition check failed.
+12-20 07:09:22.356  1711  2787 W YouTubeMusic: 	at abpb.e(PG:5)
+12-20 07:09:22.356  1711  2787 W YouTubeMusic: 	at zhp.f(PG:1)
+12-20 07:09:22.356  1711  2787 W YouTubeMusic: 	at zhp.e(PG:1)
+12-20 07:09:22.356  1711  2787 W YouTubeMusic: 	at zgl.run(PG:19)
+12-20 07:09:22.356  1711  2787 W YouTubeMusic: 	at aosb.run(PG:3)
+12-20 07:09:22.356  1711  2787 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 07:09:22.356  1711  2787 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 07:09:22.356  1711  2787 W YouTubeMusic: 	at yxr.run(PG:11)
+12-20 07:09:22.356  1711  2787 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+12-20 07:09:22.356  1711  2787 W YouTubeMusic: Caused by: efc
+12-20 07:09:22.356  1711  2787 W YouTubeMusic: 	at zgl.run(PG:13)
+12-20 07:09:22.356  1711  2787 W YouTubeMusic: 	... 5 more
+12-20 07:09:22.362  1093  1093 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=600.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=228663, downTime=228332, deviceId=-1, source=0x1002, displayId=0, eventId=-607023160 }
+12-20 07:09:22.388   522   908 W JobScheduler: Job didn't exist in JobStore: cbe2d84 #u0a154/7 com.google.android.contacts/com.google.android.apps.contacts.shortcut.ShortcutJobService
+12-20 07:09:23.134  1093  1093 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1800.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=229436, downTime=229436, deviceId=-1, source=0x1002, displayId=0, eventId=-1006504441 }
+12-20 07:09:23.178   158  6579 I keystore2: system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-20 07:09:23.197  6290  6315 D EGL_emulation: app_time_stats: avg=117.54ms min=49.36ms max=234.56ms count=9
+12-20 07:09:23.360   522   603 W ProcessStats: Tracking association SourceState{a28556d com.google.android.contacts/10154 ImpBg #10068} whose proc state 6 is better than process ProcessState{40aa5b0 com.google.process.gservices/10131 pkg=com.google.android.gsf} proc state 13 (909 skipped)
+12-20 07:09:23.456   522  2487 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-20 07:09:23.463   522  2487 D PackageManager: Clear ephemeral installer activity
+12-20 07:09:23.488   522   593 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-20 07:09:23.488   522   593 D PackageManager: Clear ephemeral installer activity
+12-20 07:09:23.523  1093  1093 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=600.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=229825, downTime=229436, deviceId=-1, source=0x1002, displayId=0, eventId=-31897626 }
+12-20 07:09:24.202  1093  1093 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1800.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=230503, downTime=230503, deviceId=-1, source=0x1002, displayId=0, eventId=-334749726 }
+12-20 07:09:24.257  6290  6315 D EGL_emulation: app_time_stats: avg=113.77ms min=43.20ms max=291.18ms count=9
+12-20 07:09:24.361  1711  2787 W YouTubeMusic: Could not register for notifications with InnerTube: 
+12-20 07:09:24.361  1711  2787 W YouTubeMusic: abqx: zvm: Precondition check failed.
+12-20 07:09:24.361  1711  2787 W YouTubeMusic: 	at abqn.apply(Unknown Source:4)
+12-20 07:09:24.361  1711  2787 W YouTubeMusic: 	at yyi.r(PG:5)
+12-20 07:09:24.361  1711  2787 W YouTubeMusic: 	at yyi.b(PG:2)
+12-20 07:09:24.361  1711  2787 W YouTubeMusic: 	at abqp.d(PG:4)
+12-20 07:09:24.361  1711  2787 W YouTubeMusic: 	at agsb.c(PG:63)
+12-20 07:09:24.361  1711  2787 W YouTubeMusic: 	at agsb.i(PG:4)
+12-20 07:09:24.361  1711  2787 W YouTubeMusic: 	at agsb.c(PG:92)
+12-20 07:09:24.361  1711  2787 W YouTubeMusic: 	at agsb.j(PG:38)
+12-20 07:09:24.361  1711  2787 W YouTubeMusic: 	at agsb.d(PG:3)
+12-20 07:09:24.361  1711  2787 W YouTubeMusic: 	at agrz.run(Unknown Source:2)
+12-20 07:09:24.361  1711  2787 W YouTubeMusic: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-20 07:09:24.361  1711  2787 W YouTubeMusic: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-20 07:09:24.361  1711  2787 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 07:09:24.361  1711  2787 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 07:09:24.361  1711  2787 W YouTubeMusic: 	at smg.run(PG:2)
+12-20 07:09:24.361  1711  2787 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+12-20 07:09:24.361  1711  2787 W YouTubeMusic: 	at snu.run(PG:5)
+12-20 07:09:24.361  1711  2787 W YouTubeMusic: Caused by: zvm: Precondition check failed.
+12-20 07:09:24.361  1711  2787 W YouTubeMusic: 	at abpb.e(PG:5)
+12-20 07:09:24.361  1711  2787 W YouTubeMusic: 	at zhp.f(PG:1)
+12-20 07:09:24.361  1711  2787 W YouTubeMusic: 	at zhp.e(PG:1)
+12-20 07:09:24.361  1711  2787 W YouTubeMusic: 	at zgl.run(PG:19)
+12-20 07:09:24.361  1711  2787 W YouTubeMusic: 	at aosb.run(PG:3)
+12-20 07:09:24.361  1711  2787 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 07:09:24.361  1711  2787 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 07:09:24.361  1711  2787 W YouTubeMusic: 	at yxr.run(PG:11)
+12-20 07:09:24.361  1711  2787 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+12-20 07:09:24.361  1711  2787 W YouTubeMusic: Caused by: efc
+12-20 07:09:24.361  1711  2787 W YouTubeMusic: 	at zgl.run(PG:13)
+12-20 07:09:24.361  1711  2787 W YouTubeMusic: 	... 5 more
+12-20 07:09:24.392  6290  6290 D CompatibilityChangeReporter: Compat change id reported: 171228096; UID 10192; state: ENABLED
+12-20 07:09:24.472  1051  1051 D CarrierSvcBindHelper: onPackageModified: com.google.android.contacts
+12-20 07:09:24.472  1026  1026 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 07:09:24.473  1026  1026 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 07:09:24.474  1051  1051 D CarrierSvcBindHelper: No carrier app for: 0
+12-20 07:09:24.477   833   862 I PermissionControllerServiceImpl: Updating user sensitive for uid 10154
+12-20 07:09:24.483   831   831 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-20 07:09:24.485   522   624 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-20 07:09:24.490   831   896 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-20 07:09:24.491   831   896 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-20 07:09:24.491   831   896 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-20 07:09:24.491   831   896 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-20 07:09:24.491   831   896 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-20 07:09:24.492   831   896 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-20 07:09:24.492   831   896 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-20 07:09:24.492   831   896 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-20 07:09:24.495   831   896 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-20 07:09:24.504   831   896 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-20 07:09:24.505  1051  1320 D ImsResolver: maybeAddedImsService, packageName: com.google.android.contacts
+12-20 07:09:24.510   831   896 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-20 07:09:24.511   522   549 E system_server: No package ID 7f found for resource ID 0x7f080107.
+12-20 07:09:24.511   522   549 E system_server: No package ID 7f found for resource ID 0x7f150560.
+12-20 07:09:24.515  1639  1639 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.contacts.
+12-20 07:09:24.516  1639  2755 I AiAiEcho: AppIndexer Package:[com.google.android.contacts] UserProfile:[0] Enabled:[true].
+12-20 07:09:24.516  1639  2755 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.contacts], userId:[0], reason:[package is updated.].
+12-20 07:09:24.840  1093  1093 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=600.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=231140, downTime=230503, deviceId=-1, source=0x1002, displayId=0, eventId=-418539434 }
+12-20 07:09:24.970  4298  4464 I Bugle   : BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of bdxy@1889361
+12-20 07:09:24.970   522   593 D OomAdjuster: Not killing cached processes
+12-20 07:09:24.997  5812  6690 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-20 07:09:25.011  5812  6497 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-20 07:09:25.069  5812  5894 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 07:09:25.070  5812  5894 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-20 07:09:25.092  5879  5889 I gle.android.gms: Background concurrent copying GC freed 148178(6674KB) AllocSpace objects, 19(764KB) LOS objects, 49% free, 8752KB/17MB, paused 25us,10us total 105.047ms
+12-20 07:09:25.095  5879  6602 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-20 07:09:25.106  5879  6602 I Icing   : Indexing done com.google.android.gms-apps
+12-20 07:09:25.112  5879  6602 I Icing   : Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms
+12-20 07:09:25.119  5879  6602 I Icing   : Indexing done com.google.android.gms-internal.3p:MobileApplication
+12-20 07:09:25.293  6290  6315 D EGL_emulation: app_time_stats: avg=112.64ms min=46.25ms max=396.09ms count=9
+12-20 07:09:25.473  1093  1093 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1800.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=231775, downTime=231775, deviceId=-1, source=0x1002, displayId=0, eventId=-748602513 }
+12-20 07:09:25.780  1093  1093 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=600.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=232082, downTime=231775, deviceId=-1, source=0x1002, displayId=0, eventId=-869764959 }
+12-20 07:09:26.351  6290  6315 D EGL_emulation: app_time_stats: avg=78.87ms min=48.94ms max=107.50ms count=13
+12-20 07:09:26.417  1093  1093 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1800.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=232718, downTime=232718, deviceId=-1, source=0x1002, displayId=0, eventId=-548453364 }
+12-20 07:09:26.618  1711  2787 W YouTubeMusic: Could not register for notifications with InnerTube: 
+12-20 07:09:26.618  1711  2787 W YouTubeMusic: abqx: zvm: Precondition check failed.
+12-20 07:09:26.618  1711  2787 W YouTubeMusic: 	at abqn.apply(Unknown Source:4)
+12-20 07:09:26.618  1711  2787 W YouTubeMusic: 	at yyi.r(PG:5)
+12-20 07:09:26.618  1711  2787 W YouTubeMusic: 	at yyi.b(PG:2)
+12-20 07:09:26.618  1711  2787 W YouTubeMusic: 	at abqp.d(PG:4)
+12-20 07:09:26.618  1711  2787 W YouTubeMusic: 	at agsb.c(PG:63)
+12-20 07:09:26.618  1711  2787 W YouTubeMusic: 	at agsb.i(PG:4)
+12-20 07:09:26.618  1711  2787 W YouTubeMusic: 	at agsb.c(PG:92)
+12-20 07:09:26.618  1711  2787 W YouTubeMusic: 	at agsb.j(PG:38)
+12-20 07:09:26.618  1711  2787 W YouTubeMusic: 	at agsb.d(PG:3)
+12-20 07:09:26.618  1711  2787 W YouTubeMusic: 	at agrz.run(Unknown Source:2)
+12-20 07:09:26.618  1711  2787 W YouTubeMusic: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-20 07:09:26.618  1711  2787 W YouTubeMusic: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-20 07:09:26.618  1711  2787 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 07:09:26.618  1711  2787 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 07:09:26.618  1711  2787 W YouTubeMusic: 	at smg.run(PG:2)
+12-20 07:09:26.618  1711  2787 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+12-20 07:09:26.618  1711  2787 W YouTubeMusic: 	at snu.run(PG:5)
+12-20 07:09:26.618  1711  2787 W YouTubeMusic: Caused by: zvm: Precondition check failed.
+12-20 07:09:26.618  1711  2787 W YouTubeMusic: 	at abpb.e(PG:5)
+12-20 07:09:26.618  1711  2787 W YouTubeMusic: 	at zhp.f(PG:1)
+12-20 07:09:26.618  1711  2787 W YouTubeMusic: 	at zhp.e(PG:1)
+12-20 07:09:26.618  1711  2787 W YouTubeMusic: 	at zgl.run(PG:19)
+12-20 07:09:26.618  1711  2787 W YouTubeMusic: 	at aosb.run(PG:3)
+12-20 07:09:26.618  1711  2787 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 07:09:26.618  1711  2787 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 07:09:26.618  1711  2787 W YouTubeMusic: 	at yxr.run(PG:11)
+12-20 07:09:26.618  1711  2787 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+12-20 07:09:26.618  1711  2787 W YouTubeMusic: Caused by: efc
+12-20 07:09:26.618  1711  2787 W YouTubeMusic: 	at zgl.run(PG:13)
+12-20 07:09:26.618  1711  2787 W YouTubeMusic: 	... 5 more
+12-20 07:09:26.693   522   610 D ActivityManager: freezing 3329 com.google.android.gms.unstable
+12-20 07:09:26.789  1093  1093 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=600.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=233089, downTime=232718, deviceId=-1, source=0x1002, displayId=0, eventId=-759169530 }
+12-20 07:09:26.977  5812  5812 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.auth.proximity.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentBoundBrokerService }
+12-20 07:09:27.408  6290  6315 D EGL_emulation: app_time_stats: avg=94.68ms min=71.55ms max=161.07ms count=11
+12-20 07:09:27.819  5879  5879 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.chimera.container.moduleinstall.ModuleInstallService.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-20 07:09:27.842  5879  5879 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.ocr.service.internal.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsInternalApiService }
+12-20 07:09:28.550   522   535 I ActivityManager: Broadcasting: Intent { act=app.falak.player.BENCH_HOT flg=0x400000 (has extras) }
+12-20 07:09:28.551   522   535 I ActivityManager: Enqueued broadcast Intent { act=app.falak.player.BENCH_HOT flg=0x400000 (has extras) }: 0
+12-20 07:09:28.551  6290  6290 I FalakHot: == cinema-phone-scroll: main thread busy (>100 ms at a time) for about 4540 ms, 227 samples
+12-20 07:09:28.551  6290  6290 I FalakHot:   167 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-20 07:09:28.551  6290  6290 I FalakHot:   27 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+12-20 07:09:28.551  6290  6290 I FalakHot:   5 × BinderProxy.transactNative:-2  <-  (not the app's code)
+12-20 07:09:28.551  6290  6290 I FalakHot:   3 × Object.wait:-2  <-  (not the app's code)
+12-20 07:09:28.551  6290  6290 I FalakHot:   3 × SurfaceSession.nativeCreate:-2  <-  (not the app's code)
+12-20 07:09:28.551  6290  6290 I FalakHot:   2 × Font$Builder.nBuild:-2  <-  AddonsUiKt$$ExternalSyntheticLambda3.invoke:1026
+12-20 07:09:28.551  6290  6290 I FalakHot:   2 × AssetManager.nativeOpenNonAsset:-2  <-  BrandKt.Backdrop:92
+12-20 07:09:28.551  6290  6290 I FalakHot:   1 × Cleaner.add:2  <-  AddonsUiKt$$ExternalSyntheticOutline1.m:6
+12-20 07:09:28.551  6290  6290 I FalakHot:   1 × Font$Builder.<init>:214  <-  AddonsUiKt$$ExternalSyntheticLambda3.invoke:1026
+12-20 07:09:28.551  6290  6290 I FalakHot:   1 × Anchor.getValid:1  <-  MarqueeBrowseKt.PhoneHero-gNPyAyM:150
+12-20 07:09:28.551  6290  6290 I FalakHot:   1 × XtreamApi$$ExternalSyntheticLambda5.invoke:1  <-  XtreamApi$$ExternalSyntheticLambda5.invoke:1
+12-20 07:09:28.551  6290  6290 I FalakHot:   1 × IntOffset.equals-impl0:0  <-  ArrangeUiKt$$ExternalSyntheticLambda3.invoke:247
+12-20 07:09:28.551  6290  6290 I FalakHot:   1 × HardwareRenderer.nSetName:-2  <-  (not the app's code)
+12-20 07:09:28.551  6290  6290 I FalakHot:   1 × AssetManager.nativeOpenNonAssetFd:-2  <-  AddonsUiKt$$ExternalSyntheticLambda3.invoke:1026
+12-20 07:09:28.551  6290  6290 I FalakHot:   1 × HardwareRenderer.nNotifyFramePending:-2  <-  (not the app's code)
+12-20 07:09:28.552   522   539 I ActivityManager: Broadcast completed: result=0
+12-20 07:09:29.292  6290  6315 D EGL_emulation: app_time_stats: avg=619.52ms min=50.25ms max=1748.29ms count=3
+12-20 07:09:29.438   522   610 D ActivityManager: freezing 1052 com.android.settings
+12-20 07:09:29.438   522   610 D ActivityManager: freezing 3462 com.android.dynsystem:dynsystem
+12-20 07:09:29.438   522   610 D ActivityManager: freezing 3439 com.android.dynsystem
+12-20 07:09:29.439   522   610 D ActivityManager: freezing 2309 com.android.localtransport
+12-20 07:09:29.439   522   610 D ActivityManager: freezing 1817 com.android.keychain
+12-20 07:09:29.495  5879  5879 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.auth.cryptauth.cryptauthservice.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-20 07:09:29.568   522   535 D ActivityManager: freezer override set to true
+12-20 07:09:29.569   522   535 D ActivityManager: sync unfroze 1817 com.android.keychain for 19
+12-20 07:09:29.569   522   535 D ActivityManager: sync unfroze 2309 com.android.localtransport for 19
+12-20 07:09:29.569   522   535 D ActivityManager: sync unfroze 3439 com.android.dynsystem for 19
+12-20 07:09:29.569   522   535 D ActivityManager: sync unfroze 3462 com.android.dynsystem:dynsystem for 19
+12-20 07:09:29.569   522   535 D ActivityManager: sync unfroze 1052 com.android.settings for 19
+12-20 07:09:29.569   522   535 D ActivityManager: sync unfroze 3329 com.google.android.gms.unstable for 19
+12-20 07:09:29.572   522   535 D ActivityManager: freezer override set to false

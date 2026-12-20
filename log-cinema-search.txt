@@ -1,0 +1,326 @@
+--------- beginning of system
+12-20 07:09:32.674   522   535 D ActivityManager: freezer override set to true
+12-20 07:09:32.674   522   535 D ActivityManager: sync unfroze 1140 com.android.bluetooth for 19
+12-20 07:09:32.674   522   535 D ActivityManager: sync unfroze 1441 com.android.carrierconfig for 19
+12-20 07:09:32.674   522   535 D ActivityManager: sync unfroze 1307 com.android.cellbroadcastreceiver for 19
+12-20 07:09:32.674   522   535 D ActivityManager: sync unfroze 1726 com.google.android.googlesdksetup for 19
+12-20 07:09:32.674   522   535 D ActivityManager: sync unfroze 1848 com.android.printspooler for 19
+12-20 07:09:32.674   522   535 D ActivityManager: sync unfroze 2047 com.android.carrierdefaultapp for 19
+12-20 07:09:32.674   522   535 D ActivityManager: sync unfroze 2937 com.google.android.webview:webview_service for 19
+12-20 07:09:32.675   522   535 D ActivityManager: sync unfroze 3280 com.android.traceur for 19
+12-20 07:09:32.675   522   535 D ActivityManager: sync unfroze 3345 com.google.android.onetimeinitializer for 19
+12-20 07:09:32.675   522   535 D ActivityManager: sync unfroze 3400 com.android.camera2 for 19
+12-20 07:09:32.675   522   535 D ActivityManager: sync unfroze 1273 com.google.android.cellbroadcastreceiver for 19
+12-20 07:09:32.675   522   535 D ActivityManager: sync unfroze 2271 com.android.imsserviceentitlement for 19
+12-20 07:09:32.675   522   535 D ActivityManager: sync unfroze 1998 com.android.providers.calendar for 19
+12-20 07:09:32.675   522   535 D ActivityManager: sync unfroze 4290 com.android.emergency for 19
+12-20 07:09:32.675   522   535 D ActivityManager: sync unfroze 4341 com.google.android.healthconnect.controller for 19
+12-20 07:09:32.675   522   535 D ActivityManager: sync unfroze 3758 com.google.android.rkpdapp for 19
+12-20 07:09:32.675   522   535 D ActivityManager: sync unfroze 2427 com.google.android.apps.wallpaper for 19
+12-20 07:09:32.675   522   535 D ActivityManager: sync unfroze 4302 com.google.android.marvin.talkback for 19
+12-20 07:09:32.675   522   535 D ActivityManager: sync unfroze 3785 com.google.android.projection.gearhead:shared for 19
+12-20 07:09:32.675   522   535 D ActivityManager: sync unfroze 2813 com.google.android.tts for 19
+12-20 07:09:32.675   522   535 D ActivityManager: sync unfroze 1946 com.google.android.partnersetup for 19
+12-20 07:09:32.676   522   535 D ActivityManager: sync unfroze 1787 com.google.android.youtube for 19
+12-20 07:09:32.676   522   535 D ActivityManager: sync unfroze 2042 com.google.android.as.oss for 19
+12-20 07:09:32.679   522   535 D ActivityManager: sync unfroze 2196 android.process.media for 19
+12-20 07:09:32.679   522   535 D ActivityManager: sync unfroze 3617 com.google.android.configupdater for 19
+12-20 07:09:32.679   522   535 D ActivityManager: sync unfroze 1555 com.google.android.apps.wellbeing for 19
+12-20 07:09:32.680   522   535 D ActivityManager: sync unfroze 1711 com.google.android.apps.youtube.music for 19
+12-20 07:09:32.680   522   535 D ActivityManager: sync unfroze 2672 com.android.chrome for 19
+12-20 07:09:32.680   522   535 D ActivityManager: sync unfroze 1959 com.google.process.gapps for 19
+12-20 07:09:32.680   522   535 D ActivityManager: sync unfroze 5478 com.google.android.settings.intelligence for 19
+12-20 07:09:32.681   522   535 D ActivityManager: sync unfroze 3922 com.google.android.gm for 19
+12-20 07:09:32.681   522   535 D ActivityManager: sync unfroze 6519 com.google.android.webview for 19
+12-20 07:09:32.681   522   535 D ActivityManager: sync unfroze 5068 com.google.android.googlequicksearchbox for 19
+12-20 07:09:32.681   522   535 D ActivityManager: sync unfroze 3159 com.google.android.documentsui for 19
+12-20 07:09:32.681   522   535 D ActivityManager: sync unfroze 5964 com.google.android.gms.ui for 19
+--------- beginning of main
+12-20 07:09:32.681  3159  3159 I ProvidersCache: Updating roots due to change on user 0at content://com.android.externalstorage.documents
+12-20 07:09:32.682   522   535 D ActivityManager: sync unfroze 6659 com.android.externalstorage for 19
+12-20 07:09:32.684   522   535 D ActivityManager: freezer override set to false
+12-20 07:09:32.746  1711  2787 W YouTubeMusic: Could not register for notifications with InnerTube: 
+12-20 07:09:32.746  1711  2787 W YouTubeMusic: abqx: zvm: Precondition check failed.
+12-20 07:09:32.746  1711  2787 W YouTubeMusic: 	at abqn.apply(Unknown Source:4)
+12-20 07:09:32.746  1711  2787 W YouTubeMusic: 	at yyi.r(PG:5)
+12-20 07:09:32.746  1711  2787 W YouTubeMusic: 	at yyi.b(PG:2)
+12-20 07:09:32.746  1711  2787 W YouTubeMusic: 	at abqp.d(PG:4)
+12-20 07:09:32.746  1711  2787 W YouTubeMusic: 	at agsb.c(PG:63)
+12-20 07:09:32.746  1711  2787 W YouTubeMusic: 	at agsb.i(PG:4)
+12-20 07:09:32.746  1711  2787 W YouTubeMusic: 	at agsb.c(PG:92)
+12-20 07:09:32.746  1711  2787 W YouTubeMusic: 	at agsb.j(PG:38)
+12-20 07:09:32.746  1711  2787 W YouTubeMusic: 	at agsb.d(PG:3)
+12-20 07:09:32.746  1711  2787 W YouTubeMusic: 	at agrz.run(Unknown Source:2)
+12-20 07:09:32.746  1711  2787 W YouTubeMusic: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-20 07:09:32.746  1711  2787 W YouTubeMusic: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-20 07:09:32.746  1711  2787 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 07:09:32.746  1711  2787 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 07:09:32.746  1711  2787 W YouTubeMusic: 	at smg.run(PG:2)
+12-20 07:09:32.746  1711  2787 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+12-20 07:09:32.746  1711  2787 W YouTubeMusic: 	at snu.run(PG:5)
+12-20 07:09:32.746  1711  2787 W YouTubeMusic: Caused by: zvm: Precondition check failed.
+12-20 07:09:32.746  1711  2787 W YouTubeMusic: 	at abpb.e(PG:5)
+12-20 07:09:32.746  1711  2787 W YouTubeMusic: 	at zhp.f(PG:1)
+12-20 07:09:32.746  1711  2787 W YouTubeMusic: 	at zhp.e(PG:1)
+12-20 07:09:32.746  1711  2787 W YouTubeMusic: 	at zgl.run(PG:19)
+12-20 07:09:32.746  1711  2787 W YouTubeMusic: 	at aosb.run(PG:3)
+12-20 07:09:32.746  1711  2787 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 07:09:32.746  1711  2787 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 07:09:32.746  1711  2787 W YouTubeMusic: 	at yxr.run(PG:11)
+12-20 07:09:32.746  1711  2787 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+12-20 07:09:32.746  1711  2787 W YouTubeMusic: Caused by: efc
+12-20 07:09:32.746  1711  2787 W YouTubeMusic: 	at zgl.run(PG:13)
+12-20 07:09:32.746  1711  2787 W YouTubeMusic: 	... 5 more
+12-20 07:09:33.013  1549  1549 W TooltipLifecycleManager: TooltipLifecycleManager.dismissTooltips():159 Tooltip with id spell_check_add_to_dictionary not found in tooltipManager.
+12-20 07:09:33.070  1772  2586 I WorkerManager: dispose()
+12-20 07:09:33.070  1772  2586 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-20 07:09:33.180  1549  1549 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = HEADER, shownType = SHOW_MANDATORY_WITH_ANIMATION
+12-20 07:09:33.180  1549  1549 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = true
+12-20 07:09:33.483  1549  1549 W InputConnectionWrapper: InputConnectionWrapper.recordDuration():1451 IPC IC_GET_SURROUNDING_TEXT took 147 ms
+12-20 07:09:33.580  6290  6315 D EGL_emulation: app_time_stats: avg=132.98ms min=55.43ms max=375.15ms count=8
+12-20 07:09:33.685  1549  1549 W TooltipLifecycleManager: TooltipLifecycleManager.dismissTooltips():159 Tooltip with id spell_check_add_to_dictionary not found in tooltipManager.
+12-20 07:09:33.693  1549  1549 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = HEADER, shownType = SHOW_MANDATORY_WITH_ANIMATION
+12-20 07:09:33.693  1549  1549 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = true
+12-20 07:09:33.851  6290  6290 I FalakTiming: search: 2 letters, 1440 found in 289 ms
+12-20 07:09:33.894  6290  6298 I pp.falak.player: Background young concurrent copying GC freed 1019717(31MB) AllocSpace objects, 5(100KB) LOS objects, 0% free, 169MB/170MB, paused 1.189ms,22us total 1.063s
+12-20 07:09:34.129   831   831 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-20 07:09:34.284  1549  1707 D EGL_emulation: app_time_stats: avg=575.11ms min=108.95ms max=2395.99ms count=6
+12-20 07:09:34.297  1549  1549 W TooltipLifecycleManager: TooltipLifecycleManager.dismissTooltips():159 Tooltip with id spell_check_add_to_dictionary not found in tooltipManager.
+12-20 07:09:34.323  1549  1549 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = HEADER, shownType = SHOW_MANDATORY_WITH_ANIMATION
+12-20 07:09:34.323  1549  1549 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = true
+12-20 07:09:34.471  6290  6290 I FalakTiming: search: 3 letters, 1440 found in 223 ms
+12-20 07:09:34.599   336  6796 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10192 0}
+12-20 07:09:34.624   336  6797 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-20 07:09:34.625   336  6798 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-20 07:09:34.629   336  6797 I resolv  : res_nsend: used send_dg 91 terrno: 0
+12-20 07:09:34.629   336  6797 I resolv  : doQuery: rcode=0, ancount=2, return value=91
+12-20 07:09:34.630   336  6798 I resolv  : res_nsend: used send_dg 107 terrno: 0
+12-20 07:09:34.630   336  6798 I resolv  : doQuery: rcode=0, ancount=2, return value=107
+12-20 07:09:34.631  6290  6470 D TrafficStats: tagSocket(105) with statsTag=0xffffffff, statsUid=-1
+12-20 07:09:34.636  6290  6315 D EGL_emulation: app_time_stats: avg=114.39ms min=63.40ms max=173.66ms count=9
+12-20 07:09:34.779  1549  1549 W TooltipLifecycleManager: TooltipLifecycleManager.dismissTooltips():159 Tooltip with id spell_check_add_to_dictionary not found in tooltipManager.
+12-20 07:09:34.800  1549  1549 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = HEADER, shownType = SHOW_MANDATORY_WITH_ANIMATION
+12-20 07:09:34.800  1549  1549 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = true
+12-20 07:09:35.157  6290  6297 I pp.falak.player: JIT allocated 56KB for compiled code of void app.falak.player.ui.LibraryScreenKt.LibraryScreen(app.falak.player.ui.LibraryViewModel, app.falak.player.data.AppState, kotlin.jvm.functions.Function2, androidx.compose.runtime.ComposerImpl, int)
+12-20 07:09:35.157  6290  6297 I pp.falak.player: Compiler allocated 8492KB to compile void app.falak.player.ui.LibraryScreenKt.LibraryScreen(app.falak.player.ui.LibraryViewModel, app.falak.player.data.AppState, kotlin.jvm.functions.Function2, androidx.compose.runtime.ComposerImpl, int)
+12-20 07:09:35.313  6290  6290 I FalakTiming: search: 4 letters, 1440 found in 577 ms
+12-20 07:09:35.379  6290  6298 I pp.falak.player: Background concurrent copying GC freed 3251442(89MB) AllocSpace objects, 9(180KB) LOS objects, 13% free, 158MB/182MB, paused 156us,13us total 1.463s
+12-20 07:09:35.457   336  6804 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10192 0}
+12-20 07:09:35.458   336  6806 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-20 07:09:35.458   336  6805 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-20 07:09:35.458   336  6805 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x762de8aa1230
+12-20 07:09:35.458   336  6805 I resolv  : doQuery: rcode=0, ancount=2, return value=93
+12-20 07:09:35.461   336  6806 I resolv  : res_nsend: used send_dg 109 terrno: 0
+12-20 07:09:35.461   336  6806 I resolv  : doQuery: rcode=0, ancount=2, return value=109
+12-20 07:09:36.133  6290  6315 D EGL_emulation: app_time_stats: avg=247.21ms min=83.42ms max=509.59ms count=6
+12-20 07:09:37.144   522   549 D OomAdjuster: Not killing cached processes
+12-20 07:09:37.620  6290  6315 D EGL_emulation: app_time_stats: avg=495.72ms min=489.99ms max=501.13ms count=3
+12-20 07:09:38.620  6290  6315 D EGL_emulation: app_time_stats: avg=499.98ms min=498.28ms max=501.68ms count=2
+12-20 07:09:38.996  6809  6809 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-20 07:09:38.996  6809  6809 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-20 07:09:39.007   134   134 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+--------- beginning of kernel
+12-20 07:09:39.261     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-20 07:09:39.008  6809  6810 I Gralloc4: mapper 4.x is not supported
+12-20 07:09:39.590  1549  1707 D EGL_emulation: app_time_stats: avg=584.10ms min=14.82ms max=4581.99ms count=9
+12-20 07:09:39.612   522   610 D ActivityManager: freezing 1817 com.android.keychain
+12-20 07:09:39.613   522   610 D ActivityManager: freezing 2309 com.android.localtransport
+12-20 07:09:39.613   522   610 D ActivityManager: freezing 3439 com.android.dynsystem
+12-20 07:09:39.613   522   610 D ActivityManager: freezing 3462 com.android.dynsystem:dynsystem
+12-20 07:09:39.613   522   610 D ActivityManager: freezing 1052 com.android.settings
+12-20 07:09:39.613   522   610 D ActivityManager: freezing 3329 com.google.android.gms.unstable
+12-20 07:09:39.659  1549  1549 W TooltipLifecycleManager: TooltipLifecycleManager.dismissTooltips():159 Tooltip with id spell_check_add_to_dictionary not found in tooltipManager.
+12-20 07:09:39.662  1549  1549 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = HEADER, shownType = SHOW_MANDATORY_WITH_ANIMATION
+12-20 07:09:39.663  1549  1549 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = true
+12-20 07:09:39.683  6290  6290 I FalakTiming: search: 3 letters, 1440 found in 65 ms
+12-20 07:09:39.767  6290  6315 D EGL_emulation: app_time_stats: avg=286.74ms min=84.93ms max=508.36ms count=4
+12-20 07:09:39.979  1549  1549 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = HEADER, shownType = SHOW_MANDATORY_WITH_ANIMATION
+12-20 07:09:39.980  1549  1549 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = true
+12-20 07:09:40.097  1549  1549 I KeyboardViewController: KeyboardViewController.lambda$showSelfAndAncestors$6():609 current view doesn't has the priority com.google.android.libraries.inputmethod.accesspoint.widget.AccessPointsBar{e09dbd0 I.E...... ......ID 0,0-850,116 #7f0b0018 app:id/0_resource_name_obfuscated} to show itself, DEFAULT
+12-20 07:09:40.155  1549  1549 W TooltipLifecycleManager: TooltipLifecycleManager.dismissTooltips():159 Tooltip with id spell_check_add_to_dictionary not found in tooltipManager.
+12-20 07:09:40.317  6290  6290 I FalakTiming: search: 2 letters, 1440 found in 257 ms
+12-20 07:09:40.548  1549  1549 W TooltipLifecycleManager: TooltipLifecycleManager.dismissTooltips():159 Tooltip with id spell_check_add_to_dictionary not found in tooltipManager.
+12-20 07:09:40.568  1549  1549 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = HEADER, shownType = SHOW_MANDATORY_WITH_ANIMATION
+12-20 07:09:40.577  1549  1549 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = true
+12-20 07:09:40.723  1549  1707 D EGL_emulation: app_time_stats: avg=121.91ms min=20.24ms max=280.73ms count=9
+12-20 07:09:40.898  6290  6315 D EGL_emulation: app_time_stats: avg=110.22ms min=46.16ms max=212.73ms count=10
+12-20 07:09:41.011   522   610 D ActivityManager: freezing 2102 com.google.android.contacts
+12-20 07:09:41.014  1549  1549 W TooltipLifecycleManager: TooltipLifecycleManager.dismissTooltips():159 Tooltip with id spell_check_add_to_dictionary not found in tooltipManager.
+12-20 07:09:41.354  5812  5812 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.scheduler.ACTION_PROXY_SCHEDULE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-20 07:09:41.388  1549  1549 W InputConnectionWrapper: InputConnectionWrapper.recordDuration():1451 IPC IC_GET_SURROUNDING_TEXT took 112 ms
+12-20 07:09:41.401  1549  1549 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = HEADER, shownType = SHOW_MANDATORY_WITH_ANIMATION
+12-20 07:09:41.402  1549  1549 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = true
+12-20 07:09:41.594  1549  1549 W TooltipLifecycleManager: TooltipLifecycleManager.dismissTooltips():159 Tooltip with id spell_check_add_to_dictionary not found in tooltipManager.
+12-20 07:09:41.746  2547  3935 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.handleEvent:527 OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-20 07:09:41.752  2547  2547 I DialerRetryPolicy: com.android.voicemail.impl.scheduling.RetryPolicy.onCompleted:118 discarding deferred status [CONTEXT enable_persistent_logger=true ]
+12-20 07:09:41.757  2547  2547 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.prepareStop:371 no more tasks, stopping service if no task are added in 5000 millis [CONTEXT enable_persistent_logger=true ]
+12-20 07:09:41.762  2547  2547 I DialerLogcatLoggingBindings: com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:41 Impression: VVM_AUTO_RETRY_ACTIVATION
+12-20 07:09:41.762  2547  2547 I DialerTaskReceiver: com.android.voicemail.impl.scheduling.TaskReceiver.onReceive:68 task received [CONTEXT enable_persistent_logger=true ]
+12-20 07:09:41.763  2547  2547 I DialerTaskReceiver: com.android.voicemail.impl.scheduling.TaskReceiver.onReceive:73 TaskExecutor already running [CONTEXT enable_persistent_logger=true ]
+12-20 07:09:41.763  2547  2547 I DialerTasks: com.android.voicemail.impl.scheduling.Tasks.createTask:59 Task.createTask create task:com.android.voicemail.impl.ActivationTask [CONTEXT enable_persistent_logger=true ]
+12-20 07:09:41.763  2547  2547 I DialerRetryPolicy: com.android.voicemail.impl.scheduling.RetryPolicy.onCreate:81 retry #3 for com.android.voicemail.impl.ActivationTask@2130b78 queued, executing in 5000 [CONTEXT enable_persistent_logger=true ]
+12-20 07:09:41.766  2547  2547 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.addTask:299 com.android.voicemail.impl.ActivationTask@2130b78 added [CONTEXT enable_persistent_logger=true ]
+12-20 07:09:41.766  2547  2547 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.runNextTask:345 minimal wait time:4997 [CONTEXT enable_persistent_logger=true ]
+12-20 07:09:41.766  2547  2547 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.sleep:355 sleep for 4997 millis [CONTEXT enable_persistent_logger=true ]
+12-20 07:09:41.842  6290  6290 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@app.falak.player>
+12-20 07:09:41.885   831   831 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-20 07:09:41.923  6290  6315 D EGL_emulation: app_time_stats: avg=94.68ms min=46.72ms max=126.74ms count=10
+12-20 07:09:41.929   831   897 D EGL_emulation: app_time_stats: avg=26201.70ms min=26201.70ms max=26201.70ms count=1
+12-20 07:09:41.958  1549  1707 D EGL_emulation: app_time_stats: avg=308.82ms min=110.38ms max=460.10ms count=4
+12-20 07:09:42.062  6290  6298 I pp.falak.player: Background young concurrent copying GC freed 412257(17MB) AllocSpace objects, 4(136KB) LOS objects, 6% free, 149MB/159MB, paused 4.573ms,20us total 255.674ms
+12-20 07:09:42.128  1549  1549 W TooltipLifecycleManager: TooltipLifecycleManager.dismissTooltips():159 Tooltip with id spell_check_add_to_dictionary not found in tooltipManager.
+12-20 07:09:42.139  1549  1549 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = HEADER, shownType = SHOW_MANDATORY_WITH_ANIMATION
+12-20 07:09:42.144  1549  1549 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = true
+12-20 07:09:42.655  1549  1549 W TooltipLifecycleManager: TooltipLifecycleManager.dismissTooltips():159 Tooltip with id spell_check_add_to_dictionary not found in tooltipManager.
+12-20 07:09:42.658  1549  1549 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = HEADER, shownType = SHOW_MANDATORY_WITH_ANIMATION
+12-20 07:09:42.659  1549  1549 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = true
+12-20 07:09:42.663  6290  6290 I FalakTiming: search: 3 letters, 1800 found in 81 ms
+12-20 07:09:42.689   522   610 D ActivityManager: freezing 1140 com.android.bluetooth
+12-20 07:09:42.690   522   610 D ActivityManager: freezing 1441 com.android.carrierconfig
+12-20 07:09:42.690   522   610 D ActivityManager: freezing 1307 com.android.cellbroadcastreceiver
+12-20 07:09:42.690   522   610 D ActivityManager: freezing 1726 com.google.android.googlesdksetup
+12-20 07:09:42.690   522   610 D ActivityManager: freezing 1848 com.android.printspooler
+12-20 07:09:42.690   522   610 D ActivityManager: freezing 2047 com.android.carrierdefaultapp
+12-20 07:09:42.690   522   610 D ActivityManager: freezing 2937 com.google.android.webview:webview_service
+12-20 07:09:42.691   522   610 D ActivityManager: freezing 3280 com.android.traceur
+12-20 07:09:42.691   522   610 D ActivityManager: freezing 3345 com.google.android.onetimeinitializer
+12-20 07:09:42.691   522   610 D ActivityManager: freezing 3400 com.android.camera2
+12-20 07:09:42.691   522   610 D ActivityManager: freezing 1273 com.google.android.cellbroadcastreceiver
+12-20 07:09:42.691   522   610 D ActivityManager: freezing 2271 com.android.imsserviceentitlement
+12-20 07:09:42.691   522   610 D ActivityManager: freezing 1998 com.android.providers.calendar
+12-20 07:09:42.691   522   610 D ActivityManager: freezing 4290 com.android.emergency
+12-20 07:09:42.691   522   610 D ActivityManager: freezing 4341 com.google.android.healthconnect.controller
+12-20 07:09:42.692   522   610 D ActivityManager: freezing 3758 com.google.android.rkpdapp
+12-20 07:09:42.692   522   610 D ActivityManager: freezing 2427 com.google.android.apps.wallpaper
+12-20 07:09:42.692   522   610 D ActivityManager: freezing 4302 com.google.android.marvin.talkback
+12-20 07:09:42.692   522   610 D ActivityManager: freezing 3785 com.google.android.projection.gearhead:shared
+12-20 07:09:42.692   522   610 D ActivityManager: freezing 2813 com.google.android.tts
+12-20 07:09:42.692   522   610 D ActivityManager: freezing 1946 com.google.android.partnersetup
+12-20 07:09:42.692   522   610 D ActivityManager: freezing 1787 com.google.android.youtube
+12-20 07:09:42.693   522   610 D ActivityManager: freezing 2042 com.google.android.as.oss
+12-20 07:09:42.693   522   610 D ActivityManager: freezing 2196 android.process.media
+12-20 07:09:42.693   522   610 D ActivityManager: freezing 3617 com.google.android.configupdater
+12-20 07:09:42.693   522   610 D ActivityManager: freezing 1555 com.google.android.apps.wellbeing
+12-20 07:09:42.693   522   610 D ActivityManager: freezing 1711 com.google.android.apps.youtube.music
+12-20 07:09:42.694   522   610 D ActivityManager: freezing 2672 com.android.chrome
+12-20 07:09:42.694   522   610 D ActivityManager: freezing 1959 com.google.process.gapps
+12-20 07:09:42.694   522   610 D ActivityManager: freezing 5478 com.google.android.settings.intelligence
+12-20 07:09:42.694   522   610 D ActivityManager: freezing 3922 com.google.android.gm
+12-20 07:09:42.694   522   610 D ActivityManager: freezing 6519 com.google.android.webview
+12-20 07:09:42.694   522   610 D ActivityManager: freezing 5068 com.google.android.googlequicksearchbox
+12-20 07:09:42.695   522   610 D ActivityManager: freezing 5964 com.google.android.gms.ui
+12-20 07:09:42.695   522   610 D ActivityManager: freezing 6659 com.android.externalstorage
+12-20 07:09:42.695   522   610 D ActivityManager: freezing 3159 com.google.android.documentsui
+12-20 07:09:42.928  6290  6315 D EGL_emulation: app_time_stats: avg=108.83ms min=47.65ms max=236.12ms count=9
+12-20 07:09:43.108  1549  1549 W InputConnectionWrapper: InputConnectionWrapper.recordDuration():1451 IPC IC_GET_SURROUNDING_TEXT took 108 ms
+12-20 07:09:43.148   831   831 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-20 07:09:43.181  1549  1707 D EGL_emulation: app_time_stats: avg=203.86ms min=67.09ms max=504.25ms count=6
+12-20 07:09:43.282  6290  6290 I FalakTiming: search: 4 letters, 1800 found in 98 ms
+12-20 07:09:43.311  1549  1549 W TooltipLifecycleManager: TooltipLifecycleManager.dismissTooltips():159 Tooltip with id spell_check_add_to_dictionary not found in tooltipManager.
+12-20 07:09:43.315  1549  1549 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = HEADER, shownType = SHOW_MANDATORY_WITH_ANIMATION
+12-20 07:09:43.316  1549  1549 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = true
+12-20 07:09:43.507   522   549 D OomAdjuster: Not killing cached processes
+12-20 07:09:43.508  1549  1549 W InputConnectionWrapper: InputConnectionWrapper.recordDuration():1451 IPC IC_GET_SURROUNDING_TEXT took 144 ms
+12-20 07:09:43.712  1549  1549 W TooltipLifecycleManager: TooltipLifecycleManager.dismissTooltips():159 Tooltip with id spell_check_add_to_dictionary not found in tooltipManager.
+12-20 07:09:43.715  6290  6298 I pp.falak.player: Background concurrent copying GC freed 1284327(36MB) AllocSpace objects, 12(364KB) LOS objects, 13% free, 158MB/182MB, paused 69us,37us total 1.362s
+12-20 07:09:43.717  1549  1549 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = HEADER, shownType = SHOW_MANDATORY_WITH_ANIMATION
+12-20 07:09:43.719  1549  1549 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = true
+12-20 07:09:43.734  5812  5862 I GMS_MM_Logger: Memory Metric Logging not allowed. Stopping.
+12-20 07:09:43.868  6290  6290 I FalakTiming: search: 5 letters, 1800 found in 321 ms
+12-20 07:09:43.941  6290  6315 D EGL_emulation: app_time_stats: avg=110.72ms min=65.64ms max=206.19ms count=9
+12-20 07:09:44.364     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-20 07:09:44.488  6290  6298 I pp.falak.player: NativeAlloc concurrent copying GC freed 1525357(40MB) AllocSpace objects, 14(368KB) LOS objects, 13% free, 152MB/176MB, paused 37us,58us total 265.196ms
+12-20 07:09:44.512   522   610 D ActivityManager: freezing 833 com.google.android.permissioncontroller
+12-20 07:09:44.944  6290  6315 D EGL_emulation: app_time_stats: avg=501.62ms min=483.96ms max=519.29ms count=2
+12-20 07:09:46.175  5812  5812 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.clearcut.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentDirectBootAwareApiService }
+12-20 07:09:46.212  5879  5879 D BoundBrokerSvc: onUnbind: Intent { act=com.google.firebase.dynamiclinks.service.START pkg=com.google.android.gms }
+12-20 07:09:46.436  6290  6315 D EGL_emulation: app_time_stats: avg=497.36ms min=492.25ms max=501.53ms count=3
+12-20 07:09:46.767  2547  3935 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor$WorkerThreadHandler.handleMessage:221 executing task com.android.voicemail.impl.ActivationTask@2130b78 [CONTEXT enable_persistent_logger=true ]
+12-20 07:09:46.767  2547  2547 I DialerLogcatLoggingBindings: com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:41 Impression: VVM_ACTIVATION_STARTED
+12-20 07:09:46.768  2547  3935 I DialerPreOMigrationHandler: com.android.voicemail.impl.PreOMigrationHandler.migrate:76 ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0} already migrated [CONTEXT enable_persistent_logger=true ]
+12-20 07:09:46.770  2547  3935 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.isCarrierAppInstalled:637 carrier app not installed in this device [CONTEXT ratelimit_period="1 MINUTES [skipped: 4]" ]
+12-20 07:09:46.770  2547  3935 I DialerVoicemailStatus: com.android.voicemail.impl.VoicemailStatus$Editor.apply:112 enter
+12-20 07:09:46.771  2547  3935 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.insertOrUpdateVoicemailStatus:196 enter
+12-20 07:09:46.780  2547  6873 I DialerRestVoicemailEnabledFn: com.android.dialer.voicemail.service.impl.vvmclients.rest.RestVoicemailEnabledFn.isEnabled:51 disabled by flag [CONTEXT ratelimit_period="1 MINUTES [skipped: 23]" ]
+12-20 07:09:46.780  2547  6873 I DialerCvvmEnabledFn: com.android.dialer.voicemail.service.impl.vvmclients.omtp.protocol.cvvm.CvvmEnabledFn.isEnabled:37 disabled by flag [CONTEXT ratelimit_period="1 MINUTES [skipped: 11]" ]
+12-20 07:09:46.789  2547  6873 W Settings: Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-20 07:09:46.789  2547  6873 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.lambda$insertOrUpdateVoicemailStatus$5:213 merged status: # kee@6600c263
+12-20 07:09:46.790  2547  3935 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.onExecuteInBackgroundThread:292 VVM content provider configured - vvm_type_cvvm PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-20 07:09:46.790  2547  3935 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.updateVoicemailsWithIccId:477 conversion disabled [CONTEXT enable_persistent_logger=true ]
+12-20 07:09:46.790  2547  3935 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.handleEvent:527 OmtpEvent:CONFIG_ACTIVATING PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-20 07:09:46.790  2547  3935 I DialerVoicemailStatus: com.android.voicemail.impl.VoicemailStatus$Editor.apply:112 enter
+12-20 07:09:46.791  2547  3935 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.insertOrUpdateVoicemailStatus:196 enter
+12-20 07:09:46.798  2547  6873 W Settings: Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-20 07:09:46.798  2547  6873 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.lambda$insertOrUpdateVoicemailStatus$5:213 merged status: # kee@6600c263
+12-20 07:09:46.801  2547  3935 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.onExecuteInBackgroundThread:339 sending an activation request [CONTEXT enable_persistent_logger=true ]
+12-20 07:09:46.803  1051  1369 D SmsNumberUtils: enter filterDestAddr. destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-20 07:09:46.803  1051  1369 D SmsNumberUtils: destAddr is not formatted.
+12-20 07:09:46.803  1051  1369 D SmsNumberUtils: leave filterDestAddr, new destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-20 07:09:46.807  2547  3935 I DialerLogcatLoggingBindings: com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:46 Impression: CVVM_SEND_VVM_SMS
+12-20 07:09:47.310  2547  2547 I DialerStatusSmsFetcher: com.android.voicemail.impl.sms.StatusSmsFetcher.onReceive:106 Request SMS successfully sent [CONTEXT enable_persistent_logger=true ]
+12-20 07:09:47.438  6290  6315 D EGL_emulation: app_time_stats: avg=500.68ms min=496.99ms max=504.38ms count=2
+12-20 07:09:47.885  6876  6876 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-20 07:09:47.885  6876  6876 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-20 07:09:47.914   134   134 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-20 07:09:47.914  6876  6877 I Gralloc4: mapper 4.x is not supported
+12-20 07:09:48.168     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-20 07:09:48.440  6290  6315 D EGL_emulation: app_time_stats: avg=500.74ms min=498.33ms max=503.15ms count=2
+12-20 07:09:49.335   522  2190 I ActivityManager: Broadcasting: Intent { act=app.falak.player.BENCH_HOT flg=0x400000 (has extras) }
+12-20 07:09:49.336   522   550 D OomAdjuster: Not killing cached processes
+12-20 07:09:49.336   522  2190 I ActivityManager: Enqueued broadcast Intent { act=app.falak.player.BENCH_HOT flg=0x400000 (has extras) }: 0
+12-20 07:09:49.336  6290  6290 I FalakHot: == cinema-search: main thread busy (>100 ms at a time) for about 1200 ms, 60 samples
+12-20 07:09:49.336  6290  6290 I FalakHot:   46 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-20 07:09:49.336  6290  6290 I FalakHot:   9 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+12-20 07:09:49.336  6290  6290 I FalakHot:   2 × Unsafe.park:-2  <-  SidebarKt$SidebarTopBar$5$1.invokeSuspend:70
+12-20 07:09:49.336  6290  6290 I FalakHot:   1 × Intrinsics.checkNotNullParameter:1  <-  (not the app's code)
+12-20 07:09:49.336  6290  6290 I FalakHot:   1 × HardwareRenderer.nDestroyHardwareResources:-2  <-  (not the app's code)
+12-20 07:09:49.336  6290  6290 I FalakHot:   1 × BinderProxy.transactNative:-2  <-  (not the app's code)
+12-20 07:09:49.336   522   539 I ActivityManager: Broadcast completed: result=0
+12-20 07:09:49.936  6290  6315 D EGL_emulation: app_time_stats: avg=498.72ms min=495.91ms max=502.89ms count=3
+12-20 07:09:50.353   522  2190 D ActivityManager: freezer override set to true
+12-20 07:09:50.353   522  2190 D ActivityManager: sync unfroze 1140 com.android.bluetooth for 19
+12-20 07:09:50.353   522  2190 D ActivityManager: sync unfroze 1817 com.android.keychain for 19
+12-20 07:09:50.353   522  2190 D ActivityManager: sync unfroze 1441 com.android.carrierconfig for 19
+12-20 07:09:50.353   522  2190 D ActivityManager: sync unfroze 1307 com.android.cellbroadcastreceiver for 19
+12-20 07:09:50.353   522  2190 D ActivityManager: sync unfroze 2309 com.android.localtransport for 19
+12-20 07:09:50.353   522  2190 D ActivityManager: sync unfroze 1726 com.google.android.googlesdksetup for 19
+12-20 07:09:50.353   522  2190 D ActivityManager: sync unfroze 1848 com.android.printspooler for 19
+12-20 07:09:50.354   522  2190 D ActivityManager: sync unfroze 2047 com.android.carrierdefaultapp for 19
+12-20 07:09:50.354   522  2190 D ActivityManager: sync unfroze 2937 com.google.android.webview:webview_service for 19
+12-20 07:09:50.354   522  2190 D ActivityManager: sync unfroze 3280 com.android.traceur for 19
+12-20 07:09:50.354   522  2190 D ActivityManager: sync unfroze 3345 com.google.android.onetimeinitializer for 19
+12-20 07:09:50.354   522  2190 D ActivityManager: sync unfroze 3400 com.android.camera2 for 19
+12-20 07:09:50.354   522  2190 D ActivityManager: sync unfroze 3439 com.android.dynsystem for 19
+12-20 07:09:50.354   522  2190 D ActivityManager: sync unfroze 1273 com.google.android.cellbroadcastreceiver for 19
+12-20 07:09:50.354   522  2190 D ActivityManager: sync unfroze 2271 com.android.imsserviceentitlement for 19
+12-20 07:09:50.354   522  2190 D ActivityManager: sync unfroze 3462 com.android.dynsystem:dynsystem for 19
+12-20 07:09:50.354   522  2190 D ActivityManager: sync unfroze 1998 com.android.providers.calendar for 19
+12-20 07:09:50.354   522  2190 D ActivityManager: sync unfroze 4290 com.android.emergency for 19
+12-20 07:09:50.355   522  2190 D ActivityManager: sync unfroze 4341 com.google.android.healthconnect.controller for 19
+12-20 07:09:50.355   522  2190 D ActivityManager: sync unfroze 3758 com.google.android.rkpdapp for 19
+12-20 07:09:50.355   522  2190 D ActivityManager: sync unfroze 2427 com.google.android.apps.wallpaper for 19
+12-20 07:09:50.355   522  2190 D ActivityManager: sync unfroze 1052 com.android.settings for 19
+12-20 07:09:50.356   522  2190 D ActivityManager: sync unfroze 4302 com.google.android.marvin.talkback for 19
+12-20 07:09:50.356   522  2190 D ActivityManager: sync unfroze 3785 com.google.android.projection.gearhead:shared for 19
+12-20 07:09:50.356   522  2190 D ActivityManager: sync unfroze 2813 com.google.android.tts for 19
+12-20 07:09:50.356   522  2190 D ActivityManager: sync unfroze 1946 com.google.android.partnersetup for 19
+12-20 07:09:50.357   522  2190 D ActivityManager: sync unfroze 1787 com.google.android.youtube for 19
+12-20 07:09:50.357   522  2190 D ActivityManager: sync unfroze 2042 com.google.android.as.oss for 19
+12-20 07:09:50.357   522  2190 D ActivityManager: sync unfroze 2196 android.process.media for 19
+12-20 07:09:50.357   522  2190 D ActivityManager: sync unfroze 3617 com.google.android.configupdater for 19
+12-20 07:09:50.358   522  2190 D ActivityManager: sync unfroze 1555 com.google.android.apps.wellbeing for 19
+12-20 07:09:50.358   522  2190 D ActivityManager: sync unfroze 1711 com.google.android.apps.youtube.music for 19
+12-20 07:09:50.358   522  2190 D ActivityManager: sync unfroze 2672 com.android.chrome for 19
+12-20 07:09:50.358   522  2190 D ActivityManager: sync unfroze 1959 com.google.process.gapps for 19
+12-20 07:09:50.359   522  2190 D ActivityManager: sync unfroze 5478 com.google.android.settings.intelligence for 19
+12-20 07:09:50.359   522  2190 D ActivityManager: sync unfroze 3922 com.google.android.gm for 19
+12-20 07:09:50.359   522  2190 D ActivityManager: sync unfroze 6519 com.google.android.webview for 19
+12-20 07:09:50.359   522  2190 D ActivityManager: sync unfroze 3329 com.google.android.gms.unstable for 19
+12-20 07:09:50.359   522  2190 D ActivityManager: sync unfroze 5068 com.google.android.googlequicksearchbox for 19
+12-20 07:09:50.359   522  2190 D ActivityManager: sync unfroze 5964 com.google.android.gms.ui for 19
+12-20 07:09:50.360   522  2190 D ActivityManager: sync unfroze 6659 com.android.externalstorage for 19
+12-20 07:09:50.360   522  2190 D ActivityManager: sync unfroze 2102 com.google.android.contacts for 19
+12-20 07:09:50.360   522  2190 D ActivityManager: sync unfroze 3159 com.google.android.documentsui for 19
+12-20 07:09:50.360   522  2190 D ActivityManager: sync unfroze 833 com.google.android.permissioncontroller for 19
+12-20 07:09:50.362   522  2190 D ActivityManager: freezer override set to false
+12-20 07:09:50.638     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6887 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns

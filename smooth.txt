@@ -1,0 +1,8 @@
+[07:06:12] form phone, screen 1080x2400
+Success
+[07:06:25] === look: classic
+[07:07:39] playlist ready: downloaded in 51259 ms, lists made in 19811 ms, 301348 items, heap 99 of 576 MB
+[07:08:38] === look: cinema
+[07:09:09] playlist ready: saved copy read in 7616 ms, lists made in 20670 ms, 301348 items, heap 90 of 576 MB
+[07:09:53] app running at the end: yes
+[07:09:53] crashes: 0
