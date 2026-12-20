@@ -214,11 +214,18 @@ class RecordAlarmReceiver : BroadcastReceiver() {
 
 /** The device starting (alarms are cleared then), and the app updated. */
 class RecordReceiver : BroadcastReceiver() {
+    private companion object {
+        const val JUST_STARTED_MS = 10 * 60_000L
+    }
+
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext
         RecordCenter.init(app)
         when (intent.action) {
             Intent.ACTION_BOOT_COMPLETED, "android.intent.action.QUICKBOOT_POWERON" -> {
+                // (10.1) Android doesn't keep other apps from sending QUICKBOOT_POWERON: it counts only in the
+                // first minutes after the device started (BOOT_COMPLETED only the system can send).
+                if (intent.action != Intent.ACTION_BOOT_COMPLETED && android.os.SystemClock.elapsedRealtime() > JUST_STARTED_MS) return
                 // Android 15 won't start this kind of background work straight from start-up: an alarm in a moment does.
                 RecordCenter.planAlarm(soon = RecordCenter.book.value.recordings.any { it.state == RecState.RECORDING })
                 StartWithTv.onBoot(app)

@@ -184,7 +184,7 @@ internal fun PlayerActivity.updateShiftViews() {
     if (liveBarReady) {
         val bar = t != null && p != null && liveBeforeStartOver == null && queue.getOrNull(index)?.kind == Kind.LIVE && !inPip
         liveBar.visibility = if (bar) View.VISIBLE else View.GONE
-        if (bar && t != null) {
+        if (bar) {
             val now = System.currentTimeMillis()
             val window = repo.state.value.settings.liveBufferMinutes.coerceAtLeast(1) * 60_000L
             val held = t.oldest()?.let { now - it } ?: 0L

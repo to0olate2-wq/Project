@@ -103,7 +103,6 @@ internal fun ClassicGroupsPage(
     now: Long,
     livePreview: Boolean,
     onPlay: (Channel) -> Unit,
-    onGuide: () -> Unit,
     modifier: Modifier,
 ) {
     val tv = isTv()

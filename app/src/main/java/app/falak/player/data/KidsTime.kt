@@ -175,14 +175,6 @@ object KidsClock {
         _blocked.value = null
     }
 
-    /** Today's count back to nothing (Settings); linked devices do the same. */
-    fun resetToday(context: Context, now: Long = System.currentTimeMillis()) {
-        pendingMs = 0L
-        prefs(context).edit().remove("used").remove("extra").remove("unlimited").remove("bedtimeLiftedUntil")
-            .putLong("resetAt", now).apply()
-        _blocked.value = null
-    }
-
     /** Today here, for linked devices. */
     fun share(context: Context, now: Long = System.currentTimeMillis()): KidsShare {
         flush(context, now)

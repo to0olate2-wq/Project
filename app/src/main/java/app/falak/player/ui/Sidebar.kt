@@ -151,12 +151,10 @@ fun SidebarFrame(
     vm: LibraryViewModel,
     state: AppState,
     p: Playlist,
-    sections: List<Section>,
     section: Section,
     /** The Films or Series front page, when it is the one open (see [MarqueeStage]). */
     landing: Section?,
     excluded: Set<String>,
-    onPlay: (List<Channel>, Channel) -> Unit,
     /** There are downloads: a button for their page in the top bar. */
     hasDownloads: Boolean = false,
     body: @Composable (Modifier) -> Unit,

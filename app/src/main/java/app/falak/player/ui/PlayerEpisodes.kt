@@ -94,7 +94,7 @@ internal fun PlayerActivity.addonSkipTick(p: Player, ch: Channel) {
     // (The list has no intro for it: the one learned from your own skip, as for the playlist's series.)
     val intro = if (known.any { it.kind == app.falak.player.data.SkipSegments.Kind.INTRO }) null else showKey(ch)?.let { repo.state.value.intros[it] }
     val show = intro != null && introSkippedFor != ch.id && dur > 0 && pos >= intro.start - 2_000 && pos < intro.end - 6_000
-    if (show && intro != null) {
+    if (show) {
         skipLabel = "Skip intro"
         skipTarget = intro.end
         skipPart = null

@@ -47,6 +47,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -626,7 +627,8 @@ fun MarqueePage(
         if (item != null) {
             // A new title every 7 seconds while the featured one is in view: on a TV until the
             // remote is on a card, elsewhere unless its buttons have the focus.
-            val heroInView = tv || listState.firstVisibleItemIndex == 0
+            // (10.1) Read through derivedStateOf: the scroll position changes at every frame of a scroll.
+            val heroInView by remember(tv, listState) { derivedStateOf { tv || listState.firstVisibleItemIndex == 0 } }
             LaunchedEffect(current, featured.size, heroInView, heroFocused, spot == null) {
                 if (featured.size > 1 && heroInView && !heroFocused && spot == null) {
                     delay(7_000)

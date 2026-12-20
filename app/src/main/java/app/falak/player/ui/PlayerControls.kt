@@ -184,21 +184,6 @@ internal fun PlayerActivity.showAspectDrawer() {
     })
 }
 
-/** White when the remote is on it, soft white while pressed, [normal] otherwise. */
-@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
-internal fun PlayerActivity.focusBackground(oval: Boolean, normal: Int = Color.TRANSPARENT, edge: Int = 0): android.graphics.drawable.StateListDrawable {
-    fun shape(color: Int, stroke: Int = 0) = GradientDrawable().apply {
-        if (oval) shape = GradientDrawable.OVAL else cornerRadius = dp(100).toFloat()
-        setColor(color)
-        if (stroke != 0) setStroke(dp(1), stroke)
-    }
-    return android.graphics.drawable.StateListDrawable().apply {
-        addState(intArrayOf(android.R.attr.state_focused), shape(Color.WHITE))
-        addState(intArrayOf(android.R.attr.state_pressed), shape(0x4DFFFFFF))
-        addState(intArrayOf(), shape(normal, edge))
-    }
-}
-
 /**
  * TV (8.55, the owner picked "C"): see-through glass. [rest] = how it looks without the remote on it: a
  * light tint and hairline (a button on its own over the picture), or nothing (inside the glass bar). Under

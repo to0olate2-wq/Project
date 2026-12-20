@@ -84,16 +84,21 @@ object M3uParser {
         return M3uResult(out, epgUrl)
     }
 
-    /** The title starts after the first comma that is not inside a quoted attribute. */
-    private fun titleComma(line: String): Int {
+    /**
+     * The title starts after the first comma that is not inside a quoted attribute. (10.1) A quote never closed
+     * (`group-title="A,Name`) left no such comma and the channel lost its name: then the first comma after the
+     * last quote is taken.
+     */
+    internal fun titleComma(line: String): Int {
         var inQuotes = false
+        var lastQuote = -1
         for (i in line.indices) {
             when (line[i]) {
-                '"' -> inQuotes = !inQuotes
+                '"' -> { inQuotes = !inQuotes; lastQuote = i }
                 ',' -> if (!inQuotes) return i
             }
         }
-        return -1
+        return if (inQuotes) line.indexOf(',', lastQuote + 1) else -1
     }
 
     private fun attributes(s: String): Map<String, String> =

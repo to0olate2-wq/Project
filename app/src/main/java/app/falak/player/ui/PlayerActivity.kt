@@ -2073,9 +2073,6 @@ class PlayerActivity : ComponentActivity() {
 
     // ---- player controls: layout & the remote's highlight ----
 
-    /** Dark text and icons on the white highlight. */
-    private val focusInk = 0xFF121110.toInt()
-
     /** The accent colour picked in Settings (8.45), for the player's own views. */
     internal val accentInt: Int get() = Accents.of(repo.state.value.settings.accent).darkArgb.toInt()
 
@@ -2627,15 +2624,4 @@ class PlayerActivity : ComponentActivity() {
 
     internal fun dp(v: Int): Int =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
-}
-
-/** A typeface for part of a text (TypefaceSpan(Typeface) needs Android 9; the app runs from Android 7). */
-private class FontSpan(private val face: Typeface) : android.text.style.MetricAffectingSpan() {
-    override fun updateDrawState(tp: android.text.TextPaint) {
-        tp.typeface = face
-    }
-
-    override fun updateMeasureState(tp: android.text.TextPaint) {
-        tp.typeface = face
-    }
 }
