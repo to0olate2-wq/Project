@@ -66,7 +66,7 @@ jobs:
   # the tests print only counts and times. Only their "AUDIT|" lines are published (branch audit-results-3),
   # never the raw test files, and nothing is published if a part of the secret shows up in them.
   functions:
-    if: contains(github.event.head_commit.message, '[phase3]')
+    if: contains(github.event.head_commit.message, '[phase3]') || contains(github.event.head_commit.message, '[phase4]')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -81,7 +81,8 @@ jobs:
 
       - name: Function tests
         env:
-          TEST_PLAYLIST_URL: ${{ secrets.TEST_PLAYLIST_URL }}
+          # The owner's playlist only when the commit asks for it ([real]).
+          TEST_PLAYLIST_URL: ${{ contains(github.event.head_commit.message, '[real]') && secrets.TEST_PLAYLIST_URL || '' }}
         run: |
           chmod +x gradlew
           set +e
@@ -123,6 +124,8 @@ jobs:
           open('/tmp/out/summary.txt', 'w').write(text)
           PY
           cat /tmp/out/summary.txt | grep -vE "https?://" | head -60
+          mkdir -p /tmp/out/pics && cp app/build/screens/audit-*.png /tmp/out/pics/ 2>/dev/null || true
+          ls /tmp/out/pics | wc -l
 
       - name: Publish to the branch audit-results-3
         run: |

@@ -242,6 +242,10 @@ abstract class ScreenshotBase {
     /** The activity [mainScreens] shows. */
     private var shownActivity: Activity? = null
 
+    /** (Audit, phase 4) The page's activity and a way to let the app run a moment, for the audit's own tests. */
+    protected val activityForTest: Activity? get() = shownActivity
+    protected fun settle(ms: Long) = idle(ms)
+
     /**
      * (8.99) A frame drawn. Compose lays a page out when it is drawn, and nothing draws here between pictures:
      * a test waiting for something laid out (a row scrolled to) draws as it waits.
