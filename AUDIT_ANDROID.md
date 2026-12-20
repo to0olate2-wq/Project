@@ -270,3 +270,13 @@ How it was run:
 
 ## Phase 5: market comparison (not started)
 ## Fix plan (after all phases)
+
+### Phase 4, finding 1: fixed in 10.0 (build-594, approved by the owner)
+- Cause confirmed: `Tidy.mergeKey` (merge duplicates, on by default since 9.3) was worked out for every live channel at every opening, and `qualityRank` (three regexes) ran inside the sort's comparator.
+- Fix: merge keys are remembered and kept in `cacheDir/<id>.tidy` (MEMO_VERSION 2); each copy's quality is worked out once.
+- Evidence, from emulators with 301,348 items and 2 GB (runs 50601529430 and 50603473662, branches device-*-huge):
+  - Reopening, "tidy": TV 8–10 s → 1.3–1.5 s; phone 12.7–12.9 s → 2.3–3.4 s.
+  - Ready after reopening: TV 11.6–13.7 s → 4.2–5.2 s; phone 17–18 s → 5.8–6.4 s.
+  - The first opening after the update is unchanged (keys are worked out once).
+  - 520 tests passed, 0 failures.
+- Not tried on the owner's Formuler.
