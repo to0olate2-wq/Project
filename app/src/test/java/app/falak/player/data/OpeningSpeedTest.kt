@@ -90,7 +90,7 @@ class OpeningSpeedTest {
         Tidy.loadMemo(file, "first") // nothing kept yet
         assertEquals(expected, shown(Tidy.apply(list, clean = true, merge = false).all))
         assertTrue(Tidy.memoGrew())
-        Tidy.saveMemo(file, list.filter { it.kind == Kind.LIVE }.map { it.name })
+        Tidy.saveMemo(file, list.filter { it.kind == Kind.LIVE })
         Tidy.loadMemo(file, "second")
         assertTrue(!Tidy.memoGrew())
         assertEquals(expected, shown(Tidy.apply(list, clean = true, merge = false).all))
@@ -99,6 +99,42 @@ class OpeningSpeedTest {
         file.writeBytes(byteArrayOf(0x54, 0x44, 0x59, 0x31, 0, 0, 0, 1, 0, 0, 0, 9, 1, 2))
         Tidy.loadMemo(file, "third")
         assertEquals(expected, shown(Tidy.apply(list, clean = true, merge = false).all))
+    }
+
+    /**
+     * (10.0) Merging duplicates with its keys kept on disk (and worked out on several cores) shows the same
+     * channels, versions and order as working every key out again; an 8.68-9.9 file (version 1) is read as nothing.
+     */
+    @Test
+    fun keptMergeKeysAreTheSame() {
+        val r = Random(11)
+        val parts = listOf("AR: ", "|UK| ", "[AE] ", "", "", "MBC ", "BBC One", "beIN Sports ", "Al Jazeera", " FHD", " HD",
+            " ᴴᴰ", " 4K", " (Backup)", " (English)", " SD", "قناة ", " 1")
+        fun name() = List(r.nextInt(1, 4)) { parts[r.nextInt(parts.size)] }.joinToString("") + r.nextInt(0, 40)
+        val list = List(6_000) { i ->
+            Channel(id = "m$i", name = name(), group = "g${i % 5}", url = "u$i", kind = if (i % 9 == 0) Kind.MOVIE else Kind.LIVE)
+        }
+        fun summary(t: Tidy.Result) = Triple(t.shown.map { it.id }, t.all.map { it.name }, t.versions.mapValues { (_, v) -> v.map { it.id } })
+        val file = java.io.File.createTempFile("tidy", ".bin").apply { delete(); deleteOnExit() }
+        Tidy.loadMemo(file, "m-first")
+        val fresh = summary(Tidy.apply(list, clean = true, merge = true))
+        assertTrue(fresh.third.isNotEmpty())
+        assertTrue(Tidy.memoGrew())
+        Tidy.saveMemo(file, list.filter { it.kind == Kind.LIVE })
+        Tidy.loadMemo(file, "m-second")
+        assertTrue(!Tidy.memoGrew())
+        assertEquals(fresh, summary(Tidy.apply(list, clean = true, merge = true)))
+        assertTrue("every key came from the file", !Tidy.memoGrew())
+        // Merging alone (names not cleaned) gives the same channels as before keys were kept.
+        Tidy.loadMemo(file, "m-third")
+        val mergeOnly = summary(Tidy.apply(list, clean = false, merge = true))
+        Tidy.loadMemo(java.io.File(file.path + ".none"), "m-fourth")
+        assertEquals(mergeOnly, summary(Tidy.apply(list, clean = false, merge = true)))
+        // A file from 8.68-9.9 (version 1): worked out again and written anew.
+        file.writeBytes(byteArrayOf(0x54, 0x44, 0x59, 0x31, 0, 0, 0, 1, 0, 0, 0, 0))
+        Tidy.loadMemo(file, "m-fifth")
+        assertTrue(Tidy.memoGrew())
+        assertEquals(fresh, summary(Tidy.apply(list, clean = true, merge = true)))
     }
 
     /** (8.69) A search in several parts side by side finds the same, in the same order, as one pass. */
