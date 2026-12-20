@@ -65,6 +65,10 @@ class FalakApp : Application(), ImageLoaderFactory {
         app.falak.player.record.StartWithTv.watchWake(this) { visible > 0 }
         watchForSync()
         FreezeWatch.start(filesDir)
+        // (10.2, the audit's emulator check) Small settings files the first page reads: asking for them here starts
+        // their reading on Android's own thread, so the page finds them ready instead of waiting on the main thread
+        // (checkForUpdates, ExitReasons, AccountStore, PlaylistNotes did, 0.1-0.3 s on the phone emulator).
+        for (name in EARLY_PREFS) getSharedPreferences(name, MODE_PRIVATE)
         // (8.69) The device check's build: where the main thread spends its time (BenchHot).
         if (BuildConfig.BUILD_TYPE == "bench") {
             BenchHot.start()
@@ -164,6 +168,9 @@ class FalakApp : Application(), ImageLoaderFactory {
  * fixed (TV boxes have little RAM shared with video decoding), keep a disk cache, and cache logos
  * even when the provider says not to, so lists don't re-download them on every scroll.
  */
+/** (10.2) Settings files read as the first page opens; see FalakApp.onCreate. */
+private val EARLY_PREFS = listOf("updates", "diagnostics", "accounts", "account_note", "playlist_notes", "play_from", "kids_time")
+
 private val pictureWork by lazy {
     java.util.concurrent.Executors.newFixedThreadPool(2) { r ->
         Thread({

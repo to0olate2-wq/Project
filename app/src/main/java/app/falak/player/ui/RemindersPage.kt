@@ -79,6 +79,14 @@ internal fun LazyListScope.remindersPage(
 
     item { SectionTitle("How you're reminded") }
     item {
+        SwitchRow(
+            "Switch to the channel when it starts",
+            "After a 10-second countdown, while the app is open",
+            state.settings.reminderSwitch,
+            more = "Only for reminders you set (“Remind me”), not for alert words. “Stay here” on the card stops it.",
+        ) { vm.updateSettings { it.copy(reminderSwitch = !it.reminderSwitch) } }
+    }
+    item {
         Note(
             "Two minutes before it starts, a card comes up over the lists and the player: Watch now (OK on the remote) " +
                 "switches to the channel. With the app closed, a notification comes shortly before instead " +

@@ -30,6 +30,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,7 +58,10 @@ fun BoxScope.ProgramAlertCard(
     keysHint: Boolean,
     onWatch: (ProgramAlert) -> Unit,
     onDismiss: () -> Unit,
+    /** (10.2) A reminder set by hand switches to its channel by itself when it starts (Settings `reminderSwitch`). */
+    autoSwitch: Boolean = false,
 ) {
+    val watchNow by rememberUpdatedState(onWatch)
     val tv = isTv()
     if (alert != null && !keysHint) BackHandler { onDismiss() }
     AnimatedVisibility(
@@ -75,6 +81,18 @@ fun BoxScope.ProgramAlertCard(
         }
         val shape = RoundedCornerShape(16.dp)
         val watch = remember { FocusRequester() }
+        // (10.2) When it starts: a countdown, then the channel; "Stay here" (Back) closes the card and stops it.
+        var left by remember(a.key) { mutableStateOf<Int?>(null) }
+        if (autoSwitch && a.word == null) LaunchedEffect(a.key) {
+            val wait = a.start - System.currentTimeMillis()
+            if (wait > 0) delay(wait)
+            for (s in SWITCH_SECONDS downTo 1) {
+                left = s
+                delay(1_000)
+            }
+            watchNow(a)
+        }
+        val counting = left
         // On the lists, the remote lands on "Watch now" so OK is all it takes.
         if (!keysHint && tv) LaunchedEffect(a.key) {
             delay(150)
@@ -92,7 +110,7 @@ fun BoxScope.ProgramAlertCard(
                 Icon(Icons.Outlined.Notifications, contentDescription = null, tint = Color(0xFFF2C14E), modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(7.dp))
                 Text(
-                    (if (a.word != null) "Alert · ${a.word}" else "Reminder").uppercase(),
+                    (if (counting != null) "Starting now" else if (a.word != null) "Alert · ${a.word}" else "Reminder").uppercase(),
                     fontFamily = Sans,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 11.sp,
@@ -120,7 +138,7 @@ fun BoxScope.ProgramAlertCard(
                 else -> " · also on ${a.alsoOn} other channels"
             }
             Text(
-                "${a.channelName} · ${Alerts.whenLabel(a.start, now)}$more",
+                if (counting != null) "Switching to ${a.channelName} in $counting s" else "${a.channelName} · ${Alerts.whenLabel(a.start, now)}$more",
                 fontFamily = Sans,
                 fontSize = 13.sp,
                 lineHeight = 18.sp,
@@ -131,7 +149,7 @@ fun BoxScope.ProgramAlertCard(
             Spacer(Modifier.height(12.dp))
             if (keysHint && tv) {
                 Text(
-                    "OK  watch now     ·     Back  close",
+                    if (counting != null) "OK  watch now     ·     Back  stay here" else "OK  watch now     ·     Back  close",
                     fontFamily = Sans,
                     fontWeight = FontWeight.Medium,
                     fontSize = 13.sp,
@@ -142,13 +160,16 @@ fun BoxScope.ProgramAlertCard(
                     // Always light on dark here (over the picture or either theme).
                     FalakTheme(dark = true, layout = if (tv) "tv" else "phone", accent = currentAccentKey()) {
                         PaperButton("Watch now", Icons.Filled.PlayArrow, Modifier.focusRequester(watch)) { onWatch(a) }
-                        GhostButton("Close") { onDismiss() }
+                        GhostButton(if (counting != null) "Stay here" else "Close") { onDismiss() }
                     }
                 }
             }
         }
     }
 }
+
+/** (10.2) The countdown before a reminder switches to its channel. */
+const val SWITCH_SECONDS = 10
 
 /**
  * Subscription watch: the reminder that the playlist's subscription ends within a week (or has

@@ -620,6 +620,12 @@ data class Settings(
      * a minute without an answer (a live channel lets go of its connection). 0 = never. This device's.
      */
     val stillWatchingHours: Int = 3,
+    /**
+     * (10.2, the audit: TiviMate's "reminder that plays the channel") a reminder set by hand switches to its
+     * channel when the programme starts, after a 10 s countdown that "Stay here" stops, while the app is open.
+     * Alert words only offer it. Syncs.
+     */
+    val reminderSwitch: Boolean = true,
     /** The accent colour (8.45): a key of ui.Accents ("orange", "blue"…). Syncs, like the theme. */
     val accent: String = "orange",
     /** What the player's info shows (8.45), keys of [PlayerInfo]; syncs. */
