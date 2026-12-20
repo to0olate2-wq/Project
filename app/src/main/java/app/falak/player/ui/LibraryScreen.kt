@@ -515,7 +515,6 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                             epg = epg, now = now,
                             livePreview = state.settings.livePreview,
                             onPlay = { ch -> openFrom(index.groupsOf(Kind.LIVE)[ch.group]?.takeIf { l -> l.any { it.id == ch.id } } ?: listOf(ch), ch) },
-                            onGuide = { vm.screen = Screen.GUIDE },
                             modifier = Modifier.fillMaxSize(),
                         )
                     } else if (noQuery && group == null && shown == Section.LIVE) {
@@ -903,7 +902,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
         }
     }
 
-    SidebarFrame(vm, state, p, sections, section, landing, excluded, onPlay, hasDownloads = !vm.kidsActive && downloads.isNotEmpty()) { m -> Body(m) }
+    SidebarFrame(vm, state, p, section, landing, excluded, hasDownloads = !vm.kidsActive && downloads.isNotEmpty()) { m -> Body(m) }
 
     // (9.8) The Grid look on a TV: the groups (Live TV) and the menu over the page, from the left.
     val panel = if (gridPanelForTest != GridPanel.NONE) gridPanelForTest else gridPanel

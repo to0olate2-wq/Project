@@ -238,7 +238,7 @@ class MainActivity : ComponentActivity() {
                                 Screen.REMOTE -> RemoteScreen(vm, state)
                                 Screen.PRAYER -> PrayerScreen(vm, state)
                                 Screen.DOWNLOADS -> DownloadsScreen(vm, state, onPlay = ::play)
-                                Screen.ARRANGE -> ArrangeScreen(vm, state)
+                                Screen.ARRANGE -> ArrangeScreen(vm)
                                 Screen.RECORDINGS -> RecordingsScreen(vm, state, onPlay = ::play)
                                 Screen.MORE -> MoreScreen(vm, state)
                                 Screen.ADDONS -> AddonsScreen(vm, state, onPlay = ::play)

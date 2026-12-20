@@ -1209,6 +1209,12 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   `OpeningSpeedTest.keptMergeKeysAreTheSame`. **Workflow flags (from the audit):** `[owner]` = SCALE 43 (~300,000
   items, the owner's size), `[lowram]` = 2 GB emulators; results of `[smooth]` / `[huge]` runs go to
   `device-<form>-smooth` / `device-<form>-huge`.
+- **10.1 (the audit's fix plan, items 1, 4, 5; the owner OK'd them):** an M3U line with a quote never closed keeps
+  its name (`M3uParser.titleComma`, `M3uBrokenLinesTest`); nothing of the app goes to Google's backup or to a new
+  phone set up from this one (`res/xml/data_extraction_rules.xml`, Android 12+; the owner: "a new phone starts
+  empty"); `QUICKBOOT_POWERON` counts only in the first 10 minutes after the device started (other apps can send
+  it); dead code removed (`resetToday`, `listIds`, `clearGuideFixes`, `ruleFor`, `toggleLockedGroup`,
+  `renamePlaylist`, `focusInk`, `FontSpan`, `focusBackground`, `Settings.playerRotation`, unused parameters).
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

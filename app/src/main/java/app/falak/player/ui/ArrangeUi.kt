@@ -31,7 +31,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.falak.player.data.AppState
 import app.falak.player.data.Channel
 import app.falak.player.data.Kind
 import kotlinx.coroutines.launch
@@ -133,7 +132,7 @@ fun OrderInGroup(vm: LibraryViewModel, ch: Channel, onDismiss: () -> Unit) {
 
 /** A whole list in your own order: the groups of Live, Films or Series, or one group's channels. */
 @Composable
-fun ArrangeScreen(vm: LibraryViewModel, state: AppState) {
+fun ArrangeScreen(vm: LibraryViewModel) {
     val back: () -> Unit = { vm.screen = vm.arrangeBack }
     BackHandler { back() }
     val p = vm.playlist

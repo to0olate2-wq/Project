@@ -2250,14 +2250,6 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun toggleLockedGroup(group: String) {
-        val p = playlist ?: return
-        repo.updateSettings { s ->
-            val cur = s.lockedGroups[p.id].orEmpty()
-            s.copy(lockedGroups = s.lockedGroups + (p.id to if (group in cur) cur - group else cur + group))
-        }
-    }
-
     /** Returns true and unlocks for this session if [pin] is right. */
     fun tryUnlock(pin: String): Boolean {
         val ok = pin.isNotEmpty() && pin == state.value.settings.pin
@@ -2314,14 +2306,6 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
         return null
-    }
-
-    fun renamePlaylist(p: Playlist, name: String) {
-        val clean = name.trim()
-        if (clean.isEmpty() || clean == p.name) return
-        val renamed = p.copy(name = clean)
-        repo.updatePlaylist(renamed)
-        if (playlist?.id == p.id) playlist = renamed
     }
 
     /** Older versions named unnamed playlists after the server: rename those once. */

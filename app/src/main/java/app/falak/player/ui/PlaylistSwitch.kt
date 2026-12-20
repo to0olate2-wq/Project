@@ -37,6 +37,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -514,7 +515,8 @@ fun ManagePlaylistRow(
 /** "Remove … ?" (the same words as the Playlists page's). */
 @Composable
 private fun RemovePlaylistDialog(vm: LibraryViewModel, p: Playlist, onClose: () -> Unit) {
-    val partOf = vm.state.value.playlists.filter { it.isCombined && p.id in it.sources }.map { it.name }
+    val state by vm.state.collectAsState()
+    val partOf = state.playlists.filter { it.isCombined && p.id in it.sources }.map { it.name }
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onClose,
         title = { Text("Remove ${p.name}?") },

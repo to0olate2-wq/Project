@@ -694,9 +694,7 @@ data class Settings(
     val prayerMethod: String = "",
     /** Asr: "std", "hanafi", or "" for the local custom. */
     val prayerAsr: String = "",
-    /** Phone player rotation: "auto" (follows the phone), "landscape" or "portrait". */
-    /** No longer used (8.10): the player follows the phone's own rotate setting. */
-    val playerRotation: String = "auto",
+    // (10.1) playerRotation, unused since 8.10, was removed: older versions' files still carry it (ignored).
     /** Phones: every page turns with the phone, even with rotation locked in the phone's settings. */
     val turnWithPhone: Boolean = true,
     /** Downloads (films and episodes to watch offline) only on Wi-Fi. */

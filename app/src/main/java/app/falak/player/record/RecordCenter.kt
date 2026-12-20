@@ -224,9 +224,6 @@ object RecordCenter {
         planAlarm()
     }
 
-    fun ruleFor(channelId: String, title: String): SeriesRule? =
-        _book.value.rules.firstOrNull { it.channelId == channelId && RecordRules.key(it.title) == RecordRules.key(title) }
-
     /**
      * The guide was loaded: the series rules plan what's coming up in the next 3 days.
      * [channels]: the playlist's live channels by id (the rule's channel is looked up there).

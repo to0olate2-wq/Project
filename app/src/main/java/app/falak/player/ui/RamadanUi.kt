@@ -126,7 +126,7 @@ fun RamadanSettings(vm: LibraryViewModel) {
         TagChip("On during Ramadan", s.ramadanMode != "off") { vm.updateSettings { it.copy(ramadanMode = "auto") } }
         TagChip("Off", s.ramadanMode == "off") { vm.updateSettings { it.copy(ramadanMode = "off") } }
     }
-    if (s.ramadanMode == "off" || span == null || calendar == null) return
+    if (s.ramadanMode == "off" || span == null) return
     Spacer(Modifier.height(14.dp))
     Column(Modifier.fillMaxWidth().panel(RoundedCornerShape(14.dp)).padding(horizontal = 16.dp, vertical = 8.dp)) {
         Text(

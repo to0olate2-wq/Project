@@ -499,13 +499,6 @@ class Repository(private val context: Context) {
 
     // ---- the user's own lists ----
 
-    /** Ids in a list; [DEFAULT_LIST] is the built-in Favourites. */
-    fun listIds(s: AppState, playlistId: String, listId: String): List<String> {
-        val k = s.mine(playlistId)
-        return if (listId == DEFAULT_LIST) s.favorites[k].orEmpty()
-        else s.favLists[k].orEmpty().firstOrNull { it.id == listId }?.ids.orEmpty()
-    }
-
     private fun editList(playlistId: String, listId: String, edit: (List<String>) -> List<String>) = update { s ->
         val k = s.mine(playlistId)
         if (listId == DEFAULT_LIST) {
@@ -1420,11 +1413,6 @@ class Repository(private val context: Context) {
         } catch (e: Exception) {
             // only loses what the check learnt
         }
-    }
-
-    /** (8.95) Forget what the checks learnt about a playlist's guide (the guide is downloaded again after). */
-    fun clearGuideFixes(playlistId: String) {
-        guideFixesFile(playlistId).delete()
     }
 
     private class GuideChecked(val fixes: GuideFixes, val note: String)
