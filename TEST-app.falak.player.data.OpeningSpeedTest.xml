@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.data.OpeningSpeedTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-20T11:07:43" hostname="runnervmdxvd2" time="2.725">
+  <properties/>
+  <testcase name="newestAreTheSameAsSorting" classname="app.falak.player.data.OpeningSpeedTest" time="0.169"/>
+  <testcase name="keptMergeKeysAreTheSame" classname="app.falak.player.data.OpeningSpeedTest" time="0.883"/>
+  <testcase name="searchInPartsIsTheSame" classname="app.falak.player.data.OpeningSpeedTest" time="1.291"/>
+  <testcase name="uniqueIdsAreTheSameAsBefore" classname="app.falak.player.data.OpeningSpeedTest" time="0.105"/>
+  <testcase name="manyCopiesOfOneIdAreQuick" classname="app.falak.player.data.OpeningSpeedTest" time="0.035"/>
+  <testcase name="keptTidyNamesAreTheSame" classname="app.falak.player.data.OpeningSpeedTest" time="0.24"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
