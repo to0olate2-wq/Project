@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.data.RamadanTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-21T09:53:24" hostname="runnervmdxvd2" time="4.857">
+  <properties/>
+  <testcase name="ummAlQuraDates" classname="app.falak.player.data.RamadanTest" time="4.571"/>
+  <testcase name="phasesThroughTheDay" classname="app.falak.player.data.RamadanTest" time="0.096"/>
+  <testcase name="ramadanSeriesShelf" classname="app.falak.player.data.RamadanTest" time="0.091"/>
+  <testcase name="countdownAndDays" classname="app.falak.player.data.RamadanTest" time="0.051"/>
+  <testcase name="datesMovedByHand" classname="app.falak.player.data.RamadanTest" time="0.048"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.ui.ExoBuildTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-21T10:26:09" hostname="runnervmdxvd2" time="0.029">
+  <properties/>
+  <testcase name="aSmallPicturesPlayerFitsOnlyWhenBuiltTheSameWay" classname="app.falak.player.ui.ExoBuildTest" time="0.024"/>
+  <testcase name="soundFollowsTheDeviceUnlessPicked" classname="app.falak.player.ui.ExoBuildTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
