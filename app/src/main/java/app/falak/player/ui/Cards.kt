@@ -192,16 +192,16 @@ fun PosterCard(
             // (8.90) TV Films and Series rows: no lines under the poster (the panel above names it).
         } else if (LocalCardDetails.current) {
             // Sidebar look: title, then group on the left and rating on the right.
-            Text(ch.name, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(ch.name, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = captionSide(ch.name), textAlign = captionAlign(ch.name))
             Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(ch.group, fontFamily = Sans, fontSize = 11.sp, color = Faint, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Text(ch.group, fontFamily = Sans, fontSize = 11.sp, color = Faint, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f), textAlign = captionAlign(ch.group))
                 ratingLabel(ch.rating)?.let {
                     Spacer(Modifier.width(6.dp))
                     Text(it, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, color = Amber, maxLines = 1)
                 }
             }
         } else {
-            Text(ch.name, style = MaterialTheme.typography.bodySmall, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(ch.name, style = MaterialTheme.typography.bodySmall, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = captionSide(ch.name), textAlign = captionAlign(ch.name))
             ratingLabel(ch.rating)?.let {
                 Text(it, fontFamily = Sans, fontSize = 11.sp, color = Amber)
             }
@@ -508,3 +508,20 @@ fun Modifier.pinToTop(): Modifier {
         .onPlaced { holder[0] = it }
         .onFocusChanged { st -> if (st.hasFocus) scroller.pin(holder) }
 }
+
+/** (10.4, the owner) A name that starts in Arabic (or another right-to-left script) reads from the right: its caption
+ *  under a poster stands at the right edge, as the name's own reading order (the app itself stays left to right). */
+internal fun startsRightToLeft(text: String): Boolean {
+    for (c in text) {
+        when (Character.getDirectionality(c)) {
+            Character.DIRECTIONALITY_RIGHT_TO_LEFT, Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC -> return true
+            Character.DIRECTIONALITY_LEFT_TO_RIGHT -> return false
+        }
+    }
+    return false
+}
+
+private fun captionSide(name: String): Modifier = if (startsRightToLeft(name)) Modifier.fillMaxWidth() else Modifier
+
+private fun captionAlign(name: String): androidx.compose.ui.text.style.TextAlign =
+    if (startsRightToLeft(name)) androidx.compose.ui.text.style.TextAlign.Right else androidx.compose.ui.text.style.TextAlign.Unspecified

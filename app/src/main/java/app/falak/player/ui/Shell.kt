@@ -223,7 +223,10 @@ private fun BottomBar(vm: LibraryViewModel, state: AppState, modifier: Modifier)
     // look: the same glass icons in the same order.
     val look = BarTabs.lookOf(state.settings.appLook)
     val usable = rememberUsableTabs(vm, state)
-    val tabs = BarTabs.of(BarTabs.saved(state.settings, look), look).filter(usable)
+    val tabs = BarTabs.of(
+        BarTabs.saved(state.settings, look), look,
+        BarTabs.maxForWidth(androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp),
+    ).filter(usable)
     val current = vm.section.takeIf { it in sections } ?: sections.firstOrNull()
     val screen = vm.screen
     val unread = if (vm.kidsActive) 0 else state.notices.count { !it.read }
@@ -241,15 +244,19 @@ private fun BottomBar(vm: LibraryViewModel, state: AppState, modifier: Modifier)
         }
     }
     if (arrangeBarForTest) ArrangeBarDialog(vm, state) { arrangeBarForTest = false }
-    FloatingBar(modifier, overPage = true) {
+    // (10.4) Five tabs or fewer: bigger icons (each tab has more room).
+    val iconSize = if (tabs.size <= BarTabs.MAX) 24.dp else 22.dp
+    FloatingBar(modifier, overPage = true, fill = true) {
         tabs.forEach { tab ->
             val section = BarTabs.section(tab)
             BarTab(
+                modifier = Modifier.weight(1f),
+                wide = true,
                 icon = { tint ->
                     when {
-                        tab == BarTabs.MORE -> MoreDots(tint)
-                        section != null -> Icon(navIcon(section), contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
-                        else -> Icon(barTabIcon(tab), contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+                        tab == BarTabs.MORE -> MoreDots(tint, iconSize)
+                        section != null -> Icon(navIcon(section), contentDescription = null, tint = tint, modifier = Modifier.size(iconSize))
+                        else -> Icon(barTabIcon(tab), contentDescription = null, tint = tint, modifier = Modifier.size(iconSize))
                     }
                 },
                 label = when {
@@ -272,7 +279,13 @@ internal val BAR_FLOAT = 14.dp
  * laid over the page (AppShell): the page's foot fades under it, [BAR_FLOAT] above its own room.
  */
 @Composable
-internal fun FloatingBar(modifier: Modifier, overPage: Boolean = false, content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+internal fun FloatingBar(
+    modifier: Modifier,
+    overPage: Boolean = false,
+    /** (10.4, the owner: the bar sat in the middle only) the capsule across the width, its tabs spread evenly. */
+    fill: Boolean = false,
+    content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
+) {
     val ink = Ink
     // (10.3, the owner: the same bar in every look) Classic's flat bar with names is gone.
     Box(
@@ -290,10 +303,11 @@ internal fun FloatingBar(modifier: Modifier, overPage: Boolean = false, content:
         Row(
             Modifier
                 .padding(top = if (overPage) BAR_FLOAT else 0.dp)
+                .then(if (fill) Modifier.fillMaxWidth().padding(horizontal = 16.dp) else Modifier)
                 .glass(RoundedCornerShape(50))
                 .padding(horizontal = 6.dp, vertical = 3.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (fill) 4.dp else 6.dp),
             content = content,
         )
     }
@@ -306,23 +320,35 @@ internal fun BarTab(
     selected: Boolean,
     modifier: Modifier = Modifier,
     dot: Boolean = false,
+    /** (10.4, the owner: fewer tabs = bigger tabs, no empty room) the tab takes its share of the bar's width
+     *  (the caller gives it `weight(1f)`); the page you're on is then a lit pill across that share. */
+    wide: Boolean = false,
     onClick: () -> Unit,
 ) {
     // Icons only (8.42, the owner: "just the logo is enough"); the name is still read out by TalkBack.
     // 8.56 ("C"): the page you're on is a lit see-through circle.
     val paper = Paper
+    val shape = if (wide) RoundedCornerShape(50) else CircleShape
     Box(
         modifier
-            .size(44.dp)
+            .then(if (wide) Modifier.height(48.dp) else Modifier.size(44.dp))
             .guideAnchor(label)
-            .focusRing(CircleShape)
+            .focusRing(shape)
             .drawBehind {
                 if (selected) {
-                    drawCircle(paper.copy(alpha = GLASS_LIT_FILL))
-                    drawCircle(paper.copy(alpha = 0.8f), style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()))
+                    val r = androidx.compose.ui.geometry.CornerRadius(size.height / 2f)
+                    val edge = 1.5.dp.toPx()
+                    drawRoundRect(paper.copy(alpha = GLASS_LIT_FILL), cornerRadius = r)
+                    drawRoundRect(
+                        paper.copy(alpha = 0.8f),
+                        topLeft = Offset(edge / 2f, edge / 2f),
+                        size = androidx.compose.ui.geometry.Size(size.width - edge, size.height - edge),
+                        cornerRadius = r,
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(edge),
+                    )
                 }
             }
-            .clip(CircleShape)
+            .clip(shape)
             // TalkBack says which tab is open.
             .semantics { this.selected = selected }
             .clickable(role = Role.Tab, onClickLabel = label, onClick = onClick),
@@ -337,8 +363,8 @@ internal fun BarTab(
 
 /** Three dots side by side: More. */
 @Composable
-private fun MoreDots(tint: Color) {
-    Canvas(Modifier.size(22.dp)) {
+private fun MoreDots(tint: Color, side: androidx.compose.ui.unit.Dp = 22.dp) {
+    Canvas(Modifier.size(side)) {
         val r = size.minDimension / 11f
         val y = size.height / 2f
         for (i in -1..1) drawCircle(tint, r, Offset(size.width / 2f + i * size.width / 3.4f, y))

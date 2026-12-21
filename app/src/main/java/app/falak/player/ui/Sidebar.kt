@@ -562,10 +562,12 @@ fun SidebarTopBar(
             }
         }
         val shape = RoundedCornerShape(12.dp)
-        val glassTool = if (folding) Modifier.padding(start = 6.dp).size(40.dp).glass(CircleShape) else Modifier
+        // (10.4, the audit: the circles touched each other) 8 dp between them, and the buttons keep their 40 dp (Material's
+        // 48 dp touch size had widened them so they overlapped; 40 dp is still easy to tap).
+        val glassTool = if (folding) Modifier.padding(start = 8.dp).size(40.dp).glass(CircleShape) else Modifier
         if (folded) {
             if (!cornerFills) Spacer(Modifier.weight(1f))
-            IconButton(
+            CompositionLocalProvider(androidx.compose.material3.LocalMinimumInteractiveComponentSize provides androidx.compose.ui.unit.Dp.Unspecified) { IconButton(
                 onClick = {
                     open = true
                     hadFocus = false
@@ -573,7 +575,7 @@ fun SidebarTopBar(
                 modifier = Modifier.guideAnchor("Search").size(40.dp).glass(CircleShape),
             ) {
                 Icon(Icons.Outlined.Search, contentDescription = "Search", tint = Paper, modifier = Modifier.size(20.dp))
-            }
+            } }
         } else Row(
             // Takes the free width up to a comfortable 560 dp; the buttons stay at the far right.
             // With a title beside it (TV): a narrower box.
@@ -635,7 +637,10 @@ fun SidebarTopBar(
             delay(60)
             runCatching { searchFocus.requestFocus() }
         }
-        if (tools) Row(Modifier.padding(start = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (tools) CompositionLocalProvider(
+            androidx.compose.material3.LocalMinimumInteractiveComponentSize provides
+                if (folding) androidx.compose.ui.unit.Dp.Unspecified else androidx.compose.material3.LocalMinimumInteractiveComponentSize.current,
+        ) { Row(Modifier.padding(start = if (folding) 0.dp else 6.dp), verticalAlignment = Alignment.CenterVertically) {
             if (tv) Clock(Modifier.padding(horizontal = 8.dp))
             val small = if (folding) Modifier.size(20.dp) else Modifier
             if (hasGuide) {
@@ -649,7 +654,7 @@ fun SidebarTopBar(
             IconButton(onClick = onRefresh, enabled = !loading, modifier = glassTool) {
                 Icon(Icons.Outlined.Refresh, contentDescription = "Refresh playlist", tint = Paper, modifier = small)
             }
-        }
+        } }
     }
 }
 
