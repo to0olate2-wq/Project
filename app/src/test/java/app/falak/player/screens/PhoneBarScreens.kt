@@ -13,7 +13,7 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PhoneBarScreens : ScreenshotBase() {
     @Test @Config(qualifiers = ScreenshotBase.PHONE)
-    fun phoneBar() = mainScreens("phone", look = "cinema", watching = true) { vm, shoot ->
+    fun phoneBar() = mainScreens("phone", look = "cinema", watching = true, ramadan = true) { vm, shoot ->
         settle()
         shoot("bar-1-five")
         vm.updateSettings {
@@ -25,6 +25,13 @@ class PhoneBarScreens : ScreenshotBase() {
         settle()
         shoot("bar-3-arrange")
         arrangeBarForTest = false
+        settle()
+        // (10.4) Arabic names under posters stand at the right.
+        vm.section = app.falak.player.ui.Section.SERIES
+        vm.group = "مسلسلات رمضان 2027"
+        settle()
+        shoot("bar-5-arabic")
+        shoot("bar-5-arabic")
     }
 }
 

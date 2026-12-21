@@ -348,7 +348,12 @@ fun ArrangeBarDialog(vm: LibraryViewModel, state: AppState, onDismiss: () -> Uni
                         ) {
                             Icon(barTabIcon(tab), contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
                             Spacer(Modifier.height(4.dp))
-                            Text(BarTabs.label(tab), fontFamily = Sans, fontWeight = FontWeight.Medium, fontSize = 12.sp, color = Color.White, maxLines = 1)
+                            // (10.4) Seven slots on a phone: smaller names so "TV guide" and "Favorites" fit whole.
+                            Text(
+                                BarTabs.label(tab), fontFamily = Sans, fontWeight = FontWeight.Medium,
+                                fontSize = if (max >= 7) 10.sp else if (max == 6) 11.sp else 12.sp,
+                                color = Color.White, maxLines = 1, softWrap = false,
+                            )
                         }
                     }
                 }

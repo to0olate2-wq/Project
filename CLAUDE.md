@@ -1233,6 +1233,16 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   unread), the time (`Clock`) on the right on every page (`side` 110 dp; Classic's date line was cut off), so
   Settings and Recordings no longer show their own clock under the menu (`shell != ShellMode.TOP`). Phones:
   `FloatingBar` / `BarTab` are the glass icons in every look (Classic's flat bar with names is gone), five tabs.
+- **10.4, the phone bar across the width (the owner: "the bar allows 5 and sits in the middle"; fewer tabs = bigger
+  tabs, no empty room):** `FloatingBar(fill = true)` (AppShell's `BottomBar` only; the add-on portal's bar as before):
+  the capsule spans the width (16 dp margins), each `BarTab(wide = true)` takes `weight(1f)` and the page you're on
+  is a lit pill across its share; icons 24 dp with five tabs or fewer, 22 dp with more. Up to seven tabs on a phone
+  (`BarTabs.maxForWidth`: 48 dp a tab, 5 at 320 dp, 6 from 360 dp, 7 from 411 dp; `MOST`); the default stays five
+  ("Arrange tab bar" adds more; its names shrink to fit seven). Top bar circles (phones, `glassTool`): 8 dp apart,
+  the same between all of them (the folded search circle included), 40 dp each (`LocalMinimumInteractiveComponentSize`
+  off there, Material's 48 dp had made them touch). Captions under posters whose name starts in Arabic (any
+  right-to-left letter first, `startsRightToLeft`, Cards.kt) stand at the right edge. Tests: `PhoneBarScreens`,
+  `PhoneSmallBarScreens`, `BarTabsTest`.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

@@ -640,7 +640,7 @@ fun SidebarTopBar(
         if (tools) CompositionLocalProvider(
             androidx.compose.material3.LocalMinimumInteractiveComponentSize provides
                 if (folding) androidx.compose.ui.unit.Dp.Unspecified else androidx.compose.material3.LocalMinimumInteractiveComponentSize.current,
-        ) { Row(Modifier.padding(start = if (folding) 2.dp else 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        ) { Row(Modifier.padding(start = if (folding) 0.dp else 6.dp), verticalAlignment = Alignment.CenterVertically) {
             if (tv) Clock(Modifier.padding(horizontal = 8.dp))
             val small = if (folding) Modifier.size(20.dp) else Modifier
             if (hasGuide) {

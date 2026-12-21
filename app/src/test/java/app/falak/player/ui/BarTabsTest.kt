@@ -47,4 +47,13 @@ class BarTabsTest {
         org.junit.Assert.assertEquals(seven, BarTabs.of(seven, "cinema", 7))
         org.junit.Assert.assertEquals(listOf(BarTabs.HOME, BarTabs.LIVE, BarTabs.GUIDE, BarTabs.MOVIES, BarTabs.MORE), BarTabs.of(seven, "cinema", 5))
     }
+
+    @Test
+    fun arabicNamesReadFromTheRight() {
+        org.junit.Assert.assertTrue(startsRightToLeft("فيلم الرسالة (1976)"))
+        org.junit.Assert.assertTrue(startsRightToLeft("(1976) فيلم الرسالة"))
+        org.junit.Assert.assertFalse(startsRightToLeft("The Message (1976)"))
+        org.junit.Assert.assertFalse(startsRightToLeft("AR - فيلم"))
+        org.junit.Assert.assertFalse(startsRightToLeft("2019"))
+    }
 }
