@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.data.CaughtTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-21T13:13:19" hostname="ip-10-0-132-136" time="0.047">
+  <properties/>
+  <testcase name="aCaughtErrorIsWrittenWithoutAddresses" classname="app.falak.player.data.CaughtTest" time="0.039"/>
+  <testcase name="noteGoesToTheLastStepsOnlyOnceTheAppHasStarted" classname="app.falak.player.data.CaughtTest" time="0.002"/>
+  <testcase name="stoppingWorkOnPurposeIsNotAnError" classname="app.falak.player.data.CaughtTest" time="0.001"/>
+  <testcase name="theSameKindIsWrittenOnceAMinute" classname="app.falak.player.data.CaughtTest" time="0.001"/>
+  <testcase name="noMoreThanAFewAMinuteInAll" classname="app.falak.player.data.CaughtTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

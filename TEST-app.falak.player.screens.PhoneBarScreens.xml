@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.screens.PhoneBarScreens" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-21T13:15:43" hostname="ip-10-0-132-136" time="15.9">
+  <properties/>
+  <testcase name="phoneBar" classname="app.falak.player.screens.PhoneBarScreens" time="15.9"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

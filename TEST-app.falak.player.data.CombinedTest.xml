@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.data.CombinedTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-21T13:13:20" hostname="ip-10-0-132-136" time="0.096">
+  <properties/>
+  <testcase name="episodesCarryTheMarkToo" classname="app.falak.player.data.CombinedTest" time="0.032"/>
+  <testcase name="removedPlaylistsAndCombinedOnesAreLeftOut" classname="app.falak.player.data.CombinedTest" time="0.014"/>
+  <testcase name="combinedPlaylistsSyncWithTheirPlaylistsMapped" classname="app.falak.player.data.CombinedTest" time="0.035"/>
+  <testcase name="putsThemTogetherEachMarkedWithItsPlaylist" classname="app.falak.player.data.CombinedTest" time="0.008"/>
+  <testcase name="theMarkIsTheSameOnEveryDevice" classname="app.falak.player.data.CombinedTest" time="0.0"/>
+  <testcase name="findsWhereAnItemCameFrom" classname="app.falak.player.data.CombinedTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
