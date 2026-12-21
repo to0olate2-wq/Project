@@ -442,7 +442,8 @@ fun ChannelBrowser(
                                     Spacer(Modifier.width(4.dp))
                                     Box(
                                         Modifier
-                                            .size(36.dp)
+                                            // (10.5) smaller, so the rows are lower and more channels fit
+                                            .size(if (tv) 30.dp else 36.dp)
                                             .rowFocus(CircleShape, Color.Transparent)
                                             .clickable { onFavorite(ch) },
                                         contentAlignment = Alignment.Center,

@@ -28,6 +28,7 @@ class TvSettingsTilesScreens : ScreenshotBase() {
         vm.settingsPage = SettingsPage.PLAYBACK
         settle()
         shoot("ten5-3-choices")
+        shoot("ten5-3-choices")
         choicePanelForTest = null
         vm.settingsPage = SettingsPage.SUBTITLE_STYLE
         settle()

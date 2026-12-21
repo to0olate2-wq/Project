@@ -1784,7 +1784,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             } else {
                 key(page) {
                     LazyColumn(
-                        Modifier.fillMaxHeight().widthIn(max = 820.dp).fillMaxWidth(),
+                        Modifier.fillMaxHeight().widthIn(max = 760.dp).fillMaxWidth(),
                         state = pageList,
                         contentPadding = PaddingValues(bottom = 32.dp),
                     ) {
@@ -2041,8 +2041,9 @@ private fun SubtitlePreview(
     Box(
         Modifier
             .padding(horizontal = 4.dp, vertical = 8.dp)
-            .fillMaxWidth()
+            // (10.5) The limit first: after fillMaxWidth it couldn't narrow it (a TV's page across the screen).
             .widthIn(max = 560.dp)
+            .fillMaxWidth()
             .aspectRatio(16f / 9f)
             .clip(shape)
             .background(
@@ -2921,7 +2922,8 @@ private suspend fun findSetting(
         if (last >= info.totalItemsCount - 1) {
             if (++atEnd > 3) return false
         } else {
-            list.scrollToItem(last)
+            // (10.5) Always onwards: an item taller than the page (a preview) left `last` where it was.
+            list.scrollToItem(maxOf(last, (info.visibleItemsInfo.firstOrNull()?.index ?: 0) + 1))
         }
     }
     return false
