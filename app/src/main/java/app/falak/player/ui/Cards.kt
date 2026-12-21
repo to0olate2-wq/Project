@@ -194,7 +194,7 @@ fun PosterCard(
             // Sidebar look: title, then group on the left and rating on the right.
             Text(ch.name, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = captionSide(ch.name), textAlign = captionAlign(ch.name))
             Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(ch.group, fontFamily = Sans, fontSize = 11.sp, color = Faint, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Text(ch.group, fontFamily = Sans, fontSize = 11.sp, color = Faint, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f), textAlign = captionAlign(ch.group))
                 ratingLabel(ch.rating)?.let {
                     Spacer(Modifier.width(6.dp))
                     Text(it, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, color = Amber, maxLines = 1)
