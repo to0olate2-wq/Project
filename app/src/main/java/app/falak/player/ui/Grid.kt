@@ -49,6 +49,7 @@ import app.falak.player.R
 import app.falak.player.data.AppState
 import app.falak.player.data.Channel
 import app.falak.player.data.GroupFolders
+import app.falak.player.data.done
 import kotlinx.coroutines.delay
 
 /*
@@ -183,3 +184,52 @@ private fun GridMenuLine(icon: Painter, label: String, modifier: Modifier, onCli
         Text(label, fontFamily = Sans, fontWeight = FontWeight.Medium, fontSize = 15.sp, color = c, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
+
+/**
+ * (10.5, the owner: Grid's Films and Series) Above the posters: the title the remote is on (or the first), its year,
+ * kind, length and rating, how much is left when it was started, and its story once the remote rests on it
+ * ([VodInfo] read after 0.4 s, as Classic's film pane). [trailing] = the count and the sort menu.
+ */
+@Composable
+internal fun GridTitleHead(
+    vm: LibraryViewModel,
+    ch: Channel,
+    watch: app.falak.player.data.Watch?,
+    kicker: String,
+    series: Boolean,
+    modifier: Modifier = Modifier,
+    trailing: @Composable () -> Unit,
+) {
+    LaunchedEffect(ch.id) {
+        delay(400)
+        vm.loadHeroArt(listOf(ch), series = series)
+    }
+    val info = vm.heroInfo[ch.id]
+    Row(modifier.fillMaxWidth().height(GRID_HEAD), verticalAlignment = Alignment.Top) {
+        Column(Modifier.weight(1f).padding(end = 16.dp)) {
+            Text(kicker.uppercase(), fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, letterSpacing = 1.6.sp, color = Signal, maxLines = 1)
+            Text(
+                ch.name, fontFamily = Sans, fontWeight = FontWeight.Bold, fontSize = 26.sp, color = Paper, maxLines = 1,
+                overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp),
+            )
+            val left = watch?.takeIf { it.dur > 0 && it.pos > 0 && !it.done }?.let { ((it.dur - it.pos) / 60_000L).coerceAtLeast(1) }
+            val rating = info?.rating?.takeIf { it.isNotBlank() && it != "0" } ?: ch.rating.takeIf { it.isNotBlank() && it != "0" }
+            val meta = listOfNotNull(
+                info?.year?.takeIf { it.isNotBlank() }?.take(4),
+                info?.genre?.takeIf { it.isNotBlank() }?.substringBefore(',')?.trim() ?: ch.group.takeIf { it.isNotBlank() && !it.startsWith("\u0000") },
+                info?.duration?.takeIf { it.isNotBlank() },
+                rating?.let { "★ ${it.take(3)}" },
+                left?.let { "$it min left" },
+            ).joinToString("  ·  ")
+            if (meta.isNotEmpty()) Text(meta, fontFamily = Sans, fontSize = 14.sp, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+            val plot = info?.plot.orEmpty()
+            if (plot.isNotBlank()) {
+                Text(plot, fontFamily = Sans, fontSize = 13.sp, lineHeight = 18.sp, color = Faint, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+            }
+        }
+        trailing()
+    }
+}
+
+/** (10.5) The height of [GridTitleHead]: the same whatever the title, so the posters never move. */
+internal val GRID_HEAD = 112.dp

@@ -869,6 +869,9 @@ class PlayerActivity : ComponentActivity() {
                         return true
                     }
                     if (!canSeek() || kotlin.math.abs(dx) < kotlin.math.abs(dy) || kotlin.math.abs(dx) < dp(24)) return false
+                    // (10.5, the owner: leaving with Android's back swipe rewound the film) a drag that starts where
+                    // Android takes its back gesture (the screen's side edges) is not a seek.
+                    if (startsOnBackEdge(start.x)) return false
                     val p = player ?: return false
                     if (swipeStart < 0) swipeStart = pendingSeek ?: p.currentPosition
                     val offset = (dx / playerView.width.coerceAtLeast(1) * 180_000f).toLong()
@@ -932,10 +935,15 @@ class PlayerActivity : ComponentActivity() {
             if (e.actionMasked == android.view.MotionEvent.ACTION_DOWN) pinching = false
             pinch.onTouchEvent(e)
             gestures.onTouchEvent(e)
-            if ((e.actionMasked == android.view.MotionEvent.ACTION_UP || e.actionMasked == android.view.MotionEvent.ACTION_CANCEL) && swipeStart >= 0) {
+            if (e.actionMasked == android.view.MotionEvent.ACTION_UP && swipeStart >= 0) {
                 swipeStart = -1L
                 handler.removeCallbacks(commitSeek)
                 handler.post(commitSeek)
+            }
+            // (10.5) Android took the touch (its back gesture, say): the seek it was showing is dropped, never made.
+            if (e.actionMasked == android.view.MotionEvent.ACTION_CANCEL && swipeStart >= 0) {
+                swipeStart = -1L
+                dropSeek()
             }
             true
         }
@@ -1804,6 +1812,29 @@ class PlayerActivity : ComponentActivity() {
         handler.postDelayed(hideSeek, 900)
     }
     internal val hideSeek = Runnable { if (pendingSeek == null) seekView.visibility = View.GONE }
+
+    /** (10.5) A seek shown but not to be made (the touch was taken by Android). */
+    internal fun dropSeek() {
+        pendingSeek = null
+        handler.removeCallbacks(commitSeek)
+        handler.removeCallbacks(hideSeek)
+        seekView.visibility = View.GONE
+    }
+
+    /**
+     * (10.5) [x] lies in the strip at the left or right edge where Android's gesture navigation takes a swipe as Back
+     * (its system-gesture insets), or within 24 dp of an edge when Android doesn't say.
+     */
+    internal fun startsOnBackEdge(x: Float): Boolean {
+        val w = playerView.width.takeIf { it > 0 } ?: return false
+        val insets = root.rootWindowInsets?.let {
+            androidx.core.view.WindowInsetsCompat.toWindowInsetsCompat(it, root)
+                .getInsets(androidx.core.view.WindowInsetsCompat.Type.systemGestures())
+        }
+        val left = maxOf(insets?.left ?: 0, dp(24))
+        val right = maxOf(insets?.right ?: 0, dp(24))
+        return x < left || x > w - right
+    }
     internal var seekFrom = 0L
 
     /** When ◀ ▶ last moved the time bar (its own jump is still waiting for a moment after). */

@@ -38,6 +38,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -327,6 +328,19 @@ fun GhostButton(text: String, icon: ImageVector? = null, modifier: Modifier = Mo
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun TagChip(text: String, selected: Boolean, onLongClick: (() -> Unit)? = null, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    // (10.5) A TV's Settings: a chip is only its name when it is the one picked (the setting's line), or a line of
+    // its own in the choices panel.
+    when (LocalChoiceMode.current) {
+        ChoiceMode.SUMMARY -> {
+            if (selected) Text(text, color = Paper, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1)
+            return
+        }
+        ChoiceMode.PANEL -> {
+            ChoiceLine(text, selected, modifier, onClick)
+            return
+        }
+        ChoiceMode.NORMAL -> Unit
+    }
     val shape = RoundedCornerShape(50)
     // 8.57 ("C" everywhere): see-through glass; the one picked is lit, with a bright edge.
     val paper = Paper
@@ -476,9 +490,78 @@ fun pageMargin(): androidx.compose.ui.unit.Dp = if (isTv()) TV_SAFE_SIDE else 16
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun ChipFlow(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    when (LocalChoiceMode.current) {
+        // (10.5) The picked ones side by side on the setting's line; in the panel, one line each.
+        ChoiceMode.SUMMARY -> {
+            androidx.compose.foundation.layout.Row(
+                modifier,
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) { content() }
+            return
+        }
+        ChoiceMode.PANEL -> {
+            Column(modifier.fillMaxWidth(), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(2.dp)) { content() }
+            return
+        }
+        ChoiceMode.NORMAL -> Unit
+    }
     androidx.compose.foundation.layout.FlowRow(
         modifier,
         horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
     ) { content() }
+}
+
+/**
+ * (10.5, the owner: Settings easier on the TV) How chips draw: as chips ([NORMAL]); only the picked one's name, on a
+ * setting's line ([SUMMARY]); or one line each with a tick, in the panel that OK on the setting opens ([PANEL]).
+ */
+enum class ChoiceMode { NORMAL, SUMMARY, PANEL }
+
+val LocalChoiceMode = androidx.compose.runtime.staticCompositionLocalOf { ChoiceMode.NORMAL }
+
+/** In the choices panel: called after a choice is picked (the panel closes for a setting with one answer). */
+val LocalChoicePicked = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit)?> { null }
+
+/** A choice in the panel: its name, and a tick on the one picked. The one picked takes the remote first. */
+@Composable
+private fun ChoiceLine(text: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val picked = LocalChoicePicked.current
+    val shape = RoundedCornerShape(12.dp)
+    val first = androidx.compose.runtime.remember { androidx.compose.ui.focus.FocusRequester() }
+    if (selected) {
+        androidx.compose.runtime.LaunchedEffect(Unit) {
+            repeat(6) {
+                kotlinx.coroutines.delay(40)
+                if (runCatching { first.requestFocus() }.isSuccess) return@LaunchedEffect
+            }
+        }
+    }
+    androidx.compose.foundation.layout.Row(
+        modifier
+            .fillMaxWidth()
+            .then(if (selected) Modifier.focusRequester(first) else Modifier)
+            .focusRing(shape)
+            .clip(shape)
+            .background(if (selected) Paper.copy(alpha = GLASS_LIT_FILL) else androidx.compose.ui.graphics.Color.Transparent)
+            .clickable {
+                onClick()
+                picked?.invoke()
+            }
+            .padding(horizontal = 14.dp, vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text,
+            color = Paper,
+            fontFamily = Sans,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            fontSize = 15.sp,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        if (selected) Text("✓", color = Signal, fontFamily = Sans, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+    }
 }

@@ -28,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.Icon
@@ -437,6 +438,16 @@ fun MoreScreen(vm: LibraryViewModel, state: AppState) {
                 MoreRow(rememberVectorPainter(Icons.Outlined.Notifications), "What's new", badge = if (unread > 0) unread.toString() else null) { open(Screen.NOTICES) }
             }
             // (8.61: Add-ons and Playlists are in Settings now.)
+        }
+        // (10.5) Updating the playlist by hand: from the top bar's circles to here.
+        vm.playlist?.let { open ->
+            item(key = "update") {
+                MoreRow(
+                    rememberVectorPainter(Icons.Outlined.Refresh),
+                    "Update playlist",
+                    detail = if (vm.loading) "Updating…" else if (vm.loadedAt > 0) "Updated ${ageText(vm.loadedAt)}" else null,
+                ) { if (!vm.loading) vm.open(open, refresh = true) }
+            }
         }
         // 8.42: the linked TV's second screen (once this phone is linked with a device).
         if (state.sync.key.isNotEmpty()) {

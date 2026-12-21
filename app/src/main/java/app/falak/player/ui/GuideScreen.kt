@@ -255,12 +255,14 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
                 onAlert = { vm.toggleAlertWord(query) },
             )
         } else {
-            // While previewing, the picture takes the place of the day and group rows.
-            if (preview == null) Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 6.dp),
+            // While previewing, the picture takes the place of the day and group row.
+            // (10.5, the owner: crowded) the days and the groups in one row (they were two), a thin line between.
+            if (preview == null) LazyRow(
+                Modifier.fillMaxWidth().padding(vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                ((-replayDays)..1).forEach { d ->
+                items(((-replayDays)..1).toList(), key = { "d:$it" }) { d ->
                     TagChip(
                         when (d) {
                             0 -> "Today"
@@ -272,13 +274,8 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
                         d == day,
                     ) { day = d }
                 }
-            }
-
-            if (guideGroups.size > 1 && preview == null) {
-                LazyRow(
-                    Modifier.fillMaxWidth().padding(bottom = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
+                if (guideGroups.size > 1) {
+                    item(key = "__line") { Box(Modifier.padding(horizontal = 4.dp).width(1.dp).height(22.dp).background(Hairline)) }
                     item(key = "__all") { TagChip("All · ${guided.size}", group == null) { vm.group = null } }
                     items(guideGroups, key = { "g:$it" }) { g -> TagChip(g, group == g) { vm.group = g } }
                 }

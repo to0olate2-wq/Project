@@ -297,6 +297,14 @@ object AppChanges {
                 "Series are categories beside the posters. It is offered on TVs only.",
             keys = listOf("Settings"),
         ),
+        Change(
+            "10.5",
+            "Easier Settings and channel list on the TV",
+            "Settings opens on tiles; a page fills the screen, one line per setting, and OK shows its choices on the " +
+                "right. In the player, the channel list is on the left and opens on the channel playing: CH + and − " +
+                "move a page, numbers jump to a channel. Back on a page first brings you up to the menu.",
+            keys = listOf("Settings"),
+        ),
     )
 
     /** Versions before 8.27 didn't note which one was opened last: taken as this one. */

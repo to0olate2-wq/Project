@@ -169,8 +169,27 @@ fun TopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modifier
             // (A section left out of the menu: the remote coming up lands where Compose puts it.)
             val fallback = requesters[current]?.takeIf { current != null && items.any { TvMenu.section(it) == current } } ?: androidx.compose.ui.focus.FocusRequester.Default
             val startFocus = remember { MenuStartFocus() }
+            // (10.5, the owner: moving between pages should be easier) Back (or the remote's Menu key) from a page
+            // brings the remote up here, onto the page open, before Back goes Home or asks to leave.
+            val asked = MenuFocus.asked
+            androidx.compose.runtime.LaunchedEffect(asked) {
+                if (asked == 0) return@LaunchedEffect
+                val target = requesters[current]?.takeIf { fallback != androidx.compose.ui.focus.FocusRequester.Default } ?: return@LaunchedEffect
+                repeat(5) {
+                    if (runCatching { target.requestFocus() }.isSuccess) return@LaunchedEffect
+                    kotlinx.coroutines.delay(40)
+                }
+            }
+            androidx.compose.runtime.DisposableEffect(Unit) {
+                MenuFocus.shown++
+                onDispose {
+                    MenuFocus.shown--
+                    MenuFocus.inMenu = false
+                }
+            }
             Row(
                 Modifier
+                    .onFocusChanged { MenuFocus.inMenu = it.hasFocus }
                     .glass(RoundedCornerShape(50))
                     // (8.74) The whole capsule: coming up from the page lands on the open section
                     // (not on the nearest icon), and so does the remote's first visit after the app starts.
@@ -348,5 +367,22 @@ internal fun LookOption(label: String, about: String, selected: Boolean, look: S
         Spacer(Modifier.height(8.dp))
         Text(label, fontFamily = Sans, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = if (selected) Paper else Muted, maxLines = 1, modifier = Modifier.padding(start = 2.dp))
         Text(about, fontFamily = Sans, fontSize = 12.sp, lineHeight = 16.sp, color = Muted, minLines = 2, modifier = Modifier.padding(start = 2.dp, top = 2.dp))
+    }
+}
+
+/**
+ * (10.5) The TV's menu along the top: whether the remote is in it, and asking for the remote to go there (Back or
+ * Menu pressed on a page). Only while the menu is on screen ([shown]).
+ */
+object MenuFocus {
+    var inMenu by androidx.compose.runtime.mutableStateOf(false)
+    var asked by androidx.compose.runtime.mutableIntStateOf(0)
+    @Volatile var shown = 0
+
+    /** True when the remote was sent up to the menu (it wasn't there); false: Back does what it did before. */
+    fun bringUp(): Boolean {
+        if (shown <= 0 || inMenu) return false
+        asked++
+        return true
     }
 }

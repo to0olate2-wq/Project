@@ -70,6 +70,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -101,6 +102,7 @@ import app.falak.player.data.Kind
 import app.falak.player.data.Program
 import app.falak.player.data.SearchIndex
 import app.falak.player.data.Watch
+import app.falak.player.data.done
 import app.falak.player.data.progressKey
 import coil.compose.AsyncImage
 import kotlinx.coroutines.Dispatchers
@@ -152,7 +154,31 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     val gridList = gridTv && vm.query.isBlank() && (section == Section.LIVE || section == Section.MOVIES || section == Section.SERIES)
     var gridPanel by remember { mutableStateOf(GridPanel.NONE) }
     LaunchedEffect(section) { gridPanel = GridPanel.NONE }
-    val group = if (showGroups) (vm.group ?: if (gridList) ALL_FILTER else null) else null
+    // (10.5, the owner: Grid's Films and Series had no way back to what you were watching) the categories start with
+    // Continue watching (this profile's films or episodes not finished) and Recently added; the page opens on
+    // Continue watching when there is something in it.
+    val gridVodKind = if (gridTv && (kind == Kind.MOVIE || kind == Kind.SERIES)) kind else null
+    val gridContinue: List<Channel> = remember(gridVodKind, state.progress, index, p.id, locked) {
+        if (gridVodKind == null) return@remember emptyList()
+        val me = state.mine(p.id)
+        state.progress.entries.toList().asReversed()
+            .filter { it.key.startsWith("$me|") && !it.value.done && it.value.kind == gridVodKind }
+            .mapNotNull { (key, w) ->
+                val id = key.substringAfter('|')
+                index.byId[id] ?: if (w.url.isNotBlank()) {
+                    Channel(id = id, name = w.title, group = "", url = w.url, logo = w.image, kind = w.kind)
+                } else {
+                    null
+                }
+            }
+            .filter { locked.isEmpty() || it.group !in locked }
+            .take(40)
+    }
+    val group = if (showGroups) {
+        vm.group ?: if (gridList) (if (gridContinue.isNotEmpty()) CONTINUE_GROUP else ALL_FILTER) else null
+    } else {
+        null
+    }
     val q = vm.query.trim()
     // (8.70, the owner: the results changed as he opened Live TV, Films, Series or History) Something typed opens
     // the search's own page, everything that matches, whatever section was open; only its "See all" shows one
@@ -186,7 +212,16 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     val plainGroups = remember(allGroups, hidden) { if (hidden.isEmpty()) allGroups else allGroups.filterKeys { it !in hidden } }
     // (8.71, the owner) Live TV's first group is "Replay": every channel whose provider keeps its past programmes
     // (catch-up), from the groups shown. Only when there are some.
-    val groupMap = remember(plainGroups, kind, hidden) {
+    val groupMap = remember(plainGroups, kind, hidden, gridContinue, gridVodKind) {
+        if (gridVodKind != null) {
+            val recent = if (gridVodKind == Kind.MOVIE) index.newMovies else index.newSeries
+            return@remember LinkedHashMap<String, List<Channel>>(plainGroups.size + 2).apply {
+                if (gridContinue.isNotEmpty()) put(CONTINUE_GROUP, gridContinue)
+                val shownRecent = recent.filter { it.group in plainGroups && (locked.isEmpty() || it.group !in locked) }
+                if (shownRecent.isNotEmpty()) put(RECENT_GROUP, shownRecent)
+                putAll(plainGroups)
+            }
+        }
         if (kind != Kind.LIVE || REPLAY_GROUP in hidden) return@remember plainGroups
         val replay = plainGroups.values.flatMap { l -> l.filter { it.hasCatchup && !isDividerName(it.name) } }
         if (replay.isEmpty()) plainGroups else LinkedHashMap<String, List<Channel>>(plainGroups.size + 1).apply {
@@ -404,6 +439,9 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
             }
             // Live TV's rows with a folder picked: every group's rows again.
             liveFront && vm.liveFolder != null -> vm.liveFolder = null
+            // (10.5, the owner: moving between pages easier) TV: Back first brings the remote up to the menu (onto
+            // this page's icon); Back again goes Home.
+            MenuFocus.bringUp() -> Unit
             else -> vm.section = Section.HOME
         }
     }
@@ -765,25 +803,40 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                         onLeft = { gridPanel = GridPanel.MENU },
                                         modifier = Modifier.weight(1f).fillMaxWidth(),
                                     ) { cm ->
+                                        // (10.5) Above the posters: the title the remote is on (Grid.kt), not a heading.
+                                        var gridSpot by remember(list) { mutableStateOf<Channel?>(null) }
+                                        val headCh = gridSpot?.takeIf { f -> list.any { it.id == f.id } } ?: list.firstOrNull()
+                                        val groupTitle = when (pickedGroup) {
+                                            null -> if (shown == Section.MOVIES) "All films" else "All series"
+                                            FAV_FILTER -> "Favorites"
+                                            else -> pickedGroup.removePrefix(COLLECTION_FILTER).removePrefix("\u25B6 ").removePrefix("\u2726 ")
+                                        }
                                         Column(cm) {
-                                            SectionHead(
-                                                title = when (pickedGroup) {
-                                                    null -> if (shown == Section.MOVIES) "All films" else "All series"
-                                                    FAV_FILTER -> "Favorites"
-                                                    else -> pickedGroup.removePrefix(COLLECTION_FILTER)
-                                                },
-                                                count = list.size,
-                                                unit = if (shown == Section.MOVIES) (if (list.size == 1) "film" else "films") else "series",
-                                                sorts = sorts,
-                                                sort = sort,
-                                                onSort = { vm.sort = it },
-                                                grid = null,
-                                                onGrid = { vm.setGridView(shown, it) },
-                                            )
-                                            PosterGrid(
-                                                list, vm.gridStateFor(shown), state.progress, p.id, focusId, openItem,
-                                                { ch -> vm.listSheetFor = ch }, Modifier.weight(1f).fillMaxWidth(),
-                                            )
+                                            if (headCh == null) {
+                                                SectionHead(
+                                                    title = groupTitle,
+                                                    count = list.size,
+                                                    unit = if (shown == Section.MOVIES) (if (list.size == 1) "film" else "films") else "series",
+                                                    sorts = sorts,
+                                                    sort = sort,
+                                                    onSort = { vm.sort = it },
+                                                    grid = null,
+                                                    onGrid = { vm.setGridView(shown, it) },
+                                                )
+                                            } else {
+                                                GridTitleHead(
+                                                    vm, headCh, state.progress[progressKey(p.id, headCh.id)],
+                                                    kicker = "$groupTitle · ${list.size}",
+                                                    series = shown == Section.SERIES,
+                                                ) { if (sorts.size > 1) SortMenu(sorts, sort) { vm.sort = it } }
+                                            }
+                                            CompositionLocalProvider(LocalSpotlight provides { ch, _ -> gridSpot = ch }) {
+                                                PosterGrid(
+                                                    list, vm.gridStateFor(shown), state.progress, p.id, focusId, openItem,
+                                                    { ch -> vm.listSheetFor = ch }, Modifier.weight(1f).fillMaxWidth(),
+                                                    minCell = 100.dp,
+                                                )
+                                            }
                                         }
                                     }
                                 } else if (classicVod) {
@@ -1037,6 +1090,8 @@ private fun PosterGrid(
     onOpen: (Channel) -> Unit,
     onLongPress: (Channel) -> Unit,
     modifier: Modifier,
+    /** (10.5) The Grid look's films and series: smaller posters, five in a row. */
+    minCell: androidx.compose.ui.unit.Dp? = null,
 ) {
     if (list.isEmpty()) {
         Box(modifier, contentAlignment = Alignment.Center) { Text("Nothing here yet", color = Muted) }
@@ -1046,6 +1101,7 @@ private fun PosterGrid(
         // The Sidebar look fits more, smaller posters per row (with their details underneath).
         columns = GridCells.Adaptive(
             when {
+                minCell != null -> minCell
                 LocalCardDetails.current -> if (isTv()) 116.dp else 100.dp
                 isTv() -> 140.dp
                 else -> 108.dp

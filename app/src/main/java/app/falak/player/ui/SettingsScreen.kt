@@ -22,6 +22,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.collectAsState
@@ -178,9 +185,11 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             action()
         }
     }
-    // TV: the list of pages on the left and the page picked on the right, both on screen.
+    // (10.5, the owner: "settings need to be easier on the TV") a TV no longer shows the list of pages and a page side
+    // by side: it opens on the pages as tiles, OK opens one across the screen, Back returns to the tiles. The code for
+    // the two panes stays behind `twoPane` (off).
     val tvLayout = isTv()
-    val twoPane = tvLayout
+    val twoPane = false
     // (TV: a page is always open on the right; the first until another is picked.)
     val page = vm.settingsPage ?: if (twoPane) {
         vm.settingsFocus?.let { k -> SettingsPage.entries.firstOrNull { it.name == k && it.parent == null } } ?: SettingsPage.APPEARANCE
@@ -322,161 +331,138 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         }
     }
 
-    // The list of pages: each with what's set now.
+    // The list of pages: each with what's set now. (10.5) Made once as entries: a phone shows them as rows, a TV as
+    // tiles (the owner picked tiles for the TV's first page of Settings, each page then fills the screen).
+    val recs = app.falak.player.record.RecordCenter.book.collectAsState().value.recordings
+    val hubEntries = buildList {
+        val theme = when (s.themeMode) {
+            "light" -> "Light"
+            "dark" -> "Dark"
+            else -> "Automatic"
+        }
+        add(
+            HubEntry(
+                SettingsPage.APPEARANCE, "Look & start",
+                "$theme theme · ${when (s.appLook) { "classic" -> "Classic"; "grid" -> "Grid"; else -> "Cinema" }} look · Opens on ${if (s.startOn == "live") "Live TV" else "Home"}",
+            ) { ThemeGlyph(Paper) },
+        )
+        val engine = app.falak.player.player.Engine.of(s.player)?.short ?: "Automatic player"
+        val picture = listOf("Fit", "Fill", "Zoom").getOrElse(s.aspect) { "Fit" }
+        add(
+            HubEntry(
+                SettingsPage.PLAYBACK, "Player",
+                "$engine · Picture: $picture · ${if (s.autoNextEpisode) "Auto next episode" else "Next episode by hand"}",
+            ) { HubIcon(painterResource(R.drawable.ic_pl_player)) },
+        )
+        val night = when (s.nightSound) {
+            "on" -> "always"
+            "off" -> "off"
+            else -> "automatic"
+        }
+        val audio = LANGUAGES.firstOrNull { it.first == s.audioLang }?.second ?: "Default"
+        add(
+            HubEntry(
+                SettingsPage.SOUND, "Sound & subtitles",
+                "Night sound $night · Audio: $audio · " + if (s.subtitlesOn) "Subtitles shown automatically" else "Subtitles when you choose them",
+            ) { HubIcon(painterResource(R.drawable.ic_pl_audio)) },
+        )
+        val refresh = when (s.autoRefreshHours) {
+            0 -> "never"
+            24 -> "daily"
+            else -> "every ${s.autoRefreshHours} h"
+        }
+        add(
+            HubEntry(
+                SettingsPage.PLAYLISTS, "Channels & TV guide",
+                "Refresh $refresh · What's new alerts ${if (s.notifyNew) "on" else "off"}" +
+                    (if (p != null && p.epgShiftMinutes != 0) " · Guide ${formatShift(p.epgShiftMinutes)}" else "") +
+                    when {
+                        !Addons.enabled || vm.kidsActive || s.addons.isEmpty() -> ""
+                        s.addons.size == 1 -> " · 1 add-on"
+                        else -> " · ${s.addons.size} add-ons"
+                    },
+            ) { HubIcon(painterResource(R.drawable.ic_nav_guide)) },
+        )
+        val saved = recs.count { it.state == app.falak.player.record.RecState.DONE }
+        val planned = recs.count { it.state == app.falak.player.record.RecState.SCHEDULED || it.state == app.falak.player.record.RecState.RECORDING }
+        add(
+            HubEntry(
+                SettingsPage.RECORDINGS, "Recordings & reminders",
+                listOf(
+                    if (s.liveBuffer == "on") "Pause & rewind on" else "Pause & rewind off",
+                    when (saved) {
+                        0 -> "No recordings"
+                        1 -> "1 recording"
+                        else -> "$saved recordings"
+                    },
+                    if (planned > 0) "$planned planned" else null,
+                    state.reminders.count { it.start > System.currentTimeMillis() }.let { n -> if (n > 0) "$n reminder" + (if (n > 1) "s" else "") else null },
+                ).filterNotNull().joinToString(" · "),
+            ) { HubIcon(painterResource(R.drawable.ic_pl_record)) },
+        )
+        add(
+            HubEntry(
+                SettingsPage.FAMILY, "Profiles & parental control",
+                listOf(
+                    if (s.profilesOn) "Profiles on" else "Profiles off",
+                    if (pinSet) "PIN on" else "No PIN",
+                    if (s.kidsMode) "Kids mode on" else "Kids mode off",
+                ).joinToString(" · "),
+                gapBefore = true,
+            ) { HubIcon(rememberVectorPainter(Icons.Outlined.Face)) },
+        )
+        val linked = state.sync.key.isNotEmpty()
+        add(
+            HubEntry(
+                SettingsPage.DEVICES, "Devices & backup",
+                (if (linked && s.syncOn) "Sync on" else "Sync off") + " · " + when (state.remotes.size) {
+                    0 -> "No phone paired"
+                    1 -> "1 phone paired"
+                    else -> "${state.remotes.size} phones paired"
+                },
+            ) { PhoneGlyph(Paper) },
+        )
+        // 8.61 (the owner: "Playlist and add-on should be inside the settings"); 8.62: with Profiles and
+        // Devices & backup, above Help and about.
+        val names = state.playlists.map { it.name }
+        add(
+            HubEntry(
+                SettingsPage.MY_PLAYLISTS, "Playlists",
+                when (names.size) {
+                    0 -> "Add a playlist"
+                    1 -> names[0] + " · Add, edit or remove"
+                    else -> "${names.size} playlists · ${p?.name ?: names[0]} open"
+                },
+            ) { HubIcon(painterResource(R.drawable.ic_nav_playlists)) },
+        )
+        if (Addons.enabled && !vm.kidsActive) {
+            add(
+                HubEntry(
+                    SettingsPage.ADDONS, "Add-ons",
+                    when (s.addons.size) {
+                        0 -> "Films and series from Stremio-style add-ons"
+                        1 -> "1 add-on · Browse"
+                        else -> "${s.addons.size} add-ons · Browse"
+                    },
+                ) { HubIcon(painterResource(R.drawable.ic_nav_addons)) },
+            )
+        }
+        add(
+            HubEntry(
+                SettingsPage.ABOUT, "Help and about",
+                "The Player ${BuildConfig.VERSION_NAME} (build ${BuildConfig.VERSION_CODE})" + if (Updater.enabled) " · Check for updates" else "",
+                gapBefore = true,
+            ) { HubIcon(rememberVectorPainter(Icons.Outlined.Info)) },
+        )
+    }
     val hubItems: LazyListScope.() -> Unit = {
-            item { Spacer(Modifier.height(6.dp)) }
-            item {
-                val theme = when (s.themeMode) {
-                    "light" -> "Light"
-                    "dark" -> "Dark"
-                    else -> "Automatic"
-                }
-                HubRow(
-                    { ThemeGlyph(Paper) },
-                    "Look & start",
-                    "$theme theme · ${when (s.appLook) { "classic" -> "Classic"; "grid" -> "Grid"; else -> "Cinema" }} look · Opens on ${if (s.startOn == "live") "Live TV" else "Home"}",
-                    hubAt(SettingsPage.APPEARANCE.name),
-                    selected = twoPane && (page == SettingsPage.APPEARANCE || page?.parent == SettingsPage.APPEARANCE),
-                ) { openPage(SettingsPage.APPEARANCE) }
+        item { Spacer(Modifier.height(6.dp)) }
+        hubEntries.forEach { e ->
+            if (e.gapBefore) item { HubGap() }
+            item(key = e.page.name) {
+                HubRow(e.icon, e.title, e.summary, hubAt(e.page.name)) { openPage(e.page) }
             }
-            item {
-                val engine = app.falak.player.player.Engine.of(s.player)?.short ?: "Automatic player"
-                val picture = listOf("Fit", "Fill", "Zoom").getOrElse(s.aspect) { "Fit" }
-                HubRow(
-                    { HubIcon(painterResource(R.drawable.ic_pl_player)) },
-                    "Player",
-                    "$engine · Picture: $picture · ${if (s.autoNextEpisode) "Auto next episode" else "Next episode by hand"}",
-                    hubAt(SettingsPage.PLAYBACK.name),
-                    selected = twoPane && (page == SettingsPage.PLAYBACK || page?.parent == SettingsPage.PLAYBACK),
-                ) { openPage(SettingsPage.PLAYBACK) }
-            }
-            item {
-                val night = when (s.nightSound) {
-                    "on" -> "always"
-                    "off" -> "off"
-                    else -> "automatic"
-                }
-                val audio = LANGUAGES.firstOrNull { it.first == s.audioLang }?.second ?: "Default"
-                HubRow(
-                    { HubIcon(painterResource(R.drawable.ic_pl_audio)) },
-                    "Sound & subtitles",
-                    "Night sound $night · Audio: $audio · " +
-                        if (s.subtitlesOn) "Subtitles shown automatically" else "Subtitles when you choose them",
-                    hubAt(SettingsPage.SOUND.name),
-                    selected = twoPane && (page == SettingsPage.SOUND || page?.parent == SettingsPage.SOUND),
-                ) { openPage(SettingsPage.SOUND) }
-            }
-            item {
-                val refresh = when (s.autoRefreshHours) {
-                    0 -> "never"
-                    24 -> "daily"
-                    else -> "every ${s.autoRefreshHours} h"
-                }
-                HubRow(
-                    { HubIcon(painterResource(R.drawable.ic_nav_guide)) },
-                    "Channels & TV guide",
-                    "Refresh $refresh · What's new alerts ${if (s.notifyNew) "on" else "off"}" +
-                        (if (p != null && p.epgShiftMinutes != 0) " · Guide ${formatShift(p.epgShiftMinutes)}" else "") +
-                        when {
-                            !Addons.enabled || vm.kidsActive || s.addons.isEmpty() -> ""
-                            s.addons.size == 1 -> " · 1 add-on"
-                            else -> " · ${s.addons.size} add-ons"
-                        },
-                    hubAt(SettingsPage.PLAYLISTS.name),
-                    selected = twoPane && (page == SettingsPage.PLAYLISTS || page?.parent == SettingsPage.PLAYLISTS),
-                ) { openPage(SettingsPage.PLAYLISTS) }
-            }
-            item {
-                val recs = app.falak.player.record.RecordCenter.book.collectAsState().value.recordings
-                val saved = recs.count { it.state == app.falak.player.record.RecState.DONE }
-                val planned = recs.count { it.state == app.falak.player.record.RecState.SCHEDULED || it.state == app.falak.player.record.RecState.RECORDING }
-                HubRow(
-                    { HubIcon(painterResource(R.drawable.ic_pl_record)) },
-                    "Recordings & reminders",
-                    listOf(
-                        if (s.liveBuffer == "on") "Pause & rewind on" else "Pause & rewind off",
-                        when (saved) {
-                            0 -> "No recordings"
-                            1 -> "1 recording"
-                            else -> "$saved recordings"
-                        },
-                        if (planned > 0) "$planned planned" else null,
-                        state.reminders.count { it.start > System.currentTimeMillis() }.let { n -> if (n > 0) "$n reminder" + (if (n > 1) "s" else "") else null },
-                    ).filterNotNull().joinToString(" · "),
-                    hubAt(SettingsPage.RECORDINGS.name),
-                    selected = twoPane && (page == SettingsPage.RECORDINGS || page?.parent == SettingsPage.RECORDINGS),
-                ) { openPage(SettingsPage.RECORDINGS) }
-            }
-            item { HubGap() }
-            item {
-                HubRow(
-                    { HubIcon(rememberVectorPainter(Icons.Outlined.Face)) },
-                    "Profiles & parental control",
-                    listOf(
-                        if (s.profilesOn) "Profiles on" else "Profiles off",
-                        if (pinSet) "PIN on" else "No PIN",
-                        if (s.kidsMode) "Kids mode on" else "Kids mode off",
-                    ).joinToString(" · "),
-                    hubAt(SettingsPage.FAMILY.name),
-                    selected = twoPane && (page == SettingsPage.FAMILY || page?.parent == SettingsPage.FAMILY),
-                ) { openPage(SettingsPage.FAMILY) }
-            }
-            item {
-                val linked = state.sync.key.isNotEmpty()
-                HubRow(
-                    { PhoneGlyph(Paper) },
-                    "Devices & backup",
-                    (if (linked && s.syncOn) "Sync on" else "Sync off") + " · " + when (state.remotes.size) {
-                        0 -> "No phone paired"
-                        1 -> "1 phone paired"
-                        else -> "${state.remotes.size} phones paired"
-                    },
-                    hubAt(SettingsPage.DEVICES.name),
-                    selected = twoPane && (page == SettingsPage.DEVICES || page?.parent == SettingsPage.DEVICES),
-                ) { openPage(SettingsPage.DEVICES) }
-            }
-            // 8.61 (the owner: "Playlist and add-on should be inside the settings"); 8.62: with Profiles and
-            // Devices & backup, above Help and about.
-            item {
-                val names = state.playlists.map { it.name }
-                HubRow(
-                    { HubIcon(painterResource(R.drawable.ic_nav_playlists)) },
-                    "Playlists",
-                    when (names.size) {
-                        0 -> "Add a playlist"
-                        1 -> names[0] + " · Add, edit or remove"
-                        else -> "${names.size} playlists · ${p?.name ?: names[0]} open"
-                    },
-                    hubAt(SettingsPage.MY_PLAYLISTS.name),
-                    selected = twoPane && page == SettingsPage.MY_PLAYLISTS,
-                ) { openPage(SettingsPage.MY_PLAYLISTS) }
-            }
-            if (Addons.enabled && !vm.kidsActive) {
-                item {
-                    HubRow(
-                        { HubIcon(painterResource(R.drawable.ic_nav_addons)) },
-                        "Add-ons",
-                        when (s.addons.size) {
-                            0 -> "Films and series from Stremio-style add-ons"
-                            1 -> "1 add-on · Browse"
-                            else -> "${s.addons.size} add-ons · Browse"
-                        },
-                        hubAt(SettingsPage.ADDONS.name),
-                        selected = twoPane && page == SettingsPage.ADDONS,
-                    ) { openPage(SettingsPage.ADDONS) }
-                }
-            }
-            item { HubGap() }
-            item {
-                HubRow(
-                    { HubIcon(rememberVectorPainter(Icons.Outlined.Info)) },
-                    "Help and about",
-                    "The Player ${BuildConfig.VERSION_NAME} (build ${BuildConfig.VERSION_CODE})" +
-                        if (Updater.enabled) " · Check for updates" else "",
-                    hubAt(SettingsPage.ABOUT.name),
-                    selected = twoPane && page == SettingsPage.ABOUT,
-                ) { openPage(SettingsPage.ABOUT) }
-            }
+        }
     }
 
     // One page of Settings.
@@ -601,14 +587,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         item {
             val context = androidx.compose.ui.platform.LocalContext.current
             val detected = remember(context) { detectTv(context) }
-            Column(Modifier.padding(start = 4.dp, end = 4.dp, top = 10.dp, bottom = 4.dp)) {
-                Text("Screen", style = MaterialTheme.typography.bodyLarge, color = Paper)
-                Text(
-                    "TV: made for the remote, big screen and slideshow. Phone & tablet: made for touch.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Muted,
-                )
-                Spacer(Modifier.height(8.dp))
+            ChoiceBlock("Screen", "TV: made for the remote, big screen and slideshow. Phone & tablet: made for touch.", null) {
                 ChipFlow {
                     TagChip("Automatic (${if (detected) "TV" else "phone"})", s.layout == "auto") { vm.updateSettings { it.copy(layout = "auto") } }
                     TagChip("TV", s.layout == "tv") { vm.updateSettings { it.copy(layout = "tv") } }
@@ -648,18 +627,11 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             // (8.92) Which playlist opens first: the one watched last (each profile its own), ask, or always one.
             val mode = app.falak.player.data.StartPlaylist.mode(s)
             val playlists = state.playlists
-            Column(focusAt("openLast").padding(horizontal = 4.dp, vertical = 8.dp)) {
-                Text("Playlist", style = MaterialTheme.typography.bodyLarge, color = Paper)
-                Text(
-                    when (mode) {
+            ChoiceBlock("Playlist", when (mode) {
                         app.falak.player.data.StartPlaylist.ASK -> "\"Which playlist?\" each time the app opens"
                         app.falak.player.data.StartPlaylist.THIS -> "Always the playlist picked here"
                         else -> "The one watched last (each profile its own)"
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(8.dp))
+                    }, null, modifier = focusAt("openLast"), oneAnswer = false) {
                 ChipFlow {
                     TagChip("Last watched", mode == app.falak.player.data.StartPlaylist.LAST) {
                         vm.updateSettings { it.copy(openWith = app.falak.player.data.StartPlaylist.LAST) }
@@ -697,14 +669,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             }
         }
         item {
-            Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
-                Text("Open on", style = MaterialTheme.typography.bodyLarge, color = Paper)
-                Text(
-                    "The page a playlist opens on, on this device",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(8.dp))
+            ChoiceBlock("Open on", "The page a playlist opens on, on this device", null) {
                 ChipFlow {
                     TagChip("Home", s.startOn != "live") { vm.updateSettings { it.copy(startOn = "home") } }
                     TagChip("Live TV", s.startOn == "live") { vm.updateSettings { it.copy(startOn = "live") } }
@@ -812,6 +777,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 "What the player shows",
                 "When you change channel, and with the controls",
                 "The channel's or title's name always shows.",
+                oneAnswer = false,
             ) {
                 ChipFlow {
                     PlayerInfo.CHOICES.forEach { (key, label) ->
@@ -916,10 +882,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         }
         if (s.liveBuffer == "on") {
             item {
-                Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
-                    Text("How far back", style = MaterialTheme.typography.bodyLarge, color = Paper)
-                    Text("Since you tuned in, at most. An hour of HD takes about 2 GB.", style = MaterialTheme.typography.bodySmall, color = Muted)
-                    Spacer(Modifier.height(8.dp))
+                ChoiceBlock("How far back", "Since you tuned in, at most. An hour of HD takes about 2 GB.", null) {
                     ChipFlow {
                         listOf(15, 30, 60, 120).forEach { m ->
                             TagChip(if (m < 60) "$m min" else "${m / 60} h", s.liveBufferMinutes == m) { vm.updateSettings { it.copy(liveBufferMinutes = m) } }
@@ -940,14 +903,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         }
         item {
             val places = remember(page, resumed) { app.falak.player.record.RecordCenter.places() }
-            Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
-                Text("Save recordings to", style = MaterialTheme.typography.bodyLarge, color = Paper)
-                Text(
-                    "A USB drive or memory card shows here while plugged in",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Muted,
-                )
-                Spacer(Modifier.height(8.dp))
+            ChoiceBlock("Save recordings to", "A USB drive or memory card shows here while plugged in", null) {
                 ChipFlow {
                     val chosen = places.firstOrNull { it.path == s.recordDir }?.path ?: places.firstOrNull()?.path
                     places.forEach { pl ->
@@ -959,10 +915,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             }
         }
         item {
-            Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
-                Text("Start early, end late", style = MaterialTheme.typography.bodyLarge, color = Paper)
-                Text("For recordings from the guide: shows rarely run to the minute", style = MaterialTheme.typography.bodySmall, color = Muted)
-                Spacer(Modifier.height(8.dp))
+            ChoiceBlock("Start early, end late", "For recordings from the guide: shows rarely run to the minute", null, oneAnswer = false) {
                 Kicker("Early", color = Muted)
                 Spacer(Modifier.height(4.dp))
                 ChipFlow {
@@ -1027,6 +980,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 "A soundbar often makes the sound late: move it earlier. Easiest to set while watching: in the player, " +
                     "Player → Sound timing. This device only.",
                 focusAt("soundTiming"),
+                oneAnswer = false,
             ) {
                 ChipFlow {
                     TagChip("− 50 ms", false) { vm.updateSettings { it.copy(audioDelayMs = app.falak.player.player.SoundTiming.clamp(it.audioDelayMs - 50)) } }
@@ -1053,10 +1007,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 val c = java.util.Calendar.getInstance().apply { set(java.util.Calendar.HOUR_OF_DAY, it / 60); set(java.util.Calendar.MINUTE, it % 60) }
                 fmt.format(c.time)
             }
-            Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
-                Text("Night sound", style = MaterialTheme.typography.bodyLarge, color = Paper)
-                Text(
-                    "Clearer voices and softer bangs, for late viewing. " + when (s.nightSound) {
+            ChoiceBlock("Night sound", "Clearer voices and softer bangs, for late viewing. " + when (s.nightSound) {
                         "on" -> "On all the time."
                         "off" -> "Off."
                         else -> {
@@ -1065,11 +1016,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                             if (from != null && to != null) "Automatic: from sunset ($from) to sunrise ($to) in ${place.city}."
                             else "Automatic: after dark in ${place.city}."
                         }
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(8.dp))
+                    }, null) {
                 ChipFlow {
                     listOf("auto" to "Automatic", "on" to "Always", "off" to "Off").forEach { (key, label) ->
                         TagChip(label, s.nightSound == key) { vm.updateSettings { it.copy(nightSound = key) } }
@@ -1318,15 +1265,8 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             }
         }
         item {
-            Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
-                Text("Refresh playlist automatically", style = MaterialTheme.typography.bodyLarge, color = Paper)
-                Text(
-                    "A fresh copy downloads in the background after this long" +
-                        if (p != null && vm.loadedAt > 0) " · updated ${ageText(vm.loadedAt)}" else "",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(8.dp))
+            ChoiceBlock("Refresh playlist automatically", "A fresh copy downloads in the background after this long" +
+                        if (p != null && vm.loadedAt > 0) " · updated ${ageText(vm.loadedAt)}" else "", null) {
                 ChipFlow {
                     listOf(1 to "1 h", 3 to "3 h", 6 to "6 h", 12 to "12 h", 24 to "Daily", 0 to "Never").forEach { (h, label) ->
                         TagChip(label, s.autoRefreshHours == h) { vm.updateSettings { it.copy(autoRefreshHours = h) } }
@@ -1505,15 +1445,8 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 item {
                     val context = androidx.compose.ui.platform.LocalContext.current
                     val used = remember(page) { (app.falak.player.data.KidsClock.usedMs(context) / 60_000L).toInt() }
-                    Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
-                        Text("Watching time a day", style = MaterialTheme.typography.bodyLarge, color = Paper)
-                        Text(
-                            "Today: ${app.falak.player.data.KidsTime.duration(used)} watched in the Kids profile" +
-                                if (s.kidsDailyMinutes > 0) ". When it's used up, playing stops until tomorrow" else "",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Spacer(Modifier.height(8.dp))
+                    ChoiceBlock("Watching time a day", "Today: ${app.falak.player.data.KidsTime.duration(used)} watched in the Kids profile" +
+                                if (s.kidsDailyMinutes > 0) ". When it's used up, playing stops until tomorrow" else "", null) {
                         ChipFlow {
                             listOf(0 to "No limit", 30 to "30 min", 60 to "1 h", 90 to "1 h 30", 120 to "2 h", 180 to "3 h").forEach { (m, label) ->
                                 TagChip(label, s.kidsDailyMinutes == m) { guarded { vm.updateSettings { it.copy(kidsDailyMinutes = m) } } }
@@ -1524,15 +1457,8 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 item {
                     val fmt = rememberTimeFormat()
                     fun at(minute: Int) = app.falak.player.data.PrayerTimes.label(minute, fmt)
-                    Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
-                        Text("Bedtime", style = MaterialTheme.typography.bodyLarge, color = Paper)
-                        Text(
-                            if (s.kidsBedtime < 0) "The Kids profile can watch at any time of day"
-                            else "Nothing plays in the Kids profile from ${at(s.kidsBedtime)} until ${at(s.kidsWakeUp)}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Spacer(Modifier.height(8.dp))
+                    ChoiceBlock("Bedtime", if (s.kidsBedtime < 0) "The Kids profile can watch at any time of day"
+                            else "Nothing plays in the Kids profile from ${at(s.kidsBedtime)} until ${at(s.kidsWakeUp)}", null, oneAnswer = false) {
                         ChipFlow {
                             TagChip("None", s.kidsBedtime < 0) { guarded { vm.updateSettings { it.copy(kidsBedtime = -1) } } }
                             listOf(19, 20, 21, 22).forEach { h ->
@@ -1626,12 +1552,11 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         SettingsPage.SUBTITLE_STYLE -> {
         item { SubtitlePreview(s.subSize, s.subColor, s.subEdge) }
         item {
-            Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
-                Text("Size", style = MaterialTheme.typography.bodyLarge, color = Paper)
-                Spacer(Modifier.height(8.dp))
+            val tvNow = isTv()
+            ChoiceBlock("Size", null, null, modifier = if (tvNow) focusAt("first") else Modifier) {
                 ChipFlow {
                     SubtitleStyle.SIZES.forEachIndexed { i, label ->
-                        TagChip(label, s.subSize == i, modifier = if (s.subSize == i) focusAt("first") else Modifier) {
+                        TagChip(label, s.subSize == i, modifier = if (s.subSize == i && !tvNow) focusAt("first") else Modifier) {
                             vm.updateSettings { it.copy(subSize = i) }
                         }
                     }
@@ -1639,9 +1564,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             }
         }
         item {
-            Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
-                Text("Text color", style = MaterialTheme.typography.bodyLarge, color = Paper)
-                Spacer(Modifier.height(8.dp))
+            ChoiceBlock("Text color", null, null) {
                 ChipFlow {
                     listOf("white" to "White", "yellow" to "Yellow").forEach { (key, label) ->
                         TagChip(label, s.subColor == key) { vm.updateSettings { it.copy(subColor = key) } }
@@ -1650,10 +1573,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             }
         }
         item {
-            Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
-                Text("Background", style = MaterialTheme.typography.bodyLarge, color = Paper)
-                Text("A dark box reads best on bright scenes; an outline hides less of the picture", style = MaterialTheme.typography.bodySmall, color = Muted)
-                Spacer(Modifier.height(8.dp))
+            ChoiceBlock("Background", "A dark box reads best on bright scenes; an outline hides less of the picture", null) {
                 ChipFlow {
                     listOf("box" to "Dark box", "outline" to "Outline").forEach { (key, label) ->
                         TagChip(label, s.subEdge == key) { vm.updateSettings { it.copy(subEdge = key) } }
@@ -1683,10 +1603,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             )
         }
         item {
-            Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
-                Text("Position", style = MaterialTheme.typography.bodyLarge, color = Paper)
-                Text("Raised keeps them clear of news tickers along the bottom", style = MaterialTheme.typography.bodySmall, color = Muted)
-                Spacer(Modifier.height(8.dp))
+            ChoiceBlock("Position", "Raised keeps them clear of news tickers along the bottom", null) {
                 ChipFlow {
                     val position = CaptionLayout.position(s.autoCapsPosition)
                     CaptionLayout.POSITIONS.forEach { (key, label) ->
@@ -1696,9 +1613,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             }
         }
         item {
-            Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
-                Text("Lines", style = MaterialTheme.typography.bodyLarge, color = Paper)
-                Spacer(Modifier.height(8.dp))
+            ChoiceBlock("Lines", null, null) {
                 ChipFlow {
                     val lines = CaptionLayout.lines(s.autoCapsLines)
                     CaptionLayout.LINES.forEach { n ->
@@ -1853,7 +1768,37 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
     }
 
     val shell = LocalShell.current
-    if (twoPane) {
+    if (tvLayout) {
+        // (10.5) TV: the pages as tiles; a page across the screen with its name and Back above it.
+        Column(Modifier.fillMaxSize().padding(horizontal = if (shell == ShellMode.TOP) TV_SAFE_SIDE - 4.dp else if (shell == ShellMode.RAIL) 28.dp else pageMargin())) {
+            if (page == null) {
+                Text(
+                    "Settings",
+                    fontFamily = Sans,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 24.sp,
+                    color = Paper,
+                    modifier = Modifier.padding(start = 4.dp, top = 6.dp, bottom = 14.dp),
+                )
+                HubTiles(hubEntries, { key -> hubAt(key) }) { openPage(it) }
+            } else {
+                key(page) {
+                    LazyColumn(
+                        Modifier.fillMaxHeight().widthIn(max = 820.dp).fillMaxWidth(),
+                        state = pageList,
+                        contentPadding = PaddingValues(bottom = 32.dp),
+                    ) {
+                        item {
+                            Box(Modifier.padding(horizontal = 4.dp)) {
+                                PageHeader(if (page.parent != null) page.title else "Settings  ›  ${page.title}", onBack = back)
+                            }
+                        }
+                        pageItems(page)
+                    }
+                }
+            }
+        }
+    } else if (twoPane) {
         // TV: the list on the left, the page on the right.
         Column(Modifier.fillMaxSize().padding(horizontal = if (shell == ShellMode.TOP) TV_SAFE_SIDE - 4.dp else if (shell == ShellMode.RAIL) 28.dp else pageMargin())) {
             // (8.76, the owner: the sizes felt off on the TV) a slimmer heading, a narrower list with shorter
@@ -2378,22 +2323,17 @@ private fun PlayerChoice(vm: LibraryViewModel, current: String, firstChip: Modif
         }
     }
     val selected = app.falak.player.player.Engine.of(current)
-    Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
-        Text("Video player", style = MaterialTheme.typography.bodyLarge, color = Paper)
-        Text(
-            when {
+    // (10.5) TV: the remote's first stop is the setting's line, not its first chip.
+    val tvNow = isTv()
+    ChoiceBlock("Video player", modifier = if (tvNow) firstChip else Modifier, short = when {
                 selected == null -> advice?.let { "Automatic: ${it.engine.label}. ${it.reason}" } ?: "Automatic: checking this TV…"
                 selected == app.falak.player.player.Engine.EXTERNAL -> "Channels and films open in another player app you choose."
                 selected == app.falak.player.player.Engine.VLC -> "VLC plays almost any stream and shows teletext subtitles."
                 selected == app.falak.player.player.Engine.EXO_SOFT -> "Software decoding: use it if the picture freezes or shows green blocks."
                 else -> "Hardware decoding: smooth and light on the TV."
-            },
-            style = MaterialTheme.typography.bodySmall,
-            color = Muted,
-        )
-        Spacer(Modifier.height(8.dp))
+            }) {
         ChipFlow {
-            TagChip("Automatic", selected == null, modifier = firstChip) { vm.updateSettings { it.copy(player = "auto") } }
+            TagChip("Automatic", selected == null, modifier = if (tvNow) Modifier else firstChip) { vm.updateSettings { it.copy(player = "auto") } }
             listOf(
                 app.falak.player.player.Engine.EXO,
                 app.falak.player.player.Engine.EXO_SOFT,
@@ -2403,17 +2343,20 @@ private fun PlayerChoice(vm: LibraryViewModel, current: String, firstChip: Modif
                 TagChip(e.short, selected == e) { vm.updateSettings { it.copy(player = e.key) } }
             }
         }
-        advice?.let {
-            Spacer(Modifier.height(6.dp))
-            Text(it.device, fontSize = 11.sp, lineHeight = 15.sp, color = Faint)
+        // (10.5) Not on a TV setting's line (only what is picked shows there); in the panel, under the choices.
+        if (LocalChoiceMode.current != ChoiceMode.SUMMARY) {
+            advice?.let {
+                Spacer(Modifier.height(6.dp))
+                Text(it.device, fontSize = 11.sp, lineHeight = 15.sp, color = Faint, modifier = Modifier.padding(horizontal = 10.dp))
+            }
+            Text(
+                "In the player, the ExoPlayer / VLC button switches player for the channel you're watching.",
+                fontSize = 11.sp,
+                lineHeight = 15.sp,
+                color = Faint,
+                modifier = Modifier.padding(top = 6.dp, start = 10.dp, end = 10.dp),
+            )
         }
-        Text(
-            "In the player, the ExoPlayer / VLC button switches player for the channel you're watching.",
-            fontSize = 11.sp,
-            lineHeight = 15.sp,
-            color = Faint,
-            modifier = Modifier.padding(top = 6.dp),
-        )
     }
 }
 
@@ -2701,8 +2644,39 @@ private const val MORE_REST_MS = 350L
  * details shown on a TV while the remote is on one of its chips.
  */
 @Composable
-private fun ChoiceBlock(title: String, short: String?, more: String? = null, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+private fun ChoiceBlock(
+    title: String,
+    short: String?,
+    more: String? = null,
+    modifier: Modifier = Modifier,
+    /** (10.5) TV: the panel closes once something is picked (false: several can be picked, or steps). */
+    oneAnswer: Boolean = true,
+    content: @Composable () -> Unit,
+) {
     var focused by remember { mutableStateOf(false) }
+    if (isTv()) {
+        // (10.5, the owner: Settings easier on the TV) one line: the name on the left, what is picked on the right;
+        // OK opens the choices in a panel on the right (no more moving sideways along rows of chips).
+        var open by remember { mutableStateOf(choicePanelForTest == title) }
+        val shape = RoundedCornerShape(10.dp)
+        Row(
+            modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused }.focusRing(shape).clip(shape).clickable { open = true }
+                .padding(vertical = 10.dp, horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.bodyLarge, color = Paper)
+                SettingWords(short, more, focused)
+            }
+            Spacer(Modifier.width(16.dp))
+            Box(Modifier.widthIn(max = 320.dp).clipToBounds()) {
+                CompositionLocalProvider(LocalChoiceMode provides ChoiceMode.SUMMARY) { content() }
+            }
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Faint, modifier = Modifier.padding(start = 6.dp))
+        }
+        if (open) ChoicePanel(title, short, oneAnswer, onClose = { open = false }, content = content)
+        return
+    }
     Column(modifier.onFocusChanged { focused = it.hasFocus }.padding(horizontal = 4.dp, vertical = 8.dp)) {
         Text(title, style = MaterialTheme.typography.bodyLarge, color = Paper)
         SettingWords(short, more, focused)
@@ -2977,5 +2951,93 @@ private fun Modifier.settingGlow(color: Color, level: () -> Float): Modifier = d
         val corner = androidx.compose.ui.geometry.CornerRadius(10.dp.toPx())
         drawRoundRect(color.copy(alpha = 0.16f * a), cornerRadius = corner)
         drawRoundRect(color.copy(alpha = a), cornerRadius = corner, style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
+    }
+}
+
+/** (10.5) One page of Settings for its list (phones) or its tile (TV). */
+private class HubEntry(
+    val page: SettingsPage,
+    val title: String,
+    val summary: String,
+    val gapBefore: Boolean = false,
+    val icon: @Composable () -> Unit,
+)
+
+/** (10.5, the owner picked tiles) TV: the pages of Settings as tiles, four in a row, all in view. */
+@Composable
+private fun HubTiles(entries: List<HubEntry>, focusFor: (String) -> Modifier, onOpen: (SettingsPage) -> Unit) {
+    androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+        columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(4),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+        contentPadding = PaddingValues(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 24.dp),
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        items(entries.size, key = { entries[it].page.name }) { i ->
+            val e = entries[i]
+            val shape = RoundedCornerShape(16.dp)
+            Column(
+                focusFor(e.page.name)
+                    .fillMaxWidth()
+                    .height(112.dp)
+                    .focusRing(shape)
+                    .clip(shape)
+                    .background(Ink2)
+                    .border(1.dp, Hairline, shape)
+                    .clickable { onOpen(e.page) }
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+            ) {
+                Box(Modifier.size(24.dp), contentAlignment = Alignment.CenterStart) { e.icon() }
+                Spacer(Modifier.height(10.dp))
+                Text(e.title, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(e.summary, fontFamily = Sans, fontSize = 11.sp, lineHeight = 14.sp, color = Muted, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
+            }
+        }
+    }
+}
+
+/** Screen tests: the TV choices panel of the setting with this name opens with the page. */
+internal var choicePanelForTest: String? = null
+
+/** (10.5) TV: a setting's choices, one per line, in a panel on the right; Back or Left closes it. */
+@Composable
+private fun ChoicePanel(title: String, short: String?, oneAnswer: Boolean, onClose: () -> Unit, content: @Composable () -> Unit) {
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = onClose,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {
+            val shape = RoundedCornerShape(22.dp)
+            Column(
+                Modifier
+                    .padding(top = 24.dp, bottom = 24.dp, end = TV_SAFE_SIDE - 12.dp)
+                    .width(340.dp)
+                    .fillMaxHeight()
+                    .clip(shape)
+                    .background(Ink2)
+                    .border(1.dp, Hairline, shape)
+                    .onPreviewKeyEvent { e ->
+                        if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft) {
+                            onClose()
+                            true
+                        } else {
+                            false
+                        }
+                    }
+                    .padding(horizontal = 12.dp, vertical = 18.dp),
+            ) {
+                Text(title, fontFamily = Sans, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Paper, modifier = Modifier.padding(horizontal = 10.dp))
+                if (short != null) {
+                    Text(short, fontFamily = Sans, fontSize = 12.sp, lineHeight = 16.sp, color = Muted, modifier = Modifier.padding(start = 10.dp, end = 10.dp, top = 4.dp))
+                }
+                Spacer(Modifier.height(12.dp))
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                    CompositionLocalProvider(
+                        LocalChoiceMode provides ChoiceMode.PANEL,
+                        LocalChoicePicked provides if (oneAnswer) onClose else null,
+                    ) { content() }
+                }
+            }
+        }
     }
 }
