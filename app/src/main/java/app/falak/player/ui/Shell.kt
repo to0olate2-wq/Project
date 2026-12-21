@@ -223,7 +223,10 @@ private fun BottomBar(vm: LibraryViewModel, state: AppState, modifier: Modifier)
     // look: the same glass icons in the same order.
     val look = BarTabs.lookOf(state.settings.appLook)
     val usable = rememberUsableTabs(vm, state)
-    val tabs = BarTabs.of(BarTabs.saved(state.settings, look), look).filter(usable)
+    val tabs = BarTabs.of(
+        BarTabs.saved(state.settings, look), look,
+        BarTabs.maxForWidth(androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp),
+    ).filter(usable)
     val current = vm.section.takeIf { it in sections } ?: sections.firstOrNull()
     val screen = vm.screen
     val unread = if (vm.kidsActive) 0 else state.notices.count { !it.read }
@@ -241,7 +244,7 @@ private fun BottomBar(vm: LibraryViewModel, state: AppState, modifier: Modifier)
         }
     }
     if (arrangeBarForTest) ArrangeBarDialog(vm, state) { arrangeBarForTest = false }
-    FloatingBar(modifier, overPage = true) {
+    FloatingBar(modifier, overPage = true, fill = true) {
         tabs.forEach { tab ->
             val section = BarTabs.section(tab)
             BarTab(
@@ -272,7 +275,13 @@ internal val BAR_FLOAT = 14.dp
  * laid over the page (AppShell): the page's foot fades under it, [BAR_FLOAT] above its own room.
  */
 @Composable
-internal fun FloatingBar(modifier: Modifier, overPage: Boolean = false, content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+internal fun FloatingBar(
+    modifier: Modifier,
+    overPage: Boolean = false,
+    /** (10.4, the owner: the bar sat in the middle only) the capsule across the width, its tabs spread evenly. */
+    fill: Boolean = false,
+    content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
+) {
     val ink = Ink
     // (10.3, the owner: the same bar in every look) Classic's flat bar with names is gone.
     Box(
@@ -290,10 +299,11 @@ internal fun FloatingBar(modifier: Modifier, overPage: Boolean = false, content:
         Row(
             Modifier
                 .padding(top = if (overPage) BAR_FLOAT else 0.dp)
+                .then(if (fill) Modifier.fillMaxWidth().padding(horizontal = 16.dp) else Modifier)
                 .glass(RoundedCornerShape(50))
                 .padding(horizontal = 6.dp, vertical = 3.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = if (fill) Arrangement.SpaceEvenly else Arrangement.spacedBy(6.dp),
             content = content,
         )
     }

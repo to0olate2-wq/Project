@@ -36,4 +36,15 @@ class BarTabsTest {
         assertEquals(emptyList<String>(), c.cinemaTabs)
         assertEquals(emptyList<String>(), BarTabs.save(c, "classic", BarTabs.defaultFor("classic")).classicTabs)
     }
+
+    @Test
+    fun aWiderPhoneHoldsMore() {
+        org.junit.Assert.assertEquals(5, BarTabs.maxForWidth(320))
+        org.junit.Assert.assertEquals(6, BarTabs.maxForWidth(360))
+        org.junit.Assert.assertEquals(7, BarTabs.maxForWidth(411))
+        org.junit.Assert.assertEquals(7, BarTabs.maxForWidth(900))
+        val seven = listOf(BarTabs.HOME, BarTabs.LIVE, BarTabs.GUIDE, BarTabs.MOVIES, BarTabs.SERIES, BarTabs.FAVORITES, BarTabs.MORE)
+        org.junit.Assert.assertEquals(seven, BarTabs.of(seven, "cinema", 7))
+        org.junit.Assert.assertEquals(listOf(BarTabs.HOME, BarTabs.LIVE, BarTabs.GUIDE, BarTabs.MOVIES, BarTabs.MORE), BarTabs.of(seven, "cinema", 5))
+    }
 }

@@ -138,8 +138,7 @@ internal object BarTabs {
 
     /** (8.76) Every look's phone bar can be arranged: known tabs once each, the look's own when nothing was saved,
      *  More always there (it reaches the rest). */
-    fun of(saved: List<String>, look: String): List<String> {
-        val max = maxFor(look)
+    fun of(saved: List<String>, look: String, max: Int = maxFor(look)): List<String> {
         val known = saved.filter { it in ALL }.distinct().ifEmpty { defaultFor(look) }
         return if (MORE in known) known.take(max).let { if (MORE in it) it else it.dropLast(1) + MORE } else known.take(max - 1) + MORE
     }
@@ -156,6 +155,12 @@ internal object BarTabs {
 
     /** Classic's flat bar holds six (64 dp each), the others five. */
     fun maxFor(look: String): Int = if (look == "classic") 6 else MAX
+
+    /** The most a phone's bar holds at this width, (10.4, the owner) up to seven: each tab needs 48 dp beside the
+     *  bar's 16 dp margins (five on a 320 dp phone, six from 360 dp, seven from 411 dp). */
+    fun maxForWidth(widthDp: Int): Int = ((widthDp - 32 - 12) / 48).coerceIn(MAX, MOST)
+
+    const val MOST = 7
 
     fun saved(s: app.falak.player.data.Settings, look: String): List<String> = when (look) {
         "classic" -> s.classicTabs
@@ -265,8 +270,8 @@ fun ArrangeBarDialog(vm: LibraryViewModel, state: AppState, onDismiss: () -> Uni
     val usable = rememberUsableTabs(vm, state)
     // (8.76) The bar of the look in use (each look keeps its own).
     val look = BarTabs.lookOf(state.settings.appLook)
-    val max = BarTabs.maxFor(look)
-    val bar = BarTabs.of(BarTabs.saved(state.settings, look), look).filter(usable)
+    val max = BarTabs.maxForWidth(androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp)
+    val bar = BarTabs.of(BarTabs.saved(state.settings, look), look, max).filter(usable)
     val rest = BarTabs.ALL.filter { it !in bar && usable(it) }
     fun save(tabs: List<String>) = vm.updateSettings { BarTabs.save(it, look, tabs) }
     androidx.compose.ui.window.Dialog(
