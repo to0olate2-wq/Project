@@ -1,6 +1,7 @@
 package app.falak.player.screens
 
 import app.falak.player.ui.BarTabs
+import app.falak.player.ui.Section
 import app.falak.player.ui.arrangeBarForTest
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,7 +28,7 @@ class PhoneBarScreens : ScreenshotBase() {
         arrangeBarForTest = false
         settle()
         // (10.4) Arabic names under posters stand at the right.
-        vm.section = app.falak.player.ui.Section.SERIES
+        vm.section = Section.SERIES
         vm.group = "مسلسلات رمضان 2027"
         settle()
         shoot("bar-5-arabic")
