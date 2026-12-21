@@ -325,8 +325,9 @@ internal fun PlayerActivity.layoutDual(w: Int, h: Int) {
             intArrayOf(0, 0, w, w * 9 / 16)
         } else {
             val panel = dp(BrowserLayout.panelWidthDp(tvLayout, browserShowGroups))
-            // (8.71) the list is on the right now: the picture on the left of it.
-            fit16x9(gap, gap, (w - panel - dp(if (tvLayout) 24 else 12) - gap).coerceAtLeast(dp(120)), h - gap)
+            // (10.5) the list is on the left now: the picture on the right of it.
+            val l = (panel + dp(if (tvLayout) 24 else 12) + gap).coerceAtMost(w - dp(120))
+            fit16x9(l, gap, w - gap, h - gap)
         }
     } else if (n == 2 && h > w) {
         val ph = w * 9 / 16

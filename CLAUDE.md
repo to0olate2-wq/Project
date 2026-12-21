@@ -1243,6 +1243,33 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   off there, Material's 48 dp had made them touch). Captions under posters whose name starts in Arabic (any
   right-to-left letter first, `startsRightToLeft`, Cards.kt) stand at the right edge. Tests: `PhoneBarScreens`,
   `PhoneSmallBarScreens`, `BarTabsTest`.
+- **10.5 (the owner OK'd the proposals with pictures):** (1) What's new forgets entries after 48 h (`Notices.KEEP_MS`,
+  `repo.dropOldNotices` at MainActivity.onResume and on each new entry; a notice's id is its time). (2) **Android's back
+  swipe rewound films** (phones): the player's sideways-drag seek took the edge swipe, and ACTION_CANCEL committed it.
+  Now a drag starting in the system-gesture insets (at least 24 dp each side, `startsOnBackEdge`) is no seek, and a
+  cancelled touch drops it (`dropSeek`). (3) **The player's channel list** (`ChannelBrowser`) is on the LEFT (TV 360 dp,
+  groups 220; phone 300/150), comes in from the left, the picture of several screens on its right (`layoutDual`); rows
+  smaller (programme + a short bar on one line, "Next" only for the row under the remote and the one playing); it
+  opens with the remote on the channel playing in the middle (tried up to ~1 s, never the first row when it is in
+  the group); CH + / − (Page down / up) a page, held a line; digits jump to that line (1.2 s); a key hint under it
+  (TV). (4) **Grid's Films and Series** (TV): `CONTINUE_GROUP` ("▶ Continue watching", this profile's unfinished films
+  or episodes) and `RECENT_GROUP` ("✦ Recently added", `index.newMovies/newSeries`) first in the categories; the page
+  opens on Continue watching when it has something; `GridTitleHead` (Grid.kt, `GRID_HEAD` 112 dp) shows the title
+  under the remote (via `LocalSpotlight`) with year · genre · length · rating · time left and its story (after 0.4 s);
+  posters `minCell` 100 dp (five a row). (5) **TV Settings**: `twoPane` is off; a TV opens on `HubTiles` (4 a row,
+  `HubEntry` list shared with the phone's rows); a page fills the screen ("Settings › Page" + Back). `ChoiceBlock` on a
+  TV = one line (name left, the picked value right: `LocalChoiceMode` SUMMARY makes `TagChip` only its name when
+  picked and `ChipFlow` a Row) and OK opens `ChoicePanel` (a Dialog on the right; PANEL mode: one `ChoiceLine` each,
+  ✓ on the picked one, which takes the remote; Left/Back closes; `oneAnswer` false keeps it open for several picks or
+  steps). The old "Column + title + ChipFlow" settings became ChoiceBlocks (not Theme, Colour, Look). Phones unchanged.
+  Test hook `choicePanelForTest`. (6) **TV Back**: `MenuFocus` (Cinema.kt): Back on a page whose Back would go Home
+  (LibraryScreen) or ask to leave (MainActivity's root callback), and the remote's Menu key, first bring the remote up
+  to the open section's icon in the top menu (only while the menu is shown and the remote isn't in it). (7) Less
+  crowded: phones' top bar has no refresh circle (More → "Update playlist"); a phone's film page = Play/Resume + round
+  `GlassButton`s (Start over, My list, Download: `DownloadActions(round)`), the series page = Play + round Follow / My
+  list, the season's download at the end of the seasons' row; the TV guide's days and groups are one row.
+  Tests: `NoticesTest`, `TvSettingsTilesScreens` (TenFiveScreens.kt). AppChanges entry "Easier Settings and channel
+  list on the TV". Nothing of it tried on a device.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

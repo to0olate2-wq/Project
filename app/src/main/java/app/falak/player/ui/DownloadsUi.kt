@@ -128,14 +128,19 @@ private fun ConfirmDelete(item: OfflineItem?, onDismiss: () -> Unit) {
 
 /** A film's page: Download, its progress (tap to pause or resume), and Delete once it's saved. */
 @Composable
-fun DownloadActions(vm: LibraryViewModel, ch: Channel) {
+fun DownloadActions(vm: LibraryViewModel, ch: Channel, round: Boolean = false) {
     if (ch.url.isBlank() || ch.isSeriesFolder || ch.kind == Kind.LIVE || ch.id.startsWith("cu:")) return
     val p = vm.playlist ?: return
     val item = rememberDownloads().firstOrNull { it.id == ch.id }
     var confirm by remember { mutableStateOf<OfflineItem?>(null) }
     val icon = downloadIcon()
     when (item?.state) {
-        null -> GhostButton("Download", icon) { OfflineCenter.download(ch, p.id, agentFor(vm)) }
+        // (10.5) A phone's film page: a round button beside Play (its name read out).
+        null -> if (round) {
+            GlassButton(null, icon, label = "Download") { OfflineCenter.download(ch, p.id, agentFor(vm)) }
+        } else {
+            GhostButton("Download", icon) { OfflineCenter.download(ch, p.id, agentFor(vm)) }
+        }
         OfflineState.DONE -> {
             GhostButton("Downloaded", Icons.Filled.Check) { vm.screen = Screen.DOWNLOADS }
             GhostButton("Delete download", Icons.Filled.Delete) { confirm = item }

@@ -122,6 +122,8 @@ class MainActivity : ComponentActivity() {
         // Registered first, so every page's own Back handling comes before it.
         onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                // (10.5) TV: from inside the page, Back first brings the remote up to the menu.
+                if (MenuFocus.bringUp()) return
                 vm.confirmExit = true
             }
         })
@@ -519,6 +521,8 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         ScreenReader.check(this)
+        // (10.5) What's new: entries older than 48 h leave.
+        repo.dropOldNotices()
         // Downloads left waiting (the app was closed) carry on.
         app.falak.player.OfflineCenter.resumeWaiting()
         // A page asked for from inside the player (Menu: Films, Series, Settings…).
@@ -581,6 +585,12 @@ class MainActivity : ComponentActivity() {
         val speak = voiceSearch
         if (event.keyCode == android.view.KeyEvent.KEYCODE_SEARCH && vm.playlist != null) {
             if (event.action == android.view.KeyEvent.ACTION_UP) speak?.invoke() ?: vm.openSearch()
+            return true
+        }
+        // (10.5) The remote's Menu key: up to the menu along the top (TV).
+        if (event.keyCode == android.view.KeyEvent.KEYCODE_MENU && event.action == android.view.KeyEvent.ACTION_DOWN && event.repeatCount == 0 &&
+            MenuFocus.bringUp()
+        ) {
             return true
         }
         return super.dispatchKeyEvent(event)

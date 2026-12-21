@@ -127,16 +127,30 @@ fun SeriesScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, 
                             ) { onPlay(all, next) }
                         }
                         // Follow: What's new (and a notification) when new episodes come out.
+                        // (10.5, the owner: crowded) a phone: round buttons beside Play (their names read out).
+                        val round = !stage.tv
                         if (show.seriesId.isNotEmpty()) {
                             val following = state.followed[p.id].orEmpty().any { it.seriesId == show.seriesId }
-                            GhostButton(if (following) "Following" else "Follow", if (following) Icons.Filled.Check else Icons.Filled.Add) {
-                                vm.toggleFollow(show, all.size)
+                            if (round) {
+                                GlassButton(null, if (following) Icons.Filled.Check else Icons.Filled.Add, label = if (following) "Following" else "Follow") {
+                                    vm.toggleFollow(show, all.size)
+                                }
+                            } else {
+                                GhostButton(if (following) "Following" else "Follow", if (following) Icons.Filled.Check else Icons.Filled.Add) {
+                                    vm.toggleFollow(show, all.size)
+                                }
                             }
                         }
                         if (vm.index.byId.containsKey(show.id)) {
                             val isFav = show.id in state.favorites[me].orEmpty() || state.favLists[me].orEmpty().any { show.id in it.ids }
-                            GhostButton(if (isFav) "In my list" else "My list", if (isFav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder) {
-                                vm.onStar(show)
+                            if (round) {
+                                GlassButton(null, if (isFav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, label = if (isFav) "In my list" else "My list") {
+                                    vm.onStar(show)
+                                }
+                            } else {
+                                GhostButton(if (isFav) "In my list" else "My list", if (isFav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder) {
+                                    vm.onStar(show)
+                                }
                             }
                         }
                     }
@@ -187,16 +201,22 @@ fun SeriesScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, 
                                 items(info.seasons, key = { it.number }) { s ->
                                     TagChip("Season ${s.number}", s.number == season.number) { seasonNumber = s.number }
                                 }
+                                // (10.5, the owner: crowded) the season's download at the end of the seasons' row,
+                                // not a line of its own.
+                                item(key = "download") { SeasonDownload(vm, season.episodes) }
+                                item(key = "delete") { SeasonDelete(season.episodes) }
+                            }
+                        }
+                    } else {
+                        // Save the whole season to watch without internet.
+                        item(key = "download") {
+                            ChipFlow(column.padding(top = 10.dp, bottom = 8.dp)) {
+                                SeasonDownload(vm, season.episodes)
+                                SeasonDelete(season.episodes)
                             }
                         }
                     }
-                    // Save the whole season to watch without internet.
-                    item(key = "download") {
-                        ChipFlow(column.padding(top = 10.dp, bottom = 8.dp)) {
-                            SeasonDownload(vm, season.episodes)
-                            SeasonDelete(season.episodes)
-                        }
-                    }
+                    item(key = "gap") { Spacer(Modifier.height(8.dp)) }
                     items(season.episodes, key = { it.id }) { ep ->
                         Box(column) {
                             val w = state.progress[progressKey(me, ep.id)]

@@ -125,8 +125,14 @@ fun DetailsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                             Icons.Filled.PlayArrow,
                             Modifier.focusRequester(playFocus),
                         ) { onPlay(listOf(ch), ch) }
+                        // (10.5, the owner: crowded) a phone: Play, then round buttons on the same line.
+                        val round = !stage.tv
                         if (resume != null) {
-                            GhostButton("Start over", Icons.Filled.Refresh) { vm.clearProgress(ch); onPlay(listOf(ch), ch) }
+                            if (round) {
+                                GlassButton(null, Icons.Filled.Refresh, label = "Start over") { vm.clearProgress(ch); onPlay(listOf(ch), ch) }
+                            } else {
+                                GhostButton("Start over", Icons.Filled.Refresh) { vm.clearProgress(ch); onPlay(listOf(ch), ch) }
+                            }
                         }
                         info?.trailer?.takeIf { it.isNotBlank() }?.let { trailer ->
                             GhostButton("Trailer") {
@@ -136,11 +142,17 @@ fun DetailsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                 }
                             }
                         }
-                        GhostButton(if (isFav) "In my list" else "My list", if (isFav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder) {
-                            vm.onStar(ch)
+                        if (round) {
+                            GlassButton(null, if (isFav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, label = if (isFav) "In my list" else "My list") {
+                                vm.onStar(ch)
+                            }
+                        } else {
+                            GhostButton(if (isFav) "In my list" else "My list", if (isFav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder) {
+                                vm.onStar(ch)
+                            }
                         }
                         // Save it to watch without internet; delete the copy once it's downloaded.
-                        DownloadActions(vm, ch)
+                        DownloadActions(vm, ch, round = round)
                     }
                     DownloadProgress(ch)
                     // 8.34: the same film listed again (another language or quality).

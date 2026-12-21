@@ -686,7 +686,7 @@ class Repository(private val context: Context) {
             groups = groups,
             items = items,
         )
-        update { s -> s.copy(notices = (listOf(notice) + s.notices).take(40)) }
+        update { s -> s.copy(notices = (listOf(notice) + Notices.fresh(s.notices, notice.id)).take(40)) }
         return notice
     }
 
@@ -701,7 +701,7 @@ class Repository(private val context: Context) {
             episodes = count,
             show = show.name,
         )
-        update { s -> s.copy(notices = (listOf(notice) + s.notices).take(40)) }
+        update { s -> s.copy(notices = (listOf(notice) + Notices.fresh(s.notices, notice.id)).take(40)) }
         return notice
     }
 
@@ -805,6 +805,13 @@ class Repository(private val context: Context) {
                 }
                 ),
         )
+    }
+
+    /** (10.5, the owner) What's new keeps an entry for [Notices.KEEP_MS] (48 h): older ones leave by themselves. */
+    fun dropOldNotices(now: Long = System.currentTimeMillis()) {
+        val all = _state.value.notices
+        val kept = Notices.fresh(all, now)
+        if (kept.size != all.size) update { s -> s.copy(notices = Notices.fresh(s.notices, now)) }
     }
 
     fun markNoticesRead() {

@@ -68,14 +68,18 @@ import app.falak.player.data.Epg
 import app.falak.player.data.Program
 import coil.compose.AsyncImage
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.withFrameNanos
 
 /**
  * Sizes shared with the player, which fits the picture into the free space beside the browser
  * (above it on a phone held upright).
  */
 object BrowserLayout {
-    fun channelsWidthDp(tv: Boolean): Int = if (tv) 420 else 320
-    fun groupsWidthDp(tv: Boolean): Int = if (tv) 240 else 160
+    // (10.5, the owner: "change where the list opens and its size") narrower, on the left.
+    fun channelsWidthDp(tv: Boolean): Int = if (tv) 360 else 300
+    fun groupsWidthDp(tv: Boolean): Int = if (tv) 220 else 150
 
     /** Upright phones: the picture sits on top across the full width, the list below it. */
     const val PORTRAIT_GROUPS_DP = 140
@@ -109,10 +113,9 @@ fun ChannelBrowser(
 ) {
     val tv = isTv()
     val timeFormat = rememberTimeFormat()
-    // (8.71) On its side the list is a glass panel on the right over the whole picture, like the player's
-    // other lists; upright it stays under the picture.
-    val conf = androidx.compose.ui.platform.LocalConfiguration.current
-    val side = if (conf.screenHeightDp > conf.screenWidthDp) -1 else 1
+    // (8.71) On its side the list is a glass panel over the whole picture; upright it stays under the picture.
+    // (10.5) On the left now (it was on the right), so it comes in from the left.
+    val side = -1
     AnimatedVisibility(
         visible = open,
         enter = slideInHorizontally(tween(320, easing = FastOutSlowInEasing)) { side * it / 3 } + fadeIn(tween(220)),
@@ -140,16 +143,22 @@ fun ChannelBrowser(
         val groupFocus = remember { FocusRequester() }
 
         // The remote goes to the groups when they appear, and back to the channels when they close.
+        // (10.5, the owner: the list must open with the remote on the channel playing) when that channel is in the
+        // group shown, only it takes the remote (tried for up to a second while the list comes in), never the first.
         LaunchedEffect(showGroups) {
-            repeat(8) {
+            val playingHere = groups[shown].orEmpty().any { it.id == currentId }
+            repeat(if (playingHere && !showGroups) 24 else 8) {
                 delay(45)
                 val ok = if (showGroups) {
                     runCatching { groupFocus.requestFocus() }.isSuccess
+                } else if (playingHere) {
+                    runCatching { currentFocus.requestFocus() }.isSuccess
                 } else {
-                    runCatching { currentFocus.requestFocus() }.isSuccess || runCatching { firstFocus.requestFocus() }.isSuccess
+                    runCatching { firstFocus.requestFocus() }.isSuccess
                 }
                 if (ok) return@LaunchedEffect
             }
+            if (!showGroups) runCatching { firstFocus.requestFocus() }
         }
 
         // Tapping the picture (outside the list) closes the browser.
@@ -166,8 +175,8 @@ fun ChannelBrowser(
                             Modifier.fillMaxWidth().padding(top = top).fillMaxHeight().background(Ink.copy(alpha = 0.97f))
                         } else {
                             Modifier
-                                .align(Alignment.CenterEnd)
-                                .padding(top = edge, bottom = edge, end = edge)
+                                .align(Alignment.CenterStart)
+                                .padding(top = edge, bottom = edge, start = edge)
                                 .fillMaxHeight()
                                 .clip(panelShape)
                                 .background(Color(0xE6201E1C), panelShape)
@@ -273,11 +282,41 @@ fun ChannelBrowser(
                         Text("${channels.size}", style = Tabular.copy(fontSize = 13.sp), color = Faint)
                     }
                     val listState = rememberLazyListState(
-                        initialFirstVisibleItemIndex = (channels.indexOfFirst { it.id == currentId } - 3).coerceAtLeast(0),
+                        initialFirstVisibleItemIndex = (channels.indexOfFirst { it.id == currentId } - 4).coerceAtLeast(0),
                     )
+                    // (10.5) The playing channel in the middle of the list.
                     LaunchedEffect(shown) {
                         val i = channels.indexOfFirst { it.id == currentId }
-                        listState.scrollToItem((if (i >= 0) i - 3 else 0).coerceAtLeast(0))
+                        listState.scrollToItem((if (i >= 0) i - 4 else 0).coerceAtLeast(0))
+                        if (i >= 0) {
+                            withFrameNanos { }
+                            val seen = listState.layoutInfo.visibleItemsInfo.size.coerceAtLeast(1)
+                            listState.scrollToItem((i - seen / 2).coerceAtLeast(0))
+                        }
+                    }
+                    // (10.5) CH ± a page at a time, numbers typed jump to that line; the rows that are drawn keep
+                    // their focus handles so the remote can be put on the one wanted.
+                    val rowFocus = remember { HashMap<Int, FocusRequester>() }
+                    var focusedRow by remember { mutableStateOf(-1) }
+                    val scope = rememberCoroutineScope()
+                    var typedNumber by remember { mutableStateOf("") }
+                    fun goTo(target: Int) {
+                        if (channels.isEmpty()) return
+                        val to = target.coerceIn(0, channels.lastIndex)
+                        scope.launch {
+                            val seen = listState.layoutInfo.visibleItemsInfo.size.coerceAtLeast(1)
+                            listState.scrollToItem((to - seen / 2).coerceAtLeast(0))
+                            repeat(6) {
+                                withFrameNanos { }
+                                if (rowFocus[to]?.let { f -> runCatching { f.requestFocus() }.isSuccess } == true) return@launch
+                            }
+                        }
+                    }
+                    LaunchedEffect(typedNumber) {
+                        if (typedNumber.isEmpty()) return@LaunchedEffect
+                        delay(1_200)
+                        typedNumber.toIntOrNull()?.let { goTo(it - 1) }
+                        typedNumber = ""
                     }
                     // Down on the last channel comes back to the first; up on the first goes to the last.
                     val loop = rememberFocusLoop()
@@ -285,12 +324,22 @@ fun ChannelBrowser(
                         state = listState,
                         contentPadding = PaddingValues(bottom = 24.dp),
                         // Left brings in the groups.
-                        modifier = Modifier.focusLoop(loop, listState, channels.size, up = true).onPreviewKeyEvent { e ->
-                            if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft) {
-                                onShowGroups(true)
-                                true
-                            } else {
-                                false
+                        modifier = Modifier.weight(1f).focusLoop(loop, listState, channels.size, up = true).onPreviewKeyEvent { e ->
+                            if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                            val native = e.nativeKeyEvent
+                            val page = listState.layoutInfo.visibleItemsInfo.size.coerceAtLeast(2) - 1
+                            val at = focusedRow.coerceAtLeast(0)
+                            val digit = native.keyCode - android.view.KeyEvent.KEYCODE_0
+                            when {
+                                e.key == Key.DirectionLeft -> { onShowGroups(true); true }
+                                // CH+ / Page down: a page further (held, a line at a time); CH− / Page up: back.
+                                e.key == Key.ChannelUp || e.key == Key.PageDown -> { goTo(at + if (native.repeatCount > 0) 1 else page); true }
+                                e.key == Key.ChannelDown || e.key == Key.PageUp -> { goTo(at - if (native.repeatCount > 0) 1 else page); true }
+                                digit in 0..9 && native.repeatCount == 0 -> {
+                                    if (typedNumber.length < 4) typedNumber += digit.toString()
+                                    true
+                                }
+                                else -> false
                             }
                         },
                     ) {
@@ -299,25 +348,33 @@ fun ChannelBrowser(
                             val shape = RoundedCornerShape(6.dp)
                             val own = remember { FocusRequester() }
                             val prog = Epg.current(epg[ch.epgKey], now)
+                            val handle = when {
+                                playing -> currentFocus
+                                i == 0 -> firstFocus
+                                else -> own
+                            }
+                            androidx.compose.runtime.DisposableEffect(i, handle) {
+                                rowFocus[i] = handle
+                                onDispose { if (rowFocus[i] === handle) rowFocus.remove(i) }
+                            }
+                            var lit by remember { mutableStateOf(false) }
                             Row(
                                 Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = 8.dp)
+                                    .onFocusChanged { f ->
+                                        lit = f.isFocused
+                                        if (f.isFocused) focusedRow = i
+                                    }
                                     .loopItem(loop, i)
-                                    .focusRequester(
-                                        when {
-                                            playing -> currentFocus
-                                            i == 0 -> firstFocus
-                                            else -> own
-                                        },
-                                    )
+                                    .focusRequester(handle)
                                     .rowFocus(shape, if (playing) Signal.copy(alpha = 0.16f) else Color.Transparent)
                                     // Hold OK (or long-press) to add or remove it from Favorites.
                                     .combinedClickable(
                                         onClick = { onPick(channels, ch) },
                                         onLongClick = { if (canFavorite(ch)) onFavorite(ch) },
                                     )
-                                    .padding(horizontal = 10.dp, vertical = 9.dp),
+                                    .padding(horizontal = 10.dp, vertical = if (tv) 6.dp else 8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
@@ -327,7 +384,7 @@ fun ChannelBrowser(
                                     modifier = Modifier.width(32.dp),
                                 )
                                 Box(
-                                    Modifier.size(52.dp, 32.dp).clip(RoundedCornerShape(5.dp)).background(Ink3),
+                                    Modifier.size(if (tv) 44.dp else 48.dp, if (tv) 28.dp else 30.dp).clip(RoundedCornerShape(5.dp)).background(Ink3),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     LogoOr(
@@ -341,21 +398,27 @@ fun ChannelBrowser(
                                 Column(Modifier.weight(1f)) {
                                     Text(ch.name, fontFamily = Sans, fontWeight = FontWeight.Medium, fontSize = 14.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     if (prog != null) {
-                                        Text(
-                                            "${prog.title}  ·  ${minutesLeft(prog, now)}",
-                                            fontFamily = Sans,
-                                            fontSize = 12.sp,
-                                            color = Muted,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                        val length = (prog.stop - prog.start).coerceAtLeast(1L).toFloat()
-                                        Box(Modifier.padding(top = 4.dp).fillMaxWidth().height(2.dp).background(Hairline)) {
-                                            Box(Modifier.fillMaxWidth(((now - prog.start) / length).coerceIn(0f, 1f)).height(2.dp).background(Signal))
+                                        // (10.5) What's on and how far it is, on one line.
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Text(
+                                                if (lit || playing) "${prog.title}  ·  ${minutesLeft(prog, now)}" else prog.title,
+                                                fontFamily = Sans,
+                                                fontSize = 12.sp,
+                                                color = Muted,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier.weight(1f, fill = false),
+                                            )
+                                            val length = (prog.stop - prog.start).coerceAtLeast(1L).toFloat()
+                                            Spacer(Modifier.width(8.dp))
+                                            Box(Modifier.width(44.dp).height(3.dp).clip(RoundedCornerShape(2.dp)).background(Hairline)) {
+                                                Box(Modifier.fillMaxWidth(((now - prog.start) / length).coerceIn(0f, 1f)).height(3.dp).background(Signal))
+                                            }
                                         }
                                     }
-                                    // TV (8.44, the owner): what's on next too, as in Live TV's list.
-                                    if (tv) {
+                                    // TV (8.44, the owner): what's on next too; (10.5) for the channel under the remote
+                                    // and the one playing only, so more channels fit.
+                                    if (tv && (lit || playing)) {
                                         Epg.next(epg[ch.epgKey], now)?.let { next ->
                                             Text(
                                                 "Next ${timeFormat.format(java.util.Date(next.start))}  ${next.title}",
@@ -379,7 +442,8 @@ fun ChannelBrowser(
                                     Spacer(Modifier.width(4.dp))
                                     Box(
                                         Modifier
-                                            .size(36.dp)
+                                            // (10.5) smaller, so the rows are lower and more channels fit
+                                            .size(if (tv) 30.dp else 36.dp)
                                             .rowFocus(CircleShape, Color.Transparent)
                                             .clickable { onFavorite(ch) },
                                         contentAlignment = Alignment.Center,
@@ -394,6 +458,17 @@ fun ChannelBrowser(
                                 }
                             }
                         }
+                    }
+                    // (10.5) TV: what the keys do, under the list.
+                    if (tv) {
+                        Text(
+                            if (typedNumber.isNotEmpty()) "Go to $typedNumber…" else "▲▼ move  ·  CH ± page  ·  ◀ groups  ·  OK play",
+                            fontFamily = Sans,
+                            fontSize = 11.sp,
+                            color = Faint,
+                            maxLines = 1,
+                            modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 12.dp),
+                        )
                     }
                 }
             }

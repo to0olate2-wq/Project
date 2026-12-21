@@ -992,6 +992,13 @@ data class Notice(
     ).joinToString(" · ")
 }
 
+/** (10.5) What's new forgets an entry 48 hours after it came (a notice's id is the time it was made). */
+object Notices {
+    const val KEEP_MS = 48L * 3_600_000L
+
+    fun fresh(list: List<Notice>, now: Long): List<Notice> = list.filter { now - it.id < KEEP_MS }
+}
+
 @Serializable
 data class NoticeGroup(val kind: Kind, val group: String, val count: Int)
 

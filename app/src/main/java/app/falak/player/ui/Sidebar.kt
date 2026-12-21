@@ -113,6 +113,10 @@ const val FAV_FILTER = "\u0000favorites"
 /** (8.71) Live TV's group of the channels with catch-up (made in LibraryScreen, not a provider's group). */
 const val REPLAY_GROUP = "\u27F2 Replay"
 
+/** (10.5) The Grid look's first categories of Films and Series (made in LibraryScreen, not a provider's groups). */
+const val CONTINUE_GROUP = "\u25B6 Continue watching"
+const val RECENT_GROUP = "\u2726 Recently added"
+
 /** Every film (or series) of the section as a grid: "All" picked on the Films or Series page. */
 const val ALL_FILTER = "\u0000all"
 
@@ -651,8 +655,12 @@ fun SidebarTopBar(
                 IconButton(onClick = onDownloads, modifier = glassTool) { Icon(downloadIcon(), contentDescription = "Downloads", tint = Paper, modifier = small) }
             }
             if (!kids) NoticeBell(unread, glassTool, onNotices)
-            IconButton(onClick = onRefresh, enabled = !loading, modifier = glassTool) {
-                Icon(Icons.Outlined.Refresh, contentDescription = "Refresh playlist", tint = Paper, modifier = small)
+            // (10.5, the owner: some places are crowded) a phone's top bar keeps search, the guide and What's new;
+            // updating the playlist by hand (rarely needed: it updates by itself) is in More.
+            if (!folding) {
+                IconButton(onClick = onRefresh, enabled = !loading, modifier = glassTool) {
+                    Icon(Icons.Outlined.Refresh, contentDescription = "Refresh playlist", tint = Paper, modifier = small)
+                }
             }
         } }
     }
