@@ -145,6 +145,7 @@ else
   # Side-on: rotation locked in the phone to its side; the app follows the phone's setting (10.7).
   adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 3; shot landscape
   for page in Home "$live_tab" Films More; do tap "$page"; sleep 3; shot "landscape-$(echo "$page" | tr 'A-Z ' 'a-z-')"; done
+  for _ in 1 2; do swipe $((SH / 2)) $((SW * 3 / 4)) $((SH / 2)) $((SW / 4)) 350; sleep 0.8; done
   tap Settings; sleep 2; tap "Look & start"; sleep 2; shot landscape-settings; tap Look; sleep 2; shot landscape-sheet; key KEYCODE_BACK; sleep 1
   adb shell settings put system user_rotation 0; sleep 2; shot upright-again
   # Home once more, everything loaded by now.

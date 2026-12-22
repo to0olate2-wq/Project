@@ -49,6 +49,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
@@ -149,7 +150,8 @@ fun AppShell(vm: LibraryViewModel, state: AppState, mode: ShellMode, content: @C
     // Phones (8.38): the bars slide away while a page is scrolled down, back on the way up ([Chrome]).
     val phone = isPhone()
     val chrome = remember { Chrome() }
-    LaunchedEffect(vm.screen, vm.section, vm.group, mode) { chrome.show() }
+    // (10.7: a page of Settings too: a short one can't be scrolled to bring the bar back.)
+    LaunchedEffect(vm.screen, vm.section, vm.group, vm.settingsPage, mode) { chrome.show() }
     // 8.59 (the device check): while the keyboard is up the bar went over the results just above it: away then.
     @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
     val keyboard = phone && WindowInsets.isImeVisible
@@ -177,7 +179,12 @@ fun AppShell(vm: LibraryViewModel, state: AppState, mode: ShellMode, content: @C
             } else {
                 ShellRail(vm, state, Modifier.align(Alignment.CenterStart).fillMaxHeight())
             }
-            ShellMode.BAR -> BottomBar(vm, state, Modifier.align(Alignment.BottomCenter).fillMaxWidth().offset(y = barGone))
+            ShellMode.BAR -> BottomBar(
+                vm, state,
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().offset(y = barGone)
+                    // (10.7, seen on the phone emulator: its top edge stayed in sight behind Android's own bar.)
+                    .graphicsLayer { alpha = (1f - barGone / (BAR_HEIGHT + BAR_FLOAT)).coerceIn(0f, 1f) },
+            )
             ShellMode.TOP -> TopMenu(vm, state, Modifier.align(Alignment.TopCenter))
             ShellMode.NONE -> Unit
         }
@@ -245,7 +252,14 @@ private fun PhoneTabIcon(tab: String, tint: Color, size: Dp) {
 private fun PhoneRail(vm: LibraryViewModel, state: AppState, modifier: Modifier) {
     val menu = rememberPhoneTabs(vm, state)
     if (arrangeBarForTest) ArrangeBarDialog(vm, state) { arrangeBarForTest = false }
-    Row(modifier.width(railWidth()).background(Ink2)) {
+    // (The rail's ground reaches the screen's edges, behind the camera's cut-out and Android's bars.)
+    val ground = Ink2
+    Row(
+        modifier.width(railWidth()).drawBehind {
+            val far = 200.dp.toPx()
+            drawRect(ground, Offset(-far, -far), androidx.compose.ui.geometry.Size(size.width + far, size.height + 2 * far))
+        },
+    ) {
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxHeight()) {
             val n = menu.tabs.size.coerceAtLeast(1)
             // The picture's room, then what is left shared by the tabs (44 dp each at most).
