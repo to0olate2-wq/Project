@@ -31,6 +31,7 @@ class ProbeLandCinema : ScreenshotBase() {
 class ProbeLandClassic : ScreenshotBase() {
     @Test @Config(qualifiers = PHONE_LAND)
     fun probeClassic() = mainScreens("phone", look = "classic", watching = true) { vm, shoot ->
+        vm.updateSettings { it.copy(appLook = "classic") }
         settle(); shoot("probe-k-1-home")
         vm.section = Section.LIVE; settle(); shoot("probe-k-2-live")
         swipeUp(); shoot("probe-k-2b-live-swiped")
