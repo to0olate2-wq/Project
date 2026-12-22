@@ -25,6 +25,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,8 +42,11 @@ import app.falak.player.data.Program
 import app.falak.player.data.mine
 import app.falak.player.data.progressKey
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * The row under the search box: your recent searches while nothing is typed, then the best five
@@ -67,7 +71,13 @@ fun SearchAssist(
     val back = LocalReturnFocus.current?.row == TOP_MATCHES
     val at = rememberScrollState()
     val was = remember(q) { chipsAt.takeIf { it.first == q }?.second ?: 0 }
-    LaunchedEffect(back, was) { if (back && was > 0) at.scrollTo(was) }
+    LaunchedEffect(back, was) {
+        if (!back || was == 0) return@LaunchedEffect
+        // (Once the row has its real width, and the chip has the remote.)
+        withTimeoutOrNull(1_500) { snapshotFlow { at.maxValue }.first { it in was until Int.MAX_VALUE } }
+        delay(200)
+        at.scrollTo(was)
+    }
     DisposableEffect(q) { onDispose { chipsAt = q to at.value } }
     Row(
         modifier.fillMaxWidth().padding(top = 8.dp).horizontalScroll(at),
