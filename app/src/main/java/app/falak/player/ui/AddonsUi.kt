@@ -197,7 +197,8 @@ private fun AddonsPages(vm: LibraryViewModel, state: AppState, onPlay: (List<Cha
     // One-tap Play (Resume, Next episode, a film): its sources were asked for, the best one plays as soon as every
     // add-on has answered, or a few seconds after the first ones came (10.8: one slow add-on doesn't hold back the
     // rest). None that plays: its page or window stays, saying so.
-    val asked = m.streamsDone
+    // (With a subtitle language chosen, the subtitles are waited for the same way.)
+    val asked = m.streamsDone && (m.subLang == null || !m.subsLoading)
     val some = m.links().isNotEmpty()
     androidx.compose.runtime.LaunchedEffect(asked, some, m.streamsFor, m.playWhenReady) {
         if (!m.playWhenReady || !asked && !some) return@LaunchedEffect

@@ -100,8 +100,8 @@ class StremioRemoteTest {
         press(Key.DirectionDown)
         assertTrue("On the second list: ${m.spot?.id}", m.spot!!.id.startsWith("y"))
         repeat(4) { press(Key.DirectionUp) }
-        // On the pages' names again: Right rests on Films, and opens it.
+        // On the open page's name again (not the nearest word): Right rests on Films, and opens it.
         press(Key.DirectionRight)
-        assertTrue("Another page: ${m.tab}, ${m.searchOpen}, ${m.managing}", m.tab != AddonsModel.Tab.HOME || m.searchOpen || m.managing)
+        assertEquals(AddonsModel.Tab.FILMS, m.tab)
     }
 }

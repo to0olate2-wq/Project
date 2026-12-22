@@ -102,7 +102,14 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             // Subtitles that arrive after the film was started still reach the player's list (10.8).
             m.onSubs = { video, subs ->
                 val had = repo.addonSubs?.takeIf { it.first == video }?.second
-                if (had != null) repo.addonSubs = video to (had + subs).distinctBy { it.url }
+                if (had != null) {
+                    repo.addonSubs = video to (had + subs).distinctBy { it.url }
+                    // A language was chosen, and none was here in it as the film was started: this one, if it is still opening.
+                    val want = m.subLang
+                    if (want != null && had.none { app.falak.player.data.Addons.langCode(it.lang) == want }) {
+                        subs.firstOrNull { app.falak.player.data.Addons.langCode(it.lang) == want }?.let { repo.addonSubPick = video to it }
+                    }
+                }
             }
         }
     }

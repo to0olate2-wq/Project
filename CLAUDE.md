@@ -169,6 +169,8 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   extras; years for Cinemeta's "New"): a list that needs a pick is a row with its first one ("New · Films · 2026");
   rows are named "Popular · Films" (`Row.name`). "See all" on a row = `AddonDiscover`: the picks as chips, a grid
   that asks for the next page (`skip` = titles so far) as its end comes near (`discover*` in the model).
+  **(10.8 put every add-on into one "Stremio" with a page and a look of its own: see 10.8 below. What 8.23 says about a
+  portal per add-on, `m.only`, `PortalTabs`, `PortalHero` and "LISTS" rows is gone.)**
   **A portal of its own (8.23; the owner: an add-on opens "in portal same as provider portal but of course no
   live"; only add-ons with links are clickable, the ones that only bring lists "only to be removed"):**
   `Screen.ADDONS` left `SHELL_SCREENS`: the page draws its own menu (`AddonsModel.Tab` Home / Films / Series /
@@ -1295,6 +1297,26 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   search box (`SettingsSearch.kt`: names + English and Arabic words; opens the page and lights the row: key `"row:" +
   name`, `LocalSettingFinder`). **A new setting must be added to `SettingsSearch.ALL`** (SettingsSearchTest fails
   otherwise). Tests: `TenSevenScreens.kt` (`swipeUp()` in ScreenshotBase draws a finger up the page).
+- **10.8, one Stremio (the owner: a subtitle add-on was refused; "from outside they are all under one name, Stremio",
+  the helpers merged into it; one look "like Nuvio" for all of them):** one line "Stremio" with the playlists (Playlists page: pencil =
+  its Add-ons page; the quick switcher; Settings), no add-on on its own anywhere. Add-ons that add themes to Stremio
+  can't run here (they restyle its web page), and he was told so. **What an add-on does** = `Addons.jobs` (LISTS,
+  SOURCES, SUBTITLES, DETAILS); `AddonsModel.check` takes any with a job. `Settings.addonsOff` (links switched off, still
+  in `addons`), `Settings.addonsOn` = the ones in use; everything reads `addonsOn`. Add-ons he already had need no
+  moving: the same `Settings.addons`. **Pages** (`ui/Stremio.kt`; the title's page, sources and add window in
+  `AddonsUi.kt`): `StremioHome` (a large title over the rows; on a TV the card the remote is on, `m.spot`, on phones
+  the first titles in turn, `m.heroAt`), `StremioSearch`, `StremioAddons` (the one place to add, switch off, remove),
+  `AddonDetails` on `TitleStage` / `TitleHead` (sources with a chip per add-on, the subtitle languages, episodes with
+  pictures). The look is `StremioTheme` (`StremioPalette`, Theme.kt): always dark, whatever the app's look and
+  theme. It is our own design: nothing of Nuvio's or Stremio's (pictures, logos, code) is in the app. **Sources** come
+  in as each add-on answers (`AddonClient.streams(onPart)`); one-tap Play waits for the rest `SLOW_ADDON_MS` at most.
+  **Subtitles:** a language picked on the page (`m.subLang`) → `repo.addonSubPick` → the player puts that file on at
+  `STATE_READY` (`takeChosenAddonSubtitle`); none picked = the player's list, as before. **Coming back** to Home puts
+  the remote on the card it left (`m.lastCard` / `returnFocus`); pages and rows keep their place (`pageState`,
+  `rowState`). Tests: `AddonsTest`, `StremioModelTest` (made-up add-ons), `StremioRemoteTest` (the remote on Home),
+  `AddonScreens`; on emulators `[device] [stremio]` = `tools/device/stremio.sh` with the made-up add-ons of `server.py`
+  (`/addon/lists|links|slow|subs/manifest.json`; `BenchSeedActivity --es addons "link link"`). Not tried: the real
+  OpenSubtitles, Torrentio or Cinemeta (not reachable from the sandbox), a real phone or TV.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose
