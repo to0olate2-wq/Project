@@ -190,13 +190,31 @@ internal fun ClassicGroupsPage(
             }
         }
     } else {
-        Column(modifier) {
-            head(Modifier.fillMaxWidth())
-            Spacer(Modifier.height(6.dp))
-            list(Modifier.weight(1f).fillMaxWidth())
+        androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
+            // (10.7, the owner) A phone on its side: the picture across the width filled the page and the groups were
+            // below the screen (nothing scrolled). There the picture is on the left, no taller than its room, and the
+            // groups scroll on the right.
+            val room = maxHeight
+            val wide = maxWidth
+            if (wide > room) {
+                Row(Modifier.fillMaxSize()) {
+                    head(Modifier.width(minOf(wide * 0.46f, (room - HEAD_WORDS).coerceAtLeast(80.dp) * 16f / 9f)))
+                    Spacer(Modifier.width(18.dp))
+                    list(Modifier.weight(1f).fillMaxHeight())
+                }
+            } else {
+                Column(Modifier.fillMaxSize()) {
+                    head(Modifier.fillMaxWidth())
+                    Spacer(Modifier.height(6.dp))
+                    list(Modifier.weight(1f).fillMaxWidth())
+                }
+            }
         }
     }
 }
+
+/** What's on under the small picture (its channel, the programme, its times), a phone on its side. */
+private val HEAD_WORDS = 104.dp
 
 /**
  * TV, Films and Series in the Grid look (8.60's Classic, back in 9.8): the categories (all, favorites, the provider's

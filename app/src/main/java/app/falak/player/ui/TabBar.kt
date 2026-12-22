@@ -270,7 +270,7 @@ fun ArrangeBarDialog(vm: LibraryViewModel, state: AppState, onDismiss: () -> Uni
     val usable = rememberUsableTabs(vm, state)
     // (8.76) The bar of the look in use (each look keeps its own).
     val look = BarTabs.lookOf(state.settings.appLook)
-    val max = BarTabs.maxForWidth(androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp)
+    val max = barTabsRoom()
     val bar = BarTabs.of(BarTabs.saved(state.settings, look), look, max).filter(usable)
     val rest = BarTabs.ALL.filter { it !in bar && usable(it) }
     fun save(tabs: List<String>) = vm.updateSettings { BarTabs.save(it, look, tabs) }

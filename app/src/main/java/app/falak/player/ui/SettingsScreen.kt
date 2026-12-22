@@ -2,6 +2,7 @@
 
 package app.falak.player.ui
 
+import app.falak.player.data.PlayerButtons
 import app.falak.player.data.PlayerInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -24,6 +25,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -94,6 +101,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.animation.core.Animatable
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
@@ -138,6 +146,8 @@ enum class SettingsPage(val title: String) {
     // 8.98 (the owner): the Player page's connection settings, which few people need, on a page of their own
     // opened from Player (the TV's list of pages has no room for another without scrolling).
     CONNECTION("Connection"),
+    // 10.7 (the owner): which buttons the player has.
+    PLAYER_BUTTONS("Player buttons"),
     ;
 
     /** A page opened from another page (Back goes there), not from the list. */
@@ -145,7 +155,7 @@ enum class SettingsPage(val title: String) {
         get() = when (this) {
             SUBTITLE_STYLE -> SOUND
             REMINDERS -> RECORDINGS
-            CONNECTION -> PLAYBACK
+            CONNECTION, PLAYER_BUTTONS -> PLAYBACK
             else -> null
         }
 }
@@ -238,7 +248,10 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
     LaunchedEffect(index, p?.extraEpg) { vm.refreshGuideSuggestions() }
     val lockedHere = if (p != null) s.lockedGroups[p.id].orEmpty() else emptyList()
 
-    BackHandler { back() }
+    // (10.7) Phones: what is typed in the search of the settings; Back clears it first.
+    var query by remember { mutableStateOf(settingsQueryForTest.orEmpty()) }
+
+    BackHandler { if (query.isNotEmpty()) query = "" else back() }
 
     // The remote's focus: the row last opened when coming back to a page, otherwise its first row.
     val focus = remember(page) { LinkedHashMap<String, FocusRequester>() }
@@ -255,6 +268,10 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         Modifier.bringIntoViewRequester(flashView).settingGlow(glowColor) { glow.value }
     }
     fun focusAt(key: String): Modifier = lit(key).focusRequester(focus.getOrPut(key) { FocusRequester() })
+    // (10.7) A setting found by the search: its row is known by its name (FOUND + the name is its key).
+    val finder: (String) -> Modifier = remember(flashKey, focus, glowColor) {
+        { title -> if (flashKey == FOUND + title) focusAt(FOUND + title) else Modifier }
+    }
     // TV: the remote resting on a page in the list shows that page on the right (a moment later,
     // so running down the list doesn't redraw every page on the way).
     var hovered by remember { mutableStateOf<String?>(null) }
@@ -476,33 +493,28 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 val place = app.falak.player.data.SunTimes.place(context)
                 place to app.falak.player.data.SunTimes.day(place)
             }
-            Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
-                Text("Theme", style = MaterialTheme.typography.bodyLarge, color = Paper)
-                Text(
-                    when (s.themeMode) {
-                        "light" -> "Always light."
-                        "dark" -> "Always dark."
-                        else -> {
-                            val (place, day) = sun
-                            val rise = day.sunrise
-                            val set = day.sunset
-                            val where = if (place.guessed) "for your time zone (${place.city})" else "in ${place.city}"
-                            if (rise != null && set != null) {
-                                "Light from sunrise (${minuteLabel(context, rise)}) and dark from sunset (${minuteLabel(context, set)}) $where. " +
-                                    "Follows the sun every day."
-                            } else {
-                                "Light by day and dark at night $where. Follows the sun every day."
-                            }
-                        }
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Muted,
-                )
-                Spacer(Modifier.height(10.dp))
+            val themeWords = when (s.themeMode) {
+                "light" -> "Always light."
+                "dark" -> "Always dark."
+                else -> {
+                    val (place, day) = sun
+                    val rise = day.sunrise
+                    val set = day.sunset
+                    val where = if (place.guessed) "for your time zone (${place.city})" else "in ${place.city}"
+                    if (rise != null && set != null) {
+                        "Light from sunrise (${minuteLabel(context, rise)}) and dark from sunset (${minuteLabel(context, set)}) $where. " +
+                            "Follows the sun every day."
+                    } else {
+                        "Light by day and dark at night $where. Follows the sun every day."
+                    }
+                }
+            }
+            val themeName = when (s.themeMode) { "light" -> "Light"; "dark" -> "Dark"; else -> "Automatic" }
+            PictureChoice("Theme", themeName, themeWords, if (tvLayout) Modifier else focusAt("first")) {
                 // (The previews' dot in the colour picked below.)
                 val accentNow = Accents.of(s.accent)
                 Row(Modifier.fillMaxWidth().widthIn(max = 440.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    ThemeOption("Automatic", s.themeMode == "auto", listOf(LightPalette.withAccent(accentNow), DarkPalette.withAccent(accentNow)), Modifier.weight(1f).then(focusAt("first"))) {
+                    ThemeOption("Automatic", s.themeMode == "auto", listOf(LightPalette.withAccent(accentNow), DarkPalette.withAccent(accentNow)), Modifier.weight(1f).then(if (tvLayout) focusAt("first") else Modifier)) {
                         vm.updateSettings { it.copy(themeMode = "auto") }
                     }
                     ThemeOption("Light", s.themeMode == "light", listOf(LightPalette.withAccent(accentNow)), Modifier.weight(1f)) {
@@ -519,14 +531,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         item {
             val dark = LocalPalette.current.dark
             val picked = Accents.of(s.accent)
-            Column(Modifier.padding(start = 4.dp, end = 4.dp, top = 10.dp, bottom = 4.dp)) {
-                Text("Colour", style = MaterialTheme.typography.bodyLarge, color = Paper)
-                Text(
-                    "${picked.name} · for what's live, progress and what's selected",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Muted,
-                )
-                Spacer(Modifier.height(10.dp))
+            PictureChoice("Colour", picked.name, (if (tvLayout) picked.name + " · for" else "For") + " what's live, progress and what's selected") {
                 ChipFlow {
                     Accents.ALL.forEach { a ->
                         AccentDot(a, dark, a.key == picked.key) { vm.updateSettings { it.copy(accent = a.key) } }
@@ -536,14 +541,12 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         }
 
         item {
-            Column(focusAt("look").padding(start = 4.dp, end = 4.dp, top = 10.dp, bottom = 4.dp)) {
-                Text("Look", style = MaterialTheme.typography.bodyLarge, color = Paper)
-                Text(
-                    "Changes the menu and the Live TV, Films and Series pages on this device.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Muted,
-                )
-                Spacer(Modifier.height(10.dp))
+            PictureChoice(
+                "Look",
+                when (s.appLook) { "classic" -> "Classic"; "grid" -> "Grid"; else -> "Cinema" },
+                "Changes the menu and the Live TV, Films and Series pages on this device.",
+                focusAt("look"),
+            ) {
                 // (8.76) The boxes are one size (the owner: they grew with their words): as tall as the tallest.
                 Row(Modifier.fillMaxWidth().widthIn(max = if (tvLayout) 660.dp else 440.dp).height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     LookOption(
@@ -612,16 +615,6 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 more = "After 5 minutes with nothing pressed, or 90 seconds with a video paused.",
             ) { vm.updateSettings { it.copy(ambient = !it.ambient) } }
         }
-        if (!tvLayout) {
-            item {
-                SwitchRow(
-                    "Turn with the phone",
-                    if (s.turnWithPhone) "Pages turn even with rotation locked"
-                    else "Pages follow the phone's rotation setting",
-                    s.turnWithPhone,
-                ) { vm.updateSettings { it.copy(turnWithPhone = !it.turnWithPhone) } }
-            }
-        }
         item { SectionTitle("When the app opens") }
         item {
             // (8.92) Which playlist opens first: the one watched last (each profile its own), ask, or always one.
@@ -631,7 +624,12 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                         app.falak.player.data.StartPlaylist.ASK -> "\"Which playlist?\" each time the app opens"
                         app.falak.player.data.StartPlaylist.THIS -> "Always the playlist picked here"
                         else -> "The one watched last (each profile its own)"
-                    }, null, modifier = focusAt("openLast"), oneAnswer = false) {
+                    }, null, modifier = focusAt("openLast"), oneAnswer = false,
+                value = when (mode) {
+                    app.falak.player.data.StartPlaylist.ASK -> "Ask every time"
+                    app.falak.player.data.StartPlaylist.THIS -> playlists.firstOrNull { it.id == s.openWithId }?.name ?: "Always the same"
+                    else -> "Last watched"
+                }) {
                 ChipFlow {
                     TagChip("Last watched", mode == app.falak.player.data.StartPlaylist.LAST) {
                         vm.updateSettings { it.copy(openWith = app.falak.player.data.StartPlaylist.LAST) }
@@ -778,6 +776,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 "When you change channel, and with the controls",
                 "The channel's or title's name always shows.",
                 oneAnswer = false,
+                value = "${PlayerInfo.CHOICES.count { it.first in s.playerInfo }} of ${PlayerInfo.CHOICES.size}",
             ) {
                 ChipFlow {
                     PlayerInfo.CHOICES.forEach { (key, label) ->
@@ -787,6 +786,14 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                     }
                 }
             }
+        }
+        item {
+            ClickRow(
+                "Player buttons",
+                PlayerButtons.summary(s.playerButtonsOff, tvLayout) + " · which buttons the player has",
+                focusAt(SettingsPage.PLAYER_BUTTONS.name),
+                arrow = true,
+            ) { openPage(SettingsPage.PLAYER_BUTTONS) }
         }
         item {
             ChoiceBlock(
@@ -915,7 +922,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             }
         }
         item {
-            ChoiceBlock("Start early, end late", "For recordings from the guide: shows rarely run to the minute", null, oneAnswer = false) {
+            ChoiceBlock("Start early, end late", "For recordings from the guide: shows rarely run to the minute", null, oneAnswer = false, value = "${s.recordEarly} min · ${s.recordLate} min") {
                 Kicker("Early", color = Muted)
                 Spacer(Modifier.height(4.dp))
                 ChipFlow {
@@ -981,6 +988,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                     "Player → Sound timing. This device only.",
                 focusAt("soundTiming"),
                 oneAnswer = false,
+                value = app.falak.player.player.SoundTiming.label(s.audioDelayMs),
             ) {
                 ChipFlow {
                     TagChip("− 50 ms", false) { vm.updateSettings { it.copy(audioDelayMs = app.falak.player.player.SoundTiming.clamp(it.audioDelayMs - 50)) } }
@@ -1170,6 +1178,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             }
         }
         }
+        SettingsPage.PLAYER_BUTTONS -> playerButtonsPage(vm, s.playerButtonsOff, tvLayout, focusAt("first"))
         SettingsPage.REMINDERS -> {
             remindersPage(vm, state, focusAt("first"), notificationsOff) { addAlertWord = true }
         }
@@ -1458,7 +1467,8 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                     val fmt = rememberTimeFormat()
                     fun at(minute: Int) = app.falak.player.data.PrayerTimes.label(minute, fmt)
                     ChoiceBlock("Bedtime", if (s.kidsBedtime < 0) "The Kids profile can watch at any time of day"
-                            else "Nothing plays in the Kids profile from ${at(s.kidsBedtime)} until ${at(s.kidsWakeUp)}", null, oneAnswer = false) {
+                            else "Nothing plays in the Kids profile from ${at(s.kidsBedtime)} until ${at(s.kidsWakeUp)}", null, oneAnswer = false,
+                            value = if (s.kidsBedtime < 0) "None" else "${at(s.kidsBedtime)} – ${at(s.kidsWakeUp)}") {
                         ChipFlow {
                             TagChip("None", s.kidsBedtime < 0) { guarded { vm.updateSettings { it.copy(kidsBedtime = -1) } } }
                             listOf(19, 20, 21, 22).forEach { h ->
@@ -1552,11 +1562,10 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         SettingsPage.SUBTITLE_STYLE -> {
         item { SubtitlePreview(s.subSize, s.subColor, s.subEdge) }
         item {
-            val tvNow = isTv()
-            ChoiceBlock("Size", null, null, modifier = if (tvNow) focusAt("first") else Modifier) {
+            ChoiceBlock("Size", null, null, modifier = focusAt("first")) {
                 ChipFlow {
                     SubtitleStyle.SIZES.forEachIndexed { i, label ->
-                        TagChip(label, s.subSize == i, modifier = if (s.subSize == i && !tvNow) focusAt("first") else Modifier) {
+                        TagChip(label, s.subSize == i) {
                             vm.updateSettings { it.copy(subSize = i) }
                         }
                     }
@@ -1768,6 +1777,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
     }
 
     val shell = LocalShell.current
+    CompositionLocalProvider(LocalSettingFinder provides finder) {
     if (tvLayout) {
         // (10.5) TV: the pages as tiles; a page across the screen with its name and Back above it.
         Column(Modifier.fillMaxSize().padding(horizontal = if (shell == ShellMode.TOP) TV_SAFE_SIDE - 4.dp else if (shell == ShellMode.RAIL) 28.dp else pageMargin())) {
@@ -1854,15 +1864,56 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         }
     } else {
         key(page) {
+            val scope = rememberCoroutineScope()
             LazyColumn(
                 Modifier.fillMaxSize().padding(horizontal = 16.dp),
                 state = pageList,
                 contentPadding = PaddingValues(bottom = 32.dp),
             ) {
-                item { Box(Modifier.padding(horizontal = 4.dp)) { PageHeader(page?.title ?: "Settings", onBack = back) } }
-                if (page == null) hubItems() else pageItems(page)
+                // (10.7) The search of the settings on every page of them, in the place of the search of everything.
+                item(key = "settings-head") { Box(Modifier.padding(horizontal = 4.dp)) { PageHeader(page?.title ?: "Settings", onBack = { if (query.isNotEmpty()) query = "" else back() }, search = false) } }
+                item(key = "settings-search") { SettingsSearchBox(query) { query = it } }
+                if (query.isBlank()) {
+                    if (page == null) hubItems() else pageItems(page)
+                } else {
+                    val found = SettingsSearch.find(query, tv = false) { e ->
+                        when (e.page) {
+                            SettingsPage.ADDONS -> Addons.enabled && !vm.kidsActive
+                            else -> (e.title != "Add an add-on" || Addons.enabled) &&
+                                (e.title != "Ask before torrents use mobile data" || app.falak.player.torrent.Torrents.available)
+                        }
+                    }
+                    if (found.isEmpty()) item(key = "settings-none") { Note("No setting found for “${query.trim()}”.") }
+                    items(found, key = { "f|" + it.page.name + "|" + it.title + it.wholePage }) { e ->
+                        ClickRow(e.title, if (e.wholePage) "Page" else "in " + e.page.title, arrow = true) {
+                            query = ""
+                            if (e.wholePage) {
+                                vm.settingsFocus = null
+                                vm.settingsPage = e.page
+                            } else {
+                                // A setting that shows only once another is set: that one.
+                                val missing = when (e.after) {
+                                    "Set a PIN" -> !pinSet
+                                    "Kids mode" -> !s.kidsMode
+                                    "Pause & rewind live TV" -> s.liveBuffer != "on"
+                                    "Show subtitles automatically" -> !s.subtitlesOn
+                                    else -> false
+                                }
+                                val name = when {
+                                    missing -> e.after!!
+                                    e.title == "Set a PIN" && pinSet -> "Change or remove PIN"
+                                    else -> e.title
+                                }
+                                val target = SettingsTarget(e.page, FOUND + name, name)
+                                if (page == e.page) scope.launch { pageList.scrollToItem(0); vm.openSettingsAt(target) } else vm.openSettingsAt(target)
+                            }
+                        }
+                    }
+                }
             }
         }
+    }
+
     }
 
     pendingAction?.let { action ->
@@ -2324,9 +2375,8 @@ private fun PlayerChoice(vm: LibraryViewModel, current: String, firstChip: Modif
         }
     }
     val selected = app.falak.player.player.Engine.of(current)
-    // (10.5) TV: the remote's first stop is the setting's line, not its first chip.
-    val tvNow = isTv()
-    ChoiceBlock("Video player", modifier = if (tvNow) firstChip else Modifier, short = when {
+    // (10.5) The remote's first stop is the setting's line, not its first chip.
+    ChoiceBlock("Video player", modifier = firstChip, short = when {
                 selected == null -> advice?.let { "Automatic: ${it.engine.label}. ${it.reason}" } ?: "Automatic: checking this TV…"
                 selected == app.falak.player.player.Engine.EXTERNAL -> "Channels and films open in another player app you choose."
                 selected == app.falak.player.player.Engine.VLC -> "VLC plays almost any stream and shows teletext subtitles."
@@ -2334,7 +2384,7 @@ private fun PlayerChoice(vm: LibraryViewModel, current: String, firstChip: Modif
                 else -> "Hardware decoding: smooth and light on the TV."
             }) {
         ChipFlow {
-            TagChip("Automatic", selected == null, modifier = if (tvNow) Modifier else firstChip) { vm.updateSettings { it.copy(player = "auto") } }
+            TagChip("Automatic", selected == null) { vm.updateSettings { it.copy(player = "auto") } }
             listOf(
                 app.falak.player.player.Engine.EXO,
                 app.falak.player.player.Engine.EXO_SOFT,
@@ -2505,55 +2555,13 @@ private val LANGUAGES = listOf(
     "pt" to "Portuguese", "ru" to "Russian", "fa" to "Persian", "ml" to "Malayalam", "ta" to "Tamil",
 )
 
-/** A language setting: one row with the language chosen; the list opens in a picker. */
+/** A language setting: one row with the language chosen; OK or a tap opens the languages (10.7: as every other choice). */
 @Composable
 private fun LanguageRow(title: String, subtitle: String?, selected: String, onSelect: (String) -> Unit) {
-    var picking by remember { mutableStateOf(false) }
-    val name = LANGUAGES.firstOrNull { it.first == selected }?.second ?: "Default"
-    ClickRow(title, listOfNotNull(name, subtitle).joinToString(" · ")) { picking = true }
-    if (picking) {
-        val current = remember { FocusRequester() }
-        LaunchedEffect(Unit) {
-            repeat(8) {
-                delay(50)
-                if (runCatching { current.requestFocus() }.isSuccess) return@LaunchedEffect
-            }
+    ChoiceBlock(title, subtitle, value = LANGUAGES.firstOrNull { it.first == selected }?.second ?: "Default") {
+        ChipFlow {
+            LANGUAGES.forEach { (code, label) -> TagChip(label, code == selected) { onSelect(code) } }
         }
-        AlertDialog(
-            onDismissRequest = { picking = false },
-            title = { Text(title) },
-            text = {
-                LazyColumn(Modifier.heightIn(max = 420.dp)) {
-                    items(LANGUAGES) { (code, label) ->
-                        val chosen = code == selected
-                        val shape = RoundedCornerShape(10.dp)
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .then(if (chosen) Modifier.focusRequester(current) else Modifier)
-                                .focusRing(shape)
-                                .clip(shape)
-                                .clickable {
-                                    onSelect(code)
-                                    picking = false
-                                }
-                                .padding(horizontal = 10.dp, vertical = 11.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                label,
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = if (chosen) Signal else Paper,
-                                fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal,
-                                modifier = Modifier.weight(1f),
-                            )
-                            if (chosen) Icon(Icons.Filled.Check, contentDescription = "Chosen", tint = Signal, modifier = Modifier.size(20.dp))
-                        }
-                    }
-                }
-            },
-            confirmButton = { TextButton(onClick = { picking = false }) { Text("Close") } },
-        )
     }
 }
 
@@ -2564,15 +2572,21 @@ internal fun SwitchRow(
     checked: Boolean,
     modifier: Modifier = Modifier,
     more: String? = null,
+    /** (10.7) A picture before the name (Player buttons). */
+    icon: Painter? = null,
     onToggle: () -> Unit,
 ) {
     val shape = RoundedCornerShape(10.dp)
     var focused by remember { mutableStateOf(false) }
     Row(
-        modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused }.focusRing(shape).clip(shape).clickable(onClick = onToggle)
+        settingRow(title).then(modifier).fillMaxWidth().phoneLine().onFocusChanged { focused = it.isFocused }.focusRing(shape).clip(shape).clickable(onClick = onToggle)
             .padding(vertical = 10.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (icon != null) {
+            Icon(icon, contentDescription = null, tint = if (checked) Paper else Faint, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(14.dp))
+        }
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, color = Paper)
             SettingWords(subtitle, more, focused)
@@ -2599,19 +2613,44 @@ internal fun SwitchRow(
  */
 @Composable
 private fun SettingWords(short: String?, more: String?, focused: Boolean) {
-    if (short != null) Text(short, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    if (more == null) return
     val context = androidx.compose.ui.platform.LocalContext.current
     val tv = remember(context) { detectTv(context) }
+    val quiet = MaterialTheme.colorScheme.onSurfaceVariant
     var open by remember { mutableStateOf(false) }
-    if (tv) {
-        LaunchedEffect(focused) {
-            if (!focused) {
-                open = false
-            } else {
-                delay(MORE_REST_MS)
-                open = true
+    if (!tv && more != null) {
+        // (10.7, the owner: a phone's Settings pages were six screens long) one line under the name, "More" at its end.
+        val opens = Modifier.clip(RoundedCornerShape(6.dp)).clickable { open = !open }.padding(vertical = 3.dp)
+        if (open) {
+            Column(opens) {
+                if (short != null) Text(short, style = MaterialTheme.typography.bodySmall, color = quiet)
+                Text(more, style = MaterialTheme.typography.bodySmall, color = Muted, modifier = Modifier.padding(top = 4.dp))
+                Text("Less", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Signal, modifier = Modifier.padding(top = 4.dp))
             }
+        } else {
+            Row(opens, verticalAlignment = Alignment.CenterVertically) {
+                if (short != null) {
+                    Text(
+                        short,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = quiet,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp),
+                    )
+                }
+                Text("More", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Signal, maxLines = 1, softWrap = false)
+            }
+        }
+        return
+    }
+    if (short != null) Text(short, style = MaterialTheme.typography.bodySmall, color = quiet)
+    if (more == null) return
+    LaunchedEffect(focused) {
+        if (!focused) {
+            open = false
+        } else {
+            delay(MORE_REST_MS)
+            open = true
         }
     }
     if (open) {
@@ -2622,18 +2661,26 @@ private fun SettingWords(short: String?, more: String?, focused: Boolean) {
             modifier = Modifier.padding(top = 4.dp),
         )
     }
-    if (!tv) {
-        Text(
-            if (open) "Less" else "More",
-            fontSize = 12.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = Signal,
-            modifier = Modifier
-                .padding(top = 2.dp)
-                .clip(RoundedCornerShape(6.dp))
-                .clickable { open = !open }
-                .padding(vertical = 4.dp, horizontal = 2.dp),
-        )
+}
+
+/**
+ * (10.7) The setting a search result opened: what its row adds to be found, brought into view and lit ([find]: by the
+ * row's name). Null outside Settings.
+ */
+private val LocalSettingFinder = androidx.compose.runtime.staticCompositionLocalOf<((String) -> Modifier)?> { null }
+
+@Composable
+private fun settingRow(title: String): Modifier = LocalSettingFinder.current?.invoke(title) ?: Modifier
+
+/** (10.7) Phones: a hairline under each setting, so one-line rows read apart. */
+@Composable
+private fun Modifier.phoneLine(): Modifier {
+    if (isTv()) return this
+    val line = Hairline
+    return drawBehind {
+        val y = size.height - 0.5.dp.toPx()
+        val side = 4.dp.toPx()
+        drawLine(line, androidx.compose.ui.geometry.Offset(side, y), androidx.compose.ui.geometry.Offset(size.width - side, y), 1.dp.toPx())
     }
 }
 
@@ -2641,8 +2688,10 @@ private fun SettingWords(short: String?, more: String?, focused: Boolean) {
 private const val MORE_REST_MS = 350L
 
 /**
- * (8.98) A setting with chips under it: its name, [short] line and details ([more], see [SettingWords]), the
- * details shown on a TV while the remote is on one of its chips.
+ * (8.98) A setting with choices: one line, its name on the left and what is picked on the right; OK or a tap opens the
+ * choices, in a panel on the right on a TV (10.5, the owner: Settings easier on the TV: no more moving sideways along
+ * rows of chips), in a sheet from the bottom on a phone (10.7: its pages were six screens long). On a TV [short] shows
+ * under the name and [more] once the remote rests on it; a phone shows both in the sheet.
  */
 @Composable
 private fun ChoiceBlock(
@@ -2650,41 +2699,253 @@ private fun ChoiceBlock(
     short: String?,
     more: String? = null,
     modifier: Modifier = Modifier,
-    /** (10.5) TV: the panel closes once something is picked (false: several can be picked, or steps). */
+    /** The choices close once something is picked (false: several can be picked, or steps). */
     oneAnswer: Boolean = true,
+    /** What the line says at its right; null: the names of the chips picked. */
+    value: String? = null,
     content: @Composable () -> Unit,
 ) {
     var focused by remember { mutableStateOf(false) }
-    if (isTv()) {
-        // (10.5, the owner: Settings easier on the TV) one line: the name on the left, what is picked on the right;
-        // OK opens the choices in a panel on the right (no more moving sideways along rows of chips).
-        var open by remember { mutableStateOf(choicePanelForTest == title) }
-        val shape = RoundedCornerShape(10.dp)
+    val tv = isTv()
+    var open by remember { mutableStateOf(choicePanelForTest == title) }
+    val shape = RoundedCornerShape(10.dp)
+    Row(
+        settingRow(title).then(modifier).fillMaxWidth().phoneLine().onFocusChanged { focused = it.isFocused }.focusRing(shape).clip(shape).clickable { open = true }
+            .padding(vertical = if (tv) 10.dp else 15.dp, horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = Paper)
+            if (tv) SettingWords(short, more, focused)
+        }
+        Spacer(Modifier.width(16.dp))
+        // (10.7: a row, so a second name beside the first ("Until", "Late") no longer sits on it.)
         Row(
-            modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused }.focusRing(shape).clip(shape).clickable { open = true }
-                .padding(vertical = 10.dp, horizontal = 4.dp),
+            Modifier.widthIn(max = if (tv) 320.dp else 190.dp).clipToBounds(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.bodyLarge, color = Paper)
-                SettingWords(short, more, focused)
-            }
-            Spacer(Modifier.width(16.dp))
-            Box(Modifier.widthIn(max = 320.dp).clipToBounds()) {
+            if (value != null) {
+                Text(value, color = if (tv) Paper else Muted, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            } else {
                 CompositionLocalProvider(LocalChoiceMode provides ChoiceMode.SUMMARY) { content() }
             }
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Faint, modifier = Modifier.padding(start = 6.dp))
         }
-        if (open) ChoicePanel(title, short, oneAnswer, onClose = { open = false }, content = content)
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Faint, modifier = Modifier.padding(start = 6.dp))
+    }
+    if (!open) return
+    if (tv) {
+        ChoicePanel(title, short, oneAnswer, onClose = { open = false }, content = content)
+    } else {
+        ChoiceSheet(title, listOfNotNull(short, more).joinToString("\n"), oneAnswer, onClose = { open = false }, content = content)
+    }
+}
+
+/**
+ * A setting picked by its picture (Theme, Colour, Look): on a TV the pictures stand under its name; on a phone (10.7) it
+ * is one line like the others, the pictures in its sheet.
+ */
+@Composable
+private fun PictureChoice(title: String, value: String, words: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    if (!isTv()) {
+        ChoiceBlock(title, words, modifier = modifier, oneAnswer = false, value = value) {
+            CompositionLocalProvider(LocalChoiceMode provides ChoiceMode.NORMAL) {
+                Box(Modifier.padding(horizontal = 6.dp, vertical = 6.dp)) { content() }
+            }
+        }
         return
     }
-    Column(modifier.onFocusChanged { focused = it.hasFocus }.padding(horizontal = 4.dp, vertical = 8.dp)) {
+    Column(modifier.padding(start = 4.dp, end = 4.dp, top = 9.dp, bottom = 6.dp)) {
         Text(title, style = MaterialTheme.typography.bodyLarge, color = Paper)
-        SettingWords(short, more, focused)
-        Spacer(Modifier.height(8.dp))
+        Text(words, style = MaterialTheme.typography.bodySmall, color = Muted)
+        Spacer(Modifier.height(10.dp))
         content()
     }
 }
+
+/** (10.7) Phones: a setting's choices in a sheet from the bottom; a tap beside it, Back or a pull down closes it. */
+@Composable
+private fun ChoiceSheet(title: String, words: String, oneAnswer: Boolean, onClose: () -> Unit, content: @Composable () -> Unit) {
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = onClose,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) {
+        val up = remember { Animatable(0f) }
+        LaunchedEffect(Unit) { up.animateTo(1f, androidx.compose.animation.core.tween(180)) }
+        var pulled by remember { mutableStateOf(0f) }
+        val far = with(androidx.compose.ui.platform.LocalDensity.current) { 90.dp.toPx() }
+        val tall = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp * 0.88f
+        Box(
+            Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { onClose() } },
+            contentAlignment = Alignment.BottomCenter,
+        ) {
+            val shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+            Column(
+                Modifier
+                    .widthIn(max = 560.dp)
+                    .fillMaxWidth()
+                    .heightIn(max = tall)
+                    .graphicsLayer { translationY = (1f - up.value) * size.height + pulled }
+                    .clip(shape)
+                    .background(Ink2)
+                    .border(1.dp, Hairline, shape)
+                    .pointerInput(Unit) { detectTapGestures { } }
+                    .navigationBarsPadding()
+                    .padding(horizontal = 12.dp),
+            ) {
+                Column(
+                    Modifier.fillMaxWidth().pointerInput(Unit) {
+                        detectVerticalDragGestures(
+                            onDragEnd = { if (pulled > far) onClose() else pulled = 0f },
+                            onDragCancel = { pulled = 0f },
+                        ) { _, by -> pulled = (pulled + by).coerceAtLeast(0f) }
+                    },
+                ) {
+                    Box(
+                        Modifier.padding(top = 10.dp, bottom = 12.dp).align(Alignment.CenterHorizontally)
+                            .size(width = 38.dp, height = 4.dp).clip(RoundedCornerShape(50)).background(Faint),
+                    )
+                    Text(title, fontFamily = Sans, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Paper, modifier = Modifier.padding(horizontal = 10.dp))
+                    if (words.isNotEmpty()) {
+                        Text(words, fontFamily = Sans, fontSize = 13.sp, lineHeight = 18.sp, color = Muted, modifier = Modifier.padding(start = 10.dp, end = 10.dp, top = 4.dp))
+                    }
+                    Spacer(Modifier.height(10.dp))
+                }
+                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                    CompositionLocalProvider(
+                        LocalChoiceMode provides ChoiceMode.PANEL,
+                        LocalChoicePicked provides if (oneAnswer) onClose else null,
+                    ) { content() }
+                    Spacer(Modifier.height(16.dp))
+                }
+            }
+        }
+    }
+}
+
+/** (10.7) Settings → Player → Player buttons: a switch per button, how the row looks, and the default. */
+private fun LazyListScope.playerButtonsPage(vm: LibraryViewModel, off: List<String>, tv: Boolean, first: Modifier) {
+    item(key = "look") {
+        Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
+            Text(
+                "Turn off the buttons you don't use. A button shows only where it works: Record on live channels, Episodes on a series.",
+                style = MaterialTheme.typography.bodySmall,
+                color = Muted,
+            )
+            Spacer(Modifier.height(10.dp))
+            PlayerButtonsLook(off, tv)
+        }
+    }
+    PlayerButtons.groups(tv).forEachIndexed { g, (heading, buttons) ->
+        item(key = "h$g") { SectionTitle(heading, first = g == 0) }
+        items(buttons.size, key = { "b$g|" + buttons[it].key }) { i ->
+            val b = buttons[i]
+            SwitchRow(
+                b.name,
+                b.where.ifEmpty { null },
+                b.key !in off,
+                if (g == 0 && i == 0) first else Modifier,
+                icon = painterResource(playerButtonIcon(b.key, tv)),
+            ) { vm.updateSettings { it.copy(playerButtonsOff = PlayerButtons.toggled(it.playerButtonsOff, b.key)) } }
+        }
+    }
+    item(key = "default") {
+        Spacer(Modifier.height(10.dp))
+        ClickRow("Default buttons", if (off.isEmpty()) "Every button is shown" else "Shows them all again") {
+            vm.updateSettings { it.copy(playerButtonsOff = emptyList()) }
+        }
+    }
+}
+
+/** The player's buttons as they will look: the ones left on, in their order (Pause always). */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun PlayerButtonsLook(off: List<String>, tv: Boolean) {
+    val shape = RoundedCornerShape(16.dp)
+    Column(
+        Modifier.fillMaxWidth().clip(shape).background(Color(0xFF0B0A09)).border(1.dp, Hairline, shape).padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text("HOW THE PLAYER LOOKS", fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 10.sp, letterSpacing = 1.sp, color = Color(0xFF8C857B))
+        val groups = PlayerButtons.groups(tv)
+        // A phone's top row stands above the one under the seek bar.
+        val rows = if (tv) listOf(groups.flatMap { it.second }) else groups.map { it.second }.reversed()
+        rows.forEachIndexed { r, buttons ->
+            androidx.compose.foundation.layout.FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                if (tv && r == 0) ButtonLook(R.drawable.exo_styled_controls_pause)
+                buttons.filter { it.key !in off }.forEach { ButtonLook(playerButtonIcon(it.key, tv)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ButtonLook(icon: Int) {
+    Box(
+        Modifier.size(30.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(0x26F3EEE6)),
+        contentAlignment = Alignment.Center,
+    ) { Icon(painterResource(icon), contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp)) }
+}
+
+private fun playerButtonIcon(key: String, tv: Boolean): Int = when (key) {
+    PlayerButtons.CHANNELS -> R.drawable.ic_pl_channels
+    PlayerButtons.SUBTITLES -> R.drawable.ic_pl_subtitles
+    PlayerButtons.AUDIO -> R.drawable.ic_pl_audio
+    PlayerButtons.RESTART -> R.drawable.ic_pl_restart
+    PlayerButtons.EPISODES -> R.drawable.ic_pl_episodes
+    PlayerButtons.NEXT -> R.drawable.exo_styled_controls_next
+    PlayerButtons.RECORD -> R.drawable.ic_pl_record
+    PlayerButtons.TWO -> R.drawable.ic_pl_two
+    PlayerButtons.HOP -> R.drawable.ic_pl_hop
+    PlayerButtons.LIVE -> R.drawable.ic_pl_live
+    PlayerButtons.FAVORITE -> R.drawable.ic_pl_star_outline
+    PlayerButtons.SEARCH -> R.drawable.ic_nav_search
+    PlayerButtons.HANDOFF -> if (tv) R.drawable.ic_pl_phone else R.drawable.ic_pl_tv
+    PlayerButtons.SPEED -> R.drawable.ic_pl_speed
+    PlayerButtons.SIZE -> R.drawable.ic_pl_fit
+    PlayerButtons.SLEEP -> R.drawable.ic_pl_sleep
+    PlayerButtons.HOME -> R.drawable.ic_pl_home
+    PlayerButtons.CAST -> R.drawable.ic_pl_cast
+    PlayerButtons.LOCK -> R.drawable.ic_pl_lock
+    else -> R.drawable.ic_pl_player
+}
+
+/** (10.7) Phones: the box that searches the settings. */
+@Composable
+private fun SettingsSearchBox(query: String, onQuery: (String) -> Unit) {
+    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    Row(
+        Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 8.dp).panel(RoundedCornerShape(50)).padding(start = 14.dp, end = 4.dp).height(44.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(painterResource(R.drawable.ic_nav_search), contentDescription = null, tint = Faint, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(10.dp))
+        Box(Modifier.weight(1f)) {
+            if (query.isEmpty()) Text("Search settings", color = Faint, fontFamily = Sans, fontSize = 14.sp, maxLines = 1)
+            androidx.compose.foundation.text.BasicTextField(
+                value = query,
+                onValueChange = onQuery,
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
+                keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { keyboard?.hide() }),
+                textStyle = androidx.compose.ui.text.TextStyle(color = Paper, fontFamily = Sans, fontSize = 14.sp),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(Signal),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        if (query.isNotEmpty()) {
+            IconButton(onClick = { onQuery("") }, modifier = Modifier.size(36.dp)) {
+                Icon(Icons.Outlined.Close, contentDescription = "Clear search", tint = Muted, modifier = Modifier.size(18.dp))
+            }
+        }
+    }
+}
+
+/** Screen tests: what is typed in a phone's search of the settings. */
+internal var settingsQueryForTest: String? = null
 
 /** The provider report card in full: the week's figures, the slow times, the channels that didn't play. */
 @Composable
@@ -2779,7 +3040,7 @@ private fun ClickRow(
     val shape = RoundedCornerShape(10.dp)
     var focused by remember { mutableStateOf(false) }
     Row(
-        modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused }.focusRing(shape).clip(shape).clickable(onClick = onClick)
+        settingRow(title).then(modifier).fillMaxWidth().phoneLine().onFocusChanged { focused = it.isFocused }.focusRing(shape).clip(shape).clickable(onClick = onClick)
             .padding(vertical = 10.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -2928,6 +3189,9 @@ private suspend fun findSetting(
     }
     return false
 }
+
+/** (10.7) Before the name of a setting the search opened (its key while it is found and lit). */
+private const val FOUND = "row:"
 
 /** (8.99) How long a setting a hint opened stays lit. */
 private const val GLOW_MS = 3300L

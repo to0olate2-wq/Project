@@ -149,13 +149,13 @@ class MainActivity : ComponentActivity() {
                 val wantsAlerts = state.reminders.isNotEmpty() || state.alertWords.isNotEmpty()
                 LaunchedEffect(wantsAlerts) { if (wantsAlerts) askForNotificationsOnce(forReminders = true) }
                 val tvNow = isTv()
-                // Phones and tablets turn with the device on every page, as the player does (even
-                // with rotation locked in the system), unless turned off in Settings; a TV stays as it is.
-                LaunchedEffect(tvNow, s.turnWithPhone) {
-                    requestedOrientation = if (tvNow || !s.turnWithPhone) {
+                // (10.7, the owner: the app must follow the phone's own setting) phones and tablets turn with the device
+                // unless rotation is locked in the phone, as the player does; a TV stays as it is.
+                LaunchedEffect(tvNow) {
+                    requestedOrientation = if (tvNow) {
                         android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
                     } else {
-                        android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR
+                        android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_USER
                     }
                 }
                 // Where the user is, for problem reports ("Last steps").

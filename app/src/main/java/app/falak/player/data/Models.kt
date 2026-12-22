@@ -701,8 +701,7 @@ data class Settings(
     /** Asr: "std", "hanafi", or "" for the local custom. */
     val prayerAsr: String = "",
     // (10.1) playerRotation, unused since 8.10, was removed: older versions' files still carry it (ignored).
-    /** Phones: every page turns with the phone, even with rotation locked in the phone's settings. */
-    val turnWithPhone: Boolean = true,
+    // (10.7) turnWithPhone was removed: every page follows the phone's own rotation setting.
     /** Downloads (films and episodes to watch offline) only on Wi-Fi. */
     val downloadWifiOnly: Boolean = true,
     /** A downloaded film or episode watched to the end is deleted from Downloads once the player leaves it. */
@@ -728,6 +727,8 @@ data class Settings(
     val classicTabs: List<String> = emptyList(),
     /** (8.77) The TV menu of each look, arranged (empty = the look's own; see ui/TvMenu.kt). */
     val cinemaMenu: List<String> = emptyList(),
+    /** (10.7) The player's buttons turned off (Settings → Player → Player buttons, see [PlayerButtons]), this device's. */
+    val playerButtonsOff: List<String> = emptyList(),
     val classicMenu: List<String> = emptyList(),
     /** Live TV: groups whose names start the same way ("UK | Sports", "UK | News") fold into folders (8.20). */
     val groupFolders: Boolean = true,

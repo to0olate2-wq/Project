@@ -23,8 +23,12 @@ import app.falak.player.R
  *
  * On a TV the remote stays in the panel: [handleKey] moves along the rows itself (the player's buttons behind it
  * never take the focus), Left or Back go back one step, OK picks.
+ *
+ * (10.7, the owner: its place must be expected) always at the right, from the top of the screen to its bottom, one width
+ * for every list (it floated under the clock, as tall as its rows). Under the heading, what plays and the choice in use;
+ * at the foot, what the remote does (TV); ✕ on phones.
  */
-class PlayerDrawer(private val context: Context, private val tv: Boolean) {
+class PlayerDrawer(private val context: Context, private val tv: Boolean, private val accent: Int = 0xFFFF5A36.toInt()) {
 
     class Row(
         val label: String,
@@ -54,12 +58,39 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean) {
 
     private val heading = TextView(context).apply {
         setTextColor(Color.WHITE)
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tv) 17f else 14f)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tv) 20f else 18f)
         typeface = sansBold
-        letterSpacing = 0.12f
-        isAllCaps = true
         setSingleLine()
         ellipsize = android.text.TextUtils.TruncateAt.END
+    }
+
+    /** What plays, and the choice in use. */
+    private val under = TextView(context).apply {
+        setTextColor(QUIET)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tv) 13f else 12f)
+        typeface = sans
+        setSingleLine()
+        ellipsize = android.text.TextUtils.TruncateAt.END
+    }
+
+    /** Phones: closes the panel. */
+    private val closeButton = TextView(context).apply {
+        text = "✕"
+        contentDescription = "Close"
+        setTextColor(0xFFD9D2C7.toInt())
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+        gravity = Gravity.CENTER
+        visibility = if (tv) View.GONE else View.VISIBLE
+        setOnClickListener { close() }
+    }
+
+    /** TV: what the remote does here. */
+    private val hint = TextView(context).apply {
+        setTextColor(QUIET)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+        typeface = sans
+        setSingleLine()
+        visibility = if (tv) View.VISIBLE else View.GONE
     }
 
     private val rowsBox = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -77,17 +108,35 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean) {
             setColor(0xB3282624.toInt())
             setStroke(dp(1), 0x2EF3EEE6)
         }
-        val pad = dp(if (tv) 12 else 8)
-        setPadding(pad, dp(if (tv) 18 else 12), pad, dp(if (tv) 12 else 8))
-        addView(heading, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-            setMargins(dp(14), 0, dp(14), dp(10))
+        val pad = dp(if (tv) 12 else 10)
+        setPadding(pad, dp(if (tv) 18 else 12), pad, dp(if (tv) 14 else 8))
+        val texts = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(heading)
+            addView(under, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(3) })
+        }
+        val top = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(closeButton, LinearLayout.LayoutParams(dp(44), dp(44)))
+        }
+        addView(top, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            setMargins(dp(if (tv) 14 else 12), 0, dp(if (tv) 14 else 0), dp(if (tv) 12 else 8))
         })
         addView(line(), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)).apply { setMargins(dp(8), 0, dp(8), dp(6)) })
-        addView(scroller, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        // The rows take the height between the heading and the hint, and scroll there.
+        addView(scroller, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        addView(hint, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            setMargins(dp(14), dp(10), dp(14), 0)
+        })
     }
 
     init {
-        view.addView(panel, FrameLayout.LayoutParams(dp(if (tv) 430 else 320), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END))
+        val lp = FrameLayout.LayoutParams(dp(if (tv) 372 else 340), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.TOP or Gravity.END)
+        // (TV: the safe area, 27 dp and 48 dp.)
+        if (tv) lp.setMargins(0, dp(27), dp(48), dp(27)) else lp.setMargins(dp(12), dp(12), dp(12), dp(12))
+        view.addView(panel, lp)
     }
 
     private fun line() = View(context).apply { setBackgroundColor(0x24F3EEE6) }
@@ -102,19 +151,24 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean) {
 
     /**
      * Shows [rows] under [title]; with [back], Back (and Left on a TV) returns there instead of closing.
-     * [top] and [bottom] keep the panel clear of the clock and the buttons.
+     * [about] is the line under the heading.
      */
     fun show(
         title: String,
         rows: List<Row>,
         back: (() -> Unit)? = null,
-        top: Int = dp(if (tv) 112 else 64),
-        bottom: Int = dp(if (tv) 150 else 96),
+        about: String = "",
         /** The row the remote starts on (a list shown again after a step keeps it); else the one in use. */
         focusAt: Int = -1,
     ) {
         this.back = back
         heading.text = if (back != null) "‹  $title" else title
+        // (A phone: the heading goes a step back, as the arrow in front of it says.)
+        heading.setOnClickListener(if (back != null && !tv) View.OnClickListener { goBack() } else null)
+        heading.isClickable = back != null && !tv
+        under.text = about
+        under.visibility = if (about.isEmpty()) View.GONE else View.VISIBLE
+        hint.text = "▲ ▼ move  ·  OK pick  ·  ◀ or Back " + if (back != null) "one step back" else "close"
         rowsBox.removeAllViews()
         val made = ArrayList<View>()
         // A line only between rows: none first, last or twice (a list with no tracks of its own).
@@ -131,11 +185,6 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean) {
             rowsBox.addView(v, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(2) })
         }
         rowViews = made
-        (panel.layoutParams as FrameLayout.LayoutParams).apply {
-            val side = dp(if (tv) 56 else 16)
-            setMargins(side, top, side, bottom)
-            panel.layoutParams = this
-        }
         view.visibility = View.VISIBLE
         view.bringToFront()
         // The remote starts on the one in use (else the first).
@@ -192,16 +241,19 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean) {
                 setColor(fill)
                 if (edge != 0) setStroke(dp(1), edge)
             }
-            addState(intArrayOf(android.R.attr.state_focused), shape(0x40F3EEE6, 0x66F3EEE6))
+            // (10.7, as in the picture the owner OK'd) TV: the row under the remote is light, its words dark.
+            addState(intArrayOf(android.R.attr.state_focused), if (tv) shape(0xFFE8E2D8.toInt(), 0) else shape(0x40F3EEE6, 0x66F3EEE6))
             addState(intArrayOf(android.R.attr.state_pressed), shape(0x33F3EEE6, 0))
             addState(intArrayOf(), shape(if (r.checked) 0x1FF3EEE6 else Color.TRANSPARENT, 0))
         }
         val texts = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
+            isDuplicateParentStateEnabled = true
             addView(TextView(context).apply {
                 text = r.label
-                setTextColor(if (r.muted) 0xFFA59D92.toInt() else Color.WHITE)
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tv) 19f else 15f)
+                isDuplicateParentStateEnabled = true
+                setTextColor(words(if (r.muted) QUIET else Color.WHITE, DARK))
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tv) 18f else 15f)
                 typeface = if (r.checked) sansBold else sans
                 maxLines = 2
                 ellipsize = android.text.TextUtils.TruncateAt.END
@@ -209,8 +261,9 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean) {
             r.sub?.takeIf { it.isNotBlank() }?.let { s ->
                 addView(TextView(context).apply {
                     text = s
-                    setTextColor(0xFFA59D92.toInt())
-                    setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tv) 15f else 12f)
+                    isDuplicateParentStateEnabled = true
+                    setTextColor(words(QUIET, DARK_QUIET))
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tv) 13f else 12f)
                     typeface = sans
                     setSingleLine()
                     ellipsize = android.text.TextUtils.TruncateAt.END
@@ -226,7 +279,8 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean) {
         if (end != null) {
             addView(TextView(context).apply {
                 text = end
-                setTextColor(if (r.trailing != null) 0xFFA59D92.toInt() else Color.WHITE)
+                isDuplicateParentStateEnabled = true
+                setTextColor(if (r.trailing == null && r.checked) words(accent, accent) else words(QUIET, DARK_QUIET))
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, if (r.trailing != null) (if (tv) 16f else 13f) else (if (tv) 22f else 18f))
                 typeface = sans
             }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(12) })
@@ -235,5 +289,17 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean) {
             if (!r.keepOpen) close()
             r.action()
         }
+    }
+
+    /** Words that turn dark on the light row under the remote (a TV; a phone's rows stay dark). */
+    private fun words(rest: Int, focused: Int) = if (!tv) android.content.res.ColorStateList.valueOf(rest) else android.content.res.ColorStateList(
+        arrayOf(intArrayOf(android.R.attr.state_focused), intArrayOf()),
+        intArrayOf(focused, rest),
+    )
+
+    private companion object {
+        val QUIET = 0xFFA59D92.toInt()
+        val DARK = 0xFF171513.toInt()
+        val DARK_QUIET = 0xFF5E574E.toInt()
     }
 }

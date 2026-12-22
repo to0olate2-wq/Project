@@ -212,6 +212,10 @@ class PlayerActivity : ComponentActivity() {
     internal lateinit var badgesRow: LinearLayout
     internal lateinit var infoBlock: LinearLayout
     internal lateinit var drawer: PlayerDrawer
+    /** (10.7) Each button's holder in its row, by its [app.falak.player.data.PlayerButtons] name (gone when turned off). */
+    internal val buttonHolders = HashMap<String, View>()
+    /** Phones: the group of buttons at the top right. */
+    internal var topGroup: LinearLayout? = null
     internal var timesBox: View? = null
     internal lateinit var toolbar: FrameLayout
     internal lateinit var browseButton: TextView
@@ -731,7 +735,7 @@ class PlayerActivity : ComponentActivity() {
             clipChildren = false
             for (b in list) {
                 b.background = glassBackground(oval = false, rest = true)
-                addView(b, pillParams())
+                addChosen(this, b, pillParams())
             }
         }
         val left = group((if (tvLayout) listOf(pausePill) else emptyList()) + leftGroup())
@@ -741,7 +745,7 @@ class PlayerActivity : ComponentActivity() {
             pausePill.setPadding(dp(18), 0, dp(22), 0)
             pausePill.compoundDrawablePadding = dp(10)
             pausePill.text = "Pause"
-            (pausePill.layoutParams as? LinearLayout.LayoutParams)?.marginEnd = dp(14)
+            (pausePill.layoutParams as? ViewGroup.MarginLayoutParams)?.marginEnd = dp(14)
         }
         val buttons = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -767,7 +771,7 @@ class PlayerActivity : ComponentActivity() {
             addOnLayoutChangeListener { _, l, _, r, _, ol, _, or, _ -> if (r - l != or - ol) post { fitPills() } }
         }
         buildInfoBlock()
-        drawer = PlayerDrawer(this, tvLayout).also { d ->
+        drawer = PlayerDrawer(this, tvLayout, accentInt).also { d ->
             root.addView(d.view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             d.onClosed = {
                 playerView.controllerShowTimeoutMs = 3500
@@ -777,6 +781,7 @@ class PlayerActivity : ComponentActivity() {
         topBar = buildTopBar()
         playerView.findViewById<View>(androidx.media3.ui.R.id.exo_controller)?.let { styleControls(it) }
         attachToolbar()
+        applyButtonChoice()
         applyRotation()
         // Seek bar: 10 seconds per press of the remote (Media3's default is 1/20 of the film).
         playerView.findViewById<androidx.media3.ui.DefaultTimeBar>(androidx.media3.ui.R.id.exo_progress)?.apply {
@@ -1082,6 +1087,8 @@ class PlayerActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        // (Settings may have been open meanwhile.)
+        applyButtonChoice()
         handingOff = false
         cast?.let { c ->
             runCatching { c.sessionManager.addSessionManagerListener(castListener, com.google.android.gms.cast.framework.CastSession::class.java) }

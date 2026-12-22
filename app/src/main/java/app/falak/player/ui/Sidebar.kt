@@ -170,6 +170,10 @@ fun SidebarFrame(
     // The Cinema look on a TV: the menu along the top has the sections and the tools, so this
     // page's own bar is only drawn for searching (opened from the menu's Search).
     val topMenu = shell == ShellMode.TOP
+    // (10.7, the owner) A phone's top bar has the same circles upright and on its side (there your picture is on the
+    // rail with the tabs, and the guide, the bell and the search stay on the right).
+    val phoneSide = shell == ShellMode.RAIL && isPhone()
+    val phoneBar = shell == ShellMode.BAR || phoneSide
     // (9.8) The Grid look's lists on a TV have no menu along the top and no bar of their own either (Grid.kt): the
     // bar only while searching, as under the top menu.
     val gridTv = tv && isGrid() && shell == ShellMode.NONE
@@ -208,16 +212,16 @@ fun SidebarFrame(
                     onQuery = { vm.query = it },
                     onMenu = null,
                     // The rail has the guide; the bottom bar hasn't.
-                    hasGuide = hasGuide && shell != ShellMode.RAIL && !topMenu,
+                    hasGuide = hasGuide && (shell != ShellMode.RAIL || phoneSide) && !topMenu,
                     loading = vm.loading,
                     onGuide = { vm.screen = Screen.GUIDE },
                     onRefresh = { vm.open(p, refresh = true) },
                     unread = state.notices.count { !it.read },
                     onNotices = { vm.screen = Screen.NOTICES },
                     // (Phones with the bottom bar: Downloads is under More.)
-                    onDownloads = if (hasDownloads && shell != ShellMode.BAR) ({ vm.screen = Screen.DOWNLOADS }) else null,
+                    onDownloads = if (hasDownloads && !phoneBar) ({ vm.screen = Screen.DOWNLOADS }) else null,
                     // (8.75) Phones with the bottom bar have the profile's picture on the left instead.
-                    profileButton = if (vm.profilesWanted(state) && shell != ShellMode.BAR) {
+                    profileButton = if (vm.profilesWanted(state) && !phoneBar) {
                         { ProfileButton(state, vm.kidsActive) { vm.choosingProfile = true } }
                     } else {
                         null
@@ -228,8 +232,8 @@ fun SidebarFrame(
                     onVoiceLang = { vm.switchVoiceLanguage() },
                     title = title,
                     subtitle = subtitle,
-                    brand = shell == ShellMode.BAR,
-                    corner = { ProfileCorner(vm, state, 34.dp, named = title == null) },
+                    brand = phoneBar,
+                    corner = { if (!phoneSide) ProfileCorner(vm, state, 34.dp, named = title == null) },
                     tools = !bare,
                     // Opened from the menu: the box takes the remote, ready to type in.
                     focusSearch = bare && cinemaSearchOpen,

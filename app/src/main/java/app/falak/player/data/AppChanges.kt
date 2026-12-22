@@ -305,6 +305,13 @@ object AppChanges {
                 "move a page, numbers jump to a channel. Back on a page first brings you up to the menu.",
             keys = listOf("Settings"),
         ),
+        Change(
+            "10.7",
+            "Your own player buttons",
+            "Settings → Player → Player buttons: turn off the player's buttons you don't use. On a phone, Settings has a " +
+                "search and one line per setting, and turning the phone keeps the same buttons at the side.",
+            keys = listOf("Settings", "More"),
+        ),
     )
 
     /** Versions before 8.27 didn't note which one was opened last: taken as this one. */

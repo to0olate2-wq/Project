@@ -332,7 +332,7 @@ fun TagChip(text: String, selected: Boolean, onLongClick: (() -> Unit)? = null, 
     // its own in the choices panel.
     when (LocalChoiceMode.current) {
         ChoiceMode.SUMMARY -> {
-            if (selected) Text(text, color = Paper, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1)
+            if (selected) Text(text, color = Paper, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             return
         }
         ChoiceMode.PANEL -> {
