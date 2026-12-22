@@ -1,0 +1,67 @@
+[   0] form tv, look classic, screen 1920x1080
+[  16] ['Success']
+[  18] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 1406 WaitTime: 1407 Complete
+[  61]    start                      on: Home | LIVE / Entertainment 1 · watched last / Programme 11 / 8:30 PM – 9:00 PM / 14m left / What is on: a made-up programme for the device check. / Next 9:00 PM · Programme 12 
+[  61] scenarios: ['live-settings-back', 'live-favorites', 'films-collection', 'film-play', 'search-film', 'home', 'exit-and-open']
+[  61] 
+[  61] ## live-settings-back
+[ 110]    live-list                  on: 11 | Entertainment 10 | Programme 11 | Programme 12 | 11 · Entertainment 10 / 11 · Entertainment 10 · All channels / Programme 11 / 8:30 PM – 9:00 PM / ● 13m left / What is on: a made-up programme for the device check. / Nex
+[ 124]    in-settings                on: Look & start | Automatic theme · Classic look · Opens on Home | Settings / Player / Automatic player · Picture: Fit · Auto next episode / Sound & subtitles / Night sound automatic · Audio: This device's language · Subtitles when you c
+[ 130]    back-from-settings         on: 11 | Entertainment 10 | Programme 11 | Programme 12 | 11 · Entertainment 10 / 11 · Entertainment 10 · All channels / Programme 11 / 8:30 PM – 9:00 PM / ● 13m left / What is on: a made-up programme for the device check. / Nex
+[ 130] => live list, Settings, Back          same texts 1.00 · remote 11 | Entertainment 10 | Programme 11 | Programme 12 -> 11 | Entertainment 10 | Programme 11 | Programme 12 
+[ 130] 
+[ 130] ## live-favorites
+[ 246]    favorites-list             on: 1 | Entertainment 10 | ★ | Programme 11 | 1 · Entertainment 10 / 1 · Entertainment 10 · Favorites / Programme 11 / 8:30 PM – 9:00 PM / ● 11m left / What is on: a made-up programme for the device check. / Next · 9
+[ 263]    favorites-after-channel    on: 1 | Entertainment 10 | ★ | Programme 11 | 1 · Entertainment 10 / 1 · Entertainment 10 · Favorites / Programme 11 / 8:30 PM – 9:00 PM / ● 11m left / What is on: a made-up programme for the device check. / Next · 9
+[ 263] => Live TV's Favorites, a channel, Back same texts 1.00 · remote 1 | Entertainment 10 | ★ | Programme 11 -> 1 | Entertainment 10 | ★ | Programme 11 
+[ 263] 
+[ 263] ## films-collection
+[ 269]    (it opened on the last channel)
+[ 311]    collections                on: None | FILM / Shrek 2 (1975) (MULTI-SUB) / ★ 7.3   ·   2014   ·   Drama   ·   02:49:00 / A made-up film for the device check: two people, a city, one long night. / Play / More i
+[ 316]    a-collection               on: Films | All films / 1,080 / Recently added / 90 / Action / Comedy / Drama / Thriller / Animation
+[ 321]    collections-again          on: None | FILM / Shrek 2 (1975) (MULTI-SUB) / ★ 7.3   ·   2014   ·   Drama   ·   02:49:00 / A made-up film for the device check: two people, a city, one long night. / Play / More i
+[ 321] => films page, a collection, Back     same texts 1.00 · remote None -> None 
+[ 330]    in-settings                on: Look & start | Automatic theme · Classic look · Opens on Home | Settings / Player / Automatic player · Picture: Fit · Auto next episode / Sound & subtitles / Night sound automatic · Audio: This device's language · Subtitles when you c
+[ 334]    collections-after-settings on: None | FILM / Shrek 2 (1975) (MULTI-SUB) / ★ 7.3   ·   2014   ·   Drama   ·   02:49:00 / A made-up film for the device check: two people, a city, one long night. / Play / More i
+[ 334] => films page, Back to the menu, Settings, Back same texts 1.00 · remote None -> None 
+[ 341]    row-see-all                on: See all  → | NEW FILM / EN - Interstellar (1996) / ★ 5.4   ·   2014   ·   Drama   ·   02:49:00 / A made-up film for the device check: two people, a city, one long night. / Play / More
+[ 347]    see-all                    on: Settings | All films / 1,080 / Recently added / 90 / Action / Comedy / Drama / Thriller / Animation
+[ 351]    row-again                  on: See all  → | NEW FILM / EN - Interstellar (1996) / ★ 5.4   ·   2014   ·   Drama   ·   02:49:00 / A made-up film for the device check: two people, a city, one long night. / Play / More
+[ 351] => films page, a row's See all, Back  same texts 1.00 · remote See all  → -> See all  → 
+[ 351] 
+[ 351] ## film-play
+[ 357]    (it opened on the last channel)
+[ 415]    film-page                  on: Show player controls | Show player controls
+[ 432]    film-page-after-playing    on: John Wick: Chapter 2 (2023) | 2014 · Drama · 02:49:00 | ★ 5.6 | All films / 1,080 / Recently added / 90 / Action / Comedy / Drama / Thriller / Animation
+[ 432] => a film's page, playing it, Back    same texts 0.00 · remote Show player controls -> John Wick: Chapter 2 (2023) | 2014 · Drama · 02:49:00 | ★ 5.6 
+[ 432] 
+[ 432] ## search-film
+[ 437]    (it opened on the last channel)
+[ 465]    search-open                on: (a card with no words) 908,237 | Search / Voice search in English / EN / LIVE / Entertainment 10 · watched last / Programme 11 / 8:30 PM – 9:00 PM / 7m left / What is on: a made-up programme for the devi
+[ 483]    search-results             on: FILM | EN - The Matrix (1997) | Search / matrix / Clear search / The Matrix (2012) / FILM / The Matrix (1983) / The Matrix (2021) / EN - The Matrix (1975) / EN - The Matrix (1997)
+[ 490]    found-page                 on: Play | ACTION / EN - The Matrix (1997) / 2014  ·  2h 49m  ·  ★ 5.1 / Drama / A made-up film for the device check: two people, a city, one long night. / Play / My list / Download
+[ 495]    results-after              on: FILM | EN - The Matrix (1997) | Search / matrix / Clear search / The Matrix (2012) / FILM / The Matrix (1983) / The Matrix (2021) / EN - The Matrix (1975) / EN - The Matrix (1997)
+[ 495] => search results, a film, Back       same texts 1.00 · remote FILM | EN - The Matrix (1997) -> FILM | EN - The Matrix (1997) 
+[ 495] 
+[ 495] ## home
+[ 500]    (it opened on the last channel)
+[ 588]    home                       on: 2 | Entertainment 13 | Programme 11 | LIVE / Entertainment 10 · watched last / Programme 11 / 8:30 PM – 9:00 PM / 5m left / What is on: a made-up programme for the device check. / Next 9:00 PM · Programme 12 
+[ 609]    home-after                 on: Entertainment 13 | OK  full screen  ·  Hold OK  move  ·  Back  close | LIVE / Entertainment 13 · watched last / Programme 11 / 8:30 PM – 9:00 PM / 5m left / What is on: a made-up programme for the device check. / Next 9:00 PM · Programme 12 
+[ 609] => home, a channel, Back              same texts 0.86 · remote 2 | Entertainment 13 | Programme 11 -> Entertainment 13 | OK  full screen  ·  Hold OK  move  ·  Back  close 
+[ 615]    home-after-mini            on: 2 | Entertainment 13 | Programme 11 | LIVE / Entertainment 13 · watched last / Programme 11 / 8:30 PM – 9:00 PM / 5m left / What is on: a made-up programme for the device check. / Next 9:00 PM · Programme 12 
+[ 639]    home-after-settings        on: 2 | Entertainment 13 | Programme 11 | LIVE / Entertainment 13 · watched last / Programme 11 / 8:30 PM – 9:00 PM / 4m left / What is on: a made-up programme for the device check. / Next 9:00 PM · Programme 12 
+[ 639] => home, Settings, Back               same texts 0.93 · remote 2 | Entertainment 13 | Programme 11 -> 2 | Entertainment 13 | Programme 11 
+[ 661]    home-after-settings        on: 2 | Entertainment 13 | Programme 11 | LIVE / Entertainment 13 · watched last / Programme 11 / 8:30 PM – 9:00 PM / 4m left / What is on: a made-up programme for the device check. / Next 9:00 PM · Programme 12 
+[ 661] => home, Settings, Back               same texts 0.93 · remote 2 | Entertainment 13 | Programme 11 -> 2 | Entertainment 13 | Programme 11 
+[ 678]    home-after-settings        on: 2 | Entertainment 13 | Programme 11 | LIVE / Entertainment 13 · watched last / Programme 11 / 8:30 PM – 9:00 PM / 4m left / What is on: a made-up programme for the device check. / Next 9:00 PM · Programme 12 
+[ 678] => home, Settings, Back               same texts 0.93 · remote 2 | Entertainment 13 | Programme 11 -> 2 | Entertainment 13 | Programme 11 
+[ 678] 
+[ 678] ## exit-and-open
+[ 684]    (it opened on the last channel)
+[ 747]    live-list                  on: 11 | Entertainment 10 | ★ | Programme 11 | 11 · Entertainment 10 / 11 · Entertainment 10 · All channels / Programme 11 / 8:30 PM – 9:00 PM / ● 3m left / What is on: a made-up programme for the device check. / Next
+[ 774]    asks-to-leave              on: Stay | The Player / Leave The Player? / Your playlists, favorites and place in films stay as they are for next time. / Exit / Stay
+[ 774]    Backs before it asks: 4
+[ 790]    in the player: True
+[ 793]    opened-again               on: Show player controls | Show player controls
+[ 793] => closed with Exit and opened        same texts 0.00 · remote 11 | Entertainment 10 | ★ | Programme 11 -> Show player controls 
+[ 794] not finished: [] crashes: 0
