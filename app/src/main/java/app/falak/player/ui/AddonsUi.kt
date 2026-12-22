@@ -194,14 +194,16 @@ private fun AddonsPages(vm: LibraryViewModel, state: AppState, onPlay: (List<Cha
             dismissButton = { TextButton(onClick = { onData = null }) { Text("Cancel") } },
         )
     }
-    // One-tap Play of an episode (Resume, Next episode): its links were asked for, the best one plays
-    // as soon as every add-on has answered. (None that plays: its page or window stays, saying so.)
+    // One-tap Play (Resume, Next episode, a film): its sources were asked for, the best one plays as soon as every
+    // add-on has answered, or a few seconds after the first ones came (10.8: one slow add-on doesn't hold back the
+    // rest). None that plays: its page or window stays, saying so.
     val asked = m.streamsDone
-    androidx.compose.runtime.LaunchedEffect(asked, m.streamsFor, m.playWhenReady) {
-        if (m.playWhenReady && asked) {
-            m.playWhenReady = false
-            Addons.pickLink(m.links(), state.settings.addonPick)?.let { play(it) }
-        }
+    val some = m.links().isNotEmpty()
+    androidx.compose.runtime.LaunchedEffect(asked, some, m.streamsFor, m.playWhenReady) {
+        if (!m.playWhenReady || !asked && !some) return@LaunchedEffect
+        if (!asked) kotlinx.coroutines.delay(SLOW_ADDON_MS)
+        m.playWhenReady = false
+        Addons.pickLink(m.links(), state.settings.addonPick)?.let { play(it) }
     }
     // Leaving the Add-ons page for another one: a torrent still arriving is ended (not when the
     // screen is only being rebuilt, for example when the phone is turned).
@@ -360,7 +362,7 @@ private fun AddonsIntro(onAdd: () -> Unit) {
                 Text("•  $line", fontFamily = Sans, fontSize = 14.sp, lineHeight = 20.sp, color = Muted, modifier = Modifier.padding(bottom = 6.dp))
             }
         Spacer(Modifier.size(14.dp))
-        PaperButton("Add an add-on", Icons.Filled.Add, onClick = onAdd)
+        StremioButton("Add an add-on", Icons.Filled.Add, onClick = onAdd)
         Text(
             "Later: Stremio is with your playlists, and in Settings → Add-ons.",
             fontFamily = Sans,
@@ -459,7 +461,8 @@ internal fun StremioNote(text: String, error: Boolean = false) {
         fontSize = 13.sp,
         lineHeight = 18.sp,
         color = if (error) MaterialTheme.colorScheme.error else Muted,
-        modifier = Modifier.padding(vertical = 6.dp),
+        // (Level with the headers of the rows and parts.)
+        modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
     )
 }
 
@@ -503,6 +506,7 @@ private fun AddonDetails(
         name = name,
         list = list,
         onBack = onBack,
+        disc = true,
     ) { stage ->
         LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 40.dp)) {
             item(key = "head") {
@@ -541,7 +545,9 @@ private fun AddonDetails(
                             val v = next.second
                             StremioButton("${next.first} · S${v.season} E${v.episode}", Icons.Filled.PlayArrow, Modifier.focusRequester(main)) { m.playEpisode(v) }
                         }
-                        GlassButton(if (saved) "In My list" else "My list", if (saved) Icons.Filled.Check else Icons.Filled.Add, onClick = onList)
+                        // (A phone held upright: the sign alone, so it fits beside the main button.)
+                        val mine = if (saved) "In My list" else "My list"
+                        GlassButton(mine.takeIf { !stage.portrait }, if (saved) Icons.Filled.Check else Icons.Filled.Add, label = mine, onClick = onList)
                     }
                 }
             }
@@ -567,7 +573,7 @@ private fun AddonDetails(
                     else -> {
                         item(key = "seasons") {
                             Inset {
-                                ChipFlow(Modifier.padding(top = 14.dp, bottom = 6.dp)) {
+                                ChipFlow(Modifier.padding(start = 4.dp, top = 14.dp, bottom = 6.dp)) {
                                     seasons.forEach { n -> TagChip(if (n == 0) "Extras" else "Season $n", n == m.season) { m.season = n } }
                                 }
                             }
@@ -710,6 +716,9 @@ private fun TorrentNow() {
         modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
     )
 }
+
+/** One-tap Play: how long the sources already here wait for the add-ons that haven't answered. */
+private const val SLOW_ADDON_MS = 5_000L
 
 /** No more torrent links than this in one list (an add-on can send hundreds). */
 private const val MAX_TORRENT_LINKS = 60

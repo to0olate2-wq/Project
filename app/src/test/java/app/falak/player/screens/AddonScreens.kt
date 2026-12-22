@@ -180,7 +180,8 @@ class PhoneAddonScreens : AddonShots() {
             vm.addons.managing = true
             shoot("phone-91f-stremio-addons")
             vm.addons.managing = false
-            // Scrolled: the rows under the bar.
+            // Scrolled: the rows under the bar (drawn once first, so the page is there to swipe).
+            shoot("phone-91g-stremio-scrolled")
             swipeUp()
             shoot("phone-91g-stremio-scrolled")
         } finally {
@@ -217,6 +218,7 @@ class TvAddonScreens : AddonShots() {
             shoot("tv-90-addons-none")
             vm.showAddons()
             shoot("tv-91-addons")
+            shoot("tv-91-addons")
             check(vm.screen == Screen.ADDONS) { "Went back to ${vm.screen}" }
             vm.addons.showDiscoverForTest(AddonsModel.Row(addon, addon.catalogs[1]), "1968", pictures().getValue("$base|movie|classics"))
             shoot("tv-91b-addon-list")
@@ -241,6 +243,11 @@ class TvAddonScreens : AddonShots() {
             // With the playlists: one line, whatever add-ons are in it.
             vm.screen = Screen.PLAYLISTS
             shoot("tv-93-playlists-addons")
+            // And in the panel that changes the playlist.
+            vm.screen = Screen.LIBRARY
+            vm.switcherOpen = true
+            shoot("tv-93c-switcher-stremio")
+            vm.switcherOpen = false
         } finally {
             Addons.enabledForTest = false
         }

@@ -343,7 +343,7 @@ private fun LazyListScope.stremioRows(
     if (!m.loading && m.rowsToShow().isEmpty()) {
         item(key = "norows") { Inset { NoLists(m, listsNote, onAddLists) } }
     }
-    if (tab == AddonsModel.Tab.HOME && rows.isNotEmpty()) {
+    if (tab == AddonsModel.Tab.HOME && (rows.isNotEmpty() || m.broken.isNotEmpty())) {
         item(key = "reload") { Inset { TextButton(onClick = onReload, modifier = Modifier.pinToTop()) { Text("Reload the lists") } } }
     }
 }
@@ -369,9 +369,9 @@ private fun NoLists(m: AddonsModel, note: String?, onAddLists: () -> Unit) {
         )
         Spacer(Modifier.size(14.dp))
         if (m.addons.isEmpty()) {
-            PaperButton("Add-ons") { m.managing = true }
+            StremioButton("Add-ons") { m.managing = true }
         } else {
-            PaperButton("Add the standard lists (Cinemeta)", Icons.Filled.Add, onClick = onAddLists)
+            StremioButton("Add the standard lists (Cinemeta)", Icons.Filled.Add, onClick = onAddLists)
         }
         if (note != null) Text(note, fontFamily = Sans, fontSize = 13.sp, color = Muted, modifier = Modifier.padding(top = 8.dp))
     }
@@ -820,7 +820,7 @@ private fun AddonRow(a: Addon?, link: String, on: Boolean, broken: String?, onTo
     }
 }
 
-/** What each language is called on a title's page: "Arabic". */
+/** The subtitles the add-ons have for this title, by language: the one picked is put on as it starts. */
 @Composable
 internal fun SubtitlesPart(m: AddonsModel, settings: Settings) {
     if (!m.subsLoading && m.subs.isEmpty() && m.addons.none { Addons.Job.SUBTITLES in Addons.jobs(it) }) return

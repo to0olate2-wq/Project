@@ -2,6 +2,7 @@ package app.falak.player.ui
 
 import androidx.compose.ui.focus.onFocusChanged
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
@@ -58,6 +60,8 @@ internal fun TitleStage(
     /** The page's list: where the picture scrolls with the page, it fades as the list moves. */
     list: LazyListState,
     onBack: () -> Unit,
+    /** Back on a dark round of its own, so it reads over the words that scroll under it (10.8, Stremio's titles). */
+    disc: Boolean = false,
     content: @Composable (TitleStageInfo) -> Unit,
 ) {
     val tv = isTv()
@@ -98,7 +102,7 @@ internal fun TitleStage(
             )
         }
         // (Over the page, so it is there however far the page has scrolled.)
-        IconButton(onClick = onBack, modifier = Modifier.padding(start = pageMargin() - 12.dp, top = 6.dp)) {
+        IconButton(onClick = onBack, modifier = Modifier.padding(start = pageMargin() - 12.dp, top = 6.dp).then(if (disc && !tv) Modifier.background(Ink.copy(alpha = 0.6f), CircleShape) else Modifier)) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Paper)
         }
         // The search of everything, opposite Back (8.48).

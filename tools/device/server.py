@@ -16,7 +16,7 @@ import sys
 import time
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 MEDIA = sys.argv[1] if len(sys.argv) > 1 else "media"
 PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 8080
@@ -192,6 +192,64 @@ def esc(s):
 GUIDE = xmltv()
 
 
+# (10.8) Made-up Stremio add-ons, for stremio.sh: one with lists (as Cinemeta), two that find sources (one of them
+# slow to answer), one that only has subtitles (as OpenSubtitles). /addon/<which>/manifest.json
+def addon_item(kind, i, whole=False):
+    name = (SHOWS if kind == "series" else TITLES)[i % len(SHOWS if kind == "series" else TITLES)]
+    it = {"id": "tt%07d" % (i + (5000 if kind == "series" else 1)), "type": kind, "name": name, "poster": "%s/img/poster/%d.png" % (HOST, i % PICS),
+          "background": "%s/img/back/%d.png" % (HOST, i % PICS), "releaseInfo": str(1980 + i % 45), "imdbRating": "7.%d" % (i % 10),
+          "genres": ["Drama", "Mystery"], "description": "A made-up title for the device check: two people, a city, one long night, and a second line to see how it wraps."}
+    if whole and kind == "series":
+        it["videos"] = [{"id": "%s:%d:%d" % (it["id"], s, e), "season": s, "episode": e, "title": "Part %d" % e, "released": "2020-0%d-1%dT00:00:00.000Z" % (s, e),
+                         "thumbnail": "%s/img/back/%d.png" % (HOST, (i + e) % PICS), "overview": "What happens in part %d." % e} for s in (1, 2) for e in range(1, 7)]
+    return it
+
+
+def addon_answer(path):
+    m = re.match(r"^/addon/(lists|links|slow|subs)/(.+)$", path)
+    if not m:
+        return None
+    who, rest = m.group(1), unquote(m.group(2))
+    if rest == "manifest.json":
+        base = {"id": "check." + who, "version": "1.0.0", "types": ["movie", "series"], "catalogs": [], "idPrefixes": ["tt"],
+                "logo": "%s/img/logo/%d.png" % (HOST, len(who) * 3)}
+        if who == "lists":
+            extra = [{"name": "skip"}, {"name": "genre", "options": ["Drama", "Mystery"]}]
+            return dict(base, name="Check Lists", description="Lists", resources=["catalog", "meta"], catalogs=[
+                {"type": t, "id": c, "name": n, "extra": extra + ([{"name": "search"}] if c == "top" else [])}
+                for c, n in (("top", "Popular"), ("new", "New")) for t in ("movie", "series")])
+        if who == "subs":
+            return dict(base, name="Check Subtitles", description="Subtitles only", resources=["subtitles"])
+        return dict(base, name="Check Links" if who == "links" else "Slow Links", description="Sources", resources=["stream"])
+    m = re.match(r"^catalog/(movie|series)/(\w+)(?:/(.+))?\.json$", rest)
+    if who == "lists" and m:
+        kind, extra = m.group(1), parse_qs(m.group(3) or "")
+        names = SHOWS if kind == "series" else TITLES
+        if "search" in extra:
+            word = extra["search"][0].lower()
+            return {"metas": [addon_item(kind, i) for i, n in enumerate(names) if word in n.lower()]}
+        skip = int(extra.get("skip", ["0"])[0])
+        first = skip + (20 if m.group(2) == "new" else 0)
+        return {"metas": [addon_item(kind, i) for i in range(first, first + 20)] if skip < 60 else []}
+    m = re.match(r"^meta/(movie|series)/tt(\d+)\.json$", rest)
+    if who == "lists" and m:
+        n = int(m.group(2))
+        return {"meta": addon_item(m.group(1), n - (5000 if m.group(1) == "series" else 1), whole=True)}
+    if who in ("links", "slow") and rest.startswith("stream/"):
+        if who == "slow":
+            time.sleep(12)
+        return {"streams": [{"name": "%s\n%s" % ("Check" if who == "links" else "Slow", q), "title": "Film.%s.mp4\n%s GB" % (q, g), "url": "%s/movie/u/p/%d.mp4" % (HOST, k)}
+                            for k, (q, g) in enumerate((("1080p", "2.4"), ("720p", "1.1")), 1)]}
+    if who == "subs" and rest.startswith("subtitles/"):
+        return {"subtitles": [{"id": str(k), "lang": l, "url": "%s/addon-sub/%s-%d.srt" % (HOST, l, k)} for k, l in enumerate(("eng", "ara", "ara", "fre"), 1)]}
+    return None
+
+
+def addon_sub(lang):
+    word = {"ara": "ترجمة من الإضافة، سطر", "fre": "Sous-titre, ligne"}.get(lang, "A subtitle from the add-on, line")
+    return "\n".join("%d\n00:%02d:%02d,000 --> 00:%02d:%02d,500\n%s %d\n" % (k + 1, k * 3 // 60, k * 3 % 60, (k * 3 + 2) // 60, (k * 3 + 2) % 60, word, k + 1) for k in range(30)).encode()
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -227,6 +285,12 @@ class Handler(BaseHTTPRequestHandler):
             }.get(a, lambda: [])())
         if path.endswith("xmltv.php"):
             return self.send_bytes(GUIDE, "application/xml")
+        if path.startswith("/addon/"):
+            got = addon_answer(path)
+            return self.send_json(got) if got is not None else self.send_error(404)
+        m = re.match(r"^/addon-sub/(\w+)-\d\.srt$", path)
+        if m:
+            return self.send_bytes(addon_sub(m.group(1)), "application/x-subrip")
         m = re.match(r"^/img/(logo|poster|back)/(\d+)\.png$", path)
         if m:
             return self.send_file(os.path.join(MEDIA, "img", m.group(1), m.group(2) + ".png"), "image/png")
