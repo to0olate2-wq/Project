@@ -26,7 +26,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -44,6 +43,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -55,6 +55,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -95,7 +96,16 @@ private const val HALF_HOUR = 30 * 60_000L
 @Composable
 fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, Channel) -> Unit) {
     vm.playlist ?: return
+    // (10.9) The guide has a group of its own: the live group the lists were on when it opened, else the one it was
+    // on last (a films group open on the lists left it empty).
+    remember {
+        val g = vm.group?.takeIf { !isOwnGroup(it) && it in vm.index.groupsOf(Kind.LIVE) }
+        if (g != null && g != vm.guideFrom) vm.guideGroup = g
+        vm.guideFrom = g
+        g
+    }
     val phoneGuide = isPhone()
+    val tv = isTv()
     val channelColumn = if (phoneGuide) PhoneChannelColumn else ChannelColumn
     val epg by vm.epg.collectAsStateWithLifecycle()
     val now by produceState(System.currentTimeMillis()) {
@@ -124,8 +134,7 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
     val hidden = remember(state.settings.hiddenGroups, state.settings.kidsMode, state.settings.kidsGroups, vm.kidsActive, vm.playlist?.id, vm.index) {
         vm.playlist?.let { state.settings.hiddenGroups[it.id] }.orEmpty().toHashSet().apply { addAll(vm.kidsHidden(state.settings, vm.index)) }
     }
-    // A live group picked on the lists; not the lists' own filters (favorites, all films).
-    val group = vm.group?.takeUnless { it.startsWith("\u0000") }
+    val group = vm.guideGroup?.takeIf { it in vm.index.groupsOf(Kind.LIVE) }
     val all = vm.channels
     // Only channels that actually have programmes (empty rows were just noise); worked out off
     // the main thread so the guide opens at once even with thousands of channels.
@@ -276,8 +285,8 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
                 }
                 if (guideGroups.size > 1) {
                     item(key = "__line") { Box(Modifier.padding(horizontal = 4.dp).width(1.dp).height(22.dp).background(Hairline)) }
-                    item(key = "__all") { TagChip("All · ${guided.size}", group == null) { vm.group = null } }
-                    items(guideGroups, key = { "g:$it" }) { g -> TagChip(g, group == g) { vm.group = g } }
+                    item(key = "__all") { TagChip("All · ${guided.size}", group == null) { vm.guideGroup = null } }
+                    items(guideGroups, key = { "g:$it" }) { g -> TagChip(g, group == g) { vm.guideGroup = g; vm.listToTop("guide|$g|") } }
                 }
             }
 
@@ -320,7 +329,7 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
                         guided.isNotEmpty() -> {
                             Text("No guide information for ${group.orEmpty()}.", color = Muted)
                             Spacer(Modifier.height(12.dp))
-                            PaperButton("Show all channels with a guide") { vm.group = null }
+                            PaperButton("Show all channels with a guide") { vm.guideGroup = null }
                         }
                         else -> HintText(
                             "No guide information yet. Add guide sources in Settings → Channels & TV guide.",
@@ -335,7 +344,27 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
             } else {
                 // The remote goes round: down on the last channel comes back to the first.
                 val loop = rememberFocusLoop()
-                val rows = rememberLazyListState()
+                // (10.9) Opened again, or back from a channel: the same channel, on now.
+                val rows = vm.listState("guide|$group|")
+                // TV: the remote on it too, as long as it hasn't been moved.
+                val seen = LocalCardSeen.current
+                val came = LocalReturnFocus.current
+                var goTo by remember { mutableStateOf(came ?: if (tv) vm.cardAt(GUIDE_PLACE) else null) }
+                LaunchedEffect(Unit) {
+                    delay(2_500)
+                    goTo = null
+                }
+                // TV: the small picture closed: the channel it was playing.
+                LaunchedEffect(vm.returnFocus) {
+                    val r = vm.returnFocus?.takeIf { tv && System.currentTimeMillis() - it.at < 5_000 } ?: return@LaunchedEffect
+                    val at = channels.indexOfFirst { it.id == r.id }
+                    if (at >= 0 && rows.layoutInfo.visibleItemsInfo.none { it.index == at }) rows.scrollToItem((at - 2).coerceAtLeast(0))
+                    goTo = ReturnFocus(null, r.id)
+                    delay(2_500)
+                    goTo = null
+                    vm.returnFocus = null
+                }
+                CompositionLocalProvider(LocalReturnFocus provides goTo) {
                 LazyColumn(Modifier.fillMaxSize().focusLoop(loop, rows, channels.size), state = rows, contentPadding = PaddingValues(bottom = 24.dp)) {
                     itemsIndexed(channels, key = { _, ch -> ch.id }) { i, ch ->
                         Box(Modifier.loopItem(loop, i)) {
@@ -359,9 +388,11 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
                                 onProgramLong = { prog -> details = ch to prog },
                                 reminded = remindedAt[ch.id].orEmpty(),
                                 compactTimes = if (phoneGuide) shortTimes else null,
+                                onRemote = if (tv) ({ vm.noteCard(GUIDE_PLACE, null, ch.id); seen?.invoke(null, ch.id) }) else null,
                             )
                         }
                     }
+                }
                 }
             }
         }
@@ -410,6 +441,9 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
     }
 }
 
+/** The channel the remote was on in the guide (see `vm.cardAt`). */
+internal const val GUIDE_PLACE = "guide"
+
 private fun xOf(time: Long, windowStart: Long): Dp = MinuteWidth * ((time - windowStart) / 60_000L).toInt()
 
 @Composable
@@ -433,15 +467,26 @@ private fun GuideRow(
     reminded: Set<Long> = emptySet(),
     /** (9.5) A phone: the narrow layout, each programme with its times in this format. */
     compactTimes: java.text.DateFormat? = null,
+    /** (10.9) TV: the remote is on this row. */
+    onRemote: (() -> Unit)? = null,
 ) {
     val compact = compactTimes != null
     val colors = MaterialTheme.colorScheme
     val cellShape = RoundedCornerShape(10.dp)
-    Row(Modifier.fillMaxWidth().height(if (compact) PhoneRowHeight else RowHeight).padding(vertical = 2.dp)) {
+    // The programme on now takes the remote when the guide is come back to; with none, the channel.
+    val onNow = programs?.any { now >= it.start && now < it.stop && it.stop > windowStart && it.start < windowEnd } == true
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .then(if (onRemote != null) Modifier.onFocusChanged { if (it.hasFocus) onRemote() } else Modifier)
+            .height(if (compact) PhoneRowHeight else RowHeight)
+            .padding(vertical = 2.dp),
+    ) {
         Row(
             Modifier
                 .width(if (compact) PhoneChannelColumn else ChannelColumn)
                 .fillMaxHeight()
+                .then(if (onRemote != null && !onNow) Modifier.comeBackHere(null, ch.id) else Modifier)
                 .focusRing(cellShape)
                 .panel(cellShape, raised = true)
                 .then(if (previewing) Modifier.border(1.5.dp, Signal, cellShape) else Modifier)
@@ -510,6 +555,7 @@ private fun GuideRow(
                                 .width(cellWidth)
                                 .fillMaxHeight()
                                 .padding(horizontal = 1.dp)
+                                .then(if (onRemote != null && live) Modifier.comeBackHere(null, ch.id) else Modifier)
                                 .focusRing(shape)
                                 .clip(shape)
                                 .background(

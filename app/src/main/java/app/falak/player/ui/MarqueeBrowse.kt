@@ -448,7 +448,7 @@ fun MarqueeBrowse(
     val because = rememberBecause(vm, state, me, kind, excluded)
     // (8.49) Worked out away from the screen: finding the collections cleans every film's name, which
     // froze a TV box for 8 s and more on a big playlist when it ran here.
-    val collections by androidx.compose.runtime.produceState(emptyList<app.falak.player.data.Collections.Collection>(), index, excluded, films) {
+    val collections by keptState(vm, "collections|$films|" + excluded.hashCode(), emptyList<app.falak.player.data.Collections.Collection>(), index, excluded, films) {
         value = if (!films) {
             emptyList()
         } else {
@@ -458,7 +458,7 @@ fun MarqueeBrowse(
             }
         }
     }
-    val allCount by androidx.compose.runtime.produceState(0, groups, index) {
+    val allCount by keptState(vm, "allCount|$films", 0, groups, index) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             app.falak.player.data.Versions.oneEach(groups.values.flatten(), index.titleKeys).size
         }
@@ -590,8 +590,21 @@ fun MarqueePage(
     // (only just set: an old one belongs to another visit).
     val returning = vm.returnFocus?.takeIf { tv && System.currentTimeMillis() - it.at < 5_000 }
     LaunchedEffect(vm.returnFocus) {
-        if (vm.returnFocus != null) {
-            delay(2_500)
+        val card = vm.returnFocus
+        if (card != null) {
+            // (10.9) Its row isn't on screen (the remote was held up and stopped as the page still moved): one row up
+            // or down from there. (Not after the player: the small picture has the remote then.)
+            delay(700)
+            if (tv && MiniPlayerState.request.value == null && !vm.remoteLanded(card)) {
+                val from = listState.firstVisibleItemIndex
+                for (i in listOf(from - 1, from + 1, from)) {
+                    if (i !in 0 until listState.layoutInfo.totalItemsCount) continue
+                    listState.scrollToItem(i)
+                    delay(300)
+                    if (vm.remoteLanded(card)) break
+                }
+            }
+            delay(1_800)
             vm.returnFocus = null
         }
     }

@@ -467,6 +467,9 @@ object NavKeys {
     /** Left or Right pressed in such a row a moment ago. */
     fun sideways(): Boolean = android.os.SystemClock.uptimeMillis() - at < 500
 
+    /** (10.9) TV: the key pressed last (0: none yet), for whether the remote is on its way to the menu. */
+    @Volatile var last = 0
+
     // 8.61, the Classic look's side menu: Up / Down pressed in it.
     @Volatile private var upDownAt = 0L
 

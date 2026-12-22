@@ -21,9 +21,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,8 +42,11 @@ import app.falak.player.data.Program
 import app.falak.player.data.mine
 import app.falak.player.data.progressKey
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * The row under the search box: your recent searches while nothing is typed, then the best five
@@ -62,8 +67,20 @@ fun SearchAssist(
     val recentOn = q.isEmpty() && showRecent && recent.isNotEmpty()
     val topOn = q.length >= 2 && top.isNotEmpty()
     if (!recentOn && !topOn) return
+    // (10.9) TV: back to one of the chips, the row is where it was too.
+    val back = LocalReturnFocus.current?.row == TOP_MATCHES
+    val at = rememberScrollState()
+    val was = remember(q) { chipsAt.takeIf { it.first == q }?.second ?: 0 }
+    LaunchedEffect(back, was) {
+        if (!back || was == 0) return@LaunchedEffect
+        // (Once the row has its real width, and the chip has the remote.)
+        withTimeoutOrNull(1_500) { snapshotFlow { at.maxValue }.first { it in was until Int.MAX_VALUE } }
+        delay(200)
+        at.scrollTo(was)
+    }
+    DisposableEffect(q) { onDispose { chipsAt = q to at.value } }
     Row(
-        modifier.fillMaxWidth().padding(top = 8.dp).horizontalScroll(rememberScrollState()),
+        modifier.fillMaxWidth().padding(top = 8.dp).horizontalScroll(at),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -79,10 +96,16 @@ fun SearchAssist(
             recent.forEach { r -> AssistChip(r, null) { onRecent(r) } }
             AssistChip("Clear", null, quiet = true, onClick = onClearRecent)
         } else {
-            top.forEach { ch -> AssistChip(ch.name, kindTag(ch)) { onOpen(ch) } }
+            top.forEach { ch -> AssistChip(ch.name, kindTag(ch), Modifier.comeBackHere(TOP_MATCHES, ch.id)) { onOpen(ch) } }
         }
     }
 }
+
+/** (10.9) The "Top matches" chips' row, for coming back to one (TV). */
+private const val TOP_MATCHES = "\u0000top"
+
+/** How far along that row was when it was last on screen, and for which words. */
+private var chipsAt = "" to 0
 
 private fun kindTag(ch: Channel): String = when (ch.kind) {
     Kind.LIVE -> "LIVE"
@@ -91,10 +114,10 @@ private fun kindTag(ch: Channel): String = when (ch.kind) {
 }
 
 @Composable
-private fun AssistChip(text: String, tag: String?, quiet: Boolean = false, onClick: () -> Unit) {
+private fun AssistChip(text: String, tag: String?, modifier: Modifier = Modifier, quiet: Boolean = false, onClick: () -> Unit) {
     val shape = RoundedCornerShape(50)
     Row(
-        Modifier
+        modifier
             .widthIn(max = 280.dp)
             .focusRing(shape)
             .clip(shape)
@@ -134,12 +157,14 @@ fun SearchResults(
     epg: Map<String, List<Program>>,
     now: Long,
     onOpen: (List<Channel>, Channel) -> Unit,
+    /** (10.9) Its place, kept while a result is open. */
+    rows: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
 ) {
     val p = vm.playlist ?: return
     val me = state.mine(p.id)
     val index = vm.index
     val q = query.trim()
-    val onNow by produceState<List<Pair<Channel, Program>>?>(null, q, Same(epg), index, excluded, now) {
+    val onNow by keptState<List<Pair<Channel, Program>>?>(vm, "onNow|$q|" + excluded.hashCode(), null, q, Same(epg), index, excluded, now) {
         // (8.69) Not for every letter while typing, and stopped when the next one comes: on a big playlist every
         // letter started a pass over the whole TV guide that ran on beside the next ones.
         if (q.isNotEmpty()) kotlinx.coroutines.delay(300)
@@ -167,13 +192,13 @@ fun SearchResults(
         vm.section = to
     }
     // Actors and directors by name (8.29), over the rest.
-    val people = rememberPeopleFound(q)
+    val people = rememberPeopleFound(vm, q)
     if (ranked == null) {
         Box(Modifier.fillMaxSize())
         return
     }
     val live = onNow.orEmpty()
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), state = rows, contentPadding = PaddingValues(bottom = 40.dp)) {
         if (ranked.isEmpty() && onNow != null && live.isEmpty() && people.isEmpty()) {
             item(key = "none") { NothingFound(q) }
         }

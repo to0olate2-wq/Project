@@ -85,7 +85,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.Key
 import androidx.compose.foundation.focusable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -127,7 +126,9 @@ class MainActivity : ComponentActivity() {
                 vm.confirmExit = true
             }
         })
-        handleOpen(intent)
+        // (10.9) Closed by Android in the background less than half an hour ago: the page it was on opens again (what
+        // the app was first opened for is over).
+        if (!vm.offerPlaces(savedInstanceState?.getBundle(SavedPlaces.KEY))) handleOpen(intent)
         askForNotificationsOnce()
         app.falak.player.sync.RemoteBridge.handler = remoteHandler
         repo.tvRow = { vm.writeTvRow() }
@@ -198,7 +199,11 @@ class MainActivity : ComponentActivity() {
                             WelcomeScreen {
                                 vm.updateSettings { it.copy(seenVersion = BuildConfig.VERSION_NAME, tourDue = true) }
                             }
-                        } else AppShell(vm, state, shell) { AnimatedContent(
+                        } else AppShell(vm, state, shell) {
+                        // (10.9) Each page keeps its own state (scrolls, chips) while another is open over it: Places.kt.
+                        val pages = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+                        LaunchedEffect(vm.placeUid) { vm.takeClosedPages().forEach { pages.removeState(it) } }
+                        AnimatedContent(
                             targetState = vm.screen,
                             transitionSpec = {
                                 if (tv) {
@@ -222,12 +227,16 @@ class MainActivity : ComponentActivity() {
                             },
                             label = "screens",
                         ) { screen ->
+                            // The page's number, kept by the one sliding away.
+                            val held = remember { longArrayOf(vm.placeUid) }
+                            if (screen == vm.screen) held[0] = vm.placeUid
+                            val uid = held[0]
                             // Kids mode: Settings, playlists, groups and What's new need the PIN.
                             if (vm.kidsActive && screen in KIDS_LOCKED && !vm.kidsUnlocked) {
                                 KidsLock(vm, state)
                                 return@AnimatedContent
                             }
-                            when (screen) {
+                            pages.SaveableStateProvider(uid) { PageMemory(vm, uid) { when (screen) {
                                 Screen.PLAYLISTS -> PlaylistsScreen(vm, state)
                                 Screen.LIBRARY -> LibraryScreen(vm, state, onPlay = ::play)
                                 Screen.SERIES -> SeriesScreen(vm, state, onPlay = ::play)
@@ -248,7 +257,7 @@ class MainActivity : ComponentActivity() {
                                 Screen.MORE -> MoreScreen(vm, state)
                                 Screen.ADDONS -> AddonsScreen(vm, state, onPlay = ::play)
                                 Screen.PERSON -> PersonScreen(vm, state)
-                            }
+                            } } }
                         } }
                         // Cards and the mini player stay above the bottom bar.
                         Box(Modifier.fillMaxSize().padding(bottom = if (shell == ShellMode.BAR) BAR_HEIGHT else 0.dp)) {
@@ -290,10 +299,7 @@ class MainActivity : ComponentActivity() {
                                         // TVs: the remote goes back to the channel in the list.
                                         onClose = {
                                             MiniPlayerState.close()
-                                            if (tv) {
-                                                vm.focusId = m.channel.id
-                                                vm.returnFocus = ReturnFocus(null, m.channel.id)
-                                            }
+                                            if (tv) vm.onMiniClosed(m.channel.id)
                                         },
                                     )
                                 }
@@ -583,6 +589,10 @@ class MainActivity : ComponentActivity() {
             if (event.action == android.view.KeyEvent.ACTION_UP) leaveAmbient()
             return true
         }
+        if (event.action == android.view.KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+            NavKeys.last = event.keyCode
+            if (event.keyCode == android.view.KeyEvent.KEYCODE_BACK || event.keyCode == android.view.KeyEvent.KEYCODE_MENU) vm.stayedHere()
+        }
         // The remote's search (microphone) key, when Android passes it to the app: voice search.
         // Without a speech recognizer (some TV boxes) the key opens the search box instead (8.48).
         val speak = voiceSearch
@@ -597,6 +607,11 @@ class MainActivity : ComponentActivity() {
             return true
         }
         return super.dispatchKeyEvent(event)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        vm.savePlaces()?.let { outState.putBundle(SavedPlaces.KEY, it) }
     }
 
     override fun onStop() {
@@ -795,8 +810,7 @@ private fun PlaylistsScreen(vm: LibraryViewModel, state: AppState) {
     var combineEdit by remember { mutableStateOf<Playlist?>(null) }
     val tv = isTv()
 
-    BackHandler(enabled = vm.playlist != null || vm.playlistsBack != null) { vm.screen = vm.playlistsBack ?: Screen.LIBRARY }
-    DisposableEffect(Unit) { onDispose { vm.playlistsBack = null } }
+    BackHandler(enabled = vm.playlist != null || vm.hasBehind) { vm.back() }
 
     Column(Modifier.fillMaxSize().padding(horizontal = if (tv) 56.dp else 22.dp, vertical = 18.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -925,7 +939,7 @@ private fun PlaylistsScreen(vm: LibraryViewModel, state: AppState) {
                             .fillMaxWidth()
                             .focusRing(shape)
                             .clip(shape)
-                            .clickable { vm.openStremio(Screen.PLAYLISTS) }
+                            .clickable { vm.openStremio() }
                             .padding(vertical = 16.dp, horizontal = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -948,7 +962,7 @@ private fun PlaylistsScreen(vm: LibraryViewModel, state: AppState) {
                             )
                         }
                         // Adding, switching off and removing add-ons is inside it.
-                        IconButton(onClick = { vm.openStremio(Screen.PLAYLISTS, manage = true) }) {
+                        IconButton(onClick = { vm.openStremio(manage = true) }) {
                             Icon(Icons.Outlined.Edit, contentDescription = "Add-ons in Stremio", tint = Faint)
                         }
                     }

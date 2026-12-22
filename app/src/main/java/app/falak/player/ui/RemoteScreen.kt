@@ -46,7 +46,7 @@ fun RemoteScreen(vm: LibraryViewModel, state: AppState) {
     val context = LocalContext.current
     val app = remember { context.falakApp }
     val tv = isTv()
-    val back: () -> Unit = { vm.screen = Screen.SETTINGS }
+    val back: () -> Unit = { vm.back() }
     BackHandler { back() }
     var code by remember { mutableStateOf("") }
     var address by remember { mutableStateOf<String?>(null) }

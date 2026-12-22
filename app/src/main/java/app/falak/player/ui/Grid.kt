@@ -147,14 +147,14 @@ internal fun GridMenuPanel(vm: LibraryViewModel, state: AppState, modifier: Modi
     ) {
         Box(Modifier.padding(start = 6.dp, bottom = 14.dp)) { ProfileCorner(vm, state, 34.dp, named = true) }
         val items = buildList<Triple<String, @Composable () -> Painter, () -> Unit>> {
-            if (Section.LIVE in sections) add(Triple("TV", { painterResource(R.drawable.ic_nav_live) }, { vm.openSection(Section.LIVE) }))
-            if (hasLive) add(Triple("TV guide", { painterResource(R.drawable.ic_nav_guide) }, { vm.screen = Screen.GUIDE }))
-            if (Section.MOVIES in sections) add(Triple("Films", { painterResource(R.drawable.ic_nav_films) }, { vm.openSection(Section.MOVIES) }))
-            if (Section.SERIES in sections) add(Triple("Series", { painterResource(R.drawable.ic_nav_series) }, { vm.openSection(Section.SERIES) }))
-            if (Section.FAVORITES in sections) add(Triple("Favorites", { painterResource(R.drawable.ic_nav_favorites) }, { vm.openSection(Section.FAVORITES) }))
-            if (hasLive && !kids) add(Triple("Recordings", { painterResource(R.drawable.ic_pl_record) }, { vm.screen = Screen.RECORDINGS }))
+            if (Section.LIVE in sections) add(Triple("TV", { painterResource(R.drawable.ic_nav_live) }, { vm.openSection(Section.LIVE, remote = true) }))
+            if (hasLive) add(Triple("TV guide", { painterResource(R.drawable.ic_nav_guide) }, { vm.openFromMenu(Screen.GUIDE) }))
+            if (Section.MOVIES in sections) add(Triple("Films", { painterResource(R.drawable.ic_nav_films) }, { vm.openSection(Section.MOVIES, remote = true) }))
+            if (Section.SERIES in sections) add(Triple("Series", { painterResource(R.drawable.ic_nav_series) }, { vm.openSection(Section.SERIES, remote = true) }))
+            if (Section.FAVORITES in sections) add(Triple("Favorites", { painterResource(R.drawable.ic_nav_favorites) }, { vm.openSection(Section.FAVORITES, remote = true) }))
+            if (hasLive && !kids) add(Triple("Recordings", { painterResource(R.drawable.ic_pl_record) }, { vm.openFromMenu(Screen.RECORDINGS) }))
             add(Triple("Search", { painterResource(R.drawable.ic_nav_search) }, { vm.openSearch() }))
-            if (!kids) add(Triple("Settings", { rememberVectorPainter(Icons.Outlined.Settings) }, { vm.screen = Screen.SETTINGS }))
+            if (!kids) add(Triple("Settings", { rememberVectorPainter(Icons.Outlined.Settings) }, { vm.openFromMenu(Screen.SETTINGS) }))
         }
         items.forEachIndexed { i, (label, icon, action) ->
             GridMenuLine(icon(), label, if (i == 0) Modifier.focusRequester(first) else Modifier) { go(action) }

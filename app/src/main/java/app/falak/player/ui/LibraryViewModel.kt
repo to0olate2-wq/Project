@@ -63,7 +63,7 @@ import java.util.UUID
 enum class Screen { PLAYLISTS, LIBRARY, SERIES, DETAILS, GUIDE, SETTINGS, GROUPS, SYNC, NOTICES, KIDS, LOCKS, PROFILES, REMOTE, PRAYER, DOWNLOADS, ARRANGE, RECORDINGS, MORE, ADDONS, PERSON }
 
 /** An actor's page (8.29): by name (a cast list), or the person already found (the search). */
-data class PersonOpen(val name: String, val found: app.falak.player.data.People.Person?, val from: Screen)
+data class PersonOpen(val name: String, val found: app.falak.player.data.People.Person?)
 
 /** Settings and the pages it opens (Back from those returns to the Settings page they came from). */
 val SETTINGS_SCREENS = setOf(Screen.SETTINGS, Screen.SYNC, Screen.PROFILES, Screen.REMOTE, Screen.PRAYER, Screen.KIDS, Screen.LOCKS, Screen.GROUPS)
@@ -81,6 +81,12 @@ enum class Section(val label: String, val kind: Kind?) {
     FAVORITES("Favorites", null),
     RECENT("Recent", null),
 }
+
+/** (10.9) TV: a card the remote stays on this long is where it was, not one it only passed (see `noteCard`). */
+private const val REST_MS = 900L
+
+/** The same while it goes towards the menu (Up; Left in Grid), step by step: longer. */
+private const val REST_ON_WAY_MS = 3_000L
 
 /** The automatic playlist refresh starts this long after the app opens or comes back. */
 private const val REFRESH_DELAY_MS = 3 * 60_000L
@@ -142,6 +148,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         switcherOpen = false
         choosingPlaylist = false
         screen = Screen.SETTINGS
+        settingsEntry = null
         // A page with no setting named: its first setting (a page opened from another), or its name in the list.
         val key = t.key ?: if (t.page.parent != null) "first" else t.page.name
         settingsPage = t.page
@@ -151,22 +158,454 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         settingsFlashTick++
     }
 
+    /**
+     * (10.9) The Settings page opened straight from another page (Recordings' "Recording settings"): Back from it goes
+     * back there, not to the list of settings.
+     */
+    var settingsEntry: SettingsPage? = null
+
+    fun openSettingsPage(page: SettingsPage) {
+        screen = Screen.SETTINGS
+        settingsFocus = null
+        settingsPage = page
+        settingsEntry = page
+    }
+
     private val screenState = mutableStateOf(Screen.PLAYLISTS)
 
-    /** 8.61: the Playlists page opened from Settings: Back goes there. Cleared when the page closes. */
-    var playlistsBack by mutableStateOf<Screen?>(null)
-
-    /** The page on show. Leaving Settings (and the pages it opens) starts it at its list next time. */
+    /**
+     * The page on show. (10.9) Setting it opens that page over the one on show, which Back then goes back to (see
+     * Places.kt); the lists have nothing behind them. Leaving Settings starts it at its list next time.
+     */
     var screen: Screen
         get() = screenState.value
-        set(value) {
-            if (value !in SETTINGS_SCREENS) {
-                settingsPage = null
-                settingsFocus = null
-                settingsFlash = null
-            }
-            screenState.value = value
+        set(value) = goTo(value)
+
+    // ---- the way back (10.9, Places.kt) ----
+
+    private val trail = ArrayList<Place>()
+
+    /** There is a page behind the one on show. */
+    var hasBehind by mutableStateOf(false)
+        private set
+
+    /** The number of the page on show: what its state (scrolls, chips) is kept under. */
+    var placeUid by mutableStateOf(LISTS_UID)
+        private set
+    private var lastUid = System.currentTimeMillis()
+
+    /** The page Back has just shown again (its number), until another opens. */
+    var cameBackTo: Long? = null
+        private set
+
+    /** Counts the times Back showed the lists: the remote goes back to its card or row (TV). */
+    var listsShownAgain by mutableIntStateOf(0)
+        private set
+    private var comingBack = false
+
+    /** Pages closed for good: MainActivity drops what it kept for them. */
+    private val closedPages = HashSet<Long>()
+    fun takeClosedPages(): List<Long> = closedPages.toList().also { closedPages.clear() }
+
+    private fun placeNow() = Place(
+        screen = screenState.value, uid = placeUid, section = section, group = group, folder = liveFolder, sort = sort,
+        list = savedList, page = settingsPage, focus = settingsFocus, entry = settingsEntry, film = details, film2 = vodInfo,
+        series = series, series2 = seriesInfo, person = person, arrange = arrangeTarget,
+    )
+
+    /** The pages of the way back, the lists first (for tests). */
+    internal fun wayBack(): List<Screen> = trail.map { it.screen }
+
+    private fun cutTrail(size: Int) {
+        while (trail.size > size) closedPages += trail.removeAt(trail.lastIndex).uid
+        hasBehind = trail.isNotEmpty()
+    }
+
+    private fun push(p: Place) {
+        closedPages -= p.uid
+        trail += p
+        if (trail.size > MAX_TRAIL) closedPages += trail.removeAt(1).uid
+        hasBehind = true
+    }
+
+    /** [value] over the page on show. [again]: even when a page of that kind is on show (another film). */
+    private fun goTo(value: Screen, again: Boolean = false, set: () -> Unit = {}) {
+        val from = screenState.value
+        if (value == from && !again) {
+            if (value == Screen.LIBRARY) cutTrail(0)
+            set()
+            return
         }
+        if (value == Screen.LIBRARY || (value == Screen.PLAYLISTS && playlist == null)) {
+            if (from != Screen.LIBRARY) closedPages += placeUid
+            cutTrail(0)
+        } else {
+            val at = if (value in STACKED_SCREENS) -1 else trail.indexOfFirst { it.screen == value }
+            if (at >= 0) {
+                closedPages += placeUid
+                cutTrail(at)
+            } else {
+                push(placeNow())
+            }
+        }
+        set()
+        showPage(value, if (value == Screen.LIBRARY) LISTS_UID else ++lastUid)
+        cameBackTo = null
+    }
+
+    private fun showPage(value: Screen, uid: Long) {
+        if (value !in SETTINGS_SCREENS) {
+            settingsPage = null
+            settingsFocus = null
+            settingsFlash = null
+            settingsEntry = null
+        }
+        closedPages -= uid
+        placeUid = uid
+        screenState.value = value
+    }
+
+    /**
+     * A page opened from the menu, or from a tab: Back goes to the lists as they were, before the remote went along
+     * the menu opening each section it rested on (TV).
+     */
+    fun openFromMenu(value: Screen) {
+        if (value == screenState.value) return
+        if (menuFrom == null) passedOver()
+        val root = menuFrom ?: listsTrail()
+        if (screenState.value != Screen.LIBRARY) closedPages += placeUid
+        cutTrail(0)
+        root.forEach { push(it) }
+        showPage(value, ++lastUid)
+        cameBackTo = null
+    }
+
+    /** The way back to the lists' page last on show, that page included. */
+    private fun listsTrail(): List<Place> = if (screenState.value == Screen.LIBRARY) {
+        trail + placeNow()
+    } else {
+        trail.subList(0, trail.indexOfLast { it.screen == Screen.LIBRARY } + 1).toList()
+    }
+
+    private var menuFrom: List<Place>? = null
+
+    /** TV: the remote went up to the menu, or left it. */
+    fun menuFocused(on: Boolean) {
+        menuFrom = if (on) menuFrom ?: listsTrail() else null
+        if (screen != Screen.LIBRARY) return
+        if (on) passedOver() else listsPage?.let { resume.remove(it) }
+    }
+
+    /**
+     * The lists are left through the menu: a card the remote only passed over on its way there (or fell on as Grid's
+     * menu closed) isn't the place, the one it had stayed on before is.
+     */
+    private fun passedOver() {
+        if (screen != Screen.LIBRARY) return
+        resting?.cancel()
+        val page = listsPage ?: return
+        val card = cards[page] ?: return
+        val stayed = rested[page] ?: return
+        if (stayed.card !== card) resume[page] = stayed
+    }
+
+    /** Back: the page this one was opened from, as it was; the player when the page was opened from there. */
+    fun back() {
+        val detour = backToPlayer?.takeIf { trail.size <= detourDepth }
+        if (screenState.value != Screen.LIBRARY) closedPages += placeUid
+        val p = trail.removeLastOrNull()
+        hasBehind = trail.isNotEmpty()
+        when {
+            playlist == null && (p == null || p.screen == Screen.LIBRARY) -> showPage(Screen.PLAYLISTS, ++lastUid)
+            p == null -> {
+                comingBack = true
+                listsShownAgain++
+                showPage(Screen.LIBRARY, LISTS_UID)
+            }
+            else -> show(p)
+        }
+        if (detour != null) {
+            backToPlayer = null
+            resumePlayerAt = detour
+        }
+    }
+
+    private fun show(p: Place) {
+        when (p.screen) {
+            Screen.LIBRARY -> {
+                section = p.section
+                group = p.group?.takeIf { stillThere(p.section, it) }
+                pageOf(section, group)?.let { resumeAt(it) }
+                liveFolder = p.folder
+                sort = p.sort
+                savedList = p.list
+                comingBack = true
+                listsShownAgain++
+            }
+            Screen.DETAILS -> {
+                details = p.film
+                vodInfo = p.film2 ?: p.film?.let { heroInfo[it.id] }
+                p.film?.let { loadDetails(it) }
+            }
+            Screen.SERIES -> p.series?.let { loadSeries(it, p.series2) }
+            Screen.PERSON -> person = p.person
+            Screen.ARRANGE -> arrangeTarget = p.arrange
+            else -> Unit
+        }
+        settingsPage = p.page
+        settingsFocus = p.focus
+        settingsEntry = p.entry
+        settingsFlash = null
+        showPage(p.screen, p.uid)
+        cameBackTo = p.uid
+    }
+
+    /** [g] can still be opened in [s]: a group since hidden, locked or gone can't. */
+    private fun stillThere(s: Section, g: String): Boolean {
+        if (isOwnGroup(g)) return true
+        val kind = s.kind ?: return false
+        return g in index.groupsOf(kind) && g !in currentExclusions()
+    }
+
+    /** Another playlist or profile: nothing of the last one's places stays. */
+    private fun forgetPlaces() {
+        cutTrail(0)
+        menuFrom = null
+        groupAt.clear()
+        cards.clear()
+        rested.clear()
+        resume.clear()
+        pages.clear()
+        peekAt.clear()
+        keptValues.clear()
+        lastListed = null
+        classicRest = null
+        scrolls.clear()
+        guideGroup = null
+        guideFrom = null
+        lastCard = null
+        returnFocus = null
+        openedFrom = null
+        focusId = null
+    }
+
+    // The group last open in each section, for its menu item or tab.
+    private val groupAt = HashMap<Section, String?>()
+
+    /**
+     * A section picked from the menu or the tabs: where it was left; picked again while it is open, its front page.
+     * [remote]: the remote goes into it at once, to the card it was on (Grid; elsewhere it stays in the menu).
+     */
+    fun openSection(s: Section, remote: Boolean = false) {
+        val same = screen == Screen.LIBRARY && section == s && query.isBlank()
+        if (menuFrom == null && !same) passedOver()
+        // (TV: OK on the section the remote's rest has just opened leaves it as it is.)
+        val justOpened = same && menuFrom?.lastOrNull()?.let { it.section != s } == true
+        screen = Screen.LIBRARY
+        if (same) {
+            if (justOpened) menuFrom = listsTrail() else toFront(s)
+            return
+        }
+        focusId = null
+        groupAt[section] = group
+        section = s
+        group = groupAt[s]?.takeIf { stillThere(s, it) }
+        listsPage = null
+        val page = pageOf(s, group) ?: return
+        resumeAt(page)
+        if (remote) focusId = cards[page]?.id
+    }
+
+    private fun toFront(s: Section) {
+        groupAt.remove(s)
+        group = null
+        liveFolder = null
+        scrolls.toTop(s.name + "|")
+        scrolls.toTop("front|" + s.name)
+        dropCards(s.name + "|")
+    }
+
+    /** A group picked: its list from the top. */
+    fun openGroup(s: Section, g: String?) {
+        if (g != group || s != section) fresh(s, g)
+        if (s != section) groupAt[section] = group
+        section = s
+        group = g
+    }
+
+    private fun fresh(s: Section, g: String?) {
+        val prefix = listKey(s, g)
+        scrolls.toTop(prefix)
+        dropCards(prefix)
+        peekAt.keys.filter { it.startsWith(prefix) }.forEach { peekAt.remove(it) }
+    }
+
+    /** A row's "See all" on Home, or Favorites from More: that list, with the page it was opened from behind it. */
+    fun openListOver(s: Section, g: String?, order: Sort = Sort.DEFAULT, list: String = savedList) {
+        val from = placeNow()
+        fresh(s, g)
+        groupAt[section] = group
+        push(from)
+        section = s
+        group = g
+        sort = order
+        savedList = list
+        if (screenState.value != Screen.LIBRARY) showPage(Screen.LIBRARY, LISTS_UID)
+        cameBackTo = null
+    }
+
+    // The lists' scrolls, one for each group, order and search.
+    private val scrolls = ScrollPlaces()
+    internal fun listKey(s: Section, g: String?): String = s.name + "|" + (g ?: "~") + "|"
+
+    /** The lists' page on screen (its name, see LibraryScreen's placeKey); null as a section changes. */
+    private var listsPage: String? = null
+
+    /** The page each section and group last showed (Grid shows every title, or Continue watching, with no group open). */
+    private val pages = HashMap<String, String>()
+    fun listsShown(page: String) {
+        listsPage = page
+        pages[listKey(section, group)] = page
+    }
+    private fun pageOf(s: Section, g: String?): String? = pages[listKey(s, g)]
+    fun listState(key: String): LazyListState = scrolls.list(key)
+    fun gridState(key: String): LazyGridState = scrolls.grid(key)
+    internal fun listToTop(key: String) = scrolls.toTop(key)
+
+    /** The list last shown: there at once when the lists are come back to. */
+    internal var lastListed: Listed? = null
+
+    /** Phones: the channel in the picture above a list, by list. */
+    val peekAt = androidx.compose.runtime.mutableStateMapOf<String, String>()
+
+    // TV: the card or row the remote was on last, by page.
+    private val cards = LinkedHashMap<String, ReturnFocus>()
+    fun noteCard(page: String, row: String?, id: String) {
+        // (A page going away can be given the remote for a moment, as the menu over it closes: that isn't a place.)
+        val shown = when {
+            page.startsWith("page|") -> page == "page|$placeUid"
+            page == GUIDE_PLACE -> screen == Screen.GUIDE
+            else -> screen == Screen.LIBRARY && page == listsPage
+        }
+        if (!shown) return
+        cards.remove(page)
+        val card = ReturnFocus(row, id)
+        cards[page] = card
+        landedAt = card.at
+        cardLeft = null
+        // Stayed on for a moment (and its list has stopped moving): see [rested].
+        resting?.cancel()
+        resting = viewModelScope.launch {
+            val towards = if (state.value.settings.appLook == "grid") android.view.KeyEvent.KEYCODE_DPAD_LEFT else android.view.KeyEvent.KEYCODE_DPAD_UP
+            delay(if (NavKeys.last == towards) REST_ON_WAY_MS else REST_MS)
+            if (cards[page] === card) stayedOn(page, card)
+        }
+    }
+
+    private fun stayedOn(page: String, card: ReturnFocus) {
+        if (cardLeft != card.row to card.id) rested[page] = Rest(card, scrolls.where(page), frontOf(page)?.let { scrolls.where(it) })
+    }
+
+    /** TV: Back or the Menu key, which bring the remote to the menu from where it is, passing nothing. */
+    fun stayedHere() {
+        if (screen != Screen.LIBRARY || menuFrom != null) return
+        val page = listsPage ?: return
+        cards[page]?.let { stayedOn(page, it) }
+    }
+    private var resting: Job? = null
+
+    // The last time the remote was put on a card: whether it got to the one to go back to.
+    private var landedAt = 0L
+    internal fun remoteLanded(back: ReturnFocus): Boolean = landedAt >= back.at
+
+    // (10.9) The way up to the menu goes over every card above: the last one the remote stayed on, by page, and those
+    // to go back to when the page shows again (it was left through the menu).
+    private class Rest(val card: ReturnFocus, val at: List<Pair<Int, Int>?>, val front: List<Pair<Int, Int>?>?)
+    private val rested = HashMap<String, Rest>()
+    private val resume = HashMap<String, Rest>()
+
+    private fun frontOf(page: String): String? = Section.entries.firstOrNull { page.startsWith(listKey(it, null)) }?.let { "front|" + it.name }
+
+    private fun resumeAt(page: String) {
+        val r = resume.remove(page) ?: return
+        cards.remove(page)
+        cards[page] = r.card
+        scrolls.putBack(page, r.at)
+        frontOf(page)?.let { f -> r.front?.let { scrolls.putBack(f, it) } }
+    }
+
+    private fun dropCards(prefix: String) {
+        for (m in listOf(cards, rested, resume)) m.keys.removeAll { it.startsWith(prefix) }
+    }
+
+    /** The card the remote was on last on [s]'s front page, whatever its order was. */
+    fun frontCard(s: Section): ReturnFocus? {
+        val key = cards.keys.lastOrNull { it.startsWith(listKey(s, null)) } ?: return null
+        return cardAt(key)
+    }
+    fun cardAt(page: String): ReturnFocus? = cards[page]?.copy(at = System.currentTimeMillis())
+
+    private val keptValues = HashMap<String, Any?>()
+
+    @Suppress("UNCHECKED_CAST")
+    internal fun <T> kept(name: String, empty: T): T = if (name in keptValues) keptValues[name] as T else empty
+    internal fun keep(name: String, value: Any?) {
+        if (keptValues.size > 200) keptValues.clear()
+        keptValues[name] = value
+    }
+
+    /** The TV guide's own group (null: every channel), and the lists' group it was last taken from. */
+    var guideGroup by mutableStateOf<String?>(null)
+    var guideFrom: String? = null
+
+    // ---- the place kept while the app is in the background ----
+
+    private var savedPlaces: SavedPlaces? = null
+
+    /** This view model has been on screen: what Android saved is older than what it holds. */
+    private var shownOnce = false
+
+    fun savePlaces(): android.os.Bundle? {
+        val p = playlist ?: return null
+        if (choosingProfile || choosingPlaylist || index.all.isEmpty()) return savedPlaces?.toBundle()
+        if (kidsActive) return null
+        return SavedPlaces(
+            System.currentTimeMillis(), p.id, state.value.activeProfile, (trail + placeNow()).map { SavedPlaces.pack(it) },
+            scrolls.saveLists(), scrolls.saveGrids(),
+            android.os.Bundle().apply { cards.entries.toList().takeLast(40).forEach { (k, c) -> putStringArray(k, arrayOf(c.row, c.id)) } },
+        ).toBundle()
+    }
+
+    /** The app is starting: [b] is what [savePlaces] gave if Android closed it. True when it will open there. */
+    fun offerPlaces(b: android.os.Bundle?): Boolean {
+        val fresh = !shownOnce
+        shownOnce = true
+        val s = SavedPlaces.of(b)?.takeIf { fresh } ?: return false
+        val now = System.currentTimeMillis()
+        if (now - s.at !in 0..SavedPlaces.FRESH_MS || crashedLastTime || choosingProfile || choosingPlaylist) return false
+        if (playlist?.id != s.playlistId || state.value.activeProfile != s.profile) return false
+        savedPlaces = s
+        // (The page it was on opens, not the last channel.)
+        repo.autoPlayChecked = true
+        if (index.all.isNotEmpty()) openSavedPlaces()
+        return true
+    }
+
+    /** The playlist is ready: the page Android closed the app on. */
+    private fun openSavedPlaces() {
+        val s = savedPlaces ?: return
+        savedPlaces = null
+        if (playlist?.id != s.playlistId || screenState.value != Screen.LIBRARY || trail.isNotEmpty() || choosingProfile) return
+        val places = ArrayList<Place>()
+        for (b in s.places) places += SavedPlaces.unpack(b, index) ?: break
+        val last = places.removeLastOrNull() ?: return
+        scrolls.restore(s.lists, s.grids)
+        lastUid = maxOf(lastUid, last.uid, places.maxOfOrNull { it.uid } ?: 0L)
+        for (k in s.cards.keySet()) s.cards.getStringArray(k)?.takeIf { it.size == 2 }?.let { c -> cards[k] = ReturnFocus(c[0], c[1] ?: return@let) }
+        places.forEach { push(it) }
+        show(last)
+    }
+
     var playlist by mutableStateOf<Playlist?>(null)
         private set
     var channels by mutableStateOf<List<Channel>>(emptyList())
@@ -276,9 +715,8 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     /** (8.65) The row of the card in [spotlight], when it's a row of channels. */
     val spotlightRow = HashMap<Section, List<Channel>?>()
 
-    /** The Films and Series pages' scroll places, kept while the app is open (Home's is [homeState]). */
-    private val marqueeStates = HashMap<Section, LazyListState>()
-    fun marqueeStateFor(s: Section): LazyListState = if (s == Section.HOME) homeState else marqueeStates.getOrPut(s) { LazyListState() }
+    /** The front pages' scroll places (Home, Live TV, Films, Series), kept while the app is open. */
+    fun marqueeStateFor(s: Section): LazyListState = scrolls.list("front|" + s.name)
 
     var loading by mutableStateOf(false)
         private set
@@ -295,34 +733,18 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     }
     var sort by mutableStateOf(Sort.DEFAULT)
 
-    /** The actor's page open (Screen.PERSON), and where Back from it goes. */
+    /** The actor's page open (Screen.PERSON). */
     var person by mutableStateOf<PersonOpen?>(null)
-
-    /** A film or series opened from an actor's page: Back goes to that page. */
-    var titleFromPerson = false
 
     fun openPerson(name: String, found: app.falak.player.data.People.Person? = null) {
         if (name.isBlank()) return
-        // (From a title opened on an actor's page, Back from this one still goes to that title.)
-        person = PersonOpen(name.trim(), found, screen)
-        titleFromPerson = false
-        screen = Screen.PERSON
+        goTo(Screen.PERSON, again = true) { person = PersonOpen(name.trim(), found) }
     }
 
-    fun closePerson() {
-        val from = person?.from
-        screen = if (from == null || from == Screen.PERSON) Screen.LIBRARY else from
-    }
+    fun closePerson() = back()
 
     /** Back from a film's or series' page. */
-    fun leaveTitle() {
-        if (titleFromPerson && person != null) {
-            titleFromPerson = false
-            screen = Screen.PERSON
-        } else {
-            screen = Screen.LIBRARY
-        }
-    }
+    fun leaveTitle() = back()
 
     var details by mutableStateOf<Channel?>(null)
         private set
@@ -333,14 +755,22 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     private var detailsJob: Job? = null
 
     /** Movie details page (Xtream fills in plot, cast, backdrop…). */
-    fun openDetails(ch: Channel) {
+    fun openDetails(ch: Channel, /** Another copy of the film on show: in its place, not over it. */ instead: Boolean = false) {
+        playlist ?: return
+        if (screen == Screen.LIBRARY) openedFrom = ch.id
+        goTo(Screen.DETAILS, again = !instead && details?.id != ch.id) {
+            details = ch
+            // Already fetched (this session, or kept on the device): shown at once, nothing to ask.
+            vodInfo = heroInfo[ch.id]
+        }
+        loadDetails(ch)
+    }
+
+    /** The story, cast and picture of the film on show, unless they are here already. */
+    private fun loadDetails(ch: Channel) {
         val p = playlist ?: return
-        openedFrom = ch.id
-        details = ch
-        // Already fetched (this session, or kept on the device): shown at once, nothing to ask.
-        vodInfo = heroInfo[ch.id]
-        screen = Screen.DETAILS
         detailsJob?.cancel()
+        detailsLoading = false
         if (!ch.id.startsWith("m") || vodInfo != null) return
         detailsLoading = true
         detailsJob = viewModelScope.launch {
@@ -358,7 +788,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
                 app.falak.player.data.Caught.note("loading details", e)
                 // details are optional; the page still works with the basics
             } finally {
-                detailsLoading = false
+                if (details?.id == ch.id) detailsLoading = false
             }
         }
     }
@@ -405,6 +835,9 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     fun forgetDeadChannels() = repo.forgetDead()
 
     var group by mutableStateOf<String?>(null)
+
+    /** (10.9) TV, Classic's Live TV: the group's line the remote was on last. */
+    var classicRest: String? = null
 
     /** (8.64, Classic's Live TV) the group opened last: back on the groups page it is on top, the remote on it. */
     var classicLiveGroup: String? = null
@@ -748,21 +1181,6 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
      */
     private var crashedLastTime = false
 
-    /** Kept here so the list keeps its position when coming back from a series or the guide. */
-    var listState by mutableStateOf(LazyListState())
-        private set
-    var gridState by mutableStateOf(LazyGridState())
-        private set
-
-    // One scroll position per section, so sections can cross-fade and each remembers its place.
-    private val listStates = HashMap<Section, LazyListState>()
-    private val gridStates = HashMap<Section, LazyGridState>()
-    fun listStateFor(s: Section): LazyListState = listStates.getOrPut(s) { LazyListState() }
-    fun gridStateFor(s: Section): LazyGridState = gridStates.getOrPut(s) { LazyGridState() }
-    var homeState by mutableStateOf(LazyListState())
-        private set
-    var lastListKey: Any? = null
-
     /** True once the parental PIN was entered in this session. */
     var unlocked by mutableStateOf(false)
 
@@ -895,7 +1313,8 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun open(p: Playlist, refresh: Boolean = false, atStart: Boolean = false) {
-        screen = Screen.LIBRARY
+        // (10.9) Updating the open playlist from More, Settings or the menu leaves the page it was asked on.
+        if (!refresh || playlist?.id != p.id || index.all.isEmpty()) screen = Screen.LIBRARY
         if (!refresh && playlist?.id == p.id && channels.isNotEmpty()) return
         loadJob?.cancel()
         refreshJob?.cancel()
@@ -910,25 +1329,17 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             heroArt.clear()
             heroInfo.clear()
             heroQueue.clear()
-            marqueeStates.clear()
             marqueeIndex.clear()
             spotlight.clear()
             rowStates.clear()
-            lastCard = null
-            returnFocus = null
+            forgetPlaces()
             group = null
             liveFolder = null
             query = ""
             // (Settings → Playlists → Open on. A playlist with no channels shows its first page instead.)
             section = if (state.value.settings.startOn == "live") Section.LIVE else Section.HOME
             sort = Sort.DEFAULT
-            listState = LazyListState()
             guideStatus = ""
-            gridState = LazyGridState()
-            listStates.clear()
-            gridStates.clear()
-            homeState = LazyListState()
-            lastListKey = null
             // The guide in memory stays when it is this playlist's (the app was only in the background).
             if (!repo.hasGuideFor(p.id)) repo.clearEpg()
         }
@@ -955,6 +1366,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
                     serverTz = kept.serverTz
                     loadedAt = kept.savedAt
                     if (loadToken === token) loading = false
+                    openSavedPlaces()
                     maybeStartLastChannel(p)
                     checkAccount()
                     scheduleFollowCheck(p, token)
@@ -986,6 +1398,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
                 if (cached != null && t2 - t0 > slow) reportSlowOpening(p, t2 - t0, ready)
                 if (loadToken === token) loading = false
                 if (updating) noteUpdate(UpdateNote(ok = true, added = added, auto = false))
+                openSavedPlaces()
                 maybeStartLastChannel(p)
                 checkAccount()
                 scheduleFollowCheck(p, token)
@@ -1487,7 +1900,6 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     fun askEdit(p: Playlist) {
         switcherOpen = false
         editAsked = p.id
-        playlistsBack = Screen.SETTINGS
         screen = Screen.PLAYLISTS
     }
 
@@ -1529,14 +1941,20 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         if (!recentId.startsWith("cu:") && !recentId.startsWith("addon:")) playlist?.let { repo.addRecent(it.id, recentId) }
     }
 
-    fun openSeries(ch: Channel) {
+    fun openSeries(ch: Channel, /** Another copy of the series on show: in its place, not over it. */ instead: Boolean = false) {
+        playlist ?: return
+        if (screen == Screen.LIBRARY) openedFrom = ch.id
+        goTo(Screen.SERIES, again = !instead && series?.id != ch.id) { loadSeries(ch) }
+    }
+
+    /** [ch] is the series on show; its episodes are fetched unless [known]. */
+    private fun loadSeries(ch: Channel, known: SeriesInfo? = null) {
         val p = playlist ?: return
-        openedFrom = ch.id
         series = ch
-        seriesInfo = null
+        seriesInfo = known
         seriesError = null
-        screen = Screen.SERIES
         seriesJob?.cancel()
+        if (known != null) return
         seriesJob = viewModelScope.launch {
             try {
                 seriesInfo = repo.loadSeries(p, ch.seriesId)
@@ -1555,11 +1973,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
 
     var arrangeTarget by mutableStateOf<ArrangeTarget?>(null)
 
-    /** Where Back from Arrange goes. */
-    var arrangeBack = Screen.LIBRARY
-
     fun openArrange(kind: Kind, group: String?) {
-        arrangeBack = if (screen == Screen.ARRANGE) arrangeBack else screen
         arrangeTarget = ArrangeTarget(kind, group)
         screen = Screen.ARRANGE
     }
@@ -1745,38 +2159,19 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Set when Settings, the guide or What's new was opened from the player's Menu: Back returns to it. */
     var backToPlayer: Int? = null
+        set(value) {
+            field = value
+            detourDepth = trail.size
+        }
+
+    /** How many pages were behind the one opened from the player. */
+    private var detourDepth = 0
 
     /** The item to play again (index in the play queue); MainActivity starts the player. */
     var resumePlayerAt by mutableStateOf<Int?>(null)
 
-    /**
-     * Back from Settings, the guide or What's new. Returns true when that page was a detour from
-     * the player: the player comes back with what was playing (films resume where they were).
-     */
-    fun leaveDetour(): Boolean {
-        val i = backToPlayer ?: return false
-        backToPlayer = null
-        screen = if (playlist != null) Screen.LIBRARY else Screen.PLAYLISTS
-        resumePlayerAt = i
-        return true
-    }
-
-    /** A page opened from the phone's More tab: Back there goes back to More. */
-    var backToMore = false
-
-    /**
-     * Back from a page opened from the lists (Settings, Recordings, Downloads, What's new, the
-     * guide): to the player when it was a detour from it, to More when opened from there,
-     * otherwise to the lists.
-     */
-    fun closePage() {
-        if (leaveDetour()) return
-        screen = when {
-            playlist == null -> Screen.PLAYLISTS
-            backToMore -> Screen.MORE
-            else -> Screen.LIBRARY
-        }
-    }
+    /** Back from a page opened from the lists, More or the player (Settings, Recordings, Downloads, the guide). */
+    fun closePage() = back()
 
     fun markNoticesRead() = repo.markNoticesRead()
 
@@ -1787,8 +2182,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         val p = state.value.playlists.firstOrNull { it.id == n.playlistId } ?: return
         if (playlist?.id != p.id) open(p)
         screen = Screen.LIBRARY
-        section = sectionFor(g)
-        group = g.group
+        openGroup(sectionFor(g), g.group)
         query = ""
     }
 
@@ -1815,6 +2209,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
                     return
                 }
                 screen = Screen.LIBRARY
+                groupAt[section] = group
                 section = Section.HOME
                 group = null
                 query = ""
@@ -1824,6 +2219,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
                 val s = Section.entries.firstOrNull { it.name == where } ?: return
                 if (playlist == null) return
                 screen = Screen.LIBRARY
+                groupAt[section] = group
                 section = s
                 group = null
                 query = ""
@@ -1913,11 +2309,10 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         open(p, atStart = atStart)
     }
 
-    fun askAddPlaylist(back: Screen? = null) {
+    fun askAddPlaylist() {
         switcherOpen = false
         choosingPlaylist = false
         addPlaylistAsked = true
-        playlistsBack = back
         screen = Screen.PLAYLISTS
     }
 
@@ -1945,6 +2340,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         repo.excludedGroups = currentExclusions()
         choosingProfile = false
         kidsUnlocked = false
+        forgetPlaces()
         group = null
         query = ""
         // (8.92) Each profile opens the playlist it watched last.
@@ -2245,26 +2641,49 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Back on the lists from [id]: the remote goes back to it, in the row it was picked from. */
     private fun cameBack(id: String) {
-        returnFocus = ReturnFocus(lastCard?.takeIf { it.id == id }?.row, id)
+        // (10.9) A match's or a film on now's card isn't known by its channel's id.
+        val card = lastCard?.takeIf { it.id == id || matchOpened == it.id to id }
+        returnFocus = ReturnFocus(card?.row, card?.id ?: id)
     }
 
-    /** The lists are on screen again (back from details, episodes or another page). */
-    fun onLibraryShown() {
-        openedFrom?.let { cameBack(it) }
+    /** TV: the small picture is closed: the remote goes to its channel again. */
+    fun onMiniClosed(id: String) {
+        focusId = id
+        cameBack(id)
+    }
+
+    /** The lists' page [key] is on screen: come back to, the remote goes where it was on it (TV). */
+    fun onLibraryShown(key: String) {
+        val from = openedFrom
         openedFrom = null
+        val back = comingBack
+        comingBack = false
+        if (!back) return
+        val card = cardAt(key)
+        when {
+            card != null -> {
+                returnFocus = card
+                focusId = card.id
+            }
+            from != null -> cameBack(from)
+        }
     }
 
     fun onReturnFromPlayer() {
         val id = repo.lastPlayedId ?: return
         repo.lastPlayedId = null
+        // (10.9) A film's or series' page is still open: the lists behind it stay where they were.
+        if (screen != Screen.LIBRARY) return
         focusId = id
         cameBack(id)
+        // (10.9) The picture above a phone's list shows the channel watched last, not the one tapped first.
+        lastListed?.key?.let { if (index.byId[id]?.kind == Kind.LIVE) peekAt[it] = id }
         // If the user zapped into another group inside the player, follow them there.
         val ch = index.byId[id] ?: return
-        // (Not from "All": every channel is in it.)
-        if (screen == Screen.LIBRARY && section.kind == ch.kind && ch.kind != Kind.SERIES && group != null && group != ALL_FILTER && group != ch.group) {
-            group = ch.group
-        }
+        // (Not from "All", Favorites, Replay or a collection (10.9): the list it was opened from stays.)
+        val open = group ?: return
+        if (section.kind != ch.kind || ch.kind == Kind.SERIES || isOwnGroup(open) || open == ch.group) return
+        if (index.groupsOf(ch.kind)[open]?.any { it.id == id } != true && stillThere(section, ch.group)) openGroup(section, ch.group)
     }
 
     /** Returns true and unlocks for this session if [pin] is right. */
@@ -2355,7 +2774,6 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             androidx.compose.runtime.snapshotFlow { screen }.collect { s ->
                 if (s == Screen.LIBRARY || s == Screen.PLAYLISTS || s == Screen.SERIES || s == Screen.DETAILS) backToPlayer = null
-                if (s == Screen.LIBRARY || s == Screen.PLAYLISTS || s == Screen.MORE) backToMore = false
                 // Kids mode: the PIN opens the locked pages for one visit only.
                 if (s == Screen.LIBRARY || s == Screen.SERIES || s == Screen.DETAILS || s == Screen.GUIDE) kidsUnlocked = false
             }

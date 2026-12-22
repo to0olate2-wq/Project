@@ -537,8 +537,12 @@ fun SidebarTopBar(
             runCatching { searchFocus.requestFocus() }
         }
     }
+    // (10.9) Back from a film found by the search: the results have the remote, not the box (nor the keyboard).
+    val results = remember { booleanArrayOf(query.isNotEmpty()) }
     LaunchedEffect(focusSearch, searchAsked) {
-        if (focusSearch || searchAsked > 0) {
+        val back = results[0]
+        results[0] = false
+        if (!back && (focusSearch || searchAsked > 0)) {
             open = true
             typing = true
             delay(120)

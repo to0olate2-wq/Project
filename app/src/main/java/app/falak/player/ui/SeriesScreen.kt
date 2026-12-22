@@ -98,7 +98,9 @@ fun SeriesScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, 
         lastDone -> all.getOrNull(all.indexOf(last.first) + 1) ?: last.first
         else -> last.first
     }
-    LaunchedEffect(show.id, next != null) { if (next != null) runCatching { playFocus.requestFocus() } }
+    // (10.9) Back from an actor's page: the remote goes where it was, not to Play.
+    val returning = LocalReturnFocus.current != null
+    LaunchedEffect(show.id, next != null) { if (next != null && !returning) runCatching { playFocus.requestFocus() } }
 
     val cover = info?.cover?.takeIf { it.isNotBlank() } ?: show.logo
     TitleStage(info?.backdrop, cover, show.name, list, onBack = { vm.leaveTitle() }) { stage ->
@@ -159,7 +161,7 @@ fun SeriesScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, 
                         Text(next.name, style = MaterialTheme.typography.bodySmall, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
                     }
                     // 8.34: the same series listed again (another language or quality).
-                    VersionChips(vm, show, excluded) { other -> vm.openSeries(other) }
+                    VersionChips(vm, show, excluded) { other -> vm.openSeries(other, instead = true) }
                 }
             }
             info?.cast?.takeIf { it.isNotBlank() }?.let { cast ->
@@ -246,6 +248,7 @@ private fun EpisodeRow(vm: LibraryViewModel, ep: Channel, watched: Watch?, upNex
         Modifier
             .fillMaxWidth()
             .padding(vertical = 3.dp)
+            .comeBackHere("episodes", ep.id)
             .focusRing(shape)
             .panel(shape)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)

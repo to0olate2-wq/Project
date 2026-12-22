@@ -133,7 +133,7 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   `SideRail`/`RailIcon`: keep the button's modifiers the same kinds so it keeps the focus) or a bottom bar (phones
   upright: Home, Live, Films, Series, More) for `SHELL_SCREENS` (lists, More, Recordings, Downloads, What's new,
   Add-ons, Settings and its pages). `SidebarFrame` is the top bar + page. `LocalShell` tells pages which; Back from
-  those pages is `vm.closePage()` (player detour → player, opened from More → More, else the lists). TV Settings:
+  those pages is `vm.back()` (10.9: the page it was opened over). TV Settings:
   list of pages left, page right (`twoPane`; focus moves on OK, the page follows the remote after 160 ms).
 - **Player controls (8.10; the owner didn't like 8.8/8.9's More, don't bring it back):** every button on screen.
   Bottom row with names (`pills()`): Back to live, Channels, Record, Two screens, Audio and subtitles (one button,
@@ -158,7 +158,7 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   is offered in one tap when the add-ons added are links-only, e.g. Torrentio: owner's OK, 8.16). Links in
   `Settings.addons` (sync with Wi-Fi linking). `ui/AddonsModel.kt` (state, in `vm.addons`; `known` = names read
   with `readNames`, manifests only) + `ui/AddonsUi.kt` (`Screen.ADDONS`: browse only — rows per catalog, search,
-  details, a series' episode links in a dialog; `returnTo` = page to go Back to). Added and removed with the playlists
+  details, a series' episode links in a dialog). Added and removed with the playlists
   (owner, 8.13): "Add-on" choice in the Add playlist window (`SourceKinds`, `AddAddonDialog`), "Your add-ons" on the
   Playlists page, an Add-ons part in Settings → Playlists. Browsing: More (phones), rail, Playlists page rows; hidden
   in Kids. Playing: `Channel` id `addon:<video id>`: not in the playlist's Recent or Watch Next (resume is the portal's own, below).
@@ -284,10 +284,10 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   an old one is used when offline); `CastNames` → `warm` looks up a page's first 3 actors after 0.8 s (not on
   mobile data, not in kids mode); `PersonScreen` shows who first, then story and films, then "In your playlist".
   Live: first time ~0.8–1 s from CI, kept ~5 ms.
-  `ui/PersonScreen.kt` (`Screen.PERSON`, `vm.openPerson/closePerson`, `PersonOpen.from`): `CastNames` (chips; text
+  `ui/PersonScreen.kt` (`Screen.PERSON`, `vm.openPerson/closePerson`): `CastNames` (chips; text
   in kids mode); photo, line, born, story, "In your playlist" (`People.inLibrary`: cleaned name or Arabic name +
-  year ±1), Films, Series (others open with add-ons that bring links, returnTo PERSON; Back from a title opened
-  there comes back: `titleFromPerson` / `leaveTitle`). Search: "People" row (`rememberPeopleFound`, after the
+  year ±1), Films, Series (others open with add-ons that bring links; Back from a title opened
+  there comes back). Search: "People" row (`rememberPeopleFound`, after the
   titles, names must contain every typed word). Add-on pages read cast from `cast`/`director` or Cinemeta's `links`.
   (3) **Ratings**: `rememberScores` → "IMDb 8.7" (Cinemeta, `repo.imdbRating`) on film/series pages (provider titles
   via `imdbFor`) and add-on pages. Nothing asked in screen tests.
@@ -693,8 +693,7 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   provider's connection is free at once) and start the player with `makeScaleUpAnimation` from its place; the
   player shows that frame (`showHandoffFrame`, under the dots) until its own picture. Not an adopted player: the
   stream is still opened again (custom renderers, buffer, sound chain), but nothing goes black. (4) **Playlists
-  and Add-ons are in Settings** (first rows of the hub; `vm.playlistsBack` = Back to Settings; Add-ons
-  `returnTo` SETTINGS); gone from the rail, the TV top menu and More. Settings' "Playlists & TV guide" page is now
+  and Add-ons are in Settings** (first rows of the hub); gone from the rail, the TV top menu and More. Settings' "Playlists & TV guide" page is now
   "Channels & TV guide" (hints say so). (5) **Speed:** `ClassicLive` rows get remembered lambdas (only changed
   rows redraw), programmes kept per `Same(programs)`; `app/src/main/baseline-prof.txt` = the app's code and
   coroutines/serialization/coil/okhttp/media3 compiled ahead of time at install. `[classic]` in a commit's first
@@ -1428,6 +1427,28 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   (getters next to the companion); `this@PlayerActivity` is `this@<function name>` there; companion constants are
   imported (`import app.falak.player.ui.PlayerActivity.Companion.X`). A lint baseline entry names its file: when
   code moves, its entry has to move with it or lint counts it as new.
+
+- **10.9, the app remembers your place (the owner: "it doesn't remember what I had open and doesn't go back to it on Back:
+  in Settings, after watching a channel, anywhere").** `ui/Places.kt`. (1) **One trail of pages.** Every page opened
+  over another goes on `vm`'s trail (`Place`: screen, title or person, settings page, section, group; `MAX_TRAIL` 30);
+  `vm.screen = X` pushes, `vm.back()` is the one Back (pages must not say where Back goes: no `returnTo`, no
+  "came from More" flag). `STACKED_SCREENS` (film, series, person, settings) may be on it several times; any other
+  page already on the trail is gone back to, not opened twice. The lists are the bottom (`LISTS_UID`), except a list opened from a page or a
+  row (`openListOver`: Favorites from More, "See all" of Home), which has its own way back. The menu, rail and
+  bottom bar use `vm.openFromMenu` (the trail starts again from the lists). TV menu: the remote opens sections on
+  its way along it, so `menuFocused(true)` keeps where it left from and Settings goes back there. (2) **What a page looked like.** `MainActivity`
+  holds a `SaveableStateHolder` entry per page of the trail (`rememberSaveable` survives while another page is
+  over it); the trail drops it with the page. Lists' scroll is in `ScrollPlaces` by key (`vm.listState(key)` /
+  `gridState(key)`; `listKey(section, group)`), never in the page: a new list needs a key of its own. Data that a page
+  reads again when it comes back starts from `keptState`, or the list is empty for a frame and the scroll is lost. TV:
+  the card the remote was on is noted by `LocalCardSeen` (`noteCard`) and focused again (`LocalReturnFocus`). Going up
+  to the menu passes over the cards above: the place is the last card it *stayed* on (`REST_MS`, `rested`, `resume`), with
+  the scroll it had; on the way itself (the last key was Up, in Grid Left) a card needs `REST_ON_WAY_MS`. Notes from a page going away don't count (`listsPage`): it can get the remote for a moment.
+  (3) **Sections.** `openSection(s)`: another section = as it was left; the open one again = its front page, then the
+  top. `openGroup` = that group from its top. (4) **After the player** the list it was started from stays (Favorites,
+  Recent, search included) and goes to the channel last watched. (5) **Closed by Android:** `onSaveInstanceState`
+  writes `SavedPlaces` (names and numbers, never an address); used if younger than `FRESH_MS` (30 min) and the same
+  playlist and profile, else the app starts as usual. `forgetPlaces()` on another playlist or profile. Tests: `PlacesScreens`.
 
 ## Pitfalls already met
 - A `Runnable` lambda that posts itself → "recursive problem" compile error: use `object : Runnable`.

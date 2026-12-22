@@ -56,7 +56,7 @@ internal var discoverForTest: Map<String, List<String>>? = null
 fun rememberSports(vm: LibraryViewModel, epg: Map<String, List<Program>>, now: Long, excluded: Set<String>): List<Sports.Match> {
     val index = vm.index
     val slot = now / 300_000
-    val list by produceState(emptyList<Sports.Match>(), index, Same(epg), slot, excluded) {
+    val list by keptState(vm, "sports|" + excluded.hashCode(), emptyList<Sports.Match>(), index, Same(epg), slot, excluded) {
         BackgroundPass.settle()
         value = withContext(BackgroundPass.dispatcher) {
             runCatching {
@@ -73,7 +73,7 @@ fun rememberSports(vm: LibraryViewModel, epg: Map<String, List<Program>>, now: L
 fun rememberFilmsOnNow(vm: LibraryViewModel, epg: Map<String, List<Program>>, now: Long, excluded: Set<String>): List<Sports.Match> {
     val index = vm.index
     val slot = now / 300_000
-    val list by produceState(emptyList<Sports.Match>(), index, Same(epg), slot, excluded) {
+    val list by keptState(vm, "filmsNow|" + excluded.hashCode(), emptyList<Sports.Match>(), index, Same(epg), slot, excluded) {
         BackgroundPass.settle()
         value = withContext(BackgroundPass.dispatcher) {
             runCatching {
@@ -300,7 +300,7 @@ private fun SportsDialog(
 fun rememberPopular(vm: LibraryViewModel, kind: Kind, excluded: Set<String>): List<Channel> {
     val index = vm.index
     val repo = LocalContext.current.repo
-    val list by produceState(emptyList<Channel>(), index, kind, excluded) {
+    val list by keptState(vm, "popular|$kind|" + excluded.hashCode(), emptyList<Channel>(), index, kind, excluded) {
         BackgroundPass.settle()
         value = withContext(BackgroundPass.dispatcher) {
             val found = discoverForTest?.get("popular-" + kind.name)?.mapNotNull { n -> index.all.firstOrNull { it.name == n } }
@@ -330,11 +330,11 @@ fun rememberBecause(vm: LibraryViewModel, state: AppState, me: String, kind: Kin
             }
             .firstOrNull { kind == null || it.kind == kind }
     }
-    val result by produceState<Pair<Channel, List<Channel>>?>(null, source?.id, index, excluded, vm.kidsActive) {
+    val result by keptState<Pair<Channel, List<Channel>>?>(vm, "because|$kind|${source?.id}|" + excluded.hashCode(), null, source?.id, index, excluded, vm.kidsActive) {
         // Kids mode: nothing is asked of Wikidata (8.35, as the privacy policy says).
         val src = source?.takeIf { !vm.kidsActive } ?: run {
             value = null
-            return@produceState
+            return@keptState
         }
         BackgroundPass.settle()
         value = withContext(BackgroundPass.dispatcher) {

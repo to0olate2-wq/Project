@@ -107,15 +107,14 @@ private fun AddonsPages(vm: LibraryViewModel, state: AppState, onPlay: (List<Cha
     }
     var adding by remember { mutableStateOf(false) }
     val leave = {
-        val back = m.returnTo
-        m.returnTo = null
+        m.overPerson = false
         // (The next time, it opens on its Home.)
         m.tab = AddonsModel.Tab.HOME
         m.managing = false
         m.searchOpen = false
         m.spot = null
         m.lastCard = null
-        if (back != null) vm.screen = back else vm.closePage()
+        vm.back()
     }
     val saved = state.settings.addonSaved
     val watch = state.settings.addonWatch
@@ -123,7 +122,7 @@ private fun AddonsPages(vm: LibraryViewModel, state: AppState, onPlay: (List<Cha
     // A title opened from an actor's page (8.29): Back goes back to that page.
     val closeItem = {
         m.closeItem()
-        if (m.returnTo == Screen.PERSON) leave()
+        if (m.overPerson) leave()
     }
     // (Opened on that page, from the pencil beside Stremio or from Settings: Back goes back there.)
     val straight = remember { m.managing }
@@ -293,11 +292,11 @@ private fun AddonsPages(vm: LibraryViewModel, state: AppState, onPlay: (List<Cha
     }
 }
 
-/** Opens Stremio from [back] (null: from the lists), on its Home or ([manage]) on its Add-ons page. */
-internal fun LibraryViewModel.openStremio(back: Screen?, manage: Boolean = false) {
+/** Opens Stremio over the page on show, on its Home or ([manage]) on its Add-ons page. */
+internal fun LibraryViewModel.openStremio(manage: Boolean = false) {
     addons.tab = AddonsModel.Tab.HOME
     addons.managing = manage
-    addons.returnTo = back
+    addons.overPerson = false
     screen = Screen.ADDONS
 }
 
@@ -386,7 +385,7 @@ private fun clock(ms: Long): String {
  * as a grid that asks for the next page as its end comes near.
  */
 @Composable
-private fun AddonDiscover(m: AddonsModel, r: AddonsModel.Row) {
+private fun AddonDiscover(m: AddonsModel, r: AddonsModel.Row) = StremioReturn(m) {
     val titles = m.discoverItems
     val grid = m.discoverGrid
     // The end is near: the next page (again after each page, while the end is still on screen).

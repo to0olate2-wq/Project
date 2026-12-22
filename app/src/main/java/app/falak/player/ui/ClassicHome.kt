@@ -72,8 +72,8 @@ internal fun ClassicHome(
     epg: Map<String, List<Program>>,
     now: Long,
     onPlay: (List<Channel>, Channel) -> Unit,
-) {
-    val p = vm.playlist ?: return
+) = ComeBackCards(vm) {
+    val p = vm.playlist ?: return@ComeBackCards
     val index = vm.index
     val me = state.mine(p.id)
     val tv = isTv()
@@ -114,8 +114,7 @@ internal fun ClassicHome(
     }
     val playLast: () -> Unit = { lastLive?.let { onPlay(channels.takeIf { l -> l.any { c -> c.id == it.id } } ?: listOf(it), it) } }
     val allChannels: () -> Unit = {
-        vm.section = Section.LIVE
-        vm.group = ALL_FILTER
+        vm.openListOver(Section.LIVE, ALL_FILTER)
     }
 
     val head: @Composable (Modifier) -> Unit = { m -> ClassicNowPlaying(vm, lastLive, epg, now, playLast, { vm.screen = Screen.GUIDE }, allChannels, tv, state.settings.livePreview, m) }
@@ -280,7 +279,7 @@ private fun ClassicPanel(tv: Boolean, title: String, note: String?, modifier: Mo
 @Composable
 private fun ClassicChannelLine(number: Int, ch: Channel, epg: Map<String, List<Program>>, now: Long, onClick: () -> Unit) {
     val current = Epg.current(epg[ch.epgKey], now)
-    ClassicLine(onClick) {
+    ClassicLine("channels", ch.id, onClick) {
         Text("$number", style = Tabular.copy(fontSize = 13.sp), color = Faint, modifier = Modifier.width(24.dp))
         Box(Modifier.size(32.dp).clip(RoundedCornerShape(5.dp)).background(Ink3), contentAlignment = Alignment.Center) {
             LogoOr(url = ch.shownLogo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(3.dp)) { Initials(ch.name, 11.sp) }
@@ -299,7 +298,7 @@ private fun ClassicChannelLine(number: Int, ch: Channel, epg: Map<String, List<P
 /** A film or episode to go on with: its picture, name, time left and how far it is. */
 @Composable
 private fun ClassicContinueLine(ch: Channel, pos: Long, dur: Long, onClick: () -> Unit) {
-    ClassicLine(onClick) {
+    ClassicLine("continue", ch.id, onClick) {
         Box(Modifier.width(72.dp).height(40.dp).clip(RoundedCornerShape(4.dp)).background(Ink3), contentAlignment = Alignment.Center) {
             LogoOr(url = ch.shownLogo, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) { Initials(ch.name, 12.sp) }
         }
@@ -323,12 +322,13 @@ private fun ClassicBar(done: Float) {
 }
 
 @Composable
-private fun ClassicLine(onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
+private fun ClassicLine(row: String, id: String, onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
     val shape = RoundedCornerShape(4.dp)
     Row(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 6.dp, vertical = 2.dp)
+            .comeBackHere(row, id)
             .focusRing(shape)
             .clip(shape)
             .clickable(onClick = onClick)

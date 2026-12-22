@@ -71,6 +71,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -150,7 +151,8 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     val classic = isClassic()
     // (9.8) The Grid look on a TV: Live TV, Films and Series open on their list of everything (no front page);
     // the groups and the menu open over it from the left ([gridPanel], Grid.kt).
-    val gridTv = isGrid() && isTv()
+    val tvForm = isTv()
+    val gridTv = isGrid() && tvForm
     val gridList = gridTv && vm.query.isBlank() && (section == Section.LIVE || section == Section.MOVIES || section == Section.SERIES)
     var gridPanel by remember { mutableStateOf(GridPanel.NONE) }
     LaunchedEffect(section) { gridPanel = GridPanel.NONE }
@@ -192,7 +194,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
         if (g != null && g in locked) {
             pinForGroup = g
         } else {
-            vm.group = g ?: if (isVod || section == Section.LIVE) ALL_FILTER else null
+            vm.openGroup(section, g ?: if (isVod || section == Section.LIVE) ALL_FILTER else null)
         }
     }
     // Live TV's front page is open: a row for each group (LiveRows.kt).
@@ -252,7 +254,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     val context = LocalContext.current
     val me = state.mine(p.id)
     val quarter = now / (15 * 60_000L)
-    val oftenIds by produceState(emptyList<String>(), me, quarter, section == Section.LIVE) {
+    val oftenIds by keptState(vm, "often|$me|${section == Section.LIVE}", emptyList<String>(), me, quarter, section == Section.LIVE) {
         value = if (section != Section.LIVE) emptyList() else withContext(Dispatchers.IO) {
             runCatching { Habits.forNow(Habits.read(context.filesDir), me, System.currentTimeMillis()) }.getOrDefault(emptyList())
         }
@@ -282,7 +284,16 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
             (if (group == ALL_FILTER) base else groupMap[group].orEmpty()).count { it.id in deadIds }
         }
     }
-    val result by produceState<Pair<List<Channel>, List<Channel>>?>(null, base, group, q, sort, excluded, groupMap, favOfKind, section, deadIds, showDead, everything) {
+    // (10.9) What this page of the lists is known by: its scroll and the remote's place are kept under it, one for each
+    // group, order and search. The list shown says where it belongs ([Listed]), so the last group's list is never
+    // drawn at the next one's place; the page come back to starts from the list it had.
+    val placeKey = vm.listKey(section, group) + listOf(if (section == Section.FAVORITES) savedList else "", sort.name, if (everything) "*$q" else q).joinToString("|")
+    SideEffect { vm.listsShown(placeKey) }
+    val target = (if (everything) Section.HOME else section) to q.isEmpty()
+    val result by produceState<Listed?>(
+        remember { vm.lastListed?.takeIf { it.key == placeKey && it.index === index && it.excluded == excluded } },
+        base, group, q, sort, excluded, groupMap, favOfKind, section, deadIds, showDead, everything,
+    ) {
         if (q.isNotEmpty()) delay(160)
         val searchedAt = android.os.SystemClock.elapsedRealtime()
         value = withContext(Dispatchers.Default) {
@@ -317,12 +328,13 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                 Sort.AZ -> out.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
                 Sort.RATING -> out.sortedByDescending { it.rating.toDoubleOrNull() ?: 0.0 }
             }
-            sorted to top
+            Listed(placeKey, target, sorted, top, index, excluded)
         }
         // (8.69) How long a search took, for the device check (counts only, never what was typed).
-        if (q.isNotEmpty()) android.util.Log.i("FalakTiming", "search: ${q.length} letters, ${value?.first?.size} found in ${android.os.SystemClock.elapsedRealtime() - searchedAt} ms")
+        if (q.isNotEmpty()) android.util.Log.i("FalakTiming", "search: ${q.length} letters, ${value?.list?.size} found in ${android.os.SystemClock.elapsedRealtime() - searchedAt} ms")
     }
-    val visible = result?.first
+    LaunchedEffect(result) { result?.let { vm.lastListed = it } }
+    val visible = result?.list
     val list = visible.orEmpty()
     val sorts = remember(base, isVod) {
         if (!isVod) emptyList() else Sort.entries.filter { s ->
@@ -340,36 +352,37 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     LaunchedEffect(searchOpen, index) { if (searchOpen) withContext(QuietWork.dispatcher) { index.search.warmSounds(stop = { !isActive }) } }
     // The search bar is always there: "searching" just means something is typed.
     val searchOn = vm.query.isNotEmpty()
-    val listState = vm.listStateFor(section)
-    val gridState = vm.gridStateFor(section)
-    LaunchedEffect(section, group, q, sort, savedList) {
-        val key = listOf(section, group, q, sort, savedList)
-        if (vm.lastListKey != null && vm.lastListKey != key) {
-            listState.scrollToItem(0)
-            gridState.scrollToItem(0)
-        }
-        vm.lastListKey = key
-    }
     // Coming back from the player: scroll to (and on TV focus) what was playing.
     val focusId = vm.focusId
     // Back on the lists: the remote goes back to the card it came from (TV; see ReturnFocus).
-    LaunchedEffect(Unit) { vm.onLibraryShown() }
+    LaunchedEffect(vm.listsShownAgain) { vm.onLibraryShown(placeKey) }
+    val posters = isVod && (gridTv || gridView && !(classic && isTv()))
     LaunchedEffect(focusId, visible) {
         val id = focusId ?: return@LaunchedEffect
-        // Home and the Films, Series and Live TV front pages put the remote back themselves.
-        if (landing != null || liveFront) {
+        // Home, the search's page and the Films, Series and Live TV front pages put the remote back themselves.
+        if (landing != null || liveFront || target.first == Section.HOME) {
             vm.focusId = null
             return@LaunchedEffect
         }
-        val items = visible ?: return@LaunchedEffect
+        val items = result?.takeIf { it.key == placeKey }?.list ?: return@LaunchedEffect
         val idx = items.indexOfFirst { it.id == id }
         if (idx < 0) {
-            if (section != Section.HOME) vm.focusId = null
+            vm.focusId = null
             return@LaunchedEffect
         }
-        val usesGrid = kind != null && gridView
         // (The tiles of your own channels are the list's first item.)
-        if (usesGrid) gridState.scrollToItem(idx) else listState.scrollToItem((idx - 2 + (if (mineShown) 1 else 0)).coerceAtLeast(0))
+        // (10.9) Only when it isn't on screen already: the list stays exactly as it was left.
+        repeat(2) { androidx.compose.runtime.withFrameNanos { } }
+        if (posters || section == Section.LIVE && gridView) {
+            val grid = vm.gridState(placeKey)
+            val seen = grid.layoutInfo.visibleItemsInfo.any { it.index == idx && it.offset.y + it.size.height / 2 in grid.layoutInfo.viewportStartOffset..grid.layoutInfo.viewportEndOffset }
+            if (!seen) grid.scrollToItem(idx)
+        } else {
+            val rows = vm.listState(placeKey)
+            val row = idx + (if (mineShown) 1 else 0)
+            val seen = rows.layoutInfo.visibleItemsInfo.any { it.index == row && it.offset + it.size / 2 in rows.layoutInfo.viewportStartOffset..rows.layoutInfo.viewportEndOffset }
+            if (!seen) rows.scrollToItem((row - 2).coerceAtLeast(0))
+        }
         delay(400)
         vm.focusId = null
     }
@@ -416,7 +429,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
         gridPanel = GridPanel.NONE
         gridPanelForTest = GridPanel.NONE
     }
-    BackHandler(enabled = searchOn || (if (classic) vm.group != null else group != null) || (liveFront && vm.liveFolder != null) || (!gridTv && section != Section.HOME && Section.HOME in sections)) {
+    BackHandler(enabled = searchOn || vm.hasBehind || (if (classic) vm.group != null else group != null) || (liveFront && vm.liveFolder != null) || (!gridTv && section != Section.HOME && Section.HOME in sections)) {
         when {
             // "See all" from the results: back to them (over the section that was open), search kept.
             searchOn && vm.searchFromHome -> {
@@ -424,7 +437,11 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                 vm.section = vm.seeAllFrom ?: Section.HOME
             }
             searchOn -> vm.query = ""
+            // (10.9) Opened from a row of Home, or from More: back there.
+            vm.hasBehind -> vm.back()
             group != null -> {
+                // (10.9) The front page again, with the remote on what it was opened from: a chip, a collection, "See all".
+                val card = if (gridTv || !tvForm) null else vm.frontCard(section)
                 // The Films or Series front page again, with the remote on the chip picked.
                 if (isVod) vm.returnFocus = ReturnFocus(GROUP_ROW, group.takeUnless { it == ALL_FILTER } ?: ALL_CHIP)
                 // Live TV's rows again, with the remote on the row that was opened.
@@ -435,6 +452,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                         else -> groupMap[group]?.firstOrNull { !isDividerName(it.name) }?.let { ReturnFocus(group, it.id) }
                     }
                 }
+                if (card != null) vm.returnFocus = card
                 vm.group = null
             }
             // Live TV's rows with a folder picked: every group's rows again.
@@ -474,16 +492,20 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                     UpdateLine("Couldn't update the playlist · last updated ${ageText(vm.loadedAt)}", MaterialTheme.colorScheme.error)
             }
             if (index.all.isNotEmpty()) {
-                SearchAssist(
+                val chipSeen: ((String?, String) -> Unit)? = remember(placeKey, tv) { if (tv) ({ row, id -> vm.noteCard(placeKey, row, id) }) else null }
+                CompositionLocalProvider(
+                    LocalCardSeen provides chipSeen,
+                    LocalReturnFocus provides vm.returnFocus?.takeIf { tv && System.currentTimeMillis() - it.at < 5_000 },
+                ) { SearchAssist(
                     query = vm.query,
                     recent = vm.recentSearches,
                     showRecent = showRecent,
-                    top = result?.second.orEmpty(),
+                    top = result?.top.orEmpty(),
                     onRecent = { vm.query = it },
                     onClearRecent = { vm.clearRecentSearches() },
                     onOpen = { ch -> openFrom(listOf(ch), ch) },
                     modifier = Modifier.onFocusChanged { assistFocused = it.hasFocus },
-                )
+                ) }
             }
 
             when {
@@ -520,7 +542,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                     }
                 }
                 else -> AnimatedContent(
-                    targetState = (if (everything) Section.HOME else section) to (q.isEmpty()),
+                    targetState = target,
                     transitionSpec = {
                         if (tv) {
                             // TV: one quick fade; the old page goes at once (no two full pages drawn together).
@@ -533,13 +555,24 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                     label = "section",
                     modifier = Modifier.fillMaxSize().padding(top = 8.dp),
                 ) { (shown, noQuery) ->
+                    // (10.9) This page's own list and its scroll; the page fading away keeps what it had.
+                    val held = remember { arrayOfNulls<Listed>(1) }
+                    result?.let { if (it.target == (shown to noQuery)) held[0] = it }
+                    val mine = held[0]
+                    val visible = mine?.list
+                    val list = visible.orEmpty()
+                    val key = mine?.key ?: placeKey
+                    val rowsAt = vm.listState(key)
+                    val gridAt = vm.gridState(key)
+                    val seen: ((String?, String) -> Unit)? = remember(key, tv) { if (tv) ({ row, id -> vm.noteCard(key, row, id) }) else null }
+                    CompositionLocalProvider(LocalCardSeen provides seen) {
                     if (shown == Section.HOME && noQuery && classic) {
                         // (8.75) Classic's own Home: the channel watched last, your channels, Continue watching.
                         ClassicHome(vm, state, excluded, epg, now, onPlay)
                     } else if (shown == Section.HOME && noQuery) {
                         HomeContent(vm, state, excluded, epg, now, onPlay)
                     } else if (shown == Section.HOME) {
-                        SearchResults(vm, state, q, visible, excluded, epg, now, openFrom)
+                        ComeBackCards(vm) { SearchResults(vm, state, q, visible, excluded, epg, now, openFrom, rowsAt) }
                     } else if (classic && noQuery && group == null && shown == Section.LIVE) {
                         ClassicGroupsPage(
                             vm = vm,
@@ -624,7 +657,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                             favIds = favSet,
                                             epg = epg,
                                             now = now,
-                                            state = vm.listStateFor(shown),
+                                            state = rowsAt,
                                             livePreview = state.settings.livePreview,
                                             focusId = focusId,
                                             onOpen = openItem,
@@ -635,11 +668,14 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                         )
                                     }
                                     peek -> Box(m) {
-                                        var focusedId by remember { mutableStateOf<String?>(null) }
+                                        // (10.9) A phone: what was tapped is kept with the list, and is the channel
+                                        // watched last after zapping in the player.
+                                        var remoteOn by remember { mutableStateOf<String?>(null) }
+                                        val focusedId = if (compact) vm.peekAt[key] else remoteOn
                                         var here by remember { mutableStateOf(false) }
                                         // Opened full screen from here: no picture until the remote moves on.
                                         var opened by remember { mutableStateOf(false) }
-                                        LaunchedEffect(focusedId) { opened = false }
+                                        LaunchedEffect(focusedId) { if (focusedId == null || focusedId != vm.focusId) opened = false }
                                         val wanted = focusedId ?: peekFocusedForTest ?: if (compact) lastId else null
                                         // (8.54) Never a divider line in the picture above: the channel after it.
                                         val at = remember(list, wanted) {
@@ -691,12 +727,12 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                                 }
                                             }
                                             ChannelList(
-                                                list = list, favIds = favSet, epg = epg, now = now, state = vm.listStateFor(shown),
+                                                list = list, favIds = favSet, epg = epg, now = now, state = rowsAt,
                                                 progress = state.progress, playlistId = state.mine(p.id),
                                                 onOpen = { ch ->
                                                     if (compact && focusedId != ch.id) {
                                                         // First tap: in the picture above; the next one: full screen.
-                                                        focusedId = ch.id
+                                                        vm.peekAt[key] = ch.id
                                                         opened = false
                                                     } else {
                                                         opened = true
@@ -705,7 +741,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                                 },
                                                 onFav = { ch -> vm.onStar(ch) }, onLongPress = { ch -> vm.listSheetFor = ch },
                                                 focusId = focusId, modifier = Modifier.weight(1f).fillMaxWidth(),
-                                                onFocus = { ch -> focusedId = ch.id },
+                                                onFocus = { ch -> remoteOn = ch.id },
                                                 peek = true,
                                                 peekCompact = compact,
                                                 shownId = if (compact) focusedCh?.id else null,
@@ -722,7 +758,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                         val focusedCh = remember(list, focusedId) { list.firstOrNull { it.id == focusedId } ?: list.firstOrNull() }
                                         Row(m.onFocusChanged { here = it.hasFocus }) {
                                             ChannelList(
-                                                list = list, favIds = favSet, epg = epg, now = now, state = vm.listStateFor(shown),
+                                                list = list, favIds = favSet, epg = epg, now = now, state = rowsAt,
                                                 progress = state.progress, playlistId = state.mine(p.id),
                                                 onOpen = { ch -> opened = true; openItem(ch) }, onFav = { ch -> vm.onStar(ch) }, onLongPress = { ch -> vm.listSheetFor = ch },
                                                 focusId = focusId, modifier = Modifier.weight(0.6f).fillMaxHeight(),
@@ -751,7 +787,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                         }
                                     }
                                     shown.kind != null && !(shown.name in state.settings.gridSections) -> ChannelList(
-                                        list = list, favIds = favSet, epg = epg, now = now, state = vm.listStateFor(shown),
+                                        list = list, favIds = favSet, epg = epg, now = now, state = rowsAt,
                                         progress = state.progress, playlistId = state.mine(p.id),
                                         onOpen = openItem, onFav = { ch -> vm.onStar(ch) }, onLongPress = { ch -> vm.listSheetFor = ch },
                                         focusId = focusId, modifier = m,
@@ -760,10 +796,10 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                         }) else null,
                                     )
                                     shown == Section.LIVE -> ChannelGrid(
-                                        list, epg, now, vm.gridStateFor(shown), openItem, { ch -> vm.listSheetFor = ch }, m,
+                                        list, epg, now, gridAt, openItem, { ch -> vm.listSheetFor = ch }, m,
                                     )
                                     isVod -> PosterGrid(
-                                        list, vm.gridStateFor(shown), state.progress, p.id, focusId, openItem,
+                                        list, gridAt, state.progress, p.id, focusId, openItem,
                                         { ch -> vm.listSheetFor = ch }, m,
                                     )
                                     shown == Section.FAVORITES -> Column(m) {
@@ -771,7 +807,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                             ListChips(lists, favIds.size, savedList, { vm.savedList = it }, { editList = it }) { newList = true }
                                         }
                                         ChannelList(
-                                            list = list, favIds = favSet, epg = epg, now = now, state = vm.listStateFor(shown),
+                                            list = list, favIds = favSet, epg = epg, now = now, state = rowsAt,
                                             progress = state.progress, playlistId = state.mine(p.id),
                                             onOpen = openItem, onFav = { ch -> vm.onStar(ch) }, onLongPress = { ch -> vm.listSheetFor = ch },
                                             focusId = focusId, modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -780,7 +816,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                         )
                                     }
                                     else -> ChannelList(
-                                        list = list, favIds = favSet, epg = epg, now = now, state = vm.listStateFor(shown),
+                                        list = list, favIds = favSet, epg = epg, now = now, state = rowsAt,
                                         progress = state.progress, playlistId = state.mine(p.id),
                                         onOpen = openItem, onFav = { ch -> vm.onStar(ch) }, onLongPress = { ch -> vm.listSheetFor = ch },
                                         focusId = focusId, modifier = m,
@@ -801,6 +837,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                         onOptions = { if (!vm.kidsActive) groupMenu = it },
                                         onManage = { vm.screen = Screen.GROUPS },
                                         onLeft = { gridPanel = GridPanel.MENU },
+                                        groupsAt = vm.listState("groups|" + shown.name),
                                         modifier = Modifier.weight(1f).fillMaxWidth(),
                                     ) { cm ->
                                         // (10.5) Above the posters: the title the remote is on (Grid.kt), not a heading.
@@ -832,7 +869,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                             }
                                             CompositionLocalProvider(LocalSpotlight provides { ch, _ -> gridSpot = ch }) {
                                                 PosterGrid(
-                                                    list, vm.gridStateFor(shown), state.progress, p.id, focusId, openItem,
+                                                    list, gridAt, state.progress, p.id, focusId, openItem,
                                                     { ch -> vm.listSheetFor = ch }, Modifier.weight(1f).fillMaxWidth(),
                                                     minCell = 100.dp,
                                                 )
@@ -864,6 +901,8 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                                 onGrid = { vm.setGridView(shown, it) },
                                             )
                                         },
+                                        rows = rowsAt,
+                                        focusId = focusId,
                                         onOpen = { ch -> if (ch.isSeriesFolder) vm.openSeries(ch) else vm.openDetails(ch) },
                                         onPlay = { ch -> onPlay(list, ch) },
                                         modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -927,6 +966,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                             groupMap, liveTree, visibleTotal, favOfKind.size, pickedGroup, locked, selectGroup,
                                             { if (!vm.kidsActive) groupMenu = it }, { vm.screen = Screen.GROUPS },
                                             onFind = if (manyGroups) ({ groupFinderOpen = true }) else null,
+                                            listState = vm.listState("groups|" + shown.name),
                                             modifier = Modifier.width(if (liveTree.hasFolders) 204.dp else 184.dp).fillMaxHeight(),
                                         )
                                         Spacer(Modifier.width(18.dp))
@@ -948,6 +988,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                 } // (not peek)
                             }
                         }
+                    }
                     }
                 }
             }
@@ -1020,7 +1061,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
             onSubmit = { pin ->
                 val ok = vm.tryUnlock(pin)
                 if (ok) {
-                    vm.group = g
+                    vm.openGroup(section, g)
                     pinForGroup = null
                 }
                 ok
@@ -1155,6 +1196,13 @@ private fun ChannelList(
     }
     // The remote goes round: down on the last one comes back to the first.
     val loop = rememberFocusLoop()
+    // (10.9) TV: the row the remote is on, for coming back to this list from any page.
+    val seen = LocalCardSeen.current
+    fun noted(ch: Channel): Modifier =
+        if (seen == null && onFocus == null) Modifier else Modifier.onFocusChanged {
+            if (it.hasFocus) seen?.invoke(null, ch.id)
+            if (it.isFocused) onFocus?.invoke(ch)
+        }
     LazyColumn(
         modifier.focusLoop(loop, state, list.size, offset = if (header != null) 1 else 0),
         state = state,
@@ -1170,7 +1218,7 @@ private fun ChannelList(
                 }
                 PeekRow(
                     i + 1, ch, Epg.current(programs, now), Epg.next(programs, now), ch.id in favIds, now, { onOpen(ch) }, { onLongPress(ch) }, ch.id == focusId,
-                    Modifier.loopItem(loop, i).then(if (onFocus != null) Modifier.onFocusChanged { if (it.isFocused) onFocus(ch) } else Modifier),
+                    Modifier.loopItem(loop, i).then(noted(ch)),
                 )
                 return@itemsIndexed
             }
@@ -1178,7 +1226,7 @@ private fun ChannelList(
             val watched = if (ch.kind != Kind.LIVE) progress[progressKey(playlistId, ch.id)] else null
             ChannelRow(
                 i + 1, ch, current, watched, ch.id in favIds, now, { onOpen(ch) }, { onFav(ch) }, { onLongPress(ch) }, ch.id == focusId,
-                Modifier.loopItem(loop, i).then(if (onFocus != null) Modifier.onFocusChanged { if (it.isFocused) onFocus(ch) } else Modifier),
+                Modifier.loopItem(loop, i).then(noted(ch)),
             )
             Rule()
         }

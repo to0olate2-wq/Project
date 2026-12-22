@@ -320,6 +320,12 @@ object AppChanges {
                 "switches off and removes them; the ones you had are already there.",
             keys = listOf("Settings"),
         ),
+        Change(
+            "10.9",
+            "Back to where you were",
+            "Back takes you to the page you came from, on the same row: after a channel or film, in Settings, the guide " +
+                "and search. Live TV, Films and Series each keep their place; press the one you are in to go to its top.",
+        ),
     )
 
     /** Versions before 8.27 didn't note which one was opened last: taken as this one. */

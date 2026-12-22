@@ -64,6 +64,12 @@ import coil.compose.AsyncImage
  */
 data class ReturnFocus(val row: String?, val id: String, val at: Long = System.currentTimeMillis())
 
+/** (10.9) TV: the card (its row and id) the remote has just gone from: it didn't stay there. */
+internal var cardLeft: Pair<String?, String>? = null
+
+/** (10.9) The match's or film's card opened last ([MatchCard]) and the channel it opened. */
+internal var matchOpened: Pair<String, String>? = null
+
 /** The row a card sits in (the row's title), for [ReturnFocus]. */
 val LocalRow = staticCompositionLocalOf<String?> { null }
 
@@ -84,6 +90,7 @@ val LocalRowStates = staticCompositionLocalOf<((String) -> LazyListState)?> { nu
 fun Modifier.comeBackHere(row: String?, id: String, also: Boolean = false): Modifier {
     val target = LocalReturnFocus.current
     val requester = remember { FocusRequester() }
+    val seen = LocalCardSeen.current
     val match = also || (target != null && target.id == id && (target.row == null || target.row == row))
     // (8.81) Only the card the remote comes back to starts a job (every card on screen started one before).
     if (match) {
@@ -92,7 +99,19 @@ fun Modifier.comeBackHere(row: String?, id: String, also: Boolean = false): Modi
             runCatching { requester.requestFocus() }
         }
     }
-    return this.focusRequester(requester)
+    val here = this.focusRequester(requester)
+    // (10.9) TV: where the remote is, for coming back to this page from any other.
+    if (seen == null) return here
+    val on = remember { booleanArrayOf(false) }
+    return here.onFocusChanged {
+        if (it.isFocused) {
+            on[0] = true
+            seen(row, id)
+        } else if (on[0]) {
+            on[0] = false
+            cardLeft = row to id
+        }
+    }
 }
 
 /** "7.4" / "7.400" → "★ 7.4"; null when there is no useful rating. */
@@ -308,7 +327,7 @@ fun MatchCard(
                 .cardFocus(shape)
                 .clip(shape)
                 .background(Brush.verticalGradient(listOf(Ink3, Ink2)))
-                .combinedClickable(onClick = { tap?.invoke(row, id); onClick() }, onLongClick = onLongClick),
+                .combinedClickable(onClick = { tap?.invoke(row, id); matchOpened = id to ch.id; onClick() }, onLongClick = onLongClick),
         ) {
             LogoOr(ch.shownLogo, ch.name, ContentScale.Fit, Modifier.align(Alignment.Center).fillMaxSize(0.5f)) {
                 Text(
@@ -420,7 +439,7 @@ fun Shelf(
     // On Home, Films and Series the row keeps its place while the page is away.
     val rowState = LocalRowStates.current?.invoke(key) ?: androidx.compose.foundation.lazy.rememberLazyListState()
     Column(Modifier.fillMaxWidth().pinToTop().padding(top = 22.dp)) {
-        SectionHeader(title, onSeeAll, count)
+        SectionHeader(title, onSeeAll, count, row = key)
         // The page itself scrolls whole rows into place (see HomeScroller); the row keeps the
         // normal sideways behaviour.
         CompositionLocalProvider(

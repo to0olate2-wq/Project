@@ -193,10 +193,12 @@ private fun LazyListScope.groupTree(
     onOptions: (String) -> Unit,
     onRest: ((String?) -> Unit)? = null,
     picked: androidx.compose.ui.focus.FocusRequester? = null,
+    /** The line [picked] is on. */
+    pickedOn: String? = selected,
 ) {
     fun rest(g: String?): Modifier =
         (if (onRest == null) Modifier else Modifier.onFocusChanged { if (it.isFocused) onRest(g) })
-            .then(if (picked != null && g == selected) Modifier.focusRequester(picked) else Modifier)
+            .then(if (picked != null && g == pickedOn) Modifier.focusRequester(picked) else Modifier)
     for (e in tree.entries) when (e) {
         is GroupFolders.Leaf -> item(key = "g:${e.group}") {
             GroupLine(e.label, groups[e.group]?.size ?: 0, selected == e.group, e.group in locked, { onOptions(e.group) }, modifier = rest(e.group)) { onSelect(e.group) }
@@ -243,11 +245,14 @@ internal fun GroupColumn(
     takeFocus: Boolean = false,
     /** (8.63) the group the remote is on (null: All channels; [FAV_FILTER]: favorites). */
     onRest: ((String?) -> Unit)? = null,
+    /** (10.9) Its place, kept by the page while a group (or another page) is open. */
+    listState: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
+    /** (10.9) With [takeFocus]: the line the remote goes to (null: the first), when that isn't the one marked. */
+    focusOn: String? = selected,
 ) {
     val first = remember { androidx.compose.ui.focus.FocusRequester() }
     val picked = remember { androidx.compose.ui.focus.FocusRequester() }
-    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
-    var open by remember(tree) { mutableStateOf(setOfNotNull(tree.folderOf(selected)?.name)) }
+    var open by remember(tree) { mutableStateOf(setOfNotNull(tree.folderOf(selected)?.name, tree.folderOf(focusOn)?.name)) }
     LaunchedEffect(selected, tree) { tree.folderOf(selected)?.let { if (it.name !in open) open = open + it.name } }
     // The lines in the order they're drawn, so the selected group can be scrolled to.
     fun keys(): List<String> = buildList {
@@ -266,8 +271,8 @@ internal fun GroupColumn(
         LaunchedEffect(Unit) {
             // 8.63 (the owner: the group of what's playing "should be on top" when coming back): that group's line
             // at the top of the list, the remote on it; otherwise the first line.
-            val at = selected?.let { g -> keys().indexOf(if (g == FAV_FILTER) "__fav" else "g:$g") } ?: -1
-            if (at > 0) runCatching { listState.scrollToItem(at) }
+            val at = focusOn?.let { g -> keys().indexOf(if (g == FAV_FILTER) "__fav" else "g:$g") } ?: -1
+            runCatching { listState.scrollToItem(at.coerceAtLeast(0)) }
             // 8.64: opened by the remote resting in the side menu: the remote stays there (Right comes in, below);
             // the emulator showed it pulled out of the menu while going down it. Right then comes into the list.
             if (NavKeys.upDown() || NavKeys.restOpened()) return@LaunchedEffect
@@ -296,11 +301,11 @@ internal fun GroupColumn(
                 GroupLine(
                     "★ Favorites", favorites, selected == FAV_FILTER, false, {},
                     modifier = (if (onRest != null) Modifier.onFocusChanged { if (it.isFocused) onRest(FAV_FILTER) } else Modifier)
-                        .then(if (selected == FAV_FILTER) Modifier.focusRequester(picked) else Modifier),
+                        .then(if (focusOn == FAV_FILTER) Modifier.focusRequester(picked) else Modifier),
                 ) { onSelect(FAV_FILTER) }
             }
         }
-        groupTree(tree, groups, selected, locked, open, { open = if (it in open) open - it else open + it }, onSelect, onOptions, onRest, picked)
+        groupTree(tree, groups, selected, locked, open, { open = if (it in open) open - it else open + it }, onSelect, onOptions, onRest, picked, focusOn)
         item(key = "__manage") {
             Text(
                 "Edit groups",
