@@ -590,8 +590,21 @@ fun MarqueePage(
     // (only just set: an old one belongs to another visit).
     val returning = vm.returnFocus?.takeIf { tv && System.currentTimeMillis() - it.at < 5_000 }
     LaunchedEffect(vm.returnFocus) {
-        if (vm.returnFocus != null) {
-            delay(2_500)
+        val card = vm.returnFocus
+        if (card != null) {
+            // (10.9) Its row isn't on screen (the remote was held up and stopped as the page still moved): one row up
+            // or down from there.
+            delay(700)
+            if (tv && !vm.remoteLanded(card)) {
+                val from = listState.firstVisibleItemIndex
+                for (i in listOf(from - 1, from + 1, from)) {
+                    if (i !in 0 until listState.layoutInfo.totalItemsCount) continue
+                    listState.scrollToItem(i)
+                    delay(300)
+                    if (vm.remoteLanded(card)) break
+                }
+            }
+            delay(1_800)
             vm.returnFocus = null
         }
     }
