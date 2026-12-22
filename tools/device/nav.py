@@ -1042,9 +1042,11 @@ def _():
             key(BACK, wait=3)
             b = snap("home-after")
             compare("home, a title, Back", a, b)
-        menu("Settings")
-        key(BACK, wait=2)
-        compare("home, Settings, Back", b, snap("home-after-settings"))
+        for again in range(3):
+            menu("Settings")
+            shot("home-settings-open")
+            key(BACK, wait=2)
+            compare("home, Settings, Back", b, snap("home-after-settings"))
     else:
         tab("Home")
         swipe_up(3)
@@ -1331,8 +1333,8 @@ def _():
         key(DOWN, wait=1)
         for _i in range(6):
             key(DOWN, wait=0.8)
-            keys(RIGHT, 5, 0.5)
-            key(UP, wait=0.8)
+            key(*([RIGHT] * 40), wait=2)
+            key(UP, wait=1)
             f, _n = focus()
             if f and f.label.startswith("See all"):
                 break
