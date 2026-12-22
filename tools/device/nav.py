@@ -1146,6 +1146,10 @@ adb("logcat", "-c")
 log(sh("am start -W -n %s/.BenchSeedActivity --es server %s --es user u --es pass p --es look %s --es addons '%s/addon/lists %s/addon/links'" % (PKG, S, LOOK, S, S)).strip().replace("\n", " "))
 time.sleep(40)
 snap("start")
+PART = int(os.environ.get("NAV_PART", "0"))
+if PART:
+    SCN = [x for i, x in enumerate(SCN) if i % 3 == PART - 1]
+log("scenarios:", [x[0] for x in SCN])
 failed = []
 for name, fn in SCN:
     log("")

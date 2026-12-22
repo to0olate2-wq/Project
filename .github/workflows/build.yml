@@ -8,43 +8,9 @@ permissions:
   contents: write # only to push the results to the branches nav-<form>-<look>
 
 jobs:
-  device:
+  app:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - form: phone
-            look: cinema
-            api: 34
-            target: google_apis
-            arch: x86_64
-            profile: pixel_6
-          - form: phone
-            look: classic
-            api: 34
-            target: google_apis
-            arch: x86_64
-            profile: pixel_6
-          - form: tv
-            look: cinema
-            api: 30
-            target: android-tv
-            arch: x86
-            profile: tv_1080p
-          - form: tv
-            look: classic
-            api: 30
-            target: android-tv
-            arch: x86
-            profile: tv_1080p
-          - form: tv
-            look: grid
-            api: 30
-            target: android-tv
-            arch: x86
-            profile: tv_1080p
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -60,9 +26,47 @@ jobs:
           VERSION_CODE: "999999"
         run: |
           chmod +x gradlew
-          ./gradlew assembleGithubBench --no-daemon -q 2>&1 | tail -20
+          # (Maven Central sometimes answers 429: tried again.)
+          for i in 1 2 3 4 5; do ./gradlew assembleGithubBench --no-daemon -q 2>&1 | tail -20; ls app/build/outputs/apk/github/bench/*.apk && break; sleep 45; done
           ls -la app/build/outputs/apk/github/bench/
           unzip -l app/build/outputs/apk/github/bench/*.apk | grep -c "lib/x86" || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bench
+          path: app/build/outputs/apk/github/bench/*.apk
+          if-no-files-found: error
+
+  device:
+    needs: app
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { form: phone, look: cinema, part: 1, api: 34, target: google_apis, arch: x86_64, profile: pixel_6 }
+          - { form: phone, look: cinema, part: 2, api: 34, target: google_apis, arch: x86_64, profile: pixel_6 }
+          - { form: phone, look: cinema, part: 3, api: 34, target: google_apis, arch: x86_64, profile: pixel_6 }
+          - { form: phone, look: classic, part: 1, api: 34, target: google_apis, arch: x86_64, profile: pixel_6 }
+          - { form: phone, look: classic, part: 2, api: 34, target: google_apis, arch: x86_64, profile: pixel_6 }
+          - { form: phone, look: classic, part: 3, api: 34, target: google_apis, arch: x86_64, profile: pixel_6 }
+          - { form: tv, look: cinema, part: 1, api: 30, target: android-tv, arch: x86, profile: tv_1080p }
+          - { form: tv, look: cinema, part: 2, api: 30, target: android-tv, arch: x86, profile: tv_1080p }
+          - { form: tv, look: cinema, part: 3, api: 30, target: android-tv, arch: x86, profile: tv_1080p }
+          - { form: tv, look: classic, part: 1, api: 30, target: android-tv, arch: x86, profile: tv_1080p }
+          - { form: tv, look: classic, part: 2, api: 30, target: android-tv, arch: x86, profile: tv_1080p }
+          - { form: tv, look: classic, part: 3, api: 30, target: android-tv, arch: x86, profile: tv_1080p }
+          - { form: tv, look: grid, part: 1, api: 30, target: android-tv, arch: x86, profile: tv_1080p }
+          - { form: tv, look: grid, part: 2, api: 30, target: android-tv, arch: x86, profile: tv_1080p }
+          - { form: tv, look: grid, part: 3, api: 30, target: android-tv, arch: x86, profile: tv_1080p }
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: bench
+          path: apk
 
       - name: Make the test provider's videos and pictures
         run: |
@@ -107,7 +111,7 @@ jobs:
           # Then (8.67) crash.sh: a native crash and the report the next start makes of it. [smooth] (8.69): smooth.sh,
           # the big playlist in both looks (moving, previews, searching) with where the main thread was busy.
           # [stremio] (10.8): stremio.sh, Stremio with made-up add-ons from server.py.
-          script: python3 tools/device/nav.py ${{ matrix.form }} ${{ matrix.look }} app/build/outputs/apk/github/bench/app-github-bench.apk out-${{ matrix.form }}
+          script: NAV_PART=${{ matrix.part }} python3 tools/device/nav.py ${{ matrix.form }} ${{ matrix.look }} apk/app-github-bench.apk out-${{ matrix.form }}
 
       # Also on a branch (device-phone / device-tv): the artifacts' storage can't be reached from every place
       # the results are read from.
@@ -118,16 +122,16 @@ jobs:
           cp server.log /tmp/dev/ 2>/dev/null || true
           cd /tmp/dev
           git init -q
-          git checkout -q -b "nav-${{ matrix.form }}-${{ matrix.look }}"
+          git checkout -q -b "nav-${{ matrix.form }}-${{ matrix.look }}-${{ matrix.part }}"
           git add -A
           git -c user.name="CI" -c user.email="ci@users.noreply.github.com" commit -q -m "Device check ${{ matrix.form }}, run ${{ github.run_number }} (${{ github.sha }})"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "nav-${{ matrix.form }}-${{ matrix.look }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "nav-${{ matrix.form }}-${{ matrix.look }}-${{ matrix.part }}"
 
       - name: Keep what it saw
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: nav-${{ matrix.form }}-${{ matrix.look }}
+          name: nav-${{ matrix.form }}-${{ matrix.look }}-${{ matrix.part }}
           path: |
             out-${{ matrix.form }}
             server.log
