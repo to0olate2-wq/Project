@@ -118,6 +118,8 @@ object SyncMerge {
         "cinemaTabs",
         "classicTabs",
         "cinemaMenu",
+        // 10.7: the player's buttons turned off (a TV and a phone have different ones).
+        "playerButtonsOff",
         "classicMenu",
         // 8.92: which playlist opens first is this device's (ids differ between devices).
         "openWith", "openWithId",

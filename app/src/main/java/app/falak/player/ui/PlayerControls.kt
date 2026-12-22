@@ -22,6 +22,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.PlayerView
 import app.falak.player.data.Settings
+import app.falak.player.data.PlayerButtons
 import app.falak.player.data.PlayerInfo
 import app.falak.player.R
 import app.falak.player.data.mine
@@ -167,12 +168,16 @@ internal fun PlayerActivity.openDrawer(title: String, rows: List<PlayerDrawer.Ro
     if (tvLayout) {
         playerView.controllerShowTimeoutMs = 0
         if (playerView.useController) playerView.showController()
-        drawer.show(title, rows, back, focusAt = focusAt)
     } else {
-        // A phone has little height: the controls step aside and the panel takes the right side whole.
+        // A phone has little height: the controls step aside.
         playerView.hideController()
-        drawer.show(title, rows, back, top = dp(12), bottom = dp(12), focusAt = focusAt)
     }
+    // (10.7) Under the heading: what plays, and the choice in use.
+    val under = listOfNotNull(
+        queue.getOrNull(index)?.name?.takeIf { it.isNotBlank() },
+        rows.firstOrNull { it.checked }?.label,
+    ).joinToString("  ·  ")
+    drawer.show(title, rows, back, under, focusAt)
 }
 
 /** (8.71) Picture size in the panel: Fit, Fill, Zoom. */
@@ -266,6 +271,62 @@ internal fun PlayerActivity.rightGroup(): List<TextView> =
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.settingIcons(): List<TextView> = listOf(aspectButton, sleepButton, engineButton)
 
+/** (10.7) A button's name in `Settings.playerButtonsOff`; null: it always shows (Pause). */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.buttonKey(b: TextView): String? = when (b) {
+    browseButton -> PlayerButtons.CHANNELS
+    subsButton -> PlayerButtons.SUBTITLES
+    audioButton -> PlayerButtons.AUDIO
+    restartButton -> PlayerButtons.RESTART
+    episodesButton -> PlayerButtons.EPISODES
+    nextButton -> PlayerButtons.NEXT
+    recordButton -> PlayerButtons.RECORD
+    twoButton -> PlayerButtons.TWO
+    hopButton -> PlayerButtons.HOP
+    liveButton -> PlayerButtons.LIVE
+    favButton -> PlayerButtons.FAVORITE
+    searchButton -> PlayerButtons.SEARCH
+    handoffButton -> PlayerButtons.HANDOFF
+    speedButton -> PlayerButtons.SPEED
+    aspectButton -> PlayerButtons.SIZE
+    sleepButton -> PlayerButtons.SLEEP
+    engineButton -> PlayerButtons.PLAYER
+    homeButton -> PlayerButtons.HOME
+    castButton -> PlayerButtons.CAST
+    lockButton -> PlayerButtons.LOCK
+    else -> null
+}
+
+/**
+ * (10.7) Puts a button in its row inside a holder of its own: the button shows and hides itself as before (Record only
+ * on a live channel…), the holder is gone when the person turned that button off ([applyButtonChoice]).
+ */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.addChosen(row: LinearLayout, b: TextView, params: LinearLayout.LayoutParams) {
+    val key = buttonKey(b)
+    if (key == null) {
+        row.addView(b, params)
+        return
+    }
+    val holder = FrameLayout(this).apply {
+        clipToPadding = false
+        clipChildren = false
+        // (The margins are the button's: a hidden button leaves no gap.)
+        addView(b, FrameLayout.LayoutParams(params.width, params.height).apply { setMargins(params.leftMargin, 0, params.rightMargin, 0) })
+    }
+    buttonHolders[key] = holder
+    row.addView(holder, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, params.height))
+}
+
+/** (10.7) Settings → Player → Player buttons: what was turned off there goes, the rest shows where it works. */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.applyButtonChoice() {
+    val off = repo.state.value.settings.playerButtonsOff
+    for ((key, holder) in buttonHolders) holder.visibility = if (key in off) View.GONE else View.VISIBLE
+    // A phone's group at the top right with nothing left in it.
+    topGroup?.visibility = if (topGroup?.let { g -> (0 until g.childCount).any { g.getChildAt(it).visibility == View.VISIBLE } } == false) View.GONE else View.VISIBLE
+}
+
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.pillParams() =
     // Phones (8.42): 40 dp tall, tighter, so the row reads as one bar (still a finger's size across).
@@ -346,8 +407,8 @@ internal fun PlayerActivity.buildTopBar(): LinearLayout = LinearLayout(this).app
             clipToPadding = false
             clipChildren = false
         }
-        row.addView(homeButton, pillParams())
-        row.addView(searchButton, pillParams())
+        addChosen(row, homeButton, pillParams())
+        addChosen(row, searchButton, pillParams())
         row.addView(android.widget.Space(this@buildTopBar), LinearLayout.LayoutParams(0, 1, 1f))
         val group = LinearLayout(this@buildTopBar).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -360,10 +421,11 @@ internal fun PlayerActivity.buildTopBar(): LinearLayout = LinearLayout(this).app
             setPadding(dp(3), 0, dp(3), 0)
             for (b in listOf(favButton, castButton) + settingIcons().take(2) + listOf(lockButton) + settingIcons().drop(2)) {
                 b.background = glassBackground(oval = true, rest = false)
-                addView(b, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(40)))
+                addChosen(this, b, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(40)))
             }
         }
         row.addView(group, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(44)).apply { marginStart = dp(8) })
+        topGroup = group
         addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         addView(clockPill, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
             gravity = Gravity.END

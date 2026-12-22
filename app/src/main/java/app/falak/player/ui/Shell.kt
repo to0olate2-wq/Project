@@ -49,6 +49,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
@@ -149,7 +150,8 @@ fun AppShell(vm: LibraryViewModel, state: AppState, mode: ShellMode, content: @C
     // Phones (8.38): the bars slide away while a page is scrolled down, back on the way up ([Chrome]).
     val phone = isPhone()
     val chrome = remember { Chrome() }
-    LaunchedEffect(vm.screen, vm.section, vm.group, mode) { chrome.show() }
+    // (10.7: a page of Settings too: a short one can't be scrolled to bring the bar back.)
+    LaunchedEffect(vm.screen, vm.section, vm.group, vm.settingsPage, mode) { chrome.show() }
     // 8.59 (the device check): while the keyboard is up the bar went over the results just above it: away then.
     @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
     val keyboard = phone && WindowInsets.isImeVisible
@@ -172,8 +174,17 @@ fun AppShell(vm: LibraryViewModel, state: AppState, mode: ShellMode, content: @C
             CompositionLocalProvider(LocalShell provides mode, LocalChrome provides (if (phone) chrome else null)) { content() }
         }
         when (mode) {
-            ShellMode.RAIL -> ShellRail(vm, state, Modifier.align(Alignment.CenterStart).fillMaxHeight())
-            ShellMode.BAR -> BottomBar(vm, state, Modifier.align(Alignment.BottomCenter).fillMaxWidth().offset(y = barGone))
+            ShellMode.RAIL -> if (phone) {
+                PhoneRail(vm, state, Modifier.align(Alignment.CenterStart).fillMaxHeight())
+            } else {
+                ShellRail(vm, state, Modifier.align(Alignment.CenterStart).fillMaxHeight())
+            }
+            ShellMode.BAR -> BottomBar(
+                vm, state,
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().offset(y = barGone)
+                    // (10.7, seen on the phone emulator: its top edge stayed in sight behind Android's own bar.)
+                    .graphicsLayer { alpha = (1f - barGone / (BAR_HEIGHT + BAR_FLOAT)).coerceIn(0f, 1f) },
+            )
             ShellMode.TOP -> TopMenu(vm, state, Modifier.align(Alignment.TopCenter))
             ShellMode.NONE -> Unit
         }
@@ -185,6 +196,98 @@ internal fun LibraryViewModel.openSection(s: Section) {
     screen = Screen.LIBRARY
     section = s
     group = null
+}
+
+/** The phone's tabs as arranged, which one is open, and what they need to draw. */
+private class PhoneTabs(val tabs: List<String>, val lit: String?, val moreDot: Boolean, val recordingNow: Boolean)
+
+/** (10.7) The same tabs for a phone upright (the bar) and on its side (the rail). */
+@Composable
+private fun rememberPhoneTabs(vm: LibraryViewModel, state: AppState): PhoneTabs {
+    val sections = rememberSections(vm, state)
+    // (8.76) The bar can be arranged (Settings → Look & start → Arrange tab bar). (10.3, the owner) one bar for every
+    // look: the same glass icons in the same order.
+    val look = BarTabs.lookOf(state.settings.appLook)
+    val usable = rememberUsableTabs(vm, state)
+    val tabs = BarTabs.of(BarTabs.saved(state.settings, look), look, barTabsRoom()).filter(usable)
+    val current = vm.section.takeIf { it in sections } ?: sections.firstOrNull()
+    val screen = vm.screen
+    val unread = if (vm.kidsActive) 0 else state.notices.count { !it.read }
+    val recordingNow = rememberRecordings().any { it.state == RecState.RECORDING }
+    // Favorites, Recent and the pages opened from More light up More (when no tab of their own is on the bar).
+    val lit = tabs.firstOrNull { tab ->
+        when (tab) {
+            BarTabs.MORE -> false
+            BarTabs.SETTINGS -> screen in SETTINGS_SCREENS
+            BarTabs.RECORDINGS -> screen == Screen.RECORDINGS
+            BarTabs.DOWNLOADS -> screen == Screen.DOWNLOADS
+            BarTabs.GUIDE -> screen == Screen.GUIDE
+            BarTabs.SEARCH, BarTabs.SPORTS -> false
+            else -> screen == Screen.LIBRARY && BarTabs.section(tab) == current
+        }
+    }
+    return PhoneTabs(tabs, lit, unread > 0 || recordingNow, recordingNow)
+}
+
+/** How many tabs a phone's bar holds: by its narrow side, so turning the phone never drops one. */
+@Composable
+internal fun barTabsRoom(): Int = androidx.compose.ui.platform.LocalConfiguration.current
+    .let { BarTabs.maxForWidth(minOf(it.screenWidthDp, it.screenHeightDp)) }
+
+@Composable
+private fun PhoneTabIcon(tab: String, tint: Color, size: Dp) {
+    val section = BarTabs.section(tab)
+    when {
+        tab == BarTabs.MORE -> MoreDots(tint, size)
+        section != null -> Icon(navIcon(section), contentDescription = null, tint = tint, modifier = Modifier.size(size))
+        else -> Icon(barTabIcon(tab), contentDescription = null, tint = tint, modifier = Modifier.size(size))
+    }
+}
+
+/**
+ * A phone on its side (10.7, the owner: the buttons at the bottom must be the ones that move to the side): your picture
+ * on top, then the bar's own tabs in the same order, More included. The top bar keeps its circles on the right.
+ */
+@Composable
+private fun PhoneRail(vm: LibraryViewModel, state: AppState, modifier: Modifier) {
+    val menu = rememberPhoneTabs(vm, state)
+    if (arrangeBarForTest) ArrangeBarDialog(vm, state) { arrangeBarForTest = false }
+    // (The rail's ground reaches the screen's edges, behind the camera's cut-out and Android's bars.)
+    val ground = Ink2
+    Row(
+        modifier.width(railWidth()).drawBehind {
+            val far = 200.dp.toPx()
+            drawRect(ground, Offset(-far, -far), androidx.compose.ui.geometry.Size(size.width + far, size.height + 2 * far))
+        },
+    ) {
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxHeight()) {
+            val n = menu.tabs.size.coerceAtLeast(1)
+            // The picture's room, then what is left shared by the tabs (44 dp each at most).
+            val side = ((maxHeight - 68.dp - 4.dp * n) / n).coerceIn(30.dp, 44.dp)
+            Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Spacer(Modifier.height(12.dp))
+                ProfileCorner(vm, state, 34.dp)
+                Spacer(Modifier.height(8.dp))
+                Column(
+                    Modifier.weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.SpaceEvenly,
+                ) {
+                    menu.tabs.forEach { tab ->
+                        BarTab(
+                            side = side,
+                            icon = { tint -> PhoneTabIcon(tab, tint, 22.dp) },
+                            label = BarTabs.section(tab)?.label ?: BarTabs.label(tab),
+                            selected = if (tab == BarTabs.MORE) menu.lit == null else tab == menu.lit,
+                            dot = (tab == BarTabs.MORE && menu.moreDot) || (tab == BarTabs.RECORDINGS && menu.recordingNow),
+                        ) { vm.openTab(tab) }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+            }
+        }
+        Box(Modifier.width(1.dp).fillMaxHeight().background(Hairline))
+    }
 }
 
 @Composable
@@ -219,31 +322,9 @@ private fun ShellRail(vm: LibraryViewModel, state: AppState, modifier: Modifier)
 
 @Composable
 private fun BottomBar(vm: LibraryViewModel, state: AppState, modifier: Modifier) {
-    val sections = rememberSections(vm, state)
-    // (8.76) The bar can be arranged (Settings → Look & start → Arrange tab bar). (10.3, the owner) one bar for every
-    // look: the same glass icons in the same order.
-    val look = BarTabs.lookOf(state.settings.appLook)
-    val usable = rememberUsableTabs(vm, state)
-    val tabs = BarTabs.of(
-        BarTabs.saved(state.settings, look), look,
-        BarTabs.maxForWidth(androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp),
-    ).filter(usable)
-    val current = vm.section.takeIf { it in sections } ?: sections.firstOrNull()
-    val screen = vm.screen
-    val unread = if (vm.kidsActive) 0 else state.notices.count { !it.read }
-    val recordingNow = rememberRecordings().any { it.state == RecState.RECORDING }
-    // Favorites, Recent and the pages opened from More light up More (when no tab of their own is on the bar).
-    val lit = tabs.firstOrNull { tab ->
-        when (tab) {
-            BarTabs.MORE -> false
-            BarTabs.SETTINGS -> screen in SETTINGS_SCREENS
-            BarTabs.RECORDINGS -> screen == Screen.RECORDINGS
-            BarTabs.DOWNLOADS -> screen == Screen.DOWNLOADS
-            BarTabs.GUIDE -> screen == Screen.GUIDE
-            BarTabs.SEARCH, BarTabs.SPORTS -> false
-            else -> screen == Screen.LIBRARY && BarTabs.section(tab) == current
-        }
-    }
+    val menu = rememberPhoneTabs(vm, state)
+    val tabs = menu.tabs
+    val lit = menu.lit
     if (arrangeBarForTest) ArrangeBarDialog(vm, state) { arrangeBarForTest = false }
     // (10.4) Five tabs or fewer: bigger icons (each tab has more room).
     val iconSize = if (tabs.size <= BarTabs.MAX) 24.dp else 22.dp
@@ -253,20 +334,14 @@ private fun BottomBar(vm: LibraryViewModel, state: AppState, modifier: Modifier)
             BarTab(
                 modifier = Modifier.weight(1f),
                 wide = true,
-                icon = { tint ->
-                    when {
-                        tab == BarTabs.MORE -> MoreDots(tint, iconSize)
-                        section != null -> Icon(navIcon(section), contentDescription = null, tint = tint, modifier = Modifier.size(iconSize))
-                        else -> Icon(barTabIcon(tab), contentDescription = null, tint = tint, modifier = Modifier.size(iconSize))
-                    }
-                },
+                icon = { tint -> PhoneTabIcon(tab, tint, iconSize) },
                 label = when {
                     section != null -> section.label
                     else -> BarTabs.label(tab)
                 },
                 selected = if (tab == BarTabs.MORE) lit == null else tab == lit,
                 // A red dot: something new in What's new, or a recording under way.
-                dot = (tab == BarTabs.MORE && (unread > 0 || recordingNow)) || (tab == BarTabs.RECORDINGS && recordingNow),
+                dot = (tab == BarTabs.MORE && menu.moreDot) || (tab == BarTabs.RECORDINGS && menu.recordingNow),
             ) { vm.openTab(tab) }
         }
     }
@@ -324,6 +399,8 @@ internal fun BarTab(
     /** (10.4, the owner: fewer tabs = bigger tabs, no empty room) the tab takes its share of the bar's width
      *  (the caller gives it `weight(1f)`); the page you're on is then a lit pill across that share. */
     wide: Boolean = false,
+    /** A round tab's size (the rail of a phone on its side). */
+    side: Dp = 44.dp,
     onClick: () -> Unit,
 ) {
     // Icons only (8.42, the owner: "just the logo is enough"); the name is still read out by TalkBack.
@@ -332,7 +409,7 @@ internal fun BarTab(
     val shape = if (wide) RoundedCornerShape(50) else CircleShape
     Box(
         modifier
-            .then(if (wide) Modifier.height(48.dp) else Modifier.size(44.dp))
+            .then(if (wide) Modifier.height(48.dp) else Modifier.size(side))
             .guideAnchor(label)
             .focusRing(shape)
             .drawBehind {

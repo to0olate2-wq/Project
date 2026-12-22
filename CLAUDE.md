@@ -1275,6 +1275,26 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   58 dp tall, a rounded box lit under the remote, a short orange line under the open section's name (was a dot);
   each button's width = what the screen leaves for that many (`LocalMenuItemWidth`, 56–76 dp); the divider 34 dp;
   `TOP_MENU_HEIGHT` = 72 dp + `TV_SAFE_TOP` (was 56). This replaces 8.55's "no names" for the TV menu.
+- **10.7 (the owner OK'd points 2-7 with pictures):** (1) **Rotation follows the phone:** `Settings.turnWithPhone` and its
+  row are gone; MainActivity uses `SCREEN_ORIENTATION_FULL_USER` on phones and tablets (as the player), UNSPECIFIED on
+  TVs. (2) **A phone on its side has the same buttons as upright:** `PhoneRail` (Shell.kt; tablets keep `ShellRail`) =
+  the profile's picture, then the bar's own tabs in their order (`rememberPhoneTabs`, shared with `BottomBar`; how many
+  by the phone's narrow side, `barTabsRoom`); the top bar is the folded one with the circles (`phoneSide` in
+  SidebarFrame). (3) **Classic Live TV on a phone's side:** `ClassicGroupsPage` wide = the picture left (no taller than
+  its room), groups right; it filled the page before and nothing scrolled. (4) **Player buttons:**
+  `data/PlayerButtons.kt`, `Settings.playerButtonsOff` (only the ones turned off; `DEVICE_SETTINGS`), Settings → Player →
+  Player buttons (`SettingsPage.PLAYER_BUTTONS`). In the player each button sits in a holder (`addChosen`,
+  `buttonHolders`), gone when turned off (`applyButtonChoice`, at build and onStart); the button's own showing/hiding is
+  untouched. Pause always shows. A new player button: add it to `PlayerButtons`, `buttonKey` and `playerButtonIcon`.
+  Not done: their order. (5) **`PlayerDrawer`** is always at the right, top to bottom, one width (TV 372 dp, phones
+  340), nearly solid; under the heading what plays · the choice in use; a key hint (TV), ✕ (phones); the row under the
+  remote is light. (Since 8.71 it opened with no row lit: `scroller.requestChildFocus(row, …)` for a row that isn't the
+  scroller's own child makes Android drop the focus. Found by the TV emulator, whose walk now opens the panel.) (6) **A phone's Settings:** `ChoiceBlock` is one line on phones too, its choices in `ChoiceSheet`
+  (from the bottom; tap beside, Back or pull down closes); Theme, Colour and Look = `PictureChoice` (one line on phones,
+  as before on TVs); `value` = what the line says when several can be picked; "More" at the end of the short line; the
+  search box (`SettingsSearch.kt`: names + English and Arabic words; opens the page and lights the row: key `"row:" +
+  name`, `LocalSettingFinder`). **A new setting must be added to `SettingsSearch.ALL`** (SettingsSearchTest fails
+  otherwise). Tests: `TenSevenScreens.kt` (`swipeUp()` in ScreenshotBase draws a finger up the page).
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose

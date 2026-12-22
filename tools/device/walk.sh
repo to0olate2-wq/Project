@@ -80,6 +80,10 @@ if [ "$FORM" = tv ]; then
   keys 3 KEYCODE_DPAD_DOWN 0.6; sleep 1; shot film-page-down; keys 3 KEYCODE_DPAD_UP 0.6; sleep 1; shot film-page-up
   key KEYCODE_DPAD_CENTER; sleep 10; shot film-playing
   key KEYCODE_DPAD_CENTER; sleep 1.5; shot film-controls
+  # (10.7) The panel at the right: the last button of the row (Player), a row down, Back closes it.
+  # (▼ twice: the controls may have gone meanwhile, and ▶ on the time bar would seek.)
+  keys 2 KEYCODE_DPAD_DOWN 0.4; keys 12 KEYCODE_DPAD_RIGHT 0.15; key KEYCODE_DPAD_CENTER; sleep 1.5; shot film-panel
+  keys 2 KEYCODE_DPAD_DOWN 0.3; sleep 0.5; shot film-panel-down; key KEYCODE_BACK; sleep 1; shot film-panel-closed; sleep 4
   key KEYCODE_BACK; sleep 2; key KEYCODE_BACK; sleep 3; shot after-film
   alive
   # Live TV: a channel plays, then the next ones.
@@ -136,10 +140,18 @@ else
   tap Settings; sleep 2; shot settings
   gfx_start; for _ in 1 2 3; do swipe $((SW / 2)) $((SH * 3 / 4)) $((SW / 2)) $((SH / 4)) 350; sleep 0.8; done; gfx_end settings
   tap Player; sleep 2; shot settings-player
+  # (10.7) A setting's choices in the sheet from the bottom, one picked; the search of the settings.
+  tap "Picture size"; sleep 2; shot settings-sheet; tap Zoom; sleep 2; shot settings-sheet-picked
+  tap "Player buttons"; sleep 2; shot settings-player-buttons; key KEYCODE_BACK; sleep 1
+  python3 "$DIR/ui.py" field | tee -a "$OUT/walk.txt"; sleep 2; adb shell input text "bedtime"; sleep 2; shot settings-search
+  key KEYCODE_BACK; sleep 1; tap Bedtime; sleep 3; shot settings-found
   key KEYCODE_BACK; sleep 1; key KEYCODE_BACK; sleep 1
-  # Side-on.
+  # Side-on: rotation locked in the phone to its side; the app follows the phone's setting (10.7).
   adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 3; shot landscape
-  adb shell settings put system user_rotation 0; sleep 2
+  for page in Home "$live_tab" Films More; do tap "$page"; sleep 3; shot "landscape-$(echo "$page" | tr 'A-Z ' 'a-z-')"; done
+  for _ in 1 2; do swipe $((SH / 2)) $((SW * 3 / 4)) $((SH / 2)) $((SW / 4)) 350; sleep 0.8; done
+  tap Settings; sleep 2; tap "Look & start"; sleep 2; shot landscape-settings; tap Look; sleep 2; shot landscape-sheet; key KEYCODE_BACK; sleep 1
+  adb shell settings put system user_rotation 0; sleep 2; shot upright-again
   # Home once more, everything loaded by now.
   tap Home; sleep 3; shot home-again
   idle_frames
