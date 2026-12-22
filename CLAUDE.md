@@ -1299,7 +1299,7 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   otherwise). Tests: `TenSevenScreens.kt` (`swipeUp()` in ScreenshotBase draws a finger up the page).
 - **10.8, one Stremio (the owner: a subtitle add-on was refused; "from outside they are all under one name, Stremio",
   the helpers merged into it; one look "like Nuvio" for all of them):** one line "Stremio" with the playlists (Playlists page: pencil =
-  its Add-ons page; the quick switcher; Settings), no add-on on its own anywhere. Add-ons that add themes to Stremio
+  its Add-ons page; the quick switcher, there with one playlist too: `switchable`; Settings), no add-on on its own anywhere. Add-ons that add themes to Stremio
   can't run here (they restyle its web page), and he was told so. **What an add-on does** = `Addons.jobs` (LISTS,
   SOURCES, SUBTITLES, DETAILS); `AddonsModel.check` takes any with a job. `Settings.addonsOff` (links switched off, still
   in `addons`), `Settings.addonsOn` = the ones in use; everything reads `addonsOn`. Add-ons he already had need no

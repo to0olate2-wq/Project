@@ -183,6 +183,10 @@ private fun PlaylistLine(p: Playlist, place: Int, tag: String?, current: Boolean
     }
 }
 
+/** There is something to change to: another playlist, or Stremio (10.8: with one playlist, a TV had no way to it but Settings). */
+internal fun switchable(state: AppState): Boolean =
+    state.playlists.size >= 2 || state.playlists.isNotEmpty() && app.falak.player.data.Addons.enabled && state.settings.addons.isNotEmpty()
+
 /** Stremio as one line beside the playlists: the add-ons' picture, its name and which add-ons are in it. */
 @Composable
 private fun StremioLine(about: String, onClick: () -> Unit) {

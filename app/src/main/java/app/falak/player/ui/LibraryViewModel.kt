@@ -3,6 +3,7 @@ package app.falak.player.ui
 import app.falak.player.BuildConfig
 import app.falak.player.data.PlayFrom
 import app.falak.player.data.AddonClient
+import app.falak.player.data.Addons
 import android.app.Application
 import android.net.Uri
 import androidx.compose.runtime.getValue
@@ -106,8 +107,8 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
                     repo.addonSubs = video to (had + subs).distinctBy { it.url }
                     // A language was chosen, and none was here in it as the film was started: this one, if it is still opening.
                     val want = m.subLang
-                    if (want != null && had.none { app.falak.player.data.Addons.langCode(it.lang) == want }) {
-                        subs.firstOrNull { app.falak.player.data.Addons.langCode(it.lang) == want }?.let { repo.addonSubPick = video to it }
+                    if (want != null && had.none { Addons.langCode(it.lang) == want }) {
+                        subs.firstOrNull { Addons.langCode(it.lang) == want }?.let { repo.addonSubPick = video to it }
                     }
                 }
             }

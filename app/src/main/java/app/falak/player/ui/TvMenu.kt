@@ -70,7 +70,7 @@ internal object TvMenu {
     const val DOWNLOADS = "downloads"
     const val NEWS = "news"
     const val UPDATE = "update"
-    /** (8.92) The quick playlist switcher (shown with two playlists or more). */
+    /** (8.92) The quick playlist switcher (shown with two playlists or more, or a playlist and Stremio). */
     const val PLAYLISTS = "playlists"
     const val SETTINGS = "settings"
 
@@ -183,7 +183,7 @@ internal fun rememberTvMenu(vm: LibraryViewModel, state: AppState): List<String>
     val kids = vm.kidsActive
     val hasDownloads = !kids && rememberDownloads().isNotEmpty()
     val playlist = vm.playlist
-    val several = state.playlists.size >= 2
+    val several = switchable(state)
     val look = menuLookOf(state.settings)
     val saved = TvMenu.saved(state.settings, look)
     return remember(sections, hasLive, kids, hasDownloads, playlist != null, several, look, saved) {
