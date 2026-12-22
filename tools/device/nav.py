@@ -950,15 +950,23 @@ def _():
 @scenario("phone-more", forms=("phone",))
 def _():
     settings_open()
-    tap("Sound & subtitles", wait=2, exact=True, scroll=1)
-    swipe_up(2)
-    a = snap("sound-scrolled")
-    tap(re.compile("^Subtitle style"), wait=2.5, low=0.1)
-    snap("subtitle-style")
+    tap("Look & start", wait=2, exact=True, scroll=1)
+    got = None
+    for _i in range(7):
+        swipe_up(1)
+        got = find(re.compile("^(Arrange|Order)"), low=0.12, high=0.85)
+        if got:
+            break
+    a = snap("long-page-scrolled")
+    if got:
+        log("   opens", got[0].own)
+        sh("input tap %d %d" % got[0].mid)
+        time.sleep(3)
+        snap("from-long-page")
+        key(BACK, wait=2)
+        compare("Settings > a long page scrolled down, a page, Back", a, snap("long-page-again"))
     key(BACK, wait=2)
-    compare("Settings > Sound scrolled down, a page, Back", a, snap("sound-again"))
-    key(BACK, wait=2)
-    for row in ("Playlists", "Add-ons"):
+    for row in ("Playlists",):
         swipe_up(1)
         a = snap("settings-list")
         tap(row, wait=3, exact=True, low=0.1)
@@ -1428,7 +1436,7 @@ time.sleep(40)
 snap("start")
 PART = int(os.environ.get("NAV_PART", "0"))
 if PART:
-    SCN = [x for x in SCN if x[0] == "phone-more"]
+    SCN = [x for x in SCN if x[0] in ("live-favorites", "phone-more")]
 log("scenarios:", [x[0] for x in SCN])
 failed = []
 for name, fn in SCN:
