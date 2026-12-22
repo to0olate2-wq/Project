@@ -299,6 +299,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
      */
     private fun passedOver() {
         if (screen != Screen.LIBRARY) return
+        resting?.cancel()
         val page = listsPage ?: return
         val card = cards[page] ?: return
         val stayed = rested[page] ?: return

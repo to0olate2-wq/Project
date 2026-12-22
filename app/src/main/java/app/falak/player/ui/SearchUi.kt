@@ -21,6 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -61,8 +62,12 @@ fun SearchAssist(
     val recentOn = q.isEmpty() && showRecent && recent.isNotEmpty()
     val topOn = q.length >= 2 && top.isNotEmpty()
     if (!recentOn && !topOn) return
+    // (10.9) TV: back to one of the chips, the row is where it was too.
+    val back = LocalReturnFocus.current?.row == TOP_MATCHES
+    val at = rememberScrollState(if (back && chipsAt.first == q) chipsAt.second else 0)
+    DisposableEffect(q) { onDispose { chipsAt = q to at.value } }
     Row(
-        modifier.fillMaxWidth().padding(top = 8.dp).horizontalScroll(rememberScrollState()),
+        modifier.fillMaxWidth().padding(top = 8.dp).horizontalScroll(at),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -85,6 +90,9 @@ fun SearchAssist(
 
 /** (10.9) The "Top matches" chips' row, for coming back to one (TV). */
 private const val TOP_MATCHES = "\u0000top"
+
+/** How far along that row was when it was last on screen, and for which words. */
+private var chipsAt = "" to 0
 
 private fun kindTag(ch: Channel): String = when (ch.kind) {
     Kind.LIVE -> "LIVE"
