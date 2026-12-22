@@ -1,0 +1,50 @@
+[   0] form tv, look grid, screen 1920x1080
+[  15] ['Success']
+[  16] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 1174 WaitTime: 1175 Complete
+[  58]    start                      on: 2 | Entertainment 1 | Programme 10 | Programme 11 | 2 · Entertainment 1 · All channels / Programme 10 / 9:00 PM – 9:30 PM / ● 22m left / What is on: a made-up programme for the device check. / Next · 9:30 PM Programme 11 /
+[  58] scenarios: ['live-channel-back', 'films-front-film', 'film-play', 'search-film', 'home', 'exit-and-open']
+[  58] 
+[  58] ## live-channel-back
+[ 100]    live-list                  on: 10 | Entertainment 9 | Programme 10 | Programme 11 | 10 · Entertainment 9 · All channels / Programme 10 / 9:00 PM – 9:30 PM / ● 21m left / What is on: a made-up programme for the device check. / Next · 9:30 PM Programme 11 
+[ 117]    after-channel              on: Entertainment 9 | OK  full screen  ·  Hold OK  move  ·  Back  close | 10 · Entertainment 9 · All channels / Programme 10 / 9:00 PM – 9:30 PM / ● 21m left / What is on: a made-up programme for the device check. / Next · 9:30 PM Programme 11 
+[ 117] => live list, a channel, Back         same texts 0.73 · remote 10 | Entertainment 9 | Programme 10 | Programme 11 -> Entertainment 9 | OK  full screen  ·  Hold OK  move  ·  Back  close backs: 1
+[ 123]    after-mini                 on: 10 | Entertainment 9 | Programme 10 | Programme 11 | 10 · Entertainment 9 · All channels / Programme 10 / 9:00 PM – 9:30 PM / ● 21m left / What is on: a made-up programme for the device check. / Next · 9:30 PM Programme 11 
+[ 123] =>   and Back once more (the small picture) same texts 1.00 · remote 10 | Entertainment 9 | Programme 10 | Programme 11 -> 10 | Entertainment 9 | Programme 10 | Programme 11 
+[ 128]    (it opened on the last channel)
+[ 174]    live-list                  on: 10 | Entertainment 9 | Programme 10 | Programme 11 | 10 · Entertainment 9 · All channels / Programme 10 / 9:00 PM – 9:30 PM / ● 20m left / What is on: a made-up programme for the device check. / Next · 9:30 PM Programme 11 
+[ 216]    after-zapping-12           on: Entertainment 21 | OK  full screen  ·  Hold OK  move  ·  Back  close | 22 · Entertainment 21 · All channels / Programme 10 / 9:00 PM – 9:30 PM / ● 20m left / What is on: a made-up programme for the device check. / Next · 9:30 PM Programme 11
+[ 216] => live list, 12 channels on in the player, Back same texts 0.22 · remote 10 | Entertainment 9 | Programme 10 | Programme 11 -> Entertainment 21 | OK  full screen  ·  Hold OK  move  ·  Back  close 
+[ 216] 
+[ 216] ## films-front-film
+[ 221]    (it opened on the last channel)
+[ 268]    films-front                on: None | FILMS · 1,080 / ✦ Recently added / 40 / Recently added / 90 / Action / Comedy / Drama / Thriller
+[ 274]    film-page                  on: Play | RECENTLY ADDED / EN - Interstellar (1996) / 2014  ·  2h 49m  ·  ★ 5.4 / Drama / A made-up film for the device check: two people, a city, one long night. / Play / My list 
+[ 280]    films-after-film           on: None | FILMS · 1,080 / All films / 1080 / ✦ Recently added / 40 / Recently added / 90 / Action / Comedy
+[ 280] => films page, a film, Back           same texts 0.94 · remote None -> None 
+[ 280] 
+[ 280] ## film-play
+[ 285]    (it opened on the last channel)
+[ 344]    film-page                  on: Play | ACTION / Fight Club (2005) (MULTI-SUB) / 2014  ·  2h 49m  ·  ★ 6.8 / Drama / A made-up film for the device check: two people, a city, one long night. / Play / My list / D
+[ 360]    film-page-after-playing    on: Play | ACTION / Fight Club (2005) (MULTI-SUB) / 2014  ·  2h 49m  ·  ★ 6.8 / Drama / A made-up film for the device check: two people, a city, one long night. / Play / My list / D
+[ 360] => a film's page, playing it, Back    same texts 1.00 · remote Play -> Play 
+[ 360] 
+[ 360] ## search-film
+[ 365]    (it opened on the last channel)
+[ 411]    search-open                on: (a card with no words) 908,93 | Search / Voice search in English / EN / LIVE / Entertainment 21 · watched last / Programme 10 / 9:00 PM – 9:30 PM / 16m left / What is on: a made-up programme for the dev
+[ 430]    search-results             on: FILM | EN - The Matrix (1997) | Search / matrix / Clear search / The Matrix (2012) / FILM / The Matrix (1983) / The Matrix (2021) / EN - The Matrix (1975) / EN - The Matrix (1997)
+[ 437]    found-page                 on: Play | ACTION / EN - The Matrix (1997) / 2014  ·  2h 49m  ·  ★ 5.1 / Drama / A made-up film for the device check: two people, a city, one long night. / Play / My list / Download
+[ 442]    results-after              on: FILM | EN - The Matrix (1997) | Search / matrix / Clear search / The Matrix (2012) / FILM / The Matrix (1983) / The Matrix (2021) / EN - The Matrix (1975) / EN - The Matrix (1997)
+[ 442] => search results, a film, Back       same texts 1.00 · remote FILM | EN - The Matrix (1997) -> FILM | EN - The Matrix (1997) 
+[ 442] 
+[ 442] ## home
+[ 447]    (it opened on the last channel)
+[ 464] 
+[ 464] ## exit-and-open
+[ 469]    (it opened on the last channel)
+[ 514]    live-list                  on: 10 | Entertainment 9 | Programme 10 | Programme 11 | 10 · Entertainment 9 · All channels / Programme 10 / 9:00 PM – 9:30 PM / ● 14m left / What is on: a made-up programme for the device check. / Next · 9:30 PM Programme 11 
+[ 526]    asks-to-leave              on: Stay | The Player / Leave The Player? / Your playlists, favorites and place in films stay as they are for next time. / Exit / Stay
+[ 526]    Backs before it asks: 2
+[ 543]    in the player: True
+[ 546]    opened-again               on: Show player controls | Show player controls
+[ 546] => closed with Exit and opened        same texts 0.00 · remote 10 | Entertainment 9 | Programme 10 | Programme 11 -> Show player controls 
+[ 547] not finished: [] crashes: 0
