@@ -148,6 +148,8 @@ internal fun StremioHome(
         }
         val list = m.pageState(tab)
         val atTop by remember(list) { derivedStateOf { list.firstVisibleItemIndex == 0 } }
+        // Phones and tablets: the large title's words have come up under the bar, which gets a ground of its own then.
+        val underBar by remember(list) { derivedStateOf { list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > list.layoutInfo.viewportSize.height / 5 } }
         LaunchedEffect(at, featured.size, tab, atTop, m.spot == null) {
             if (featured.size > 1 && (if (tv) m.spot == null else atTop)) {
                 delay(7_000)
@@ -242,7 +244,7 @@ internal fun StremioHome(
                     }
                     !portrait -> Box(Modifier.fillMaxSize()) {
                         page(64.dp)
-                        StremioTopBar(m, focusTab = false, onLeave = onLeave, modifier = Modifier.topShade(solid = !atTop || lead == null))
+                        StremioTopBar(m, focusTab = false, onLeave = onLeave, modifier = Modifier.topShade(solid = underBar || lead == null))
                     }
                     else -> {
                         val chrome = remember { Chrome() }
@@ -250,7 +252,7 @@ internal fun StremioHome(
                         Box(Modifier.fillMaxSize().nestedScroll(chrome.connection)) {
                             page(60.dp)
                             AnimatedVisibility(!chrome.hidden, enter = fadeIn(), exit = fadeOut()) {
-                                PhoneTopBar(m, onLeave, Modifier.topShade(solid = !atTop || lead == null))
+                                PhoneTopBar(m, onLeave, Modifier.topShade(solid = underBar || lead == null))
                             }
                             AnimatedVisibility(!chrome.hidden, Modifier.align(Alignment.BottomCenter), enter = fadeIn(), exit = fadeOut()) {
                                 PortalBar(m.tab) { m.tab = it }
