@@ -239,6 +239,18 @@ internal class ScrollPlaces {
 
     fun grid(key: String): LazyGridState = grids.getOrPut(key) { LazyGridState() }
 
+    /** Where the list and the grid [key] are now (null: never shown). */
+    fun where(key: String): List<Pair<Int, Int>?> = listOf(
+        lists[key]?.let { it.firstVisibleItemIndex to it.firstVisibleItemScrollOffset },
+        grids[key]?.let { it.firstVisibleItemIndex to it.firstVisibleItemScrollOffset },
+    )
+
+    /** Back to what [where] gave. */
+    fun putBack(key: String, at: List<Pair<Int, Int>?>) {
+        at[0]?.let { (i, off) -> lists[key]?.requestScrollToItem(i, off) }
+        at[1]?.let { (i, off) -> grids[key]?.requestScrollToItem(i, off) }
+    }
+
     /** The places whose name starts with [prefix] go back to the top. */
     fun toTop(prefix: String) {
         lists.entries.toList().forEach { (k, s) -> if (k.startsWith(prefix)) s.requestScrollToItem(0) }

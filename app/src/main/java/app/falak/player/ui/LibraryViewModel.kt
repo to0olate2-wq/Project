@@ -82,6 +82,9 @@ enum class Section(val label: String, val kind: Kind?) {
     RECENT("Recent", null),
 }
 
+/** (10.9) TV: a card the remote stays on this long is where it was, not one it only passed (see `noteCard`). */
+private const val REST_MS = 900L
+
 /** The automatic playlist refresh starts this long after the app opens or comes back. */
 private const val REFRESH_DELAY_MS = 3 * 60_000L
 
@@ -285,6 +288,17 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     /** TV: the remote went up to the menu, or left it. */
     fun menuFocused(on: Boolean) {
         menuFrom = if (on) menuFrom ?: listsTrail() else null
+        if (screen != Screen.LIBRARY) return
+        val here = listKey(section, group)
+        if (!on) {
+            resume.keys.removeAll { it.startsWith(here) }
+            return
+        }
+        // It only passed over the cards above on its way up: the place is the card it had stayed on.
+        val page = notedPage?.takeIf { it.startsWith(here) } ?: return
+        val card = cards[page] ?: return
+        val stayed = rested[page] ?: return
+        if (System.currentTimeMillis() - card.at < REST_MS) resume[page] = stayed
     }
 
     /** Back: the page this one was opened from, as it was; the player when the page was opened from there. */
@@ -313,6 +327,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             Screen.LIBRARY -> {
                 section = p.section
                 group = p.group?.takeIf { stillThere(p.section, it) }
+                resumeAt(listKey(section, group))
                 liveFolder = p.folder
                 sort = p.sort
                 savedList = p.list
@@ -350,6 +365,8 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         menuFrom = null
         groupAt.clear()
         cards.clear()
+        rested.clear()
+        resume.clear()
         peekAt.clear()
         keptValues.clear()
         lastListed = null
@@ -366,8 +383,11 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     // The group last open in each section, for its menu item or tab.
     private val groupAt = HashMap<Section, String?>()
 
-    /** A section picked from the menu or the tabs: where it was left; picked again while it is open, its front page. */
-    fun openSection(s: Section) {
+    /**
+     * A section picked from the menu or the tabs: where it was left; picked again while it is open, its front page.
+     * [remote]: the remote goes into it at once, to the card it was on (Grid; elsewhere it stays in the menu).
+     */
+    fun openSection(s: Section, remote: Boolean = false) {
         val same = screen == Screen.LIBRARY && section == s && query.isBlank()
         // (TV: OK on the section the remote's rest has just opened leaves it as it is.)
         val justOpened = same && menuFrom?.lastOrNull()?.let { it.section != s } == true
@@ -380,6 +400,9 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         groupAt[section] = group
         section = s
         group = groupAt[s]?.takeIf { stillThere(s, it) }
+        val here = listKey(s, group)
+        resumeAt(here)
+        if (remote) focusId = cards.entries.lastOrNull { it.key.startsWith(here) }?.value?.id
     }
 
     private fun toFront(s: Section) {
@@ -388,7 +411,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         liveFolder = null
         scrolls.toTop(s.name + "|")
         scrolls.toTop("front|" + s.name)
-        cards.keys.removeAll { it.startsWith(s.name + "|") }
+        dropCards(s.name + "|")
     }
 
     /** A group picked: its list from the top. */
@@ -402,7 +425,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     private fun fresh(s: Section, g: String?) {
         val prefix = listKey(s, g)
         scrolls.toTop(prefix)
-        cards.keys.removeAll { it.startsWith(prefix) }
+        dropCards(prefix)
         peekAt.keys.filter { it.startsWith(prefix) }.forEach { peekAt.remove(it) }
     }
 
@@ -434,9 +457,44 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     val peekAt = androidx.compose.runtime.mutableStateMapOf<String, String>()
 
     // TV: the card or row the remote was on last, by page.
-    private val cards = HashMap<String, ReturnFocus>()
+    private val cards = LinkedHashMap<String, ReturnFocus>()
     fun noteCard(page: String, row: String?, id: String) {
-        cards[page] = ReturnFocus(row, id)
+        val was = cards.remove(page)
+        val card = ReturnFocus(row, id)
+        if (was != null && was.id != id && page == notedPage && card.at - was.at >= REST_MS) {
+            rested[page] = Rest(was, scrolls.where(page), frontOf(page)?.let { scrolls.where(it) })
+        }
+        notedPage = page
+        cards[page] = card
+    }
+
+    // (10.9) The way up to the menu goes over every card above: the last one the remote stayed on, by page, and those
+    // to go back to when the page shows again (it was left through the menu).
+    private class Rest(val card: ReturnFocus, val at: List<Pair<Int, Int>?>, val front: List<Pair<Int, Int>?>?)
+    private val rested = HashMap<String, Rest>()
+    private val resume = HashMap<String, Rest>()
+    private var notedPage: String? = null
+
+    private fun frontOf(page: String): String? = Section.entries.firstOrNull { page.startsWith(listKey(it, null)) }?.let { "front|" + it.name }
+
+    private fun resumeAt(prefix: String) {
+        for (page in resume.keys.filter { it.startsWith(prefix) }) {
+            val r = resume.remove(page) ?: continue
+            cards.remove(page)
+            cards[page] = r.card
+            scrolls.putBack(page, r.at)
+            frontOf(page)?.let { f -> r.front?.let { scrolls.putBack(f, it) } }
+        }
+    }
+
+    private fun dropCards(prefix: String) {
+        for (m in listOf(cards, rested, resume)) m.keys.removeAll { it.startsWith(prefix) }
+    }
+
+    /** The card the remote was on last on [s]'s front page, whatever its order was. */
+    fun frontCard(s: Section): ReturnFocus? {
+        val key = cards.keys.lastOrNull { it.startsWith(listKey(s, null)) } ?: return null
+        return cardAt(key)
     }
     fun cardAt(page: String): ReturnFocus? = cards[page]?.copy(at = System.currentTimeMillis())
 

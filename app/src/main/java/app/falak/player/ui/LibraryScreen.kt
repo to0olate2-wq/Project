@@ -150,7 +150,8 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     val classic = isClassic()
     // (9.8) The Grid look on a TV: Live TV, Films and Series open on their list of everything (no front page);
     // the groups and the menu open over it from the left ([gridPanel], Grid.kt).
-    val gridTv = isGrid() && isTv()
+    val tvForm = isTv()
+    val gridTv = isGrid() && tvForm
     val gridList = gridTv && vm.query.isBlank() && (section == Section.LIVE || section == Section.MOVIES || section == Section.SERIES)
     var gridPanel by remember { mutableStateOf(GridPanel.NONE) }
     LaunchedEffect(section) { gridPanel = GridPanel.NONE }
@@ -435,6 +436,8 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
             // (10.9) Opened from a row of Home, or from More: back there.
             vm.hasBehind -> vm.back()
             group != null -> {
+                // (10.9) The front page again, with the remote on what it was opened from: a chip, a collection, "See all".
+                val card = if (gridTv || !tvForm) null else vm.frontCard(section)
                 // The Films or Series front page again, with the remote on the chip picked.
                 if (isVod) vm.returnFocus = ReturnFocus(GROUP_ROW, group.takeUnless { it == ALL_FILTER } ?: ALL_CHIP)
                 // Live TV's rows again, with the remote on the row that was opened.
@@ -445,6 +448,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                         else -> groupMap[group]?.firstOrNull { !isDividerName(it.name) }?.let { ReturnFocus(group, it.id) }
                     }
                 }
+                if (card != null) vm.returnFocus = card
                 vm.group = null
             }
             // Live TV's rows with a folder picked: every group's rows again.
