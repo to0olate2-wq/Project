@@ -77,7 +77,11 @@ import app.falak.player.record.RecState
  */
 val TV_SAFE_TOP = 22.dp
 val TV_SAFE_SIDE = 48.dp
-val TOP_MENU_HEIGHT = 56.dp + TV_SAFE_TOP
+// (10.6, the owner picked "B": a name under every icon) the menu's buttons are 58 dp tall now (were 40).
+val TOP_MENU_HEIGHT = 72.dp + TV_SAFE_TOP
+
+/** (10.6) How wide each button of the TV menu is: as wide as the screen leaves for that many (56–76 dp). */
+private val LocalMenuItemWidth = androidx.compose.runtime.staticCompositionLocalOf { 72.dp }
 
 /** The Cinema look on a TV: the search box is open under the menu (it is also shown while there is something typed). */
 internal var cinemaSearchOpen by mutableStateOf(false)
@@ -187,6 +191,12 @@ fun TopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modifier
                     MenuFocus.inMenu = false
                 }
             }
+            // (10.6) Each button's width: what the screen leaves between the picture and the clock, shared by them all.
+            val screenW = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp
+            val count = items.size + (if (vm.profilesWanted(state)) 1 else 0)
+            val itemW = ((screenW - TV_SAFE_SIDE * 2 - side * 2 - 24.dp - 12.dp - 20.dp) / count.coerceAtLeast(1) - 2.dp)
+                .coerceIn(56.dp, 76.dp)
+            androidx.compose.runtime.CompositionLocalProvider(LocalMenuItemWidth provides itemW) {
             Row(
                 Modifier
                     .onFocusChanged { MenuFocus.inMenu = it.hasFocus }
@@ -239,12 +249,13 @@ fun TopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modifier
                     ) {
                         items.take(end).forEach { item(it) }
                     }
-                    Box(Modifier.padding(horizontal = 8.dp).width(1.dp).height(22.dp).background(Paper.copy(alpha = 0.25f)))
+                    Box(Modifier.padding(horizontal = 8.dp).width(1.dp).height(34.dp).background(Paper.copy(alpha = 0.25f)))
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                     items.drop(end).forEach { item(it) }
                     if (vm.profilesWanted(state)) ProfileButton(state, kids) { vm.choosingProfile = true }
                 }
+            }
             }
         }
         // (10.3) The time on every page, in the same place (Settings and Recordings no longer show their own).
@@ -280,32 +291,56 @@ private fun MenuTool(
     val paper = Paper
     val signal = Signal
     val markIt = mark && selected
+    // (10.6, the owner picked "B") the icon with its name under it; a rounded box lights up under the remote and a
+    // short orange line under the name marks the section open.
+    val shape = RoundedCornerShape(16.dp)
     Box(
         Modifier
-            .size(40.dp)
+            .width(LocalMenuItemWidth.current)
+            .height(58.dp)
             .guideAnchor(label)
             .then(if (requester != null) Modifier.focusRequester(requester) else Modifier)
             .openOnRest(openOnFocus && enabled && mark, onOpen = onClick)
             .onFocusChanged { focused = it.isFocused }
             .drawBehind {
                 if (lit > 0.01f) {
-                    drawCircle(paper.copy(alpha = GLASS_LIT_FILL * lit))
-                    drawCircle(paper.copy(alpha = 0.8f * lit), style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()))
+                    val r = androidx.compose.ui.geometry.CornerRadius(16.dp.toPx())
+                    val edge = 1.5.dp.toPx()
+                    drawRoundRect(paper.copy(alpha = GLASS_LIT_FILL * lit), cornerRadius = r)
+                    drawRoundRect(
+                        paper.copy(alpha = 0.8f * lit),
+                        topLeft = androidx.compose.ui.geometry.Offset(edge / 2, edge / 2),
+                        size = androidx.compose.ui.geometry.Size(size.width - edge, size.height - edge),
+                        cornerRadius = r,
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(edge),
+                    )
                 }
-                if (markIt) drawCircle(signal, radius = 2.dp.toPx(), center = androidx.compose.ui.geometry.Offset(size.width / 2, size.height - 4.dp.toPx()))
+                if (markIt) {
+                    val y = size.height - 4.dp.toPx()
+                    drawLine(signal, androidx.compose.ui.geometry.Offset(size.width / 2 - 9.dp.toPx(), y), androidx.compose.ui.geometry.Offset(size.width / 2 + 9.dp.toPx(), y), strokeWidth = 2.5.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                }
             }
-            .clip(CircleShape)
+            .clip(shape)
             .semantics { this.selected = selected }
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            icon,
-            contentDescription = label,
-            tint = if (enabled) paper.copy(alpha = if (focused || selected) 1f else 0.82f) else Faint,
-            modifier = Modifier.size(20.dp),
-        )
-        if (dot) Box(Modifier.align(Alignment.TopEnd).offset(x = (-7).dp, y = 7.dp).size(7.dp).background(Signal, CircleShape))
+        val tint = if (enabled) paper.copy(alpha = if (focused || selected) 1f else 0.82f) else Faint
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+            Text(
+                label,
+                fontFamily = Sans,
+                fontSize = 11.sp,
+                fontWeight = if (focused || selected) FontWeight.SemiBold else FontWeight.Medium,
+                color = if (enabled) paper.copy(alpha = if (focused || selected) 1f else 0.7f) else Faint,
+                maxLines = 1,
+                softWrap = false,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 4.dp, start = 3.dp, end = 3.dp),
+            )
+        }
+        if (dot) Box(Modifier.align(Alignment.TopEnd).offset(x = (-12).dp, y = 7.dp).size(7.dp).background(Signal, CircleShape))
     }
 }
 
