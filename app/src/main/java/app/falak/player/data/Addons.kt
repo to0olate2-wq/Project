@@ -24,6 +24,9 @@ import java.net.URLEncoder
  * for lists of films and series ("catalogs"), their details ("meta") and links to play ("streams").
  * The format is open: https://github.com/Stremio/stremio-addon-sdk/tree/master/docs/api
  *
+ * One place for all of them (10.8, the owner): the playlists show a single entry, "Stremio", and every add-on works
+ * inside it: lists are its rows, links the sources on a film's page, subtitles go to the player (see [Addons.jobs]).
+ *
  * Owner's choices: GitHub version only (not on Google Play, see [Addons.enabled]); only links the
  * player can open (web links). Torrent links are counted and left out (no torrent engine). No
  * add-on comes with the app: users add their own links.
@@ -84,7 +87,15 @@ data class AddonItem(
     val poster: String = "",
     val year: String = "",
     val rating: String = "",
-)
+    /** What the list itself says about it (10.8), for the large title over the rows: its wide picture, its name as a picture, its story, its genres. */
+    val background: String = "",
+    val logo: String = "",
+    val about: String = "",
+    val genres: List<String> = emptyList(),
+) {
+    /** As it is kept in My list: without the words, which are read again on its page. */
+    fun kept() = copy(about = "", genres = emptyList())
+}
 
 /**
  * A film or series of an add-on that was started (8.23): the portal's "Continue watching". One per
@@ -120,6 +131,8 @@ data class AddonVideo(
     val episode: Int,
     val released: String,
     val overview: String,
+    /** A picture of the episode (10.8). */
+    val thumbnail: String = "",
 )
 
 data class AddonMeta(
@@ -137,6 +150,8 @@ data class AddonMeta(
     /** Its actors' names (8.29: each opens the actor's page) and directors. */
     val cast: List<String> = emptyList(),
     val director: List<String> = emptyList(),
+    /** Its name as a picture (10.8). */
+    val logo: String = "",
 )
 
 /** A link the player can open, from one add-on. */
@@ -238,6 +253,30 @@ object Addons {
         return if (next == null) rest else listOf(next) + rest
     }
 
+    /** What an add-on does inside Stremio (10.8). */
+    enum class Job(val label: String) {
+        /** Rows of films and series. */
+        LISTS("Lists"),
+
+        /** Links to play on a film's page. */
+        SOURCES("Sources"),
+
+        /** Subtitles for the player. */
+        SUBTITLES("Subtitles"),
+
+        /** Descriptions, cast and episodes. */
+        DETAILS("Details"),
+    }
+
+    fun jobs(a: Addon): List<Job> = buildList {
+        fun has(name: String) = a.resources.any { it.name == name }
+        // (A list nobody can open or search isn't one: OpenSubtitles says "catalogs": [].)
+        if (a.catalogs.any { !it.needsExtra || it.searchable }) add(Job.LISTS)
+        if (has("stream")) add(Job.SOURCES)
+        if (has("subtitles")) add(Job.SUBTITLES)
+        if (has("meta")) add(Job.DETAILS)
+    }
+
     /** Which add-ons find links (Torrentio and the like), and which only bring lists and details (Cinemeta). */
     fun hasLinks(a: Addon): Boolean = a.resources.any { it.name == "stream" }
 
@@ -317,18 +356,23 @@ object Addons {
         )
     }
 
-    fun parseCatalog(addonUrl: String, text: String): List<AddonItem> {
+    /** [type]: the list's own kind, for titles that don't say theirs. */
+    fun parseCatalog(addonUrl: String, text: String, type: String = ""): List<AddonItem> {
         val o = json.parseToJsonElement(text) as? JsonObject ?: return emptyList()
         return (o["metas"] as? JsonArray).orEmpty().mapNotNull { m ->
             (m as? JsonObject)?.let {
                 AddonItem(
                     addonUrl = addonUrl,
                     id = it.str("id"),
-                    type = it.str("type"),
+                    type = it.str("type").ifEmpty { type },
                     name = it.str("name"),
                     poster = it.str("poster"),
                     year = it.str("releaseInfo").ifEmpty { it.str("year") },
                     rating = it.str("imdbRating"),
+                    background = it.str("background"),
+                    logo = it.str("logo"),
+                    about = it.str("description").trim().take(400),
+                    genres = (it.strings("genres") ?: it.strings("genre").orEmpty()).filter { g -> g.isNotBlank() }.take(3),
                 ).takeIf { item -> item.id.isNotEmpty() && item.name.isNotEmpty() }
             }
         }.distinctBy { it.id }
@@ -346,6 +390,7 @@ object Addons {
                     episode = it.int("episode").takeIf { e -> e > 0 } ?: it.int("number"),
                     released = it.str("released").take(10),
                     overview = it.str("overview").ifEmpty { it.str("description") },
+                    thumbnail = it.str("thumbnail"),
                 ).takeIf { video -> video.id.isNotEmpty() }
             }
         }.sortedWith(compareBy({ if (it.season == 0) Int.MAX_VALUE else it.season }, { it.episode }))
@@ -363,6 +408,7 @@ object Addons {
             videos = videos,
             cast = people(m, "cast", "Cast"),
             director = people(m, "director", "Directors"),
+            logo = m.str("logo"),
         )
     }
 
@@ -420,6 +466,15 @@ object Addons {
         return AddonStreams(playable, torrentLinks.size, others, emptyList(), torrentLinks)
     }
 
+    /** Several add-ons' answers as one list, each link once. */
+    fun together(answers: List<AddonStreams>) = AddonStreams(
+        playable = answers.flatMap { it.playable }.distinctBy { it.url },
+        torrents = answers.sumOf { it.torrents },
+        others = answers.sumOf { it.others },
+        failed = answers.flatMap { it.failed },
+        torrentLinks = answers.flatMap { it.torrentLinks }.distinctBy { Torrents.keyOf(it.torrent!!) },
+    )
+
     // ---------- subtitles (8.24) ----------
 
     fun subtitlesPath(type: String, id: String) = "subtitles/${enc(type)}/${enc(id)}.json"
@@ -474,6 +529,10 @@ object Addons {
             compareBy<AddonSub> { s -> val c = langCode(s.lang); if (c == w) 0 else if (c == "en") 1 else 2 }.thenBy { langName(it.lang) },
         )
     }
+
+    /** The languages on offer, each once, as [sortSubs] orders them: its code → the file to take first. */
+    fun subLanguages(subs: List<AddonSub>, want: String): List<Pair<String, AddonSub>> =
+        sortSubs(subs, want).map { langCode(it.lang) to it }.filter { it.first.isNotEmpty() }.distinctBy { it.first }
 
     /**
      * A subtitle file as text. Most are UTF-8 (or say what they are with a mark at the start);
@@ -591,7 +650,7 @@ class AddonClient(private val http: OkHttpClient) {
     suspend fun manifest(base: String): Addon = Addons.parseManifest(base, get(Addons.manifestUrl(base)))
 
     suspend fun catalog(a: Addon, c: AddonCatalog, search: String? = null, skip: Int = 0, genre: String? = null): List<AddonItem> =
-        Addons.parseCatalog(a.url, get("${a.url}/${Addons.catalogPath(c, search, skip, genre)}"))
+        Addons.parseCatalog(a.url, get("${a.url}/${Addons.catalogPath(c, search, skip, genre)}"), c.type)
 
     /** The details, from the add-on the item came from if it can, else the first one that can. */
     suspend fun meta(addons: List<Addon>, item: AddonItem): AddonMeta? {
@@ -603,27 +662,32 @@ class AddonClient(private val http: OkHttpClient) {
         return null
     }
 
-    /** Links from every add-on that has them for this film or episode, asked at the same time. */
-    suspend fun streams(addons: List<Addon>, type: String, id: String): AddonStreams = coroutineScope {
-        val answers = addons.filter { it.supports("stream", type, id) }.map { a ->
+    /**
+     * Links from every add-on that has them for this film or episode, asked at the same time. [onPart] gets what
+     * is here so far each time one answers (10.8): with every add-on in one place, a slow one no longer holds back
+     * the rest. The order stays the add-ons' own.
+     */
+    suspend fun streams(addons: List<Addon>, type: String, id: String, onPart: (AddonStreams) -> Unit = {}): AddonStreams = coroutineScope {
+        val asked = addons.filter { it.supports("stream", type, id) }
+        val answers = arrayOfNulls<AddonStreams>(asked.size)
+        val lock = Any()
+        asked.mapIndexed { i, a ->
             async {
-                try {
+                val got = try {
                     Addons.parseStreams(a.name, get("${a.url}/${Addons.streamPath(type, id)}"))
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     AddonStreams(emptyList(), 0, 0, listOf(a.name))
                 }
+                val (all, last) = synchronized(lock) {
+                    answers[i] = got
+                    Addons.together(answers.filterNotNull()) to answers.all { it != null }
+                }
+                if (!last) onPart(all)
             }
         }.awaitAll()
-        AddonStreams(
-            playable = answers.flatMap { it.playable }.distinctBy { it.url },
-            torrents = answers.sumOf { it.torrents },
-            others = answers.sumOf { it.others },
-            failed = answers.flatMap { it.failed },
-            torrentLinks = answers.flatMap { it.torrentLinks }
-                .distinctBy { Torrents.keyOf(it.torrent!!) },
-        )
+        Addons.together(answers.filterNotNull())
     }
 
     /** The subtitles the add-ons have for a film or episode (the ones that don't answer are left out). */

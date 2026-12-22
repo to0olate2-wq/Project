@@ -136,6 +136,9 @@ class MainActivity : ComponentActivity() {
             val s = state.settings
             val dark = rememberDarkTheme(s.themeMode)
             FalakTheme(dark, s.layout, accent = s.accent, classic = s.appLook == "classic", grid = s.appLook == "grid") {
+                // (10.8) Stremio's pages are dark in every theme, to the screen's edges.
+                val stremio = vm.screen == Screen.ADDONS
+                val dark = dark || stremio
                 // Status-bar icons follow the theme (dark icons on the light theme).
                 LaunchedEffect(dark) {
                     val transparent = android.graphics.Color.TRANSPARENT
@@ -144,7 +147,7 @@ class MainActivity : ComponentActivity() {
                         navigationBarStyle = if (dark) SystemBarStyle.dark(transparent) else SystemBarStyle.light(transparent, transparent),
                     )
                 }
-                Backdrop()
+                if (stremio) StremioTheme { Backdrop() } else Backdrop()
                 // A first reminder or alert word on a phone: may notifications come when the app is closed?
                 val wantsAlerts = state.reminders.isNotEmpty() || state.alertWords.isNotEmpty()
                 LaunchedEffect(wantsAlerts) { if (wantsAlerts) askForNotificationsOnce(forReminders = true) }
@@ -784,7 +787,6 @@ private fun PlaylistsScreen(vm: LibraryViewModel, state: AppState) {
             adding = true
         }
     }
-    var addonToRemove by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(addonLinks) { vm.addons.readNames(addonLinks) }
     var toDelete by remember { mutableStateOf<Playlist?>(null) }
     var toRename by remember { mutableStateOf<Playlist?>(null) }
@@ -914,48 +916,30 @@ private fun PlaylistsScreen(vm: LibraryViewModel, state: AppState) {
                 }
                 Rule()
             }
-            // Add-ons (GitHub version): added with the playlists, opened on the Add-ons page.
+            // Stremio (10.8, the owner: every add-on inside one entry): one line for all the add-ons, whatever each does.
             if (addonLinks.isNotEmpty()) {
-                item(key = "__addons") {
-                    Column(Modifier.padding(top = 26.dp)) {
-                        Kicker("Your add-ons", color = Muted)
-                        Spacer(Modifier.height(10.dp))
-                        Rule()
-                    }
-                }
-                items(addonLinks, key = { "addon|$it" }) { link ->
-                    val a = vm.addons.known[link]
+                item(key = "__stremio") {
                     val shape = RoundedCornerShape(8.dp)
-                    // An add-on that finds links (Torrentio and the like) opens its portal. One that only
-                    // brings lists and details (Cinemeta) feeds the portals and can only be removed
-                    // (8.23, the owner). (Not read yet: it opens, as before.)
-                    val opens = a == null || Addons.hasLinks(a)
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .animateItem()
                             .focusRing(shape)
                             .clip(shape)
-                            .clickable(enabled = opens) {
-                                vm.addons.only = link
-                                vm.addons.tab = AddonsModel.Tab.HOME
-                                vm.addons.returnTo = Screen.PLAYLISTS
-                                vm.screen = Screen.ADDONS
-                            }
+                            .clickable { vm.openStremio(Screen.PLAYLISTS) }
                             .padding(vertical = 16.dp, horizontal = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            if (opens) "ADD-ON" else "LISTS",
+                            "ADD-ONS",
                             style = Tabular.copy(fontSize = 11.sp, letterSpacing = 1.2.sp),
                             color = Faint,
                             maxLines = 1,
                             modifier = Modifier.width(84.dp),
                         )
                         Column(Modifier.weight(1f)) {
-                            Text(a?.name ?: hostOf(link), fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, color = if (opens) Paper else Muted, maxLines = 1)
+                            Text("Stremio", fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, color = Paper, maxLines = 1)
                             Text(
-                                if (opens) addonLine(a, link) else "Lists only · used inside the portals",
+                                stremioLine(state.settings, vm.addons),
                                 fontFamily = Sans,
                                 fontSize = 12.sp,
                                 color = Muted,
@@ -963,8 +947,9 @@ private fun PlaylistsScreen(vm: LibraryViewModel, state: AppState) {
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
-                        IconButton(onClick = { addonToRemove = link }) {
-                            Icon(Icons.Outlined.Delete, contentDescription = "Remove", tint = Faint)
+                        // Adding, switching off and removing add-ons is inside it.
+                        IconButton(onClick = { vm.openStremio(Screen.PLAYLISTS, manage = true) }) {
+                            Icon(Icons.Outlined.Edit, contentDescription = "Add-ons in Stremio", tint = Faint)
                         }
                     }
                     Rule()
@@ -994,9 +979,6 @@ private fun PlaylistsScreen(vm: LibraryViewModel, state: AppState) {
             startWithAddon = addAddonForTest,
             startWithPortal = addPortalForTest,
         ) { adding = false }
-    }
-    addonToRemove?.let { link ->
-        RemoveAddonDialog(vm.addons.known[link]?.name ?: hostOf(link), onRemove = { vm.removeAddon(link) }) { addonToRemove = null }
     }
     if (combiningNew) CombineDialog(vm, state, null) { combiningNew = false }
     combineEdit?.let { p -> CombineDialog(vm, state, p) { combineEdit = null } }
@@ -1246,13 +1228,13 @@ private fun SourceKinds(selected: SourceType?, portal: Boolean, addon: Boolean =
     }
 }
 
-/** Removing an add-on (from the Playlists page or Settings → Playlists). */
+/** Removing an add-on (from Stremio's Add-ons page). */
 @Composable
 internal fun RemoveAddonDialog(name: String, onRemove: () -> Unit, onClose: () -> Unit) {
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text("Remove $name?") },
-        text = { Text("Its films and series won't show any more, on your linked devices too. You can add it again with its link.") },
+        text = { Text("What it brings to Stremio goes, on your linked devices too. You can add it again with its link, or only switch it off.") },
         confirmButton = {
             TextButton(onClick = {
                 onRemove()

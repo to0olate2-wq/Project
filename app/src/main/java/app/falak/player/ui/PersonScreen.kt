@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import app.falak.player.BuildConfig
 import app.falak.player.data.AddonItem
 import app.falak.player.data.Addons
+import app.falak.player.data.addonsOn
 import app.falak.player.data.AppState
 import app.falak.player.data.Channel
 import app.falak.player.data.Kind
@@ -126,7 +127,7 @@ fun PersonScreen(vm: LibraryViewModel, state: AppState) {
         works?.takeIf { !it.failed }?.let { w -> PersonPage(p, about, w.films, w.series, yoursFound.orEmpty()) }
     }
     // Titles that aren't in the playlist open with the add-ons that bring links.
-    val links = state.settings.addons
+    val links = state.settings.addonsOn
     val m = vm.addons
     LaunchedEffect(links) { if (BuildConfig.ADDONS || Addons.enabledForTest) m.load(links) }
     val canOpenOthers = (BuildConfig.ADDONS || Addons.enabledForTest) && m.addons.any { Addons.hasLinks(it) }
@@ -199,7 +200,6 @@ fun PersonScreen(vm: LibraryViewModel, state: AppState) {
                                                     vm.titleFromPerson = true
                                                 }
                                                 canOpenOthers -> {
-                                                    m.only = null
                                                     m.returnTo = Screen.PERSON
                                                     m.openItem(AddonItem(Addons.STANDARD_LISTS, t.imdb, t.type, t.name, t.poster, t.year?.toString().orEmpty()))
                                                     vm.screen = Screen.ADDONS

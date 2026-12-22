@@ -43,7 +43,7 @@ class SettingsSearchTest {
         val rows = Regex("""(?:SwitchRow|ClickRow|ChoiceBlock|PictureChoice|LanguageRow)\(\s*(?:title = )?"([^"$]+)"""").findAll(text).map { it.groupValues[1] }.toSet()
         assertTrue("only ${rows.size} settings read", rows.size > 60)
         // Not settings: links at the end of a page.
-        val left = setOf("Add-ons and combined playlists", "Add or remove add-ons", "Browse your add-ons")
+        val left = setOf("Add-ons and combined playlists", "Stremio", "Open Stremio", "Add, switch off or remove add-ons")
         val known = SettingsSearch.ALL.map { it.title }.toSet()
         assertTrue("Not in SettingsSearch.ALL: ${rows - known - left}", (rows - known - left).isEmpty())
         val missing = SettingsSearch.ALL.filter { !it.wholePage && !text.contains("\"${it.title}\"") }.map { it.title }

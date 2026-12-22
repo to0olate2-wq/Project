@@ -47,6 +47,55 @@ class AddonsTest {
         assertFalse(a.configurationRequired)
     }
 
+    // As OpenSubtitles v3 describes itself: subtitles and nothing else, no list at all.
+    private val onlySubtitles = """
+        {"id":"org.example.subs","version":"1.0.0","name":"Only Subtitles","description":"Subtitles","catalogs":[],
+         "resources":["subtitles"],"types":["movie","series"],"idPrefixes":["tt"]}
+    """.trimIndent()
+
+    @Test
+    fun whatEachAddonDoesInStremio() {
+        fun jobs(text: String) = Addons.jobs(Addons.parseManifest("https://x.com", text))
+        assertEquals(listOf(Addons.Job.SUBTITLES), jobs(onlySubtitles))
+        assertEquals(listOf(Addons.Job.LISTS, Addons.Job.SOURCES, Addons.Job.DETAILS), jobs(manifest))
+        assertEquals(listOf(Addons.Job.LISTS, Addons.Job.DETAILS), jobs(lists))
+        assertEquals(listOf(Addons.Job.SOURCES), jobs("""{"id":"a","name":"Links","resources":[{"name":"stream","types":["movie"]}],"types":["movie"],"catalogs":[]}"""))
+        // A theme, or anything else the app has no use for.
+        assertTrue(jobs("""{"id":"b","name":"Theme","resources":[],"types":[],"catalogs":[]}""").isEmpty())
+        val subs = Addons.parseManifest("https://x.com", onlySubtitles)
+        assertTrue(subs.supports("subtitles", "series", "tt1:1:2"))
+        assertFalse(subs.supports("subtitles", "movie", "kitsu:5"))
+        assertFalse(Addons.hasLinks(subs))
+    }
+
+    @Test
+    fun addonsSwitchedOff() {
+        // Add-ons from before 10.8 are all on, with nothing to do.
+        val before = Settings(addons = listOf("https://a.com", "https://b.com"))
+        assertEquals(before.addons, before.addonsOn)
+        assertEquals(listOf("https://b.com"), before.copy(addonsOff = listOf("https://a.com")).addonsOn)
+    }
+
+    @Test
+    fun severalAddonsAnswersTogether() {
+        val a = Addons.parseStreams("A", """{"streams":[{"url":"https://v.example/1.mp4","name":"1080p"},{"infoHash":"abcdef0123456789abcdef0123456789abcdef01","name":"4K"}]}""")
+        val b = Addons.parseStreams("B", """{"streams":[{"url":"https://v.example/1.mp4","name":"same"},{"url":"https://v.example/2.mp4","name":"720p"},{"infoHash":"ABCDEF0123456789ABCDEF0123456789ABCDEF01","name":"4K"},{"ytId":"x"}]}""")
+        val all = Addons.together(listOf(a, b, AddonStreams(emptyList(), 0, 0, listOf("C"))))
+        assertEquals(listOf("A" to "1080p", "B" to "720p"), all.playable.map { it.addonName to it.name })
+        assertEquals(listOf("A"), all.torrentLinks.map { it.addonName })
+        assertEquals(1, all.others)
+        assertEquals(listOf("C"), all.failed)
+    }
+
+    @Test
+    fun oneChipForEachLanguage() {
+        fun sub(lang: String, n: Int) = AddonSub("S", lang, "https://s.example/$n.srt")
+        val subs = listOf(sub("eng", 1), sub("ara", 2), sub("ara", 3), sub("fre", 4), sub("ar", 5), sub("", 6))
+        val langs = Addons.subLanguages(subs, "ar")
+        assertEquals(listOf("ar", "en", "fr"), langs.map { it.first })
+        assertEquals("https://s.example/2.srt", langs.first().second.url)
+    }
+
     // As Cinemeta describes its lists: "Popular" can be narrowed to a genre, "New" has to be given its year.
     private val lists = """
         {"id":"com.example.lists","name":"Lists","types":["movie","series"],"resources":["catalog","meta"],
@@ -219,6 +268,18 @@ class AddonsTest {
         )
         assertEquals(1, items.size)
         assertEquals("2020", items[0].year)
+        // 10.8: what the list says for the large title, and the list's kind for titles that don't say theirs.
+        val rich = Addons.parseCatalog(
+            "https://x.com",
+            """{"metas":[{"id":"tt5","name":"Five","background":"https://b/5.jpg","logo":"https://l/5.png","description":" About it. ","genres":["Drama","Crime","War","Spy"]}]}""",
+            "series",
+        ).single()
+        assertEquals("series", rich.type)
+        assertEquals("https://b/5.jpg", rich.background)
+        assertEquals("About it.", rich.about)
+        assertEquals(listOf("Drama", "Crime", "War"), rich.genres)
+        assertEquals("", rich.kept().about)
+        assertEquals("https://b/5.jpg", rich.kept().background)
         val meta = Addons.parseMeta(
             """{"meta":{"id":"tt2","type":"series","name":"Show","genres":["Drama"],"releaseInfo":"2019–",
                 "videos":[{"id":"tt2:2:1","title":"B","season":2,"episode":1},{"id":"tt2:0:1","name":"Extra","season":0,"number":1},

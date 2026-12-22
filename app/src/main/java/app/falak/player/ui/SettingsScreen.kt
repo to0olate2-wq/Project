@@ -174,9 +174,8 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
     var removeSpeech by remember { mutableStateOf(false) }
     var serviceReport by remember { mutableStateOf(false) }
     var connectionCheck by remember { mutableStateOf(false) }
-    // Add-ons (GitHub version), with the playlists: adding one, and the one being removed.
+    // Add-ons (GitHub version), with the playlists: adding one (the rest is on Stremio's own Add-ons page).
     var addingAddon by remember { mutableStateOf(false) }
-    var addonToRemove by remember { mutableStateOf<String?>(null) }
     var addAlertWord by remember { mutableStateOf(false) }
     var homeRowsOpen by remember { mutableStateOf(false) }
     var remoteButtonsOpen by remember { mutableStateOf(false) }
@@ -458,8 +457,8 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                     SettingsPage.ADDONS, "Add-ons",
                     when (s.addons.size) {
                         0 -> "Films and series from Stremio-style add-ons"
-                        1 -> "1 add-on · Browse"
-                        else -> "${s.addons.size} add-ons · Browse"
+                        1 -> "Stremio · 1 add-on"
+                        else -> "Stremio · ${s.addons.size} add-ons"
                     },
                 ) { HubIcon(painterResource(R.drawable.ic_nav_addons)) },
             )
@@ -1312,14 +1311,13 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 SectionTitle("Add-ons")
                 LaunchedEffect(s.addons) { vm.addons.readNames(s.addons) }
             }
-            items(s.addons, key = { "addon|$it" }) { link ->
-                val a = vm.addons.known[link]
-                ClickRow(a?.name ?: hostOf(link), addonLine(a, link) + " · Select to remove") { addonToRemove = link }
+            if (s.addons.isNotEmpty()) {
+                item(key = "stremio") { ClickRow("Stremio", stremioLine(s, vm.addons), arrow = true) { vm.openStremio(Screen.SETTINGS) } }
             }
             item {
                 ClickRow(
                     "Add an add-on",
-                    "Films and series from Stremio-style add-ons. Find them on the Add-ons page (More, or the side menu).",
+                    "Films, series, sources and subtitles from Stremio-style add-ons, all inside Stremio.",
                     focusAt("addons"),
                 ) { addingAddon = true }
             }
@@ -1672,6 +1670,13 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 )
             }
         }
+        // (10.8) Stremio is with the playlists: one line for every add-on.
+        if (Addons.enabled && !vm.kidsActive && s.addons.isNotEmpty()) {
+            item(key = "stremio") {
+                LaunchedEffect(s.addons) { vm.addons.readNames(s.addons) }
+                ClickRow("Stremio", stremioLine(s, vm.addons), arrow = true) { vm.openStremio(Screen.SETTINGS) }
+            }
+        }
         item {
             ClickRow(
                 "Add-ons and combined playlists",
@@ -1687,33 +1692,14 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         item {
             LaunchedEffect(s.addons) { vm.addons.readNames(s.addons) }
             ClickRow(
-                "Browse your add-ons",
-                when (s.addons.size) {
-                    0 -> "None added yet"
-                    1 -> "Films and series from 1 add-on"
-                    else -> "Films and series from ${s.addons.size} add-ons"
-                },
+                "Open Stremio",
+                stremioLine(s, vm.addons),
                 focusAt("first"),
                 arrow = true,
-            ) {
-                vm.addons.returnTo = Screen.SETTINGS
-                vm.screen = Screen.ADDONS
-            }
-        }
-        s.addons.forEach { link ->
-            item(key = "addon:$link") {
-                val known = vm.addons.known[link]
-                Column(Modifier.padding(horizontal = 4.dp, vertical = 6.dp)) {
-                    Text(known?.name ?: link.substringAfter("://").substringBefore("/"), color = Paper, fontSize = 15.sp, maxLines = 1)
-                    known?.description?.takeIf { it.isNotBlank() }?.let { Text(it, color = Muted, fontSize = 12.sp, maxLines = 2) }
-                }
-            }
+            ) { vm.openStremio(Screen.SETTINGS) }
         }
         item {
-            ClickRow("Add or remove add-ons", "On the Playlists page, with your playlists", arrow = true) {
-                vm.playlistsBack = Screen.SETTINGS
-                vm.screen = Screen.PLAYLISTS
-            }
+            ClickRow("Add, switch off or remove add-ons", "On Stremio's own Add-ons page", arrow = true) { vm.openStremio(Screen.SETTINGS, manage = true) }
         }
         }
         SettingsPage.ABOUT -> {
@@ -1951,9 +1937,6 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             },
             onDismiss = { addingAddon = false },
         )
-    }
-    addonToRemove?.let { link ->
-        RemoveAddonDialog(vm.addons.known[link]?.name ?: hostOf(link), onRemove = { vm.removeAddon(link) }) { addonToRemove = null }
     }
     if (removeSpeech) {
         val context = androidx.compose.ui.platform.LocalContext.current

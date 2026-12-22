@@ -119,21 +119,29 @@ internal fun TitleHead(
     meta: String,
     genre: String?,
     plot: String?,
+    /** Its name as a picture (10.8, Stremio's titles); the name in words where there is none, or it doesn't load. */
+    logo: String = "",
     buttons: @Composable () -> Unit,
 ) {
     val names: @Composable () -> Unit = {
         Kicker(kicker)
         Spacer(Modifier.height(6.dp))
-        Text(
-            name,
-            fontFamily = Serif,
-            fontWeight = FontWeight.Bold,
-            fontSize = if (stage.tv) 40.sp else if (stage.portrait) 30.sp else 32.sp,
-            lineHeight = if (stage.tv) 46.sp else if (stage.portrait) 35.sp else 38.sp,
-            color = Paper,
-            maxLines = if (stage.tv) 2 else 3,
-            overflow = TextOverflow.Ellipsis,
-        )
+        LogoOr(
+            logo, name, androidx.compose.ui.layout.ContentScale.Fit,
+            Modifier.height(if (stage.tv) 84.dp else 72.dp).widthIn(max = 340.dp),
+            alignment = Alignment.BottomStart,
+        ) {
+            Text(
+                name,
+                fontFamily = Serif,
+                fontWeight = FontWeight.Bold,
+                fontSize = if (stage.tv) 40.sp else if (stage.portrait) 30.sp else 32.sp,
+                lineHeight = if (stage.tv) 46.sp else if (stage.portrait) 35.sp else 38.sp,
+                color = Paper,
+                maxLines = if (stage.tv) 2 else 3,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         if (meta.isNotEmpty()) {
             Text(meta, style = MaterialTheme.typography.bodyMedium, color = Muted, modifier = Modifier.padding(top = 6.dp))
         }

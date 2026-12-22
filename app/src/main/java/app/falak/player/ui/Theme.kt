@@ -140,6 +140,14 @@ val ClassicLightPalette = Palette(
     signal = Color(0xFFDC3A1C), amber = Color(0xFFA86F12), grain = 0f,
 )
 
+/** (10.8) Stremio's own ground, day and night and in every look: near-black, so the pictures carry the page. */
+val StremioPalette = Palette(
+    "Stremio", true,
+    ink = Color(0xFF0A0A10), ink2 = Color(0xFF14141D), ink3 = Color(0xFF20202C), hairline = Color(0x26FFFFFF),
+    paper = Color(0xFFFFFFFF), muted = Color(0xFFBDBECB), faint = Color(0xFF8A8C9F),
+    signal = Color(0xFFFF5A3C), amber = Color(0xFFF4BF55), grain = 0f,
+)
+
 val LocalPalette = staticCompositionLocalOf { DarkPalette }
 
 val Ink: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.ink
@@ -264,6 +272,24 @@ fun FalakTheme(dark: Boolean = true, layout: String = "auto", accent: String = "
                 androidx.compose.material3.LocalContentColor provides palette.paper,
                 content = content,
             )
+        }
+    }
+}
+
+/**
+ * (10.8, the owner: every add-on "under one theme") Stremio's pages look the same whatever the app's look and
+ * light or dark setting: [StremioPalette], plain headings; only the accent colour is the app's.
+ */
+@Composable
+fun StremioTheme(content: @Composable () -> Unit) {
+    val accent = currentAccentKey()
+    val palette = remember(accent) { StremioPalette.withAccent(Accents.of(accent)) }
+    val scheme = remember(palette) { schemeFor(palette) }
+    val type = remember { typeFor(Sans) }
+    // (LocalClassic: the plain face for headings, see [Serif].)
+    CompositionLocalProvider(LocalPalette provides palette, LocalClassic provides true, LocalGrid provides false) {
+        MaterialTheme(colorScheme = scheme, typography = type) {
+            CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides palette.paper, content = content)
         }
     }
 }

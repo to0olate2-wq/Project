@@ -634,6 +634,9 @@ class Repository(private val context: Context) {
     /** The subtitles the add-ons have for what is playing: its video id → them (set by the portal as it starts). */
     @Volatile var addonSubs: Pair<String, List<AddonSub>>? = null
 
+    /** The subtitles chosen on the title's page (10.8): its video id → the file, put on once it plays. */
+    @Volatile var addonSubPick: Pair<String, AddonSub>? = null
+
     private val deadTracker = DeadChannels.Tracker()
 
     /** The player couldn't open a live channel, with the internet there (see DeadChannels). */
