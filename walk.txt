@@ -1,0 +1,77 @@
+[   0] form phone, look classic, screen 1080x2400
+[  14] ['Success']
+[  18] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 3606 WaitTime: 3619 Complete
+[  65]    start                      on: None | Pixel Launcher isn't responding / Close app / Wait
+[  65] scenarios: ['live-channel-back', 'films-front-film', 'film-play', 'search-film', 'home', 'theme-and-turn', 'stremio', 'classic-groups']
+[  65] 
+[  65] ## live-channel-back
+[ 140]    opened Entertainment 17
+[ 155]    after-channel              on: None | 18 · Entertainment 17 / 13m left / Programme 11 / 8:30 PM – 9:00 PM  ·  Next 9:00 PM Programme 12 / All channels /   1,009 /   ▾ / TV guide / Search
+[ 155] => live list, a channel (Entertainment 17), Back same texts 0.04 · remote Entertainment 17 -> None backs: 1
+[ 204]    after-zapping-12           on: None | 28 · Entertainment 27 / 12m left / Programme 11 / 8:30 PM – 9:00 PM  ·  Next 9:00 PM Programme 12 / All channels /   1,009 /   ▾ / TV guide / Search
+[ 204] => live list, Entertainment 15, 12 channels on, Back same texts 0.00 · remote Entertainment 15 -> None 
+[ 204] 
+[ 204] ## films-front-film
+[ 212]    (it opened on the last channel)
+[ 259]    films-front                on: None | 1 / Titanic (2025) / 2 / Jaws (2025) HDR / 3 / Aliens (2025) / Popular films now / Dune: Part Two (2024) / Blade Runner 2049 (2017)
+[ 267]    film-page                  on: None | KIDS / Blade Runner 2049 (2017) / 2014  ·  2h 49m  ·  IMDb 8.0 / Drama / Play / My list / Download / A made-up film for the device check: two people, a city, one long nig
+[ 272]    films-after-film           on: None | Me / Test server /  ▾ / Search / TV guide / What's new / 1 / Titanic (2025) / 2
+[ 272] => films page, a film, Back           same texts 0.53 · remote None -> None 
+[ 272] 
+[ 272] ## film-play
+[ 279]    (it opened on the last channel)
+[ 336]    film-page                  on: None | ACTION / EN - Titanic (1982) 4K / 2014  ·  2h 49m  ·  ★ 7.2 / Drama / Play / My list / Download / A made-up film for the device check: two people, a city, one long night.
+[ 353]    film-page-after-playing    on: None | ACTION / EN - Titanic (1982) 4K / 2014  ·  2h 49m  ·  ★ 7.2 / Drama / Play / My list / Download / A made-up film for the device check: two people, a city, one long night.
+[ 353] => a film's page, playing it, Back    same texts 1.00 · remote None -> None 
+[ 353] 
+[ 353] ## search-film
+[ 359]    (it opened on the last channel)
+[ 419]    search-results             on: kids | Me / Test server /  ▾ / kids / Clear search / TV guide / What's new / Top matches / LIVE
+[ 421]    opens Kids 2
+[ 431]    found-page                 on: None | Show player controls
+[ 440]    results-after              on: kids | Me / Test server /  ▾ / kids / Clear search / TV guide / What's new / Top matches / LIVE
+[ 440] => search results, a channel, Back    same texts 0.88 · remote kids -> kids 
+[ 440] 
+[ 440] ## home
+[ 446]    (it opened on the last channel)
+[ 527]    home                       on: None | Kids 2 · watched last / Programme 11 / 8:30 PM – 9:00 PM / 7m left / Next 9:00 PM · Programme 12 / Watch / Guide / Recently watched / On now
+[ 553]    home-after-more            on: None | Me / Test server /  ▾ / Search / TV guide / What's new / LIVE / Kids 2 · watched last / Programme 11
+[ 553] => home scrolled, More, Back          same texts 0.50 · remote None -> None 
+[ 576]    home-after-films           on: None | Me / Test server /  ▾ / Search / TV guide / What's new / LIVE / Kids 2 · watched last / Programme 11
+[ 576] => home scrolled, Films, Home again   same texts 0.50 · remote None -> None 
+[ 576] 
+[ 576] ## theme-and-turn
+[ 582]    (it opened on the last channel)
+[ 645]    live-list                  on: None | 147 · Kids 2 / 5m left / Programme 11 / 8:30 PM – 9:00 PM  ·  Next 9:00 PM Programme 12 / All channels /   1,009 /   ▾ / TV guide / Search
+[ 651]    on-its-side                on: None | Search / TV guide / What's new / All channels / 1,009 channels / Show as grid / Show as list / Find a group / All
+[ 663]    upright-again              on: None | Me / Test server /  ▾ / Search / TV guide / What's new / 147 · Kids 2 / 5m left / Programme 11
+[ 663] => live list, the phone turned and back same texts 0.63 · remote None -> None 
+[ 676]    after-dark-theme           on: None | Me / Test server /  ▾ / Search / TV guide / What's new / 147 · Kids 2 / 4m left / Programme 11
+[ 676] => live list, Android's dark theme switched same texts 0.58 · remote None -> None 
+[ 704]    settings-page-down         on: None | Back / Sound & subtitles / SOUND / Sound timing / In step / Even out volume between channels / Quiet channels up, loud ones down / More / Night sound
+[ 712]    settings-after-dark        on: None | Back / Sound & subtitles / SOUND / Sound timing / In step / Even out volume between channels / Quiet channels up, loud ones down / More / Night sound
+[ 712] => a page of Settings scrolled, dark theme switched same texts 0.85 · remote None -> None 
+[ 712] 
+[ 712] ## stremio
+[ 718]    (it opened on the last channel)
+[ 777]    stremio-home               on: None | The Matrix / Heat / Inception / Popular · Series / See all  → / Breaking Bad / The Office / Friends / New · Films
+[ 787]    stremio-title              on: None | SERIES / Breaking Bad / ★ 7.0  ·  1980 / Drama, Mystery / Play · S1 E1 / My list / A made-up title for the device check: two people, a city, one long night, and a second 
+[ 792]    stremio-home-after         on: None | The Matrix / Heat / Inception / Popular · Series / See all  → / Breaking Bad / The Office / Friends / New · Films
+[ 792] => Stremio's Home, a title, Back      same texts 0.67 · remote None -> None 
+[ 804]    stremio-see-all            on: None | Back / Popular · Series / Check Lists / All / Drama / Mystery / Chernobyl / Sherlock / Bluey
+[ 813]    stremio-title-2            on: None | SERIES / Succession / ★ 7.9  ·  1989 / Drama, Mystery / Play · S1 E1 / My list / A made-up title for the device check: two people, a city, one long night, and a second li
+[ 819]    see-all-after              on: None | Back / Popular · Series / Check Lists / All / Drama / Mystery / Chernobyl / Sherlock / Bluey
+[ 819] => Stremio's See all, a title, Back   same texts 1.00 · remote None -> None 
+[ 824]    stremio-home-after-see-all on: None | The Matrix / Heat / Inception / Popular · Series / See all  → / Breaking Bad / The Office / Friends / New · Films
+[ 824] => Stremio's See all, Back (to its row?) same texts 0.14 · remote None -> None 
+[ 824] 
+[ 824] ## classic-groups
+[ 830]    (it opened on the last channel)
+[ 880]    groups                     on: None | 2 · Kids 2 / 1m left / Programme 11 / 8:30 PM – 9:00 PM  ·  Next 9:00 PM Programme 12 / GROUPS · TEST SERVER / AR / 5 / FR / 2
+[ 914]    groups-after-settings      on: None | Me / Test server /  ▾ / Search / TV guide / What's new / 2 · Kids 2 / 0m left / Programme 11
+[ 914] => Classic's groups scrolled, Settings, Back same texts 0.41 · remote None -> None 
+[ 921]    opens News
+[ 932]    a-group                    on: None | Me / Test server /  ▾ / Search / TV guide / What's new / 1 · News 1 / 0m left / Programme 11
+[ 943]    groups-after-group         on: None | Me / Test server /  ▾ / Search / TV guide / What's new / 2 · Kids 2 / 0m left / Programme 11
+[ 943] => Classic's groups scrolled, a group, Back same texts 0.41 · remote None -> None 
+[ 946] not finished: [] crashes: 0
