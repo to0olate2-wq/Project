@@ -85,6 +85,9 @@ enum class Section(val label: String, val kind: Kind?) {
 /** (10.9) TV: a card the remote stays on this long is where it was, not one it only passed (see `noteCard`). */
 private const val REST_MS = 900L
 
+/** The same while it goes towards the menu (Up; Left in Grid), step by step: longer. */
+private const val REST_ON_WAY_MS = 3_000L
+
 /** The automatic playlist refresh starts this long after the app opens or comes back. */
 private const val REFRESH_DELAY_MS = 3 * 60_000L
 
@@ -493,9 +496,21 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         // Stayed on for a moment (and its list has stopped moving): see [rested].
         resting?.cancel()
         resting = viewModelScope.launch {
-            delay(REST_MS)
-            if (cards[page] === card && cardLeft != row to id) rested[page] = Rest(card, scrolls.where(page), frontOf(page)?.let { scrolls.where(it) })
+            val towards = if (state.value.settings.appLook == "grid") android.view.KeyEvent.KEYCODE_DPAD_LEFT else android.view.KeyEvent.KEYCODE_DPAD_UP
+            delay(if (NavKeys.last == towards) REST_ON_WAY_MS else REST_MS)
+            if (cards[page] === card) stayedOn(page, card)
         }
+    }
+
+    private fun stayedOn(page: String, card: ReturnFocus) {
+        if (cardLeft != card.row to card.id) rested[page] = Rest(card, scrolls.where(page), frontOf(page)?.let { scrolls.where(it) })
+    }
+
+    /** TV: Back or the Menu key, which bring the remote to the menu from where it is, passing nothing. */
+    fun stayedHere() {
+        if (screen != Screen.LIBRARY || menuFrom != null) return
+        val page = listsPage ?: return
+        cards[page]?.let { stayedOn(page, it) }
     }
     private var resting: Job? = null
 

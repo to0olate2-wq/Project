@@ -589,6 +589,10 @@ class MainActivity : ComponentActivity() {
             if (event.action == android.view.KeyEvent.ACTION_UP) leaveAmbient()
             return true
         }
+        if (event.action == android.view.KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+            NavKeys.last = event.keyCode
+            if (event.keyCode == android.view.KeyEvent.KEYCODE_BACK || event.keyCode == android.view.KeyEvent.KEYCODE_MENU) vm.stayedHere()
+        }
         // The remote's search (microphone) key, when Android passes it to the app: voice search.
         // Without a speech recognizer (some TV boxes) the key opens the search box instead (8.48).
         val speak = voiceSearch
