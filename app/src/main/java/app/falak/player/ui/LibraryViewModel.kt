@@ -288,6 +288,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
 
     /** TV: the remote went up to the menu, or left it. */
     fun menuFocused(on: Boolean) {
+        android.util.Log.i("FalakPlace", "menu $on $screen $section from ${menuFrom?.map { it.screen.name + it.section }}")
         menuFrom = if (on) menuFrom ?: listsTrail() else null
         if (screen != Screen.LIBRARY) return
         if (on) passedOver() else listsPage?.let { resume.remove(it) }
@@ -298,6 +299,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
      * menu closed) isn't the place, the one it had stayed on before is.
      */
     private fun passedOver() {
+        android.util.Log.i("FalakPlace", "passed page=$listsPage card=${cards[listsPage]} rested=${rested[listsPage]?.card} at=${rested[listsPage]?.front}")
         if (screen != Screen.LIBRARY) return
         resting?.cancel()
         val page = listsPage ?: return
@@ -394,6 +396,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
      * [remote]: the remote goes into it at once, to the card it was on (Grid; elsewhere it stays in the menu).
      */
     fun openSection(s: Section, remote: Boolean = false) {
+        android.util.Log.i("FalakPlace", "section $s (was $section, $screen)")
         val same = screen == Screen.LIBRARY && section == s && query.isBlank()
         if (menuFrom == null && !same) passedOver()
         // (TV: OK on the section the remote's rest has just opened leaves it as it is.)
@@ -414,6 +417,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun toFront(s: Section) {
+        android.util.Log.i("FalakPlace", "toFront $s")
         groupAt.remove(s)
         group = null
         liveFolder = null
@@ -461,6 +465,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     /** The page each section and group last showed (Grid shows every title, or Continue watching, with no group open). */
     private val pages = HashMap<String, String>()
     fun listsShown(page: String) {
+        if (listsPage != page) android.util.Log.i("FalakPlace", "lists $page, was $listsPage, $section $group")
         listsPage = page
         pages[listKey(section, group)] = page
     }
@@ -478,6 +483,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     // TV: the card or row the remote was on last, by page.
     private val cards = LinkedHashMap<String, ReturnFocus>()
     fun noteCard(page: String, row: String?, id: String) {
+        android.util.Log.i("FalakPlace", "note $page | $row | $id | shown $listsPage | $screen")
         // (A page going away can be given the remote for a moment, as the menu over it closes: that isn't a place.)
         val shown = when {
             page.startsWith("page|") -> page == "page|$placeUid"
@@ -506,6 +512,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     private fun frontOf(page: String): String? = Section.entries.firstOrNull { page.startsWith(listKey(it, null)) }?.let { "front|" + it.name }
 
     private fun resumeAt(page: String) {
+        android.util.Log.i("FalakPlace", "resume $page -> ${resume[page]?.card} ${resume[page]?.front} card=${cards[page]}")
         val r = resume.remove(page) ?: return
         cards.remove(page)
         cards[page] = r.card
@@ -2625,6 +2632,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
 
     /** The lists' page [key] is on screen: come back to, the remote goes where it was on it (TV). */
     fun onLibraryShown(key: String) {
+        android.util.Log.i("FalakPlace", "shown $key coming=$comingBack card=${cards[key]} from=$openedFrom front=${scrolls.where("front|" + section.name)}")
         val from = openedFrom
         openedFrom = null
         val back = comingBack
