@@ -64,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import app.falak.player.data.Addon
+import app.falak.player.data.addonsOn
 import app.falak.player.data.AddonItem
 import app.falak.player.data.AddonStream
 import app.falak.player.data.AddonStreams
@@ -77,15 +78,22 @@ import kotlinx.coroutines.launch
 import app.falak.player.repo
 
 /*
- * The Add-ons page (8.12, GitHub version only): Stremio-style add-ons the user added. Lists of
- * films and series from each, a search across them, a title's details, and the links that play
- * in the app (web links; torrent links are counted, not shown).
+ * Stremio in the app (8.12, one entry since 10.8; GitHub version only): the add-ons the user added, all working
+ * together. This file: the page that ties it together (what is open, playing, torrents), a title's page with its
+ * sources and subtitles, and adding an add-on. Its home, search and Add-ons page are in Stremio.kt.
  */
 
+/** Stremio, in its own look whatever the app's ([StremioTheme]). */
 @Composable
-fun AddonsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, Channel) -> Unit) {
+fun AddonsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, Channel) -> Unit) = StremioTheme {
+    // (Back and Search here are Stremio's own; the playlist's search isn't offered.)
+    androidx.compose.runtime.CompositionLocalProvider(LocalOpenSearch provides null) { AddonsPages(vm, state, onPlay) }
+}
+
+@Composable
+private fun AddonsPages(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, Channel) -> Unit) {
     val m = vm.addons
-    val links = state.settings.addons
+    val links = state.settings.addonsOn
     androidx.compose.runtime.LaunchedEffect(links) { m.load(links) }
     // Back in the app with the page still up (the player, another app, the TV woken up): lists
     // that have grown old are read again (load does nothing while they are fresh).
@@ -101,9 +109,12 @@ fun AddonsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, 
     val leave = {
         val back = m.returnTo
         m.returnTo = null
-        // (The next time, the portal opens on its Home, for whichever add-on is clicked then.)
-        m.only = null
+        // (The next time, it opens on its Home.)
         m.tab = AddonsModel.Tab.HOME
+        m.managing = false
+        m.searchOpen = false
+        m.spot = null
+        m.lastCard = null
         if (back != null) vm.screen = back else vm.closePage()
     }
     val saved = state.settings.addonSaved
@@ -114,10 +125,23 @@ fun AddonsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, 
         m.closeItem()
         if (m.returnTo == Screen.PERSON) leave()
     }
+    // (Opened on that page, from the pencil beside Stremio or from Settings: Back goes back there.)
+    val straight = remember { m.managing }
+    var movedOn by remember { mutableStateOf(false) }
+    val closeManaging = {
+        if (straight && !movedOn) leave() else m.managing = false
+    }
+    androidx.compose.runtime.LaunchedEffect(m.managing) { if (!m.managing) movedOn = true }
+    val closeSearch = {
+        m.searchOpen = false
+        m.search("")
+    }
     BackHandler {
         when {
+            m.managing -> closeManaging()
             m.open != null -> closeItem()
             m.discover != null -> m.closeDiscover()
+            m.searchOpen -> closeSearch()
             else -> leave()
         }
     }
@@ -126,7 +150,7 @@ fun AddonsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, 
     // the subtitles the add-ons have for it (the link's own first) are there for its subtitles list.
     val starting = { s: AddonStream ->
         vm.noteAddonPlay(m)
-        vm.addonSubtitles(m.streamsFor ?: m.open?.id.orEmpty(), (s.subs + m.subs).distinctBy { it.url })
+        vm.addonSubtitles(m.streamsFor ?: m.open?.id.orEmpty(), (s.subs + m.subs).distinctBy { it.url }, pick = m.chosenSub(s))
     }
     // A torrent on mobile data (8.28): asked first, unless "don't ask again" was chosen.
     var onData by remember { mutableStateOf<AddonStream?>(null) }
@@ -170,14 +194,17 @@ fun AddonsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, 
             dismissButton = { TextButton(onClick = { onData = null }) { Text("Cancel") } },
         )
     }
-    // One-tap Play of an episode (Resume, Next episode): its links were asked for, the best one plays
-    // as soon as they are here. (None that plays: its links window stays, saying so.)
-    val asked = m.streams
-    androidx.compose.runtime.LaunchedEffect(asked, m.playWhenReady) {
-        if (m.playWhenReady && asked != null) {
-            m.playWhenReady = false
-            Addons.pickLink(m.links(), state.settings.addonPick)?.let { play(it) }
-        }
+    // One-tap Play (Resume, Next episode, a film): its sources were asked for, the best one plays as soon as every
+    // add-on has answered, or a few seconds after the first ones came (10.8: one slow add-on doesn't hold back the
+    // rest). None that plays: its page or window stays, saying so.
+    // (With a subtitle language chosen, the subtitles are waited for the same way.)
+    val asked = m.streamsDone && (m.subLang == null || !m.subsLoading)
+    val some = m.links().isNotEmpty()
+    androidx.compose.runtime.LaunchedEffect(asked, some, m.streamsFor, m.playWhenReady) {
+        if (!m.playWhenReady || !asked && !some) return@LaunchedEffect
+        if (!asked) kotlinx.coroutines.delay(SLOW_ADDON_MS)
+        m.playWhenReady = false
+        Addons.pickLink(m.links(), state.settings.addonPick)?.let { play(it) }
     }
     // Leaving the Add-ons page for another one: a torrent still arriving is ended (not when the
     // screen is only being rebuilt, for example when the phone is turned).
@@ -196,129 +223,64 @@ fun AddonsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, 
             onCancel = { m.stopTorrent() },
         )
     }
+    // Add-ons that only find sources (Torrentio and the like) need lists to pick films from: the standard ones
+    // are a tap away (still the owner's choice: nothing is added by itself).
+    val scope = rememberCoroutineScope()
+    var listsNote by remember { mutableStateOf<String?>(null) }
+    val addLists: () -> Unit = {
+        listsNote = "Adding…"
+        scope.launch {
+            m.check(Addons.STANDARD_LISTS).fold(
+                onSuccess = { a ->
+                    listsNote = null
+                    vm.addAddon(a)
+                },
+                onFailure = { e -> listsNote = "Couldn't add them: ${e.message ?: "no answer"}" },
+            )
+        }
+    }
+    var removing by remember { mutableStateOf<String?>(null) }
     val whole = m.discover
-    if (open != null) {
-        AddonDetails(
-            vm, m, open,
-            saved = saved.any { it.type == open.type && it.id == open.id },
-            left = watch.firstOrNull { it.type == open.type && it.id == open.id },
-            pick = state.settings.addonPick,
-            onList = { vm.toggleAddonSaved(open.copy(name = m.meta?.name?.ifBlank { null } ?: open.name, poster = m.meta?.poster?.ifBlank { null } ?: open.poster)) },
-            onBack = closeItem,
-            onPlay = play,
-        )
-    } else if (whole != null) {
-        AddonDiscover(m, whole)
-    } else {
-        // The portal (8.23; the owner: an add-on opens "in portal same as provider portal but of course no
-        // live"): its own Home, Films, Series and My list, with its own menu, a bar under the page on a
-        // phone held upright, words over it otherwise. The app's menu (the playlist's) is not drawn here.
-        val config = androidx.compose.ui.platform.LocalConfiguration.current
-        val wide = isTv() || config.screenWidthDp >= 600
-        // Phones (8.38; the owner: "push buttons… to give extra space for what's important", "not
-        // necessarily the same way for both"): upright, a slim bar on top (back, name, search) and the
-        // pages' bar under it, both sliding away while you scroll down; on its side, a rail at the left
-        // with all of them and nothing over the page. The search box shows when the search is asked for.
-        val phone = isPhone() && links.isNotEmpty()
-        val side = phone && config.screenWidthDp > config.screenHeightDp
-        val chrome = remember { Chrome() }
-        var searchOpen by rememberSaveable { mutableStateOf(false) }
-        androidx.compose.runtime.LaunchedEffect(m.tab) { chrome.show() }
-        val canSearch = m.canSearch && m.tab != AddonsModel.Tab.MINE
-        val toggleSearch = {
-            searchOpen = !searchOpen
-            if (!searchOpen && m.query.isNotEmpty()) m.search("")
-            chrome.show()
-        }
-        val body: @Composable () -> Unit = {
-                    if (m.tab == AddonsModel.Tab.MINE) {
-                        PortalMine(saved) { m.openItem(it) }
-                    } else {
-                        // Add-ons that only find links (Torrentio and the like) need lists to pick films from:
-                        // the standard ones are a tap away (still the owner's choice: nothing is added by itself).
-                        val scope = androidx.compose.runtime.rememberCoroutineScope()
-                        var listsNote by remember { mutableStateOf<String?>(null) }
-                        AddonsBrowse(
-                            m,
-                            tab = m.tab,
-                            saved = saved,
-                            watch = watch,
-                            onList = { vm.toggleAddonSaved(it) },
-                            onForget = { vm.forgetAddonWatch(it) },
-                            onReload = { m.load(links, force = true) },
-                            listsNote = listsNote,
-                            onAddLists = {
-                                listsNote = "Adding…"
-                                scope.launch {
-                                    m.check(Addons.STANDARD_LISTS).fold(
-                                        onSuccess = { a ->
-                                            listsNote = null
-                                            vm.addAddon(a)
-                                        },
-                                        onFailure = { e -> listsNote = "Couldn't add them: ${e.message ?: "no answer"}" },
-                                    )
-                                }
-                            },
-                            searchShown = !phone || searchOpen || m.query.isNotEmpty(),
-                            focusSearch = phone && searchOpen,
-                            heroStyle = if (!phone) HeroStyle.CARD else if (side) HeroStyle.LOW else HeroStyle.TALL,
-                        )
-                    }
-        }
-        if (phone && side) {
-            Row(Modifier.fillMaxSize()) {
-                PortalRail(m.tab, canSearch, searchOpen || m.query.isNotEmpty(), onBack = leave, onSearch = toggleSearch) { m.tab = it }
-                Box(Modifier.weight(1f).fillMaxHeight().padding(start = 12.dp, end = pageMargin())) { body() }
+    Box(Modifier.fillMaxSize().background(Ink)) {
+        when {
+            m.managing -> StremioAddons(
+                m, state.settings,
+                onAdd = { adding = true },
+                onToggle = { vm.switchAddon(it) },
+                onRemove = { removing = it },
+                listsNote = listsNote,
+                onAddLists = addLists,
+                onBack = closeManaging,
+            )
+            open != null -> AddonDetails(
+                vm, m, open, state.settings,
+                saved = saved.any { it.type == open.type && it.id == open.id },
+                left = watch.firstOrNull { it.type == open.type && it.id == open.id },
+                onList = { vm.toggleAddonSaved(m.whole(open).copy(name = m.meta?.name?.ifBlank { null } ?: open.name, poster = m.meta?.poster?.ifBlank { null } ?: open.poster)) },
+                onBack = closeItem,
+                onPlay = play,
+            )
+            whole != null -> AddonDiscover(m, whole)
+            m.searchOpen -> StremioSearch(m, onBack = closeSearch)
+            state.settings.addons.isEmpty() -> Column(Modifier.fillMaxSize().padding(horizontal = pageMargin()).padding(top = if (isTv()) TV_SAFE_TOP else 0.dp)) {
+                PageHeader("Stremio", onBack = leave, search = false)
+                AddonsIntro { adding = true }
             }
-        } else if (phone) {
-            Column(Modifier.fillMaxSize().nestedScroll(chrome.connection)) {
-                androidx.compose.animation.AnimatedVisibility(
-                    visible = !chrome.hidden || searchOpen,
-                    enter = androidx.compose.animation.expandVertically(),
-                    exit = androidx.compose.animation.shrinkVertically(),
-                ) {
-                    PortalTopBar(m.portalName(), canSearch, searchOpen || m.query.isNotEmpty(), onBack = leave, onSearch = toggleSearch)
-                }
-                Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = pageMargin())) { body() }
-                androidx.compose.animation.AnimatedVisibility(
-                    visible = !chrome.hidden,
-                    enter = androidx.compose.animation.expandVertically(expandFrom = Alignment.Top),
-                    exit = androidx.compose.animation.shrinkVertically(shrinkTowards = Alignment.Top),
-                ) {
-                    PortalBar(m.tab) { m.tab = it }
-                }
-            }
-        } else Column(Modifier.fillMaxSize()) {
-            Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = pageMargin())) {
-                PageHeader(
-                    m.portalName(),
-                    onBack = leave,
-                    // (The portal searches its add-ons in its own box.)
-                    search = false,
-                    subtitle = when {
-                        links.isEmpty() -> null
-                        m.loading && m.addons.isEmpty() -> "Reading your add-ons…"
-                        // An add-on's own portal: where its lists come from.
-                        m.only != null -> m.rowsToShow().map { it.addon }.distinctBy { it.url }.filter { it.url != m.only }
-                            .joinToString(" · ") { it.name }.ifBlank { null }?.let { "Lists from $it" }
-                        else -> m.addons.joinToString(" · ") { it.name }.ifBlank { null }
-                    },
-                )
-                // Adding and removing add-ons is with the playlists (the Playlists page, Settings → Playlists).
-                if (links.isEmpty()) {
-                    AddonsIntro { adding = true }
-                } else {
-                    if (wide) PortalTabs(m.tab, rest = m.query.isBlank()) { m.tab = it }
-                    body()
-                }
-            }
-            if (!wide && links.isNotEmpty()) PortalBar(m.tab) { m.tab = it }
+            else -> StremioHome(
+                m, saved, watch,
+                onLeave = leave,
+                onList = { vm.toggleAddonSaved(it) },
+                onForget = { vm.forgetAddonWatch(it) },
+                onReload = { m.load(links, force = true) },
+                listsNote = listsNote,
+                onAddLists = addLists,
+            )
         }
     }
     if (adding) {
         AddAddonDialog(
             m,
-            already = links,
+            already = state.settings.addons,
             onAdd = { a ->
                 vm.addAddon(a)
                 adding = false
@@ -326,12 +288,23 @@ fun AddonsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, 
             onDismiss = { adding = false },
         )
     }
+    removing?.let { link ->
+        RemoveAddonDialog(m.known[link]?.name ?: hostOf(link), onRemove = { vm.removeAddon(link) }) { removing = null }
+    }
+}
+
+/** Opens Stremio from [back] (null: from the lists), on its Home or ([manage]) on its Add-ons page. */
+internal fun LibraryViewModel.openStremio(back: Screen?, manage: Boolean = false) {
+    addons.tab = AddonsModel.Tab.HOME
+    addons.managing = manage
+    addons.returnTo = back
+    screen = Screen.ADDONS
 }
 
 /** Adds an add-on checked by [AddAddonDialog] (it reaches linked devices with the settings). */
 internal fun LibraryViewModel.addAddon(a: Addon) {
     addons.known[a.url] = a
-    updateSettings { s -> if (a.url in s.addons) s else s.copy(addons = s.addons + a.url) }
+    updateSettings { s -> (if (a.url in s.addons) s else s.copy(addons = s.addons + a.url)).copy(addonsOff = s.addonsOff - a.url) }
 }
 
 /** On a network that costs by the gigabyte (mobile data, a phone's hotspot): Android says so. */
@@ -342,7 +315,7 @@ internal fun onMobileData(context: android.content.Context): Boolean = runCatchi
 /** My list of the add-ons' portal: in, or out again. */
 internal fun LibraryViewModel.toggleAddonSaved(item: AddonItem) = updateSettings { s ->
     val rest = s.addonSaved.filterNot { it.type == item.type && it.id == item.id }
-    s.copy(addonSaved = if (rest.size < s.addonSaved.size) rest else listOf(item) + rest)
+    s.copy(addonSaved = if (rest.size < s.addonSaved.size) rest else listOf(item.kept()) + rest)
 }
 
 /** Out of the portal's Continue watching (a long press on its card). */
@@ -357,25 +330,20 @@ internal fun LibraryViewModel.noteAddonPlay(m: AddonsModel) {
 }
 
 internal fun LibraryViewModel.removeAddon(link: String) {
-    updateSettings { s -> s.copy(addons = s.addons - link) }
+    updateSettings { s -> s.copy(addons = s.addons - link, addonsOff = s.addonsOff - link) }
 }
 
-/** What an add-on offers, for its line on the Playlists page and in Settings ("Films · Series"). */
-internal fun addonLine(a: Addon?, link: String, broken: String? = null): String {
-    if (broken != null) return "Can't be reached: $broken"
-    if (a == null) return hostOf(link)
-    // Nothing to browse in it: it finds links for the films of your list add-ons.
-    if (a.catalogs.isEmpty()) return "Links only · needs a list add-on to pick films from"
-    val kinds = a.types.map {
-        when (it.lowercase()) {
-            "movie" -> "Films"
-            "series" -> "Series"
-            "tv" -> "TV"
-            "channel" -> "Channels"
-            else -> it.replaceFirstChar { c -> c.uppercase() }
-        }
-    }.distinct()
-    return if (kinds.isEmpty()) hostOf(link) else kinds.joinToString(" · ")
+/** An add-on off, or on again (10.8): it keeps its place in the list. */
+internal fun LibraryViewModel.switchAddon(link: String) = updateSettings { s ->
+    s.copy(addonsOff = if (link in s.addonsOff) s.addonsOff - link else s.addonsOff.filter { it in s.addons } + link)
+}
+
+/** What Stremio's line says under its name on the Playlists page and in Settings: the add-ons in it. */
+internal fun stremioLine(settings: app.falak.player.data.Settings, m: AddonsModel): String {
+    if (settings.addons.isEmpty()) return "Films and series from Stremio-style add-ons"
+    val on = settings.addonsOn
+    if (on.isEmpty()) return "Every add-on is off"
+    return on.joinToString("  ·  ") { m.known[it]?.name ?: hostOf(it) }
 }
 
 /** No add-on yet: what they are, and what plays. */
@@ -383,448 +351,26 @@ internal fun addonLine(a: Addon?, link: String, broken: String? = null): String 
 private fun AddonsIntro(onAdd: () -> Unit) {
     val tv = isTv()
     Column(Modifier.fillMaxWidth().padding(top = 20.dp)) {
-        Text("Films and series from add-ons", fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 22.sp, color = Paper)
+        Text("Films and series from add-ons", fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 22.sp, color = Paper)
         Spacer(Modifier.size(10.dp))
         listOf(
             "Add-ons work like Stremio's: each one brings lists of films and series, and links to play them.",
             "Add one with its link (it ends in manifest.json). The app comes with none: you choose your own.",
-            "Some add-ons bring the lists (Cinemeta is the standard one); others, like Torrentio, only find links for the films in those lists. You need one of each.",
+            "They all work together here. Some bring the lists (Cinemeta is the standard one), some find the sources to play (like Torrentio), some bring subtitles (like OpenSubtitles). You need at least one with lists and one with sources.",
             if (Torrents.available) "Web links and torrent links both play in the app." else "Only web links play in this version of the app: torrent links don't.",
         ).plus(if (tv) listOf("Easier on your phone: add it there, and it reaches this TV with Wi-Fi linking.") else emptyList())
             .forEach { line ->
                 Text("•  $line", fontFamily = Sans, fontSize = 14.sp, lineHeight = 20.sp, color = Muted, modifier = Modifier.padding(bottom = 6.dp))
             }
         Spacer(Modifier.size(14.dp))
-        PaperButton("Add an add-on", Icons.Filled.Add, onClick = onAdd)
+        StremioButton("Add an add-on", Icons.Filled.Add, onClick = onAdd)
         Text(
-            "Later: Settings → Add-ons, or Settings → Channels & TV guide.",
+            "Later: Stremio is with your playlists, and in Settings → Add-ons.",
             fontFamily = Sans,
             fontSize = 12.sp,
             color = Faint,
             modifier = Modifier.padding(top = 10.dp),
         )
-    }
-}
-
-/** The add-ons' lists, and a search across those that can search. */
-@Composable
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-private fun AddonsBrowse(
-    m: AddonsModel,
-    tab: AddonsModel.Tab,
-    saved: List<AddonItem>,
-    watch: List<AddonWatch>,
-    onList: (AddonItem) -> Unit,
-    onForget: (AddonWatch) -> Unit,
-    onReload: () -> Unit,
-    listsNote: String? = null,
-    onAddLists: () -> Unit = {},
-    /** Phones (8.38): the box only when the search is asked for (the bar's or the rail's magnifier). */
-    searchShown: Boolean = true,
-    focusSearch: Boolean = false,
-    heroStyle: HeroStyle = HeroStyle.CARD,
-) {
-    var text by rememberSaveable { mutableStateOf(m.query) }
-    val searchFocus = remember { androidx.compose.ui.focus.FocusRequester() }
-    androidx.compose.runtime.LaunchedEffect(focusSearch) {
-        if (focusSearch) {
-            kotlinx.coroutines.delay(150)
-            runCatching { searchFocus.requestFocus() }
-        }
-    }
-    // TV (8.48): as on Home, a row the remote moves to glides to the top of the page, whole, rather
-    // than being nudged just into view (HomeScroller); the page itself never scrolls on its own.
-    val tv = isTv()
-    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
-    val pageScope = androidx.compose.runtime.rememberCoroutineScope()
-    val inheritedSpec = androidx.compose.foundation.gestures.LocalBringIntoViewSpec.current
-    val scroller = remember(listState, tv) { if (tv) HomeScroller(listState, pageScope, inheritedSpec) else null }
-    androidx.compose.runtime.CompositionLocalProvider(
-        LocalHomeScroller provides scroller,
-        androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides (scroller?.manual ?: inheritedSpec),
-    ) {
-    LazyColumn(
-        Modifier.fillMaxSize().onPlaced { scroller?.viewport = it },
-        state = listState,
-        contentPadding = PaddingValues(bottom = 28.dp),
-    ) {
-        if (m.canSearch && searchShown) {
-            item(key = "search") {
-                OutlinedTextField(
-                    text,
-                    { text = it.take(80) },
-                    singleLine = true,
-                    placeholder = { Text("Search your add-ons") },
-                    leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
-                    trailingIcon = if (text.isNotEmpty()) {
-                        {
-                            IconButton(onClick = {
-                                text = ""
-                                m.search("")
-                            }) { Icon(Icons.Outlined.Close, contentDescription = "Clear") }
-                        }
-                    } else {
-                        null
-                    },
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = { m.search(text) }),
-                    modifier = Modifier.pinToTop().fillMaxWidth().padding(top = if (heroStyle == HeroStyle.CARD) 2.dp else 8.dp, bottom = 4.dp).focusRequester(searchFocus),
-                )
-            }
-        }
-        if (m.loading) item(key = "loading") { Note("Reading your add-ons…") }
-        m.broken.forEach { (link, why) ->
-            item(key = "broken:$link") { Note("${hostOf(link)}: $why", error = true) }
-        }
-        val results = m.results
-        when {
-            m.searching -> item(key = "searching") { Note("Searching…") }
-            results != null -> item(key = "results") {
-                if (results.isEmpty()) {
-                    Note("Nothing found for “${m.query}”.")
-                } else {
-                    Shelf("Results for “${m.query}”") {
-                        items(results, key = { "r:" + it.type + it.id }) { item -> AddonPoster(item) { m.openItem(item) } }
-                    }
-                }
-            }
-        }
-        val rows = m.rowsFor(tab)
-        if (results == null && !m.searching) {
-            // The page's first title, large; then what you were watching and your own list.
-            val lead = rows.firstNotNullOfOrNull { m.rows[it.key]?.firstOrNull() }
-            if (lead != null) {
-                item(key = "hero") {
-                    Box(Modifier.pinToTop()) {
-                    PortalHero(lead, saved.any { it.type == lead.type && it.id == lead.id }, onOpen = { m.openItem(lead) }, onList = { onList(lead) }, style = heroStyle)
-                    }
-                }
-            }
-            val going = watch.filter {
-                when (tab) {
-                    AddonsModel.Tab.FILMS -> it.type == "movie"
-                    AddonsModel.Tab.SERIES -> it.type == "series"
-                    else -> true
-                }
-            }
-            if (going.isNotEmpty()) {
-                item(key = "continue") {
-                    Shelf("Continue watching", key = "__continue") {
-                        items(going, key = { "w:" + it.type + "|" + it.id }) { w ->
-                            ContinueCard(
-                                w,
-                                // Its page again, a series on the season it was left in: a link is picked there
-                                // (links change), and the player starts where it was left.
-                                onOpen = { m.openItem(AddonItem(addonUrl = "", id = w.id, type = w.type, name = w.name, poster = w.poster), w.season) },
-                                onForget = { onForget(w) },
-                            )
-                        }
-                    }
-                }
-            }
-            if (tab == AddonsModel.Tab.HOME && saved.isNotEmpty()) {
-                item(key = "mine") {
-                    Shelf("My list", onSeeAll = { m.tab = AddonsModel.Tab.MINE }, key = "__mine") {
-                        items(saved.take(20), key = { "m:" + it.type + "|" + it.id }) { item -> AddonPoster(item) { m.openItem(item) } }
-                    }
-                }
-            }
-        }
-        // (Whose list it is, when there are several add-ons with lists.)
-        val several = rows.distinctBy { it.addon.url }.size > 1
-        for (r in rows) {
-            item(key = r.key) {
-                val list = m.rows[r.key]
-                val err = m.rowErrors[r.key]
-                when {
-                    err != null -> RowNote(r.title, "Couldn't load it ($err).")
-                    list == null -> RowNote(r.title, "Loading…")
-                    list.isEmpty() -> RowNote(r.title, "Nothing here.")
-                    // "See all": the whole list, page after page, with its genres (or years) to pick from.
-                    else -> Shelf(r.title, onSeeAll = { m.openDiscover(r) }, key = r.key, count = r.addon.name.takeIf { several }) {
-                        items(list, key = { it.type + "|" + it.id }) { item -> AddonPoster(item) { m.openItem(item) } }
-                    }
-                }
-            }
-        }
-        if (!m.loading && rows.isEmpty() && m.rowsToShow().isNotEmpty()) {
-            item(key = "nokind") { Note("Your add-ons have no lists of ${if (tab == AddonsModel.Tab.SERIES) "series" else "films"}.") }
-        }
-        if (tab == AddonsModel.Tab.HOME && rows.isNotEmpty()) {
-            item(key = "reload") { TextButton(onClick = onReload, modifier = Modifier.pinToTop()) { Text("Reload the lists") } }
-        }
-        if (!m.loading && m.addons.isNotEmpty() && m.rowsToShow().isEmpty()) {
-            item(key = "norows") {
-                if (m.canSearch) {
-                    Note("Your add-ons have no lists to show: search them above.")
-                } else {
-                    Column(Modifier.pinToTop().fillMaxWidth().padding(top = 16.dp)) {
-                        Text("No films to pick from yet", fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, color = Paper)
-                        Spacer(Modifier.size(6.dp))
-                        Text(
-                            "Your add-ons only find links: they have no lists of films and series of their own. " +
-                                "Add a list add-on, pick a film from it, and their links show on the film's page.",
-                            fontFamily = Sans,
-                            fontSize = 14.sp,
-                            lineHeight = 20.sp,
-                            color = Muted,
-                        )
-                        Spacer(Modifier.size(14.dp))
-                        PaperButton("Add the standard lists (Cinemeta)", Icons.Filled.Add, onClick = onAddLists)
-                        if (listsNote != null) {
-                            Spacer(Modifier.size(8.dp))
-                            Text(listsNote, fontFamily = Sans, fontSize = 13.sp, color = Muted)
-                        }
-                    }
-                }
-            }
-        }
-    }
-    }
-}
-
-@Composable
-private fun AddonPoster(item: AddonItem, wide: Boolean = false, onClick: () -> Unit) {
-    PosterCard(item.asChannel(), null, onClick = onClick, width = if (wide) null else if (isTv()) 132.dp else 112.dp)
-}
-
-/** How the portal's first title shows: a card (TV, tablets), its poster over the width (a phone upright), a low card (a phone on its side). */
-internal enum class HeroStyle { CARD, TALL, LOW }
-
-/** The portal's first title, large: its poster, what it is, and the way into it and into My list. */
-@Composable
-private fun PortalHero(item: AddonItem, saved: Boolean, onOpen: () -> Unit, onList: () -> Unit, style: HeroStyle = HeroStyle.CARD) {
-    val tv = isTv()
-    val shape = RoundedCornerShape(12.dp)
-    if (style == HeroStyle.TALL) {
-        // A phone upright (8.38): the poster across the width, the name and buttons over its foot.
-        Box(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 2.dp).height(340.dp).clip(shape).background(Ink2)) {
-            LogoOr(item.poster, null, ContentScale.Crop, Modifier.fillMaxSize()) { Initials(item.name, 40.sp) }
-            Box(
-                Modifier.fillMaxSize().background(
-                    androidx.compose.ui.graphics.Brush.verticalGradient(
-                        0.35f to androidx.compose.ui.graphics.Color.Transparent,
-                        1f to Ink2,
-                    ),
-                ),
-            )
-            Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(14.dp)) {
-                Kicker(if (item.type == "series") "Series" else "Film")
-                Spacer(Modifier.size(4.dp))
-                Text(
-                    item.name,
-                    fontFamily = Serif,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 26.sp,
-                    lineHeight = 30.sp,
-                    color = Paper,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                val about = listOfNotNull(item.year.ifBlank { null }, item.rating.ifBlank { null }?.let { "★ $it" }).joinToString("  ·  ")
-                if (about.isNotEmpty()) Text(about, fontFamily = Sans, fontSize = 13.sp, color = Muted, modifier = Modifier.padding(top = 2.dp))
-                Spacer(Modifier.size(12.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    PaperButton("Open", Icons.Filled.PlayArrow, Modifier.weight(1f), onClick = onOpen)
-                    GhostButton(if (saved) "In My list" else "My list", if (saved) Icons.Filled.Check else Icons.Filled.Add, Modifier.weight(1f), onClick = onList)
-                }
-            }
-        }
-        return
-    }
-    val high = when (style) {
-        HeroStyle.LOW -> 172.dp
-        else -> if (tv) 210.dp else 196.dp
-    }
-    Row(
-        Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 2.dp).height(high).clip(shape).background(Ink2),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f).padding(horizontal = if (tv) 18.dp else 14.dp, vertical = 14.dp)) {
-            Kicker(if (item.type == "series") "Series" else "Film")
-            Spacer(Modifier.size(6.dp))
-            Text(
-                item.name,
-                fontFamily = Serif,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = if (tv) 28.sp else 23.sp,
-                lineHeight = if (tv) 33.sp else 28.sp,
-                color = Paper,
-                maxLines = if (style == HeroStyle.LOW) 1 else 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            val about = listOfNotNull(item.year.ifBlank { null }, item.rating.ifBlank { null }?.let { "★ $it" }).joinToString("  ·  ")
-            if (about.isNotEmpty()) Text(about, fontFamily = Sans, fontSize = 13.sp, color = Muted, modifier = Modifier.padding(top = 4.dp))
-            Spacer(Modifier.size(12.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                PaperButton("Open", Icons.Filled.PlayArrow, onClick = onOpen)
-                Spacer(Modifier.size(if (tv) 10.dp else 8.dp))
-                // (Beside the poster a phone has room for a short word: the tick or the plus says the rest.)
-                GhostButton(
-                    if (tv) (if (saved) "In My list" else "My list") else if (saved) "Saved" else "List",
-                    if (saved) Icons.Filled.Check else Icons.Filled.Add,
-                    onClick = onList,
-                )
-            }
-        }
-        Box(Modifier.height(high).aspectRatio(if (style == HeroStyle.LOW) 16f / 9f else 2f / 3f).background(Ink3), contentAlignment = Alignment.Center) {
-            LogoOr(item.poster, null, ContentScale.Crop, Modifier.fillMaxSize()) { Initials(item.name, 22.sp) }
-        }
-    }
-}
-
-/** A title of Continue watching: its poster with how far it is, and the episode under it. A long press takes it out. */
-@Composable
-private fun ContinueCard(w: AddonWatch, onOpen: () -> Unit, onForget: () -> Unit) {
-    val width = if (isTv()) 132.dp else 112.dp
-    Column(Modifier.width(width)) {
-        PosterCard(
-            Channel(id = "addon:${w.type}:${w.id}", name = w.name, group = "", url = "", logo = w.poster, kind = if (w.type == "series") Kind.SERIES else Kind.MOVIE),
-            if (w.pos > 0 && w.dur > 0) Watch(w.pos, w.dur) else null,
-            onClick = onOpen,
-            width = width,
-            onLongClick = onForget,
-        )
-        val line = when {
-            w.done -> "Watched ${w.label}".trim()
-            w.label.isNotEmpty() -> w.label
-            else -> ""
-        }
-        if (line.isNotEmpty()) {
-            Text(line, fontFamily = Sans, fontSize = 11.sp, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
-        }
-    }
-}
-
-/** My list: the titles added from their pages (or from the large one on a page), as a grid. */
-@Composable
-private fun PortalMine(saved: List<AddonItem>, onOpen: (AddonItem) -> Unit) {
-    if (saved.isEmpty()) {
-        Note("Nothing in your list yet. Open a film or series and choose My list.")
-        return
-    }
-    androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
-        columns = androidx.compose.foundation.lazy.grid.GridCells.Adaptive(if (isTv()) 132.dp else 104.dp),
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 32.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        items(saved.size, key = { saved[it].type + "|" + saved[it].id }) { i ->
-            val item = saved[i]
-            AddonPoster(item, wide = true) { onOpen(item) }
-        }
-    }
-}
-
-/** A phone upright (8.38): back, the portal's name and the search, in one slim line. */
-@Composable
-private fun PortalTopBar(name: String, canSearch: Boolean, searching: Boolean, onBack: () -> Unit, onSearch: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().height(52.dp).padding(start = 4.dp, end = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Paper) }
-        Text(
-            name,
-            fontFamily = Serif,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 20.sp,
-            color = Paper,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        if (canSearch) {
-            IconButton(onClick = onSearch) {
-                Icon(if (searching) Icons.Outlined.Close else Icons.Outlined.Search, contentDescription = if (searching) "Close the search" else "Search", tint = Paper)
-            }
-        }
-    }
-}
-
-/**
- * A phone on its side (8.38): the portal's pages, the search and Back in a rail at the left, so
- * the whole height is the page's (the same 64 dp as the playlist's rail).
- */
-@Composable
-private fun PortalRail(
-    tab: AddonsModel.Tab,
-    canSearch: Boolean,
-    searching: Boolean,
-    onBack: () -> Unit,
-    onSearch: () -> Unit,
-    onTab: (AddonsModel.Tab) -> Unit,
-) {
-    Column(
-        Modifier.width(64.dp).fillMaxHeight().background(Ink2).padding(vertical = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Paper) }
-        Spacer(Modifier.weight(1f))
-        AddonsModel.Tab.entries.forEach { t ->
-            val picture = navIcon(
-                when (t) {
-                    AddonsModel.Tab.HOME -> Section.HOME
-                    AddonsModel.Tab.FILMS -> Section.MOVIES
-                    AddonsModel.Tab.SERIES -> Section.SERIES
-                    AddonsModel.Tab.MINE -> Section.FAVORITES
-                },
-            )
-            val on = t == tab
-            val shape = RoundedCornerShape(12.dp)
-            Box(
-                Modifier
-                    .padding(vertical = 3.dp)
-                    .size(48.dp)
-                    .clip(shape)
-                    .background(if (on) Signal.copy(alpha = 0.16f) else androidx.compose.ui.graphics.Color.Transparent)
-                    .clickable { onTab(t) },
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(picture, contentDescription = t.label, tint = if (on) Signal else Muted, modifier = Modifier.size(22.dp))
-            }
-        }
-        Spacer(Modifier.weight(1f))
-        if (canSearch) {
-            IconButton(onClick = onSearch) {
-                Icon(if (searching) Icons.Outlined.Close else Icons.Outlined.Search, contentDescription = if (searching) "Close the search" else "Search", tint = if (searching) Signal else Paper)
-            }
-        }
-    }
-}
-
-/** The portal's pages as words over the page (a TV, a tablet, a phone on its side). */
-@Composable
-private fun PortalTabs(tab: AddonsModel.Tab, rest: Boolean = true, onTab: (AddonsModel.Tab) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(bottom = 8.dp).notesSideways(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        // TV (8.49): the remote resting on a tab opens it; not while something is searched (8.51).
-        AddonsModel.Tab.entries.forEach { t -> TagChip(t.label, t == tab, modifier = Modifier.openOnRest(rest && isTv() && t != tab) { onTab(t) }) { onTab(t) } }
-    }
-}
-
-/** The portal's pages as a bar under the page (a phone held upright): where a playlist has Home, Live, Films, Series. */
-@Composable
-private fun PortalBar(tab: AddonsModel.Tab, onTab: (AddonsModel.Tab) -> Unit) {
-    // 8.56 ("C"): the same floating glass bar as the playlist's.
-    FloatingBar(Modifier.fillMaxWidth()) {
-        run {
-            AddonsModel.Tab.entries.forEach { t ->
-                val picture = navIcon(
-                    when (t) {
-                        AddonsModel.Tab.HOME -> Section.HOME
-                        AddonsModel.Tab.FILMS -> Section.MOVIES
-                        AddonsModel.Tab.SERIES -> Section.SERIES
-                        AddonsModel.Tab.MINE -> Section.FAVORITES
-                    },
-                )
-                BarTab(
-                    icon = { tint -> Icon(picture, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp)) },
-                    label = t.label,
-                    selected = t == tab,
-                ) { onTab(t) }
-            }
-        }
     }
 }
 
@@ -850,7 +396,7 @@ private fun AddonDiscover(m: AddonsModel, r: AddonsModel.Row) {
             (last >= m.discoverItems.size - 9) to m.discoverItems.size
         }.collect { (near, size) -> if (near && size > 0) m.loadMore() }
     }
-    Column(Modifier.fillMaxSize().padding(horizontal = pageMargin())) {
+    Column(Modifier.fillMaxSize().padding(horizontal = pageMargin()).padding(top = if (isTv()) TV_SAFE_TOP else 0.dp)) {
         PageHeader(r.name, onBack = { m.closeDiscover() }, subtitle = r.addon.name, search = false)
         val picks = r.catalog.genres
         if (picks.isNotEmpty()) {
@@ -865,12 +411,12 @@ private fun AddonDiscover(m: AddonsModel, r: AddonsModel.Row) {
         }
         val err = m.discoverError
         when {
-            titles.isEmpty() && m.discoverLoading -> Note("Loading…")
+            titles.isEmpty() && m.discoverLoading -> StremioNote("Loading…")
             titles.isEmpty() && err != null -> {
-                Note("Couldn't load it ($err).", error = true)
+                StremioNote("Couldn't load it ($err).", error = true)
                 TextButton(onClick = { m.retryMore() }) { Text("Try again") }
             }
-            titles.isEmpty() -> Note("Nothing here.")
+            titles.isEmpty() -> StremioNote("Nothing here.")
             else -> androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
                 columns = androidx.compose.foundation.lazy.grid.GridCells.Adaptive(if (isTv()) 132.dp else 104.dp),
                 state = grid,
@@ -881,17 +427,17 @@ private fun AddonDiscover(m: AddonsModel, r: AddonsModel.Row) {
             ) {
                 items(titles.size, key = { titles[it].type + "|" + titles[it].id }) { i ->
                     val item = titles[i]
-                    AddonPoster(item, wide = true) { m.openItem(item) }
+                    AddonPoster(m, item, wide = true)
                 }
                 if (m.discoverLoading || err != null) {
                     item(key = "__more", span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
                         if (err != null) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Note("Couldn't load more ($err).", error = true)
+                                StremioNote("Couldn't load more ($err).", error = true)
                                 TextButton(onClick = { m.retryMore() }) { Text("Try again") }
                             }
                         } else {
-                            Note("Loading more…")
+                            StremioNote("Loading more…")
                         }
                     }
                 }
@@ -900,51 +446,40 @@ private fun AddonDiscover(m: AddonsModel, r: AddonsModel.Row) {
     }
 }
 
-/** How a film or series of an add-on is drawn by the usual poster card. */
-private fun AddonItem.asChannel() = Channel(
-    id = "addon:$type:$id",
-    name = name,
-    group = "",
-    url = "",
-    logo = poster,
-    kind = if (type == "series") Kind.SERIES else Kind.MOVIE,
-    rating = rating,
-)
-
 @Composable
-private fun RowNote(title: String, note: String) {
+internal fun RowNote(title: String, note: String) {
     Column(Modifier.fillMaxWidth().padding(top = 22.dp)) {
         SectionHeader(title)
-        Note(note)
+        StremioNote(note)
     }
 }
 
 @Composable
-private fun Note(text: String, error: Boolean = false) {
+internal fun StremioNote(text: String, error: Boolean = false) {
     Text(
         text,
         fontFamily = Sans,
         fontSize = 13.sp,
         lineHeight = 18.sp,
         color = if (error) MaterialTheme.colorScheme.error else Muted,
-        modifier = Modifier.padding(vertical = 6.dp),
+        // (Level with the headers of the rows and parts.)
+        modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
     )
 }
 
 internal fun hostOf(link: String) = link.substringAfter("://").substringBefore('/')
 
-/** A film or series: about it, its seasons and episodes, and its links. */
+/** A film or series: about it, its seasons and episodes, its subtitles and its sources. */
 @Composable
 private fun AddonDetails(
     vm: LibraryViewModel,
     m: AddonsModel,
     item: AddonItem,
+    settings: app.falak.player.data.Settings,
     /** It is in My list. */
     saved: Boolean,
     /** Where it was left (Continue watching), if it was started. */
     left: AddonWatch?,
-    /** The kind of link picked last (Settings.addonPick): what the Play button looks for. */
-    pick: String,
     onList: () -> Unit,
     onBack: () -> Unit,
     onPlay: (AddonStream) -> Unit,
@@ -952,113 +487,139 @@ private fun AddonDetails(
     val meta = m.meta
     val tv = isTv()
     val series = item.type == "series"
+    val pick = settings.addonPick
     // The IMDb rating (8.29) for a title known by its IMDb number.
     val scores = rememberScores(item.id.takeIf { Regex("tt\\d{5,}").matches(it) }, if (series) "series" else "movie") { item.id }
-    LazyColumn(Modifier.fillMaxSize().padding(horizontal = pageMargin()), contentPadding = PaddingValues(bottom = 32.dp)) {
-        item(key = "head") {
-            PageHeader(
-                meta?.name?.ifBlank { null } ?: item.name,
-                onBack = onBack,
-                search = false,
-                subtitle = listOfNotNull(
-                    (meta?.year ?: item.year).ifBlank { null },
-                    meta?.runtime?.ifBlank { null },
-                    meta?.genres?.take(3)?.joinToString(", ")?.ifBlank { null },
-                ).joinToString("  ·  ").ifBlank { null },
-            )
-        }
-        item(key = "about") {
-            Row(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 14.dp)) {
-                Box(
-                    Modifier.width(if (tv) 150.dp else 112.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(8.dp)).background(Ink3),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    LogoOr(meta?.poster?.ifBlank { null } ?: item.poster, null, ContentScale.Crop, Modifier.fillMaxSize()) {
-                        Initials(item.name, 24.sp)
-                    }
-                }
-                Spacer(Modifier.size(16.dp))
-                Column(Modifier.weight(1f)) {
-                    val rating = (meta?.rating ?: item.rating).ifBlank { null }
-                    val line = scores ?: rating?.let { "★ $it" }
-                    if (line != null) Text(line, fontFamily = Sans, fontSize = 14.sp, color = Paper, modifier = Modifier.padding(bottom = 6.dp))
-                    Text(
-                        meta?.description?.ifBlank { null } ?: if (m.metaLoading) "…" else "",
-                        fontFamily = Sans,
-                        fontSize = 14.sp,
-                        lineHeight = 20.sp,
-                        color = Muted,
-                        maxLines = if (tv) 5 else 7,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Spacer(Modifier.size(10.dp))
-                    GhostButton(if (saved) "In My list" else "My list", if (saved) Icons.Filled.Check else Icons.Filled.Add, onClick = onList)
-                }
-            }
-        }
-        // The actors (8.29): each opens their page.
-        val cast = meta?.cast.orEmpty()
-        val directors = meta?.director.orEmpty()
-        if (cast.isNotEmpty() || directors.isNotEmpty()) {
-            item(key = "cast") {
-                Column(Modifier.padding(bottom = 10.dp)) {
-                    CastNames(vm, "Cast", cast.take(12))
-                    CastNames(vm, if (directors.size > 1) "Directors" else "Director", directors.take(3))
-                }
-            }
-        }
-        if (left != null && (left.pos > 0 || left.done)) {
-            item(key = "left") {
-                val what = left.label.ifBlank { null }
-                Note(
-                    if (left.done) {
-                        "You watched ${what ?: "it"} to the end."
-                    } else {
-                        "Left at ${clock(left.pos)}${what?.let { " of $it" } ?: ""}. Resume carries on from there."
-                    },
-                )
-            }
-        }
-        if (series) {
-            // One tap: the episode left unfinished, the one after the episode watched last, or the first.
-            val next = if (m.metaLoading) null else m.upNext(left)
-            if (next != null) {
-                item(key = "upnext") {
-                    val v = next.second
-                    Row(Modifier.padding(horizontal = 4.dp, vertical = 6.dp)) {
-                        PaperButton("${next.first} · S${v.season} E${v.episode}", Icons.Filled.PlayArrow, onClick = { m.playEpisode(v) })
-                    }
-                }
-            }
-            val seasons = m.seasons()
-            when {
-                m.metaLoading -> item(key = "seasons-wait") { Note("Reading the seasons…") }
-                seasons.isEmpty() -> item(key = "seasons-none") { Note("Your add-ons list no episodes for it.") }
-                else -> {
-                    item(key = "seasons") {
-                        ChipFlow(Modifier.padding(bottom = 6.dp)) {
-                            seasons.forEach { s -> TagChip(if (s == 0) "Extras" else "Season $s", s == m.season) { m.season = s } }
-                        }
-                    }
-                    items(m.episodes(), key = { "ep:" + it.id }) { v -> EpisodeRow(v) { m.pickEpisode(v) } }
-                }
-            }
-        } else {
-            playItem(m, pick, if (left != null && left.pos > 0 && !left.done) "Resume" else "Play", onPlay)
-            item(key = "links-head") { SectionHeader("Links") }
-            linkItems(m.streams, onPlay)
+    val list = androidx.compose.foundation.lazy.rememberLazyListState()
+    val name = meta?.name?.ifBlank { null } ?: item.name
+    // One tap: a series' episode left unfinished, the one after the episode watched last, or the first.
+    val next = if (series && !m.metaLoading) m.upNext(left) else null
+    val main = remember(item.id) { androidx.compose.ui.focus.FocusRequester() }
+    androidx.compose.runtime.LaunchedEffect(item.id, next != null) {
+        if (tv) {
+            kotlinx.coroutines.delay(150)
+            runCatching { main.requestFocus() }
         }
     }
-    // A series: the episode's links over the page.
+    TitleStage(
+        wide = meta?.background?.ifBlank { null } ?: item.background,
+        poster = meta?.poster?.ifBlank { null } ?: item.poster,
+        name = name,
+        list = list,
+        onBack = onBack,
+        disc = true,
+    ) { stage ->
+        LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 40.dp)) {
+            item(key = "head") {
+                TitleHead(
+                    stage,
+                    kicker = if (series) "Series" else "Film",
+                    name = name,
+                    meta = listOfNotNull(
+                        scores ?: (meta?.rating ?: item.rating).ifBlank { null }?.let { "★ $it" },
+                        (meta?.year ?: item.year).ifBlank { null },
+                        meta?.runtime?.ifBlank { null },
+                    ).joinToString("  ·  "),
+                    genre = (meta?.genres ?: item.genres).take(3).joinToString(", ").ifBlank { null },
+                    plot = meta?.description?.ifBlank { null } ?: item.about.ifBlank { if (m.metaLoading) "…" else null },
+                    logo = meta?.logo?.ifBlank { null } ?: item.logo,
+                ) {
+                    ChipFlow {
+                        if (!series) {
+                            val best = Addons.pickLink(m.links(), pick)
+                            val word = if (left != null && left.pos > 0 && !left.done) "Resume" else "Play"
+                            val what = best?.takeIf { m.streamsDone }?.let { listOfNotNull(Addons.quality(it).ifEmpty { null }, it.addonName.ifBlank { null }).joinToString(" · ").ifEmpty { null } }
+                            StremioButton(
+                                when {
+                                    m.playWhenReady -> "Finding a source…"
+                                    m.streamsDone && best == null -> "No source to play"
+                                    what != null -> "$word · $what"
+                                    else -> word
+                                },
+                                Icons.Filled.PlayArrow,
+                                Modifier.focusRequester(main),
+                            ) {
+                                // (Pressed before the add-ons have answered: it plays once they have.)
+                                if (!m.streamsDone) m.playWhenReady = true else if (best != null) onPlay(best)
+                            }
+                        } else if (next != null) {
+                            val v = next.second
+                            StremioButton("${next.first} · S${v.season} E${v.episode}", Icons.Filled.PlayArrow, Modifier.focusRequester(main)) { m.playEpisode(v) }
+                        }
+                        // (A phone held upright: the sign alone, so it fits beside the main button.)
+                        val mine = if (saved) "In My list" else "My list"
+                        GlassButton(mine.takeIf { !stage.portrait }, if (saved) Icons.Filled.Check else Icons.Filled.Add, label = mine, onClick = onList)
+                    }
+                }
+            }
+            if (left != null && (left.pos > 0 || left.done)) {
+                item(key = "left") {
+                    val what = left.label.ifBlank { null }
+                    Inset {
+                        StremioNote(
+                            if (left.done) {
+                                "You watched ${what ?: "it"} to the end."
+                            } else {
+                                "Left at ${clock(left.pos)}${what?.let { " of $it" } ?: ""}. Resume carries on from there."
+                            },
+                        )
+                    }
+                }
+            }
+            if (series) {
+                val seasons = m.seasons()
+                when {
+                    m.metaLoading -> item(key = "seasons-wait") { Inset { StremioNote("Reading the seasons…") } }
+                    seasons.isEmpty() -> item(key = "seasons-none") { Inset { StremioNote("Your add-ons list no episodes for it.") } }
+                    else -> {
+                        item(key = "seasons") {
+                            Inset {
+                                ChipFlow(Modifier.padding(start = 4.dp, top = 14.dp, bottom = 6.dp)) {
+                                    seasons.forEach { n -> TagChip(if (n == 0) "Extras" else "Season $n", n == m.season) { m.season = n } }
+                                }
+                            }
+                        }
+                        items(m.episodes(), key = { "ep:" + it.id }) { v -> Inset { EpisodeRow(v, left?.takeIf { it.videoId == v.id }) { m.pickEpisode(v) } } }
+                    }
+                }
+            } else {
+                item(key = "subs") { Inset { SubtitlesPart(m, settings) } }
+                sourceItems(vm, m, onPlay)
+            }
+            // The actors (8.29): each opens their page.
+            val cast = meta?.cast.orEmpty()
+            val directors = meta?.director.orEmpty()
+            if (cast.isNotEmpty() || directors.isNotEmpty()) {
+                item(key = "cast") {
+                    Inset {
+                        Column(Modifier.padding(top = 18.dp)) {
+                            CastNames(vm, "Cast", cast.take(12))
+                            CastNames(vm, if (directors.size > 1) "Directors" else "Director", directors.take(3))
+                        }
+                    }
+                }
+            }
+        }
+    }
+    // A series: the episode's subtitles and sources over the page.
     if (series && m.streamsFor != null) {
         Dialog(onDismissRequest = { m.closeLinks() }) {
-            Surface(shape = RoundedCornerShape(16.dp), color = Ink2) {
+            Surface(shape = RoundedCornerShape(20.dp), color = Ink2) {
                 LazyColumn(Modifier.heightIn(max = 560.dp).padding(16.dp)) {
                     item(key = "title") {
-                        Text(m.streamsTitle, fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, color = Paper, modifier = Modifier.padding(bottom = 8.dp))
+                        Text(m.streamsTitle, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, color = Paper, modifier = Modifier.padding(bottom = 8.dp))
                     }
-                    playItem(m, pick, "Play", onPlay)
-                    linkItems(m.streams, onPlay)
+                    val best = if (m.streamsDone) Addons.pickLink(m.links(), pick) else null
+                    if (m.playWhenReady) {
+                        item(key = "finding") { StremioNote("Finding a source…") }
+                    } else if (best != null) {
+                        item(key = "play") {
+                            val what = listOfNotNull(Addons.quality(best).ifEmpty { null }, best.addonName.ifBlank { null }).joinToString(" · ")
+                            StremioButton(if (what.isEmpty()) "Play" else "Play · $what", Icons.Filled.PlayArrow) { onPlay(best) }
+                        }
+                    }
+                    item(key = "subs") { SubtitlesPart(m, settings) }
+                    sourceItems(vm, m, onPlay, inset = false)
                     item(key = "close") {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             TextButton(onClick = { m.closeLinks() }) { Text("Close") }
@@ -1070,38 +631,72 @@ private fun AddonDetails(
     }
 }
 
-/**
- * One-tap Play (8.24): the link most like the kind you picked last (see Addons.pickLink), as one
- * button over the list of links. The list stays for choosing another.
- */
-private fun androidx.compose.foundation.lazy.LazyListScope.playItem(m: AddonsModel, pick: String, word: String, onPlay: (AddonStream) -> Unit) {
-    val best = Addons.pickLink(m.links(), pick) ?: return
-    item(key = "play") {
-        val what = listOfNotNull(Addons.quality(best).ifEmpty { null }, best.addonName.ifBlank { null }).joinToString(" · ")
-        Row(Modifier.padding(horizontal = 4.dp, vertical = 6.dp)) {
-            PaperButton(if (what.isEmpty()) word else "$word · $what", Icons.Filled.PlayArrow, onClick = { onPlay(best) })
+/** The sources every add-on found, and which add-on's to show when there are several. */
+private fun androidx.compose.foundation.lazy.LazyListScope.sourceItems(vm: LibraryViewModel, m: AddonsModel, onPlay: (AddonStream) -> Unit, inset: Boolean = true) {
+    val row: @Composable (@Composable () -> Unit) -> Unit = { content -> if (inset) Inset(content) else content() }
+    // (None of them can find any: which kind is missing, rather than "nothing found".)
+    if (m.addons.isNotEmpty() && m.addons.none { Addons.hasLinks(it) }) {
+        item(key = "links-noaddon") {
+            row {
+                Column(Modifier.padding(top = 18.dp)) {
+                    SectionHeader("Sources")
+                    StremioNote("None of your add-ons finds sources, so there is nothing to play yet.")
+                    TextButton(onClick = {
+                        m.closeLinks()
+                        m.closeItem()
+                        m.managing = true
+                    }) { Text("Open Add-ons") }
+                }
+            }
+        }
+        return
+    }
+    val from = m.links().groupingBy { it.addonName }.eachCount()
+    item(key = "links-head") {
+        row {
+            Column(Modifier.padding(top = 18.dp)) {
+                SectionHeader("Sources", count = from.values.sum().takeIf { it > 0 }?.toString())
+                if (from.size > 1) {
+                    androidx.compose.foundation.lazy.LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                    ) {
+                        item(key = "__all") { TagChip("All", m.source !in from) { m.source = null } }
+                        items(from.keys.toList(), key = { it }) { n -> TagChip("$n · ${from[n]}", m.source == n) { m.source = n } }
+                    }
+                }
+            }
         }
     }
+    linkItems(m.streams, m.source?.takeIf { it in from }, m.streamsDone, row, onPlay)
 }
 
-/** The links, or why there are none; and how many were left out. */
-private fun androidx.compose.foundation.lazy.LazyListScope.linkItems(st: AddonStreams?, onPlay: (AddonStream) -> Unit) {
+/** The links, or why there are none; and how many were left out. [only]: one add-on's. */
+private fun androidx.compose.foundation.lazy.LazyListScope.linkItems(
+    st: AddonStreams?,
+    only: String?,
+    done: Boolean,
+    row: @Composable (@Composable () -> Unit) -> Unit,
+    onPlay: (AddonStream) -> Unit,
+) {
     if (st == null) {
-        item(key = "links-wait") { Note("Asking your add-ons…") }
+        item(key = "links-wait") { row { StremioNote("Asking your add-ons…") } }
         return
     }
     // Torrent links play in the GitHub version (8.16); elsewhere they are counted and left out.
-    val torrents = if (Torrents.available) st.torrentLinks.take(MAX_TORRENT_LINKS) else emptyList()
-    if (Torrents.available) item(key = "torrent-now") { TorrentNow() }
-    if (st.playable.isEmpty() && torrents.isEmpty()) item(key = "links-none") { Note("No links that play in the app.") }
-    items(st.playable, key = { "s:" + it.url }) { s -> StreamRow(s) { onPlay(s) } }
-    items(torrents, key = { "t:" + it.addonName + Torrents.keyOf(it.torrent!!) }) { s -> StreamRow(s) { onPlay(s) } }
+    val torrents = (if (Torrents.available) st.torrentLinks else emptyList()).filter { only == null || it.addonName == only }.take(MAX_TORRENT_LINKS)
+    val web = st.playable.filter { only == null || it.addonName == only }
+    if (Torrents.available) item(key = "torrent-now") { row { TorrentNow() } }
+    if (web.isEmpty() && torrents.isEmpty() && done) item(key = "links-none") { row { StremioNote("No sources that play in the app.") } }
+    items(web, key = { "s:" + it.url }) { s -> row { StreamRow(s) { onPlay(s) } } }
+    items(torrents, key = { "t:" + it.addonName + Torrents.keyOf(it.torrent!!) }) { s -> row { StreamRow(s) { onPlay(s) } } }
+    if (!done) item(key = "links-more") { row { StremioNote("Asking the rest of your add-ons…") } }
     val left = listOfNotNull(
         st.torrents.takeIf { it > 0 && !Torrents.available }?.let { "$it torrent link${if (it == 1) "" else "s"} not shown: this version of the app can't play torrents." },
         st.others.takeIf { it > 0 }?.let { "$it link${if (it == 1) "" else "s"} for other apps not shown." },
         st.failed.takeIf { it.isNotEmpty() }?.let { "Didn't answer: ${it.joinToString(", ")}." },
     )
-    if (left.isNotEmpty()) item(key = "links-left") { Note(left.joinToString("\n")) }
+    if (left.isNotEmpty()) item(key = "links-left") { row { StremioNote(left.joinToString("\n")) } }
 }
 
 /**
@@ -1122,6 +717,9 @@ private fun TorrentNow() {
         modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
     )
 }
+
+/** One-tap Play: how long the sources already here wait for the add-ons that haven't answered. */
+private const val SLOW_ADDON_MS = 5_000L
 
 /** No more torrent links than this in one list (an add-on can send hundreds). */
 private const val MAX_TORRENT_LINKS = 60
@@ -1233,30 +831,40 @@ private fun StreamRow(s: AddonStream, onClick: () -> Unit) {
     }
 }
 
+/** An episode: its picture where the add-on has one, how far it was watched, its name and what happens in it. */
 @Composable
-private fun EpisodeRow(v: AddonVideo, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(10.dp)
+private fun EpisodeRow(v: AddonVideo, left: AddonWatch?, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(12.dp)
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(vertical = 2.dp)
+            .padding(vertical = 3.dp)
             .focusRing(shape)
             .clip(shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 6.dp, vertical = 10.dp),
+            .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            if (v.season > 0) "E${v.episode}" else "${v.episode}",
-            fontFamily = Sans,
-            fontSize = 14.sp,
-            color = Faint,
-            modifier = Modifier.width(44.dp),
-        )
+        Box(
+            Modifier.width(if (isTv()) 168.dp else 124.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(8.dp)).background(Ink3),
+            contentAlignment = Alignment.Center,
+        ) {
+            LogoOr(v.thumbnail, null, ContentScale.Crop, Modifier.fillMaxSize()) {
+                Text(if (v.season > 0) "E${v.episode}" else "${v.episode}", fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, color = Muted)
+            }
+            if (left != null && (left.done || left.dur > 0)) {
+                Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(3.dp).background(Paper.copy(alpha = 0.3f)))
+                Box(Modifier.align(Alignment.BottomStart).fillMaxWidth(if (left.done) 1f else (left.pos.toFloat() / left.dur).coerceIn(0f, 1f)).height(3.dp).background(Signal))
+            }
+        }
+        Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(v.title.ifBlank { "Episode ${v.episode}" }, fontFamily = Sans, fontSize = 15.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            val more = listOfNotNull(v.released.ifBlank { null }, v.overview.ifBlank { null }).joinToString("  ·  ")
-            if (more.isNotEmpty()) Text(more, fontFamily = Sans, fontSize = 12.sp, color = Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(
+                "${v.episode}. ${v.title.ifBlank { "Episode ${v.episode}" }}",
+                fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+            if (v.released.isNotBlank()) Text(v.released, fontFamily = Sans, fontSize = 12.sp, color = Faint)
+            if (v.overview.isNotBlank()) Text(v.overview, fontFamily = Sans, fontSize = 12.sp, lineHeight = 16.sp, color = Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -1302,7 +910,7 @@ internal fun AddAddonDialog(
                     Spacer(Modifier.size(10.dp))
                 }
                 Text(
-                    "Paste the add-on's link (it ends in manifest.json).",
+                    "Paste the add-on's link (it ends in manifest.json). Lists, sources and subtitles all go into Stremio.",
                     style = MaterialTheme.typography.bodySmall,
                     color = Muted,
                 )

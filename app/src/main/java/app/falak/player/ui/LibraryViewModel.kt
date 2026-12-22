@@ -3,6 +3,7 @@ package app.falak.player.ui
 import app.falak.player.BuildConfig
 import app.falak.player.data.PlayFrom
 import app.falak.player.data.AddonClient
+import app.falak.player.data.Addons
 import android.app.Application
 import android.net.Uri
 import androidx.compose.runtime.getValue
@@ -97,7 +98,22 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     val state = repo.state
 
     /** The Add-ons page (GitHub version only, see Addons.enabled). */
-    val addons: AddonsModel by lazy { AddonsModel(AddonClient(repo.http), viewModelScope) }
+    val addons: AddonsModel by lazy {
+        AddonsModel(AddonClient(repo.http), viewModelScope).also { m ->
+            // Subtitles that arrive after the film was started still reach the player's list (10.8).
+            m.onSubs = { video, subs ->
+                val had = repo.addonSubs?.takeIf { it.first == video }?.second
+                if (had != null) {
+                    repo.addonSubs = video to (had + subs).distinctBy { it.url }
+                    // A language was chosen, and none was here in it as the film was started: this one, if it is still opening.
+                    val want = m.subLang
+                    if (want != null && had.none { Addons.langCode(it.lang) == want }) {
+                        subs.firstOrNull { Addons.langCode(it.lang) == want }?.let { repo.addonSubPick = video to it }
+                    }
+                }
+            }
+        }
+    }
     val epg = repo.epg
     /** What each guide source covered and added on the last download. */
     val guideStats = repo.guideStats
@@ -377,8 +393,9 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         repo.saveProgress(progressKey(state.value.mine(p.id), ch.id), 0, 0)
     }
     /** The add-ons' portal starts a film or episode: the subtitles its add-ons have for it, for the player's list. */
-    fun addonSubtitles(videoId: String, subs: List<app.falak.player.data.AddonSub>) {
+    fun addonSubtitles(videoId: String, subs: List<app.falak.player.data.AddonSub>, pick: app.falak.player.data.AddonSub? = null) {
         repo.addonSubs = videoId to subs
+        repo.addonSubPick = pick?.let { videoId to it }
     }
 
     /** Settings → Help and about → What changed in this version: its guide, once the lists are on screen. */

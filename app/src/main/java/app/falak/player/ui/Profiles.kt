@@ -387,8 +387,8 @@ internal fun ProfileTile(label: String, tint: Color, kids: Boolean, size: androi
 fun ProfileCorner(vm: LibraryViewModel, state: AppState, size: androidx.compose.ui.unit.Dp, named: Boolean = false) {
     val p = state.profiles.firstOrNull { it.id == state.activeProfile }
     val name = p?.name ?: state.settings.mainProfileName.ifBlank { "Me" }
-    // (8.92) Two playlists or more: the picture opens the quick switcher (playlists, then who's watching).
-    val switcher = !vm.kidsActive && state.playlists.size >= 2
+    // (8.92) Two playlists or more (or Stremio beside one, 10.8): the picture opens the quick switcher (playlists, then who's watching).
+    val switcher = !vm.kidsActive && switchable(state)
     val onClick = {
         when {
             switcher -> vm.switcherOpen = true

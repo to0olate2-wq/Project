@@ -312,6 +312,14 @@ object AppChanges {
                 "search and one line per setting, and turning the phone keeps the same buttons at the side.",
             keys = listOf("Settings", "More"),
         ),
+        Change(
+            "10.8",
+            "All your add-ons in one Stremio",
+            "Stremio is one line with your playlists, and every add-on works inside it: lists are its rows, sources show " +
+                "on a film's page, subtitles go to the player. Subtitle add-ons can be added now. Its Add-ons page adds, " +
+                "switches off and removes them; the ones you had are already there.",
+            keys = listOf("Settings"),
+        ),
     )
 
     /** Versions before 8.27 didn't note which one was opened last: taken as this one. */

@@ -1382,6 +1382,7 @@ class PlayerActivity : ComponentActivity() {
                     playerView.keepScreenOn = true
                 }
                 serviceReady()
+                takeChosenAddonSubtitle()
             }
             // Stopping to load again and again: a lighter version, if Tidy channel list merged one.
             if (playbackState == Player.STATE_BUFFERING && wasReady) {

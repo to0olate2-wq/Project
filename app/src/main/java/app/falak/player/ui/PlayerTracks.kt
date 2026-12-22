@@ -537,6 +537,15 @@ internal fun PlayerActivity.pickAddonSubtitle(subs: List<app.falak.player.data.A
         .show()
 }
 
+/** The subtitles chosen on the title's page in Stremio (10.8): put on once, as the film or episode starts. */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.takeChosenAddonSubtitle() {
+    val (video, sub) = repo.addonSubPick ?: return
+    if (queue.getOrNull(index)?.id != "addon:$video") return
+    repo.addonSubPick = null
+    downloadAddonSubtitle(sub)
+}
+
 /** Fetches the file, makes it UTF-8 (old Arabic, Russian… files aren't), and shows it. */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.downloadAddonSubtitle(sub: app.falak.player.data.AddonSub) {

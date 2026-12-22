@@ -2,6 +2,7 @@ package app.falak.player.ui
 
 import androidx.compose.ui.focus.onFocusChanged
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
@@ -58,6 +60,8 @@ internal fun TitleStage(
     /** The page's list: where the picture scrolls with the page, it fades as the list moves. */
     list: LazyListState,
     onBack: () -> Unit,
+    /** Back on a dark round of its own, so it reads over the words that scroll under it (10.8, Stremio's titles). */
+    disc: Boolean = false,
     content: @Composable (TitleStageInfo) -> Unit,
 ) {
     val tv = isTv()
@@ -98,7 +102,7 @@ internal fun TitleStage(
             )
         }
         // (Over the page, so it is there however far the page has scrolled.)
-        IconButton(onClick = onBack, modifier = Modifier.padding(start = pageMargin() - 12.dp, top = 6.dp)) {
+        IconButton(onClick = onBack, modifier = Modifier.padding(start = pageMargin() - 12.dp, top = 6.dp).then(if (disc && !tv) Modifier.background(Ink.copy(alpha = 0.6f), CircleShape) else Modifier)) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Paper)
         }
         // The search of everything, opposite Back (8.48).
@@ -119,21 +123,29 @@ internal fun TitleHead(
     meta: String,
     genre: String?,
     plot: String?,
+    /** Its name as a picture (10.8, Stremio's titles); the name in words where there is none, or it doesn't load. */
+    logo: String = "",
     buttons: @Composable () -> Unit,
 ) {
     val names: @Composable () -> Unit = {
         Kicker(kicker)
         Spacer(Modifier.height(6.dp))
-        Text(
-            name,
-            fontFamily = Serif,
-            fontWeight = FontWeight.Bold,
-            fontSize = if (stage.tv) 40.sp else if (stage.portrait) 30.sp else 32.sp,
-            lineHeight = if (stage.tv) 46.sp else if (stage.portrait) 35.sp else 38.sp,
-            color = Paper,
-            maxLines = if (stage.tv) 2 else 3,
-            overflow = TextOverflow.Ellipsis,
-        )
+        LogoOr(
+            logo, name, androidx.compose.ui.layout.ContentScale.Fit,
+            Modifier.height(if (stage.tv) 84.dp else 72.dp).widthIn(max = 340.dp),
+            alignment = Alignment.BottomStart,
+        ) {
+            Text(
+                name,
+                fontFamily = Serif,
+                fontWeight = FontWeight.Bold,
+                fontSize = if (stage.tv) 40.sp else if (stage.portrait) 30.sp else 32.sp,
+                lineHeight = if (stage.tv) 46.sp else if (stage.portrait) 35.sp else 38.sp,
+                color = Paper,
+                maxLines = if (stage.tv) 2 else 3,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         if (meta.isNotEmpty()) {
             Text(meta, style = MaterialTheme.typography.bodyMedium, color = Muted, modifier = Modifier.padding(top = 6.dp))
         }

@@ -183,6 +183,36 @@ private fun PlaylistLine(p: Playlist, place: Int, tag: String?, current: Boolean
     }
 }
 
+/** There is something to change to: another playlist, or Stremio (10.8: with one playlist, a TV had no way to it but Settings). */
+internal fun switchable(state: AppState): Boolean =
+    state.playlists.size >= 2 || state.playlists.isNotEmpty() && app.falak.player.data.Addons.enabled && state.settings.addons.isNotEmpty()
+
+/** Stremio as one line beside the playlists: the add-ons' picture, its name and which add-ons are in it. */
+@Composable
+private fun StremioLine(about: String, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(14.dp)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .focusRing(shape)
+            .clip(shape)
+            .background(Ink2)
+            .border(1.dp, Hairline, shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(42.dp).clip(RoundedCornerShape(12.dp)).background(StremioPalette.ink3), contentAlignment = Alignment.Center) {
+            Icon(androidx.compose.ui.res.painterResource(app.falak.player.R.drawable.ic_nav_addons), contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text("Stremio", fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = Paper, maxLines = 1)
+            Text(about, fontFamily = Sans, fontSize = 13.sp, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
 /** "Add a playlist", "Manage playlists"…: a plain line with an icon. */
 @Composable
 private fun ActionLine(label: String, icon: ImageVector, onClick: () -> Unit) {
@@ -363,6 +393,14 @@ fun PlaylistSwitcher(vm: LibraryViewModel, state: AppState, onDismiss: () -> Uni
                             current = p.id == currentId,
                             modifier = if (p.id == firstId) Modifier.focusRequester(first) else Modifier,
                         ) { vm.switchTo(p) }
+                    }
+                    // (10.8) Stremio, with every add-on in it, beside the playlists.
+                    if (app.falak.player.data.Addons.enabled && !vm.kidsActive && state.settings.addons.isNotEmpty()) {
+                        LaunchedEffect(state.settings.addons) { vm.addons.readNames(state.settings.addons) }
+                        StremioLine(stremioLine(state.settings, vm.addons)) {
+                            vm.switcherOpen = false
+                            vm.openStremio(null)
+                        }
                     }
                 }
                 Spacer(Modifier.height(10.dp))

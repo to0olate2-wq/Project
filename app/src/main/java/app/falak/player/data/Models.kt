@@ -794,6 +794,8 @@ data class Settings(
      * synced with Wi-Fi linking like other settings, so one added on the phone reaches the TV.
      */
     val addons: List<String> = emptyList(),
+    /** Add-ons switched off (10.8): still in [addons], but asked for nothing. Synced too. */
+    val addonsOff: List<String> = emptyList(),
     /** The app's version opened last on this device ("" before 8.27, or on a new install): for the update guide (AppChanges). */
     val seenVersion: String = "",
     /** The guide to the main buttons is to be shown when a playlist's pages are next on screen (Guide.TOUR). */
@@ -811,6 +813,9 @@ data class Settings(
     /** The add-ons' portal: Continue watching, newest first (see Addons.noteStart / noteProgress). */
     val addonWatch: List<AddonWatch> = emptyList(),
 )
+
+/** The add-ons that work in Stremio: the ones added, without those switched off. */
+val Settings.addonsOn: List<String> get() = if (addonsOff.isEmpty()) addons else addons.filter { it !in addonsOff }
 
 /** A channel renamed or given another logo by hand (long-press → Rename or change logo). */
 @Serializable

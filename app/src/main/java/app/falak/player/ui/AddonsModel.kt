@@ -25,27 +25,58 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
 
 /**
- * The Add-ons page (8.12, GitHub version only): the add-ons added (with the playlists) → their lists of
- * films and series, a search across them, a title's details (seasons and episodes) and its links.
- * Kept while the page is away, like the lists.
+ * Stremio in the app (8.12, one place for every add-on since 10.8; GitHub version only): the add-ons added → their
+ * lists of films and series, a search across them, a title's details (seasons and episodes), its sources from every
+ * add-on that has some, and its subtitles. Kept while the page is away, like the lists.
  */
 class AddonsModel(private val client: AddonClient, private val scope: CoroutineScope) {
     /** The portal's pages (8.23): what a playlist has, without Live, and your own list. */
     enum class Tab(val label: String) { HOME("Home"), FILMS("Films"), SERIES("Series"), MINE("My list") }
 
-    var tab by mutableStateOf(Tab.HOME)
+    private var shownTab by mutableStateOf(Tab.HOME)
+    var tab: Tab
+        get() = shownTab
+        set(t) {
+            // (TV: another page starts with its own first titles, not the card the remote was on.)
+            if (t != shownTab) spot = null
+            shownTab = t
+        }
+
+    /** The page where add-ons are added, switched off and removed (10.8). */
+    var managing by mutableStateOf(false)
+
+    /** The search is open (10.8: a page of its own). */
+    var searchOpen by mutableStateOf(false)
+
+    /** Subtitles that came after their film was started (see LibraryViewModel.addons). */
+    var onSubs: ((String, List<app.falak.player.data.AddonSub>) -> Unit)? = null
+
+    /** TV: the card the remote is on, shown large over the rows. */
+    var spot by mutableStateOf<AddonItem?>(null)
+
+    /** Which of the large titles is on show, page by page. */
+    val heroAt = mutableStateMapOf<Tab, Int>()
+
+    // The pages keep their place while a title is open: how far down, how far along each row, and the card picked.
+    private val pages = HashMap<Tab, androidx.compose.foundation.lazy.LazyListState>()
+    private val along = HashMap<String, androidx.compose.foundation.lazy.LazyListState>()
+
+    fun pageState(t: Tab) = pages.getOrPut(t) { androidx.compose.foundation.lazy.LazyListState() }
+
+    fun rowState(t: Tab, key: String) = along.getOrPut(t.name + "|" + key) { androidx.compose.foundation.lazy.LazyListState() }
+
+    /** The card picked last (its row and id), and where the remote goes back to when its page closes. */
+    var lastCard: ReturnFocus? = null
+    var returnFocus by mutableStateOf<ReturnFocus?>(null)
 
     /**
-     * The add-on whose portal is open (it was clicked on the Playlists page): links come from it
-     * alone. Null: every add-on's links (the portal opened from the menu).
+     * The titles shown large at the top of a page: the first of its lists, one of each, those with a wide picture
+     * before those with only a poster.
      */
-    var only by mutableStateOf<String?>(null)
-
-    /** The add-ons asked for links. */
-    private fun linkAddons(): List<Addon> = addons.filter { it.url == only }.ifEmpty { addons }
-
-    /** What the portal is called: the add-on's name, or "Add-ons" for all of them. */
-    fun portalName(): String = only?.let { known[it]?.name } ?: "Add-ons"
+    fun featured(tab: Tab): List<AddonItem> {
+        val all = rowsFor(tab).mapNotNull { rows[it.key] }.take(3).flatMap { it.take(5) }.distinctBy { it.type + "|" + it.id }
+        return all.filter { it.background.isNotBlank() }.take(FEATURED).ifEmpty { all.filter { it.poster.isNotBlank() }.ifEmpty { all }.take(FEATURED) }
+    }
 
     /** The lists of this page: films on Films, series on Series, everything on Home. */
     fun rowsFor(tab: Tab): List<Row> = rowsToShow().filter {
@@ -128,6 +159,33 @@ class AddonsModel(private val client: AddonClient, private val scope: CoroutineS
         }
     }
 
+    /** What was read about titles whose list says little (Continue watching keeps only a name and a poster), by type and id. */
+    private val details = mutableStateMapOf<String, AddonMeta>()
+    private val asking = mutableSetOf<String>()
+
+    /** [item] with its story and wide picture, where they have been read (see [readAbout]). */
+    fun whole(item: AddonItem): AddonItem {
+        val d = details[item.type + "|" + item.id] ?: return item
+        return item.copy(
+            background = item.background.ifBlank { d.background },
+            logo = item.logo.ifBlank { d.logo },
+            about = item.about.ifBlank { d.description },
+            year = item.year.ifBlank { d.year },
+            rating = item.rating.ifBlank { d.rating },
+            genres = item.genres.ifEmpty { d.genres.take(3) },
+        )
+    }
+
+    /** The title shown large: what its list left out, asked once. */
+    fun readAbout(item: AddonItem) {
+        val key = item.type + "|" + item.id
+        if (item.about.isNotBlank() && item.background.isNotBlank() || key in details || !asking.add(key)) return
+        scope.launch {
+            val got = runCatching { client.meta(addons, item) }.getOrNull()
+            if (got != null) details[key] = got
+        }
+    }
+
     // The title open.
     var open by mutableStateOf<AddonItem?>(null)
         private set
@@ -169,11 +227,12 @@ class AddonsModel(private val client: AddonClient, private val scope: CoroutineS
         loadedLinks = links
         loadedAt = now
         loadJob?.cancel()
-        if (!same) rows.clear()
+        // (Add-ons switched on or off: the rows of the others stay as they are; those that left go below.)
         rowErrors.clear()
         if (links.isEmpty()) {
             addons = emptyList()
             broken = emptyMap()
+            rows.clear()
             loading = false
             return
         }
@@ -181,7 +240,7 @@ class AddonsModel(private val client: AddonClient, private val scope: CoroutineS
             loading = true
             val got = links.map { l -> async { l to runCatching { client.manifest(l) } } }.awaitAll()
             // (An add-on that doesn't answer a refresh stays as it was read before, with a line saying so.)
-            addons = got.mapNotNull { (l, r) -> r.getOrNull() ?: known[l].takeIf { same } }
+            addons = got.mapNotNull { (l, r) -> r.getOrNull() ?: known[l] }
             for (a in addons) known[a.url] = a
             broken = got.filter { it.second.isFailure }.associate { (l, r) -> l to reason(r.exceptionOrNull()) }
             loading = false
@@ -292,7 +351,10 @@ class AddonsModel(private val client: AddonClient, private val scope: CoroutineS
         discoverLoading = false
     }
 
-    /** Checks a pasted link before it's added: the add-on, or why not. */
+    /**
+     * Checks a pasted link before it's added: the add-on, or why not. Anything an add-on can do here is enough
+     * (10.8): one that only brings subtitles (OpenSubtitles) was refused for having no films or series.
+     */
     suspend fun check(link: String): Result<Addon> {
         val base = Addons.normalize(link) ?: return Result.failure(IllegalArgumentException("That isn't an add-on link."))
         return try {
@@ -301,8 +363,8 @@ class AddonsModel(private val client: AddonClient, private val scope: CoroutineS
                 a.configurationRequired -> Result.failure(
                     IllegalStateException("This add-on has to be set up on its own web page first. Paste the link it gives you then."),
                 )
-                a.resources.none { it.name == "catalog" || it.name == "stream" || it.name == "meta" } ->
-                    Result.failure(IllegalStateException("This add-on has no films, series or links to offer."))
+                Addons.jobs(a).isEmpty() ->
+                    Result.failure(IllegalStateException("This add-on has nothing the app can use: no films, series, sources or subtitles."))
                 else -> Result.success(a)
             }
         } catch (e: CancellationException) {
@@ -355,6 +417,7 @@ class AddonsModel(private val client: AddonClient, private val scope: CoroutineS
         metaJob?.cancel()
         streamJob?.cancel()
         playWhenReady = false
+        returnFocus = lastCard?.copy(at = System.currentTimeMillis())
         open = null
         meta = null
         streams = null
@@ -414,21 +477,49 @@ class AddonsModel(private val client: AddonClient, private val scope: CoroutineS
         streamsTitle = title
         streams = null
         subs = emptyList()
+        streamsDone = false
+        source = null
         streamJob = scope.launch {
-            streams = client.streams(linkAddons(), type, id)
+            // (Shown as each add-on answers; one tap waits for all of them.)
+            val all = client.streams(addons, type, id) { part -> if (streamsFor == id) streams = part }
+            streamsDone = true
+            streams = all
         }
-        // The subtitles every add-on has for it (8.24), for the player's subtitles list.
+        // The subtitles every add-on has for it (8.24), for its page and the player's subtitles list.
+        subsLoading = addons.any { it.supports("subtitles", type, id) }
         subsJob = scope.launch {
             val got = client.subtitles(addons, type, id)
-            if (streamsFor == id) subs = got
+            if (streamsFor == id) {
+                subs = got
+                subsLoading = false
+            }
+            onSubs?.invoke(id, got)
         }
     }
 
     private var subsJob: Job? = null
 
-    /** The subtitles the add-ons have for the film or episode whose links are shown. */
-    var subs: List<app.falak.player.data.AddonSub> = emptyList()
+    /** Every add-on has answered (or failed): [streams] is whole. */
+    var streamsDone by mutableStateOf(false)
         private set
+
+    /** The add-on whose sources are shown on the page (null: all). */
+    var source by mutableStateOf<String?>(null)
+
+    /** The subtitles the add-ons have for the film or episode whose links are shown. */
+    var subs by mutableStateOf<List<app.falak.player.data.AddonSub>>(emptyList())
+        private set
+    var subsLoading by mutableStateOf(false)
+        private set
+
+    /** The language chosen on the title's page, kept from one title to the next (null: none chosen). */
+    var subLang by mutableStateOf<String?>(null)
+
+    /** The file to put on as the film starts: the one in the language chosen, a link's own first. */
+    fun chosenSub(s: AddonStream): app.falak.player.data.AddonSub? {
+        val want = subLang ?: return null
+        return (s.subs + subs).firstOrNull { Addons.langCode(it.lang) == want }
+    }
 
     /** One-tap Play (8.24): the best link plays as soon as the links are here (see Addons.pickLink). */
     var playWhenReady by mutableStateOf(false)
@@ -503,6 +594,7 @@ class AddonsModel(private val client: AddonClient, private val scope: CoroutineS
         meta: AddonMeta? = null,
         streams: AddonStreams? = null,
         streamsTitle: String = "",
+        subs: List<app.falak.player.data.AddonSub> = emptyList(),
     ) {
         loadJob?.cancel()
         this.addons = addons
@@ -515,6 +607,10 @@ class AddonsModel(private val client: AddonClient, private val scope: CoroutineS
         this.meta = meta
         this.season = meta?.videos?.firstOrNull { it.season > 0 }?.season
         this.streams = streams
+        this.streamsDone = streams != null
+        this.source = null
+        this.subs = subs
+        this.subsLoading = false
         this.streamsFor = streams?.let { open?.id }
         this.streamsTitle = streamsTitle
         loadedLinks = addons.map { it.url }
@@ -535,6 +631,9 @@ class AddonsModel(private val client: AddonClient, private val scope: CoroutineS
     companion object {
         /** Lists older than this are read again when the page is opened. */
         const val FRESH_MS = 20 * 60_000L
+
+        /** How many titles take turns at the top of a page. */
+        private const val FEATURED = 6
 
         fun episodeTitle(show: String, v: AddonVideo): String {
             val n = if (v.season > 0) "S${v.season} E${v.episode}" else "Extra ${v.episode}"
