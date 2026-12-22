@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.ui.FocusLoopTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-22T09:11:49" hostname="ip-10-0-128-204" time="6.021">
+  <properties/>
+  <testcase name="gridComesBackToTheFirstFromTheLastRow" classname="app.falak.player.ui.FocusLoopTest" time="5.062"/>
+  <testcase name="cinemaRowsButtonsAndMenu" classname="app.falak.player.ui.FocusLoopTest" time="0.28"/>
+  <testcase name="listGoesRoundBothWays" classname="app.falak.player.ui.FocusLoopTest" time="0.093"/>
+  <testcase name="longListComesBackToTheTop" classname="app.falak.player.ui.FocusLoopTest" time="0.586"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

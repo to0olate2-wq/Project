@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.data.BigPlaylistTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-22T08:42:28" hostname="ip-10-0-128-204" time="4.403">
+  <properties/>
+  <testcase name="plainWordsForNetworkFailures" classname="app.falak.player.data.BigPlaylistTest" time="3.731"/>
+  <testcase name="aDeadServerSaysSoInPlainWords" classname="app.falak.player.data.BigPlaylistTest" time="0.153"/>
+  <testcase name="retriesPassingProblemsOnly" classname="app.falak.player.data.BigPlaylistTest" time="0.105"/>
+  <testcase name="xtreamListFailingPartWayIsReadAgainFromTheStart" classname="app.falak.player.data.BigPlaylistTest" time="0.191"/>
+  <testcase name="m3uLinkFailingPartWayIsDownloadedAgain" classname="app.falak.player.data.BigPlaylistTest" time="0.219"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
