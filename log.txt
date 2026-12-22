@@ -1,0 +1,4 @@
+----- last lines -----
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+ProbeLandClassic > probeClassic STARTED
+ProbeLandClassic > probeClassic PASSED
