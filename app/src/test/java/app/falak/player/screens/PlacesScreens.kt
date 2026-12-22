@@ -27,12 +27,12 @@ abstract class PlacesShots : ScreenshotBase() {
 
     /** The device's Back, with the page drawn before and after. */
     private fun back(times: Int = 1) = repeat(times) {
-        settle()
+        pause()
         (shownActivity as MainActivity).onBackPressedDispatcher.onBackPressed()
-        settle()
+        pause()
     }
 
-    private fun settle() {
+    private fun pause() {
         val until = System.currentTimeMillis() + 600
         waitFor { System.currentTimeMillis() > until }
     }
@@ -43,12 +43,12 @@ abstract class PlacesShots : ScreenshotBase() {
         // Settings from a group, its pages, and a page it opens: one step back at a time.
         vm.openSection(Section.LIVE)
         vm.openGroup(Section.LIVE, "Sports")
-        settle()
+        pause()
         vm.openFromMenu(Screen.SETTINGS)
         vm.settingsPage = SettingsPage.SUBTITLE_STYLE
-        settle()
+        pause()
         vm.screen = Screen.RECORDINGS
-        settle()
+        pause()
         back()
         same("Back from Recordings", Screen.SETTINGS to SettingsPage.SUBTITLE_STYLE, vm.screen to vm.settingsPage)
         back()
@@ -78,11 +78,11 @@ abstract class PlacesShots : ScreenshotBase() {
 
         // A list keeps its scroll while another page is open.
         vm.openGroup(Section.LIVE, ALL_FILTER)
-        settle()
+        pause()
         waitFor { vm.lastListed?.key?.startsWith(vm.listKey(Section.LIVE, ALL_FILTER)) == true }
         val key = vm.lastListed!!.key
         vm.listState(key).requestScrollToItem(4)
-        settle()
+        pause()
         val at = vm.listState(key).firstVisibleItemIndex
         check(at > 0) { "The list didn't scroll" }
         vm.screen = Screen.SETTINGS
@@ -93,11 +93,11 @@ abstract class PlacesShots : ScreenshotBase() {
         vm.openSection(Section.MOVIES)
         val (a, b) = vm.index.movies.take(2)
         vm.openDetails(a)
-        settle()
+        pause()
         vm.openPerson("Someone")
         vm.openDetails(b)
         vm.openDetails(a)
-        settle()
+        pause()
         back()
         same("Back to the second film", b.id, vm.details?.id)
         back()
@@ -109,9 +109,9 @@ abstract class PlacesShots : ScreenshotBase() {
 
         // A list opened from More, and from a row of Home: back there.
         vm.openFromMenu(Screen.MORE)
-        settle()
+        pause()
         vm.openListOver(Section.FAVORITES, null)
-        settle()
+        pause()
         same("Favorites from More", Screen.LIBRARY to Section.FAVORITES, vm.screen to vm.section)
         back()
         same("Back to More", Screen.MORE, vm.screen)
@@ -123,35 +123,35 @@ abstract class PlacesShots : ScreenshotBase() {
         same("Back from More", Screen.LIBRARY to Section.MOVIES, vm.screen to vm.section)
         vm.openSection(Section.HOME)
         vm.openListOver(Section.MOVIES, ALL_FILTER)
-        settle()
+        pause()
         back()
         same("Back from See all", Section.HOME to null, vm.section to vm.group)
 
         // Watching from Favorites and zapping: Favorites stays; from a group, the group zapped into.
         vm.openSection(Section.LIVE)
         vm.openGroup(Section.LIVE, FAV_FILTER)
-        settle()
+        pause()
         shownActivity!!.repo.lastPlayedId = news.id
         vm.onReturnFromPlayer()
         same("Favorites after watching", FAV_FILTER, vm.group)
         vm.openGroup(Section.LIVE, "Music")
-        settle()
+        pause()
         shownActivity!!.repo.lastPlayedId = sports.first().id
         vm.onReturnFromPlayer()
         same("The group zapped into", "Sports", vm.group)
-        settle()
+        pause()
 
         // The guide after a films group isn't empty, and keeps the group picked in it.
         vm.openSection(Section.MOVIES)
         vm.openGroup(Section.MOVIES, "Drama")
         vm.screen = Screen.GUIDE
-        settle()
+        pause()
         same("The guide's group after a films group", null, vm.guideGroup)
         vm.guideGroup = "Music"
         back()
         same("Back to the films group", Section.MOVIES to "Drama", vm.section to vm.group)
         vm.screen = Screen.GUIDE
-        settle()
+        pause()
         same("The guide opened again", "Music", vm.guideGroup)
         // From the player, Back returns to it.
         back()
