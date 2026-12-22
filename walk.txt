@@ -1,0 +1,84 @@
+[   0] form phone, look cinema, screen 1080x2400
+[  14] ['Success']
+[  17] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 2954 WaitTime: 2956 Complete
+[  61]    start                      on: None | Me / Test server /  ▾ / Search / TV guide / What's new / NEW SERIES / The Office / ★ 6.2  ·  2019  ·  Drama
+[  61] scenarios: ['live-channel-back', 'tabs-switch', 'film-more-like-this', 'settings-inner', 'guide-from-films', 'player-killed', 'exit-and-open', 'settings-pages']
+[  61] 
+[  61] ## live-channel-back
+[ 108]    opened Entertainment 18
+[ 119]    after-channel              on: None | 19 · Entertainment 18 / 14m left / Programme 11 / 8:30 PM – 9:00 PM  ·  Next 9:00 PM Programme 12 / All channels /   1,009 /   ▾ / TV guide / Search
+[ 119] => live list, a channel (Entertainment 18), Back same texts 0.04 · remote Entertainment 18 -> None backs: 1
+[ 163]    after-zapping-12           on: None | 29 · Entertainment 28 / 13m left / Programme 11 / 8:30 PM – 9:00 PM  ·  Next 9:00 PM Programme 12 / All channels /   1,009 /   ▾ / TV guide / Search
+[ 163] => live list, Entertainment 16, 12 channels on, Back same texts 0.00 · remote Entertainment 16 -> None 
+[ 163] 
+[ 163] ## tabs-switch
+[ 168]    (it opened on the last channel)
+[ 212]    live-list                  on: None | 29 · Entertainment 28 / 12m left / Programme 11 / 8:30 PM – 9:00 PM  ·  Next 9:00 PM Programme 12 / All channels /   1,009 /   ▾ / TV guide / Search
+[ 241]    live-after-films           on: None | Me / Test server /  ▾ / Search / TV guide / What's new / 29 · Entertainment 28 / 12m left / Programme 11
+[ 241] => live list, Films, Live again       same texts 0.48 · remote None -> None 
+[ 260]    films-front                on: None | Dune: Part Two (2024) / Blade Runner 2049 (2017) / EN - The Prestige (2005) (MULTI-SUB) / Collections / Dune / John Wick / Rocky / The Godfather / New films
+[ 276]    films-after-series         on: None | Me / Test server /  ▾ / Search / TV guide / What's new / Popular films now / Dune: Part Two (2024) / Blade Runner 2049 (2017)
+[ 276] => films page scrolled, Series, Films again same texts 0.50 · remote None -> None 
+[ 276] 
+[ 276] ## film-more-like-this
+[ 282]    (it opened on the last channel)
+[ 324]    film-one                   on: None | RECENTLY ADDED / Heat (1982) 4K / 2014  ·  2h 49m  ·  ★ 5.2 / Drama / Play / My list / Download / A made-up film for the device check: two people, a city, one long night.
+[ 330]    film-one-down              on: None | RECENTLY ADDED / Heat (1982) 4K / 2014  ·  2h 49m  ·  ★ 5.2 / Drama / Play / My list / Download / A made-up film for the device check: two people, a city, one long night.
+[ 339]    film-two                   on: None | RECENTLY ADDED / EN - Interstellar (1996) / 2014  ·  2h 49m  ·  ★ 5.4 / Drama / Play / My list / Download / A made-up film for the device check: two people, a city, one l
+[ 344]    after-film-two             on: None | RECENTLY ADDED / Heat (1982) 4K / 2014  ·  2h 49m  ·  ★ 5.2 / Drama / Play / My list / Download / A made-up film for the device check: two people, a city, one long night.
+[ 344] => a film, another from More like this, Back (to the first film?) same texts 1.00 · remote None -> None 
+[ 344] 
+[ 344] ## settings-inner
+[ 351]    (it opened on the last channel)
+[ 380]    settings-list              on: None | Back / Settings / Look & start / Automatic theme · Cinema look · Opens on Home / Player / Automatic player · Picture: Fit · Auto next episode / Sound & subtitles / Night 
+[ 388]    settings-page-row          on: None | Back / Recordings & reminders / PAUSE & REWIND LIVE TV / Pause & rewind live TV / Pause and rewind up to 30 minutes / More / How far back / 30 min / RECORDINGS
+[ 396]    recordings-from-settings   on: None | Back / Recordings / This device · 4.5 GB free / Search / All / Recording settings / Nothing recorded yet / While watching a live channel, choose Record. In the TV guide, 
+[ 400]    back-from-recordings       on: None | Back / Recordings & reminders / PAUSE & REWIND LIVE TV / Pause & rewind live TV / Pause and rewind up to 30 minutes / More / How far back / 30 min / RECORDINGS
+[ 400] => Settings > Recordings & reminders > Recordings, Back same texts 0.83 · remote None -> None 
+[ 406]    (it opened on the last channel)
+[ 439]    settings-list-down         on: None | Look & start / Automatic theme · Cinema look · Opens on Home / Player / Automatic player · Picture: Fit · Auto next episode / Sound & subtitles / Night sound automatic · 
+[ 449]    sound-row                  on: None | Back / Sound & subtitles / SOUND / Sound timing / In step / Even out volume between channels / Quiet channels up, loud ones down / More / Night sound
+[ 457]    subtitle-style             on: None | Back / Subtitle style / Subtitles will look like this / Size / Normal / Text color / White / Background / Dark box
+[ 461]    back-in-sound              on: None | Back / Sound & subtitles / SOUND / Sound timing / In step / Even out volume between channels / Quiet channels up, loud ones down / More / Night sound
+[ 461] => Settings > Sound, a page from its middle, Back same texts 1.00 · remote None -> None 
+[ 466]    back-in-settings           on: None | Look & start / Automatic theme · Cinema look · Opens on Home / Player / Automatic player · Picture: Fit · Auto next episode / Sound & subtitles / Night sound automatic · 
+[ 466] =>   and Back to Settings' list       same texts 0.80 · remote None -> None 
+[ 475]    prayer-row                 on: None | Back / Recordings & reminders / PAUSE & REWIND LIVE TV / Pause & rewind live TV / Pause and rewind up to 30 minutes / More / How far back / 30 min / RECORDINGS
+[ 482]    prayer-page                on: None | Back / Prayer times / UTC (approximate) / Search / A reminder at each prayer while The Player is open, worked out on this device for UTC (from its time zone; nothing goes
+[ 486]    back-from-prayer           on: None | Back / Recordings & reminders / PAUSE & REWIND LIVE TV / Pause & rewind live TV / Pause and rewind up to 30 minutes / More / How far back / 30 min / RECORDINGS
+[ 486] => Settings > a page > Prayer times, Back same texts 1.00 · remote None -> None 
+[ 486] 
+[ 486] ## guide-from-films
+[ 492]    (it opened on the last channel)
+[ 530]    films-group                on: None | All films / 90 films / Sort / Default /   ▾ / Show as grid / Show as list / All / 1,080
+[ 552]    guide-from-a-film-group    on: None | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 7 min ago / Today / Tomorrow / All · 721 / ##### UK #####
+[ 552] => a group of films, then the TV guide (does it show channels?) same texts 1.00 · remote None -> None 
+[ 552] 
+[ 552] ## player-killed
+[ 558]    (it opened on the last channel)
+[ 602]    live-list                  on: None | 29 · Entertainment 28 / 6m left / Programme 11 / 8:30 PM – 9:00 PM  ·  Next 9:00 PM Programme 12 / All channels /   1,009 /   ▾ / TV guide / Search
+[ 627]    process: 9421
+[ 644]    in the player: False
+[ 648]    lists-after-killed-player  on: None | 17 · Entertainment 16 / 5m left / Programme 11 / 8:30 PM – 9:00 PM  ·  Next 9:00 PM Programme 12 / All channels /   1,009 /   ▾ / TV guide / Search
+[ 648] => a channel, closed by Android in the background, back to it, Back same texts 0.80 · remote None -> None 
+[ 648] 
+[ 648] ## exit-and-open
+[ 654]    (it opened on the last channel)
+[ 697]    live-list                  on: None | 17 · Entertainment 16 / 4m left / Programme 11 / 8:30 PM – 9:00 PM  ·  Next 9:00 PM Programme 12 / All channels /   1,009 /   ▾ / TV guide / Search
+[ 718]    asks-to-leave              on: None | The Player / Leave The Player? / Your playlists, favorites and place in films stay as they are for next time. / Stay / Exit
+[ 718]    Backs before it asks: 3
+[ 733]    in the player: True
+[ 736]    opened-again               on: None | Show player controls
+[ 736] => closed with Exit and opened        same texts 0.00 · remote None -> None 
+[ 736] 
+[ 736] ## settings-pages
+[ 742]    (it opened on the last channel)
+[ 781]    about                      on: None | Back / Help and about / Show the guide again / A short walk through the main buttons / What changed in this version / Where the big changes are / What's new / New channel
+[ 788]    whats-new                  on: None | Back / What's new / New in your playlists / Search / Nothing new yet / When a playlist refresh finds new channels, films or series, they appear here and as a notification
+[ 793]    back-in-about              on: None | Back / Help and about / Show the guide again / A short walk through the main buttons / What changed in this version / Where the big changes are / What's new / New channel
+[ 793] => Settings > Help and about > What's new, Back same texts 1.00 · remote None -> None 
+[ 811]    settings-found             on: sub | Back / Settings / sub / Clear search / Subtitle language / in Sound & subtitles / Subtitle style / Subscription / in Channels & TV guide
+[ 820]    the-setting-found          on: None | Back / Sound & subtitles / SOUND / Sound timing / In step / Even out volume between channels / Quiet channels up, loud ones down / More / Night sound
+[ 825]    settings-found-again       on: None | Back / Settings / sub / Clear search / Subtitle language / in Sound & subtitles / Subtitle style / Subscription / in Channels & TV guide
+[ 825] => Settings' search, a result, Back   same texts 1.00 · remote sub -> None 
+[ 825] not finished: [] crashes: 0
