@@ -239,6 +239,21 @@ abstract class ScreenshotBase {
     /** Lets the player lay itself out (after the picture's shape changed). */
     protected fun settle() = idle(400)
 
+    /** A finger drawn up the screen (probe: does the page scroll?). */
+    protected fun swipeUp(x: Float = 0.6f, from: Float = 0.85f, to: Float = 0.35f) {
+        val v = shownActivity?.window?.decorView ?: return
+        val w = v.width.toFloat(); val h = v.height.toFloat()
+        val t0 = android.os.SystemClock.uptimeMillis()
+        fun ev(a: Int, y: Float, dt: Long) = android.view.MotionEvent.obtain(t0, t0 + dt, a, w * x, h * y, 0)
+        v.dispatchTouchEvent(ev(android.view.MotionEvent.ACTION_DOWN, from, 0))
+        for (i in 1..12) {
+            v.dispatchTouchEvent(ev(android.view.MotionEvent.ACTION_MOVE, from + (to - from) * i / 12f, i * 16L))
+            idle(20)
+        }
+        v.dispatchTouchEvent(ev(android.view.MotionEvent.ACTION_UP, to, 13 * 16L))
+        idle(600)
+    }
+
     /** The activity [mainScreens] shows. */
     private var shownActivity: Activity? = null
 

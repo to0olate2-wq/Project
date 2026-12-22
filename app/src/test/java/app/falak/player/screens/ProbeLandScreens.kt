@@ -18,7 +18,9 @@ class ProbeLandCinema : ScreenshotBase() {
     fun probeCinema() = mainScreens("phone", look = "cinema", watching = true) { vm, shoot ->
         settle(); shoot("probe-c-1-home")
         vm.section = Section.LIVE; settle(); shoot("probe-c-2-live")
+        swipeUp(); shoot("probe-c-2b-live-swiped")
         vm.group = ALL_FILTER; settle(); shoot("probe-c-3-live-all")
+        swipeUp(); shoot("probe-c-3b-live-all-swiped")
         vm.group = null; vm.section = Section.MOVIES; settle(); shoot("probe-c-4-films")
         vm.screen = Screen.SETTINGS; settle(); shoot("probe-c-5-settings")
     }
@@ -31,7 +33,10 @@ class ProbeLandClassic : ScreenshotBase() {
     fun probeClassic() = mainScreens("phone", look = "classic", watching = true) { vm, shoot ->
         settle(); shoot("probe-k-1-home")
         vm.section = Section.LIVE; settle(); shoot("probe-k-2-live")
+        swipeUp(); shoot("probe-k-2b-live-swiped")
         vm.group = ALL_FILTER; settle(); shoot("probe-k-3-live-all")
+        swipeUp(); shoot("probe-k-3b-live-all-swiped")
+        vm.group = null; vm.section = Section.HOME; settle(); swipeUp(); shoot("probe-k-1b-home-swiped")
         vm.group = null; vm.section = Section.MOVIES; settle(); shoot("probe-k-4-films")
     }
 }
