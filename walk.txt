@@ -1,0 +1,81 @@
+[   0] form tv, look cinema, screen 1920x1080
+[  20] ['Success']
+[  22] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 1655 WaitTime: 1657 Complete
+[  64]    start                      on: Home | NEW SERIES / The Office / ★ 6.2   ·   2019   ·   Drama / Season after season of a made-up story, told for the device check. / Episodes / My list / New films / See all  → 
+[  64] scenarios: ['live-channel-back', 'tabs-switch', 'films-group-film', 'series-episode', 'guide', 'other-app', 'stremio']
+[  64] 
+[  64] ## live-channel-back
+[ 107]    live-list                  on: 8 | Entertainment 7 | Programme 11 | Full screen | 8   Entertainment 7 / Programme 11 / On now / 8:30 PM–9:00 PM   14m left / Up next · 9:00 PM / Programme 12 / What is on: a made-up programme for the device check. / All 
+[ 125]    after-channel              on: Entertainment 7 | OK  full screen  ·  Hold OK  move  ·  Back  close | 8   Entertainment 7 / Programme 11 / On now / 8:30 PM–9:00 PM   14m left / Up next · 9:00 PM / Programme 12 / What is on: a made-up programme for the device check. / All 
+[ 125] => live list, a channel, Back         same texts 0.95 · remote 8 | Entertainment 7 | Programme 11 | Full screen -> Entertainment 7 | OK  full screen  ·  Hold OK  move  ·  Back  close backs: 1
+[ 129]    after-mini                 on: 8 | Entertainment 7 | Programme 11 | Full screen | 8   Entertainment 7 / Programme 11 / On now / 8:30 PM–9:00 PM   13m left / Up next · 9:00 PM / Programme 12 / What is on: a made-up programme for the device check. / All 
+[ 129] =>   and Back once more (the small picture) same texts 0.95 · remote 8 | Entertainment 7 | Programme 11 | Full screen -> 8 | Entertainment 7 | Programme 11 | Full screen 
+[ 134]    (it opened on the last channel)
+[ 182]    live-list                  on: 8 | Entertainment 7 | Programme 11 | Full screen | 8   Entertainment 7 / Programme 11 / On now / 8:30 PM–9:00 PM   13m left / Up next · 9:00 PM / Programme 12 / What is on: a made-up programme for the device check. / All 
+[ 225]    after-zapping-12           on: Entertainment 19 | OK  full screen  ·  Hold OK  move  ·  Back  close | 20   Entertainment 19 / Programme 11 / On now / 8:30 PM–9:00 PM   12m left / Up next · 9:00 PM / Programme 12 / What is on: a made-up programme for the device check. / Al
+[ 225] => live list, 12 channels on in the player, Back same texts 0.41 · remote 8 | Entertainment 7 | Programme 11 | Full screen -> Entertainment 19 | OK  full screen  ·  Hold OK  move  ·  Back  close 
+[ 225] 
+[ 225] ## tabs-switch
+[ 230]    (it opened on the last channel)
+[ 277]    live-list                  on: 8 | Entertainment 7 | Programme 11 | Full screen | 8   Entertainment 7 / Programme 11 / On now / 8:30 PM–9:00 PM   11m left / Up next · 9:00 PM / Programme 12 / What is on: a made-up programme for the device check. / All 
+[ 295]    live-after-films           on: Live TV | 2   Entertainment 1 / Programme 11 / On now / 8:30 PM–9:00 PM   11m left / Up next · 9:00 PM / Programme 12 / What is on: a made-up programme for the device check. / All 
+[ 295] => live list, Films, Live again       same texts 0.92 · remote 8 | Entertainment 7 | Programme 11 | Full screen -> Live TV 
+[ 315]    films-front                on: None | FILM / 4K / The Matrix (1998) 4K / ★ 8.2   ·   2014   ·   Drama   ·   02:49:00 / A made-up film for the device check: two people, a city, one long night. / Play / More in
+[ 334]    films-after-series         on: My list | FILM / EN - Rocky II (2025) HDR / ★ 7.5   ·   2014   ·   Drama   ·   02:49:00 / A made-up film for the device check: two people, a city, one long night. / Play / More inf
+[ 334] => films page scrolled, Series, Films again same texts 0.85 · remote None -> My list 
+[ 334] 
+[ 334] ## films-group-film
+[ 339]    (it opened on the last channel)
+[ 394]    films-group                on: None | All films / 90 films / Sort / Default /   ▾ / Show as grid / Show as list / All / 1,080
+[ 400]    film-page                  on: Play | ACTION / Spirited Away (1999) / 2014  ·  2h 49m  ·  ★ 8.9 / Drama / A made-up film for the device check: two people, a city, one long night. / Play / My list / Download /
+[ 406]    group-after-film           on: None | All films / 90 films / Sort / Default /   ▾ / Show as grid / Show as list / All / 1,080
+[ 406] => a group of films, a film, Back     same texts 1.00 · remote None -> None 
+[ 420]    group-after-settings       on: None | All films / 90 films / Sort / Default /   ▾ / Show as grid / Show as list / Action / 90
+[ 420] => a group of films, Settings, Back   same texts 0.86 · remote None -> None 
+[ 420] 
+[ 420] ## series-episode
+[ 426]    (it opened on the last channel)
+[ 464]    series-page                on: Play | DRAMA SERIES / The Office / 2019  ·  IMDb 5.7  ·  2 seasons / Drama / Season after season of a made-up story, told for the device check. / Play / Follow / My list / VERSI
+[ 485]    season-two-episode         on: Episode 4 | S2 · E4 · 00:42:00 | Download Episode 4 | VERSIONS / Comedy series / Netflix originals / Drama series / Arabic series / Crime / Kids series / Cast / Actor One
+[ 500]    after-episode              on: Episode 4 | S2 · E4 · 00:42:00 | Download Episode 4 | Episode 5 / VERSIONS / Comedy series / Netflix originals / Drama series / Arabic series / Crime / Kids series / Cast
+[ 500] => season 2, an episode, Back         same texts 0.90 · remote Episode 4 | S2 · E4 · 00:42:00 | Download Episode 4 -> Episode 4 | S2 · E4 · 00:42:00 | Download Episode 4 
+[ 505]    series-list-after          on: None | NEW SERIES / The Office / ★ 6.2   ·   2019   ·   Drama / Season after season of a made-up story, told for the device check. / Episodes / My list / Popular series now / Br
+[ 505] 
+[ 505] ## guide
+[ 511]    (it opened on the last channel)
+[ 550]    guide                      on: Programme 11 | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 8 min ago / Sat 19 / Sun 20 / Yesterday / Today
+[ 571]    guide-after-channel        on: Entertainment 7 | OK  full screen  ·  Hold OK  move  ·  Back  close | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 8 min ago / Sat 19 / Sun 20 / Yesterday / Today
+[ 571] => guide, a channel, Back             same texts 0.91 · remote Programme 11 -> Entertainment 7 | OK  full screen  ·  Hold OK  move  ·  Back  close 
+[ 576]    guide-after-mini           on: Programme 11 | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 8 min ago / Sat 19 / Sun 20 / Yesterday / Today
+[ 576] =>   and Back once more (the small picture) same texts 0.91 · remote Programme 11 -> Programme 11 
+[ 581]    (it opened on the last channel)
+[ 621]    guide                      on: Programme 11 | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 9 min ago / Sat 19 / Sun 20 / Yesterday / Today
+[ 625]    left-the-guide             on: Watch | LIVE NOW / Programme 11 / Entertainment 7   ·   8:30 PM – 9:00 PM   ·   5m left / Next   ·   9:00 PM   Programme 12 / Watch / My list / Recently watched / Entertainment 7
+[ 641]    guide-again                on: Programme 11 | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 9 min ago / Today / Tomorrow / All · 721 / ##### UK #####
+[ 641] => guide, left and opened again       same texts 0.82 · remote Programme 11 -> Programme 11 
+[ 641] 
+[ 641] ## other-app
+[ 647]    (it opened on the last channel)
+[ 694]    live-list                  on: 8 | Entertainment 7 | Programme 11 | Full screen | 8   Entertainment 7 / Programme 11 / On now / 8:30 PM–9:00 PM   4m left / Up next · 9:00 PM / Programme 12 / What is on: a made-up programme for the device check. / All c
+[ 708]    after-other-app            on: 8 | Entertainment 7 | Programme 11 | Full screen | 8   Entertainment 7 / Programme 11 / On now / 8:30 PM–9:00 PM   4m left / Up next · 9:00 PM / Programme 12 / What is on: a made-up programme for the device check. / All c
+[ 708] => live list, Android's Home, the app again same texts 1.00 · remote 8 | Entertainment 7 | Programme 11 | Full screen -> 8 | Entertainment 7 | Programme 11 | Full screen 
+[ 716]    process 17411 -> gone
+[ 734]    after-killed               on: 8 | Entertainment 7 | Programme 11 | Full screen | 8   Entertainment 7 / Programme 11 / On now / 8:30 PM–9:00 PM   4m left / Up next · 9:00 PM / Programme 12 / What is on: a made-up programme for the device check. / All c
+[ 734] => live list, closed by Android in the background, the app again same texts 1.00 · remote 8 | Entertainment 7 | Programme 11 | Full screen -> 8 | Entertainment 7 | Programme 11 | Full screen 
+[ 734] 
+[ 734] ## stremio
+[ 740]    (it opened on the last channel)
+[ 766]    the remote is on the shade behind the playlists
+[ 804]    stremio-home               on: None | Stremio / Home / Films / Series / My list / Search / Add-ons / Memento / ★ 7.5  ·  2005  ·  Film  ·  Drama, Mystery
+[ 811]    stremio-title              on: Play · 1080p · Check Links | FILM / Memento / IMDb 5.8  ·  2005 / Drama, Mystery / A made-up title for the device check: two people, a city, one long night, and a second line to see how it wraps. / P
+[ 833]    title-after-playing        on: Play · 1080p · Check Links | FILM / Memento / IMDb 5.8  ·  2005 / Drama, Mystery / A made-up title for the device check: two people, a city, one long night, and a second line to see how it wraps. / P
+[ 833] => a Stremio title, playing it, Back  same texts 0.88 · remote Play · 1080p · Check Links -> Play · 1080p · Check Links 
+[ 838]    stremio-home-after         on: None | Stremio / Home / Films / Series / My list / Search / Add-ons / Memento / ★ 7.5  ·  2005  ·  Film  ·  Drama, Mystery
+[ 838] => Stremio's Home, a title, Back      same texts 0.81 · remote None -> None 
+[ 854]    stremio-see-all            on: None | Back / New · Films / Check Lists / All / Drama / Mystery / Memento / The Prestige / Avatar
+[ 861]    stremio-title-2            on: Play · 1080p · Check Links | FILM / Creed / IMDb 5.5  ·  2012 / Drama, Mystery / A made-up title for the device check: two people, a city, one long night, and a second line to see how it wraps. / Pla
+[ 866]    see-all-after              on: None | Back / New · Films / Check Lists / All / Drama / Mystery / Memento / The Prestige / Avatar
+[ 866] => Stremio's See all, a title, Back   same texts 1.00 · remote None -> None 
+[ 871]    stremio-home-after-see-all on: See all  → | Stremio / Home / Films / Series / My list / Search / Add-ons / Creed / ★ 7.2  ·  2012  ·  Film  ·  Drama, Mystery
+[ 871] => Stremio's See all, Back (to its row?) same texts 0.24 · remote None -> See all  → 
+[ 872] not finished: [] crashes: 0
