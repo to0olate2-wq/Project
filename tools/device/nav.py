@@ -260,7 +260,7 @@ def grid_menu(name):
         got = [x for x in dump()[1] if x.own == ("TV" if name == "Live" else name) and x.mid[0] < 420]
         if got:
             break
-        key(LEFT, wait=0.7)
+        key(*([LEFT] * 6), wait=1)  # (Held down: the titles on the way are passed, not stayed on.)
     else:
         raise Lost("Grid's menu didn't open")
     to("^" + ("TV" if name == "Live" else name) + "$", UP, 2)if name == "Live" else to("^" + name + "$", DOWN, 9)
