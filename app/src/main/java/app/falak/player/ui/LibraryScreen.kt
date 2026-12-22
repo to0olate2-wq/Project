@@ -71,6 +71,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -287,6 +288,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     // group, order and search. The list shown says where it belongs ([Listed]), so the last group's list is never
     // drawn at the next one's place; the page come back to starts from the list it had.
     val placeKey = vm.listKey(section, group) + listOf(if (section == Section.FAVORITES) savedList else "", sort.name, if (everything) "*$q" else q).joinToString("|")
+    SideEffect { vm.listsShown(placeKey) }
     val target = (if (everything) Section.HOME else section) to q.isEmpty()
     val result by produceState<Listed?>(
         remember { vm.lastListed?.takeIf { it.key == placeKey && it.index === index && it.excluded == excluded } },
@@ -373,11 +375,13 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
         repeat(2) { androidx.compose.runtime.withFrameNanos { } }
         if (posters || section == Section.LIVE && gridView) {
             val grid = vm.gridState(placeKey)
-            if (grid.layoutInfo.visibleItemsInfo.none { it.index == idx }) grid.scrollToItem(idx)
+            val seen = grid.layoutInfo.visibleItemsInfo.any { it.index == idx && it.offset.y + it.size.height / 2 in grid.layoutInfo.viewportStartOffset..grid.layoutInfo.viewportEndOffset }
+            if (!seen) grid.scrollToItem(idx)
         } else {
             val rows = vm.listState(placeKey)
             val row = idx + (if (mineShown) 1 else 0)
-            if (rows.layoutInfo.visibleItemsInfo.none { it.index == row }) rows.scrollToItem((row - 2).coerceAtLeast(0))
+            val seen = rows.layoutInfo.visibleItemsInfo.any { it.index == row && it.offset + it.size / 2 in rows.layoutInfo.viewportStartOffset..rows.layoutInfo.viewportEndOffset }
+            if (!seen) rows.scrollToItem((row - 2).coerceAtLeast(0))
         }
         delay(400)
         vm.focusId = null

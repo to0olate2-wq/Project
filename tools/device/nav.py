@@ -287,6 +287,11 @@ def fresh(wait=10):
                     sh("input tap %d %d" % x[-1].mid)
                     time.sleep(1)
         nodes = dump()[1]
+        if find("isn't responding", nodes):  # (The emulator's own launcher.)
+            w = find("Wait", nodes, exact=True)
+            if w:
+                sh("input tap %d %d" % w[0].mid)
+                time.sleep(2)
         if any(x.own in ("Films", "Settings", "Series", "Groups", "◀ Groups") for x in nodes):
             time.sleep(wait - 7 if wait > 7 else 1)
             return
@@ -1326,7 +1331,7 @@ def _():
         key(DOWN, wait=1)
         for _i in range(6):
             key(DOWN, wait=0.8)
-            keys(RIGHT, 3, 0.5)
+            keys(RIGHT, 5, 0.5)
             key(UP, wait=0.8)
             f, _n = focus()
             if f and f.label.startswith("See all"):

@@ -1441,7 +1441,9 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   over it); the trail drops it with the page. Lists' scroll is in `ScrollPlaces` by key (`vm.listState(key)` /
   `gridState(key)`; `listKey(section, group)`), never in the page: a new list needs a key of its own. Data that a page
   reads again when it comes back starts from `keptState`, or the list is empty for a frame and the scroll is lost. TV:
-  the card the remote was on is noted by `LocalCardSeen` (`noteCard`) and focused again (`LocalReturnFocus`).
+  the card the remote was on is noted by `LocalCardSeen` (`noteCard`) and focused again (`LocalReturnFocus`). Going up
+  to the menu passes over the cards above: the place is the last card it *stayed* on (`REST_MS`, `rested`, `resume`), with
+  the scroll it had. Notes from a page going away don't count (`listsPage`): it can get the remote for a moment.
   (3) **Sections.** `openSection(s)`: another section = as it was left; the open one again = its front page, then the
   top. `openGroup` = that group from its top. (4) **After the player** the list it was started from stays (Favorites,
   Recent, search included) and goes to the channel last watched. (5) **Closed by Android:** `onSaveInstanceState`
