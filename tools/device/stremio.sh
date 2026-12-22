@@ -68,8 +68,8 @@ if [ "$FORM" = tv ]; then
   key KEYCODE_DPAD_CENTER; sleep 10; quick film-playing
   key KEYCODE_BACK; sleep 6; shot after-playing
   # The subtitles' chips: Not now, English, Arabic.
-  key KEYCODE_DPAD_DOWN; sleep 1; keys 2 KEYCODE_DPAD_RIGHT 0.6; key KEYCODE_DPAD_CENTER; sleep 1; shot film-arabic
-  key KEYCODE_DPAD_UP; sleep 1; shot film-top; key KEYCODE_DPAD_CENTER; sleep 10; quick film-arabic-playing; sleep 2; quick film-arabic-playing
+  key KEYCODE_DPAD_DOWN; sleep 1; keys 3 KEYCODE_DPAD_LEFT 0.5; keys 2 KEYCODE_DPAD_RIGHT 0.6; key KEYCODE_DPAD_CENTER; sleep 1; shot film-arabic
+  key KEYCODE_DPAD_UP; sleep 0.6; keys 2 KEYCODE_DPAD_LEFT 0.5; sleep 1; shot film-top; key KEYCODE_DPAD_CENTER; sleep 10; quick film-arabic-playing; sleep 2; quick film-arabic-playing
   key KEYCODE_BACK; sleep 4; shot film-again; keys 3 KEYCODE_DPAD_DOWN 0.8; sleep 1; shot film-down; key KEYCODE_BACK; sleep 3; shot back-on-card
 else
   up; sleep 1; tap "Heat"; sleep 5; shot film
@@ -78,7 +78,7 @@ else
   up; shot film-sources
   tap Arabic; sleep 1; shot film-arabic
   down; down; tap Resume || tap Play; sleep 10; quick film-arabic-playing; sleep 2; quick film-arabic-playing
-  adb shell input tap $((SW / 2)) $((SH / 2)); sleep 1.5; quick film-controls
+  adb shell input tap $((SW / 2)) $((SH / 2)); sleep 1.5; quick film-controls; sleep 6
   key KEYCODE_BACK; sleep 4; shot film-again; tap Back; sleep 2; shot back-on-home
 fi
 alive
