@@ -64,6 +64,9 @@ import coil.compose.AsyncImage
  */
 data class ReturnFocus(val row: String?, val id: String, val at: Long = System.currentTimeMillis())
 
+/** (10.9) TV: the card (its row and id) the remote has just gone from: it didn't stay there. */
+internal var cardLeft: Pair<String?, String>? = null
+
 /** (10.9) The match's or film's card opened last ([MatchCard]) and the channel it opened. */
 internal var matchOpened: Pair<String, String>? = null
 
@@ -98,7 +101,17 @@ fun Modifier.comeBackHere(row: String?, id: String, also: Boolean = false): Modi
     }
     val here = this.focusRequester(requester)
     // (10.9) TV: where the remote is, for coming back to this page from any other.
-    return if (seen == null) here else here.onFocusChanged { if (it.isFocused) seen(row, id) }
+    if (seen == null) return here
+    val on = remember { booleanArrayOf(false) }
+    return here.onFocusChanged {
+        if (it.isFocused) {
+            on[0] = true
+            seen(row, id)
+        } else if (on[0]) {
+            on[0] = false
+            cardLeft = row to id
+        }
+    }
 }
 
 /** "7.4" / "7.400" → "★ 7.4"; null when there is no useful rating. */

@@ -489,11 +489,12 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         val card = ReturnFocus(row, id)
         cards[page] = card
         landedAt = card.at
+        cardLeft = null
         // Stayed on for a moment (and its list has stopped moving): see [rested].
         resting?.cancel()
         resting = viewModelScope.launch {
             delay(REST_MS)
-            if (cards[page] === card) rested[page] = Rest(card, scrolls.where(page), frontOf(page)?.let { scrolls.where(it) })
+            if (cards[page] === card && cardLeft != row to id) rested[page] = Rest(card, scrolls.where(page), frontOf(page)?.let { scrolls.where(it) })
         }
     }
     private var resting: Job? = null
