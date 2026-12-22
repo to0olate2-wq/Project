@@ -1317,7 +1317,8 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   `AddonScreens`; on emulators `[device] [stremio]` = `tools/device/stremio.sh` with the made-up add-ons of `server.py`
   (`/addon/lists|links|slow|subs/manifest.json`; `BenchSeedActivity --es addons "link link"`). Not tried: the real
   OpenSubtitles, Torrentio or Cinemeta (not reachable from the sandbox), a real phone or TV.
-- CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
+- CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces). A run started by hand on
+  a branch reads its last commit's line too, so a full run needs a commit without `[only …]`.
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose
   name carries a year before last year is out; a day that stamped 15% of the library (200+) is no date; without a
