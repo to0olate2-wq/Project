@@ -9,6 +9,7 @@ import app.falak.player.ui.ALL_FILTER
 import app.falak.player.ui.Screen
 import app.falak.player.ui.Section
 import app.falak.player.ui.SettingsPage
+import app.falak.player.ui.SettingsTarget
 import app.falak.player.ui.applyButtonChoice
 import app.falak.player.ui.choicePanelForTest
 import app.falak.player.ui.settingsQueryForTest
@@ -116,7 +117,7 @@ class PhoneSettingsSearchScreens : ScreenshotBase() {
         settingsQueryForTest = null
         vm.screen = Screen.LIBRARY
         settle()
-        vm.openSettingsAt(app.falak.player.ui.SettingsTarget(SettingsPage.PLAYLISTS, "row:Tell me what's new", "Tell me what's new"))
+        vm.openSettingsAt(SettingsTarget(SettingsPage.PLAYLISTS, "row:Tell me what's new", "Tell me what's new"))
         repeat(40) { drawFrame() }
         shoot("t7-set-8-found")
         assertEquals("row:Tell me what's new", vm.settingsLinkReached)

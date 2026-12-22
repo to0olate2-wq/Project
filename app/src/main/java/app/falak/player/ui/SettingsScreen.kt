@@ -981,14 +981,15 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         item { SectionTitle("Sound", first = true) }
         item {
             // Sound timing (8.29): also in the player (Player → Sound timing), where it can be heard.
+            val inStep = app.falak.player.player.SoundTiming.label(s.audioDelayMs)
             ChoiceBlock(
                 "Sound timing",
-                app.falak.player.player.SoundTiming.label(s.audioDelayMs) + " · for sound out of step with the picture",
+                inStep + " · for sound out of step with the picture",
                 "A soundbar often makes the sound late: move it earlier. Easiest to set while watching: in the player, " +
                     "Player → Sound timing. This device only.",
                 focusAt("soundTiming"),
                 oneAnswer = false,
-                value = app.falak.player.player.SoundTiming.label(s.audioDelayMs),
+                value = inStep,
             ) {
                 ChipFlow {
                     TagChip("− 50 ms", false) { vm.updateSettings { it.copy(audioDelayMs = app.falak.player.player.SoundTiming.clamp(it.audioDelayMs - 50)) } }
