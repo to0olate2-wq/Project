@@ -373,11 +373,13 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
         repeat(2) { androidx.compose.runtime.withFrameNanos { } }
         if (posters || section == Section.LIVE && gridView) {
             val grid = vm.gridState(placeKey)
-            if (grid.layoutInfo.visibleItemsInfo.none { it.index == idx }) grid.scrollToItem(idx)
+            val seen = grid.layoutInfo.visibleItemsInfo.any { it.index == idx && it.offset.y + it.size.height / 2 in grid.layoutInfo.viewportStartOffset..grid.layoutInfo.viewportEndOffset }
+            if (!seen) grid.scrollToItem(idx)
         } else {
             val rows = vm.listState(placeKey)
             val row = idx + (if (mineShown) 1 else 0)
-            if (rows.layoutInfo.visibleItemsInfo.none { it.index == row }) rows.scrollToItem((row - 2).coerceAtLeast(0))
+            val seen = rows.layoutInfo.visibleItemsInfo.any { it.index == row && it.offset + it.size / 2 in rows.layoutInfo.viewportStartOffset..rows.layoutInfo.viewportEndOffset }
+            if (!seen) rows.scrollToItem((row - 2).coerceAtLeast(0))
         }
         delay(400)
         vm.focusId = null

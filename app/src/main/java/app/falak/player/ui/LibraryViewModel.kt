@@ -302,7 +302,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         val page = notedPage?.takeIf { it.startsWith(listKey(section, group)) } ?: return
         val card = cards[page] ?: return
         val stayed = rested[page] ?: return
-        if (System.currentTimeMillis() - card.at < REST_MS) resume[page] = stayed
+        if (stayed.card !== card) resume[page] = stayed
     }
 
     /** Back: the page this one was opened from, as it was; the player when the page was opened from there. */
@@ -464,14 +464,18 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     // TV: the card or row the remote was on last, by page.
     private val cards = LinkedHashMap<String, ReturnFocus>()
     fun noteCard(page: String, row: String?, id: String) {
-        val was = cards.remove(page)
+        cards.remove(page)
         val card = ReturnFocus(row, id)
-        if (was != null && was.id != id && page == notedPage && card.at - was.at >= REST_MS) {
-            rested[page] = Rest(was, scrolls.where(page), frontOf(page)?.let { scrolls.where(it) })
-        }
         notedPage = page
         cards[page] = card
+        // Stayed on for a moment (and its list has stopped moving): see [rested].
+        resting?.cancel()
+        resting = viewModelScope.launch {
+            delay(REST_MS)
+            if (cards[page] === card) rested[page] = Rest(card, scrolls.where(page), frontOf(page)?.let { scrolls.where(it) })
+        }
     }
+    private var resting: Job? = null
 
     // (10.9) The way up to the menu goes over every card above: the last one the remote stayed on, by page, and those
     // to go back to when the page shows again (it was left through the menu).
