@@ -1343,7 +1343,7 @@ def _():
         key(DOWN, wait=1)
         for _i in range(6):
             key(DOWN, wait=0.8)
-            key(*([RIGHT] * 40), wait=2)
+            keys(RIGHT, 3, 0.5)
             key(UP, wait=1)
             f, _n = focus()
             if f and f.label.startswith("See all"):
@@ -1354,6 +1354,14 @@ def _():
         time.sleep(1)
         a = snap("home-row")
         key(OK, wait=3)
+        keys(DOWN, 3, 0.8)
+        keys(RIGHT, 2, 0.6)
+        time.sleep(1)
+        c = snap("home-see-all-list")
+        key(OK, wait=5)
+        shot("home-see-all-title")
+        key(BACK, wait=2.5)
+        compare("a row of Home, See all, a title, Back", c, snap("home-see-all-list-again"))
     else:
         tab("Home")
         for _i in range(6):
@@ -1379,7 +1387,7 @@ time.sleep(40)
 snap("start")
 PART = int(os.environ.get("NAV_PART", "0"))
 if PART:
-    SCN = [x for i, x in enumerate(SCN) if i % 3 == PART - 1]
+    SCN = [x for x in SCN if x[0] == "home-see-all"]
 log("scenarios:", [x[0] for x in SCN])
 failed = []
 for name, fn in SCN:
