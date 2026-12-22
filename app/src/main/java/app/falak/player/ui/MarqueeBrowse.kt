@@ -593,9 +593,9 @@ fun MarqueePage(
         val card = vm.returnFocus
         if (card != null) {
             // (10.9) Its row isn't on screen (the remote was held up and stopped as the page still moved): one row up
-            // or down from there.
+            // or down from there. (Not after the player: the small picture has the remote then.)
             delay(700)
-            if (tv && !vm.remoteLanded(card)) {
+            if (tv && MiniPlayerState.request.value == null && !vm.remoteLanded(card)) {
                 val from = listState.firstVisibleItemIndex
                 for (i in listOf(from - 1, from + 1, from)) {
                     if (i !in 0 until listState.layoutInfo.totalItemsCount) continue
