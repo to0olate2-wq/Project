@@ -81,7 +81,8 @@ if [ "$FORM" = tv ]; then
   key KEYCODE_DPAD_CENTER; sleep 10; shot film-playing
   key KEYCODE_DPAD_CENTER; sleep 1.5; shot film-controls
   # (10.7) The panel at the right: the last button of the row (Player), a row down, Back closes it.
-  key KEYCODE_DPAD_DOWN; sleep 0.3; keys 12 KEYCODE_DPAD_RIGHT 0.15; key KEYCODE_DPAD_CENTER; sleep 1.5; shot film-panel
+  # (▼ twice: the controls may have gone meanwhile, and ▶ on the time bar would seek.)
+  keys 2 KEYCODE_DPAD_DOWN 0.4; keys 12 KEYCODE_DPAD_RIGHT 0.15; key KEYCODE_DPAD_CENTER; sleep 1.5; shot film-panel
   keys 2 KEYCODE_DPAD_DOWN 0.3; sleep 0.5; shot film-panel-down; key KEYCODE_BACK; sleep 1; shot film-panel-closed; sleep 4
   key KEYCODE_BACK; sleep 2; key KEYCODE_BACK; sleep 3; shot after-film
   alive
