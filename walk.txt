@@ -1,0 +1,33 @@
+[   0] form phone, look cinema, screen 1080x2400
+[  19] ['Success']
+[  21] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 2465 WaitTime: 2468 Complete
+[  64]    start                      on: None | Pixel Launcher isn't responding / Close app / Wait
+[  64] scenarios: ['live-favorites', 'phone-more']
+[  64] 
+[  64] ## live-favorites
+[ 161]    fav-row                    on: None | Me / Test server /  ▾ / Search / TV guide / What's new / Entertainment 15 / ● ON NOW / Programme 10
+[ 175]    favorites-list             on: None | Me / Test server /  ▾ / Search / TV guide / What's new / 1 · Entertainment 15 / 0m left / Programme 10
+[ 200]    favorites-after-channel    on: None | Me / Test server /  ▾ / Search / TV guide / What's new / 2 · Entertainment 16 / 0m left / Programme 10
+[ 200] => Live TV's Favorites, a channel, Back same texts 0.85 · remote None -> None 
+[ 200] 
+[ 200] ## phone-more
+[ 207]    (it opened on the last channel)
+[ 245]    long-page-scrolled         on: None | Back / Look & start / Theme / Automatic / Colour / Orange / Look / Cinema / Arrange tab bar
+[ 245]    opens Arrange tab bar
+[ 251]    from-long-page             on: None | Back / Arrange tab bar / TAB BAR / Home / Live / Films / Series / More / NOT IN THE BAR
+[ 256]    long-page-again            on: None | Back / Look & start / Theme / Automatic / Colour / Orange / Look / Cinema / Arrange tab bar
+[ 256] => Settings > a long page scrolled down, a page, Back same texts 1.00 · remote None -> None 
+[ 262]    settings-list              on: None | Look & start / Automatic theme · Cinema look · Opens on Home / Player / Automatic player · Picture: Fit · Auto next episode / Sound & subtitles / Night sound automatic · 
+[ 270]    from-settings              on: None | Back / Playlists / Add a playlist / TS / Test server / OPEN NOW / Xtream · 1,009 channels · 1,080 films · 120 series / Until 10 Jul 2027 /   ·  
+[ 274]    settings-again             on: None | Look & start / Automatic theme · Cinema look · Opens on Home / Player / Automatic player · Picture: Fit · Auto next episode / Sound & subtitles / Night sound automatic · 
+[ 274] => Settings > Playlists, Back         same texts 0.80 · remote None -> None 
+[ 282]    more                       on: None | More / Test server / Search / Favorites & lists / 2 / TV guide / Recently watched / Recordings / Downloads
+[ 289]    favorites-from-more        on: None | Me / Test server /  ▾ / Search / TV guide / What's new / Favorites / 2 items / Favorites · 2
+[ 295]    more-again                 on: None | More / Test server / Search / Favorites & lists / 2 / TV guide / Recently watched / Recordings / Downloads
+[ 295] => More, Favorites, Back              same texts 1.00 · remote None -> None 
+[ 313]    results-scrolled           on: the | Me / Test server /  ▾ / the / Clear search / TV guide / What's new / Top matches / SERIES
+[ 315]    opens The Matrix (2012)
+[ 322]    found-film                 on: None | COMEDY / The Matrix (2012) / 2014  ·  2h 49m  ·  ★ 8.9 / Drama / Play / My list / Download / A made-up film for the device check: two people, a city, one long night. / Ca
+[ 327]    results-scrolled-again     on: None | Me / Test server /  ▾ / the / Clear search / TV guide / What's new / Top matches / SERIES
+[ 327] => search results scrolled, a film, Back same texts 0.78 · remote the -> None 
+[ 328] not finished: [] crashes: 0
