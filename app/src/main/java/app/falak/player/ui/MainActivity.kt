@@ -299,10 +299,7 @@ class MainActivity : ComponentActivity() {
                                         // TVs: the remote goes back to the channel in the list.
                                         onClose = {
                                             MiniPlayerState.close()
-                                            if (tv) {
-                                                vm.focusId = m.channel.id
-                                                vm.returnFocus = ReturnFocus(null, m.channel.id)
-                                            }
+                                            if (tv) vm.onMiniClosed(m.channel.id)
                                         },
                                     )
                                 }

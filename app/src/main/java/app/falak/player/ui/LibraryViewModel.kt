@@ -2620,7 +2620,15 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Back on the lists from [id]: the remote goes back to it, in the row it was picked from. */
     private fun cameBack(id: String) {
-        returnFocus = ReturnFocus(lastCard?.takeIf { it.id == id }?.row, id)
+        // (10.9) A match's or a film on now's card isn't known by its channel's id.
+        val card = lastCard?.takeIf { it.id == id || matchOpened == it.id to id }
+        returnFocus = ReturnFocus(card?.row, card?.id ?: id)
+    }
+
+    /** TV: the small picture is closed: the remote goes to its channel again. */
+    fun onMiniClosed(id: String) {
+        focusId = id
+        cameBack(id)
     }
 
     /** The lists' page [key] is on screen: come back to, the remote goes where it was on it (TV). */

@@ -64,6 +64,9 @@ import coil.compose.AsyncImage
  */
 data class ReturnFocus(val row: String?, val id: String, val at: Long = System.currentTimeMillis())
 
+/** (10.9) The match's or film's card opened last ([MatchCard]) and the channel it opened. */
+internal var matchOpened: Pair<String, String>? = null
+
 /** The row a card sits in (the row's title), for [ReturnFocus]. */
 val LocalRow = staticCompositionLocalOf<String?> { null }
 
@@ -311,7 +314,7 @@ fun MatchCard(
                 .cardFocus(shape)
                 .clip(shape)
                 .background(Brush.verticalGradient(listOf(Ink3, Ink2)))
-                .combinedClickable(onClick = { tap?.invoke(row, id); onClick() }, onLongClick = onLongClick),
+                .combinedClickable(onClick = { tap?.invoke(row, id); matchOpened = id to ch.id; onClick() }, onLongClick = onLongClick),
         ) {
             LogoOr(ch.shownLogo, ch.name, ContentScale.Fit, Modifier.align(Alignment.Center).fillMaxSize(0.5f)) {
                 Text(
