@@ -152,6 +152,7 @@ class TvFewerButtonsScreens : ScreenshotBase() {
         player.repo.updateSettings { it.copy(playerButtonsOff = listOf(PlayerButtons.SEARCH, PlayerButtons.SLEEP, PlayerButtons.RESTART)) }
         settle()
         player.applyButtonChoice()
+        player.playerView.showController()
         settle()
         shoot("t7-pl-2-fewer")
         player.previewDrawer("size")
@@ -168,6 +169,7 @@ class PhoneFewerButtonsScreens : ScreenshotBase() {
         player.repo.updateSettings { it.copy(playerButtonsOff = listOf(PlayerButtons.HOME, PlayerButtons.LOCK, PlayerButtons.SLEEP)) }
         settle()
         player.applyButtonChoice()
+        player.playerView.showController()
         settle()
         shoot("t7-pl-4-phone-fewer")
         player.previewDrawer("speed")

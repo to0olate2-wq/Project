@@ -136,10 +136,17 @@ else
   tap Settings; sleep 2; shot settings
   gfx_start; for _ in 1 2 3; do swipe $((SW / 2)) $((SH * 3 / 4)) $((SW / 2)) $((SH / 4)) 350; sleep 0.8; done; gfx_end settings
   tap Player; sleep 2; shot settings-player
+  # (10.7) A setting's choices in the sheet from the bottom, one picked; the search of the settings.
+  tap "Picture size"; sleep 2; shot settings-sheet; tap Zoom; sleep 2; shot settings-sheet-picked
+  tap "Player buttons"; sleep 2; shot settings-player-buttons; key KEYCODE_BACK; sleep 1
+  python3 "$DIR/ui.py" field | tee -a "$OUT/walk.txt"; sleep 2; adb shell input text "bedtime"; sleep 2; shot settings-search
+  key KEYCODE_BACK; sleep 1; tap Bedtime; sleep 3; shot settings-found
   key KEYCODE_BACK; sleep 1; key KEYCODE_BACK; sleep 1
-  # Side-on.
+  # Side-on: rotation locked in the phone to its side; the app follows the phone's setting (10.7).
   adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 3; shot landscape
-  adb shell settings put system user_rotation 0; sleep 2
+  for page in Home "$live_tab" Films More; do tap "$page"; sleep 3; shot "landscape-$(echo "$page" | tr 'A-Z ' 'a-z-')"; done
+  tap Settings; sleep 2; tap "Look & start"; sleep 2; shot landscape-settings; tap Look; sleep 2; shot landscape-sheet; key KEYCODE_BACK; sleep 1
+  adb shell settings put system user_rotation 0; sleep 2; shot upright-again
   # Home once more, everything loaded by now.
   tap Home; sleep 3; shot home-again
   idle_frames

@@ -155,7 +155,7 @@ object SettingsSearch {
         val here = ALL.filter { (it.on == On.ALL || (it.on == On.TV) == tv) && shown(it) }
         fun rank(e: Entry): Int? {
             val name = plain(e.title)
-            val rest = plain(e.words) + " " + plain(e.page.title)
+            val rest = plain(e.words)
             return when {
                 name.startsWith(words.joinToString(" ")) -> 0
                 words.all { w -> name.split(' ').any { it.startsWith(w) } } -> 1

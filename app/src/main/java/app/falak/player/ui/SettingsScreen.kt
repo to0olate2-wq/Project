@@ -989,7 +989,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                     "Player → Sound timing. This device only.",
                 focusAt("soundTiming"),
                 oneAnswer = false,
-                value = inStep,
+                value = if (s.audioDelayMs == 0) "In step" else inStep,
             ) {
                 ChipFlow {
                     TagChip("− 50 ms", false) { vm.updateSettings { it.copy(audioDelayMs = app.falak.player.player.SoundTiming.clamp(it.audioDelayMs - 50)) } }
@@ -2614,8 +2614,7 @@ internal fun SwitchRow(
  */
 @Composable
 private fun SettingWords(short: String?, more: String?, focused: Boolean) {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val tv = remember(context) { detectTv(context) }
+    val tv = isTv()
     val quiet = MaterialTheme.colorScheme.onSurfaceVariant
     var open by remember { mutableStateOf(false) }
     if (!tv && more != null) {
