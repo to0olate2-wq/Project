@@ -1,0 +1,74 @@
+[   0] form phone, look cinema, screen 1080x2400
+[  17] ['Success']
+[  21] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 3265 WaitTime: 3502 Complete
+[  64]    start                      on: None | Me / Test server /  ▾ / Search / TV guide / What's new / NEW SERIES / The Office / ★ 6.2  ·  2019  ·  Drama
+[  64] scenarios: ['live-settings-back', 'live-favorites', 'films-group-film', 'series-episode', 'guide', 'other-app', 'update-from-more', 'more-pages']
+[  64] 
+[  64] ## live-settings-back
+[ 105]    live-list                  on: None | 2 · Entertainment 1 / 14m left / Programme 11 / 8:30 PM – 9:00 PM  ·  Next 9:00 PM Programme 12 / All channels /   1,009 /   ▾ / TV guide / Search
+[ 133]    in-settings                on: None | Back / Settings / Look & start / Automatic theme · Cinema look · Opens on Home / Player / Automatic player · Picture: Fit · Auto next episode / Sound & subtitles / Night 
+[ 150]    back-from-settings         on: None | Me / Test server /  ▾ / Search / TV guide / What's new / 2 · Entertainment 1 / 13m left / Programme 11
+[ 150] => live list, Settings, Back          same texts 0.45 · remote None -> None 
+[ 150] 
+[ 150] ## live-favorites
+[ 240]    fav-row                    on: None | Me / Test server /  ▾ / Search / TV guide / What's new / Entertainment 18 / ● ON NOW / Programme 11
+[ 255]    favorites-list             on: None | Me / Test server /  ▾ / Search / TV guide / What's new / 1 · Entertainment 18 / 12m left / Programme 11
+[ 285]    favorites-after-channel    on: None | Me / Test server /  ▾ / Search / TV guide / What's new / 2 · Entertainment 19 / 11m left / Programme 11
+[ 285] => Live TV's Favorites, a channel, Back same texts 0.81 · remote None -> None 
+[ 285] 
+[ 285] ## films-group-film
+[ 291]    (it opened on the last channel)
+[ 333]    films-group                on: None | All films / 90 films / Sort / Default /   ▾ / Show as grid / Show as list / All / 1,080
+[ 341]    film-page                  on: None | ACTION / The Prestige (2019) HDR / 2014  ·  2h 49m  ·  ★ 7 / Drama / Play / My list / Download / A made-up film for the device check: two people, a city, one long night. 
+[ 347]    group-after-film           on: None | Me / Test server /  ▾ / Search / TV guide / What's new / All films / 90 films / Sort
+[ 347] => a group of films, a film, Back     same texts 0.69 · remote None -> None 
+[ 362]    group-after-settings       on: None | Me / Test server /  ▾ / Search / TV guide / What's new / All films / 90 films / Sort
+[ 362] => a group of films, Settings, Back   same texts 1.00 · remote None -> None 
+[ 362] 
+[ 362] ## series-episode
+[ 369]    (it opened on the last channel)
+[ 417]    season-two-episode         on: None | Drama series / Arabic series / Crime / Kids series / Season after season of a made-up story, told for the device check. / Cast / Actor One / Actor Two / Actor Three
+[ 434]    after-episode              on: None | Comedy series / Netflix originals / Drama series / Arabic series / Crime / Kids series / Season after season of a made-up story, told for the device check. / Cast / Actor
+[ 434] => season 2, an episode, Back         same texts 0.86 · remote None -> None 
+[ 440]    series-list-after          on: None | Me / Test server /  ▾ / Search / TV guide / What's new / Breaking Bad · S2 E4 / Top 10 series on your playlist / 1
+[ 440] 
+[ 440] ## guide
+[ 446]    (it opened on the last channel)
+[ 490]    guide                      on: None | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 7 min ago / Today / Tomorrow / All · 721 / ##### UK #####
+[ 521]    guide-after-channel        on: None | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 7 min ago / Sat 19 / Sun 20 / Yesterday / Today
+[ 521] => guide, a channel, Back             same texts 0.86 · remote None -> None 
+[ 528]    (it opened on the last channel)
+[ 571]    guide                      on: None | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 8 min ago / Today / Tomorrow / All · 721 / ##### UK #####
+[ 576]    left-the-guide             on: None | More / Test server / Search / Favorites & lists / 2 / TV guide / Recently watched / Recordings / Downloads
+[ 595]    guide-again                on: None | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 8 min ago / Today / Tomorrow / All · 721 / ##### UK #####
+[ 595] => guide, left and opened again       same texts 1.00 · remote None -> None 
+[ 595] 
+[ 595] ## other-app
+[ 602]    (it opened on the last channel)
+[ 652]    live-list                  on: None | 20 · Entertainment 19 / 5m left / Programme 11 / 8:30 PM – 9:00 PM  ·  Next 9:00 PM Programme 12 / All channels /   1,009 /   ▾ / TV guide / Search
+[ 670]    after-other-app            on: None | 20 · Entertainment 19 / 4m left / Programme 11 / 8:30 PM – 9:00 PM  ·  Next 9:00 PM Programme 12 / All channels /   1,009 /   ▾ / TV guide / Search
+[ 670] => live list, Android's Home, the app again same texts 0.92 · remote None -> None 
+[ 678]    process 9487 -> gone
+[ 707]    after-killed               on: None | Me / Test server /  ▾ / Search / TV guide / What's new / 20 · Entertainment 19 / 4m left / Programme 11
+[ 707] => live list, closed by Android in the background, the app again same texts 0.59 · remote None -> None 
+[ 707] 
+[ 707] ## update-from-more
+[ 713]    (it opened on the last channel)
+[ 765]    live-list                  on: None | 20 · Entertainment 19 / 3m left / Programme 11 / 8:30 PM – 9:00 PM  ·  Next 9:00 PM Programme 12 / All channels /   1,009 /   ▾ / TV guide / Search
+[ 786]    more                       on: None | More / Test server / Search / Favorites & lists / 2 / TV guide / Recently watched / Recordings / Downloads
+[ 793]    after-update-tapped        on: None | More / Test server / Search / Favorites & lists / 2 / TV guide / Recently watched / Recordings / Downloads
+[ 793] => More, Update playlist (does More stay?) same texts 0.89 · remote None -> None 
+[ 810]    after-update               on: None | More / Test server / Search / Favorites & lists / 2 / TV guide / Recently watched / Recordings / Downloads
+[ 810] => live list, the playlist updated    same texts 0.05 · remote None -> None 
+[ 810] 
+[ 810] ## more-pages
+[ 816]    (it opened on the last channel)
+[ 906]    more                       on: None | More / Test server / Search / Favorites & lists / 2 / TV guide / Recently watched / Recordings / Downloads
+[ 917]    recent-from-more           on: None | Me / Test server /  ▾ / Search / TV guide / What's new / Recently watched / 3 items / 1
+[ 923]    back-in-more               on: None | More / Test server / Search / Favorites & lists / 2 / TV guide / Recently watched / Recordings / Downloads
+[ 923] => More, Recently watched, Back       same texts 0.90 · remote None -> None 
+[ 932]    recordings                 on: None | Back / Recordings / This device · 4.6 GB free / Search / All / Recording settings / Nothing recorded yet / While watching a live channel, choose Record. In the TV guide, 
+[ 940]    recording-settings         on: None | Back / Recordings & reminders / PAUSE & REWIND LIVE TV / Pause & rewind live TV / Pause and rewind up to 30 minutes / More / How far back / 30 min / RECORDINGS
+[ 946]    back-in-recordings         on: None | Back / Recordings / This device · 4.6 GB free / Search / All / Recording settings / Nothing recorded yet / While watching a live channel, choose Record. In the TV guide, 
+[ 946] => Recordings, Recording settings, Back same texts 1.00 · remote None -> None 
+[ 947] not finished: [] crashes: 0

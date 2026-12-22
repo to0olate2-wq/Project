@@ -1,0 +1,76 @@
+--------- beginning of main
+12-22 20:44:21.903  4199  4199 I FalakPlace: lists LIVE|~||DEFAULT|, was null, HOME null
+12-22 20:44:23.807  4199  4199 I FalakPlace: shown LIVE|~||DEFAULT| coming=false card=null from=null front=[null, null]
+12-22 20:44:25.458  4199  4199 I FalakPlace: lists HOME|~||DEFAULT|, was LIVE|~||DEFAULT|, HOME null
+12-22 20:45:09.784  5269  5269 I FalakPlace: lists HOME|~||DEFAULT|, was null, HOME null
+12-22 20:45:10.488  5269  5269 I FalakPlace: shown HOME|~||DEFAULT| coming=false card=null from=null front=[(0, 0), null]
+12-22 20:45:20.861  5269  5269 I FalakPlace: section LIVE (was HOME, LIBRARY)
+12-22 20:45:20.861  5269  5269 I FalakPlace: passed page=HOME|~||DEFAULT| card=null rested=null at=null
+12-22 20:45:20.885  5269  5269 I FalakPlace: lists LIVE|~||DEFAULT|, was null, LIVE null
+12-22 20:45:25.730  5269  5269 I FalakPlace: lists LIVE|��all||DEFAULT|, was LIVE|~||DEFAULT|, LIVE ��all
+12-22 20:46:05.102  5269  5269 I FalakPlace: passed page=LIVE|��all||DEFAULT| card=null rested=null at=null
+12-22 20:46:17.195  5269  5269 I FalakPlace: resume LIVE|��all||DEFAULT| -> null null card=null
+12-22 20:46:17.267  5269  5269 I FalakPlace: shown LIVE|��all||DEFAULT| coming=true card=null from=null front=[(0, 0), null]
+12-22 20:46:36.105  6490  6490 I FalakPlace: lists HOME|~||DEFAULT|, was null, HOME null
+12-22 20:46:36.463  6490  6490 I FalakPlace: shown HOME|~||DEFAULT| coming=false card=null from=null front=[(0, 0), null]
+12-22 20:46:46.833  6490  6490 I FalakPlace: section LIVE (was HOME, LIBRARY)
+12-22 20:46:46.833  6490  6490 I FalakPlace: passed page=HOME|~||DEFAULT| card=null rested=null at=null
+12-22 20:46:46.854  6490  6490 I FalakPlace: lists LIVE|~||DEFAULT|, was null, LIVE null
+12-22 20:46:51.431  6490  6490 I FalakPlace: lists LIVE|��all||DEFAULT|, was LIVE|~||DEFAULT|, LIVE ��all
+12-22 20:47:44.254  6937  6937 I FalakPlace: lists HOME|~||DEFAULT|, was null, HOME null
+12-22 20:47:44.423  6937  6937 I FalakPlace: shown HOME|~||DEFAULT| coming=false card=null from=null front=[(0, 0), null]
+12-22 20:47:54.772  6937  6937 I FalakPlace: section LIVE (was HOME, LIBRARY)
+12-22 20:47:54.772  6937  6937 I FalakPlace: passed page=HOME|~||DEFAULT| card=null rested=null at=null
+12-22 20:47:54.785  6937  6937 I FalakPlace: lists LIVE|~||DEFAULT|, was null, LIVE null
+12-22 20:48:04.262  6937  6937 I FalakPlace: lists LIVE|��favorites||DEFAULT|, was LIVE|~||DEFAULT|, LIVE ��favorites
+12-22 20:48:49.340  7373  7373 I FalakPlace: lists HOME|~||DEFAULT|, was null, HOME null
+12-22 20:48:49.840  7373  7373 I FalakPlace: shown HOME|~||DEFAULT| coming=false card=null from=null front=[(0, 0), null]
+12-22 20:49:18.064  7373  7373 I FalakPlace: section MOVIES (was HOME, LIBRARY)
+12-22 20:49:18.064  7373  7373 I FalakPlace: passed page=HOME|~||DEFAULT| card=null rested=null at=null
+12-22 20:49:18.087  7373  7373 I FalakPlace: lists MOVIES|~||DEFAULT|, was null, MOVIES null
+12-22 20:49:22.648  7373  7373 I FalakPlace: lists MOVIES|Action||DEFAULT|, was MOVIES|~||DEFAULT|, MOVIES Action
+12-22 20:49:43.522  7373  7373 I FalakPlace: resume MOVIES|Action||DEFAULT| -> null null card=null
+12-22 20:49:43.595  7373  7373 I FalakPlace: shown MOVIES|Action||DEFAULT| coming=true card=null from=m110 front=[(0, 0), null]
+12-22 20:49:51.170  7373  7373 I FalakPlace: passed page=MOVIES|Action||DEFAULT| card=null rested=null at=null
+12-22 20:50:00.275  7373  7373 I FalakPlace: resume MOVIES|Action||DEFAULT| -> null null card=null
+12-22 20:50:00.325  7373  7373 I FalakPlace: shown MOVIES|Action||DEFAULT| coming=true card=null from=null front=[(0, 0), null]
+12-22 20:50:08.235  7905  7905 I FalakPlace: lists HOME|~||DEFAULT|, was null, HOME null
+12-22 20:50:08.508  7905  7905 I FalakPlace: shown HOME|~||DEFAULT| coming=false card=null from=null front=[(0, 0), null]
+12-22 20:50:34.144  7905  7905 I FalakPlace: section SERIES (was HOME, LIBRARY)
+12-22 20:50:34.144  7905  7905 I FalakPlace: passed page=HOME|~||DEFAULT| card=null rested=null at=null
+12-22 20:50:34.169  7905  7905 I FalakPlace: lists SERIES|~||DEFAULT|, was null, SERIES null
+12-22 20:51:16.589  7905  7905 I FalakPlace: resume SERIES|~||DEFAULT| -> null null card=null
+12-22 20:51:16.669  7905  7905 I FalakPlace: shown SERIES|~||DEFAULT| coming=true card=null from=s1 front=[(2, 149), null]
+12-22 20:51:24.866  8573  8573 I FalakPlace: lists HOME|~||DEFAULT|, was null, HOME null
+12-22 20:51:25.207  8573  8573 I FalakPlace: shown HOME|~||DEFAULT| coming=false card=null from=null front=[(0, 0), null]
+12-22 20:51:52.155  8573  8573 I FalakPlace: passed page=HOME|~||DEFAULT| card=null rested=null at=null
+12-22 20:52:46.087  9033  9033 I FalakPlace: lists HOME|~||DEFAULT|, was null, HOME null
+12-22 20:52:46.471  9033  9033 I FalakPlace: shown HOME|~||DEFAULT| coming=false card=null from=null front=[(0, 0), null]
+12-22 20:53:13.039  9033  9033 I FalakPlace: passed page=HOME|~||DEFAULT| card=null rested=null at=null
+12-22 20:53:38.271  9033  9033 I FalakPlace: resume HOME|~||DEFAULT| -> null null card=null
+12-22 20:53:38.308  9033  9033 I FalakPlace: shown HOME|~||DEFAULT| coming=true card=null from=null front=[(0, 0), null]
+12-22 20:53:41.850  9033  9033 I FalakPlace: passed page=HOME|~||DEFAULT| card=null rested=null at=null
+12-22 20:54:00.015  9487  9487 I FalakPlace: lists HOME|~||DEFAULT|, was null, HOME null
+12-22 20:54:00.270  9487  9487 I FalakPlace: shown HOME|~||DEFAULT| coming=false card=null from=null front=[(0, 0), null]
+12-22 20:54:26.670  9487  9487 I FalakPlace: section LIVE (was HOME, LIBRARY)
+12-22 20:54:26.670  9487  9487 I FalakPlace: passed page=HOME|~||DEFAULT| card=null rested=null at=null
+12-22 20:54:26.686  9487  9487 I FalakPlace: lists LIVE|~||DEFAULT|, was null, LIVE null
+12-22 20:54:31.363  9487  9487 I FalakPlace: lists LIVE|��all||DEFAULT|, was LIVE|~||DEFAULT|, LIVE ��all
+12-22 20:55:21.638  9851  9851 I FalakPlace: lists LIVE|��all||DEFAULT|, was null, LIVE ��all
+12-22 20:55:21.854  9851  9851 I FalakPlace: shown LIVE|��all||DEFAULT| coming=true card=null from=null front=[null, null]
+12-22 20:55:51.508  9969  9969 I FalakPlace: lists HOME|~||DEFAULT|, was null, HOME null
+12-22 20:55:52.106  9969  9969 I FalakPlace: shown HOME|~||DEFAULT| coming=false card=null from=null front=[(0, 0), null]
+12-22 20:56:20.343  9969  9969 I FalakPlace: section LIVE (was HOME, LIBRARY)
+12-22 20:56:20.343  9969  9969 I FalakPlace: passed page=HOME|~||DEFAULT| card=null rested=null at=null
+12-22 20:56:20.353  9969  9969 I FalakPlace: lists LIVE|~||DEFAULT|, was null, LIVE null
+12-22 20:56:24.946  9969  9969 I FalakPlace: lists LIVE|��all||DEFAULT|, was LIVE|~||DEFAULT|, LIVE ��all
+12-22 20:57:03.191  9969  9969 I FalakPlace: passed page=LIVE|��all||DEFAULT| card=null rested=null at=null
+12-22 20:57:34.243 10480 10480 I FalakPlace: lists HOME|~||DEFAULT|, was null, HOME null
+12-22 20:57:34.709 10480 10480 I FalakPlace: shown HOME|~||DEFAULT| coming=false card=null from=null front=[(0, 0), null]
+12-22 20:58:05.375 10480 10480 I FalakPlace: section LIVE (was HOME, LIBRARY)
+12-22 20:58:05.375 10480 10480 I FalakPlace: passed page=HOME|~||DEFAULT| card=null rested=null at=null
+12-22 20:58:05.386 10480 10480 I FalakPlace: lists LIVE|~||DEFAULT|, was null, LIVE null
+12-22 20:58:09.945 10480 10480 I FalakPlace: lists LIVE|��all||DEFAULT|, was LIVE|~||DEFAULT|, LIVE ��all
+12-22 20:58:58.006 10480 10480 I FalakPlace: passed page=LIVE|��all||DEFAULT| card=null rested=null at=null
+12-22 20:59:13.019 10480 10480 I FalakPlace: lists RECENT|~||DEFAULT|, was LIVE|��all||DEFAULT|, RECENT null
+12-22 20:59:13.178 10480 10480 I FalakPlace: shown RECENT|~||DEFAULT| coming=false card=null from=null front=[null, null]
