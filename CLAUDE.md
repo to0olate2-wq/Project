@@ -1288,7 +1288,8 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   untouched. Pause always shows. A new player button: add it to `PlayerButtons`, `buttonKey` and `playerButtonIcon`.
   Not done: their order. (5) **`PlayerDrawer`** is always at the right, top to bottom, one width (TV 372 dp, phones
   340), nearly solid; under the heading what plays · the choice in use; a key hint (TV), ✕ (phones); the row under the
-  remote is light. (6) **A phone's Settings:** `ChoiceBlock` is one line on phones too, its choices in `ChoiceSheet`
+  remote is light. (Since 8.71 it opened with no row lit: `scroller.requestChildFocus(row, …)` for a row that isn't the
+  scroller's own child makes Android drop the focus. Found by the TV emulator, whose walk now opens the panel.) (6) **A phone's Settings:** `ChoiceBlock` is one line on phones too, its choices in `ChoiceSheet`
   (from the bottom; tap beside, Back or pull down closes); Theme, Colour and Look = `PictureChoice` (one line on phones,
   as before on TVs); `value` = what the line says when several can be picked; "More" at the end of the short line; the
   search box (`SettingsSearch.kt`: names + English and Arabic words; opens the page and lights the row: key `"row:" +
