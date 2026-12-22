@@ -1,0 +1,72 @@
+[   0] form tv, look grid, screen 1920x1080
+[  16] ['Success']
+[  18] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 1280 WaitTime: 1282 Complete
+[  60]    start                      on: 2 | Entertainment 1 | Programme 10 | Programme 11 | 2 · Entertainment 1 · All channels / Programme 10 / 9:00 PM – 9:30 PM / ● 22m left / What is on: a made-up programme for the device check. / Next · 9:30 PM Programme 11 /
+[  60] scenarios: ['live-favorites', 'films-group-film', 'series-episode', 'guide', 'other-app', 'stremio']
+[  60] 
+[  60] ## live-favorites
+[ 167]    favorites-list             on: 1 | Entertainment 9 | ★ | Programme 10 | 1 · Entertainment 9 · Favorites / Programme 10 / 9:00 PM – 9:30 PM / ● 20m left / What is on: a made-up programme for the device check. / Next · 9:30 PM Programme 11 / 1 
+[ 184]    favorites-after-channel    on: 1 | Entertainment 9 | ★ | Programme 10 | 1 · Entertainment 9 · Favorites / Programme 10 / 9:00 PM – 9:30 PM / ● 20m left / What is on: a made-up programme for the device check. / Next · 9:30 PM Programme 11 / 1 
+[ 184] => Live TV's Favorites, a channel, Back same texts 1.00 · remote 1 | Entertainment 9 | ★ | Programme 10 -> 1 | Entertainment 9 | ★ | Programme 10 
+[ 184] 
+[ 184] ## films-group-film
+[ 189]    (it opened on the last channel)
+[ 262] !! films-group-film: the app didn't open
+[ 263]    lost-films-group-film      on: Stay | The Player / Leave The Player? / Your playlists, favorites and place in films stay as they are for next time. / Exit / Stay
+[ 269]    (it opened on the last channel)
+[ 324]    films-group                on: None | FILMS · 1,080 / All films / 1080 / ✦ Recently added / 40 / Recently added / 90 / Action / Comedy
+[ 330]    film-page                  on: Play | ACTION / Fight Club (2005) (MULTI-SUB) / 2014  ·  2h 49m  ·  ★ 6.8 / Drama / A made-up film for the device check: two people, a city, one long night. / Play / My list / D
+[ 336]    group-after-film           on: None | FILMS · 1,080 / All films / 1080 / ✦ Recently added / 40 / Recently added / 90 / Action / Comedy
+[ 336] => a group of films, a film, Back     same texts 1.00 · remote None -> None 
+[ 367]    group-after-settings       on: None | FILMS · 1,080 / All films / 1080 / ✦ Recently added / 40 / Recently added / 90 / Action / Comedy
+[ 367] => a group of films, Settings, Back   same texts 1.00 · remote None -> None 
+[ 367] 
+[ 367] ## series-episode
+[ 372]    (it opened on the last channel)
+[ 419]    series-page                on: Play | DRAMA SERIES / Breaking Bad / 2019  ·  ★ 6.1  ·  2 seasons / Drama / Season after season of a made-up story, told for the device check. / Play / Follow / My list / VERSIO
+[ 438]    season-two-episode         on: Episode 4 | S2 · E4 · 00:42:00 | Download Episode 4 | VERSIONS / Comedy series / Netflix originals / Drama series / Arabic series / Crime / Kids series / Cast / Actor One
+[ 453]    after-episode              on: Episode 4 | S2 · E4 · 00:42:00 | Download Episode 4 | Episode 5 / VERSIONS / Comedy series / Netflix originals / Drama series / Arabic series / Crime / Kids series / Cast
+[ 453] => season 2, an episode, Back         same texts 0.97 · remote Episode 4 | S2 · E4 · 00:42:00 | Download Episode 4 -> Episode 4 | S2 · E4 · 00:42:00 | Download Episode 4 
+[ 458]    series-list-after          on: All series | 120 | SERIES · 120 / ▶ Continue watching / 1 / ✦ Recently added / 40 / Drama series / 20 / Comedy series / Arabic series
+[ 458] 
+[ 458] ## guide
+[ 464]    (it opened on the last channel)
+[ 511]    guide                      on: Programme 10 | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 7 min ago / Sat 19 / Sun 20 / Yesterday / Today
+[ 530]    guide-after-channel        on: Entertainment 7 | OK  full screen  ·  Hold OK  move  ·  Back  close | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 7 min ago / Sat 19 / Sun 20 / Yesterday / Today
+[ 530] => guide, a channel, Back             same texts 0.88 · remote Programme 10 -> Entertainment 7 | OK  full screen  ·  Hold OK  move  ·  Back  close 
+[ 535]    guide-after-mini           on: Programme 10 | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 7 min ago / Sat 19 / Sun 20 / Yesterday / Today
+[ 535] =>   and Back once more (the small picture) same texts 1.00 · remote Programme 10 -> Programme 10 
+[ 540]    (it opened on the last channel)
+[ 583]    guide                      on: Programme 10 | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 8 min ago / Sat 19 / Sun 20 / Yesterday / Today
+[ 589]    left-the-guide             on: 8 | Entertainment 7 | Programme 10 | Programme 11 | 8 · Entertainment 7 · All channels / Programme 10 / 9:00 PM – 9:30 PM / ● 13m left / What is on: a made-up programme for the device check. / Next · 9:30 PM Programme 11 /
+[ 608]    guide-again                on: Programme 10 | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 8 min ago / Today / Tomorrow / All · 721 / ##### UK #####
+[ 608] => guide, left and opened again       same texts 0.82 · remote Programme 10 -> Programme 10 
+[ 608] 
+[ 608] ## other-app
+[ 613]    (it opened on the last channel)
+[ 659]    live-list                  on: 10 | Entertainment 9 | ★ | Programme 10 | 10 · Entertainment 9 · All channels / Programme 10 / 9:00 PM – 9:30 PM / ● 12m left / What is on: a made-up programme for the device check. / Next · 9:30 PM Programme 11 
+[ 671]    after-other-app            on: 10 | Entertainment 9 | ★ | Programme 10 | 10 · Entertainment 9 · All channels / Programme 10 / 9:00 PM – 9:30 PM / ● 12m left / What is on: a made-up programme for the device check. / Next · 9:30 PM Programme 11 
+[ 671] => live list, Android's Home, the app again same texts 1.00 · remote 10 | Entertainment 9 | ★ | Programme 10 -> 10 | Entertainment 9 | ★ | Programme 10 
+[ 679]    process 13965 -> gone
+[ 697]    after-killed               on: 10 | Entertainment 9 | ★ | Programme 10 | 10 · Entertainment 9 · All channels / Programme 10 / 9:00 PM – 9:30 PM / ● 11m left / What is on: a made-up programme for the device check. / Next · 9:30 PM Programme 11 
+[ 697] => live list, closed by Android in the background, the app again same texts 0.93 · remote 10 | Entertainment 9 | ★ | Programme 10 -> 10 | Entertainment 9 | ★ | Programme 10 
+[ 697] 
+[ 697] ## stremio
+[ 703]    (it opened on the last channel)
+[ 775] !! stremio: the app didn't open
+[ 776]    lost-stremio               on: Stay | The Player / Leave The Player? / Your playlists, favorites and place in films stay as they are for next time. / Exit / Stay
+[ 782]    (it opened on the last channel)
+[ 839]    add-ons-page               on: Open Stremio | Check Lists  ·  Check Links | Back / Settings  ›  Add-ons / Add, switch off or remove add-ons / On Stremio's own Add-ons page / Open Stremio / Check Lists  ·  Check Links / Me / Home / Live TV
+[ 861]    stremio-home               on: None | Stremio / Home / Films / Series / My list / Search / Add-ons / Memento / ★ 7.5  ·  2005  ·  Film  ·  Drama, Mystery
+[ 868]    stremio-title              on: Play · 1080p · Check Links | FILM / Memento / IMDb 5.8  ·  2005 / Drama, Mystery / A made-up title for the device check: two people, a city, one long night, and a second line to see how it wraps. / P
+[ 889]    title-after-playing        on: Play · 1080p · Check Links | FILM / Memento / IMDb 5.8  ·  2005 / Drama, Mystery / A made-up title for the device check: two people, a city, one long night, and a second line to see how it wraps. / P
+[ 889] => a Stremio title, playing it, Back  same texts 1.00 · remote Play · 1080p · Check Links -> Play · 1080p · Check Links 
+[ 894]    stremio-home-after         on: None | Stremio / Home / Films / Series / My list / Search / Add-ons / Memento / ★ 7.5  ·  2005  ·  Film  ·  Drama, Mystery
+[ 894] => Stremio's Home, a title, Back      same texts 1.00 · remote None -> None 
+[ 910]    stremio-see-all            on: None | Back / New · Films / Check Lists / All / Drama / Mystery / Memento / The Prestige / Avatar
+[ 917]    stremio-title-2            on: Play · 1080p · Check Links | FILM / Creed / IMDb 5.5  ·  2012 / Drama, Mystery / A made-up title for the device check: two people, a city, one long night, and a second line to see how it wraps. / Pla
+[ 922]    see-all-after              on: None | Back / New · Films / Check Lists / All / Drama / Mystery / Memento / The Prestige / Avatar
+[ 922] => Stremio's See all, a title, Back   same texts 1.00 · remote None -> None 
+[ 927]    stremio-home-after-see-all on: See all  → | Stremio / Home / Films / Series / My list / Search / Add-ons / Creed / ★ 7.2  ·  2012  ·  Film  ·  Drama, Mystery
+[ 927] => Stremio's See all, Back (to its row?) same texts 0.24 · remote None -> See all  → 
+[ 927] not finished: [] crashes: 0
