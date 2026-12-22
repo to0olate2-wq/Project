@@ -227,7 +227,7 @@ def in_menu(f):
     return f is not None and f.mid[1] < 190 and f.label.split(" | ")[0] in MENU
 
 
-def menu(name, slow=False):
+def menu(name, slow=False, steps=False):
     """TV: up to the menu along the top, along it to [name] and OK. Fast: no section is rested on on the way."""
     if LOOK == "grid":
         return grid_menu(name)
@@ -236,7 +236,11 @@ def menu(name, slow=False):
         f, nodes = focus()
         if in_menu(f):
             break
-        key(*([UP] * 16), wait=0.6)
+        if steps:  # (Pressed again and again, not held.)
+            sh("for i in 1 2 3 4 5 6 7 8; do input keyevent %d; done" % UP)
+            time.sleep(0.4)
+        else:
+            key(*([UP] * 16), wait=0.6)
     else:
         raise Lost("the menu wasn't reached")
     row = sorted([(x.mid[0], x.label.split(" | ")[0]) for x in nodes if x.y2 < 200 and x.label.split(" | ")[0] in MENU and x.clickable])
@@ -1042,8 +1046,8 @@ def _():
             key(BACK, wait=3)
             b = snap("home-after")
             compare("home, a title, Back", a, b)
-        for again in range(3):
-            menu("Settings")
+        for again in (1, 1, 0):
+            menu("Settings", steps=again > 0)
             shot("home-settings-open")
             key(BACK, wait=2)
             compare("home, Settings, Back", b, snap("home-after-settings"))
@@ -1172,8 +1176,14 @@ def _():
 def _():
     def open_it():
         if TV and LOOK != "grid":
-            menu("Playlists")
-            time.sleep(1)
+            for _again in range(4):  # (Opened slowly, the remote can stay on the shade behind the list: open it again.)
+                menu("Playlists")
+                time.sleep(1)
+                f, _n = focus()
+                if f and f.x2 - f.x1 < W - 50:
+                    break
+                log("   the remote is on the shade behind the playlists")
+                key(BACK, wait=1.5)
             to("^Stremio|\\| Stremio", DOWN, 6)
             shot("switcher")
             key(OK, wait=8)
@@ -1369,7 +1379,7 @@ time.sleep(40)
 snap("start")
 PART = int(os.environ.get("NAV_PART", "0"))
 if PART:
-    SCN = [x for x in SCN if x[0] in ("search-film",)]
+    SCN = [x for i, x in enumerate(SCN) if i % 3 == PART - 1]
 log("scenarios:", [x[0] for x in SCN])
 failed = []
 for name, fn in SCN:
