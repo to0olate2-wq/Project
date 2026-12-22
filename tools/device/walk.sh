@@ -82,7 +82,6 @@ if [ "$FORM" = tv ]; then
   key KEYCODE_DPAD_CENTER; sleep 1.5; shot film-controls
   # (10.7) The panel at the right: the last button of the row (Player), a row down, Back closes it.
   key KEYCODE_DPAD_DOWN; sleep 0.3; keys 12 KEYCODE_DPAD_RIGHT 0.15; key KEYCODE_DPAD_CENTER; sleep 1.5; shot film-panel
-  log "touch mode: $(adb shell dumpsys window 2> /dev/null | grep -io "mInTouchMode=[a-z]*" | head -1); focus: $(adb shell dumpsys activity top 2> /dev/null | grep -E " [.V][F.][E.][^ ]* [^ ]*F[^ ]* " | tail -2 | tr -s " " | tr "\n" ";")"
   keys 2 KEYCODE_DPAD_DOWN 0.3; sleep 0.5; shot film-panel-down; key KEYCODE_BACK; sleep 1; shot film-panel-closed; sleep 4
   key KEYCODE_BACK; sleep 2; key KEYCODE_BACK; sleep 3; shot after-film
   alive

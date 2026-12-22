@@ -201,10 +201,16 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
         val start = if (focusAt >= 0) focusAt else rows.filter { it.label.isNotEmpty() }.indexOfFirst { it.checked }.coerceAtLeast(0)
         current = start
         made.getOrNull(start)?.let { first ->
-            view.post { take(first); scroller.requestChildFocus(first, first) }
-            // (10.7, seen on the TV emulator: the panel opened with no row lit and the first ▼ only lit the first one)
-            // once more after the rows are laid out, unless the remote is on one already.
-            if (tv) view.postDelayed({ if (isOpen && rowViews === made && made.none { it.isFocused }) take(first) }, 120)
+            // (10.7, seen on the TV emulator: the panel opened with no row lit) never `scroller.requestChildFocus(first, …)`:
+            // the row isn't the scroller's own child, and Android then takes the focus away from it again.
+            view.post { take(first) }
+            view.postDelayed({
+                if (isOpen && rowViews === made) {
+                    if (tv && made.none { it.isFocused }) take(first)
+                    // The one in use in view, further down a long list (a phone's rows take no focus by touch).
+                    if (!tv || first.isFocused) first.requestRectangleOnScreen(android.graphics.Rect(0, 0, first.width, first.height), true)
+                }
+            }, 80)
         }
     }
 
