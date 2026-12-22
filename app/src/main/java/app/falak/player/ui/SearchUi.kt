@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -64,7 +65,9 @@ fun SearchAssist(
     if (!recentOn && !topOn) return
     // (10.9) TV: back to one of the chips, the row is where it was too.
     val back = LocalReturnFocus.current?.row == TOP_MATCHES
-    val at = rememberScrollState(if (back && chipsAt.first == q) chipsAt.second else 0)
+    val at = rememberScrollState()
+    val was = remember(q) { chipsAt.takeIf { it.first == q }?.second ?: 0 }
+    LaunchedEffect(back, was) { if (back && was > 0) at.scrollTo(was) }
     DisposableEffect(q) { onDispose { chipsAt = q to at.value } }
     Row(
         modifier.fillMaxWidth().padding(top = 8.dp).horizontalScroll(at),
