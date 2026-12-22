@@ -1,0 +1,313 @@
+--------- beginning of system
+--------- beginning of main
+12-22 20:45:24.140  4283  4283 I FalakPlace: lists HOME|~||DEFAULT|, was null, HOME null
+12-22 20:45:24.222  4283  4283 I FalakPlace: shown HOME|~||DEFAULT| coming=false card=null from=null front=[null, null]
+12-22 20:45:42.477  4283  4283 I FalakPlace: menu true LIBRARY HOME from null
+12-22 20:45:42.477  4283  4283 I FalakPlace: passed page=HOME|~||DEFAULT| card=null rested=null at=null
+12-22 20:45:49.944  4283  4283 I FalakPlace: section LIVE (was HOME, LIBRARY)
+12-22 20:45:49.987  4283  4283 I FalakPlace: lists LIVE|~||DEFAULT|, was null, LIVE null
+12-22 20:45:50.642  4283  4283 I FalakPlace: section LIVE (was LIVE, LIBRARY)
+12-22 20:45:54.286  4283  4283 I FalakPlace: menu false LIBRARY LIVE from [LIBRARYLIVE]
+12-22 20:46:00.529  4283  4283 I FalakPlace: lists LIVE|��all||DEFAULT|, was LIVE|~||DEFAULT|, LIVE ��all
+12-22 20:46:00.611  4283  4283 I FalakPlace: menu true LIBRARY LIVE from null
+12-22 20:46:00.611  4283  4283 I FalakPlace: passed page=LIVE|��all||DEFAULT| card=null rested=null at=null
+12-22 20:46:01.011  4283  4283 I FalakPlace: menu false LIBRARY LIVE from [LIBRARYLIVE]
+12-22 20:46:01.012  4283  4283 I FalakPlace: note LIVE|��all||DEFAULT| | null | l5 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:46:05.067  4283  4283 I FalakPlace: note LIVE|��all||DEFAULT| | null | l6 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:46:06.155  4283  4283 I FalakPlace: note LIVE|��all||DEFAULT| | null | l7 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:46:07.122  4283  4283 I FalakPlace: note LIVE|��all||DEFAULT| | null | l8 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:46:08.088  4283  4283 I FalakPlace: note LIVE|��all||DEFAULT| | null | l9 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:46:09.227  4283  4283 I FalakPlace: note LIVE|��all||DEFAULT| | null | l10 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:46:10.289  4283  4283 I FalakPlace: note LIVE|��all||DEFAULT| | null | l11 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:46:11.313  4283  4283 I FalakPlace: note LIVE|��all||DEFAULT| | null | l12 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:46:12.259  4283  4283 I FalakPlace: note LIVE|��all||DEFAULT| | null | l13 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:46:13.219  4283  4283 I FalakPlace: note LIVE|��all||DEFAULT| | null | l14 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:46:24.928  4283  4283 I FalakPlace: note LIVE|��all||DEFAULT| | null | l13 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:46:25.098  4283  4283 I FalakPlace: note LIVE|��all||DEFAULT| | null | l12 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:46:25.260  4283  4283 I FalakPlace: note LIVE|��all||DEFAULT| | null | l11 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:46:25.407  4283  4283 I FalakPlace: note LIVE|��all||DEFAULT| | null | l10 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:46:25.541  4283  4283 I FalakPlace: note LIVE|��all||DEFAULT| | null | l9 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:46:25.673  4283  4283 I FalakPlace: note LIVE|��all||DEFAULT| | null | l8 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:46:25.833  4283  4283 I FalakPlace: note LIVE|��all||DEFAULT| | null | l7 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:46:25.895  4283  4283 I FalakPlace: note LIVE|��all||DEFAULT| | null | l6 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:46:25.953  4283  4283 I FalakPlace: note LIVE|��all||DEFAULT| | null | l5 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:46:26.098  4283  4283 I FalakPlace: note LIVE|��all||DEFAULT| | null | l1 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:46:26.223  4283  4283 I FalakPlace: menu true LIBRARY LIVE from null
+12-22 20:46:26.224  4283  4283 I FalakPlace: passed page=LIVE|��all||DEFAULT| card=ReturnFocus(row=null, id=l1, at=1797972386098) rested=ReturnFocus(row=null, id=l14, at=1797972373219) at=null
+12-22 20:46:30.965  4283  4283 I FalakPlace: section MOVIES (was LIVE, LIBRARY)
+12-22 20:46:30.988  4283  4283 I FalakPlace: lists MOVIES|~||DEFAULT|, was null, MOVIES null
+12-22 20:46:33.242  4283  4283 I FalakPlace: section SERIES (was MOVIES, LIBRARY)
+12-22 20:46:33.264  4283  4283 I FalakPlace: lists SERIES|~||DEFAULT|, was null, SERIES null
+12-22 20:46:41.804  4283  4283 I FalakPlace: menu false SETTINGS SERIES from [LIBRARYLIVE]
+12-22 20:46:46.588  4283  4283 I FalakPlace: resume LIVE|��all||DEFAULT| -> ReturnFocus(row=null, id=l14, at=1797972373219) null card=ReturnFocus(row=null, id=l1, at=1797972386098)
+12-22 20:46:46.611  4283  4283 I FalakPlace: lists LIVE|��all||DEFAULT|, was SERIES|~||DEFAULT|, LIVE ��all
+12-22 20:46:46.626  4283  4283 I FalakPlace: shown LIVE|��all||DEFAULT| coming=true card=ReturnFocus(row=null, id=l14, at=1797972373219) from=null front=[null, null]
+12-22 20:46:46.654  4283  4283 I FalakPlace: menu true LIBRARY LIVE from null
+12-22 20:46:46.654  4283  4283 I FalakPlace: passed page=LIVE|��all||DEFAULT| card=ReturnFocus(row=null, id=l14, at=1797972373219) rested=ReturnFocus(row=null, id=l14, at=1797972373219) at=null
+12-22 20:46:46.853  4283  4283 I FalakPlace: menu false LIBRARY LIVE from [LIBRARYLIVE]
+12-22 20:46:46.854  4283  4283 I FalakPlace: note LIVE|��all||DEFAULT| | null | l14 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:46:59.797  5769  5769 I FalakPlace: lists HOME|~||DEFAULT|, was null, HOME null
+12-22 20:46:59.877  5769  5769 I FalakPlace: shown HOME|~||DEFAULT| coming=false card=null from=null front=[null, null]
+12-22 20:47:17.028  5769  5769 I FalakPlace: menu true LIBRARY HOME from null
+12-22 20:47:17.032  5769  5769 I FalakPlace: passed page=HOME|~||DEFAULT| card=null rested=null at=null
+12-22 20:47:24.581  5769  5769 I FalakPlace: section LIVE (was HOME, LIBRARY)
+12-22 20:47:24.663  5769  5769 I FalakPlace: lists LIVE|~||DEFAULT|, was null, LIVE null
+12-22 20:47:25.505  5769  5769 I FalakPlace: section LIVE (was LIVE, LIBRARY)
+12-22 20:47:28.960  5769  5769 I FalakPlace: menu false LIBRARY LIVE from [LIBRARYLIVE]
+12-22 20:47:34.170  5769  5769 I FalakPlace: lists LIVE|��all||DEFAULT|, was LIVE|~||DEFAULT|, LIVE ��all
+12-22 20:47:34.204  5769  5769 I FalakPlace: menu true LIBRARY LIVE from null
+12-22 20:47:34.204  5769  5769 I FalakPlace: passed page=LIVE|��all||DEFAULT| card=null rested=null at=null
+12-22 20:47:34.461  5769  5769 I FalakPlace: menu false LIBRARY LIVE from [LIBRARYLIVE]
+12-22 20:47:34.462  5769  5769 I FalakPlace: note LIVE|��all||DEFAULT| | null | l5 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:47:38.435  5769  5769 I FalakPlace: note LIVE|��all||DEFAULT| | null | l6 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:47:39.504  5769  5769 I FalakPlace: note LIVE|��all||DEFAULT| | null | l7 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:47:40.496  5769  5769 I FalakPlace: note LIVE|��all||DEFAULT| | null | l8 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:47:41.476  5769  5769 I FalakPlace: note LIVE|��all||DEFAULT| | null | l9 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:47:42.454  5769  5769 I FalakPlace: note LIVE|��all||DEFAULT| | null | l10 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:47:43.433  5769  5769 I FalakPlace: note LIVE|��all||DEFAULT| | null | l11 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:47:44.379  5769  5769 I FalakPlace: note LIVE|��all||DEFAULT| | null | l12 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:47:45.337  5769  5769 I FalakPlace: note LIVE|��all||DEFAULT| | null | l13 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:47:46.276  5769  5769 I FalakPlace: note LIVE|��all||DEFAULT| | null | l14 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:47:57.706  5769  5769 I FalakPlace: note LIVE|��all||DEFAULT| | null | l13 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:47:57.819  5769  5769 I FalakPlace: note LIVE|��all||DEFAULT| | null | l12 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:47:57.980  5769  5769 I FalakPlace: note LIVE|��all||DEFAULT| | null | l11 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:47:58.129  5769  5769 I FalakPlace: note LIVE|��all||DEFAULT| | null | l10 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:47:58.188  5769  5769 I FalakPlace: note LIVE|��all||DEFAULT| | null | l9 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:47:58.192  5769  5769 I FalakPlace: note LIVE|��all||DEFAULT| | null | l8 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:47:58.222  5769  5769 I FalakPlace: menu true LIBRARY LIVE from null
+12-22 20:47:58.222  5769  5769 I FalakPlace: passed page=LIVE|��all||DEFAULT| card=ReturnFocus(row=null, id=l8, at=1797972478192) rested=ReturnFocus(row=null, id=l14, at=1797972466276) at=null
+12-22 20:48:01.632  5769  5769 I FalakPlace: section MOVIES (was LIVE, LIBRARY)
+12-22 20:48:01.656  5769  5769 I FalakPlace: lists MOVIES|~||DEFAULT|, was null, MOVIES null
+12-22 20:48:02.407  5769  5769 I FalakPlace: section MOVIES (was MOVIES, LIBRARY)
+12-22 20:48:07.486  5769  5769 I FalakPlace: section LIVE (was MOVIES, LIBRARY)
+12-22 20:48:07.486  5769  5769 I FalakPlace: resume LIVE|��all||DEFAULT| -> ReturnFocus(row=null, id=l14, at=1797972466276) null card=ReturnFocus(row=null, id=l8, at=1797972478192)
+12-22 20:48:07.502  5769  5769 I FalakPlace: lists LIVE|��all||DEFAULT|, was null, LIVE ��all
+12-22 20:48:07.993  5769  5769 I FalakPlace: section LIVE (was LIVE, LIBRARY)
+12-22 20:48:14.970  5769  5769 I FalakPlace: section MOVIES (was LIVE, LIBRARY)
+12-22 20:48:14.970  5769  5769 I FalakPlace: resume MOVIES|~||DEFAULT| -> null null card=null
+12-22 20:48:14.990  5769  5769 I FalakPlace: lists MOVIES|~||DEFAULT|, was null, MOVIES null
+12-22 20:48:15.438  5769  5769 I FalakPlace: section MOVIES (was MOVIES, LIBRARY)
+12-22 20:48:18.516  5769  5769 I FalakPlace: menu false LIBRARY MOVIES from [LIBRARYMOVIES]
+12-22 20:48:20.072  5769  5769 I FalakPlace: note MOVIES|~||DEFAULT| | ��groups | Recently added | shown MOVIES|~||DEFAULT| | LIBRARY
+12-22 20:48:21.413  5769  5769 I FalakPlace: note MOVIES|~||DEFAULT| | Top 10 films on your playlist | m30 | shown MOVIES|~||DEFAULT| | LIBRARY
+12-22 20:48:23.133  5769  5769 I FalakPlace: note MOVIES|~||DEFAULT| | Popular films now | m328 | shown MOVIES|~||DEFAULT| | LIBRARY
+12-22 20:48:24.738  5769  5769 I FalakPlace: note MOVIES|~||DEFAULT| | Popular films now | m138 | shown MOVIES|~||DEFAULT| | LIBRARY
+12-22 20:48:26.576  5769  5769 I FalakPlace: note MOVIES|~||DEFAULT| | Popular films now | m118 | shown MOVIES|~||DEFAULT| | LIBRARY
+12-22 20:48:28.206  5769  5769 I FalakPlace: note MOVIES|~||DEFAULT| | Popular films now | m437 | shown MOVIES|~||DEFAULT| | LIBRARY
+12-22 20:48:29.534  5769  5769 I FalakPlace: note MOVIES|~||DEFAULT| | Popular films now | m908 | shown MOVIES|~||DEFAULT| | LIBRARY
+12-22 20:48:35.594  5769  5769 I FalakPlace: note MOVIES|~||DEFAULT| | Top 10 films on your playlist | m250 | shown MOVIES|~||DEFAULT| | LIBRARY
+12-22 20:48:35.617  5769  5769 I FalakPlace: note MOVIES|~||DEFAULT| | ��groups | Animation | shown MOVIES|~||DEFAULT| | LIBRARY
+12-22 20:48:35.727  5769  5769 I FalakPlace: menu true LIBRARY MOVIES from null
+12-22 20:48:35.727  5769  5769 I FalakPlace: passed page=MOVIES|~||DEFAULT| card=ReturnFocus(row=��groups, id=Animation, at=1797972515617) rested=ReturnFocus(row=Popular films now, id=m908, at=1797972509534) at=[(2, 0), null]
+12-22 20:48:40.322  5769  5769 I FalakPlace: section SERIES (was MOVIES, LIBRARY)
+12-22 20:48:40.339  5769  5769 I FalakPlace: lists SERIES|~||DEFAULT|, was null, SERIES null
+12-22 20:48:41.588  5769  5769 I FalakPlace: section SERIES (was SERIES, LIBRARY)
+12-22 20:48:46.702  5769  5769 I FalakPlace: section MOVIES (was SERIES, LIBRARY)
+12-22 20:48:46.702  5769  5769 I FalakPlace: resume MOVIES|~||DEFAULT| -> ReturnFocus(row=Popular films now, id=m908, at=1797972509534) [(2, 0), null] card=ReturnFocus(row=��groups, id=Animation, at=1797972515617)
+12-22 20:48:46.719  5769  5769 I FalakPlace: lists MOVIES|~||DEFAULT|, was null, MOVIES null
+12-22 20:48:47.456  5769  5769 I FalakPlace: section MOVIES (was MOVIES, LIBRARY)
+12-22 20:48:50.549  5769  5769 I FalakPlace: menu false LIBRARY MOVIES from [LIBRARYMOVIES]
+12-22 20:48:55.757  6848  6848 I FalakPlace: lists HOME|~||DEFAULT|, was null, HOME null
+12-22 20:48:55.866  6848  6848 I FalakPlace: shown HOME|~||DEFAULT| coming=false card=null from=null front=[null, null]
+12-22 20:49:10.123  6848  6848 I FalakPlace: menu true LIBRARY HOME from null
+12-22 20:49:10.123  6848  6848 I FalakPlace: passed page=HOME|~||DEFAULT| card=null rested=null at=null
+12-22 20:49:15.533  6848  6848 I FalakPlace: section MOVIES (was HOME, LIBRARY)
+12-22 20:49:15.633  6848  6848 I FalakPlace: lists MOVIES|~||DEFAULT|, was null, MOVIES null
+12-22 20:49:17.066  6848  6848 I FalakPlace: section MOVIES (was MOVIES, LIBRARY)
+12-22 20:49:20.251  6848  6848 I FalakPlace: menu false LIBRARY MOVIES from [LIBRARYMOVIES]
+12-22 20:49:23.424  6848  6848 I FalakPlace: note MOVIES|~||DEFAULT| | ��groups | Recently added | shown MOVIES|~||DEFAULT| | LIBRARY
+12-22 20:49:27.671  6848  6848 I FalakPlace: note MOVIES|~||DEFAULT| | ��groups | Action | shown MOVIES|~||DEFAULT| | LIBRARY
+12-22 20:49:30.350  6848  6848 I FalakPlace: lists MOVIES|Action||DEFAULT|, was MOVIES|~||DEFAULT|, MOVIES Action
+12-22 20:49:30.353  6848  6848 I FalakPlace: menu true LIBRARY MOVIES from null
+12-22 20:49:30.353  6848  6848 I FalakPlace: passed page=MOVIES|Action||DEFAULT| card=null rested=null at=null
+12-22 20:49:34.048  6848  6848 I FalakPlace: menu false LIBRARY MOVIES from [LIBRARYMOVIES]
+12-22 20:49:36.128  6848  6848 I FalakPlace: note MOVIES|Action||DEFAULT| | null | m91 | shown MOVIES|Action||DEFAULT| | LIBRARY
+12-22 20:49:37.190  6848  6848 I FalakPlace: note MOVIES|Action||DEFAULT| | null | m92 | shown MOVIES|Action||DEFAULT| | LIBRARY
+12-22 20:49:38.263  6848  6848 I FalakPlace: note MOVIES|Action||DEFAULT| | null | m93 | shown MOVIES|Action||DEFAULT| | LIBRARY
+12-22 20:49:39.387  6848  6848 I FalakPlace: note MOVIES|Action||DEFAULT| | null | m94 | shown MOVIES|Action||DEFAULT| | LIBRARY
+12-22 20:49:40.417  6848  6848 I FalakPlace: note MOVIES|Action||DEFAULT| | null | m95 | shown MOVIES|Action||DEFAULT| | LIBRARY
+12-22 20:49:41.452  6848  6848 I FalakPlace: note MOVIES|Action||DEFAULT| | null | m96 | shown MOVIES|Action||DEFAULT| | LIBRARY
+12-22 20:49:57.459  6848  6848 I FalakPlace: note MOVIES|Action||DEFAULT| | null | m96 | shown MOVIES|Action||DEFAULT| | LIBRARY
+12-22 20:50:04.287  6848  6848 I FalakPlace: note MOVIES|Action||DEFAULT| | null | m95 | shown MOVIES|Action||DEFAULT| | LIBRARY
+12-22 20:50:04.289  6848  6848 I FalakPlace: note MOVIES|Action||DEFAULT| | null | m94 | shown MOVIES|Action||DEFAULT| | LIBRARY
+12-22 20:50:04.293  6848  6848 I FalakPlace: note MOVIES|Action||DEFAULT| | null | m93 | shown MOVIES|Action||DEFAULT| | LIBRARY
+12-22 20:50:04.298  6848  6848 I FalakPlace: note MOVIES|Action||DEFAULT| | null | m92 | shown MOVIES|Action||DEFAULT| | LIBRARY
+12-22 20:50:04.508  6848  6848 I FalakPlace: menu true LIBRARY MOVIES from null
+12-22 20:50:04.508  6848  6848 I FalakPlace: passed page=MOVIES|Action||DEFAULT| card=ReturnFocus(row=null, id=m92, at=1797972604298) rested=ReturnFocus(row=null, id=m96, at=1797972597459) at=null
+12-22 20:50:08.542  6848  6848 I FalakPlace: menu false SETTINGS MOVIES from [LIBRARYMOVIES]
+12-22 20:50:11.502  6848  6848 I FalakPlace: resume MOVIES|Action||DEFAULT| -> ReturnFocus(row=null, id=m96, at=1797972597459) null card=ReturnFocus(row=null, id=m92, at=1797972604298)
+12-22 20:50:11.579  6848  6848 I FalakPlace: shown MOVIES|Action||DEFAULT| coming=true card=ReturnFocus(row=null, id=m96, at=1797972597459) from=null front=[(0, 0), null]
+12-22 20:50:11.628  6848  6848 I FalakPlace: menu true LIBRARY MOVIES from null
+12-22 20:50:11.628  6848  6848 I FalakPlace: passed page=MOVIES|Action||DEFAULT| card=ReturnFocus(row=null, id=m96, at=1797972597459) rested=ReturnFocus(row=null, id=m96, at=1797972597459) at=null
+12-22 20:50:11.808  6848  6848 I FalakPlace: menu false LIBRARY MOVIES from [LIBRARYMOVIES]
+12-22 20:50:11.808  6848  6848 I FalakPlace: note MOVIES|Action||DEFAULT| | null | m96 | shown MOVIES|Action||DEFAULT| | LIBRARY
+12-22 20:50:17.764  7845  7845 I FalakPlace: lists HOME|~||DEFAULT|, was null, HOME null
+12-22 20:50:17.865  7845  7845 I FalakPlace: shown HOME|~||DEFAULT| coming=false card=null from=null front=[null, null]
+12-22 20:50:32.492  7845  7845 I FalakPlace: menu true LIBRARY HOME from null
+12-22 20:50:32.492  7845  7845 I FalakPlace: passed page=HOME|~||DEFAULT| card=null rested=null at=null
+12-22 20:50:37.995  7845  7845 I FalakPlace: section SERIES (was HOME, LIBRARY)
+12-22 20:50:38.025  7845  7845 I FalakPlace: lists SERIES|~||DEFAULT|, was null, SERIES null
+12-22 20:50:39.793  7845  7845 I FalakPlace: section SERIES (was SERIES, LIBRARY)
+12-22 20:50:42.867  7845  7845 I FalakPlace: menu false LIBRARY SERIES from [LIBRARYSERIES]
+12-22 20:50:44.451  7845  7845 I FalakPlace: note SERIES|~||DEFAULT| | ��groups | Drama series | shown SERIES|~||DEFAULT| | LIBRARY
+12-22 20:50:45.780  7845  7845 I FalakPlace: note SERIES|~||DEFAULT| | Top 10 series on your playlist | s33 | shown SERIES|~||DEFAULT| | LIBRARY
+12-22 20:50:47.739  7845  7845 I FalakPlace: note SERIES|~||DEFAULT| | Popular series now | s6 | shown SERIES|~||DEFAULT| | LIBRARY
+12-22 20:50:50.061  7845  7845 I FalakPlace: menu false SERIES SERIES from null
+12-22 20:51:01.736  7845  7845 I FalakPlace: note page|1797972616411 | cast | Actor One | shown SERIES|~||DEFAULT| | SERIES
+12-22 20:51:10.191  7845  7845 I FalakPlace: note page|1797972616411 | episodes | e609 | shown SERIES|~||DEFAULT| | SERIES
+12-22 20:51:11.394  7845  7845 I FalakPlace: note page|1797972616411 | episodes | e610 | shown SERIES|~||DEFAULT| | SERIES
+12-22 20:51:12.567  7845  7845 I FalakPlace: note page|1797972616411 | episodes | e611 | shown SERIES|~||DEFAULT| | SERIES
+12-22 20:51:13.702  7845  7845 I FalakPlace: note page|1797972616411 | episodes | e612 | shown SERIES|~||DEFAULT| | SERIES
+12-22 20:51:33.809  7845  7845 I FalakPlace: resume SERIES|~||DEFAULT| -> null null card=ReturnFocus(row=Popular series now, id=s6, at=1797972647739)
+12-22 20:51:33.855  7845  7845 I FalakPlace: shown SERIES|~||DEFAULT| coming=true card=ReturnFocus(row=Popular series now, id=s6, at=1797972647739) from=s6 front=[(3, 0), null]
+12-22 20:51:34.024  7845  7845 I FalakPlace: menu true LIBRARY SERIES from null
+12-22 20:51:34.024  7845  7845 I FalakPlace: passed page=SERIES|~||DEFAULT| card=ReturnFocus(row=Popular series now, id=s6, at=1797972647739) rested=ReturnFocus(row=Popular series now, id=s6, at=1797972647739) at=[(2, 0), null]
+12-22 20:51:34.147  7845  7845 I FalakPlace: menu false LIBRARY SERIES from [LIBRARYSERIES]
+12-22 20:51:34.147  7845  7845 I FalakPlace: note SERIES|~||DEFAULT| | Popular series now | s6 | shown SERIES|~||DEFAULT| | LIBRARY
+12-22 20:51:41.602  8923  8923 I FalakPlace: lists HOME|~||DEFAULT|, was null, HOME null
+12-22 20:51:41.663  8923  8923 I FalakPlace: shown HOME|~||DEFAULT| coming=false card=null from=null front=[null, null]
+12-22 20:51:56.173  8923  8923 I FalakPlace: menu true LIBRARY HOME from null
+12-22 20:51:56.173  8923  8923 I FalakPlace: passed page=HOME|~||DEFAULT| card=null rested=null at=null
+12-22 20:52:02.105  8923  8923 I FalakPlace: menu false GUIDE HOME from [LIBRARYHOME]
+12-22 20:52:02.124  8923  8923 I FalakPlace: menu false GUIDE HOME from null
+12-22 20:52:10.709  8923  8923 I FalakPlace: note guide | null | l1 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:52:10.709  8923  8923 I FalakPlace: note page|1797972699820 | null | l1 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:52:10.710  8923  8923 I FalakPlace: note page|1797972699820 | null | l1 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:52:11.813  8923  8923 I FalakPlace: note guide | null | l5 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:52:11.813  8923  8923 I FalakPlace: note page|1797972699820 | null | l5 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:52:11.814  8923  8923 I FalakPlace: note page|1797972699820 | null | l5 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:52:12.853  8923  8923 I FalakPlace: note guide | null | l6 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:52:12.854  8923  8923 I FalakPlace: note page|1797972699820 | null | l6 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:52:12.854  8923  8923 I FalakPlace: note page|1797972699820 | null | l6 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:52:13.940  8923  8923 I FalakPlace: note guide | null | l7 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:52:13.940  8923  8923 I FalakPlace: note page|1797972699820 | null | l7 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:52:13.940  8923  8923 I FalakPlace: note page|1797972699820 | null | l7 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:52:15.029  8923  8923 I FalakPlace: note guide | null | l8 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:52:15.030  8923  8923 I FalakPlace: note page|1797972699820 | null | l8 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:52:15.030  8923  8923 I FalakPlace: note page|1797972699820 | null | l8 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:52:16.090  8923  8923 I FalakPlace: note guide | null | l9 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:52:16.091  8923  8923 I FalakPlace: note page|1797972699820 | null | l9 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:52:16.091  8923  8923 I FalakPlace: note page|1797972699820 | null | l9 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:52:17.134  8923  8923 I FalakPlace: note guide | null | l10 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:52:17.134  8923  8923 I FalakPlace: note page|1797972699820 | null | l10 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:52:17.135  8923  8923 I FalakPlace: note page|1797972699820 | null | l10 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:52:18.233  8923  8923 I FalakPlace: note guide | null | l11 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:52:18.233  8923  8923 I FalakPlace: note page|1797972699820 | null | l11 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:52:18.234  8923  8923 I FalakPlace: note page|1797972699820 | null | l11 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:52:46.444  8923  8923 I FalakPlace: note guide | null | l11 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:52:46.444  8923  8923 I FalakPlace: note page|1797972699820 | null | l11 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:52:46.445  8923  8923 I FalakPlace: note page|1797972699820 | null | l11 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:52:52.698  9852  9852 I FalakPlace: lists HOME|~||DEFAULT|, was null, HOME null
+12-22 20:52:52.797  9852  9852 I FalakPlace: shown HOME|~||DEFAULT| coming=false card=null from=null front=[null, null]
+12-22 20:53:00.395  9852  9852 I FalakPlace: menu true LIBRARY HOME from null
+12-22 20:53:00.395  9852  9852 I FalakPlace: passed page=HOME|~||DEFAULT| card=null rested=null at=null
+12-22 20:53:01.270  9852  9852 I FalakPlace: menu false LIBRARY HOME from [LIBRARYHOME]
+12-22 20:53:01.270  9852  9852 I FalakPlace: note HOME|~||DEFAULT| | channels | l11 | shown HOME|~||DEFAULT| | LIBRARY
+12-22 20:53:06.701  9852  9852 I FalakPlace: menu true LIBRARY HOME from null
+12-22 20:53:06.701  9852  9852 I FalakPlace: passed page=HOME|~||DEFAULT| card=ReturnFocus(row=channels, id=l11, at=1797972781270) rested=null at=null
+12-22 20:53:06.899  9852  9852 I FalakPlace: menu false LIBRARY HOME from [LIBRARYHOME]
+12-22 20:53:06.899  9852  9852 I FalakPlace: note HOME|~||DEFAULT| | channels | l11 | shown HOME|~||DEFAULT| | LIBRARY
+12-22 20:53:17.672  9852  9852 I FalakPlace: menu true LIBRARY HOME from null
+12-22 20:53:17.672  9852  9852 I FalakPlace: passed page=HOME|~||DEFAULT| card=ReturnFocus(row=channels, id=l11, at=1797972786899) rested=ReturnFocus(row=channels, id=l11, at=1797972786899) at=[null, null]
+12-22 20:53:22.488  9852  9852 I FalakPlace: menu false GUIDE HOME from [LIBRARYHOME]
+12-22 20:53:22.495  9852  9852 I FalakPlace: menu false GUIDE HOME from null
+12-22 20:53:31.156  9852  9852 I FalakPlace: note guide | null | l1 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:53:31.157  9852  9852 I FalakPlace: note page|1797972771303 | null | l1 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:53:31.157  9852  9852 I FalakPlace: note page|1797972771303 | null | l1 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:53:32.194  9852  9852 I FalakPlace: note guide | null | l5 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:53:32.195  9852  9852 I FalakPlace: note page|1797972771303 | null | l5 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:53:32.195  9852  9852 I FalakPlace: note page|1797972771303 | null | l5 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:53:33.284  9852  9852 I FalakPlace: note guide | null | l6 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:53:33.285  9852  9852 I FalakPlace: note page|1797972771303 | null | l6 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:53:33.285  9852  9852 I FalakPlace: note page|1797972771303 | null | l6 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:53:34.303  9852  9852 I FalakPlace: note guide | null | l7 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:53:34.303  9852  9852 I FalakPlace: note page|1797972771303 | null | l7 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:53:34.304  9852  9852 I FalakPlace: note page|1797972771303 | null | l7 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:53:35.339  9852  9852 I FalakPlace: note guide | null | l8 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:53:35.339  9852  9852 I FalakPlace: note page|1797972771303 | null | l8 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:53:35.340  9852  9852 I FalakPlace: note page|1797972771303 | null | l8 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:53:36.380  9852  9852 I FalakPlace: note guide | null | l9 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:53:36.381  9852  9852 I FalakPlace: note page|1797972771303 | null | l9 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:53:36.381  9852  9852 I FalakPlace: note page|1797972771303 | null | l9 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:53:37.444  9852  9852 I FalakPlace: note guide | null | l10 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:53:37.445  9852  9852 I FalakPlace: note page|1797972771303 | null | l10 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:53:37.445  9852  9852 I FalakPlace: note page|1797972771303 | null | l10 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:53:38.515  9852  9852 I FalakPlace: note guide | null | l11 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:53:38.515  9852  9852 I FalakPlace: note page|1797972771303 | null | l11 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:53:38.516  9852  9852 I FalakPlace: note page|1797972771303 | null | l11 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:53:41.426  9852  9852 I FalakPlace: resume HOME|~||DEFAULT| -> null null card=ReturnFocus(row=channels, id=l11, at=1797972786899)
+12-22 20:53:41.473  9852  9852 I FalakPlace: shown HOME|~||DEFAULT| coming=true card=ReturnFocus(row=channels, id=l11, at=1797972786899) from=null front=[null, null]
+12-22 20:53:41.564  9852  9852 I FalakPlace: menu true LIBRARY HOME from null
+12-22 20:53:41.564  9852  9852 I FalakPlace: passed page=HOME|~||DEFAULT| card=ReturnFocus(row=channels, id=l11, at=1797972786899) rested=ReturnFocus(row=channels, id=l11, at=1797972786899) at=[null, null]
+12-22 20:53:41.631  9852  9852 I FalakPlace: menu false LIBRARY HOME from [LIBRARYHOME]
+12-22 20:53:41.631  9852  9852 I FalakPlace: note HOME|~||DEFAULT| | channels | l11 | shown HOME|~||DEFAULT| | LIBRARY
+12-22 20:53:52.599  9852  9852 I FalakPlace: menu true LIBRARY HOME from null
+12-22 20:53:52.599  9852  9852 I FalakPlace: passed page=HOME|~||DEFAULT| card=ReturnFocus(row=channels, id=l11, at=1797972821631) rested=ReturnFocus(row=channels, id=l11, at=1797972821631) at=[null, null]
+12-22 20:54:00.247  9852  9852 I FalakPlace: menu false GUIDE HOME from [LIBRARYHOME]
+12-22 20:54:00.248  9852  9852 I FalakPlace: menu false GUIDE HOME from null
+12-22 20:54:00.698  9852  9852 I FalakPlace: note guide | null | l11 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:54:00.698  9852  9852 I FalakPlace: note page|1797972771304 | null | l11 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:54:00.698  9852  9852 I FalakPlace: note page|1797972771304 | null | l11 | shown HOME|~||DEFAULT| | GUIDE
+12-22 20:54:11.183 10890 10890 I FalakPlace: lists HOME|~||DEFAULT|, was null, HOME null
+12-22 20:54:11.285 10890 10890 I FalakPlace: shown HOME|~||DEFAULT| coming=false card=null from=null front=[null, null]
+12-22 20:54:18.589 10890 10890 I FalakPlace: menu true LIBRARY HOME from null
+12-22 20:54:18.589 10890 10890 I FalakPlace: passed page=HOME|~||DEFAULT| card=null rested=null at=null
+12-22 20:54:19.571 10890 10890 I FalakPlace: menu false LIBRARY HOME from [LIBRARYHOME]
+12-22 20:54:19.572 10890 10890 I FalakPlace: note HOME|~||DEFAULT| | channels | l11 | shown HOME|~||DEFAULT| | LIBRARY
+12-22 20:54:25.159 10890 10890 I FalakPlace: menu true LIBRARY HOME from null
+12-22 20:54:25.159 10890 10890 I FalakPlace: passed page=HOME|~||DEFAULT| card=ReturnFocus(row=channels, id=l11, at=1797972859572) rested=null at=null
+12-22 20:54:25.329 10890 10890 I FalakPlace: menu false LIBRARY HOME from [LIBRARYHOME]
+12-22 20:54:25.332 10890 10890 I FalakPlace: note HOME|~||DEFAULT| | channels | l11 | shown HOME|~||DEFAULT| | LIBRARY
+12-22 20:54:36.399 10890 10890 I FalakPlace: menu true LIBRARY HOME from null
+12-22 20:54:36.399 10890 10890 I FalakPlace: passed page=HOME|~||DEFAULT| card=ReturnFocus(row=channels, id=l11, at=1797972865332) rested=ReturnFocus(row=channels, id=l11, at=1797972865332) at=[null, null]
+12-22 20:54:40.187 10890 10890 I FalakPlace: section LIVE (was HOME, LIBRARY)
+12-22 20:54:40.220 10890 10890 I FalakPlace: lists LIVE|~||DEFAULT|, was null, LIVE null
+12-22 20:54:40.798 10890 10890 I FalakPlace: section LIVE (was LIVE, LIBRARY)
+12-22 20:54:44.403 10890 10890 I FalakPlace: menu false LIBRARY LIVE from [LIBRARYLIVE]
+12-22 20:55:05.212 10890 10890 I FalakPlace: lists LIVE|��all||DEFAULT|, was LIVE|~||DEFAULT|, LIVE ��all
+12-22 20:55:05.218 10890 10890 I FalakPlace: menu true LIBRARY LIVE from null
+12-22 20:55:05.218 10890 10890 I FalakPlace: passed page=LIVE|��all||DEFAULT| card=null rested=null at=null
+12-22 20:55:05.541 10890 10890 I FalakPlace: menu false LIBRARY LIVE from [LIBRARYLIVE]
+12-22 20:55:05.542 10890 10890 I FalakPlace: note LIVE|��all||DEFAULT| | null | l5 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:55:09.392 10890 10890 I FalakPlace: note LIVE|��all||DEFAULT| | null | l6 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:55:10.376 10890 10890 I FalakPlace: note LIVE|��all||DEFAULT| | null | l7 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:55:11.427 10890 10890 I FalakPlace: note LIVE|��all||DEFAULT| | null | l8 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:55:12.491 10890 10890 I FalakPlace: note LIVE|��all||DEFAULT| | null | l9 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:55:13.424 10890 10890 I FalakPlace: note LIVE|��all||DEFAULT| | null | l10 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:55:14.371 10890 10890 I FalakPlace: note LIVE|��all||DEFAULT| | null | l11 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:55:15.299 10890 10890 I FalakPlace: note LIVE|��all||DEFAULT| | null | l12 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:55:16.242 10890 10890 I FalakPlace: note LIVE|��all||DEFAULT| | null | l13 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:55:17.213 10890 10890 I FalakPlace: note LIVE|��all||DEFAULT| | null | l14 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:55:45.063 12348 12348 I FalakPlace: lists LIVE|��all||DEFAULT|, was null, LIVE ��all
+12-22 20:55:45.139 12348 12348 I FalakPlace: shown LIVE|��all||DEFAULT| coming=true card=ReturnFocus(row=null, id=l14, at=1797972944975) from=null front=[null, null]
+12-22 20:55:45.591 12348 12348 I FalakPlace: note LIVE|��all||DEFAULT| | null | l14 | shown LIVE|��all||DEFAULT| | LIBRARY
+12-22 20:56:07.083 12496 12496 I FalakPlace: lists HOME|~||DEFAULT|, was null, HOME null
+12-22 20:56:07.182 12496 12496 I FalakPlace: shown HOME|~||DEFAULT| coming=false card=null from=null front=[null, null]
+12-22 20:56:14.272 12496 12496 I FalakPlace: menu true LIBRARY HOME from null
+12-22 20:56:14.272 12496 12496 I FalakPlace: passed page=HOME|~||DEFAULT| card=null rested=null at=null
+12-22 20:56:15.136 12496 12496 I FalakPlace: menu false LIBRARY HOME from [LIBRARYHOME]
+12-22 20:56:15.137 12496 12496 I FalakPlace: note HOME|~||DEFAULT| | channels | l11 | shown HOME|~||DEFAULT| | LIBRARY
+12-22 20:56:20.757 12496 12496 I FalakPlace: menu true LIBRARY HOME from null
+12-22 20:56:20.757 12496 12496 I FalakPlace: passed page=HOME|~||DEFAULT| card=ReturnFocus(row=channels, id=l11, at=1797972975137) rested=null at=null
+12-22 20:56:20.958 12496 12496 I FalakPlace: menu false LIBRARY HOME from [LIBRARYHOME]
+12-22 20:56:20.958 12496 12496 I FalakPlace: note HOME|~||DEFAULT| | channels | l11 | shown HOME|~||DEFAULT| | LIBRARY
+12-22 20:56:32.216 12496 12496 I FalakPlace: menu true LIBRARY HOME from null
+12-22 20:56:32.216 12496 12496 I FalakPlace: passed page=HOME|~||DEFAULT| card=ReturnFocus(row=channels, id=l11, at=1797972980958) rested=ReturnFocus(row=channels, id=l11, at=1797972980958) at=[null, null]
+12-22 20:57:03.982 12496 12496 I FalakPlace: menu false ADDONS HOME from [LIBRARYHOME]
+12-22 20:57:04.162 12496 12496 I FalakPlace: menu false ADDONS HOME from null
+12-22 20:57:13.404 12496 12496 I FalakPlace: note page|1797972965208 | http://10.0.2.2:8080/addon/lists|movie|top | addon:movie:tt0000002 | shown HOME|~||DEFAULT| | ADDONS
+12-22 20:57:14.956 12496 12496 I FalakPlace: note page|1797972965208 | http://10.0.2.2:8080/addon/lists|series|top | addon:series:tt0005001 | shown HOME|~||DEFAULT| | ADDONS
+12-22 20:57:16.413 12496 12496 I FalakPlace: note page|1797972965208 | http://10.0.2.2:8080/addon/lists|movie|new | addon:movie:tt0000022 | shown HOME|~||DEFAULT| | ADDONS
+12-22 20:57:17.980 12496 12496 I FalakPlace: note page|1797972965208 | http://10.0.2.2:8080/addon/lists|movie|new | addon:movie:tt0000023 | shown HOME|~||DEFAULT| | ADDONS
+12-22 20:57:19.275 12496 12496 I FalakPlace: note page|1797972965208 | http://10.0.2.2:8080/addon/lists|movie|new | addon:movie:tt0000024 | shown HOME|~||DEFAULT| | ADDONS
+12-22 20:57:20.527 12496 12496 I FalakPlace: note page|1797972965208 | http://10.0.2.2:8080/addon/lists|movie|new | addon:movie:tt0000025 | shown HOME|~||DEFAULT| | ADDONS
+12-22 20:57:21.867 12496 12496 I FalakPlace: note page|1797972965208 | http://10.0.2.2:8080/addon/lists|movie|new | addon:movie:tt0000026 | shown HOME|~||DEFAULT| | ADDONS
+12-22 20:57:57.631 12496 12496 I FalakPlace: note page|1797972965208 | http://10.0.2.2:8080/addon/lists|movie|new | addon:movie:tt0000026 | shown HOME|~||DEFAULT| | ADDONS
+12-22 20:58:02.866 12496 12496 I FalakPlace: note page|1797972965208 | http://10.0.2.2:8080/addon/lists|movie|new | ��see-all | shown HOME|~||DEFAULT| | ADDONS
+12-22 20:58:11.380 12496 12496 I FalakPlace: note page|1797972965208 | null | addon:movie:tt0000021 | shown HOME|~||DEFAULT| | ADDONS
+12-22 20:58:12.540 12496 12496 I FalakPlace: note page|1797972965208 | null | addon:movie:tt0000026 | shown HOME|~||DEFAULT| | ADDONS
+12-22 20:58:13.675 12496 12496 I FalakPlace: note page|1797972965208 | null | addon:movie:tt0000031 | shown HOME|~||DEFAULT| | ADDONS
+12-22 20:58:14.863 12496 12496 I FalakPlace: note page|1797972965208 | null | addon:movie:tt0000032 | shown HOME|~||DEFAULT| | ADDONS
+12-22 20:58:15.929 12496 12496 I FalakPlace: note page|1797972965208 | null | addon:movie:tt0000033 | shown HOME|~||DEFAULT| | ADDONS
+12-22 20:58:26.417 12496 12496 I FalakPlace: note page|1797972965208 | null | addon:movie:tt0000033 | shown HOME|~||DEFAULT| | ADDONS
+12-22 20:58:31.821 12496 12496 I FalakPlace: note page|1797972965208 | http://10.0.2.2:8080/addon/lists|movie|new | ��see-all | shown HOME|~||DEFAULT| | ADDONS

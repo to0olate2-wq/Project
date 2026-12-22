@@ -1,0 +1,72 @@
+[   0] form tv, look classic, screen 1920x1080
+[  19] ['Success']
+[  22] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 2421 WaitTime: 2422 Complete
+[  65]    start                      on: Home | LIVE / Entertainment 1 · watched last / Programme 11 / 8:30 PM – 9:00 PM / 14m left / What is on: a made-up programme for the device check. / Next 9:00 PM · Programme 12 
+[  65] scenarios: ['live-settings-slow', 'tabs-switch', 'films-group-film', 'series-episode', 'guide', 'other-app', 'stremio']
+[  65] 
+[  65] ## live-settings-slow
+[ 124]    live-list                  on: 11 | Entertainment 10 | Programme 11 | Programme 12 | 11 · Entertainment 10 / 11 · Entertainment 10 · All channels / Programme 11 / 8:30 PM – 9:00 PM / ● 14m left / What is on: a made-up programme for the device check. / Nex
+[ 151]    in-settings-slow           on: Look & start | Automatic theme · Classic look · Opens on Home | Settings / Player / Automatic player · Picture: Fit · Auto next episode / Sound & subtitles / Night sound automatic · Audio: This device's language · Subtitles when you c
+[ 161]    back-from-settings-slow    on: 11 | Entertainment 10 | Programme 11 | Programme 12 | 11 · Entertainment 10 / 11 · Entertainment 10 · All channels / Programme 11 / 8:30 PM – 9:00 PM / ● 13m left / What is on: a made-up programme for the device check. / Nex
+[ 161] => live list, along the menu slowly to Settings, Back same texts 0.94 · remote 11 | Entertainment 10 | Programme 11 | Programme 12 -> 11 | Entertainment 10 | Programme 11 | Programme 12 
+[ 161] 
+[ 161] ## tabs-switch
+[ 218]    live-list                  on: 11 | Entertainment 10 | Programme 11 | Programme 12 | 11 · Entertainment 10 / 11 · Entertainment 10 · All channels / Programme 11 / 8:30 PM – 9:00 PM / ● 12m left / What is on: a made-up programme for the device check. / Nex
+[ 237]    live-after-films           on: Live TV | 2 · Entertainment 1 / 2 · Entertainment 1 · All channels / Programme 11 / 8:30 PM – 9:00 PM / ● 12m left / What is on: a made-up programme for the device check. / Next · 
+[ 237] => live list, Films, Live again       same texts 0.88 · remote 11 | Entertainment 10 | Programme 11 | Programme 12 -> Live TV 
+[ 258]    films-front                on: None | FILM / Memento (2001) (MULTI-SUB) / ★ 5.8   ·   2014   ·   Drama   ·   02:49:00 / A made-up film for the device check: two people, a city, one long night. / Play / More i
+[ 278]    films-after-series         on: My list | FILM / EN - Rocky II (2025) HDR / ★ 7.5   ·   2014   ·   Drama   ·   02:49:00 / A made-up film for the device check: two people, a city, one long night. / Play / More inf
+[ 278] => films page scrolled, Series, Films again same texts 0.88 · remote None -> My list 
+[ 278] 
+[ 278] ## films-group-film
+[ 332]    films-group                on: Play | All films / 1,080 / Recently added / 90 / Action / Comedy / Drama / Thriller / Animation
+[ 340]    film-page                  on: Show player controls | Show player controls
+[ 347]    group-after-film           on: John Wick: Chapter 2 (2023) | 2014 · Drama · 02:49:00 | ★ 5.6 | All films / 1,080 / Recently added / 90 / Action / Comedy / Drama / Thriller / Animation
+[ 347] => a group of films, a film, Back     same texts 1.00 · remote Play -> John Wick: Chapter 2 (2023) | 2014 · Drama · 02:49:00 | ★ 5.6 
+[ 360]    group-after-settings       on: John Wick: Chapter 2 (2023) | 2014 · Drama · 02:49:00 | ★ 5.6 | All films / 1,080 / Recently added / 90 / Action / Comedy / Drama / Thriller / Animation
+[ 360] => a group of films, Settings, Back   same texts 1.00 · remote John Wick: Chapter 2 (2023) | 2014 · Drama · 02:49:00 | ★ 5.6 -> John Wick: Chapter 2 (2023) | 2014 · Drama · 02:49:00 | ★ 5.6 
+[ 360] 
+[ 360] ## series-episode
+[ 401]    series-page                on: Play | DRAMA SERIES / The Crown / 2019  ·  ★ 6.6  ·  2 seasons / Drama / Season after season of a made-up story, told for the device check. / Play / Follow / My list / VERSIONS
+[ 422]    season-two-episode         on: Episode 4 | S2 · E4 · 00:42:00 | Download Episode 4 | VERSIONS / Drama series / Crime / Arabic series / Comedy series / Kids series / Netflix originals / Cast / Actor One
+[ 438]    after-episode              on: Episode 4 | S2 · E4 · 00:42:00 | Download Episode 4 | Episode 5 / VERSIONS / Drama series / Crime / Arabic series / Comedy series / Kids series / Netflix originals / Cast
+[ 438] => season 2, an episode, Back         same texts 0.97 · remote Episode 4 | S2 · E4 · 00:42:00 | Download Episode 4 -> Episode 4 | S2 · E4 · 00:42:00 | Download Episode 4 
+[ 443]    series-list-after          on: None | NEW SERIES / The Crown / ★ 6.6   ·   2019   ·   Drama / Season after season of a made-up story, told for the device check. / Episodes / My list / Popular series now / Bre
+[ 443] 
+[ 443] ## guide
+[ 485]    guide                      on: Programme 11 | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 7 min ago / Sat 19 / Sun 20 / Yesterday / Today
+[ 510]    guide-after-channel        on: Entertainment 7 | OK  full screen  ·  Hold OK  move  ·  Back  close | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 7 min ago / Sat 19 / Sun 20 / Yesterday / Today
+[ 510] => guide, a channel, Back             same texts 0.88 · remote Programme 11 -> Entertainment 7 | OK  full screen  ·  Hold OK  move  ·  Back  close 
+[ 515]    guide-after-mini           on: Programme 11 | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 7 min ago / Sat 19 / Sun 20 / Yesterday / Today
+[ 515] =>   and Back once more (the small picture) same texts 1.00 · remote Programme 11 -> Programme 11 
+[ 521]    (it opened on the last channel)
+[ 565]    guide                      on: Programme 11 | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 8 min ago / Sat 19 / Sun 20 / Yesterday / Today
+[ 572]    left-the-guide             on: 1 | Entertainment 7 | Programme 11 | LIVE / Entertainment 7 · watched last / Programme 11 / 8:30 PM – 9:00 PM / 6m left / What is on: a made-up programme for the device check. / Next 9:00 PM · Programme 12 /
+[ 593]    guide-again                on: Programme 11 | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 8 min ago / Today / Tomorrow / All · 721 / ##### UK #####
+[ 593] => guide, left and opened again       same texts 0.83 · remote Programme 11 -> Programme 11 
+[ 593] 
+[ 593] ## other-app
+[ 599]    (it opened on the last channel)
+[ 668]    live-list                  on: 11 | Entertainment 10 | Programme 11 | Programme 12 | 11 · Entertainment 10 / 11 · Entertainment 10 · All channels / Programme 11 / 8:30 PM – 9:00 PM / ● 4m left / What is on: a made-up programme for the device check. / Next
+[ 679]    after-other-app            on: 11 | Entertainment 10 | Programme 11 | Programme 12 | 11 · Entertainment 10 / 11 · Entertainment 10 · All channels / Programme 11 / 8:30 PM – 9:00 PM / ● 4m left / What is on: a made-up programme for the device check. / Next
+[ 679] => live list, Android's Home, the app again same texts 1.00 · remote 11 | Entertainment 10 | Programme 11 | Programme 12 -> 11 | Entertainment 10 | Programme 11 | Programme 12 
+[ 687]    process 10890 -> gone
+[ 709]    after-killed               on: 11 | Entertainment 10 | Programme 11 | Programme 12 | 11 · Entertainment 10 / 11 · Entertainment 10 · All channels / Programme 11 / 8:30 PM – 9:00 PM / ● 4m left / What is on: a made-up programme for the device check. / Next
+[ 709] => live list, closed by Android in the background, the app again same texts 1.00 · remote 11 | Entertainment 10 | Programme 11 | Programme 12 -> 11 | Entertainment 10 | Programme 11 | Programme 12 
+[ 709] 
+[ 709] ## stremio
+[ 715]    (it opened on the last channel)
+[ 747]    the remote is on the shade behind the playlists
+[ 790]    stremio-home               on: None | Stremio / Home / Films / Series / My list / Search / Add-ons / Memento / ★ 7.5  ·  2005  ·  Film  ·  Drama, Mystery
+[ 798]    stremio-title              on: Play · 1080p · Check Links | FILM / Memento / IMDb 5.8  ·  2005 / Drama, Mystery / A made-up title for the device check: two people, a city, one long night, and a second line to see how it wraps. / P
+[ 821]    title-after-playing        on: Play · 1080p · Check Links | FILM / Memento / IMDb 5.8  ·  2005 / Drama, Mystery / A made-up title for the device check: two people, a city, one long night, and a second line to see how it wraps. / P
+[ 821] => a Stremio title, playing it, Back  same texts 1.00 · remote Play · 1080p · Check Links -> Play · 1080p · Check Links 
+[ 827]    stremio-home-after         on: None | Stremio / Home / Films / Series / My list / Search / Add-ons / Memento / ★ 7.5  ·  2005  ·  Film  ·  Drama, Mystery
+[ 827] => Stremio's Home, a title, Back      same texts 1.00 · remote None -> None 
+[ 843]    stremio-see-all            on: None | Back / New · Films / Check Lists / All / Drama / Mystery / Memento / The Prestige / Avatar
+[ 850]    stremio-title-2            on: Play · 1080p · Check Links | FILM / Creed / IMDb 5.5  ·  2012 / Drama, Mystery / A made-up title for the device check: two people, a city, one long night, and a second line to see how it wraps. / Pla
+[ 856]    see-all-after              on: None | Back / New · Films / Check Lists / All / Drama / Mystery / Memento / The Prestige / Avatar
+[ 856] => Stremio's See all, a title, Back   same texts 1.00 · remote None -> None 
+[ 861]    stremio-home-after-see-all on: See all  → | Stremio / Home / Films / Series / My list / Search / Add-ons / Creed / ★ 7.2  ·  2012  ·  Film  ·  Drama, Mystery
+[ 861] => Stremio's See all, Back (to its row?) same texts 0.24 · remote None -> See all  → 
+[ 861] not finished: [] crashes: 0
