@@ -494,6 +494,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         cards.remove(page)
         val card = ReturnFocus(row, id)
         cards[page] = card
+        landedAt = card.at
         // Stayed on for a moment (and its list has stopped moving): see [rested].
         resting?.cancel()
         resting = viewModelScope.launch {
@@ -502,6 +503,10 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
     private var resting: Job? = null
+
+    // The last time the remote was put on a card: whether it got to the one to go back to.
+    private var landedAt = 0L
+    internal fun remoteLanded(back: ReturnFocus): Boolean = landedAt >= back.at
 
     // (10.9) The way up to the menu goes over every card above: the last one the remote stayed on, by page, and those
     // to go back to when the page shows again (it was left through the menu).
