@@ -458,7 +458,7 @@ def _():
         f, _n = focus()
         if in_menu(f):
             break
-        key(UP, wait=0.4)
+        key(*([UP] * 16), wait=0.6)
     menu("Settings", slow=True)
     snap("in-settings-slow")
     key(BACK, wait=2)
@@ -661,7 +661,8 @@ def _():
     if TV:
         menu("Series")
         menu("Films")
-        key(DOWN, wait=1)
+        if LOOK != "grid":
+            key(DOWN, wait=1)
     else:
         tab("Series")
         tab("Films")
@@ -1325,6 +1326,7 @@ def _():
         key(DOWN, wait=1)
         for _i in range(6):
             key(DOWN, wait=0.8)
+            keys(RIGHT, 3, 0.5)
             key(UP, wait=0.8)
             f, _n = focus()
             if f and f.label.startswith("See all"):

@@ -268,6 +268,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun openFromMenu(value: Screen) {
         if (value == screenState.value) return
+        if (menuFrom == null) passedOver()
         val root = menuFrom ?: listsTrail()
         if (screenState.value != Screen.LIBRARY) closedPages += placeUid
         cutTrail(0)
@@ -289,13 +290,16 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     fun menuFocused(on: Boolean) {
         menuFrom = if (on) menuFrom ?: listsTrail() else null
         if (screen != Screen.LIBRARY) return
-        val here = listKey(section, group)
-        if (!on) {
-            resume.keys.removeAll { it.startsWith(here) }
-            return
-        }
-        // It only passed over the cards above on its way up: the place is the card it had stayed on.
-        val page = notedPage?.takeIf { it.startsWith(here) } ?: return
+        if (on) passedOver() else resume.keys.removeAll { it.startsWith(listKey(section, group)) }
+    }
+
+    /**
+     * The lists are left through the menu: a card the remote only passed over on its way there (or fell on as Grid's
+     * menu closed) isn't the place, the one it had stayed on before is.
+     */
+    private fun passedOver() {
+        if (screen != Screen.LIBRARY) return
+        val page = notedPage?.takeIf { it.startsWith(listKey(section, group)) } ?: return
         val card = cards[page] ?: return
         val stayed = rested[page] ?: return
         if (System.currentTimeMillis() - card.at < REST_MS) resume[page] = stayed
@@ -389,6 +393,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun openSection(s: Section, remote: Boolean = false) {
         val same = screen == Screen.LIBRARY && section == s && query.isBlank()
+        if (menuFrom == null && !same) passedOver()
         // (TV: OK on the section the remote's rest has just opened leaves it as it is.)
         val justOpened = same && menuFrom?.lastOrNull()?.let { it.section != s } == true
         screen = Screen.LIBRARY
