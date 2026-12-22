@@ -154,7 +154,7 @@ private fun GroupPickerPage(
     top: (@Composable () -> Unit)? = null,
 ) {
     val p = vm.playlist
-    val back: () -> Unit = { vm.screen = Screen.SETTINGS }
+    val back: () -> Unit = { vm.back() }
     BackHandler { back() }
     if (p == null) {
         Centered { Text("Open a playlist first", color = Muted) }

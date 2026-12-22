@@ -399,7 +399,7 @@ fun PlaylistSwitcher(vm: LibraryViewModel, state: AppState, onDismiss: () -> Uni
                         LaunchedEffect(state.settings.addons) { vm.addons.readNames(state.settings.addons) }
                         StremioLine(stremioLine(state.settings, vm.addons)) {
                             vm.switcherOpen = false
-                            vm.openStremio(null)
+                            vm.openStremio()
                         }
                     }
                 }

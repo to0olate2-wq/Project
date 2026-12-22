@@ -238,9 +238,7 @@ fun RecordingsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channe
             if (saved.isNotEmpty()) TagChip("Saved  ${saved.size}", filter == RecFilter.SAVED) { filter = RecFilter.SAVED }
             if (rules.isNotEmpty()) TagChip("Series  ${rules.size}", filter == RecFilter.SERIES) { filter = RecFilter.SERIES }
             TagChip("Recording settings", false) {
-                vm.settingsFocus = SettingsPage.RECORDINGS.name
-                vm.settingsPage = SettingsPage.RECORDINGS
-                vm.screen = Screen.SETTINGS
+                vm.openSettingsPage(SettingsPage.RECORDINGS)
             }
             if (saved.isNotEmpty()) TagChip("Delete all saved", false) { confirmAll = true }
         }

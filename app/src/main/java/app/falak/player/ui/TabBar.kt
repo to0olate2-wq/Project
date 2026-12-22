@@ -249,13 +249,13 @@ internal fun rememberUsableTabs(vm: LibraryViewModel, state: AppState): (String)
 /** What a tab opens. */
 internal fun LibraryViewModel.openTab(tab: String) {
     when (tab) {
-        BarTabs.MORE -> screen = Screen.MORE
-        BarTabs.SETTINGS -> screen = Screen.SETTINGS
+        BarTabs.MORE -> openFromMenu(Screen.MORE)
+        BarTabs.SETTINGS -> openFromMenu(Screen.SETTINGS)
         BarTabs.SEARCH -> openSearch()
-        BarTabs.GUIDE -> screen = Screen.GUIDE
+        BarTabs.GUIDE -> openFromMenu(Screen.GUIDE)
         BarTabs.SPORTS -> openSports()
-        BarTabs.RECORDINGS -> screen = Screen.RECORDINGS
-        BarTabs.DOWNLOADS -> screen = Screen.DOWNLOADS
+        BarTabs.RECORDINGS -> openFromMenu(Screen.RECORDINGS)
+        BarTabs.DOWNLOADS -> openFromMenu(Screen.DOWNLOADS)
         else -> BarTabs.section(tab)?.let { openSection(it) }
     }
 }

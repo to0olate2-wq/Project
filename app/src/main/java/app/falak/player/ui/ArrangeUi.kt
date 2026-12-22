@@ -133,7 +133,7 @@ fun OrderInGroup(vm: LibraryViewModel, ch: Channel, onDismiss: () -> Unit) {
 /** A whole list in your own order: the groups of Live, Films or Series, or one group's channels. */
 @Composable
 fun ArrangeScreen(vm: LibraryViewModel) {
-    val back: () -> Unit = { vm.screen = vm.arrangeBack }
+    val back: () -> Unit = { vm.back() }
     BackHandler { back() }
     val p = vm.playlist
     val target = vm.arrangeTarget

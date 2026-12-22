@@ -131,8 +131,8 @@ class AddonsModel(private val client: AddonClient, private val scope: CoroutineS
     var searching by mutableStateOf(false)
         private set
 
-    /** The page it was opened from when that isn't the lists (the Playlists page): Back goes back there. */
-    var returnTo: Screen? = null
+    /** Opened on a title from an actor's page (8.29): Back from the title goes back to that page. */
+    var overPerson = false
 
     /**
      * Add-ons read so far, by link: their names for the Playlists page and Settings. Those only read
@@ -346,6 +346,8 @@ class AddonsModel(private val client: AddonClient, private val scope: CoroutineS
 
     fun closeDiscover() {
         discoverJob?.cancel()
+        // (10.9) TV: the remote goes back to that row's "See all".
+        returnFocus = discover?.let { ReturnFocus(it.key, SEE_ALL) }
         discover = null
         discoverItems = emptyList()
         discoverLoading = false

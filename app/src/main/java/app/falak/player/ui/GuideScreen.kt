@@ -26,7 +26,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -95,6 +94,14 @@ private const val HALF_HOUR = 30 * 60_000L
 @Composable
 fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, Channel) -> Unit) {
     vm.playlist ?: return
+    // (10.9) The guide has a group of its own: the live group the lists were on when it opened, else the one it was
+    // on last (a films group open on the lists left it empty).
+    remember {
+        val g = vm.group?.takeIf { !isOwnGroup(it) && it in vm.index.groupsOf(Kind.LIVE) }
+        if (g != null && g != vm.guideFrom) vm.guideGroup = g
+        vm.guideFrom = g
+        g
+    }
     val phoneGuide = isPhone()
     val channelColumn = if (phoneGuide) PhoneChannelColumn else ChannelColumn
     val epg by vm.epg.collectAsStateWithLifecycle()
@@ -124,8 +131,7 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
     val hidden = remember(state.settings.hiddenGroups, state.settings.kidsMode, state.settings.kidsGroups, vm.kidsActive, vm.playlist?.id, vm.index) {
         vm.playlist?.let { state.settings.hiddenGroups[it.id] }.orEmpty().toHashSet().apply { addAll(vm.kidsHidden(state.settings, vm.index)) }
     }
-    // A live group picked on the lists; not the lists' own filters (favorites, all films).
-    val group = vm.group?.takeUnless { it.startsWith("\u0000") }
+    val group = vm.guideGroup?.takeIf { it in vm.index.groupsOf(Kind.LIVE) }
     val all = vm.channels
     // Only channels that actually have programmes (empty rows were just noise); worked out off
     // the main thread so the guide opens at once even with thousands of channels.
@@ -276,8 +282,8 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
                 }
                 if (guideGroups.size > 1) {
                     item(key = "__line") { Box(Modifier.padding(horizontal = 4.dp).width(1.dp).height(22.dp).background(Hairline)) }
-                    item(key = "__all") { TagChip("All · ${guided.size}", group == null) { vm.group = null } }
-                    items(guideGroups, key = { "g:$it" }) { g -> TagChip(g, group == g) { vm.group = g } }
+                    item(key = "__all") { TagChip("All · ${guided.size}", group == null) { vm.guideGroup = null } }
+                    items(guideGroups, key = { "g:$it" }) { g -> TagChip(g, group == g) { vm.guideGroup = g; vm.listToTop("guide|$g|") } }
                 }
             }
 
@@ -320,7 +326,7 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
                         guided.isNotEmpty() -> {
                             Text("No guide information for ${group.orEmpty()}.", color = Muted)
                             Spacer(Modifier.height(12.dp))
-                            PaperButton("Show all channels with a guide") { vm.group = null }
+                            PaperButton("Show all channels with a guide") { vm.guideGroup = null }
                         }
                         else -> HintText(
                             "No guide information yet. Add guide sources in Settings → Channels & TV guide.",
@@ -335,7 +341,8 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
             } else {
                 // The remote goes round: down on the last channel comes back to the first.
                 val loop = rememberFocusLoop()
-                val rows = rememberLazyListState()
+                // (10.9) Opened again, or back from a channel: the same channel, on now.
+                val rows = vm.listState("guide|$group|")
                 LazyColumn(Modifier.fillMaxSize().focusLoop(loop, rows, channels.size), state = rows, contentPadding = PaddingValues(bottom = 24.dp)) {
                     itemsIndexed(channels, key = { _, ch -> ch.id }) { i, ch ->
                         Box(Modifier.loopItem(loop, i)) {

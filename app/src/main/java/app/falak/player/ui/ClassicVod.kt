@@ -34,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
@@ -63,6 +64,9 @@ internal fun ClassicVodPage(
     selected: String?,
     onSelect: (String?) -> Unit,
     list: List<Channel>,
+    /** (10.9) The list's place, and the title the remote comes back to. */
+    rows: androidx.compose.foundation.lazy.LazyListState,
+    focusId: String?,
     head: @Composable () -> Unit,
     onOpen: (Channel) -> Unit,
     onPlay: (Channel) -> Unit,
@@ -76,18 +80,20 @@ internal fun ClassicVodPage(
         vm.loadHeroArt(listOf(ch), series = true)
     }
     Column(modifier) {
-        ClassicCategoryRow(series, groups, total, favorites, selected, onSelect)
+        ClassicCategoryRow(vm.rowState(if (series) Section.SERIES else Section.MOVIES, "\u0000categories"), series, groups, total, favorites, selected, onSelect)
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth().weight(1f)) {
             Column(Modifier.weight(1.05f).fillMaxHeight()) {
                 head()
                 val shape = RoundedCornerShape(6.dp)
+                val seen = LocalCardSeen.current
                 LazyColumn(
-                    Modifier.fillMaxWidth().weight(1f).clip(shape).background(Ink2).border(1.dp, Hairline, shape),
+                    state = rows,
+                    modifier = Modifier.fillMaxWidth().weight(1f).clip(shape).background(Ink2).border(1.dp, Hairline, shape),
                     contentPadding = PaddingValues(vertical = 4.dp),
                 ) {
                     items(list, key = { it.id }) { ch ->
-                        ClassicTitleLine(ch, vm.heroInfo[ch.id], ch.id == shown?.id, { focused = ch }) { onOpen(ch) }
+                        ClassicTitleLine(ch, vm.heroInfo[ch.id], ch.id == shown?.id, ch.id == focusId, { focused = ch; seen?.invoke(null, ch.id) }) { onOpen(ch) }
                     }
                 }
             }
@@ -104,6 +110,7 @@ internal fun ClassicVodPage(
 /** The categories as flat buttons along the top: All, Favorites, then the provider's groups. */
 @Composable
 private fun ClassicCategoryRow(
+    row: androidx.compose.foundation.lazy.LazyListState,
     series: Boolean,
     groups: Map<String, List<Channel>>,
     total: Int,
@@ -118,7 +125,7 @@ private fun ClassicCategoryRow(
             groups.forEach { (name, items) -> if (!app.falak.player.data.isDividerName(name)) add(Triple(name, name, items.size)) }
         }
     }
-    LazyRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 2.dp, vertical = 4.dp)) {
+    LazyRow(Modifier.fillMaxWidth(), state = row, horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 2.dp, vertical = 4.dp)) {
         items(entries, key = { it.first ?: "\u0000" }) { (key, name, count) ->
             val on = key == selected
             val shape = RoundedCornerShape(6.dp)
@@ -141,7 +148,14 @@ private fun ClassicCategoryRow(
 }
 
 @Composable
-private fun ClassicTitleLine(ch: Channel, info: VodInfo?, current: Boolean, onFocus: () -> Unit, onClick: () -> Unit) {
+private fun ClassicTitleLine(ch: Channel, info: VodInfo?, current: Boolean, focusMe: Boolean, onFocus: () -> Unit, onClick: () -> Unit) {
+    val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+    LaunchedEffect(focusMe) {
+        if (focusMe) {
+            delay(120)
+            runCatching { focus.requestFocus() }
+        }
+    }
     val shape = RoundedCornerShape(4.dp)
     val signal = Signal
     val quality = remember(ch.name) { Tidy.qualityLabel(ch.name) }
@@ -155,6 +169,7 @@ private fun ClassicTitleLine(ch: Channel, info: VodInfo?, current: Boolean, onFo
             .fillMaxWidth()
             .padding(horizontal = 6.dp, vertical = 1.dp)
             .onFocusChanged { if (it.isFocused) onFocus() }
+            .focusRequester(focus)
             .focusRing(shape)
             .clip(shape)
             .then(if (current) Modifier.background(Ink3) else Modifier)

@@ -255,7 +255,7 @@ abstract class ScreenshotBase {
     }
 
     /** The activity [mainScreens] shows. */
-    private var shownActivity: Activity? = null
+    protected var shownActivity: Activity? = null
 
     /**
      * (8.99) A frame drawn. Compose lays a page out when it is drawn, and nothing draws here between pictures:
@@ -1864,12 +1864,13 @@ class PhoneShellScreens : ScreenshotBase() {
         RecordCenter.showForTest(sampleRecordings())
         vm.screen = Screen.MORE
         shoot("phone-62-more")
-        vm.backToMore = true
         vm.screen = Screen.SETTINGS
         shoot("phone-63-settings-in-bar")
         vm.screen = Screen.RECORDINGS
         shoot("phone-64-recordings")
-        // Back from a page opened from More goes back to More.
+        // Back goes through the pages to More (10.9).
+        vm.closePage()
+        check(vm.screen == Screen.SETTINGS) { "Back from Recordings went to ${vm.screen}" }
         vm.closePage()
         waitFor { vm.screen == Screen.MORE }
     }

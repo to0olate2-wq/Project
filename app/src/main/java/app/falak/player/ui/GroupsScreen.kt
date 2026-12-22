@@ -56,7 +56,7 @@ fun GroupsScreen(vm: LibraryViewModel, state: AppState) {
     // Opened from Settings: back there; from the lists ("Edit groups") or as the offer: back to them.
     val back: () -> Unit = {
         vm.groupsFirstTime = false
-        vm.screen = if (p != null && (first || vm.settingsPage == null)) Screen.LIBRARY else Screen.SETTINGS
+        if (first && p != null) vm.screen = Screen.LIBRARY else vm.back()
     }
     BackHandler { back() }
     if (p == null) {

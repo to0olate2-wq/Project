@@ -189,6 +189,7 @@ fun TopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modifier
                 onDispose {
                     MenuFocus.shown--
                     MenuFocus.inMenu = false
+                    vm.menuFocused(false)
                 }
             }
             // (10.6) Each button's width: what the screen leaves between the picture and the clock, shared by them all.
@@ -199,7 +200,12 @@ fun TopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modifier
             androidx.compose.runtime.CompositionLocalProvider(LocalMenuItemWidth provides itemW) {
             Row(
                 Modifier
-                    .onFocusChanged { MenuFocus.inMenu = it.hasFocus }
+                    .onFocusChanged {
+                        // (10.9) Where the page was as the remote came up: Back from Settings goes there, not to the
+                        // last section it passed on the way.
+                        if (it.hasFocus != MenuFocus.inMenu) vm.menuFocused(it.hasFocus)
+                        MenuFocus.inMenu = it.hasFocus
+                    }
                     .glass(RoundedCornerShape(50))
                     // (8.74) The whole capsule: coming up from the page lands on the open section
                     // (not on the nearest icon), and so does the remote's first visit after the app starts.
@@ -227,18 +233,18 @@ fun TopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modifier
                             // On the lists: their own search (this section's). From any other page (8.48): everything.
                             if (screen == Screen.LIBRARY) cinemaSearchOpen = true else vm.openSearch()
                         }
-                        TvMenu.GUIDE -> MenuTool(tvMenuIcon(key), "TV guide", selected = screen == Screen.GUIDE) { vm.screen = Screen.GUIDE }
+                        TvMenu.GUIDE -> MenuTool(tvMenuIcon(key), "TV guide", selected = screen == Screen.GUIDE) { vm.openFromMenu(Screen.GUIDE) }
                         TvMenu.SPORTS -> MenuTool(tvMenuIcon(key), "Sports") { vm.openSports() }
                         TvMenu.PLAYLISTS -> MenuTool(tvMenuIcon(key), "Playlists") { vm.switcherOpen = true }
                         TvMenu.RECORDINGS -> MenuTool(tvMenuIcon(key), "Recordings", selected = screen == Screen.RECORDINGS, dot = recordingNow) {
-                            vm.screen = Screen.RECORDINGS
+                            vm.openFromMenu(Screen.RECORDINGS)
                         }
-                        TvMenu.DOWNLOADS -> MenuTool(tvMenuIcon(key), "Downloads", selected = screen == Screen.DOWNLOADS) { vm.screen = Screen.DOWNLOADS }
+                        TvMenu.DOWNLOADS -> MenuTool(tvMenuIcon(key), "Downloads", selected = screen == Screen.DOWNLOADS) { vm.openFromMenu(Screen.DOWNLOADS) }
                         TvMenu.NEWS -> MenuTool(tvMenuIcon(key), "What's new", selected = screen == Screen.NOTICES, dot = unread > 0) {
-                            vm.screen = Screen.NOTICES
+                            vm.openFromMenu(Screen.NOTICES)
                         }
                         TvMenu.UPDATE -> MenuTool(tvMenuIcon(key), "Update playlist", enabled = !vm.loading) { playlist?.let { vm.open(it, refresh = true) } }
-                        else -> MenuTool(tvMenuIcon(key), "Settings", selected = screen in SETTINGS_SCREENS) { vm.screen = Screen.SETTINGS }
+                        else -> MenuTool(tvMenuIcon(key), "Settings", selected = screen in SETTINGS_SCREENS) { vm.openFromMenu(Screen.SETTINGS) }
                     }
                 }
                 if (end > 0) {

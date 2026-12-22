@@ -56,7 +56,6 @@ import androidx.compose.ui.unit.sp
 import app.falak.player.data.done
 import app.falak.player.data.mine
 import app.falak.player.data.Habits
-import androidx.compose.runtime.produceState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import app.falak.player.data.AppState
@@ -132,7 +131,7 @@ fun HomeContent(
     // The channels you usually watch around this time of day (learned on this device, see Habits).
     val context = LocalContext.current
     val quarter = now / (15 * 60_000L)
-    val forNowIds by produceState(emptyList<String>(), me, quarter) {
+    val forNowIds by keptState(vm, "forNow|$me", emptyList<String>(), me, quarter) {
         value = withContext(Dispatchers.IO) {
             runCatching { Habits.forNow(Habits.read(context.filesDir), me, System.currentTimeMillis()) }.getOrDefault(emptyList())
         }
@@ -167,10 +166,8 @@ fun HomeContent(
         }
     }
     val seeAll: (Section, String?, Sort) -> Unit = { section, group, sort ->
-        vm.section = section
-        // Films and Series: every title as a grid, not their front page. Live TV: its rows.
-        vm.group = group ?: if (section == Section.MOVIES || section == Section.SERIES) ALL_FILTER else null
-        vm.sort = sort
+        // Films and Series: every title as a grid, not their front page. Live TV: its rows. (10.9) Back comes back here.
+        vm.openListOver(section, group ?: if (section == Section.MOVIES || section == Section.SERIES) ALL_FILTER else null, sort)
     }
     val watched = { ch: Channel -> state.progress[progressKey(me, ch.id)] }
     val tvHome = isTv()
@@ -302,8 +299,7 @@ fun HomeContent(
                 "favLive" -> if (favLive.isNotEmpty()) {
                     item(key = "favLive") {
                         LiveShelf("Favorite channels", favLive, epg, now, onPlay, onLongPress = sheet) {
-                            vm.savedList = app.falak.player.data.DEFAULT_LIST
-                            seeAll(Section.FAVORITES, null, Sort.DEFAULT)
+                            vm.openListOver(Section.FAVORITES, null, list = app.falak.player.data.DEFAULT_LIST)
                         }
                     }
                 }
@@ -315,7 +311,7 @@ fun HomeContent(
                     }
                 }
                 "lists" -> items(myLists, key = { "list:" + it.first.id }) { (l, live, vod) ->
-                    val open = { vm.section = Section.FAVORITES; vm.savedList = l.id }
+                    val open = { vm.openListOver(Section.FAVORITES, null, list = l.id) }
                     Column {
                         if (live.isNotEmpty()) {
                             LiveShelf(l.name, live.take(30), epg, now, { _, ch -> onPlay(live, ch) }, onLongPress = sheet) { open() }

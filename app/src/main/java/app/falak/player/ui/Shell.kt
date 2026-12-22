@@ -191,13 +191,6 @@ fun AppShell(vm: LibraryViewModel, state: AppState, mode: ShellMode, content: @C
     }
 }
 
-/** Opens a section of the lists (from Settings, Recordings… too). */
-internal fun LibraryViewModel.openSection(s: Section) {
-    screen = Screen.LIBRARY
-    section = s
-    group = null
-}
-
 /** The phone's tabs as arranged, which one is open, and what they need to draw. */
 private class PhoneTabs(val tabs: List<String>, val lit: String?, val moreDot: Boolean, val recordingNow: Boolean)
 
@@ -302,13 +295,13 @@ private fun ShellRail(vm: LibraryViewModel, state: AppState, modifier: Modifier)
         selected = if (screen == Screen.LIBRARY) current else null,
         hasGuide = hasLive,
         onSelect = { s -> vm.openSection(s) },
-        onGuide = { vm.screen = Screen.GUIDE },
+        onGuide = { vm.openFromMenu(Screen.GUIDE) },
         // (8.61: Playlists and Add-ons are in Settings now.)
         onPlaylists = null,
-        onSettings = { vm.screen = Screen.SETTINGS },
+        onSettings = { vm.openFromMenu(Screen.SETTINGS) },
         settingsOpen = screen in SETTINGS_SCREENS,
         // Recordings: live channels to record, and never in the Kids profile.
-        onRecordings = if (hasLive && !vm.kidsActive) ({ vm.screen = Screen.RECORDINGS }) else null,
+        onRecordings = if (hasLive && !vm.kidsActive) ({ vm.openFromMenu(Screen.RECORDINGS) }) else null,
         recordingsOpen = screen == Screen.RECORDINGS,
         recordingNow = recordingNow,
         // Add-ons: GitHub version only, never in the Kids profile.
@@ -455,7 +448,7 @@ private fun MoreDots(tint: Color, side: androidx.compose.ui.unit.Dp = 22.dp) {
 @Composable
 fun MoreScreen(vm: LibraryViewModel, state: AppState) {
     val p = vm.playlist ?: return
-    BackHandler { vm.screen = Screen.LIBRARY }
+    BackHandler { vm.back() }
     val sections = rememberSections(vm, state)
     val favCount = remember(state.favorites, state.favLists, p.id) {
         (state.favorites[state.mine(p.id)].orEmpty() + state.favLists[state.mine(p.id)].orEmpty().flatMap { it.ids }).toSet().size
@@ -471,7 +464,6 @@ fun MoreScreen(vm: LibraryViewModel, state: AppState) {
     if (secondScreen) SecondScreenDialog(vm) { secondScreen = false }
     // A page opened from here: Back there comes back here.
     fun open(screen: Screen) {
-        vm.backToMore = true
         vm.screen = screen
     }
     LazyColumn(
@@ -488,14 +480,14 @@ fun MoreScreen(vm: LibraryViewModel, state: AppState) {
         item(key = "search") { MoreRow(painterResource(R.drawable.ic_nav_search), "Search") { vm.openSearch() } }
         if (Section.FAVORITES in sections) {
             item(key = "fav") {
-                MoreRow(rememberVectorPainter(Icons.Outlined.Star), "Favorites & lists", count = favCount) { vm.openSection(Section.FAVORITES) }
+                MoreRow(rememberVectorPainter(Icons.Outlined.Star), "Favorites & lists", count = favCount) { vm.openListOver(Section.FAVORITES, null) }
             }
         }
         if (hasLive) {
             item(key = "guide") { MoreRow(painterResource(R.drawable.ic_nav_guide), "TV guide") { open(Screen.GUIDE) } }
         }
         if (Section.RECENT in sections) {
-            item(key = "recent") { MoreRow(painterResource(R.drawable.ic_nav_recent), "Recently watched") { vm.openSection(Section.RECENT) } }
+            item(key = "recent") { MoreRow(painterResource(R.drawable.ic_nav_recent), "Recently watched") { vm.openListOver(Section.RECENT, null) } }
         }
         if (hasLive && !kids) {
             item(key = "rec") {

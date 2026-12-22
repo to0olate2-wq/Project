@@ -69,7 +69,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -217,6 +217,16 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
     val hubFocus = remember { LinkedHashMap<String, FocusRequester>() }
     // Back: from a page to the list of pages; from the list, out of Settings.
     // (TV: from the page to its place in the list; from the list, out of Settings.)
+    // (10.7) Phones: what is typed in the search of the settings; Back clears it first.
+    var query by rememberSaveable { mutableStateOf(settingsQueryForTest.orEmpty()) }
+    // (10.9) The page a result opened, what was searched for and the page it was searched on: Back shows the results.
+    var foundPage by rememberSaveable { mutableStateOf<String?>(null) }
+    var searchedFor by rememberSaveable { mutableStateOf("") }
+    var searchedOn by rememberSaveable { mutableStateOf<String?>(null) }
+    // (10.9) Each page's scroll, while Settings is open: back from a page (or from Recordings, Profiles…) the row
+    // pressed is where it was.
+    val uid = LocalPlaceUid.current
+    val listName = { p: SettingsPage? -> "settings|$uid|${p?.name}|" }
     val back: () -> Unit = {
         when {
             twoPane && panelFocused && page != null && page.parent != null -> {
@@ -226,6 +236,13 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             }
             twoPane && panelFocused && page != null -> runCatching { hubFocus[page.name]?.requestFocus() }
             twoPane -> vm.closePage()
+            // (10.9) Opened by the search: its results again; from Recordings' own button: Recordings again.
+            page != null && foundPage == page.name -> {
+                vm.settingsPage = SettingsPage.entries.firstOrNull { it.name == searchedOn }
+                query = searchedFor
+                foundPage = null
+            }
+            page != null && page == vm.settingsEntry && vm.hasBehind -> vm.back()
             page != null -> {
                 vm.settingsFocus = page.name
                 vm.settingsPage = page.parent
@@ -236,6 +253,9 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
     val openPage: (SettingsPage) -> Unit = {
         vm.settingsFocus = it.name
         vm.settingsPage = it
+        vm.settingsEntry = null
+        foundPage = null
+        vm.listToTop(listName(it))
         if (twoPane) {
             nav.wantPanel = true
             panelTick++
@@ -247,15 +267,12 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
     LaunchedEffect(index, p?.extraEpg) { vm.refreshGuideSuggestions() }
     val lockedHere = if (p != null) s.lockedGroups[p.id].orEmpty() else emptyList()
 
-    // (10.7) Phones: what is typed in the search of the settings; Back clears it first.
-    var query by remember { mutableStateOf(settingsQueryForTest.orEmpty()) }
-
     BackHandler { if (query.isNotEmpty()) query = "" else back() }
 
     // The remote's focus: the row last opened when coming back to a page, otherwise its first row.
     val focus = remember(page) { LinkedHashMap<String, FocusRequester>() }
     // (8.99) The page's list, so a setting a hint opened can be found further down it.
-    val pageList = remember(page) { LazyListState() }
+    val pageList = vm.listState(listName(page) + if (query.isBlank()) "" else "?")
     // (8.99) The setting a hint opened: lit for a moment once it's on screen (glow 0..1).
     val flashKey = vm.settingsFlash
     val glow = remember { Animatable(0f) }
@@ -1312,7 +1329,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 LaunchedEffect(s.addons) { vm.addons.readNames(s.addons) }
             }
             if (s.addons.isNotEmpty()) {
-                item(key = "stremio") { ClickRow("Stremio", stremioLine(s, vm.addons), arrow = true) { vm.openStremio(Screen.SETTINGS) } }
+                item(key = "stremio") { ClickRow("Stremio", stremioLine(s, vm.addons), arrow = true) { vm.openStremio() } }
             }
             item {
                 ClickRow(
@@ -1654,7 +1671,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 "Add a playlist",
                 Icons.Filled.Add,
                 (if (state.playlists.isEmpty()) focusAt("first") else Modifier).padding(vertical = 6.dp),
-            ) { vm.askAddPlaylist(back = Screen.SETTINGS) }
+            ) { vm.askAddPlaylist() }
         }
         val opensFirst = (app.falak.player.data.StartPlaylist.choose(state, state.activeProfile) as? app.falak.player.data.StartPlaylist.Open)?.playlist?.id
         state.playlists.forEachIndexed { i, pl ->
@@ -1674,7 +1691,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         if (Addons.enabled && !vm.kidsActive && s.addons.isNotEmpty()) {
             item(key = "stremio") {
                 LaunchedEffect(s.addons) { vm.addons.readNames(s.addons) }
-                ClickRow("Stremio", stremioLine(s, vm.addons), arrow = true) { vm.openStremio(Screen.SETTINGS) }
+                ClickRow("Stremio", stremioLine(s, vm.addons), arrow = true) { vm.openStremio() }
             }
         }
         item {
@@ -1682,10 +1699,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 "Add-ons and combined playlists",
                 "Add an add-on, or put two playlists together as one",
                 arrow = true,
-            ) {
-                vm.playlistsBack = Screen.SETTINGS
-                vm.screen = Screen.PLAYLISTS
-            }
+            ) { vm.screen = Screen.PLAYLISTS }
         }
         }
         SettingsPage.ADDONS -> {
@@ -1696,10 +1710,10 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 stremioLine(s, vm.addons),
                 focusAt("first"),
                 arrow = true,
-            ) { vm.openStremio(Screen.SETTINGS) }
+            ) { vm.openStremio() }
         }
         item {
-            ClickRow("Add, switch off or remove add-ons", "On Stremio's own Add-ons page", arrow = true) { vm.openStremio(Screen.SETTINGS, manage = true) }
+            ClickRow("Add, switch off or remove add-ons", "On Stremio's own Add-ons page", arrow = true) { vm.openStremio(manage = true) }
         }
         }
         SettingsPage.ABOUT -> {
@@ -1851,7 +1865,6 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         }
     } else {
         key(page) {
-            val scope = rememberCoroutineScope()
             LazyColumn(
                 Modifier.fillMaxSize().padding(horizontal = 16.dp),
                 state = pageList,
@@ -1859,7 +1872,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             ) {
                 // (10.7) The search of the settings on every page of them, in the place of the search of everything.
                 item(key = "settings-head") { Box(Modifier.padding(horizontal = 4.dp)) { PageHeader(page?.title ?: "Settings", onBack = { if (query.isNotEmpty()) query = "" else back() }, search = false) } }
-                item(key = "settings-search") { SettingsSearchBox(query) { query = it } }
+                item(key = "settings-search") { SettingsSearchBox(query) { query = it; vm.listToTop(listName(page) + "?") } }
                 if (query.isBlank()) {
                     if (page == null) hubItems() else pageItems(page)
                 } else {
@@ -1873,7 +1886,12 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                     if (found.isEmpty()) item(key = "settings-none") { Note("No setting found for “${query.trim()}”.") }
                     items(found, key = { "f|" + it.page.name + "|" + it.title + it.wholePage }) { e ->
                         ClickRow(e.title, if (e.wholePage) "Page" else "in " + e.page.title, arrow = true) {
+                            searchedFor = query
+                            searchedOn = page?.name
+                            foundPage = e.page.name
+                            vm.settingsEntry = null
                             query = ""
+                            vm.listToTop(listName(e.page))
                             if (e.wholePage) {
                                 vm.settingsFocus = null
                                 vm.settingsPage = e.page
@@ -1892,7 +1910,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                                     else -> e.title
                                 }
                                 val target = SettingsTarget(e.page, FOUND + name, name)
-                                if (page == e.page) scope.launch { pageList.scrollToItem(0); vm.openSettingsAt(target) } else vm.openSettingsAt(target)
+                                vm.openSettingsAt(target)
                             }
                         }
                     }
@@ -2653,7 +2671,9 @@ private fun SettingWords(short: String?, more: String?, focused: Boolean) {
 private val LocalSettingFinder = androidx.compose.runtime.staticCompositionLocalOf<((String) -> Modifier)?> { null }
 
 @Composable
-private fun settingRow(title: String): Modifier = LocalSettingFinder.current?.invoke(title) ?: Modifier
+private fun settingRow(title: String): Modifier =
+    // (10.9) TV: back from a page of its own (Recordings, Stremio, What's new…), the remote is on this row again.
+    (LocalSettingFinder.current?.invoke(title) ?: Modifier).then(Modifier.comeBackHere(null, "set:$title"))
 
 /** (10.7) Phones: a hairline under each setting, so one-line rows read apart. */
 @Composable
