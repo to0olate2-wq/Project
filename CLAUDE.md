@@ -1270,6 +1270,11 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   list, the season's download at the end of the seasons' row; the TV guide's days and groups are one row.
   Tests: `NoticesTest`, `TvSettingsTilesScreens` (TenFiveScreens.kt). AppChanges entry "Easier Settings and channel
   list on the TV". Nothing of it tried on a device.
+- **10.6, the TV menu with names (the owner saw A/B/C pictures, picked "B: a name under every icon", not "C" where
+  only the focused one shows its name):** `MenuTool` (Cinema.kt) = the icon (22 dp) with its name under it (11 sp),
+  58 dp tall, a rounded box lit under the remote, a short orange line under the open section's name (was a dot);
+  each button's width = what the screen leaves for that many (`LocalMenuItemWidth`, 56–76 dp); the divider 34 dp;
+  `TOP_MENU_HEIGHT` = 72 dp + `TV_SAFE_TOP` (was 56). This replaces 8.55's "no names" for the TV menu.
 - CI: `[only A B C]` in a commit's first line runs several test patterns (separated by spaces).
 - **Top 10 = the best of what is new (8.22; the owner: "based on recent movies, not all time high", his row never
   changed), `data/Trending.kt`:** rating × 0.5^(days since added / 30), nothing older than 120 days; a film whose
