@@ -1,0 +1,15 @@
+[   0] form tv, look cinema, screen 1920x1080
+[  19] ['Success']
+[  22] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 2039 WaitTime: 2121 Complete
+[  64]    start                      on: Home | NEW SERIES / The Office / ★ 6.2   ·   2019   ·   Drama / Season after season of a made-up story, told for the device check. / Episodes / My list / New films / See all  → 
+[  64] scenarios: ['home-see-all']
+[  64] 
+[  64] ## home-see-all
+[ 109]    home-row                   on: See all  → | NEW FILM / Gladiator (2010) / ★ 5.6   ·   2014   ·   Drama   ·   02:49:00 / A made-up film for the device check: two people, a city, one long night. / Play / More info / 
+[ 121]    home-see-all-list          on: None | All films / 1,080 films / Sort / Newest /   ▾ / Show as grid / Show as list / All / 1,080
+[ 132]    home-see-all-list-again    on: None | All films / 1,080 films / Sort / Newest /   ▾ / Show as grid / Show as list / All / 1,080
+[ 132] => a row of Home, See all, a title, Back same texts 1.00 · remote None -> None 
+[ 134]    see-all                    on: None | All films / 1,080 films / Sort / Newest /   ▾ / Show as grid / Show as list / All / 1,080
+[ 139]    home-again                 on: See all  → | NEW FILM / Gladiator (2010) / ★ 5.6   ·   2014   ·   Drama   ·   02:49:00 / A made-up film for the device check: two people, a city, one long night. / Play / More info / 
+[ 139] => a row of Home, See all, Back       same texts 1.00 · remote See all  → -> See all  → 
+[ 139] not finished: [] crashes: 0
