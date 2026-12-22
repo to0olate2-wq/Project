@@ -84,6 +84,7 @@ val LocalRowStates = staticCompositionLocalOf<((String) -> LazyListState)?> { nu
 fun Modifier.comeBackHere(row: String?, id: String, also: Boolean = false): Modifier {
     val target = LocalReturnFocus.current
     val requester = remember { FocusRequester() }
+    val seen = LocalCardSeen.current
     val match = also || (target != null && target.id == id && (target.row == null || target.row == row))
     // (8.81) Only the card the remote comes back to starts a job (every card on screen started one before).
     if (match) {
@@ -92,7 +93,9 @@ fun Modifier.comeBackHere(row: String?, id: String, also: Boolean = false): Modi
             runCatching { requester.requestFocus() }
         }
     }
-    return this.focusRequester(requester)
+    val here = this.focusRequester(requester)
+    // (10.9) TV: where the remote is, for coming back to this page from any other.
+    return if (seen == null) here else here.onFocusChanged { if (it.isFocused) seen(row, id) }
 }
 
 /** "7.4" / "7.400" → "★ 7.4"; null when there is no useful rating. */
@@ -420,7 +423,7 @@ fun Shelf(
     // On Home, Films and Series the row keeps its place while the page is away.
     val rowState = LocalRowStates.current?.invoke(key) ?: androidx.compose.foundation.lazy.rememberLazyListState()
     Column(Modifier.fillMaxWidth().pinToTop().padding(top = 22.dp)) {
-        SectionHeader(title, onSeeAll, count)
+        SectionHeader(title, onSeeAll, count, row = key)
         // The page itself scrolls whole rows into place (see HomeScroller); the row keeps the
         // normal sideways behaviour.
         CompositionLocalProvider(

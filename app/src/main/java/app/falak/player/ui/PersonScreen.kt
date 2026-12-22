@@ -80,22 +80,26 @@ object PersonForTest {
 fun PersonScreen(vm: LibraryViewModel, state: AppState) {
     val open = vm.person
     if (open == null) {
-        LaunchedEffect(Unit) { vm.screen = Screen.LIBRARY }
+        LaunchedEffect(Unit) { vm.back() }
         return
     }
     val context = LocalContext.current
     val repo = context.repo
     BackHandler { vm.closePerson() }
     var tries by remember { mutableIntStateOf(0) }
+    val cameBack = LocalComingBack.current
     val index = vm.index
     val test = PersonForTest.page
     // In stages (8.30): who it is (with their photo), then their story and their films as each
     // comes, then what of theirs your playlist has; each shown as soon as it's here.
     // (A state kept from the actor shown before is set back first: these run again for each one.)
-    val who by produceState(Who(test?.person ?: open.found), open, tries) {
+    // (10.9) Back from one of their titles: what the page had, at once, so it opens where it was.
+    val name = open.name
+    val who by keptState(vm, "who|$name", Who(test?.person ?: open.found), open, tries) {
+        if (tries == 0 && value.person != null && vm.kept<Who?>("who|$name", null) == value) return@keptState
         val known = test?.person ?: open.found
         value = Who(known)
-        if (known != null) return@produceState
+        if (known != null) return@keptState
         val p = withContext(Dispatchers.IO) { repo.people.find(open.name) }
         value = when {
             p == null -> Who(failed = true)
@@ -104,21 +108,25 @@ fun PersonScreen(vm: LibraryViewModel, state: AppState) {
         }
     }
     val person = who.person
-    val about by produceState(test?.about, person) {
+    val about by keptState(vm, "about|$name", test?.about, person) {
+        if (value != null && person != null && test == null) return@keptState
         value = test?.about
-        if (test != null || person == null) return@produceState
+        if (test != null || person == null) return@keptState
         value = withContext(Dispatchers.IO) { repo.people.about(person.id) }
     }
-    val works by produceState(test?.let { Works(it.films, it.series) }, person, tries) {
+    val works by keptState(vm, "works|$name", test?.let { Works(it.films, it.series) }, person, tries) {
+        if (tries == 0 && value?.failed == false && person != null && test == null) return@keptState
         value = test?.let { Works(it.films, it.series) }
-        if (test != null || person == null) return@produceState
+        if (test != null || person == null) return@keptState
         val c = withContext(Dispatchers.IO) { repo.people.credits(person.id) }
         value = if (c == null) Works(emptyList(), emptyList(), failed = true) else Works(c.first, c.second)
     }
-    val yoursFound by produceState(test?.yours, works, index) {
-        value = test?.yours
+    val yoursFound by keptState(vm, "yours|$name", test?.yours, works, index) {
         val w = works
-        if (test != null || w == null || w.failed) return@produceState
+        if (test != null || w == null || w.failed) {
+            value = test?.yours
+            return@keptState
+        }
         value = withContext(Dispatchers.Default) {
             People.inLibrary(w.films + w.series, repo.people.names(index) { index.movies + index.series })
         }
@@ -170,10 +178,9 @@ fun PersonScreen(vm: LibraryViewModel, state: AppState) {
                                 items(page.yours, key = { "y:" + it.second.id }) { (t, ch) ->
                                     PosterCard(
                                         ch, state.progress[progressKey(state.mine(vm.playlist?.id.orEmpty()), ch.id)],
-                                        focusMe = firstKey == "yours" && ch.id == page.yours.first().second.id,
+                                        focusMe = !cameBack && firstKey == "yours" && ch.id == page.yours.first().second.id,
                                         onClick = {
                                             if (ch.kind == Kind.SERIES) vm.openSeries(ch) else vm.openDetails(ch)
-                                            vm.titleFromPerson = true
                                         },
                                     )
                                 }
@@ -192,15 +199,12 @@ fun PersonScreen(vm: LibraryViewModel, state: AppState) {
                                     PosterCard(
                                         t.asCard(),
                                         null,
-                                        focusMe = firstKey == key && t.imdb == list.first().imdb,
+                                        focusMe = !cameBack && firstKey == key && t.imdb == list.first().imdb,
                                         onClick = {
                                             when {
-                                                yours != null -> {
-                                                    if (yours.kind == Kind.SERIES) vm.openSeries(yours) else vm.openDetails(yours)
-                                                    vm.titleFromPerson = true
-                                                }
+                                                yours != null -> if (yours.kind == Kind.SERIES) vm.openSeries(yours) else vm.openDetails(yours)
                                                 canOpenOthers -> {
-                                                    m.returnTo = Screen.PERSON
+                                                    m.overPerson = true
                                                     m.openItem(AddonItem(Addons.STANDARD_LISTS, t.imdb, t.type, t.name, t.poster, t.year?.toString().orEmpty()))
                                                     vm.screen = Screen.ADDONS
                                                 }
@@ -300,7 +304,7 @@ fun CastNames(vm: LibraryViewModel, label: String, names: List<String>) {
     Column(Modifier.padding(bottom = 6.dp)) {
         Text(label, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Paper, modifier = Modifier.padding(bottom = 6.dp))
         ChipFlow {
-            names.forEach { n -> TagChip(n, false) { vm.openPerson(n) } }
+            names.forEach { n -> TagChip(n, false, modifier = Modifier.comeBackHere("cast", n)) { vm.openPerson(n) } }
         }
     }
 }
@@ -329,12 +333,13 @@ fun rememberScores(key: Any?, type: String, imdb: suspend () -> String?): String
  * the search results. Empty while there's nothing.
  */
 @Composable
-fun rememberPeopleFound(query: String): List<People.Person> {
+internal fun rememberPeopleFound(vm: LibraryViewModel, query: String): List<People.Person> {
     val repo = LocalContext.current.repo
     val q = query.trim()
-    val found by produceState(emptyList<People.Person>(), q) {
+    val found by keptState(vm, "people|$q", emptyList<People.Person>(), q) {
+        if (value.isNotEmpty() && value === vm.kept("people|$q", emptyList<People.Person>())) return@keptState
         value = emptyList()
-        if (q.length < 3) return@produceState
+        if (q.length < 3) return@keptState
         kotlinx.coroutines.delay(450) // (while typing, only the last word is asked for)
         value = withContext(Dispatchers.IO) { repo.people.search(q) }.orEmpty()
             // Only people whose name has what was typed (the search also answers with near names).

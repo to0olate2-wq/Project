@@ -477,7 +477,7 @@ fun ProfileButton(state: AppState, kids: Boolean, onClick: () -> Unit) {
  */
 @Composable
 fun ProfilesScreen(vm: LibraryViewModel, state: AppState) {
-    val back: () -> Unit = { vm.screen = Screen.SETTINGS }
+    val back: () -> Unit = { vm.back() }
     BackHandler { back() }
     val s = state.settings
     val context = androidx.compose.ui.platform.LocalContext.current

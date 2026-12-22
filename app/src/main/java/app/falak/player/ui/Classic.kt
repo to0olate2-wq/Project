@@ -144,7 +144,14 @@ internal fun ClassicGroupsPage(
     // here redrew the whole group column at every step.
     val select by androidx.compose.runtime.rememberUpdatedState(onSelect)
     val pickGroup = remember(vm) { { g: String? -> vm.classicLiveGroup = g; select(g) } }
-    val rest = remember { { g: String? -> restingOn = g } }
+    val rest = remember {
+        { g: String? ->
+            restingOn = g
+            vm.classicRest = g ?: "\u0000"
+        }
+    }
+    // (10.9) Back from Settings, the guide…: the group the remote was on (not the one opened last).
+    val cameBack = LocalComingBack.current
     val list: @Composable (Modifier) -> Unit = { m ->
         Column(m) {
             Text(
@@ -168,6 +175,8 @@ internal fun ClassicGroupsPage(
                 // TV: the remote starts on the groups (8.61; the TV emulator showed it in the search box, keyboard up).
                 takeFocus = tv,
                 onRest = if (tv) rest else null,
+                listState = vm.listState("groups|LIVE"),
+                focusOn = vm.classicRest?.takeIf { cameBack } ?: back ?: last?.group,
                 // (8.62, the owner: Left on the groups no longer opens the TV guide; it reaches the menu.)
                 modifier = Modifier.weight(1f).fillMaxWidth(),
             )
@@ -235,6 +244,8 @@ internal fun ClassicCategories(
     modifier: Modifier,
     /** (9.8, the Grid look) Left on the categories (the menu). */
     onLeft: (() -> Unit)? = null,
+    /** (10.9) The categories' place. */
+    groupsAt: LazyListState,
     content: @Composable (Modifier) -> Unit,
 ) {
     Row(modifier) {
@@ -260,6 +271,7 @@ internal fun ClassicCategories(
             GroupColumn(
                 groups, tree, total, favorites, selected, locked, onSelect, onOptions, onManage,
                 onFind = null,
+                listState = groupsAt,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 allLabel = "All ${label.lowercase()}",
             )
@@ -350,6 +362,7 @@ internal fun ClassicLive(
             return@Column
         }
         val loop = rememberFocusLoop()
+        val seen = LocalCardSeen.current
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             val gridWidth = maxWidth - CHANNEL_CELL
             LazyColumn(
@@ -358,10 +371,12 @@ internal fun ClassicLive(
                 contentPadding = PaddingValues(bottom = 24.dp),
             ) {
                 itemsIndexed(list, key = { _, c -> c.id }) { i, c ->
-                    val onFocus = remember(c.id) {
+                    val onFocus = remember(c.id, seen) {
                         {
                             focusedId = c.id
                             started = true
+                            seen?.invoke(null, c.id)
+                            Unit
                         }
                     }
                     val onClick = remember(c) {

@@ -369,7 +369,7 @@ fun TagChip(text: String, selected: Boolean, onLongClick: (() -> Unit)? = null, 
 
 /** Serif section title with an optional count and "See all". */
 @Composable
-fun SectionHeader(title: String, onSeeAll: (() -> Unit)? = null, count: String? = null) {
+fun SectionHeader(title: String, onSeeAll: (() -> Unit)? = null, count: String? = null, /** (10.9) The row it heads, for coming back to its "See all". */ row: String? = null) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
             // Always one line: a long provider group name ("TOP MOVIES 4K 3840P DOLBY AUDIO") is cut
@@ -397,7 +397,7 @@ fun SectionHeader(title: String, onSeeAll: (() -> Unit)? = null, count: String? 
                 fontSize = 13.sp,
                 maxLines = 1,
                 softWrap = false,
-                modifier = Modifier
+                modifier = (if (row != null) Modifier.comeBackHere(row, SEE_ALL) else Modifier)
                     .focusRing(RoundedCornerShape(6.dp))
                     .clip(RoundedCornerShape(6.dp))
                     .clickable(onClick = onSeeAll)

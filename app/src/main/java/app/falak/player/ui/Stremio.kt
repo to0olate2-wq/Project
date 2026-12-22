@@ -265,6 +265,21 @@ internal fun StremioHome(
     }
 }
 
+/** Around Stremio's grids (See all, the search): TV, back from a title the remote is on its poster again (10.9). */
+@Composable
+internal fun StremioReturn(m: AddonsModel, content: @Composable () -> Unit) {
+    val tv = isTv()
+    val returning = m.returnFocus?.takeIf { tv && System.currentTimeMillis() - it.at < 5_000 }
+    LaunchedEffect(m.returnFocus) {
+        if (m.returnFocus != null) {
+            delay(2_500)
+            m.returnFocus = null
+        }
+    }
+    val tapped = remember(m) { { row: String?, id: String -> m.lastCard = ReturnFocus(row, id) } }
+    CompositionLocalProvider(LocalCardTap provides tapped, LocalReturnFocus provides returning, content = content)
+}
+
 /** Dark behind the bar over the page: a soft shade on the picture, the page's own ground once it has scrolled past. */
 @Composable
 private fun Modifier.topShade(solid: Boolean): Modifier {
@@ -670,7 +685,7 @@ private fun PortalMine(m: AddonsModel, saved: List<AddonItem>) {
 
 /** Searches every add-on that can be searched, at once. */
 @Composable
-internal fun StremioSearch(m: AddonsModel, onBack: () -> Unit) {
+internal fun StremioSearch(m: AddonsModel, onBack: () -> Unit) = StremioReturn(m) {
     var text by rememberSaveable { mutableStateOf(m.query) }
     val box = remember { FocusRequester() }
     LaunchedEffect(Unit) {

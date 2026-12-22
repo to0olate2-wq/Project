@@ -38,6 +38,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -86,9 +88,17 @@ fun DetailsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     val excluded = rememberExcluded(vm, state)
 
     BackHandler { vm.leaveTitle() }
+    // (10.9) Opened once for each film: come back to (from a film opened from here, an actor), it stays as it was.
+    var openedFor by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf("") }
+    val returning = LocalReturnFocus.current != null
     LaunchedEffect(ch.id) {
-        // (Also when another film is opened from "More like this": back at its top, on Play.)
-        list.scrollToItem(0)
+        if (openedFor != ch.id) {
+            // (Also when another copy of the film is picked: back at its top, on Play.)
+            openedFor = ch.id
+            list.scrollToItem(0)
+        } else if (returning) {
+            return@LaunchedEffect
+        }
         runCatching { playFocus.requestFocus() }
     }
 
@@ -101,7 +111,7 @@ fun DetailsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     }
     // Its collection (8.34), found away from the screen (8.49): the first time it cleans every film's name.
     val index = vm.index
-    val collectionNow = androidx.compose.runtime.produceState<app.falak.player.data.Collections.Collection?>(null, index, ch.id) {
+    val collectionNow = keptState<app.falak.player.data.Collections.Collection?>(vm, "collection|" + ch.id, null, index, ch.id) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { runCatching { index.collectionFor(ch) }.getOrNull() }
     }.value
     TitleStage(info?.backdrop, poster, ch.name, list, onBack = { vm.leaveTitle() }) { stage ->
@@ -156,7 +166,7 @@ fun DetailsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                     }
                     DownloadProgress(ch)
                     // 8.34: the same film listed again (another language or quality).
-                    VersionChips(vm, ch, excluded) { other -> vm.openDetails(other) }
+                    VersionChips(vm, ch, excluded) { other -> vm.openDetails(other, instead = true) }
                     if (watched != null && watched.dur > 0) {
                         LinearProgressIndicator(
                             progress = { (watched.pos.toFloat() / watched.dur).coerceIn(0f, 1f) },

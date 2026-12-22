@@ -22,7 +22,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -134,12 +133,14 @@ fun SearchResults(
     epg: Map<String, List<Program>>,
     now: Long,
     onOpen: (List<Channel>, Channel) -> Unit,
+    /** (10.9) Its place, kept while a result is open. */
+    rows: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
 ) {
     val p = vm.playlist ?: return
     val me = state.mine(p.id)
     val index = vm.index
     val q = query.trim()
-    val onNow by produceState<List<Pair<Channel, Program>>?>(null, q, Same(epg), index, excluded, now) {
+    val onNow by keptState<List<Pair<Channel, Program>>?>(vm, "onNow|$q|" + excluded.hashCode(), null, q, Same(epg), index, excluded, now) {
         // (8.69) Not for every letter while typing, and stopped when the next one comes: on a big playlist every
         // letter started a pass over the whole TV guide that ran on beside the next ones.
         if (q.isNotEmpty()) kotlinx.coroutines.delay(300)
@@ -167,13 +168,13 @@ fun SearchResults(
         vm.section = to
     }
     // Actors and directors by name (8.29), over the rest.
-    val people = rememberPeopleFound(q)
+    val people = rememberPeopleFound(vm, q)
     if (ranked == null) {
         Box(Modifier.fillMaxSize())
         return
     }
     val live = onNow.orEmpty()
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), state = rows, contentPadding = PaddingValues(bottom = 40.dp)) {
         if (ranked.isEmpty() && onNow != null && live.isEmpty() && people.isEmpty()) {
             item(key = "none") { NothingFound(q) }
         }

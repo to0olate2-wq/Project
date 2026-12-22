@@ -129,7 +129,7 @@ private fun Modifier.graphicsLayerOffscreen(): Modifier =
 /** Settings → Prayer times: on or off (off by default), today's times, and how they're worked out. */
 @Composable
 fun PrayerScreen(vm: LibraryViewModel, state: AppState) {
-    val back: () -> Unit = { vm.screen = Screen.SETTINGS }
+    val back: () -> Unit = { vm.back() }
     BackHandler { back() }
     val context = LocalContext.current
     val s = state.settings

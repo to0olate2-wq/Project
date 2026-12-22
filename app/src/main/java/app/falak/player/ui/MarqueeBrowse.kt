@@ -448,7 +448,7 @@ fun MarqueeBrowse(
     val because = rememberBecause(vm, state, me, kind, excluded)
     // (8.49) Worked out away from the screen: finding the collections cleans every film's name, which
     // froze a TV box for 8 s and more on a big playlist when it ran here.
-    val collections by androidx.compose.runtime.produceState(emptyList<app.falak.player.data.Collections.Collection>(), index, excluded, films) {
+    val collections by keptState(vm, "collections|$films|" + excluded.hashCode(), emptyList<app.falak.player.data.Collections.Collection>(), index, excluded, films) {
         value = if (!films) {
             emptyList()
         } else {
@@ -458,7 +458,7 @@ fun MarqueeBrowse(
             }
         }
     }
-    val allCount by androidx.compose.runtime.produceState(0, groups, index) {
+    val allCount by keptState(vm, "allCount|$films", 0, groups, index) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             app.falak.player.data.Versions.oneEach(groups.values.flatten(), index.titleKeys).size
         }
