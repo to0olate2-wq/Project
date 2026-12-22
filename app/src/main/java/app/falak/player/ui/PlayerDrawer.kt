@@ -145,6 +145,15 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
     private var back: (() -> Unit)? = null
     private var rowViews: List<View> = emptyList()
 
+    /** The row the remote is on, kept here too: a row that lost the focus to something behind the panel is not forgotten. */
+    private var current = 0
+
+    /** Puts the remote on [row] (also just after Android left the remote for touch, when a plain request does nothing). */
+    private fun take(row: View) {
+        rowViews.indexOf(row).takeIf { it >= 0 }?.let { current = it }
+        if (!row.requestFocus() && tv) row.requestFocusFromTouch()
+    }
+
     /** Called when the panel closes (the player gives the controls their usual timeout back). */
     var onClosed: (() -> Unit)? = null
 
@@ -190,7 +199,13 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
         view.bringToFront()
         // The remote starts on the one in use (else the first).
         val start = if (focusAt >= 0) focusAt else rows.filter { it.label.isNotEmpty() }.indexOfFirst { it.checked }.coerceAtLeast(0)
-        made.getOrNull(start)?.let { first -> view.post { first.requestFocus(); scroller.requestChildFocus(first, first) } }
+        current = start
+        made.getOrNull(start)?.let { first ->
+            view.post { take(first); scroller.requestChildFocus(first, first) }
+            // (10.7, seen on the TV emulator: the panel opened with no row lit and the first ▼ only lit the first one)
+            // once more after the rows are laid out, unless the remote is on one already.
+            if (tv) view.postDelayed({ if (isOpen && rowViews === made && made.none { it.isFocused }) take(first) }, 120)
+        }
     }
 
     fun close() {
@@ -217,10 +232,10 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
             code == KeyEvent.KEYCODE_NUMPAD_ENTER || code == KeyEvent.KEYCODE_BACK || code == KeyEvent.KEYCODE_ESCAPE
         if (!nav) return false
         if (event.action != KeyEvent.ACTION_DOWN) return true
-        val at = rowViews.indexOfFirst { it.isFocused }
+        val at = rowViews.indexOfFirst { it.isFocused }.takeIf { it >= 0 } ?: current.coerceIn(0, (rowViews.size - 1).coerceAtLeast(0))
         when (code) {
-            KeyEvent.KEYCODE_DPAD_UP -> rowViews.getOrNull((if (at < 0) 0 else at - 1).coerceAtLeast(0))?.requestFocus()
-            KeyEvent.KEYCODE_DPAD_DOWN -> rowViews.getOrNull((at + 1).coerceAtMost(rowViews.size - 1))?.requestFocus()
+            KeyEvent.KEYCODE_DPAD_UP -> rowViews.getOrNull((at - 1).coerceAtLeast(0))?.let { take(it) }
+            KeyEvent.KEYCODE_DPAD_DOWN -> rowViews.getOrNull((at + 1).coerceAtMost(rowViews.size - 1))?.let { take(it) }
             KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_ESCAPE -> if (event.repeatCount == 0) goBack()
             KeyEvent.KEYCODE_DPAD_RIGHT -> {}
             else -> if (event.repeatCount == 0) (rowViews.getOrNull(at) ?: rowViews.firstOrNull())?.performClick()
