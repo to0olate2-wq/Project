@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.sync.SyncTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-22T12:17:31" hostname="runnervmdxvd2" time="6.997">
+  <properties/>
+  <testcase name="olderDeviceIsNamed" classname="app.falak.player.sync.SyncTest" time="3.732"/>
+  <testcase name="shareCopyAndMerge" classname="app.falak.player.sync.SyncTest" time="0.508"/>
+  <testcase name="sealedLinking" classname="app.falak.player.sync.SyncTest" time="0.278"/>
+  <testcase name="bigM3uFileFromThePhonePage" classname="app.falak.player.sync.SyncTest" time="2.479"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
