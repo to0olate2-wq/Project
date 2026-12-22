@@ -133,6 +133,7 @@ internal fun ComeBackCards(vm: LibraryViewModel, content: @Composable () -> Unit
 }
 
 /** produceState that starts from what [name] last gave, so a page come back to has all its rows at once. */
+@android.annotation.SuppressLint("ProduceStateDoesNotAssignValue") // [producer] does
 @Composable
 internal fun <T> keptState(vm: LibraryViewModel, name: String, empty: T, vararg keys: Any?, producer: suspend ProduceStateScope<T>.() -> Unit): State<T> {
     val state = produceState(remember { vm.kept(name, empty) }, *keys, producer = producer)

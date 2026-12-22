@@ -1049,7 +1049,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
             onSubmit = { pin ->
                 val ok = vm.tryUnlock(pin)
                 if (ok) {
-                    vm.group = g
+                    vm.openGroup(section, g)
                     pinForGroup = null
                 }
                 ok
