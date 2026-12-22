@@ -199,7 +199,7 @@ def tab(name, wait=2.5):
             sh("input tap %d %d" % (x, y))
             time.sleep(wait)
             return
-        sh("input swipe %d %d %d %d 200" % (W // 2, H * 45 // 100, W // 2, H * 52 // 100))
+        sh("input swipe %d %d %d %d 250" % (W // 2, H * 48 // 100, W // 2, H * 62 // 100))
         time.sleep(1.2)
     raise Lost("no tab " + name)
 
@@ -269,10 +269,22 @@ def grid_menu(name):
 def fresh(wait=10):
     sh("am force-stop " + PKG)
     sh("cmd uimode night no; settings put system user_rotation 0")
-    sh("am start -W -n " + MAIN)
-    end = time.time() + 60
+    sh("am start -W -n " + MAIN + " -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10200000")
+    end = time.time() + 75
     time.sleep(4)
     while time.time() < end:
+        if in_player():  # (Settings: start with the last channel watched.)
+            log("   (it opened on the last channel)")
+            time.sleep(2)
+            leave_player()
+            time.sleep(3)
+            if TV:
+                key(BACK, wait=2)  # (the small picture)
+            else:
+                x = find(re.compile("^(Close|Stop)"), low=0.5)
+                if x:
+                    sh("input tap %d %d" % x[-1].mid)
+                    time.sleep(1)
         nodes = dump()[1]
         if any(x.own in ("Films", "Settings", "Series", "Groups", "◀ Groups") for x in nodes):
             time.sleep(wait - 7 if wait > 7 else 1)
@@ -325,6 +337,8 @@ def live_list():
     if TV:
         if LOOK == "grid":
             menu("Live")
+            to("^All channels", UP, 30, 0.3)
+            key(OK, wait=3)
         else:
             menu("Live")
             key(DOWN, wait=1)
@@ -358,7 +372,15 @@ def films_front():
 
 def a_poster(nodes=None):
     """Phones: a film's poster in the middle of the screen (its name under it)."""
-    got = find(re.compile(r"\(\d{4}\)"), nodes, low=0.35, high=0.8)
+    got = []
+    for i in range(3):
+        got = find(re.compile(r"\(\d{4}\)"), nodes, low=0.32, high=0.86)
+        got = [x for x in got if x.x1 >= 0 and x.mid[0] < W]
+        if got:
+            break
+        sh("input swipe %d %d %d %d 300" % (W // 2, H * 60 // 100, W // 2, H * 48 // 100))
+        time.sleep(1.5)
+        nodes = None
     if not got:
         raise Lost("no poster on screen")
     return got[len(got) // 2]
@@ -561,16 +583,33 @@ def _():
             key(OK, wait=3)
         elif LOOK == "classic":
             key(DOWN, wait=1)
-            to("Favorites", UP, 30, 0.3)
+            try:
+                to("Favorites", DOWN, 5, 0.4)
+            except Lost:
+                to("Favorites", UP, 30, 0.3)
             key(OK, wait=3)
         else:
-            key(LEFT, wait=1.2)
+            for _i in range(5):
+                f, _n = focus()
+                if f and re.search("^(TV|All channels|.*Favorites|Replay)", f.label):
+                    break
+                key(LEFT, wait=1.2)
+            if f and f.label.startswith("TV"):
+                key(RIGHT, wait=1)
             to("Favorites", UP, 30, 0.3)
             key(OK, wait=3)
         time.sleep(1)
+        for _i in range(6):
+            f, _n = focus()
+            if f and "Entertainment" in f.label:
+                break
+            key(DOWN, wait=0.8)
         a = snap("favorites-list")
         key(OK, wait=8)
+        if not in_player():
+            raise Lost("no channel opened from Favorites")
         leave_player()
+        key(BACK, wait=2)
     else:
         for i in (0, 1):
             c = find(CH, low=0.5, high=0.8)[i]
@@ -745,7 +784,7 @@ def _():
     if TV:
         to("^Sound & subtitles", DOWN, 6, 0.4) if False else None
         # The tiles: found by moving over them.
-        for code in (DOWN, RIGHT, RIGHT, RIGHT, DOWN, LEFT, LEFT, LEFT, DOWN, RIGHT, RIGHT, RIGHT):
+        for code in (RIGHT, RIGHT, RIGHT, DOWN, LEFT, LEFT, LEFT, DOWN, RIGHT):
             f, _n = focus()
             if f and f.label.startswith("Recordings & reminders"):
                 break
@@ -760,7 +799,7 @@ def _():
         compare("Settings > Recordings & reminders > Recordings, Back", a2, snap("back-from-recordings"))
         fresh()
         settings_open()
-        for code in (DOWN, RIGHT, RIGHT, RIGHT, DOWN, LEFT, LEFT, LEFT, DOWN, RIGHT, RIGHT, RIGHT):
+        for code in (RIGHT, RIGHT, RIGHT, DOWN, LEFT, LEFT, LEFT, DOWN, RIGHT):
             f, _n = focus()
             if f and f.label.startswith("Sound & subtitles"):
                 break
@@ -871,13 +910,17 @@ def _():
     if TV:
         key(DOWN, wait=1)
         keys(DOWN, 8, 0.5)
-        keys(RIGHT, 1, 0.5)
     else:
         swipe_up(3)
     a = snap("guide")
     if TV:
         key(OK, wait=3)
-        key(OK, wait=8)
+        if not in_player():
+            try:
+                to("^Watch", DOWN, 2)
+            except Lost:
+                to("^Watch", RIGHT, 5)
+            key(OK, wait=8)
     else:
         c = find(re.compile("^(Entertainment|News|Kids|Movies|Drama|beIN|Sky|SSC|Eurosport)"), low=0.4, high=0.85)[0]
         for _i in range(3):
@@ -1068,8 +1111,9 @@ def _():
             tap(re.compile("^(Exit|Leave)$"), wait=3)
     except Lost as e:
         log("  ", e)
-    sh("am start -W -n " + MAIN)
+    sh("am start -W -n " + MAIN + " -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10200000")
     time.sleep(8)
+    log("   in the player:", in_player())
     compare("closed with Exit and opened", a, snap("opened-again"))
 
 
@@ -1078,11 +1122,21 @@ def _():
     def open_it():
         if TV and LOOK != "grid":
             menu("Playlists")
-            to("^Stremio", DOWN, 6)
-            key(OK, wait=6)
+            time.sleep(1)
+            key(DOWN, wait=1)
+            shot("switcher")
+            key(OK, wait=8)
         elif TV:
             menu("Settings")
-            raise Lost("Grid: Stremio is opened from Settings (not walked)")
+            for code in (DOWN, DOWN, LEFT, LEFT, LEFT):
+                f, _n = focus()
+                if f and f.label.startswith("Add-ons"):
+                    break
+                key(code, wait=0.6)
+            key(OK, wait=3)
+            snap("add-ons-page")
+            to("^(Open )?Stremio", DOWN, 6)
+            key(OK, wait=8)
         else:
             tab("Home")
             tap("Test server", wait=2.5)
