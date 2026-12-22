@@ -354,6 +354,16 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
                     delay(2_500)
                     goTo = null
                 }
+                // TV: the small picture closed: the channel it was playing.
+                LaunchedEffect(vm.returnFocus) {
+                    val r = vm.returnFocus?.takeIf { tv && System.currentTimeMillis() - it.at < 5_000 } ?: return@LaunchedEffect
+                    val at = channels.indexOfFirst { it.id == r.id }
+                    if (at >= 0 && rows.layoutInfo.visibleItemsInfo.none { it.index == at }) rows.scrollToItem((at - 2).coerceAtLeast(0))
+                    goTo = ReturnFocus(null, r.id)
+                    delay(2_500)
+                    goTo = null
+                    vm.returnFocus = null
+                }
                 CompositionLocalProvider(LocalReturnFocus provides goTo) {
                 LazyColumn(Modifier.fillMaxSize().focusLoop(loop, rows, channels.size), state = rows, contentPadding = PaddingValues(bottom = 24.dp)) {
                     itemsIndexed(channels, key = { _, ch -> ch.id }) { i, ch ->
