@@ -376,6 +376,7 @@ internal fun ClassicLive(
                             focusedId = c.id
                             started = true
                             seen?.invoke(null, c.id)
+                            Unit
                         }
                     }
                     val onClick = remember(c) {
