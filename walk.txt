@@ -1,0 +1,61 @@
+[   0] form tv, look grid, screen 1920x1080
+[  17] ['Success']
+[  19] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 1356 WaitTime: 1359 Complete
+[  61]    start                      on: 2 | Entertainment 1 | Programme 10 | Programme 11 | 2 · Entertainment 1 · All channels / Programme 10 / 9:00 PM – 9:30 PM / ● 21m left / What is on: a made-up programme for the device check. / Next · 9:30 PM Programme 11 /
+[  61] scenarios: ['live-settings-back', 'tabs-switch', 'film-more-like-this', 'settings-inner', 'guide-from-films', 'player-killed', 'settings-pages']
+[  61] 
+[  61] ## live-settings-back
+[ 106]    live-list                  on: 10 | Entertainment 9 | Programme 10 | Programme 11 | 10 · Entertainment 9 · All channels / Programme 10 / 9:00 PM – 9:30 PM / ● 20m left / What is on: a made-up programme for the device check. / Next · 9:30 PM Programme 11 
+[ 134]    in-settings                on: Look & start | Automatic theme · Grid look · Opens on Home | Settings / Player / Automatic player · Picture: Fit · Auto next episode / Sound & subtitles / Night sound automatic · Audio: This device's language · Subtitles when you c
+[ 141]    back-from-settings         on: 10 | Entertainment 9 | Programme 10 | Programme 11 | 10 · Entertainment 9 · All channels / Programme 10 / 9:00 PM – 9:30 PM / ● 20m left / What is on: a made-up programme for the device check. / Next · 9:30 PM Programme 11 
+[ 141] => live list, Settings, Back          same texts 1.00 · remote 10 | Entertainment 9 | Programme 10 | Programme 11 -> 10 | Entertainment 9 | Programme 10 | Programme 11 
+[ 141] 
+[ 141] ## tabs-switch
+[ 182]    live-list                  on: 10 | Entertainment 9 | Programme 10 | Programme 11 | 10 · Entertainment 9 · All channels / Programme 10 / 9:00 PM – 9:30 PM / ● 19m left / What is on: a made-up programme for the device check. / Next · 9:30 PM Programme 11 
+[ 210]    live-after-films           on: 10 | Entertainment 9 | Programme 10 | Programme 11 | 10 · Entertainment 9 · All channels / Programme 10 / 9:00 PM – 9:30 PM / ● 19m left / What is on: a made-up programme for the device check. / Next · 9:30 PM Programme 11 
+[ 210] => live list, Films, Live again       same texts 1.00 · remote 10 | Entertainment 9 | Programme 10 | Programme 11 -> 10 | Entertainment 9 | Programme 10 | Programme 11 
+[ 239]    films-front                on: None | FILMS · 1,080 / ✦ Recently added / 40 / Recently added / 90 / Action / Comedy / Drama / Thriller
+[ 272]    films-after-series         on: None | FILMS · 1,080 / All films / 1080 / ✦ Recently added / 40 / Recently added / 90 / Action / Comedy
+[ 272] => films page scrolled, Series, Films again same texts 0.94 · remote None -> None 
+[ 272] 
+[ 272] ## film-more-like-this
+[ 315]    film-one                   on: Play | RECENTLY ADDED / EN - Interstellar (1996) / 2014  ·  2h 49m  ·  ★ 5.4 / Drama / A made-up film for the device check: two people, a city, one long night. / Play / My list 
+[ 326]    film-one-down              on: None | Drama / A made-up film for the device check: two people, a city, one long night. / Play / My list / Download / Cast / Actor One / Actor Two / Director
+[ 332]    film-two                   on: Play | RECENTLY ADDED / Inception (1989) (MULTI-SUB) / 2014  ·  2h 49m  ·  ★ 5.3 / Drama / A made-up film for the device check: two people, a city, one long night. / Play / My l
+[ 337]    after-film-two             on: None | Drama / A made-up film for the device check: two people, a city, one long night. / Play / My list / Download / Cast / Actor One / Actor Two / Director
+[ 337] => a film, another from More like this, Back (to the first film?) same texts 0.87 · remote Play -> None 
+[ 337] 
+[ 337] ## settings-inner
+[ 379]    settings-list              on: Look & start | Automatic theme · Grid look · Opens on Home | Settings / Player / Automatic player · Picture: Fit · Auto next episode / Sound & subtitles / Night sound automatic · Audio: This device's language · Subtitles when you c
+[ 400]    settings-tile              on: Recordings & reminders | Pause & rewind on · No recordings | Settings / Look & start / Automatic theme · Grid look · Opens on Home / Player / Automatic player · Picture: Fit · Auto next episode / Sound & subtitles / Night sound aut
+[ 411]    settings-page-row          on: Recordings | Record from the player (Record), a channel's long-press or the TV guide | Pause and rewind up to 30 minutes / How far back / Since you tuned in, at most. An hour of HD takes about 2 GB. / 30 min / RECORDINGS / Save recordings to / A USB drive o
+[ 415]    recordings-from-settings   on: Live TV | Recordings / This device · 5.1 GB free / All / Recording settings / Nothing recorded yet / While watching a live channel, choose Record. In the TV guide, pick a programme
+[ 420]    back-from-recordings       on: Recordings | Record from the player (Record), a channel's long-press or the TV guide | Pause and rewind up to 30 minutes / How far back / Since you tuned in, at most. An hour of HD takes about 2 GB. / 30 min / RECORDINGS / Save recordings to / A USB drive o
+[ 420] => Settings > Recordings & reminders > Recordings, Back same texts 1.00 · remote Recordings | Record from the player (Record), a channel's long-press or the TV guide -> Recordings | Record from the player (Record), a channel's long-press or the TV guide 
+[ 465]    settings-tile              on: Sound & subtitles | Night sound automatic · Audio: This device's language · Subtitles when you choose them | Settings / Look & start / Automatic theme · Grid look · Opens on Home / Player / Automatic player · Picture: Fit · Auto next episode / Channels & TV guide / Refresh every
+[ 486]    sound-row                  on: Subtitle style | Normal · White · Dark box | Preferred audio language / When a channel or video has several audio tracks / This device's language / Software audio decoding / Turn on if some channels or films play wi
+[ 491]    subtitle-style             on: Size | Normal | Subtitles will look like this / Text color / White / Background / A dark box reads best on bright scenes; an outline hides less of the picture / Dark box / Auto captions 
+[ 495]    back-in-sound              on: Subtitle style | Normal · White · Dark box | Preferred audio language / When a channel or video has several audio tracks / This device's language / Software audio decoding / Turn on if some channels or films play wi
+[ 495] => Settings > Sound, a page from its middle, Back same texts 1.00 · remote Subtitle style | Normal · White · Dark box -> Subtitle style | Normal · White · Dark box 
+[ 499]    back-in-settings           on: Sound & subtitles | Night sound automatic · Audio: This device's language · Subtitles when you choose them | Settings / Look & start / Automatic theme · Grid look · Opens on Home / Player / Automatic player · Picture: Fit · Auto next episode / Channels & TV guide / Refresh every
+[ 499] =>   and Back to Settings' first page same texts 1.00 · remote Sound & subtitles | Night sound automatic · Audio: This device's language · Subtitles when you choose them -> Sound & subtitles | Night sound automatic · Audio: This device's language · Subtitles when you choose them 
+[ 499] 
+[ 499] ## guide-from-films
+[ 551]    films-group                on: None | FILMS · 1,080 / All films / 1080 / ✦ Recently added / 40 / Recently added / 90 / Action / Comedy
+[ 569]    guide-from-a-film-group    on: Back | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 8 min ago / Today / Tomorrow / All · 721 / ##### UK #####
+[ 569] => a group of films, then the TV guide (does it show channels?) same texts 1.00 · remote Back -> Back 
+[ 569] 
+[ 569] ## player-killed
+[ 612]    live-list                  on: 10 | Entertainment 9 | Programme 10 | Programme 11 | 10 · Entertainment 9 · All channels / Programme 10 / 9:00 PM – 9:30 PM / ● 12m left / What is on: a made-up programme for the device check. / Next · 9:30 PM Programme 11 
+[ 630]    process: gone
+[ 647]    in the player: True
+[ 664]    lists-after-killed-player  on: 10 | Entertainment 9 | Programme 10 | Programme 11 | 10 · Entertainment 9 · All channels / Programme 10 / 9:00 PM – 9:30 PM / ● 11m left / What is on: a made-up programme for the device check. / Next · 9:30 PM Programme 11 
+[ 664] => a channel, closed by Android in the background, back to it, Back same texts 0.92 · remote 10 | Entertainment 9 | Programme 10 | Programme 11 -> 10 | Entertainment 9 | Programme 10 | Programme 11 
+[ 664] 
+[ 664] ## settings-pages
+[ 670]    (it opened on the last channel)
+[ 751]    about-row                  on: What's new | New channels, films and series in your playlists | Show the guide again / A short walk through the main buttons / What changed in this version / Where the big changes are / Made by Ahmed / The Player 10.8 (build 999999) /
+[ 755]    whats-new                  on: Live TV | Back / What's new / New in your playlists / Nothing new yet / When a playlist refresh finds new channels, films or series, they appear here and as a notification. / Me / 
+[ 760]    back-in-about              on: What's new | New channels, films and series in your playlists | Show the guide again / A short walk through the main buttons / What changed in this version / Where the big changes are / Made by Ahmed / The Player 10.8 (build 999999) /
+[ 760] => Settings > Help and about > What's new, Back same texts 1.00 · remote What's new | New channels, films and series in your playlists -> What's new | New channels, films and series in your playlists 
+[ 760] not finished: [] crashes: 0
