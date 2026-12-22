@@ -37,7 +37,7 @@ def log(*a):
 
 def adb(*a, t=60):
     try:
-        return subprocess.run(["adb", *a], capture_output=True, text=True, timeout=t).stdout
+        return subprocess.run(["adb", *a], capture_output=True, text=True, errors="replace", timeout=t).stdout
     except subprocess.TimeoutExpired:
         log("!! adb timed out", a[:4])
         return ""
@@ -1369,7 +1369,7 @@ time.sleep(40)
 snap("start")
 PART = int(os.environ.get("NAV_PART", "0"))
 if PART:
-    SCN = [x for x in SCN if x[0] in ("search-film", "home")]
+    SCN = [x for x in SCN if x[0] in ("live-favorites", "home")]
 log("scenarios:", [x[0] for x in SCN])
 failed = []
 for name, fn in SCN:
@@ -1397,6 +1397,7 @@ for name, fn in SCN:
     if time.time() - T0 > 58 * 60:
         log("out of time")
         break
+open(OUT + "/places.txt", "w").write(adb("logcat", "-d", "-s", "FalakPlace", t=60))
 open(OUT + "/logcat.txt", "w").write(adb("logcat", "-d", t=120))
 crash = adb("logcat", "-b", "crash", "-d", t=60)
 open(OUT + "/crash.txt", "w").write(crash)
