@@ -596,7 +596,10 @@ def _():
                 key(LEFT, wait=1.2)
             if f and f.label.startswith("TV"):
                 key(RIGHT, wait=1)
-            to("Favorites", UP, 30, 0.3)
+            try:
+                to("Favorites", DOWN, 3, 0.4)
+            except Lost:
+                to("Favorites", UP, 30, 0.3)
             key(OK, wait=3)
         time.sleep(1)
         for _i in range(6):
@@ -854,20 +857,23 @@ def _():
 @scenario("search-film")
 def _():
     if TV:
-        if LOOK == "grid":
-            menu("Search")
-        else:
-            key(84, wait=3)
+        menu("Search")
         snap("search-open")
+        for _i in range(4):
+            f, _n = focus()
+            if f and f.cls.endswith("EditText"):
+                break
+            key(DOWN if _i else OK, wait=1)
         sh("input text matrix")
         time.sleep(4)
-        key(DOWN, wait=1.5)
-        f, _n = focus()
-        if f is None or f.cls.endswith("EditText"):
-            key(BACK, wait=1)
-            key(DOWN, wait=1)
-        key(DOWN, wait=1)
-        keys(RIGHT, 3, 0.5)
+        if "mInputShown=true" in sh("dumpsys input_method | grep -m1 mInputShown"):
+            key(BACK, wait=1.5)
+        for _i in range(6):
+            f, _n = focus()
+            if f and not f.cls.endswith("EditText") and "(" in f.label:
+                break
+            key(DOWN, wait=0.9)
+        keys(RIGHT, 1, 0.5)
         a = snap("search-results")
         key(OK, wait=4)
         snap("found-page")
@@ -914,13 +920,13 @@ def _():
         swipe_up(3)
     a = snap("guide")
     if TV:
-        key(OK, wait=3)
-        if not in_player():
-            try:
-                to("^Watch", DOWN, 2)
-            except Lost:
-                to("^Watch", RIGHT, 5)
-            key(OK, wait=8)
+        # OK shows it small above the guide, OK again full screen (a programme that isn't on now: its window first).
+        for _i in range(3):
+            key(OK, wait=4)
+            if in_player():
+                break
+            if find("Watch live"):
+                to("^Watch live", RIGHT, 5)
     else:
         c = find(re.compile("^(Entertainment|News|Kids|Movies|Drama|beIN|Sky|SSC|Eurosport)"), low=0.4, high=0.85)[0]
         for _i in range(3):
@@ -1188,6 +1194,114 @@ def _():
     compare("Stremio's See all, a title, Back", a, snap("see-all-after"))
     key(BACK, wait=3)
     compare("Stremio's See all, Back (to its row?)", a, snap("stremio-home-after-see-all"))
+
+
+@scenario("more-pages", forms=("phone",))
+def _():
+    # A channel watched, so Recently watched is there; then the lists and pages opened from More.
+    live_list()
+    c = find(CH, low=0.45, high=0.8)[0]
+    for _i in range(2):
+        sh("input tap %d %d" % c.mid)
+        time.sleep(3)
+        if in_player():
+            break
+    time.sleep(3)
+    leave_player()
+    tab("More")
+    a = snap("more")
+    tap("Recently watched", wait=3, exact=True, scroll=1)
+    snap("recent-from-more")
+    key(BACK, wait=2.5)
+    compare("More, Recently watched, Back", a, snap("back-in-more"))
+    tap("Recordings", wait=3, exact=True, scroll=1)
+    a = snap("recordings")
+    tap("Recording settings", wait=3)
+    snap("recording-settings")
+    key(BACK, wait=2.5)
+    compare("Recordings, Recording settings, Back", a, snap("back-in-recordings"))
+
+
+@scenario("settings-pages")
+def _():
+    settings_open()
+    if TV:
+        for code in (RIGHT, RIGHT, RIGHT, DOWN, LEFT, LEFT, LEFT, DOWN, RIGHT, RIGHT):
+            f, _n = focus()
+            if f and f.label.startswith("Help and about"):
+                break
+            key(code, wait=0.5)
+        key(OK, wait=2)
+        to("^What's new", DOWN, 6)
+        a = snap("about-row")
+        key(OK, wait=2.5)
+        snap("whats-new")
+        key(BACK, wait=2.5)
+        compare("Settings > Help and about > What's new, Back", a, snap("back-in-about"))
+    else:
+        tap("Help and about", wait=2, exact=True, scroll=2)
+        a = snap("about")
+        tap("What's new", wait=2.5, exact=True)
+        snap("whats-new")
+        key(BACK, wait=2.5)
+        compare("Settings > Help and about > What's new, Back", a, snap("back-in-about"))
+        key(BACK, wait=2)
+        swipe_down(3)
+        e = [x for x in dump()[1] if x.cls.endswith("EditText")]
+        if not e:
+            raise Lost("no search box in Settings")
+        sh("input tap %d %d" % e[0].mid)
+        time.sleep(1.5)
+        sh("input text sub")
+        time.sleep(1.5)
+        if "mInputShown=true" in sh("dumpsys input_method | grep -m1 mInputShown"):
+            key(BACK, wait=1.5)
+        a = snap("settings-found")
+        tap(re.compile("^in "), wait=4)
+        snap("the-setting-found")
+        key(BACK, wait=2.5)
+        compare("Settings' search, a result, Back", a, snap("settings-found-again"))
+
+
+@scenario("classic-groups", forms=("phone",), looks=("classic",))
+def _():
+    tab("Live")
+    swipe_up(2)
+    a = snap("groups")
+    settings_open()
+    key(BACK, wait=2)
+    key(BACK, wait=2)
+    compare("Classic's groups scrolled, Settings, Back", a, snap("groups-after-settings"))
+    g = [x for x in find(re.compile(r"^[A-Z]"), low=0.45, high=0.8) if x.x1 < W // 2]
+    log("   opens", g[1].own)
+    sh("input tap %d %d" % g[1].mid)
+    time.sleep(3)
+    snap("a-group")
+    key(BACK, wait=2.5)
+    compare("Classic's groups scrolled, a group, Back", a, snap("groups-after-group"))
+
+
+@scenario("home-see-all", looks=("cinema",))
+def _():
+    if TV:
+        menu("Home")
+        key(DOWN, wait=1)
+        keys(DOWN, 2, 0.8)
+        key(UP, wait=0.6)
+        to("See all", RIGHT, 8)
+        a = snap("home-row")
+        key(OK, wait=3)
+    else:
+        tab("Home")
+        for _i in range(6):
+            if find(re.compile("^See all"), low=0.25, high=0.8):
+                break
+            swipe_up(1)
+        a = snap("home-row")
+        tap(re.compile("^See all"), wait=3, low=0.25, high=0.8)
+    snap("see-all")
+    key(BACK, wait=2.5)
+    compare("a row of Home, See all, Back", a, snap("home-again"))
 
 
 # ---------------------------------------------------------------- go
