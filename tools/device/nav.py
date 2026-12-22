@@ -231,11 +231,12 @@ def menu(name, slow=False):
     """TV: up to the menu along the top, along it to [name] and OK. Fast: no section is rested on on the way."""
     if LOOK == "grid":
         return grid_menu(name)
-    for _ in range(14):
+    # (Up is held down, as a person does: the cards on the way are passed, not stayed on.)
+    for _ in range(5):
         f, nodes = focus()
         if in_menu(f):
             break
-        key(UP, wait=0.4)
+        key(*([UP] * 16), wait=0.6)
     else:
         raise Lost("the menu wasn't reached")
     row = sorted([(x.mid[0], x.label.split(" | ")[0]) for x in nodes if x.y2 < 200 and x.label.split(" | ")[0] in MENU and x.clickable])
@@ -359,7 +360,7 @@ def films_front():
     if TV:
         menu("Films")
         key(DOWN, wait=1)
-        keys(DOWN, 4, 0.8)
+        keys(DOWN, 3, 0.8)
         keys(RIGHT, 4, 0.5)
         time.sleep(1.5)
     else:
@@ -681,6 +682,37 @@ def _():
     compare("films page, a film, Back", a, b)
 
 
+@scenario("films-collection", forms=("tv",), looks=("cinema", "classic"))
+def _():
+    # What opens a list from the Films page: a collection, "See all", a group's button. Back: the remote on it.
+    menu("Films")
+    key(DOWN, wait=1)
+    keys(DOWN, 4, 0.8)
+    keys(RIGHT, 3, 0.5)
+    time.sleep(1.5)
+    a = snap("collections")
+    key(OK, wait=3)
+    snap("a-collection")
+    key(BACK, wait=2.5)
+    compare("films page, a collection, Back", a, snap("collections-again"))
+    # The menu with Back (the page stays where it is), then Settings.
+    key(BACK, wait=1.5)
+    menu("Settings")
+    snap("in-settings")
+    key(BACK, wait=2.5)
+    compare("films page, Back to the menu, Settings, Back", a, snap("collections-after-settings"))
+    keys(DOWN, 1, 0.8)
+    key(UP, wait=0.8)
+    f, _n = focus()
+    if f and f.label.startswith("See all"):
+        time.sleep(1)
+        a = snap("row-see-all")
+        key(OK, wait=3)
+        snap("see-all")
+        key(BACK, wait=2.5)
+        compare("films page, a row's See all, Back", a, snap("row-again"))
+
+
 @scenario("films-group-film")
 def _():
     films_group()
@@ -868,6 +900,8 @@ def _():
         time.sleep(4)
         if "mInputShown=true" in sh("dumpsys input_method | grep -m1 mInputShown"):
             key(BACK, wait=1.5)
+        # (A text box lets a real remote's arrows go; adb's keys have no device, so Tab leaves it.)
+        key(61, wait=0.9)
         for _i in range(6):
             f, _n = focus()
             if f and not f.cls.endswith("EditText") and "(" in f.label:
@@ -938,6 +972,9 @@ def _():
     if in_player():
         leave_player()
         compare("guide, a channel, Back", a, snap("guide-after-channel"))
+        if TV:
+            key(BACK, wait=2)
+            compare("  and Back once more (the small picture)", a, snap("guide-after-mini"))
     else:
         log("!! the guide's channel didn't open full screen")
     fresh()
@@ -1129,7 +1166,7 @@ def _():
         if TV and LOOK != "grid":
             menu("Playlists")
             time.sleep(1)
-            key(DOWN, wait=1)
+            to("^Stremio|\\| Stremio", DOWN, 6)
             shot("switcher")
             key(OK, wait=8)
         elif TV:
@@ -1286,9 +1323,16 @@ def _():
     if TV:
         menu("Home")
         key(DOWN, wait=1)
-        keys(DOWN, 2, 0.8)
-        key(UP, wait=0.6)
-        to("See all", RIGHT, 8)
+        for _i in range(6):
+            key(DOWN, wait=0.8)
+            key(UP, wait=0.8)
+            f, _n = focus()
+            if f and f.label.startswith("See all"):
+                break
+            key(DOWN, wait=0.8)
+        else:
+            raise Lost("no See all on Home")
+        time.sleep(1)
         a = snap("home-row")
         key(OK, wait=3)
     else:

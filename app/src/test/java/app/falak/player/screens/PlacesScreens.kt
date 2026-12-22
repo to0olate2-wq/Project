@@ -89,6 +89,19 @@ abstract class PlacesShots : ScreenshotBase() {
         back()
         same("The list's scroll", at, vm.listState(key).firstVisibleItemIndex)
 
+        // The remote passes over the cards above on its way up to the menu: the place is the one it had stayed on.
+        val (stayed, passed) = vm.index.live.filter { it.group == "Sports" }.take(2)
+        vm.noteCard(key, null, stayed.id)
+        val until = System.currentTimeMillis() + 1_000
+        waitFor { System.currentTimeMillis() > until }
+        vm.noteCard(key, null, passed.id)
+        vm.menuFocused(true)
+        vm.openFromMenu(Screen.SETTINGS)
+        vm.menuFocused(false)
+        vm.back()
+        same("The card stayed on", stayed.id, vm.cardAt(key)?.id)
+        pause()
+
         // A film from a film from an actor's page: back through each.
         vm.openSection(Section.MOVIES)
         val (a, b) = vm.index.movies.take(2)

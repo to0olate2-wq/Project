@@ -43,6 +43,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -54,6 +55,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -103,6 +105,7 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
         g
     }
     val phoneGuide = isPhone()
+    val tv = isTv()
     val channelColumn = if (phoneGuide) PhoneChannelColumn else ChannelColumn
     val epg by vm.epg.collectAsStateWithLifecycle()
     val now by produceState(System.currentTimeMillis()) {
@@ -343,6 +346,15 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
                 val loop = rememberFocusLoop()
                 // (10.9) Opened again, or back from a channel: the same channel, on now.
                 val rows = vm.listState("guide|$group|")
+                // TV: the remote on it too, as long as it hasn't been moved.
+                val seen = LocalCardSeen.current
+                val came = LocalReturnFocus.current
+                var goTo by remember { mutableStateOf(came ?: if (tv) vm.cardAt(GUIDE_PLACE) else null) }
+                LaunchedEffect(Unit) {
+                    delay(2_500)
+                    goTo = null
+                }
+                CompositionLocalProvider(LocalReturnFocus provides goTo) {
                 LazyColumn(Modifier.fillMaxSize().focusLoop(loop, rows, channels.size), state = rows, contentPadding = PaddingValues(bottom = 24.dp)) {
                     itemsIndexed(channels, key = { _, ch -> ch.id }) { i, ch ->
                         Box(Modifier.loopItem(loop, i)) {
@@ -366,9 +378,11 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
                                 onProgramLong = { prog -> details = ch to prog },
                                 reminded = remindedAt[ch.id].orEmpty(),
                                 compactTimes = if (phoneGuide) shortTimes else null,
+                                onRemote = if (tv) ({ vm.noteCard(GUIDE_PLACE, null, ch.id); seen?.invoke(null, ch.id) }) else null,
                             )
                         }
                     }
+                }
                 }
             }
         }
@@ -417,6 +431,9 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
     }
 }
 
+/** The channel the remote was on in the guide (see `vm.cardAt`). */
+private const val GUIDE_PLACE = "guide"
+
 private fun xOf(time: Long, windowStart: Long): Dp = MinuteWidth * ((time - windowStart) / 60_000L).toInt()
 
 @Composable
@@ -440,15 +457,26 @@ private fun GuideRow(
     reminded: Set<Long> = emptySet(),
     /** (9.5) A phone: the narrow layout, each programme with its times in this format. */
     compactTimes: java.text.DateFormat? = null,
+    /** (10.9) TV: the remote is on this row. */
+    onRemote: (() -> Unit)? = null,
 ) {
     val compact = compactTimes != null
     val colors = MaterialTheme.colorScheme
     val cellShape = RoundedCornerShape(10.dp)
-    Row(Modifier.fillMaxWidth().height(if (compact) PhoneRowHeight else RowHeight).padding(vertical = 2.dp)) {
+    // The programme on now takes the remote when the guide is come back to; with none, the channel.
+    val onNow = programs?.any { now >= it.start && now < it.stop && it.stop > windowStart && it.start < windowEnd } == true
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .then(if (onRemote != null) Modifier.onFocusChanged { if (it.hasFocus) onRemote() } else Modifier)
+            .height(if (compact) PhoneRowHeight else RowHeight)
+            .padding(vertical = 2.dp),
+    ) {
         Row(
             Modifier
                 .width(if (compact) PhoneChannelColumn else ChannelColumn)
                 .fillMaxHeight()
+                .then(if (onRemote != null && !onNow) Modifier.comeBackHere(null, ch.id) else Modifier)
                 .focusRing(cellShape)
                 .panel(cellShape, raised = true)
                 .then(if (previewing) Modifier.border(1.5.dp, Signal, cellShape) else Modifier)
@@ -517,6 +545,7 @@ private fun GuideRow(
                                 .width(cellWidth)
                                 .fillMaxHeight()
                                 .padding(horizontal = 1.dp)
+                                .then(if (onRemote != null && live) Modifier.comeBackHere(null, ch.id) else Modifier)
                                 .focusRing(shape)
                                 .clip(shape)
                                 .background(
