@@ -947,6 +947,47 @@ def _():
     compare("search results, a film, Back", a, snap("results-after"))
 
 
+@scenario("phone-more", forms=("phone",))
+def _():
+    settings_open()
+    tap("Sound & subtitles", wait=2, exact=True, scroll=1)
+    swipe_up(2)
+    a = snap("sound-scrolled")
+    tap(re.compile("^Subtitle style"), wait=2.5, low=0.1)
+    snap("subtitle-style")
+    key(BACK, wait=2)
+    compare("Settings > Sound scrolled down, a page, Back", a, snap("sound-again"))
+    key(BACK, wait=2)
+    for row in ("Playlists", "Add-ons"):
+        swipe_up(1)
+        a = snap("settings-list")
+        tap(row, wait=3, exact=True, low=0.1)
+        snap("from-settings")
+        key(BACK, wait=2)
+        compare("Settings > %s, Back" % row, a, snap("settings-again"))
+    tab("More")
+    a = snap("more")
+    tap("Favorites & lists", wait=3, exact=True)
+    snap("favorites-from-more")
+    key(BACK, wait=2.5)
+    compare("More, Favorites, Back", a, snap("more-again"))
+    # A film from the search's results, scrolled down.
+    tap("Search", wait=3, exact=True)
+    sh("input text the")
+    time.sleep(4)
+    if "mInputShown=true" in sh("dumpsys input_method | grep -m1 mInputShown"):
+        key(BACK, wait=1.5)
+    swipe_up(2)
+    a = snap("results-scrolled")
+    got = find(re.compile(r"\(\d{4}\)"), low=0.3, high=0.8)
+    log("   opens", got[0].own)
+    sh("input tap %d %d" % (got[0].mid[0], got[0].mid[1] - 120))
+    time.sleep(4)
+    snap("found-film")
+    key(BACK, wait=3)
+    compare("search results scrolled, a film, Back", a, snap("results-scrolled-again"))
+
+
 @scenario("guide")
 def _():
     def open_guide():
@@ -1387,7 +1428,7 @@ time.sleep(40)
 snap("start")
 PART = int(os.environ.get("NAV_PART", "0"))
 if PART:
-    SCN = [x for x in SCN if x[0] == "home-see-all"]
+    SCN = [x for x in SCN if x[0] == "phone-more"]
 log("scenarios:", [x[0] for x in SCN])
 failed = []
 for name, fn in SCN:

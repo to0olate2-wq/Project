@@ -45,7 +45,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { form: tv, look: cinema, part: 2, api: 30, target: android-tv, arch: x86, profile: tv_1080p }
+          - { form: phone, look: cinema, part: 3, api: 34, target: google_apis, arch: x86_64, profile: pixel_6 }
+          - { form: phone, look: classic, part: 3, api: 34, target: google_apis, arch: x86_64, profile: pixel_6 }
     steps:
       - uses: actions/checkout@v4
 
