@@ -1,0 +1,74 @@
+[   0] form tv, look cinema, screen 1920x1080
+[  22] ['Success']
+[  24] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 1942 WaitTime: 1944 Complete
+[  66]    start                      on: Home | NEW SERIES / The Office / ★ 6.2   ·   2019   ·   Drama / Season after season of a made-up story, told for the device check. / Episodes / My list / New films / See all  → 
+[  66] scenarios: ['live-settings-back', 'live-front-channel', 'films-front-film', 'film-more-like-this', 'settings-inner', 'guide-from-films', 'player-killed', 'settings-pages']
+[  66] 
+[  66] ## live-settings-back
+[ 114]    live-list                  on: 8 | Entertainment 7 | Programme 11 | Full screen | 8   Entertainment 7 / Programme 11 / On now / 8:30 PM–9:00 PM   14m left / Up next · 9:00 PM / Programme 12 / What is on: a made-up programme for the device check. / All 
+[ 127]    in-settings                on: Look & start | Automatic theme · Cinema look · Opens on Home | Settings / Player / Automatic player · Picture: Fit · Auto next episode / Sound & subtitles / Night sound automatic · Audio: This device's language · Subtitles when you c
+[ 135]    back-from-settings         on: 8 | Entertainment 7 | Programme 11 | Full screen | 8   Entertainment 7 / Programme 11 / On now / 8:30 PM–9:00 PM   13m left / Up next · 9:00 PM / Programme 12 / What is on: a made-up programme for the device check. / All 
+[ 135] => live list, Settings, Back          same texts 0.95 · remote 8 | Entertainment 7 | Programme 11 | Full screen -> 8 | Entertainment 7 | Programme 11 | Full screen 
+[ 135] 
+[ 135] ## live-front-channel
+[ 170]    live-rows                  on: None | LIVE NOW / Programme 11 / Entertainment 6   ·   8:30 PM – 9:00 PM   ·   13m left / Next   ·   9:00 PM   Programme 12 / Watch / My list / UK · Entertainment / 48 / See all
+[ 187]    rows-after-channel         on: Entertainment 6 | OK  full screen  ·  Hold OK  move  ·  Back  close | LIVE NOW / Programme 11 / Entertainment 6   ·   8:30 PM – 9:00 PM   ·   13m left / Next   ·   9:00 PM   Programme 12 / Watch / My list / UK · Entertainment / 48 / Enterta
+[ 187] => live rows, a channel, Back         same texts 0.88 · remote None -> Entertainment 6 | OK  full screen  ·  Hold OK  move  ·  Back  close 
+[ 192]    rows-after-mini            on: None | LIVE NOW / Programme 11 / Entertainment 6   ·   8:30 PM – 9:00 PM   ·   13m left / Next   ·   9:00 PM   Programme 12 / Watch / My list / UK · Entertainment / 48 / See all
+[ 192] =>   and Back once more (the small picture) same texts 1.00 · remote None -> None 
+[ 209]    rows-after-settings        on: None | LIVE NOW / Programme 11 / Entertainment 6   ·   8:30 PM – 9:00 PM   ·   12m left / Next   ·   9:00 PM   Programme 12 / Watch / My list / UK · Entertainment / 48 / See all
+[ 209] => live rows, Settings, Back          same texts 0.92 · remote None -> None 
+[ 209] 
+[ 209] ## films-front-film
+[ 214]    (it opened on the last channel)
+[ 259]    films-front                on: None | FILM / 4K / The Matrix (1998) 4K / ★ 8.2   ·   2014   ·   Drama   ·   02:49:00 / A made-up film for the device check: two people, a city, one long night. / Play / More in
+[ 266]    film-page                  on: Play | THRILLER / The Matrix (1998) 4K / 2014  ·  2h 49m  ·  IMDb 8.7 / Drama / A made-up film for the device check: two people, a city, one long night. / Play / My list / Downl
+[ 272]    films-after-film           on: None | FILM / 4K / The Matrix (1998) 4K / ★ 8.2   ·   2014   ·   Drama   ·   02:49:00 / A made-up film for the device check: two people, a city, one long night. / Play / More in
+[ 272] => films page, a film, Back           same texts 1.00 · remote None -> None 
+[ 272] 
+[ 272] ## film-more-like-this
+[ 277]    (it opened on the last channel)
+[ 326]    film-one                   on: Play | THRILLER / The Matrix (1998) 4K / 2014  ·  2h 49m  ·  IMDb 8.7 / Drama / A made-up film for the device check: two people, a city, one long night. / Play / My list / Downl
+[ 337]    film-one-down              on: None | Drama / A made-up film for the device check: two people, a city, one long night. / Play / My list / Download / Cast / Actor One / Actor Two / Director
+[ 344]    film-two                   on: Play | THRILLER / Rocky (1990) (MULTI-SUB) / 2014  ·  2h 49m  ·  ★ 5.3 / Drama / A made-up film for the device check: two people, a city, one long night. / Play / My list / Down
+[ 350]    after-film-two             on: None | Drama / A made-up film for the device check: two people, a city, one long night. / Play / My list / Download / Cast / Actor One / Actor Two / Director
+[ 350] => a film, another from More like this, Back (to the first film?) same texts 0.88 · remote Play -> None 
+[ 350] 
+[ 350] ## settings-inner
+[ 355]    (it opened on the last channel)
+[ 382]    settings-list              on: Look & start | Automatic theme · Cinema look · Opens on Home | Settings / Player / Automatic player · Picture: Fit · Auto next episode / Sound & subtitles / Night sound automatic · Audio: This device's language · Subtitles when you c
+[ 405]    settings-tile              on: Recordings & reminders | Pause & rewind on · No recordings | Settings / Look & start / Automatic theme · Cinema look · Opens on Home / Player / Automatic player · Picture: Fit · Auto next episode / Sound & subtitles / Night sound a
+[ 417]    settings-page-row          on: Recordings | Record from the player (Record), a channel's long-press or the TV guide | Pause and rewind up to 30 minutes / How far back / Since you tuned in, at most. An hour of HD takes about 2 GB. / 30 min / RECORDINGS / Save recordings to / A USB drive o
+[ 422]    recordings-from-settings   on: Settings | Recordings / This device · 5.1 GB free / All / Recording settings / Nothing recorded yet / While watching a live channel, choose Record. In the TV guide, pick a programme
+[ 427]    back-from-recordings       on: Recordings | Record from the player (Record), a channel's long-press or the TV guide | Pause and rewind up to 30 minutes / How far back / Since you tuned in, at most. An hour of HD takes about 2 GB. / 30 min / RECORDINGS / Save recordings to / A USB drive o
+[ 427] => Settings > Recordings & reminders > Recordings, Back same texts 1.00 · remote Recordings | Record from the player (Record), a channel's long-press or the TV guide -> Recordings | Record from the player (Record), a channel's long-press or the TV guide 
+[ 433]    (it opened on the last channel)
+[ 467]    settings-tile              on: Sound & subtitles | Night sound automatic · Audio: This device's language · Subtitles when you choose them | Settings / Look & start / Automatic theme · Cinema look · Opens on Home / Player / Automatic player · Picture: Fit · Auto next episode / Channels & TV guide / Refresh eve
+[ 490]    sound-row                  on: Subtitle style | Normal · White · Dark box | Preferred audio language / When a channel or video has several audio tracks / This device's language / Software audio decoding / Turn on if some channels or films play wi
+[ 495]    subtitle-style             on: Size | Normal | Subtitles will look like this / Text color / White / Background / A dark box reads best on bright scenes; an outline hides less of the picture / Auto captions / Where cap
+[ 499]    back-in-sound              on: Subtitle style | Normal · White · Dark box | Preferred audio language / When a channel or video has several audio tracks / This device's language / Software audio decoding / Turn on if some channels or films play wi
+[ 499] => Settings > Sound, a page from its middle, Back same texts 1.00 · remote Subtitle style | Normal · White · Dark box -> Subtitle style | Normal · White · Dark box 
+[ 504]    back-in-settings           on: Sound & subtitles | Night sound automatic · Audio: This device's language · Subtitles when you choose them | Settings / Look & start / Automatic theme · Cinema look · Opens on Home / Player / Automatic player · Picture: Fit · Auto next episode / Channels & TV guide / Refresh eve
+[ 504] =>   and Back to Settings' first page same texts 1.00 · remote Sound & subtitles | Night sound automatic · Audio: This device's language · Subtitles when you choose them -> Sound & subtitles | Night sound automatic · Audio: This device's language · Subtitles when you choose them 
+[ 504] 
+[ 504] ## guide-from-films
+[ 510]    (it opened on the last channel)
+[ 566]    films-group                on: None | All films / 90 films / Sort / Default /   ▾ / Show as grid / Show as list / All / 1,080
+[ 583]    guide-from-a-film-group    on: Back | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 8 min ago / Today / Tomorrow / All · 721 / ##### UK #####
+[ 583] => a group of films, then the TV guide (does it show channels?) same texts 1.00 · remote Back -> Back 
+[ 583] 
+[ 583] ## player-killed
+[ 589]    (it opened on the last channel)
+[ 639]    live-list                  on: 8 | Entertainment 7 | Programme 11 | Full screen | 8   Entertainment 7 / Programme 11 / On now / 8:30 PM–9:00 PM   5m left / Up next · 9:00 PM / Programme 12 / What is on: a made-up programme for the device check. / All c
+[ 657]    process: gone
+[ 674]    in the player: True
+[ 693]    lists-after-killed-player  on: 8 | Entertainment 7 | Programme 11 | Full screen | 8   Entertainment 7 / Programme 11 / On now / 8:30 PM–9:00 PM   4m left / Up next · 9:00 PM / Programme 12 / What is on: a made-up programme for the device check. / All c
+[ 693] => a channel, closed by Android in the background, back to it, Back same texts 0.95 · remote 8 | Entertainment 7 | Programme 11 | Full screen -> 8 | Entertainment 7 | Programme 11 | Full screen 
+[ 693] 
+[ 693] ## settings-pages
+[ 699]    (it opened on the last channel)
+[ 762]    about-row                  on: What's new | New channels, films and series in your playlists | Show the guide again / A short walk through the main buttons / What changed in this version / Where the big changes are / Made by Ahmed / The Player 10.8 (build 999999) /
+[ 767]    whats-new                  on: Settings | Back / What's new / New in your playlists / Nothing new yet / When a playlist refresh finds new channels, films or series, they appear here and as a notification. / Me / 
+[ 773]    back-in-about              on: What's new | New channels, films and series in your playlists | Show the guide again / A short walk through the main buttons / What changed in this version / Where the big changes are / Made by Ahmed / The Player 10.8 (build 999999) /
+[ 773] => Settings > Help and about > What's new, Back same texts 1.00 · remote What's new | New channels, films and series in your playlists -> What's new | New channels, films and series in your playlists 
+[ 773] not finished: [] crashes: 0
