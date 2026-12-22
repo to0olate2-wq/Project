@@ -290,7 +290,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     fun menuFocused(on: Boolean) {
         menuFrom = if (on) menuFrom ?: listsTrail() else null
         if (screen != Screen.LIBRARY) return
-        if (on) passedOver() else resume.keys.removeAll { it.startsWith(listKey(section, group)) }
+        if (on) passedOver() else listsPage?.let { resume.remove(it) }
     }
 
     /**
@@ -299,7 +299,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
      */
     private fun passedOver() {
         if (screen != Screen.LIBRARY) return
-        val page = notedPage?.takeIf { it.startsWith(listKey(section, group)) } ?: return
+        val page = listsPage ?: return
         val card = cards[page] ?: return
         val stayed = rested[page] ?: return
         if (stayed.card !== card) resume[page] = stayed
@@ -331,7 +331,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             Screen.LIBRARY -> {
                 section = p.section
                 group = p.group?.takeIf { stillThere(p.section, it) }
-                resumeAt(listKey(section, group))
+                pageOf(section, group)?.let { resumeAt(it) }
                 liveFolder = p.folder
                 sort = p.sort
                 savedList = p.list
@@ -371,6 +371,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         cards.clear()
         rested.clear()
         resume.clear()
+        pages.clear()
         peekAt.clear()
         keptValues.clear()
         lastListed = null
@@ -405,9 +406,10 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         groupAt[section] = group
         section = s
         group = groupAt[s]?.takeIf { stillThere(s, it) }
-        val here = listKey(s, group)
-        resumeAt(here)
-        if (remote) focusId = cards.entries.lastOrNull { it.key.startsWith(here) }?.value?.id
+        listsPage = null
+        val page = pageOf(s, group) ?: return
+        resumeAt(page)
+        if (remote) focusId = cards[page]?.id
     }
 
     private fun toFront(s: Section) {
@@ -451,6 +453,17 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     // The lists' scrolls, one for each group, order and search.
     private val scrolls = ScrollPlaces()
     internal fun listKey(s: Section, g: String?): String = s.name + "|" + (g ?: "~") + "|"
+
+    /** The lists' page on screen (its name, see LibraryScreen's placeKey); null as a section changes. */
+    private var listsPage: String? = null
+
+    /** The page each section and group last showed (Grid shows every title, or Continue watching, with no group open). */
+    private val pages = HashMap<String, String>()
+    fun listsShown(page: String) {
+        listsPage = page
+        pages[listKey(section, group)] = page
+    }
+    private fun pageOf(s: Section, g: String?): String? = pages[listKey(s, g)]
     fun listState(key: String): LazyListState = scrolls.list(key)
     fun gridState(key: String): LazyGridState = scrolls.grid(key)
     internal fun listToTop(key: String) = scrolls.toTop(key)
@@ -464,9 +477,15 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     // TV: the card or row the remote was on last, by page.
     private val cards = LinkedHashMap<String, ReturnFocus>()
     fun noteCard(page: String, row: String?, id: String) {
+        // (A page going away can be given the remote for a moment, as the menu over it closes: that isn't a place.)
+        val shown = when {
+            page.startsWith("page|") -> page == "page|$placeUid"
+            page == GUIDE_PLACE -> screen == Screen.GUIDE
+            else -> screen == Screen.LIBRARY && page == listsPage
+        }
+        if (!shown) return
         cards.remove(page)
         val card = ReturnFocus(row, id)
-        notedPage = page
         cards[page] = card
         // Stayed on for a moment (and its list has stopped moving): see [rested].
         resting?.cancel()
@@ -482,18 +501,15 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     private class Rest(val card: ReturnFocus, val at: List<Pair<Int, Int>?>, val front: List<Pair<Int, Int>?>?)
     private val rested = HashMap<String, Rest>()
     private val resume = HashMap<String, Rest>()
-    private var notedPage: String? = null
 
     private fun frontOf(page: String): String? = Section.entries.firstOrNull { page.startsWith(listKey(it, null)) }?.let { "front|" + it.name }
 
-    private fun resumeAt(prefix: String) {
-        for (page in resume.keys.filter { it.startsWith(prefix) }) {
-            val r = resume.remove(page) ?: continue
-            cards.remove(page)
-            cards[page] = r.card
-            scrolls.putBack(page, r.at)
-            frontOf(page)?.let { f -> r.front?.let { scrolls.putBack(f, it) } }
-        }
+    private fun resumeAt(page: String) {
+        val r = resume.remove(page) ?: return
+        cards.remove(page)
+        cards[page] = r.card
+        scrolls.putBack(page, r.at)
+        frontOf(page)?.let { f -> r.front?.let { scrolls.putBack(f, it) } }
     }
 
     private fun dropCards(prefix: String) {

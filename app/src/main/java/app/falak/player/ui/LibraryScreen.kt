@@ -71,6 +71,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -287,6 +288,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     // group, order and search. The list shown says where it belongs ([Listed]), so the last group's list is never
     // drawn at the next one's place; the page come back to starts from the list it had.
     val placeKey = vm.listKey(section, group) + listOf(if (section == Section.FAVORITES) savedList else "", sort.name, if (everything) "*$q" else q).joinToString("|")
+    SideEffect { vm.listsShown(placeKey) }
     val target = (if (everything) Section.HOME else section) to q.isEmpty()
     val result by produceState<Listed?>(
         remember { vm.lastListed?.takeIf { it.key == placeKey && it.index === index && it.excluded == excluded } },

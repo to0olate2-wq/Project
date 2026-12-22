@@ -442,7 +442,7 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
 }
 
 /** The channel the remote was on in the guide (see `vm.cardAt`). */
-private const val GUIDE_PLACE = "guide"
+internal const val GUIDE_PLACE = "guide"
 
 private fun xOf(time: Long, windowStart: Long): Dp = MinuteWidth * ((time - windowStart) / 60_000L).toInt()
 
