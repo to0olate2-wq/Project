@@ -488,7 +488,11 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                     UpdateLine("Couldn't update the playlist · last updated ${ageText(vm.loadedAt)}", MaterialTheme.colorScheme.error)
             }
             if (index.all.isNotEmpty()) {
-                SearchAssist(
+                val chipSeen: ((String?, String) -> Unit)? = remember(placeKey, tv) { if (tv) ({ row, id -> vm.noteCard(placeKey, row, id) }) else null }
+                CompositionLocalProvider(
+                    LocalCardSeen provides chipSeen,
+                    LocalReturnFocus provides vm.returnFocus?.takeIf { tv && System.currentTimeMillis() - it.at < 5_000 },
+                ) { SearchAssist(
                     query = vm.query,
                     recent = vm.recentSearches,
                     showRecent = showRecent,
@@ -497,7 +501,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                     onClearRecent = { vm.clearRecentSearches() },
                     onOpen = { ch -> openFrom(listOf(ch), ch) },
                     modifier = Modifier.onFocusChanged { assistFocused = it.hasFocus },
-                )
+                ) }
             }
 
             when {

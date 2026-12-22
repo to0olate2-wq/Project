@@ -78,10 +78,13 @@ fun SearchAssist(
             recent.forEach { r -> AssistChip(r, null) { onRecent(r) } }
             AssistChip("Clear", null, quiet = true, onClick = onClearRecent)
         } else {
-            top.forEach { ch -> AssistChip(ch.name, kindTag(ch)) { onOpen(ch) } }
+            top.forEach { ch -> AssistChip(ch.name, kindTag(ch), Modifier.comeBackHere(TOP_MATCHES, ch.id)) { onOpen(ch) } }
         }
     }
 }
+
+/** (10.9) The "Top matches" chips' row, for coming back to one (TV). */
+private const val TOP_MATCHES = "\u0000top"
 
 private fun kindTag(ch: Channel): String = when (ch.kind) {
     Kind.LIVE -> "LIVE"
@@ -90,10 +93,10 @@ private fun kindTag(ch: Channel): String = when (ch.kind) {
 }
 
 @Composable
-private fun AssistChip(text: String, tag: String?, quiet: Boolean = false, onClick: () -> Unit) {
+private fun AssistChip(text: String, tag: String?, modifier: Modifier = Modifier, quiet: Boolean = false, onClick: () -> Unit) {
     val shape = RoundedCornerShape(50)
     Row(
-        Modifier
+        modifier
             .widthIn(max = 280.dp)
             .focusRing(shape)
             .clip(shape)
