@@ -71,6 +71,7 @@ fun SearchAssist(
     val back = LocalReturnFocus.current?.row == TOP_MATCHES
     val at = rememberScrollState()
     val was = remember(q) { chipsAt.takeIf { it.first == q }?.second ?: 0 }
+    LaunchedEffect(at) { snapshotFlow { "chips at ${at.value} of ${at.maxValue} view ${at.viewportSize}" }.collect { android.util.Log.i("FalakPlace", it + " back=$back was=$was") } }
     LaunchedEffect(back, was) {
         if (!back || was == 0) return@LaunchedEffect
         // (Once the row has its real width, and the chip has the remote.)

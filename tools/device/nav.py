@@ -1369,7 +1369,7 @@ time.sleep(40)
 snap("start")
 PART = int(os.environ.get("NAV_PART", "0"))
 if PART:
-    SCN = [x for x in SCN if x[0] in ("live-favorites", "home")]
+    SCN = [x for x in SCN if x[0] in ("search-film",)]
 log("scenarios:", [x[0] for x in SCN])
 failed = []
 for name, fn in SCN:
