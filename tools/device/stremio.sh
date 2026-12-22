@@ -6,7 +6,7 @@
 # The lists and sources are there already (BenchSeedActivity); the subtitles add-on is added by hand, as the owner
 # did. Then a film: its sources, a subtitle language, playing it with the subtitle on, back, a series' episode, an
 # add-on switched off. Each step leaves NN-name.png and, for reading, NN-name.xml (the screen's elements).
-set -u
+set -u -o pipefail
 FORM=$1; APK=$2; OUT=$3
 PKG=app.falak.player
 DIR=$(cd "$(dirname "$0")" && pwd)
@@ -30,18 +30,21 @@ adb install -r -g "$APK" | tail -1 | tee -a "$OUT/walk.txt"
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS 2> /dev/null
 adb logcat -c
 adb shell settings put secure immersive_mode_confirmations confirmed
+# (The emulator's own launcher sometimes stops answering, and its window covered the whole walk; ours is still counted below.)
+adb shell settings put global hide_error_dialogs 1
 adb shell "am start -W -n $PKG/.BenchSeedActivity --es server http://10.0.2.2:8080 --es user u --es pass p --es look cinema --es addons '$S/lists $S/links $S/slow'" | tee -a "$OUT/walk.txt"
 sleep 30
+tap "isn't responding" > /dev/null && tap Wait && sleep 2
 shot start
 
 if [ "$FORM" = tv ]; then
   # The menu's Playlists, the Stremio line in the panel.
   tap Playlists; sleep 2; shot switcher; tap Stremio; sleep 6; shot stremio-home
-  # From here with the remote alone.
-  key KEYCODE_DPAD_DOWN; sleep 2; shot first-row
+  # From here with the remote alone. (After a touch the first press only brings the remote back, on Home.)
+  key KEYCODE_DPAD_DOWN; sleep 1; key KEYCODE_DPAD_DOWN; sleep 2; shot first-row
   keys 3 KEYCODE_DPAD_RIGHT; sleep 2; shot along
   keys 2 KEYCODE_DPAD_DOWN 0.8; sleep 2; shot rows-down
-  keys 4 KEYCODE_DPAD_UP 0.8; sleep 1; shot tabs
+  keys 8 KEYCODE_DPAD_UP 0.5; sleep 1; shot tabs
   key KEYCODE_DPAD_RIGHT; sleep 3; shot films-tab
   # Add-ons: along the bar to its end.
   keys 8 KEYCODE_DPAD_RIGHT 0.4; sleep 1; shot bar-end; key KEYCODE_DPAD_CENTER; sleep 2; shot addons
@@ -59,15 +62,15 @@ key KEYCODE_BACK; sleep 2; shot home-again
 alive
 
 if [ "$FORM" = tv ]; then
-  keys 4 KEYCODE_DPAD_UP 0.5; keys 8 KEYCODE_DPAD_LEFT 0.4; sleep 3; keys 1 KEYCODE_DPAD_DOWN 0.8; keys 2 KEYCODE_DPAD_RIGHT 0.6; sleep 1; shot card
+  keys 8 KEYCODE_DPAD_UP 0.4; keys 8 KEYCODE_DPAD_LEFT 0.4; sleep 3; keys 1 KEYCODE_DPAD_DOWN 0.8; keys 2 KEYCODE_DPAD_RIGHT 0.6; sleep 1; shot card
   key KEYCODE_DPAD_CENTER; sleep 5; shot film
   # The slow add-on hasn't answered: Play goes with what is here after a few seconds.
   key KEYCODE_DPAD_CENTER; sleep 10; quick film-playing
-  key KEYCODE_BACK; sleep 1; key KEYCODE_BACK; sleep 6; shot after-playing
-  keys 3 KEYCODE_DPAD_DOWN 0.8; sleep 1; shot film-down
-  tap Arabic; sleep 1; shot film-arabic
-  keys 8 KEYCODE_DPAD_UP 0.5; sleep 1; shot film-top; key KEYCODE_DPAD_CENTER; sleep 10; quick film-arabic-playing; sleep 2; quick film-arabic-playing
-  key KEYCODE_BACK; sleep 1; key KEYCODE_BACK; sleep 3; shot film-again; key KEYCODE_BACK; sleep 3; shot back-on-card
+  key KEYCODE_BACK; sleep 6; shot after-playing
+  # The subtitles' chips: Not now, English, Arabic.
+  key KEYCODE_DPAD_DOWN; sleep 1; keys 2 KEYCODE_DPAD_RIGHT 0.6; key KEYCODE_DPAD_CENTER; sleep 1; shot film-arabic
+  key KEYCODE_DPAD_UP; sleep 1; shot film-top; key KEYCODE_DPAD_CENTER; sleep 10; quick film-arabic-playing; sleep 2; quick film-arabic-playing
+  key KEYCODE_BACK; sleep 4; shot film-again; keys 3 KEYCODE_DPAD_DOWN 0.8; sleep 1; shot film-down; key KEYCODE_BACK; sleep 3; shot back-on-card
 else
   up; sleep 1; tap "Heat"; sleep 5; shot film
   tap Play; sleep 10; quick film-playing
@@ -82,9 +85,10 @@ alive
 
 # A series: an episode from its page (its sources in a window, the best one plays), then Continue watching.
 if [ "$FORM" = tv ]; then
-  keys 8 KEYCODE_DPAD_UP 0.5; keys 8 KEYCODE_DPAD_LEFT 0.3; keys 2 KEYCODE_DPAD_RIGHT 1.5; sleep 3; shot series-tab
+  keys 8 KEYCODE_DPAD_UP 0.5; keys 8 KEYCODE_DPAD_LEFT 0.4; keys 2 KEYCODE_DPAD_RIGHT 1.5; sleep 3; shot series-tab
   keys 1 KEYCODE_DPAD_DOWN 0.8; key KEYCODE_DPAD_CENTER; sleep 4; shot series; keys 3 KEYCODE_DPAD_DOWN 0.8; sleep 1; shot episodes
-  key KEYCODE_DPAD_CENTER; sleep 15; shot episode-sources; key KEYCODE_BACK; sleep 1; key KEYCODE_BACK; sleep 2; shot after-series
+  key KEYCODE_DPAD_CENTER; sleep 15; shot episode-sources; key KEYCODE_DPAD_DOWN; sleep 1; key KEYCODE_DPAD_CENTER; sleep 9; quick episode-playing
+  key KEYCODE_BACK; sleep 3; shot after-episode; keys 2 KEYCODE_BACK 2; sleep 1; keys 8 KEYCODE_DPAD_UP 0.4; keys 8 KEYCODE_DPAD_LEFT 0.4; sleep 3; shot continue-watching
 else
   tap Series; sleep 3; up; tap "Friends"; sleep 4; shot series; up; shot episodes
   tap "Part 3"; sleep 15; shot episode-sources; key KEYCODE_BACK; sleep 1; tap Back; sleep 2; shot after-series

@@ -9,6 +9,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -581,7 +582,7 @@ private fun StremioTopBar(m: AddonsModel, focusTab: Boolean, onLeave: () -> Unit
     Row(
         modifier.fillMaxWidth().height(if (tv) 48.dp else 64.dp).padding(horizontal = if (tv) TV_SAFE_SIDE else 8.dp)
             // (Coming up from the rows lands on the page that is open, not on the nearest word.)
-            .then(if (tv) Modifier.focusRestorer(first) else Modifier)
+            .then(if (tv) Modifier.focusRestorer(first).focusGroup() else Modifier)
             .notesSideways(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),

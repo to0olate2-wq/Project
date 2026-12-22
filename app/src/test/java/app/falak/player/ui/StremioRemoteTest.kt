@@ -5,7 +5,9 @@ import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
@@ -99,9 +101,12 @@ class StremioRemoteTest {
         assertEquals("Back on the card it was opened from", card, m.spot?.id)
         press(Key.DirectionDown)
         assertTrue("On the second list: ${m.spot?.id}", m.spot!!.id.startsWith("y"))
-        repeat(4) { press(Key.DirectionUp) }
+        // (More presses than rows: Up in the bar stays there.)
+        repeat(8) { press(Key.DirectionUp) }
+        compose.onNodeWithText("Home").assertIsFocused()
         // On the open page's name again (not the nearest word): Right rests on Films, and opens it.
         press(Key.DirectionRight)
+        compose.onNodeWithText("Films").assertIsFocused()
         assertEquals(AddonsModel.Tab.FILMS, m.tab)
     }
 }
