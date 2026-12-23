@@ -1,20 +1,2 @@
-tv grid 0/4
-tv grid 1/4
-tv grid 2/4
-tv grid 3/4
-tv classic 0/4
-tv classic 1/4
-tv classic 2/4
-tv classic 3/4
-tv cinema 0/4
-tv cinema 1/4
-tv cinema 2/4
-tv cinema 3/4
-phone cinema 0/4
-phone cinema 1/4
-phone cinema 2/4
-phone cinema 3/4
-phone classic 0/4
-phone classic 1/4
-phone classic 2/4
-phone classic 3/4
+phone cinema 0/1 small-picture small
+phone classic 0/1 small-picture small

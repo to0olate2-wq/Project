@@ -1746,6 +1746,46 @@ def _():
         step("home-up-%d" % (i + 1), UP)
 
 
+@scenario("small-picture")
+def _():
+    """The small picture over a list, left alone: does it play, and after how long?"""
+    live_list()
+    c = None
+    if not TV:
+        c = find(CH, low=0.45, high=0.8)[1]
+        sh("input tap %d %d" % c.mid)
+    t = time.time()
+    n0 = len(requests("/live/"))
+    for i in range(7):
+        f = shot("small-%d" % i)
+        log("   after %.0f s: %s, %d channels asked for" % (time.time() - t, "a picture" if picture_in(f) else "none", len(requests("/live/")) - n0))
+        time.sleep(4)
+    check("the small picture over the list plays", picture_in(f), "")
+    if not TV:
+        open_channel(c)
+        leave_player()
+        t = time.time()
+        for i in range(6):
+            f = shot("mini-%d" % i)
+            log("   the corner's, after %.0f s: %s" % (time.time() - t, "a picture" if picture_in(f, 0.5) else "none"))
+            time.sleep(4)
+        check("the picture in the corner plays", picture_in(f, 0.5), "")
+
+
+def picture_in(f, top=0.0):
+    """The test channel's colour bars, anywhere below [top] in the screenshot."""
+    from PIL import Image
+    im = Image.open(f + ".png").convert("RGB").resize((108, 240))
+    y0 = int(240 * top)
+    hits = 0
+    for y in range(y0, 240):
+        row = [im.getpixel((x, y)) for x in range(108)]
+        kinds = {(r > 200, g > 200, b > 200) for r, g, b in row if max(r, g, b) > 200 and min(r, g, b) < 70}
+        if len(kinds) >= 4:
+            hits += 1
+    return hits > 8
+
+
 # ---------------------------------------------------------------- go
 
 log("form %s, look %s, screen %dx%d" % (FORM, LOOK, W, H))
@@ -1764,7 +1804,7 @@ if PARTS > 1 and not ONLY:
     ORDER = [["guide-ahead", "pin-and-locks", "profiles", "kids"],
              ["record", "replay", "favorite", "rename-and-list", "looks", "search", "sort-and-view", "backup"],
              ["continue", "player-film", "episodes", "download", "two-screens", "listen"],
-             ["classic-home", "player-live", "group-menu", "group-lines", "mini-and-pip", "settings-tools", "day-badges", "add-m3u"]]
+             ["small-picture", "classic-home", "player-live", "group-menu", "group-lines", "mini-and-pip", "settings-tools", "day-badges", "add-m3u"]]
     have = dict(SCN)
     left = [x[0] for x in SCN if not any(x[0] in o for o in ORDER)]
     if left:
