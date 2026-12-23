@@ -132,7 +132,7 @@ internal fun GridGroupsPanel(
 
 /**
  * The menu at the left edge: the profile, then the lines of [TvMenu.gridItems] (11.3: Settings → "Arrange the menu" is
- * for this one too), and "Who's watching?" where there are profiles (a child's could only be left by closing the app).
+ * for this one too), and "Profiles" ("Who's watching?") where there are profiles (a child's could only be left by closing the app).
  * Right goes back to what it opened from.
  */
 @Composable
@@ -173,7 +173,7 @@ internal fun GridMenuPanel(vm: LibraryViewModel, state: AppState, modifier: Modi
                     }
                 }
                 if (profiles) {
-                    GridMenuLine(rememberVectorPainter(Icons.Outlined.Person), "Who's watching?", Modifier.gridMenuEdge(last, last)) { go { vm.choosingProfile = true } }
+                    GridMenuLine(rememberVectorPainter(Icons.Outlined.Person), "Profiles", Modifier.gridMenuEdge(last, last)) { go { vm.choosingProfile = true } }
                 }
             }
         }
