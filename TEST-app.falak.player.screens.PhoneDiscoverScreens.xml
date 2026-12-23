@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.screens.PhoneDiscoverScreens" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-23T13:02:08" hostname="ip-10-0-130-86" time="48.4">
+  <properties/>
+  <testcase name="phoneDiscover" classname="app.falak.player.screens.PhoneDiscoverScreens" time="48.4"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
