@@ -1,0 +1,89 @@
+    82 × ThreadedRenderer.nFence:-2  <-  (not the app's code)
+    70 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    20 × ThreadedRenderer.nSetStopped:-2  <-  (not the app's code)
+    14 × Object.wait:-2  <-  (not the app's code)
+    4 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    3 × BinderProxy.transactNative:-2  <-  PlayerActivity.onCreate:1590
+    2 × Surface.nativeAllocateBuffers:-2  <-  (not the app's code)
+    1 × BenchDriver$$ExternalSyntheticLambda9.invoke:1082  <-  BenchDriver$$ExternalSyntheticLambda9.invoke:1082
+    1 × ZoneMeta.<clinit>:571  <-  RamadanCalendar.calendar:7
+    1 × ThreadedRenderer.nLoadSystemProperties:-2  <-  (not the app's code)
+    1 × ServiceReport.<clinit>:0  <-  ServiceReport.<clinit>:0
+    1 × ShellKt.PhoneTabIcon-RFCenO8:130  <-  ShellKt.PhoneTabIcon-RFCenO8:130
+    1 × DexFile.openDexFileNative:-2  <-  Stats$post$1.selectModule:161
+    1 × Object.wait:-2  <-  ExoBuild.build$default:282
+    1 × BinderProxy.transactNative:-2  <-  PlayerActivity.attachExo:153
+  == open-home: main thread busy (>100 ms at a time) for about 0 ms, 0 samples
+  == home-fling: main thread busy (>100 ms at a time) for about 20 ms, 1 samples
+    1 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == open-live-1: main thread busy (>100 ms at a time) for about 60 ms, 3 samples
+    3 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == open-movies-1: main thread busy (>100 ms at a time) for about 120 ms, 6 samples
+    6 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == open-series-1: main thread busy (>100 ms at a time) for about 120 ms, 6 samples
+    6 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == open-live-2: main thread busy (>100 ms at a time) for about 20 ms, 1 samples
+    1 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == open-movies-2: main thread busy (>100 ms at a time) for about 120 ms, 6 samples
+    6 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == open-series-2: main thread busy (>100 ms at a time) for about 160 ms, 8 samples
+    8 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == open-live-3: main thread busy (>100 ms at a time) for about 0 ms, 0 samples
+  == groups-fling: main thread busy (>100 ms at a time) for about 0 ms, 0 samples
+  == open-all-channels: main thread busy (>100 ms at a time) for about 120 ms, 6 samples
+    6 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    36 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == channels-fling: main thread busy (>100 ms at a time) for about 1100 ms, 55 samples
+    51 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × InputEventReceiver.nativeFinishInputEvent:-2  <-  (not the app's code)
+    1 × Handler.dispatchMessage:97  <-  (not the app's code)
+    1 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+    1 × RealNetworkObserver.getCurrent:1  <-  (not the app's code)
+  == group-to-group: main thread busy (>100 ms at a time) for about 220 ms, 11 samples
+    5 × Object.wait:-2  <-  (not the app's code)
+    5 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × ViewRootImpl.maybeHandleWindowMove:2373  <-  (not the app's code)
+  == open-all-films: main thread busy (>100 ms at a time) for about 20 ms, 1 samples
+    1 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == films-fling: main thread busy (>100 ms at a time) for about 200 ms, 10 samples
+    10 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == open-films-front: main thread busy (>100 ms at a time) for about 160 ms, 8 samples
+    8 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == films-front-fling: main thread busy (>100 ms at a time) for about 260 ms, 13 samples
+    10 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × Binder.clearCallingIdentity:-2  <-  (not the app's code)
+    1 × LayoutNode.updateChildrenIfDirty$ui_release:1  <-  XtreamApi$$ExternalSyntheticLambda4.invoke:331
+    1 × TreeMap.firstKey:291  <-  (not the app's code)
+  == open-film-page: main thread busy (>100 ms at a time) for about 120 ms, 6 samples
+    3 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × DrawResult.current:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1047
+    1 × StaticValueHolder.readValue:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1047
+    1 × AtomicReferenceFieldUpdater$AtomicReferenceFieldUpdaterImpl.set:423  <-  (not the app's code)
+  == open-film-back: main thread busy (>100 ms at a time) for about 80 ms, 4 samples
+    4 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == open-guide: main thread busy (>100 ms at a time) for about 180 ms, 9 samples
+    9 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == guide-fling: main thread busy (>100 ms at a time) for about 80 ms, 4 samples
+    3 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × MutableIntSet.remove:1  <-  (not the app's code)
+  == open-guide-back: main thread busy (>100 ms at a time) for about 120 ms, 6 samples
+    6 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == open-settings: main thread busy (>100 ms at a time) for about 140 ms, 7 samples
+    7 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == open-settings-back: main thread busy (>100 ms at a time) for about 20 ms, 1 samples
+    1 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == open-search-open: main thread busy (>100 ms at a time) for about 460 ms, 23 samples
+    20 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    2 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    1 × DrawResult.current:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1047
+  == search-sport: main thread busy (>100 ms at a time) for about 220 ms, 11 samples
+    10 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × BinderProxy.transactNative:-2  <-  SidebarKt.SidebarTopBar:191
+    7 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == search-arabic: main thread busy (>100 ms at a time) for about 240 ms, 12 samples
+    12 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    2 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == search-matrix: main thread busy (>100 ms at a time) for about 180 ms, 9 samples
+    7 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × CompositionImpl.addPendingInvalidationsLocked:0  <-  (not the app's code)
+    1 × Object.wait:-2  <-  BenchHot$$ExternalSyntheticLambda0.run:23

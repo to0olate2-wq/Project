@@ -1,0 +1,33 @@
+  == search-matrix: main thread busy (>100 ms at a time) for about 60 ms, 3 samples
+    3 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    68 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    6 × ThreadedRenderer.nPauseSurface:-2  <-  (not the app's code)
+    4 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    3 × ThreadedRenderer.nFence:-2  <-  (not the app's code)
+    2 × ThreadedRenderer.nLoadSystemProperties:-2  <-  (not the app's code)
+    2 × ThreadedRenderer.nDestroyHardwareResources:-2  <-  (not the app's code)
+    1 × Log.println_native:-2  <-  ExoBuild.build$default:282
+    1 × Handler.sendMessageAtTime:623  <-  PlayerActivity.onStart:120
+    1 × SurfaceControl.nativeDestroy:-2  <-  (not the app's code)
+    1 × AssetManager.openXmlAssetNative:-2  <-  PlayerActivity.onCreate:1492
+    1 × SurfaceControl.nativeCreate:-2  <-  (not the app's code)
+    1 × DrawableContainer$DrawableContainerState.getChild:0  <-  PlayerActivity.onCreate$group:38
+    1 × SurfaceControl.nativeCloseTransaction:-2  <-  (not the app's code)
+    1 × ThreadedRenderer.nDestroy:-2  <-  (not the app's code)
+  == zap-quick: main thread busy (>100 ms at a time) for about 420 ms, 21 samples
+    11 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × BinderProxy.transactNative:-2  <-  PlayerActivity$listener$1.onVideoSizeChanged:56
+    1 × ImageView.setVisibility:0  <-  PlayerActivity.dispatchKeyEvent:2218
+    1 × Thread.nativeCreate:-2  <-  Captures.stopNow:38
+    1 × BinderProxy.transactNative:-2  <-  Captures.newCapture:57
+    1 × Thread.nativeCreate:-2  <-  Capture.start:35
+    1 × VMRuntime.newUnpaddedArray:-2  <-  (not the app's code)
+    1 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+    1 × JobSupport.tryMakeCompleting:1  <-  (not the app's code)
+    1 × Icon.getResPackage:185  <-  SuhoorAlarm$$ExternalSyntheticApiModelOutline0.m$1:5
+    1 × JobSupport.isActive:1  <-  (not the app's code)
+    14 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × ExoPlayerImpl.verifyApplicationThread$1:1  <-  (not the app's code)
+    1 × ViewGroup.dispatchDraw:3984  <-  (not the app's code)
+  == player-list-hold-down: main thread busy (>100 ms at a time) for about 80 ms, 4 samples
+    4 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)

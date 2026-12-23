@@ -1,0 +1,24 @@
+  == search-matrix: main thread busy (>100 ms at a time) for about 120 ms, 6 samples
+    6 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    68 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    12 × ThreadedRenderer.nFence:-2  <-  (not the app's code)
+    3 × ThreadedRenderer.nSetStopped:-2  <-  (not the app's code)
+    2 × SurfaceControl.nativeCloseTransaction:-2  <-  (not the app's code)
+    2 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    1 × SurfaceControl.nativeCreate:-2  <-  (not the app's code)
+    1 × ExoPlayerImpl.verifyApplicationThread$1:1  <-  (not the app's code)
+    1 × WindowInsets.getStableInsetTop:411  <-  (not the app's code)
+    1 × Surface.nativeReadFromParcel:-2  <-  (not the app's code)
+    1 × ThreadedRenderer.nCreateProxy:-2  <-  (not the app's code)
+    1 × Surface.nativeAllocateBuffers:-2  <-  (not the app's code)
+    1 × BinderProxy.transactNative:-2  <-  PlayerActivity.onStart:120
+    1 × BinderProxy.transactNative:-2  <-  KidsScreenKt$$ExternalSyntheticLambda4.invoke:219
+    1 × Object.internalClone:-2  <-  (not the app's code)
+    1 × MessageQueue.removeMessages:692  <-  PlayerActivity$$ExternalSyntheticLambda2.onLayoutChange:52
+  == zap-quick: main thread busy (>100 ms at a time) for about 80 ms, 4 samples
+    2 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × View.isLayoutRequested:19532  <-  PlayerActivity$listener$1.onVideoSizeChanged:86
+    1 × ArrayList.iterator:834  <-  PlayerActivity.dispatchKeyEvent:2218
+    20 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == player-list-hold-down: main thread busy (>100 ms at a time) for about 80 ms, 4 samples
+    4 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)

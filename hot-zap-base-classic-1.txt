@@ -1,0 +1,25 @@
+  == search-matrix: main thread busy (>100 ms at a time) for about 0 ms, 0 samples
+    81 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    18 × ThreadedRenderer.nSetStopped:-2  <-  (not the app's code)
+    12 × ThreadedRenderer.nFence:-2  <-  (not the app's code)
+    7 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    5 × SurfaceControl.nativeCreate:-2  <-  (not the app's code)
+    3 × ThreadedRenderer.nPauseSurface:-2  <-  (not the app's code)
+    3 × BinderProxy.transactNative:-2  <-  PlayerActivity.onCreate:1590
+    3 × SurfaceControl.nativeCloseTransaction:-2  <-  (not the app's code)
+    2 × ThreadedRenderer.nDestroyHardwareResources:-2  <-  (not the app's code)
+    1 × zzfq.<clinit>:1  <-  CastSetup.getCastOptions:25
+    1 × MediaRouter$Static.startMonitoringRoutes:142  <-  PlayerActivity.onCreate:1590
+    1 × Binder.clearCallingIdentity:-2  <-  (not the app's code)
+    1 × PlayerActivity.getDual$app_githubBench:7  <-  PlayerActivity.getDual$app_githubBench:7
+    1 × AssetManager.getStringBlockCount:-2  <-  PlayerActivity.onCreate:1590
+    1 × AssetManager.applyStyle:-2  <-  PlayerDrawer.<init>:177
+  == zap-quick: main thread busy (>100 ms at a time) for about 440 ms, 22 samples
+    18 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × Thread.nativeCreate:-2  <-  Captures.stopNow:38
+    1 × CopyOnWriteArrayList$COWIterator.next:1085  <-  PlayerActivity.dispatchKeyEvent:2218
+    1 × Paint.nGetRunAdvance:-2  <-  (not the app's code)
+    1 × Matrix.nMapRect:-2  <-  PlayerActivity$castListener$1.onSuccess:15
+    16 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == player-list-hold-down: main thread busy (>100 ms at a time) for about 40 ms, 2 samples
+    2 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
