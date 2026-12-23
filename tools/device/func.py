@@ -291,6 +291,11 @@ def fresh(wait=10):
                     sh("input tap %d %d" % x[-1].mid)
                     time.sleep(1)
         nodes = dump()[1]
+        if find("Leave The Player?", nodes):
+            w = find(re.compile("^(Stay|Cancel|No)$"), nodes)
+            if w:
+                sh("input tap %d %d" % w[0].mid)
+                time.sleep(1.5)
         if find("isn't responding", nodes):  # (The emulator's own launcher.)
             w = find("Wait", nodes, exact=True)
             if w:
@@ -471,10 +476,26 @@ def check(what, cond, note=""):
 
 
 def kept(name):
-    """A file of the app's own (the test build copies it where adb can read it; a TV's emulator gives no root)."""
-    sh("am broadcast -n %s/.BenchCopyReceiver" % PKG)
-    time.sleep(0.7)
-    return sh("cat /sdcard/Android/data/%s/files/%s" % (PKG, name))
+    """A file of the app's own (the test build writes it to the log in pieces: a TV's emulator gives no root)."""
+    import base64
+    import gzip
+    global COPY
+    COPY += 1
+    tag = "c%d" % COPY
+    for _i in range(3):
+        sh("am broadcast -n %s/.BenchCopyReceiver --es name %s --es tag %s" % (PKG, name, tag))
+        time.sleep(0.8)
+        got = {}
+        most = 0
+        for m in re.finditer(r"FalakCopy *: %s (\d+)/(\d+) (\S+)" % tag, adb("logcat", "-d", "-s", "FalakCopy:I")):
+            got[int(m.group(1))] = m.group(3)
+            most = int(m.group(2))
+        if most and len(got) == most:
+            return gzip.decompress(base64.b64decode("".join(got[k] for k in sorted(got)))).decode()
+    return ""
+
+
+COPY = 0
 
 
 def saved(flush=True):
@@ -657,6 +678,9 @@ def _():
     favs = saved().get("favorites") or {}
     check("Favorites from the long press is kept", any(v for v in favs.values()) if isinstance(favs, dict) else favs, favs)
     # The player's own star.
+    if TV:
+        fresh()
+        c = first_channel()
     open_channel(c)
     before = json.dumps(saved(False).get("favorites"))
     got = player_button("^(Add to|Remove from) Favorites")
@@ -699,7 +723,8 @@ def _():
     if TV:
         menu("Live")
         if LOOK == "grid":
-            key(LEFT, wait=1.5)
+            if not seen("^All channels$"):
+                key(LEFT, wait=1.5)
         else:
             key(DOWN, wait=1)
         if LOOK == "cinema":
@@ -870,7 +895,8 @@ def _():
     if TV:
         menu("Live")
         if LOOK == "grid":
-            key(LEFT, wait=1.5)
+            if not seen("^All channels$"):
+                key(LEFT, wait=1.5)
         else:
             key(DOWN, wait=1)
         got = None
@@ -1266,7 +1292,8 @@ def _():
         snap("no-news-group")
         log("   the locked group isn't on this page")
         return
-    sh("input tap %d %d" % x.mid)
+    lk = [q for q in find(re.compile("^Locked")) if 0 < q.mid[1] - x.mid[1] < wh()[1] * 0.2]
+    sh("input tap %d %d" % (lk[0].mid if lk else x.mid))
     time.sleep(2.5)
     snap("asks-pin")
     if check("a locked group asks for the PIN", seen("PIN"), words()[:15]):
@@ -1431,7 +1458,7 @@ def _():
         time.sleep(4)
         hide_keyboard()
         snap("search-programmes")
-        check("search finds what's on", seen("Programme"), words()[:15])
+        check("search finds what's on", seen("Programme|On TV now"), words()[:15])
 
 
 @scenario("add-m3u")
@@ -1507,6 +1534,15 @@ def _():
     setting("Devices & backup", re.compile("^Save a backup file$"))
     time.sleep(2)
     snap("backup-picker")
+    if seen("without a password|Without a password|with a password|password"):
+        # (The app's own question first: lock the file with a password?)
+        got = find(re.compile("(?i)without a password|^no password|^save without|^not now"))
+        if got:
+            sh("input tap %d %d" % got[-1].mid)
+        else:
+            tap(re.compile("(?i)^save"), wait=1)
+        time.sleep(4)
+        snap("backup-picker-2")
     if check("Android asks where to save the backup", seen("(?i)^save$"), words()[:12]):
         tap(re.compile("(?i)^save$"), wait=4)
         snap("backup-saved")
@@ -1576,8 +1612,7 @@ def _():
     if LOOK == "grid":
         menu("Live")
         snap("day-grid-live")
-        for _i in range(4):
-            key(LEFT, wait=1)
+        key(LEFT, wait=1)
         snap("day-grid-groups")
         menu("Films")
         snap("day-grid-films")
@@ -1609,7 +1644,8 @@ def _():
     if TV:
         menu("Live")
         if LOOK == "grid":
-            key(LEFT, wait=1.5)
+            if not seen("^All channels$"):
+                key(LEFT, wait=1.5)
         else:
             key(DOWN, wait=1)
         for _i in range(12):
