@@ -1,0 +1,16 @@
+name: probe
+on:
+  push:
+    branches: [probe-hls]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y -qq ffmpeg > /dev/null
+      - env:
+          PL: ${{ secrets.TEST_PLAYLIST_URL }}
+        run: python3 tools/probe/hls.py
