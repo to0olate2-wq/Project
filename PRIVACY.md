@@ -187,7 +187,8 @@ on screen. The report contains:
 
 - what kind of stop it was, the error, and where in the app's own code it happened;
 - the app's last steps before it stopped, as the app writes them (for example "player opened" or
-  "channel list opened (3 groups, 120 items)"), never names of channels, films or playlists;
+  "channel list opened (3 groups, 120 items)", or the size and kind of the picture playing), never
+  names of channels, films or playlists;
 - the app version, whether it's a TV or a phone, the device model (for example "Google Pixel 8")
   and the Android version;
 - the same random number as the user count, so repeated reports from one device can be told apart.

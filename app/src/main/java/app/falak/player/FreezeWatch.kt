@@ -35,6 +35,7 @@ object FreezeWatch {
     /** Remembers what the app just did (screen opened, channel started…). Cheap; keeps the last 30. */
     fun note(what: String) {
         val line = clock.format(Date()) + "  " + what
+        if (BENCH) android.util.Log.i("FalakStep", what)
         synchronized(crumbs) {
             crumbs.addLast(line)
             while (crumbs.size > 30) crumbs.removeFirst()

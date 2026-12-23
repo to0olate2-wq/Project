@@ -27,6 +27,42 @@ class HlsTest {
         assertEquals("http://host/live/ch1/mid/index.m3u8", Hls.pick(m)?.uri)
     }
 
+    private val several = """
+        #EXTM3U
+        #EXT-X-STREAM-INF:BANDWIDTH=16000000,RESOLUTION=3840x2160,FRAME-RATE=50.000,CODECS="avc1.640034,mp4a.40.2"
+        uhd.m3u8
+        #EXT-X-STREAM-INF:BANDWIDTH=6000000,RESOLUTION=1920x1080,FRAME-RATE=50.000,CODECS="avc1.64002a,mp4a.40.2"
+        fhd.m3u8
+        #EXT-X-STREAM-INF:BANDWIDTH=3000000,RESOLUTION=1280x720,CODECS="avc1.64001f,mp4a.40.2"
+        hd.m3u8
+        #EXT-X-STREAM-INF:BANDWIDTH=128000,CODECS="mp4a.40.2"
+        sound.m3u8
+    """.trimIndent()
+
+    @Test
+    fun takesTheBestVersionTheDeviceCanShow() {
+        val m = Hls.parseMaster(several, "http://h/x.m3u8")
+        assertEquals(3840, m.variants[0].width)
+        assertEquals(50f, m.variants[0].fps, 0f)
+        fun picked(screen: Int = 0, can: (Hls.Variant) -> Boolean = { true }) = Hls.pick(m, screen, can)?.uri?.substringAfterLast('/')
+        assertEquals("uhd.m3u8", picked())
+        assertEquals("fhd.m3u8", picked { it.width <= 1920 })
+        // Nothing bigger than the screen needs.
+        assertEquals("fhd.m3u8", picked(screen = 1920))
+        assertEquals("uhd.m3u8", picked(screen = 3840))
+        assertEquals("uhd.m3u8", picked(screen = 2400))
+        assertEquals("hd.m3u8", picked(screen = 1920) { it.width == 1280 })
+        // None the device can show: the lightest picture, never the sound alone.
+        assertEquals("hd.m3u8", picked { false })
+        assertEquals("1920x1080 avc1.64002a 50 fps 6000 kb/s", m.variants[1].toString())
+    }
+
+    @Test
+    fun theOnlyVersionIsTakenAsItIs() {
+        val m = Hls.parseMaster("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=9,RESOLUTION=3840x2160\nv.m3u8\n", "http://h/x.m3u8")
+        assertEquals("http://h/v.m3u8", Hls.pick(m, 1920) { false }?.uri)
+    }
+
     @Test
     fun noVersionWhenAllHaveSeparateSound() {
         val master = "#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"a\",URI=\"a.m3u8\"\n#EXT-X-STREAM-INF:BANDWIDTH=1,AUDIO=\"a\"\nv.m3u8\n"

@@ -198,7 +198,9 @@ class CaptureTest {
             waitFor { c.done }
             assertEquals(Capture.State.ENDED, c.state)
             c.removeSink(sink)
-            assertArrayEquals(a + b, file.readBytes())
+            // The parts' packets are numbered on from one to the next (TsCounters); everything else is as sent.
+            val joined = (a + b).also { all -> for (p in 0 until 50) all[p * 188 + 3] = ((all[p * 188 + 3].toInt() and 0xF0) or (p and 0x0F)).toByte() }
+            assertArrayEquals(joined, file.readBytes())
             dir.deleteRecursively()
         }
     }

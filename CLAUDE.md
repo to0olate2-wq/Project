@@ -1450,6 +1450,24 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   writes `SavedPlaces` (names and numbers, never an address); used if younger than `FRESH_MS` (30 min) and the same
   playlist and profile, else the app starts as usual. `forgetPlaces()` on another playlist or profile. Tests: `PlacesScreens`.
 
+- **11.0 (the owner's Formuler Z11 Pro MAX, Android 11, Hi3798CV200: a crash 6-8 s after going from a 4K channel to a
+  1080p one, and one group of channels full of green lines, only with "Pause & rewind live TV" on):** (1) **The crash:** the reports
+  pointed at a different place each time (SIGILL in the jit cache with 0xEB bytes, SIGABRT "Invalid monitor state"): the
+  process's memory written over, most likely by the decoder ExoPlayer keeps from one channel to the next (inferred, not
+  proven). `player/FreshDecoder.kt` (from `ExoBuild.buildVideoRenderers`, only where `PlayableVideo.hisilicon`): a new
+  decoder when the picture's size changes and for every new 4K stream, and 250 ms after a 4K decoder closed. Same-size
+  channels up to 1080p and every other device: as before. (2) **Green lines** (also inferred): `Hls.pick` took the heaviest
+  version without asking the device; it now takes the best one the device can show (`PlayableVideo.canPlay`: Media3's
+  `isFormatSupported`, and for HiSilicon no H.264 above 1080p over 30 pictures a second) and no bigger than the screen; one
+  version = taken as it is. And `record/TsCounters.kt` numbers the packets of the HLS parts on from one to the next:
+  ExoPlayer checks those numbers in one long stream (MODE_SINGLE_PMT) but not in HLS. Recordings go the same way.
+  (3) The steps of a report and Stream info say the picture's size, kind (profile, 10-bit), rate and decoder, and which
+  quality the buffer took of which ("quality: …"); a native crash's title no longer blames the video engine.
+  `[device] [zap]` = `tools/device/zap.sh`: 14 channel changes between two sizes (the bench build plays as a HiSilicon box on
+  the Android 11 TV emulator) and an HLS channel with two qualities and wrongly numbered packets (`server.py`, every 25th
+  channel); steps are in the log as FalakStep. His provider refuses streams to the CI machines (HTTP 511): don't try
+  again from there. Not tried on his box.
+
 ## Pitfalls already met
 - A `Runnable` lambda that posts itself → "recursive problem" compile error: use `object : Runnable`.
 - Robolectric tests that don't need the app: `@Config(application = android.app.Application::class)`.

@@ -149,6 +149,37 @@ internal object ExoBuild {
                 }
             }
 
+            // (11.0) HiSilicon boxes: a new decoder whenever the picture's size changes (FreshDecoder). Elsewhere as it was.
+            override fun buildVideoRenderers(
+                context: Context,
+                extensionRendererMode: Int,
+                mediaCodecSelector: androidx.media3.exoplayer.mediacodec.MediaCodecSelector,
+                enableDecoderFallback: Boolean,
+                eventHandler: android.os.Handler,
+                eventListener: androidx.media3.exoplayer.video.VideoRendererEventListener,
+                allowedVideoJoiningTimeMs: Long,
+                out: java.util.ArrayList<androidx.media3.exoplayer.Renderer>,
+            ) {
+                if (!app.falak.player.player.PlayableVideo.hisilicon) {
+                    super.buildVideoRenderers(
+                        context, extensionRendererMode, mediaCodecSelector, enableDecoderFallback, eventHandler, eventListener,
+                        allowedVideoJoiningTimeMs, out,
+                    )
+                    return
+                }
+                // As the factory builds its own (the app carries no other video decoders for it to add).
+                out += app.falak.player.player.FreshDecoder(
+                    androidx.media3.exoplayer.video.MediaCodecVideoRenderer.Builder(context)
+                        .setCodecAdapterFactory(getCodecAdapterFactory())
+                        .setMediaCodecSelector(mediaCodecSelector)
+                        .setAllowedJoiningTimeMs(allowedVideoJoiningTimeMs)
+                        .setEnableDecoderFallback(enableDecoderFallback)
+                        .setEventHandler(eventHandler)
+                        .setEventListener(eventListener)
+                        .setMaxDroppedFramesToNotify(MAX_DROPPED_VIDEO_FRAME_COUNT_TO_NOTIFY),
+                )
+            }
+
             // Volume levelling and night sound run inside the audio output, for every decoder (hardware or FFmpeg).
             override fun buildAudioSink(
                 context: Context,

@@ -453,6 +453,12 @@ jobs:
           python3 tools/device/make_media.py media
           ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=frequency=440:sample_rate=48000 \
             -t 600 -c:v libx264 -preset ultrafast -b:v 900k -g 50 -c:a aac -b:a 96k -f mpegts media/live.ts
+          # (11.0) Every second channel sends another picture size: the decoder made anew between them.
+          ffmpeg -loglevel error -f lavfi -i testsrc=size=640x360:rate=25 -f lavfi -i sine=frequency=660:sample_rate=48000 \
+            -t 600 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -b:v 500k -g 50 -c:a aac -b:a 96k -f mpegts media/live-small.ts
+          mkdir -p media/hls
+          ffmpeg -loglevel error -i media/live.ts -c copy -f hls -hls_time 2 -hls_list_size 0 -hls_segment_filename 'media/hls/hd%d.ts' media/hls/hd.m3u8
+          ffmpeg -loglevel error -i media/live-small.ts -c copy -f hls -hls_time 2 -hls_list_size 0 -hls_segment_filename 'media/hls/uhd%d.ts' media/hls/uhd.m3u8
           ffmpeg -loglevel error -f lavfi -i testsrc2=size=1920x1080:rate=24 -f lavfi -i sine=frequency=330:sample_rate=48000 \
             -t 90 -c:v libx264 -preset veryfast -b:v 3M -c:a aac -b:a 128k -movflags +faststart media/film.mp4
           ffmpeg -loglevel error -f lavfi -i testsrc2=size=1920x1080:rate=24 -f lavfi -i sine=frequency=550:sample_rate=48000 \
@@ -487,8 +493,9 @@ jobs:
           # [classic] (8.61): the walk in the Classic look.
           # Then (8.67) crash.sh: a native crash and the report the next start makes of it. [smooth] (8.69): smooth.sh,
           # the big playlist in both looks (moving, previews, searching) with where the main thread was busy.
+          # [zap] (11.0): zap.sh, changing channels between two picture sizes, and a channel with two qualities.
           # [stremio] (10.8): stremio.sh, Stremio with made-up add-ons from server.py.
-          script: LOOK=${{ contains(github.event.head_commit.message, '[classic]') && 'classic' || 'cinema' }} bash tools/device/${{ contains(github.event.head_commit.message, '[smooth]') && 'smooth' || contains(github.event.head_commit.message, '[stremio]') && 'stremio' || ((contains(github.event.head_commit.message, '[big]') || contains(github.event.head_commit.message, '[huge]')) && 'timing' || 'walk') }}.sh ${{ matrix.form }} app/build/outputs/apk/github/bench/app-github-bench.apk out-${{ matrix.form }}; bash tools/device/crash.sh ${{ matrix.form }} out-${{ matrix.form }}
+          script: LOOK=${{ contains(github.event.head_commit.message, '[classic]') && 'classic' || 'cinema' }} bash tools/device/${{ contains(github.event.head_commit.message, '[smooth]') && 'smooth' || contains(github.event.head_commit.message, '[stremio]') && 'stremio' || contains(github.event.head_commit.message, '[zap]') && 'zap' || ((contains(github.event.head_commit.message, '[big]') || contains(github.event.head_commit.message, '[huge]')) && 'timing' || 'walk') }}.sh ${{ matrix.form }} app/build/outputs/apk/github/bench/app-github-bench.apk out-${{ matrix.form }}; bash tools/device/crash.sh ${{ matrix.form }} out-${{ matrix.form }}
 
       # Also on a branch (device-phone / device-tv): the artifacts' storage can't be reached from every place
       # the results are read from.

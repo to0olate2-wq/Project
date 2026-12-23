@@ -2,6 +2,7 @@ package app.falak.player.record
 
 import android.content.Context
 import android.os.StatFs
+import app.falak.player.player.PlayableVideo
 import app.falak.player.repo
 import java.io.File
 import java.util.concurrent.atomic.AtomicLong
@@ -41,7 +42,11 @@ internal object Captures {
         val id = "c" + serial.incrementAndGet()
         val app = context.applicationContext
         val dir = if (finite) null else File(root(app), id)
-        return Capture(id, url, ua, referrer, app.repo.http, dir, finite = finite, failFast = failFast)
+        return Capture(
+            id, url, ua, referrer, app.repo.http, dir, finite = finite, failFast = failFast,
+            screen = PlayableVideo.screenLong(app),
+            canPlay = { v -> PlayableVideo.canPlay(app, v) },
+        )
     }
 
     /** Room the buffer may take: half of what's free, at most 4 GB (and never under 64 MB). */
