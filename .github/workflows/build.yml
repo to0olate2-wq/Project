@@ -11,8 +11,13 @@ jobs:
   app:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    outputs:
+      jobs: ${{ steps.jobs.outputs.jobs }}
     steps:
       - uses: actions/checkout@v4
+
+      - id: jobs
+        run: echo "jobs=$(python3 tools/device/jobs.py)" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-java@v4
         with:
@@ -44,27 +49,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { form: phone, look: cinema, what: func, part: '0/4', name: func-phone-cinema-0, api: 34, target: google_apis, arch: x86_64, profile: pixel_6 }
-          - { form: phone, look: cinema, what: func, part: '1/4', name: func-phone-cinema-1, api: 34, target: google_apis, arch: x86_64, profile: pixel_6 }
-          - { form: phone, look: cinema, what: func, part: '2/4', name: func-phone-cinema-2, api: 34, target: google_apis, arch: x86_64, profile: pixel_6 }
-          - { form: phone, look: cinema, what: func, part: '3/4', name: func-phone-cinema-3, api: 34, target: google_apis, arch: x86_64, profile: pixel_6 }
-          - { form: phone, look: classic, what: func, part: '0/4', name: func-phone-classic-0, api: 34, target: google_apis, arch: x86_64, profile: pixel_6 }
-          - { form: phone, look: classic, what: func, part: '1/4', name: func-phone-classic-1, api: 34, target: google_apis, arch: x86_64, profile: pixel_6 }
-          - { form: phone, look: classic, what: func, part: '2/4', name: func-phone-classic-2, api: 34, target: google_apis, arch: x86_64, profile: pixel_6 }
-          - { form: phone, look: classic, what: func, part: '3/4', name: func-phone-classic-3, api: 34, target: google_apis, arch: x86_64, profile: pixel_6 }
-          - { form: tv, look: cinema, what: func, part: '0/4', name: func-tv-cinema-0, api: 30, target: android-tv, arch: x86, profile: tv_1080p }
-          - { form: tv, look: cinema, what: func, part: '1/4', name: func-tv-cinema-1, api: 30, target: android-tv, arch: x86, profile: tv_1080p }
-          - { form: tv, look: cinema, what: func, part: '2/4', name: func-tv-cinema-2, api: 30, target: android-tv, arch: x86, profile: tv_1080p }
-          - { form: tv, look: cinema, what: func, part: '3/4', name: func-tv-cinema-3, api: 30, target: android-tv, arch: x86, profile: tv_1080p }
-          - { form: tv, look: classic, what: func, part: '0/4', name: func-tv-classic-0, api: 30, target: android-tv, arch: x86, profile: tv_1080p }
-          - { form: tv, look: classic, what: func, part: '1/4', name: func-tv-classic-1, api: 30, target: android-tv, arch: x86, profile: tv_1080p }
-          - { form: tv, look: classic, what: func, part: '2/4', name: func-tv-classic-2, api: 30, target: android-tv, arch: x86, profile: tv_1080p }
-          - { form: tv, look: classic, what: func, part: '3/4', name: func-tv-classic-3, api: 30, target: android-tv, arch: x86, profile: tv_1080p }
-          - { form: tv, look: grid, what: func, part: '0/4', name: func-tv-grid-0, api: 30, target: android-tv, arch: x86, profile: tv_1080p }
-          - { form: tv, look: grid, what: func, part: '1/4', name: func-tv-grid-1, api: 30, target: android-tv, arch: x86, profile: tv_1080p }
-          - { form: tv, look: grid, what: func, part: '2/4', name: func-tv-grid-2, api: 30, target: android-tv, arch: x86, profile: tv_1080p }
-          - { form: tv, look: grid, what: func, part: '3/4', name: func-tv-grid-3, api: 30, target: android-tv, arch: x86, profile: tv_1080p }
+        include: ${{ fromJSON(needs.app.outputs.jobs) }}
     steps:
       - uses: actions/checkout@v4
 
@@ -117,7 +102,7 @@ jobs:
           # Then (8.67) crash.sh: a native crash and the report the next start makes of it. [smooth] (8.69): smooth.sh,
           # the big playlist in both looks (moving, previews, searching) with where the main thread was busy.
           # [stremio] (10.8): stremio.sh, Stremio with made-up add-ons from server.py.
-          script: NAV_PART=0 FUNC_PART=${{ matrix.part }} python3 tools/device/${{ matrix.what }}.py ${{ matrix.form }} ${{ matrix.look }} apk/app-github-bench.apk out-${{ matrix.form }}
+          script: NAV_PART=0 NAV_ONLY=${{ matrix.only }} FUNC_PART=${{ matrix.part }} python3 tools/device/${{ matrix.what }}.py ${{ matrix.form }} ${{ matrix.look }} apk/app-github-bench.apk out-${{ matrix.form }}
 
       # Also on a branch (device-phone / device-tv): the artifacts' storage can't be reached from every place
       # the results are read from.

@@ -1,0 +1,2 @@
+tv classic 0/1 classic-home home
+tv cinema 0/1 classic-home home

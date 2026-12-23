@@ -1687,6 +1687,51 @@ def _():
     check("the player is there after the screen was off", in_player(), (a, z, playing()))
 
 
+@scenario("classic-home", forms=("tv",), looks=("classic", "cinema"))
+def _():
+    """Home's rows, key by key: where the remote is after each one, and coming back to a row."""
+    c = first_channel()
+    open_channel(c)
+    leave_player()
+    key(BACK, wait=1.5)
+    menu("Home")
+
+    def step(name, *codes, wait=2.5):
+        for c_ in codes:
+            key(c_, wait=wait)
+        s_ = snap(name)
+        f, _n = focus()
+        log("      ", name, "->", (f.label or "?")[:60] if f else None, f and (f.x1, f.y1, f.x2, f.y2))
+        return f
+
+    step("home-0")
+    for i in range(7):
+        step("home-down-%d" % (i + 1), DOWN)
+    step("home-right", RIGHT, RIGHT)
+    a = snap("home-row")
+    key(OK, wait=5)
+    shot("home-opened")
+    if in_player():
+        leave_player()
+        key(BACK, wait=2)
+    else:
+        key(BACK, wait=3)
+    b = snap("home-back")
+    check("back on the row of Home it was opened from", len(set(a["texts"]) & set(b["texts"])) > 0.6 * len(set(a["texts"])), (a["texts"][:5], b["texts"][:5]))
+    a = b
+    menu("Settings")
+    key(BACK, wait=3)
+    b = snap("home-after-settings")
+    check("back on Home's row after Settings", len(set(a["texts"]) & set(b["texts"])) > 0.6 * len(set(a["texts"])), (a["texts"][:5], b["texts"][:5]))
+    menu("Films")
+    menu("Home")
+    snap("home-from-films")
+    for i in range(3):
+        step("home-again-down-%d" % (i + 1), DOWN)
+    for i in range(5):
+        step("home-up-%d" % (i + 1), UP)
+
+
 # ---------------------------------------------------------------- go
 
 log("form %s, look %s, screen %dx%d" % (FORM, LOOK, W, H))
@@ -1700,12 +1745,12 @@ log(sh("am start -W -n %s/.BenchSeedActivity --es server %s --es user u --es pas
 time.sleep(40)
 snap("start")
 PART, PARTS = [int(x) for x in os.environ.get("FUNC_PART", "0/1").split("/")]
-if PARTS > 1:
+if PARTS > 1 and not ONLY:
     # (Each part is an emulator of its own; what a scenario needs from another stays in the same one.)
     ORDER = [["guide-ahead", "pin-and-locks", "profiles", "kids"],
              ["record", "replay", "favorite", "rename-and-list", "looks", "search", "sort-and-view", "backup"],
              ["continue", "player-film", "episodes", "download", "two-screens", "listen"],
-             ["player-live", "group-menu", "group-lines", "mini-and-pip", "settings-tools", "day-badges", "add-m3u"]]
+             ["classic-home", "player-live", "group-menu", "group-lines", "mini-and-pip", "settings-tools", "day-badges", "add-m3u"]]
     have = dict(SCN)
     left = [x[0] for x in SCN if not any(x[0] in o for o in ORDER)]
     if left:
