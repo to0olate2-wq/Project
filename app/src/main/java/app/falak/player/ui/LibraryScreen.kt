@@ -234,12 +234,20 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
             putAll(plainGroups)
         }
     }
+    // "All channels" opens on your own channels: favorites, then what you often watch around now
+    // (learned on this device, see Habits), as tiles above the list.
+    val quarter = now / (15 * 60_000L)
+    val oftenIds by keptState(vm, "often|$me|${section == Section.LIVE}", emptyList<String>(), me, quarter, section == Section.LIVE) {
+        value = if (section != Section.LIVE) emptyList() else withContext(Dispatchers.IO) {
+            runCatching { Habits.forNow(Habits.read(context.filesDir), me, System.currentTimeMillis()) }.getOrDefault(emptyList())
+        }
+    }
     // (11.3) Classic's and Grid's lists of groups: what Cinema's Live TV has as rows, as lines under Favorites, while there
     // is something in them. Sports and films as there: not in the Kids profile, never from a hidden, locked or adult group.
     val ownLines = classic && kind == Kind.LIVE
     val sportsNow = if (ownLines && !vm.kidsActive) rememberSports(vm, epg, now, excluded) else emptyList()
     val filmsNow = if (ownLines && !vm.kidsActive) rememberFilmsOnNow(vm, epg, now, excluded) else emptyList()
-    val liveOwn: Map<String, List<Channel>> = remember(ownLines, recentIds, index, excluded, sportsNow, filmsNow) {
+    val liveOwn: Map<String, List<Channel>> = remember(ownLines, recentIds, oftenIds, index, excluded, sportsNow, filmsNow) {
         if (!ownLines) return@remember emptyMap()
         LinkedHashMap<String, List<Channel>>().apply {
             val recent = recentIds.mapNotNull { index.byId[it] }
@@ -249,6 +257,10 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
             // (One channel for each match: the line says how many matches there are.)
             if (sportsNow.isNotEmpty()) put(SPORTS_GROUP, sportsNow.map { it.channels.first() })
             if (filmsNow.isNotEmpty()) put(FILMS_NOW_GROUP, filmsNow.map { it.channels.first() }.distinctBy { it.id })
+            // (What is usually watched around this hour, learned on this device: Habits.)
+            val often = oftenIds.mapNotNull { index.byId[it] }
+                .filter { it.kind == Kind.LIVE && it.group !in excluded && !ADULT_GROUP.containsMatchIn(it.group) }.take(6)
+            if (often.isNotEmpty()) put(OFTEN_GROUP, often)
         }
     }
     // (11.3) One of the app's own groups that isn't there (its last film was finished, or another look was chosen since):
@@ -285,14 +297,6 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     val latelyGroups = remember(recentIds, index, groupMap, kind) {
         if (kind != Kind.LIVE) emptyList() else recentIds.asSequence().mapNotNull { index.byId[it] }
             .filter { it.kind == Kind.LIVE && it.group in groupMap }.map { it.group }.distinct().take(4).toList()
-    }
-    // "All channels" opens on your own channels: favorites, then what you often watch around now
-    // (learned on this device, see Habits), as tiles above the list.
-    val quarter = now / (15 * 60_000L)
-    val oftenIds by keptState(vm, "often|$me|${section == Section.LIVE}", emptyList<String>(), me, quarter, section == Section.LIVE) {
-        value = if (section != Section.LIVE) emptyList() else withContext(Dispatchers.IO) {
-            runCatching { Habits.forNow(Habits.read(context.filesDir), me, System.currentTimeMillis()) }.getOrDefault(emptyList())
-        }
     }
     val favLive = remember(favOfKind, excluded, section) {
         if (section != Section.LIVE) emptyList() else favOfKind.filter { it.group !in excluded }
@@ -949,6 +953,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                     ) { cm ->
                                         // (10.5) Above the posters: the title the remote is on (Grid.kt), not a heading.
                                         var gridSpot by remember(list) { mutableStateOf<Channel?>(null) }
+                                        var gridFinish by remember(pickedGroup) { mutableStateOf(false) }
                                         val headCh = gridSpot?.takeIf { f -> list.any { it.id == f.id } } ?: list.firstOrNull()
                                         val groupTitle = when (pickedGroup) {
                                             null -> if (shown == Section.MOVIES) "All films" else "All series"
@@ -999,7 +1004,19 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                                     vm, headCh, state.progress[progressKey(me, headCh.id)],
                                                     kicker = "$groupTitle · ${list.size}",
                                                     series = shown == Section.SERIES,
-                                                ) { if (sorts.size > 1) SortMenu(sorts, sort) { vm.sort = it } }
+                                                ) {
+                                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                                        // (11.3) As at the end of the other looks' Continue watching.
+                                                        if (pickedGroup == CONTINUE_GROUP && list.size >= 2) GhostButton("What can I finish?") { gridFinish = true }
+                                                        if (sorts.size > 1) SortMenu(sorts, sort) { vm.sort = it }
+                                                    }
+                                                }
+                                            }
+                                            if (gridFinish) {
+                                                FinishDialog(list, state.progress, me, onDismiss = { gridFinish = false }) { ch ->
+                                                    gridFinish = false
+                                                    onPlay(listOf(ch), ch)
+                                                }
                                             }
                                             CompositionLocalProvider(LocalSpotlight provides { ch, _ -> gridSpot = ch }) {
                                                 PosterGrid(
