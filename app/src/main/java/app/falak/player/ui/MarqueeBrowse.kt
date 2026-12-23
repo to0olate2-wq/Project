@@ -45,6 +45,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -384,17 +385,34 @@ internal fun MarqueeBackdrop(
             }
             if (mode == ArtMode.PORTRAIT) {
                 // Dark at the top for the bar, and under the name and buttons.
-                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Ink.copy(alpha = 0.6f), 0.2f to Color.Transparent)))
+                Box(Modifier.fillMaxSize().background(barShade(0.12f, 0.24f)))
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.22f to Color.Transparent, 0.62f to Ink.copy(alpha = 0.94f))))
             } else {
                 // Dark on the left for the words, and at the top for the bars.
-                Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to Ink.copy(alpha = 0.96f), 0.36f to Ink.copy(alpha = 0.78f), 0.66f to Color.Transparent)))
-                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Ink.copy(alpha = 0.6f), 0.22f to Color.Transparent)))
+                // (11.1) By day the words are dark, so the pale side reaches past the last button.
+                Box(
+                    Modifier.fillMaxSize().background(
+                        if (LocalPalette.current.dark) Brush.horizontalGradient(0f to Ink.copy(alpha = 0.96f), 0.36f to Ink.copy(alpha = 0.78f), 0.66f to Color.Transparent)
+                        else Brush.horizontalGradient(0f to Ink.copy(alpha = 0.96f), 0.48f to Ink.copy(alpha = 0.8f), 0.74f to Color.Transparent),
+                    ),
+                )
+                Box(Modifier.fillMaxSize().background(barShade(0.16f, 0.32f)))
                 // Darker where the rows are, so their names and cards read well over any picture.
                 if (full) Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.4f to Color.Transparent, 0.78f to Ink.copy(alpha = 0.9f))))
             }
         }
     }
+}
+
+/**
+ * (11.1) Under the bar along the top: the page's own colour, so the bar's names and the time read over any picture
+ * (dark words over a dark picture by day were hard to read), kept to [bar] of the height and gone by [end].
+ */
+@Composable
+@ReadOnlyComposable
+private fun barShade(bar: Float, end: Float): Brush {
+    val day = !LocalPalette.current.dark
+    return Brush.verticalGradient(0f to Ink.copy(alpha = if (day) 0.9f else 0.68f), bar to Ink.copy(alpha = if (day) 0.7f else 0.4f), end to Color.Transparent)
 }
 
 /** The Films or Series page (no group chosen, nothing searched). */
