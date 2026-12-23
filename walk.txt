@@ -1,0 +1,194 @@
+[   0] form tv, look grid, screen 1920x1080
+[  13] ['Success']
+[  15] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 1296 WaitTime: 1298 Complete
+[  60]    start                      on: 2 | Entertainment 1 | Programme 25 | Programme 26 | 2 · Entertainment 1 · All channels / Programme 25 / 10:00 PM – 10:15 PM / ● 8m left / What is on: a made-up programme for the device check. / Next · 10:15 PM Programme 26
+[  60] scenarios: ['live-settings-back', 'live-channel-back', 'live-favorites', 'tabs-switch', 'films-front-film', 'films-group-film', 'film-more-like-this', 'film-play', 'series-episode', 'settings-inner', 'search-film', 'guide', 'guide-from-films', 'home', 'other-app', 'player-killed', 'exit-and-open', 'stremio', 'settings-pages']
+[  60] 
+[  60] ## live-settings-back
+[ 106]    live-list                  on: 10 | Entertainment 9 | Programme 10 | Programme 11 | 10 · Entertainment 9 · All channels / Programme 10 / 10:00 PM – 10:30 PM / ● 22m left / What is on: a made-up programme for the device check. / Next · 10:30 PM Programme 
+[ 135]    in-settings                on: Look & start | Automatic theme · Grid look | Settings / Player / Automatic player · Picture: Fit · Auto next episode / Sound & subtitles / Night sound automatic · Audio: This device's language · Subtitles when you c
+[ 142]    back-from-settings         on: 10 | Entertainment 9 | Programme 10 | Programme 11 | 10 · Entertainment 9 · All channels / Programme 10 / 10:00 PM – 10:30 PM / ● 21m left / What is on: a made-up programme for the device check. / Next · 10:30 PM Programme 
+[ 142] => live list, Settings, Back          same texts 0.64 · remote 10 | Entertainment 9 | Programme 10 | Programme 11 -> 10 | Entertainment 9 | Programme 10 | Programme 11 
+[ 142] 
+[ 142] ## live-channel-back
+[ 186]    live-list                  on: 10 | Entertainment 9 | Programme 10 | Programme 11 | 10 · Entertainment 9 · All channels / Programme 10 / 10:00 PM – 10:30 PM / ● 20m left / What is on: a made-up programme for the device check. / Next · 10:30 PM Programme 
+[ 206]    after-channel              on: Entertainment 9 | OK  full screen  ·  Hold OK  move  ·  Back  close | 10 · Entertainment 9 · All channels / Programme 10 / 10:00 PM – 10:30 PM / ● 20m left / What is on: a made-up programme for the device check. / Next · 10:30 PM Programme 
+[ 206] => live list, a channel, Back         same texts 0.76 · remote 10 | Entertainment 9 | Programme 10 | Programme 11 -> Entertainment 9 | OK  full screen  ·  Hold OK  move  ·  Back  close backs: 1
+[ 215]    after-mini                 on: 10 | Entertainment 9 | Programme 10 | Programme 11 | 10 · Entertainment 9 · All channels / Programme 10 / 10:00 PM – 10:30 PM / ● 20m left / What is on: a made-up programme for the device check. / Next · 10:30 PM Programme 
+[ 215] =>   and Back once more (the small picture) same texts 1.00 · remote 10 | Entertainment 9 | Programme 10 | Programme 11 -> 10 | Entertainment 9 | Programme 10 | Programme 11 
+[ 222]    (it opened on the last channel)
+[ 272]    live-list                  on: 10 | Entertainment 9 | Programme 10 | Programme 11 | 10 · Entertainment 9 · All channels / Programme 10 / 10:00 PM – 10:30 PM / ● 19m left / What is on: a made-up programme for the device check. / Next · 10:30 PM Programme 
+[ 318]    after-zapping-12           on: Entertainment 21 | OK  full screen  ·  Hold OK  move  ·  Back  close | 22 · Entertainment 21 · All channels / Programme 10 / 10:00 PM – 10:30 PM / ● 18m left / What is on: a made-up programme for the device check. / Next · 10:30 PM Programme
+[ 318] => live list, 12 channels on in the player, Back same texts 0.16 · remote 10 | Entertainment 9 | Programme 10 | Programme 11 -> Entertainment 21 | OK  full screen  ·  Hold OK  move  ·  Back  close 
+[ 318] 
+[ 318] ## live-favorites
+[ 323]    (it opened on the last channel)
+[ 397] !! live-favorites: the app didn't open
+[ 399]    lost-live-favorites        on: Stay | The Player / Leave The Player? / Your playlists, favorites and place in films stay as they are for next time. / Exit / Stay
+[ 405]    (it opened on the last channel)
+[ 487]    (it opened on the last channel)
+[ 560] !! live-favorites: the app didn't open
+[ 562]    lost-live-favorites        on: Stay | The Player / Leave The Player? / Your playlists, favorites and place in films stay as they are for next time. / Exit / Stay
+[ 562] 
+[ 562] ## tabs-switch
+[ 568]    (it opened on the last channel)
+[ 621]    live-list                  on: 10 | Entertainment 9 | ★ | Programme 10 | 10 · Entertainment 9 · All channels / Programme 10 / 10:00 PM – 10:30 PM / ● 13m left / What is on: a made-up programme for the device check. / Next · 10:30 PM Programme 
+[ 652]    live-after-films           on: 10 | Entertainment 9 | ★ | Programme 10 | 10 · Entertainment 9 · All channels / Programme 10 / 10:00 PM – 10:30 PM / ● 13m left / What is on: a made-up programme for the device check. / Next · 10:30 PM Programme 
+[ 652] => live list, Films, Live again       same texts 1.00 · remote 10 | Entertainment 9 | ★ | Programme 10 -> 10 | Entertainment 9 | ★ | Programme 10 
+[ 682]    films-front                on: None | FILMS · 1,080 / ✦ Recently added / 40 / ✦ Top 10 / 10 / ✦ Popular now / 6 / ✦ Collections / 9
+[ 715]    films-after-series         on: None | FILMS · 1,080 / All films / 1080 / ✦ Recently added / 40 / ✦ Top 10 / 10 / ✦ Popular now / 6
+[ 715] => films page scrolled, Series, Films again same texts 0.94 · remote None -> None 
+[ 715] 
+[ 715] ## films-front-film
+[ 721]    (it opened on the last channel)
+[ 794] !! films-front-film: the app didn't open
+[ 796]    lost-films-front-film      on: Stay | The Player / Leave The Player? / Your playlists, favorites and place in films stay as they are for next time. / Exit / Stay
+[ 803]    (it opened on the last channel)
+[ 851]    films-front                on: None | FILMS · 1,080 / ✦ Recently added / 40 / ✦ Top 10 / 10 / ✦ Popular now / 6 / ✦ Collections / 9
+[ 857]    film-page                  on: Play | RECENTLY ADDED / EN - Interstellar (1996) / 2014  ·  2h 49m  ·  ★ 5.4 / Drama / A made-up film for the device check: two people, a city, one long night. / Play / My list 
+[ 863]    films-after-film           on: None | FILMS · 1,080 / All films / 1080 / ✦ Recently added / 40 / ✦ Top 10 / 10 / ✦ Popular now / 6
+[ 863] => films page, a film, Back           same texts 0.94 · remote None -> None 
+[ 863] 
+[ 863] ## films-group-film
+[ 869]    (it opened on the last channel)
+[ 931]    films-group                on: None | FILMS · 1,080 / ✦ Popular now / 6 / ✦ Collections / 9 / Recently added / 90 / Action / Comedy
+[ 937]    film-page                  on: Play | ACTION / Fight Club (2005) (MULTI-SUB) / 2014  ·  2h 49m  ·  ★ 6.8 / Drama / A made-up film for the device check: two people, a city, one long night. / Play / My list / D
+[ 942]    group-after-film           on: None | FILMS · 1,080 / All films / 1080 / ✦ Recently added / 40 / ✦ Top 10 / 10 / ✦ Popular now / 6
+[ 942] => a group of films, a film, Back     same texts 0.80 · remote None -> None 
+[ 974]    group-after-settings       on: None | FILMS · 1,080 / All films / 1080 / ✦ Recently added / 40 / ✦ Top 10 / 10 / ✦ Popular now / 6
+[ 974] => a group of films, Settings, Back   same texts 1.00 · remote None -> None 
+[ 974] 
+[ 974] ## film-more-like-this
+[ 980]    (it opened on the last channel)
+[1051] !! film-more-like-this: the app didn't open
+[1053]    lost-film-more-like-this   on: Stay | The Player / Leave The Player? / Your playlists, favorites and place in films stay as they are for next time. / Exit / Stay
+[1059]    (it opened on the last channel)
+[1111]    film-one                   on: Play | RECENTLY ADDED / EN - Interstellar (1996) / 2014  ·  2h 49m  ·  ★ 5.4 / Drama / A made-up film for the device check: two people, a city, one long night. / Play / My list 
+[1122]    film-one-down              on: None | Drama / A made-up film for the device check: two people, a city, one long night. / Play / My list / Download / Cast / Actor One / Actor Two / Director
+[1128]    film-two                   on: Play | RECENTLY ADDED / Inception (1989) (MULTI-SUB) / 2014  ·  2h 49m  ·  ★ 5.3 / Drama / A made-up film for the device check: two people, a city, one long night. / Play / My l
+[1134]    after-film-two             on: None | Drama / A made-up film for the device check: two people, a city, one long night. / Play / My list / Download / Cast / Actor One / Actor Two / Director
+[1134] => a film, another from More like this, Back (to the first film?) same texts 0.87 · remote Play -> None 
+[1134] 
+[1134] ## film-play
+[1139]    (it opened on the last channel)
+[1207]    film-page                  on: Play | ACTION / Fight Club (2005) (MULTI-SUB) / 2014  ·  2h 49m  ·  ★ 6.8 / Drama / A made-up film for the device check: two people, a city, one long night. / Play / My list / D
+[1223]    film-page-after-playing    on: Play | ACTION / Fight Club (2005) (MULTI-SUB) / 2014  ·  2h 49m  ·  ★ 6.8 / Drama / A made-up film for the device check: two people, a city, one long night. / Play / My list / D
+[1223] => a film's page, playing it, Back    same texts 0.94 · remote Play -> Play 
+[1223] 
+[1223] ## series-episode
+[1230]    (it opened on the last channel)
+[1278]    series-page                on: Play | DRAMA SERIES / Breaking Bad / 2019  ·  ★ 6.1  ·  2 seasons / Drama / Season after season of a made-up story, told for the device check. / Play / Follow / My list / VERSIO
+[1297]    season-two-episode         on: Episode 4 | S2 · E4 · 00:42:00 | Download Episode 4 | VERSIONS / Comedy series / Netflix originals / Drama series / Arabic series / Crime / Kids series / Cast / Actor One
+[1312]    after-episode              on: Episode 4 | S2 · E4 · 00:42:00 | Download Episode 4 | VERSIONS / Comedy series / Netflix originals / Drama series / Arabic series / Crime / Kids series / Cast / Actor One
+[1312] => season 2, an episode, Back         same texts 1.00 · remote Episode 4 | S2 · E4 · 00:42:00 | Download Episode 4 -> Episode 4 | S2 · E4 · 00:42:00 | Download Episode 4 
+[1318]    series-list-after          on: None | SERIES · 120 / All series / 120 / ✦ Recently added / 40 / ✦ Top 10 / 10 / ✦ Popular now / 3
+[1318] 
+[1318] ## settings-inner
+[1323]    (it opened on the last channel)
+[1373]    settings-list              on: Look & start | Automatic theme · Grid look | Settings / Player / Automatic player · Picture: Fit · Auto next episode / Sound & subtitles / Night sound automatic · Audio: This device's language · Subtitles when you c
+[1394]    settings-tile              on: Recordings & reminders | Pause & rewind on · No recordings | Settings / Look & start / Automatic theme · Grid look / Player / Automatic player · Picture: Fit · Auto next episode / Sound & subtitles / Night sound automatic · Audio: 
+[1405]    settings-page-row          on: Recordings | Record from the player (Record), a channel's long-press or the TV guide | Pause and rewind up to 30 minutes / How far back / Since you tuned in, at most. An hour of HD takes about 2 GB. / 30 min / RECORDINGS / Save recordings to / A USB drive o
+[1410]    recordings-from-settings   on: Live TV | Recordings / This device · 5.1 GB free / All / Recording settings / Nothing recorded yet / While watching a live channel, choose Record. In the TV guide, pick a programme
+[1414]    back-from-recordings       on: Recordings | Record from the player (Record), a channel's long-press or the TV guide | Pause and rewind up to 30 minutes / How far back / Since you tuned in, at most. An hour of HD takes about 2 GB. / 30 min / RECORDINGS / Save recordings to / A USB drive o
+[1414] => Settings > Recordings & reminders > Recordings, Back same texts 1.00 · remote Recordings | Record from the player (Record), a channel's long-press or the TV guide -> Recordings | Record from the player (Record), a channel's long-press or the TV guide 
+[1421]    (it opened on the last channel)
+[1495] !! settings-inner: the app didn't open
+[1497]    lost-settings-inner        on: Stay | The Player / Leave The Player? / Your playlists, favorites and place in films stay as they are for next time. / Exit / Stay
+[1504]    (it opened on the last channel)
+[1575] !! settings-inner: the app didn't open
+[1577]    lost-settings-inner        on: Stay | The Player / Leave The Player? / Your playlists, favorites and place in films stay as they are for next time. / Exit / Stay
+[1577] 
+[1577] ## search-film
+[1583]    (it opened on the last channel)
+[1633]    search-open                on: (a card with no words) 908,93 | Search / Voice search in English / EN / LIVE / Entertainment 21 · watched last / Programme 11 / 10:30 PM – 11:00 PM / 27m left / What is on: a made-up programme for the d
+[1654]    search-results             on: FILM | EN - The Matrix (1997) | Search / matrix / Clear search / The Matrix (2012) / FILM / The Matrix (1983) / The Matrix (2021) / EN - The Matrix (1975) / EN - The Matrix (1997)
+[1661]    found-page                 on: Play | ACTION / EN - The Matrix (1997) / 2014  ·  2h 49m  ·  ★ 5.1 / Drama / A made-up film for the device check: two people, a city, one long night. / Play / My list / Download
+[1666]    results-after              on: FILM | EN - The Matrix (1997) | Search / matrix / Clear search / The Matrix (2012) / FILM / The Matrix (1983) / The Matrix (2021) / EN - The Matrix (1975) / EN - The Matrix (1997)
+[1666] => search results, a film, Back       same texts 1.00 · remote FILM | EN - The Matrix (1997) -> FILM | EN - The Matrix (1997) 
+[1666] 
+[1666] ## guide
+[1672]    (it opened on the last channel)
+[1722]    guide                      on: Programme 27 | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 27 min ago / Sun 20 / Mon 21 / Yesterday / Today
+[1748]    guide-after-channel        on: Entertainment 7 | OK  full screen  ·  Hold OK  move  ·  Back  close | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 27 min ago / Sun 20 / Mon 21 / Yesterday / Today
+[1748] => guide, a channel, Back             same texts 0.92 · remote Programme 27 -> Entertainment 7 | OK  full screen  ·  Hold OK  move  ·  Back  close 
+[1752]    guide-after-mini           on: Programme 27 | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 27 min ago / Sun 20 / Mon 21 / Yesterday / Today
+[1752] =>   and Back once more (the small picture) same texts 1.00 · remote Programme 27 -> Programme 27 
+[1758]    (it opened on the last channel)
+[1832] !! guide: the app didn't open
+[1834]    lost-guide                 on: Stay | The Player / Leave The Player? / Your playlists, favorites and place in films stay as they are for next time. / Exit / Stay
+[1840]    (it opened on the last channel)
+[1887]    guide                      on: Programme 27 | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 30 min ago / Sun 20 / Mon 21 / Yesterday / Today
+[1912]    guide-after-channel        on: Entertainment 7 | OK  full screen  ·  Hold OK  move  ·  Back  close | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 30 min ago / Sun 20 / Mon 21 / Yesterday / Today
+[1912] => guide, a channel, Back             same texts 0.92 · remote Programme 27 -> Entertainment 7 | OK  full screen  ·  Hold OK  move  ·  Back  close 
+[1916]    guide-after-mini           on: Programme 27 | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 30 min ago / Sun 20 / Mon 21 / Yesterday / Today
+[1916] =>   and Back once more (the small picture) same texts 1.00 · remote Programme 27 -> Programme 27 
+[1922]    (it opened on the last channel)
+[1970]    guide                      on: Programme 27 | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 31 min ago / Sun 20 / Mon 21 / Yesterday / Today
+[1976]    left-the-guide             on: 8 | Entertainment 7 | Programme 27 | Moana | 8 · Entertainment 7 · All channels / Programme 27 / 10:30 PM – 10:45 PM / ● 6m left / What is on: a made-up programme for the device check. / Next · 10:45 PM Moana / 8 · 
+[1995]    guide-again                on: Programme 27 | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 31 min ago / Today / Tomorrow / All · 721 / ##### UK #####
+[1995] => guide, left and opened again       same texts 0.89 · remote Programme 27 -> Programme 27 
+[1995] 
+[1995] ## guide-from-films
+[2001]    (it opened on the last channel)
+[2065]    films-group                on: None | FILMS · 1,080 / ✦ Popular now / 6 / ✦ Collections / 9 / Recently added / 90 / Action / Comedy
+[2084]    guide-from-a-film-group    on: Back | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 32 min ago / Today / Tomorrow / All · 721 / ##### UK #####
+[2084] => a group of films, then the TV guide (does it show channels?) same texts 1.00 · remote Back -> Back 
+[2084] 
+[2084] ## home
+[2089]    (it opened on the last channel)
+[2108] 
+[2108] ## other-app
+[2114]    (it opened on the last channel)
+[2162]    live-list                  on: 10 | Entertainment 9 | ★ | Programme 11 | 10 · Entertainment 9 · All channels / Programme 11 / 10:30 PM – 11:00 PM / ● 18m left / What is on: a made-up programme for the device check. / Next · 11:00 PM Programme 
+[2175]    after-other-app            on: 10 | Entertainment 9 | ★ | Programme 11 | 10 · Entertainment 9 · All channels / Programme 11 / 10:30 PM – 11:00 PM / ● 17m left / What is on: a made-up programme for the device check. / Next · 11:00 PM Programme 
+[2175] => live list, Android's Home, the app again same texts 0.94 · remote 10 | Entertainment 9 | ★ | Programme 11 -> 10 | Entertainment 9 | ★ | Programme 11 
+[2183]    process 6614 -> gone
+[2202]    after-killed               on: 10 | Entertainment 9 | ★ | Programme 11 | 10 · Entertainment 9 · All channels / Programme 11 / 10:30 PM – 11:00 PM / ● 17m left / What is on: a made-up programme for the device check. / Next · 11:00 PM Programme 
+[2202] => live list, closed by Android in the background, the app again same texts 0.94 · remote 10 | Entertainment 9 | ★ | Programme 11 -> 10 | Entertainment 9 | ★ | Programme 11 
+[2202] 
+[2202] ## player-killed
+[2207]    (it opened on the last channel)
+[2256]    live-list                  on: 10 | Entertainment 9 | ★ | Programme 11 | 10 · Entertainment 9 · All channels / Programme 11 / 10:30 PM – 11:00 PM / ● 16m left / What is on: a made-up programme for the device check. / Next · 11:00 PM Programme 
+[2274]    process: gone
+[2291]    in the player: True
+[2309]    lists-after-killed-player  on: 10 | Entertainment 9 | ★ | Programme 11 | 10 · Entertainment 9 · All channels / Programme 11 / 10:30 PM – 11:00 PM / ● 15m left / What is on: a made-up programme for the device check. / Next · 11:00 PM Programme 
+[2309] => a channel, closed by Android in the background, back to it, Back same texts 0.94 · remote 10 | Entertainment 9 | ★ | Programme 11 -> 10 | Entertainment 9 | ★ | Programme 11 
+[2309] 
+[2309] ## exit-and-open
+[2315]    (it opened on the last channel)
+[2388] !! exit-and-open: the app didn't open
+[2390]    lost-exit-and-open         on: Stay | The Player / Leave The Player? / Your playlists, favorites and place in films stay as they are for next time. / Exit / Stay
+[2395]    (it opened on the last channel)
+[2445]    live-list                  on: 10 | Entertainment 9 | ★ | Programme 11 | 10 · Entertainment 9 · All channels / Programme 11 / 10:30 PM – 11:00 PM / ● 13m left / What is on: a made-up programme for the device check. / Next · 11:00 PM Programme 
+[2459]    asks-to-leave              on: Stay | The Player / Leave The Player? / Your playlists, favorites and place in films stay as they are for next time. / Exit / Stay
+[2459]    Backs before it asks: 2
+[2476]    in the player: True
+[2479]    opened-again               on: Show player controls | Show player controls
+[2479] => closed with Exit and opened        same texts 0.00 · remote 10 | Entertainment 9 | ★ | Programme 11 -> Show player controls 
+[2479] 
+[2479] ## stremio
+[2485]    (it opened on the last channel)
+[2543]    add-ons-page               on: Open Stremio | Check Lists  ·  Check Links | Back / Settings  ›  Add-ons / Add, switch off or remove add-ons / On Stremio's own Add-ons page / Open Stremio / Check Lists  ·  Check Links / Me / Home / Live TV
+[2566]    stremio-home               on: None | Stremio / Home / Films / Series / My list / Search / Add-ons / Memento / ★ 7.5  ·  2005  ·  Film  ·  Drama, Mystery
+[2573]    stremio-title              on: Play · 1080p · Check Links | FILM / Memento / IMDb 5.8  ·  2005 / Drama, Mystery / A made-up title for the device check: two people, a city, one long night, and a second line to see how it wraps. / P
+[2596]    title-after-playing        on: Play · 1080p · Check Links | FILM / Memento / IMDb 5.8  ·  2005 / Drama, Mystery / A made-up title for the device check: two people, a city, one long night, and a second line to see how it wraps. / P
+[2596] => a Stremio title, playing it, Back  same texts 1.00 · remote Play · 1080p · Check Links -> Play · 1080p · Check Links 
+[2601]    stremio-home-after         on: None | Stremio / Home / Films / Series / My list / Search / Add-ons / Memento / ★ 7.5  ·  2005  ·  Film  ·  Drama, Mystery
+[2601] => Stremio's Home, a title, Back      same texts 1.00 · remote None -> None 
+[2616]    stremio-see-all            on: None | Back / New · Films / Check Lists / All / Drama / Mystery / Memento / The Prestige / Avatar
+[2624]    stremio-title-2            on: Play · 1080p · Check Links | FILM / Creed / IMDb 5.5  ·  2012 / Drama, Mystery / A made-up title for the device check: two people, a city, one long night, and a second line to see how it wraps. / Pla
+[2629]    see-all-after              on: None | Back / New · Films / Check Lists / All / Drama / Mystery / Memento / The Prestige / Avatar
+[2629] => Stremio's See all, a title, Back   same texts 1.00 · remote None -> None 
+[2634]    stremio-home-after-see-all on: See all  → | Stremio / Home / Films / Series / My list / Search / Add-ons / Creed / ★ 7.2  ·  2012  ·  Film  ·  Drama, Mystery
+[2634] => Stremio's See all, Back (to its row?) same texts 0.24 · remote None -> See all  → 
+[2634] 
+[2634] ## settings-pages
+[2640]    (it opened on the last channel)
+[2733] !! settings-pages: the remote never got to ^What's new (last on: None)
+[2735]    lost-settings-pages        on: None | Drama / A made-up film for the device check: two people, a city, one long night. / Play / My list / Download / Cast / Actor One / Actor Two / Director
+[2741]    (it opened on the last channel)
+[2823]    about-row                  on: What's new | New channels, films and series in your playlists | Show the guide again / A short walk through the main buttons / What changed in this version / Where the big changes are / Made by Ahmed / The Player 11.2 (build 999999) /
+[2828]    whats-new                  on: Live TV | Back / What's new / New in your playlists / Nothing new yet / When a playlist refresh finds new channels, films or series, they appear here and as a notification. / Me / 
+[2833]    back-in-about              on: What's new | New channels, films and series in your playlists | Show the guide again / A short walk through the main buttons / What changed in this version / Where the big changes are / Made by Ahmed / The Player 11.2 (build 999999) /
+[2833] => Settings > Help and about > What's new, Back same texts 1.00 · remote What's new | New channels, films and series in your playlists -> What's new | New channels, films and series in your playlists 
+[2833] not finished: ['live-favorites', 'settings-inner'] crashes: 0
