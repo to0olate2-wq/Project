@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.data.ReleasePageTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-23T19:09:15" hostname="runnervmdxvd2" time="0.022">
+  <properties/>
+  <testcase name="readsTheTagFromWhereLatestLeads" classname="app.falak.player.data.ReleasePageTest" time="0.009"/>
+  <testcase name="turnsTheNotesIntoPlainText" classname="app.falak.player.data.ReleasePageTest" time="0.01"/>
+  <testcase name="findsTheApkInTheFilesList" classname="app.falak.player.data.ReleasePageTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
