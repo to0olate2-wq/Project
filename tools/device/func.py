@@ -629,7 +629,9 @@ def fresh_pin():
 
 def controls():
     if TV:
-        key(OK, wait=0.7)
+        # (Classic and Grid: OK on a channel opens the channel list; Right the controls.)
+        live = (requests("/(live|movie|series|timeshift)/") or [""])[-1].find("/live/") >= 0
+        key(RIGHT if LOOK != "cinema" and live else OK, wait=0.7)
     else:
         w, h = wh()
         sh("input tap %d %d" % (w // 2, h // 2))
