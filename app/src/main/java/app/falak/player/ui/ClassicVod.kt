@@ -23,7 +23,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,10 +32,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -47,6 +46,7 @@ import app.falak.player.data.Channel
 import app.falak.player.data.Tidy
 import app.falak.player.data.VodInfo
 import kotlinx.coroutines.delay
+import androidx.compose.foundation.layout.widthIn
 
 /**
  * (8.75) Films and Series in the Classic look on a TV, "option A" of the pictures (the owner OK'd it): the
@@ -139,9 +139,9 @@ private fun ClassicCategoryRow(
                     .padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(name, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = if (on) Color.White else Paper, maxLines = 1)
+                Text(name, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = if (on) OnSignal else Paper, maxLines = 1)
                 Spacer(Modifier.width(8.dp))
-                Text(countLabel(count), style = Tabular.copy(fontSize = 13.sp), color = if (on) Color.White.copy(alpha = 0.85f) else Faint, maxLines = 1)
+                Text(countLabel(count), style = Tabular.copy(fontSize = 13.sp), color = if (on) OnSignal else Faint, maxLines = 1)
             }
         }
     }
@@ -197,7 +197,7 @@ private fun ClassicTitleLine(ch: Channel, info: VodInfo?, current: Boolean, focu
             )
         }
         val rating = info?.rating?.takeIf { it.isNotBlank() && it != "0" } ?: ch.rating.takeIf { it.isNotBlank() && it != "0" }
-        Text(rating?.let { "★ ${it.take(3)}" } ?: "", style = Tabular.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold), color = Paper, maxLines = 1, modifier = Modifier.width(58.dp).padding(start = 8.dp))
+        Text(rating?.let { "★ ${it.take(3)}" } ?: "", style = Tabular.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold), color = Paper, maxLines = 1, softWrap = false, modifier = Modifier.widthIn(min = 58.dp).padding(start = 8.dp))
     }
 }
 
@@ -235,7 +235,7 @@ private fun ClassicTitlePane(ch: Channel, info: VodInfo?, series: Boolean, onOpe
             if (rating != null) Text("★ ${rating.take(3)}", fontFamily = Sans, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Amber, modifier = Modifier.padding(top = 8.dp))
             val plot = info?.plot.orEmpty()
             Text(
-                plot.ifBlank { if (info == null) "…" else "No story from the provider." },
+                plot.ifBlank { if (info == null) " " else "No story from the provider." },
                 fontFamily = Sans,
                 fontSize = 15.sp,
                 lineHeight = 21.sp,
@@ -255,7 +255,7 @@ private fun ClassicTitlePane(ch: Channel, info: VodInfo?, series: Boolean, onOpe
                     ClassicButton("Episodes", rememberVectorPainter(Icons.Filled.PlayArrow), solid = true) { onOpen(ch) }
                 } else {
                     ClassicButton("Play", rememberVectorPainter(Icons.Filled.PlayArrow), solid = true) { onPlay(ch) }
-                    ClassicButton("More info", rememberVectorPainter(Icons.Outlined.Info)) { onOpen(ch) }
+                    ClassicButton("Info", rememberVectorPainter(Icons.Outlined.Info)) { onOpen(ch) }
                 }
             }
         }

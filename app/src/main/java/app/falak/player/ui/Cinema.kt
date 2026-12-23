@@ -27,7 +27,6 @@ import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -337,7 +336,8 @@ private fun MenuTool(
             Text(
                 label,
                 fontFamily = Sans,
-                fontSize = 11.sp,
+                // (The names stay whole on a device with large text: there is no more room for them.)
+                fontSize = 11.sp.atMost(1.1f),
                 fontWeight = if (focused || selected) FontWeight.SemiBold else FontWeight.Medium,
                 color = if (enabled) paper.copy(alpha = if (focused || selected) 1f else 0.7f) else Faint,
                 maxLines = 1,

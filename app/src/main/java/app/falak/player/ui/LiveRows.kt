@@ -10,6 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,7 +29,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -281,20 +281,22 @@ private fun LiveOnNow(
     onFav: () -> Unit,
 ) {
     val signal = Signal
-    val time = remember { java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT) }
+    val time = rememberTimeFormat()
     Box(
         Modifier
             .fillMaxWidth()
             .padding(top = 4.dp, bottom = 14.dp)
             .drawBehind {
-                // A soft glow of the page's colour where a picture would be.
-                drawRect(
-                    androidx.compose.ui.graphics.Brush.radialGradient(
-                        listOf(signal.copy(alpha = 0.16f), Color.Transparent),
-                        center = androidx.compose.ui.geometry.Offset(size.width * 0.75f, size.height * 0.15f),
-                        radius = size.width * 0.9f,
-                    ),
-                )
+                // A soft glow of the page's colour where a picture would be. (11.1) An oval that fades out inside this
+                // block: a round one was cut off by the block's edges and showed as a box.
+                val middle = androidx.compose.ui.geometry.Offset(size.width * 0.66f, size.height * 0.5f)
+                val wide = size.width * 0.4f
+                scale(1f, size.height * 0.5f / wide, middle) {
+                    drawCircle(
+                        androidx.compose.ui.graphics.Brush.radialGradient(listOf(signal.copy(alpha = 0.16f), Color.Transparent), center = middle, radius = wide),
+                        radius = wide, center = middle,
+                    )
+                }
             }
             .padding(horizontal = 4.dp, vertical = 12.dp),
     ) {
@@ -328,9 +330,7 @@ private fun LiveOnNow(
                     fontFamily = Sans, fontSize = 13.sp, color = Muted, maxLines = 1,
                 )
                 val length = (current.stop - current.start).coerceAtLeast(1L).toFloat()
-                Box(Modifier.padding(top = 8.dp).fillMaxWidth(0.6f).height(3.dp).clip(RoundedCornerShape(2.dp)).background(Hairline)) {
-                    Box(Modifier.fillMaxWidth(((now - current.start) / length).coerceIn(0f, 1f)).height(3.dp).background(Signal))
-                }
+                Box(Modifier.padding(top = 8.dp).fillMaxWidth(0.6f).height(3.dp).thinProgress((now - current.start) / length))
             }
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {

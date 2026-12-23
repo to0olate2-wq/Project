@@ -25,7 +25,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -196,9 +195,9 @@ fun NoticeBell(unread: Int, buttonModifier: Modifier = Modifier, onClick: () -> 
                     if (unread > 9) "9+" else "$unread",
                     fontFamily = Sans,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 9.sp,
+                    fontSize = 10.sp,
                     lineHeight = 10.sp,
-                    color = Color.White,
+                    color = OnSignal,
                     textAlign = TextAlign.Center,
                     maxLines = 1,
                 )

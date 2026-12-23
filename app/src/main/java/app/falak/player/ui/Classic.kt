@@ -24,11 +24,11 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -407,14 +407,14 @@ internal fun ClassicLive(
                     )
                 }
             }
-            // A thin line where "now" is.
-            val nowX = gridWidth * ((now - windowStart).toFloat() / WINDOW_MS).coerceIn(0f, 1f)
-            Box(Modifier.offset(x = CHANNEL_CELL + nowX).width(2.dp).fillMaxHeight().background(Signal))
         }
     }
 }
 
 private val CHANNEL_CELL = 250.dp
+
+/** (11.1) How much of a row's height the "now" line takes at its top and foot: the names between are left clear. */
+private val NOW_TICK = 8.dp
 
 @Composable
 private fun ClassicHead(
@@ -468,14 +468,15 @@ private fun ClassicHead(
                     fontFamily = Sans,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 11.sp,
-                    color = Paper,
+                    color = OnBlack,
                     maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(10.dp).clip(RoundedCornerShape(6.dp)).background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 8.dp, vertical = 3.dp),
                 )
             }
         }
     }
-    Row(Modifier.fillMaxWidth().height(if (grid) 240.dp else 232.dp)) {
+    Row(Modifier.fillMaxWidth().height((if (grid) 240.dp else 232.dp).withText())) {
         if (!grid) {
             picture()
             Spacer(Modifier.width(26.dp))
@@ -499,7 +500,7 @@ private fun ClassicHead(
                     color = Faint,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).padding(end = 12.dp),
                 )
                 // (The clock is in the top bar beside the search box; the Grid look has none: here.)
                 if (grid) Clock()
@@ -528,9 +529,7 @@ private fun ClassicHead(
                 }
                 if (current.stop > current.start) {
                     val done = ((now - current.start).toFloat() / (current.stop - current.start)).coerceIn(0f, 1f)
-                    Box(Modifier.padding(top = 8.dp).width(340.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color.White.copy(alpha = 0.14f))) {
-                        Box(Modifier.fillMaxWidth(done).fillMaxHeight().background(Signal))
-                    }
+                    Box(Modifier.padding(top = 8.dp).widthIn(max = 340.dp).fillMaxWidth().height(4.dp).thinProgress(done))
                 }
                 current.desc?.takeIf { it.isNotBlank() }?.let { desc ->
                     Spacer(Modifier.height(10.dp))
@@ -629,7 +628,7 @@ private fun ClassicGuideRow(
                 .width(CHANNEL_CELL - 8.dp)
                 .fillMaxHeight()
                 .clip(shape)
-                .background(if (lit) Color.White.copy(alpha = 0.08f) else Color.Transparent)
+                .background(if (lit) tint(0.08f) else Color.Transparent)
                 .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -654,14 +653,15 @@ private fun ClassicGuideRow(
         }
         Spacer(Modifier.width(8.dp))
         // The programmes, placed by their times over the window.
-        Box(Modifier.width(gridWidth - 8.dp).fillMaxHeight()) {
+        Box(Modifier.width(gridWidth - 8.dp).fillMaxHeight().nowMark((gridWidth - 8.dp) * ((now - windowStart).toFloat() / WINDOW_MS), Signal, NOW_TICK, NOW_TICK)) {
             val end = windowStart + WINDOW_MS
             val paper = Paper
             val ink = Ink
+            val dark = LocalPalette.current.dark
             val shownProgs = remember(Same(programs), windowStart) { programs.orEmpty().filter { it.stop > windowStart && it.start < end } }
             val density = LocalDensity.current
             if (shownProgs.isEmpty()) {
-                Box(Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)).background(Color.White.copy(alpha = 0.04f)).padding(horizontal = 12.dp), contentAlignment = Alignment.CenterStart) {
+                Box(Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)).background(tint(0.04f)).padding(horizontal = 12.dp), contentAlignment = Alignment.CenterStart) {
                     Text("No programme information", fontFamily = Sans, fontSize = 13.sp, color = Faint, maxLines = 1)
                 }
             }
@@ -682,12 +682,12 @@ private fun ClassicGuideRow(
                             when {
                                 // (9.8) Grid: the programme under the remote is a light box with dark letters.
                                 grid && onNow && lit -> paper
-                                onNow && (lit || shown) -> Color.White.copy(alpha = GLASS_LIT_FILL)
-                                onNow -> Color.White.copy(alpha = 0.09f)
-                                else -> Color.White.copy(alpha = 0.04f)
+                                onNow && (lit || shown) -> tint(if (dark) GLASS_LIT_FILL else GLASS_FILL + 0.06f)
+                                onNow -> tint(0.09f)
+                                else -> tint(0.04f)
                             },
                         )
-                        .then(if (onNow && lit) Modifier.border(1.5.dp, Color.White.copy(alpha = 0.75f), cellShape) else Modifier)
+                        .then(if (onNow && lit) Modifier.border(1.5.dp, tint(0.75f), cellShape) else Modifier)
                         .padding(horizontal = 10.dp),
                     contentAlignment = Alignment.CenterStart,
                 ) {

@@ -28,7 +28,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -468,7 +467,7 @@ private fun RecordingNowCard(r: Recording, tv: Boolean, onWatch: () -> Unit, onS
                     fontFamily = Sans,
                     fontWeight = FontWeight.Bold,
                     fontSize = 11.sp,
-                    color = androidx.compose.ui.graphics.Color.White,
+                    color = OnSignal,
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(if (tv) 8.dp else 5.dp)

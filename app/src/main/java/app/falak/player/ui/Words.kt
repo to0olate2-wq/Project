@@ -1,0 +1,116 @@
+package app.falak.player.ui
+
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.layout
+import androidx.compose.runtime.ReadOnlyComposable
+
+/**
+ * (11.1) Every text of the app goes through here (it has the name and arguments of Material's own Text, which the
+ * files of this folder used before). It is Material's Text, but for one thing: a long Arabic name that ends in "…".
+ *
+ * Cutting an Arabic word gives its last letter another shape, often a wider one, so the cut line can be a few pixels
+ * wider than its place. The text is then drawn at the wrong place: under a film "الفيل والبحر الجزء الثاني…" showed as
+ * "ان…" alone, or lost half of its first letter. Such a name is cut a little shorter, until it fits.
+ */
+@Composable
+internal fun Text(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    fontSize: TextUnit = TextUnit.Unspecified,
+    fontStyle: FontStyle? = null,
+    fontWeight: FontWeight? = null,
+    fontFamily: FontFamily? = null,
+    letterSpacing: TextUnit = TextUnit.Unspecified,
+    textDecoration: TextDecoration? = null,
+    textAlign: TextAlign? = null,
+    lineHeight: TextUnit = TextUnit.Unspecified,
+    overflow: TextOverflow = TextOverflow.Clip,
+    softWrap: Boolean = true,
+    maxLines: Int = Int.MAX_VALUE,
+    minLines: Int = 1,
+    onTextLayout: ((TextLayoutResult) -> Unit)? = null,
+    style: TextStyle = LocalTextStyle.current,
+) {
+    val arabic = hasArabic(text)
+    if (!arabic || overflow != TextOverflow.Ellipsis || !startsRightToLeft(text)) {
+        androidx.compose.material3.Text(
+            text, if (arabic && maxLines == 1) modifier.oneLineHigh(lineHeight, style) else modifier, color, fontSize = fontSize, fontStyle = fontStyle, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing,
+            textDecoration = textDecoration, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, softWrap = softWrap, maxLines = maxLines,
+            minLines = minLines, onTextLayout = onTextLayout, style = style,
+        )
+        return
+    }
+    val fit = remember(text) { FittedName(text) }
+    var shown by fit.shown
+    androidx.compose.material3.Text(
+        shown, (if (maxLines == 1) modifier.oneLineHigh(lineHeight, style) else modifier).drawWithContent { if (!fit.wrong) drawContent() }, color, fontSize = fontSize, fontStyle = fontStyle, fontWeight = fontWeight,
+        fontFamily = fontFamily, letterSpacing = letterSpacing, textDecoration = textDecoration, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow,
+        softWrap = softWrap, maxLines = maxLines, minLines = minLines, style = style,
+        onTextLayout = { result ->
+            // (Wider again, as when the screen turns: the whole name is tried first.)
+            if (result.size.width > fit.width && fit.width > 0) shown = text
+            fit.width = result.size.width
+            val last = result.lineCount - 1
+            fit.wrong = result.isLineEllipsized(last) && result.getLineLeft(last) < 0f
+            if (fit.wrong) {
+                val kept = result.getLineEnd(last, visibleEnd = true).coerceIn(1, shown.length)
+                shown = shown.substring(0, (kept - 1).coerceAtLeast(0)).trimEnd(' ', '…') + "…"
+            }
+            onTextLayout?.invoke(result)
+        },
+    )
+}
+
+/**
+ * The Arabic letters come from a font of the device with taller lines than the app's own, whatever line height is asked
+ * for: a card with an Arabic name was taller than the ones beside it, its rating lower than theirs, and in a block of a
+ * fixed height the last line was cut. One line of it takes the height it was given, as a line in Latin letters does.
+ */
+private fun Modifier.oneLineHigh(lineHeight: TextUnit, style: TextStyle): Modifier {
+    val asked = if (lineHeight.isSp) lineHeight else style.lineHeight
+    if (!asked.isSp) return this
+    return layout { measurable, constraints ->
+        val p = measurable.measure(constraints.copy(minHeight = 0))
+        val h = minOf(p.height, asked.roundToPx())
+        layout(p.width, h) { p.place(0, (h - p.height) / 2) }
+    }
+}
+
+private fun hasArabic(text: String): Boolean = text.any { it in '\u0590'..'\u08FF' || it in '\uFB1D'..'\uFEFC' }
+
+/** (11.1) Heights that hold writing grow with the device's text size (they cut the last line, or hid the buttons). */
+@Composable
+@ReadOnlyComposable
+internal fun Dp.withText(most: Float = 1.3f): Dp = this * LocalDensity.current.fontScale.coerceIn(1f, most)
+
+/** Writing with no room to grow: the device's text size counts only up to [scale]. */
+@Composable
+@ReadOnlyComposable
+internal fun TextUnit.atMost(scale: Float): TextUnit = LocalDensity.current.fontScale.let { if (it > scale) this * (scale / it) else this }
+
+/** A long Arabic name on its way to the length that fits ([Text]). */
+private class FittedName(text: String) {
+    val shown = mutableStateOf(text)
+    var width = 0
+    var wrong = false
+}
