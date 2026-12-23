@@ -224,6 +224,8 @@ object BenchDriver : Application.ActivityLifecycleCallbacks {
     }
 
     private fun library(tv: Boolean, look: String) {
+        // (The app came back to the channel that was playing when it was stopped.)
+        (shown as? PlayerActivity)?.let { p -> onMain { p.finish() }; for (i in 1..40) { if (shown is MainActivity) break; SystemClock.sleep(500) }; SystemClock.sleep(3_000) }
         val a = shown as? MainActivity ?: return log("!! the lists aren't on screen: ${shown?.javaClass?.simpleName}")
         lateinit var vm: LibraryViewModel
         onMain { vm = ViewModelProvider(a)[LibraryViewModel::class.java] }
@@ -346,6 +348,8 @@ object BenchDriver : Application.ActivityLifecycleCallbacks {
         hold("player-list-hold-down", KeyEvent.KEYCODE_DPAD_DOWN, 40)
         shot("player-list")
         mem("player")
+        onMain { a.finish() }
+        SystemClock.sleep(4_000)
     }
 
     fun install(app: Application) {
