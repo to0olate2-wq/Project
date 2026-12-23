@@ -1,0 +1,53 @@
+    104 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    14 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    9 × ThreadedRenderer.nSetStopped:-2  <-  (not the app's code)
+    7 × PlayerRecordingKt.updateShiftViews:207  <-  PlayerRecordingKt.updateShiftViews:207
+    5 × ThreadedRenderer.nPauseSurface:-2  <-  (not the app's code)
+    4 × BinderProxy.transactNative:-2  <-  MainActivity.startActivityForResult:11
+    2 × BinderProxy.transactNative:-2  <-  PlayerActivity$listener$1.onPlaybackStateChanged:20
+    2 × BinderProxy.transactNative:-2  <-  PlayerActivity$listener$1.onVideoSizeChanged:56
+    2 × SurfaceControl.nativeApplyTransaction:-2  <-  (not the app's code)
+    2 × BinderProxy.transactNative:-2  <-  SuhoorAlarm$$ExternalSyntheticApiModelOutline0.m$1:4
+    1 × Binder.clearCallingIdentity:-2  <-  (not the app's code)
+    1 × BinderProxy.transactNative:-2  <-  CastSent.setPlaybackState:159
+    1 × DisplayEventReceiver.nativeScheduleVsync:-2  <-  (not the app's code)
+    1 × System.nanoTime:-2  <-  (not the app's code)
+    1 × SparseBooleanArray.<init>:51  <-  (not the app's code)
+  == zap-quick: main thread busy (>100 ms at a time) for about 920 ms, 46 samples
+    26 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    3 × BinderProxy.transactNative:-2  <-  PlayerHealthKt$$ExternalSyntheticLambda8.run:113
+    2 × Binder.clearCallingIdentity:-2  <-  (not the app's code)
+    2 × BinderProxy.transactNative:-2  <-  PlayerActivity$listener$1.onVideoSizeChanged:56
+    2 × BinderProxy.transactNative:-2  <-  Captures.newCapture:57
+    2 × MemoryCacheService.<init>:14  <-  Capture.<init>:120
+    1 × SystemProperties.native_get:-2  <-  Captures.newCapture:57
+    1 × RealNetworkObserver.get:0  <-  ClassicVodKt$$ExternalSyntheticLambda0.invoke:181
+    1 × BinderProxy.transactNative:-2  <-  CastSent.setPlaybackState:159
+    1 × Parcel.nativeWriteString:-2  <-  SuhoorAlarm$$ExternalSyntheticApiModelOutline0.m$1:4
+    1 × SparseArray.put:224  <-  (not the app's code)
+    1 × PlaylistTimeline.getWindowCount:1  <-  PlayerHealthKt$$ExternalSyntheticLambda8.run:113
+    1 × Log.println_native:-2  <-  FreezeWatch.note:9
+    1 × Linux.dup2:-2  <-  Captures.stopNow:8
+    1 × MediaSessionImpl$PlayerInfoChangedHandler.sendPlayerInfoChangedMessage:1  <-  PlayerHealthKt$$ExternalSyntheticLambda8.run:113
+    13 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × View.draw:20070  <-  (not the app's code)
+    1 × Snapshot.getSnapshotId:1  <-  ThemeKt$$ExternalSyntheticLambda8.invoke:116
+    1 × VMRuntime.newUnpaddedArray:-2  <-  (not the app's code)
+    1 × SnapshotIdSet.set:1  <-  (not the app's code)
+    1 × DefaultAnalyticsCollector.generateEventTime:23  <-  (not the app's code)
+  == player-list-hold-down: main thread busy (>100 ms at a time) for about 2460 ms, 123 samples
+    88 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    3 × RecordingCanvas.nDrawText:-2  <-  ThemeKt$$ExternalSyntheticLambda7.invoke:343
+    3 × InputEventReceiver.nativeFinishInputEvent:-2  <-  (not the app's code)
+    2 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+    2 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    1 × ColorKt.Color:0  <-  ChannelBrowserKt$ChannelBrowser$5$4$invoke$lambda$37$lambda$36$lambda$35$lambda$34$$inlined$itemsIndexed$default$3.invoke:2069
+    1 × ComposerImpl.updateRememberedValue:1  <-  ChannelBrowserKt$ChannelBrowser$5$4$invoke$lambda$37$lambda$36$lambda$35$lambda$34$$inlined$itemsIndexed$default$3.invoke:490
+    1 × Choreographer$CallbackQueue.addCallbackLocked:982  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+    1 × FloatTweenSpec.getValueFromNanos:1  <-  ClassicVodKt$$ExternalSyntheticLambda0.invoke:76
+    1 × System.nanoTime:-2  <-  (not the app's code)
+    1 × Pools$SimplePool.acquire:99  <-  (not the app's code)
+    1 × View.draw:20070  <-  (not the app's code)
+    1 × UnixFileSystem.checkAccess0:-2  <-  PlayerActivity$listener$1.onPlaybackStateChanged:313
+    1 × Paint.nGetRunAdvance:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+    1 × System.currentTimeMillis:-2  <-  PlayerRecordingKt.updateShiftViews:170

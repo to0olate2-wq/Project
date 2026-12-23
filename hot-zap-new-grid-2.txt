@@ -1,0 +1,54 @@
+    141 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    9 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    8 × BinderProxy.transactNative:-2  <-  CastSent.setPlaybackState:159
+    7 × BinderProxy.transactNative:-2  <-  PlayerActivity$listener$1.onVideoSizeChanged:56
+    6 × ThreadedRenderer.nPauseSurface:-2  <-  (not the app's code)
+    6 × Cleaner.add:2  <-  PlayerActivity$listener$1.onVideoSizeChanged:56
+    4 × ThreadedRenderer.nSetStopped:-2  <-  (not the app's code)
+    3 × PlayerRecordingKt.updateShiftViews:207  <-  PlayerRecordingKt.updateShiftViews:207
+    2 × SurfaceControl.nativeCreate:-2  <-  (not the app's code)
+    2 × System.nanoTime:-2  <-  (not the app's code)
+    2 × Handler.dispatchMessage:98  <-  (not the app's code)
+    2 × View.invalidate:16367  <-  PlayerHealthKt$$ExternalSyntheticLambda8.run:113
+    1 × Binder.clearCallingIdentity:-2  <-  (not the app's code)
+    1 × Choreographer$CallbackQueue.addCallbackLocked:982  <-  PlayerActivity$listener$1.onVideoSizeChanged:86
+    1 × String.intern:-2  <-  PlayerActivity$listener$1.onVideoSizeChanged:56
+  == zap-quick: main thread busy (>100 ms at a time) for about 1220 ms, 61 samples
+    15 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    6 × BinderProxy.transactNative:-2  <-  CastSent.setPlaybackState:159
+    6 × BinderProxy.transactNative:-2  <-  Captures.newCapture:57
+    5 × Thread.nativeCreate:-2  <-  Capture.start:35
+    4 × BinderProxy.transactNative:-2  <-  PlayerActivity$listener$1.onVideoSizeChanged:56
+    3 × ExoPlayerImpl.verifyApplicationThread$1:1  <-  PlayerHealthKt$$ExternalSyntheticLambda8.run:113
+    3 × TaskRunner.newQueue:1  <-  Capture.<init>:41
+    3 × BinderProxy.transactNative:-2  <-  PlayerHealthKt$$ExternalSyntheticLambda8.run:113
+    2 × Thread.nativeCreate:-2  <-  Captures.stopNow:38
+    1 × Calendar.getMinimalDaysInFirstWeek:2993  <-  PlayerActivity.time$app_githubBench:14
+    1 × DisplayInfo.readFromParcel:374  <-  Captures.newCapture:57
+    1 × Looper.myLooper:255  <-  PlayerHealthKt$$ExternalSyntheticLambda8.run:113
+    1 × StringBuffer.<init>:116  <-  ShortEpg.urlFor:12
+    1 × Class.getName:742  <-  PlayerHealthKt$$ExternalSyntheticLambda8.run:113
+    1 × ForwardingOs.getuid:111  <-  Captures.apply:20
+    10 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × BinderProxy.transactNative:-2  <-  PlayerActivity$listener$1.onPlaybackStateChanged:20
+    1 × BinderProxy.transactNative:-2  <-  BenchDriver$$ExternalSyntheticLambda8.invoke:1097
+    1 × Object.internalClone:-2  <-  ServiceReport.add$default:5
+    1 × VMRuntime.newUnpaddedArray:-2  <-  PlayerActivity$ZapPlayer.getAvailableCommands:90
+    1 × Formatter.parse:2545  <-  (not the app's code)
+    1 × View.isShown:9594  <-  (not the app's code)
+  == player-list-hold-down: main thread busy (>100 ms at a time) for about 1700 ms, 85 samples
+    48 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    5 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    3 × PlayerRecordingKt.updateShiftViews:207  <-  PlayerRecordingKt.updateShiftViews:207
+    2 × System.nanoTime:-2  <-  (not the app's code)
+    2 × Bitmap.nativePrepareToDraw:-2  <-  ThemeKt$$ExternalSyntheticLambda7.invoke:343
+    2 × BinderProxy.transactNative:-2  <-  BenchDriver$$ExternalSyntheticLambda8.invoke:1016
+    1 × BinderProxy.transactNative:-2  <-  BenchDriver$$ExternalSyntheticLambda8.invoke:1097
+    1 × BinderProxy.transactNative:-2  <-  CastSent.setPlaybackState:159
+    1 × Binder.clearCallingIdentity:-2  <-  (not the app's code)
+    1 × ParcelableSnapshotMutableState.getFirstStateRecord:1  <-  (not the app's code)
+    1 × Paint.nGetRunAdvance:-2  <-  ThemeKt$$ExternalSyntheticLambda7.invoke:343
+    1 × Intrinsics.checkNotNullParameter:1  <-  (not the app's code)
+    1 × RecordingCanvas.nDrawTextRun:-2  <-  ThemeKt$$ExternalSyntheticLambda7.invoke:343
+    1 × ArrayList.size:292  <-  ChannelBrowserKt$ChannelBrowser$5$4$invoke$lambda$37$lambda$36$lambda$35$lambda$34$$inlined$itemsIndexed$default$3.invoke:980
+    1 × Bidi.bracketInit:2012  <-  WordsKt$$ExternalSyntheticLambda4.invoke:29

@@ -1,0 +1,45 @@
+    75 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    17 × ThreadedRenderer.nPauseSurface:-2  <-  (not the app's code)
+    10 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+    9 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    7 × BinderProxy.transactNative:-2  <-  BenchDriver$$ExternalSyntheticLambda7.invoke:410
+    5 × ThreadedRenderer.nSetStopped:-2  <-  (not the app's code)
+    5 × BinderProxy.transactNative:-2  <-  PlayerActivity$listener$1.onPlaybackStateChanged:17
+    4 × SurfaceControl.nativeCreate:-2  <-  (not the app's code)
+    3 × BinderProxy.transactNative:-2  <-  PlayerActivity.dispatchKeyEvent:2218
+    2 × Intrinsics.checkNotNullParameter:1  <-  (not the app's code)
+    1 × LayoutNode.onRelease:27  <-  (not the app's code)
+    1 × System.nanoTime:-2  <-  (not the app's code)
+    1 × View.getLayoutParams:16074  <-  ArrangeUiKt$$ExternalSyntheticLambda3.invoke:362
+    1 × VMRuntime.newUnpaddedArray:-2  <-  (not the app's code)
+    1 × JobSupport.isActive:1  <-  (not the app's code)
+  == zap-quick: main thread busy (>100 ms at a time) for about 1600 ms, 80 samples
+    24 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    15 × BinderProxy.transactNative:-2  <-  PlayerActivity.dispatchKeyEvent:2218
+    5 × BinderProxy.transactNative:-2  <-  SuhoorAlarm$$ExternalSyntheticApiModelOutline0.m$1:5
+    3 × BinderProxy.transactNative:-2  <-  Captures.newCapture:57
+    3 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    2 × CompositionImpl.recompose:1  <-  (not the app's code)
+    2 × Handler.dispatchMessage:98  <-  (not the app's code)
+    1 × Binder.clearCallingIdentity:-2  <-  (not the app's code)
+    1 × PlayerWrapper.createSessionPositionInfo:1  <-  PlayerActivity.dispatchKeyEvent:2218
+    1 × Parcel.nativeWriteString:-2  <-  SuhoorAlarm$$ExternalSyntheticApiModelOutline0.m$1:5
+    1 × Handler.sendMessageAtTime:690  <-  (not the app's code)
+    1 × Thread.nativeCreate:-2  <-  Captures.stopNow:38
+    1 × ExoPlayerImpl.verifyApplicationThread$1:1  <-  (not the app's code)
+    1 × AssetManager.nativeApplyStyle:-2  <-  PlayerActivity.dispatchKeyEvent:2218
+    1 × Array.createObjectArray:-2  <-  PlayerActivity$listener$1.onVideoSizeChanged:86
+    11 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    2 × Parcel.nativeWriteString:-2  <-  PlayerActivity$listener$1.onVideoSizeChanged:56
+  == player-list-hold-down: main thread busy (>100 ms at a time) for about 1680 ms, 84 samples
+    63 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    8 × PlayerRecordingKt.updateShiftViews:207  <-  PlayerRecordingKt.updateShiftViews:207
+    3 × BinderProxy.transactNative:-2  <-  BenchDriver$$ExternalSyntheticLambda8.invoke:1052
+    3 × ViewRootImpl$InputStage.apply:4452  <-  (not the app's code)
+    1 × SpannableString.nextSpanTransition:24  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1047
+    1 × Bitmap.nativePrepareToDraw:-2  <-  ThemeKt$$ExternalSyntheticLambda7.invoke:219
+    1 × RectManager.onLayoutPositionChanged:230  <-  RamadanNow$$ExternalSyntheticLambda0.invoke:2932
+    1 × MutableObjectIntMap.<init>:1  <-  WordsKt.Text--4IGK_g:11
+    1 × SlotWriter.forAllDataInRememberOrder:25  <-  (not the app's code)
+    1 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    1 × SnapshotStateObserver.observeReads:1  <-  (not the app's code)
