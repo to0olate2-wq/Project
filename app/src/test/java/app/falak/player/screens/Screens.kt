@@ -353,7 +353,7 @@ abstract class ScreenshotBase {
                     ),
                 ),
                 // Two films part-watched, for "Continue watching".
-                progress = if (!watching) emptyMap() else films.take(2).withIndex().associate { (i, title) ->
+                progress = if (!watching) emptyMap() else filmNames.take(2).withIndex().associate { (i, title) ->
                     val id = stableId("$title|http://127.0.0.1:1/movie/u/p/$i.mp4")
                     progressKey(p.id, id) to Watch(pos = (20 + i * 25) * 60_000L, dur = 110 * 60_000L)
                 },
@@ -377,7 +377,7 @@ abstract class ScreenshotBase {
                             NoticeGroup(Kind.MOVIE, "Drama", 1),
                             NoticeGroup(Kind.LIVE, "Sports", 2),
                         ),
-                        items = films.take(3).withIndex().map { (i, t) -> stableId("$t|http://127.0.0.1:1/movie/u/p/$i.mp4") } +
+                        items = filmNames.take(3).withIndex().map { (i, t) -> stableId("$t|http://127.0.0.1:1/movie/u/p/$i.mp4") } +
                             listOf(liveId("Arena Live"), liveId("Fairway Golf")),
                     ),
                     Notice(
@@ -469,7 +469,7 @@ abstract class ScreenshotBase {
         ),
     )
 
-    protected open val films: List<String> = listOf(
+    protected open val filmNames: List<String> = listOf(
         "The Long Harbour", "Northern Lights", "Paper Kites", "Glass Orchard",
         "Midnight Ferry", "Copper Valley", "Salt Road", "The Quiet Year",
     )
@@ -512,7 +512,7 @@ abstract class ScreenshotBase {
         }
         if (!liveOnly) {
             val ratings = listOf("7.8", "8.4", "6.9", "7.2", "8.1", "5.9", "7.5", "6.4")
-            for ((i, title) in films.withIndex()) {
+            for ((i, title) in filmNames.withIndex()) {
                 val url = "http://127.0.0.1:1/movie/u/p/$i.mp4"
                 out += Channel(
                     id = stableId("$title|$url"), name = title, group = filmGroup(i), url = url,
@@ -576,7 +576,7 @@ abstract class ScreenshotBase {
                 }
             }
         }
-        if (!liveOnly) for ((i, title) in films.withIndex()) {
+        if (!liveOnly) for ((i, title) in filmNames.withIndex()) {
             val poster = image(dir, "poster-$i.png", 300, 450, palette[(i + 3) % palette.size], title, round = false)
             val group = filmGroup(i)
             append("#EXTINF:-1 tvg-logo=\"file://${poster.path}\" group-title=\"$group\",$title\n")
@@ -594,7 +594,7 @@ abstract class ScreenshotBase {
                 tvgId = slug(name), logo = if (logo.exists()) "file://${logo.path}" else "",
             )
         }
-        for ((i, title) in films.withIndex()) {
+        for ((i, title) in filmNames.withIndex()) {
             out += Channel(id = "film$i", name = title, group = "Drama", url = "http://127.0.0.1:1/movie/u/p/$i.mp4", kind = Kind.MOVIE)
         }
         return out

@@ -15,7 +15,9 @@ import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.TextUnitType
+import app.falak.player.ProgramAlerts
 import app.falak.player.data.Channel
+import app.falak.player.data.mine
 import app.falak.player.data.Kind
 import app.falak.player.data.Season
 import app.falak.player.data.SeriesInfo
@@ -27,6 +29,7 @@ import app.falak.player.ui.GridPanel
 import app.falak.player.ui.LibraryViewModel
 import app.falak.player.ui.MiniPlayerState
 import app.falak.player.ui.PlayerActivity
+import app.falak.player.ui.Sans
 import app.falak.player.ui.Screen
 import app.falak.player.ui.ScreenReader
 import app.falak.player.ui.Section
@@ -55,7 +58,7 @@ abstract class AuditBase : ScreenshotBase() {
         "AR: KIDS" to listOf("Little Comet", "نجوم الأطفال"),
         "Music" to listOf("Echo Hits", "Velvet Lounge"),
     )
-    override val films: List<String> get() = listOf(
+    override val filmNames: List<String> get() = listOf(
         "EN - The Long Harbour: The Return of the Lighthouse Keeper (2023) EXTENDED 4K HDR DV", "الفيل والبحر الجزء الثاني: عودة الروح (2019)",
         "Up", "Glass Orchard (MULTI-SUB)", "AR - ليلة في القاهرة Midnight in Cairo 1080p", "Copper Valley", "Salt Road", "The Quiet Year",
     )
@@ -143,7 +146,7 @@ abstract class AuditBase : ScreenshotBase() {
 
     private fun face(l: TextLayoutResult): String {
         val f = l.layoutInput.style.fontFamily
-        return if (f == null) "default" else if (f === app.falak.player.ui.Sans) "Inter" else "other"
+        return if (f == null) "default" else if (f === Sans) "Inter" else "other"
     }
 
     private fun name(n: SemanticsNode): String {
@@ -267,7 +270,7 @@ abstract class AuditBase : ScreenshotBase() {
             val shoot: (String) -> Unit = { n -> take("$prefix-$n") }
             vm.updateSettings { it.copy(appLook = look) }
             morePlaylists(vm)
-            app.falak.player.ProgramAlerts.dismiss()
+            ProgramAlerts.dismiss()
             vm.screen = Screen.SETTINGS
             shoot("30-settings")
             SettingsPage.entries.forEachIndexed { i, page ->
