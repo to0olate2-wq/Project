@@ -125,11 +125,12 @@ const val COLLECTIONS_GROUP = "\u2726 Collections"
 const val RECENT_LIVE_GROUP = "\u2726 Recently watched"
 const val SPORTS_GROUP = "\u2726 Sports today"
 const val FILMS_NOW_GROUP = "\u2726 Films on now"
+const val OFTEN_GROUP = "\u2726 Often on at this time"
 
 /** Every group of the app's own making (see [isOwnGroup]): there is nothing to arrange, pin or lock in them. */
 internal val OWN_GROUPS = setOf(
     REPLAY_GROUP, CONTINUE_GROUP, RECENT_GROUP, TOP_GROUP, POPULAR_GROUP, BECAUSE_GROUP, COLLECTIONS_GROUP,
-    RECENT_LIVE_GROUP, SPORTS_GROUP, FILMS_NOW_GROUP,
+    RECENT_LIVE_GROUP, SPORTS_GROUP, FILMS_NOW_GROUP, OFTEN_GROUP,
 )
 
 /** Every film (or series) of the section as a grid: "All" picked on the Films or Series page. */

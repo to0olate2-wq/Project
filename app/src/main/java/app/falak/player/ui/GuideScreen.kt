@@ -602,7 +602,8 @@ private fun GuideRow(
                                 )
                                 .combinedClickable(onClick = { onProgram(prog) }, onLongClick = { onProgramLong(prog) })
                                 .oneNode(prog.title)
-                                .padding(horizontal = 8.dp, vertical = 6.dp),
+                                // (11.3) A quarter of an hour had no name at all: it has room for one with less around it.
+                                .padding(horizontal = if (cellWidth < 74.dp) 4.dp else 8.dp, vertical = 6.dp),
                         ) {
                             Column(
                                 // A programme that started before the visible part keeps its title in view
@@ -610,8 +611,8 @@ private fun GuideRow(
                                 modifier = Modifier.layout { measurable, constraints ->
                                     // Scrolling re-places the title only (no recomposition). A sliver of a
                                     // programme too narrow to read shows no title at all.
-                                    val keep = 56.dp.roundToPx()
                                     val hidden = (hScroll.value - cellX.roundToPx()).coerceAtLeast(0)
+                                    val keep = (if (hidden > 0) 56.dp else 28.dp).roundToPx()
                                     val visible = constraints.maxWidth - hidden
                                     if (visible < keep) {
                                         layout(constraints.maxWidth, 0) {}

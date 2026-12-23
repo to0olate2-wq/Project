@@ -2155,7 +2155,8 @@ class PlayerActivity : ComponentActivity() {
                 browserView.visibility = View.GONE
                 renderAutoCaption()
             }
-            // (11.3) The panel and the Menu too: they covered the little picture.
+            // (11.3) The panel and the Menu too: they covered the little picture. And "From the start", cut off by its edge.
+            startOverOffer = null
             if (drawerOpen()) drawer.close()
             if (menuOpen) {
                 menuOpen = false

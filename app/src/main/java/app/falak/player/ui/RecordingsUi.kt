@@ -490,11 +490,18 @@ private fun recordedLength(r: Recording): Long =
 
 /** The channel's logo on a dark 16:9 tile (recordings have no picture of their own). */
 @Composable
-private fun RecordingTile(r: Recording, modifier: Modifier, content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit = {}) {
+private fun RecordingTile(
+    r: Recording,
+    modifier: Modifier,
+    /** A small tile with a badge in its corner: the logo at the bottom, clear of it. */
+    low: Boolean = false,
+    content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit = {},
+) {
     Box(modifier.aspectRatio(16f / 9f).clip(RoundedCornerShape(10.dp)).background(Ink3)) {
         // (11.3) No logo: the channel's initials, as everywhere else (it was an empty tile).
-        LogoOr(r.logo, null, ContentScale.Fit, Modifier.align(Alignment.Center).fillMaxWidth(0.5f).fillMaxHeight(0.5f)) {
-            Initials(r.channelName, 20.sp, Modifier.align(Alignment.Center))
+        val at = if (low) Alignment.BottomCenter else Alignment.Center
+        LogoOr(r.logo, null, ContentScale.Fit, Modifier.align(at).padding(bottom = if (low) 5.dp else 0.dp).fillMaxWidth(0.5f).fillMaxHeight(0.5f)) {
+            Initials(r.channelName, if (low) 18.sp else 20.sp, Modifier.align(at).padding(bottom = if (low) 6.dp else 0.dp))
         }
         content()
     }
@@ -513,7 +520,7 @@ private fun RecordingNowCard(r: Recording, tv: Boolean, onWatch: () -> Unit, onS
     }
     Column(Modifier.fillMaxWidth().panel(shape).padding(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            RecordingTile(r, Modifier.width(if (tv) 240.dp else 112.dp)) {
+            RecordingTile(r, Modifier.width(if (tv) 240.dp else 112.dp), low = !tv) {
                 Text(
                     "● REC",
                     fontFamily = Sans,

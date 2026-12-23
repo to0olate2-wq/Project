@@ -339,6 +339,7 @@ class VlcPlayer(
             MediaPlayer.Event.Vout -> {
                 vouts = event.voutCount
                 updateVideoSize()
+                if (vouts > 0) shapeAgain()
             }
             MediaPlayer.Event.ESAdded, MediaPlayer.Event.ESDeleted, MediaPlayer.Event.ESSelected -> {
                 updateVideoSize()
@@ -364,7 +365,16 @@ class VlcPlayer(
         val t = runCatching { vlc.currentVideoTrack }.getOrNull() ?: return
         if (t.width <= 0 || t.height <= 0) return
         val par = if (t.sarNum > 0 && t.sarDen > 0) t.sarNum.toFloat() / t.sarDen else 1f
-        videoSize = VideoSize(t.width, t.height, par)
+        val now = VideoSize(t.width, t.height, par)
+        if (now == videoSize) return
+        videoSize = now
+        shapeAgain()
+    }
+
+    /** (11.3) Fill and Zoom are worked out from the picture's size, which VLC doesn't know until it plays: chosen before
+     *  that (kept from the last time), the picture stood small in the middle. As the VLC app does, asked again then. */
+    private fun shapeAgain() {
+        if (!released && vlc.videoScale != MediaPlayer.ScaleType.SURFACE_BEST_FIT) runCatching { vlc.updateVideoSurfaces() }
     }
 
     // ---- SimpleBasePlayer ----

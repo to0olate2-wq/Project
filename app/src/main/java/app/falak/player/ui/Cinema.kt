@@ -79,6 +79,9 @@ val TV_SAFE_SIDE = 48.dp
 // (10.6, the owner picked "B": a name under every icon) the menu's buttons are 58 dp tall now (were 40).
 val TOP_MENU_HEIGHT = 72.dp + TV_SAFE_TOP
 
+/** (11.3) The menu's longest names, written a little smaller where ten buttons share the row ("Downlo…"). */
+private val WIDE_LABELS = setOf("Downloads", "Recordings", "What's new")
+
 /** (10.6) How wide each button of the TV menu is: as wide as the screen leaves for that many (56–76 dp). */
 private val LocalMenuItemWidth = androidx.compose.runtime.staticCompositionLocalOf { 72.dp }
 
@@ -337,13 +340,14 @@ private fun MenuTool(
                 label,
                 fontFamily = Sans,
                 // (The names stay whole on a device with large text: there is no more room for them.)
-                fontSize = 11.sp.atMost(1f),
+                // (11.3) The three widest a little smaller where ten buttons share the menu: it said "Downlo…".
+                fontSize = (if (LocalMenuItemWidth.current < 66.dp && label in WIDE_LABELS) 10.sp else 11.sp).atMost(1f),
                 fontWeight = if (focused || selected) FontWeight.SemiBold else FontWeight.Medium,
                 color = if (enabled) paper.copy(alpha = if (focused || selected) 1f else 0.7f) else Faint,
                 maxLines = 1,
                 softWrap = false,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 4.dp, start = 3.dp, end = 3.dp),
+                modifier = Modifier.padding(top = 4.dp, start = 1.dp, end = 1.dp),
             )
         }
         if (dot) Box(Modifier.align(Alignment.TopEnd).offset(x = (-12).dp, y = 7.dp).size(7.dp).background(Signal, CircleShape))

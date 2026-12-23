@@ -410,22 +410,25 @@ fun Modifier.cardFocus(shape: Shape): Modifier {
     var focused by remember { mutableStateOf(false) }
     // (8.90, the owner OK'd it) A short grow with no bounce (was a bouncy spring of ~0.5 s, two cards at each move),
     // and the shadow there at once instead of growing frame by frame: far fewer frames to draw on a slow box.
-    val scale by animateFloatAsState(
-        if (focused) 1.06f else 1f,
+    val lit by animateFloatAsState(
+        if (focused) 1f else 0f,
         tween(CARD_FOCUS_MS, easing = FastOutSlowInEasing),
         label = "cardFocus",
     )
+    // (11.3) 8 dp across at most: a wide card grew past the edge of its row, which cut the outline on its left.
+    val grow = with(androidx.compose.ui.platform.LocalDensity.current) { 8.dp.toPx() }
     return this
         .zIndex(if (focused) 1f else 0f)
         .graphicsLayer {
-            scaleX = scale
-            scaleY = scale
+            val s = 1f + lit * minOf(0.06f, if (size.width > 0f) grow / size.width else 0f)
+            scaleX = s
+            scaleY = s
             shadowElevation = if (focused) 18f else 0f
             this.shape = shape
             clip = false
         }
         .onFocusChanged { focused = it.isFocused }
-        .focusOutline(shape, Paper) { ((scale - 1f) / 0.06f).coerceIn(0f, 1f) }
+        .focusOutline(shape, Paper) { lit }
 }
 
 /** How long the remote rests on a tab before it opens (TV, 8.49): passing over one opens nothing. */
@@ -468,6 +471,9 @@ object NavKeys {
 
     /** (10.9) TV: the key pressed last (0: none yet), for whether the remote is on its way to the menu. */
     @Volatile var last = 0
+
+    /** (11.3) TV: when it was pressed (uptime). */
+    @Volatile var lastAt = 0L
 
     // 8.61, the Classic look's side menu: Up / Down pressed in it.
     @Volatile private var upDownAt = 0L

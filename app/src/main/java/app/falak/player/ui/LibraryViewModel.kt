@@ -406,6 +406,8 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         focusId = null
+        // (11.3) Nor to a card of the section left (its small picture closed just before: Home's rows ran up and down for it).
+        returnFocus = null
         groupAt[section] = group
         section = s
         group = groupAt[s]?.takeIf { stillThere(s, it) }

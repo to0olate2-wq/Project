@@ -1503,8 +1503,8 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   - **Every look has every feature.** One source for Continue watching in all looks (`unfinished()` in HomeScreen.kt), one for Home's
     rows (`rememberHomeData` + `homeRows`: Classic's Home draws them under its own first screen, which stays as it was). What Cinema
     has as rows, Classic and Grid have as the app's own groups (`OWN_GROUPS` in Sidebar.kt: Recently watched, Sports today, Films on
-    now; for films Top 10, Popular now, Because you watched, Collections). Grid's side menu comes from the same list as the menu
-    along the top (`TvMenu.gridItems`), scrolls, and has "Who's watching?"; Left at the edge, Back and the Menu key open it on every
+    now, Often on at this time; for films Top 10, Popular now, Because you watched, Collections). Grid's side menu comes from the same list as the menu
+    along the top (`TvMenu.gridItems`), scrolls, and has "Profiles" ("Who's watching?"); Left at the edge, Back and the Menu key open it on every
     page of Grid (`MenuFocus.menuKey`). A new feature goes in all of them.
   - **Locked, hidden and adult groups**: rows, badges and lists of the app's own go through `excluded` (`rememberExcluded`), and through
     `ADULT_GROUP` where it is a row nobody asked for. Downloads and recordings too (`OfflineItem.shut`, `recordingLocked`), the service
