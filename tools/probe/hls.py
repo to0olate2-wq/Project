@@ -1,6 +1,6 @@
 """Reads one channel's list of qualities. Prints counts, sizes and formats only: never a link, a host or a login."""
 import os, re, subprocess, sys, tempfile, time, urllib.parse, urllib.request
-UA = os.environ.get("UA_NAME", "okhttp/4.12.0")
+UA = "VLC/3.0.20 LibVLC/3.0.20"
 PL = os.environ["PL"].strip()
 
 def get(url, cap=None, timeout=60):
@@ -10,26 +10,33 @@ def get(url, cap=None, timeout=60):
 def why(e):
     return type(e).__name__ + (" %s" % getattr(e, "code", "") if getattr(e, "code", None) else "")
 
+import json
 found = []
 try:
-    r, _ = get(PL, timeout=120)
-    print("playlist answers", r.status, r.headers.get("Content-Type"))
-    name = None; n = 0; t = time.time(); shown = 0
-    for raw in r:
-        line = raw.decode("utf-8", "replace").strip()
-        if line.startswith("#EXTINF"):
-            name = line; n += 1
-        elif line and not line.startswith("#"):
-            if name and "RELAX" in name.upper().split(",")[-1]:
-                found.append((name.split(",")[-1].strip(), line))
-            name = None
-        if time.time() - t > 500: print("stopped reading: slow"); break
-    print("items read", n, "relax channels", len(found))
+    u = urllib.parse.urlsplit(PL); q = dict(urllib.parse.parse_qsl(u.query))
+    base0 = "%s://%s" % (u.scheme, u.netloc); us, pw = q["username"], q["password"]
+    api = base0 + "/player_api.php?" + urllib.parse.urlencode({"username": us, "password": pw})
+    r, _ = get(api, timeout=60); info = json.loads(r.read())
+    ui = info.get("user_info", {})
+    print("login ok:", ui.get("auth"), "| connections", ui.get("active_cons"), "of", ui.get("max_connections"), "| formats", ui.get("allowed_output_formats"))
+    if str(ui.get("active_cons") or "0") not in ("0", "None") and str(ui.get("max_connections")) == "1":
+        print("someone is watching and one connection is allowed: stopping"); sys.exit(0)
+    r, _ = get(api + "&action=get_live_streams", timeout=180); live = json.loads(r.read())
+    print("live channels", len(live))
+    for c in live:
+        if "RELAX" in str(c.get("name", "")).upper():
+            ds = c.get("direct_source") or ""
+            for ext in ("m3u8", "ts"):
+                found.append((c["name"] + " [" + ext + "]", "%s/live/%s/%s/%s.%s" % (base0, urllib.parse.quote(us), urllib.parse.quote(pw), c["stream_id"], ext)))
+            if "MOROCCO" in c["name"].upper(): print("has its own direct link:", bool(ds), "| kind", "m3u8" if ".m3u8" in ds else ("ts" if ".ts" in ds else "-"), "| ext", c.get("container_extension"))
+    print("relax channels", len(found) // 2)
+except SystemExit: raise
 except Exception as e:
-    print("playlist failed:", why(e)); sys.exit(0)
+    print("list failed:", why(e)); sys.exit(0)
 
 pick = [f for f in found if "MOROCCO" in f[0].upper()] + [f for f in found if "MOROCCO" not in f[0].upper()][:3]
 for i, (nm, url) in enumerate(pick[:6]):
+    print("\n#", nm[:60], end="")
     kind = "m3u8" if ".m3u8" in url else ("ts" if ".ts" in url else "other")
     print("\n== channel", i, "| name says 3840P:", "3840" in nm, "| MOROCCO:", "MOROCCO" in nm.upper(), "| link", kind)
     try:
