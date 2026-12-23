@@ -1,0 +1,12 @@
+{"width":1136,"height":640,"density":2.0,"font":1.0,"items":[
+{"k":"b","w":0,"t":"Show player controls","x":0.0,"y":0.0,"r":1136.0,"b":640.0},
+{"k":"b","w":0,"t":"FrameLayout","x":0.0,"y":0.0,"r":1136.0,"b":640.0},
+{"k":"t","w":0,"t":"❚❚  PAUSED  ·  3  ·  ARENA LIVE","x":48.0,"y":138.4832,"r":374.0,"b":159.464,"sx":48.0,"sy":130.0,"sr":659.0,"sb":163.0,"sp":11.16,"lines":1,"ell":false,"over":false,"face":"view","weight":600},
+{"k":"t","w":0,"t":"7:00 PM – 7:30 PM  ·  20 min left","x":48.0,"y":171.4832,"r":389.0,"b":192.464,"sx":48.0,"sy":163.0,"sr":659.0,"sb":196.0,"sp":11.16,"lines":1,"ell":false,"over":false,"face":"view","weight":500},
+{"k":"t","w":0,"t":"Highlights","x":48.0,"y":248.28479,"r":370.0,"b":308.896,"sx":48.0,"sy":220.0,"sr":659.0,"sb":315.0,"sp":32.24,"lines":1,"ell":false,"over":false,"face":"view","weight":700},
+{"k":"t","w":0,"t":"A made-up programme for screenshots.","x":48.0,"y":340.648,"r":506.0,"b":363.96,"sx":48.0,"sy":331.0,"sr":659.0,"sb":368.0,"sp":12.4,"lines":1,"ell":false,"over":false,"face":"view","weight":500},
+{"k":"t","w":0,"t":"Next  ·  7:30 PM   مباراة القمة: الأهلي والزمالك","x":48.0,"y":397.5656,"r":468.14062,"b":419.712,"sx":48.0,"sy":388.0,"sr":659.0,"sb":430.0,"sp":11.78,"lines":1,"ell":false,"over":false,"face":"view","weight":500},
+{"k":"t","w":0,"t":"Resume","x":144.0,"y":500.28,"r":254.0,"b":526.6,"sx":48.0,"sy":470.0,"sr":301.0,"sb":550.0,"sp":14.0,"lines":1,"ell":false,"over":false,"face":"view","weight":600},
+{"k":"b","w":0,"t":"Resume","x":48.0,"y":470.0,"r":301.0,"b":550.0},
+{"k":"t","w":0,"t":"7:09 PM   |   ends at 7:30 PM","x":723.0,"y":43.760002,"r":1080.0,"b":68.2,"sx":699.0,"sy":24.0,"sr":1104.0,"sb":82.0,"sp":13.0,"lines":1,"ell":false,"over":false,"face":"view","weight":500}
+]}

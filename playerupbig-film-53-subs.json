@@ -1,0 +1,16 @@
+{"width":720,"height":1480,"density":2.0,"font":1.5,"items":[
+{"k":"b","w":0,"t":"Show player controls","x":0.0,"y":0.0,"r":720.0,"b":1480.0},
+{"k":"t","w":0,"t":"Up","x":327.0,"y":714.48,"r":392.0,"b":759.6,"sx":271.0,"sy":664.0,"sr":448.0,"sb":766.0,"sp":16.0,"lines":1,"ell":false,"over":false,"face":"view","weight":600},
+{"k":"b","w":0,"t":"FrameLayout","x":0.0,"y":0.0,"r":720.0,"b":1480.0},
+{"k":"b","w":0,"t":"LinearLayout","x":16.0,"y":24.0,"r":696.0,"b":1456.0},
+{"k":"t","w":0,"t":"Subtitles","x":60.0,"y":66.479996,"r":265.0,"b":111.6,"sx":60.0,"sy":48.0,"sr":588.0,"sb":118.0,"sp":16.0,"lines":1,"ell":false,"over":false,"face":"view","weight":600},
+{"k":"t","w":0,"t":"Up","x":60.0,"y":137.36,"r":109.0,"b":171.2,"sx":60.0,"sy":124.0,"sr":109.0,"sb":176.0,"sp":12.0,"lines":1,"ell":false,"over":false,"face":"view","weight":500},
+{"k":"t","w":0,"t":"✕","x":611.0,"y":94.479996,"r":653.0,"b":139.6,"sx":588.0,"sy":68.0,"sr":676.0,"sb":156.0,"sp":16.0,"lines":1,"ell":false,"over":false,"face":"view","weight":400},
+{"k":"b","w":0,"t":"Close","x":588.0,"y":68.0,"r":676.0,"b":156.0},
+{"k":"b","w":0,"t":"LinearLayout","x":36.0,"y":210.0,"r":676.0,"b":312.0},
+{"k":"t","w":0,"t":"Find subtitles online","x":60.0,"y":244.7,"r":488.0,"b":287.0,"sx":60.0,"sy":228.0,"sr":609.0,"sb":293.0,"sp":15.0,"lines":1,"ell":false,"over":false,"face":"view","weight":500},
+{"k":"t","w":0,"t":"›","x":633.0,"y":244.48,"r":652.0,"b":289.6,"sx":633.0,"sy":226.0,"sr":652.0,"sb":296.0,"sp":16.0,"lines":1,"ell":false,"over":false,"face":"view","weight":500},
+{"k":"b","w":0,"t":"LinearLayout","x":36.0,"y":316.0,"r":676.0,"b":418.0},
+{"k":"t","w":0,"t":"Caption style","x":60.0,"y":350.7,"r":343.0,"b":393.0,"sx":60.0,"sy":334.0,"sr":609.0,"sb":399.0,"sp":15.0,"lines":1,"ell":false,"over":false,"face":"view","weight":500},
+{"k":"t","w":0,"t":"›","x":633.0,"y":350.48,"r":652.0,"b":395.6,"sx":633.0,"sy":332.0,"sr":652.0,"sb":402.0,"sp":16.0,"lines":1,"ell":false,"over":false,"face":"view","weight":500}
+]}

@@ -1,0 +1,13 @@
+{"width":720,"height":1480,"density":2.0,"font":1.5,"items":[
+{"k":"b","w":0,"t":"Back","x":32.0,"y":20.0,"r":104.0,"b":100.0},
+{"k":"t","w":0,"t":"Your devices","x":116.0,"y":39.78,"r":435.60156,"b":89.6,"sx":116.0,"sy":25.0,"sr":436.0,"sb":96.0,"sp":21.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"b","w":0,"t":"Search","x":616.0,"y":20.0,"r":688.0,"b":100.0},
+{"k":"t","w":0,"t":"Set your playlists up once, then use them on every TV, phone and tablet. 3 playlists on robolectric.","x":40.0,"y":134.44,"r":640.1555,"b":364.8,"sx":40.0,"sy":120.0,"sr":688.0,"sb":372.0,"sp":14.0,"lines":4,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"SYNC AUTOMATICALLY","x":40.0,"y":463.58,"r":505.94766,"b":494.6,"sx":40.0,"sy":440.0,"sr":507.0,"sb":512.0,"sp":11.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"Link your TVs and phones once: playlists, favorites, Continue watching, profiles and settings then stay the same on all of them, by themselves, while The Player is open on the same Wi-Fi. On the other device open Your devices and choose Start sharing, then choose Link next to it below.","x":68.0,"y":582.44,"r":649.4962,"b":1316.8,"sx":68.0,"sy":568.0,"sr":652.0,"sb":1324.0,"sp":14.0,"lines":12,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Home","x":44.0,"y":1376.0,"r":164.0,"b":1472.0},
+{"k":"b","w":0,"t":"Live","x":172.0,"y":1376.0,"r":292.0,"b":1472.0},
+{"k":"b","w":0,"t":"Films","x":300.0,"y":1376.0,"r":420.0,"b":1472.0},
+{"k":"b","w":0,"t":"Series","x":428.0,"y":1376.0,"r":548.0,"b":1472.0},
+{"k":"b","w":0,"t":"More","x":556.0,"y":1376.0,"r":676.0,"b":1472.0}
+]}

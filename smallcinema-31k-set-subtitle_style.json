@@ -1,0 +1,23 @@
+{"width":640,"height":1136,"density":2.0,"font":1.0,"items":[
+{"k":"b","w":0,"t":"Back","x":32.0,"y":20.0,"r":104.0,"b":100.0},
+{"k":"t","w":0,"t":"Subtitle style","x":116.0,"y":43.92,"r":380.58203,"b":83.4,"sx":116.0,"sy":32.0,"sr":381.0,"sb":88.0,"sp":21.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"t","w":0,"t":"Search settings","x":124.0,"y":153.28,"r":344.125,"b":179.6,"sx":124.0,"sy":140.0,"sr":346.0,"sb":188.0,"sp":14.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"","x":124.0,"y":140.0,"r":592.0,"b":174.0},
+{"k":"t","w":0,"t":"Subtitles will look like this","x":216.0,"y":510.68,"r":424.82422,"b":527.6,"sx":216.0,"sy":507.0,"sr":425.0,"sb":528.0,"sp":9.0,"lines":1,"ell":false,"over":true,"face":"default","weight":500},
+{"k":"b","w":0,"t":"Size","x":32.0,"y":571.0,"r":608.0,"b":679.0},
+{"k":"t","w":0,"t":"Size","x":40.0,"y":612.32,"r":108.53125,"b":642.4,"sx":40.0,"sy":601.0,"sr":110.0,"sb":649.0,"sp":16.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"Normal","x":436.0,"y":614.28,"r":538.27344,"b":640.6,"sx":436.0,"sy":601.0,"sr":540.0,"sb":649.0,"sp":14.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"b","w":0,"t":"Text color","x":32.0,"y":679.0,"r":608.0,"b":787.0},
+{"k":"t","w":0,"t":"Text color","x":40.0,"y":720.32,"r":198.40625,"b":750.4,"sx":40.0,"sy":709.0,"sr":200.0,"sb":757.0,"sp":16.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"White","x":455.0,"y":722.28,"r":538.72656,"b":748.6,"sx":455.0,"sy":709.0,"sr":540.0,"sb":757.0,"sp":14.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"b","w":0,"t":"Background","x":32.0,"y":787.0,"r":608.0,"b":895.0},
+{"k":"t","w":0,"t":"Background","x":40.0,"y":828.32,"r":231.75,"b":858.4,"sx":40.0,"sy":817.0,"sr":233.0,"sb":865.0,"sp":16.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"Dark box","x":412.0,"y":830.28,"r":538.85156,"b":856.6,"sx":412.0,"sy":817.0,"sr":540.0,"sb":865.0,"sp":14.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"Auto captions","x":40.0,"y":922.32,"r":258.8,"b":952.4,"sx":40.0,"sy":911.0,"sr":260.0,"sb":959.0,"sp":16.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"Where captions made on this device sit, and how many lines show at once. They take the same space as a channel's own captions.","x":40.0,"y":965.24,"r":577.96716,"b":1051.8,"sx":40.0,"sy":959.0,"sr":600.0,"sb":1024.0,"sp":12.0,"lines":3,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Home","x":44.0,"y":1032.0,"r":148.0,"b":1128.0},
+{"k":"b","w":0,"t":"Live","x":156.0,"y":1032.0,"r":260.0,"b":1128.0},
+{"k":"b","w":0,"t":"Films","x":268.0,"y":1032.0,"r":372.0,"b":1128.0},
+{"k":"b","w":0,"t":"Series","x":380.0,"y":1032.0,"r":484.0,"b":1128.0},
+{"k":"b","w":0,"t":"More","x":492.0,"y":1032.0,"r":596.0,"b":1128.0}
+]}

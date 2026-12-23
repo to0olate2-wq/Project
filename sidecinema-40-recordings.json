@@ -1,0 +1,18 @@
+{"width":1480,"height":720,"density":2.0,"font":1.0,"items":[
+{"k":"b","w":0,"t":"Back","x":144.0,"y":24.0,"r":224.0,"b":104.0},
+{"k":"t","w":0,"t":"Recordings","x":236.0,"y":23.92,"r":457.8203,"b":63.4,"sx":236.0,"sy":12.0,"sr":458.0,"sb":68.0,"sp":21.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"t","w":0,"t":"This device · 0 MB free","x":236.0,"y":82.24,"r":523.1328,"b":104.8,"sx":236.0,"sy":68.0,"sr":525.0,"sb":116.0,"sp":12.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Search","x":1384.0,"y":24.0,"r":1464.0,"b":104.0},
+{"k":"t","w":0,"t":"All","x":160.0,"y":153.76,"r":195.0,"b":178.2,"sx":160.0,"sy":140.0,"sr":252.0,"sb":216.0,"sp":13.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"b","w":0,"t":"All","x":160.0,"y":140.0,"r":252.0,"b":216.0},
+{"k":"t","w":0,"t":"Recording settings","x":268.0,"y":153.76,"r":518.4258,"b":178.2,"sx":268.0,"sy":140.0,"sr":576.0,"sb":216.0,"sp":13.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"b","w":0,"t":"Recording settings","x":268.0,"y":140.0,"r":576.0,"b":216.0},
+{"k":"t","w":0,"t":"Nothing recorded yet","x":571.0,"y":343.44,"r":1035.6172,"b":384.8,"sx":571.0,"sy":332.0,"sr":1037.0,"sb":388.0,"sp":22.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"t","w":0,"t":"While watching a live channel, choose Record. In the TV guide, pick a programme to record it, or every episode of a series. Past programmes with a replay can be saved too.","x":297.0,"y":417.28,"r":1311.0,"b":539.6,"sx":284.0,"sy":404.0,"sr":1324.0,"sb":548.0,"sp":14.0,"lines":3,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Me","x":29.0,"y":24.0,"r":97.0,"b":92.0},
+{"k":"b","w":0,"t":"Home","x":19.0,"y":134.0,"r":107.0,"b":222.0},
+{"k":"b","w":0,"t":"Live","x":19.0,"y":248.0,"r":107.0,"b":336.0},
+{"k":"b","w":0,"t":"Films","x":19.0,"y":362.0,"r":107.0,"b":450.0},
+{"k":"b","w":0,"t":"Series","x":19.0,"y":476.0,"r":107.0,"b":564.0},
+{"k":"b","w":0,"t":"More","x":19.0,"y":590.0,"r":107.0,"b":678.0}
+]}

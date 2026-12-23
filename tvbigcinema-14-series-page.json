@@ -1,0 +1,23 @@
+{"width":1920,"height":1080,"density":2.0,"font":1.3,"items":[
+{"k":"t","w":0,"t":"DRAMA SERIES","x":96.0,"y":140.836,"r":347.8,"b":167.72,"sx":96.0,"sy":120.0,"sr":349.0,"sb":183.0,"sp":11.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"Harbour Lights: The Complete Collection (2021-2024) MULTI","x":96.0,"y":215.8,"r":1049.6389,"b":383.0,"sx":96.0,"sy":195.0,"sr":1064.0,"sb":389.0,"sp":40.0,"lines":2,"ell":true,"over":true,"face":"other","weight":700},
+{"k":"t","w":0,"t":"2023  ·  ★ 8.1  ·  3 seasons","x":96.0,"y":413.176,"r":578.14795,"b":448.52,"sx":96.0,"sy":401.0,"sr":580.0,"sb":455.0,"sp":14.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"Drama, Mystery, Thriller","x":96.0,"y":467.912,"r":472.2237,"b":497.24,"sx":96.0,"sy":459.0,"sr":474.0,"sb":501.0,"sp":12.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"A harbour town and the families who keep its lights burning, through one long winter of storms, debts and a ship that should not have come back.","x":96.0,"y":540.104,"r":1012.1103,"b":761.08,"sx":96.0,"sy":525.0,"sr":1064.0,"sb":769.0,"sp":16.0,"lines":4,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Resume","x":96.0,"y":805.0,"r":375.0,"b":904.0},
+{"k":"t","w":0,"t":"Resume","x":1.07374195E9,"y":840.14,"r":1.07374195E9,"b":876.8,"sx":180.0,"sy":823.0,"sr":339.0,"sb":886.0,"sp":15.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"b","w":0,"t":"Follow","x":395.0,"y":805.0,"r":644.0,"b":904.0},
+{"k":"t","w":0,"t":"Follow","x":479.0,"y":840.14,"r":606.4414,"b":876.8,"sx":479.0,"sy":823.0,"sr":608.0,"sb":886.0,"sp":15.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"b","w":0,"t":"My list","x":664.0,"y":805.0,"r":916.0,"b":904.0},
+{"k":"t","w":0,"t":"My list","x":748.0,"y":840.14,"r":878.0657,"b":876.8,"sx":748.0,"sy":823.0,"sr":880.0,"sb":886.0,"sp":15.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"t","w":0,"t":"الحلقة الثانية: البحر والمدينة","x":96.0,"y":922.912,"r":415.09998,"b":952.24,"sx":96.0,"sy":913.0,"sr":417.0,"sb":967.0,"sp":12.0,"lines":1,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"Cast","x":96.0,"y":1010.176,"r":180.83777,"b":1045.52,"sx":96.0,"sy":992.0,"sr":182.0,"sb":1057.0,"sp":14.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"Mara Lindqvist","x":96.0,"y":1087.544,"r":352.55502,"b":1119.88,"sx":96.0,"sy":1069.0,"sr":410.0,"sb":1080.0,"sp":13.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"b","w":0,"t":"Mara Lindqvist","x":96.0,"y":1069.0,"r":410.0,"b":1080.0},
+{"k":"t","w":0,"t":"Tom Adeyemi","x":426.0,"y":1087.544,"r":660.6301,"b":1119.88,"sx":426.0,"sy":1069.0,"sr":718.0,"sb":1080.0,"sp":13.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"b","w":0,"t":"Tom Adeyemi","x":426.0,"y":1069.0,"r":718.0,"b":1080.0},
+{"k":"t","w":0,"t":"عمرو عبد الجليل","x":1996.4302,"y":1082.544,"r":2198.0,"b":1114.88,"sx":734.0,"sy":1069.0,"sr":993.0,"sb":1080.0,"sp":13.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"b","w":0,"t":"عمرو عبد الجليل","x":734.0,"y":1069.0,"r":993.0,"b":1080.0},
+{"k":"b","w":0,"t":"Back","x":80.0,"y":20.0,"r":160.0,"b":100.0},
+{"k":"b","w":0,"t":"Search","x":1760.0,"y":20.0,"r":1840.0,"b":100.0}
+]}

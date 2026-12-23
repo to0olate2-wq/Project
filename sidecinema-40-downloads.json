@@ -1,0 +1,18 @@
+{"width":1480,"height":720,"density":2.0,"font":1.0,"items":[
+{"k":"b","w":0,"t":"Back","x":144.0,"y":20.0,"r":224.0,"b":100.0},
+{"k":"t","w":0,"t":"Downloads","x":236.0,"y":43.92,"r":455.66406,"b":83.4,"sx":236.0,"sy":32.0,"sr":456.0,"sb":88.0,"sp":21.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"b","w":0,"t":"Search","x":1384.0,"y":20.0,"r":1464.0,"b":100.0},
+{"k":"t","w":0,"t":"✓ Wi-Fi only","x":160.0,"y":134.76,"r":329.21484,"b":159.2,"sx":160.0,"sy":120.0,"sr":387.0,"sb":196.0,"sp":13.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"b","w":0,"t":"✓ Wi-Fi only","x":160.0,"y":120.0,"r":387.0,"b":196.0},
+{"k":"t","w":0,"t":"Delete when watched","x":403.0,"y":133.76,"r":691.46875,"b":158.2,"sx":403.0,"sy":120.0,"sr":749.0,"sb":196.0,"sp":13.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"b","w":0,"t":"Delete when watched","x":403.0,"y":120.0,"r":749.0,"b":196.0},
+{"k":"t","w":0,"t":"0 MB free  ·  Downloads use Wi-Fi only","x":160.0,"y":229.76,"r":671.4844,"b":254.2,"sx":160.0,"sy":216.0,"sr":673.0,"sb":264.0,"sp":13.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"Nothing downloaded yet","x":538.0,"y":391.44,"r":1069.1484,"b":432.8,"sx":538.0,"sy":380.0,"sr":1071.0,"sb":436.0,"sp":22.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"t","w":0,"t":"On a film's page, or beside an episode, tap Download to watch it later without internet.","x":344.0,"y":465.28,"r":1264.0,"b":539.6,"sx":344.0,"sy":452.0,"sr":1264.0,"sb":548.0,"sp":14.0,"lines":2,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Me","x":29.0,"y":24.0,"r":97.0,"b":92.0},
+{"k":"b","w":0,"t":"Home","x":19.0,"y":134.0,"r":107.0,"b":222.0},
+{"k":"b","w":0,"t":"Live","x":19.0,"y":248.0,"r":107.0,"b":336.0},
+{"k":"b","w":0,"t":"Films","x":19.0,"y":362.0,"r":107.0,"b":450.0},
+{"k":"b","w":0,"t":"Series","x":19.0,"y":476.0,"r":107.0,"b":564.0},
+{"k":"b","w":0,"t":"More","x":19.0,"y":590.0,"r":107.0,"b":678.0}
+]}

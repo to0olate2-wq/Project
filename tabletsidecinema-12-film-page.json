@@ -1,0 +1,22 @@
+{"width":1920,"height":1200,"density":1.5,"font":1.0,"items":[
+{"k":"t","w":0,"t":"DRAMA","x":24.0,"y":95.79,"r":94.3091,"b":111.3,"sx":24.0,"sy":84.0,"sr":96.0,"sb":120.0,"sp":11.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"EN - The Long Harbour: The Return of the Lighthouse Keeper (2023) EXTENDED 4K HDR DV","x":24.0,"y":141.48,"r":1106.1211,"b":300.6,"sx":24.0,"sy":129.0,"sr":1147.0,"sb":304.0,"sp":32.0,"lines":3,"ell":false,"over":false,"face":"other","weight":700},
+{"k":"t","w":0,"t":"★ 7.8","x":24.0,"y":319.46,"r":81.10234,"b":339.2,"sx":24.0,"sy":313.0,"sr":83.0,"sb":343.0,"sp":14.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Resume 20:00","x":24.0,"y":370.0,"r":280.0,"b":436.0},
+{"k":"t","w":0,"t":"Resume 20:00","x":895.0,"y":394.35,"r":1061.0,"b":415.5,"sx":87.0,"sy":385.0,"sr":253.0,"sb":421.0,"sp":15.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"b","w":0,"t":"Start over","x":295.0,"y":370.0,"r":361.0,"b":436.0},
+{"k":"b","w":0,"t":"My list","x":376.0,"y":370.0,"r":442.0,"b":436.0},
+{"k":"b","w":0,"t":"Download","x":457.0,"y":370.0,"r":523.0,"b":436.0},
+{"k":"t","w":0,"t":"More like this","x":24.0,"y":500.69,"r":228.60547,"b":530.3,"sx":24.0,"sy":492.0,"sr":229.0,"sb":534.0,"sp":21.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"b","w":0,"t":"Up","x":24.0,"y":549.0,"r":204.0,"b":819.0},
+{"k":"t","w":0,"t":"Up","x":24.0,"y":832.68,"r":48.600002,"b":849.6,"sx":24.0,"sy":828.0,"sr":50.0,"sb":852.0,"sp":12.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"★ 6.9","x":24.0,"y":863.79,"r":73.26065,"b":879.3,"sx":24.0,"sy":852.0,"sr":75.0,"sb":888.0,"sp":11.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"AR - ليلة في القاهرة Midnight in Cairo 1080p","x":225.0,"y":549.0,"r":405.0,"b":819.0},
+{"k":"t","w":0,"t":"AR - ليلة في القاهرة Midnight in Cairo 1080p","x":225.0,"y":830.68,"r":388.8,"b":847.6,"sx":225.0,"sy":825.0,"sr":405.0,"sb":855.0,"sp":12.0,"lines":1,"ell":true,"over":true,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"★ 8.1","x":225.0,"y":863.79,"r":270.1669,"b":879.3,"sx":225.0,"sy":852.0,"sr":272.0,"sb":888.0,"sp":11.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Salt Road","x":426.0,"y":549.0,"r":606.0,"b":819.0},
+{"k":"t","w":0,"t":"Salt Road","x":426.0,"y":832.68,"r":511.97968,"b":849.6,"sx":426.0,"sy":828.0,"sr":513.0,"sb":852.0,"sp":12.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"★ 7.5","x":426.0,"y":863.79,"r":472.68253,"b":879.3,"sx":426.0,"sy":852.0,"sr":474.0,"sb":888.0,"sp":11.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Back","x":12.0,"y":15.0,"r":72.0,"b":75.0},
+{"k":"b","w":0,"t":"Search","x":1848.0,"y":15.0,"r":1908.0,"b":75.0}
+]}

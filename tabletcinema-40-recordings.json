@@ -1,0 +1,21 @@
+{"width":1200,"height":1920,"density":1.5,"font":1.0,"items":[
+{"k":"b","w":0,"t":"Back","x":108.0,"y":18.0,"r":168.0,"b":78.0},
+{"k":"t","w":0,"t":"Recordings","x":177.0,"y":17.69,"r":342.1328,"b":47.3,"sx":177.0,"sy":9.0,"sr":343.0,"sb":51.0,"sp":21.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"t","w":0,"t":"This device · 0 MB free","x":177.0,"y":61.68,"r":391.85156,"b":78.6,"sx":177.0,"sy":51.0,"sr":393.0,"sb":87.0,"sp":12.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Search","x":1128.0,"y":18.0,"r":1188.0,"b":78.0},
+{"k":"t","w":0,"t":"All","x":120.0,"y":115.57,"r":145.46153,"b":133.9,"sx":120.0,"sy":105.0,"sr":189.0,"sb":163.0,"sp":13.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"b","w":0,"t":"All","x":120.0,"y":105.0,"r":189.0,"b":163.0},
+{"k":"t","w":0,"t":"Recording settings","x":201.0,"y":115.57,"r":380.27463,"b":133.9,"sx":201.0,"sy":105.0,"sr":424.0,"sb":163.0,"sp":13.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"b","w":0,"t":"Recording settings","x":201.0,"y":105.0,"r":424.0,"b":163.0},
+{"k":"t","w":0,"t":"Nothing recorded yet","x":474.0,"y":258.58,"r":821.46484,"b":289.6,"sx":474.0,"sy":250.0,"sr":823.0,"sb":292.0,"sp":22.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"t","w":0,"t":"While watching a live channel, choose Record. In the TV guide, pick a programme to record it, or every episode of a series. Past programmes with a replay can be saved too.","x":269.0,"y":313.46,"r":1027.0,"b":405.2,"sx":258.0,"sy":304.0,"sr":1038.0,"sb":412.0,"sp":14.0,"lines":3,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Home","x":15.0,"y":652.0,"r":81.0,"b":718.0},
+{"k":"b","w":0,"t":"Live TV","x":15.0,"y":727.0,"r":81.0,"b":793.0},
+{"k":"b","w":0,"t":"Films","x":15.0,"y":802.0,"r":81.0,"b":868.0},
+{"k":"b","w":0,"t":"Series","x":15.0,"y":877.0,"r":81.0,"b":943.0},
+{"k":"b","w":0,"t":"Favorites","x":15.0,"y":952.0,"r":81.0,"b":1018.0},
+{"k":"b","w":0,"t":"Recent","x":15.0,"y":1027.0,"r":81.0,"b":1093.0},
+{"k":"b","w":0,"t":"TV guide","x":15.0,"y":1102.0,"r":81.0,"b":1168.0},
+{"k":"b","w":0,"t":"Recordings","x":15.0,"y":1177.0,"r":81.0,"b":1243.0},
+{"k":"b","w":0,"t":"Settings","x":15.0,"y":1839.0,"r":81.0,"b":1905.0}
+]}

@@ -1,0 +1,15 @@
+{"width":640,"height":1136,"density":2.0,"font":1.0,"items":[
+{"k":"b","w":0,"t":"Back","x":32.0,"y":20.0,"r":104.0,"b":100.0},
+{"k":"t","w":0,"t":"Your devices","x":116.0,"y":43.92,"r":368.51172,"b":83.4,"sx":116.0,"sy":32.0,"sr":369.0,"sb":88.0,"sp":21.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"b","w":0,"t":"Search","x":536.0,"y":20.0,"r":608.0,"b":100.0},
+{"k":"t","w":0,"t":"Set your playlists up once, then use them on every TV, phone and tablet. 3 playlists on robolectric.","x":40.0,"y":129.28,"r":605.9062,"b":235.6,"sx":40.0,"sy":120.0,"sr":608.0,"sb":240.0,"sp":14.0,"lines":3,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"SYNC AUTOMATICALLY","x":40.0,"y":323.72,"r":351.2984,"b":344.4,"sx":40.0,"sy":308.0,"sr":353.0,"sb":356.0,"sp":11.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"Link your TVs and phones once: playlists, favorites, Continue watching, profiles and settings then stay the same on all of them, by themselves, while The Player is open on the same Wi-Fi. On the other device open Your devices and choose Start sharing, then choose Link next to it below.","x":68.0,"y":421.28,"r":559.9617,"b":767.6,"sx":68.0,"sy":412.0,"sr":572.0,"sb":772.0,"sp":14.0,"lines":9,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"MANAGE FROM YOUR PHONE OR COMPUTER","x":40.0,"y":875.72,"r":472.05,"b":944.4,"sx":40.0,"sy":860.0,"sr":608.0,"sb":956.0,"sp":11.0,"lines":2,"ell":false,"over":false,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"Open a page on a computer or another phone on the same Wi-Fi to add, rename or remove this phone's playlists, and to download or load a backup.","x":68.0,"y":1021.28,"r":561.9265,"b":1207.6,"sx":68.0,"sy":1012.0,"sr":572.0,"sb":1024.0,"sp":14.0,"lines":5,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Home","x":44.0,"y":1032.0,"r":148.0,"b":1128.0},
+{"k":"b","w":0,"t":"Live","x":156.0,"y":1032.0,"r":260.0,"b":1128.0},
+{"k":"b","w":0,"t":"Films","x":268.0,"y":1032.0,"r":372.0,"b":1128.0},
+{"k":"b","w":0,"t":"Series","x":380.0,"y":1032.0,"r":484.0,"b":1128.0},
+{"k":"b","w":0,"t":"More","x":492.0,"y":1032.0,"r":596.0,"b":1128.0}
+]}

@@ -1,0 +1,14 @@
+{"width":640,"height":1136,"density":2.0,"font":1.0,"items":[
+{"k":"b","w":0,"t":"Back","x":16.0,"y":20.0,"r":96.0,"b":100.0},
+{"k":"t","w":0,"t":"Profiles","x":108.0,"y":43.92,"r":259.4961,"b":83.4,"sx":108.0,"sy":32.0,"sr":260.0,"sb":88.0,"sp":21.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"b","w":0,"t":"Search","x":544.0,"y":20.0,"r":624.0,"b":100.0},
+{"k":"t","w":0,"t":"Each person gets their own favorites, lists, recently watched and Continue watching. The app asks who's watching when it opens. Playlists, hidden groups and locks are shared.","x":32.0,"y":128.76,"r":595.8828,"b":305.2,"sx":32.0,"sy":120.0,"sr":608.0,"sb":310.0,"sp":13.0,"lines":5,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Profiles","x":32.0,"y":334.0,"r":608.0,"b":478.0},
+{"k":"t","w":0,"t":"Profiles","x":60.0,"y":370.8,"r":172.5039,"b":399.0,"sx":60.0,"sy":358.0,"sr":174.0,"sb":406.0,"sp":15.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"Off","x":60.0,"y":420.24,"r":97.0625,"b":442.8,"sx":60.0,"sy":406.0,"sr":99.0,"sb":454.0,"sp":12.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Home","x":44.0,"y":1032.0,"r":148.0,"b":1128.0},
+{"k":"b","w":0,"t":"Live","x":156.0,"y":1032.0,"r":260.0,"b":1128.0},
+{"k":"b","w":0,"t":"Films","x":268.0,"y":1032.0,"r":372.0,"b":1128.0},
+{"k":"b","w":0,"t":"Series","x":380.0,"y":1032.0,"r":484.0,"b":1128.0},
+{"k":"b","w":0,"t":"More","x":492.0,"y":1032.0,"r":596.0,"b":1128.0}
+]}

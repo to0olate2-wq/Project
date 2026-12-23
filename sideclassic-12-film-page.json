@@ -1,0 +1,13 @@
+{"width":1480,"height":720,"density":2.0,"font":1.0,"items":[
+{"k":"t","w":0,"t":"DRAMA","x":32.0,"y":127.72,"r":126.8,"b":148.4,"sx":32.0,"sy":112.0,"sr":128.0,"sb":160.0,"sp":11.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"EN - The Long Harbour: The Return of the Lighthouse Keeper (2023) EXTENDED 4K HDR DV","x":32.0,"y":186.64,"r":859.59375,"b":398.8,"sx":32.0,"sy":172.0,"sr":882.0,"sb":401.0,"sp":32.0,"lines":3,"ell":true,"over":true,"face":"Inter","weight":700},
+{"k":"t","w":0,"t":"★ 7.8","x":32.0,"y":422.28,"r":107.4711,"b":448.6,"sx":32.0,"sy":413.0,"sr":109.0,"sb":453.0,"sp":14.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Resume 20:00","x":32.0,"y":489.0,"r":378.0,"b":577.0},
+{"k":"t","w":0,"t":"Resume 20:00","x":651.0,"y":521.8,"r":877.0,"b":550.0,"sx":116.0,"sy":509.0,"sr":342.0,"sb":557.0,"sp":15.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"b","w":0,"t":"Start over","x":398.0,"y":489.0,"r":486.0,"b":577.0},
+{"k":"b","w":0,"t":"My list","x":506.0,"y":489.0,"r":594.0,"b":577.0},
+{"k":"b","w":0,"t":"Download","x":614.0,"y":489.0,"r":702.0,"b":577.0},
+{"k":"t","w":0,"t":"More like this","x":32.0,"y":662.92,"r":305.21875,"b":702.4,"sx":32.0,"sy":651.0,"sr":306.0,"sb":707.0,"sp":21.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"b","w":0,"t":"Back","x":16.0,"y":20.0,"r":96.0,"b":100.0},
+{"k":"b","w":0,"t":"Search","x":1384.0,"y":20.0,"r":1464.0,"b":100.0}
+]}

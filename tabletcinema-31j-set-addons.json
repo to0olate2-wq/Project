@@ -1,0 +1,21 @@
+{"width":1200,"height":1920,"density":1.5,"font":1.0,"items":[
+{"k":"b","w":0,"t":"Back","x":120.0,"y":15.0,"r":174.0,"b":75.0},
+{"k":"t","w":0,"t":"Add-ons","x":183.0,"y":32.690002,"r":307.53516,"b":62.3,"sx":183.0,"sy":24.0,"sr":308.0,"sb":66.0,"sp":21.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"t","w":0,"t":"Search settings","x":189.0,"y":114.46,"r":351.84766,"b":134.2,"sx":189.0,"sy":105.0,"sr":353.0,"sb":141.0,"sp":14.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"","x":189.0,"y":105.0,"r":1164.0,"b":130.0},
+{"k":"b","w":0,"t":"Open Stremio","x":120.0,"y":168.0,"r":1176.0,"b":258.0},
+{"k":"t","w":0,"t":"Open Stremio","x":126.0,"y":191.24,"r":288.85156,"b":213.8,"sx":126.0,"sy":183.0,"sr":290.0,"sb":219.0,"sp":16.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"Films and series from Stremio-style add-ons","x":126.0,"y":223.68,"r":535.3289,"b":240.6,"sx":126.0,"sy":219.0,"sr":537.0,"sb":243.0,"sp":12.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Add, switch off or remove add-ons","x":120.0,"y":258.0,"r":1176.0,"b":348.0},
+{"k":"t","w":0,"t":"Add, switch off or remove add-ons","x":126.0,"y":281.24,"r":546.4922,"b":303.8,"sx":126.0,"sy":273.0,"sr":548.0,"sb":309.0,"sp":16.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"On Stremio's own Add-ons page","x":126.0,"y":313.68,"r":423.093,"b":330.6,"sx":126.0,"sy":309.0,"sr":425.0,"sb":333.0,"sp":12.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Home","x":15.0,"y":652.0,"r":81.0,"b":718.0},
+{"k":"b","w":0,"t":"Live TV","x":15.0,"y":727.0,"r":81.0,"b":793.0},
+{"k":"b","w":0,"t":"Films","x":15.0,"y":802.0,"r":81.0,"b":868.0},
+{"k":"b","w":0,"t":"Series","x":15.0,"y":877.0,"r":81.0,"b":943.0},
+{"k":"b","w":0,"t":"Favorites","x":15.0,"y":952.0,"r":81.0,"b":1018.0},
+{"k":"b","w":0,"t":"Recent","x":15.0,"y":1027.0,"r":81.0,"b":1093.0},
+{"k":"b","w":0,"t":"TV guide","x":15.0,"y":1102.0,"r":81.0,"b":1168.0},
+{"k":"b","w":0,"t":"Recordings","x":15.0,"y":1177.0,"r":81.0,"b":1243.0},
+{"k":"b","w":0,"t":"Settings","x":15.0,"y":1839.0,"r":81.0,"b":1905.0}
+]}

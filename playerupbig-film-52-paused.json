@@ -1,0 +1,7 @@
+{"width":720,"height":1480,"density":2.0,"font":1.5,"items":[
+{"k":"b","w":0,"t":"Show player controls","x":0.0,"y":0.0,"r":720.0,"b":1480.0},
+{"k":"b","w":0,"t":"FrameLayout","x":0.0,"y":0.0,"r":720.0,"b":1480.0},
+{"k":"t","w":0,"t":"Up","x":48.0,"y":707.944,"r":147.0,"b":777.88,"sx":48.0,"sy":675.0,"sr":418.0,"sb":785.0,"sp":24.800001,"lines":1,"ell":false,"over":false,"face":"view","weight":700},
+{"k":"t","w":0,"t":"1 h 32 min","x":48.0,"y":806.8484,"r":216.0,"b":840.068,"sx":48.0,"sy":793.0,"sr":418.0,"sb":845.0,"sp":11.78,"lines":1,"ell":false,"over":false,"face":"view","weight":500},
+{"k":"t","w":0,"t":"7:10 PM   |   ends at 8:19 PM","x":123.0,"y":49.413334,"r":664.0,"b":88.26666,"sx":99.0,"sy":24.0,"sr":688.0,"sb":104.0,"sp":13.777778,"lines":1,"ell":false,"over":false,"face":"view","weight":500}
+]}

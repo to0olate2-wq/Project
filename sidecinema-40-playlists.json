@@ -1,0 +1,15 @@
+{"width":1480,"height":720,"density":2.0,"font":1.0,"items":[
+{"k":"b","w":0,"t":"Settings","x":1372.0,"y":44.0,"r":1452.0,"b":124.0},
+{"k":"t","w":0,"t":"The ","x":44.0,"y":225.88159,"r":145.29121,"b":273.032,"sx":44.0,"sy":213.0,"sr":147.0,"sb":277.0,"sp":25.080002,"lines":1,"ell":false,"over":true,"face":"other","weight":500},
+{"k":"t","w":0,"t":"Player","x":147.0,"y":207.76,"r":377.94922,"b":279.2,"sx":147.0,"sy":188.0,"sr":379.0,"sb":286.0,"sp":38.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"t","w":0,"t":"Live TV, films and series from your own playlists.","x":44.0,"y":312.84,"r":857.35547,"b":344.8,"sx":44.0,"sy":302.0,"sr":859.0,"sb":350.0,"sp":17.0,"lines":1,"ell":false,"over":true,"face":"other","weight":500},
+{"k":"b","w":0,"t":"Add playlist","x":44.0,"y":410.0,"r":730.0,"b":498.0},
+{"k":"t","w":0,"t":"Add playlist","x":510.0,"y":442.8,"r":694.0,"b":471.0,"sx":319.0,"sy":430.0,"sr":504.0,"sb":478.0,"sp":15.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"b","w":0,"t":"Devices","x":750.0,"y":410.0,"r":1436.0,"b":498.0},
+{"k":"t","w":0,"t":"Devices","x":1056.0,"y":442.8,"r":1177.4297,"b":471.0,"sx":1056.0,"sy":430.0,"sr":1179.0,"sb":478.0,"sp":15.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"t","w":0,"t":"YOUR PLAYLISTS","x":44.0,"y":561.72,"r":271.02576,"b":582.4,"sx":44.0,"sy":546.0,"sr":273.0,"sb":594.0,"sp":11.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"b","w":0,"t":"FILE","x":44.0,"y":616.0,"r":1436.0,"b":684.0},
+{"k":"t","w":0,"t":"Home","x":220.0,"y":658.4,"r":335.0,"b":696.0,"sx":220.0,"sy":648.0,"sr":336.0,"sb":684.0,"sp":20.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"b","w":0,"t":"Edit","x":1244.0,"y":660.0,"r":1324.0,"b":684.0},
+{"k":"b","w":0,"t":"Remove","x":1340.0,"y":660.0,"r":1420.0,"b":684.0}
+]}

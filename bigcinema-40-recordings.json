@@ -1,0 +1,17 @@
+{"width":720,"height":1480,"density":2.0,"font":1.5,"items":[
+{"k":"b","w":0,"t":"Back","x":16.0,"y":44.0,"r":96.0,"b":124.0},
+{"k":"t","w":0,"t":"Recordings","x":108.0,"y":26.779999,"r":389.51562,"b":76.6,"sx":108.0,"sy":12.0,"sr":390.0,"sb":83.0,"sp":21.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"t","w":0,"t":"This device · 0 MB free","x":108.0,"y":105.36,"r":534.6992,"b":139.2,"sx":108.0,"sy":83.0,"sr":536.0,"sb":155.0,"sp":12.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Search","x":624.0,"y":44.0,"r":704.0,"b":124.0},
+{"k":"t","w":0,"t":"All","x":32.0,"y":200.4,"r":84.0,"b":238.0,"sx":32.0,"sy":179.0,"sr":141.0,"sb":281.0,"sp":13.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"b","w":0,"t":"All","x":32.0,"y":179.0,"r":141.0,"b":281.0},
+{"k":"t","w":0,"t":"Recording settings","x":157.0,"y":200.4,"r":542.0781,"b":238.0,"sx":157.0,"sy":179.0,"sr":600.0,"sb":281.0,"sp":13.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"b","w":0,"t":"Recording settings","x":157.0,"y":179.0,"r":600.0,"b":281.0},
+{"k":"t","w":0,"t":"Nothing recorded yet","x":73.0,"y":411.04,"r":646.5781,"b":461.8,"sx":73.0,"sy":397.0,"sr":648.0,"sb":466.0,"sp":22.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"t","w":0,"t":"While watching a live channel, choose Record. In the TV guide, pick a programme to record it, or every episode of a series. Past programmes with a replay can be saved too.","x":58.0,"y":503.44,"r":662.0,"b":1000.8,"sx":32.0,"sy":482.0,"sr":688.0,"sb":1014.0,"sp":14.0,"lines":7,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Home","x":44.0,"y":1376.0,"r":164.0,"b":1472.0},
+{"k":"b","w":0,"t":"Live","x":172.0,"y":1376.0,"r":292.0,"b":1472.0},
+{"k":"b","w":0,"t":"Films","x":300.0,"y":1376.0,"r":420.0,"b":1472.0},
+{"k":"b","w":0,"t":"Series","x":428.0,"y":1376.0,"r":548.0,"b":1472.0},
+{"k":"b","w":0,"t":"More","x":556.0,"y":1376.0,"r":676.0,"b":1472.0}
+]}

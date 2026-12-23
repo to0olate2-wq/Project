@@ -1,0 +1,23 @@
+{"width":1233,"height":2673,"density":3.0,"font":1.0,"items":[
+{"k":"b","w":0,"t":"Back","x":48.0,"y":30.0,"r":156.0,"b":150.0},
+{"k":"t","w":0,"t":"Your devices","x":174.0,"y":66.380005,"r":552.77344,"b":125.6,"sx":174.0,"sy":48.0,"sr":553.0,"sb":132.0,"sp":21.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"b","w":0,"t":"Search","x":1077.0,"y":30.0,"r":1185.0,"b":150.0},
+{"k":"t","w":0,"t":"Set your playlists up once, then use them on every TV, phone and tablet. 3 playlists on robolectric.","x":60.0,"y":193.92,"r":1172.1398,"b":293.4,"sx":60.0,"sy":180.0,"sr":1185.0,"sb":300.0,"sp":14.0,"lines":2,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"SYNC AUTOMATICALLY","x":60.0,"y":425.58,"r":525.94763,"b":456.6,"sx":60.0,"sy":402.0,"sr":527.0,"sb":474.0,"sp":11.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"Link your TVs and phones once: playlists, favorites, Continue watching, profiles and settings then stay the same on all of them, by themselves, while The Player is open on the same Wi-Fi. On the other device open Your devices and choose Start sharing, then choose Link next to it below.","x":102.0,"y":571.92,"r":1129.0272,"b":911.4,"sx":102.0,"sy":558.0,"sr":1131.0,"sb":918.0,"sp":14.0,"lines":6,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"MANAGE FROM YOUR PHONE OR COMPUTER","x":60.0,"y":1073.58,"r":945.7749,"b":1104.6,"sx":60.0,"sy":1050.0,"sr":947.0,"sb":1122.0,"sp":11.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"Open a page on a computer or another phone on the same Wi-Fi to add, rename or remove this phone's playlists, and to download or load a backup.","x":102.0,"y":1219.92,"r":1101.4,"b":1439.4,"sx":102.0,"sy":1206.0,"sr":1131.0,"sb":1446.0,"sp":14.0,"lines":4,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Start sharing","x":102.0,"y":1488.0,"r":512.0,"b":1620.0},
+{"k":"t","w":0,"t":"Start sharing","x":466.0,"y":1536.7,"r":767.0,"b":1579.0,"sx":156.0,"sy":1518.0,"sr":458.0,"sb":1590.0,"sp":15.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"LINK OR COPY BETWEEN DEVICES","x":60.0,"y":1775.58,"r":743.6,"b":1806.6,"sx":60.0,"sy":1752.0,"sr":745.0,"sb":1824.0,"sp":11.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"On the other device, open Your devices and choose Start sharing. It shows up here; link it to keep both in sync, or just copy its playlists here, or send yours there.","x":60.0,"y":1867.92,"r":1138.3318,"b":2087.4,"sx":60.0,"sy":1854.0,"sr":1185.0,"sb":2094.0,"sp":14.0,"lines":4,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"Looking for devices that are sharing…","x":60.0,"y":2139.14,"r":810.0586,"b":2175.8,"sx":60.0,"sy":2118.0,"sr":812.0,"sb":2190.0,"sp":13.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"Not listed? Type its address","x":48.0,"y":2239.92,"r":637.3594,"b":2279.4,"sx":48.0,"sy":2220.0,"sr":663.0,"sb":2340.0,"sp":14.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Not listed? Type its address","x":48.0,"y":2220.0,"r":663.0,"b":2340.0},
+{"k":"t","w":0,"t":"BACKUP FILE","x":60.0,"y":2441.58,"r":319.69534,"b":2472.6,"sx":60.0,"sy":2418.0,"sr":321.0,"sb":2490.0,"sp":11.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"b","w":0,"t":"Home","x":66.0,"y":2517.0,"r":276.0,"b":2661.0},
+{"k":"b","w":0,"t":"Live","x":288.0,"y":2517.0,"r":498.0,"b":2661.0},
+{"k":"b","w":0,"t":"Films","x":510.0,"y":2517.0,"r":721.0,"b":2661.0},
+{"k":"b","w":0,"t":"Series","x":733.0,"y":2517.0,"r":944.0,"b":2661.0},
+{"k":"b","w":0,"t":"More","x":956.0,"y":2517.0,"r":1167.0,"b":2661.0}
+]}

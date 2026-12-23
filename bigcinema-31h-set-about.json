@@ -1,0 +1,23 @@
+{"width":720,"height":1480,"density":2.0,"font":1.5,"items":[
+{"k":"b","w":0,"t":"Back","x":32.0,"y":20.0,"r":104.0,"b":100.0},
+{"k":"t","w":0,"t":"Help and about","x":116.0,"y":39.78,"r":496.35547,"b":89.6,"sx":116.0,"sy":25.0,"sr":497.0,"sb":96.0,"sp":21.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"t","w":0,"t":"Search settings","x":124.0,"y":147.44,"r":466.625,"b":188.8,"sx":124.0,"sy":126.0,"sr":468.0,"sb":202.0,"sp":14.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"","x":124.0,"y":126.0,"r":672.0,"b":180.0},
+{"k":"b","w":0,"t":"Show the guide again","x":32.0,"y":224.0,"r":688.0,"b":429.0},
+{"k":"t","w":0,"t":"Show the guide again","x":40.0,"y":260.96,"r":537.66797,"b":304.2,"sx":40.0,"sy":244.0,"sr":539.0,"sb":313.0,"sp":16.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"A short walk through the main buttons","x":40.0,"y":323.36,"r":583.56494,"b":405.2,"sx":40.0,"sy":313.0,"sr":680.0,"sb":409.0,"sp":12.0,"lines":2,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"What changed in this version","x":32.0,"y":429.0,"r":688.0,"b":655.0},
+{"k":"t","w":0,"t":"What changed in this version","x":40.0,"y":465.96,"r":524.5,"b":578.2,"sx":40.0,"sy":449.0,"sr":680.0,"sb":587.0,"sp":16.0,"lines":2,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"Where the big changes are","x":40.0,"y":597.36,"r":526.6047,"b":631.2,"sx":40.0,"sy":587.0,"sr":528.0,"sb":635.0,"sp":12.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"What's new","x":32.0,"y":655.0,"r":688.0,"b":860.0},
+{"k":"t","w":0,"t":"What's new","x":40.0,"y":691.96,"r":308.66797,"b":735.2,"sx":40.0,"sy":675.0,"sr":310.0,"sb":744.0,"sp":16.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"New channels, films and series in your playlists","x":40.0,"y":754.36,"r":602.7141,"b":836.2,"sx":40.0,"sy":744.0,"sr":616.0,"sb":840.0,"sp":12.0,"lines":2,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"Made by Ahmed","x":40.0,"y":889.0,"r":437.29688,"b":936.0,"sx":40.0,"sy":876.0,"sr":439.0,"sb":940.0,"sp":19.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"t","w":0,"t":"The Player 11.2 (build 1)","x":40.0,"y":961.4,"r":517.6328,"b":999.0,"sx":40.0,"sy":940.0,"sr":519.0,"sb":1014.0,"sp":13.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"Uses ExoPlayer (Apache 2.0), LibVLC and FFmpeg (LGPL). Auto captions use sherpa-onnx (Apache 2.0) and, once downloaded, the Kroko-ASR speech model by Banafo (CC BY-SA 4.0).","x":40.0,"y":1025.36,"r":648.22656,"b":1365.2,"sx":40.0,"sy":1014.0,"sr":680.0,"sb":1368.0,"sp":12.0,"lines":7,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Home","x":44.0,"y":1376.0,"r":164.0,"b":1472.0},
+{"k":"b","w":0,"t":"Live","x":172.0,"y":1376.0,"r":292.0,"b":1472.0},
+{"k":"b","w":0,"t":"Films","x":300.0,"y":1376.0,"r":420.0,"b":1472.0},
+{"k":"b","w":0,"t":"Series","x":428.0,"y":1376.0,"r":548.0,"b":1472.0},
+{"k":"b","w":0,"t":"More","x":556.0,"y":1376.0,"r":676.0,"b":1472.0}
+]}

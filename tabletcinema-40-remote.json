@@ -1,0 +1,20 @@
+{"width":1200,"height":1920,"density":1.5,"font":1.0,"items":[
+{"k":"b","w":0,"t":"Back","x":108.0,"y":15.0,"r":168.0,"b":75.0},
+{"k":"t","w":0,"t":"Phone remote","x":177.0,"y":32.690002,"r":383.5664,"b":62.3,"sx":177.0,"sy":24.0,"sr":384.0,"sb":66.0,"sp":21.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"b","w":0,"t":"Search","x":1128.0,"y":15.0,"r":1188.0,"b":75.0},
+{"k":"t","w":0,"t":"Use your phone as this TV's remote and keyboard: arrows and OK, channel up and down, search typed on the phone, and your channels, films and series to start with a tap. Pair it once; after that it works whenever The Player is open here and the phone is on the same Wi-Fi.","x":120.0,"y":96.57,"r":1175.1014,"b":172.9,"sx":120.0,"sy":90.0,"sr":1176.0,"sb":177.0,"sp":13.0,"lines":3,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"SCAN WITH THE PHONE'S CAMERA","x":381.0,"y":250.79,"r":723.0395,"b":266.3,"sx":381.0,"sy":239.0,"sr":725.0,"sb":275.0,"sp":11.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"Or open http:\/\/10.1.0.202:8766","x":381.0,"y":293.35,"r":728.44244,"b":314.5,"sx":381.0,"sy":284.0,"sr":730.0,"sb":320.0,"sp":15.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"AND ENTER THE CODE","x":381.0,"y":349.79,"r":600.56366,"b":365.3,"sx":381.0,"sy":338.0,"sr":602.0,"sb":374.0,"sp":11.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"557 441","x":381.0,"y":383.14,"r":568.0,"b":419.8,"sx":381.0,"sy":374.0,"sr":569.0,"sb":421.0,"sp":26.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"NO PHONES PAIRED YET","x":120.0,"y":503.79,"r":354.93692,"b":519.3,"sx":120.0,"sy":492.0,"sr":356.0,"sb":528.0,"sp":11.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"b","w":0,"t":"Home","x":15.0,"y":652.0,"r":81.0,"b":718.0},
+{"k":"b","w":0,"t":"Live TV","x":15.0,"y":727.0,"r":81.0,"b":793.0},
+{"k":"b","w":0,"t":"Films","x":15.0,"y":802.0,"r":81.0,"b":868.0},
+{"k":"b","w":0,"t":"Series","x":15.0,"y":877.0,"r":81.0,"b":943.0},
+{"k":"b","w":0,"t":"Favorites","x":15.0,"y":952.0,"r":81.0,"b":1018.0},
+{"k":"b","w":0,"t":"Recent","x":15.0,"y":1027.0,"r":81.0,"b":1093.0},
+{"k":"b","w":0,"t":"TV guide","x":15.0,"y":1102.0,"r":81.0,"b":1168.0},
+{"k":"b","w":0,"t":"Recordings","x":15.0,"y":1177.0,"r":81.0,"b":1243.0},
+{"k":"b","w":0,"t":"Settings","x":15.0,"y":1839.0,"r":81.0,"b":1905.0}
+]}

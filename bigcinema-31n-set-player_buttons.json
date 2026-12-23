@@ -1,0 +1,23 @@
+{"width":720,"height":1480,"density":2.0,"font":1.5,"items":[
+{"k":"b","w":0,"t":"Back","x":32.0,"y":20.0,"r":104.0,"b":100.0},
+{"k":"t","w":0,"t":"Player buttons","x":116.0,"y":39.78,"r":481.5703,"b":89.6,"sx":116.0,"sy":25.0,"sr":482.0,"sb":96.0,"sp":21.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"t","w":0,"t":"Search settings","x":124.0,"y":147.44,"r":466.625,"b":188.8,"sx":124.0,"sy":126.0,"sr":468.0,"sb":202.0,"sp":14.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"","x":124.0,"y":126.0,"r":672.0,"b":180.0},
+{"k":"t","w":0,"t":"Turn off the buttons you don't use. A button shows only where it works: Record on live channels, Episodes on a series.","x":40.0,"y":250.36,"r":667.37036,"b":428.2,"sx":40.0,"sy":240.0,"sr":680.0,"sb":432.0,"sp":12.0,"lines":4,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"HOW THE PLAYER LOOKS","x":68.0,"y":499.58,"r":538.66797,"b":530.6,"sx":68.0,"sy":476.0,"sr":540.0,"sb":548.0,"sp":11.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"UNDER THE SEEK BAR","x":40.0,"y":855.58,"r":479.6,"b":886.6,"sx":40.0,"sy":832.0,"sr":481.0,"sb":904.0,"sp":11.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"b","w":0,"t":"Channels","x":32.0,"y":916.0,"r":688.0,"b":1073.0},
+{"k":"t","w":0,"t":"Channels","x":108.0,"y":952.96,"r":321.5,"b":996.2,"sx":108.0,"sy":936.0,"sr":323.0,"sb":1005.0,"sp":16.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"Live channels","x":108.0,"y":1015.36,"r":354.69684,"b":1049.2,"sx":108.0,"sy":1005.0,"sr":356.0,"sb":1053.0,"sp":12.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Subtitles","x":32.0,"y":1073.0,"r":688.0,"b":1278.0},
+{"k":"t","w":0,"t":"Subtitles","x":108.0,"y":1109.96,"r":308.0,"b":1153.2,"sx":108.0,"sy":1093.0,"sr":309.0,"sb":1162.0,"sp":16.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"When there are some to choose","x":108.0,"y":1172.36,"r":541.6531,"b":1254.2,"sx":108.0,"sy":1162.0,"sr":552.0,"sb":1258.0,"sp":12.0,"lines":2,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Audio","x":32.0,"y":1278.0,"r":688.0,"b":1368.0},
+{"k":"t","w":0,"t":"Audio","x":108.0,"y":1314.96,"r":240.0,"b":1358.2,"sx":108.0,"sy":1298.0,"sr":241.0,"sb":1367.0,"sp":16.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"When there is more than one to choose","x":108.0,"y":1377.36,"r":551.20465,"b":1459.2,"sx":108.0,"sy":1367.0,"sr":552.0,"sb":1368.0,"sp":12.0,"lines":2,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Home","x":44.0,"y":1376.0,"r":164.0,"b":1472.0},
+{"k":"b","w":0,"t":"Live","x":172.0,"y":1376.0,"r":292.0,"b":1472.0},
+{"k":"b","w":0,"t":"Films","x":300.0,"y":1376.0,"r":420.0,"b":1472.0},
+{"k":"b","w":0,"t":"Series","x":428.0,"y":1376.0,"r":548.0,"b":1472.0},
+{"k":"b","w":0,"t":"More","x":556.0,"y":1376.0,"r":676.0,"b":1472.0}
+]}

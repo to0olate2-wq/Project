@@ -1,0 +1,15 @@
+{"width":640,"height":1136,"density":2.0,"font":1.0,"items":[
+{"k":"b","w":0,"t":"Back","x":16.0,"y":20.0,"r":96.0,"b":100.0},
+{"k":"t","w":0,"t":"Phone remote","x":108.0,"y":43.92,"r":387.41016,"b":83.4,"sx":108.0,"sy":32.0,"sr":388.0,"sb":88.0,"sp":21.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"b","w":0,"t":"Search","x":544.0,"y":20.0,"r":624.0,"b":100.0},
+{"k":"t","w":0,"t":"Use your phone as this TV's remote and keyboard: arrows and OK, channel up and down, search typed on the phone, and your channels, films and series to start with a tap. Pair it once; after that it works whenever The Player is open here and the phone is on the same Wi-Fi.","x":32.0,"y":128.76,"r":606.35547,"b":381.2,"sx":32.0,"sy":120.0,"sr":608.0,"sb":386.0,"sp":13.0,"lines":7,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"SCAN WITH THE PHONE'S CAMERA","x":380.0,"y":469.72,"r":560.0,"b":586.4,"sx":380.0,"sy":454.0,"sr":572.0,"sb":598.0,"sp":11.0,"lines":3,"ell":false,"over":false,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"Or open http:\/\/10.1.1.39:8766","x":380.0,"y":622.8,"r":554.89844,"b":747.0,"sx":380.0,"sy":610.0,"sr":572.0,"sb":754.0,"sp":15.0,"lines":3,"ell":false,"over":false,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"AND ENTER THE CODE","x":380.0,"y":793.72,"r":532.6,"b":862.4,"sx":380.0,"sy":778.0,"sr":572.0,"sb":874.0,"sp":11.0,"lines":2,"ell":false,"over":false,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"447 961","x":380.0,"y":885.52,"r":494.0,"b":997.4,"sx":380.0,"sy":874.0,"sr":572.0,"sb":1000.0,"sp":26.0,"lines":2,"ell":false,"over":false,"face":"Inter","weight":600},
+{"k":"b","w":0,"t":"Home","x":44.0,"y":1032.0,"r":148.0,"b":1128.0},
+{"k":"b","w":0,"t":"Live","x":156.0,"y":1032.0,"r":260.0,"b":1128.0},
+{"k":"b","w":0,"t":"Films","x":268.0,"y":1032.0,"r":372.0,"b":1128.0},
+{"k":"b","w":0,"t":"Series","x":380.0,"y":1032.0,"r":484.0,"b":1128.0},
+{"k":"b","w":0,"t":"More","x":492.0,"y":1032.0,"r":596.0,"b":1128.0}
+]}
