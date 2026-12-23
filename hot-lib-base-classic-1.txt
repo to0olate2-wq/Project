@@ -1,0 +1,427 @@
+    1080 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    49 × ThreadedRenderer.nSetStopped:-2  <-  (not the app's code)
+    33 × View.draw:20070  <-  (not the app's code)
+    18 × System.nanoTime:-2  <-  (not the app's code)
+    10 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    9 × Handler.dispatchMessage:98  <-  (not the app's code)
+    6 × System.currentTimeMillis:-2  <-  (not the app's code)
+    6 × SurfaceControl.nativeCreate:-2  <-  (not the app's code)
+    4 × SurfaceControl.nativeApplyTransaction:-2  <-  (not the app's code)
+    3 × MessageQueue.nativeWake:-2  <-  (not the app's code)
+    3 × Surface.nativeAllocateBuffers:-2  <-  (not the app's code)
+    3 × AndroidComposeView.notifyLayerIsDirty$ui_release:1  <-  (not the app's code)
+    3 × Paint.nGetRunAdvance:-2  <-  (not the app's code)
+    3 × MessageQueue.postSyncBarrier:468  <-  (not the app's code)
+    3 × Arrays.fill:2831  <-  MainActivity$onCreate$3$1$6$1$1$4$3$1.invoke:122
+  == open-home: main thread busy (>100 ms at a time) for about 780 ms, 39 samples
+    37 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × Binder.clearCallingIdentity:-2  <-  (not the app's code)
+    1 × AndroidCanvas.translate:1  <-  (not the app's code)
+    112 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    2 × Handler.sendMessageAtTime:690  <-  CardsKt$$ExternalSyntheticLambda5.invoke:1944
+    2 × BrandKt$$ExternalSyntheticLambda3.invoke:1  <-  BrandKt$$ExternalSyntheticLambda3.invoke:1
+    2 × Handler.dispatchMessage:98  <-  (not the app's code)
+    1 × Recomposer$join$2.invoke:1  <-  BrandKt$$ExternalSyntheticLambda3.invoke:1295
+    1 × LayoutNodeDrawScope.drawContent:112  <-  (not the app's code)
+    1 × MessageQueue.nativeWake:-2  <-  (not the app's code)
+    1 × ViewGroup.dispatchCollectViewAttributes:1597  <-  (not the app's code)
+    1 × Paint.nGetRunAdvance:-2  <-  (not the app's code)
+    1 × Reference.getReferent:-2  <-  (not the app's code)
+    1 × MutableScatterSet.clear:1  <-  (not the app's code)
+    1 × DisplayEventReceiver.nativeScheduleVsync:-2  <-  CardsKt$$ExternalSyntheticLambda5.invoke:1944
+    1 × AtomicInteger.compareAndSet:134  <-  (not the app's code)
+    1 × MessageQueue.enqueueMessage:569  <-  (not the app's code)
+    1 × ColorStyle.getColor-0d7_KjU:1  <-  (not the app's code)
+  == home-hold-right: main thread busy (>100 ms at a time) for about 1640 ms, 82 samples
+    76 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    2 × System.nanoTime:-2  <-  (not the app's code)
+    1 × Binder.clearCallingIdentity:-2  <-  (not the app's code)
+    1 × HashMap.put:611  <-  (not the app's code)
+    1 × ViewGroup.dispatchUnhandledMove:1117  <-  (not the app's code)
+    1 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+  == home-hold-down: main thread busy (>100 ms at a time) for about 1500 ms, 75 samples
+    63 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    2 × NodeCoordinator.headNode:1  <-  (not the app's code)
+    2 × InputEventReceiver.nativeFinishInputEvent:-2  <-  (not the app's code)
+    1 × NodeCoordinator.onPlaced:1  <-  Repository$$ExternalSyntheticLambda18.invoke:313
+    1 × Placeable.getMeasuredHeight:1  <-  Repository$$ExternalSyntheticLambda18.invoke:313
+    1 × BinderProxy.transactNative:-2  <-  BenchDriver$$ExternalSyntheticLambda8.invoke:1052
+    1 × LookaheadCapablePlaceable.captureRulersIfNeeded$ui_release:1  <-  Repository$$ExternalSyntheticLambda18.invoke:313
+    1 × RecordingCanvas.nDrawTextRun:-2  <-  (not the app's code)
+    1 × System.currentTimeMillis:-2  <-  ReturnFocus.<init>:1
+    1 × RectManager.onLayoutPositionChanged:230  <-  Repository$$ExternalSyntheticLambda18.invoke:313
+    1 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    1 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × BrandKt$$ExternalSyntheticLambda3.invoke:1  <-  BrandKt$$ExternalSyntheticLambda3.invoke:1
+  == open-live-1: main thread busy (>100 ms at a time) for about 960 ms, 48 samples
+    26 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    5 × Object.wait:-2  <-  (not the app's code)
+    3 × SurfaceControl.nativeApplyTransaction:-2  <-  (not the app's code)
+    2 × Binder.clearCallingIdentity:-2  <-  (not the app's code)
+    2 × SurfaceControl.nativeCreate:-2  <-  (not the app's code)
+    2 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    1 × System.nanoTime:-2  <-  (not the app's code)
+    1 × MutableScatterMap.get:1  <-  (not the app's code)
+    1 × Paint.nGetRunAdvance:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1047
+    1 × MutableIntObjectMap.remove:1  <-  (not the app's code)
+    1 × Canvas.nInitRaster:-2  <-  (not the app's code)
+    1 × Intrinsics.checkNotNullParameter:1  <-  (not the app's code)
+    1 × BrandKt$$ExternalSyntheticLambda3.invoke:1  <-  BrandKt$$ExternalSyntheticLambda3.invoke:1
+    1 × Handler.dispatchMessage:98  <-  (not the app's code)
+    115 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    2 × DisplayEventReceiver.nativeScheduleVsync:-2  <-  CardsKt$$ExternalSyntheticLambda5.invoke:1944
+    1 × LayoutModifierNodeCoordinator.getTail:1  <-  (not the app's code)
+    1 × LocaleList.get:56  <-  (not the app's code)
+    1 × AndroidCanvas.translate:1  <-  (not the app's code)
+    1 × AbstractStringBuilder.append:679  <-  ClassicKt$ClassicGroupsPage$head$1.invoke:126
+    1 × ThreadedRenderer.draw:796  <-  (not the app's code)
+    1 × SnapshotKt.checkAndOverwriteUnusedRecordsLocked:1  <-  (not the app's code)
+  == open-movies-1: main thread busy (>100 ms at a time) for about 1360 ms, 68 samples
+    55 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    2 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    1 × View.draw:20070  <-  (not the app's code)
+    1 × View.drawDefaultFocusHighlight:21260  <-  (not the app's code)
+    1 × MutableObjectList$ObjectListMutableList.get:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1161
+    1 × MarqueeBrowseKt.MarqueePage:839  <-  MarqueeBrowseKt.MarqueePage:839
+    1 × SystemHandlerWrapper$SystemMessage.recycle:1  <-  (not the app's code)
+    1 × Reference.getReferent:-2  <-  (not the app's code)
+    1 × Intrinsics.checkNotNullParameter:1  <-  SpotlightKt.CinemaPanel:19
+    1 × ThemeKt$$ExternalSyntheticLambda8.invoke:1  <-  ThemeKt$$ExternalSyntheticLambda8.invoke:1
+    1 × MarqueeBrowseKt.MarqueePage:272  <-  MarqueeBrowseKt.MarqueePage:272
+    1 × AtomicLongFieldUpdater$CASUpdater.get:464  <-  BrandKt.TagChip:427
+    1 × NodeChain.<init>:0  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1047
+    22 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == open-series-1: main thread busy (>100 ms at a time) for about 980 ms, 49 samples
+    46 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × Binder.clearCallingIdentity:-2  <-  (not the app's code)
+    1 × BufferedChannel$BufferedChannelIterator.hasNext:1  <-  (not the app's code)
+    1 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+  == open-live-2: main thread busy (>100 ms at a time) for about 780 ms, 39 samples
+    29 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    6 × AbstractSharedFlow.freeSlot:1  <-  (not the app's code)
+    2 × System.nanoTime:-2  <-  (not the app's code)
+    2 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    107 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    2 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+    1 × ArcSplineKt.getDurationScale:1  <-  CardsKt$$ExternalSyntheticLambda5.invoke:1825
+    1 × System.nanoTime:-2  <-  (not the app's code)
+  == open-movies-2: main thread busy (>100 ms at a time) for about 520 ms, 26 samples
+    18 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × Binder.clearCallingIdentity:-2  <-  (not the app's code)
+    1 × SlotWriter.groupIndexToAddress:1  <-  LibraryScreenKt$LibraryScreen$13.invoke:891
+    1 × ContinuationImpl.getContext:1  <-  CardsKt.PosterCard-UcWoP3I:639
+    1 × View.draw:20070  <-  ThemeKt$$ExternalSyntheticLambda5.invoke:219
+    1 × CombinedContext.plus:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1047
+    1 × Handler.sendMessageAtTime:690  <-  RamadanNow$$ExternalSyntheticLambda0.invoke:3010
+    1 × ContinuationImpl.getContext:1  <-  SpotlightKt$CinemaPanel$now$2$1.invokeSuspend:40
+    1 × Handler.dispatchMessage:98  <-  (not the app's code)
+  == open-series-2: main thread busy (>100 ms at a time) for about 420 ms, 21 samples
+    20 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × Reference.get:103  <-  (not the app's code)
+  == open-live-3: main thread busy (>100 ms at a time) for about 680 ms, 34 samples
+    33 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × Thread.getId:1674  <-  (not the app's code)
+    114 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    6 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    1 × Binder.clearCallingIdentity:-2  <-  (not the app's code)
+    1 × View.draw:20070  <-  (not the app's code)
+    1 × JobSupport.get:1  <-  (not the app's code)
+    1 × SnapshotStateObserver$ObservedScopeMap.recordInvalidation:1  <-  BrandKt$$ExternalSyntheticLambda3.invoke:956
+    1 × MessageQueue.next:336  <-  (not the app's code)
+    1 × Handler.dispatchMessage:98  <-  (not the app's code)
+    1 × LookaheadCapablePlaceable.captureRulersIfNeeded$ui_release:1  <-  (not the app's code)
+  == groups-hold-down: main thread busy (>100 ms at a time) for about 2100 ms, 105 samples
+    78 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    3 × Binder.clearCallingIdentity:-2  <-  (not the app's code)
+    3 × InputEventReceiver.nativeFinishInputEvent:-2  <-  (not the app's code)
+    2 × System.nanoTime:-2  <-  (not the app's code)
+    2 × SurfaceControl.nativeCreate:-2  <-  (not the app's code)
+    1 × RecordingCanvas.nDrawText:-2  <-  (not the app's code)
+    1 × LayoutNodeSubcompositionsState$Scope.getLayoutDirection:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1047
+    1 × Surface.nativeForceScopedDisconnect:-2  <-  (not the app's code)
+    1 × View.hasIdentityMatrix:14545  <-  (not the app's code)
+    1 × BinderProxy.transactNative:-2  <-  BenchDriver$$ExternalSyntheticLambda8.invoke:971
+    1 × BinderProxy.transactNative:-2  <-  BenchDriver$$ExternalSyntheticLambda8.invoke:1052
+    1 × Choreographer$CallbackQueue.addCallbackLocked:982  <-  (not the app's code)
+    1 × HitTestResultKt.access$addLayoutNodeChildren:18  <-  MainActivity.dispatchKeyEvent:180
+    1 × SurfaceControl.nativeApplyTransaction:-2  <-  (not the app's code)
+    1 × Reference.get:103  <-  (not the app's code)
+    92 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × Binder.clearCallingIdentity:-2  <-  (not the app's code)
+    1 × MessageQueue.nativeWake:-2  <-  (not the app's code)
+    1 × System.nanoTime:-2  <-  (not the app's code)
+    1 × BenchDriver$$ExternalSyntheticLambda5.invoke:417  <-  BenchDriver$$ExternalSyntheticLambda5.invoke:417
+    1 × ContinuationImpl.getContext:1  <-  BrandKt$$ExternalSyntheticLambda3.invoke:1295
+    1 × Intrinsics.checkNotNullParameter:1  <-  CardsKt$$ExternalSyntheticLambda5.invoke:1944
+    1 × AtomicReferenceArray.get:124  <-  (not the app's code)
+    1 × ViewTreeObserver$CopyOnWriteArray$Access.size:1141  <-  (not the app's code)
+    1 × RenderNode.hasIdentityMatrix:266  <-  (not the app's code)
+    1 × Handler.dispatchMessage:98  <-  (not the app's code)
+  == open-all-channels: main thread busy (>100 ms at a time) for about 680 ms, 34 samples
+    27 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × View.setClipBounds:19695  <-  GuideKt.drawLayer:468
+    1 × SurfaceControl.nativeApplyTransaction:-2  <-  (not the app's code)
+    1 × ComposerImpl.updateValue:1  <-  ClassicKt.ClassicGuideRow-kiIZU34:1
+    1 × Layout.<init>:247  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1047
+    1 × ComposerImpl.changed:7  <-  ClassicKt.ClassicHead:969
+    1 × SurfaceControl.nativeCreate:-2  <-  (not the app's code)
+    1 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    11 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × System.nanoTime:-2  <-  (not the app's code)
+  == channels-hold-down: main thread busy (>100 ms at a time) for about 3400 ms, 170 samples
+    132 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    4 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    2 × System.nanoTime:-2  <-  (not the app's code)
+    2 × View.draw:20070  <-  (not the app's code)
+    2 × Activity.getWindow:939  <-  MainActivity.dispatchKeyEvent:180
+    2 × BinderProxy.transactNative:-2  <-  BenchDriver$$ExternalSyntheticLambda8.invoke:1052
+    2 × RecordingCanvas.nDrawRect:-2  <-  (not the app's code)
+    1 × NodeCoordinator.onMeasured:1  <-  (not the app's code)
+    1 × VMRuntime.newUnpaddedArray:-2  <-  (not the app's code)
+    1 × ViewRootImpl.doProcessInputEvents:7039  <-  (not the app's code)
+    1 × Snapshot$Companion$$ExternalSyntheticLambda0.dispose:1  <-  (not the app's code)
+    1 × FocusRestorerKt.performRequestFocus:100  <-  MainActivity.dispatchKeyEvent:180
+    1 × MutableVector.addAll:12  <-  (not the app's code)
+    1 × Choreographer$CallbackQueue.addCallbackLocked:982  <-  (not the app's code)
+    1 × LayoutNodeKt.requireOwner:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1047
+    5 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == group-to-group: main thread busy (>100 ms at a time) for about 1760 ms, 88 samples
+    67 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    3 × View.draw:20070  <-  (not the app's code)
+    3 × RecordingCanvas.nDrawTextRun:-2  <-  (not the app's code)
+    2 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+    1 × ThreadLocal.get:160  <-  (not the app's code)
+    1 × LayoutNodeDrawScope.drawRect-n-J9OG0:1  <-  (not the app's code)
+    1 × System.nanoTime:-2  <-  (not the app's code)
+    1 × GraphicsLayerOwnerLayer.resize-ozmzZPI:1  <-  ArrangeUiKt$$ExternalSyntheticLambda3.invoke:362
+    1 × NodeCoordinator.draw:1  <-  (not the app's code)
+    1 × MutableVector.removeRange:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1047
+    1 × ParagraphStyle.<init>:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1047
+    1 × View.getLayerType:18838  <-  GuideKt.drawLayer:468
+    1 × Paint.nGetRunAdvance:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1161
+    1 × Shadow.equals:1  <-  (not the app's code)
+    1 × System.nanoTime:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1047
+  == open-all-films: main thread busy (>100 ms at a time) for about 360 ms, 18 samples
+    17 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × LayoutNode.updateChildrenIfDirty$ui_release:1  <-  (not the app's code)
+    10 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × System.nanoTime:-2  <-  (not the app's code)
+    1 × Handler.sendMessageAtTime:690  <-  (not the app's code)
+  == films-hold-down: main thread busy (>100 ms at a time) for about 1580 ms, 79 samples
+    50 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    3 × BinderProxy.transactNative:-2  <-  BenchDriver$$ExternalSyntheticLambda8.invoke:1052
+    3 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    1 × TypeIntrinsics.isFunctionOfArity:1  <-  (not the app's code)
+    1 × LayoutNode.updateChildrenIfDirty$ui_release:1  <-  RamadanNow$$ExternalSyntheticLambda0.invoke:2946
+    1 × System.nanoTime:-2  <-  (not the app's code)
+    1 × View.draw:20070  <-  (not the app's code)
+    1 × SnapshotKt.current:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1047
+    1 × ArrayList.size:292  <-  (not the app's code)
+    1 × ColorStyle.<init>:1  <-  ArrangeUiKt$ArrangeScreen$lambda$23$lambda$22$lambda$21$$inlined$itemsIndexed$default$3.invoke:485
+    1 × LayoutNode.updateChildrenIfDirty$ui_release:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1047
+    1 × BinderProxy.transactNative:-2  <-  BenchDriver$$ExternalSyntheticLambda8.invoke:971
+    1 × Paint.nGetRunAdvance:-2  <-  (not the app's code)
+    1 × Intrinsics.checkNotNullParameter:1  <-  SidebarKt$$ExternalSyntheticLambda18.invoke:117
+    1 × PlacesKt$$ExternalSyntheticLambda3.invoke:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1
+    6 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × BiasAlignment.align-KFBX0sM:1  <-  (not the app's code)
+    1 × LazyLayoutKt.access$binarySearch:1  <-  BenchDriver$$ExternalSyntheticLambda8.invoke:1008
+  == open-films-front: main thread busy (>100 ms at a time) for about 260 ms, 13 samples
+    11 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × SnapshotIdSet.set:1  <-  (not the app's code)
+    1 × Choreographer$CallbackQueue.addCallbackLocked:982  <-  (not the app's code)
+    14 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × TextKt$$ExternalSyntheticLambda5.invoke:1  <-  MainActivity.dispatchKeyEvent:180
+    1 × AndroidComposeView.notifyLayerIsDirty$ui_release:1  <-  (not the app's code)
+    1 × InputEventReceiver.nativeFinishInputEvent:-2  <-  (not the app's code)
+  == films-row-hold-right: main thread busy (>100 ms at a time) for about 2540 ms, 127 samples
+    103 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    3 × Cleaner.add:2  <-  (not the app's code)
+    3 × Handler.dispatchMessage:98  <-  (not the app's code)
+    2 × SlotWriter.forAllDataInRememberOrder:37  <-  (not the app's code)
+    2 × NodeCoordinator.onMeasured:108  <-  RamadanNow$$ExternalSyntheticLambda0.invoke:2946
+    2 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    1 × Binder.clearCallingIdentity:-2  <-  (not the app's code)
+    1 × System.nanoTime:-2  <-  (not the app's code)
+    1 × GraphicsLayerOwnerLayer.updateDisplayList:1  <-  (not the app's code)
+    1 × NodeKindKt.autoInvalidateNodeIncludingDelegates:1  <-  (not the app's code)
+    1 × LayoutModifierNodeCoordinator.performDraw:1  <-  (not the app's code)
+    1 × ComposerImpl.updateRememberedValue:1  <-  BrandKt.TagChip:456
+    1 × Integer.intValue:928  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1047
+    1 × SnapshotKt.newOverwritableRecordLocked:26  <-  (not the app's code)
+    1 × AtomicInteger.getAndIncrement:159  <-  (not the app's code)
+    8 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == films-front-hold-down: main thread busy (>100 ms at a time) for about 1860 ms, 93 samples
+    59 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    2 × System.nanoTime:-2  <-  (not the app's code)
+    2 × View.draw:20070  <-  ThemeKt$$ExternalSyntheticLambda5.invoke:219
+    1 × PrecomputedText.createMeasuredParagraphs:0  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1047
+    1 × ComposeUiNode$Companion$SetModifier$1.invoke:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1047
+    1 × NodeCoordinator.setMeasureResult$ui_release:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1047
+    1 × SlotWriter.forAllDataInRememberOrder:37  <-  (not the app's code)
+    1 × Object.notifyAll:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1047
+    1 × CompositionImpl.addPendingInvalidationsLocked:82  <-  (not the app's code)
+    1 × ArrayList.add:467  <-  CardsKt.CollectionCard-6a0pyJM:578
+    1 × TargetBasedAnimation.getValueFromNanos:1  <-  (not the app's code)
+    1 × NodeCoordinator.draw:1  <-  MarqueeBrowseKt$MarqueeBackdrop$1$$ExternalSyntheticLambda1.invoke:9
+    1 × Operation$UpdateValue.execute:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1047
+    1 × Arrays.fill:2796  <-  CardsKt.PosterCard-UcWoP3I:639
+    1 × MeasurePassDelegate.getAlignmentLines:1  <-  ArrangeUiKt$$ExternalSyntheticLambda3.invoke:362
+    49 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × Message.obtain:127  <-  ThemeKt$$ExternalSyntheticLambda6.invoke:116
+    1 × RealInterceptorChain$proceed$1.invokeSuspend:0  <-  (not the app's code)
+  == open-film-page: main thread busy (>100 ms at a time) for about 580 ms, 29 samples
+    17 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    2 × Pattern.compileImpl:-2  <-  Versions.labels:111
+    1 × System.nanoTime:-2  <-  (not the app's code)
+    1 × ArrayList.add:467  <-  Versions.labels:471
+    1 × View.draw:20070  <-  (not the app's code)
+    1 × Arrays.fill:3081  <-  (not the app's code)
+    1 × MeasurePassDelegate.<init>:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1047
+    1 × SelectableChipElevation$animateElevation$1$1.invokeSuspend:31  <-  (not the app's code)
+    1 × SnapshotKt.readable:1  <-  LibraryViewModel.getDetails:3
+    1 × ReferenceQueue.poll:149  <-  (not the app's code)
+    1 × View.<init>:4794  <-  (not the app's code)
+    1 × BrandKt$$ExternalSyntheticLambda3.invoke:1  <-  BrandKt$$ExternalSyntheticLambda3.invoke:1
+  == open-film-back: main thread busy (>100 ms at a time) for about 280 ms, 14 samples
+    14 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == open-guide: main thread busy (>100 ms at a time) for about 220 ms, 11 samples
+    6 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    2 × View.draw:20070  <-  (not the app's code)
+    1 × System.nanoTime:-2  <-  (not the app's code)
+    1 × MutableInteractionSourceImpl.tryEmit:1  <-  (not the app's code)
+    1 × Object.internalClone:-2  <-  (not the app's code)
+    6 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    2 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    1 × Binder.clearCallingIdentity:-2  <-  (not the app's code)
+    1 × BinderProxy.transactNative:-2  <-  BenchDriver$$ExternalSyntheticLambda8.invoke:1052
+    1 × View.clearAccessibilityFocus:11344  <-  (not the app's code)
+  == guide-hold-down: main thread busy (>100 ms at a time) for about 2000 ms, 100 samples
+    53 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    4 × InputEventReceiver.nativeFinishInputEvent:-2  <-  (not the app's code)
+    3 × System.nanoTime:-2  <-  (not the app's code)
+    3 × BinderProxy.transactNative:-2  <-  BenchDriver$$ExternalSyntheticLambda8.invoke:971
+    3 × View.draw:20070  <-  ThemeKt$$ExternalSyntheticLambda5.invoke:219
+    2 × Binder.clearCallingIdentity:-2  <-  (not the app's code)
+    2 × View.draw:20070  <-  (not the app's code)
+    2 × Snapshot$Companion$$ExternalSyntheticLambda0.dispose:1  <-  (not the app's code)
+    2 × Handler.sendMessageAtTime:690  <-  (not the app's code)
+    2 × Handler.dispatchMessage:98  <-  (not the app's code)
+    1 × MessageQueue.nativeWake:-2  <-  (not the app's code)
+    1 × LayoutModifierNodeCoordinator.getTail:1  <-  (not the app's code)
+    1 × AndroidComposeView.dispatchKeyEventPreIme:56  <-  (not the app's code)
+    1 × MutableScatterMap.removeValueAt:1  <-  (not the app's code)
+    1 × UiApplier.reuse:136  <-  (not the app's code)
+    4 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == guide-hold-right: main thread busy (>100 ms at a time) for about 1200 ms, 60 samples
+    35 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    5 × BinderProxy.transactNative:-2  <-  BenchDriver$$ExternalSyntheticLambda8.invoke:1052
+    3 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    2 × View.draw:20070  <-  (not the app's code)
+    2 × BinderProxy.transactNative:-2  <-  BenchDriver$$ExternalSyntheticLambda8.invoke:971
+    1 × Binder.clearCallingIdentity:-2  <-  (not the app's code)
+    1 × Object.getClass:65  <-  GuideScreenKt.GuideRow-wKDqQAw:249
+    1 × Class.isAssignableFrom:570  <-  BrandKt$$ExternalSyntheticLambda3.invoke:1295
+    1 × Activity.getWindow:939  <-  MainActivity.dispatchKeyEvent:180
+    1 × AnimateAsStateKt$animateValueAsState$3$1$1.invokeSuspend:1  <-  (not the app's code)
+    1 × FocusTargetNode.getFocusState:59  <-  (not the app's code)
+    1 × RecordingCanvas.nDrawTextRun:-2  <-  ThemeKt$$ExternalSyntheticLambda5.invoke:219
+    1 × SnapshotStateObserver.observeReads:1  <-  (not the app's code)
+    1 × AtomicReferenceFieldUpdater$AtomicReferenceFieldUpdaterImpl.compareAndSet:410  <-  (not the app's code)
+    1 × ViewGroup.onDescendantInvalidated:5803  <-  Repository$$ExternalSyntheticLambda18.invoke:313
+    3 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == open-guide-back: main thread busy (>100 ms at a time) for about 400 ms, 20 samples
+    18 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × NodeCoordinator.onPlaced:1  <-  (not the app's code)
+    1 × GuideScreenKt$GuideScreen$6$12$1.invokeSuspend:80  <-  GuideScreenKt$GuideScreen$6$12$1.invokeSuspend:80
+  == open-settings: main thread busy (>100 ms at a time) for about 560 ms, 28 samples
+    28 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == open-settings-back: main thread busy (>100 ms at a time) for about 260 ms, 13 samples
+    12 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × AtomicReferenceFieldUpdater$AtomicReferenceFieldUpdaterImpl.get:436  <-  BrandKt$$ExternalSyntheticLambda3.invoke:1135
+    4 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == open-search-open: main thread busy (>100 ms at a time) for about 560 ms, 28 samples
+    12 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    7 × View.draw:20070  <-  ThemeKt$$ExternalSyntheticLambda5.invoke:219
+    1 × View.draw:20070  <-  (not the app's code)
+    1 × LayoutNode.updateChildrenIfDirty$ui_release:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1161
+    1 × NodeCoordinator.drawContainedDrawModifiers:38  <-  ThemeKt$$ExternalSyntheticLambda5.invoke:219
+    1 × System.arraycopy:-2  <-  CardsKt$Shelf$1$1.invoke:2934
+    1 × RenderNode.nCreate:-2  <-  XtreamApi$$ExternalSyntheticLambda4.invoke:331
+    1 × DispatchedContinuation.getContext:0  <-  BenchDriver$$ExternalSyntheticLambda5.invoke:602
+    1 × BrandKt$$ExternalSyntheticLambda3.invoke:1  <-  BrandKt$$ExternalSyntheticLambda3.invoke:1
+    1 × RecordingCanvas.nDrawText:-2  <-  ThemeKt$$ExternalSyntheticLambda5.invoke:219
+    1 × StaticLayout.nComputeLineBreaks:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1161
+    102 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    2 × Binder.clearCallingIdentity:-2  <-  (not the app's code)
+    1 × System.nanoTime:-2  <-  (not the app's code)
+    1 × System.currentTimeMillis:-2  <-  MainActivity$onCreate$3$1$6$1$1.invoke:889
+    1 × Reference.getReferent:-2  <-  (not the app's code)
+    1 × IntStack.pop:1  <-  CardsKt.comeBackHere:169
+    1 × ThreadedRenderer.nNotifyFramePending:-2  <-  (not the app's code)
+    1 × SurfaceControl.nativeApplyTransaction:-2  <-  ArrangeUiKt$$ExternalSyntheticLambda3.invoke:362
+    1 × AndroidViewHolder$layoutNode$1$5.measure-3p2s80s:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1161
+    1 × Handler.dispatchMessage:98  <-  (not the app's code)
+  == search-sport: main thread busy (>100 ms at a time) for about 680 ms, 34 samples
+    16 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    2 × Snapshot$Companion$$ExternalSyntheticLambda0.dispose:1  <-  (not the app's code)
+    1 × LayoutNode.onRelease:27  <-  (not the app's code)
+    1 × CombinedContext.get:1  <-  (not the app's code)
+    1 × Handler.sendMessageAtTime:690  <-  GuidePreviewKt$PreviewPicture$lambda$24$lambda$23$$inlined$onDispose$1.dispose:78
+    1 × SpannableStringInternal.getChars:174  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1047
+    1 × Surface.nativeForceScopedDisconnect:-2  <-  (not the app's code)
+    1 × View.draw:20070  <-  ThemeKt$$ExternalSyntheticLambda5.invoke:219
+    1 × SlotWriter.close:1  <-  (not the app's code)
+    1 × Intrinsics.checkNotNullParameter:1  <-  OfflineCenter.streaming:4
+    1 × SurfaceControl.nativeDestroy:-2  <-  (not the app's code)
+    1 × Layout.isRtlCharAt:960  <-  HomeScreenKt$$ExternalSyntheticLambda3.invoke:329
+    1 × AtomicReferenceFieldUpdater$AtomicReferenceFieldUpdaterImpl.get:436  <-  (not the app's code)
+    1 × ArrayList$Itr.hasNext:854  <-  (not the app's code)
+    1 × JobSupport.createCauseException:1  <-  (not the app's code)
+    90 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    4 × View.draw:20070  <-  ThemeKt$$ExternalSyntheticLambda5.invoke:219
+    4 × SurfaceControl.nativeApplyTransaction:-2  <-  (not the app's code)
+    3 × View.draw:20070  <-  (not the app's code)
+    2 × Binder.clearCallingIdentity:-2  <-  (not the app's code)
+    2 × BrandKt$$ExternalSyntheticLambda3.invoke:1  <-  BrandKt$$ExternalSyntheticLambda3.invoke:1
+    1 × Epg.lastStartedAt:9  <-  Epg.lastStartedAt:9
+    1 × LayoutModifierNodeCoordinator.<init>:1  <-  (not the app's code)
+    1 × AndroidUiDispatcher.access$performTrampolineDispatch:3  <-  (not the app's code)
+    1 × Reference.getReferent:-2  <-  (not the app's code)
+    1 × DrawResult.get:1  <-  CardsKt$$ExternalSyntheticLambda5.invoke:1938
+    1 × View.layout:0  <-  ThemeKt$$ExternalSyntheticLambda5.invoke:219
+    1 × ResultKt.throwOnFailure:1  <-  (not the app's code)
+    1 × Arrays.fill:2831  <-  LibraryScreenKt$LibraryScreen$17.invoke:284
+    1 × ArrayList.remove:502  <-  (not the app's code)
+  == search-arabic: main thread busy (>100 ms at a time) for about 540 ms, 27 samples
+    16 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    4 × SurfaceControl.nativeApplyTransaction:-2  <-  ArrangeUiKt$$ExternalSyntheticLambda3.invoke:362
+    1 × Snapshot$Companion$$ExternalSyntheticLambda0.dispose:1  <-  (not the app's code)
+    1 × ViewGroup.indexOfChild:6650  <-  (not the app's code)
+    1 × HandlerContext.isDispatchNeeded:1  <-  (not the app's code)
+    1 × IInputConnectionWrapper.getInputConnection:97  <-  (not the app's code)
+    1 × Choreographer.doCallbacks:0  <-  (not the app's code)
+    1 × AnchoredGroupPath.getCurrentCompositeKeyHashCode:1  <-  SidebarKt.SidebarTopBar:152
+    1 × Handler.dispatchMessage:98  <-  (not the app's code)
+    84 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    8 × View.draw:20070  <-  ThemeKt$$ExternalSyntheticLambda5.invoke:219
+    1 × Binder.clearCallingIdentity:-2  <-  (not the app's code)
+    1 × MessageQueue.nativeWake:-2  <-  (not the app's code)
+    1 × System.nanoTime:-2  <-  (not the app's code)
+    1 × NodeCoordinator.getDensity:1  <-  XtreamApi$$ExternalSyntheticLambda4.invoke:331
+    1 × InnerNodeCoordinator.performDraw:1  <-  (not the app's code)
+    1 × SpannableStringInternal.length:160  <-  (not the app's code)
+    1 × CancellableContinuationImpl.completeResume:1  <-  XtreamApi$$ExternalSyntheticLambda3.invoke:432
+    1 × HitTestResultKt.requireCoordinator-64DMado:1  <-  (not the app's code)
+    1 × NodeCoordinator.draw:1  <-  ThemeKt$$ExternalSyntheticLambda5.invoke:219
+    1 × Object.internalClone:-2  <-  (not the app's code)
+  == search-matrix: main thread busy (>100 ms at a time) for about 520 ms, 26 samples
+    18 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × CancelledContinuation.<init>:1  <-  (not the app's code)
+    1 × InlineList.restoreThreadContext:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1047
+    1 × NodeCoordinator$invalidateParentLayer$1.invoke:1  <-  (not the app's code)
+    1 × Reference.getReferent:-2  <-  (not the app's code)
+    1 × SurfaceControl.nativeApplyTransaction:-2  <-  (not the app's code)
+    1 × LockFreeLinkedListNode.addLast:1  <-  (not the app's code)
+    1 × RenderNode.setAlpha:429  <-  (not the app's code)
+    1 × AtomicReferenceFieldUpdater$AtomicReferenceFieldUpdaterImpl.get:436  <-  (not the app's code)

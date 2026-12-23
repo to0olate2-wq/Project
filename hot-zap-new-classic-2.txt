@@ -1,0 +1,51 @@
+    166 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    12 × ThreadedRenderer.nPauseSurface:-2  <-  (not the app's code)
+    12 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    6 × ThreadedRenderer.nSetStopped:-2  <-  (not the app's code)
+    4 × System.nanoTime:-2  <-  (not the app's code)
+    3 × BinderProxy.transactNative:-2  <-  BenchDriver$$ExternalSyntheticLambda7.invoke:410
+    3 × Handler.dispatchMessage:98  <-  (not the app's code)
+    2 × BinderProxy.transactNative:-2  <-  BenchDriver$$ExternalSyntheticLambda8.invoke:1052
+    2 × SurfaceControl.nativeCreate:-2  <-  (not the app's code)
+    2 × BufferedChannel$BufferedChannelIterator.hasNext:1  <-  (not the app's code)
+    1 × Handler.sendMessageAtTime:690  <-  (not the app's code)
+    1 × Thread.getId:1674  <-  CardsKt$$ExternalSyntheticLambda5.invoke:1718
+    1 × View.draw:20070  <-  (not the app's code)
+    1 × VMRuntime.newUnpaddedArray:-2  <-  (not the app's code)
+    1 × StaticLayoutFactory.create:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1161
+  == zap-quick: main thread busy (>100 ms at a time) for about 920 ms, 46 samples
+    24 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    8 × BinderProxy.transactNative:-2  <-  Captures.newCapture:57
+    3 × BinderProxy.transactNative:-2  <-  PlayerActivity.dispatchKeyEvent:2218
+    2 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    1 × SystemProperties.native_get:-2  <-  Captures.newCapture:57
+    1 × UnixFileSystem.createDirectory0:-2  <-  Ring.<init>:39
+    1 × RenderNode.hasIdentityMatrix:266  <-  (not the app's code)
+    1 × RegularImmutableList.size:1  <-  PlayerActivity.dispatchKeyEvent:2218
+    1 × SnapshotKt.readable:1  <-  PlayerActivity.getStyleOpen$app_githubBench:3
+    1 × MathKt.desiredEngine:1  <-  PlayerActivity.dispatchKeyEvent:2218
+    1 × BinderProxy.transactNative:-2  <-  PlayerActivity$listener$1.onVideoSizeChanged:56
+    1 × DisplayListCanvas.obtain:52  <-  (not the app's code)
+    1 × BinderProxy.transactNative:-2  <-  SuhoorAlarm$$ExternalSyntheticApiModelOutline0.m$1:5
+    22 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    4 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    1 × SuspendLambda.getArity:1  <-  ChannelBrowserKt$ChannelBrowser$5$4$invoke$lambda$37$lambda$36$lambda$35$lambda$34$$inlined$itemsIndexed$default$3.invoke:979
+    1 × Paint.nGetRunAdvance:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1047
+    1 × BinderProxy.transactNative:-2  <-  BenchDriver$$ExternalSyntheticLambda8.invoke:1052
+    1 × AtomicReferenceFieldUpdater$AtomicReferenceFieldUpdaterImpl.get:436  <-  ChannelBrowserKt$ChannelBrowser$5$4$invoke$lambda$37$lambda$36$lambda$35$lambda$34$$inlined$itemsIndexed$default$3.invoke:979
+  == player-list-hold-down: main thread busy (>100 ms at a time) for about 2320 ms, 116 samples
+    78 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    4 × InputEventReceiver.nativeFinishInputEvent:-2  <-  (not the app's code)
+    2 × Paint.setXfermode:1179  <-  ThemeKt$$ExternalSyntheticLambda7.invoke:219
+    2 × PlayerRecordingKt.updateShiftViews:207  <-  PlayerRecordingKt.updateShiftViews:207
+    2 × Handler.dispatchMessage:98  <-  (not the app's code)
+    1 × TrackGroup.<init>:1  <-  (not the app's code)
+    1 × RowMeasurePolicy.equals:0  <-  (not the app's code)
+    1 × Paint.nGetTextAdvances:-2  <-  (not the app's code)
+    1 × Handler.sendMessageAtTime:690  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1047
+    1 × SemanticsConfiguration.set:1  <-  PlayerActivity.dispatchKeyEvent:803
+    1 × RememberEventDispatcher.dispatchRememberObservers:27  <-  (not the app's code)
+    1 × CancelledContinuation.<init>:1  <-  (not the app's code)
+    1 × Bitmap.nativePrepareToDraw:-2  <-  ThemeKt$$ExternalSyntheticLambda7.invoke:219
+    1 × AtomicReferenceFieldUpdater$AtomicReferenceFieldUpdaterImpl.get:436  <-  (not the app's code)
+    1 × RealNetworkObserver.get:0  <-  (not the app's code)

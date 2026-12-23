@@ -1,0 +1,52 @@
+    163 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    14 × ThreadedRenderer.nPauseSurface:-2  <-  (not the app's code)
+    12 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    8 × ThreadedRenderer.nSetStopped:-2  <-  (not the app's code)
+    7 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+    6 × PlayerRecordingKt.updateShiftViews:207  <-  PlayerRecordingKt.updateShiftViews:207
+    5 × Binder.clearCallingIdentity:-2  <-  (not the app's code)
+    3 × BinderProxy.transactNative:-2  <-  BenchDriver$$ExternalSyntheticLambda7.invoke:410
+    3 × BinderProxy.transactNative:-2  <-  PlayerActivity$listener$1.onPlaybackStateChanged:17
+    3 × Choreographer$CallbackQueue.extractDueCallbacksLocked:962  <-  (not the app's code)
+    2 × StringBlock.get:63  <-  PlayerActivity.onCreate:1534
+    2 × ThreadedRenderer.nDestroyHardwareResources:-2  <-  (not the app's code)
+    2 × ThreadedRenderer.nDestroy:-2  <-  (not the app's code)
+    2 × MeasuredParagraph.nBuildNativeMeasuredParagraph:-2  <-  (not the app's code)
+    2 × BinderProxy.transactNative:-2  <-  SuhoorAlarm$$ExternalSyntheticApiModelOutline0.m$1:5
+  == zap-quick: main thread busy (>100 ms at a time) for about 740 ms, 37 samples
+    19 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    4 × BinderProxy.transactNative:-2  <-  PlayerActivity.dispatchKeyEvent:2218
+    2 × MediaSessionStub.copyWithUniqueUids:1  <-  (not the app's code)
+    1 × Thread.nativeCreate:-2  <-  Captures.stopNow:38
+    1 × ExoPlayerImpl.verifyApplicationThread$1:1  <-  (not the app's code)
+    1 × Handler.sendMessageAtTime:690  <-  Repository.update:124
+    1 × BinderProxy.transactNative:-2  <-  PlayerActivity$listener$1.onVideoSizeChanged:56
+    1 × MutableScatterSet.initializeStorage:1  <-  (not the app's code)
+    1 × Thread.nativeCreate:-2  <-  Capture.start:35
+    1 × MemoryCacheService.<init>:14  <-  Capture.<init>:120
+    1 × SpannableStringBuilder.append:281  <-  PlayerActivity.dispatchKeyEvent:2218
+    1 × Handler.dispatchMessage:98  <-  (not the app's code)
+    1 × SleepTimer.buttonLabel:1  <-  SleepTimer.buttonLabel:1
+    1 × BinderProxy.transactNative:-2  <-  SuhoorAlarm$$ExternalSyntheticApiModelOutline0.m$1:5
+    1 × ForwardingTimeline.getIndexOfPeriod:1  <-  (not the app's code)
+    8 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    3 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    1 × Bitmap.nativePrepareToDraw:-2  <-  ThemeKt$$ExternalSyntheticLambda7.invoke:219
+    1 × Intrinsics.checkNotNullParameter:1  <-  PlayerRecordingKt.updateShiftViews:210
+    1 × View.draw:20070  <-  ThemeKt$$ExternalSyntheticLambda7.invoke:219
+  == player-list-hold-down: main thread busy (>100 ms at a time) for about 2520 ms, 126 samples
+    96 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    5 × BinderProxy.transactNative:-2  <-  BenchDriver$$ExternalSyntheticLambda8.invoke:1052
+    4 × AtomicReferenceFieldUpdater$AtomicReferenceFieldUpdaterImpl.get:436  <-  (not the app's code)
+    3 × InputEventReceiver.nativeFinishInputEvent:-2  <-  (not the app's code)
+    3 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    1 × AtomicIntegerFieldUpdater$AtomicIntegerFieldUpdaterImpl.get:489  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1047
+    1 × RealNetworkObserver.get:0  <-  (not the app's code)
+    1 × Choreographer$CallbackQueue.addCallbackLocked:982  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1047
+    1 × LayoutNode.applyModifier:271  <-  (not the app's code)
+    1 × ComposerImpl$CompositionContextImpl.startComposing$runtime:1  <-  (not the app's code)
+    1 × System.arraycopy:-2  <-  WordsKt.Text--4IGK_g:3
+    1 × View.draw:20070  <-  ThemeKt$$ExternalSyntheticLambda7.invoke:219
+    1 × LockFreeLinkedListNode$toString$1.invoke:1  <-  ClassicKt$$ExternalSyntheticLambda6.invoke:322
+    1 × Canvas.nInitRaster:-2  <-  ThemeKt$$ExternalSyntheticLambda7.invoke:219
+    1 × Class.isAssignableFrom:570  <-  (not the app's code)
