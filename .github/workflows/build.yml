@@ -30,7 +30,11 @@ jobs:
           chmod +x gradlew
           mkdir -p /tmp/apk
           cp -r app/src/bench tools /tmp/
-          ./gradlew assembleGithubBench --no-daemon -q 2>&1 | tail -20
+          # (Maven Central answers "too many requests" to a build machine at times: asked again later.)
+          for i in 1 2 3 4 5 6 7; do
+            ./gradlew assembleGithubBench --no-daemon -q 2>&1 | tail -20
+            ls app/build/outputs/apk/github/bench/*.apk 2>/dev/null && break; sleep 100
+          done
           cp app/build/outputs/apk/github/bench/*.apk /tmp/apk/new.apk
           if [ -f tools/device/base.txt ]; then
             git worktree add /tmp/base "$(cat tools/device/base.txt)"
