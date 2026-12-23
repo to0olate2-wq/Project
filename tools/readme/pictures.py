@@ -1,6 +1,6 @@
 import os,sys
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
-R='/home/claude/project/';OUT=sys.argv[1]+'/';F=R+'app/src/main/res/font/';SRC='/tmp/light/'
+R='/home/claude/project/';OUT=sys.argv[1]+'/';F=R+'app/src/main/res/font/';SRC='/tmp/light3/'
 BG=(244,239,230);INK=(34,30,26);SUB=(118,108,96)
 os.makedirs(OUT,exist_ok=True)
 font=lambda n,s:ImageFont.truetype(F+n,s)

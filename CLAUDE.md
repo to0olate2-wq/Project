@@ -1470,10 +1470,14 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
 
 - **The GitHub page (README, Dec 2026; the owner: pictures in the light theme, every feature covered):** its pictures
   (`docs/images/`) are real screens from the screen tests, drawn on the branch `readme-light` (never merge it: the theme is
-  forced to light, the sample posters and the "video" are drawings from `tools/readme/art.py`), then put together by
+  forced to light; the channels' logos, programmes, playing pictures and posters come from `tools/readme/art.py`: made-up
+  names over free photos from the elementary OS and Pop!_OS wallpaper sets, credited in the README; the owner found the
+  first ones, two letters for a logo and drawings for the video, "funny"), then put together by
   `tools/readme/pictures.py <out folder>` from that run's `screenshots-readme-light`. To make them again: merge main
   into that branch, push with its `[only …]` line, run the script. Stremio's pages are always dark. Torrent links are
   left out of the page on purpose. The repository's description and topics can't be changed from the sandbox (403).
+  Seen on the way, still in the app: in the light theme `CardBadge(…, Paper)` (a match's time, "Replay", "40 min left")
+  is dark on dark; fixed on `readme-light` only.
 
 ## Pitfalls already met
 - A `Runnable` lambda that posts itself → "recursive problem" compile error: use `object : Runnable`.

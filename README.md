@@ -179,5 +179,7 @@ Kotlin, Jetpack Compose, Media3 (ExoPlayer) and libVLC. Minimum Android 7.0 (API
   with JDK 17: `./gradlew assembleGithubDebug`.
 - The logo and other artwork are in `branding/`. Fonts are Lora and Inter (SIL Open Font License).
 
-The pictures on this page come from the app's own screen tests (version 11.0), with made-up channels, titles and
-posters. The videos in them are drawings.
+The pictures on this page come from the app's own screen tests (version 11.0), with made-up channels, logos,
+programmes and posters. The photos in them are free ones, collected by the wallpaper sets of
+[elementary OS](https://github.com/elementary/wallpapers) and [Pop!_OS](https://github.com/pop-os/wallpapers), from
+photographers on Unsplash and Pexels, SpaceX and NASA.

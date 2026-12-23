@@ -1,147 +1,128 @@
-import cairocffi as C, math, random
-from PIL import Image,ImageDraw,ImageFont
-F='/home/claude/project/app/src/main/res/font/'
-def hx(s,a=1): s=s.lstrip('#'); return tuple(int(s[i:i+2],16)/255 for i in(0,2,4))+(a,)
-def grad(c,x0,y0,x1,y1,stops):
-    g=C.LinearGradient(x0,y0,x1,y1)
-    for i,s in enumerate(stops): g.add_color_stop_rgba(i/(len(stops)-1),*hx(s))
-    c.set_source(g)
-def sky(c,w,h,st): grad(c,0,0,0,h,st); c.paint()
-def disc(c,x,y,r,col,a=1): c.set_source_rgba(*hx(col,a)); c.arc(x,y,r,0,7); c.fill()
-def ridge(c,w,h,y,amp,seed,col,peaks=5):
-    r=random.Random(seed); c.set_source_rgba(*hx(col)); c.move_to(0,h); c.line_to(0,y+r.uniform(-amp,amp)/2)
-    for i in range(peaks):
-        x0=w*i/peaks; c.line_to(x0+w/peaks*r.uniform(.35,.6),y-amp*r.uniform(.5,1)); c.line_to(x0+w/peaks,y+amp*r.uniform(-.1,.5))
-    c.line_to(w,h); c.fill()
-def hill(c,w,h,y,amp,ph,col,n=1.3):
-    c.set_source_rgba(*hx(col)); c.move_to(0,h)
-    for i in range(61): x=w*i/60; c.line_to(x,y+amp*math.sin(ph+n*2*math.pi*i/60))
-    c.line_to(w,h); c.fill()
-def city(c,w,h,y,seed,col,lit=None,bw=.09):
-    r=random.Random(seed); x=0
-    while x<w:
-        b=w*bw*r.uniform(.6,1.3); t=y-h*r.uniform(.04,.24); c.set_source_rgba(*hx(col)); c.rectangle(x,t,b*.94,h); c.fill()
-        if lit:
-            u=w*bw/6
-            for yy in range(int(t+u),int(y),max(6,int(u*2))):
-                for k in range(3):
-                    if r.random()<.45: c.set_source_rgba(*hx(lit,.85)); c.rectangle(x+b*(.16+.26*k),yy,b*.14,u*.9); c.fill()
-        x+=b
-def waves(c,w,h,y,col):
-    c.set_line_width(max(2,h/300)); 
-    r=random.Random(4)
-    for i in range(26):
-        yy=y+(h-y)*(i/26)**1.3+4; x=r.uniform(0,w); l=w*r.uniform(.05,.2); c.set_source_rgba(*hx(col,.45)); c.move_to(x,yy); c.line_to(x+l,yy); c.stroke()
-def boat(c,x,y,s,hull,sail):
-    c.set_source_rgba(*hx(hull)); c.move_to(x-s,y); c.line_to(x+s,y); c.line_to(x+s*.7,y+s*.35); c.line_to(x-s*.7,y+s*.35); c.fill()
-    c.set_source_rgba(*hx(sail)); c.move_to(x,y-s*.1); c.line_to(x,y-s*1.8); c.line_to(x+s*.9,y-s*.1); c.fill(); c.move_to(x-s*.1,y-s*.1); c.line_to(x-s*.1,y-s*1.4); c.line_to(x-s*.7,y-s*.1); c.fill()
-def tree(c,x,y,s,col,trunk='#6b4a2e'):
-    c.set_source_rgba(*hx(trunk)); c.rectangle(x-s*.06,y-s*.6,s*.12,s*.6); c.fill()
-    for dx,dy,r in((0,-1,.42),(-.3,-.75,.32),(.3,-.75,.32)): disc(c,x+dx*s,y+dy*s,r*s,col)
-def pine(c,x,y,s,col):
-    c.set_source_rgba(*hx(col))
-    for k in range(3): t=y-s*(.35+.45*k); b=s*(.42-.1*k); c.move_to(x-b,t+s*.35); c.line_to(x+b,t+s*.35); c.line_to(x,t-s*.35); c.fill()
-def light(c,x,y,s):
-    c.set_source_rgba(*hx('#ffffff')); c.move_to(x-s*.16,y); c.line_to(x-s*.1,y-s); c.line_to(x+s*.1,y-s); c.line_to(x+s*.16,y); c.fill()
-    for k in(.2,.55): c.set_source_rgba(*hx('#d9482f')); c.rectangle(x-s*(.16-.06*k),y-s*(k+.17),s*(.32-.12*k),s*.17); c.fill()
-    c.set_source_rgba(*hx('#3a3f4a')); c.rectangle(x-s*.12,y-s*1.05,s*.24,s*.05); c.fill(); c.set_source_rgba(*hx('#ffd76a')); c.rectangle(x-s*.07,y-s*1.2,s*.14,s*.15); c.fill()
-    c.set_source_rgba(*hx('#d9482f')); c.move_to(x-s*.11,y-s*1.2); c.line_to(x+s*.11,y-s*1.2); c.line_to(x,y-s*1.34); c.fill()
-def harbour(c,w,h): m=min(w,h); sky(c,w,h,['#7cc4ea','#cfe9f2','#ffe3b8']); disc(c,w*.7,h*.24,m*.1,'#fff3c4'); ridge(c,w,h,h*.52,h*.1,3,'#8fb3c9'); c.set_source_rgba(*hx('#3f8fb0'));c.rectangle(0,h*.55,w,h);c.fill(); waves(c,w,h,h*.55,'#d6f0f5'); c.set_source_rgba(*hx('#4d7a4f')); c.move_to(0,h*.585); c.curve_to(w*.2,h*.57,w*.38,h*.59,w*.46,h*.66); c.curve_to(w*.52,h*.74,w*.6,h*.86,w*.72,h); c.line_to(0,h); c.fill(); light(c,w*.25,h*.6,m*.36); boat(c,w*.68,h*.68,m*.1,'#8a3b2f','#fff8ea')
-def aurora(c,w,h):
-    m=min(w,h); sky(c,w,h,['#0f2350','#1f5a78','#6fd0b0','#d8f3d4'])
-    for k,col in enumerate(('#7ff0c0','#a9f7d6','#8fd6ff')):
-        c.set_source_rgba(*hx(col,.35)); c.move_to(0,h*(.2+.06*k))
-        for i in range(41): c.line_to(w*i/40,h*(.2+.06*k+.05*math.sin(i/5+k)))
-        for i in range(40,-1,-1): c.line_to(w*i/40,h*(.36+.06*k+.05*math.sin(i/5+k+.5)))
-        c.fill()
-    ridge(c,w,h,h*.6,h*.14,8,'#dcebf5'); ridge(c,w,h,h*.68,h*.1,2,'#a9c6da')
-    for i in range(9): pine(c,w*(i+.5)/9,h*(.84+.04*(i%3)),m*.2,'#1f4a44')
-    c.set_source_rgba(*hx('#eef6fa')); c.rectangle(0,h*.84,w,h); c.fill()
-def kites(c,w,h):
-    m=min(w,h); sky(c,w,h,['#59b8e8','#bfe6f5','#fff1cf']); 
-    for x,y,r in((.2,.2,.07),(.28,.18,.09),(.37,.21,.06),(.75,.35,.06),(.82,.33,.08)): disc(c,w*x,h*y,m*r,'#ffffff',.9)
-    for x,y,s,a,b in((.62,.2,.13,'#f0553a','#ffc247'),(.3,.38,.1,'#2f8f7a','#f7e3a1'),(.8,.48,.07,'#7a55c0','#ff9db0')):
-        X,Y,s=w*x,h*y,m*s
-        c.set_source_rgba(*hx(a)); c.move_to(X,Y-s); c.line_to(X+s*.7,Y); c.line_to(X,Y+s*1.2); c.line_to(X-s*.7,Y); c.fill()
-        c.set_source_rgba(*hx(b)); c.move_to(X,Y-s); c.line_to(X+s*.7,Y); c.line_to(X,Y); c.fill(); c.move_to(X-s*.7,Y); c.line_to(X,Y); c.line_to(X,Y+s*1.2); c.fill()
-        c.set_source_rgba(*hx('#ffffff',.8)); c.set_line_width(max(2,m/300)); c.move_to(X,Y+s*1.2); c.curve_to(X+s,Y+s*2,X-s,Y+s*3,w*.45,h*.8); c.stroke()
-    hill(c,w,h,h*.72,h*.03,0,'#9ccf6b'); hill(c,w,h,h*.8,h*.03,2,'#6fb04f')
-def orchard(c,w,h):
-    m=min(w,h); sky(c,w,h,['#8fd0e6','#e4f3e4','#ffe9b0']); disc(c,w*.25,h*.22,m*.1,'#fff6cf'); hill(c,w,h,h*.55,h*.03,1,'#a8cf7a'); hill(c,w,h,h*.64,h*.02,3,'#83b85a')
-    for i in range(5): tree(c,w*(.1+.2*i),h*.68,m*.2,('#4f9a4a','#6cb356')[i%2])
-    hill(c,w,h,h*.76,h*.02,2,'#6aa548')
-    for i in range(4): 
-        x=w*(.14+.25*i); tree(c,x,h*.88,m*.32,'#3f8a43')
-        for dx,dy in((-.25,-.8),(.1,-1.1),(.28,-.72),(0,-.85)): disc(c,x+dx*m*.32,h*.88+dy*m*.32,m*.018,'#e5482f')
-def ferry(c,w,h):
-    m=min(w,h); sky(c,w,h,['#27356b','#7a5aa0','#f29a7a','#ffd9a0']); disc(c,w*.55,h*.45,m*.12,'#ffe9b8'); city(c,w,h,h*.56,5,'#54467f','#ffe08a'); c.set_source_rgba(*hx('#3b4a80')); c.rectangle(0,h*.56,w,h); c.fill(); waves(c,w,h,h*.56,'#ffd9a0')
-    X,Y,s=w*.5,h*.7,m*.3
-    c.set_source_rgba(*hx('#ffffff')); c.rectangle(X-s*.6,Y-s*.4,s*1.1,s*.2); c.fill(); c.rectangle(X-s*.45,Y-s*.6,s*.8,s*.2); c.fill(); c.set_source_rgba(*hx('#d9482f')); c.rectangle(X-s*.1,Y-s*.9,s*.2,s*.3); c.fill()
-    c.set_source_rgba(*hx('#22305c')); c.move_to(X-s,Y-s*.2); c.line_to(X+s,Y-s*.2); c.line_to(X+s*.8,Y+s*.12); c.line_to(X-s*.8,Y+s*.12); c.fill()
-    for i in range(7): c.set_source_rgba(*hx('#ffcf6a')); c.rectangle(X-s*.52+i*s*.15,Y-s*.35,s*.08,s*.09); c.fill()
-def valley(c,w,h):
-    m=min(w,h); sky(c,w,h,['#6fc3e2','#ffe7bf']); disc(c,w*.75,h*.2,m*.09,'#fff4c8')
-    for k,(y,col) in enumerate(((.42,'#e0a070'),(.52,'#c97a4a'),(.64,'#a8572f'),(.78,'#7f3d22'))):
-        r=random.Random(k+2); c.set_source_rgba(*hx(col)); c.move_to(0,h); x=0; yy=h*y; c.line_to(0,yy)
-        while x<w: b=w*r.uniform(.12,.28); t=h*(y+r.uniform(-.07,.05)); c.line_to(x+w*.02,t); c.line_to(x+b,t); x+=b+w*.02
-        c.line_to(w,h); c.fill()
-def road(c,w,h):
-    m=min(w,h); sky(c,w,h,['#58b7e6','#d3eef6']); disc(c,w*.3,h*.2,m*.09,'#fff2b8'); ridge(c,w,h,h*.52,h*.1,11,'#9fb4cf',6); c.set_source_rgba(*hx('#f4ead2')); c.rectangle(0,h*.54,w,h); c.fill(); c.set_source_rgba(*hx('#5b5f6b')); c.move_to(w*.48,h*.54); c.line_to(w*.52,h*.54); c.line_to(w*.85,h); c.line_to(w*.15,h); c.fill()
-    for i in range(6): t=(i/6)**1.7; u=((i+.5)/6)**1.7; c.set_source_rgba(*hx('#ffffff')); c.move_to(w*(.5-.012*t),h*(.54+.46*t)); c.line_to(w*(.5+.012*t),h*(.54+.46*t)); c.line_to(w*(.5+.012*u),h*(.54+.46*u)); c.line_to(w*(.5-.012*u),h*(.54+.46*u)); c.fill()
-def quiet(c,w,h):
-    m=min(w,h); sky(c,w,h,['#bfe0ee','#f7f2e6']); hill(c,w,h,h*.6,h*.03,1,'#cfe0c0'); hill(c,w,h,h*.7,h*.02,3,'#a9cc94'); X,Y,s=w*.62,h*.7,m*.24
-    c.set_source_rgba(*hx('#fff9ee')); c.rectangle(X-s*.6,Y-s*.6,s*1.2,s*.65); c.fill(); c.set_source_rgba(*hx('#c2543a')); c.move_to(X-s*.75,Y-s*.58); c.line_to(X,Y-s*1.15); c.line_to(X+s*.75,Y-s*.58); c.fill(); c.set_source_rgba(*hx('#5f87a8')); c.rectangle(X-s*.42,Y-s*.4,s*.25,s*.25); c.fill(); c.set_source_rgba(*hx('#7d5638')); c.rectangle(X+s*.12,Y-s*.42,s*.25,s*.47); c.fill(); tree(c,w*.24,h*.76,m*.45,'#e59a3c'); hill(c,w,h,h*.84,h*.015,0,'#8dbb78')
-def signal(c,w,h):
-    m=min(w,h); sky(c,w,h,['#5aa9df','#d8edf2']); ridge(c,w,h,h*.62,h*.12,21,'#8bb08a'); ridge(c,w,h,h*.74,h*.08,9,'#5f9067'); X,Y,s=w*.5,h*.66,m*.6
-    c.set_source_rgba(*hx('#d9482f')); c.set_line_width(m*.012)
-    c.move_to(X-s*.16,Y); c.line_to(X,Y-s); c.line_to(X+s*.16,Y); c.stroke()
-    for k in range(5): t=k/5; a=.16*(1-t); b=.16*(1-(k+1)/5); c.move_to(X-s*a,Y-s*t); c.line_to(X+s*b,Y-s*(k+1)/5); c.move_to(X+s*a,Y-s*t); c.line_to(X-s*b,Y-s*(k+1)/5); c.stroke()
-    for r in(.12,.2,.28): c.set_source_rgba(*hx('#ffffff',.9)); c.arc(X,Y-s,s*r,-2.4,-.74); c.stroke()
-def court(c,w,h):
-    m=min(w,h); sky(c,w,h,['#a9cfe8','#eef4f8']); ridge(c,w,h,h*.6,h*.16,31,'#ffffff'); ridge(c,w,h,h*.66,h*.08,5,'#cfdde9'); X,Y,s=w*.5,h*.76,m*.34
-    for x,hh in((-1,.9),(1,.9),(-.45,1.25),(.45,1.25)): c.set_source_rgba(*hx('#b8a78f')); c.rectangle(X+x*s-s*.16,Y-s*hh,s*.32,s*hh); c.fill(); c.set_source_rgba(*hx('#4c6b95')); c.move_to(X+x*s-s*.22,Y-s*hh); c.line_to(X+x*s+s*.22,Y-s*hh); c.line_to(X+x*s,Y-s*(hh+.42)); c.fill()
-    c.set_source_rgba(*hx('#cbbba2')); c.rectangle(X-s,Y-s*.6,s*2,s*.6); c.fill(); c.set_source_rgba(*hx('#6b4a2e')); c.arc(X,Y-s*.18,s*.16,math.pi,0); c.line_to(X+s*.16,Y); c.line_to(X-s*.16,Y); c.fill(); c.set_source_rgba(*hx('#f7fbfe')); c.rectangle(0,Y,w,h); c.fill()
-def pitch(c,w,h):
-    sky(c,w,h,['#6fc0ea','#dff1f8']); c.set_source_rgba(*hx('#7d8aa0')); c.rectangle(0,h*.26,w,h*.24); c.fill()
-    r=random.Random(1)
-    for i in range(2600): disc(c,r.uniform(0,w),h*r.uniform(.28,.49),w*.0035,r.choice(('#f0553a','#ffffff','#ffc247','#3f7fc0','#e8e8e8')),.9)
-    c.set_source_rgba(*hx('#26324a')); c.rectangle(0,h*.49,w,h*.05); c.fill()
-    for i in range(10): 
-        c.set_source_rgba(*hx(('#4faa4c','#5cb958')[i%2])); c.move_to(w*(-.5+.2*i),h); c.line_to(w*(-.3+.2*i),h); c.line_to(w*(.2+.075*(i-1)),h*.54) if 0 else c.line_to(w*(.1+.08*(i+1)),h*.54); c.line_to(w*(.1+.08*i),h*.54); c.fill()
-    c.set_source_rgba(*hx('#4faa4c')); c.move_to(0,h*.54); c.line_to(w*.1,h*.54); c.line_to(-w*.5,h); c.fill(); c.move_to(w,h*.54); c.line_to(w*.9,h*.54); c.line_to(w*1.5,h); c.line_to(w,h); c.fill()
-    c.set_source_rgba(*hx('#ffffff',.9)); c.set_line_width(w*.003); c.move_to(w*.5,h*.54); c.line_to(w*.5,h); c.stroke(); c.save(); c.translate(w*.5,h*.76); c.scale(1,.42); c.arc(0,0,w*.13,0,7); c.restore(); c.stroke()
-    for x,y,s,col in((.3,.72,1.1,'#d9382f'),(.42,.64,.85,'#2f62c0'),(.6,.7,1.05,'#d9382f'),(.7,.62,.8,'#2f62c0'),(.52,.88,1.5,'#2f62c0'),(.18,.62,.8,'#2f62c0'),(.84,.8,1.3,'#d9382f')):
-        X,Y,S=w*x,h*y,h*.09*s; c.set_source_rgba(0,.2,0,.25); c.save(); c.translate(X,Y+S*.02); c.scale(1,.25); c.arc(0,0,S*.4,0,7); c.restore(); c.fill()
-        c.set_source_rgba(*hx('#f4d2b4')); c.set_line_width(S*.12); c.move_to(X-S*.1,Y-S*.5); c.line_to(X-S*.18,Y); c.move_to(X+S*.1,Y-S*.5); c.line_to(X+S*.22,Y-S*.05); c.stroke(); c.set_source_rgba(*hx('#ffffff')); c.rectangle(X-S*.18,Y-S*.6,S*.36,S*.22); c.fill(); c.set_source_rgba(*hx(col)); c.rectangle(X-S*.2,Y-S*1.05,S*.4,S*.5); c.fill(); disc(c,X,Y-S*1.2,S*.14,'#8a5a3a')
-    disc(c,w*.57,h*.9,h*.014,'#ffffff')
-def port(c,w,h):
-    m=min(w,h); sky(c,w,h,['#68bce8','#cdeaf4','#fdebc8']); disc(c,w*.2,h*.18,m*.08,'#fff4c8'); r=random.Random(12); x=0; Y=h*.6
-    cols=('#e8735a','#f2b84b','#6fae8f','#5f97c9','#f0e2c8','#c98ab0'); i=0
-    while x<w:
-        b=m*r.uniform(.13,.2); t=Y-m*r.uniform(.22,.42); c.set_source_rgba(*hx(cols[i%6])); c.rectangle(x,t,b*.97,Y-t); c.fill(); c.set_source_rgba(*hx('#8a4a38')); c.move_to(x-b*.04,t); c.line_to(x+b*1.01,t); c.line_to(x+b*.5,t-b*.4); c.fill()
-        yy=t+b*.18
-        while yy<Y-b*.3:
-            for k in(.18,.58): c.set_source_rgba(*hx('#fff6d8')); c.rectangle(x+b*k,yy,b*.22,b*.24); c.fill()
-            yy+=b*.42
-        x+=b; i+=1
-    c.set_source_rgba(*hx('#3f8fb0')); c.rectangle(0,Y,w,h); c.fill(); c.set_source_rgba(*hx('#cfc4b2')); c.rectangle(0,Y,w,h*.02); c.fill(); waves(c,w,h,h*.63,'#d6f0f5'); boat(c,w*.3,h*.7,m*.11,'#c2543a','#fff8ea'); boat(c,w*.74,h*.75,m*.14,'#2f5d8a','#ffe9b0')
-FILMS=[('The Long Harbour',harbour),('Northern Lights',aurora),('Paper Kites',kites),('Glass Orchard',orchard),('Midnight Ferry',ferry),('Copper Valley',valley),('Salt Road',road),('The Quiet Year',quiet)]
-SER=[('Harbour Lights',port),('The Orchard Years',orchard),('Signal Point',signal),('Winter Court',court)]
-def draw(fn,w,h):
-    s=C.ImageSurface(C.FORMAT_ARGB32,w,h); c=C.Context(s); fn(c,w,h); s.flush(); return Image.frombuffer('RGBA',(w,h),bytes(s.get_data()),'raw','BGRA',s.get_stride(),1).convert('RGB')
-def poster(fn,title,out,w=600,h=900):
-    im=draw(fn,w,h); ov=Image.new('L',(1,h),0)
-    for y in range(h): ov.putpixel((0,y),int(max(0,(y/h-.62)/.38)*170))
-    im.paste((14,18,34),(0,0),ov.resize((w,h))); d=ImageDraw.Draw(im); f=ImageFont.truetype(F+'lora_bold.ttf',int(w*.115)); 
-    L=[];cur=''
-    for q in title.split():
-        t=(cur+' '+q).strip()
-        if d.textlength(t,font=f)>w*.84: L.append(cur);cur=q
-        else: cur=t
-    L.append(cur); y=h*.94-len(L)*w*.13
-    for l in L: d.text((w*.08,y),l,font=f,fill='white'); y+=w*.13
-    im.save(out)
-if __name__=='__main__':
-    for i,(t,f) in enumerate(FILMS): poster(f,t,f'/tmp/art/poster-{i}.png')
-    for i,(t,f) in enumerate(SER): poster(f,t,f'/tmp/art/series-{i}.png')
-    for n,f in(('harbour',harbour),('pitch',pitch),('kites',kites),('valley',valley),('port',port),('ferry',ferry),('aurora',aurora),('signal',signal),('court',court),('orchard',orchard)): draw(f,1920,1080).save(f'/tmp/art/wide-{n}.png')
+import subprocess,math,os,sys,random
+import cairocffi as C
+from PIL import Image,ImageDraw,ImageFont,ImageFilter,ImageEnhance
+O=sys.argv[1]+'/';E='/tmp/wp/elementary/backgrounds/';P='/tmp/wp/pop-os/original/'
+os.makedirs(O,exist_ok=True)
+def fp(n): return subprocess.check_output(['fc-match','-f','%{file}',n],text=True)
+_f={}
+def ft(n,s):
+    if n not in _f:_f[n]=fp(n)
+    return ImageFont.truetype(_f[n],int(s))
+AN,AB,BLK,SB,MD,FB='Anton','Archivo Black','Inter:style=Black','Inter:style=SemiBold','Inter:style=Medium','Fira Sans:style=Black'
+Z=1024
+def tile(bg,bg2=None,r=170):
+    a=Image.new('RGB',(Z,Z),bg)
+    if bg2:
+        t=Image.new('RGB',(1,Z));c1,c2=[tuple(int(x[i:i+2],16) for i in(1,3,5)) for x in(bg,bg2)]
+        for y in range(Z): t.putpixel((0,y),tuple(int(p+(q-p)*y/Z) for p,q in zip(c1,c2)))
+        a=t.resize((Z,Z))
+    m=Image.new('L',(Z,Z),0);ImageDraw.Draw(m).rounded_rectangle((0,0,Z-1,Z-1),r,fill=255)
+    a=a.convert('RGBA');a.putalpha(m);return a,ImageDraw.Draw(a),m
+def tx(d,x,y,t,f,s,c,an='mm',w=None):
+    F=ft(f,s)
+    while w and d.textlength(t,font=F)>w: s-=4;F=ft(f,s)
+    d.text((x,y),t,font=F,fill=c,anchor=an)
+def slug(s):
+    import re;return re.sub('[^a-z0-9]+','.',s.lower()).strip('.')
+def sk(im,k=-.18):  # lean
+    return im.transform(im.size,Image.AFFINE,(1,-k,k*Z/2,0,1,0),Image.BICUBIC)
+def words(t,f,s,c,w=None,lean=0):
+    l=Image.new('RGBA',(Z,Z),(0,0,0,0));tx(ImageDraw.Draw(l),Z/2,Z/2,t,f,s,c,w=w);return sk(l) if lean else l
+def put(a,l,dy=0,m=None): 
+    b=Image.new('RGBA',a.size,(0,0,0,0));b.paste(l,(0,int(dy)));a.alpha_composite(b)
+L={}
+def done(n,a,m): a.putalpha(m) if 0 else None; L[n]=a
+a,d,m=tile('#0b3a75','#06254f');d.ellipse((212,120,812,720),outline='white',width=26);d.ellipse((392,120,632,720),outline='white',width=20);d.line((212,420,812,420),fill='white',width=20);d.arc((150,-170,874,330),40,140,fill='white',width=18);d.arc((150,510,874,1010),220,320,fill='white',width=18);d.rectangle((0,770,Z,Z),fill='#d3222a');tx(d,512,890,'ATLAS',BLK,190,'white',w=820);L['Atlas News HD']=a
+a,d,m=tile('#c81e2b','#9c121d');tx(d,512,430,'24',AN,620,'white');d.rectangle((0,770,Z,Z),fill='#15171c');tx(d,512,892,'MERIDIAN',BLK,150,'white',w=840);L['Meridian 24']=a
+a,d,m=tile('#ffffff');d.rectangle((0,0,Z,640),fill='#0f6e84');tx(d,512,330,'harbor','Lora:style=Bold' if 0 else 'Gelasio:style=Bold',310,'white',w=880);tx(d,512,830,'NEWS',BLK,290,'#0f6e84',w=860);L['Harbor News HD']=a
+a,d,m=tile('#1c2030');tx(d,512,370,'WR',AB,520,'#f3b229',w=860);d.rectangle((90,660,934,684),fill='#f3b229');tx(d,512,822,'WORLD REPORT',SB,120,'white',w=844);L['World Report HD']=a
+a,d,m=tile('#0c5b46','#07382b')
+for i,h in enumerate((190,300,250,420)): d.rounded_rectangle((210+i*160,620-h,320+i*160,620),16,fill=('#7fd1b0','#a9e3cb','#7fd1b0','#ffffff')[i])
+tx(d,512,810,'BUSINESS',BLK,150,'white',w=820);tx(d,512,925,'ONE',MD,96,'#a9e3cb');L['Business One']=a
+for k,(c1,c2) in {1:('#e2521c','#b93208'),2:('#1b4fd1','#0d2f8f')}.items():
+    a,d,m=tile(c1,c2);l=Image.new('RGBA',(Z,Z),(0,0,0,0));q=ImageDraw.Draw(l);tx(q,512,300,'PULSE',BLK,240,'white',w=800);tx(q,430,560,'SPORTS',MD,130,'white');l=sk(l);a.alpha_composite(l);d.ellipse((600,590,930,920),fill='white');tx(d,765,752,str(k),AN,250,c2);d.line((90,755,240,755,300,640,370,860,430,755,560,755),fill='white',width=28,joint='curve');L[f'Pulse Sports {k} HD']=a
+a,d,m=tile('#10131a');l=Image.new('RGBA',(Z,Z),(0,0,0,0));q=ImageDraw.Draw(l);tx(q,512,400,'ARENA',AN,420,'white',w=850);q.rectangle((60,650,964,850),fill='#c6f135');tx(q,512,748,'LIVE',BLK,170,'#10131a');a.alpha_composite(sk(l,-.14));a.putalpha(m);L['Arena Live 4K']=a
+a,d,m=tile('#f5f2e8');d.ellipse((-200,640,1224,1500),fill='#2f8f4e');d.line((400,200,400,760),fill='#2b2b2b',width=22);d.polygon([(411,205),(411,430),(690,318)],fill='#d3222a');d.ellipse((560,690,650,780),fill='white');tx(d,512,905,'GOLF PLUS',BLK,130,'white',w=700);a.putalpha(m);L['Golf Plus']=a
+a,d,m=tile('#111111')
+for y in range(3):
+    for x in range(8):
+        if (x+y)%2==0: d.rectangle((x*128,y*100,x*128+127,y*100+99),fill='white')
+a.putalpha(m);l=words('MOTOR',AN,360,'#ffffff',820,1);put(a,l,20);l=words('RACING',BLK,170,'#ff3b30',800,1);put(a,l,270);L['Motor Racing HD']=a
+a,d,m=tile('#ffd23f','#ffb21c')
+for t,x,y,c,ang in(('K',200,340,'#e5352b',-8),('I',385,320,'#1f7fd6',6),('D',560,345,'#23a455',-5),('S',790,325,'#8a3fd1',9)):
+    l=Image.new('RGBA',(Z,Z),(0,0,0,0));tx(ImageDraw.Draw(l),x,y,t,AB,430,c);a.alpha_composite(l.rotate(ang,Image.BICUBIC,center=(x,y)))
+d.rounded_rectangle((150,640,874,860),110,fill='#1f7fd6');tx(d,512,748,'CLUB',AB,170,'white');L['Kids Club']=a
+a,d,m=tile('#18b5c9','#0c8fb0');d.ellipse((182,110,842,770),fill='white');tx(d,512,430,'jr',AB,440,'#0c8fb0');tx(d,512,890,'JUNIOR TV',BLK,130,'white',w=800);L['Junior TV']=a
+a,d,m=tile('#7a35c9','#5a1fa3');d.rounded_rectangle((110,150,914,680),90,fill='#ffd23f');d.polygon([(420,250),(420,580),(700,415)],fill='#5a1fa3');tx(d,512,845,'TOON TIME',AB,140,'white',w=820);L['Toon Time']=a
+a,d,m=tile('#123f2a','#0a2618');d.pieslice((230,90,1030,890),180,270,fill='#7bc67a');d.pieslice((-10,-150,790,650),0,90,fill='#4da35d') if 0 else None;d.line((300,640,560,330),fill='#123f2a',width=20);tx(d,512,790,'WILD',AB,250,'white',w=800);tx(d,512,935,'EARTH',MD,100,'#a9dfa8');L['Wild Earth HD']=a
+a,d,m=tile('#0a2a63','#041536')
+for i,c in enumerate(('#2f7fe0','#56a8f5','#a8dcff')):
+    pts=[(x,250+i*130+48*math.sin(x/Z*2*math.pi*1.5+i*.9)) for x in range(0,Z+1,8)];d.line(pts,fill=c,width=46,joint='curve')
+a.putalpha(m);tx(d,512,790,'DEEP BLUE',BLK,160,'white',w=840);L['Deep Blue 4K']=a
+a,d,m=tile('#6b4a2b','#452d18');tx(d,512,420,'H',"Gelasio:style=Bold",620,'#f0dcb4');d.rectangle((120,730,904,744),fill='#f0dcb4');tx(d,512,850,'HISTORY NOW',SB,120,'#f0dcb4',w=784);L['History Now']=a
+a,d,m=tile('#2a1650','#140a2c')
+for ang in(0,60,120):
+    l=Image.new('RGBA',(Z,Z),(0,0,0,0));ImageDraw.Draw(l).ellipse((182,280,842,520),outline='#b79bff',width=24);a.alpha_composite(l.rotate(ang,Image.BICUBIC,center=(512,400)))
+d.ellipse((447,335,577,465),fill='white');tx(d,512,880,'SCIENCE',BLK,150,'white',w=800);L['Science World']=a
+a,d,m=tile('#f0318a','#b3126a');d.ellipse((250,480,470,660),fill='white');d.ellipse((580,420,800,600),fill='white');d.rectangle((430,170,470,570),fill='white');d.rectangle((760,110,800,510),fill='white');d.polygon([(430,170),(800,110),(800,220),(430,280)],fill='white');tx(d,512,840,'HITS TV',AB,190,'white',w=820);L['Music Hits']=a
+a,d,m=tile('#15121a');tx(d,512,400,'jazz',"Gelasio:style=Bold Italic",430,'#e8b65a',w=860);tx(d,512,740,'L O U N G E',MD,120,'white',w=800);d.rectangle((362,850,662,862),fill='#e8b65a');L['Jazz Lounge']=a
+a,d,m=tile('#f7f3ea');tx(d,512,390,'C',"Cardo:style=Bold",640,'#8c1d2f');tx(d,512,820,'CLASSICA',"Cardo",190,'#8c1d2f',w=860);L['Classica']=a
+_m=Image.new('L',(Z,Z),0);ImageDraw.Draw(_m).rounded_rectangle((0,0,Z-1,Z-1),170,fill=255)
+for n,i in L.items(): i.putalpha(_m)
+for n,i in L.items(): i.resize((360,360),Image.LANCZOS).save(O+f'logo-{slug(n)}.png')
+# ---- pictures
+def cover(f,w,h,cx=.5,cy=.5,dark=False):
+    i=Image.open(f);i.draft('RGB',(w*2,h*2));i=i.convert('RGB');s=max(w/i.width,h/i.height);i=i.resize((round(i.width*s+.5),round(i.height*s+.5)),Image.LANCZOS)
+    x=int((i.width-w)*cx);y=int((i.height-h)*cy);return i.crop((x,y,x+w,y+h))
+W,H=1920,1080
+wide=dict(space=(E+'Photo by SpaceX.jpg',.6,.5),night=(P+'nasa-53884.jpg',.5,.6),pier=(E+'Sunset by the Pier.jpg',.5,.6),city=(E+'Viktor Forgacs.jpg',.5,1),glass=(P+'ferdinand-stohr-149422.jpg',.5,.5),
+ alps=(P+'benjamin-voros-250200.jpg',.5,.6),lake=(P+'sean-afnan-244576.jpg',.5,.6),desert=(P+'jared-evans-119758.jpg',.5,1),green=(E+'A Large Body of Water Surrounded By Mountains.jpg',.5,.6),valley=(E+'Photo of Valley.jpg',.5,.6),
+ jelly=(P+'ng-32703.jpg',.5,.7),canyon=(P+'jad-limcaco-183877.jpg',.5,.6),nebula=(P+'nasa-89127.jpg',.5,.5),neon=(P+'tony-webster-97532.jpg',.5,1),beach=(E+'Nattu Adnan.jpg',.5,.5),flower=(E+'Tj Holowaychuk.jpg',.5,.5),buttes=(P+'jasper-van-der-meij-97274-edit.jpg',.5,.4))
+def save(i,n): i.save(O+n+'.jpg',quality=88)
+for n,(f,x,y) in wide.items(): save(cover(f,W,H,x,y),'wide-'+n)
+def bug(i,name):
+    l=L[name].resize((130,130),Image.LANCZOS);i=i.convert('RGBA');i.alpha_composite(l,(W-190,60));return i.convert('RGB')
+def news(pic,name,tag,head,sub,col):
+    i=bug(cover(*wide[pic][:1],W,H,*wide[pic][1:]),name).convert('RGBA');o=Image.new('RGBA',i.size,(0,0,0,0));d=ImageDraw.Draw(o)
+    d.rectangle((90,770,90+ft(BLK,46).getlength(tag)+60,840),fill=col);d.text((120,805),tag,font=ft(BLK,46),fill='white',anchor='lm')
+    d.rectangle((90,840,1830,950),fill=(255,255,255,240));d.text((120,896),head,font=ft('Inter:style=Bold',66),fill='#14161b',anchor='lm')
+    d.rectangle((90,950,1830,1010),fill=(18,20,26,235));d.text((120,981),sub,font=ft(MD,38),fill='white',anchor='lm')
+    i.alpha_composite(o);return i.convert('RGB')
+def sport(pic,name,a,b):
+    i=bug(cover(*wide[pic][:1],W,H,*wide[pic][1:]),name).convert('RGBA');o=Image.new('RGBA',i.size,(0,0,0,0));d=ImageDraw.Draw(o);w1=ft(BLK,48).getlength(a)+70;w2=ft(SB,48).getlength(b)+70
+    d.rectangle((90,70,90+w1,160),fill=(16,19,26,240));d.text((125,115),a,font=ft(BLK,48),fill='white',anchor='lm');d.rectangle((90+w1,70,90+w1+w2,160),fill=(255,255,255,240));d.text((125+w1,115),b,font=ft(SB,48),fill='#14161b',anchor='lm')
+    i.alpha_composite(o);return i.convert('RGB')
+live={'Atlas News HD':news('space','Atlas News HD','LIVE','Cargo craft reaches the space station','Supplies and new experiments for the crew on board','#d3222a'),
+'Meridian 24':news('night','Meridian 24','NOW','Cities agree on darker night skies','Street lights to be dimmed after midnight from next year','#c81e2b'),
+'Harbor News HD':news('pier','Harbor News HD','WEATHER','Calm evening along the coast','Light wind tomorrow, 21 degrees by the afternoon','#0f6e84'),
+'World Report HD':news('canyon','World Report HD','REPORT','A river that is running dry','Farmers and towns look for a way to share the water','#1c2030'),
+'Business One':news('city','Business One','MARKETS','Office rents fall for a third month','Owners turn empty floors into homes','#0c5b46'),
+'Pulse Sports 1 HD':sport('alps','Pulse Sports 1 HD','ALPINE TOUR','Run 2   1:42.36'),'Pulse Sports 2 HD':sport('lake','Pulse Sports 2 HD','TRAIL RUN','Km 18   1:26:05'),
+'Arena Live 4K':sport('beach','Arena Live 4K','SURF OPEN','Heat 3   07:40'),'Golf Plus':sport('green','Golf Plus','LAKES OPEN','Hole 14   Par 4'),'Motor Racing HD':sport('desert','Motor Racing HD','DESERT RALLY','Stage 5   212 km')}
+for n,p in {'Kids Club':'flower','Junior TV':'beach','Toon Time':'jelly','Wild Earth HD':'valley','Deep Blue 4K':'jelly','History Now':'buttes','Science World':'nebula','Music Hits':'neon','Jazz Lounge':'glass','Classica':'lake'}.items(): live[n]=bug(cover(wide[p][0],W,H,*wide[p][1:]),n)
+for n,i in live.items(): save(i.resize((1280,720),Image.LANCZOS),'live-'+slug(n))
+# ---- posters
+def poster(f,cx,cy,title,sub,font,col,out,up=False,w=600,h=900,size=.135,z=1):
+    i=cover(f,int(w*z),int(h*z),cx,cy);i=i.crop((int((i.width-w)*cx),int((i.height-h)*cy),int((i.width-w)*cx)+w,int((i.height-h)*cy)+h));g=Image.new('L',(1,h))
+    for y in range(h): g.putpixel((0,y),int(max(0,(y/h-.5)/.5)**1.3*215))
+    i.paste((6,8,14),(0,0),g.resize((w,h)));d=ImageDraw.Draw(i);t=title.upper() if up else title;s=int(w*size);F=ft(font,s);ls=[];c=''
+    for q in t.split():
+        n=(c+' '+q).strip()
+        if d.textlength(n,font=F)>w*.86 and c: ls.append(c);c=q
+        else: c=n
+    ls.append(c)
+    while max(d.textlength(l,font=F) for l in ls)>w*.86: s-=2;F=ft(font,s)
+    y=h*.915-len(ls)*s*1.08
+    for l in ls: d.text((w/2,y),l,font=F,fill=col,anchor='mt');y+=s*1.08
+    d.text((w/2,h*.945),sub,font=ft(MD,22),fill=(255,255,255),anchor='mm');i.save(O+out+'.jpg',quality=90)
+G='Gelasio:style=Bold'
+for k,a in enumerate([(E+'Sunset by the Pier.jpg',.5,.6,'The Long Harbour','A FILM BY E. MARLOWE',G,'#ffe3cf'),(P+'ahmadreza-sajadi-10140-edit.jpg',.5,.8,'Northern Lights','FROM THE MAKERS OF SALT ROAD',AN,'white'),(E+'Martin Adams.jpg',.1,.5,'Paper Kites','A COMEDY FOR LATE SUMMER','Cardo:style=Bold','white'),(P+'ricardo-gomez-angel-180819-blue.jpg',.5,.5,'Glass Orchard','NOTHING GROWS IN SECRET','Inter Display:style=Light','white'),
+ (P+'tony-webster-97532.jpg',.5,.9,'Midnight Ferry','THE LAST CROSSING',AN,'#9ff3ff'),(E+'Ashim DSilva.jpg',.6,.5,'Copper Valley','A WESTERN',G,'#ffd9a8'),(E+'A Trail of Footprints In The Sand.jpg',.5,.9,'Salt Road','WALK UNTIL MORNING',AN,'white'),(P+'sean-afnan-244576.jpg',.35,.5,'The Quiet Year','BASED ON THE NOVEL','Cardo:style=Bold','white')]): poster(*a,f'poster-{k}',up=a[5]==AN)
+for k,a in enumerate([(E+'Nattu Adnan.jpg',.7,.4,'Harbour Lights','THE COMPLETE SERIES',G,'white'),(E+'Morskie Oko.jpg',.65,.5,'The Orchard Years','SEASON TWO','Cardo:style=Bold','#e4f3da'),(P+'galen-crout-175291.jpg',.5,.5,'Signal Point','SOMEONE IS ANSWERING',AN,'white'),(E+'Snow-Capped Mountain.jpg',.5,.5,'Winter Court','A HISTORICAL DRAMA',G,'white')]): poster(*a,f'series-{k}',up=a[5]==AN)
+if len(sys.argv)>2:
+    def sheet(fs,c,w,h,out):
+        S=Image.new('RGB',(c*(w+6),((len(fs)+c-1)//c)*(h+6)),'#ddd')
+        for k,f in enumerate(fs):
+            i=Image.open(O+f).convert('RGBA').resize((w,h),Image.LANCZOS);S.paste(i,((k%c)*(w+6),(k//c)*(h+6)),i)
+        S.save(out)
+    f=sorted(os.listdir(O));sheet([x for x in f if x.startswith('logo')],10,170,170,'/tmp/s1.png');sheet([x for x in f if x.startswith('live')],5,380,214,'/tmp/s2.png');sheet([x for x in f if x.startswith(('poster','series'))],6,300,450,'/tmp/s3.png')
