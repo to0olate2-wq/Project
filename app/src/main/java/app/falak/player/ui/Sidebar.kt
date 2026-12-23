@@ -1032,7 +1032,7 @@ private fun ContinueCard(ch: Channel, backdrop: String?, watched: Watch?, width:
             Row(Modifier.align(Alignment.TopStart).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 LiveDot(6.dp)
                 Spacer(Modifier.width(5.dp))
-                Text("LIVE", fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 10.sp, letterSpacing = 1.2.sp, color = Paper)
+                Text("LIVE", fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, letterSpacing = 1.2.sp, color = Paper)
             }
         } else if (picture != null) {
             AsyncImage(
@@ -1124,7 +1124,7 @@ fun CardBadge(text: String, color: Color, modifier: Modifier = Modifier) {
         text,
         fontFamily = Sans,
         fontWeight = FontWeight.Bold,
-        fontSize = 10.sp,
+        fontSize = 11.sp,
         letterSpacing = 1.sp,
         color = color,
         modifier = modifier

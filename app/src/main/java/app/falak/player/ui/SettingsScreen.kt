@@ -2869,7 +2869,7 @@ private fun PlayerButtonsLook(off: List<String>, tv: Boolean) {
         Modifier.fillMaxWidth().clip(shape).background(Color(0xFF0B0A09)).border(1.dp, Hairline, shape).padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text("HOW THE PLAYER LOOKS", fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 10.sp, letterSpacing = 1.sp, color = Color(0xFF8C857B))
+        Text("HOW THE PLAYER LOOKS", fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, letterSpacing = 1.sp, color = Color(0xFF8C857B))
         val groups = PlayerButtons.groups(tv)
         // A phone's top row stands above the one under the seek bar.
         val rows = if (tv) listOf(groups.flatMap { it.second }) else groups.map { it.second }.reversed()

@@ -190,7 +190,7 @@ fun PosterCard(
                     "NEW",
                     fontFamily = Sans,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 10.sp,
+                    fontSize = 11.sp,
                     letterSpacing = 1.2.sp,
                     color = OnSignal,
                     modifier = Modifier
@@ -273,7 +273,7 @@ fun ChannelCard(
                 Row(Modifier.align(Alignment.TopStart).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     LiveDot(6.dp)
                     Spacer(Modifier.width(5.dp))
-                    Text("LIVE", fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 9.sp, letterSpacing = 1.2.sp, color = Paper)
+                    Text("LIVE", fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, letterSpacing = 1.2.sp, color = Paper)
                 }
             }
             ch.tidyQuality?.let { CardBadge(it, Amber, Modifier.align(Alignment.TopEnd).padding(7.dp)) }
@@ -347,7 +347,7 @@ fun MatchCard(
                 } else if (live) {
                     LiveDot(6.dp)
                     Spacer(Modifier.width(5.dp))
-                    Text("LIVE", fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 9.sp, letterSpacing = 1.2.sp, color = Paper)
+                    Text("LIVE", fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, letterSpacing = 1.2.sp, color = Paper)
                 } else {
                     CardBadge(hourMinute(m.start), Paper)
                 }

@@ -127,7 +127,7 @@ private fun AssistChip(text: String, tag: String?, modifier: Modifier = Modifier
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (tag != null) {
-            Text(tag, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 9.sp, letterSpacing = 1.sp, color = Faint, maxLines = 1)
+            Text(tag, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, letterSpacing = 1.sp, color = Faint, maxLines = 1)
             Spacer(Modifier.width(7.dp))
         }
         Text(

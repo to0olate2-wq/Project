@@ -196,7 +196,7 @@ fun NoticeBell(unread: Int, buttonModifier: Modifier = Modifier, onClick: () -> 
                     if (unread > 9) "9+" else "$unread",
                     fontFamily = Sans,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 9.sp,
+                    fontSize = 10.sp,
                     lineHeight = 10.sp,
                     color = OnSignal,
                     textAlign = TextAlign.Center,

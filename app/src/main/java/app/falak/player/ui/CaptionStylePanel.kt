@@ -175,7 +175,7 @@ private fun GroupLabel(text: String) {
         text.uppercase(),
         fontFamily = Sans,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 10.sp,
+        fontSize = 11.sp,
         lineHeight = 14.sp,
         letterSpacing = 1.2.sp,
         color = Faint,

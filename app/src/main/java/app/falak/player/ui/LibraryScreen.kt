@@ -1331,10 +1331,10 @@ private fun ChannelRow(
                 )
                 // Tidy channel list: the quality the provider's name gave.
                 ch.tidyQuality?.let {
-                    Text("  $it", fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 9.sp, letterSpacing = 1.sp, color = Amber)
+                    Text("  $it", fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, letterSpacing = 1.sp, color = Amber)
                 }
                 if (ch.hasCatchup) {
-                    Text("  REPLAY", fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 9.sp, letterSpacing = 1.sp, color = Muted)
+                    Text("  REPLAY", fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, letterSpacing = 1.sp, color = Muted)
                 }
             }
             when {
@@ -1479,7 +1479,7 @@ private fun PeekRow(
                     q,
                     fontFamily = Sans,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 9.sp,
+                    fontSize = 11.sp,
                     color = soft,
                     maxLines = 1,
                     modifier = Modifier.border(1.dp, soft.copy(alpha = 0.6f), RoundedCornerShape(3.dp)).padding(horizontal = 4.dp, vertical = 1.dp),

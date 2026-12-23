@@ -430,7 +430,7 @@ private fun NameTag(text: String, color: Color, first: Boolean = false) {
         text.uppercase(),
         fontFamily = Sans,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 10.sp,
+        fontSize = 11.sp,
         letterSpacing = 1.sp,
         color = color,
         maxLines = 1,
