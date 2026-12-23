@@ -42,6 +42,7 @@ internal fun PlayerActivity.hidePausePage() {
     if (page.visibility != View.VISIBLE) return
     page.animate().cancel()
     page.visibility = View.GONE
+    fitLoadingToControls()
     // Still paused: the page comes back after another quiet while.
     handler.removeCallbacks(pauseCheck)
     if (player?.playWhenReady == false) handler.postDelayed(pauseCheck, 1_000)
@@ -181,6 +182,7 @@ internal fun PlayerActivity.showPausePage() {
     if (page.visibility != View.VISIBLE) {
         page.alpha = 0f
         page.visibility = View.VISIBLE
+        fitLoadingToControls()
         page.animate().alpha(1f).setDuration(220).start()
     }
 }

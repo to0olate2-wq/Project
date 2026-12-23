@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -59,13 +58,14 @@ fun RemoteScreen(vm: LibraryViewModel, state: AppState) {
             app.pairingRemote = false
         }
     }
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+    // (11.1) TV: from the same left edge as every other page.
+    Box(Modifier.fillMaxSize(), contentAlignment = if (tv) Alignment.TopStart else Alignment.TopCenter) {
         Column(
             Modifier
-                .then(if (tv) Modifier.widthIn(max = 820.dp) else Modifier)
+                .then(if (tv) Modifier.widthIn(max = 760.dp + TV_SAFE_SIDE * 2) else Modifier)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = if (tv) 24.dp else 16.dp),
+                .padding(horizontal = pageMargin()),
         ) {
             PageHeader("Phone remote", onBack = back)
             Text(

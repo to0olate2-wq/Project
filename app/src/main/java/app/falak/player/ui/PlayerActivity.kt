@@ -669,7 +669,8 @@ class PlayerActivity : ComponentActivity() {
         root.addView(
             bannerView,
             FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.START)
-                .apply { setMargins(dp(24), dp(24), dp(24), dp(24)) },
+                // (11.1) On a TV on the same edges as the name and the buttons under the picture.
+                .apply { if (tvLayout) setMargins(dp(48), dp(27), dp(48), dp(27)) else setMargins(dp(24), dp(24), dp(24), dp(24)) },
         )
 
         messageView = TextView(this).apply {

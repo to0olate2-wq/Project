@@ -18,10 +18,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,7 +32,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -50,13 +50,20 @@ import app.falak.player.data.isDividerName
 import app.falak.player.data.done
 import app.falak.player.data.mine
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import java.util.Date
 import kotlinx.coroutines.delay
+import androidx.compose.ui.text.style.TextAlign
 
 /**
  * (8.75) Home in the Classic look (the owner OK'd the picture): a set-top box's start page, no big pictures. The
@@ -118,33 +125,29 @@ internal fun ClassicHome(
     }
 
     val head: @Composable (Modifier) -> Unit = { m -> ClassicNowPlaying(vm, lastLive, epg, now, playLast, { vm.screen = Screen.GUIDE }, allChannels, tv, state.settings.livePreview, m) }
-    val channelList: @Composable (Modifier) -> Unit = { m ->
-        ClassicPanel(tv, channelsTitle, if (channels.isEmpty()) "Press ☆ on a channel to keep it here" else "On now", m) {
-            channels.forEachIndexed { i, ch -> ClassicChannelLine(i + 1, ch, epg, now) { onPlay(channels, ch) } }
-        }
-    }
-    val continueList: @Composable (Modifier) -> Unit = { m ->
-        ClassicPanel(tv, "Continue watching", if (continueWatching.isEmpty()) "Films and episodes you stop show here" else null, m) {
-            continueWatching.forEach { (ch, w) -> ClassicContinueLine(ch, w.pos, w.dur) { openItem(ch) } }
-        }
-    }
+    // (11.1) Both lists make only the lines in view: with 150 favourites every line was made each time Home opened.
+    val channelsNote = if (channels.isEmpty()) "Press ☆ on a channel to keep it here" else "On now"
+    val continueNote = if (continueWatching.isEmpty()) "Films and episodes you stop show here" else null
+    val channelLine: @Composable (Int) -> Unit = { i -> channels.getOrNull(i)?.let { ch -> ClassicChannelLine(i + 1, ch, epg, now) { onPlay(channels, ch) } } }
+    val continueLine: @Composable (Int) -> Unit = { i -> continueWatching.getOrNull(i)?.let { (ch, w) -> ClassicContinueLine(ch, w.pos, w.dur) { openItem(ch) } } }
 
     if (tv) {
         // (8.91) The top block as tall as Cinema's panel and starting where it does, with its buttons on
         // the same line; the page's left edge where theirs is.
         Column(Modifier.fillMaxSize().padding(start = 4.dp, bottom = 16.dp)) {
-            head(Modifier.fillMaxWidth().height(HOME_HEAD))
+            head(Modifier.fillMaxWidth().height(HOME_HEAD.withText()))
             Spacer(Modifier.height(18.dp))
             Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                channelList(Modifier.weight(1.1f).fillMaxHeight())
-                continueList(Modifier.weight(1f).fillMaxHeight())
+                ClassicPanel(channelsTitle, channelsNote, channels.map { it.id }, Modifier.weight(1.1f).fillMaxHeight(), channelLine)
+                ClassicPanel("Continue watching", continueNote, continueWatching.map { it.first.id }, Modifier.weight(1f).fillMaxHeight(), continueLine)
             }
         }
     } else {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = BAR_HEIGHT + 24.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), // (11.1) From edge to edge of the page, as every other page (it was set in twice).
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 8.dp, bottom = BAR_HEIGHT + 24.dp)) {
             item(key = "now") { head(Modifier.fillMaxWidth()) }
-            item(key = "channels") { channelList(Modifier.fillMaxWidth().padding(top = 18.dp)) }
-            item(key = "continue") { continueList(Modifier.fillMaxWidth().padding(top = 18.dp)) }
+            panelLines("channels", channelsTitle, channelsNote, channels.size, channelLine)
+            panelLines("continue", "Continue watching", continueNote, continueWatching.size, continueLine)
         }
     }
 }
@@ -190,7 +193,7 @@ private fun ClassicNowPlaying(
                 fontFamily = Sans,
                 fontWeight = FontWeight.Bold,
                 fontSize = 11.sp,
-                color = Color.White,
+                color = OnSignal,
                 modifier = Modifier.padding(10.dp).clip(RoundedCornerShape(4.dp)).background(Signal).padding(horizontal = 7.dp, vertical = 2.dp),
             )
         }
@@ -227,9 +230,7 @@ private fun ClassicNowPlaying(
                 }
                 if (current.stop > current.start) {
                     val done = ((now - current.start).toFloat() / (current.stop - current.start)).coerceIn(0f, 1f)
-                    Box(Modifier.padding(top = if (tv) 8.dp else 10.dp).fillMaxWidth().height(4.dp).background(Ink3)) {
-                        Box(Modifier.fillMaxWidth(done).fillMaxHeight().background(Signal))
-                    }
+                    Box(Modifier.padding(top = if (tv) 8.dp else 10.dp).fillMaxWidth().height(4.dp).thinProgress(done))
                 }
                 if (tv && current.desc.isNotBlank()) {
                     Text(current.desc, fontFamily = Sans, fontSize = 15.sp, lineHeight = 21.sp, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
@@ -243,14 +244,21 @@ private fun ClassicNowPlaying(
             Row(Modifier.padding(bottom = if (tv) HOME_BUTTONS_BOTTOM else 0.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 ClassicButton("Watch", rememberVectorPainter(Icons.Filled.PlayArrow), solid = true, enabled = ch != null, onClick = onWatch)
                 ClassicButton(if (tv) "TV guide" else "Guide", painterResource(R.drawable.ic_nav_guide), onClick = onGuide)
-                if (tv) ClassicButton("Channels", painterResource(R.drawable.ic_nav_live), onClick = onAll)
+                if (tv && LocalDensity.current.fontScale <= 1.15f) ClassicButton("Channels", painterResource(R.drawable.ic_nav_live), onClick = onAll)
             }
         }
     }
     if (tv) {
         Row(modifier, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-            picture(Modifier.fillMaxHeight().aspectRatio(16f / 9f))
+            // (11.1) The picture keeps its size; with larger text only the words get more room.
+            picture(Modifier.height(HOME_HEAD).aspectRatio(16f / 9f))
             info(Modifier.weight(1f).fillMaxHeight())
+        }
+    } else if (LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }) {
+        // (11.1) A phone on its side: the picture on the left (across the width it filled the screen).
+        Row(modifier.clip(shape).background(Ink2).border(1.dp, Hairline, shape), verticalAlignment = Alignment.CenterVertically) {
+            picture(Modifier.weight(0.42f).aspectRatio(16f / 9f))
+            info(Modifier.weight(0.58f).padding(14.dp))
         }
     } else {
         Column(modifier.clip(shape).background(Ink2).border(1.dp, Hairline, shape)) {
@@ -260,18 +268,49 @@ private fun ClassicNowPlaying(
     }
 }
 
-/** A flat panel with a heading line (Classic's lists). */
+private val PANEL = 6.dp
+
+/** The heading line of a panel: its name, and a word about it on the right. */
 @Composable
-private fun ClassicPanel(tv: Boolean, title: String, note: String?, modifier: Modifier, content: @Composable () -> Unit) {
-    val shape = RoundedCornerShape(6.dp)
+private fun PanelHead(title: String, note: String?) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, fontFamily = Sans, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Paper, maxLines = 1, softWrap = false)
+        Spacer(Modifier.width(12.dp))
+        // (At the panel's right edge; what an empty list is for may take two lines rather than being cut.)
+        if (note != null) Text(note, fontFamily = Sans, fontSize = 13.sp, lineHeight = 17.sp, color = Faint, textAlign = TextAlign.End, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+    }
+}
+
+/** TV: a flat panel with a heading line, its lines scrolling within it; coming back, it opens at the line left. */
+@Composable
+private fun ClassicPanel(title: String, note: String?, ids: List<String>, modifier: Modifier, line: @Composable (Int) -> Unit) {
+    val shape = RoundedCornerShape(PANEL)
+    val backTo = LocalReturnFocus.current?.id
+    val list = rememberLazyListState(remember { (ids.indexOf(backTo) - 3).coerceAtLeast(0) })
     Column(modifier.clip(shape).background(Ink2).border(1.dp, Hairline, shape)) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, fontFamily = Sans, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Paper, maxLines = 1, softWrap = false)
-            Spacer(Modifier.width(12.dp).weight(1f))
-            if (note != null) Text(note, fontFamily = Sans, fontSize = 13.sp, color = Faint, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-        }
-        // TV: the panel scrolls within the page; phones: the page itself scrolls.
-        Column(if (tv) Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()) else Modifier.fillMaxWidth()) { content() }
+        PanelHead(title, note)
+        LazyColumn(Modifier.fillMaxWidth().weight(1f), state = list) { items(ids.size) { line(it) } }
+    }
+}
+
+/** Phones: the same panel as lines of the page's own list, so only the lines in view are made. */
+private fun LazyListScope.panelLines(key: String, title: String, note: String?, count: Int, line: @Composable (Int) -> Unit) {
+    item(key = key) { Box(Modifier.padding(top = 18.dp).fillMaxWidth().panelPart(first = true, last = count == 0)) { PanelHead(title, note) } }
+    items(count, contentType = { key }) { i -> Box(Modifier.fillMaxWidth().panelPart(first = false, last = i == count - 1)) { line(i) } }
+}
+
+/** One stretch of a panel: its fill and side lines, with the rounded corners only at the panel's own ends. */
+@Composable
+private fun Modifier.panelPart(first: Boolean, last: Boolean): Modifier {
+    val fill = Ink2
+    val edge = Hairline
+    return clipToBounds().drawBehind {
+        val r = PANEL.toPx()
+        val w = 1.dp.toPx()
+        val up = if (first) 0f else r * 2
+        val down = if (last) 0f else r * 2
+        drawRoundRect(fill, Offset(0f, -up), Size(size.width, size.height + up + down), CornerRadius(r))
+        drawRoundRect(edge, Offset(w / 2, w / 2 - up), Size(size.width - w, size.height - w + up + down), CornerRadius(r - w / 2), Stroke(w))
     }
 }
 
@@ -316,9 +355,7 @@ private fun ClassicContinueLine(ch: Channel, pos: Long, dur: Long, onClick: () -
 
 @Composable
 private fun ClassicBar(done: Float) {
-    Box(Modifier.padding(start = 10.dp).width(80.dp).height(3.dp).background(Ink3)) {
-        Box(Modifier.fillMaxWidth(done).fillMaxHeight().background(Signal))
-    }
+    Box(Modifier.padding(start = 10.dp).width(80.dp).height(3.dp).thinProgress(done))
 }
 
 @Composable
@@ -341,7 +378,7 @@ private fun ClassicLine(row: String, id: String, onClick: () -> Unit, content: @
 @Composable
 internal fun ClassicButton(text: String, icon: Painter?, solid: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
     val shape = RoundedCornerShape(6.dp)
-    val ink = if (solid) Color.White else Paper
+    val ink = if (solid) OnSignal else Paper
     Row(
         Modifier
             .height(44.dp)

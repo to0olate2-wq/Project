@@ -64,7 +64,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -340,7 +339,8 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
         if (!isVod) emptyList() else Sort.entries.filter { s ->
             when (s) {
                 Sort.NEWEST -> base.any { it.added > 0 }
-                Sort.RATING -> base.any { (it.rating.toDoubleOrNull() ?: 0.0) > 0 }
+                // (11.1) Reading "" or "0" as a number for every film of a list with no ratings took long; those are skipped.
+                Sort.RATING -> base.any { f -> f.rating.any { it in '1'..'9' } && (f.rating.toDoubleOrNull() ?: 0.0) > 0 }
                 else -> true
             }
         }
@@ -683,7 +683,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                             (i until list.size).firstOrNull { !isDividerName(list[it].name) } ?: i
                                         }
                                         val focusedCh = list.getOrNull(at)
-                                        Column(Modifier.fillMaxSize().onFocusChanged { here = it.hasFocus }) {
+                                        val head: @Composable (Modifier) -> Unit = { size ->
                                             LivePeekHead(
                                                 vm = vm,
                                                 ch = focusedCh,
@@ -695,10 +695,11 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                                 active = (if (compact) focusedId != null || !onMobileData(LocalContext.current) else here) && !opened,
                                                 livePreview = state.settings.livePreview,
                                                 onOpen = { focusedCh?.let { ch -> opened = true; openItem(ch) } },
-                                                modifier = if (compact) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().height(170.dp),
+                                                modifier = if (compact) size else Modifier.fillMaxWidth().height(PEEK_HEIGHT.withText()),
                                                 compact = compact,
                                             )
-                                            Spacer(Modifier.height(8.dp))
+                                        }
+                                        val under: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
                                             PeekBar(
                                                 title = when (pickedGroup) {
                                                     null -> "All channels"
@@ -746,6 +747,22 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                                 peekCompact = compact,
                                                 shownId = if (compact) focusedCh?.id else null,
                                             )
+                                        }
+                                        // (11.1) A phone on its side: the picture across the width filled the screen, with no
+                                        // channel to be seen. It is on the left there, as on the page of groups (10.7).
+                                        val screen = androidx.compose.ui.platform.LocalConfiguration.current
+                                        if (compact && screen.screenWidthDp > screen.screenHeightDp) {
+                                            Row(Modifier.fillMaxSize().onFocusChanged { here = it.hasFocus }) {
+                                                head(Modifier.width(minOf(screen.screenWidthDp.dp * 0.42f, (screen.screenHeightDp.dp - 170.dp).coerceAtLeast(80.dp) * 16f / 9f)))
+                                                Spacer(Modifier.width(18.dp))
+                                                Column(Modifier.weight(1f).fillMaxHeight(), content = under)
+                                            }
+                                        } else {
+                                            Column(Modifier.fillMaxSize().onFocusChanged { here = it.hasFocus }) {
+                                                head(Modifier.fillMaxWidth())
+                                                Spacer(Modifier.height(8.dp))
+                                                under()
+                                            }
                                         }
                                     }
                                     // TV, Live TV as a list: the channel the remote is on, beside it.
@@ -1330,10 +1347,10 @@ private fun ChannelRow(
                 )
                 // Tidy channel list: the quality the provider's name gave.
                 ch.tidyQuality?.let {
-                    Text("  $it", fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 9.sp, letterSpacing = 1.sp, color = Amber)
+                    Text("  $it", fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, letterSpacing = 1.sp, color = Amber)
                 }
                 if (ch.hasCatchup) {
-                    Text("  REPLAY", fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 9.sp, letterSpacing = 1.sp, color = Muted)
+                    Text("  REPLAY", fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, letterSpacing = 1.sp, color = Muted)
                 }
             }
             when {
@@ -1478,7 +1495,7 @@ private fun PeekRow(
                     q,
                     fontFamily = Sans,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 9.sp,
+                    fontSize = 11.sp,
                     color = soft,
                     maxLines = 1,
                     modifier = Modifier.border(1.dp, soft.copy(alpha = 0.6f), RoundedCornerShape(3.dp)).padding(horizontal = 4.dp, vertical = 1.dp),
@@ -1498,9 +1515,10 @@ private fun PeekRow(
             )
             if (current != null && current.stop > current.start) {
                 val done = ((now - current.start).toFloat() / (current.stop - current.start)).coerceIn(0f, 1f)
-                Box(Modifier.padding(top = 4.dp).fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(if (focused) dark.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.14f))) {
-                    Box(Modifier.fillMaxWidth(done).fillMaxHeight().background(if (focused) dark else Amber))
-                }
+                Box(
+                    Modifier.padding(top = 4.dp).fillMaxWidth().height(3.dp)
+                        .then(if (focused) Modifier.thinProgress(done, dark, dark.copy(alpha = 0.14f)) else Modifier.thinProgress(done)),
+                )
             }
         }
         Spacer(Modifier.width(18.dp))
@@ -1553,7 +1571,7 @@ private fun PhonePeekRow(
             .clip(shape)
             .then(
                 if (shown) {
-                    Modifier.background(Color.White.copy(alpha = GLASS_LIT_FILL)).border(1.dp, Color.White.copy(alpha = GLASS_EDGE * 3), shape)
+                    Modifier.background(tint(if (LocalPalette.current.dark) GLASS_LIT_FILL else GLASS_FILL)).border(1.dp, tint(GLASS_EDGE * 3), shape)
                 } else {
                     Modifier
                 },
@@ -1595,9 +1613,7 @@ private fun PhonePeekRow(
             )
             if (current != null && current.stop > current.start) {
                 val done = ((now - current.start).toFloat() / (current.stop - current.start)).coerceIn(0f, 1f)
-                Box(Modifier.padding(top = 5.dp).fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color.White.copy(alpha = 0.14f))) {
-                    Box(Modifier.fillMaxWidth(done).fillMaxHeight().background(Amber))
-                }
+                Box(Modifier.padding(top = 5.dp).fillMaxWidth().height(3.dp).thinProgress(done))
             }
         }
         if (isFav) {

@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -127,7 +126,7 @@ private fun AssistChip(text: String, tag: String?, modifier: Modifier = Modifier
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (tag != null) {
-            Text(tag, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 9.sp, letterSpacing = 1.sp, color = Faint, maxLines = 1)
+            Text(tag, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, letterSpacing = 1.sp, color = Faint, maxLines = 1)
             Spacer(Modifier.width(7.dp))
         }
         Text(

@@ -20,7 +20,6 @@ import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -93,7 +92,7 @@ fun CinemaPanel(
     }
     val tap = LocalCardTap.current
     val back = LocalReturnFocus.current?.row == HERO_ROW
-    Column(modifier.fillMaxWidth().height(CINEMA_PANEL).onFocusChanged { onFocus(it.hasFocus) }) {
+    Column(modifier.fillMaxWidth().height(CINEMA_PANEL.withText()).onFocusChanged { onFocus(it.hasFocus) }) {
         Box(Modifier.fillMaxWidth(0.58f).weight(1f).padding(start = 4.dp, top = 6.dp)) {
             if (ch != null) {
                 AnimatedContent(

@@ -26,7 +26,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.DateRange
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -59,6 +58,9 @@ import java.util.Date
 
 /** How long the remote rests on a channel before its picture starts (moving on costs nothing). */
 private const val PREVIEW_DWELL_MS = 1_200L
+
+/** The height of the picture above the channel list (TV), at any text size. */
+internal val PEEK_HEIGHT = 170.dp
 
 @Composable
 fun LivePreviewPane(
@@ -140,7 +142,7 @@ fun LivePreviewPane(
                 fontFamily = Sans,
                 fontWeight = FontWeight.Bold,
                 fontSize = 11.sp,
-                color = Color.White,
+                color = OnSignal,
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .padding(10.dp)
@@ -288,9 +290,7 @@ fun LivePeekHead(
                     )
                     if (current != null && current.stop > current.start) {
                         val done = ((now - current.start).toFloat() / (current.stop - current.start)).coerceIn(0f, 1f)
-                        Box(Modifier.padding(top = 8.dp).fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color.White.copy(alpha = 0.14f))) {
-                            Box(Modifier.fillMaxWidth(done).fillMaxHeight().background(Amber))
-                        }
+                        Box(Modifier.padding(top = 8.dp).fillMaxWidth().height(3.dp).thinProgress(done))
                     }
                     Text(
                         listOfNotNull(
@@ -360,7 +360,8 @@ fun LivePeekHead(
                 }
             }
         }
-        picture(Modifier.fillMaxHeight().aspectRatio(16f / 9f))
+        // (11.1) The picture keeps its size; with larger text only the words get more room.
+        picture(Modifier.height(PEEK_HEIGHT).aspectRatio(16f / 9f))
     }
 }
 
@@ -457,12 +458,12 @@ private fun PeekSegment(label: String, selected: Boolean, onClick: () -> Unit) {
         fontFamily = Sans,
         fontWeight = FontWeight.SemiBold,
         fontSize = 13.sp,
-        color = if (selected) Amber else Muted,
+        color = if (selected) Paper else Muted,
         maxLines = 1,
         modifier = Modifier
             .focusRing(shape)
             .clip(shape)
-            .background(if (selected) Amber.copy(alpha = 0.16f) else Color.Transparent)
+            .background(if (selected) tint(0.16f) else Color.Transparent)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp),
     )

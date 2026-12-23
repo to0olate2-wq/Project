@@ -890,7 +890,8 @@ internal fun PlayerActivity.tidyMediaControls(controls: FrameLayout) {
     controls.findViewById<View>(androidx.media3.ui.R.id.exo_bottom_bar)?.let { (it.parent as? ViewGroup)?.removeView(it) }
     // (8.71) The bar from the left edge, "23:16 / 54:10" at its right end.
     val side = dp(if (tvLayout) 36 else 8)
-    val timeWidth = dp(if (tvLayout) 200 else 124)
+    // (Wider with large text: "1:32:00" broke into two lines.)
+    val timeWidth = (dp(if (tvLayout) 200 else 124) * resources.configuration.fontScale.coerceIn(1f, 1.5f)).toInt()
     controls.findViewById<View>(androidx.media3.ui.R.id.exo_progress)?.let { bar ->
         (bar.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
             lp.leftMargin = side
@@ -921,6 +922,7 @@ internal fun PlayerActivity.tidyMediaControls(controls: FrameLayout) {
         label.typeface = ResourcesCompat.getFont(this, R.font.inter_medium)
         label.fontFeatureSettings = "tnum"
         label.setPadding(0, 0, 0, 0)
+        label.setSingleLine()
         if (i == 1) {
             times.addView(TextView(this).apply {
                 text = " / "

@@ -28,7 +28,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -200,6 +199,6 @@ private fun KeyHint(key: String, dark: Boolean) {
             .background(if (dark) Color.Black.copy(alpha = 0.12f) else Color.White.copy(alpha = 0.16f))
             .padding(horizontal = 7.dp, vertical = 2.dp),
     ) {
-        Text(key, fontFamily = Sans, fontWeight = FontWeight.Bold, fontSize = 10.sp, color = if (dark) Color.Black else Color.White, maxLines = 1, softWrap = false)
+        Text(key, fontFamily = Sans, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = if (dark) Color.Black else Color.White, maxLines = 1, softWrap = false)
     }
 }

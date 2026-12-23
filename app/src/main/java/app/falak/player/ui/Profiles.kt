@@ -29,7 +29,6 @@ import androidx.compose.material.icons.outlined.Face
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -486,13 +485,14 @@ fun ProfilesScreen(vm: LibraryViewModel, state: AppState) {
     var deleting by remember { mutableStateOf<app.falak.player.data.Profile?>(null) }
     var picturing by remember { mutableStateOf<String?>(null) } // profile id whose picture is being picked
     val tv = isTv()
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+    // (11.1) TV: from the same left edge as every other page.
+    Box(Modifier.fillMaxSize(), contentAlignment = if (tv) Alignment.TopStart else Alignment.TopCenter) {
         Column(
             Modifier
-                .then(if (tv) Modifier.widthIn(max = 780.dp) else Modifier)
+                .then(if (tv) Modifier.widthIn(max = 760.dp + TV_SAFE_SIDE * 2) else Modifier)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = if (tv) 24.dp else 16.dp),
+                .padding(horizontal = pageMargin()),
         ) {
             PageHeader("Profiles", onBack = back)
             Text(

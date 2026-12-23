@@ -31,7 +31,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -327,6 +326,7 @@ fun DownloadsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel
                     fontFamily = Sans,
                     fontSize = 14.sp,
                     color = Muted,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     modifier = Modifier.widthIn(max = 460.dp),
                 )
             }

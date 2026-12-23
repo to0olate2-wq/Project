@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
@@ -121,7 +122,7 @@ val LightPalette = Palette(
     "Light", false,
     ink = Color(0xFFF6F2EA), ink2 = Color(0xFFFFFFFF), ink3 = Color(0xFFEBE5DA), hairline = Color(0x22000000),
     paper = Color(0xFF16130F), muted = Color(0xFF4A423A), faint = Color(0xFF756C62),
-    signal = Color(0xFFDC3A1C), amber = Color(0xFFA86F12), grain = 0.10f,
+    signal = Color(0xFFDC3A1C), amber = Color(0xFF946010), grain = 0.10f,
 )
 
 /** (8.75) The Classic look at night: cool slate, flat (no grain), so it reads as its own look. */
@@ -137,7 +138,7 @@ val ClassicLightPalette = Palette(
     "Classic light", false,
     ink = Color(0xFFF3F5F7), ink2 = Color(0xFFFFFFFF), ink3 = Color(0xFFE4E8EC), hairline = Color(0x22000000),
     paper = Color(0xFF12171C), muted = Color(0xFF3E4852), faint = Color(0xFF66717C),
-    signal = Color(0xFFDC3A1C), amber = Color(0xFFA86F12), grain = 0f,
+    signal = Color(0xFFDC3A1C), amber = Color(0xFF946010), grain = 0f,
 )
 
 /** (10.8) Stremio's own ground, day and night and in every look: near-black, so the pictures carry the page. */
@@ -528,6 +529,47 @@ fun Modifier.glass(shape: Shape): Modifier {
     val paper = Paper
     return this.clip(shape).background(paper.copy(alpha = GLASS_FILL), shape).border(1.dp, paper.copy(alpha = GLASS_EDGE), shape)
 }
+
+/**
+ * (11.1) How far something is (a programme, a film), as one thin line: the accent over a quiet track. The same in every
+ * look and on every page: some lists had it in the ratings' amber, and by day the track (white) didn't show at all.
+ * Drawn as one element, not two boxes (rows of it scroll past). Under the remote, on a white row: [fill] and [track].
+ */
+@Composable
+fun Modifier.thinProgress(done: Float, fill: Color = Signal, track: Color = Paper.copy(alpha = 0.16f)): Modifier =
+    this.drawBehind {
+        val r = androidx.compose.ui.geometry.CornerRadius(size.height / 2)
+        drawRoundRect(track, cornerRadius = r)
+        val w = size.width * done.coerceIn(0f, 1f)
+        if (w > 0f) drawRoundRect(fill, size = androidx.compose.ui.geometry.Size(w, size.height), cornerRadius = r)
+    }
+
+/**
+ * (11.1; the owner: no text may be crossed by anything) Where "now" is in a row of programmes: a line at [x] through the
+ * row's top ([above]) and foot ([under]) only, so it runs down the page from row to row and never over a programme's name
+ * (it was one line over everything: letters under it couldn't be read).
+ */
+internal fun Modifier.nowMark(x: androidx.compose.ui.unit.Dp, color: Color, above: androidx.compose.ui.unit.Dp, under: androidx.compose.ui.unit.Dp): Modifier =
+    this.drawWithContent {
+        drawContent()
+        val w = 2.dp.toPx()
+        val at = x.toPx()
+        if (at < 0f || at > size.width) return@drawWithContent
+        if (above > 0.dp) drawRect(color, androidx.compose.ui.geometry.Offset(at, 0f), androidx.compose.ui.geometry.Size(w, above.toPx()))
+        if (under > 0.dp) drawRect(color, androidx.compose.ui.geometry.Offset(at, size.height - under.toPx()), androidx.compose.ui.geometry.Size(w, under.toPx()))
+    }
+
+/**
+ * (11.1) A tint of the text's colour over the page: lighter at night, darker by day. (Plain white was used in places, and by
+ * day nothing of it showed: Classic's programme boxes, the channel picked on a phone.)
+ */
+@Composable
+@ReadOnlyComposable
+internal fun tint(alpha: Float): Color = Paper.copy(alpha = alpha)
+
+/** (11.1) On the black of a picture or a badge, by day too: light words, the bright amber. */
+internal val OnBlack = Color(0xFFF7F3EC)
+internal val AmberOnBlack = Color(0xFFF4BF55)
 
 /** How long the focus takes to show and to leave (TV, 8.48): quick, so the remote never waits for it. */
 internal const val FOCUS_IN_MS = 140

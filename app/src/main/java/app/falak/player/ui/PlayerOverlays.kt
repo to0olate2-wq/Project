@@ -217,6 +217,7 @@ internal fun PlayerActivity.showLoading(ch: Channel) {
 internal fun PlayerActivity.fitLoadingToControls() {
     if (loadingView == null) return
     val covered = handoffFrame?.visibility == View.VISIBLE ||
+        pausePage?.visibility == View.VISIBLE || // (11.1) paused before the picture came: its page wrote over the logo
         (!isTvDevice && playerView.isControllerFullyVisible)
     val a = if (covered) 0f else 1f
     loadingName.alpha = a

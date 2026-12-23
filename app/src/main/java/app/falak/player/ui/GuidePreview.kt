@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -283,7 +282,8 @@ internal fun PreviewPicture(
                 "No preview\nOpen it full screen",
                 fontFamily = Sans,
                 fontSize = 12.sp,
-                color = Muted,
+                // (On black, by day too.)
+                color = OnBlack.copy(alpha = 0.8f),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(8.dp),
             )

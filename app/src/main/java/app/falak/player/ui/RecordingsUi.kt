@@ -28,7 +28,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -207,7 +206,7 @@ fun RecordingsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channe
         place + " · " + OfflineCenter.sizeLabel(RecordCenter.freeSpace()) + " free",
         if (saved.isNotEmpty()) "${saved.count { it.state == RecState.DONE }} saved use ${OfflineCenter.sizeLabel(RecordCenter.usedSpace())}" else null,
     ).joinToString("  ·  ")
-    Column(Modifier.fillMaxSize().padding(horizontal = if ((shell == ShellMode.RAIL || shell == ShellMode.TOP) && tv) 28.dp else pageMargin())) {
+    Column(Modifier.fillMaxSize().padding(horizontal = if (shell == ShellMode.RAIL && tv) 28.dp else pageMargin())) {
         if (tv) {
             Row(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -253,6 +252,7 @@ fun RecordingsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channe
                     fontFamily = Sans,
                     fontSize = 14.sp,
                     color = Muted,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     modifier = Modifier.widthIn(max = 520.dp),
                 )
             }
@@ -468,7 +468,7 @@ private fun RecordingNowCard(r: Recording, tv: Boolean, onWatch: () -> Unit, onS
                     fontFamily = Sans,
                     fontWeight = FontWeight.Bold,
                     fontSize = 11.sp,
-                    color = androidx.compose.ui.graphics.Color.White,
+                    color = OnSignal,
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(if (tv) 8.dp else 5.dp)

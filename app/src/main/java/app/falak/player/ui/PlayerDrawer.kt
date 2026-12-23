@@ -89,7 +89,7 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
         setTextColor(QUIET)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
         typeface = sans
-        setSingleLine()
+        maxLines = 2
         visibility = if (tv) View.VISIBLE else View.GONE
     }
 
@@ -105,12 +105,12 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
         isClickable = true // taps inside don't close it
         background = GradientDrawable().apply {
             cornerRadius = dp(if (tv) 26 else 20).toFloat()
-            // (Nearly solid since 10.7: it stands over the clock and the buttons.)
-            setColor(0xF51E1C1A.toInt())
+            // Solid: it stands over the clock and the buttons, which showed faintly behind its words.
+            setColor(0xFF1E1C1A.toInt())
             setStroke(dp(1), 0x2EF3EEE6)
         }
         val pad = dp(if (tv) 12 else 10)
-        setPadding(pad, dp(if (tv) 18 else 12), pad, dp(if (tv) 14 else 8))
+        setPadding(pad, dp(if (tv) 18 else 12), pad, dp(if (tv) 26 else 8))
         val texts = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             addView(heading)
@@ -136,7 +136,8 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
     init {
         val lp = FrameLayout.LayoutParams(dp(if (tv) 372 else 340), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.TOP or Gravity.END)
         // (TV: the safe area, 27 dp and 48 dp.)
-        if (tv) lp.setMargins(0, dp(27), dp(48), dp(27)) else lp.setMargins(dp(12), dp(12), dp(12), dp(12))
+        // (11.1) Down past the buttons, which stood out under its edge; its writing stays inside the safe area.
+        if (tv) lp.setMargins(0, dp(27), dp(48), dp(8)) else lp.setMargins(dp(12), dp(12), dp(12), dp(12))
         view.addView(panel, lp)
     }
 
@@ -302,7 +303,7 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
             addView(TextView(context).apply {
                 text = end
                 isDuplicateParentStateEnabled = true
-                setTextColor(if (r.trailing == null && r.checked) words(accent, accent) else words(QUIET, DARK_QUIET))
+                setTextColor(if (r.trailing == null && r.checked) words(accent, DARK) else words(QUIET, DARK_QUIET))
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, if (r.trailing != null) (if (tv) 16f else 13f) else (if (tv) 22f else 18f))
                 typeface = sans
             }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(12) })
