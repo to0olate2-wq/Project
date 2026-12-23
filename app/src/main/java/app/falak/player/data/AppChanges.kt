@@ -332,6 +332,12 @@ object AppChanges {
             "Back takes you to the page you came from, on the same row: after a channel or film, in Settings, the guide " +
                 "and search. Live TV, Films and Series each keep their place; press the one you are in to go to its top.",
         ),
+        Change(
+            "11.3",
+            "The same features in every look",
+            "Classic's Home has the rows of Cinema's under it, and Classic's and Grid's groups have Recently watched, Sports today, " +
+                "Films on now, Top 10 and Collections. Hold OK, or press and hold, works in all of them.",
+        ),
     )
 
     /** Versions before 8.27 didn't note which one was opened last: taken as this one. */
