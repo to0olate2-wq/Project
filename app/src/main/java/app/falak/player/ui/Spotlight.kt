@@ -112,9 +112,9 @@ fun CinemaPanel(
         if (ch != null) {
             // In the playlist (not something only remembered from Continue watching): it has a page and can go on a list.
             val known = vm.index.byId.containsKey(ch.id)
-            // 8.55 (the owner picked "C"): glass buttons; Play keeps its word, the others are round icons.
+            // 8.55 (the owner picked "C"): Play keeps its word (white since 11.2), the others are round glass icons.
             Row(Modifier.padding(start = 4.dp, bottom = HOME_BUTTONS_BOTTOM), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                GlassButton(
+                PaperButton(
                     when {
                         ch.kind == Kind.LIVE -> "Watch"
                         ch.isSeriesFolder -> "Episodes"

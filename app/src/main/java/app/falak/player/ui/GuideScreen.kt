@@ -509,7 +509,8 @@ private fun GuideRow(
                     style = MaterialTheme.typography.bodySmall,
                     fontSize = if (compact) 11.sp else androidx.compose.ui.unit.TextUnit.Unspecified,
                     lineHeight = if (compact) 13.sp else androidx.compose.ui.unit.TextUnit.Unspecified,
-                    maxLines = 2,
+                    // (11.2, seen on the owner's phone: "UK: SKY SPORT N…", "SPORT A…", "SPORT F…" one under the other.)
+                    maxLines = if (compact && !ch.hasCatchup) 3 else 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (ch.hasCatchup) {
@@ -519,8 +520,8 @@ private fun GuideRow(
         }
         Spacer(Modifier.width(4.dp))
         Box(Modifier.weight(1f).fillMaxHeight().horizontalScroll(hScroll)) {
-            // (11.1) "Now": at each row's foot, under the names ([nowMark]).
-            Box(Modifier.width(totalWidth).fillMaxHeight().nowMark(xOf(now, windowStart), Signal, 0.dp, if (compact) 8.dp else 12.dp)) {
+            // "Now": one line down the page, behind the names (it shows through the programme on now, see-through itself).
+            Box(Modifier.width(totalWidth).fillMaxHeight().nowLine(xOf(now, windowStart), Signal, 4.dp)) {
                 val inWindow = programs?.filter { it.stop > windowStart && it.start < windowEnd }.orEmpty()
                 if (inWindow.isEmpty()) {
                     Text(

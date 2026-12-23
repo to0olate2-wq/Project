@@ -7,7 +7,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -93,7 +91,6 @@ import app.falak.player.data.Kind
 import app.falak.player.data.Settings
 import app.falak.player.data.Watch
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 /*
  * Stremio's pages (10.8; the owner: every add-on inside one entry, "one theme" for all of them, close to Nuvio's
@@ -539,33 +536,10 @@ private fun StremioHero(
     }
 }
 
-/** The main button of Stremio's pages: a white pill. */
+/** The main button of Stremio's pages: the app's own white pill. */
 @Composable
-internal fun StremioButton(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(50)
-    var focused by remember { mutableStateOf(false) }
-    val ring = Signal
-    Row(
-        modifier
-            .height(44.dp)
-            .onFocusChanged { focused = it.isFocused }
-            // (White on a dark page: the remote shows as a ring in the accent colour outside it.)
-            .border(if (focused) 3.dp else 0.dp, if (focused) ring else Color.Transparent, shape)
-            .padding(if (focused) 5.dp else 0.dp)
-            .clip(shape)
-            .background(Paper)
-            .clickable(onClick = onClick)
-            .padding(horizontal = if (focused) 19.dp else 24.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
-    ) {
-        if (icon != null) {
-            Icon(icon, contentDescription = null, tint = Ink, modifier = Modifier.size(20.dp))
-            Spacer(Modifier.width(6.dp))
-        }
-        Text(text, color = Ink, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
-}
+internal fun StremioButton(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, modifier: Modifier = Modifier, onClick: () -> Unit) =
+    PaperButton(text, icon, modifier, onClick = onClick)
 
 // ---------- the menu ----------
 

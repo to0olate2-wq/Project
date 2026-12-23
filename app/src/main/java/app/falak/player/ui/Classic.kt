@@ -1,14 +1,9 @@
 package app.falak.player.ui
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -413,9 +408,6 @@ internal fun ClassicLive(
 
 private val CHANNEL_CELL = 250.dp
 
-/** (11.1) How much of a row's height the "now" line takes at its top and foot: the names between are left clear. */
-private val NOW_TICK = 8.dp
-
 @Composable
 private fun ClassicHead(
     vm: LibraryViewModel,
@@ -653,8 +645,10 @@ private fun ClassicGuideRow(
             if (isFav) Text("★", fontSize = 12.sp, color = Amber, modifier = Modifier.padding(start = 4.dp))
         }
         Spacer(Modifier.width(8.dp))
-        // The programmes, placed by their times over the window.
-        Box(Modifier.width(gridWidth - 8.dp).fillMaxHeight().nowMark((gridWidth - 8.dp) * ((now - windowStart).toFloat() / WINDOW_MS), Signal, NOW_TICK, NOW_TICK)) {
+        // The programmes, placed by their times over the window, over the line of "now".
+        val nowAt = (gridWidth - 8.dp) * ((now - windowStart).toFloat() / WINDOW_MS)
+        val nowColor = Signal
+        Box(Modifier.width(gridWidth - 8.dp).fillMaxHeight().nowLine(nowAt, Signal, 6.dp)) {
             val end = windowStart + WINDOW_MS
             val paper = Paper
             val ink = Ink
@@ -688,6 +682,8 @@ private fun ClassicGuideRow(
                                 else -> tint(0.04f)
                             },
                         )
+                        // (Grid's light box hides what is behind it: the line again, on the box.)
+                        .then(if (grid && onNow && lit) Modifier.nowLine(nowAt - x, nowColor, 0.dp) else Modifier)
                         .then(if (onNow && lit) Modifier.border(1.5.dp, tint(0.75f), cellShape) else Modifier)
                         .padding(horizontal = 10.dp),
                     contentAlignment = Alignment.CenterStart,
