@@ -1,0 +1,37 @@
+  == search-matrix: main thread busy (>100 ms at a time) for about 160 ms, 8 samples
+    8 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    101 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    12 × ThreadedRenderer.nFence:-2  <-  (not the app's code)
+    9 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    5 × ThreadedRenderer.nSetStopped:-2  <-  (not the app's code)
+    4 × BinderProxy.transactNative:-2  <-  CastSent.setPlaybackState:159
+    4 × ThreadedRenderer.nPauseSurface:-2  <-  (not the app's code)
+    3 × ThreadedRenderer.nDestroyHardwareResources:-2  <-  (not the app's code)
+    2 × Surface.nativeAllocateBuffers:-2  <-  (not the app's code)
+    2 × ThreadedRenderer.nDestroy:-2  <-  (not the app's code)
+    2 × SurfaceControl.nativeCloseTransaction:-2  <-  (not the app's code)
+    1 × GraphicsLayerV23.<init>:1  <-  (not the app's code)
+    1 × Operations.executeAndFlushAllPendingOperations:12  <-  ClassicVodKt$$ExternalSyntheticLambda0.invoke:260
+    1 × SynchronizedLazyImpl.getValue:1  <-  PlayerActivity.time$app_githubBench:3
+    1 × AssetManager.openXmlAssetNative:-2  <-  GuideKt.pill:81
+    1 × Paint.nGetRunAdvance:-2  <-  NoticesScreenKt$NoticeCard$1$6.invoke:1333
+  == zap-quick: main thread busy (>100 ms at a time) for about 820 ms, 41 samples
+    22 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    4 × BinderProxy.transactNative:-2  <-  CastSent.setPlaybackState:159
+    3 × Thread.nativeCreate:-2  <-  Capture.start:35
+    1 × Pools$SimplePool.acquire:0  <-  (not the app's code)
+    1 × System.nanoTime:-2  <-  (not the app's code)
+    1 × MessageQueue.enqueueMessage:568  <-  (not the app's code)
+    1 × SpannableStringInternal.nextSpanTransition:373  <-  (not the app's code)
+    1 × Canvas.nGetClipBounds:-2  <-  (not the app's code)
+    1 × BinderProxy.transactNative:-2  <-  Captures.newCapture:57
+    1 × Paint.nGetRunAdvance:-2  <-  (not the app's code)
+    1 × Reference.getReferent:-2  <-  PlayerHealthKt$$ExternalSyntheticLambda8.run:113
+    1 × MediaSessionImpl$PlayerInfoChangedHandler.sendPlayerInfoChangedMessage:1  <-  PlayerHealthKt$$ExternalSyntheticLambda8.run:113
+    1 × Linux.getuid:-2  <-  PlayerActivity$listener$1.onVideoSizeChanged:56
+    1 × TextUtils.getChars:89  <-  GuideKt.updateTopBar:851
+    1 × BinderProxy.transactNative:-2  <-  PlayerHealthKt$$ExternalSyntheticLambda8.run:113
+    26 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × Class.getInnerClassFlags:-2  <-  PlayerActivity.dispatchKeyEvent:2901
+  == player-list-hold-down: main thread busy (>100 ms at a time) for about 80 ms, 4 samples
+    4 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)

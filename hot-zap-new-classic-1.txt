@@ -1,0 +1,30 @@
+    99 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    9 × ThreadedRenderer.nFence:-2  <-  (not the app's code)
+    6 × AssetManager.openXmlAssetNative:-2  <-  GuideKt.pill:81
+    3 × AssetManager.openXmlAssetNative:-2  <-  PlayerActivity.onCreate:691
+    3 × ThreadedRenderer.nSetStopped:-2  <-  (not the app's code)
+    2 × BinderProxy.transactNative:-2  <-  MainActivity.startActivityForResult:11
+    2 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    1 × Binder.clearCallingIdentity:-2  <-  (not the app's code)
+    1 × BinderProxy.transactNative:-2  <-  CastSent.setPlaybackState:159
+    1 × SurfaceControl.<init>:308  <-  (not the app's code)
+    1 × AssetManager.openXmlAssetNative:-2  <-  PlayerActivity.onCreate:2906
+    1 × Surface.nativeGetFromSurfaceControl:-2  <-  (not the app's code)
+    1 × HashMap.putAll:784  <-  PlayerActivity$onCreate$62$1.invoke:588
+    1 × Surface.nativeAllocateBuffers:-2  <-  (not the app's code)
+    1 × IntObjectMap.get:1  <-  (not the app's code)
+  == zap-quick: main thread busy (>100 ms at a time) for about 580 ms, 29 samples
+    19 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × Handler.hasMessages:695  <-  (not the app's code)
+    1 × System.nanoTime:-2  <-  (not the app's code)
+    1 × RecordingCanvas.nDrawRect:-2  <-  (not the app's code)
+    1 × Object.hashCode:104  <-  (not the app's code)
+    1 × CopyOnWriteArrayList$COWIterator.hasNext:1076  <-  (not the app's code)
+    1 × SimpleBasePlayer$$ExternalSyntheticLambda28.get:1  <-  PlayerActivity.dispatchKeyEvent:2258
+    1 × VMRuntime.newUnpaddedArray:-2  <-  PlayerActivity$ZapPlayer.getAvailableCommands:12
+    1 × Paint.nGetRunAdvance:-2  <-  (not the app's code)
+    1 × Thread.nativeCreate:-2  <-  Capture.start:35
+    1 × Parcel.nativeReadString:-2  <-  Captures.newCapture:57
+    16 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == player-list-hold-down: main thread busy (>100 ms at a time) for about 140 ms, 7 samples
+    7 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)

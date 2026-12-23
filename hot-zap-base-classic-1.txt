@@ -1,0 +1,32 @@
+  == search-matrix: main thread busy (>100 ms at a time) for about 300 ms, 15 samples
+    13 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × System.nanoTime:-2  <-  (not the app's code)
+    1 × Operations.pushOp:1  <-  LibraryScreenKt$LibraryScreen$13.invoke:891
+    116 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    11 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    7 × ThreadedRenderer.nSetStopped:-2  <-  (not the app's code)
+    6 × ThreadedRenderer.nFence:-2  <-  (not the app's code)
+    6 × ThreadedRenderer.nDestroyHardwareResources:-2  <-  (not the app's code)
+    5 × ThreadedRenderer.nPauseSurface:-2  <-  (not the app's code)
+    4 × Surface.nativeAllocateBuffers:-2  <-  (not the app's code)
+    3 × SurfaceControl.nativeCloseTransaction:-2  <-  (not the app's code)
+    2 × SurfaceControl.nativeCreate:-2  <-  (not the app's code)
+    2 × Surface.nativeReadFromParcel:-2  <-  (not the app's code)
+    2 × ThreadedRenderer.nDestroy:-2  <-  (not the app's code)
+    1 × BinderProxy.transactNative:-2  <-  PlayerActivity.onCreate:1622
+    1 × UnixFileSystem.getBooleanAttributes0:-2  <-  Stats$post$1.selectModule:161
+    1 × BinderProxy.transactNative:-2  <-  LibraryScreenKt$LibraryScreen$Body$1$6$2$8$content$1$2$head$1.invoke:107
+    1 × DexFile.openDexFileNative:-2  <-  PlayerActivity.onCreate:1622
+  == zap-quick: main thread busy (>100 ms at a time) for about 580 ms, 29 samples
+    19 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    4 × Thread.nativeCreate:-2  <-  Capture.start:35
+    1 × ParcelableSnapshotMutableState.getFirstStateRecord:1  <-  (not the app's code)
+    1 × Parcel.nativeWriteString:-2  <-  SuhoorAlarm$$ExternalSyntheticApiModelOutline0.m$1:5
+    1 × MutableScatterSet.findAbsoluteInsertIndex:517  <-  ThemeKt$$ExternalSyntheticLambda8.invoke:124
+    1 × BinderProxy.transactNative:-2  <-  Captures.newCapture:57
+    1 × AssetManager.loadResourceValue:-2  <-  (not the app's code)
+    1 × ExoPlayerImpl.getPlayerError:1  <-  PlayerActivity.dispatchKeyEvent:2218
+    12 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × Class.getInnerClassFlags:-2  <-  PlayerActivity.dispatchKeyEvent:2871
+  == player-list-hold-down: main thread busy (>100 ms at a time) for about 40 ms, 2 samples
+    2 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)

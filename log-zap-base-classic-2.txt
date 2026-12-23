@@ -1,0 +1,489 @@
+--------- beginning of main
+12-23 23:18:18.760  1770 14767 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:18:18.760  1770  1770 W InputConnectionWrapper: Fixing selection indices to 0, 0
+12-23 23:18:18.805  1770  1770 W InputContext: Ignore stale [FetchSuggestions] diff id:244 with requestId:70<74
+12-23 23:18:18.847 12804 12815 I zygote  : Background concurrent copying GC freed 1817850(51MB) AllocSpace objects, 5(116KB) LOS objects, 4% free, 142MB/148MB, paused 5.079ms total 924.664ms
+12-23 23:18:18.848  1770 14767 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:18:18.848  1770 14767 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:18:18.886  1770  1781 I zygote  : Background concurrent copying GC freed 40909(2MB) AllocSpace objects, 0(0B) LOS objects, 50% free, 3MB/6MB, paused 26.323ms total 108.176ms
+12-23 23:18:18.984  1770  1770 W InputConnectionWrapper: Fixing selection indices to 0, 0
+12-23 23:18:19.106 12804 12804 W IInputConnectionWrapper: endBatchEdit on inactive InputConnection
+12-23 23:18:19.106 12804 12804 W IInputConnectionWrapper: setComposingRegion on inactive InputConnection
+12-23 23:18:19.165 12804 12804 W IInputConnectionWrapper: beginBatchEdit on inactive InputConnection
+12-23 23:18:19.165 12804 12804 W IInputConnectionWrapper: getTextBeforeCursor on inactive InputConnection
+12-23 23:18:19.167 12804 12804 W IInputConnectionWrapper: getTextAfterCursor on inactive InputConnection
+12-23 23:18:19.167 12804 12804 W IInputConnectionWrapper: getSelectedText on inactive InputConnection
+12-23 23:18:19.171 12804 12804 W IInputConnectionWrapper: endBatchEdit on inactive InputConnection
+12-23 23:18:19.212  1770 14767 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:18:19.216  1770 14767 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:18:19.220  1770  1770 W InputConnectionWrapper: Fixing selection indices to 0, 0
+12-23 23:18:19.871 12804 12804 I FalakTiming: search: 6 letters, 51 found in 592 ms
+12-23 23:18:19.928  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 348160
+12-23 23:18:19.932  1391  1391 I chatty  : uid=1000(system) allocator@2.0-s identical 1 line
+12-23 23:18:19.951  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 348160
+12-23 23:18:20.280 12804 12815 I zygote  : Background concurrent copying GC freed 399363(10MB) AllocSpace objects, 7(244KB) LOS objects, 3% free, 144MB/150MB, paused 575us total 694.353ms
+12-23 23:18:21.084 12804 13936 I FalakPerf: STEP search-matrix | n=6 took=3179ms ideal=3000ms cpuMain=228ms perStep=37.9ms | frames=31 ui50=1.22 ui90=20.71 ui99=25.67 max=60.55 late=4 very=1
+12-23 23:18:21.084 12804 13936 I FalakHot: == search-matrix: main thread busy (>100 ms at a time) for about 100 ms, 5 samples
+12-23 23:18:21.084 12804 13936 I FalakHot:   5 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:18:21.112  1770 14767 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:18:21.115  1770 14767 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:18:21.160  1770  1770 W InputConnectionWrapper: Fixing selection indices to 0, 0
+12-23 23:18:21.611 12804 13936 I FalakPerf: MEM end | java=144MB of 384MB, native=21MB
+12-23 23:18:21.611 12804 13936 I FalakPerf: DONE library
+12-23 23:18:21.676  1770  1770 I Choreographer: Skipped 33 frames!  The application may be doing too much work on its main thread.
+12-23 23:18:21.716 12804 12804 I FalakStep: screen library · live · one group · phone
+--------- beginning of system
+12-23 23:18:26.059  1641  1947 I ActivityManager: START u0 {cmp=app.falak.player/.ui.PlayerActivity (has extras)} from uid 10077
+12-23 23:18:26.321 12804 12804 I FalakStep: player opened
+12-23 23:18:26.331 12804 12804 I ExoPlayerImpl: Init 25cd3d9 [AndroidXMedia3/1.11.1] [generic_x86, Android SDK built for x86, Google, 26]
+12-23 23:18:26.343 12804 12804 I DefaultRenderersFactory: Loaded FfmpegVideoRenderer.
+12-23 23:18:26.344 12804 12804 I DefaultRenderersFactory: Loaded FfmpegAudioRenderer.
+12-23 23:18:26.349 12804 12804 I MediaSessionImpl: Init f2e4c4c [AndroidXMedia3/1.11.1] [generic_x86, Android SDK built for x86, Google, 26]
+12-23 23:18:26.360  1641  1947 D MediaSessionService: Media button session is changed to app.falak.player/androidx.media3.session.id.player (userId=0)
+12-23 23:18:26.362 12804 12804 I FalakStep: play live with exo
+12-23 23:18:26.382 12804 12804 I FalakStep: live from the buffer
+12-23 23:18:26.384  1641  4909 I MediaFocusControl:  AudioFocus  requestAudioFocus() from uid/pid 10077/12804 clientId=android.media.AudioManager@88dcfceandroidx.media3.common.audio.AudioFocusManager$$ExternalSyntheticLambda1@827d8e4 req=1 flags=0x1
+12-23 23:18:26.406  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 233472
+12-23 23:18:26.421  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 3690496
+12-23 23:18:26.425  1391  1391 I chatty  : uid=1000(system) allocator@2.0-s identical 1 line
+12-23 23:18:26.426  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 3690496
+12-23 23:18:26.497 12804 14842 D         : HostConnection::get() New Host Connection established 0x88a7d940, tid 14842
+12-23 23:18:26.500 12804 14842 D EGL_emulation: eglCreateContext: 0x81eefb40: maj 3 min 0 rcv 3
+12-23 23:18:26.503 12804 14842 D EGL_emulation: eglMakeCurrent: 0x81eefb40: ver 3 0 (tinfo 0x89a17920)
+12-23 23:18:26.504 12804 14842 E EGL_emulation: eglQueryContext 32c0  EGL_BAD_ATTRIBUTE
+12-23 23:18:26.504 12804 14842 E EGL_emulation: tid 14842: eglQueryContext(1873): error 0x3004 (EGL_BAD_ATTRIBUTE)
+12-23 23:18:26.542 12804 14844 I OMXClient: Treble IOmx obtained
+12-23 23:18:26.558  1531  6248 I OMXMaster: makeComponentInstance(OMX.google.h264.decoder) in omx@1.0-service process
+12-23 23:18:26.578 12804 14843 D SurfaceUtils: connecting to surface 0x8bd48808, reason connectToSurface
+12-23 23:18:26.578 12804 14843 I MediaCodec: [OMX.google.h264.decoder] setting surface generation to 13111305
+12-23 23:18:26.578 12804 14843 D SurfaceUtils: disconnecting from surface 0x8bd48808, reason connectToSurface(reconnect)
+12-23 23:18:26.578 12804 14843 D SurfaceUtils: connecting to surface 0x8bd48808, reason connectToSurface(reconnect)
+12-23 23:18:26.588  1531  5468 E OMXNodeInstance: getExtensionIndex(0xacca1260:google.h264.decoder, OMX.google.android.index.enableAndroidNativeBuffers) ERROR: UnsupportedIndex(0x8000101a)
+12-23 23:18:26.592 12804 14844 E ACodec  : [OMX.google.h264.decoder] setPortMode on output to DynamicANWBuffer failed w/ err -1010
+12-23 23:18:26.593  1531  5468 W OMXNodeInstance: [0xacca1260:google.h264.decoder] component does not support metadata mode; using fallback
+12-23 23:18:26.603  1531  5468 D SoftVideoDecoderOMXComponent: Color Aspects preference: 1 
+12-23 23:18:26.605 12804 12865 D EGL_emulation: eglMakeCurrent: 0xa5b856c0: ver 3 0 (tinfo 0x9282a050)
+12-23 23:18:26.620  1531  5468 E OMXNodeInstance: setConfig(0xacca1260:google.h264.decoder, ConfigPriority(0x6f800002)) ERROR: UnsupportedIndex(0x8000101a)
+12-23 23:18:26.620 12804 14844 I ACodec  : codec does not support config priority (err -1010)
+12-23 23:18:26.620  1531  5468 E OMXNodeInstance: getConfig(0xacca1260:google.h264.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: UnsupportedIndex(0x8000101a)
+12-23 23:18:26.624  1531  1855 E OMXNodeInstance: getConfig(0xacca1260:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
+12-23 23:18:26.627  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(1382400) returning hidl_memory(0xa991b850, 1382400)
+12-23 23:18:26.656  1384  1384 I chatty  : uid=1000(system) allocator@1.0-s identical 14 lines
+12-23 23:18:26.656  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(1382400) returning hidl_memory(0xa991b850, 1382400)
+12-23 23:18:26.660  1531 14845 D SoftVideoDecoderOMXComponent: Color Aspects preference: 1 
+12-23 23:18:26.661  1531  1855 E OMXNodeInstance: getConfig(0xacca1260:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
+12-23 23:18:26.685 12804 14848 I OMXClient: Treble IOmx obtained
+12-23 23:18:26.686  1531  1855 I OMXMaster: makeComponentInstance(OMX.google.aac.decoder) in omx@1.0-service process
+12-23 23:18:26.687  1531  1855 E OMXNodeInstance: setConfig(0xac91c2a0:google.aac.decoder, ConfigPriority(0x6f800002)) ERROR: Undefined(0x80001001)
+12-23 23:18:26.687 12804 14848 I ACodec  : codec does not support config priority (err -2147483648)
+12-23 23:18:26.687  1531  1855 E OMXNodeInstance: setConfig(0xac91c2a0:google.aac.decoder, ConfigOperatingRate(0x6f800003)) ERROR: Undefined(0x80001001)
+12-23 23:18:26.691 12804 14848 I ACodec  : codec does not support config operating rate (err -2147483648)
+12-23 23:18:26.692  1531  1855 E OMXNodeInstance: getConfig(0xac91c2a0:google.aac.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+12-23 23:18:26.693  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(8192) returning hidl_memory(0xa991b850, 8192)
+12-23 23:18:26.693  1384  1384 I chatty  : uid=1000(system) allocator@1.0-s identical 2 lines
+12-23 23:18:26.693  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(8192) returning hidl_memory(0xa991b850, 8192)
+12-23 23:18:26.694  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(32768) returning hidl_memory(0xa991b850, 32768)
+12-23 23:18:26.694  1384  1384 I chatty  : uid=1000(system) allocator@1.0-s identical 2 lines
+12-23 23:18:26.694  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(32768) returning hidl_memory(0xa991b850, 32768)
+12-23 23:18:26.705 12804 14843 D SurfaceUtils: connecting to surface 0x8cdef008, reason connectToSurface
+12-23 23:18:26.705 12804 14843 I MediaCodec: [OMX.google.h264.decoder] setting surface generation to 13111306
+12-23 23:18:26.705 12804 14843 D SurfaceUtils: disconnecting from surface 0x8cdef008, reason connectToSurface(reconnect)
+12-23 23:18:26.705 12804 14843 D SurfaceUtils: connecting to surface 0x8cdef008, reason connectToSurface(reconnect)
+12-23 23:18:26.705 12804 14843 D SurfaceUtils: disconnecting from surface 0x8bd48808, reason disconnectFromSurface
+12-23 23:18:26.732 12804 12865 D EGL_emulation: eglMakeCurrent: 0xa5b856c0: ver 3 0 (tinfo 0x9282a050)
+12-23 23:18:26.772  1770 14852 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:18:26.800  1531 14849 I SoftAAC2: Reconfiguring decoder: 0->48000 Hz, 0->1 channels
+12-23 23:18:26.815  1804  2104 D EGL_emulation: eglMakeCurrent: 0x9431d640: ver 3 0 (tinfo 0x94319bf0)
+12-23 23:18:26.815  1401  1951 W GrallocMapperPassthrough: buffer descriptor with invalid usage bits 0x2000
+12-23 23:18:26.821 12804 12865 D EGL_emulation: eglMakeCurrent: 0xa5b856c0: ver 3 0 (tinfo 0x9282a050)
+12-23 23:18:26.821  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 1384448
+12-23 23:18:26.831  1770  8008 D EGL_emulation: eglMakeCurrent: 0x945ac340: ver 3 0 (tinfo 0x9572aa20)
+12-23 23:18:26.833  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(32768) returning hidl_memory(0xa991b850, 32768)
+12-23 23:18:26.833  1384  1384 I chatty  : uid=1000(system) allocator@1.0-s identical 2 lines
+12-23 23:18:26.833  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(32768) returning hidl_memory(0xa991b850, 32768)
+12-23 23:18:26.849 12804 14843 D         : HostConnection::get() New Host Connection established 0x8c0ee880, tid 14843
+12-23 23:18:26.907  1641  1669 I ActivityManager: Displayed app.falak.player/.ui.PlayerActivity: +728ms
+12-23 23:18:26.991 12804 14843 D SoftwareRenderer: setting dataspace on output surface to #104
+12-23 23:18:27.021  1514 11702 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000008) and output flags (00000006)
+12-23 23:18:27.055 12804 14838 D AudioTrack: Client defaulted notificationFrames to 12000 for frameCount 24000
+12-23 23:18:27.132  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 17693287 , only wrote 17693280
+12-23 23:18:27.161 12804 14838 W SpeakerLayoutUtil: Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+12-23 23:18:27.223  1401  1950 W GrallocMapperPassthrough: buffer descriptor with invalid usage bits 0x2000
+12-23 23:18:27.224  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 1384448
+12-23 23:18:27.489  1401  1951 W GrallocMapperPassthrough: buffer descriptor with invalid usage bits 0x2000
+12-23 23:18:27.492  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 1384448
+12-23 23:18:27.499 12804 12865 D EGL_emulation: eglMakeCurrent: 0xa5b856c0: ver 3 0 (tinfo 0x9282a050)
+12-23 23:18:27.649 12804 12804 I FalakStep: video decoder opened: OMX.google.h264.decoder
+12-23 23:18:27.649 12804 12804 I FalakStep: picture: 1280x720 H.264 Baseline, level 3.1
+12-23 23:18:27.650 12804 12804 I Choreographer: Skipped 52 frames!  The application may be doing too much work on its main thread.
+12-23 23:18:27.743 12804 12865 D EGL_emulation: eglMakeCurrent: 0xa5b856c0: ver 3 0 (tinfo 0x9282a050)
+12-23 23:18:27.774 12804 12865 I chatty  : uid=10077(u0_a77) RenderThread identical 1 line
+12-23 23:18:27.920 12804 12865 D EGL_emulation: eglMakeCurrent: 0xa5b856c0: ver 3 0 (tinfo 0x9282a050)
+12-23 23:18:27.950  1531  1855 E OMXNodeInstance: setConfig(0xacca1260:google.h264.decoder, ConfigOperatingRate(0x6f800003)) ERROR: UnsupportedIndex(0x8000101a)
+12-23 23:18:27.950 12804 14844 I ACodec  : codec does not support config operating rate (err -1010)
+12-23 23:18:28.303  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 17749499 , only wrote 17749440
+12-23 23:18:28.463  1641  1664 E BatteryStatsService: modem info is invalid: ModemActivityInfo{ mTimestamp=0 mSleepTimeMs=0 mIdleTimeMs=0 mTxTimeMs[]=[0, 0, 0, 0, 0] mRxTimeMs=0 mEnergyUsed=0}
+12-23 23:18:29.047 12804 12815 I zygote  : Background concurrent copying GC freed 289471(9MB) AllocSpace objects, 19(460KB) LOS objects, 3% free, 147MB/153MB, paused 1.036ms total 2.258s
+12-23 23:18:29.655  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 17814329 , only wrote 17814240
+12-23 23:18:29.655  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 17814251 , only wrote 17814240
+12-23 23:18:29.671  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 17815011 , only wrote 17814960
+12-23 23:18:29.673  1641  1767 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-23 23:18:30.871  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(1)
+12-23 23:18:30.916  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(6)
+12-23 23:18:30.952  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(5)
+12-23 23:18:31.627  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 17908838 , only wrote 17908560
+12-23 23:18:31.627  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 17908568 , only wrote 17908560
+12-23 23:18:31.643  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 17909333 , only wrote 17909280
+12-23 23:18:31.734  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:18:31.777 12804 12815 I zygote  : Background concurrent copying GC freed 19513(7MB) AllocSpace objects, 1(68KB) LOS objects, 3% free, 149MB/155MB, paused 1ms total 1.525s
+12-23 23:18:32.588  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(1)
+12-23 23:18:32.735  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(2)
+12-23 23:18:33.114  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:18:34.284  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18036021 , only wrote 18036000
+12-23 23:18:34.303  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18036928 , only wrote 18036720
+12-23 23:18:34.551  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18048628 , only wrote 18048240
+12-23 23:18:34.623 12804 12804 I FalakStep: play live with exo
+12-23 23:18:34.625 12804 12804 I FalakStep: live from the buffer
+12-23 23:18:34.676  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(1)
+12-23 23:18:34.692  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 233472
+12-23 23:18:34.812  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18060747 , only wrote 18060480
+12-23 23:18:35.160  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18077163 , only wrote 18077040
+12-23 23:18:35.271  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:18:35.332  1514 10270 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000008) and output flags (00000006)
+12-23 23:18:35.333 12804 14838 D AudioTrack: Client defaulted notificationFrames to 12000 for frameCount 24000
+12-23 23:18:35.377 12804 12815 I zygote  : Background concurrent copying GC freed 20611(8MB) AllocSpace objects, 3(48KB) LOS objects, 3% free, 151MB/157MB, paused 19.153ms total 1.848s
+12-23 23:18:35.476 12804 14838 W SpeakerLayoutUtil: Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+12-23 23:18:35.555 12804 14838 W AudioTrack: getTimestamp() location moved from kernel to server
+12-23 23:18:35.591 12804 14832 I FalakPerf: ZAP 0 | key handled 29 ms, first picture 847 ms
+12-23 23:18:35.719  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18103720 , only wrote 18103680
+12-23 23:18:36.077  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18121017 , only wrote 18120960
+12-23 23:18:36.499  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:18:36.708  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18151268 , only wrote 18151200
+12-23 23:18:36.724  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18151946 , only wrote 18151920
+12-23 23:18:36.760  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18153655 , only wrote 18153360
+12-23 23:18:37.148  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(4)
+12-23 23:18:37.154 12804 12804 I FalakStep: play live with exo
+12-23 23:18:37.192 12804 12804 I FalakStep: live from the buffer
+12-23 23:18:37.407  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 233472
+12-23 23:18:37.739  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18200376 , only wrote 18200160
+12-23 23:18:37.935  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:18:37.974 12804 14838 I Choreographer: Skipped 63 frames!  The application may be doing too much work on its main thread.
+12-23 23:18:38.169  1514  1564 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000008) and output flags (00000006)
+12-23 23:18:38.192 12804 14838 D AudioTrack: Client defaulted notificationFrames to 12000 for frameCount 24000
+12-23 23:18:38.463  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:18:38.500 12804 14838 W SpeakerLayoutUtil: Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+12-23 23:18:38.539  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18238534 , only wrote 18238320
+12-23 23:18:38.542  1641  1651 I zygote  : Background concurrent copying GC freed 17736(1104KB) AllocSpace objects, 4(96KB) LOS objects, 42% free, 7MB/13MB, paused 497us total 288.397ms
+12-23 23:18:38.655 12804 14832 I FalakPerf: ZAP 1 | key handled 121 ms, first picture 1467 ms
+12-23 23:18:38.714  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:18:38.803  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(3)
+12-23 23:18:38.865  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18253969 , only wrote 18253440
+12-23 23:18:39.452  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18281624 , only wrote 18281520
+12-23 23:18:39.501 12804 12815 I zygote  : Background concurrent copying GC freed 21927(9MB) AllocSpace objects, 14(456KB) LOS objects, 3% free, 153MB/159MB, paused 534us total 2.618s
+12-23 23:18:39.865  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:18:40.177 12804 12804 I FalakStep: play live with exo
+12-23 23:18:40.184 12804 12804 I FalakStep: live from the buffer
+12-23 23:18:40.185  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 233472
+12-23 23:18:40.836  1514 11702 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000008) and output flags (00000006)
+12-23 23:18:40.843 12804 14838 D AudioTrack: Client defaulted notificationFrames to 12000 for frameCount 24000
+12-23 23:18:40.907  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:18:40.955 12804 14832 I FalakPerf: ZAP 2 | key handled 28 ms, first picture 750 ms
+12-23 23:18:40.987 12804 14838 W SpeakerLayoutUtil: Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+12-23 23:18:41.092  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18360003 , only wrote 18360000
+12-23 23:18:41.092  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18360265 , only wrote 18360000
+12-23 23:18:41.111  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18360892 , only wrote 18360720
+12-23 23:18:41.270  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(1)
+12-23 23:18:41.367  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18373015 , only wrote 18372960
+12-23 23:18:41.872  1641  1660 E memtrack: Couldn't load memtrack module
+12-23 23:18:41.872  1641  1660 W android.os.Debug: failed to get memory consumption info: -1
+12-23 23:18:42.069  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:18:42.091  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(12)
+12-23 23:18:42.520 12804 12804 I FalakStep: play live with exo
+12-23 23:18:42.582  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:18:42.585 12804 12804 I FalakStep: live from the buffer
+12-23 23:18:42.603  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 233472
+12-23 23:18:42.903  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18446692 , only wrote 18446400
+12-23 23:18:42.964  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18449299 , only wrote 18449280
+12-23 23:18:42.971  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18449643 , only wrote 18449280
+12-23 23:18:43.075  1641  1660 E memtrack: Couldn't load memtrack module
+12-23 23:18:43.075  1641  1660 W android.os.Debug: failed to get memory consumption info: -1
+12-23 23:18:43.404  1514 11702 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000008) and output flags (00000006)
+12-23 23:18:43.407 12804 14838 D AudioTrack: Client defaulted notificationFrames to 12000 for frameCount 24000
+12-23 23:18:43.437  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18471644 , only wrote 18471600
+12-23 23:18:43.543 12804 14838 W SpeakerLayoutUtil: Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+12-23 23:18:43.597 12804 14832 I FalakPerf: ZAP 3 | key handled 146 ms, first picture 1051 ms
+12-23 23:18:43.923 12804 12815 I zygote  : Background concurrent copying GC freed 34858(11MB) AllocSpace objects, 21(732KB) LOS objects, 3% free, 155MB/161MB, paused 468us total 3.014s
+12-23 23:18:44.017  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(7)
+12-23 23:18:44.587  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:18:44.733 12804 14838 I Choreographer: Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-23 23:18:45.072  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18550085 , only wrote 18550080
+12-23 23:18:45.073  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18550096 , only wrote 18550080
+12-23 23:18:45.095  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18551157 , only wrote 18550800
+12-23 23:18:45.114 12804 12804 I FalakStep: play live with exo
+12-23 23:18:45.120 12804 12804 I FalakStep: live from the buffer
+12-23 23:18:45.124  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 233472
+12-23 23:18:45.208  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18555977 , only wrote 18555840
+12-23 23:18:45.310  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18560881 , only wrote 18560880
+12-23 23:18:45.315  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18561234 , only wrote 18560880
+12-23 23:18:45.331  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18561634 , only wrote 18561600
+12-23 23:18:45.571  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18573130 , only wrote 18573120
+12-23 23:18:45.760  1514 11702 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000008) and output flags (00000006)
+12-23 23:18:45.779 12804 14838 D AudioTrack: Client defaulted notificationFrames to 12000 for frameCount 24000
+12-23 23:18:45.888 12804 14838 W SpeakerLayoutUtil: Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+12-23 23:18:45.988  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(2)
+12-23 23:18:46.013  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18594319 , only wrote 18594000
+12-23 23:18:46.047  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18595635 , only wrote 18595440
+12-23 23:18:46.056 12804 14832 I FalakPerf: ZAP 4 | key handled 29 ms, first picture 799 ms
+12-23 23:18:46.219  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18603699 , only wrote 18603360
+12-23 23:18:46.519  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18617766 , only wrote 18617760
+12-23 23:18:46.583  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18620833 , only wrote 18620640
+12-23 23:18:46.859  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18633887 , only wrote 18633600
+12-23 23:18:47.571 12804 12804 I FalakStep: play live with exo
+12-23 23:18:47.573 12804 12804 I FalakStep: live from the buffer
+12-23 23:18:47.573  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 233472
+12-23 23:18:47.664  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18672215 , only wrote 18671760
+12-23 23:18:47.696  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18673263 , only wrote 18672480
+12-23 23:18:47.735  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(1)
+12-23 23:18:48.385  1514  1564 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000008) and output flags (00000006)
+12-23 23:18:48.386 12804 14838 D AudioTrack: Client defaulted notificationFrames to 12000 for frameCount 24000
+12-23 23:18:48.461  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18709225 , only wrote 18709200
+12-23 23:18:48.489  1641  1664 E BatteryStatsService: modem info is invalid: ModemActivityInfo{ mTimestamp=0 mSleepTimeMs=0 mIdleTimeMs=0 mTxTimeMs[]=[0, 0, 0, 0, 0] mRxTimeMs=0 mEnergyUsed=0}
+12-23 23:18:48.597 12804 14832 I FalakPerf: ZAP 5 | key handled 27 ms, first picture 954 ms
+12-23 23:18:48.644  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18717979 , only wrote 18717840
+12-23 23:18:48.704 12804 14838 W SpeakerLayoutUtil: Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+12-23 23:18:48.765  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18723661 , only wrote 18723600
+12-23 23:18:48.811  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:18:48.850  1641  1651 I zygote  : Background concurrent copying GC freed 5394(479KB) AllocSpace objects, 2(56KB) LOS objects, 42% free, 7MB/13MB, paused 680us total 402.356ms
+12-23 23:18:48.875 12804 12815 I zygote  : Background concurrent copying GC freed 35802(12MB) AllocSpace objects, 20(712KB) LOS objects, 3% free, 156MB/162MB, paused 16.085ms total 3.223s
+12-23 23:18:48.887  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:18:48.992  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18734526 , only wrote 18734400
+12-23 23:18:50.128 12804 12804 I FalakStep: play live with exo
+12-23 23:18:50.132 12804 12804 I FalakStep: live from the buffer
+12-23 23:18:50.235  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 233472
+12-23 23:18:50.244  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18794453 , only wrote 18794160
+12-23 23:18:50.260  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18794941 , only wrote 18794880
+12-23 23:18:50.733  1514  9649 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000008) and output flags (00000006)
+12-23 23:18:50.733 12804 14838 D AudioTrack: Client defaulted notificationFrames to 12000 for frameCount 24000
+12-23 23:18:50.799 12804 14838 W SpeakerLayoutUtil: Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+12-23 23:18:50.948  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(11)
+12-23 23:18:50.983 12804 14832 I FalakPerf: ZAP 6 | key handled 40 ms, first picture 837 ms
+12-23 23:18:51.008 12804 14838 W AudioTrack: retrograde timestamp position corrected, -1152 = 1152 - 2304
+12-23 23:18:51.154 12804 14838 W AudioTrack: getTimestamp() location moved from kernel to server
+12-23 23:18:51.164  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(13)
+12-23 23:18:51.508  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(4)
+12-23 23:18:51.519  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:18:51.612  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18859760 , only wrote 18859680
+12-23 23:18:51.612  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18859690 , only wrote 18859680
+12-23 23:18:51.627  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18860415 , only wrote 18860400
+12-23 23:18:52.055  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(2)
+12-23 23:18:52.179  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:18:52.491  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:18:52.497 12804 12804 I FalakStep: play live with exo
+12-23 23:18:52.521 12804 12804 I FalakStep: live from the buffer
+12-23 23:18:52.536  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 233472
+12-23 23:18:52.708 12804 14838 W AudioTrack: getTimestamp() location moved from kernel to server
+12-23 23:18:52.708 12804 14838 I Choreographer: Skipped 34 frames!  The application may be doing too much work on its main thread.
+12-23 23:18:52.935  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18923187 , only wrote 18923040
+12-23 23:18:52.956  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18924028 , only wrote 18923760
+12-23 23:18:53.155  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18933345 , only wrote 18933120
+12-23 23:18:53.565  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:18:53.566  1514  8481 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000008) and output flags (00000006)
+12-23 23:18:53.571 12804 14838 D AudioTrack: Client defaulted notificationFrames to 12000 for frameCount 24000
+12-23 23:18:53.662 12804 12815 I zygote  : Background concurrent copying GC freed 40890(13MB) AllocSpace objects, 24(824KB) LOS objects, 3% free, 156MB/162MB, paused 4.662ms total 2.856s
+12-23 23:18:53.822 12804 14832 I FalakPerf: ZAP 7 | key handled 71 ms, first picture 1268 ms
+12-23 23:18:53.869  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18967361 , only wrote 18966960
+12-23 23:18:53.936 12804 14838 W SpeakerLayoutUtil: Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+12-23 23:18:54.149  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18980392 , only wrote 18979920
+12-23 23:18:54.149  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18979928 , only wrote 18979920
+12-23 23:18:54.436  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18993707 , only wrote 18993600
+12-23 23:18:54.436  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 18993608 , only wrote 18993600
+12-23 23:18:55.300  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:18:55.334 12804 14832 I FalakPerf: STEP zap | n=8 first50=847 first90=1268 firstMax=1467 | key50=29 keyMax=146
+12-23 23:18:55.334 12804 14832 I FalakHot: == (between): main thread busy (>100 ms at a time) for about 2700 ms, 135 samples
+12-23 23:18:55.334 12804 14832 I FalakHot:   95 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:18:55.334 12804 14832 I FalakHot:   8 × ThreadedRenderer.nFence:-2  <-  (not the app's code)
+12-23 23:18:55.334 12804 14832 I FalakHot:   6 × ThreadedRenderer.nSetStopped:-2  <-  (not the app's code)
+12-23 23:18:55.334 12804 14832 I FalakHot:   4 × ThreadedRenderer.nPauseSurface:-2  <-  (not the app's code)
+12-23 23:18:55.334 12804 14832 I FalakHot:   3 × SurfaceControl.nativeCreate:-2  <-  (not the app's code)
+12-23 23:18:55.334 12804 14832 I FalakHot:   3 × SurfaceControl.nativeCloseTransaction:-2  <-  (not the app's code)
+12-23 23:18:55.334 12804 14832 I FalakHot:   3 × ThreadedRenderer.nDestroyHardwareResources:-2  <-  (not the app's code)
+12-23 23:18:55.334 12804 14832 I FalakHot:   2 × Handler.dispatchMessage:97  <-  (not the app's code)
+12-23 23:18:55.334 12804 14832 I FalakHot:   1 × Log.println_native:-2  <-  ExoBuild.build$default:282
+12-23 23:18:55.334 12804 14832 I FalakHot:   1 × TextLine.metrics:272  <-  (not the app's code)
+12-23 23:18:55.334 12804 14832 I FalakHot:   1 × BinderProxy.transactNative:-2  <-  PlayerActivity$listener$1.onVideoSizeChanged:56
+12-23 23:18:55.334 12804 14832 I FalakHot:   1 × Snapshot.getSnapshotId:1  <-  MainActivity$onCreate$3$1$6.invoke:269
+12-23 23:18:55.334 12804 14832 I FalakHot:   1 × OperationKt.updateFavButton:1  <-  PlayerActivity.onStart:120
+12-23 23:18:55.334 12804 14832 I FalakHot:   1 × BinderProxy.transactNative:-2  <-  PlayerActivity.dispatchKeyEvent:2218
+12-23 23:18:55.334 12804 14832 I FalakHot:   1 × BinderProxy.transactNative:-2  <-  PlayerActivity$listener$1.onPlaybackStateChanged:17
+12-23 23:18:55.337 12804 12804 I FalakStep: play live with exo
+12-23 23:18:55.339 12804 12804 I FalakStep: live from the buffer
+12-23 23:18:55.379  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 233472
+12-23 23:18:55.798 12804 12804 I FalakStep: play live with exo
+12-23 23:18:55.809 12804 12804 I FalakStep: live from the buffer
+12-23 23:18:55.914  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 233472
+12-23 23:18:56.096 12804 12804 I FalakStep: play live with exo
+12-23 23:18:56.097 12804 12804 I FalakStep: live from the buffer
+12-23 23:18:56.207  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19078609 , only wrote 19078560
+12-23 23:18:56.219  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19078939 , only wrote 19078560
+12-23 23:18:56.235  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19079532 , only wrote 19079280
+12-23 23:18:56.252  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 233472
+12-23 23:18:56.311  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19082915 , only wrote 19082880
+12-23 23:18:56.367  1514  8481 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000008) and output flags (00000006)
+12-23 23:18:56.371 12804 14838 D AudioTrack: Client defaulted notificationFrames to 12000 for frameCount 24000
+12-23 23:18:56.432 12804 12804 I FalakStep: play live with exo
+12-23 23:18:56.456 12804 12804 I FalakStep: live from the buffer
+12-23 23:18:56.473  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 233472
+12-23 23:18:56.487 12804 14838 W SpeakerLayoutUtil: Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+12-23 23:18:56.856 12804 12804 I FalakStep: play live with exo
+12-23 23:18:56.868 12804 12804 I FalakStep: live from the buffer
+12-23 23:18:56.871  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:18:56.886  1385  4920 I chatty  : uid=1041(audioserver) writer identical 1 line
+12-23 23:18:56.902  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:18:56.984  1514  1564 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000008) and output flags (00000006)
+12-23 23:18:56.987 12804 14838 D AudioTrack: Client defaulted notificationFrames to 12000 for frameCount 24000
+12-23 23:18:57.088  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 233472
+12-23 23:18:57.224 12804 14838 W SpeakerLayoutUtil: Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+12-23 23:18:57.227  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19126854 , only wrote 19126800
+12-23 23:18:57.293 12804 12804 I FalakStep: play live with exo
+12-23 23:18:57.296 12804 12804 I FalakStep: live from the buffer
+12-23 23:18:57.323  1641  1651 I zygote  : Background concurrent copying GC freed 3332(408KB) AllocSpace objects, 0(0B) LOS objects, 42% free, 7MB/13MB, paused 675us total 293.500ms
+12-23 23:18:57.584  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 233472
+12-23 23:18:57.836 12804 12804 I FalakStep: play live with exo
+12-23 23:18:57.839 12804 12804 I FalakStep: live from the buffer
+12-23 23:18:57.905  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 233472
+12-23 23:18:57.979  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19162896 , only wrote 19162800
+12-23 23:18:58.105 12804 12804 I FalakStep: play live with exo
+12-23 23:18:58.112 12804 12804 I FalakStep: live from the buffer
+12-23 23:18:58.177  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19172247 , only wrote 19172160
+12-23 23:18:58.218  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 233472
+12-23 23:18:58.344  1514  1564 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000008) and output flags (00000006)
+12-23 23:18:58.344 12804 14838 D AudioTrack: Client defaulted notificationFrames to 12000 for frameCount 24000
+12-23 23:18:58.393 12804 12804 I FalakStep: play live with exo
+12-23 23:18:58.394 12804 12804 I FalakStep: live from the buffer
+12-23 23:18:58.696  1514  7563 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000008) and output flags (00000006)
+12-23 23:18:58.696  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 233472
+12-23 23:18:58.701 12804 14838 D AudioTrack: Client defaulted notificationFrames to 12000 for frameCount 24000
+12-23 23:18:58.722  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:18:58.759  1385  4920 I chatty  : uid=1041(audioserver) writer identical 2 lines
+12-23 23:18:58.775  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:18:58.776 12804 14838 W SpeakerLayoutUtil: Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+12-23 23:18:58.789  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:18:58.804  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:18:58.812 12804 12804 I FalakStep: play live with exo
+12-23 23:18:58.823  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:18:58.836  1385  4920 I chatty  : uid=1041(audioserver) writer identical 1 line
+12-23 23:18:58.849  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:18:58.861 12804 12804 I FalakStep: live from the buffer
+12-23 23:18:58.864  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:18:58.879  1385  4920 I chatty  : uid=1041(audioserver) writer identical 1 line
+12-23 23:18:58.901  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:18:58.944  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19208989 , only wrote 19208880
+12-23 23:18:58.984  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 233472
+12-23 23:18:59.225 12804 12815 I zygote  : Background concurrent copying GC freed 36249(13MB) AllocSpace objects, 17(616KB) LOS objects, 3% free, 162MB/168MB, paused 17.683ms total 3.449s
+12-23 23:18:59.352 12804 12804 I FalakStep: play live with exo
+12-23 23:18:59.361 12804 12804 I FalakStep: live from the buffer
+12-23 23:18:59.430  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 233472
+12-23 23:18:59.679  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19244192 , only wrote 19244160
+12-23 23:18:59.696 12804 12804 I FalakStep: play live with exo
+12-23 23:18:59.697 12804 12804 I FalakStep: live from the buffer
+12-23 23:18:59.737  1524  1524 W netd    : type=1400 audit(0.0:37): avc: denied { read write } for path="socket:[85598]" dev="sockfs" ino=85598 scontext=u:r:netd:s0 tcontext=u:r:untrusted_app:s0:c512,c768 tclass=unix_stream_socket permissive=0
+12-23 23:18:59.815  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19250684 , only wrote 19250640
+12-23 23:18:59.815  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19250657 , only wrote 19250640
+12-23 23:18:59.983  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19258694 , only wrote 19258560
+12-23 23:18:59.999  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19259341 , only wrote 19259280
+12-23 23:19:00.007  1514 10270 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000008) and output flags (00000006)
+12-23 23:19:00.007 12804 14838 D AudioTrack: Client defaulted notificationFrames to 12000 for frameCount 24000
+12-23 23:19:00.084  1804  2104 D EGL_emulation: eglMakeCurrent: 0x9431d640: ver 3 0 (tinfo 0x94319bf0)
+12-23 23:19:00.091  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:19:00.115 12804 14838 W SpeakerLayoutUtil: Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+12-23 23:19:00.253 12804 14832 I FalakPerf: STEP zap-quick | n=12 took=4610ms ideal=2400ms cpuMain=343ms perStep=28.6ms | frames=47 ui50=1.29 ui90=15.2 ui99=30.11 max=38.08 late=5 very=0 | key50=142 key90=255 keyMax=327
+12-23 23:19:00.253 12804 14832 I FalakHot: == zap-quick: main thread busy (>100 ms at a time) for about 800 ms, 40 samples
+12-23 23:19:00.253 12804 14832 I FalakHot:   34 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:19:00.253 12804 14832 I FalakHot:   2 × BinderProxy.transactNative:-2  <-  PlayerActivity.dispatchKeyEvent:2218
+12-23 23:19:00.253 12804 14832 I FalakHot:   1 × BinderProxy.transactNative:-2  <-  Captures.newCapture:57
+12-23 23:19:00.253 12804 14832 I FalakHot:   1 × Paint.nGetRunAdvance:-2  <-  (not the app's code)
+12-23 23:19:00.253 12804 14832 I FalakHot:   1 × SuspendLambda.<init>:1  <-  Repository$shortGuide$list$1.<init>:7
+12-23 23:19:00.253 12804 14832 I FalakHot:   1 × Thread.nativeInterrupt:-2  <-  Captures.stopNow:15
+12-23 23:19:00.322  1804  1822 I zygote  : Do full code cache collection, code=251KB, data=168KB
+12-23 23:19:00.322  1804  1822 I zygote  : After code cache collection, code=234KB, data=143KB
+12-23 23:19:00.387  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(2)
+12-23 23:19:00.420  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19279446 , only wrote 19279440
+12-23 23:19:00.571  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19286712 , only wrote 19286640
+12-23 23:19:00.571  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19286649 , only wrote 19286640
+12-23 23:19:00.587  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19287409 , only wrote 19287360
+12-23 23:19:01.003  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(3)
+12-23 23:19:01.007  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19307526 , only wrote 19307520
+12-23 23:19:01.038  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:19:01.417 12804 12815 I zygote  : NativeAllocBackground concurrent copying GC freed 77014(14MB) AllocSpace objects, 60(2MB) LOS objects, 3% free, 153MB/159MB, paused 550us total 1.971s
+12-23 23:19:01.840  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19347278 , only wrote 19347120
+12-23 23:19:02.036  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19356725 , only wrote 19356480
+12-23 23:19:02.327  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(11)
+12-23 23:19:03.043  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19404835 , only wrote 19404720
+12-23 23:19:03.180  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:19:03.740  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19438112 , only wrote 19437840
+12-23 23:19:03.740  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19437887 , only wrote 19437840
+12-23 23:19:03.755  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19438581 , only wrote 19438560
+12-23 23:19:04.290  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(5)
+12-23 23:19:04.541 12804 14838 W AudioTrack: getTimestamp() location moved from kernel to server
+12-23 23:19:04.731  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19485397 , only wrote 19485360
+12-23 23:19:05.356 12804 14832 I FalakHot: == (between): main thread busy (>100 ms at a time) for about 340 ms, 17 samples
+12-23 23:19:05.356 12804 14832 I FalakHot:   17 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:19:05.391  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19517048 , only wrote 19517040
+12-23 23:19:05.499  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:19:05.545 12804 12815 I zygote  : Background concurrent copying GC freed 26071(10MB) AllocSpace objects, 10(392KB) LOS objects, 3% free, 153MB/159MB, paused 430us total 2.450s
+12-23 23:19:05.577  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(1)
+12-23 23:19:05.615  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(2)
+12-23 23:19:05.811  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19537205 , only wrote 19537200
+12-23 23:19:05.812  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19537213 , only wrote 19537200
+12-23 23:19:05.831  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19538137 , only wrote 19537920
+12-23 23:19:06.011  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19546563 , only wrote 19546560
+12-23 23:19:06.028  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19547353 , only wrote 19547280
+12-23 23:19:06.043  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19548007 , only wrote 19548000
+12-23 23:19:07.032  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19595462 , only wrote 19594800
+12-23 23:19:07.139  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19599954 , only wrote 19599840
+12-23 23:19:07.392  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:19:07.455  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19615008 , only wrote 19614960
+12-23 23:19:07.475  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19615920 , only wrote 19615680
+12-23 23:19:08.163  1399  1399 I boot-pipe: done populating /dev/random
+12-23 23:19:08.192  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19649856 , only wrote 19649520
+12-23 23:19:08.196  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19649927 , only wrote 19649520
+12-23 23:19:08.227  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19651017 , only wrote 19650960
+12-23 23:19:08.433 12804 14832 I FalakPerf: STEP player-list-hold-down | n=40 took=2776ms ideal=2400ms cpuMain=149ms perStep=3.7ms | frames=17 ui50=0.55 ui90=1.03 ui99=3.31 max=14.46 late=0 very=0 | key50=11 key90=59 keyMax=331
+12-23 23:19:08.433 12804 14832 I FalakHot: == player-list-hold-down: main thread busy (>100 ms at a time) for about 60 ms, 3 samples
+12-23 23:19:08.433 12804 14832 I FalakHot:   3 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:19:08.601 12804 14832 I FalakPerf: MEM player | java=160MB of 384MB, native=33MB
+12-23 23:19:08.650 12804 12804 I FalakStep: app in front
+12-23 23:19:08.728  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 3690496
+12-23 23:19:08.933 12804 12865 D EGL_emulation: eglMakeCurrent: 0xa5b856c0: ver 3 0 (tinfo 0x9282a050)
+12-23 23:19:08.984  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(2)
+12-23 23:19:08.995  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 3690496
+12-23 23:19:09.083  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19692063 , only wrote 19692000
+12-23 23:19:09.127 12804 12865 D EGL_emulation: eglMakeCurrent: 0xa5b856c0: ver 3 0 (tinfo 0x9282a050)
+12-23 23:19:09.195  1401  1434 E SurfaceFlinger: Failed to find layer (Background for - SurfaceView - app.falak.player/app.falak.player.ui.MainActivity#0) in layer parent (no-parent).
+12-23 23:19:09.196  1401  1434 E SurfaceFlinger: Failed to find layer (SurfaceView - app.falak.player/app.falak.player.ui.MainActivity#0) in layer parent (no-parent).
+12-23 23:19:09.207 12804 12865 D EGL_emulation: eglMakeCurrent: 0xa5b856c0: ver 3 0 (tinfo 0x9282a050)
+12-23 23:19:09.248  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 3690496
+12-23 23:19:09.618 12804 14843 D SurfaceUtils: connecting to surface 0x8bcbd808, reason connectToSurface
+12-23 23:19:09.618 12804 14843 I MediaCodec: [OMX.google.h264.decoder] setting surface generation to 13111307
+12-23 23:19:09.618 12804 14843 D SurfaceUtils: disconnecting from surface 0x8bcbd808, reason connectToSurface(reconnect)
+12-23 23:19:09.618 12804 14843 D SurfaceUtils: connecting to surface 0x8bcbd808, reason connectToSurface(reconnect)
+12-23 23:19:09.618 12804 14843 D SurfaceUtils: disconnecting from surface 0x8cdef008, reason disconnectFromSurface
+12-23 23:19:09.873 12804 12804 I FalakStep: player closing
+12-23 23:19:09.874 12804 12804 I MediaSessionImpl: Release f2e4c4c [AndroidXMedia3/1.11.1] [generic_x86, Android SDK built for x86, Google, 26] [media3.common, media3.ui, media3.exoplayer, media3.decoder, media3.session, media3.datasource.okhttp, media3.datasource, media3.extractor, media3.decoder.ffmpeg]
+12-23 23:19:09.874  1641  2974 D MediaSessionService: Media button session is changed to null
+12-23 23:19:09.875 12804 12804 I ExoPlayerImpl: Release 25cd3d9 [AndroidXMedia3/1.11.1] [generic_x86, Android SDK built for x86, Google, 26] [media3.common, media3.ui, media3.exoplayer, media3.decoder, media3.session, media3.datasource.okhttp, media3.datasource, media3.extractor, media3.decoder.ffmpeg]
+12-23 23:19:09.957 12804 14843 D SurfaceUtils: disconnecting from surface 0x8bcbd808, reason disconnectFromSurface
+12-23 23:19:09.965  1641  1947 I MediaFocusControl:  AudioFocus  abandonAudioFocus() from uid/pid 10077/12804 clientId=android.media.AudioManager@88dcfceandroidx.media3.common.audio.AudioFocusManager$$ExternalSyntheticLambda1@827d8e4
+12-23 23:19:09.989 12804 12804 I FalakStep: video decoder closed
+12-23 23:19:10.160 12804 12815 I zygote  : Background concurrent copying GC freed 28380(12MB) AllocSpace objects, 9(408KB) LOS objects, 3% free, 153MB/159MB, paused 2.906ms total 2.319s
+12-23 23:19:10.816  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19775143 , only wrote 19774800
+12-23 23:19:10.848  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19776324 , only wrote 19776240
+12-23 23:19:10.863  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19777013 , only wrote 19776960
+12-23 23:19:11.511  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19808051 , only wrote 19807920
+12-23 23:19:11.559  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19810241 , only wrote 19810080
+12-23 23:19:12.266  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19843999 , only wrote 19843920
+12-23 23:19:12.568  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 19858389 , only wrote 19858320
+12-23 23:19:12.612 12804 14832 I FalakPerf: DONE zap
+12-23 23:19:13.003  1385  1547 W audio_hw_generic: Not supplying enough data to HAL, expected position 19899369 , only wrote 19879200
+12-23 23:19:08.524  1641  1664 E BatteryStatsService: modem info is invalid: ModemActivityInfo{ mTimestamp=0 mSleepTimeMs=0 mIdleTimeMs=0 mTxTimeMs[]=[0, 0, 0, 0, 0] mRxTimeMs=0 mEnergyUsed=0}
+12-23 23:19:13.013  1641  1767 E TaskPersister: File error accessing recents directory (directory doesn't exist?).

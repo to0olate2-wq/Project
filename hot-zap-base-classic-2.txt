@@ -1,0 +1,27 @@
+  == search-matrix: main thread busy (>100 ms at a time) for about 100 ms, 5 samples
+    5 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    95 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    8 × ThreadedRenderer.nFence:-2  <-  (not the app's code)
+    6 × ThreadedRenderer.nSetStopped:-2  <-  (not the app's code)
+    4 × ThreadedRenderer.nPauseSurface:-2  <-  (not the app's code)
+    3 × SurfaceControl.nativeCreate:-2  <-  (not the app's code)
+    3 × SurfaceControl.nativeCloseTransaction:-2  <-  (not the app's code)
+    3 × ThreadedRenderer.nDestroyHardwareResources:-2  <-  (not the app's code)
+    2 × Handler.dispatchMessage:97  <-  (not the app's code)
+    1 × Log.println_native:-2  <-  ExoBuild.build$default:282
+    1 × TextLine.metrics:272  <-  (not the app's code)
+    1 × BinderProxy.transactNative:-2  <-  PlayerActivity$listener$1.onVideoSizeChanged:56
+    1 × Snapshot.getSnapshotId:1  <-  MainActivity$onCreate$3$1$6.invoke:269
+    1 × OperationKt.updateFavButton:1  <-  PlayerActivity.onStart:120
+    1 × BinderProxy.transactNative:-2  <-  PlayerActivity.dispatchKeyEvent:2218
+    1 × BinderProxy.transactNative:-2  <-  PlayerActivity$listener$1.onPlaybackStateChanged:17
+  == zap-quick: main thread busy (>100 ms at a time) for about 800 ms, 40 samples
+    34 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    2 × BinderProxy.transactNative:-2  <-  PlayerActivity.dispatchKeyEvent:2218
+    1 × BinderProxy.transactNative:-2  <-  Captures.newCapture:57
+    1 × Paint.nGetRunAdvance:-2  <-  (not the app's code)
+    1 × SuspendLambda.<init>:1  <-  Repository$shortGuide$list$1.<init>:7
+    1 × Thread.nativeInterrupt:-2  <-  Captures.stopNow:15
+    17 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == player-list-hold-down: main thread busy (>100 ms at a time) for about 60 ms, 3 samples
+    3 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)

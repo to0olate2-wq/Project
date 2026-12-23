@@ -1,0 +1,1420 @@
+--------- beginning of system
+12-23 23:09:04.616  1641  2514 I ActivityManager: START u0 {flg=0x10000000 cmp=app.falak.player/.ui.MainActivity} from uid 2000
+--------- beginning of main
+12-23 23:09:04.659  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 3690496
+12-23 23:09:04.675  1385  1547 W audio_hw_generic: Not supplying enough data to HAL, expected position 8773046 , only wrote 8547840
+12-23 23:09:04.711  9543  9543 I FalakStep: app in front
+12-23 23:09:04.725  2456  2638 D EGL_emulation: eglMakeCurrent: 0xa36209c0: ver 3 0 (tinfo 0xa357d5e0)
+12-23 23:09:04.734  1401  1674 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-23 23:09:04.743  2540  2743 D EGL_emulation: eglMakeCurrent: 0x9171f120: ver 3 0 (tinfo 0xa357dd20)
+12-23 23:09:04.747  9543  9598 D OpenGLRenderer: HWUI GL Pipeline
+12-23 23:09:04.783  2540  2654 E ContentStoreEUAS: Failed to commit the deferred actions
+12-23 23:09:04.983  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 3690496
+12-23 23:09:04.992  9543  9598 D         : HostConnection::get() New Host Connection established 0x92cffac0, tid 9598
+12-23 23:09:05.003  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 3690496
+12-23 23:09:05.020  9543  9598 I OpenGLRenderer: Initialized EGL, version 1.4
+12-23 23:09:05.020  9543  9598 D OpenGLRenderer: Swap behavior 1
+12-23 23:09:05.020  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 3690496
+12-23 23:09:05.024  9543  9598 D EGL_emulation: eglCreateContext: 0xa5b0e6a0: maj 3 min 0 rcv 3
+12-23 23:09:05.032  9543  9598 D EGL_emulation: eglMakeCurrent: 0xa5b0e6a0: ver 3 0 (tinfo 0xa3274b60)
+12-23 23:09:05.080  9543  9543 I FalakStep: screen library · home · phone
+12-23 23:09:05.116  9543  9554 I zygote  : Background concurrent copying GC freed 11027(632KB) AllocSpace objects, 2(40KB) LOS objects, 32% free, 12MB/18MB, paused 4.780ms total 200.187ms
+12-23 23:09:05.372  9543  9598 D EGL_emulation: eglMakeCurrent: 0xa5b0e6a0: ver 3 0 (tinfo 0xa3274b60)
+12-23 23:09:05.788  9543  9554 I zygote  : Background concurrent copying GC freed 179287(10MB) AllocSpace objects, 0(0B) LOS objects, 13% free, 39MB/45MB, paused 633us total 401.545ms
+12-23 23:09:05.906  9543  9565 W FalakStall: main thread stuck 2001 ms at:
+12-23 23:09:05.906  9543  9565 W FalakStall:   android.view.ThreadedRenderer.nFence(Native Method)
+12-23 23:09:05.906  9543  9565 W FalakStall:   android.view.ThreadedRenderer.fence(ThreadedRenderer.java:837)
+12-23 23:09:05.906  9543  9565 W FalakStall:   android.view.ViewRootImpl.performDraw(ViewRootImpl.java:2824)
+12-23 23:09:05.906  9543  9565 W FalakStall:   android.view.ViewRootImpl.performTraversals(ViewRootImpl.java:2347)
+12-23 23:09:05.906  9543  9565 W FalakStall:   android.view.ViewRootImpl.doTraversal(ViewRootImpl.java:1386)
+12-23 23:09:05.906  9543  9565 W FalakStall:   android.view.ViewRootImpl$TraversalRunnable.run(ViewRootImpl.java:6733)
+12-23 23:09:05.906  9543  9565 W FalakStall:   android.view.Choreographer$CallbackRecord.run(Choreographer.java:911)
+12-23 23:09:05.906  9543  9565 W FalakStall:   android.view.Choreographer.doCallbacks(Choreographer.java:723)
+12-23 23:09:05.906  9543  9565 W FalakStall:   android.view.Choreographer.doFrame(Choreographer.java:658)
+12-23 23:09:05.906  9543  9565 W FalakStall:   android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:897)
+12-23 23:09:05.906  9543  9565 W FalakStall:   android.os.Handler.handleCallback(Handler.java:789)
+12-23 23:09:05.906  9543  9565 W FalakStall:   android.os.Handler.dispatchMessage(Handler.java:98)
+12-23 23:09:05.906  9543  9565 W FalakStall:   android.os.Looper.loop(Looper.java:164)
+12-23 23:09:05.906  9543  9565 W FalakStall:   android.app.ActivityThread.main(ActivityThread.java:6541)
+12-23 23:09:05.906  9543  9565 W FalakStall:   java.lang.reflect.Method.invoke(Native Method)
+12-23 23:09:05.906  9543  9565 W FalakStall:   com.android.internal.os.Zygote$MethodAndArgsCaller.run(Zygote.java:240)
+12-23 23:09:05.906  9543  9565 W FalakStall:   com.android.internal.os.ZygoteInit.main(ZygoteInit.java:767)
+12-23 23:09:06.087  1641  1767 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-23 23:09:06.637  9543  9554 I zygote  : Background concurrent copying GC freed 443890(25MB) AllocSpace objects, 0(0B) LOS objects, 5% free, 100MB/106MB, paused 579us total 797.332ms
+12-23 23:09:06.789  9543  9543 I Choreographer: Skipped 99 frames!  The application may be doing too much work on its main thread.
+12-23 23:09:06.824  1641  1669 I ActivityManager: Displayed app.falak.player/.ui.MainActivity: +2s191ms
+12-23 23:09:07.163  1401  1434 E SurfaceFlinger: Failed to find layer (Splash Screen app.falak.player#0) in layer parent (no-parent).
+12-23 23:09:07.283  9543  9554 I zygote  : Background concurrent copying GC freed 1082075(57MB) AllocSpace objects, 0(0B) LOS objects, 7% free, 71MB/77MB, paused 4.247ms total 604.307ms
+12-23 23:09:07.620  9543  9609 D ProfileInstaller: Skipping profile installation for app.falak.player
+12-23 23:09:07.861  1401  1401 W SurfaceFlinger: couldn't log to binary event log: overflow.
+12-23 23:09:07.939  2540  2668 I PBSessionCacheImpl: Deleted sessionId[86700150155] from persistence.
+12-23 23:09:08.026  2540  2540 W SearchService: Abort, client detached.
+12-23 23:09:08.051  9543  9554 I zygote  : Background concurrent copying GC freed 366432(19MB) AllocSpace objects, 0(0B) LOS objects, 6% free, 85MB/91MB, paused 5.041ms total 709.898ms
+12-23 23:09:08.108  1399  1399 I boot-pipe: done populating /dev/random
+12-23 23:09:09.292  9543  9554 I zygote  : Background concurrent copying GC freed 302442(19MB) AllocSpace objects, 1(132KB) LOS objects, 4% free, 126MB/132MB, paused 386us total 1.131s
+12-23 23:09:10.631  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 1054114(52MB) AllocSpace objects, 0(0B) LOS objects, 5% free, 98MB/104MB, paused 483us total 1.167s
+12-23 23:09:11.328  9543  9543 I FalakTiming: lists: names kept read 53 ms, unique ids 234 ms, tidy names 269 ms, tidy merge 2063 ms, tidy 2332 ms, groups 104 ms, copies 0 ms, lists 455 ms, top 10 0 ms, back on the main thread 40 ms
+12-23 23:09:11.328  9543  9543 I FalakStep: playlist ready: saved copy read in 3398 ms, lists made in 3228 ms, 301348 items, heap 114 of 384 MB
+12-23 23:09:11.329  9543  9543 I FalakTiming: playlist ready: saved copy read in 3398 ms, lists made in 3228 ms, 301348 items, heap 114 of 384 MB
+12-23 23:09:11.329  9543  9543 I FalakSlow: The Player 11.3 · Android 8.0.0 (SDK 26) · Google Android SDK built for x86
+12-23 23:09:11.329  9543  9543 I FalakSlow: 
+12-23 23:09:11.329  9543  9543 I FalakSlow: Slow to open a playlist: 6 s from its saved copy
+12-23 23:09:11.329  9543  9543 I FalakSlow: playlist ready: saved copy read in 3398 ms, lists made in 3228 ms, 301348 items, heap 114 of 384 MB
+12-23 23:09:11.329  9543  9543 I FalakSlow: Making the lists: names kept read 53 ms, unique ids 234 ms, tidy names 269 ms, tidy merge 2063 ms, tidy 2332 ms, groups 104 ms, copies 0 ms, lists 455 ms, top 10 0 ms, back on the main thread 40 ms
+12-23 23:09:11.329  9543  9543 I FalakSlow: Playlist: XTREAM · 9081 channels, 232200 films, 25800 series · groups 211/120/60
+12-23 23:09:11.329  9543  9543 I FalakSlow: Tidy names true, merge true, own order false, own names 0
+12-23 23:09:11.329  9543  9543 I FalakSlow: Device: 2 cores, x86, 32-bit app
+12-23 23:09:11.329  9543  9543 I FalakSlow: 
+12-23 23:09:11.578  1641  1881 I ActivityManager: START u0 {cmp=app.falak.player/.ui.PlayerActivity (has extras)} from uid 10077
+12-23 23:09:11.881  9543  9543 V MediaRouter: Adding route: RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-23 23:09:11.884  9543  9543 V MediaRouter: Selecting route: RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-23 23:09:11.892  9543  9543 I GlobalMediaRouter: Found default route: MediaRouter.RouteInfo{ uniqueId=DEFAULT_ROUTE, name=Phone, description=null, iconUri=null, enabled=true, isSystemRoute=true, connectionState=0, canDisconnect=false, playbackType=0, playbackStream=3, deviceType=0, volumeHandling=1, volume=11, volumeMax=15, presentationDisplayId=-1, extras=null, settingsIntent=null, providerPackageName=android }
+12-23 23:09:11.892  9543  9543 I GlobalMediaRouter: Unselecting the current route because it is no longer selectable: null
+12-23 23:09:11.892  9543  9543 I MediaRouterProxy: Don't need to set MediaRouterParams for Android S v2 or below
+12-23 23:09:11.948  9543  9554 I zygote  : Background concurrent copying GC freed 782783(20MB) AllocSpace objects, 0(0B) LOS objects, 5% free, 108MB/114MB, paused 496us total 1.218s
+12-23 23:09:11.971  9543  9543 W zygote  : Skipping duplicate class check due to unrecognized classloader
+12-23 23:09:11.972  9543  9543 I DynamiteModule: Considering local module com.google.android.gms.cast.framework.dynamite:0 and remote module com.google.android.gms.cast.framework.dynamite:226
+12-23 23:09:11.972  9543  9543 I DynamiteModule: Selected remote version of com.google.android.gms.cast.framework.dynamite, version >= 226
+12-23 23:09:11.972  9543  9543 V DynamiteModule: Dynamite loader version >= 2, using loadModule2NoCrashUtils
+12-23 23:09:12.049  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 90112
+12-23 23:09:12.081  9543  9543 W zygote  : Skipping duplicate class check due to unrecognized classloader
+12-23 23:09:12.091  9543  9543 I CastDynamiteModuleImpl: sw created by ClassLoader ay[DexPathList[[zip file "/system/priv-app/PrebuiltGmsCore/app_chimera/m/DynamiteModulesC.apk"],nativeLibraryDirectories=[/data/user_de/0/com.google.android.gms/app_chimera/m/00000004/n/x86, /system/lib, /vendor/lib]]].
+12-23 23:09:12.170  9543  9543 I FalakStep: player opened
+12-23 23:09:12.173  1641  1660 E memtrack: Couldn't load memtrack module
+12-23 23:09:12.173  1641  1660 W android.os.Debug: failed to get memory consumption info: -1
+12-23 23:09:12.192  9543  9543 I ExoPlayerImpl: Init 8e14d2e [AndroidXMedia3/1.11.1] [generic_x86, Android SDK built for x86, Google, 26]
+12-23 23:09:12.196  9543  9543 I DefaultRenderersFactory: Loaded FfmpegVideoRenderer.
+12-23 23:09:12.197  9543  9543 I DefaultRenderersFactory: Loaded FfmpegAudioRenderer.
+12-23 23:09:12.211  1784  9288 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-23 23:09:12.213  1784  9446 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-23 23:09:12.236  1784  9582 I LogUtils: [Places]: ?: PlacesBleScanner stop() [CONTEXT service_id=253 ]
+12-23 23:09:12.240  1784  1784 I BeaconBle: Scan : No clients left, canceling alarm. [CONTEXT service_id=111 ]
+12-23 23:09:12.240  1784  1784 I BeaconBle: Scan canceled successfully. [CONTEXT service_id=111 ]
+12-23 23:09:12.247  1784  9582 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 0 [CONTEXT service_id=253 ]
+12-23 23:09:12.276  9543  9543 I MediaSessionImpl: Init cfceaeb [AndroidXMedia3/1.11.1] [generic_x86, Android SDK built for x86, Google, 26]
+12-23 23:09:12.287  1641  2514 D MediaSessionService: Media button session is changed to app.falak.player/androidx.media3.session.id.player (userId=0)
+12-23 23:09:12.299  9543  9543 I FalakStep: play live with exo
+12-23 23:09:12.309  1784  1784 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-23 23:09:12.313  9543  9543 I FalakStep: live from the buffer
+12-23 23:09:12.325  1641  3509 I MediaFocusControl:  AudioFocus  requestAudioFocus() from uid/pid 10077/9543 clientId=android.media.AudioManager@6f1db78app.falak.player.player.SoundFocus$$ExternalSyntheticLambda3@ca93251 req=1 flags=0x1
+12-23 23:09:12.336  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 233472
+12-23 23:09:12.339  1784  9447 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-23 23:09:12.340  1784  9446 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-23 23:09:12.349  9543  9543 I Choreographer: Skipped 44 frames!  The application may be doing too much work on its main thread.
+12-23 23:09:12.416  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 3690496
+12-23 23:09:12.448  1391  1391 I chatty  : uid=1000(system) allocator@2.0-s identical 1 line
+12-23 23:09:12.452  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 3690496
+12-23 23:09:12.483  9543  9543 V MediaRouter: Selecting route: RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-23 23:09:12.553  9543  9598 D EGL_emulation: eglMakeCurrent: 0xa5b0e6a0: ver 3 0 (tinfo 0xa3274b60)
+12-23 23:09:12.555  9543  9632 W GoogleApiManager: com.google.android.gms.cast.internal.zzo could not execute call because it requires feature (integer_to_integer_map, 1).
+12-23 23:09:12.786  9543  9653 I OMXClient: Treble IOmx obtained
+12-23 23:09:12.786  1531  4895 I OMXMaster: makeComponentInstance(OMX.google.h264.decoder) in omx@1.0-service process
+12-23 23:09:12.811  9543  9652 D SurfaceUtils: connecting to surface 0x86e23008, reason connectToSurface
+12-23 23:09:12.815  9543  9652 I MediaCodec: [OMX.google.h264.decoder] setting surface generation to 9772033
+12-23 23:09:12.820  9543  9652 D SurfaceUtils: disconnecting from surface 0x86e23008, reason connectToSurface(reconnect)
+12-23 23:09:12.823  9543  9652 D SurfaceUtils: connecting to surface 0x86e23008, reason connectToSurface(reconnect)
+12-23 23:09:12.828  1531  4895 E OMXNodeInstance: getExtensionIndex(0xac91c5a0:google.h264.decoder, OMX.google.android.index.enableAndroidNativeBuffers) ERROR: UnsupportedIndex(0x8000101a)
+12-23 23:09:12.828  9543  9653 E ACodec  : [OMX.google.h264.decoder] setPortMode on output to DynamicANWBuffer failed w/ err -1010
+12-23 23:09:12.828  1531  4895 W OMXNodeInstance: [0xac91c5a0:google.h264.decoder] component does not support metadata mode; using fallback
+12-23 23:09:12.835  1531  1590 D SoftVideoDecoderOMXComponent: Color Aspects preference: 1 
+12-23 23:09:12.836  1531  8220 E OMXNodeInstance: setConfig(0xac91c5a0:google.h264.decoder, ConfigPriority(0x6f800002)) ERROR: UnsupportedIndex(0x8000101a)
+12-23 23:09:12.836  9543  9653 I ACodec  : codec does not support config priority (err -1010)
+12-23 23:09:12.836  1531  8220 E OMXNodeInstance: getConfig(0xac91c5a0:google.h264.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: UnsupportedIndex(0x8000101a)
+12-23 23:09:12.836  1531  8220 E OMXNodeInstance: getConfig(0xac91c5a0:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
+12-23 23:09:12.897  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(1382400) returning hidl_memory(0xa991b850, 1382400)
+12-23 23:09:12.911  1384  1384 I chatty  : uid=1000(system) allocator@1.0-s identical 1 line
+12-23 23:09:12.937  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(1382400) returning hidl_memory(0xa991b850, 1382400)
+12-23 23:09:12.947  9543  9598 D EGL_emulation: eglMakeCurrent: 0xa5b0e6a0: ver 3 0 (tinfo 0xa3274b60)
+12-23 23:09:12.955  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(1382400) returning hidl_memory(0xa991b850, 1382400)
+12-23 23:09:12.979  1384  1384 I chatty  : uid=1000(system) allocator@1.0-s identical 11 lines
+12-23 23:09:12.992  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(1382400) returning hidl_memory(0xa991b850, 1382400)
+12-23 23:09:12.994  9543  9658 I OMXClient: Treble IOmx obtained
+12-23 23:09:12.994  1531  8220 I OMXMaster: makeComponentInstance(OMX.google.aac.decoder) in omx@1.0-service process
+12-23 23:09:12.995  9543  9543 I ExoPlayerImpl: Init fed59d6 [AndroidXMedia3/1.11.1] [generic_x86, Android SDK built for x86, Google, 26]
+12-23 23:09:12.996  9543  9543 I DefaultRenderersFactory: Loaded FfmpegVideoRenderer.
+12-23 23:09:12.996  9543  9543 I DefaultRenderersFactory: Loaded FfmpegAudioRenderer.
+12-23 23:09:13.001  1531  8220 E OMXNodeInstance: setConfig(0xacca15c0:google.aac.decoder, ConfigPriority(0x6f800002)) ERROR: Undefined(0x80001001)
+12-23 23:09:13.005  9543  9658 I ACodec  : codec does not support config priority (err -2147483648)
+12-23 23:09:13.007  1531  8220 E OMXNodeInstance: setConfig(0xacca15c0:google.aac.decoder, ConfigOperatingRate(0x6f800003)) ERROR: Undefined(0x80001001)
+12-23 23:09:13.009  9543  9658 I ACodec  : codec does not support config operating rate (err -2147483648)
+12-23 23:09:13.009  1531  8220 E OMXNodeInstance: getConfig(0xacca15c0:google.aac.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+12-23 23:09:13.024  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(8192) returning hidl_memory(0xa991b850, 8192)
+12-23 23:09:13.027  1384  1384 I chatty  : uid=1000(system) allocator@1.0-s identical 2 lines
+12-23 23:09:13.028  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(8192) returning hidl_memory(0xa991b850, 8192)
+12-23 23:09:13.028  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(32768) returning hidl_memory(0xa991b850, 32768)
+12-23 23:09:13.029  1384  1384 I chatty  : uid=1000(system) allocator@1.0-s identical 2 lines
+12-23 23:09:13.029  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(32768) returning hidl_memory(0xa991b850, 32768)
+12-23 23:09:13.040  1531  9659 I SoftAAC2: Reconfiguring decoder: 0->48000 Hz, 0->1 channels
+12-23 23:09:13.043  1531  9655 D SoftVideoDecoderOMXComponent: Color Aspects preference: 1 
+12-23 23:09:13.044  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(32768) returning hidl_memory(0xa991b850, 32768)
+12-23 23:09:13.044  1384  1384 I chatty  : uid=1000(system) allocator@1.0-s identical 2 lines
+12-23 23:09:13.045  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(32768) returning hidl_memory(0xa991b850, 32768)
+12-23 23:09:13.047  1531  1855 E OMXNodeInstance: getConfig(0xac91c5a0:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
+12-23 23:09:13.052  2540  9662 I EventLogSendingHelper: Sending log events.
+12-23 23:09:13.103  1514  9649 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000008) and output flags (00000006)
+12-23 23:09:13.108  9543  9638 D AudioTrack: Client defaulted notificationFrames to 12000 for frameCount 24000
+12-23 23:09:13.264  9543  9652 D MediaCodec: [OMX.google.h264.decoder] setting dataspace on output surface to #104
+12-23 23:09:13.283  1401  1950 W GrallocMapperPassthrough: buffer descriptor with invalid usage bits 0x2000
+12-23 23:09:13.283  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 1384448
+12-23 23:09:13.334  9543  9652 D         : HostConnection::get() New Host Connection established 0x86e1d340, tid 9652
+12-23 23:09:13.340  1641  1669 W zygote  : Long monitor contention with owner android.anim (1707) at void com.android.server.wm.WindowAnimator.animate(long)(WindowAnimator.java:139) waiters=0 in void com.android.server.wm.WindowManagerService$H.handleMessage(android.os.Message) for 293ms
+12-23 23:09:13.343  9543  9598 D EGL_emulation: eglMakeCurrent: 0xa5b0e6a0: ver 3 0 (tinfo 0xa3274b60)
+12-23 23:09:13.352  1641  1669 I ActivityManager: Displayed app.falak.player/.ui.PlayerActivity: +1s410ms
+12-23 23:09:13.519  9543  9652 D SoftwareRenderer: setting dataspace on output surface to #104
+12-23 23:09:13.552  9543  9638 W SpeakerLayoutUtil: Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+12-23 23:09:13.555  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 8548019 , only wrote 8547840
+12-23 23:09:13.688  1401  1950 W GrallocMapperPassthrough: buffer descriptor with invalid usage bits 0x2000
+12-23 23:09:13.689  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 1384448
+12-23 23:09:13.906  1401  1950 W GrallocMapperPassthrough: buffer descriptor with invalid usage bits 0x2000
+12-23 23:09:13.906  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 1384448
+12-23 23:09:14.220  1531  1590 E OMXNodeInstance: setConfig(0xac91c5a0:google.h264.decoder, ConfigOperatingRate(0x6f800003)) ERROR: UnsupportedIndex(0x8000101a)
+12-23 23:09:14.220  9543  9653 I ACodec  : codec does not support config operating rate (err -1010)
+12-23 23:09:14.272  9543  9598 D EGL_emulation: eglMakeCurrent: 0xa5b0e6a0: ver 3 0 (tinfo 0xa3274b60)
+12-23 23:09:14.307  9543  9543 I AppVisibilityProxy: onAppEnteredForeground
+12-23 23:09:14.321  9543  9543 I FalakStep: video decoder opened: OMX.google.h264.decoder
+12-23 23:09:14.321  9543  9543 I FalakStep: picture: 1280x720 H.264 Baseline, level 3.1
+12-23 23:09:14.322  9543  9543 I Choreographer: Skipped 76 frames!  The application may be doing too much work on its main thread.
+12-23 23:09:14.353  1401  1951 E SurfaceFlinger: Failed to find layer (Background for - SurfaceView - app.falak.player/app.falak.player.ui.MainActivity#0) in layer parent (no-parent).
+12-23 23:09:14.353  1401  1950 E SurfaceFlinger: Failed to find layer (SurfaceView - app.falak.player/app.falak.player.ui.MainActivity#0) in layer parent (no-parent).
+12-23 23:09:14.419  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 8589309 , only wrote 8588880
+12-23 23:09:14.420  9543  9598 D EGL_emulation: eglMakeCurrent: 0xa5b0e6a0: ver 3 0 (tinfo 0xa3274b60)
+12-23 23:09:14.657  1641  1660 E memtrack: Couldn't load memtrack module
+12-23 23:09:14.657  1641  1660 W android.os.Debug: failed to get memory consumption info: -1
+12-23 23:09:14.735  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 8604041 , only wrote 8604000
+12-23 23:09:14.755  1641  3054 W ActivityManager: Permission Denial: Accessing service ComponentInfo{com.google.android.music/com.google.android.music.dial.DialMediaRouteProviderService} from pid=9543, uid=10077 that is not exported from uid 10060
+12-23 23:09:14.851  9543  9543 I Choreographer: Skipped 30 frames!  The application may be doing too much work on its main thread.
+12-23 23:09:14.915  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 8612653 , only wrote 8612640
+12-23 23:09:15.023  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(1)
+12-23 23:09:15.069  2150  2864 I DiscoveryManager: Filter criteria(CC1AD845) scannerFlags(2)
+12-23 23:09:15.070  2150  2864 W GuestModeDeviceProber: setFilterCriteria
+12-23 23:09:15.095  1641  1664 E BatteryStatsService: modem info is invalid: ModemActivityInfo{ mTimestamp=0 mSleepTimeMs=0 mIdleTimeMs=0 mTxTimeMs[]=[0, 0, 0, 0, 0] mRxTimeMs=0 mEnergyUsed=0}
+12-23 23:09:15.225  1641  1767 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-23 23:09:15.389  2150  9368 I qtaguid : Untagging socket 58 failed errno=-22
+12-23 23:09:15.389  2150  9368 W NetworkManagementSocketTagger: untagSocket(58) failed with errno -22
+12-23 23:09:15.389  2150  9368 I qtaguid : Untagging socket 58 failed errno=-22
+12-23 23:09:15.389  2150  9368 W NetworkManagementSocketTagger: untagSocket(58) failed with errno -22
+12-23 23:09:15.389  2150  9368 I qtaguid : Untagging socket 58 failed errno=-22
+12-23 23:09:15.389  2150  9368 W NetworkManagementSocketTagger: untagSocket(58) failed with errno -22
+12-23 23:09:15.389  2150  9368 I qtaguid : Untagging socket 58 failed errno=-22
+12-23 23:09:15.389  2150  9368 W NetworkManagementSocketTagger: untagSocket(58) failed with errno -22
+12-23 23:09:15.389  2150  9368 I qtaguid : Untagging socket 58 failed errno=-22
+12-23 23:09:15.389  2150  9368 W NetworkManagementSocketTagger: untagSocket(58) failed with errno -22
+12-23 23:09:15.389  2150  9368 I qtaguid : Untagging socket 58 failed errno=-22
+12-23 23:09:15.389  2150  9368 W NetworkManagementSocketTagger: untagSocket(58) failed with errno -22
+12-23 23:09:15.389  2150  9368 I qtaguid : Untagging socket 58 failed errno=-22
+12-23 23:09:15.389  2150  9368 W NetworkManagementSocketTagger: untagSocket(58) failed with errno -22
+12-23 23:09:15.389  2150  9368 I qtaguid : Untagging socket 58 failed errno=-22
+12-23 23:09:15.389  2150  9368 W NetworkManagementSocketTagger: untagSocket(58) failed with errno -22
+12-23 23:09:15.389  2150  9368 I qtaguid : Untagging socket 58 failed errno=-22
+12-23 23:09:15.389  2150  9368 W NetworkManagementSocketTagger: untagSocket(58) failed with errno -22
+12-23 23:09:15.390  2150  9368 I qtaguid : Untagging socket 58 failed errno=-22
+12-23 23:09:15.390  2150  9368 W NetworkManagementSocketTagger: untagSocket(58) failed with errno -22
+12-23 23:09:15.390  2150  9368 I qtaguid : Untagging socket 58 failed errno=-22
+12-23 23:09:15.390  2150  9368 W NetworkManagementSocketTagger: untagSocket(58) failed with errno -22
+12-23 23:09:15.390  2150  9368 I qtaguid : Untagging socket 58 failed errno=-22
+12-23 23:09:15.390  2150  9368 W NetworkManagementSocketTagger: untagSocket(58) failed with errno -22
+12-23 23:09:15.390  2150  9368 I qtaguid : Untagging socket 58 failed errno=-22
+12-23 23:09:15.390  2150  9368 W NetworkManagementSocketTagger: untagSocket(58) failed with errno -22
+12-23 23:09:15.390  2150  9368 I qtaguid : Untagging socket 58 failed errno=-22
+12-23 23:09:15.390  2150  9368 W NetworkManagementSocketTagger: untagSocket(58) failed with errno -22
+12-23 23:09:15.390  2150  9368 I qtaguid : Untagging socket 58 failed errno=-22
+12-23 23:09:15.390  2150  9368 W NetworkManagementSocketTagger: untagSocket(58) failed with errno -22
+12-23 23:09:15.175  2150  2864 E DeviceScanner: [BLE] Failed to start scan because Bluetooth is not supported on this device.
+12-23 23:09:15.466  2150  2864 W DatabaseProcessor: processLocalDevices: failed to get the network info with non-null bssid.
+12-23 23:09:15.476  2150  2864 W DatabaseProcessor: processLocalDevices: failed to get the network info with non-null bssid.
+12-23 23:09:15.484  2150  2864 E DeviceScanner: [BLE] Failed to start scan because Bluetooth is not supported on this device.
+12-23 23:09:15.506  2150  2864 W DatabaseProcessor: processLocalDevices: failed to get the network info with non-null bssid.
+12-23 23:09:15.656  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(5)
+12-23 23:09:16.707  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 8698650 , only wrote 8698320
+12-23 23:09:16.708  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 8698333 , only wrote 8698320
+12-23 23:09:16.723  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 8699067 , only wrote 8699040
+12-23 23:09:16.841  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 281284(16MB) AllocSpace objects, 7(136KB) LOS objects, 4% free, 140MB/146MB, paused 13.937ms total 597.091ms
+12-23 23:09:17.252  1784  1784 I BeaconBle: Scan : No clients left, canceling alarm. [CONTEXT service_id=111 ]
+12-23 23:09:17.459  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 8734372 , only wrote 8734320
+12-23 23:09:17.522  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(2)
+12-23 23:09:17.548  1641  1660 E memtrack: Couldn't load memtrack module
+12-23 23:09:17.548  1641  1660 W android.os.Debug: failed to get memory consumption info: -1
+12-23 23:09:18.481  2150  9717 W AdaptiveDiscoveryWorker: Exiting Adaptive Discovery. Current NetworkInfo is NULL.
+12-23 23:09:18.553  1641  1660 E memtrack: Couldn't load memtrack module
+12-23 23:09:18.553  1641  1660 W android.os.Debug: failed to get memory consumption info: -1
+12-23 23:09:18.587  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 8788472 , only wrote 8788320
+12-23 23:09:18.807  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(2)
+12-23 23:09:18.867  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:09:19.203  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 8817891 , only wrote 8817840
+12-23 23:09:19.536  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 8833789 , only wrote 8833680
+12-23 23:09:19.591  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(1)
+12-23 23:09:19.639  1641  1660 E memtrack: Couldn't load memtrack module
+12-23 23:09:19.639  1641  1660 W android.os.Debug: failed to get memory consumption info: -1
+12-23 23:09:19.870  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 8849719 , only wrote 8849520
+12-23 23:09:19.887  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 8850361 , only wrote 8850240
+12-23 23:09:19.943  9543  9554 I zygote  : Background concurrent copying GC freed 539267(30MB) AllocSpace objects, 12(308KB) LOS objects, 4% free, 136MB/142MB, paused 5.083ms total 2.849s
+12-23 23:09:20.180  9543  9638 I Choreographer: Skipped 42 frames!  The application may be doing too much work on its main thread.
+12-23 23:09:20.688  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:09:21.175  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(1)
+12-23 23:09:21.467  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 8926062 , only wrote 8925840
+12-23 23:09:22.232  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 322867(15MB) AllocSpace objects, 1(20KB) LOS objects, 4% free, 141MB/147MB, paused 490us total 2.258s
+12-23 23:09:22.876  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:09:23.168  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(2)
+12-23 23:09:23.195  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 9008801 , only wrote 9008640
+12-23 23:09:23.607  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 9028401 , only wrote 9028080
+12-23 23:09:23.607  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 9028089 , only wrote 9028080
+12-23 23:09:24.003  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 9047076 , only wrote 9046800
+12-23 23:09:24.467  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(1)
+12-23 23:09:24.955  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 9092510 , only wrote 9092160
+12-23 23:09:25.311  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(3)
+12-23 23:09:25.610  9543  9554 I zygote  : Background concurrent copying GC freed 389533(18MB) AllocSpace objects, 0(0B) LOS objects, 4% free, 138MB/144MB, paused 3.848ms total 2.525s
+12-23 23:09:26.077  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(2)
+12-23 23:09:26.491  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 9165891 , only wrote 9165600
+12-23 23:09:26.496  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(2)
+12-23 23:09:26.508  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 9166351 , only wrote 9166320
+12-23 23:09:26.523  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 9167097 , only wrote 9167040
+12-23 23:09:26.543  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 9167995 , only wrote 9167760
+12-23 23:09:26.909  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:09:27.195  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(9)
+12-23 23:09:27.373  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 9207593 , only wrote 9207360
+12-23 23:09:27.588  1641  1664 E BatteryStatsService: modem info is invalid: ModemActivityInfo{ mTimestamp=0 mSleepTimeMs=0 mIdleTimeMs=0 mTxTimeMs[]=[0, 0, 0, 0, 0] mRxTimeMs=0 mEnergyUsed=0}
+12-23 23:09:27.901  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(2)
+12-23 23:09:27.959  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 9235501 , only wrote 9235440
+12-23 23:09:28.003  1784  1796 I zygote  : Background concurrent copying GC freed 50922(2MB) AllocSpace objects, 1(20KB) LOS objects, 46% free, 7MB/13MB, paused 423us total 415.133ms
+12-23 23:09:28.111  9543  9554 I zygote  : Background concurrent copying GC freed 332224(17MB) AllocSpace objects, 1(1008KB) LOS objects, 3% free, 167MB/173MB, paused 8.087ms total 1.837s
+12-23 23:09:28.192  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:09:28.571  1641  1660 E memtrack: Couldn't load memtrack module
+12-23 23:09:28.571  1641  1660 W android.os.Debug: failed to get memory consumption info: -1
+12-23 23:09:28.696  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 9270796 , only wrote 9270720
+12-23 23:09:28.764  1393  1393 E hw-IPCThreadState: binder thread pool (1 threads) starved for 113 ms
+12-23 23:09:28.985  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:09:29.672  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 9317585 , only wrote 9317520
+12-23 23:09:29.689  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 9318316 , only wrote 9318240
+12-23 23:09:30.396  9543  9554 I zygote  : Background concurrent copying GC freed 2010670(43MB) AllocSpace objects, 0(0B) LOS objects, 3% free, 160MB/166MB, paused 7.572ms total 1.848s
+12-23 23:09:30.500  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 9357154 , only wrote 9357120
+12-23 23:09:30.664  9543  9638 I Choreographer: Skipped 37 frames!  The application may be doing too much work on its main thread.
+12-23 23:09:30.729  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(3)
+12-23 23:09:31.110  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:09:31.640  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 9411876 , only wrote 9411840
+12-23 23:09:31.652  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 9412404 , only wrote 9411840
+12-23 23:09:31.732  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(1)
+12-23 23:09:32.089  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(8)
+12-23 23:09:33.108  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(1)
+12-23 23:09:33.268  9543  9554 I zygote  : Background concurrent copying GC freed 1195037(34MB) AllocSpace objects, 0(0B) LOS objects, 3% free, 155MB/161MB, paused 13.287ms total 2.282s
+12-23 23:09:33.367  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:09:33.920  1784  9447 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-23 23:09:33.935  1784  9447 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414022@20.24.14 (040700-319035315):2)
+12-23 23:09:33.935  1784  9447 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414022@20.24.14 (040700-319035315):0)
+12-23 23:09:34.021  1784  9447 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-23 23:09:34.021  1784  9447 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414022@20.24.14 (040700-319035315):2)
+12-23 23:09:34.021  1784  9447 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414022@20.24.14 (040700-319035315):0)
+12-23 23:09:34.288  1784  2782 W GLSUser : [AppCertManager] Failed to get security token.
+12-23 23:09:34.288  1784  2782 W GLSUser : java.io.IOException: Invalid scope
+12-23 23:09:34.288  1784  2782 W GLSUser : 	at adiw.b(:com.google.android.gms@202414022@20.24.14 (040700-319035315):23)
+12-23 23:09:34.288  1784  2782 W GLSUser : 	at adiw.a(:com.google.android.gms@202414022@20.24.14 (040700-319035315):18)
+12-23 23:09:34.288  1784  2782 W GLSUser : 	at adiw.a(:com.google.android.gms@202414022@20.24.14 (040700-319035315):11)
+12-23 23:09:34.288  1784  2782 W GLSUser : 	at hwy.a(:com.google.android.gms@202414022@20.24.14 (040700-319035315):17)
+12-23 23:09:34.288  1784  2782 W GLSUser : 	at hww.a(:com.google.android.gms@202414022@20.24.14 (040700-319035315):45)
+12-23 23:09:34.288  1784  2782 W GLSUser : 	at hwr.a(:com.google.android.gms@202414022@20.24.14 (040700-319035315):0)
+12-23 23:09:34.288  1784  2782 W GLSUser : 	at hwu.a(:com.google.android.gms@202414022@20.24.14 (040700-319035315):10)
+12-23 23:09:34.288  1784  2782 W GLSUser : 	at gbi.call(:com.google.android.gms@202414022@20.24.14 (040700-319035315):0)
+12-23 23:09:34.288  1784  2782 W GLSUser : 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-23 23:09:34.288  1784  2782 W GLSUser : 	at soy.b(:com.google.android.gms@202414022@20.24.14 (040700-319035315):12)
+12-23 23:09:34.288  1784  2782 W GLSUser : 	at soy.run(:com.google.android.gms@202414022@20.24.14 (040700-319035315):7)
+12-23 23:09:34.288  1784  2782 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1162)
+12-23 23:09:34.288  1784  2782 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:636)
+12-23 23:09:34.288  1784  2782 W GLSUser : 	at sux.run(:com.google.android.gms@202414022@20.24.14 (040700-319035315):0)
+12-23 23:09:34.288  1784  2782 W GLSUser : 	at java.lang.Thread.run(Thread.java:764)
+12-23 23:09:34.506  1784  2782 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-23 23:09:34.506  1784  2782 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414022@20.24.14 (040700-319035315):2)
+12-23 23:09:34.506  1784  2782 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414022@20.24.14 (040700-319035315):0)
+12-23 23:09:34.567  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 9551766 , only wrote 9551520
+12-23 23:09:34.616  1784  2782 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-23 23:09:34.616  1784  2782 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414022@20.24.14 (040700-319035315):2)
+12-23 23:09:34.616  1784  2782 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414022@20.24.14 (040700-319035315):0)
+12-23 23:09:34.685  1784  2782 W GLSUser : [AppCertManager] IOException while requesting key: 
+12-23 23:09:34.685  1784  2782 W GLSUser : java.io.IOException: Invalid device key response.
+12-23 23:09:34.685  1784  2782 W GLSUser : 	at hwy.a(:com.google.android.gms@202414022@20.24.14 (040700-319035315):49)
+12-23 23:09:34.685  1784  2782 W GLSUser : 	at hww.a(:com.google.android.gms@202414022@20.24.14 (040700-319035315):45)
+12-23 23:09:34.685  1784  2782 W GLSUser : 	at hwr.a(:com.google.android.gms@202414022@20.24.14 (040700-319035315):0)
+12-23 23:09:34.685  1784  2782 W GLSUser : 	at hwu.a(:com.google.android.gms@202414022@20.24.14 (040700-319035315):10)
+12-23 23:09:34.685  1784  2782 W GLSUser : 	at gbi.call(:com.google.android.gms@202414022@20.24.14 (040700-319035315):0)
+12-23 23:09:34.685  1784  2782 W GLSUser : 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-23 23:09:34.685  1784  2782 W GLSUser : 	at soy.b(:com.google.android.gms@202414022@20.24.14 (040700-319035315):12)
+12-23 23:09:34.685  1784  2782 W GLSUser : 	at soy.run(:com.google.android.gms@202414022@20.24.14 (040700-319035315):7)
+12-23 23:09:34.685  1784  2782 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1162)
+12-23 23:09:34.685  1784  2782 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:636)
+12-23 23:09:34.685  1784  2782 W GLSUser : 	at sux.run(:com.google.android.gms@202414022@20.24.14 (040700-319035315):0)
+12-23 23:09:34.685  1784  2782 W GLSUser : 	at java.lang.Thread.run(Thread.java:764)
+12-23 23:09:34.708  9543  9543 I FalakTiming: copies and Top 10 (kept) in 23379 ms
+12-23 23:09:34.771  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:09:35.295  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(1)
+12-23 23:09:35.310  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:09:35.631  9543  9554 I zygote  : Background concurrent copying GC freed 627422(26MB) AllocSpace objects, 0(0B) LOS objects, 3% free, 177MB/183MB, paused 706us total 2.189s
+12-23 23:09:35.907  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:09:36.527  9543  9554 I zygote  : Background concurrent copying GC freed 1611161(58MB) AllocSpace objects, 1(20KB) LOS objects, 4% free, 138MB/144MB, paused 417us total 733.662ms
+12-23 23:09:36.655  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 9651745 , only wrote 9651600
+12-23 23:09:36.661  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 9651855 , only wrote 9651600
+12-23 23:09:36.680  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 9652514 , only wrote 9652320
+12-23 23:09:37.079  9543  9638 W AudioTrack: getTimestamp() location moved from kernel to server
+12-23 23:09:37.136  9543  9638 W AudioTrack: retrograde timestamp position corrected, -643 = 1038653 - 1039296
+12-23 23:09:37.867  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 9709332 , only wrote 9709200
+12-23 23:09:37.868  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 9709209 , only wrote 9709200
+12-23 23:09:37.891  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 9710337 , only wrote 9709920
+12-23 23:09:37.900  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(9)
+12-23 23:09:37.923  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:09:37.935  9543  9554 I zygote  : Background concurrent copying GC freed 691974(26MB) AllocSpace objects, 0(0B) LOS objects, 3% free, 144MB/150MB, paused 3.894ms total 1.236s
+12-23 23:09:38.063  9543  9543 I FalakTiming: search list ready in 3355 ms
+12-23 23:09:38.195  9543  9638 W AudioTrack: getTimestamp() location moved from kernel to server
+12-23 23:09:38.214  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(1)
+12-23 23:09:38.231  9543  9638 W AudioTrack: retrograde timestamp position corrected, -672 = 1082848 - 1083520
+12-23 23:09:38.710  1641  1651 I zygote  : Background concurrent copying GC freed 16015(1118KB) AllocSpace objects, 5(132KB) LOS objects, 42% free, 7MB/13MB, paused 485us total 110.132ms
+12-23 23:09:38.714  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(4)
+12-23 23:09:38.915  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:09:39.250  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 9775122 , only wrote 9774720
+12-23 23:09:39.250  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 9774727 , only wrote 9774720
+12-23 23:09:39.267  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 9775567 , only wrote 9775440
+12-23 23:09:39.300  9543  9554 I zygote  : Background concurrent copying GC freed 658246(28MB) AllocSpace objects, 1(68KB) LOS objects, 4% free, 129MB/135MB, paused 755us total 1.307s
+12-23 23:09:39.571  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 9790031 , only wrote 9789840
+12-23 23:09:39.692  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(3)
+12-23 23:09:40.127  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 9816524 , only wrote 9816480
+12-23 23:09:40.197  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(2)
+12-23 23:09:41.536  9543  9638 I Choreographer: Skipped 41 frames!  The application may be doing too much work on its main thread.
+12-23 23:09:42.184  2540  2660 W GmsLocationProvider: Error removing location updates: 16
+12-23 23:09:42.185  2540  2819 W GmsLocationProvider: Error removing location updates: 16
+12-23 23:09:42.245  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 9918116 , only wrote 9918000
+12-23 23:09:42.248  1641  4308 I GnssLocationProvider: WakeLock acquired by sendMessage(SET_REQUEST, 0, com.android.server.location.GnssLocationProvider$GpsRequest@25b053d)
+12-23 23:09:42.376  1641  1660 I GnssLocationProvider: WakeLock released by handleMessage(SET_REQUEST, 0, com.android.server.location.GnssLocationProvider$GpsRequest@25b053d)
+12-23 23:09:42.427  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 9926765 , only wrote 9926640
+12-23 23:09:42.763  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:09:42.970  9543  9554 I zygote  : Background concurrent copying GC freed 123778(10MB) AllocSpace objects, 0(0B) LOS objects, 4% free, 127MB/133MB, paused 482us total 1.186s
+12-23 23:09:43.200  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:09:43.573  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:09:43.814  9543  9638 I Choreographer: Skipped 37 frames!  The application may be doing too much work on its main thread.
+12-23 23:09:44.663  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(3)
+12-23 23:09:44.943  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:09:45.363  1385  4920 I chatty  : uid=1041(audioserver) writer identical 1 line
+12-23 23:09:45.483  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:09:45.869  9543  9554 I zygote  : Background concurrent copying GC freed 7391(8MB) AllocSpace objects, 0(0B) LOS objects, 4% free, 127MB/133MB, paused 487us total 1.279s
+12-23 23:09:46.685  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:09:46.688  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(6)
+12-23 23:09:46.745  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:09:47.048  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10148433 , only wrote 10148400
+12-23 23:09:47.195  1641  1660 E memtrack: Couldn't load memtrack module
+12-23 23:09:47.195  1641  1660 W android.os.Debug: failed to get memory consumption info: -1
+12-23 23:09:47.199  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:09:47.311  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(1)
+12-23 23:09:47.388  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:09:48.851  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10234951 , only wrote 10234800
+12-23 23:09:48.867  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10235562 , only wrote 10235520
+12-23 23:09:48.902  9543  9638 I zygote  : IncrementDisableThreadFlip blocked for 27.688ms
+12-23 23:09:49.067  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(1)
+12-23 23:09:49.168  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:09:49.647  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10272961 , only wrote 10272960
+12-23 23:09:49.663  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10273740 , only wrote 10273680
+12-23 23:09:49.712  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:09:50.058  9543  9554 I zygote  : Background concurrent copying GC freed 8386(8MB) AllocSpace objects, 0(0B) LOS objects, 4% free, 127MB/133MB, paused 2.475ms total 1.205s
+12-23 23:09:50.985  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10337124 , only wrote 10337040
+12-23 23:09:51.056  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(1)
+12-23 23:09:51.651  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10369012 , only wrote 10368720
+12-23 23:09:51.656  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10368937 , only wrote 10368720
+12-23 23:09:51.671  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10369456 , only wrote 10369440
+12-23 23:09:53.487  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10456606 , only wrote 10456560
+12-23 23:09:53.571  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:09:53.595  9543  9554 I zygote  : Background concurrent copying GC freed 8227(8MB) AllocSpace objects, 0(0B) LOS objects, 4% free, 128MB/134MB, paused 5.757ms total 1.202s
+12-23 23:09:53.877  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:09:56.067  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:09:56.084  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10581185 , only wrote 10581120
+12-23 23:09:56.371  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10594939 , only wrote 10594800
+12-23 23:09:56.372  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10594811 , only wrote 10594800
+12-23 23:09:56.387  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10595546 , only wrote 10595520
+12-23 23:09:56.636  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:09:57.119  9543  9554 I zygote  : Background concurrent copying GC freed 9276(9MB) AllocSpace objects, 0(0B) LOS objects, 4% free, 126MB/132MB, paused 9.358ms total 1.251s
+12-23 23:09:57.692  9543  9543 I FalakStep: back from the player
+12-23 23:09:57.776  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 3690496
+12-23 23:09:57.804  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10663507 , only wrote 10663200
+12-23 23:09:57.804  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10663212 , only wrote 10663200
+12-23 23:09:57.823  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10664130 , only wrote 10663920
+12-23 23:09:57.908  9543  9598 D EGL_emulation: eglMakeCurrent: 0xa5b0e6a0: ver 3 0 (tinfo 0xa3274b60)
+12-23 23:09:57.919  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:09:58.000  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 3690496
+12-23 23:09:58.079  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 3690496
+12-23 23:09:58.119  9543  9598 D EGL_emulation: eglMakeCurrent: 0xa5b0e6a0: ver 3 0 (tinfo 0xa3274b60)
+12-23 23:09:58.145  9543  9638 I Choreographer: Skipped 38 frames!  The application may be doing too much work on its main thread.
+12-23 23:09:58.175  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10680811 , only wrote 10680480
+12-23 23:09:58.191  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10681243 , only wrote 10681200
+12-23 23:09:58.224  9543  9598 D EGL_emulation: eglMakeCurrent: 0xa5b0e6a0: ver 3 0 (tinfo 0xa3274b60)
+12-23 23:09:58.466  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10694403 , only wrote 10694160
+12-23 23:09:58.579  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10699584 , only wrote 10699200
+12-23 23:09:58.611  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10700737 , only wrote 10700640
+12-23 23:09:59.026  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(3)
+12-23 23:09:59.029  9543 10699 D         : HostConnection::get() New Host Connection established 0x91a6dd40, tid 10699
+12-23 23:09:59.041  9543 10699 D EGL_emulation: eglCreateContext: 0xa34378a0: maj 3 min 0 rcv 3
+12-23 23:09:59.045  9543 10699 D EGL_emulation: eglMakeCurrent: 0xa34378a0: ver 3 0 (tinfo 0xa357df80)
+12-23 23:09:59.048  9543 10699 E EGL_emulation: eglQueryContext 32c0  EGL_BAD_ATTRIBUTE
+12-23 23:09:59.048  9543 10699 E EGL_emulation: tid 10699: eglQueryContext(1873): error 0x3004 (EGL_BAD_ATTRIBUTE)
+12-23 23:09:59.052  9543  9652 D SurfaceUtils: connecting to surface 0x8aa46008, reason connectToSurface
+12-23 23:09:59.052  9543  9652 I MediaCodec: [OMX.google.h264.decoder] setting surface generation to 9772034
+12-23 23:09:59.052  9543  9652 D SurfaceUtils: disconnecting from surface 0x8aa46008, reason connectToSurface(reconnect)
+12-23 23:09:59.052  9543  9652 D SurfaceUtils: connecting to surface 0x8aa46008, reason connectToSurface(reconnect)
+12-23 23:09:59.052  9543  9652 D SurfaceUtils: disconnecting from surface 0x86e23008, reason disconnectFromSurface
+12-23 23:09:59.064  9543  9543 I Choreographer: Skipped 47 frames!  The application may be doing too much work on its main thread.
+12-23 23:09:59.245  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10731042 , only wrote 10730880
+12-23 23:09:59.247  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10730999 , only wrote 10730880
+12-23 23:09:59.267  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10731841 , only wrote 10731600
+12-23 23:09:59.273  9543  9638 W AudioTrack: getTimestamp() location moved from kernel to server
+12-23 23:09:59.599  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10747546 , only wrote 10747440
+12-23 23:09:59.603  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10747615 , only wrote 10747440
+12-23 23:09:59.631  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10748794 , only wrote 10748160
+12-23 23:09:59.707  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(11)
+12-23 23:09:59.823  9543  9638 I Choreographer: Skipped 32 frames!  The application may be doing too much work on its main thread.
+12-23 23:10:00.728  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10800763 , only wrote 10800720
+12-23 23:10:01.121  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10819610 , only wrote 10819440
+12-23 23:10:01.211  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10823790 , only wrote 10823760
+12-23 23:10:01.267  9543 10671 I FalakPerf: MEM start | java=134MB of 384MB, native=40MB
+12-23 23:10:01.297  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:10:01.338  9543  9638 W AudioTrack: getTimestamp() location moved from kernel to server
+12-23 23:10:01.948  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10859130 , only wrote 10859040
+12-23 23:10:01.979  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:10:02.008  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(14)
+12-23 23:10:02.244  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(3)
+12-23 23:10:02.266  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10874284 , only wrote 10874160
+12-23 23:10:02.315  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:10:02.380  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(8)
+12-23 23:10:02.402  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10880677 , only wrote 10880640
+12-23 23:10:02.539  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10887246 , only wrote 10887120
+12-23 23:10:02.551  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(1)
+12-23 23:10:02.991  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10908813 , only wrote 10908720
+12-23 23:10:02.995  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:10:03.103  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:10:03.192  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10918362 , only wrote 10918080
+12-23 23:10:03.224  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(4)
+12-23 23:10:03.540  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10934779 , only wrote 10934640
+12-23 23:10:03.967  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10955142 , only wrote 10954800
+12-23 23:10:04.259  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10968820 , only wrote 10968480
+12-23 23:10:04.575  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10983657 , only wrote 10983600
+12-23 23:10:04.591  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10984363 , only wrote 10984320
+12-23 23:10:04.723  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:10:04.879  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10998147 , only wrote 10998000
+12-23 23:10:04.880  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10998014 , only wrote 10998000
+12-23 23:10:04.907  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 10999330 , only wrote 10998720
+12-23 23:10:05.287  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11016957 , only wrote 11016720
+12-23 23:10:05.683  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11035727 , only wrote 11035440
+12-23 23:10:05.727  1385  4920 W audio_hw_generic: Hardware backing HAL too slow, could only write 0 of 720 frames
+12-23 23:10:05.806  9543  9554 I zygote  : Background concurrent copying GC freed 64951(5MB) AllocSpace objects, 3(124KB) LOS objects, 4% free, 140MB/146MB, paused 20.445ms total 1.902s
+12-23 23:10:06.004  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11050832 , only wrote 11050560
+12-23 23:10:06.407  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11069733 , only wrote 11069280
+12-23 23:10:06.411  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11069663 , only wrote 11069280
+12-23 23:10:06.431  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11070231 , only wrote 11070000
+12-23 23:10:07.232  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11108417 , only wrote 11108160
+12-23 23:10:07.255  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11108919 , only wrote 11108880
+12-23 23:10:07.388  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(7)
+12-23 23:10:07.565  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11124102 , only wrote 11124000
+12-23 23:09:47.613  1641  1664 E BatteryStatsService: modem info is invalid: ModemActivityInfo{ mTimestamp=0 mSleepTimeMs=0 mIdleTimeMs=0 mTxTimeMs[]=[0, 0, 0, 0, 0] mRxTimeMs=0 mEnergyUsed=0}
+12-23 23:10:07.616  1641  1661 W ActivityManager: Launch timeout has expired, giving up wake lock!
+12-23 23:10:07.704  1641  1664 E BatteryStatsService: modem info is invalid: ModemActivityInfo{ mTimestamp=0 mSleepTimeMs=0 mIdleTimeMs=0 mTxTimeMs[]=[0, 0, 0, 0, 0] mRxTimeMs=0 mEnergyUsed=0}
+12-23 23:10:07.775  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11134106 , only wrote 11134080
+12-23 23:10:07.865  9543  9543 I FalakStep: player closing
+12-23 23:10:07.867  9543  9543 I MediaSessionImpl: Release cfceaeb [AndroidXMedia3/1.11.1] [generic_x86, Android SDK built for x86, Google, 26] [media3.common, media3.ui, media3.exoplayer, media3.decoder, media3.session, media3.datasource.okhttp, media3.datasource, media3.extractor, media3.decoder.ffmpeg]
+12-23 23:10:07.868  1641  4308 D MediaSessionService: Media button session is changed to null
+12-23 23:10:07.876  9543  9543 I ExoPlayerImpl: Release 8e14d2e [AndroidXMedia3/1.11.1] [generic_x86, Android SDK built for x86, Google, 26] [media3.common, media3.ui, media3.exoplayer, media3.decoder, media3.session, media3.datasource.okhttp, media3.datasource, media3.extractor, media3.decoder.ffmpeg]
+12-23 23:10:08.016  9543  9652 D SurfaceUtils: disconnecting from surface 0x8aa46008, reason disconnectFromSurface
+12-23 23:10:08.027  1641  4320 I MediaFocusControl:  AudioFocus  abandonAudioFocus() from uid/pid 10077/9543 clientId=android.media.AudioManager@6f1db78app.falak.player.player.SoundFocus$$ExternalSyntheticLambda3@ca93251
+12-23 23:10:08.028  9543  9638 W MessageQueue: Handler (android.view.Choreographer$FrameHandler) {205221b} sending message to a Handler on a dead thread
+12-23 23:10:08.028  9543  9638 W MessageQueue: java.lang.IllegalStateException: Handler (android.view.Choreographer$FrameHandler) {205221b} sending message to a Handler on a dead thread
+12-23 23:10:08.028  9543  9638 W MessageQueue: 	at android.os.MessageQueue.enqueueMessage(MessageQueue.java:545)
+12-23 23:10:08.028  9543  9638 W MessageQueue: 	at android.os.Handler.enqueueMessage(Handler.java:661)
+12-23 23:10:08.028  9543  9638 W MessageQueue: 	at android.os.Handler.sendMessageAtTime(Handler.java:630)
+12-23 23:10:08.028  9543  9638 W MessageQueue: 	at android.view.Choreographer$FrameDisplayEventReceiver.onVsync(Choreographer.java:891)
+12-23 23:10:08.028  9543  9638 W MessageQueue: 	at android.view.DisplayEventReceiver.dispatchVsync(DisplayEventReceiver.java:171)
+12-23 23:10:08.028  9543  9638 W MessageQueue: 	at android.os.MessageQueue.nativePollOnce(Native Method)
+12-23 23:10:08.028  9543  9638 W MessageQueue: 	at android.os.MessageQueue.next(MessageQueue.java:325)
+12-23 23:10:08.028  9543  9638 W MessageQueue: 	at android.os.Looper.loop(Looper.java:142)
+12-23 23:10:08.028  9543  9638 W MessageQueue: 	at android.os.HandlerThread.run(HandlerThread.java:65)
+12-23 23:10:08.063  9543  9543 I FalakStep: video decoder closed
+12-23 23:10:08.112  1399  1399 I boot-pipe: done populating /dev/random
+12-23 23:10:08.380  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11163099 , only wrote 11162880
+12-23 23:10:08.453  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 172668(11MB) AllocSpace objects, 0(0B) LOS objects, 4% free, 133MB/139MB, paused 488us total 2.572s
+12-23 23:10:08.524  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11169784 , only wrote 11169360
+12-23 23:10:08.540  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11170128 , only wrote 11170080
+12-23 23:10:08.761  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11180693 , only wrote 11180160
+12-23 23:10:09.047  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11193909 , only wrote 11193840
+12-23 23:10:09.063  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11194597 , only wrote 11194560
+12-23 23:10:09.104  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11196512 , only wrote 11196000
+12-23 23:10:09.331  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11206928 , only wrote 11206800
+12-23 23:10:09.391  9543 10671 I FalakHot: == (between): main thread busy (>100 ms at a time) for about 6880 ms, 344 samples
+12-23 23:10:09.391  9543 10671 I FalakHot:   124 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:10:09.391  9543 10671 I FalakHot:   78 × ThreadedRenderer.nFence:-2  <-  (not the app's code)
+12-23 23:10:09.391  9543 10671 I FalakHot:   31 × Object.wait:-2  <-  (not the app's code)
+12-23 23:10:09.391  9543 10671 I FalakHot:   18 × SurfaceControl.nativeCreate:-2  <-  (not the app's code)
+12-23 23:10:09.391  9543 10671 I FalakHot:   16 × ThreadedRenderer.nSetStopped:-2  <-  (not the app's code)
+12-23 23:10:09.391  9543 10671 I FalakHot:   9 × ThreadedRenderer.nPauseSurface:-2  <-  (not the app's code)
+12-23 23:10:09.391  9543 10671 I FalakHot:   7 × Object.wait:-2  <-  PlayerActivity.onStop:388
+12-23 23:10:09.395  9543 10671 I FalakHot:   7 × BinderProxy.transactNative:-2  <-  (not the app's code)
+12-23 23:10:09.395  9543 10671 I FalakHot:   4 × Surface.nativeAllocateBuffers:-2  <-  (not the app's code)
+12-23 23:10:09.395  9543 10671 I FalakHot:   4 × SurfaceControl.nativeCloseTransaction:-2  <-  (not the app's code)
+12-23 23:10:09.395  9543 10671 I FalakHot:   3 × DexFile.openDexFileNative:-2  <-  Stats$post$1.selectModule:161
+12-23 23:10:09.395  9543 10671 I FalakHot:   3 × ThreadedRenderer.nDestroyHardwareResources:-2  <-  (not the app's code)
+12-23 23:10:09.411  9543 10671 I FalakHot:   2 × AssetManager.openXmlAssetNative:-2  <-  GuideKt.pill:81
+12-23 23:10:09.411  9543 10671 I FalakHot:   2 × DexFile.openDexFileNative:-2  <-  PlayerActivity.onCreate:1739
+12-23 23:10:09.411  9543 10671 I FalakHot:   2 × Thread.nativeCreate:-2  <-  ExoBuild.build$default:282
+12-23 23:10:09.543  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11216981 , only wrote 11216880
+12-23 23:10:09.559  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11217646 , only wrote 11217600
+12-23 23:10:09.560  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11217616 , only wrote 11217600
+12-23 23:10:09.583  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11218737 , only wrote 11218320
+12-23 23:10:09.599  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11219068 , only wrote 11219040
+12-23 23:10:09.916  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11234234 , only wrote 11234160
+12-23 23:10:10.373  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11256106 , only wrote 11255760
+12-23 23:10:10.375  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11255880 , only wrote 11255760
+12-23 23:10:10.392  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11256567 , only wrote 11256480
+12-23 23:10:10.664  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11269513 , only wrote 11269440
+12-23 23:10:10.679  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11270189 , only wrote 11270160
+12-23 23:10:11.040  1385  1547 W audio_hw_generic: Not supplying enough data to HAL, expected position 11303791 , only wrote 11287440
+12-23 23:10:11.107  9543  9554 I zygote  : Background concurrent copying GC freed 225809(9MB) AllocSpace objects, 125(7MB) LOS objects, 4% free, 125MB/131MB, paused 585us total 1.318s
+12-23 23:10:11.146  1641  1767 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-23 23:10:12.126  9543 10671 I FalakPerf: PAGE home | first=-92ms ready=2279ms
+12-23 23:10:12.415  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 130248(4MB) AllocSpace objects, 0(0B) LOS objects, 4% free, 124MB/130MB, paused 2.214ms total 1.286s
+12-23 23:10:12.428  9543 10671 I FalakPerf: STEP open-home | n=1 took=2279ms ideal=0ms cpuMain=110ms perStep=109.8ms | frames=31 ui50=0.62 ui90=10.42 ui99=15.02 max=21.35 late=1 very=0
+12-23 23:10:12.428  9543 10671 I FalakHot: == open-home: main thread busy (>100 ms at a time) for about 540 ms, 27 samples
+12-23 23:10:12.428  9543 10671 I FalakHot:   27 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:10:14.132  9543  9554 I zygote  : Background concurrent copying GC freed 278286(8MB) AllocSpace objects, 1(20KB) LOS objects, 4% free, 124MB/130MB, paused 17.073ms total 1.250s
+12-23 23:10:15.421  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 109054(3MB) AllocSpace objects, 0(0B) LOS objects, 4% free, 124MB/130MB, paused 504us total 1.265s
+12-23 23:10:15.534  1641  1660 E memtrack: Couldn't load memtrack module
+12-23 23:10:15.534  1641  1660 W android.os.Debug: failed to get memory consumption info: -1
+12-23 23:10:15.604  1641  1660 E memtrack: Couldn't load memtrack module
+12-23 23:10:15.604  1641  1660 W android.os.Debug: failed to get memory consumption info: -1
+12-23 23:10:17.772  9543  9554 I zygote  : Background concurrent copying GC freed 278849(8MB) AllocSpace objects, 0(0B) LOS objects, 4% free, 125MB/131MB, paused 449us total 1.376s
+12-23 23:10:19.035  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 115952(3MB) AllocSpace objects, 0(0B) LOS objects, 4% free, 124MB/130MB, paused 953us total 1.251s
+12-23 23:10:20.475  9543 10671 I FalakHot: == (between): main thread busy (>100 ms at a time) for about 1640 ms, 82 samples
+12-23 23:10:20.475  9543 10671 I FalakHot:   82 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:10:20.988  9543 10944 I OMXClient: Treble IOmx obtained
+12-23 23:10:20.991  1531  1858 I OMXMaster: makeComponentInstance(OMX.google.h264.decoder) in omx@1.0-service process
+12-23 23:10:21.047  9543 10943 D SurfaceUtils: connecting to surface 0x90d07008, reason connectToSurface
+12-23 23:10:21.057  9543 10943 I MediaCodec: [OMX.google.h264.decoder] setting surface generation to 9772035
+12-23 23:10:21.057  9543 10943 D SurfaceUtils: disconnecting from surface 0x90d07008, reason connectToSurface(reconnect)
+12-23 23:10:21.057  9543 10943 D SurfaceUtils: connecting to surface 0x90d07008, reason connectToSurface(reconnect)
+12-23 23:10:21.057  1531  4895 E OMXNodeInstance: getExtensionIndex(0xacca15c0:google.h264.decoder, OMX.google.android.index.enableAndroidNativeBuffers) ERROR: UnsupportedIndex(0x8000101a)
+12-23 23:10:21.057  9543 10944 E ACodec  : [OMX.google.h264.decoder] setPortMode on output to DynamicANWBuffer failed w/ err -1010
+12-23 23:10:21.058  1531  8220 W OMXNodeInstance: [0xacca15c0:google.h264.decoder] component does not support metadata mode; using fallback
+12-23 23:10:21.058  1531  4895 D SoftVideoDecoderOMXComponent: Color Aspects preference: 1 
+12-23 23:10:21.058  1531  1590 E OMXNodeInstance: setConfig(0xacca15c0:google.h264.decoder, ConfigPriority(0x6f800002)) ERROR: UnsupportedIndex(0x8000101a)
+12-23 23:10:21.058  9543 10944 I ACodec  : codec does not support config priority (err -1010)
+12-23 23:10:21.060  1531  1858 E OMXNodeInstance: getConfig(0xacca15c0:google.h264.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: UnsupportedIndex(0x8000101a)
+12-23 23:10:21.072  1531  8220 E OMXNodeInstance: getConfig(0xacca15c0:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
+12-23 23:10:21.095  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(1382400) returning hidl_memory(0xa991b850, 1382400)
+12-23 23:10:21.244  1384  1384 I chatty  : uid=1000(system) allocator@1.0-s identical 14 lines
+12-23 23:10:21.247  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(1382400) returning hidl_memory(0xa991b850, 1382400)
+12-23 23:10:21.296  1531 10945 D SoftVideoDecoderOMXComponent: Color Aspects preference: 1 
+12-23 23:10:21.297  1531  1858 E OMXNodeInstance: getConfig(0xacca15c0:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
+12-23 23:10:21.304  9543 10947 I OMXClient: Treble IOmx obtained
+12-23 23:10:21.304  1531  1858 I OMXMaster: makeComponentInstance(OMX.google.aac.decoder) in omx@1.0-service process
+12-23 23:10:21.332  1531  1855 E OMXNodeInstance: setConfig(0xacca1620:google.aac.decoder, ConfigPriority(0x6f800002)) ERROR: Undefined(0x80001001)
+12-23 23:10:21.332  9543 10947 I ACodec  : codec does not support config priority (err -2147483648)
+12-23 23:10:21.335  1531  1858 E OMXNodeInstance: setConfig(0xacca1620:google.aac.decoder, ConfigOperatingRate(0x6f800003)) ERROR: Undefined(0x80001001)
+12-23 23:10:21.335  9543 10947 I ACodec  : codec does not support config operating rate (err -2147483648)
+12-23 23:10:21.335  1531  1855 E OMXNodeInstance: getConfig(0xacca1620:google.aac.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+12-23 23:10:21.364  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(8192) returning hidl_memory(0xa991b850, 8192)
+12-23 23:10:21.364  1384  1384 I chatty  : uid=1000(system) allocator@1.0-s identical 2 lines
+12-23 23:10:21.372  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(8192) returning hidl_memory(0xa991b850, 8192)
+12-23 23:10:21.387  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(32768) returning hidl_memory(0xa991b850, 32768)
+12-23 23:10:21.391  1384  1384 I chatty  : uid=1000(system) allocator@1.0-s identical 2 lines
+12-23 23:10:21.391  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(32768) returning hidl_memory(0xa991b850, 32768)
+12-23 23:10:21.456  1531 10948 I SoftAAC2: Reconfiguring decoder: 0->48000 Hz, 0->1 channels
+12-23 23:10:21.539  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(32768) returning hidl_memory(0xa991b850, 32768)
+12-23 23:10:21.547  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(32768) returning hidl_memory(0xa991b850, 32768)
+12-23 23:10:21.580  9543 10943 D MediaCodec: [OMX.google.h264.decoder] setting dataspace on output surface to #104
+12-23 23:10:21.600  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(32768) returning hidl_memory(0xa991b850, 32768)
+12-23 23:10:21.618  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(32768) returning hidl_memory(0xa991b850, 32768)
+12-23 23:10:21.678  1401  1951 W GrallocMapperPassthrough: buffer descriptor with invalid usage bits 0x2000
+12-23 23:10:21.678  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 1384448
+12-23 23:10:21.700  9543 10943 D         : HostConnection::get() New Host Connection established 0x8fd42500, tid 10943
+12-23 23:10:21.859  9543 10943 D SoftwareRenderer: setting dataspace on output surface to #104
+12-23 23:10:21.972  1514  4919 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000008) and output flags (00000006)
+12-23 23:10:21.984  9543  9661 D AudioTrack: Client defaulted notificationFrames to 12000 for frameCount 24000
+12-23 23:10:22.112  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11287473 , only wrote 11287440
+12-23 23:10:22.326  9543  9661 W SpeakerLayoutUtil: Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+12-23 23:10:22.403  1401  1951 W GrallocMapperPassthrough: buffer descriptor with invalid usage bits 0x2000
+12-23 23:10:22.403  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 1384448
+12-23 23:10:22.413  9543  9554 I zygote  : Background concurrent copying GC freed 286067(9MB) AllocSpace objects, 1(68KB) LOS objects, 4% free, 135MB/141MB, paused 5.479ms total 2.682s
+12-23 23:10:22.663  1401  1674 W GrallocMapperPassthrough: buffer descriptor with invalid usage bits 0x2000
+12-23 23:10:22.664  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 1384448
+12-23 23:10:22.984  1531  8220 E OMXNodeInstance: setConfig(0xacca15c0:google.h264.decoder, ConfigOperatingRate(0x6f800003)) ERROR: UnsupportedIndex(0x8000101a)
+12-23 23:10:22.984  9543 10944 I ACodec  : codec does not support config operating rate (err -1010)
+12-23 23:10:23.185  9543 10980 D         : HostConnection::get() New Host Connection established 0x8b188d40, tid 10980
+12-23 23:10:23.199  9543 10980 D EGL_emulation: eglCreateContext: 0xa3439640: maj 3 min 0 rcv 3
+12-23 23:10:23.207  9543 10980 D EGL_emulation: eglMakeCurrent: 0xa3439640: ver 3 0 (tinfo 0x91d35a30)
+12-23 23:10:23.220  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 258092(8MB) AllocSpace objects, 21(764KB) LOS objects, 4% free, 128MB/134MB, paused 479us total 781.488ms
+12-23 23:10:23.244  9543 10980 E EGL_emulation: eglQueryContext 32c0  EGL_BAD_ATTRIBUTE
+12-23 23:10:23.245  9543 10980 E EGL_emulation: tid 10980: eglQueryContext(1873): error 0x3004 (EGL_BAD_ATTRIBUTE)
+12-23 23:10:23.248  9543 10943 D SurfaceUtils: connecting to surface 0x89fbe808, reason connectToSurface
+12-23 23:10:23.248  9543 10943 I MediaCodec: [OMX.google.h264.decoder] setting surface generation to 9772036
+12-23 23:10:23.248  9543 10943 D SurfaceUtils: disconnecting from surface 0x89fbe808, reason connectToSurface(reconnect)
+12-23 23:10:23.248  9543 10943 D SurfaceUtils: connecting to surface 0x89fbe808, reason connectToSurface(reconnect)
+12-23 23:10:23.248  9543 10943 D SurfaceUtils: disconnecting from surface 0x90d07008, reason disconnectFromSurface
+12-23 23:10:23.252  1401  1674 E SurfaceFlinger: Failed to find layer (SurfaceView - app.falak.player/app.falak.player.ui.MainActivity#0) in layer parent (no-parent).
+12-23 23:10:23.252  1401  1674 E SurfaceFlinger: Failed to find layer (Background for - SurfaceView - app.falak.player/app.falak.player.ui.MainActivity#0) in layer parent (no-parent).
+12-23 23:10:23.256  9543  9543 I Choreographer: Skipped 51 frames!  The application may be doing too much work on its main thread.
+12-23 23:10:23.554  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11356618 , only wrote 11356560
+12-23 23:10:23.557  9543 10943 D SurfaceUtils: disconnecting from surface 0x89fbe808, reason disconnectFromSurface
+12-23 23:10:24.515  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11402713 , only wrote 11402640
+12-23 23:10:24.587  9543  9554 I zygote  : Background concurrent copying GC freed 268076(8MB) AllocSpace objects, 37(2MB) LOS objects, 4% free, 131MB/137MB, paused 1.052ms total 745.263ms
+12-23 23:10:25.184  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 262128(8MB) AllocSpace objects, 6(120KB) LOS objects, 4% free, 130MB/136MB, paused 4.541ms total 595.992ms
+12-23 23:10:25.867  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11467535 , only wrote 11467440
+12-23 23:10:25.867  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11467452 , only wrote 11467440
+12-23 23:10:25.883  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11468198 , only wrote 11468160
+12-23 23:10:26.272  9543  9554 I zygote  : Background concurrent copying GC freed 372806(11MB) AllocSpace objects, 8(160KB) LOS objects, 4% free, 132MB/138MB, paused 482us total 788.264ms
+12-23 23:10:26.532  1385  1547 W audio_hw_generic: Not supplying enough data to HAL, expected position 11530212 , only wrote 11499120
+12-23 23:10:27.244  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 242632(7MB) AllocSpace objects, 6(120KB) LOS objects, 4% free, 131MB/137MB, paused 629us total 968.627ms
+12-23 23:10:27.624  1641  1664 E BatteryStatsService: modem info is invalid: ModemActivityInfo{ mTimestamp=0 mSleepTimeMs=0 mIdleTimeMs=0 mTxTimeMs[]=[0, 0, 0, 0, 0] mRxTimeMs=0 mEnergyUsed=0}
+12-23 23:10:27.758  9543  9554 I zygote  : Background concurrent copying GC freed 374684(12MB) AllocSpace objects, 10(200KB) LOS objects, 4% free, 131MB/137MB, paused 606us total 279.822ms
+12-23 23:10:27.807  9543 10671 I FalakPerf: STEP home-fling | n=5 took=6994ms ideal=2750ms cpuMain=392ms perStep=78.4ms | frames=57 ui50=1.63 ui90=17.45 ui99=37.57 max=50.9 late=7 very=1
+12-23 23:10:27.807  9543 10671 I FalakHot: == home-fling: main thread busy (>100 ms at a time) for about 1480 ms, 74 samples
+12-23 23:10:27.807  9543 10671 I FalakHot:   37 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:10:27.807  9543 10671 I FalakHot:   33 × Object.wait:-2  <-  (not the app's code)
+12-23 23:10:27.807  9543 10671 I FalakHot:   1 × RecordingCanvas.nDrawText:-2  <-  (not the app's code)
+12-23 23:10:27.807  9543 10671 I FalakHot:   1 × Parcel.writeInterfaceToken:527  <-  (not the app's code)
+12-23 23:10:27.807  9543 10671 I FalakHot:   1 × BrandKt$$ExternalSyntheticLambda3.invoke:1  <-  BrandKt$$ExternalSyntheticLambda3.invoke:1
+12-23 23:10:27.807  9543 10671 I FalakHot:   1 × SurfaceControl.nativeCloseTransaction:-2  <-  (not the app's code)
+12-23 23:10:27.928  9543 10671 I FalakHot: == (between): main thread busy (>100 ms at a time) for about 0 ms, 0 samples
+12-23 23:10:27.945  1392  1411 D hwcomposer: hw_composer sent 18 syncs in 106s
+12-23 23:10:27.997  9543  9543 I FalakStep: screen library · live · phone
+12-23 23:10:28.911  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 266807(8MB) AllocSpace objects, 0(0B) LOS objects, 4% free, 138MB/144MB, paused 625us total 1.140s
+12-23 23:10:29.926  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 386657(12MB) AllocSpace objects, 2(40KB) LOS objects, 4% free, 133MB/139MB, paused 3.096ms total 1.013s
+12-23 23:10:30.436  9543 10671 I FalakPerf: PAGE live-1 | first=107ms ready=2395ms
+12-23 23:10:30.749  9543 10671 I FalakPerf: STEP open-live-1 | n=1 took=2395ms ideal=0ms cpuMain=216ms perStep=215.9ms | frames=25 ui50=1.19 ui90=43.21 ui99=88.18 max=129.46 late=7 very=3
+12-23 23:10:30.749  9543 10671 I FalakHot: == open-live-1: main thread busy (>100 ms at a time) for about 540 ms, 27 samples
+12-23 23:10:30.749  9543 10671 I FalakHot:   26 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:10:30.749  9543 10671 I FalakHot:   1 × SurfaceControl.nativeCloseTransaction:-2  <-  (not the app's code)
+12-23 23:10:31.704  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 282271(8MB) AllocSpace objects, 2(56KB) LOS objects, 4% free, 127MB/133MB, paused 479us total 1.758s
+12-23 23:10:33.948  9543  9554 I zygote  : Background concurrent copying GC freed 331905(10MB) AllocSpace objects, 1(20KB) LOS objects, 4% free, 124MB/130MB, paused 4.901ms total 1.255s
+12-23 23:10:35.998  9543  9554 I zygote  : Background concurrent copying GC freed 288964(9MB) AllocSpace objects, 0(0B) LOS objects, 4% free, 124MB/130MB, paused 1.104ms total 1.193s
+12-23 23:10:37.663  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 91636(3MB) AllocSpace objects, 0(0B) LOS objects, 4% free, 125MB/131MB, paused 462us total 1.518s
+12-23 23:10:39.024  9543 10671 I FalakHot: == (between): main thread busy (>100 ms at a time) for about 1660 ms, 83 samples
+12-23 23:10:39.024  9543 10671 I FalakHot:   83 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:10:39.280  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 540672
+12-23 23:10:39.301  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 225280
+12-23 23:10:39.340  9543  9543 I FalakStep: screen library · movies · phone
+12-23 23:10:39.644  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 225280
+12-23 23:10:39.688  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 225280
+12-23 23:10:39.711  1401  1434 E SurfaceFlinger: Failed to find layer (SurfaceView - app.falak.player/app.falak.player.ui.MainActivity#0) in layer parent (no-parent).
+12-23 23:10:39.723  1401  1433 E SurfaceFlinger: Failed to find layer (Background for - SurfaceView - app.falak.player/app.falak.player.ui.MainActivity#0) in layer parent (no-parent).
+12-23 23:10:40.169  9543  9554 I zygote  : Background concurrent copying GC freed 300116(9MB) AllocSpace objects, 0(0B) LOS objects, 4% free, 135MB/141MB, paused 14.330ms total 1.529s
+12-23 23:10:40.545  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 196326(10MB) AllocSpace objects, 17(1040KB) LOS objects, 4% free, 135MB/141MB, paused 4.661ms total 357.239ms
+12-23 23:10:40.950  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 319771(10MB) AllocSpace objects, 17(2MB) LOS objects, 4% free, 131MB/137MB, paused 855us total 402.869ms
+12-23 23:10:41.509  9543  9554 I zygote  : Background concurrent copying GC freed 453379(13MB) AllocSpace objects, 0(0B) LOS objects, 4% free, 132MB/138MB, paused 615us total 419.983ms
+12-23 23:10:41.613  9543 10671 I FalakPerf: PAGE movies-1 | first=0ms ready=1080ms
+12-23 23:10:41.812  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 268836(8MB) AllocSpace objects, 0(0B) LOS objects, 4% free, 130MB/136MB, paused 2.116ms total 302.476ms
+12-23 23:10:41.913  9543 10671 I FalakPerf: STEP open-movies-1 | n=1 took=1080ms ideal=0ms cpuMain=207ms perStep=206.6ms | frames=10 ui50=1.3 ui90=33.51 ui99=33.51 max=199.74 late=2 very=1
+12-23 23:10:41.913  9543 10671 I FalakHot: == open-movies-1: main thread busy (>100 ms at a time) for about 580 ms, 29 samples
+12-23 23:10:41.913  9543 10671 I FalakHot:   23 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:10:41.913  9543 10671 I FalakHot:   1 × Integer.intValue:921  <-  ListsUiKt$ListChips$lambda$23$lambda$22$$inlined$items$default$4.invoke:616
+12-23 23:10:41.913  9543 10671 I FalakHot:   1 × RememberEventDispatcher.dispatchRememberObservers:27  <-  ClassicVodKt$$ExternalSyntheticLambda0.invoke:260
+12-23 23:10:41.913  9543 10671 I FalakHot:   1 × Surface.nativeForceScopedDisconnect:-2  <-  ClassicVodKt$$ExternalSyntheticLambda0.invoke:260
+12-23 23:10:41.913  9543 10671 I FalakHot:   1 × Paint.nGetStringBounds:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+12-23 23:10:41.913  9543 10671 I FalakHot:   1 × AtomicInteger.compareAndSet:134  <-  PlacesKt.keptState:57
+12-23 23:10:41.914  9543 10671 I FalakHot:   1 × ParcelableSnapshotMutableState.getValue:1  <-  GroupsUiKt$$ExternalSyntheticLambda18.invoke:184
+12-23 23:10:41.935  9543 10671 I FalakHot: == (between): main thread busy (>100 ms at a time) for about 0 ms, 0 samples
+12-23 23:10:41.953  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 225280
+12-23 23:10:41.960  9543  9543 I FalakStep: screen library · series · phone
+12-23 23:10:42.017  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 225280
+12-23 23:10:42.092  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 225280
+12-23 23:10:42.109  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 540672
+12-23 23:10:42.948  9543  9554 I zygote  : Background concurrent copying GC freed 339944(12MB) AllocSpace objects, 15(716KB) LOS objects, 3% free, 147MB/153MB, paused 472us total 277.708ms
+12-23 23:10:44.437  9543 10671 I FalakPerf: PAGE series-1 | first=81ms ready=432ms
+12-23 23:10:44.737  9543 10671 I FalakPerf: STEP open-series-1 | n=1 took=432ms ideal=0ms cpuMain=102ms perStep=101.9ms | frames=9 ui50=5.89 ui90=14.07 ui99=14.07 max=18.76 late=1 very=0
+12-23 23:10:44.737  9543 10671 I FalakHot: == open-series-1: main thread busy (>100 ms at a time) for about 100 ms, 5 samples
+12-23 23:10:44.737  9543 10671 I FalakHot:   5 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:10:44.756  9543 10671 I FalakHot: == (between): main thread busy (>100 ms at a time) for about 0 ms, 0 samples
+12-23 23:10:44.781  9543  9543 I FalakStep: screen library · live · phone
+12-23 23:10:45.904  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 335434(11MB) AllocSpace objects, 30(18MB) LOS objects, 4% free, 130MB/136MB, paused 620us total 393.512ms
+12-23 23:10:47.263  9543 10671 I FalakPerf: PAGE live-2 | first=59ms ready=1488ms
+12-23 23:10:47.299  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 270491(8MB) AllocSpace objects, 0(0B) LOS objects, 4% free, 128MB/134MB, paused 520us total 1.334s
+12-23 23:10:47.564  9543 10671 I FalakPerf: STEP open-live-2 | n=1 took=1488ms ideal=0ms cpuMain=132ms perStep=131.7ms | frames=28 ui50=0.75 ui90=11.8 ui99=24.15 max=87.03 late=3 very=1
+12-23 23:10:47.564  9543 10671 I FalakHot: == open-live-2: main thread busy (>100 ms at a time) for about 200 ms, 10 samples
+12-23 23:10:47.564  9543 10671 I FalakHot:   10 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:10:50.028  9543  9554 I zygote  : Background concurrent copying GC freed 356586(11MB) AllocSpace objects, 3(76KB) LOS objects, 4% free, 127MB/133MB, paused 2.145ms total 1.648s
+12-23 23:10:51.379  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 112424(3MB) AllocSpace objects, 0(0B) LOS objects, 4% free, 126MB/132MB, paused 5.565ms total 1.336s
+12-23 23:10:53.333  9543  9554 I zygote  : Background concurrent copying GC freed 307953(9MB) AllocSpace objects, 0(0B) LOS objects, 4% free, 124MB/130MB, paused 3.621ms total 931.744ms
+12-23 23:10:54.427  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 53964(1838KB) AllocSpace objects, 0(0B) LOS objects, 4% free, 124MB/130MB, paused 3.666ms total 1.082s
+12-23 23:10:55.577  9543 10671 I FalakHot: == (between): main thread busy (>100 ms at a time) for about 1800 ms, 90 samples
+12-23 23:10:55.577  9543 10671 I FalakHot:   89 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:10:55.577  9543 10671 I FalakHot:   1 × Binder.clearCallingIdentity:-2  <-  (not the app's code)
+12-23 23:10:55.800  9543  9543 I FalakStep: screen library · movies · phone
+12-23 23:10:56.063  1401  1434 E SurfaceFlinger: Failed to find layer (SurfaceView - app.falak.player/app.falak.player.ui.MainActivity#0) in layer parent (no-parent).
+12-23 23:10:56.063  1401  1951 E SurfaceFlinger: Failed to find layer (Background for - SurfaceView - app.falak.player/app.falak.player.ui.MainActivity#0) in layer parent (no-parent).
+12-23 23:10:56.903  9543  9554 I zygote  : Background concurrent copying GC freed 241552(7MB) AllocSpace objects, 1(20KB) LOS objects, 4% free, 140MB/146MB, paused 5.471ms total 1.155s
+12-23 23:10:57.207  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 271232(13MB) AllocSpace objects, 25(3MB) LOS objects, 4% free, 131MB/137MB, paused 552us total 298.558ms
+12-23 23:10:57.484  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 218730(7MB) AllocSpace objects, 0(0B) LOS objects, 4% free, 129MB/135MB, paused 721us total 276.966ms
+12-23 23:10:58.192  9543 10671 I FalakPerf: PAGE movies-2 | first=23ms ready=774ms
+12-23 23:10:58.493  9543 10671 I FalakPerf: STEP open-movies-2 | n=1 took=774ms ideal=0ms cpuMain=146ms perStep=146.2ms | frames=12 ui50=3.54 ui90=20.98 ui99=73.65 max=104.04 late=3 very=2
+12-23 23:10:58.493  9543 10671 I FalakHot: == open-movies-2: main thread busy (>100 ms at a time) for about 220 ms, 11 samples
+12-23 23:10:58.493  9543 10671 I FalakHot:   8 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:10:58.493  9543 10671 I FalakHot:   1 × Cleaner.add:2  <-  GroupsUiKt$$ExternalSyntheticLambda0.invoke:164
+12-23 23:10:58.493  9543 10671 I FalakHot:   1 × MessageQueue.removeMessages:692  <-  ClassicVodKt$$ExternalSyntheticLambda0.invoke:260
+12-23 23:10:58.493  9543 10671 I FalakHot:   1 × Handler.dispatchMessage:97  <-  (not the app's code)
+12-23 23:10:58.493  9543 10671 I FalakHot: == (between): main thread busy (>100 ms at a time) for about 0 ms, 0 samples
+12-23 23:10:58.514  9543  9543 I FalakStep: screen library · series · phone
+12-23 23:10:59.256  9543  9554 I zygote  : Background concurrent copying GC freed 352814(12MB) AllocSpace objects, 2(40KB) LOS objects, 4% free, 130MB/136MB, paused 849us total 727.950ms
+12-23 23:10:59.490  9543  9554 I zygote  : Background concurrent copying GC freed 118452(3MB) AllocSpace objects, 17(7MB) LOS objects, 4% free, 137MB/143MB, paused 466us total 208.217ms
+12-23 23:11:00.994  9543 10671 I FalakPerf: PAGE series-2 | first=96ms ready=662ms
+12-23 23:11:01.295  9543 10671 I FalakPerf: STEP open-series-2 | n=1 took=662ms ideal=0ms cpuMain=121ms perStep=120.7ms | frames=7 ui50=17.25 ui90=28.77 ui99=28.77 max=35.7 late=4 very=0
+12-23 23:11:01.295  9543 10671 I FalakHot: == open-series-2: main thread busy (>100 ms at a time) for about 180 ms, 9 samples
+12-23 23:11:01.295  9543 10671 I FalakHot:   7 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:11:01.295  9543 10671 I FalakHot:   1 × TransparentObserverMutableSnapshot.getReadObserver:1  <-  (not the app's code)
+12-23 23:11:01.295  9543 10671 I FalakHot:   1 × BinderProxy.transactNative:-2  <-  MarqueeBrowseKt.MarqueePage:197
+12-23 23:11:01.295  9543 10671 I FalakHot: == (between): main thread busy (>100 ms at a time) for about 0 ms, 0 samples
+12-23 23:11:01.327  9543  9543 I FalakStep: screen library · live · phone
+12-23 23:11:02.431  9543  9554 I zygote  : Background concurrent copying GC freed 306552(10MB) AllocSpace objects, 18(11MB) LOS objects, 4% free, 128MB/134MB, paused 596us total 355.946ms
+12-23 23:11:03.455  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 196557(6MB) AllocSpace objects, 0(0B) LOS objects, 4% free, 128MB/134MB, paused 505us total 1.001s
+12-23 23:11:03.812  9543 10671 I FalakPerf: PAGE live-3 | first=55ms ready=1776ms
+12-23 23:11:04.117  9543 10671 I FalakPerf: STEP open-live-3 | n=1 took=1776ms ideal=0ms cpuMain=129ms perStep=128.9ms | frames=28 ui50=0.78 ui90=16.26 ui99=35.58 max=83.86 late=3 very=1
+12-23 23:11:04.117  9543 10671 I FalakHot: == open-live-3: main thread busy (>100 ms at a time) for about 180 ms, 9 samples
+12-23 23:11:04.117  9543 10671 I FalakHot:   9 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:11:05.911  9543  9554 I zygote  : Background concurrent copying GC freed 331952(10MB) AllocSpace objects, 3(76KB) LOS objects, 4% free, 125MB/131MB, paused 9.464ms total 1.226s
+12-23 23:11:07.475  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 72056(2MB) AllocSpace objects, 0(0B) LOS objects, 4% free, 126MB/132MB, paused 2.431ms total 1.542s
+12-23 23:11:08.129  1399  1399 I boot-pipe: done populating /dev/random
+12-23 23:11:09.908  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 291421(9MB) AllocSpace objects, 0(0B) LOS objects, 4% free, 126MB/132MB, paused 505us total 1.380s
+12-23 23:11:12.132  9543 10671 I FalakHot: == (between): main thread busy (>100 ms at a time) for about 1500 ms, 75 samples
+12-23 23:11:12.132  9543 10671 I FalakHot:   75 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:11:13.629  9543  9554 I zygote  : Background concurrent copying GC freed 302322(9MB) AllocSpace objects, 0(0B) LOS objects, 4% free, 136MB/142MB, paused 496us total 2.578s
+12-23 23:11:15.120  1641  2424 D WificondControl: Scan result ready event
+12-23 23:11:15.598  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 285598(9MB) AllocSpace objects, 1(20KB) LOS objects, 4% free, 133MB/139MB, paused 3.446ms total 1.959s
+12-23 23:11:18.453  9543  9554 I zygote  : Background concurrent copying GC freed 430806(13MB) AllocSpace objects, 0(0B) LOS objects, 4% free, 128MB/134MB, paused 8.587ms total 1.784s
+12-23 23:11:19.298  4739  4783 I PlayCommon: [260] PlayEventLogger.uploadEventsImpl: Preparing logs for uploading
+12-23 23:11:19.298  4739  4783 I PlayCommon: [260] PlayEventLogger.uploadEventsImpl: No file ready to send
+12-23 23:11:19.925  9543 10671 I FalakPerf: STEP groups-fling | n=6 took=7481ms ideal=3300ms cpuMain=445ms perStep=74.1ms | frames=97 ui50=1.62 ui90=11.24 ui99=43.57 max=55.79 late=5 very=1
+12-23 23:11:19.925  9543 10671 I FalakHot: == groups-fling: main thread busy (>100 ms at a time) for about 1160 ms, 58 samples
+12-23 23:11:19.925  9543 10671 I FalakHot:   56 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:11:19.925  9543 10671 I FalakHot:   1 × Binder.clearCallingIdentity:-2  <-  (not the app's code)
+12-23 23:11:19.925  9543 10671 I FalakHot:   1 × MessageQueue.next:313  <-  (not the app's code)
+12-23 23:11:20.004  9543 11139 I OMXClient: Treble IOmx obtained
+12-23 23:11:20.004  1531  4895 I OMXMaster: makeComponentInstance(OMX.google.h264.decoder) in omx@1.0-service process
+12-23 23:11:20.008  9543 11138 D SurfaceUtils: connecting to surface 0x848dc808, reason connectToSurface
+12-23 23:11:20.009  9543 11138 I MediaCodec: [OMX.google.h264.decoder] setting surface generation to 9772037
+12-23 23:11:20.009  9543 11138 D SurfaceUtils: disconnecting from surface 0x848dc808, reason connectToSurface(reconnect)
+12-23 23:11:20.009  9543 11138 D SurfaceUtils: connecting to surface 0x848dc808, reason connectToSurface(reconnect)
+12-23 23:11:20.010  1531  4895 E OMXNodeInstance: getExtensionIndex(0xacca1620:google.h264.decoder, OMX.google.android.index.enableAndroidNativeBuffers) ERROR: UnsupportedIndex(0x8000101a)
+12-23 23:11:20.010  9543 11139 E ACodec  : [OMX.google.h264.decoder] setPortMode on output to DynamicANWBuffer failed w/ err -1010
+12-23 23:11:20.010  1531  4895 W OMXNodeInstance: [0xacca1620:google.h264.decoder] component does not support metadata mode; using fallback
+12-23 23:11:20.010  1531  4895 D SoftVideoDecoderOMXComponent: Color Aspects preference: 1 
+12-23 23:11:20.010  1531  4895 E OMXNodeInstance: setConfig(0xacca1620:google.h264.decoder, ConfigPriority(0x6f800002)) ERROR: UnsupportedIndex(0x8000101a)
+12-23 23:11:20.010  9543 11139 I ACodec  : codec does not support config priority (err -1010)
+12-23 23:11:20.010  1531  4895 E OMXNodeInstance: getConfig(0xacca1620:google.h264.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: UnsupportedIndex(0x8000101a)
+12-23 23:11:20.011  1531  4895 E OMXNodeInstance: getConfig(0xacca1620:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
+12-23 23:11:20.040  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(1382400) returning hidl_memory(0xa991b850, 1382400)
+12-23 23:11:20.043  1384  1384 I chatty  : uid=1000(system) allocator@1.0-s identical 14 lines
+12-23 23:11:20.043  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(1382400) returning hidl_memory(0xa991b850, 1382400)
+12-23 23:11:20.060  1531 11140 D SoftVideoDecoderOMXComponent: Color Aspects preference: 1 
+12-23 23:11:20.061  1531  4895 E OMXNodeInstance: getConfig(0xacca1620:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
+12-23 23:11:20.087  9543 11143 I OMXClient: Treble IOmx obtained
+12-23 23:11:20.095  1531  4895 I OMXMaster: makeComponentInstance(OMX.google.aac.decoder) in omx@1.0-service process
+12-23 23:11:20.310  1531  1855 E OMXNodeInstance: setConfig(0xac91c240:google.aac.decoder, ConfigPriority(0x6f800002)) ERROR: Undefined(0x80001001)
+12-23 23:11:20.310  9543 11143 I ACodec  : codec does not support config priority (err -2147483648)
+12-23 23:11:20.310  1531  1855 E OMXNodeInstance: setConfig(0xac91c240:google.aac.decoder, ConfigOperatingRate(0x6f800003)) ERROR: Undefined(0x80001001)
+12-23 23:11:20.310  9543 11143 I ACodec  : codec does not support config operating rate (err -2147483648)
+12-23 23:11:20.310  1531  1855 E OMXNodeInstance: getConfig(0xac91c240:google.aac.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+12-23 23:11:20.321  9543 11138 D MediaCodec: [OMX.google.h264.decoder] setting dataspace on output surface to #104
+12-23 23:11:20.334  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(8192) returning hidl_memory(0xa991b850, 8192)
+12-23 23:11:20.334  1384  1384 I chatty  : uid=1000(system) allocator@1.0-s identical 2 lines
+12-23 23:11:20.335  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(8192) returning hidl_memory(0xa991b850, 8192)
+12-23 23:11:20.343  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(32768) returning hidl_memory(0xa991b850, 32768)
+12-23 23:11:20.351  1384  1384 I chatty  : uid=1000(system) allocator@1.0-s identical 2 lines
+12-23 23:11:20.355  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(32768) returning hidl_memory(0xa991b850, 32768)
+12-23 23:11:20.395  1401  1433 W GrallocMapperPassthrough: buffer descriptor with invalid usage bits 0x2000
+12-23 23:11:20.395  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 1384448
+12-23 23:11:20.407  9543 11138 D         : HostConnection::get() New Host Connection established 0x8adc82c0, tid 11138
+12-23 23:11:20.495  9543 11138 D SoftwareRenderer: setting dataspace on output surface to #104
+12-23 23:11:20.531  1531 11146 I SoftAAC2: Reconfiguring decoder: 0->48000 Hz, 0->1 channels
+12-23 23:11:20.538  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(32768) returning hidl_memory(0xa991b850, 32768)
+12-23 23:11:20.538  1384  1384 I chatty  : uid=1000(system) allocator@1.0-s identical 2 lines
+12-23 23:11:20.559  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(32768) returning hidl_memory(0xa991b850, 32768)
+12-23 23:11:20.609  1514 10270 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000008) and output flags (00000006)
+12-23 23:11:20.616  9543  9661 D AudioTrack: Client defaulted notificationFrames to 12000 for frameCount 24000
+12-23 23:11:20.684  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11499346 , only wrote 11499120
+12-23 23:11:20.758  9543  9661 W SpeakerLayoutUtil: Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+12-23 23:11:20.791  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(2)
+12-23 23:11:20.828  1401  1674 W GrallocMapperPassthrough: buffer descriptor with invalid usage bits 0x2000
+12-23 23:11:20.829  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 1384448
+12-23 23:11:20.931  1401  1434 W GrallocMapperPassthrough: buffer descriptor with invalid usage bits 0x2000
+12-23 23:11:20.932  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 1384448
+12-23 23:11:21.451  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11535938 , only wrote 11535840
+12-23 23:11:21.469  9543 10671 I FalakHot: == (between): main thread busy (>100 ms at a time) for about 220 ms, 11 samples
+12-23 23:11:21.469  9543 10671 I FalakHot:   11 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:11:21.540  9543  9661 W AudioTrack: getTimestamp() location moved from kernel to server
+12-23 23:11:21.548  9543 11167 D         : HostConnection::get() New Host Connection established 0x92157040, tid 11167
+12-23 23:11:21.551  9543 11167 D EGL_emulation: eglCreateContext: 0x8baaa260: maj 3 min 0 rcv 3
+12-23 23:11:21.555  9543 11167 D EGL_emulation: eglMakeCurrent: 0x8baaa260: ver 3 0 (tinfo 0x921067e0)
+12-23 23:11:21.588  9543 11167 E EGL_emulation: eglQueryContext 32c0  EGL_BAD_ATTRIBUTE
+12-23 23:11:21.588  9543 11167 E EGL_emulation: tid 11167: eglQueryContext(1873): error 0x3004 (EGL_BAD_ATTRIBUTE)
+12-23 23:11:21.592  9543 11138 D SurfaceUtils: connecting to surface 0x89f76808, reason connectToSurface
+12-23 23:11:21.592  9543 11138 I MediaCodec: [OMX.google.h264.decoder] setting surface generation to 9772038
+12-23 23:11:21.592  9543 11138 D SurfaceUtils: disconnecting from surface 0x89f76808, reason connectToSurface(reconnect)
+12-23 23:11:21.592  9543 11138 D SurfaceUtils: connecting to surface 0x89f76808, reason connectToSurface(reconnect)
+12-23 23:11:21.595  9543 11138 D SurfaceUtils: disconnecting from surface 0x848dc808, reason disconnectFromSurface
+12-23 23:11:21.596  1401  1433 E SurfaceFlinger: Failed to find layer (SurfaceView - app.falak.player/app.falak.player.ui.MainActivity#0) in layer parent (no-parent).
+12-23 23:11:21.600  1401  1434 E SurfaceFlinger: Failed to find layer (Background for - SurfaceView - app.falak.player/app.falak.player.ui.MainActivity#0) in layer parent (no-parent).
+12-23 23:11:21.641  9543  9543 I FalakStep: screen library · live · one group · phone
+12-23 23:11:21.920  9543 11138 D SurfaceUtils: disconnecting from surface 0x89f76808, reason disconnectFromSurface
+12-23 23:11:23.348  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11626892 , only wrote 11626560
+12-23 23:11:23.368  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11627523 , only wrote 11627280
+12-23 23:11:23.714  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11643871 , only wrote 11643840
+12-23 23:11:23.732  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11644700 , only wrote 11644560
+12-23 23:11:23.748  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11645323 , only wrote 11645280
+12-23 23:11:23.764  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11646076 , only wrote 11646000
+12-23 23:11:23.764  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11646010 , only wrote 11646000
+12-23 23:11:23.780  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11646729 , only wrote 11646720
+12-23 23:11:23.980  9543 10671 I FalakPerf: PAGE all-channels | first=218ms ready=1671ms
+12-23 23:11:24.289  9543 10671 I FalakPerf: STEP open-all-channels | n=1 took=1671ms ideal=0ms cpuMain=137ms perStep=136.6ms | frames=26 ui50=1.8 ui90=35.41 ui99=75.18 max=145.8 late=7 very=3
+12-23 23:11:24.289  9543 10671 I FalakHot: == open-all-channels: main thread busy (>100 ms at a time) for about 280 ms, 14 samples
+12-23 23:11:24.289  9543 10671 I FalakHot:   11 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:11:24.289  9543 10671 I FalakHot:   1 × System.nanoTime:-2  <-  (not the app's code)
+12-23 23:11:24.289  9543 10671 I FalakHot:   1 × Modifier.then:1  <-  ProfilesKt.AvatarImage:596
+12-23 23:11:24.289  9543 10671 I FalakHot:   1 × MeasureAndLayoutDelegate.drainPostponedMeasureRequests:1  <-  (not the app's code)
+12-23 23:11:24.800  1385  1547 W audio_hw_generic: Not supplying enough data to HAL, expected position 11744055 , only wrote 11695680
+12-23 23:11:26.069  9543  9554 I zygote  : Background concurrent copying GC freed 233025(8MB) AllocSpace objects, 45(2MB) LOS objects, 4% free, 123MB/129MB, paused 651us total 939.323ms
+12-23 23:11:27.398  1641  1660 E memtrack: Couldn't load memtrack module
+12-23 23:11:27.398  1641  1660 W android.os.Debug: failed to get memory consumption info: -1
+12-23 23:11:32.437  9543 10671 I FalakHot: == (between): main thread busy (>100 ms at a time) for about 1220 ms, 61 samples
+12-23 23:11:32.438  9543 10671 I FalakHot:   59 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:11:32.438  9543 10671 I FalakHot:   1 × Choreographer.doCallbacks:717  <-  (not the app's code)
+12-23 23:11:32.438  9543 10671 I FalakHot:   1 × Handler.dispatchMessage:97  <-  (not the app's code)
+12-23 23:11:39.829  9543 10671 I FalakPerf: STEP channels-fling | n=6 took=7083ms ideal=3300ms cpuMain=558ms perStep=93.0ms | frames=99 ui50=1.13 ui90=9.72 ui99=29.48 max=31.05 late=7 very=0
+12-23 23:11:39.829  9543 10671 I FalakHot: == channels-fling: main thread busy (>100 ms at a time) for about 820 ms, 41 samples
+12-23 23:11:39.829  9543 10671 I FalakHot:   39 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:11:39.829  9543 10671 I FalakHot:   1 × System.nanoTime:-2  <-  (not the app's code)
+12-23 23:11:39.829  9543 10671 I FalakHot:   1 × ResultKt.throwOnFailure:1  <-  (not the app's code)
+12-23 23:11:39.916  9543 11223 I OMXClient: Treble IOmx obtained
+12-23 23:11:39.916  1531  4895 I OMXMaster: makeComponentInstance(OMX.google.h264.decoder) in omx@1.0-service process
+12-23 23:11:39.918  9543 11222 D SurfaceUtils: connecting to surface 0x91b4b808, reason connectToSurface
+12-23 23:11:39.919  9543 11222 I MediaCodec: [OMX.google.h264.decoder] setting surface generation to 9772039
+12-23 23:11:39.919  9543 11222 D SurfaceUtils: disconnecting from surface 0x91b4b808, reason connectToSurface(reconnect)
+12-23 23:11:39.919  9543 11222 D SurfaceUtils: connecting to surface 0x91b4b808, reason connectToSurface(reconnect)
+12-23 23:11:39.929  1531  4895 E OMXNodeInstance: getExtensionIndex(0xac91c780:google.h264.decoder, OMX.google.android.index.enableAndroidNativeBuffers) ERROR: UnsupportedIndex(0x8000101a)
+12-23 23:11:39.929  9543 11223 E ACodec  : [OMX.google.h264.decoder] setPortMode on output to DynamicANWBuffer failed w/ err -1010
+12-23 23:11:39.929  1531  4895 W OMXNodeInstance: [0xac91c780:google.h264.decoder] component does not support metadata mode; using fallback
+12-23 23:11:39.929  1531  4895 D SoftVideoDecoderOMXComponent: Color Aspects preference: 1 
+12-23 23:11:39.929  1531  4895 E OMXNodeInstance: setConfig(0xac91c780:google.h264.decoder, ConfigPriority(0x6f800002)) ERROR: UnsupportedIndex(0x8000101a)
+12-23 23:11:39.930  9543 11223 I ACodec  : codec does not support config priority (err -1010)
+12-23 23:11:39.930  1531  4895 E OMXNodeInstance: getConfig(0xac91c780:google.h264.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: UnsupportedIndex(0x8000101a)
+12-23 23:11:39.930  1531  4895 E OMXNodeInstance: getConfig(0xac91c780:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
+12-23 23:11:39.932  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(1382400) returning hidl_memory(0xa991b850, 1382400)
+12-23 23:11:39.949  1384  1384 I chatty  : uid=1000(system) allocator@1.0-s identical 14 lines
+12-23 23:11:39.949  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(1382400) returning hidl_memory(0xa991b850, 1382400)
+12-23 23:11:39.961  1531 11224 D SoftVideoDecoderOMXComponent: Color Aspects preference: 1 
+12-23 23:11:39.961  1531  4895 E OMXNodeInstance: getConfig(0xac91c780:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
+12-23 23:11:39.977  9543 11226 I OMXClient: Treble IOmx obtained
+12-23 23:11:39.979  1531  4895 I OMXMaster: makeComponentInstance(OMX.google.aac.decoder) in omx@1.0-service process
+12-23 23:11:39.989  1531  4895 E OMXNodeInstance: setConfig(0xacca1620:google.aac.decoder, ConfigPriority(0x6f800002)) ERROR: Undefined(0x80001001)
+12-23 23:11:39.989  9543 11226 I ACodec  : codec does not support config priority (err -2147483648)
+12-23 23:11:39.989  1531  4895 E OMXNodeInstance: setConfig(0xacca1620:google.aac.decoder, ConfigOperatingRate(0x6f800003)) ERROR: Undefined(0x80001001)
+12-23 23:11:39.989  9543 11226 I ACodec  : codec does not support config operating rate (err -2147483648)
+12-23 23:11:39.989  1531  4895 E OMXNodeInstance: getConfig(0xacca1620:google.aac.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+12-23 23:11:40.004  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(8192) returning hidl_memory(0xa991b850, 8192)
+12-23 23:11:40.012  1384  1384 I chatty  : uid=1000(system) allocator@1.0-s identical 2 lines
+12-23 23:11:40.012  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(8192) returning hidl_memory(0xa991b850, 8192)
+12-23 23:11:40.034  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(32768) returning hidl_memory(0xa991b850, 32768)
+12-23 23:11:40.034  1384  1384 I chatty  : uid=1000(system) allocator@1.0-s identical 2 lines
+12-23 23:11:40.035  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(32768) returning hidl_memory(0xa991b850, 32768)
+12-23 23:11:40.064  1531 11227 I SoftAAC2: Reconfiguring decoder: 0->48000 Hz, 0->1 channels
+12-23 23:11:40.092  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(32768) returning hidl_memory(0xa991b850, 32768)
+12-23 23:11:40.093  1384  1384 I chatty  : uid=1000(system) allocator@1.0-s identical 2 lines
+12-23 23:11:40.093  1384  1384 W /system/bin/hw/android.hidl.allocator@1.0-service: ashmem_create_region(32768) returning hidl_memory(0xa991b850, 32768)
+12-23 23:11:40.187  1514  1559 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000008) and output flags (00000006)
+12-23 23:11:40.188  9543  9661 D AudioTrack: Client defaulted notificationFrames to 12000 for frameCount 24000
+12-23 23:11:40.227  9543  9661 W SpeakerLayoutUtil: Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+12-23 23:11:40.327  9543 11222 D MediaCodec: [OMX.google.h264.decoder] setting dataspace on output surface to #104
+12-23 23:11:40.339  1401  1433 W GrallocMapperPassthrough: buffer descriptor with invalid usage bits 0x2000
+12-23 23:11:40.348  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 1384448
+12-23 23:11:40.388  9543 11222 D         : HostConnection::get() New Host Connection established 0x92157700, tid 11222
+12-23 23:11:40.510  9543 11222 D SoftwareRenderer: setting dataspace on output surface to #104
+12-23 23:11:40.544  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11696041 , only wrote 11695680
+12-23 23:11:40.547  1641  1651 I zygote  : Background concurrent copying GC freed 29862(1491KB) AllocSpace objects, 8(256KB) LOS objects, 42% free, 7MB/13MB, paused 451us total 300.790ms
+12-23 23:11:40.604  1401  1951 W GrallocMapperPassthrough: buffer descriptor with invalid usage bits 0x2000
+12-23 23:11:40.604  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 1384448
+12-23 23:11:40.963  1401  1950 W GrallocMapperPassthrough: buffer descriptor with invalid usage bits 0x2000
+12-23 23:11:40.963  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 1384448
+12-23 23:11:41.366  9543  9554 I zygote  : Background concurrent copying GC freed 186376(6MB) AllocSpace objects, 59(1572KB) LOS objects, 4% free, 122MB/128MB, paused 751us total 1.014s
+12-23 23:11:41.375  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(7)
+12-23 23:11:41.400  9543 10671 I FalakHot: == (between): main thread busy (>100 ms at a time) for about 260 ms, 13 samples
+12-23 23:11:41.400  9543 10671 I FalakHot:   13 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:11:41.479  1385  4920 W audio_hw_generic: Not supplying enough data to HAL, expected position 11740597 , only wrote 11740320
+12-23 23:11:41.688  9543 11271 D         : HostConnection::get() New Host Connection established 0xa5b9d700, tid 11271
+12-23 23:11:41.691  9543 11271 D EGL_emulation: eglCreateContext: 0xa5b872e0: maj 3 min 0 rcv 3
+12-23 23:11:41.692  9543 11271 D EGL_emulation: eglMakeCurrent: 0xa5b872e0: ver 3 0 (tinfo 0x92106040)
+12-23 23:11:41.694  9543 11271 E EGL_emulation: eglQueryContext 32c0  EGL_BAD_ATTRIBUTE
+12-23 23:11:41.694  9543 11271 E EGL_emulation: tid 11271: eglQueryContext(1873): error 0x3004 (EGL_BAD_ATTRIBUTE)
+12-23 23:11:41.694  9543 11222 D SurfaceUtils: connecting to surface 0x86e15008, reason connectToSurface
+12-23 23:11:41.694  9543 11222 I MediaCodec: [OMX.google.h264.decoder] setting surface generation to 9772040
+12-23 23:11:41.694  9543 11222 D SurfaceUtils: disconnecting from surface 0x86e15008, reason connectToSurface(reconnect)
+12-23 23:11:41.694  9543 11222 D SurfaceUtils: connecting to surface 0x86e15008, reason connectToSurface(reconnect)
+12-23 23:11:41.694  9543 11222 D SurfaceUtils: disconnecting from surface 0x91b4b808, reason disconnectFromSurface
+12-23 23:11:41.695  1401  1434 E SurfaceFlinger: Failed to find layer (SurfaceView - app.falak.player/app.falak.player.ui.MainActivity#0) in layer parent (no-parent).
+12-23 23:11:41.698  1401  1950 E SurfaceFlinger: Failed to find layer (Background for - SurfaceView - app.falak.player/app.falak.player.ui.MainActivity#0) in layer parent (no-parent).
+12-23 23:11:41.704  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 118784
+12-23 23:11:41.857  1514  1566 D AudioFlinger: mixer(0xa8f83cc0) throttle end: throttle time(11)
+12-23 23:11:41.883  9543 11222 D SurfaceUtils: disconnecting from surface 0x86e15008, reason disconnectFromSurface
+12-23 23:11:42.230  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 118784
+12-23 23:11:43.956  1391  1391 I chatty  : uid=1000(system) allocator@2.0-s identical 5 lines
+12-23 23:11:44.642  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 118784
+12-23 23:11:44.887  1385  1547 W audio_hw_generic: Not supplying enough data to HAL, expected position 12066869 , only wrote 11903760
+12-23 23:11:44.940  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 118784
+12-23 23:11:45.231  1391  1391 I chatty  : uid=1000(system) allocator@2.0-s identical 1 line
+12-23 23:11:45.739  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 118784
+12-23 23:11:46.030  9543  9554 I zygote  : Background concurrent copying GC freed 104305(4MB) AllocSpace objects, 92(3MB) LOS objects, 4% free, 121MB/127MB, paused 12.509ms total 469.618ms
+12-23 23:11:46.204  9543 10671 I FalakPerf: STEP group-to-group | n=12 took=4503ms ideal=4200ms cpuMain=353ms perStep=29.4ms | frames=56 ui50=0.92 ui90=22.03 ui99=37.82 max=276.91 late=13 very=1 | key50=1 key90=31 keyMax=149
+12-23 23:11:46.204  9543 10671 I FalakHot: == group-to-group: main thread busy (>100 ms at a time) for about 320 ms, 16 samples
+12-23 23:11:46.204  9543 10671 I FalakHot:   7 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:11:46.204  9543 10671 I FalakHot:   7 × Object.wait:-2  <-  ClassicVodKt$$ExternalSyntheticLambda0.invoke:260
+12-23 23:11:46.204  9543 10671 I FalakHot:   1 × TransparentObserverMutableSnapshot.getReadObserver:1  <-  ClassicKt$$ExternalSyntheticLambda6.invoke:220
+12-23 23:11:46.204  9543 10671 I FalakHot:   1 × MeasurePassDelegate.updatePlacedUnderMotionFrameOfReference:1  <-  (not the app's code)
+12-23 23:11:46.409  9543 10671 I FalakHot: == (between): main thread busy (>100 ms at a time) for about 0 ms, 0 samples
+12-23 23:11:46.434  9543  9543 I FalakStep: screen library · movies · one group · phone
+12-23 23:11:46.528  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 540672
+12-23 23:11:46.548  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 540672
+12-23 23:11:48.911  9543 10671 I FalakPerf: PAGE all-films | first=66ms ready=388ms
+12-23 23:11:49.211  9543 10671 I FalakPerf: STEP open-all-films | n=1 took=388ms ideal=0ms cpuMain=82ms perStep=81.5ms | frames=8 ui50=9.05 ui90=16.39 ui99=16.39 max=22.85 late=1 very=0
+12-23 23:11:49.211  9543 10671 I FalakHot: == open-all-films: main thread busy (>100 ms at a time) for about 20 ms, 1 samples
+12-23 23:11:49.211  9543 10671 I FalakHot:   1 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:11:49.212  9543 10671 I FalakHot: == (between): main thread busy (>100 ms at a time) for about 0 ms, 0 samples
+12-23 23:11:49.236  1392  1411 D hwcomposer: hw_composer sent 38 syncs in 81s
+12-23 23:11:49.328  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 540672
+12-23 23:11:50.540  1391  1391 I chatty  : uid=1000(system) allocator@2.0-s identical 4 lines
+12-23 23:11:50.600  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 540672
+12-23 23:11:50.823  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 47626(2MB) AllocSpace objects, 26(520KB) LOS objects, 4% free, 121MB/127MB, paused 5.423ms total 182.164ms
+12-23 23:11:51.444  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 540672
+12-23 23:11:54.216  1391  1391 I chatty  : uid=1000(system) allocator@2.0-s identical 6 lines
+12-23 23:11:54.265  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 540672
+12-23 23:11:55.146  9543 10671 I FalakPerf: STEP films-fling | n=6 took=5633ms ideal=3300ms cpuMain=234ms perStep=38.9ms | frames=54 ui50=1.11 ui90=8.17 ui99=20.13 max=30.24 late=2 very=0
+12-23 23:11:55.146  9543 10671 I FalakHot: == films-fling: main thread busy (>100 ms at a time) for about 200 ms, 10 samples
+12-23 23:11:55.146  9543 10671 I FalakHot:   10 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:11:55.181  9543 10671 I FalakHot: == (between): main thread busy (>100 ms at a time) for about 0 ms, 0 samples
+12-23 23:11:55.205  9543  9543 I FalakStep: screen library · movies · phone
+12-23 23:11:56.151  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 22331(1046KB) AllocSpace objects, 17(340KB) LOS objects, 4% free, 132MB/138MB, paused 893us total 1.003s
+12-23 23:11:57.682  9543 10671 I FalakPerf: PAGE films-front | first=106ms ready=723ms
+12-23 23:11:57.983  9543 10671 I FalakPerf: STEP open-films-front | n=1 took=723ms ideal=0ms cpuMain=187ms perStep=186.5ms | frames=9 ui50=33.49 ui90=48.73 ui99=48.73 max=51.11 late=6 very=1
+12-23 23:11:57.983  9543 10671 I FalakHot: == open-films-front: main thread busy (>100 ms at a time) for about 100 ms, 5 samples
+12-23 23:11:57.983  9543 10671 I FalakHot:   4 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:11:57.983  9543 10671 I FalakHot:   1 × AtomicBoolean.compareAndSet:0  <-  OfflineCenter$$ExternalSyntheticLambda5.invoke:351
+12-23 23:11:57.983  9543 10671 I FalakHot: == (between): main thread busy (>100 ms at a time) for about 0 ms, 0 samples
+12-23 23:11:58.047  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 348160
+12-23 23:12:03.252  1391  1391 I chatty  : uid=1000(system) allocator@2.0-s identical 13 lines
+12-23 23:12:03.292  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 348160
+12-23 23:12:04.280  9543 10671 I FalakPerf: STEP films-front-fling | n=6 took=5996ms ideal=3300ms cpuMain=344ms perStep=57.3ms | frames=64 ui50=0.96 ui90=14.48 ui99=34.83 max=49.69 late=5 very=0
+12-23 23:12:04.280  9543 10671 I FalakHot: == films-front-fling: main thread busy (>100 ms at a time) for about 180 ms, 9 samples
+12-23 23:12:04.280  9543 10671 I FalakHot:   9 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:12:04.316  9543 10671 I FalakHot: == (between): main thread busy (>100 ms at a time) for about 0 ms, 0 samples
+12-23 23:12:04.588  9543  9543 I FalakStep: screen details · movies · phone
+12-23 23:12:04.661  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 192905(10MB) AllocSpace objects, 58(3MB) LOS objects, 4% free, 129MB/135MB, paused 410us total 380.115ms
+12-23 23:12:06.818  9543 10671 I FalakPerf: PAGE film-page | first=334ms ready=515ms
+12-23 23:12:07.119  9543 10671 I FalakPerf: STEP open-film-page | n=1 took=515ms ideal=0ms cpuMain=294ms perStep=294.0ms | frames=8 ui50=3.37 ui90=86.56 ui99=86.56 max=255.64 late=2 very=2
+12-23 23:12:07.119  9543 10671 I FalakHot: == open-film-page: main thread busy (>100 ms at a time) for about 260 ms, 13 samples
+12-23 23:12:07.119  9543 10671 I FalakHot:   3 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:12:07.119  9543 10671 I FalakHot:   2 × Pattern.compileImpl:-2  <-  Versions.labels:111
+12-23 23:12:07.119  9543 10671 I FalakHot:   1 × UnspecifiedConstraintsNode.measure-3p2s80s:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+12-23 23:12:07.119  9543 10671 I FalakHot:   1 × Class.newInstance:-2  <-  ListsUiKt$ListEditDialog$1.invoke:2316
+12-23 23:12:07.119  9543 10671 I FalakHot:   1 × TextFieldKeyInputKt$textFieldKeyInput$2.invoke:32  <-  SidebarKt.SidebarTopBar:193
+12-23 23:12:07.119  9543 10671 I FalakHot:   1 × Matcher.findNextImpl:-2  <-  TitleMatch.clean:139
+12-23 23:12:07.119  9543 10671 I FalakHot:   1 × MeasurePassDelegate.getAlignmentLines:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+12-23 23:12:07.119  9543 10671 I FalakHot:   1 × Object.identityHashCodeNative:-2  <-  TabBarKt$$ExternalSyntheticLambda1.invoke:53
+12-23 23:12:07.119  9543 10671 I FalakHot:   1 × SelectableChipElevation$animateElevation$1$1.invokeSuspend:31  <-  (not the app's code)
+12-23 23:12:07.119  9543 10671 I FalakHot:   1 × AndroidTextPaint.setColor-8_81llA:1  <-  (not the app's code)
+12-23 23:12:07.119  9543 10671 I FalakHot: == (between): main thread busy (>100 ms at a time) for about 0 ms, 0 samples
+12-23 23:12:07.147  9543  9543 I FalakStep: screen library · movies · phone
+12-23 23:12:07.838  9543  9554 I zygote  : Background concurrent copying GC freed 140442(8MB) AllocSpace objects, 10(280KB) LOS objects, 4% free, 129MB/135MB, paused 833us total 672.824ms
+12-23 23:12:08.129  1399  1399 I boot-pipe: done populating /dev/random
+12-23 23:12:09.620  9543 10671 I FalakPerf: PAGE film-back | first=119ms ready=545ms
+12-23 23:12:09.921  9543 10671 I FalakPerf: STEP open-film-back | n=1 took=545ms ideal=0ms cpuMain=132ms perStep=132.2ms | frames=7 ui50=2.0 ui90=25.2 ui99=25.2 max=70.02 late=2 very=1
+12-23 23:12:09.921  9543 10671 I FalakHot: == open-film-back: main thread busy (>100 ms at a time) for about 100 ms, 5 samples
+12-23 23:12:09.921  9543 10671 I FalakHot:   4 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:12:09.921  9543 10671 I FalakHot:   1 × Object.internalClone:-2  <-  ClassicVodKt$$ExternalSyntheticLambda0.invoke:260
+12-23 23:12:09.921  9543 10671 I FalakHot: == (between): main thread busy (>100 ms at a time) for about 0 ms, 0 samples
+12-23 23:12:09.967  9543  9543 I FalakStep: screen guide · movies · phone
+12-23 23:12:10.450  9543  9554 I zygote  : Background concurrent copying GC freed 129631(5MB) AllocSpace objects, 28(3MB) LOS objects, 4% free, 130MB/136MB, paused 517us total 519.674ms
+12-23 23:12:13.922  9543 10671 I FalakPerf: PAGE guide | first=134ms ready=702ms
+12-23 23:12:14.223  9543 10671 I FalakPerf: STEP open-guide | n=1 took=702ms ideal=0ms cpuMain=195ms perStep=194.5ms | frames=7 ui50=18.3 ui90=40.1 ui99=40.1 max=115.05 late=4 very=1
+12-23 23:12:14.223  9543 10671 I FalakHot: == open-guide: main thread busy (>100 ms at a time) for about 240 ms, 12 samples
+12-23 23:12:14.223  9543 10671 I FalakHot:   8 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:12:14.223  9543 10671 I FalakHot:   1 × zze.coerceIn:0  <-  GuideScreenKt$$ExternalSyntheticLambda9.invoke:87
+12-23 23:12:14.223  9543 10671 I FalakHot:   1 × AndroidComposeView.onRequestMeasure:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+12-23 23:12:14.223  9543 10671 I FalakHot:   1 × Pair.equals:0  <-  ClassicVodKt$$ExternalSyntheticLambda0.invoke:260
+12-23 23:12:14.223  9543 10671 I FalakHot:   1 × SpannableStringInternal.getChars:148  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+12-23 23:12:14.224  9543 10671 I FalakHot: == (between): main thread busy (>100 ms at a time) for about 0 ms, 0 samples
+12-23 23:12:19.068  9543  9554 I zygote  : Background concurrent copying GC freed 218204(7MB) AllocSpace objects, 14(284KB) LOS objects, 4% free, 128MB/134MB, paused 4.826ms total 580.970ms
+12-23 23:12:20.438  9543 10671 I FalakPerf: STEP guide-fling | n=6 took=5913ms ideal=3300ms cpuMain=517ms perStep=86.1ms | frames=69 ui50=1.47 ui90=6.7 ui99=16.84 max=31.6 late=2 very=0
+12-23 23:12:20.438  9543 10671 I FalakHot: == guide-fling: main thread busy (>100 ms at a time) for about 180 ms, 9 samples
+12-23 23:12:20.438  9543 10671 I FalakHot:   7 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:12:20.438  9543 10671 I FalakHot:   1 × SuspendingPointerInputModifierNodeImpl.onDetach:1  <-  (not the app's code)
+12-23 23:12:20.438  9543 10671 I FalakHot:   1 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+12-23 23:12:20.460  9543 10671 I FalakHot: == (between): main thread busy (>100 ms at a time) for about 0 ms, 0 samples
+12-23 23:12:20.488  9543  9543 I FalakStep: screen library · movies · phone
+12-23 23:12:21.253  9543  9554 I zygote  : Background concurrent copying GC freed 64045(5MB) AllocSpace objects, 20(400KB) LOS objects, 4% free, 132MB/138MB, paused 3.554ms total 755.441ms
+12-23 23:12:22.962  9543 10671 I FalakPerf: PAGE guide-back | first=91ms ready=740ms
+12-23 23:12:23.262  9543 10671 I FalakPerf: STEP open-guide-back | n=1 took=740ms ideal=0ms cpuMain=111ms perStep=110.7ms | frames=8 ui50=11.08 ui90=24.15 ui99=24.15 max=33.47 late=3 very=0
+12-23 23:12:23.262  9543 10671 I FalakHot: == open-guide-back: main thread busy (>100 ms at a time) for about 180 ms, 9 samples
+12-23 23:12:23.262  9543 10671 I FalakHot:   8 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:12:23.263  9543 10671 I FalakHot:   1 × AtomicReferenceFieldUpdater$AtomicReferenceFieldUpdaterImpl.get:436  <-  BrandKt$$ExternalSyntheticLambda3.invoke:1374
+12-23 23:12:23.263  9543 10671 I FalakHot: == (between): main thread busy (>100 ms at a time) for about 0 ms, 0 samples
+12-23 23:12:23.299  9543  9543 I FalakStep: screen settings · movies · phone
+12-23 23:12:23.988  9543  9554 I zygote  : Background concurrent copying GC freed 148606(6MB) AllocSpace objects, 36(3MB) LOS objects, 4% free, 137MB/143MB, paused 502us total 603.210ms
+12-23 23:12:25.764  9543 10671 I FalakPerf: PAGE settings | first=85ms ready=604ms
+12-23 23:12:26.065  9543 10671 I FalakPerf: STEP open-settings | n=1 took=604ms ideal=0ms cpuMain=100ms perStep=100.3ms | frames=6 ui50=9.71 ui90=21.67 ui99=21.67 max=21.92 late=2 very=0
+12-23 23:12:26.065  9543 10671 I FalakHot: == open-settings: main thread busy (>100 ms at a time) for about 180 ms, 9 samples
+12-23 23:12:26.065  9543 10671 I FalakHot:   8 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:12:26.065  9543 10671 I FalakHot:   1 × Handler.dispatchMessage:97  <-  (not the app's code)
+12-23 23:12:26.065  9543 10671 I FalakHot: == (between): main thread busy (>100 ms at a time) for about 0 ms, 0 samples
+12-23 23:12:26.099  9543  9543 I FalakStep: screen library · movies · phone
+12-23 23:12:26.795  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 236885(7MB) AllocSpace objects, 2(40KB) LOS objects, 4% free, 135MB/141MB, paused 577us total 724.411ms
+12-23 23:12:28.566  9543 10671 I FalakPerf: PAGE settings-back | first=110ms ready=559ms
+12-23 23:12:28.867  9543 10671 I FalakPerf: STEP open-settings-back | n=1 took=559ms ideal=0ms cpuMain=68ms perStep=67.9ms | frames=7 ui50=9.27 ui90=13.47 ui99=13.47 max=25.69 late=1 very=0
+12-23 23:12:28.867  9543 10671 I FalakHot: == open-settings-back: main thread busy (>100 ms at a time) for about 160 ms, 8 samples
+12-23 23:12:28.867  9543 10671 I FalakHot:   8 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:12:28.867  9543 10671 I FalakHot: == (between): main thread busy (>100 ms at a time) for about 0 ms, 0 samples
+12-23 23:12:28.915  9543  9543 I FalakStep: screen library · home · phone
+12-23 23:12:29.205  1641  1654 W Binder  : Outgoing transactions from this process must be FLAG_ONEWAY
+12-23 23:12:29.205  1641  1654 W Binder  : java.lang.Throwable
+12-23 23:12:29.205  1641  1654 W Binder  : 	at android.os.BinderProxy.transact(Binder.java:736)
+12-23 23:12:29.205  1641  1654 W Binder  : 	at android.app.assist.AssistStructure$ParcelTransferReader.fetchData(AssistStructure.java:407)
+12-23 23:12:29.205  1641  1654 W Binder  : 	at android.app.assist.AssistStructure$ParcelTransferReader.go(AssistStructure.java:343)
+12-23 23:12:29.205  1641  1654 W Binder  : 	at android.app.assist.AssistStructure.ensureData(AssistStructure.java:2106)
+12-23 23:12:29.205  1641  1654 W Binder  : 	at com.android.server.autofill.Session$1.send(Session.java:200)
+12-23 23:12:29.205  1641  1654 W Binder  : 	at com.android.server.am.ActivityManagerService.reportAssistContextExtras(ActivityManagerService.java:13139)
+12-23 23:12:29.205  1641  1654 W Binder  : 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:2466)
+12-23 23:12:29.205  1641  1654 W Binder  : 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2935)
+12-23 23:12:29.205  1641  1654 W Binder  : 	at android.os.Binder.execTransact(Binder.java:674)
+12-23 23:12:29.207  9543  9543 I AssistStructure: Flattened final assist data: 792 bytes, containing 1 windows, 3 views
+12-23 23:12:29.347  1641  1654 I AssistStructure: Flattened final assist data: 704 bytes, containing 1 windows, 3 views
+12-23 23:12:29.362  1784  1784 W ktk     : Pending fill request while another request in the same session was triggered. [CONTEXT service_id=177 ]
+12-23 23:12:29.464  9543  9543 D Autofill Status: Autofill popup isn't shown because autofill is not available.
+12-23 23:12:29.464  9543  9543 D Autofill Status: 
+12-23 23:12:29.464  9543  9543 D Autofill Status: Did you set up autofill?
+12-23 23:12:29.464  9543  9543 D Autofill Status: 1. Go to Settings > System > Languages&input > Advanced > Autofill Service
+12-23 23:12:29.464  9543  9543 D Autofill Status: 2. Pick a service
+12-23 23:12:29.464  9543  9543 D Autofill Status: 
+12-23 23:12:29.464  9543  9543 D Autofill Status: Did you add an account?
+12-23 23:12:29.464  9543  9543 D Autofill Status: 1. Go to Settings > System > Languages&input > Advanced
+12-23 23:12:29.464  9543  9543 D Autofill Status: 2. Click on the settings icon next to the Autofill Service
+12-23 23:12:29.464  9543  9543 D Autofill Status: 3. Add your account
+12-23 23:12:29.488  1770  1770 W InputConnectionWrapper: Fixing selection indices to 0, 0
+12-23 23:12:29.497  1770  1775 I zygote  : Do full code cache collection, code=504KB, data=288KB
+12-23 23:12:29.497  1770  1775 I zygote  : After code cache collection, code=454KB, data=249KB
+12-23 23:12:29.577  1770 11392 I native  : neural_language_identifier.cc:337 Portable Language Identification module loaded successfully.
+12-23 23:12:29.613  9543  9554 I zygote  : Background concurrent copying GC freed 140609(9MB) AllocSpace objects, 26(3MB) LOS objects, 3% free, 147MB/153MB, paused 772us total 743.120ms
+12-23 23:12:29.638  1804  2104 D EGL_emulation: eglMakeCurrent: 0x9431d640: ver 3 0 (tinfo 0x94319bf0)
+12-23 23:12:29.641  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 3551232
+12-23 23:12:29.660  1391  1391 I chatty  : uid=1000(system) allocator@2.0-s identical 1 line
+12-23 23:12:29.672  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 3551232
+12-23 23:12:29.720  1770  8008 D EGL_emulation: eglMakeCurrent: 0x945ac340: ver 3 0 (tinfo 0x9572aa20)
+12-23 23:12:30.733  9543  9554 I zygote  : Background concurrent copying GC freed 824762(23MB) AllocSpace objects, 0(0B) LOS objects, 3% free, 166MB/172MB, paused 471us total 1.096s
+12-23 23:12:31.218  9543  9554 I zygote  : Background concurrent copying GC freed 1473272(42MB) AllocSpace objects, 0(0B) LOS objects, 3% free, 164MB/170MB, paused 3.061ms total 446.947ms
+12-23 23:12:31.371  9543 10671 I FalakPerf: PAGE search-open | first=92ms ready=1429ms
+12-23 23:12:31.672  9543 10671 I FalakPerf: STEP open-search-open | n=1 took=1429ms ideal=0ms cpuMain=291ms perStep=291.1ms | frames=18 ui50=3.05 ui90=31.31 ui99=42.86 max=57.97 late=6 very=1
+12-23 23:12:31.672  9543 10671 I FalakHot: == open-search-open: main thread busy (>100 ms at a time) for about 160 ms, 8 samples
+12-23 23:12:31.672  9543 10671 I FalakHot:   8 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:12:31.699  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 1246952(36MB) AllocSpace objects, 0(0B) LOS objects, 3% free, 176MB/182MB, paused 463us total 464.774ms
+12-23 23:12:31.779  9543 10671 I FalakHot: == (between): main thread busy (>100 ms at a time) for about 0 ms, 0 samples
+12-23 23:12:31.799  1770 11398 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:31.806  1770 11398 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:31.963  1770  1770 W InputConnectionWrapper: Fixing selection indices to 0, 0
+12-23 23:12:32.292  9543  9543 W IInputConnectionWrapper: getSelectedText on inactive InputConnection
+12-23 23:12:32.295  9543  9543 W IInputConnectionWrapper: endBatchEdit on inactive InputConnection
+12-23 23:12:32.295  9543  9543 W IInputConnectionWrapper: setComposingRegion on inactive InputConnection
+12-23 23:12:32.365  9543  9543 W IInputConnectionWrapper: beginBatchEdit on inactive InputConnection
+12-23 23:12:32.365  9543  9543 W IInputConnectionWrapper: getTextBeforeCursor on inactive InputConnection
+12-23 23:12:32.367  9543  9543 W IInputConnectionWrapper: getTextAfterCursor on inactive InputConnection
+12-23 23:12:32.367  9543  9543 W IInputConnectionWrapper: getSelectedText on inactive InputConnection
+12-23 23:12:32.376  9543  9543 W IInputConnectionWrapper: endBatchEdit on inactive InputConnection
+12-23 23:12:32.378  1770  1770 I Choreographer: Skipped 33 frames!  The application may be doing too much work on its main thread.
+12-23 23:12:32.402  1770  1770 I native  : input-context-store.cc:113 Using roll back input context operation: [AbortComposing] reason: client [92] vs decoder [93]
+12-23 23:12:32.403  1770 11398 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:32.409  1770 11398 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:32.440  9543  9543 W IInputConnectionWrapper: beginBatchEdit on inactive InputConnection
+12-23 23:12:32.440  9543  9543 W IInputConnectionWrapper: getTextBeforeCursor on inactive InputConnection
+12-23 23:12:32.493  9543  9543 W IInputConnectionWrapper: getTextAfterCursor on inactive InputConnection
+12-23 23:12:32.495  9543  9543 W IInputConnectionWrapper: getSelectedText on inactive InputConnection
+12-23 23:12:32.499  9543  9543 W IInputConnectionWrapper: endBatchEdit on inactive InputConnection
+12-23 23:12:32.507  9543  9543 W IInputConnectionWrapper: beginBatchEdit on inactive InputConnection
+12-23 23:12:32.508  9543  9543 W IInputConnectionWrapper: getTextBeforeCursor on inactive InputConnection
+12-23 23:12:32.511  9543  9543 W IInputConnectionWrapper: getTextAfterCursor on inactive InputConnection
+12-23 23:12:32.531  9543  9543 W IInputConnectionWrapper: getSelectedText on inactive InputConnection
+12-23 23:12:32.547  9543  9543 W IInputConnectionWrapper: endBatchEdit on inactive InputConnection
+12-23 23:12:32.556  1770  1770 W InputContext: Ignore stale [FetchSuggestions] diff id:93 with requestId:6<10
+12-23 23:12:32.588  1770  1770 I native  : input-context-store.cc:113 Using roll back input context operation: [AbortComposing] reason: client [96] vs decoder [97]
+12-23 23:12:32.599  1770 11398 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:32.604  1770  1770 W InputConnectionWrapper: Fixing selection indices to 0, 0
+12-23 23:12:32.628  1770 11398 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:32.779  9543  9543 W IInputConnectionWrapper: beginBatchEdit on inactive InputConnection
+12-23 23:12:32.779  9543  9543 W IInputConnectionWrapper: getTextBeforeCursor on inactive InputConnection
+12-23 23:12:32.795  9543  9543 W IInputConnectionWrapper: getTextAfterCursor on inactive InputConnection
+12-23 23:12:32.800  9543  9543 W IInputConnectionWrapper: getSelectedText on inactive InputConnection
+12-23 23:12:32.821  9543  9543 W IInputConnectionWrapper: endBatchEdit on inactive InputConnection
+12-23 23:12:32.864  1770  1770 W InputContext: Ignore stale [FetchSuggestions] diff id:97 with requestId:10<14
+12-23 23:12:32.896  1770 11398 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:32.940  1770  1781 I zygote  : Background concurrent copying GC freed 33624(1701KB) AllocSpace objects, 0(0B) LOS objects, 50% free, 3MB/7MB, paused 3.003ms total 102.473ms
+12-23 23:12:32.951  1770 11398 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:32.988  9543  9543 W IInputConnectionWrapper: beginBatchEdit on inactive InputConnection
+12-23 23:12:32.988  9543  9543 W IInputConnectionWrapper: getTextBeforeCursor on inactive InputConnection
+12-23 23:12:33.003  9543  9543 W IInputConnectionWrapper: getTextAfterCursor on inactive InputConnection
+12-23 23:12:33.023  9543  9543 W IInputConnectionWrapper: getSelectedText on inactive InputConnection
+12-23 23:12:33.032  9543  9543 W IInputConnectionWrapper: endBatchEdit on inactive InputConnection
+12-23 23:12:33.080  9543  9543 W IInputConnectionWrapper: beginBatchEdit on inactive InputConnection
+12-23 23:12:33.080  9543  9543 W IInputConnectionWrapper: getTextBeforeCursor on inactive InputConnection
+12-23 23:12:33.080  9543  9543 W IInputConnectionWrapper: getTextAfterCursor on inactive InputConnection
+12-23 23:12:33.080  9543  9543 W IInputConnectionWrapper: getSelectedText on inactive InputConnection
+12-23 23:12:33.101  9543  9543 W IInputConnectionWrapper: endBatchEdit on inactive InputConnection
+12-23 23:12:33.125  1770  1770 I native  : input-context-store.cc:113 Using roll back input context operation: [AbortComposing] reason: client [104] vs decoder [105]
+12-23 23:12:33.125  1770 11398 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:33.140  1770 11398 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:33.141  1770  1770 W InputConnectionWrapper: Fixing selection indices to 0, 0
+12-23 23:12:33.162  1770  1770 W InputContext: Ignore stale [FetchSuggestions] diff id:105 with requestId:18<22
+12-23 23:12:33.593  9543  9554 I zygote  : Background concurrent copying GC freed 1774359(51MB) AllocSpace objects, 1(20KB) LOS objects, 3% free, 191MB/197MB, paused 2.334ms total 1.842s
+12-23 23:12:33.677  9543  9543 I FalakTiming: search: 5 letters, 2240 found in 575 ms
+12-23 23:12:33.707  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 69632
+12-23 23:12:07.860  1641  1664 I chatty  : uid=1000(system) batterystats-sy identical 5 lines
+12-23 23:12:27.861  1641  1664 E BatteryStatsService: modem info is invalid: ModemActivityInfo{ mTimestamp=0 mSleepTimeMs=0 mIdleTimeMs=0 mTxTimeMs[]=[0, 0, 0, 0, 0] mRxTimeMs=0 mEnergyUsed=0}
+12-23 23:12:34.439  1641  1667 W RemoteFillService: Not handling { when=-2ms what=3 target=com.android.internal.os.HandlerCaller$MyHandler } as service for ComponentInfo{com.google.android.gms/com.google.android.gms.autofill.service.AutofillService} is already destroyed
+12-23 23:12:33.908  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 69632
+12-23 23:12:34.449  9543  9554 I zygote  : Background concurrent copying GC freed 2290829(64MB) AllocSpace objects, 9(188KB) LOS objects, 3% free, 180MB/186MB, paused 655us total 801.630ms
+12-23 23:12:34.873  9543  9554 I zygote  : Background concurrent copying GC freed 1813194(52MB) AllocSpace objects, 6(136KB) LOS objects, 3% free, 164MB/170MB, paused 6.877ms total 401.264ms
+12-23 23:12:34.948  9543 10671 I FalakPerf: STEP search-sport | n=5 took=2866ms ideal=2750ms cpuMain=246ms perStep=49.2ms | frames=22 ui50=3.79 ui90=17.79 ui99=31.5 max=51.14 late=5 very=1
+12-23 23:12:34.948  9543 10671 I FalakHot: == search-sport: main thread busy (>100 ms at a time) for about 240 ms, 12 samples
+12-23 23:12:34.948  9543 10671 I FalakHot:   12 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:12:35.052  1770 11398 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:35.108  1770 11398 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:35.135  1770  1770 W InputConnectionWrapper: Fixing selection indices to 0, 0
+12-23 23:12:35.807  1770  1770 I Choreographer: Skipped 46 frames!  The application may be doing too much work on its main thread.
+12-23 23:12:36.179  9543  9554 I zygote  : Background concurrent copying GC freed 1287034(37MB) AllocSpace objects, 0(0B) LOS objects, 3% free, 181MB/187MB, paused 507us total 1.283s
+12-23 23:12:36.667  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 1600702(47MB) AllocSpace objects, 1(20KB) LOS objects, 3% free, 179MB/185MB, paused 2.063ms total 480.893ms
+12-23 23:12:36.674  9543 10671 I FalakHot: == (between): main thread busy (>100 ms at a time) for about 80 ms, 4 samples
+12-23 23:12:36.674  9543 10671 I FalakHot:   4 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:12:36.695  1770 11398 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:36.724  1770 11398 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:36.851  1770  1770 W InputConnectionWrapper: Fixing selection indices to 0, 0
+12-23 23:12:37.112  9543  9543 W IInputConnectionWrapper: getSelectedText on inactive InputConnection
+12-23 23:12:37.210  9543  9543 W IInputConnectionWrapper: endBatchEdit on inactive InputConnection
+12-23 23:12:37.210  9543  9543 W IInputConnectionWrapper: setComposingRegion on inactive InputConnection
+12-23 23:12:37.210  9543  9543 W IInputConnectionWrapper: beginBatchEdit on inactive InputConnection
+12-23 23:12:37.210  9543  9543 W IInputConnectionWrapper: getTextBeforeCursor on inactive InputConnection
+12-23 23:12:37.212  9543  9543 W IInputConnectionWrapper: getTextAfterCursor on inactive InputConnection
+12-23 23:12:37.216  9543  9543 W IInputConnectionWrapper: getSelectedText on inactive InputConnection
+12-23 23:12:37.219  9543  9543 W IInputConnectionWrapper: endBatchEdit on inactive InputConnection
+12-23 23:12:37.267  1770  1770 I Choreographer: Skipped 32 frames!  The application may be doing too much work on its main thread.
+12-23 23:12:37.287  1770  1770 I native  : input-context-store.cc:113 Using roll back input context operation: [AbortComposing] reason: client [116] vs decoder [117]
+12-23 23:12:37.289  1770 11398 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:37.298  1770 11398 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:37.333  1770  1770 W InputConnectionWrapper: Fixing selection indices to 0, 0
+12-23 23:12:37.384  9543  9543 W IInputConnectionWrapper: beginBatchEdit on inactive InputConnection
+12-23 23:12:37.384  9543  9543 W IInputConnectionWrapper: getTextBeforeCursor on inactive InputConnection
+12-23 23:12:37.384  9543  9543 W IInputConnectionWrapper: getTextAfterCursor on inactive InputConnection
+12-23 23:12:37.385  9543  9543 W IInputConnectionWrapper: getSelectedText on inactive InputConnection
+12-23 23:12:37.387  9543  9543 W IInputConnectionWrapper: endBatchEdit on inactive InputConnection
+12-23 23:12:37.404  1770  1770 W InputContext: Ignore stale [FetchSuggestions] diff id:117 with requestId:30<34
+12-23 23:12:37.431  1770 11398 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:37.433  1770 11398 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:37.604  1770  1770 W InputConnectionWrapper: Fixing selection indices to 0, 0
+12-23 23:12:37.776  9543  9543 W IInputConnectionWrapper: beginBatchEdit on inactive InputConnection
+12-23 23:12:37.776  9543  9543 W IInputConnectionWrapper: getTextBeforeCursor on inactive InputConnection
+12-23 23:12:37.779  9543  9543 W IInputConnectionWrapper: getTextAfterCursor on inactive InputConnection
+12-23 23:12:37.787  9543  9543 W IInputConnectionWrapper: getSelectedText on inactive InputConnection
+12-23 23:12:37.789  9543  9543 W IInputConnectionWrapper: endBatchEdit on inactive InputConnection
+12-23 23:12:37.799  1770 11398 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:37.864  1770 11398 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:37.969  1770  1770 W InputConnectionWrapper: Fixing selection indices to 0, 0
+12-23 23:12:38.065  9543  9543 W IInputConnectionWrapper: getSelectedText on inactive InputConnection
+12-23 23:12:38.215  9543  9543 W IInputConnectionWrapper: endBatchEdit on inactive InputConnection
+12-23 23:12:38.217  9543  9543 W IInputConnectionWrapper: setComposingRegion on inactive InputConnection
+12-23 23:12:38.217  9543  9543 W IInputConnectionWrapper: beginBatchEdit on inactive InputConnection
+12-23 23:12:38.217  9543  9543 W IInputConnectionWrapper: getTextBeforeCursor on inactive InputConnection
+12-23 23:12:38.217  9543  9543 W IInputConnectionWrapper: getTextAfterCursor on inactive InputConnection
+12-23 23:12:38.218  9543  9543 W IInputConnectionWrapper: getSelectedText on inactive InputConnection
+12-23 23:12:38.219  9543  9543 W IInputConnectionWrapper: endBatchEdit on inactive InputConnection
+12-23 23:12:38.249  1770  1770 I native  : input-context-store.cc:113 Using roll back input context operation: [AbortComposing] reason: client [128] vs decoder [129]
+12-23 23:12:38.287  1770 11398 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:38.311  1770 11398 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:38.408  9543  9543 W IInputConnectionWrapper: beginBatchEdit on inactive InputConnection
+12-23 23:12:38.408  9543  9543 W IInputConnectionWrapper: getTextBeforeCursor on inactive InputConnection
+12-23 23:12:38.496  9543  9543 W IInputConnectionWrapper: getTextAfterCursor on inactive InputConnection
+12-23 23:12:38.503  9543  9543 W IInputConnectionWrapper: getSelectedText on inactive InputConnection
+12-23 23:12:38.504  9543  9543 W IInputConnectionWrapper: endBatchEdit on inactive InputConnection
+12-23 23:12:38.569  9543  9543 W IInputConnectionWrapper: beginBatchEdit on inactive InputConnection
+12-23 23:12:38.569  9543  9543 W IInputConnectionWrapper: getTextBeforeCursor on inactive InputConnection
+12-23 23:12:38.624  9543  9543 W IInputConnectionWrapper: getTextAfterCursor on inactive InputConnection
+12-23 23:12:38.625  9543  9543 W IInputConnectionWrapper: getSelectedText on inactive InputConnection
+12-23 23:12:38.635  1770  1770 W InputContext: Ignore stale [FetchSuggestions] diff id:129 with requestId:42<46
+12-23 23:12:38.636  1770  1770 I native  : input-context-store.cc:113 Using roll back input context operation: [AbortComposing] reason: client [132] vs decoder [133]
+12-23 23:12:38.638  9543  9543 W IInputConnectionWrapper: endBatchEdit on inactive InputConnection
+12-23 23:12:38.639  1770 11398 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:38.664  1770 11398 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:38.675  9543  9543 W IInputConnectionWrapper: beginBatchEdit on inactive InputConnection
+12-23 23:12:38.675  9543  9543 W IInputConnectionWrapper: getTextBeforeCursor on inactive InputConnection
+12-23 23:12:38.675  9543  9543 W IInputConnectionWrapper: getTextAfterCursor on inactive InputConnection
+12-23 23:12:38.683  9543  9543 W IInputConnectionWrapper: getSelectedText on inactive InputConnection
+12-23 23:12:38.687  9543  9543 W IInputConnectionWrapper: endBatchEdit on inactive InputConnection
+12-23 23:12:38.708  9543  9543 W IInputConnectionWrapper: beginBatchEdit on inactive InputConnection
+12-23 23:12:38.708  9543  9543 W IInputConnectionWrapper: getTextBeforeCursor on inactive InputConnection
+12-23 23:12:38.711  9543  9543 W IInputConnectionWrapper: getTextAfterCursor on inactive InputConnection
+12-23 23:12:38.715  9543  9543 W IInputConnectionWrapper: getSelectedText on inactive InputConnection
+12-23 23:12:38.723  9543  9543 W IInputConnectionWrapper: endBatchEdit on inactive InputConnection
+12-23 23:12:38.745  1770  1770 W InputContext: Ignore stale [FetchSuggestions] diff id:133 with requestId:46<50
+12-23 23:12:38.770  1770  1770 I native  : input-context-store.cc:113 Using roll back input context operation: [AbortComposing] reason: client [136] vs decoder [137]
+12-23 23:12:38.770  1770 11398 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:38.797  1770 11398 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:38.839  1770  1770 W InputConnectionWrapper: Fixing selection indices to 0, 0
+12-23 23:12:39.039  1770  1770 W InputContext: Ignore stale [FetchSuggestions] diff id:137 with requestId:50<54
+12-23 23:12:39.697  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 1419378(41MB) AllocSpace objects, 0(0B) LOS objects, 1% free, 301MB/307MB, paused 743us total 3.029s
+12-23 23:12:40.083  9543 11441 I zygote  : Waiting for a blocking GC Alloc
+12-23 23:12:40.084  9543 11442 I zygote  : Waiting for a blocking GC Alloc
+12-23 23:12:40.085  9543 11391 I zygote  : Waiting for a blocking GC Alloc
+12-23 23:12:40.099  9543  9648 I zygote  : Waiting for a blocking GC Alloc
+12-23 23:12:40.120  9543  9594 I zygote  : Waiting for a blocking GC Alloc
+12-23 23:12:40.129  9543 10198 I zygote  : Waiting for a blocking GC Alloc
+12-23 23:12:40.248  9543 10671 I zygote  : Waiting for a blocking GC Alloc
+12-23 23:12:40.303  9543  9554 I zygote  : Background concurrent copying GC freed 5952654(168MB) AllocSpace objects, 7(160KB) LOS objects, 2% free, 213MB/219MB, paused 730us total 585.101ms
+12-23 23:12:40.303  9543 11441 I zygote  : WaitForGcToComplete blocked for 220.016ms for cause Alloc
+12-23 23:12:40.303  9543 11441 I zygote  : Starting a blocking GC Alloc
+12-23 23:12:40.303  9543 11442 I zygote  : WaitForGcToComplete blocked for 219.305ms for cause Alloc
+12-23 23:12:40.303  9543 11442 I zygote  : Starting a blocking GC Alloc
+12-23 23:12:40.308  9543 11391 I zygote  : WaitForGcToComplete blocked for 223.022ms for cause Alloc
+12-23 23:12:40.308  9543 11391 I zygote  : Starting a blocking GC Alloc
+12-23 23:12:40.317  9543  9594 I zygote  : Waiting for a blocking GC Alloc
+12-23 23:12:40.317  9543  9648 I zygote  : Waiting for a blocking GC Alloc
+12-23 23:12:40.317  9543 10198 I zygote  : Waiting for a blocking GC Alloc
+12-23 23:12:40.317  9543 10671 I zygote  : Waiting for a blocking GC Alloc
+12-23 23:12:41.203  9543 11442 I zygote  : Waiting for a blocking GC Alloc
+12-23 23:12:41.204  9543 11441 I zygote  : Waiting for a blocking GC Alloc
+12-23 23:12:41.204  9543 11391 I zygote  : Waiting for a blocking GC Alloc
+12-23 23:12:41.254  9543  9554 I zygote  : Background concurrent copying GC freed 2901280(82MB) AllocSpace objects, 0(0B) LOS objects, 1% free, 301MB/307MB, paused 542us total 936.861ms
+12-23 23:12:41.254  9543  9594 I zygote  : WaitForGcToComplete blocked for 1.133s for cause Alloc
+12-23 23:12:41.254  9543  9594 I zygote  : Starting a blocking GC Alloc
+12-23 23:12:41.254  9543  9648 I zygote  : WaitForGcToComplete blocked for 1.155s for cause Alloc
+12-23 23:12:41.254  9543  9648 I zygote  : Starting a blocking GC Alloc
+12-23 23:12:41.259  9543 10198 I zygote  : WaitForGcToComplete blocked for 1.130s for cause Alloc
+12-23 23:12:41.259  9543 10198 I zygote  : Starting a blocking GC Alloc
+12-23 23:12:41.268  9543 10671 I zygote  : WaitForGcToComplete blocked for 1.019s for cause Alloc
+12-23 23:12:41.268  9543 10671 I zygote  : Starting a blocking GC Alloc
+12-23 23:12:41.268  9543 11442 I zygote  : WaitForGcToComplete blocked for 64.601ms for cause Alloc
+12-23 23:12:41.268  9543 11442 I zygote  : Starting a blocking GC Alloc
+12-23 23:12:41.268  9543 11441 I zygote  : WaitForGcToComplete blocked for 64.538ms for cause Alloc
+12-23 23:12:41.268  9543 11441 I zygote  : Starting a blocking GC Alloc
+12-23 23:12:41.275  9543 11391 I zygote  : WaitForGcToComplete blocked for 71.188ms for cause Alloc
+12-23 23:12:41.275  9543 11391 I zygote  : Starting a blocking GC Alloc
+12-23 23:12:41.579  9543 10671 I FalakPerf: STEP search-arabic | n=7 took=4594ms ideal=3250ms cpuMain=367ms perStep=52.5ms | frames=31 ui50=4.03 ui90=22.18 ui99=27.75 max=40.81 late=5 very=0
+12-23 23:12:41.580  9543 10671 I FalakHot: == search-arabic: main thread busy (>100 ms at a time) for about 140 ms, 7 samples
+12-23 23:12:41.580  9543 10671 I FalakHot:   7 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:12:41.696  9543  9543 I ExoPlayerImpl: Release fed59d6 [AndroidXMedia3/1.11.1] [generic_x86, Android SDK built for x86, Google, 26] [media3.common, media3.ui, media3.exoplayer, media3.decoder, media3.session, media3.datasource.okhttp, media3.datasource, media3.extractor, media3.decoder.ffmpeg]
+12-23 23:12:41.792  1770 11453 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:41.810  1770 11453 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:41.888  1770  1770 W InputConnectionWrapper: Fixing selection indices to 0, 0
+12-23 23:12:41.888  9543  9555 I zygote  : Waiting for a blocking GC Alloc
+12-23 23:12:41.907  9543 11442 I zygote  : Waiting for a blocking GC Alloc
+12-23 23:12:41.908  9543  9648 I zygote  : Waiting for a blocking GC Alloc
+12-23 23:12:41.931  9543 10198 I zygote  : Waiting for a blocking GC Alloc
+12-23 23:12:41.951  9543 11391 I zygote  : Waiting for a blocking GC Alloc
+12-23 23:12:42.008  9543  9575 I zygote  : Waiting for a blocking GC Alloc
+12-23 23:12:42.174  9543  9554 I zygote  : Background concurrent copying GC freed 6004358(172MB) AllocSpace objects, 0(0B) LOS objects, 2% free, 210MB/216MB, paused 768us total 887.587ms
+12-23 23:12:42.174  9543  9555 I zygote  : WaitForGcToComplete blocked for 285.502ms for cause Alloc
+12-23 23:12:42.174  9543  9555 I zygote  : Starting a blocking GC Alloc
+12-23 23:12:42.174  9543 11442 I zygote  : WaitForGcToComplete blocked for 266.712ms for cause Alloc
+12-23 23:12:42.174  9543 11442 I zygote  : Starting a blocking GC Alloc
+12-23 23:12:42.186  9543  9648 I zygote  : Waiting for a blocking GC Alloc
+12-23 23:12:42.186  9543  9575 I zygote  : Waiting for a blocking GC Alloc
+12-23 23:12:42.186  9543 11391 I zygote  : Waiting for a blocking GC Alloc
+12-23 23:12:42.186  9543 10198 I zygote  : Waiting for a blocking GC Alloc
+12-23 23:12:42.347  9543  9554 I zygote  : Background concurrent copying GC freed 2776498(79MB) AllocSpace objects, 1(20KB) LOS objects, 4% free, 140MB/146MB, paused 596us total 161.528ms
+12-23 23:12:42.347  9543  9648 I zygote  : WaitForGcToComplete blocked for 439.495ms for cause Alloc
+12-23 23:12:42.347  9543  9648 I zygote  : Starting a blocking GC Alloc
+12-23 23:12:42.348  9543  9575 I zygote  : Waiting for a blocking GC Alloc
+12-23 23:12:42.348  9543 11391 I zygote  : Waiting for a blocking GC Alloc
+12-23 23:12:42.348  9543 10198 I zygote  : Waiting for a blocking GC Alloc
+12-23 23:12:42.656  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 158401(4MB) AllocSpace objects, 0(0B) LOS objects, 4% free, 143MB/149MB, paused 549us total 308.400ms
+12-23 23:12:42.656  9543  9575 I zygote  : WaitForGcToComplete blocked for 648.126ms for cause Alloc
+12-23 23:12:42.656  9543  9575 I zygote  : Starting a blocking GC Alloc
+12-23 23:12:42.656  9543 11391 I zygote  : WaitForGcToComplete blocked for 705.144ms for cause Alloc
+12-23 23:12:42.656  9543 11391 I zygote  : Starting a blocking GC Alloc
+12-23 23:12:42.660  9543 10198 I zygote  : WaitForGcToComplete blocked for 732.916ms for cause Alloc
+12-23 23:12:42.660  9543 10198 I zygote  : Starting a blocking GC Alloc
+12-23 23:12:42.660  9543  9543 I Choreographer: Skipped 41 frames!  The application may be doing too much work on its main thread.
+12-23 23:12:42.663  9543 10671 I FalakHot: == (between): main thread busy (>100 ms at a time) for about 20 ms, 1 samples
+12-23 23:12:42.663  9543 10671 I FalakHot:   1 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:12:42.821  9543  9543 W IInputConnectionWrapper: endBatchEdit on inactive InputConnection
+12-23 23:12:42.984  9543  9543 W IInputConnectionWrapper: beginBatchEdit on inactive InputConnection
+12-23 23:12:42.984  9543  9543 W IInputConnectionWrapper: getTextBeforeCursor on inactive InputConnection
+12-23 23:12:43.168  9543  9543 W IInputConnectionWrapper: getTextAfterCursor on inactive InputConnection
+12-23 23:12:43.245  9543  9543 W IInputConnectionWrapper: getSelectedText on inactive InputConnection
+12-23 23:12:43.251  9543  9543 W IInputConnectionWrapper: endBatchEdit on inactive InputConnection
+12-23 23:12:43.326  1770  1770 I Choreographer: Skipped 91 frames!  The application may be doing too much work on its main thread.
+12-23 23:12:43.331  1770 11453 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:43.338  9543  9543 W IInputConnectionWrapper: beginBatchEdit on inactive InputConnection
+12-23 23:12:43.339  9543  9543 W IInputConnectionWrapper: getTextBeforeCursor on inactive InputConnection
+12-23 23:12:43.339  1770 11453 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:43.348  9543  9543 W IInputConnectionWrapper: getTextAfterCursor on inactive InputConnection
+12-23 23:12:43.375  9543  9543 W IInputConnectionWrapper: getSelectedText on inactive InputConnection
+12-23 23:12:43.417  9543  9543 W IInputConnectionWrapper: endBatchEdit on inactive InputConnection
+12-23 23:12:43.418  9543  9543 W IInputConnectionWrapper: beginBatchEdit on inactive InputConnection
+12-23 23:12:43.418  9543  9543 W IInputConnectionWrapper: getTextBeforeCursor on inactive InputConnection
+12-23 23:12:43.418  9543  9543 W IInputConnectionWrapper: getTextAfterCursor on inactive InputConnection
+12-23 23:12:43.419  9543  9543 W IInputConnectionWrapper: getSelectedText on inactive InputConnection
+12-23 23:12:43.419  9543  9543 W IInputConnectionWrapper: endBatchEdit on inactive InputConnection
+12-23 23:12:43.426  1770  1770 I native  : input-context-store.cc:113 Using roll back input context operation: [AbortComposing] reason: client [148] vs decoder [149]
+12-23 23:12:43.426  1770 11453 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:43.432  9543  9543 W IInputConnectionWrapper: beginBatchEdit on inactive InputConnection
+12-23 23:12:43.432  9543  9543 W IInputConnectionWrapper: getTextBeforeCursor on inactive InputConnection
+12-23 23:12:43.433  9543  9543 W IInputConnectionWrapper: getTextAfterCursor on inactive InputConnection
+12-23 23:12:43.433  9543  9543 W IInputConnectionWrapper: getSelectedText on inactive InputConnection
+12-23 23:12:43.433  9543  9543 W IInputConnectionWrapper: endBatchEdit on inactive InputConnection
+12-23 23:12:43.445  1770 11453 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:43.446  9543  9543 W IInputConnectionWrapper: beginBatchEdit on inactive InputConnection
+12-23 23:12:43.446  9543  9543 W IInputConnectionWrapper: getTextBeforeCursor on inactive InputConnection
+12-23 23:12:43.446  9543  9543 W IInputConnectionWrapper: getTextAfterCursor on inactive InputConnection
+12-23 23:12:43.447  9543  9543 W IInputConnectionWrapper: getSelectedText on inactive InputConnection
+12-23 23:12:43.447  9543  9543 W IInputConnectionWrapper: endBatchEdit on inactive InputConnection
+12-23 23:12:43.480  1770 11453 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:43.480  1770  1770 I native  : input-context-store.cc:113 Using roll back input context operation: [AbortComposing] reason: client [152] vs decoder [153]
+12-23 23:12:43.483  1770 11453 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:43.484  1770  1770 W InputConnectionWrapper: Fixing selection indices to 0, 0
+12-23 23:12:43.694  1770  1770 W InputContext: Ignore stale [FetchSuggestions] diff id:149 with requestId:62<70
+12-23 23:12:43.695  1770  1770 W InputContext: Ignore stale [FetchSuggestions] diff id:153 with requestId:66<70
+12-23 23:12:43.716  1770 11453 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:43.745  1770 11453 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:43.829  1770  1770 W InputConnectionWrapper: Fixing selection indices to 0, 0
+12-23 23:12:44.076  9543  9543 W IInputConnectionWrapper: endBatchEdit on inactive InputConnection
+12-23 23:12:44.077  9543  9543 W IInputConnectionWrapper: setComposingRegion on inactive InputConnection
+12-23 23:12:44.164  9543  9543 W IInputConnectionWrapper: beginBatchEdit on inactive InputConnection
+12-23 23:12:44.164  9543  9543 W IInputConnectionWrapper: getTextBeforeCursor on inactive InputConnection
+12-23 23:12:44.195  9543  9543 W IInputConnectionWrapper: getTextAfterCursor on inactive InputConnection
+12-23 23:12:44.196  9543  9543 W IInputConnectionWrapper: getSelectedText on inactive InputConnection
+12-23 23:12:44.200  9543  9543 W IInputConnectionWrapper: endBatchEdit on inactive InputConnection
+12-23 23:12:44.227  1770  1770 I Choreographer: Skipped 30 frames!  The application may be doing too much work on its main thread.
+12-23 23:12:44.242  1770 11453 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:44.247  1770 11453 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:44.278  1770  1770 W InputConnectionWrapper: Fixing selection indices to 0, 0
+12-23 23:12:44.297  9543  9543 W IInputConnectionWrapper: getTextAfterCursor on inactive InputConnection
+12-23 23:12:44.357  9543  9543 W IInputConnectionWrapper: getSelectedText on inactive InputConnection
+12-23 23:12:44.358  9543  9543 W IInputConnectionWrapper: endBatchEdit on inactive InputConnection
+12-23 23:12:44.372  9543  9543 W IInputConnectionWrapper: beginBatchEdit on inactive InputConnection
+12-23 23:12:44.373  9543  9543 W IInputConnectionWrapper: getTextBeforeCursor on inactive InputConnection
+12-23 23:12:44.373  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 196939(6MB) AllocSpace objects, 1(20KB) LOS objects, 3% free, 181MB/187MB, paused 7.952ms total 1.700s
+12-23 23:12:44.384  9543  9543 W IInputConnectionWrapper: getTextAfterCursor on inactive InputConnection
+12-23 23:12:44.384  9543  9543 W IInputConnectionWrapper: getSelectedText on inactive InputConnection
+12-23 23:12:44.385  9543  9543 W IInputConnectionWrapper: endBatchEdit on inactive InputConnection
+12-23 23:12:44.392  1770  1770 I native  : input-context-store.cc:113 Using roll back input context operation: [AbortComposing] reason: client [164] vs decoder [165]
+12-23 23:12:44.393  1770 11453 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:44.410  1770 11453 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:44.468  1770  1770 W InputConnectionWrapper: Fixing selection indices to 0, 0
+12-23 23:12:44.488  1770  1770 W InputContext: Ignore stale [FetchSuggestions] diff id:165 with requestId:78<82
+12-23 23:12:45.251  9543  9543 I FalakTiming: search: 6 letters, 51 found in 784 ms
+12-23 23:12:45.412  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 348160
+12-23 23:12:45.463  1391  1391 I chatty  : uid=1000(system) allocator@2.0-s identical 1 line
+12-23 23:12:45.528  1391  1391 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 348160
+12-23 23:12:45.923  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 1393332(40MB) AllocSpace objects, 4(112KB) LOS objects, 2% free, 196MB/202MB, paused 855us total 1.548s
+12-23 23:12:46.316  9543 10671 I FalakPerf: STEP search-matrix | n=6 took=3352ms ideal=3000ms cpuMain=230ms perStep=38.3ms | frames=30 ui50=2.82 ui90=21.05 ui99=41.53 max=60.95 late=5 very=1
+12-23 23:12:46.316  9543 10671 I FalakHot: == search-matrix: main thread busy (>100 ms at a time) for about 260 ms, 13 samples
+12-23 23:12:46.316  9543 10671 I FalakHot:   12 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-23 23:12:46.316  9543 10671 I FalakHot:   1 × AnnotatedString$Range.<init>:4  <-  HomeScreenKt$$ExternalSyntheticLambda6.invoke:329
+12-23 23:12:46.456  1770 11477 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:46.467  1770 11477 I native  : neural_language_identifier.cc:218 Running NeuralLanguageIdentifier on text with size: 0 bytes.
+12-23 23:12:46.528  1770  1770 W InputConnectionWrapper: Fixing selection indices to 0, 0
+12-23 23:12:46.613  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 1974323(56MB) AllocSpace objects, 15(340KB) LOS objects, 3% free, 175MB/181MB, paused 592us total 657.673ms
+12-23 23:12:47.072  9543 10671 I FalakPerf: MEM end | java=182MB of 384MB, native=59MB
+12-23 23:12:47.072  9543 10671 I FalakPerf: DONE library
+12-23 23:12:47.198  9543  9543 I FalakStep: screen library · live · one group · phone
+12-23 23:12:47.352  1770  1770 I Choreographer: Skipped 53 frames!  The application may be doing too much work on its main thread.
+12-23 23:12:47.884  1641  1664 E BatteryStatsService: modem info is invalid: ModemActivityInfo{ mTimestamp=0 mSleepTimeMs=0 mIdleTimeMs=0 mTxTimeMs[]=[0, 0, 0, 0, 0] mRxTimeMs=0 mEnergyUsed=0}
+12-23 23:12:48.119  9543  9554 I zygote  : NativeAllocBackground concurrent copying GC freed 1123189(33MB) AllocSpace objects, 1(20KB) LOS objects, 3% free, 187MB/193MB, paused 938us total 1.499s
+12-23 23:12:48.515  9543  9543 I ExoPlayerImpl: Init 47a8307 [AndroidXMedia3/1.11.1] [generic_x86, Android SDK built for x86, Google, 26]
+12-23 23:12:48.521  9543  9543 I DefaultRenderersFactory: Loaded FfmpegVideoRenderer.
+12-23 23:12:48.521  9543  9543 I DefaultRenderersFactory: Loaded FfmpegAudioRenderer.
