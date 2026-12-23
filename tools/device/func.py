@@ -391,6 +391,13 @@ def live_list():
 def films_front():
     if TV:
         menu("Films")
+        if LOOK == "grid":
+            to("^All films", UP, 5)
+            key(OK, wait=2.5)
+            keys(RIGHT, 3, 0.6)
+            keys(DOWN, 2, 0.6)
+            time.sleep(1.5)
+            return
         key(DOWN, wait=1)
         keys(DOWN, 3, 0.8)
         keys(RIGHT, 4, 0.5)
@@ -638,10 +645,13 @@ def controls():
         time.sleep(0.7)
 
 
-def player_button(pattern, wait=2):
+def player_button(pattern, wait=2, keep=False):
     """The player's buttons: shown, found (the row moves on a phone), pressed."""
     rx = re.compile(pattern)
     all_seen = set()
+    film = not re.search("/live/|timeshift", (requests("/(live|movie|series|timeshift)/") or ["/live/"])[-1])
+    if film and playing()[0] == 3:
+        key(127, wait=1)
     for i in range(8):
         nodes = dump()[1]
         if not any(re.search("^(Player|Picture size|Channels|Audio|Sleep|Fit|Zoom)", w) for w in words(nodes)):
@@ -653,6 +663,8 @@ def player_button(pattern, wait=2):
             x = got[0]
             sh("input tap %d %d" % x.mid)
             time.sleep(wait)
+            if film and keep:
+                key(126, wait=1)
             return x.own
         row = [x for x in nodes if re.search("^(Player|Picture size|Channels|Two screens|Record|From the start|Speed|Sleep)", x.own or "")]
         if row and not TV:
@@ -985,7 +997,7 @@ def _():
     sh("svc wifi disable; svc data disable")
     time.sleep(3)
     try:
-        got = find(re.compile("^Play$"))
+        got = find(re.compile("^(▶ )?Play$"))
         if got:
             sh("input tap %d %d" % got[0].mid)
         else:
@@ -1023,7 +1035,7 @@ def _():
     else:
         tap(re.compile("^Play"), wait=9)
     for _i in range(9):
-        key(RIGHT, wait=0.4)
+        key(RIGHT if TV else 90, wait=0.4)
     time.sleep(5)
     p = playing()
     shot("film-further")
@@ -1039,7 +1051,7 @@ def _():
         menu("Films")
         time.sleep(1)
         s = snap("grid-continue")
-        check("Continue watching in this look", seen("^Continue watching"))
+        check("Continue watching in this look", seen("(?i)Continue watching"))
     else:
         if TV:
             menu("Home")
@@ -1048,7 +1060,7 @@ def _():
         time.sleep(1)
         x = None
         for _i in range(6):
-            got = find(re.compile("^Continue watching"), low=0.05, high=0.72)
+            got = find(re.compile("^(Continue watching|Up next)"), low=0.05, high=0.72)
             if got:
                 x = got[0]
                 break
@@ -1139,7 +1151,13 @@ def _():
     time.sleep(2)
     shot("pick-second")
     if TV:
+        # (The button was pressed by touch: the first key only brings the remote back.)
         key(DOWN, wait=0.8)
+        for _i in range(6):
+            f, _n = focus()
+            if f and re.search(r"Entertainment \d+", f.label):
+                break
+            key(DOWN if _i else RIGHT, wait=0.8)
         key(OK, wait=9)
     else:
         got = find(CH, low=0.3, high=0.9)
@@ -1176,12 +1194,14 @@ def _():
     if check("the speed's list", got):
         sh("input tap %d %d" % got[0].mid)
         time.sleep(2)
+        key(126, wait=2)
         p1 = playing()[1] or 0
         t1 = time.time()
         time.sleep(8)
         p2 = playing()[1] or 0
         r = (p2 - p1) / 1000.0 / (time.time() - t1)
         log("   ran at %.2f" % r)
+        check("1.5× runs faster", 1.3 < r < 1.7, "%.2f" % r)
     player_button("^Audio")
     shot("audio")
     check("the audio's panel", seen("^(Audio|Only one audio track|Sound timing)"))
@@ -1191,7 +1211,8 @@ def _():
     if got:
         before = playing()[1] or 0
         sh("input tap %d %d" % got[0].mid)
-        time.sleep(10)
+        time.sleep(3)
+        key(126, wait=9)
         shot("film-vlc")
         z = playing()
         check("the film goes on with VLC from the same place", z[0] == 3 and (z[1] or 0) > before - 8000, (before, z))
@@ -1801,10 +1822,12 @@ snap("start")
 PART, PARTS = [int(x) for x in os.environ.get("FUNC_PART", "0/1").split("/")]
 if PARTS > 1 and not ONLY:
     # (Each part is an emulator of its own; what a scenario needs from another stays in the same one.)
-    ORDER = [["guide-ahead", "pin-and-locks", "profiles", "kids"],
-             ["record", "replay", "favorite", "rename-and-list", "looks", "search", "sort-and-view", "backup"],
-             ["continue", "player-film", "episodes", "download", "two-screens", "listen"],
-             ["small-picture", "classic-home", "player-live", "group-menu", "group-lines", "mini-and-pip", "settings-tools", "day-badges", "add-m3u"]]
+    ORDER = [["pin-and-locks", "profiles", "kids", "backup"],
+             ["record", "replay", "favorite", "rename-and-list", "search", "sort-and-view"],
+             ["continue", "player-film", "episodes", "download"],
+             ["player-live", "small-picture", "two-screens", "mini-and-pip", "listen"],
+             ["group-menu", "group-lines", "looks", "settings-tools", "classic-home", "add-m3u"],
+             ["guide-ahead"], ["day-badges"]]
     have = dict(SCN)
     left = [x[0] for x in SCN if not any(x[0] in o for o in ORDER)]
     if left:
