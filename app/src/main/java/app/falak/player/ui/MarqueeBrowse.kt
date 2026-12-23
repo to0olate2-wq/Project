@@ -731,14 +731,16 @@ internal fun rememberReturning(
         if (card != null) {
             // (10.9) Its row isn't on screen (the remote was held up and stopped as the page still moved): one row up
             // or down from there. (Not after the player: the small picture has the remote then.)
+            val began = android.os.SystemClock.uptimeMillis()
             delay(700)
             val from = listState.firstVisibleItemIndex
-            if (tv && from >= firstRow && MiniPlayerState.request.value == null && !vm.remoteLanded(card)) {
+            // (11.3) A key pressed meanwhile: the remote is on its way elsewhere, and the page stays with it.
+            if (tv && from >= firstRow && NavKeys.lastAt <= began && MiniPlayerState.request.value == null && !vm.remoteLanded(card)) {
                 for (i in listOf(from - 1, from + 1, from)) {
                     if (i !in firstRow until listState.layoutInfo.totalItemsCount) continue
                     listState.scrollToItem(i)
                     delay(300)
-                    if (vm.remoteLanded(card)) break
+                    if (vm.remoteLanded(card) || NavKeys.lastAt > began) break
                 }
             }
             delay(1_800)
