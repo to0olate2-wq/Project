@@ -412,7 +412,12 @@ abstract class ScreenshotBase {
         }
         val dir = File(System.getProperty("screens.dir") ?: "build/screens").apply { mkdirs() }
         File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        val open = dv?.takeIf { it.width > 0 && it.height > 0 }
+        drawn(root, open, ((root.width - (open?.width ?: 0)) / 2f), ((root.height - (open?.height ?: 0)) / 2f), bmp, File(dir, "$name.json"))
     }
+
+    /** (The audit) A picture was drawn: [dialog] stands at [dx], [dy] over the page. */
+    protected open fun drawn(root: android.view.View, dialog: android.view.View?, dx: Float, dy: Float, bmp: Bitmap, out: File) = Unit
 
     private fun idle(ms: Long) {
         val looper = shadowOf(Looper.getMainLooper())
@@ -449,7 +454,7 @@ abstract class ScreenshotBase {
         else -> plain
     }
 
-    private val liveGroups = linkedMapOf(
+    protected open val liveGroups: Map<String, List<String>> = linkedMapOf(
         "News" to listOf("Atlas News", "Meridian 24", "Harbor News", "Northwind World", "Civic Report"),
         "Sports" to listOf("Pulse Sports 1", "Pulse Sports 2", "Arena Live", "Fairway Golf", "Racing Line"),
         "Kids" to listOf("Little Comet", "Doodle TV", "Paper Planes"),
@@ -464,7 +469,7 @@ abstract class ScreenshotBase {
         ),
     )
 
-    private val films = listOf(
+    protected open val films: List<String> = listOf(
         "The Long Harbour", "Northern Lights", "Paper Kites", "Glass Orchard",
         "Midnight Ferry", "Copper Valley", "Salt Road", "The Quiet Year",
     )
@@ -473,7 +478,7 @@ abstract class ScreenshotBase {
         0xFFB07A2A.toInt(), 0xFF3A6E7A.toInt(), 0xFF7A2F5D.toInt(), 0xFF4D6B2F.toInt(),
     )
 
-    private val seriesTitles = listOf("Harbour Lights", "The Orchard Years", "Signal Point", "Winter Court")
+    protected open val seriesTitles: List<String> = listOf("Harbour Lights", "The Orchard Years", "Signal Point", "Winter Court")
     private val ramadanSeries = listOf("Desert Lanterns", "قمر الحارة", "The Spice Road", "دروب الرمال", "Night Market")
 
     /**
@@ -595,8 +600,10 @@ abstract class ScreenshotBase {
         return out
     }
 
+    protected open val showNames: List<String>? = null
+
     protected fun sampleGuide(live: List<Channel>): Map<String, List<Program>> {
-        val shows = listOf(
+        val shows = showNames ?: listOf(
             "Morning Edition", "World Today", "The Big Match", "Highlights", "Nature Hour", "Ocean Life",
             "Studio Session", "Evening Report", "Cartoon Club", "Inside Story", "Late Review", "Weekend Live",
         )
@@ -628,7 +635,7 @@ abstract class ScreenshotBase {
     /** The id the M3U parser gives a sample live channel. */
     private fun liveId(name: String) = stableId("$name|http://127.0.0.1:1/live/${slug(name)}.m3u8")
 
-    private fun slug(s: String) = s.lowercase().replace(Regex("[^a-z0-9]+"), ".").trim('.')
+    private fun slug(s: String) = (if (s.any { it.code > 127 }) "x" + Integer.toHexString(s.hashCode()) + "." else "") + s.lowercase().replace(Regex("[^a-z0-9]+"), ".").trim('.')
     private fun initials(s: String) = s.split(' ').filter { it.isNotEmpty() && it[0].isLetter() }.take(2).joinToString("") { it.take(1) }
 
     /** A simple generated logo (round = rounded square with initials) or poster (gradient + title). */

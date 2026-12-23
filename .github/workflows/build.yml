@@ -95,7 +95,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6]
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -112,7 +112,7 @@ jobs:
         run: |
           chmod +x gradlew
           # The part's share of the audit's classes.
-          classes=$(grep -hoE '^class \w+ : AuditBase' app/src/test/java/app/falak/player/audit/*.kt | awk '{print $2}' | awk -v p=${{ matrix.part }} 'NR % 6 == p % 6')
+          classes=$(grep -hoE '^class \w+ : AuditBase' app/src/test/java/app/falak/player/audit/*.kt | awk '{print $2}' | awk -v p=${{ matrix.part }} 'NR % 8 == p % 8')
           picks=(); for c in $classes; do picks+=(--tests "*.$c"); done
           ./gradlew testPlayDebugUnitTest "${picks[@]}" --no-daemon --stacktrace 2>&1 | tee audit.log | tail -40
       - name: Keep the log
