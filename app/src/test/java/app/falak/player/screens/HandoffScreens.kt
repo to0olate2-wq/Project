@@ -67,7 +67,7 @@ class PhoneSecondScreenScreens : ScreenshotBase() {
             ok = true,
             device = "Living room TV",
             now = NowState(
-                item = HandItem("sample", Channel("live-1", "Pulse Sports 1", "Sports", "http://example.invalid/1.ts", kind = Kind.LIVE)),
+                item = HandItem("sample", Channel("live-1", "Pulse Sports 1 HD", "Sports", "http://example.invalid/1.ts", kind = Kind.LIVE)),
                 now = HandProgram(now - 50 * 60_000L, now + 40 * 60_000L, "City v United", "The second half of the derby, live from the City Ground."),
                 next = HandProgram(now + 40 * 60_000L, now + 100 * 60_000L, "Match of the Week", "Goals and talk from every game."),
             ),

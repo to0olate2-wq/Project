@@ -190,7 +190,7 @@ abstract class ScreenshotBase {
             ProgramAlerts.showForTest(
                 ProgramAlert(
                     playlistId = "sample", channelId = queue[8].id, channelName = queue[8].name,
-                    title = "The Big Match", start = now + 2 * 60_000L, stop = now + 2 * 3_600_000L,
+                    title = "Alpine Tour: Live", start = now + 2 * 60_000L, stop = now + 2 * 3_600_000L,
                     word = "Big Match", alsoOn = 2,
                 ),
             )
@@ -322,7 +322,7 @@ abstract class ScreenshotBase {
         if (habits) {
             // The same three channels at this time of day on each of the last three days.
             val now = System.currentTimeMillis()
-            for (d in 1..3) for (name in listOf("Wild Earth", "Echo Hits", "Little Comet")) {
+            for (d in 1..3) for (name in listOf("Wild Earth HD", "Music Hits", "Kids Club")) {
                 Habits.record(app.filesDir, p.id, liveId(name), now - d * 86_400_000L)
             }
         }
@@ -357,16 +357,16 @@ abstract class ScreenshotBase {
                     val id = stableId("$title|http://127.0.0.1:1/movie/u/p/$i.mp4")
                     progressKey(p.id, id) to Watch(pos = (20 + i * 25) * 60_000L, dur = 110 * 60_000L)
                 },
-                favorites = if (!watching) emptyMap() else mapOf(p.id to listOf(liveId("Atlas News"))),
+                favorites = if (!watching) emptyMap() else mapOf(p.id to listOf(liveId("Atlas News HD"), liveId("Pulse Sports 1 HD"), liveId("Wild Earth HD"), liveId("Music Hits"), liveId("Kids Club"))),
                 // A reminder starting in a minute (the card comes up), and an alert word for the guide's shows.
                 reminders = if (!reminder) emptyList() else listOf(
                     Reminder(
-                        p.id, liveId("Pulse Sports 1"), "Pulse Sports 1", "The Big Match: Final",
+                        p.id, liveId("Pulse Sports 1 HD"), "Pulse Sports 1 HD", "Alpine Tour: Final",
                         System.currentTimeMillis() + 60_000L, System.currentTimeMillis() + 2 * 3_600_000L,
                     ),
                 ),
                 alertWords = if (!reminder) emptyList() else listOf("Nature Hour"),
-                recents = if (!watching) emptyMap() else mapOf(p.id to listOf(liveId("Atlas News"), liveId("Pulse Sports 1"))),
+                recents = if (!watching) emptyMap() else mapOf(p.id to listOf(liveId("Atlas News HD"), liveId("Pulse Sports 1 HD"))),
                 // What's new: one fresh entry and one seen earlier.
                 notices = if (!watching) emptyList() else listOf(
                     Notice(
@@ -378,7 +378,7 @@ abstract class ScreenshotBase {
                             NoticeGroup(Kind.LIVE, "Sports", 2),
                         ),
                         items = films.take(3).withIndex().map { (i, t) -> stableId("$t|http://127.0.0.1:1/movie/u/p/$i.mp4") } +
-                            listOf(liveId("Arena Live"), liveId("Fairway Golf")),
+                            listOf(liveId("Arena Live 4K"), liveId("Golf Plus")),
                     ),
                     Notice(
                         id = System.currentTimeMillis() - 26 * 3_600_000L, playlistId = p.id, playlistName = p.name,
@@ -425,12 +425,12 @@ abstract class ScreenshotBase {
 
     private fun dressPlayer(p: PlayerActivity, root: android.view.View) {
         p.loadingView?.visibility = android.view.View.GONE
-        val live = p.intent.let { app.repo.playQueue.firstOrNull()?.kind == Kind.LIVE }
-        val pictures = if (live) listOf("pitch", "port", "valley", "harbour") else listOf("kites")
+        val live = p.queue.getOrNull(p.index)?.kind == Kind.LIVE
+        val pictures = if (live) listOf("pier", "lake", "desert", "city") else listOf("valley")
         var at = 0
         fun walk(v: android.view.View) {
             if (v.id == androidx.media3.ui.R.id.exo_shutter) {
-                val b = javaClass.classLoader!!.getResourceAsStream("readme/wide-${pictures[at++ % pictures.size]}.png")!!
+                val b = javaClass.classLoader!!.getResourceAsStream("readme/wide-${pictures[at++ % pictures.size]}.jpg")!!
                     .use { android.graphics.BitmapFactory.decodeStream(it) }
                 v.background = android.graphics.drawable.BitmapDrawable(p.resources, b)
                 v.visibility = android.view.View.VISIBLE
@@ -477,11 +477,11 @@ abstract class ScreenshotBase {
     }
 
     private val liveGroups = linkedMapOf(
-        "News" to listOf("Atlas News", "Meridian 24", "Harbor News", "Northwind World", "Civic Report"),
-        "Sports" to listOf("Pulse Sports 1", "Pulse Sports 2", "Arena Live", "Fairway Golf", "Racing Line"),
-        "Kids" to listOf("Little Comet", "Doodle TV", "Paper Planes"),
-        "Documentary" to listOf("Wild Earth", "Deep Blue", "Timeline", "Workshop"),
-        "Music" to listOf("Echo Hits", "Velvet Lounge", "Cedar Classics"),
+        "News" to listOf("Atlas News HD", "Meridian 24", "Harbor News HD", "World Report HD", "Business One"),
+        "Sports" to listOf("Pulse Sports 1 HD", "Pulse Sports 2 HD", "Arena Live 4K", "Golf Plus", "Motor Racing HD"),
+        "Kids" to listOf("Kids Club", "Junior TV", "Toon Time"),
+        "Documentary" to listOf("Wild Earth HD", "Deep Blue 4K", "History Now", "Science World"),
+        "Music" to listOf("Music Hits", "Jazz Lounge", "Classica"),
     )
     /** Tidy channel list's test: one channel listed three ways, another in two qualities and a language. */
     private val messyChannels = mapOf(
@@ -623,29 +623,53 @@ abstract class ScreenshotBase {
     }
 
     protected fun sampleGuide(live: List<Channel>): Map<String, List<Program>> {
-        val shows = listOf(
-            "Morning Edition", "World Today", "The Big Match", "Highlights", "Nature Hour", "Ocean Life",
-            "Studio Session", "Evening Report", "Cartoon Club", "Inside Story", "Late Review", "Weekend Live",
+        val shows = mapOf(
+            "Atlas News HD" to listOf("World Today" to "The day's main stories, with reports from our correspondents.", "Business Update" to "Markets and money.", "Newsroom Live" to "Breaking news as it comes in.", "Evening Report" to "The day in one hour."),
+            "Meridian 24" to listOf("News at the Hour" to "Headlines and weather.", "The Interview" to "One guest, thirty minutes.", "Night Desk" to "The first look at tomorrow's papers."),
+            "Harbor News HD" to listOf("Coast to Coast" to "Life in the towns along the shore, and the weather for the weekend.", "Local News" to "Stories from around the bay.", "Harbor Tonight" to "Guests, music and the day's talking points."),
+            "World Report HD" to listOf("Rivers of the World" to "Where the water goes, and who depends on it.", "World Report" to "Long reads for television.", "Global Debate" to "Four guests and one question."),
+            "Business One" to listOf("Market Close" to "How the day ended for shares and currencies.", "Start-Up Stories" to "From a garage to a thousand people.", "Property Hour" to "Buying, selling and renting."),
+            "Pulse Sports 1 HD" to listOf("Alpine Tour: Live" to "The second run of the men's giant slalom.", "Sports Tonight" to "Results and interviews.", "Football Classics" to "Great finals, seen again."),
+            "Pulse Sports 2 HD" to listOf("Mountain Marathon" to "Forty-two kilometres and two summits.", "Tennis: Quarter-finals" to "Live from the centre court.", "Sports Tonight" to "Results and interviews."),
+            "Arena Live 4K" to listOf("Surf Open" to "The third heat, live from the beach.", "Volleyball: Semi-final" to "Live.", "Arena Review" to "The week in sport."),
+            "Golf Plus" to listOf("Lakes Open: Day 3" to "The leaders reach the back nine.", "Swing School" to "Lessons for every level.", "Golf Weekly" to "News from the tours."),
+            "Motor Racing HD" to listOf("Desert Rally: Stage 5" to "212 kilometres across the dunes.", "Pit Lane" to "Behind the scenes with the teams.", "Track Day" to "Six cars, one lap."),
+            "Kids Club" to listOf("Garden Friends" to "Small stories about growing things.", "Story Time" to "A new book every day.", "Sing Along" to "Songs to learn together."),
+            "Junior TV" to listOf("Beach Explorers" to "What lives in a rock pool?", "Make and Do" to "Paper, glue and good ideas.", "Quiz Kids" to "Two schools, ten questions."),
+            "Toon Time" to listOf("Under the Sea" to "Adventures with Jelly and friends.", "Cartoon Hour" to "One after another.", "Robot School" to "The first day is the hardest."),
+            "Wild Earth HD" to listOf("The Great Valley" to "A year in the life of a mountain valley.", "Night Hunters" to "Owls, foxes and bats after dark.", "Big Rivers" to "From the spring to the sea."),
+            "Deep Blue 4K" to listOf("Ocean Lights" to "The animals that make their own light.", "Reef Rescue" to "Growing coral by hand.", "Whale Road" to "Following the longest swim on earth."),
+            "History Now" to listOf("Old West Roads" to "The trails that made the towns.", "Lost Cities" to "What the sand kept.", "The Letter" to "One page that changed a war."),
+            "Science World" to listOf("Birth of a Star" to "Inside the clouds where stars begin.", "How It Works" to "From the zip to the jet engine.", "Tomorrow's Lab" to "Ideas on their way out of the lab."),
+            "Music Hits" to listOf("Top 40" to "This week's chart.", "New Videos" to "First plays.", "Night Mix" to "Until morning."),
+            "Jazz Lounge" to listOf("Late Session" to "A quartet, recorded in one evening.", "Blue Notes" to "The great records.", "Piano Bar" to "Quiet standards."),
+            "Classica" to listOf("Lakeside Concert" to "An evening by the water.", "Opera Night" to "In three acts.", "Young Soloists" to "The final round."),
         )
         val now = System.currentTimeMillis()
-        val start0 = now - now % (30 * 60_000L) - 60 * 60_000L
+        val half = 30 * 60_000L
+        val start0 = now - now % half
         return live.withIndex().associate { (i, ch) ->
-            var t = start0 - (i % 3) * 15 * 60_000L
+            val mine = shows[ch.name] ?: shows.values.first()
+            val lens = listOf(90, 60, 30, 60)
+            // The first one is on now; before it, the one that ended.
+            var t = start0 - (1 + i % 2) * half
             val list = ArrayList<Program>()
-            var k = i
+            list += Program(t - 2 * half, t, mine.last().first, mine.last().second)
+            var k = 0
             while (t < now + 6 * 3_600_000L) {
-                val len = (30 + (k % 3) * 30) * 60_000L
-                list += Program(t, t + len, shows[k % shows.size], "A made-up programme for screenshots.")
+                val len = lens[(k + i) % lens.size].coerceAtLeast(if (k == 0) 90 else 30) * 60_000L
+                val (title, story) = mine[k % mine.size]
+                list += Program(t, t + len, title, story)
                 t += len
                 k++
             }
             val match = when {
                 !discoverSample -> null
-                ch.name == "Pulse Sports 1" || ch.name == "Pulse Sports 2" -> Program(now - 30 * 60_000L, now + 75 * 60_000L, "Harbour FC v City Rovers", "")
-                ch.name == "Arena Live" -> Program(now + 3 * 3_600_000L, now + 5 * 3_600_000L, "Northside v Valley United", "")
+                ch.name == "Pulse Sports 1 HD" || ch.name == "Pulse Sports 2 HD" -> Program(now - 30 * 60_000L, now + 75 * 60_000L, "City Rovers v Harbour FC", "")
+                ch.name == "Arena Live 4K" -> Program(now + 3 * 3_600_000L, now + 5 * 3_600_000L, "Northside v Valley United", "")
                 // 8.44: films on now (the guide marks them), for Live TV's "Films on now".
-                ch.name == "Northwind World" -> Program(now - 20 * 60_000L, now + 95 * 60_000L, "The Long Voyage", "", film = true)
-                ch.name == "Civic Report" -> Program(now - 50 * 60_000L, now + 40 * 60_000L, "Quiet Harbour", "", film = true)
+                ch.name == "World Report HD" -> Program(now - 20 * 60_000L, now + 95 * 60_000L, "The Long Voyage", "", film = true)
+                ch.name == "Business One" -> Program(now - 50 * 60_000L, now + 40 * 60_000L, "Quiet Harbour", "", film = true)
                 else -> null
             }
             ch.epgKey to if (match == null) list else (list.filter { it.stop <= match.start || it.start >= match.stop } + match).sortedBy { it.start }
@@ -660,7 +684,7 @@ abstract class ScreenshotBase {
 
     /** A simple generated logo (round = rounded square with initials) or poster (gradient + title). */
     private fun image(dir: File, name: String, w: Int, h: Int, color: Int, text: String, round: Boolean): File {
-        javaClass.classLoader?.getResourceAsStream("readme/$name")?.use { drawn ->
+        javaClass.classLoader?.getResourceAsStream("readme/${if (round) name else name.replace(".png", ".jpg")}")?.use { drawn ->
             return File(dir, name).apply { outputStream().use { o -> drawn.copyTo(o) } }
         }
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
@@ -1129,7 +1153,7 @@ class TvGuidePreviewScreens : ScreenshotBase() {
     // A channel picked once in the guide plays small above it.
     @Test @Config(qualifiers = TV)
     fun tvGuidePreview() = mainScreens("tv") { vm, shoot ->
-        vm.guidePreview = vm.index.live.first { it.name == "Atlas News" }
+        vm.guidePreview = vm.index.live.first { it.name == "Atlas News HD" }
         vm.screen = Screen.GUIDE
         shoot("tv-19-guide-preview")
     }
@@ -1151,7 +1175,7 @@ class TvGuideSearchScreens : ScreenshotBase() {
 class PhoneGuidePreviewScreens : ScreenshotBase() {
     @Test @Config(qualifiers = PHONE_TALL)
     fun phoneGuidePreview() = mainScreens("phone") { vm, shoot ->
-        vm.guidePreview = vm.index.live.first { it.name == "Pulse Sports 1" }
+        vm.guidePreview = vm.index.live.first { it.name == "Pulse Sports 1 HD" }
         vm.screen = Screen.GUIDE
         shoot("phone-17-guide-preview")
     }
@@ -1303,7 +1327,7 @@ class PhonePlayerScreens : ScreenshotBase() {
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class TvSearchScreens : ScreenshotBase() {
-    // Search from Home: films, series and channels grouped, best match first ("Harbor News" by a
+    // Search from Home: films, series and channels grouped, best match first ("Harbor News HD" by a
     // forgiven typo), the top five under the box; then a section's own results; then recent searches.
     @Test @Config(qualifiers = TV)
     fun tvSearch() = mainScreens("tv") { vm, shoot ->
@@ -1469,7 +1493,7 @@ class TvMiniPlayerScreens : ScreenshotBase() {
     @Test @Config(qualifiers = TV)
     fun tvMiniPlayer() = mainScreens("tv") { vm, shoot ->
         val live = vm.index.live
-        MiniPlayerState.show(live, live.indexOfFirst { it.name == "Atlas News" }, "", "sample")
+        MiniPlayerState.show(live, live.indexOfFirst { it.name == "Atlas News HD" }, "", "sample")
         shoot("tv-40-mini-player")
     }
 }
@@ -1481,7 +1505,7 @@ class PhoneMiniPlayerScreens : ScreenshotBase() {
     fun phoneMiniPlayer() = mainScreens("phone") { vm, shoot ->
         vm.section = Section.LIVE
         val live = vm.index.live
-        MiniPlayerState.show(live, live.indexOfFirst { it.name == "Pulse Sports 1" }, "", "sample")
+        MiniPlayerState.show(live, live.indexOfFirst { it.name == "Pulse Sports 1 HD" }, "", "sample")
         shoot("phone-28-mini-player")
     }
 }
@@ -1561,7 +1585,7 @@ class PhoneSubscriptionScreens : ScreenshotBase() {
 // ---- 7.3: auto captions ----
 
 private val captionWords = app.falak.player.player.CaptionText.rollUp(
-    "Good evening, and welcome. We're going live now to the stadium, where the teams are coming out for the second half.",
+    "Good evening, and welcome. We're going live now to the old pier, where the first visitors are coming back for the summer.",
     42,
     2,
 )!!
@@ -1703,9 +1727,9 @@ class TvServiceReportScreens : ScreenshotBase() {
                 repeat(6) { log = r.add(log, afternoon - d * day, startMs = 1_100L + it * 120L) }
                 log = r.add(log, evening - d * day, watchedMs = 60 * 60_000L, stalls = 5)
             }
-            log = r.add(log, evening - day, failed = "Racing Line")
-            log = r.add(log, evening - 2 * day, failed = "Racing Line")
-            r.add(log, now - 3 * day, failed = "Deep Blue")
+            log = r.add(log, evening - day, failed = "Motor Racing HD")
+            log = r.add(log, evening - 2 * day, failed = "Motor Racing HD")
+            r.add(log, now - 3 * day, failed = "Deep Blue 4K")
         }
         vm.screen = Screen.SETTINGS
         vm.settingsPage = SettingsPage.PLAYLISTS
@@ -1762,11 +1786,11 @@ class TvCaptionStyleScreens : ScreenshotBase() {
     fun tvCaptionsSameSpace() = playerSteps(tv = true) { activity, shoot ->
         activity.previewPicture(4f / 3f)
         settle()
-        activity.previewStreamCaptions("We're going live now to the stadium,\nwhere the teams are coming out.")
+        activity.previewStreamCaptions("We're going live now to the old pier,\nwhere the visitors are coming back.")
         assertSameSpace(activity)
         shoot("tv-57-captions-4x3-stream")
         activity.previewStreamCaptions("")
-        activity.previewAutoCaptions("We're going live now to the stadium, where the teams are coming out.")
+        activity.previewAutoCaptions("We're going live now to the old pier, where the visitors are coming back.")
         assertSameSpace(activity)
         shoot("tv-58-captions-4x3-auto")
     }
@@ -1816,7 +1840,7 @@ class PhoneCaptionStyleScreens : ScreenshotBase() {
     fun phoneZoomCaptions() = playerSteps(tv = false) { activity, shoot ->
         activity.previewPicture(16f / 9f, aspectMode = 2)
         settle()
-        activity.previewStreamCaptions("We're going live now to the stadium,\nwhere the teams are coming out.")
+        activity.previewStreamCaptions("We're going live now to the old pier,\nwhere the visitors are coming back.")
         assertSameSpace(activity)
         val (stream, _) = activity.captionViews()
         check(stream!!.paddingBottom > 0) { "Zoom: captions not kept on screen" }
@@ -1851,14 +1875,14 @@ private fun sampleRecordings(): RecordBook {
         )
     return RecordBook(
         recordings = listOf(
-            rec("a", "World Today", "Atlas News", RecState.DONE, now - 26 * 3_600_000L, 58),
-            rec("b", "Nature Hour", "Northwind World", RecState.DONE, now - 4 * 86_400_000L, 65),
-            rec("c", "Ocean Life", "Civic Report", RecState.DONE, now - 5 * 86_400_000L, 45, replay = true),
-            rec("d", "Night Desk", "Harbor News", RecState.FAILED, now - 2 * 86_400_000L, 30, note = "The provider stopped sending"),
-            rec("e", "The Big Match", "Pulse Sports 1", RecState.RECORDING, now - 32 * 60_000L, 110),
-            rec("f", "Evening Report", "Atlas News", RecState.SCHEDULED, now + 90 * 60_000L, 30),
+            rec("a", "World Today", "Atlas News HD", RecState.DONE, now - 26 * 3_600_000L, 58),
+            rec("b", "Nature Hour", "World Report HD", RecState.DONE, now - 4 * 86_400_000L, 65),
+            rec("c", "Ocean Life", "Business One", RecState.DONE, now - 5 * 86_400_000L, 45, replay = true),
+            rec("d", "Night Desk", "Harbor News HD", RecState.FAILED, now - 2 * 86_400_000L, 30, note = "The provider stopped sending"),
+            rec("e", "Alpine Tour: Live", "Pulse Sports 1 HD", RecState.RECORDING, now - 32 * 60_000L, 110),
+            rec("f", "Evening Report", "Atlas News HD", RecState.SCHEDULED, now + 90 * 60_000L, 30),
         ),
-        rules = listOf(SeriesRule("r", "sample", stableId("Pulse Sports 1"), "Pulse Sports 1", "Match Night")),
+        rules = listOf(SeriesRule("r", "sample", stableId("Pulse Sports 1 HD"), "Pulse Sports 1 HD", "Match Night")),
     )
 }
 

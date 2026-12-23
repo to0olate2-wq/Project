@@ -64,7 +64,7 @@ abstract class AddonShots : ScreenshotBase() {
     private fun poster(i: Int) = "file://" + java.io.File(app.filesDir, "sample/poster-${i % 8}.png").path
     private fun wide(): String {
         val f = java.io.File(app.filesDir, "stremio-wide.png")
-        if (!f.exists()) javaClass.classLoader?.getResourceAsStream("readme/wide-valley.png")?.use { d -> f.outputStream().use { o -> d.copyTo(o) } }
+        if (!f.exists()) javaClass.classLoader?.getResourceAsStream("readme/wide-canyon.jpg")?.use { d -> f.outputStream().use { o -> d.copyTo(o) } }
         if (!f.exists()) {
             val b = android.graphics.Bitmap.createBitmap(960, 540, android.graphics.Bitmap.Config.ARGB_8888)
             val c = android.graphics.Canvas(b)
