@@ -19,6 +19,8 @@ object PlayableVideo {
      * one decoder being used for another picture size (see [FreshDecoder]).
      */
     val hisilicon: Boolean by lazy {
+        // (The device check's bench build on the Android 11 TV emulator plays as such a box, so [FreshDecoder] is seen working.)
+        if (app.falak.player.BuildConfig.BUILD_TYPE == "bench" && android.os.Build.VERSION.SDK_INT == 30) return@lazy true
         runCatching {
             MediaCodecUtil.getDecoderInfos(MimeTypes.VIDEO_H264, false, false).any { it.name.contains("hisi", ignoreCase = true) }
         }.getOrDefault(false)

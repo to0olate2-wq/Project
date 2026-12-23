@@ -298,7 +298,7 @@ class Handler(BaseHTTPRequestHandler):
         if m:
             kind, sid, ext = m.group(1), int(m.group(2)), m.group(3)
             if kind == "live":
-                return self.send_file(os.path.join(MEDIA, "live.ts"), "video/mp2t", ranges=False)
+                return self.send_file(os.path.join(MEDIA, "live-small.ts" if sid % 2 and os.path.exists(os.path.join(MEDIA, "live-small.ts")) else "live.ts"), "video/mp2t", ranges=False)
             name = "film-hevc.mkv" if ext == "mkv" else "film.mp4"
             return self.send_file(os.path.join(MEDIA, name), "video/x-matroska" if ext == "mkv" else "video/mp4")
         self.send_error(404)

@@ -89,7 +89,8 @@ if [ "$FORM" = tv ]; then
   # Live TV: a channel plays, then the next ones.
   keys 3 KEYCODE_DPAD_UP 0.5; key KEYCODE_DPAD_LEFT; sleep 3; keys 2 KEYCODE_DPAD_DOWN 0.6; key KEYCODE_DPAD_CENTER; sleep 4; shot live-list-or-player
   key KEYCODE_DPAD_CENTER; sleep 8; shot live-playing
-  key KEYCODE_CHANNEL_UP; sleep 5; key KEYCODE_CHANNEL_UP; sleep 6; shot live-zapped
+  key KEYCODE_CHANNEL_UP; sleep 6; shot live-zapped-1; key KEYCODE_CHANNEL_UP; sleep 6; shot live-zapped
+  keys 6 KEYCODE_CHANNEL_UP 2.5; sleep 5; shot live-zapped-fast
   key KEYCODE_DPAD_CENTER; sleep 1.5; shot live-controls
   key KEYCODE_BACK; sleep 1; key KEYCODE_BACK; sleep 3; shot after-live
   alive

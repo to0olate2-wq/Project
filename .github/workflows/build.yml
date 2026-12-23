@@ -453,6 +453,9 @@ jobs:
           python3 tools/device/make_media.py media
           ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=frequency=440:sample_rate=48000 \
             -t 600 -c:v libx264 -preset ultrafast -b:v 900k -g 50 -c:a aac -b:a 96k -f mpegts media/live.ts
+          # (11.0) Every second channel sends another picture size: the decoder made anew between them.
+          ffmpeg -loglevel error -f lavfi -i testsrc=size=640x360:rate=25 -f lavfi -i sine=frequency=660:sample_rate=48000 \
+            -t 600 -c:v libx264 -preset ultrafast -b:v 500k -g 50 -c:a aac -b:a 96k -f mpegts media/live-small.ts
           ffmpeg -loglevel error -f lavfi -i testsrc2=size=1920x1080:rate=24 -f lavfi -i sine=frequency=330:sample_rate=48000 \
             -t 90 -c:v libx264 -preset veryfast -b:v 3M -c:a aac -b:a 128k -movflags +faststart media/film.mp4
           ffmpeg -loglevel error -f lavfi -i testsrc2=size=1920x1080:rate=24 -f lavfi -i sine=frequency=550:sample_rate=48000 \
