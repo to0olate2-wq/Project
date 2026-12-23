@@ -50,6 +50,7 @@ object StreamInfo {
                 "64" -> "High"
                 "6E" -> "High 10 (10-bit)"
                 "7A" -> "High 4:2:2"
+                "F4" -> "High 4:4:4"
                 else -> null
             }
             name to ((hex.takeLast(2).toIntOrNull(16) ?: 0) / 10f)
