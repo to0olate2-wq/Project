@@ -334,7 +334,7 @@ private fun LiveOnNow(
             }
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                GlassButton("Watch", Icons.Filled.PlayArrow, onClick = onWatch)
+                PaperButton("Watch", Icons.Filled.PlayArrow, onClick = onWatch)
                 GlassButton(null, androidx.compose.ui.graphics.vector.ImageVector.vectorResource(app.falak.player.R.drawable.ic_nav_guide), label = "TV guide", onClick = onGuide)
                 GlassButton(
                     null,

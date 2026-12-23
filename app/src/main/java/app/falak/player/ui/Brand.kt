@@ -1,8 +1,6 @@
 package app.falak.player.ui
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -10,7 +8,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,11 +16,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -33,7 +30,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -51,10 +47,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
@@ -204,46 +197,51 @@ fun Kicker(text: String, color: Color = Signal) {
 }
 
 /**
- * Main action: paper on ink. The remote's focus shows as a soft ring just outside it (a paper
- * outline would vanish against the paper button).
+ * Main action, in every look (11.2, the owner chose it over the glass one, Classic's accent one and the square-cornered one):
+ * a white pill, dark by day. White already, it can't light up under the remote: a ring in the accent colour shows outside it.
  */
 @Composable
-fun PaperButton(text: String, icon: ImageVector? = null, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(8.dp)
+fun PaperButton(text: String, icon: ImageVector? = null, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
-    val ring = Paper.copy(alpha = 0.55f)
+    val lit by androidx.compose.animation.core.animateFloatAsState(
+        if (focused) 1f else 0f,
+        androidx.compose.animation.core.tween(if (focused) FOCUS_IN_MS else FOCUS_OUT_MS),
+        label = "mainButton",
+    )
+    val ring = Signal
     Row(
         modifier
+            .heightIn(min = 44.dp)
             .onFocusChanged { focused = it.isFocused }
             .drawBehind {
-                if (focused) {
-                    val out = 4.dp.toPx()
+                if (lit > 0.01f) {
+                    val out = 4.5.dp.toPx()
                     drawRoundRect(
-                        ring,
+                        ring.copy(alpha = lit),
                         topLeft = Offset(-out, -out),
                         size = androidx.compose.ui.geometry.Size(size.width + 2 * out, size.height + 2 * out),
-                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(12.dp.toPx()),
-                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.5.dp.toPx()),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2 + out),
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3.dp.toPx()),
                     )
                 }
             }
-            .clip(shape)
-            .background(Paper)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 11.dp),
+            .clip(RoundedCornerShape(50))
+            .background(if (enabled) Paper else Paper.copy(alpha = 0.5f))
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 20.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
         if (icon != null) {
             Icon(icon, contentDescription = null, tint = Ink, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(8.dp))
         }
-        Text(text, color = Ink, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+        Text(text, color = Ink, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
 /**
- * A glass button (8.55, the owner picked "C"): see-through over the picture; under the remote the tint grows,
+ * A glass button (8.55, the owner picked "C"; since 11.2 the main one, Play or Watch, is [PaperButton]): see-through over the picture; under the remote the tint grows,
  * the edge brightens and a soft ring shows outside it. [text] null = a round icon button with no words (its
  * [label] is read out).
  */
@@ -301,25 +299,35 @@ fun GlassButton(
     }
 }
 
-/** Secondary action: hairline outline. */
+/** Secondary action, beside [PaperButton]: the same pill, a hairline outline; under the remote it lights up as well. */
 @Composable
 fun GhostButton(text: String, icon: ImageVector? = null, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(8.dp)
+    OutlinePill(text, icon?.let { androidx.compose.ui.graphics.vector.rememberVectorPainter(it) }, modifier, onClick)
+}
+
+@Composable
+internal fun OutlinePill(text: String, icon: androidx.compose.ui.graphics.painter.Painter?, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(50)
+    var focused by remember { mutableStateOf(false) }
+    val paper = Paper
     Row(
         modifier
+            .heightIn(min = 44.dp)
+            .onFocusChanged { focused = it.hasFocus }
             .focusRing(shape)
             .clip(shape)
-            .border(1.dp, Paper.copy(alpha = 0.35f), shape)
+            .drawBehind { if (focused) drawRect(paper.copy(alpha = GLASS_LIT_FILL)) }
+            .border(1.dp, paper.copy(alpha = 0.35f), shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 11.dp),
+            .padding(horizontal = 18.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
         if (icon != null) {
-            Icon(icon, contentDescription = null, tint = Paper, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(6.dp))
+            Icon(icon, contentDescription = null, tint = paper, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
         }
-        Text(text, color = Paper, fontFamily = Sans, fontWeight = FontWeight.Medium, fontSize = 15.sp)
+        Text(text, color = paper, fontFamily = Sans, fontWeight = FontWeight.Medium, fontSize = 15.sp)
     }
 }
 

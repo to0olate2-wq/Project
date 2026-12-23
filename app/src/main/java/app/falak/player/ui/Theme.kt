@@ -2,7 +2,6 @@ package app.falak.player.ui
 
 import android.content.res.Configuration
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -37,7 +36,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -545,19 +543,18 @@ fun Modifier.thinProgress(done: Float, fill: Color = Signal, track: Color = Pape
     }
 
 /**
- * (11.1; the owner: no text may be crossed by anything) Where "now" is in a row of programmes: a line at [x] through the
- * row's top ([above]) and foot ([under]) only, so it runs down the page from row to row and never over a programme's name
- * (it was one line over everything: letters under it couldn't be read).
+ * Where "now" is in a row of programmes: one line down the page (11.2, the owner: 11.1's short pieces at each row's foot
+ * looked like a fault). It is drawn before the programmes, so their names are written over it, and carries on through the
+ * [gap] under the row; a little see-through, so it never competes with the letters on it.
  */
-internal fun Modifier.nowMark(x: androidx.compose.ui.unit.Dp, color: Color, above: androidx.compose.ui.unit.Dp, under: androidx.compose.ui.unit.Dp): Modifier =
-    this.drawWithContent {
-        drawContent()
-        val w = 2.dp.toPx()
+internal fun Modifier.nowLine(x: androidx.compose.ui.unit.Dp, color: Color, gap: androidx.compose.ui.unit.Dp): Modifier =
+    this.drawBehind {
         val at = x.toPx()
-        if (at < 0f || at > size.width) return@drawWithContent
-        if (above > 0.dp) drawRect(color, androidx.compose.ui.geometry.Offset(at, 0f), androidx.compose.ui.geometry.Size(w, above.toPx()))
-        if (under > 0.dp) drawRect(color, androidx.compose.ui.geometry.Offset(at, size.height - under.toPx()), androidx.compose.ui.geometry.Size(w, under.toPx()))
+        if (at < 0f || at > size.width) return@drawBehind
+        drawRect(color.copy(alpha = NOW_LINE), androidx.compose.ui.geometry.Offset(at, 0f), androidx.compose.ui.geometry.Size(2.dp.toPx(), size.height + gap.toPx()))
     }
+
+internal const val NOW_LINE = 0.7f
 
 /**
  * (11.1) A tint of the text's colour over the page: lighter at night, darker by day. (Plain white was used in places, and by
