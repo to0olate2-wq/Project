@@ -176,7 +176,8 @@ def xmltv():
             else:
                 title = "Programme %d" % (i + 1)
                 cat = "Entertainment"
-            stop = t + timedelta(minutes=30 if i % 4 else 60)
+            # (The first channels' are short: func.py waits for one of them to begin.)
+            stop = t + timedelta(minutes=15 if 4 < c["stream_id"] < 13 else 30 if i % 4 else 60)
             out.append('<programme start="%s" stop="%s" channel="ch%d"><title>%s</title><desc>What is on: a made-up programme for the device check.</desc><category>%s</category></programme>'
                        % (t.strftime("%Y%m%d%H%M%S +0000"), stop.strftime("%Y%m%d%H%M%S +0000"), sid, esc(title), cat))
             t = stop
@@ -323,6 +324,13 @@ class Handler(BaseHTTPRequestHandler):
         m = re.match(r"^/hls/part/(uhd|hd)(\d+)\.ts$", path)
         if m:
             return self.send_bytes(hls_part(m.group(1), int(m.group(2))), "video/mp2t")
+        if path == "/list.m3u":
+            body = "#EXTM3U\n" + "".join('#EXTINF:-1 tvg-id="ch%d" tvg-logo="%s" group-title="%s",%s\n%s/live/u/p/%d.ts\n'
+                                         % (c["stream_id"], c["stream_icon"], "Linked", c["name"], HOST, c["stream_id"]) for c in LIVE[5:60])
+            return self.send_bytes(body.encode(), "audio/x-mpegurl")
+        # (A replay: the programme over, from the archive. It ends after a minute, as a file.)
+        if re.match(r"^/timeshift/u/p/\d+/[^/]+/\d+\.\w+$", path):
+            return self.send_file(os.path.join(MEDIA, "replay.ts"), "video/mp2t", ranges=False)
         m = re.match(r"^/(live|movie|series)/u/p/(\d+)\.(\w+)$", path)
         if m:
             kind, sid, ext = m.group(1), int(m.group(2)), m.group(3)
