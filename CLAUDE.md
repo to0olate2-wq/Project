@@ -1463,7 +1463,10 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   ExoPlayer checks those numbers in one long stream (MODE_SINGLE_PMT) but not in HLS. Recordings go the same way.
   (3) The steps of a report and Stream info say the picture's size, kind (profile, 10-bit), rate and decoder, and which
   quality the buffer took of which ("quality: …"); a native crash's title no longer blames the video engine.
-  His provider refuses streams to the CI machines (HTTP 511): don't try again from there. Not tried on his box.
+  `[device] [zap]` = `tools/device/zap.sh`: 14 channel changes between two sizes (the bench build plays as a HiSilicon box on
+  the Android 11 TV emulator) and an HLS channel with two qualities and wrongly numbered packets (`server.py`, every 25th
+  channel); steps are in the log as FalakStep. His provider refuses streams to the CI machines (HTTP 511): don't try
+  again from there. Not tried on his box.
 
 ## Pitfalls already met
 - A `Runnable` lambda that posts itself → "recursive problem" compile error: use `object : Runnable`.
