@@ -1468,6 +1468,23 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   channel); steps are in the log as FalakStep. His provider refuses streams to the CI machines (HTTP 511): don't try
   again from there. Not tried on his box.
 
+- **11.1 (the owner: check fonts, colours and design in every page and look; writing never over anything; smooth with very
+  many channels and on weak devices):** found with 828 pictures (45 combinations: phone, small phone, phone on its side,
+  tablet, TV, large text, light, the three looks, the player) with long and Arabic names, on the branch `ui-audit`
+  (`AuditBase`/`AuditScreens`; every picture has a list of its texts; `[audit]`), never merged.
+  - `ui/Words.kt`: **the app's own `Text`** (same name and arguments as Material's; `ui` files don't import Material's, except
+    `SettingsLinks`, which needs an AnnotatedString). A long Arabic name cut with "…" was drawn at the wrong place (Compose
+    shifts an ellipsized right-to-left line whose cut letter got wider): it is cut a little shorter until it fits. One line
+    of Arabic takes the line height asked for (the device's font is taller), so rows with Arabic names line up.
+    `Dp.withText()`: heights that hold writing grow with the device's text size; `sp.atMost()`: writing with no room to grow.
+  - One look for the same thing: `thinProgress` (every "how far" line: accent, never amber; amber = ratings and quality),
+    `nowMark` ("now" at the rows' foot, not a line across the names), `OnSignal` for every word on the accent,
+    `tint()` instead of white tints (gone by day), `OnBlack`/`AmberOnBlack` on black badges. Nothing under 11 sp but the
+    bell's count (10).
+  - Phones on their side: the picture on the left of the channels (it filled the screen). Narrow phones: a page's name keeps
+    its room (`SectionHead` wraps), the search box takes the name's room.
+  - Classic's Home makes only the lines in view (150 favourites were all made each time).
+
 - **The GitHub page (README, Dec 2026; the owner: pictures in the light theme, every feature covered):** its pictures
   (`docs/images/`) are real screens from the screen tests, drawn on the branch `readme-light` (never merge it: the theme is
   forced to light; the channels' logos, programmes, playing pictures and posters come from `tools/readme/art.py`: made-up
@@ -1476,8 +1493,6 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   `tools/readme/pictures.py <out folder>` from that run's `screenshots-readme-light`. To make them again: merge main
   into that branch, push with its `[only …]` line, run the script. Stremio's pages are always dark. Torrent links are
   left out of the page on purpose. The repository's description and topics can't be changed from the sandbox (403).
-  Seen on the way, still in the app: in the light theme `CardBadge(…, Paper)` (a match's time, "Replay", "40 min left")
-  is dark on dark; fixed on `readme-light` only.
 
 ## Pitfalls already met
 - A `Runnable` lambda that posts itself → "recursive problem" compile error: use `object : Runnable`.
