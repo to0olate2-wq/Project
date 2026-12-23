@@ -1,0 +1,238 @@
+[   0] form phone, look classic, screen 1080x2400
+[  16] ['Success']
+[  18] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: UNKNOWN (0) Activity: app.falak.player/.ui.MainActivity WaitTime: 1092 Complete
+[  61]    start                      on: None | Me / Test server /  ▾ / Search / TV guide / What's new / LIVE / Entertainment 1 / Programme 25
+[  61] scenarios: ['live-settings-back', 'live-channel-back', 'live-favorites', 'tabs-switch', 'films-front-film', 'films-group-film', 'film-more-like-this', 'film-play', 'series-episode', 'settings-inner', 'search-film', 'phone-more', 'guide', 'guide-from-films', 'home', 'other-app', 'player-killed', 'theme-and-turn', 'update-from-more', 'exit-and-open', 'stremio', 'more-pages', 'settings-pages', 'classic-groups']
+[  61] 
+[  61] ## live-settings-back
+[ 106]    live-list                  on: None | 2 · Entertainment 1 / 6m left / Programme 25 / 10:00 PM – 10:15 PM  ·  Next 10:15 PM Programme 26 / All channels /   1,009 /   ▾ / TV guide / Search
+[ 126]    in-settings                on: None | Back / Settings / Look & start / Automatic theme · Classic look · Opens on Home / Player / Automatic player · Picture: Fit · Auto next episode / Sound & subtitles / Night
+[ 137]    back-from-settings         on: None | Me / Test server /  ▾ / Search / TV guide / What's new / 2 · Entertainment 1 / 6m left / Programme 25
+[ 137] => live list, Settings, Back          same texts 0.52 · remote None -> None 
+[ 137] 
+[ 137] ## live-channel-back
+[ 188]    opened Entertainment 20
+[ 196]    after-channel              on: None | 21 · Entertainment 20 / 20m left / Programme 10 / 10:00 PM – 10:30 PM  ·  Next 10:30 PM Programme 11 / All channels /   1,009 /   ▾ / TV guide / Search
+[ 196] => live list, a channel (Entertainment 20), Back same texts 0.04 · remote Entertainment 20 -> None backs: 1
+[ 231]    after-zapping-12           on: None | 31 · Entertainment 30 / 19m left / Programme 10 / 10:00 PM – 10:30 PM  ·  Next 10:30 PM Programme 11 / All channels /   1,009 /   ▾ / TV guide / Search
+[ 231] => live list, Entertainment 18, 12 channels on, Back same texts 0.00 · remote Entertainment 18 -> None 
+[ 231] 
+[ 231] ## live-favorites
+[ 237]    (it opened on the last channel)
+[ 318]    (it opened on the last channel)
+[ 362]    favorites-list             on: None | Me / Test server /  ▾ / Search / TV guide / What's new / 1 · Entertainment 18 / 17m left / Programme 10
+[ 384]    favorites-after-channel    on: None | Me / Test server /  ▾ / Search / TV guide / What's new / 2 · Entertainment 19 / 17m left / Programme 10
+[ 384] => Live TV's Favorites, a channel, Back same texts 0.88 · remote None -> None 
+[ 384] 
+[ 384] ## tabs-switch
+[ 390]    (it opened on the last channel)
+[ 442]    live-list                  on: None | 20 · Entertainment 19 / 16m left / Programme 10 / 10:00 PM – 10:30 PM  ·  Next 10:30 PM Programme 11 / All channels /   1,009 /   ▾ / TV guide / Search
+[ 463]    live-after-films           on: None | Me / Test server /  ▾ / Search / TV guide / What's new / 20 · Entertainment 19 / 15m left / Programme 10
+[ 463] => live list, Films, Live again       same texts 0.43 · remote None -> None 
+[ 480]    films-front                on: None | Dune: Part Two (2024) / Blade Runner 2049 (2017) / EN - The Prestige (2005) (MULTI-SUB) / Collections / Dune / John Wick / Rocky / The Godfather / New films
+[ 495]    films-after-series         on: None | Me / Test server /  ▾ / Search / TV guide / What's new / Dune: Part Two (2024) / Blade Runner 2049 (2017) / EN - The Prestige (2005) (MULTI-SUB)
+[ 495] => films page scrolled, Series, Films again same texts 0.52 · remote None -> None 
+[ 495] 
+[ 495] ## films-front-film
+[ 501]    (it opened on the last channel)
+[ 538]    films-front                on: None | Dune: Part Two (2024) / Blade Runner 2049 (2017) / EN - The Prestige (2005) (MULTI-SUB) / Collections / Dune / John Wick / Rocky / The Godfather / New films
+[ 546]    film-page                  on: None | RECENTLY ADDED / Heat (1982) 4K / 2014  ·  2h 49m  ·  ★ 5.2 / Drama / Play / My list / Download / A made-up film for the device check: two people, a city, one long night.
+[ 551]    films-after-film           on: None | Me / Test server /  ▾ / Search / TV guide / What's new / Dune: Part Two (2024) / Blade Runner 2049 (2017) / EN - The Prestige (2005) (MULTI-SUB)
+[ 551] => films page, a film, Back           same texts 0.52 · remote None -> None 
+[ 551] 
+[ 551] ## films-group-film
+[ 557]    (it opened on the last channel)
+[ 601]    films-group                on: None | All films / 90 films / Sort / Default /   ▾ / Show as grid / Show as list / All / 1,080
+[ 608]    film-page                  on: None | ACTION / EN - Titanic (1982) 4K / 2014  ·  2h 49m  ·  ★ 7.2 / Drama / Play / My list / Download / A made-up film for the device check: two people, a city, one long night.
+[ 613]    group-after-film           on: None | Me / Test server /  ▾ / Search / TV guide / What's new / All films / 90 films / Sort
+[ 613] => a group of films, a film, Back     same texts 0.69 · remote None -> None 
+[ 629]    group-after-settings       on: None | Me / Test server /  ▾ / Search / TV guide / What's new / All films / 90 films / Sort
+[ 629] => a group of films, Settings, Back   same texts 1.00 · remote None -> None 
+[ 629] 
+[ 629] ## film-more-like-this
+[ 634]    (it opened on the last channel)
+[ 680]    film-one                   on: None | RECENTLY ADDED / Heat (1982) 4K / 2014  ·  2h 49m  ·  ★ 5.2 / Drama / Play / My list / Download / A made-up film for the device check: two people, a city, one long night.
+[ 686]    film-one-down              on: None | RECENTLY ADDED / Heat (1982) 4K / 2014  ·  2h 49m  ·  ★ 5.2 / Drama / Play / My list / Download / A made-up film for the device check: two people, a city, one long night.
+[ 694]    film-two                   on: None | RECENTLY ADDED / EN - Interstellar (1996) / 2014  ·  2h 49m  ·  ★ 5.4 / Drama / Play / My list / Download / A made-up film for the device check: two people, a city, one l
+[ 700]    after-film-two             on: None | RECENTLY ADDED / Heat (1982) 4K / 2014  ·  2h 49m  ·  ★ 5.2 / Drama / Play / My list / Download / A made-up film for the device check: two people, a city, one long night.
+[ 700] => a film, another from More like this, Back (to the first film?) same texts 1.00 · remote None -> None 
+[ 700] 
+[ 700] ## film-play
+[ 705]    (it opened on the last channel)
+[ 753]    film-page                  on: None | ACTION / EN - Rocky II (2003) HDR / 2014  ·  2h 49m  ·  ★ 7.5 / Drama / Play / My list / Download / A made-up film for the device check: two people, a city, one long nigh
+[ 770]    film-page-after-playing    on: None | ACTION / EN - Rocky II (2003) HDR / 2014  ·  2h 49m  ·  ★ 7.5 / Drama / Play / My list / Download / A made-up film for the device check: two people, a city, one long nigh
+[ 770] => a film's page, playing it, Back    same texts 1.00 · remote None -> None 
+[ 770] 
+[ 770] ## series-episode
+[ 776]    (it opened on the last channel)
+[ 826]    season-two-episode         on: None | Drama series / Arabic series / Crime / Kids series / Season after season of a made-up story, told for the device check. / Cast / Actor One / Actor Two / Actor Three
+[ 842]    after-episode              on: None | Drama series / Arabic series / Crime / Kids series / Season after season of a made-up story, told for the device check. / Cast / Actor One / Actor Two / Actor Three
+[ 842] => season 2, an episode, Back         same texts 1.00 · remote None -> None 
+[ 847]    series-list-after          on: None | Me / Test server /  ▾ / Search / TV guide / What's new / Top 10 series on your playlist / 1 / Friends
+[ 847] 
+[ 847] ## settings-inner
+[ 853]    (it opened on the last channel)
+[ 888]    settings-list              on: None | Back / Settings / Look & start / Automatic theme · Classic look · Opens on Home / Player / Automatic player · Picture: Fit · Auto next episode / Sound & subtitles / Night
+[ 896]    settings-page-row          on: None | Back / Recordings & reminders / PAUSE & REWIND LIVE TV / Pause & rewind live TV / Pause and rewind up to 30 minutes / More / How far back / 30 min / RECORDINGS
+[ 903]    recordings-from-settings   on: None | Back / Recordings / This device · 4.5 GB free / Search / All / Recording settings / Nothing recorded yet / While watching a live channel, choose Record. In the TV guide, 
+[ 907]    back-from-recordings       on: None | Back / Recordings & reminders / PAUSE & REWIND LIVE TV / Pause & rewind live TV / Pause and rewind up to 30 minutes / More / How far back / 30 min / RECORDINGS
+[ 907] => Settings > Recordings & reminders > Recordings, Back same texts 0.83 · remote None -> None 
+[ 913]    (it opened on the last channel)
+[ 950]    settings-list-down         on: None | Look & start / Automatic theme · Classic look · Opens on Home / Player / Automatic player · Picture: Fit · Auto next episode / Sound & subtitles / Night sound automatic ·
+[ 960]    sound-row                  on: None | Back / Sound & subtitles / SOUND / Sound timing / In step / Even out volume between channels / Quiet channels up, loud ones down / More / Night sound
+[ 967]    subtitle-style             on: None | Back / Subtitle style / Subtitles will look like this / Size / Normal / Text color / White / Background / Dark box
+[ 971]    back-in-sound              on: None | Back / Sound & subtitles / SOUND / Sound timing / In step / Even out volume between channels / Quiet channels up, loud ones down / More / Night sound
+[ 971] => Settings > Sound, a page from its middle, Back same texts 1.00 · remote None -> None 
+[ 975]    back-in-settings           on: None | Look & start / Automatic theme · Classic look · Opens on Home / Player / Automatic player · Picture: Fit · Auto next episode / Sound & subtitles / Night sound automatic ·
+[ 975] =>   and Back to Settings' list       same texts 0.80 · remote None -> None 
+[ 983]    prayer-row                 on: None | Back / Recordings & reminders / PAUSE & REWIND LIVE TV / Pause & rewind live TV / Pause and rewind up to 30 minutes / More / How far back / 30 min / RECORDINGS
+[ 990]    prayer-page                on: None | Back / Prayer times / UTC (approximate) / Search / A reminder at each prayer while The Player is open, worked out on this device for UTC (nothing goes online). The player
+[ 994]    back-from-prayer           on: None | Back / Recordings & reminders / PAUSE & REWIND LIVE TV / Pause & rewind live TV / Pause and rewind up to 30 minutes / More / How far back / 30 min / RECORDINGS
+[ 994] => Settings > a page > Prayer times, Back same texts 1.00 · remote None -> None 
+[ 994] 
+[ 994] ## search-film
+[1000]    (it opened on the last channel)
+[1049]    search-results             on: kids | Me / Test server /  ▾ / kids / Clear search / TV guide / What's new / Top matches / LIVE
+[1051]    opens Kids 2
+[1060]    found-page                 on: None | Show player controls
+[1067]    results-after              on: kids | Me / Test server /  ▾ / kids / Clear search / TV guide / What's new / Top matches / LIVE
+[1067] => search results, a channel, Back    same texts 0.88 · remote kids -> kids 
+[1067] 
+[1067] ## phone-more
+[1073]    (it opened on the last channel)
+[1119]    long-page-scrolled         on: None | Back / Look & start / Theme / Automatic / Colour / Orange / Look / Classic / Arrange tab bar
+[1119]    opens Arrange tab bar
+[1124]    from-long-page             on: None | Back / Arrange tab bar / TAB BAR / NOT IN THE BAR / Settings / Search / TV guide / Sports / Recordings
+[1128]    long-page-again            on: None | Back / Look & start / Theme / Automatic / Colour / Orange / Look / Classic / Arrange tab bar
+[1128] => Settings > a long page scrolled down, a page, Back same texts 1.00 · remote None -> None 
+[1134]    settings-list              on: None | Look & start / Automatic theme · Classic look · Opens on Home / Player / Automatic player · Picture: Fit · Auto next episode / Sound & subtitles / Night sound automatic ·
+[1141]    from-settings              on: None | Back / Playlists / Add a playlist / TS / Test server / OPEN NOW / Xtream · 1,009 channels · 1,080 films · 120 series / Until 11 Jul 2027 /   ·  
+[1146]    settings-again             on: None | Look & start / Automatic theme · Classic look · Opens on Home / Player / Automatic player · Picture: Fit · Auto next episode / Sound & subtitles / Night sound automatic ·
+[1146] => Settings > Playlists, Back         same texts 0.80 · remote None -> None 
+[1152]    more                       on: None | More / Test server / Search / Favorites & lists / 2 / TV guide / Sports today / Recently watched / Recordings
+[1160]    favorites-from-more        on: None | Me / Test server /  ▾ / Search / TV guide / What's new / Favorites / 2 items / Favorites · 2
+[1164]    more-again                 on: None | More / Test server / Search / Favorites & lists / 2 / TV guide / Sports today / Recently watched / Recordings
+[1164] => More, Favorites, Back              same texts 0.89 · remote None -> None 
+[1181]    results-scrolled           on: the | Me / Test server /  ▾ / the / Clear search / TV guide / What's new / Top matches / SERIES
+[1183]    opens The Matrix (2012)
+[1189]    found-film                 on: None | COMEDY / The Matrix (2012) / 2014  ·  2h 49m  ·  ★ 8.9 / Drama / Play / My list / Download / A made-up film for the device check: two people, a city, one long night. / Ca
+[1195]    results-scrolled-again     on: None | Me / Test server /  ▾ / the / Clear search / TV guide / What's new / Top matches / SERIES
+[1195] => search results scrolled, a film, Back same texts 0.78 · remote the -> None 
+[1195] 
+[1195] ## guide
+[1201]    (it opened on the last channel)
+[1250]    guide                      on: None | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 19 min ago / Today / Tomorrow / All · 721 / ##### UK #####
+[1273]    guide-after-channel        on: None | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 19 min ago / Sun 20 / Mon 21 / Yesterday / Today
+[1273] => guide, a channel, Back             same texts 0.80 · remote None -> None 
+[1279]    (it opened on the last channel)
+[1326]    guide                      on: None | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 20 min ago / Today / Tomorrow / All · 721 / ##### UK #####
+[1330]    left-the-guide             on: None | More / Test server / Search / Favorites & lists / 2 / TV guide / Sports today / Recently watched / Recordings
+[1352]    guide-again                on: None | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 20 min ago / Today / Tomorrow / All · 721 / ##### UK #####
+[1352] => guide, left and opened again       same texts 1.00 · remote None -> None 
+[1352] 
+[1352] ## guide-from-films
+[1357]    (it opened on the last channel)
+[1402]    films-group                on: None | All films / 90 films / Sort / Default /   ▾ / Show as grid / Show as list / All / 1,080
+[1423]    guide-from-a-film-group    on: None | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 22 min ago / Today / Tomorrow / All · 721 / ##### UK #####
+[1423] => a group of films, then the TV guide (does it show channels?) same texts 1.00 · remote None -> None 
+[1423] 
+[1423] ## home
+[1429]    (it opened on the last channel)
+[1497]    home                       on: None | Top 10 on your playlist / 1 / Titanic (2025) / 2 / Friends / 3 / Jaws (2025) HDR / New films / See all  →
+[1509]    home-after-more            on: None | Me / Test server /  ▾ / Search / TV guide / What's new / Entertainment 19 / Kids 2 / Top 10 on your playlist
+[1509] => home scrolled, More, Back          same texts 0.54 · remote None -> None 
+[1520]    home-after-films           on: None | Me / Test server /  ▾ / Search / TV guide / What's new / Entertainment 19 / Kids 2 / Top 10 on your playlist
+[1520] => home scrolled, Films, Home again   same texts 0.54 · remote None -> None 
+[1520] 
+[1520] ## other-app
+[1526]    (it opened on the last channel)
+[1575]    live-list                  on: None | 20 · Entertainment 19 / 27m left / Programme 11 / 10:30 PM – 11:00 PM  ·  Next 11:00 PM Programme 12 / All channels /   1,009 /   ▾ / TV guide / Search
+[1588]    after-other-app            on: None | 20 · Entertainment 19 / 26m left / Programme 11 / 10:30 PM – 11:00 PM  ·  Next 11:00 PM Programme 12 / All channels /   1,009 /   ▾ / TV guide / Search
+[1588] => live list, Android's Home, the app again same texts 0.92 · remote None -> None 
+[1595]    process 15694 -> gone
+[1617]    after-killed               on: None | Me / Test server /  ▾ / Search / TV guide / What's new / 20 · Entertainment 19 / 26m left / Programme 11
+[1617] => live list, closed by Android in the background, the app again same texts 0.59 · remote None -> None 
+[1617] 
+[1617] ## player-killed
+[1622]    (it opened on the last channel)
+[1670]    live-list                  on: None | 20 · Entertainment 19 / 25m left / Programme 11 / 10:30 PM – 11:00 PM  ·  Next 11:00 PM Programme 12 / All channels /   1,009 /   ▾ / TV guide / Search
+[1693]    process: 16189
+[1710]    in the player: False
+[1712]    lists-after-killed-player  on: None | 18 · Entertainment 17 / 24m left / Programme 11 / 10:30 PM – 11:00 PM  ·  Next 11:00 PM Programme 12 / All channels /   1,009 /   ▾ / TV guide / Search
+[1712] => a channel, closed by Android in the background, back to it, Back same texts 0.85 · remote None -> None 
+[1712] 
+[1712] ## theme-and-turn
+[1718]    (it opened on the last channel)
+[1764]    live-list                  on: None | 18 · Entertainment 17 / 24m left / Programme 11 / 10:30 PM – 11:00 PM  ·  Next 11:00 PM Programme 12 / All channels /   1,009 /   ▾ / TV guide / Search
+[1771]    on-its-side                on: None | Search / TV guide / What's new / All channels / 1,009 channels / Show as grid / Show as list / Find a group / All
+[1781]    upright-again              on: None | Me / Test server /  ▾ / Search / TV guide / What's new / 18 · Entertainment 17 / 23m left / Programme 11
+[1781] => live list, the phone turned and back same texts 0.58 · remote None -> None 
+[1791]    after-dark-theme           on: None | Me / Test server /  ▾ / Search / TV guide / What's new / 18 · Entertainment 17 / 23m left / Programme 11
+[1791] => live list, Android's dark theme switched same texts 0.58 · remote None -> None 
+[1815]    settings-page-down         on: None | Back / Sound & subtitles / SOUND / Sound timing / In step / Even out volume between channels / Quiet channels up, loud ones down / More / Night sound
+[1823]    settings-after-dark        on: None | Back / Sound & subtitles / SOUND / Sound timing / In step / Even out volume between channels / Quiet channels up, loud ones down / More / Night sound
+[1823] => a page of Settings scrolled, dark theme switched same texts 0.85 · remote None -> None 
+[1823] 
+[1823] ## update-from-more
+[1828]    (it opened on the last channel)
+[1880]    live-list                  on: None | 18 · Entertainment 17 / 22m left / Programme 11 / 10:30 PM – 11:00 PM  ·  Next 11:00 PM Programme 12 / All channels /   1,009 /   ▾ / TV guide / Search
+[1895]    more                       on: None | More / Test server / Search / Favorites & lists / 2 / TV guide / Sports today / Recently watched / Recordings
+[1901]    after-update-tapped        on: None | More / Test server / Search / Favorites & lists / 2 / TV guide / Sports today / Recently watched / Recordings
+[1901] => More, Update playlist (does More stay?) same texts 0.89 · remote None -> None 
+[1917]    after-update               on: None | More / Test server / Search / Favorites & lists / 2 / TV guide / Sports today / Recently watched / Recordings
+[1917] => live list, the playlist updated    same texts 0.05 · remote None -> None 
+[1917] 
+[1917] ## exit-and-open
+[1923]    (it opened on the last channel)
+[1973]    live-list                  on: None | 18 · Entertainment 17 / 20m left / Programme 11 / 10:30 PM – 11:00 PM  ·  Next 11:00 PM Programme 12 / All channels /   1,009 /   ▾ / TV guide / Search
+[2002]    asks-to-leave              on: None | The Player / Leave The Player? / Your playlists, favorites and place in films stay as they are for next time. / Stay / Exit
+[2002]    Backs before it asks: 3
+[2017]    in the player: True
+[2020]    opened-again               on: None | ⟲  From the start / Programme 11 · started 10 min ago / Show player controls
+[2020] => closed with Exit and opened        same texts 0.00 · remote None -> None 
+[2020] 
+[2020] ## stremio
+[2025]    (it opened on the last channel)
+[2075]    stremio-home               on: None | See all  → / The Matrix / Heat / Inception / Popular · Series / Breaking Bad / The Office / Friends / New · Films
+[2084]    stremio-title              on: None | SERIES / Breaking Bad / ★ 7.0  ·  1980 / Drama, Mystery / Play · S1 E1 / My list / A made-up title for the device check: two people, a city, one long night, and a second 
+[2089]    stremio-home-after         on: None | See all  → / The Matrix / Heat / Inception / Popular · Series / Breaking Bad / The Office / Friends / New · Films
+[2089] => Stremio's Home, a title, Back      same texts 0.62 · remote None -> None 
+[2101]    stremio-see-all            on: None | Breaking Bad / The Office / Friends / New · Films / See all  → / Joker / Parasite / Whiplash / New · Series
+[2110]    stremio-title-2            on: None | FILM / Joker / IMDb 5.6  ·  2000 / Drama, Mystery / Play · 1080p · Check Links / My list / A made-up title for the device check: two people, a city, one long night, and a
+[2115]    see-all-after              on: None | Breaking Bad / The Office / Friends / New · Films / See all  → / Joker / Parasite / Whiplash / New · Series
+[2115] => Stremio's See all, a title, Back   same texts 0.62 · remote None -> None 
+[2123]    stremio-home-after-see-all on: None | Me / Test server /  ▾ / Search / TV guide / What's new / LIVE / Entertainment 17 · watched last / Programme 11
+[2123] => Stremio's See all, Back (to its row?) same texts 0.03 · remote None -> None 
+[2123] 
+[2123] ## more-pages
+[2129]    (it opened on the last channel)
+[2209]    more                       on: None | More / Test server / Search / Favorites & lists / 2 / TV guide / Sports today / Recently watched / Recordings
+[2217]    recent-from-more           on: None | Me / Test server /  ▾ / Search / TV guide / What's new / Recently watched / 8 items / 1
+[2222]    back-in-more               on: None | More / Test server / Search / Favorites & lists / 2 / TV guide / Sports today / Recently watched / Recordings
+[2222] => More, Recently watched, Back       same texts 1.00 · remote None -> None 
+[2229]    recordings                 on: None | Back / Recordings / This device · 4.5 GB free / Search / All / Recording settings / Nothing recorded yet / While watching a live channel, choose Record. In the TV guide, 
+[2237]    recording-settings         on: None | Back / Recordings & reminders / PAUSE & REWIND LIVE TV / Pause & rewind live TV / Pause and rewind up to 30 minutes / More / How far back / 30 min / RECORDINGS
+[2242]    back-in-recordings         on: None | Back / Recordings / This device · 4.5 GB free / Search / All / Recording settings / Nothing recorded yet / While watching a live channel, choose Record. In the TV guide, 
+[2242] => Recordings, Recording settings, Back same texts 1.00 · remote None -> None 
+[2242] 
+[2242] ## settings-pages
+[2247]    (it opened on the last channel)
+[2294]    about                      on: None | Back / Help and about / Show the guide again / A short walk through the main buttons / What changed in this version / Where the big changes are / What's new / New channel
+[2300]    whats-new                  on: None | Back / What's new / New in your playlists / Search / Nothing new yet / When a playlist refresh finds new channels, films or series, they appear here and as a notification
+[2305]    back-in-about              on: None | Back / Help and about / Show the guide again / A short walk through the main buttons / What changed in this version / Where the big changes are / What's new / New channel
+[2305] => Settings > Help and about > What's new, Back same texts 1.00 · remote None -> None 
+[2322]    settings-found             on: sub | Back / Settings / sub / Clear search / Subtitle language / in Sound & subtitles / Subtitle style / Subscription / in Channels & TV guide
+[2330]    the-setting-found          on: None | Back / Sound & subtitles / SOUND / Sound timing / In step / Even out volume between channels / Quiet channels up, loud ones down / More / Night sound
+[2335]    settings-found-again       on: None | Back / Settings / sub / Clear search / Subtitle language / in Sound & subtitles / Subtitle style / Subscription / in Channels & TV guide
+[2335] => Settings' search, a result, Back   same texts 1.00 · remote sub -> None 
+[2335] 
+[2335] ## classic-groups
+[2341]    (it opened on the last channel)
+[2381]    groups                     on: None | 18 · Entertainment 18 / 13m left / Programme 11 / 10:30 PM – 11:00 PM  ·  Next 11:00 PM Programme 12 / GROUPS · TEST SERVER / AR / 5 / FR / 2
+[2408]    groups-after-settings      on: None | Me / Test server /  ▾ / Search / TV guide / What's new / 18 · Entertainment 18 / 13m left / Programme 11
+[2408] => Classic's groups scrolled, Settings, Back same texts 0.47 · remote None -> None 
+[2414]    opens Kids
+[2424]    a-group                    on: None | Me / Test server /  ▾ / Search / TV guide / What's new / 1 · Kids 1 / 13m left / Programme 11
+[2433]    groups-after-group         on: None | Me / Test server /  ▾ / Search / TV guide / What's new / 18 · Entertainment 18 / 13m left / Programme 11
+[2433] => Classic's groups scrolled, a group, Back same texts 0.47 · remote None -> None 
+[2435] not finished: [] crashes: 0
