@@ -15,62 +15,134 @@ player built for the remote as much as for touch. It is free, with no ads and no
 
 > **No channels are included.** The Player plays only the playlists you add from your own provider.
 
+**On this page:** [Looks](#three-looks-your-choice) · [Live TV](#live-tv) · [Player](#the-player) ·
+[Films and series](#films-and-series) · [Recordings](#recordings-and-reminders) · [Playlists](#playlists-and-tidy-lists) ·
+[Family](#for-the-family) · [Phone](#on-your-phone) · [Devices](#phone-and-tv-together) · [Settings](#make-it-yours) ·
+[Add-ons](#add-ons) · [Install](#install)
+
 ## Three looks, your choice
 
 <p align="center"><img src="docs/images/looks.jpg" alt="The Cinema, Classic and Grid looks" width="100%"></p>
-
-Pick the look that suits you in **Settings → Look & start**:
 
 - **Cinema**: big artwork and rows, like the streaming apps. This is how it starts on a phone.
 - **Classic**: a familiar IPTV layout, with groups and channels first and a guide row for each channel. This is
   how it starts on a TV.
 - **Grid** (TV only): Live TV opens on the guide; press Left for the groups and Left again for the menu.
 
-There are seven accent colours, and light and dark themes. The menu stays in the same place in every look, and you
-choose what is in it: the menu on the TV and the tab bar on the phone can both be rearranged.
+Every look comes in a light and a dark theme and seven colours, and the menu stays in the same place.
 
-## Made for the TV remote
+## Live TV
 
-<p align="center"><img src="docs/images/tv.jpg" alt="Live TV, the channel list, a series page and the player on a TV" width="100%"></p>
+<p align="center"><img src="docs/images/live.jpg" alt="Live TV with a preview, the TV guide, the channel list and four channels at once" width="100%"></p>
 
-- **Live TV** with a small picture that plays when you stop on a channel, and goes full screen without opening
-  the channel again.
-- **The channel list while you watch**: hold ▲ or ▼, or press OK in Classic and Grid. It opens on the channel
-  you are watching.
+- **A small picture** plays when you stop on a channel, and goes full screen without opening the channel again.
 - **TV guide**: a timeline of every channel, from your provider or from XMLTV links you add. Free guides fill in
   channels that have none, and the app checks for programmes that belong to another channel.
-- **Player**: audio and subtitle tracks, subtitle and sound timing, speed, picture size and a sleep timer open in
-  one side panel, with start over and catch-up where the provider has them. Turn off the buttons you don't use.
-- **Pause and rewind live TV**, record a programme now or from the guide, and set series recordings.
-- **Reminders** that switch to the channel when the programme starts.
-- **Up to four channels at once** on one screen.
+- **The channel list while you watch**: hold ▲ or ▼, or press OK in Classic and Grid. Typing a number works too.
+- **Up to four channels at once**, with the sound of the one you choose.
+- **Sports and films on now**, picked out of the guide.
+- **Back in…**: leave a channel at half-time and the app brings you back after the minutes you choose.
+- Channels that stopped working are hidden for a week, and frozen streams restart by themselves.
 
-<p align="center"><img src="docs/images/more.jpg" alt="Settings on a TV and four channels at once" width="100%"></p>
+## The player
 
-## On your phone too
+<p align="center"><img src="docs/images/player.jpg" alt="The player: its buttons, the subtitles list, the next episode, skip credits, the pause page and captions" width="100%"></p>
 
-<p align="center"><img src="docs/images/phone.jpg" alt="The Player on a phone: Home, Live TV, a series, the Classic look and Settings" width="100%"></p>
+- **Two players inside**, ExoPlayer and VLC, and you can use another player app. If one shows no picture, the other
+  takes over.
+- **Subtitles and sound**: choose tracks, move either of them earlier or later, set the size, colour and place of
+  the subtitles, and find more on OpenSubtitles (with your own free key).
+- **Automatic captions** for speech in English (beta), made on your device.
+- **Night sound** and an even volume between channels.
+- **Skip intro, recap and credits**, and the next episode starts by itself if you want it to.
+- Speed, picture size, matching the TV's frame rate, a sleep timer, "Still watching?" and listening with the
+  screen off.
+- **Stream info**: the size and kind of the picture, its rate and the decoder in use.
+- Works with Dolby Vision and HDR films as far as your device and screen can show them.
 
-- A tab bar with up to seven tabs of your choice, a mini player you can drag anywhere, and picture-in-picture.
-- The same buttons upright and on its side.
-- **Chromecast** support, a screen lock while watching, and downloads to watch offline.
-- **Hand-off**: send what you are watching from the phone to the TV and back, or use the phone as a remote and
-  second screen.
+## Films and series
 
-## Everything else
+<p align="center"><img src="docs/images/films.jpg" alt="Films with a Top 10, a series page, an actor page and search" width="100%"></p>
 
-| | |
-|---|---|
-| **Playlists** | Xtream Codes logins, M3U links and files, MAC portals (Stalker), combined playlists, several playlists with a quick switcher |
-| **Films & series** | Posters, ratings, cast pages, "more like this", collections, one poster for several copies of a film with its versions to choose from, next episode, skip intro and credits |
-| **Home** | Continue watching, favourites, recently watched, Top 10 of what is new, sports on now, rows you pin |
-| **Search** | Searches channels, films, series and people from any page; Settings has a search of its own |
-| **Your place** | Back returns to the page, list and channel you left |
-| **Big playlists** | Tested with about 300,000 channels, films and series |
-| **Family** | Profiles with their own favourites and history, a Kids mode with time limits, and a PIN for adult groups |
-| **Tidy lists** | Hide or rearrange groups and channels, clean channel names, hide channels that stopped working |
-| **Devices** | Sync over Wi-Fi between your phone and TV (no account, no cloud), and backup files you can lock with a password |
-| **Add-ons** | Stremio-style add-ons for films, series and subtitles, together on pages of their own |
+- **Continue watching** from where you stopped, and mark episodes as watched.
+- **Top 10** of what is new on your playlist, what is popular now, collections and "because you watched".
+- **IMDb ratings, cast pages** and what else an actor played in, with your playlist's titles first.
+- **One poster for several copies** of a film, with its versions to choose from (4K, dubbed, subtitled).
+- **What can I finish?** Say how much time you have, and it shows what fits.
+- **Search** for channels, films, series, actors and programmes from any page, also by voice.
+- **Follow a series** to hear about new episodes, and keep a list of your own.
+
+## Recordings and reminders
+
+<p align="center"><img src="docs/images/record.jpg" alt="The Recordings page and watching a programme from the start" width="100%"></p>
+
+- **Pause and rewind live TV**, up to the time you set.
+- **Record** now, from the guide, or every episode of a series, to the device, a USB drive or a memory card.
+- **Watch from the start** when you join late, and catch-up on channels whose provider keeps past programmes.
+- **Reminders** that switch to the channel when the programme starts, and alerts for words you choose.
+- **Prayer times** with a reminder or a pause at each prayer, and a Ramadan mode.
+- On a phone, save a recording to the gallery.
+
+## Playlists and tidy lists
+
+<p align="center"><img src="docs/images/playlists.jpg" alt="All playlists, the quick switcher, finding a group and arranging channels" width="100%"></p>
+
+- **Xtream** logins, **M3U** links and files, and **MAC portals** (Stalker). Put several together as one.
+- **Switch playlist** from any page, and choose which one opens first, or be asked each time.
+- See when each subscription ends, and how well your provider's channels played over the last two weeks.
+- **Find a group** by typing, fold groups into folders, pin a group to Home, and hide what you don't watch.
+- **Your own order** for groups and channels, favourites and lists of your own, and your own names and logos.
+- Clean channel names and one line for channels sent several times.
+- Tested with about 300,000 channels, films and series in one playlist.
+
+## For the family
+
+<p align="center"><img src="docs/images/family.jpg" alt="Choosing a profile and choosing the groups for the kids" width="100%"></p>
+
+- **Profiles** with their own favourites, history and picture.
+- **Kids mode**: only the groups you tick, a time limit for each day and a bedtime.
+- **A PIN** for groups for adults, the settings and the other profiles.
+
+## On your phone
+
+<p align="center"><img src="docs/images/phone.jpg" alt="The Player on a phone: Home, Live TV, a series, the Classic look and the TV guide" width="100%"></p>
+
+<p align="center"><img src="docs/images/phone-more.jpg" alt="Downloads, recordings, the mini player, the remote for the TV, and sports and films on now" width="100%"></p>
+
+<p align="center"><img src="docs/images/phone-side.jpg" alt="The phone on its side: Home and the player" width="100%"></p>
+
+- A tab bar with up to seven tabs of your choice, and the same buttons when the phone is on its side.
+- **Download** films, episodes or a whole season to watch offline.
+- A **mini player** you can drag anywhere, and picture-in-picture over other apps.
+- **Chromecast**, a screen lock while you watch, and swipes for brightness, volume and seeking.
+
+## Phone and TV together
+
+<p align="center"><img src="docs/images/phone-tools.jpg" alt="Settings, another colour, time limits for kids, prayer times and linked devices" width="100%"></p>
+
+- **Sync over your Wi-Fi**: playlists, favourites, history and settings, with no account and no cloud.
+- **Send what you watch** from the phone to the TV and back.
+- **The phone as a remote** and a second screen that shows what is on, the story and the cast.
+- **Add a playlist to the TV** from the phone or a computer, without typing on the remote.
+- **Backup files**, which you can lock with a password.
+
+## Make it yours
+
+<p align="center"><img src="docs/images/settings.jpg" alt="Settings, the theme and colours, arranging the menu and choosing the player's buttons" width="100%"></p>
+
+- Choose what is in the menu, which rows Home shows, and which buttons the player has.
+- Give the buttons of your remote other jobs.
+- Open on Home, on Live TV or on the last channel, also by itself when the TV starts.
+- A clock and slideshow when nobody is using the TV.
+- **Back** returns to the page, list and channel you left. Settings has a search of its own.
+- On Android TV, your channels and what you were watching also show on the TV's own home screen, where it allows it.
+
+## Add-ons
+
+<p align="center"><img src="docs/images/addons.jpg" alt="Add-ons on pages of their own: Home, and a film with its sources and subtitles" width="100%"></p>
+
+Add Stremio-style add-ons by their link. They work together on pages of their own: lists of films and series, sources to
+play, and subtitles in your language. No add-on comes with the app.
 
 ## Install
 
@@ -107,4 +179,5 @@ Kotlin, Jetpack Compose, Media3 (ExoPlayer) and libVLC. Minimum Android 7.0 (API
   with JDK 17: `./gradlew assembleGithubDebug`.
 - The logo and other artwork are in `branding/`. Fonts are Lora and Inter (SIL Open Font License).
 
-The screenshots on this page come from the app's own screen tests, using made-up channels and titles.
+The pictures on this page come from the app's own screen tests (version 11.0), with made-up channels, titles and
+posters. The videos in them are drawings.

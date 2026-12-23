@@ -1468,6 +1468,13 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   channel); steps are in the log as FalakStep. His provider refuses streams to the CI machines (HTTP 511): don't try
   again from there. Not tried on his box.
 
+- **The GitHub page (README, Dec 2026; the owner: pictures in the light theme, every feature covered):** its pictures
+  (`docs/images/`) are real screens from the screen tests, drawn on the branch `readme-light` (never merge it: the theme is
+  forced to light, the sample posters and the "video" are drawings from `tools/readme/art.py`), then put together by
+  `tools/readme/pictures.py <out folder>` from that run's `screenshots-readme-light`. To make them again: merge main
+  into that branch, push with its `[only …]` line, run the script. Stremio's pages are always dark. Torrent links are
+  left out of the page on purpose. The repository's description and topics can't be changed from the sandbox (403).
+
 ## Pitfalls already met
 - A `Runnable` lambda that posts itself → "recursive problem" compile error: use `object : Runnable`.
 - Robolectric tests that don't need the app: `@Config(application = android.app.Application::class)`.
