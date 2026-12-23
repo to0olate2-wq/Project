@@ -149,13 +149,14 @@ fun PrayerScreen(vm: LibraryViewModel, state: AppState) {
     val laterToday = today.firstOrNull { it.minute > nowMin }
     val next = laterToday ?: today.firstOrNull()
     val auto = PrayerTimes.defaultMethod(zone.id)
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+    // (11.1) TV: from the same left edge as every other page.
+    Box(Modifier.fillMaxSize(), contentAlignment = if (tv) Alignment.TopStart else Alignment.TopCenter) {
         Column(
             Modifier
-                .then(if (tv) Modifier.widthIn(max = 780.dp) else Modifier)
+                .then(if (tv) Modifier.widthIn(max = 760.dp + TV_SAFE_SIDE * 2) else Modifier)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = if (tv) 24.dp else 16.dp),
+                .padding(horizontal = pageMargin()),
         ) {
             PageHeader("Prayer times", onBack = back, subtitle = place.city + if (place.guessed) " (approximate)" else "")
             Text(

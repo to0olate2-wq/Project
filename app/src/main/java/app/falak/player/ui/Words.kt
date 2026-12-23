@@ -71,7 +71,10 @@ internal fun Text(
             if (result.size.width > fit.width && fit.width > 0) shown = text
             fit.width = result.size.width
             val last = result.lineCount - 1
-            fit.wrong = result.isLineEllipsized(last) && result.getLineLeft(last) < 0f
+            // A cut line fills its place: one that starts before it, ends after it or is pushed away from its left is wrong.
+            val from = result.getLineLeft(last)
+            fit.wrong = result.isLineEllipsized(last) &&
+                (from < 0f || from > result.size.width * 0.2f || result.getLineRight(last) > result.size.width + 0.5f)
             if (fit.wrong) {
                 val kept = result.getLineEnd(last, visibleEnd = true).coerceIn(1, shown.length)
                 shown = shown.substring(0, (kept - 1).coerceAtLeast(0)).trimEnd(' ', '…') + "…"

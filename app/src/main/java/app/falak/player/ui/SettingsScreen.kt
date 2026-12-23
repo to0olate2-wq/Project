@@ -1784,8 +1784,8 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             if (page == null) {
                 Text(
                     "Settings",
-                    fontFamily = Sans,
-                    fontWeight = FontWeight.Bold,
+                    fontFamily = Serif,
+                    fontWeight = FontWeight.SemiBold,
                     fontSize = 24.sp,
                     color = Paper,
                     modifier = Modifier.padding(start = 4.dp, top = 6.dp, bottom = 14.dp),
@@ -3247,17 +3247,18 @@ private fun HubTiles(entries: List<HubEntry>, focusFor: (String) -> Modifier, on
             Column(
                 focusFor(e.page.name)
                     .fillMaxWidth()
-                    .height(112.dp)
+                    .height(112.dp.withText(1.6f))
                     .focusRing(shape)
                     .clip(shape)
                     .background(Ink2)
                     .border(1.dp, Hairline, shape)
                     .clickable { onOpen(e.page) }
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                    .padding(horizontal = 16.dp, vertical = 11.dp),
             ) {
                 Box(Modifier.size(24.dp), contentAlignment = Alignment.CenterStart) { e.icon() }
-                Spacer(Modifier.height(10.dp))
-                Text(e.title, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.height(6.dp))
+                // (11.1) The whole name, on two lines when it needs them; what is set there takes the lines left.
+                Text(e.title, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 18.sp, color = Paper, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(e.summary, fontFamily = Sans, fontSize = 11.sp, lineHeight = 14.sp, color = Muted, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
             }
         }

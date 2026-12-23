@@ -695,7 +695,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                                 active = (if (compact) focusedId != null || !onMobileData(LocalContext.current) else here) && !opened,
                                                 livePreview = state.settings.livePreview,
                                                 onOpen = { focusedCh?.let { ch -> opened = true; openItem(ch) } },
-                                                modifier = if (compact) size else Modifier.fillMaxWidth().height(170.dp.withText()),
+                                                modifier = if (compact) size else Modifier.fillMaxWidth().height(PEEK_HEIGHT.withText()),
                                                 compact = compact,
                                             )
                                         }
