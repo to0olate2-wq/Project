@@ -340,7 +340,8 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
         if (!isVod) emptyList() else Sort.entries.filter { s ->
             when (s) {
                 Sort.NEWEST -> base.any { it.added > 0 }
-                Sort.RATING -> base.any { (it.rating.toDoubleOrNull() ?: 0.0) > 0 }
+                // (11.1) Reading "" or "0" as a number for every film of a list with no ratings took long; those are skipped.
+                Sort.RATING -> base.any { f -> f.rating.any { it in '1'..'9' } && (f.rating.toDoubleOrNull() ?: 0.0) > 0 }
                 else -> true
             }
         }
@@ -1498,9 +1499,10 @@ private fun PeekRow(
             )
             if (current != null && current.stop > current.start) {
                 val done = ((now - current.start).toFloat() / (current.stop - current.start)).coerceIn(0f, 1f)
-                Box(Modifier.padding(top = 4.dp).fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(if (focused) dark.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.14f))) {
-                    Box(Modifier.fillMaxWidth(done).fillMaxHeight().background(if (focused) dark else Amber))
-                }
+                Box(
+                    Modifier.padding(top = 4.dp).fillMaxWidth().height(3.dp)
+                        .then(if (focused) Modifier.thinProgress(done, dark, dark.copy(alpha = 0.14f)) else Modifier.thinProgress(done)),
+                )
             }
         }
         Spacer(Modifier.width(18.dp))
@@ -1553,7 +1555,7 @@ private fun PhonePeekRow(
             .clip(shape)
             .then(
                 if (shown) {
-                    Modifier.background(Color.White.copy(alpha = GLASS_LIT_FILL)).border(1.dp, Color.White.copy(alpha = GLASS_EDGE * 3), shape)
+                    Modifier.background(tint(if (LocalPalette.current.dark) GLASS_LIT_FILL else GLASS_FILL)).border(1.dp, tint(GLASS_EDGE * 3), shape)
                 } else {
                     Modifier
                 },
@@ -1595,9 +1597,7 @@ private fun PhonePeekRow(
             )
             if (current != null && current.stop > current.start) {
                 val done = ((now - current.start).toFloat() / (current.stop - current.start)).coerceIn(0f, 1f)
-                Box(Modifier.padding(top = 5.dp).fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color.White.copy(alpha = 0.14f))) {
-                    Box(Modifier.fillMaxWidth(done).fillMaxHeight().background(Amber))
-                }
+                Box(Modifier.padding(top = 5.dp).fillMaxWidth().height(3.dp).thinProgress(done))
             }
         }
         if (isFav) {

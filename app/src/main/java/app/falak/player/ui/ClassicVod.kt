@@ -36,7 +36,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -139,9 +138,9 @@ private fun ClassicCategoryRow(
                     .padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(name, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = if (on) Color.White else Paper, maxLines = 1)
+                Text(name, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = if (on) OnSignal else Paper, maxLines = 1)
                 Spacer(Modifier.width(8.dp))
-                Text(countLabel(count), style = Tabular.copy(fontSize = 13.sp), color = if (on) Color.White.copy(alpha = 0.85f) else Faint, maxLines = 1)
+                Text(countLabel(count), style = Tabular.copy(fontSize = 13.sp), color = if (on) OnSignal else Faint, maxLines = 1)
             }
         }
     }

@@ -192,7 +192,7 @@ fun PosterCard(
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 10.sp,
                     letterSpacing = 1.2.sp,
-                    color = Paper,
+                    color = OnSignal,
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(7.dp)

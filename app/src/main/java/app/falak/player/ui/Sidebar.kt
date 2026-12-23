@@ -1113,6 +1113,13 @@ fun ChannelGrid(
 /** Small badge in a card's corner ("4K", "NEW"). */
 @Composable
 fun CardBadge(text: String, color: Color, modifier: Modifier = Modifier) {
+    // (11.1) The badge is black by day too: its words keep the night's light colours there (they were dark on dark).
+    val palette = LocalPalette.current
+    val color = when (color) {
+        palette.paper -> OnBlack
+        palette.amber -> AmberOnBlack
+        else -> color
+    }
     Text(
         text,
         fontFamily = Sans,

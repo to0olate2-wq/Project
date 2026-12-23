@@ -150,7 +150,7 @@ internal fun TitleHead(
             Text(meta, style = MaterialTheme.typography.bodyMedium, color = Muted, modifier = Modifier.padding(top = 6.dp))
         }
         if (!genre.isNullOrBlank()) {
-            Text(genre, style = MaterialTheme.typography.bodySmall, color = Amber, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
+            Text(genre, style = MaterialTheme.typography.bodySmall, color = Muted, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
         }
     }
     val story: @Composable () -> Unit = {

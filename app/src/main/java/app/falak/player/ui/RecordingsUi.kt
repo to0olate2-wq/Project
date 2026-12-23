@@ -468,7 +468,7 @@ private fun RecordingNowCard(r: Recording, tv: Boolean, onWatch: () -> Unit, onS
                     fontFamily = Sans,
                     fontWeight = FontWeight.Bold,
                     fontSize = 11.sp,
-                    color = androidx.compose.ui.graphics.Color.White,
+                    color = OnSignal,
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(if (tv) 8.dp else 5.dp)

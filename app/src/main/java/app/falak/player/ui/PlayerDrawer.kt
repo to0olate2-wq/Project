@@ -105,8 +105,8 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
         isClickable = true // taps inside don't close it
         background = GradientDrawable().apply {
             cornerRadius = dp(if (tv) 26 else 20).toFloat()
-            // (Nearly solid since 10.7: it stands over the clock and the buttons.)
-            setColor(0xF51E1C1A.toInt())
+            // Solid: it stands over the clock and the buttons, which showed faintly behind its words.
+            setColor(0xFF1E1C1A.toInt())
             setStroke(dp(1), 0x2EF3EEE6)
         }
         val pad = dp(if (tv) 12 else 10)

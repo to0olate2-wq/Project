@@ -214,12 +214,13 @@ internal fun GridTitleHead(
             )
             val left = watch?.takeIf { it.dur > 0 && it.pos > 0 && !it.done }?.let { ((it.dur - it.pos) / 60_000L).coerceAtLeast(1) }
             val rating = info?.rating?.takeIf { it.isNotBlank() && it != "0" } ?: ch.rating.takeIf { it.isNotBlank() && it != "0" }
+            // (11.1) The short facts first: a long group's name ("TOP MOVIES 4K …") cut the rating and the time left off.
             val meta = listOfNotNull(
-                info?.year?.takeIf { it.isNotBlank() }?.take(4),
-                info?.genre?.takeIf { it.isNotBlank() }?.substringBefore(',')?.trim() ?: ch.group.takeIf { it.isNotBlank() && !it.startsWith("\u0000") },
-                info?.duration?.takeIf { it.isNotBlank() },
                 rating?.let { "★ ${it.take(3)}" },
                 left?.let { "$it min left" },
+                info?.year?.takeIf { it.isNotBlank() }?.take(4),
+                info?.duration?.takeIf { it.isNotBlank() },
+                info?.genre?.takeIf { it.isNotBlank() }?.substringBefore(',')?.trim() ?: ch.group.takeIf { it.isNotBlank() && !it.startsWith("\u0000") },
             ).joinToString("  ·  ")
             if (meta.isNotEmpty()) Text(meta, fontFamily = Sans, fontSize = 14.sp, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
             val plot = info?.plot.orEmpty()

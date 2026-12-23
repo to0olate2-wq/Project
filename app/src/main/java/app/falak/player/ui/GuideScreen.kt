@@ -520,7 +520,8 @@ private fun GuideRow(
         }
         Spacer(Modifier.width(4.dp))
         Box(Modifier.weight(1f).fillMaxHeight().horizontalScroll(hScroll)) {
-            Box(Modifier.width(totalWidth).fillMaxHeight()) {
+            // (11.1) "Now": at each row's foot, under the names ([nowMark]).
+            Box(Modifier.width(totalWidth).fillMaxHeight().nowMark(xOf(now, windowStart), Signal, 0.dp, if (compact) 8.dp else 12.dp)) {
                 val inWindow = programs?.filter { it.stop > windowStart && it.start < windowEnd }.orEmpty()
                 if (inWindow.isEmpty()) {
                     Text(
@@ -603,14 +604,6 @@ private fun GuideRow(
                         }
                     }
                 }
-                // "Now" marker
-                Box(
-                    Modifier
-                        .offset(x = xOf(now, windowStart))
-                        .width(2.dp)
-                        .fillMaxHeight()
-                        .background(Signal),
-                )
             }
         }
     }

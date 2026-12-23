@@ -198,7 +198,7 @@ fun NoticeBell(unread: Int, buttonModifier: Modifier = Modifier, onClick: () -> 
                     fontWeight = FontWeight.Bold,
                     fontSize = 9.sp,
                     lineHeight = 10.sp,
-                    color = Color.White,
+                    color = OnSignal,
                     textAlign = TextAlign.Center,
                     maxLines = 1,
                 )

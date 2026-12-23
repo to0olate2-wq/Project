@@ -328,9 +328,7 @@ private fun LiveOnNow(
                     fontFamily = Sans, fontSize = 13.sp, color = Muted, maxLines = 1,
                 )
                 val length = (current.stop - current.start).coerceAtLeast(1L).toFloat()
-                Box(Modifier.padding(top = 8.dp).fillMaxWidth(0.6f).height(3.dp).clip(RoundedCornerShape(2.dp)).background(Hairline)) {
-                    Box(Modifier.fillMaxWidth(((now - current.start) / length).coerceIn(0f, 1f)).height(3.dp).background(Signal))
-                }
+                Box(Modifier.padding(top = 8.dp).fillMaxWidth(0.6f).height(3.dp).thinProgress((now - current.start) / length))
             }
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
