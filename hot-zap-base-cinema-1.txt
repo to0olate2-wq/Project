@@ -1,0 +1,38 @@
+  == search-matrix: main thread busy (>100 ms at a time) for about 540 ms, 27 samples
+    24 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × Binder.clearCallingIdentity:-2  <-  (not the app's code)
+    1 × ContextImpl.getApplicationInfo:359  <-  (not the app's code)
+    1 × View.draw:20070  <-  (not the app's code)
+    72 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    34 × ThreadedRenderer.nPauseSurface:-2  <-  (not the app's code)
+    13 × ThreadedRenderer.nSetStopped:-2  <-  (not the app's code)
+    13 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    6 × PlayerRecordingKt.updateShiftViews:207  <-  PlayerRecordingKt.updateShiftViews:207
+    5 × BinderProxy.transactNative:-2  <-  PlayerActivity.dispatchKeyEvent:2218
+    5 × ThreadedRenderer.nDestroyHardwareResources:-2  <-  (not the app's code)
+    3 × Paint.nGetRunAdvance:-2  <-  (not the app's code)
+    3 × IInputConnectionWrapper.executeMessage:234  <-  (not the app's code)
+    2 × MeasuredParagraph.nBuildNativeMeasuredParagraph:-2  <-  (not the app's code)
+    2 × Binder.clearCallingIdentity:-2  <-  (not the app's code)
+    2 × System.nanoTime:-2  <-  (not the app's code)
+    2 × RenderNode.nCreate:-2  <-  PlayerActivity.onCreate:564
+    2 × Object.wait:-2  <-  PlayerActivity.onCreate:47
+    2 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+  == zap-quick: main thread busy (>100 ms at a time) for about 840 ms, 42 samples
+    29 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    2 × BinderProxy.transactNative:-2  <-  PlayerActivity.dispatchKeyEvent:2218
+    2 × MemoryCacheService.<init>:14  <-  Capture.<init>:120
+    1 × Binder.clearCallingIdentity:-2  <-  (not the app's code)
+    1 × Timeline.getPeriodByUid:1  <-  (not the app's code)
+    1 × TextView.setCompoundDrawablesRelative:2868  <-  PlayerActivity.dispatchKeyEvent:2218
+    1 × ArrayList.size:292  <-  (not the app's code)
+    1 × ArrayList.add:482  <-  SpotlightKt$$ExternalSyntheticLambda10.invoke:268
+    1 × SpannableStringBuilder.restoreInvariants:1747  <-  PlayerActivity$listener$1.onVideoSizeChanged:86
+    1 × PlayerRecordingKt.updateShiftViews:207  <-  PlayerRecordingKt.updateShiftViews:207
+    1 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    1 × BinderProxy.transactNative:-2  <-  SuhoorAlarm$$ExternalSyntheticApiModelOutline0.m$1:5
+    21 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    1 × VectorDrawable.isStateful:492  <-  PlayerActivity.dispatchKeyEvent:2818
+    1 × ArrayList$SubList$1.hasNext:1127  <-  PlayerActivity.dispatchKeyEvent:2818
+  == player-list-hold-down: main thread busy (>100 ms at a time) for about 0 ms, 0 samples

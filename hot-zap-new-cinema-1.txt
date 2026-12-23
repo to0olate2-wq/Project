@@ -1,0 +1,34 @@
+  == search-matrix: main thread busy (>100 ms at a time) for about 600 ms, 30 samples
+    30 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    82 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    8 × ThreadedRenderer.nSetStopped:-2  <-  (not the app's code)
+    6 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    4 × BinderProxy.transactNative:-2  <-  CastSent.setPlaybackState:159
+    3 × SurfaceControl.nativeCreate:-2  <-  (not the app's code)
+    3 × PlayerRecordingKt.updateShiftViews:207  <-  PlayerRecordingKt.updateShiftViews:207
+    3 × SurfaceControl.nativeApplyTransaction:-2  <-  (not the app's code)
+    2 × BinderProxy.transactNative:-2  <-  Captures.newCapture:57
+    2 × ThreadedRenderer.nSetName:-2  <-  (not the app's code)
+    2 × Thread.nativeCreate:-2  <-  Capture.start:35
+    2 × BinderProxy.transactNative:-2  <-  PlayerHealthKt$$ExternalSyntheticLambda8.run:113
+    1 × SparseBooleanArray.keyAt:169  <-  PlayerHealthKt$$ExternalSyntheticLambda8.run:113
+    1 × Class.classForName:-2  <-  ExoBuild.build$default:282
+    1 × Surface.nativeGetFromSurfaceControl:-2  <-  (not the app's code)
+    1 × ThreadedRenderer.nPauseSurface:-2  <-  (not the app's code)
+  == zap-quick: main thread busy (>100 ms at a time) for about 860 ms, 43 samples
+    32 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × ArrayList.<init>:178  <-  CastSent.setPlaybackState:65
+    1 × TreeMap.fixAfterInsertion:2288  <-  Hls$Key.add:54
+    1 × Thread.nativeCreate:-2  <-  Captures.stopNow:38
+    1 × View.draw:20070  <-  (not the app's code)
+    1 × Thread.nativeCreate:-2  <-  Capture.start:35
+    1 × NativeConverter.setCallbackDecode:-2  <-  PlayerActivity.dispatchKeyEvent:2258
+    1 × String.getChars:780  <-  (not the app's code)
+    1 × PlayerRecordingKt.updateShiftViews:207  <-  PlayerRecordingKt.updateShiftViews:207
+    1 × Reference.get:103  <-  (not the app's code)
+    1 × BinderProxy.transactNative:-2  <-  PlayerHealthKt$$ExternalSyntheticLambda8.run:113
+    1 × MessageQueue.removeMessages:693  <-  PlayerActivity.dispatchKeyEvent:2258
+    17 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    7 × PlayerRecordingKt.updateShiftViews:207  <-  PlayerRecordingKt.updateShiftViews:207
+    1 × View.invalidateInternal:16403  <-  (not the app's code)
+  == player-list-hold-down: main thread busy (>100 ms at a time) for about 0 ms, 0 samples

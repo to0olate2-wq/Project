@@ -1,0 +1,39 @@
+  == search-matrix: main thread busy (>100 ms at a time) for about 480 ms, 24 samples
+    23 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × Reference.getReferent:-2  <-  (not the app's code)
+    80 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    13 × PlayerRecordingKt.updateShiftViews:207  <-  PlayerRecordingKt.updateShiftViews:207
+    7 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    6 × ThreadedRenderer.nSetStopped:-2  <-  (not the app's code)
+    4 × BinderProxy.transactNative:-2  <-  PlayerActivity$listener$1.onVideoSizeChanged:56
+    4 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+    3 × ThreadedRenderer.nPauseSurface:-2  <-  (not the app's code)
+    2 × Cleaner.add:2  <-  TvHomeRow.pick:73
+    1 × ViewRootImpl.reportDrawFinished:3084  <-  (not the app's code)
+    1 × AssetManager.nativeOpenXmlAsset:-2  <-  PlayerActivity.onCreate:1837
+    1 × ViewGroup.getChildMeasureSpec:6772  <-  (not the app's code)
+    1 × HashMap$HashIterator.<init>:1423  <-  PlayerActivity$listener$1.onPlaybackStateChanged:20
+    1 × LinkedHashMap.entrySet:670  <-  DeadChannels$Tracker.played:36
+    1 × BinderProxy.transactNative:-2  <-  PlayerActivity.attachExo:153
+    1 × RealNetworkObserver.set:1  <-  PlayerActivity$onCreate$62$1.invoke:815
+  == zap-quick: main thread busy (>100 ms at a time) for about 1380 ms, 69 samples
+    31 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    5 × BinderProxy.transactNative:-2  <-  PlayerActivity.dispatchKeyEvent:2218
+    4 × BinderProxy.transactNative:-2  <-  Captures.newCapture:57
+    4 × Thread.nativeCreate:-2  <-  Capture.start:35
+    4 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    3 × Thread.nativeCreate:-2  <-  Captures.stopNow:38
+    2 × MemoryCacheService.<init>:14  <-  Capture.<init>:120
+    2 × BinderProxy.transactNative:-2  <-  SuhoorAlarm$$ExternalSyntheticApiModelOutline0.m$1:5
+    1 × Linux.socketpair:-2  <-  Captures.stopNow:8
+    1 × BinderProxy.transactNative:-2  <-  PlayerActivity$listener$1.onVideoSizeChanged:56
+    1 × ExoPlayerImpl.verifyApplicationThread$1:1  <-  PlayerOverlaysKt$$ExternalSyntheticLambda1.run:114
+    1 × Intrinsics.checkNotNullParameter:1  <-  Capture.<init>:49
+    1 × Icon.createWithResource:550  <-  PlayerActivity$listener$1.onVideoSizeChanged:56
+    1 × ConcurrentHashMap.get:953  <-  Repository.shortGuide:180
+    1 × Paint.nGetRunAdvance:-2  <-  (not the app's code)
+    10 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    5 × PlayerRecordingKt.updateShiftViews:207  <-  PlayerRecordingKt.updateShiftViews:207
+    1 × BinderProxy.transactNative:-2  <-  PlayerActivity$listener$1.onVideoSizeChanged:56
+  == player-list-hold-down: main thread busy (>100 ms at a time) for about 20 ms, 1 samples
+    1 × MessageQueue.removeMessages:659  <-  (not the app's code)

@@ -1,0 +1,29 @@
+  == search-matrix: main thread busy (>100 ms at a time) for about 540 ms, 27 samples
+    25 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × Binder.clearCallingIdentity:-2  <-  (not the app's code)
+    1 × Reference.getReferent:-2  <-  (not the app's code)
+    72 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    10 × ThreadedRenderer.nSetStopped:-2  <-  (not the app's code)
+    5 × BinderProxy.transactNative:-2  <-  CastSent.setPlaybackState:159
+    5 × ThreadedRenderer.nPauseSurface:-2  <-  (not the app's code)
+    3 × BinderProxy.transactNative:-2  <-  PlayerActivity$listener$1.onPlaybackStateChanged:20
+    3 × Binder.clearCallingIdentity:-2  <-  (not the app's code)
+    3 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    2 × ThreadedRenderer.nLoadSystemProperties:-2  <-  (not the app's code)
+    2 × ThreadedRenderer.nDestroyHardwareResources:-2  <-  (not the app's code)
+    1 × Parcel.nativeWriteInterfaceToken:-2  <-  (not the app's code)
+    1 × Intrinsics.checkNotNullParameter:1  <-  PlayerRecordingKt.updateShiftViews:210
+    1 × SurfaceView$3.getSurface:1095  <-  (not the app's code)
+    1 × VMRuntime.newUnpaddedArray:-2  <-  (not the app's code)
+    1 × ListenerSet.queueEvent:1  <-  (not the app's code)
+    1 × MemoryCacheService.<init>:14  <-  Capture.<init>:120
+  == zap-quick: main thread busy (>100 ms at a time) for about 840 ms, 42 samples
+    32 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    6 × BinderProxy.transactNative:-2  <-  PlayerHealthKt$$ExternalSyntheticLambda8.run:113
+    1 × BinderProxy.transactNative:-2  <-  CastSent.setPlaybackState:159
+    1 × AtomicReferenceFieldUpdater$AtomicReferenceFieldUpdaterImpl.get:436  <-  (not the app's code)
+    1 × MutableScatterSet.findAbsoluteInsertIndex:1  <-  PlayerActivity.dispatchKeyEvent:2258
+    1 × Choreographer.doCallbacks:0  <-  (not the app's code)
+    15 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × Binder.clearCallingIdentity:-2  <-  (not the app's code)
+  == player-list-hold-down: main thread busy (>100 ms at a time) for about 0 ms, 0 samples
