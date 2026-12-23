@@ -6,5 +6,9 @@
             android:name=".BenchSeedActivity"
             android:exported="true"
             android:theme="@android:style/Theme.NoDisplay" />
+        <provider
+            android:name=".BenchStart"
+            android:authorities="app.falak.player.benchstart"
+            android:exported="false" />
     </application>
 </manifest>

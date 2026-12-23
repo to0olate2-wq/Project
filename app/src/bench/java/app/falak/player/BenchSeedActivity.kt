@@ -32,7 +32,7 @@ class BenchSeedActivity : Activity() {
             repo.addPlaylist(Playlist("bench", "Test server", SourceType.XTREAM, server, user, pass, "", ""))
         }
         repo.updateSettings { s ->
-            s.copy(seenVersion = BuildConfig.VERSION_NAME).let { if (look != null) it.copy(appLook = look) else it }
+            s.copy(seenVersion = BuildConfig.VERSION_NAME, autoGuides = false).let { if (look != null) it.copy(appLook = look) else it }
                 // (8.68) `--ez tidy true`: Tidy channel list's clean names on (the owner has it on).
                 // (10.8) `--es addons "link link"`: Stremio-style add-ons, already added.
                 .let { s2 -> intent.getStringExtra("addons")?.let { s2.copy(addons = it.split(' ').filter(String::isNotBlank)) } ?: s2 }
