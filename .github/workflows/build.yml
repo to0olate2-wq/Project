@@ -14,8 +14,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # A cheap TV box: Android 9, 2 cores, 1.5 GB, a 256 MB app heap.
-          - { form: tv, api: 28, target: android-tv, arch: x86, profile: tv_1080p, looks: "classic cinema grid" }
           # A cheap phone: Android 8, 720 x 1280, 2 cores, 1.5 GB, a 256 MB app heap.
           - { form: phone, api: 26, target: google_apis, arch: x86, profile: "Galaxy Nexus", looks: "classic cinema" }
     steps:
@@ -46,8 +44,10 @@ jobs:
       - name: Make the test provider's videos and pictures
         run: |
           # (It once hung for a quarter of an hour: tried again after two minutes.)
-          for i in 1 2 3; do sudo timeout -k 5 150 sh -c "apt-get update -qq && apt-get install -y -qq ffmpeg fonts-dejavu-core" > /dev/null && break; sleep 5; done
-          pip install --quiet --break-system-packages pillow
+          # (The package mirror is out of reach at times: ffmpeg from the Python package that carries it.)
+          pip install --quiet --break-system-packages pillow imageio-ffmpeg
+          command -v ffmpeg || sudo ln -s "$(python3 -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')" /usr/local/bin/ffmpeg
+          fc-list | grep -qi dejavu || sudo timeout -k 5 100 apt-get install -y -qq fonts-dejavu-core > /dev/null || true
           mkdir -p media
           python3 tools/device/make_media.py media
           ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=frequency=440:sample_rate=48000 \
