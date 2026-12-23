@@ -1,0 +1,54 @@
+    193 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    19 × ThreadedRenderer.nPauseSurface:-2  <-  (not the app's code)
+    16 × ThreadedRenderer.nDestroyHardwareResources:-2  <-  (not the app's code)
+    14 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    8 × ThreadedRenderer.nSetStopped:-2  <-  (not the app's code)
+    8 × PlayerRecordingKt.updateShiftViews:207  <-  PlayerRecordingKt.updateShiftViews:207
+    8 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+    6 × BinderProxy.transactNative:-2  <-  BenchDriver$$ExternalSyntheticLambda7.invoke:410
+    4 × System.nanoTime:-2  <-  (not the app's code)
+    4 × SurfaceControl.nativeCreate:-2  <-  (not the app's code)
+    3 × Binder.clearCallingIdentity:-2  <-  (not the app's code)
+    3 × ThreadedRenderer.nDestroy:-2  <-  (not the app's code)
+    3 × BinderProxy.transactNative:-2  <-  PlayerActivity$listener$1.onPlaybackStateChanged:17
+    3 × BinderProxy.transactNative:-2  <-  SuhoorAlarm$$ExternalSyntheticApiModelOutline0.m$1:5
+    2 × Handler.sendMessageAtTime:690  <-  (not the app's code)
+  == zap-quick: main thread busy (>100 ms at a time) for about 1320 ms, 66 samples
+    35 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    6 × BinderProxy.transactNative:-2  <-  PlayerActivity.dispatchKeyEvent:2218
+    4 × BinderProxy.transactNative:-2  <-  Captures.newCapture:57
+    3 × BinderProxy.transactNative:-2  <-  PlayerActivity$listener$1.onVideoSizeChanged:56
+    3 × PlayerRecordingKt.updateShiftViews:207  <-  PlayerRecordingKt.updateShiftViews:207
+    2 × BinderProxy.transactNative:-2  <-  SuhoorAlarm$$ExternalSyntheticApiModelOutline0.m$1:5
+    1 × LayoutNodeLayoutDelegate.setCoordinatesAccessedDuringModifierPlacement:1  <-  (not the app's code)
+    1 × Parcel.nativeWriteString:-2  <-  SuhoorAlarm$$ExternalSyntheticApiModelOutline0.m$1:5
+    1 × OkHttpClient.<init>:1  <-  Capture.<init>:54
+    1 × RecordingCanvas.nDrawTextRun:-2  <-  (not the app's code)
+    1 × RenderNode.nCreate:-2  <-  (not the app's code)
+    1 × TypedArray.getIndex:140  <-  PlayerActivity.dispatchKeyEvent:2218
+    1 × Formatter.format:2505  <-  PlayerActivity.dispatchKeyEvent:2218
+    1 × ArrayList.<init>:190  <-  PlayerActivity.dispatchKeyEvent:2218
+    1 × System.arraycopy:-2  <-  ShortEpg.urlFor:177
+    18 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × GraphicsLayer.<init>:1  <-  XtreamApi$$ExternalSyntheticLambda4.invoke:331
+    1 × BinderProxy.transactNative:-2  <-  PlayerActivity$listener$1.onPlaybackStateChanged:17
+    1 × View.draw:20070  <-  ThemeKt$$ExternalSyntheticLambda7.invoke:219
+    1 × SlotReader.parent:1  <-  (not the app's code)
+    1 × Reference.getReferent:-2  <-  (not the app's code)
+    1 × BinderProxy.transactNative:-2  <-  (not the app's code)
+  == player-list-hold-down: main thread busy (>100 ms at a time) for about 2760 ms, 138 samples
+    92 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    11 × PlayerRecordingKt.updateShiftViews:207  <-  PlayerRecordingKt.updateShiftViews:207
+    5 × BinderProxy.transactNative:-2  <-  BenchDriver$$ExternalSyntheticLambda8.invoke:1052
+    4 × BinderProxy.transactNative:-2  <-  BenchDriver$$ExternalSyntheticLambda8.invoke:971
+    4 × BinderProxy.transactNative:-2  <-  WordsKt.bringIntoView:159
+    2 × View.draw:20070  <-  (not the app's code)
+    2 × View.draw:20070  <-  ThemeKt$$ExternalSyntheticLambda7.invoke:219
+    2 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    1 × MessageQueue.removeMessages:659  <-  (not the app's code)
+    1 × Configuration.equals:1776  <-  (not the app's code)
+    1 × JobSupport.isActive:1  <-  (not the app's code)
+    1 × Arrangement$Top$1.arrange:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1047
+    1 × View.layout:0  <-  ThemeKt$$ExternalSyntheticLambda7.invoke:219
+    1 × Intrinsics.checkNotNullParameter:1  <-  PlayerActivity.dispatchKeyEvent:803
+    1 × LayoutNode.onDeactivate:1  <-  (not the app's code)

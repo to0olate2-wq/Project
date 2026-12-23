@@ -1,0 +1,56 @@
+    262 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    17 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    16 × ThreadedRenderer.nPauseSurface:-2  <-  (not the app's code)
+    13 × ThreadedRenderer.nSetStopped:-2  <-  (not the app's code)
+    7 × System.nanoTime:-2  <-  (not the app's code)
+    6 × BinderProxy.transactNative:-2  <-  PlayerActivity.dispatchKeyEvent:2218
+    5 × ThreadedRenderer.nDestroyHardwareResources:-2  <-  (not the app's code)
+    5 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+    3 × BinderProxy.transactNative:-2  <-  BenchDriver$$ExternalSyntheticLambda7.invoke:410
+    3 × SurfaceControl.nativeApplyTransaction:-2  <-  (not the app's code)
+    2 × ExoPlayerImpl.verifyApplicationThread$1:1  <-  (not the app's code)
+    2 × BinderProxy.transactNative:-2  <-  PlayerActivity.attachExo:153
+    2 × Surface.nativeForceScopedDisconnect:-2  <-  (not the app's code)
+    2 × BinderProxy.transactNative:-2  <-  PlayerActivity$listener$1.onVideoSizeChanged:56
+    2 × BinderProxy.transactNative:-2  <-  Captures.newCapture:57
+  == zap-quick: main thread busy (>100 ms at a time) for about 1200 ms, 60 samples
+    25 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    10 × BinderProxy.transactNative:-2  <-  PlayerActivity.dispatchKeyEvent:2218
+    4 × Thread.nativeCreate:-2  <-  Captures.stopNow:38
+    2 × BinderProxy.transactNative:-2  <-  Captures.newCapture:57
+    2 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    1 × Log.println_native:-2  <-  FreezeWatch.note:40
+    1 × DispatchedContinuation.getContext:0  <-  (not the app's code)
+    1 × TextView.makeSingleLayout:0  <-  (not the app's code)
+    1 × System.currentTimeMillis:-2  <-  (not the app's code)
+    1 × Thread.nativeInterrupt:-2  <-  Captures.stopNow:15
+    1 × DisplayInfo.readFromParcel:374  <-  Captures.newCapture:57
+    1 × Paint.nGetRunAdvance:-2  <-  (not the app's code)
+    1 × Thread.nativeCreate:-2  <-  Capture.start:35
+    1 × Snapshot.<init>:1  <-  (not the app's code)
+    1 × MutableObjectList$ObjectListMutableList.size:1  <-  (not the app's code)
+    17 × Cleaner.add:2  <-  (not the app's code)
+    14 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    3 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+    1 × Bitmap.nativePrepareToDraw:-2  <-  ThemeKt$$ExternalSyntheticLambda7.invoke:219
+    1 × System.currentTimeMillis:-2  <-  PlayerRecordingKt.updateShiftViews:170
+    1 × System.currentTimeMillis:-2  <-  (not the app's code)
+    1 × MutableScatterMap.get:1  <-  BrandKt$$ExternalSyntheticLambda3.invoke:956
+    1 × StaticLayout.nComputeLineBreaks:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1047
+    1 × MeasurePassDelegate.getAlignmentLines:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1047
+  == player-list-hold-down: main thread busy (>100 ms at a time) for about 2660 ms, 133 samples
+    90 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    8 × MessageQueue.nativeWake:-2  <-  (not the app's code)
+    3 × View.draw:20070  <-  ThemeKt$$ExternalSyntheticLambda7.invoke:219
+    2 × BinderProxy.transactNative:-2  <-  BenchDriver$$ExternalSyntheticLambda8.invoke:1052
+    2 × BinderProxy.transactNative:-2  <-  WordsKt.bringIntoView:159
+    1 × ParcelableSnapshotMutableState.<init>:1  <-  ChannelBrowserKt$ChannelBrowser$5$4$invoke$lambda$37$lambda$36$lambda$35$lambda$34$$inlined$itemsIndexed$default$3.invoke:979
+    1 × MutexImpl.lock:1  <-  (not the app's code)
+    1 × System.nanoTime:-2  <-  (not the app's code)
+    1 × ViewLayer.<init>:1  <-  RamadanNow$$ExternalSyntheticLambda0.invoke:2932
+    1 × Preconditions.checkNotNull:110  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1047
+    1 × ComposerImpl.updateRememberedValue:1  <-  ChannelBrowserKt$ChannelBrowser$5$4$invoke$lambda$37$lambda$36$lambda$35$lambda$34$$inlined$itemsIndexed$default$3.invoke:127
+    1 × Handler.sendMessageAtTime:690  <-  PlayerActivity.dispatchKeyEvent:803
+    1 × View.draw:20070  <-  (not the app's code)
+    1 × AtomicIntegerFieldUpdater$AtomicIntegerFieldUpdaterImpl.get:489  <-  (not the app's code)
+    1 × RecordingCanvas.nDrawTextRun:-2  <-  ThemeKt$$ExternalSyntheticLambda7.invoke:219

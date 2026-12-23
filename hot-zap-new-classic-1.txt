@@ -1,0 +1,50 @@
+    293 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    18 × ThreadedRenderer.nPauseSurface:-2  <-  (not the app's code)
+    10 × System.nanoTime:-2  <-  (not the app's code)
+    9 × ThreadedRenderer.nDestroy:-2  <-  (not the app's code)
+    9 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    7 × BinderProxy.transactNative:-2  <-  CastSent.setPlaybackState:159
+    7 × PlayerRecordingKt.updateShiftViews:207  <-  PlayerRecordingKt.updateShiftViews:207
+    6 × ThreadedRenderer.nSetStopped:-2  <-  (not the app's code)
+    6 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+    4 × BinderProxy.transactNative:-2  <-  PlayerActivity$listener$1.onVideoSizeChanged:56
+    3 × StaticLayout.nComputeLineBreaks:-2  <-  (not the app's code)
+    3 × BinderProxy.transactNative:-2  <-  SuhoorAlarm$$ExternalSyntheticApiModelOutline0.m$1:4
+    2 × View.draw:20070  <-  (not the app's code)
+    2 × SurfaceControl.nativeCreate:-2  <-  (not the app's code)
+    2 × Thread.nativeCreate:-2  <-  Capture.start:35
+  == zap-quick: main thread busy (>100 ms at a time) for about 1400 ms, 70 samples
+    35 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    18 × BinderProxy.transactNative:-2  <-  PlayerHealthKt$$ExternalSyntheticLambda8.run:113
+    2 × BinderProxy.transactNative:-2  <-  Captures.newCapture:57
+    2 × Thread.nativeCreate:-2  <-  Capture.start:35
+    2 × MemoryCacheService.<init>:14  <-  Capture.<init>:120
+    1 × BinderProxy.transactNative:-2  <-  CastSent.setPlaybackState:159
+    1 × Paint.getStrokeWidth:1006  <-  (not the app's code)
+    1 × Pair.equals:51  <-  PlayerActivity.dispatchKeyEvent:2258
+    1 × SnapshotIdSet.set:1  <-  ClassicVodKt$$ExternalSyntheticLambda0.invoke:638
+    1 × PlaylistTimeline.getWindowCount:1  <-  (not the app's code)
+    1 × ContinuationImpl.getContext:1  <-  (not the app's code)
+    1 × GrowingArrayUtils.insert:166  <-  (not the app's code)
+    1 × Intrinsics.checkNotNullParameter:1  <-  Capture.<init>:49
+    1 × MessageQueue.removeMessages:659  <-  PlayerRecordingKt.updateShiftViews:165
+    1 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+    16 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × ViewTreeObserver.dispatchOnPreDraw:970  <-  (not the app's code)
+    1 × BinderProxy.transactNative:-2  <-  SuhoorAlarm$$ExternalSyntheticApiModelOutline0.m$1:4
+  == player-list-hold-down: main thread busy (>100 ms at a time) for about 3520 ms, 176 samples
+    137 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    4 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    3 × BinderProxy.transactNative:-2  <-  BenchDriver$$ExternalSyntheticLambda8.invoke:1016
+    3 × InputEventReceiver.nativeFinishInputEvent:-2  <-  (not the app's code)
+    2 × System.nanoTime:-2  <-  (not the app's code)
+    2 × BinderProxy.transactNative:-2  <-  BenchDriver$$ExternalSyntheticLambda8.invoke:1097
+    2 × View.draw:20070  <-  ThemeKt$$ExternalSyntheticLambda7.invoke:343
+    1 × BinderProxy.transactNative:-2  <-  CastSent.setPlaybackState:159
+    1 × CancelWorkRunnable$forId$1.invoke:1  <-  BenchDriver$$ExternalSyntheticLambda5.invoke:441
+    1 × CombinedContext.get:1  <-  (not the app's code)
+    1 × LaunchedEffectImpl.onForgotten:8  <-  (not the app's code)
+    1 × ComposerImpl.updateRememberedValue:1  <-  ChannelBrowserKt$ChannelBrowser$5$4$invoke$lambda$37$lambda$36$lambda$35$lambda$34$$inlined$itemsIndexed$default$3.invoke:526
+    1 × View.draw:20070  <-  (not the app's code)
+    1 × Paint.nGetRunAdvance:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+    1 × System.arraycopy:-2  <-  WordsKt$$ExternalSyntheticLambda4.invoke:29
