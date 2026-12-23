@@ -250,6 +250,29 @@ def addon_sub(lang):
     return "\n".join("%d\n00:%02d:%02d,000 --> 00:%02d:%02d,500\n%s %d\n" % (k + 1, k * 3 // 60, k * 3 % 60, (k * 3 + 2) // 60, (k * 3 + 2) % 60, word, k + 1) for k in range(30)).encode()
 
 
+# (11.0) Every 25th channel has two qualities (HLS), and its parts' packets are numbered wrongly (all alike): the
+# buffer must pick what the device can show and number them again. "uhd" is the small test picture, so a screenshot tells.
+HLS_START = {}
+
+
+def hls_master(sid):
+    return ("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=16000000,RESOLUTION=3840x2160,FRAME-RATE=50.000,CODECS=\"avc1.640034,mp4a.40.2\"\n/hls/%d/uhd.m3u8\n"
+            "#EXT-X-STREAM-INF:BANDWIDTH=1200000,RESOLUTION=1280x720,FRAME-RATE=25.000,CODECS=\"avc1.64001f,mp4a.40.2\"\n/hls/%d/hd.m3u8\n" % (sid, sid)).encode()
+
+
+def hls_list(sid, which):
+    first = int((time.time() - HLS_START.setdefault(sid, time.time())) // 2)
+    return ("#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:%d\n" % first
+            + "".join("#EXTINF:2.0,\n/hls/part/%s%d.ts\n" % (which, k) for k in range(first, first + 5))).encode()
+
+
+def hls_part(which, n):
+    with open(os.path.join(MEDIA, "hls", "%s%d.ts" % (which, n)), "rb") as part:
+        b = bytearray(part.read())
+    b[3::188] = bytes((x & 0xF0) | 3 for x in b[3::188])
+    return bytes(b)
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -294,9 +317,17 @@ class Handler(BaseHTTPRequestHandler):
         m = re.match(r"^/img/(logo|poster|back)/(\d+)\.png$", path)
         if m:
             return self.send_file(os.path.join(MEDIA, "img", m.group(1), m.group(2) + ".png"), "image/png")
+        m = re.match(r"^/hls/(\d+)/(uhd|hd)\.m3u8$", path)
+        if m:
+            return self.send_bytes(hls_list(int(m.group(1)), m.group(2)), "application/vnd.apple.mpegurl")
+        m = re.match(r"^/hls/part/(uhd|hd)(\d+)\.ts$", path)
+        if m:
+            return self.send_bytes(hls_part(m.group(1), int(m.group(2))), "video/mp2t")
         m = re.match(r"^/(live|movie|series)/u/p/(\d+)\.(\w+)$", path)
         if m:
             kind, sid, ext = m.group(1), int(m.group(2)), m.group(3)
+            if kind == "live" and sid % 25 == 0 and os.path.isdir(os.path.join(MEDIA, "hls")):
+                return self.send_bytes(hls_master(sid), "application/vnd.apple.mpegurl")
             if kind == "live":
                 return self.send_file(os.path.join(MEDIA, "live-small.ts" if sid % 2 and os.path.exists(os.path.join(MEDIA, "live-small.ts")) else "live.ts"), "video/mp2t", ranges=False)
             name = "film-hevc.mkv" if ext == "mkv" else "film.mp4"
