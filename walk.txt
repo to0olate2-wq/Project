@@ -1,0 +1,21 @@
+[04:47:31] form tv, screen 1920x1080
+Success
+Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: app.falak.player/.ui.MainActivity
+TotalTime: 1709
+WaitTime: 1711
+Complete
+Starting: Intent { cmp=app.falak.player/.ui.MainActivity (has extras) }
+[04:48:45] shot 01-play-even
+[04:48:52] shot 02-zapped
+[04:49:00] shot 03-zapped
+[04:49:07] shot 04-zapped
+[04:49:14] shot 05-zapped
+[04:49:47] shot 06-zapped-ten-times
+[04:49:57] shot 07-back
+Starting: Intent { cmp=app.falak.player/.ui.MainActivity (has extras) }
+[04:50:08] shot 08-two-qualities
+[04:50:29] shot 09-two-qualities-later
+[04:50:33] shot 10-end

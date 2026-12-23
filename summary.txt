@@ -1,0 +1,100 @@
+form: tv, took 160 s
+app running at the end: yes
+crashes (FATAL EXCEPTION, ours): 0
+not responding (ANR in app.falak.player): 0
+steps:
+04:47:54.252 app started
+04:47:54.336 app in front
+04:47:55.607 screen library · home · TV
+04:47:57.835 playlist ready: downloaded in 2672 ms, lists made in 830 ms, 2212 items, heap 11 of 576 MB
+04:48:30.655 app in front
+04:48:30.980 screen library · home · TV
+04:48:31.559 player opened
+04:48:31.583 play live with exo
+04:48:31.586 live from the buffer
+04:48:33.015 video decoder opened: OMX.google.h264.decoder
+04:48:33.084 picture: 1280x720 H.264 Baseline, level 3.1
+04:48:45.091 play live with exo
+04:48:45.094 live from the buffer
+04:48:45.915 video decoder closed
+04:48:45.980 video decoder opened: OMX.google.h264.decoder
+04:48:45.980 picture: 640x360 H.264 Baseline, level 3.0
+04:48:52.304 play live with exo
+04:48:52.308 live from the buffer
+04:48:52.838 video decoder closed
+04:48:52.965 video decoder opened: OMX.google.h264.decoder
+04:48:52.965 picture: 1280x720 H.264 Baseline, level 3.1
+04:48:59.574 play live with exo
+04:48:59.577 live from the buffer
+04:48:59.850 video decoder closed
+04:48:59.928 video decoder opened: OMX.google.h264.decoder
+04:48:59.928 picture: 640x360 H.264 Baseline, level 3.0
+04:49:06.291 play live with exo
+04:49:06.297 live from the buffer
+04:49:06.594 video decoder closed
+04:49:06.699 video decoder opened: OMX.google.h264.decoder
+04:49:06.700 picture: 1280x720 H.264 Baseline, level 3.1
+04:49:13.831 play live with exo
+04:49:13.833 live from the buffer
+04:49:14.340 video decoder closed
+04:49:14.420 video decoder opened: OMX.google.h264.decoder
+04:49:14.432 picture: 640x360 H.264 Baseline, level 3.0
+04:49:16.849 play live with exo
+04:49:16.851 live from the buffer
+04:49:17.162 video decoder closed
+04:49:17.324 video decoder opened: OMX.google.h264.decoder
+04:49:17.324 picture: 1280x720 H.264 Baseline, level 3.1
+04:49:19.899 play live with exo
+04:49:19.900 live from the buffer
+04:49:20.311 video decoder closed
+04:49:20.628 video decoder opened: OMX.google.h264.decoder
+04:49:20.629 picture: 640x360 H.264 Baseline, level 3.0
+04:49:22.282 play live with exo
+04:49:22.283 live from the buffer
+04:49:22.403 video decoder closed
+04:49:22.403 video decoder opened: OMX.google.h264.decoder
+04:49:22.403 picture: 1280x720 H.264 Baseline, level 3.1
+04:49:24.936 play live with exo
+04:49:24.942 live from the buffer
+04:49:25.309 video decoder closed
+04:49:25.585 video decoder opened: OMX.google.h264.decoder
+04:49:25.585 picture: 640x360 H.264 Baseline, level 3.0
+04:49:27.469 play live with exo
+04:49:27.471 live from the buffer
+04:49:27.907 video decoder closed
+04:49:28.131 video decoder opened: OMX.google.h264.decoder
+04:49:28.132 picture: 1280x720 H.264 Baseline, level 3.1
+04:49:30.144 play live with exo
+04:49:30.146 live from the buffer
+04:49:30.402 video decoder closed
+04:49:30.590 video decoder opened: OMX.google.h264.decoder
+04:49:30.591 picture: 640x360 H.264 Baseline, level 3.0
+04:49:32.786 play live with exo
+04:49:32.788 live from the buffer
+04:49:33.002 video decoder closed
+04:49:33.068 video decoder opened: OMX.google.h264.decoder
+04:49:33.068 picture: 1280x720 H.264 Baseline, level 3.1
+04:49:35.517 play live with exo
+04:49:35.519 live from the buffer
+04:49:35.828 video decoder closed
+04:49:35.833 video decoder opened: OMX.google.h264.decoder
+04:49:35.834 picture: 640x360 H.264 Baseline, level 3.0
+04:49:38.306 play live with exo
+04:49:38.307 live from the buffer
+04:49:38.612 video decoder closed
+04:49:38.643 video decoder opened: OMX.google.h264.decoder
+04:49:38.643 picture: 1280x720 H.264 Baseline, level 3.1
+04:49:47.003 video decoder closed
+04:49:47.037 back from the player
+04:49:48.414 player closing
+04:49:57.078 app in front
+04:49:57.517 screen library · home · TV
+04:49:57.888 player opened
+04:49:58.026 play live with exo
+04:49:58.028 live from the buffer
+04:49:58.856 quality: 1280x720 avc1.64001f 25 fps 1200 kb/s (of: 3840x2160 avc1.640034 50 fps 16000 kb/s; 1280x720 avc1.64001f 25 fps 1200 kb/s)
+04:49:58.893 video decoder opened: OMX.google.h264.decoder
+04:49:58.893 picture: 1280x720 H.264 Baseline, level 3.1
+04:50:29.103 video decoder closed
+04:50:29.139 back from the player
+04:50:30.656 player closing
