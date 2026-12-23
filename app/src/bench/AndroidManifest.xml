@@ -6,5 +6,6 @@
             android:name=".BenchSeedActivity"
             android:exported="true"
             android:theme="@android:style/Theme.NoDisplay" />
+        <receiver android:name=".BenchCopyReceiver" android:exported="true" />
     </application>
 </manifest>

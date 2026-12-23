@@ -296,6 +296,24 @@ def fresh(wait=10):
             if w:
                 sh("input tap %d %d" % w[0].mid)
                 time.sleep(2)
+        if find("Who's watching?", nodes, exact=True):  # (Profiles are on: the main one.)
+            me = find("Me", nodes, exact=True)
+            if me:
+                sh("input tap %d %d" % me[0].mid)
+                time.sleep(4)
+                e = [x for x in dump()[1] if x.cls.endswith("EditText")]
+                if e:
+                    sh("input tap %d %d" % e[0].mid)
+                    time.sleep(1)
+                    sh("input text 1234")
+                    time.sleep(1)
+                    if "mInputShown=true" in sh("dumpsys input_method | grep -m1 mInputShown"):
+                        key(BACK, wait=1.2)
+                    ok_ = find(re.compile("^(OK|Unlock|Done|Open)$"))
+                    if ok_:
+                        sh("input tap %d %d" % ok_[0].mid)
+                        time.sleep(4)
+                continue
         if any(x.own in ("Films", "Settings", "Series", "Groups", "◀ Groups") for x in nodes):
             time.sleep(wait - 7 if wait > 7 else 1)
             return
@@ -452,19 +470,27 @@ def check(what, cond, note=""):
     return bool(cond)
 
 
+def kept(name):
+    """A file of the app's own (the test build copies it where adb can read it; a TV's emulator gives no root)."""
+    sh("am broadcast -n %s/.BenchCopyReceiver" % PKG)
+    time.sleep(0.7)
+    return sh("cat /sdcard/Android/data/%s/files/%s" % (PKG, name))
+
+
 def saved(flush=True):
     """The app's own saved state (the emulator lets us read it)."""
     if flush:
         time.sleep(2)
     try:
-        return json.loads(sh("cat /data/data/%s/files/state.json" % PKG))
-    except Exception:
+        return json.loads(kept("state.json"))
+    except Exception as e:
+        log("   !! the saved state can't be read:", repr(e)[:100])
         return {}
 
 
 def book():
     try:
-        b = json.loads(sh("cat /data/data/%s/files/recordings.json" % PKG))
+        b = json.loads(kept("recordings.json"))
         for r in b.get("recordings", []):
             r.setdefault("state", "SCHEDULED")
         return b
@@ -474,9 +500,15 @@ def book():
 
 def playing():
     """(state, position in ms) of the player, as Android knows it."""
-    r = sh("dumpsys media_session | grep -A 14 '%s' | grep -m1 -o 'state=PlaybackState {state=[^,]*, position=[0-9-]*'" % PKG)
-    m = re.search(r"state=(?:[A-Z]+\()?(\d+)\)?, position=(-?\d+)", r)
-    return (int(m.group(1)), int(m.group(2))) if m else (None, None)
+    r = sh("dumpsys media_session | grep -A 14 '%s' | grep -m1 'state=PlaybackState {state='; cat /proc/uptime" % PKG)
+    m = re.search(r"\{state=(?:[A-Z]+\()?(\d+)\)?, position=(-?\d+).*?speed=([0-9.]+), updated=(\d+)", r)
+    up = re.search(r"^([0-9.]+) [0-9.]+\s*$", r, re.M)
+    if not m:
+        return (None, None)
+    at = int(m.group(2))
+    if m.group(1) == "3" and up and at >= 0:
+        at += int((float(up.group(1)) * 1000 - int(m.group(4))) * float(m.group(3)))
+    return (int(m.group(1)), at)
 
 
 def words(nodes=None):
@@ -521,8 +553,6 @@ def hit(row, wait=2.5, scroll=9):
     rx = row if hasattr(row, "search") else re.compile("^%s$" % re.escape(row))
     for i in range(scroll + 1):
         got = find(rx, low=0.12, high=0.86)
-        if TV:
-            got = [x for x in got if x.x1 > wh()[0] * 0.3] or ([] if i < scroll else got)
         if got:
             sh("input tap %d %d" % got[-1].mid)
             time.sleep(wait)
@@ -566,6 +596,14 @@ def open_channel(x):
     time.sleep(4)
     if not in_player():
         raise Lost("the channel didn't open")
+
+
+def fresh_pin():
+    """The main profile may ask for the PIN."""
+    if seen("PIN") and [x for x in dump()[1] if x.cls.endswith("EditText")]:
+        type_in("1234")
+        hide_keyboard()
+        tap(re.compile("^(OK|Unlock|Done|Open)$"), wait=5)
 
 
 def controls():
@@ -665,11 +703,13 @@ def _():
         else:
             key(DOWN, wait=1)
         if LOOK == "cinema":
-            try:
-                to("Choose a group|Groups", RIGHT, 6)
-            except Lost:
-                to("Choose a group|Groups", LEFT, 8)
+            snap("live-front")
+            to("^All channels", DOWN, 5)
+            to("Find a group", RIGHT, 3)
             key(OK, wait=2.5)
+            hide_keyboard()
+            snap("find-a-group")
+            key(61, wait=0.8)
         nodes = dump()[1]
         g = find(re.compile("(Documentary|Music|Radio|US)"), nodes)
         for _i in range(28):
@@ -767,27 +807,31 @@ def _():
     w, h = wh()
     x = None
     nodes = dump()[1]
-    # The first programme that hasn't begun, of a channel in view.
-    for i in range(3):
-        got = [n_ for n_ in find(re.compile("^(Programme|Film|Match) "), nodes, low=0.3, high=0.92)]
-        rows = {}
-        for g in got:
-            rows.setdefault(g.y1 // 20, []).append(g)
-        for y in sorted(rows):
-            r = sorted(rows[y], key=lambda g: g.x1)
-            if len(r) > 1:
-                x = r[1]
+    # The first programme that hasn't begun: those after the one on now, one by one, till its window offers a reminder.
+    cells = [n_ for n_ in find(re.compile("^(Programme|Film|Match) |^[A-Z][a-z]+"), nodes, low=0.42, high=0.92) if n_.x1 > w * (0.2 if TV else 0.3) and " v " not in n_.own]
+    rows = {}
+    for g in cells:
+        if g.own.startswith("Programme"):
+            rows.setdefault(g.mid[1] // 24, []).append(g)
+    tried = 0
+    for y in sorted(rows):
+        for g in sorted(rows[y], key=lambda g: g.x1)[1:4]:
+            sh("input tap %d %d" % (min(g.mid[0], g.x1 + 30), g.mid[1]))
+            time.sleep(2)
+            tried += 1
+            if seen("Remind me"):
+                x = g
                 break
-        if x:
+            if seen("^Close$"):
+                tap("Close", wait=1, exact=True)
+            if in_player():
+                leave_player()
+        if x or tried > 9:
             break
-        swipe_up(1)
-        nodes = dump()[1]
+    snap("programme")
+    check("a programme ahead opens its window with Remind me and Record", x and seen("Record"), words()[:14])
     if not x:
         raise Lost("no programme ahead in the guide")
-    sh("input tap %d %d" % (min(x.mid[0], x.x1 + 30), x.mid[1]))
-    time.sleep(2)
-    snap("programme")
-    check("a programme ahead opens its window with Remind me and Record", seen("Remind me") and seen("Record"), words()[:14])
     title = x.own
     tap(re.compile("Remind me"), wait=1.5)
     check("Remind me is kept", len(saved().get("reminders") or []) == 1, saved(False).get("reminders"))
@@ -942,13 +986,8 @@ def _():
         key(OK, wait=9)
     else:
         tap(re.compile("^Play"), wait=9)
-    for _i in range(8):
-        if TV:
-            key(RIGHT, wait=0.4)
-        else:
-            w, h = wh()
-            sh("input tap %d %d; input tap %d %d" % (w * 85 // 100, h // 2, w * 85 // 100, h // 2))
-            time.sleep(0.6)
+    for _i in range(9):
+        key(RIGHT, wait=0.4)
     time.sleep(5)
     p = playing()
     shot("film-further")
@@ -985,7 +1024,13 @@ def _():
         check("Continue watching on this look's Home", x is not None)
         if x:
             h = wh()[1]
-            if TV:
+            if TV and LOOK == "classic":
+                try:
+                    to("min left", DOWN, 3)
+                except Lost:
+                    to("min left", RIGHT, 3)
+                hold()
+            elif TV:
                 for _i in range(8):
                     f, _n = focus()
                     if f and f.mid[1] > x.mid[1] and f.mid[1] < x.mid[1] + h * 45 // 100:
@@ -999,7 +1044,7 @@ def _():
             got = seen("^Remove")
             check("a long press there offers to take it out", got, words()[-12:])
             if got:
-                tap(re.compile("^Remove"), wait=2.5)
+                tap("Remove", wait=2.5, exact=True) if find("Remove", exact=True) else tap(re.compile("^Remove"), wait=2.5)
                 prog2 = saved().get("progress") or {}
                 snap("continue-removed")
                 check("it is taken out", json.dumps(prog2) != json.dumps(prog))
@@ -1081,7 +1126,7 @@ def _():
     check("a film plays", a[0] == 3, a)
     key(127, wait=2)
     check("Pause", playing()[0] == 2, playing())
-    time.sleep(6)
+    time.sleep(27)
     shot("pause-page")
     key(126, wait=3)
     check("Play again", playing()[0] == 3, playing())
@@ -1212,7 +1257,7 @@ def _():
         tab("Live")
     x = None
     for _i in range(6):
-        got = find(re.compile("UK \\| News|^News$"), low=0.1, high=0.86)
+        got = find(re.compile("UK [|·] News|^News$"), low=0.1, high=0.86)
         if got:
             x = got[0]
             break
@@ -1296,6 +1341,7 @@ def _():
     time.sleep(11)
     if seen("^Who's watching"):
         tap("Me", wait=5, exact=True)
+        fresh_pin()
     setting("Profiles & parental control", "Kids mode")
     if seen("PIN"):
         many = len([x for x in dump()[1] if x.cls.endswith("EditText")])
@@ -1381,11 +1427,11 @@ def _():
         sh("input tap %d %d" % (e[0].x2 - 60, e[0].mid[1]))
         time.sleep(1)
         key(123, *([67] * 12), wait=0.6)
-        sh("input text arsenal")
+        sh("input text programme")
         time.sleep(4)
         hide_keyboard()
         snap("search-programmes")
-        check("search finds what's on", seen("Arsenal"), words()[:15])
+        check("search finds what's on", seen("Programme"), words()[:15])
 
 
 @scenario("add-m3u")
@@ -1427,10 +1473,10 @@ def _():
     # Back to the first one for the rest.
     log(sh("am start -W -n %s/.BenchSeedActivity --es look %s" % (PKG, LOOK)).strip()[:80])
     time.sleep(4)
-    if seen("My link"):
-        tap("My link", wait=2.5, exact=True) if find("My link", exact=True) else None
-        if seen("^Test server$"):
-            tap("Test server", wait=8, exact=True)
+    settings_open()
+    tap("Playlists", wait=3, exact=True, scroll=3, low=0.12)
+    tap("Test server", wait=8, exact=True)
+    snap("first-playlist-again")
 
 
 @scenario("settings-tools")
@@ -1488,13 +1534,15 @@ def _():
     for n_ in want:
         got = None
         for _i in range(3):
-            got = find(re.compile("^%s$" % n_), low=0.08, high=0.92)
+            got = find(re.compile("^%s$" % n_), low=0.08, high=0.96)
             if got:
                 break
-            lk = find(re.compile("^Look$"), low=0.08)
-            if lk:
-                sh("input tap %d %d" % lk[-1].mid)
-                time.sleep(2)
+            if TV:
+                w, h = wh()
+                sh("input swipe %d %d %d %d 350" % (w // 2, h * 68 // 100, w // 2, h * 40 // 100))
+                time.sleep(1.2)
+            else:
+                hit("Look", wait=2)
         if not check("Settings has the %s look" % n_, got, words()[:25]):
             continue
         sh("input tap %d %d" % got[-1].mid)
@@ -1513,8 +1561,11 @@ def _():
     st = (saved(False).get("settings") or {})
     log("   theme now:", st.get("theme"))
     setting("Look & start")
+    if not find(re.compile("^Light$"), low=0.08, high=0.92):
+        hit("Theme")
+        snap("theme-sheet")
     for word in ("Light", "Day"):
-        got = find(re.compile("^%s$" % word), low=0.08, high=0.92)
+        got = find(re.compile("^%s$" % word), low=0.08, high=0.96)
         if got:
             sh("input tap %d %d" % got[-1].mid)
             time.sleep(2.5)
@@ -1615,9 +1666,15 @@ snap("start")
 PART, PARTS = [int(x) for x in os.environ.get("FUNC_PART", "0/1").split("/")]
 if PARTS > 1:
     # (Each part is an emulator of its own; what a scenario needs from another stays in the same one.)
-    KEEP = {"pin-and-locks": 0, "profiles": 0, "kids": 0, "guide-ahead": 1, "record": 1, "replay": 1}
-    other = [x for x in SCN if x[0] not in KEEP]
-    SCN = [x for x in SCN if KEEP.get(x[0]) == PART] + other[PART::PARTS]
+    ORDER = [["guide-ahead", "pin-and-locks", "profiles", "kids"],
+             ["record", "replay", "favorite", "rename-and-list", "looks", "search", "sort-and-view", "backup"],
+             ["continue", "player-film", "episodes", "download", "two-screens", "listen"],
+             ["player-live", "group-menu", "group-lines", "mini-and-pip", "settings-tools", "day-badges", "add-m3u"]]
+    have = dict(SCN)
+    left = [x[0] for x in SCN if not any(x[0] in o for o in ORDER)]
+    if left:
+        log("!! in no part:", left)
+    SCN = [(x, have[x]) for x in ORDER[PART] if x in have]
 log("scenarios:", [x[0] for x in SCN])
 failed = []
 for name, fn in SCN:
