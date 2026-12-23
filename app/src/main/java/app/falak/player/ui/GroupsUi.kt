@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -41,6 +42,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
@@ -298,8 +301,14 @@ internal fun GroupColumn(
             }
         }
     }
+    // (11.3) Down from the menu comes in on "All channels", as before there was a line to find a group above it.
+    val fromAbove = if (!takeFocus || onFind == null) Modifier else Modifier.focusProperties {
+        onEnter = {
+            if (requestedFocusDirection == FocusDirection.Down && listState.layoutInfo.visibleItemsInfo.any { it.key == "__all" }) first.requestFocus()
+        }
+    }.focusGroup()
     LazyColumn(
-        modifier,
+        modifier.then(fromAbove),
         state = listState, contentPadding = PaddingValues(top = 2.dp, bottom = 32.dp)) {
         if (onFind != null) item(key = "__find") { FindLine(onFind) }
         item(key = "__all") {

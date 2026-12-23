@@ -24,6 +24,7 @@ import org.videolan.libvlc.util.VLCVideoLayout
  * zapping and progress saving work with either engine. VLC draws the picture and its own
  * subtitles (closed captions, teletext, DVB…) into a [VLCVideoLayout].
  */
+@androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
 class VlcPlayer(
     context: Context,
     cachingMs: Int,

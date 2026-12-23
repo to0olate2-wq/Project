@@ -347,17 +347,23 @@ internal fun ClassicLive(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.width(CHANNEL_CELL).padding(start = 8.dp, end = 8.dp),
             )
-            Row(Modifier.weight(1f)) {
-                repeat(4) { i ->
-                    Text(
-                        timeFormat.format(Date(windowStart + i * HALF_HOUR)),
-                        style = Tabular.copy(fontSize = 13.sp),
-                        color = Faint,
-                        modifier = Modifier.weight(1f),
-                    )
+            // (11.3) Each time stands over its half hour: the hint on the right took its width from this row alone, so the
+            // times came up to 90 dp before their programmes. It is written over the end of the last half hour now.
+            Box(Modifier.weight(1f)) {
+                Row(Modifier.fillMaxWidth()) {
+                    repeat(4) { i ->
+                        Text(
+                            timeFormat.format(Date(windowStart + i * HALF_HOUR)),
+                            style = Tabular.copy(fontSize = 13.sp),
+                            color = Faint,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 }
+                Text("◀ Groups", fontFamily = Sans, fontSize = 12.sp, color = Faint, modifier = Modifier.align(Alignment.CenterEnd).padding(end = 4.dp))
             }
-            Text(if (grid) "◀ Groups" else "◀ Back to groups", fontFamily = Sans, fontSize = 12.sp, color = Faint, modifier = Modifier.padding(start = 12.dp, end = 4.dp))
         }
         Spacer(Modifier.height(4.dp))
         // (11.3) The channels left out since they didn't work: said, and one press away, as in Cinema.
