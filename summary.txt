@@ -1,0 +1,30 @@
+form: phone, took 119 s
+app running at the end: yes
+crashes (FATAL EXCEPTION, ours): 0
+not responding (ANR in app.falak.player): 0
+steps:
+04:47:58.541 app started
+04:47:58.917 app in front
+04:48:01.851 screen library · home · phone
+04:48:06.763 playlist ready: downloaded in 3579 ms, lists made in 4280 ms, 2212 items, heap 22 of 576 MB
+04:48:36.807 app in front
+04:48:37.335 screen library · home · phone
+04:48:39.144 player opened
+04:48:39.217 play live with exo
+04:48:39.245 live from the buffer
+04:48:41.969 video decoder opened: c2.goldfish.h264.decoder
+04:48:41.970 picture: 1280x720 H.264 Baseline, level 3.1
+04:48:55.202 video decoder closed
+04:48:55.247 back from the player
+04:48:58.529 player closing
+04:49:09.916 app in front
+04:49:11.083 screen library · home · phone
+04:49:12.962 player opened
+04:49:13.132 play live with exo
+04:49:13.168 live from the buffer
+04:49:15.711 quality: 3840x2160 avc1.640034 50 fps 16000 kb/s (of: 3840x2160 avc1.640034 50 fps 16000 kb/s; 1280x720 avc1.64001f 25 fps 1200 kb/s)
+04:49:16.734 video decoder opened: c2.goldfish.h264.decoder
+04:49:16.734 picture: 640x360 H.264 Baseline, level 3.0
+04:49:48.785 video decoder closed
+04:49:48.805 back from the player
+04:49:50.962 player closing

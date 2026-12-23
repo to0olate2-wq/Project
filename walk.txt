@@ -1,0 +1,16 @@
+[04:47:37] form phone, screen 1080x2400
+Success
+Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: app.falak.player/.ui.MainActivity
+TotalTime: 3512
+WaitTime: 3521
+Complete
+Starting: Intent { cmp=app.falak.player/.ui.MainActivity (has extras) }
+[04:48:50] shot 01-play-even
+[04:49:04] shot 02-back
+Starting: Intent { cmp=app.falak.player/.ui.MainActivity (has extras) }
+[04:49:21] shot 03-two-qualities
+[04:49:46] shot 04-two-qualities-later
+[04:49:52] shot 05-end
