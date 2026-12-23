@@ -74,11 +74,12 @@ class MainButtonTest {
                     }
                 }
             }
-            LaunchedEffect(Unit) {
-                input.requestInputMode(InputMode.Keyboard)
-                first.requestFocus()
-            }
+            LaunchedEffect(Unit) { input.requestInputMode(InputMode.Keyboard) }
         }
+        // (As the pages do: the remote is put on the main button a moment after it is there.)
+        compose.waitForIdle()
+        compose.runOnUiThread { first.requestFocus() }
+        compose.waitForIdle()
         val name = "buttons-$theme-${(scale * 10).toInt()}"
         compose.onNodeWithText("Resume 20:00").assertIsFocused()
         val on = draw("$name-1-main")
