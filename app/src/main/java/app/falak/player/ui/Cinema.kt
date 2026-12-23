@@ -79,8 +79,10 @@ val TV_SAFE_SIDE = 48.dp
 // (10.6, the owner picked "B": a name under every icon) the menu's buttons are 58 dp tall now (were 40).
 val TOP_MENU_HEIGHT = 72.dp + TV_SAFE_TOP
 
-/** (10.6) How wide each button of the TV menu is: as wide as the screen leaves for that many (56–76 dp). */
+/** (11.3) The menu's longest names, written a little smaller where ten buttons share the row ("Downlo…"). */
 private val WIDE_LABELS = setOf("Downloads", "Recordings", "What's new")
+
+/** (10.6) How wide each button of the TV menu is: as wide as the screen leaves for that many (56–76 dp). */
 private val LocalMenuItemWidth = androidx.compose.runtime.staticCompositionLocalOf { 72.dp }
 
 /** The Cinema look on a TV: the search box is open under the menu (it is also shown while there is something typed). */
