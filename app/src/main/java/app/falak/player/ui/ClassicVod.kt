@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -234,7 +235,7 @@ private fun ClassicTitlePane(ch: Channel, info: VodInfo?, series: Boolean, onOpe
             if (rating != null) Text("★ ${rating.take(3)}", fontFamily = Sans, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Amber, modifier = Modifier.padding(top = 8.dp))
             val plot = info?.plot.orEmpty()
             Text(
-                plot.ifBlank { if (info == null) "…" else "No story from the provider." },
+                plot.ifBlank { if (info == null) " " else "No story from the provider." },
                 fontFamily = Sans,
                 fontSize = 15.sp,
                 lineHeight = 21.sp,
