@@ -662,6 +662,13 @@ def player_button(pattern, wait=2):
     raise Lost("the player has no button %s (seen: %s)" % (pattern, sorted(all_seen)[:30]))
 
 
+def bright(f, x, y):
+    """Is there a picture at this place of the screenshot (not the player's black)?"""
+    from PIL import Image
+    im = Image.open(f + ".png").convert("RGB")
+    return max(im.getpixel((int(im.width * x), int(im.height * y)))) > 60
+
+
 def requests(pattern):
     return [l for l in open("server.log", errors="replace").read().splitlines() if re.search(pattern, l)]
 
@@ -1105,8 +1112,10 @@ def _():
     if check("the player's list has VLC", got):
         sh("input tap %d %d" % got[0].mid)
         time.sleep(9)
-        shot("vlc-playing")
+        f = shot("vlc-playing")
         a = playing()
+        if TV:
+            check("VLC's picture fills the screen too (Zoom)", bright(f, 0.06, 0.5) and bright(f, 0.94, 0.5), f)
         check("the channel plays with VLC", a[0] == 3, a)
         # A pause and on again with VLC.
         key(127, wait=2)
