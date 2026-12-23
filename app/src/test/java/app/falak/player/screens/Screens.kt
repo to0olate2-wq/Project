@@ -1871,14 +1871,15 @@ private fun sampleRecordings(): RecordBook {
             id = id, playlistId = "sample", channelId = stableId(channel), channelName = channel, title = title,
             start = start, stop = start + minutes * 60_000L, progStart = start, progStop = start + minutes * 60_000L,
             url = "http://127.0.0.1:1/live/x.ts", replay = replay, state = state,
+            logo = "file://" + File(org.robolectric.RuntimeEnvironment.getApplication().filesDir, "sample/logo-" + channel.lowercase().replace(' ', '.') + ".png").path,
             size = minutes * 22L * 1024 * 1024, startedAt = start, endedAt = if (state == RecState.DONE) start + minutes * 60_000L else 0, note = note,
         )
     return RecordBook(
         recordings = listOf(
             rec("a", "World Today", "Atlas News HD", RecState.DONE, now - 26 * 3_600_000L, 58),
-            rec("b", "Nature Hour", "World Report HD", RecState.DONE, now - 4 * 86_400_000L, 65),
-            rec("c", "Ocean Life", "Business One", RecState.DONE, now - 5 * 86_400_000L, 45, replay = true),
-            rec("d", "Night Desk", "Harbor News HD", RecState.FAILED, now - 2 * 86_400_000L, 30, note = "The provider stopped sending"),
+            rec("b", "Rivers of the World", "World Report HD", RecState.DONE, now - 4 * 86_400_000L, 65),
+            rec("c", "Ocean Lights", "Deep Blue 4K", RecState.DONE, now - 5 * 86_400_000L, 45, replay = true),
+            rec("d", "Harbor Tonight", "Harbor News HD", RecState.FAILED, now - 2 * 86_400_000L, 30, note = "The provider stopped sending"),
             rec("e", "Alpine Tour: Live", "Pulse Sports 1 HD", RecState.RECORDING, now - 32 * 60_000L, 110),
             rec("f", "Evening Report", "Atlas News HD", RecState.SCHEDULED, now + 90 * 60_000L, 30),
         ),

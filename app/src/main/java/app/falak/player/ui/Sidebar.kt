@@ -1119,7 +1119,7 @@ fun CardBadge(text: String, color: Color, modifier: Modifier = Modifier) {
         fontWeight = FontWeight.Bold,
         fontSize = 10.sp,
         letterSpacing = 1.sp,
-        color = color,
+        color = if (color == Paper && Paper.red < 0.5f) Color.White else color,
         modifier = modifier
             .background(Color(0xCC000000), RoundedCornerShape(5.dp))
             .border(1.dp, color.copy(alpha = 0.35f), RoundedCornerShape(5.dp))
