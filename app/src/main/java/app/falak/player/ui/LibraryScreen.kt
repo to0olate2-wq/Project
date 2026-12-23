@@ -683,7 +683,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                             (i until list.size).firstOrNull { !isDividerName(list[it].name) } ?: i
                                         }
                                         val focusedCh = list.getOrNull(at)
-                                        Column(Modifier.fillMaxSize().onFocusChanged { here = it.hasFocus }) {
+                                        val head: @Composable (Modifier) -> Unit = { size ->
                                             LivePeekHead(
                                                 vm = vm,
                                                 ch = focusedCh,
@@ -695,10 +695,11 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                                 active = (if (compact) focusedId != null || !onMobileData(LocalContext.current) else here) && !opened,
                                                 livePreview = state.settings.livePreview,
                                                 onOpen = { focusedCh?.let { ch -> opened = true; openItem(ch) } },
-                                                modifier = if (compact) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().height(170.dp.withText()),
+                                                modifier = if (compact) size else Modifier.fillMaxWidth().height(170.dp.withText()),
                                                 compact = compact,
                                             )
-                                            Spacer(Modifier.height(8.dp))
+                                        }
+                                        val under: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
                                             PeekBar(
                                                 title = when (pickedGroup) {
                                                     null -> "All channels"
@@ -746,6 +747,22 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                                 peekCompact = compact,
                                                 shownId = if (compact) focusedCh?.id else null,
                                             )
+                                        }
+                                        // (11.1) A phone on its side: the picture across the width filled the screen, with no
+                                        // channel to be seen. It is on the left there, as on the page of groups (10.7).
+                                        val screen = androidx.compose.ui.platform.LocalConfiguration.current
+                                        if (compact && screen.screenWidthDp > screen.screenHeightDp) {
+                                            Row(Modifier.fillMaxSize().onFocusChanged { here = it.hasFocus }) {
+                                                head(Modifier.width(minOf(screen.screenWidthDp.dp * 0.42f, (screen.screenHeightDp.dp - 170.dp).coerceAtLeast(80.dp) * 16f / 9f)))
+                                                Spacer(Modifier.width(18.dp))
+                                                Column(Modifier.weight(1f).fillMaxHeight(), content = under)
+                                            }
+                                        } else {
+                                            Column(Modifier.fillMaxSize().onFocusChanged { here = it.hasFocus }) {
+                                                head(Modifier.fillMaxWidth())
+                                                Spacer(Modifier.height(8.dp))
+                                                under()
+                                            }
                                         }
                                     }
                                     // TV, Live TV as a list: the channel the remote is on, beside it.

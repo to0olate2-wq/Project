@@ -32,6 +32,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -250,6 +251,12 @@ private fun ClassicNowPlaying(
         Row(modifier, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             picture(Modifier.fillMaxHeight().aspectRatio(16f / 9f))
             info(Modifier.weight(1f).fillMaxHeight())
+        }
+    } else if (LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }) {
+        // (11.1) A phone on its side: the picture on the left (across the width it filled the screen).
+        Row(modifier.clip(shape).background(Ink2).border(1.dp, Hairline, shape), verticalAlignment = Alignment.CenterVertically) {
+            picture(Modifier.weight(0.42f).aspectRatio(16f / 9f))
+            info(Modifier.weight(0.58f).padding(14.dp))
         }
     } else {
         Column(modifier.clip(shape).background(Ink2).border(1.dp, Hairline, shape)) {

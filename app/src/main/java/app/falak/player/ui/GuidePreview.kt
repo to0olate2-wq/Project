@@ -282,7 +282,8 @@ internal fun PreviewPicture(
                 "No preview\nOpen it full screen",
                 fontFamily = Sans,
                 fontSize = 12.sp,
-                color = Muted,
+                // (On black, by day too.)
+                color = OnBlack.copy(alpha = 0.8f),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(8.dp),
             )
