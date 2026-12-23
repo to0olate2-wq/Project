@@ -66,6 +66,10 @@ class CrashTextTest {
         assertEquals("native", CrashText.type(native))
         assertEquals("Engine crash SIGSEGV in libvlc.so", CrashText.signature("native", native))
 
+        // (11.0) The picture's kind and the decoder's name are no addresses: they stay readable.
+        val steps = "video decoder opened: OMX.hisi.video.decoder.avc\nquality: 3840x2160 avc1.640033 50 fps 16000 kb/s (of: 1920x1080 avc1.640028)"
+        assertEquals(steps, CrashText.scrub(steps))
+
         assertEquals("memory", CrashText.type("Closed by Android to free memory while on screen"))
         assertEquals("other", CrashText.type("Stopped by Android (signal 9)"))
         assertEquals("Stopped by Android (signal 9)", CrashText.signature("other", "x\nStopped by Android (signal 9)\n"))

@@ -24,6 +24,15 @@ class StreamInfoTest {
     }
 
     @Test
+    fun theKindInDetail() {
+        assertEquals("High, level 4.0", StreamInfo.videoDetail("avc1.640028"))
+        assertEquals("High 10 (10-bit), level 5.1", StreamInfo.videoDetail("mp4a.40.2, avc1.6E0033"))
+        assertEquals("Main 10 (10-bit), level 5.1", StreamInfo.videoDetail("hvc1.2.4.L153.B0"))
+        assertNull(StreamInfo.videoDetail("mp4a.40.2"))
+        assertNull(StreamInfo.videoDetail(null))
+    }
+
+    @Test
     fun onlyWhatIsKnown() {
         val all = StreamInfo.lines("ExoPlayer", 1920, 1080, 50f, "video/avc", 0, "audio/mp4a-latm", 2, 48000, "ar", 5_400_000, 12_300, 3, "HLS")
         assertEquals(

@@ -69,6 +69,8 @@ class FalakApp : Application(), ImageLoaderFactory {
         // their reading on Android's own thread, so the page finds them ready instead of waiting on the main thread
         // (checkForUpdates, ExitReasons, AccountStore, PlaylistNotes did, 0.1-0.3 s on the phone emulator).
         for (name in EARLY_PREFS) getSharedPreferences(name, MODE_PRIVATE)
+        // (11.0) The device's list of decoders is asked for here, off the main thread: the first player needs the answer.
+        Thread({ app.falak.player.player.PlayableVideo.hisilicon }, "decoders").apply { isDaemon = true }.start()
         // (8.69) The device check's build: where the main thread spends its time (BenchHot).
         if (BuildConfig.BUILD_TYPE == "bench") {
             BenchHot.start()

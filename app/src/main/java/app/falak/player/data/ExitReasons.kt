@@ -59,7 +59,7 @@ object ExitReasons {
     @RequiresApi(Build.VERSION_CODES.R)
     private fun describe(i: ApplicationExitInfo, header: String): String {
         val what = when (i.reason) {
-            ApplicationExitInfo.REASON_CRASH_NATIVE -> "Crashed inside the video engine or Android's media code (native crash)"
+            ApplicationExitInfo.REASON_CRASH_NATIVE -> "Crashed outside the app's own code, in Android or the video engine (native crash)"
             ApplicationExitInfo.REASON_ANR -> "Stopped responding, so Android closed it (ANR)"
             ApplicationExitInfo.REASON_LOW_MEMORY -> "Closed by Android to free memory while on screen"
             ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> "Closed by Android for using too much memory or processor"

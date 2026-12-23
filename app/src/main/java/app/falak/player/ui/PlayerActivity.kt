@@ -262,9 +262,48 @@ class PlayerActivity : ComponentActivity() {
     }
     /** Frames the picture dropped since this item started (Stream info). */
     internal var droppedFrames = 0
+
+    /** (11.0) The device's decoder in use (Stream info), and the picture last noted in the steps. */
+    internal var videoDecoder: String? = null
+    private var pictureNoted = ""
+
+    internal fun notePicture(format: androidx.media3.common.Format) {
+        val s = app.falak.player.player.StreamInfo
+        val said = listOfNotNull(
+            if (format.width > 0) "${format.width}x${format.height}" else null,
+            s.videoCodec(format.sampleMimeType),
+            s.videoDetail(format.codecs),
+            if (format.frameRate > 0f) "${format.frameRate} fps" else null,
+        ).joinToString(" ")
+        if (said.isEmpty() || said == pictureNoted) return
+        pictureNoted = said
+        FreezeWatch.note("picture: $said")
+    }
+
     private val statsListener = object : androidx.media3.exoplayer.analytics.AnalyticsListener {
         override fun onDroppedVideoFrames(eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, droppedFrames: Int, elapsedMs: Long) {
             this@PlayerActivity.droppedFrames += droppedFrames
+        }
+
+        // (11.0) What each channel or film really sends and what decodes it, in the last steps of a report.
+        override fun onVideoInputFormatChanged(
+            eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime,
+            format: androidx.media3.common.Format,
+            decoderReuseEvaluation: androidx.media3.exoplayer.DecoderReuseEvaluation?,
+        ) = notePicture(format)
+
+        override fun onVideoDecoderInitialized(
+            eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime,
+            decoderName: String,
+            initializedTimestampMs: Long,
+            initializationDurationMs: Long,
+        ) {
+            videoDecoder = decoderName
+            FreezeWatch.note("video decoder opened: $decoderName")
+        }
+
+        override fun onVideoDecoderReleased(eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, decoderName: String) {
+            FreezeWatch.note("video decoder closed")
         }
     }
 
@@ -436,6 +475,7 @@ class PlayerActivity : ComponentActivity() {
 
     /** "A recording uses a connection" said once. */
     internal var recordHintShown = false
+    private var qualityNoted: String? = null
     internal val shiftTick = object : Runnable {
         override fun run() {
             // The provider refused the buffer's connection: the channel plays directly, at once.
@@ -448,6 +488,8 @@ class PlayerActivity : ComponentActivity() {
                 playCurrent(showInfo = false)
                 return
             }
+            // (11.0) A channel with several qualities: which one the buffer took, once.
+            t?.capture?.chosen?.let { q -> if (q != qualityNoted) { qualityNoted = q; FreezeWatch.note("quality: $q") } }
             // (8.50) Its own subtitles or languages would be lost through the buffer (the owner: "this
             // channel has subtitles"): it plays directly, with all of them; pausing live isn't offered.
             if (t != null && t.capture.extras && ch != null) {
@@ -1251,6 +1293,10 @@ class PlayerActivity : ComponentActivity() {
         p.setAudioAttributes(ExoBuild.movieAudio, true)
         p.setHandleAudioBecomingNoisy(true)
         p.addAnalyticsListener(statsListener)
+        videoDecoder = null
+        pictureNoted = ""
+        // (Taken over from its small picture: already playing, its decoder opened before this player listened.)
+        p.videoFormat?.let { notePicture(it) }
         soundTiming.us = repo.state.value.settings.audioDelayMs * 1000L
         p.addListener(listener)
         if (isTvDevice) p.setVideoFrameMetadataListener(frameMatch.frames)

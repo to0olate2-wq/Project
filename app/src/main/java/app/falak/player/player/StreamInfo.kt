@@ -38,6 +38,33 @@ object StreamInfo {
         else -> mime.substringAfter('/').uppercase()
     }
 
+    /** (11.0) The kind of video in detail: "High, level 4.0", "Main 10 (10-bit), level 5.1"; null when it isn't said. */
+    fun videoDetail(codecs: String?): String? {
+        val c = codecs?.split(',')?.map { it.trim() }?.firstOrNull { it.startsWith("avc") || it.startsWith("hvc1") || it.startsWith("hev1") } ?: return null
+        val parts = c.split('.')
+        val (profile, level) = if (c.startsWith("avc")) {
+            val hex = parts.getOrNull(1)?.takeIf { it.length == 6 } ?: return null
+            val name = when (hex.take(2).uppercase()) {
+                "42" -> "Baseline"
+                "4D" -> "Main"
+                "64" -> "High"
+                "6E" -> "High 10 (10-bit)"
+                "7A" -> "High 4:2:2"
+                else -> null
+            }
+            name to ((hex.takeLast(2).toIntOrNull(16) ?: 0) / 10f)
+        } else {
+            val name = when (parts.getOrNull(1)) {
+                "1" -> "Main"
+                "2" -> "Main 10 (10-bit)"
+                else -> null
+            }
+            name to ((parts.firstOrNull { it.startsWith("L") || it.startsWith("H") }?.drop(1)?.toIntOrNull() ?: 0) / 30f)
+        }
+        return listOfNotNull(profile, if (level > 0f) String.format(java.util.Locale.US, "level %.1f", level) else null)
+            .joinToString(", ").ifEmpty { null }
+    }
+
     /** "1080p" from the picture's height (the width for very wide pictures). */
     fun quality(width: Int, height: Int): String? {
         if (width <= 0 || height <= 0) return null
@@ -102,6 +129,9 @@ object StreamInfo {
         bufferedMs: Long,
         dropped: Int,
         link: String,
+        videoCodecs: String? = null,
+        shownFps: Float = 0f,
+        decoder: String? = null,
     ): List<Pair<String, String>> {
         val out = ArrayList<Pair<String, String>>()
         val picture = listOfNotNull(
@@ -111,6 +141,9 @@ object StreamInfo {
             videoCodec(videoMime),
         )
         if (picture.isNotEmpty()) out += "Picture" to picture.joinToString(" · ")
+        videoDetail(videoCodecs)?.let { out += "Kind" to it }
+        // Many live channels don't say how many pictures a second they send: the ones shown are counted.
+        if (fps <= 0f && shownFps > 0f) out += "Shown" to "about ${Math.round(shownFps)} pictures a second"
         val sound = listOfNotNull(
             audioCodec(audioMime),
             channels(channels),
@@ -124,6 +157,7 @@ object StreamInfo {
         if (dropped > 0) out += "Frames dropped" to dropped.toString()
         out += "Link" to link
         out += "Playing with" to engine
+        decoder?.takeIf { it.isNotBlank() }?.let { out += "Decoder" to it }
         return out
     }
 }

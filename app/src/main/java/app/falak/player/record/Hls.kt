@@ -7,7 +7,28 @@ import java.net.URI
  * playlist's parts, with their AES-128 keys and fMP4 headers.
  */
 internal object Hls {
-    class Variant(val uri: String, val bandwidth: Long, val audioGroup: String?)
+    class Variant(
+        val uri: String,
+        val bandwidth: Long,
+        val audioGroup: String?,
+        /** What the list says of its picture (0 or null: not said). */
+        val width: Int = 0,
+        val height: Int = 0,
+        val fps: Float = 0f,
+        val codecs: String? = null,
+    ) {
+        /** Sound alone (a list's lowest version often is). */
+        val soundOnly: Boolean
+            get() = width <= 0 && codecs != null && codecs.split(',').all { it.trim().let { c -> c.startsWith("mp4a") || c.startsWith("ac-") || c.startsWith("ec-") } }
+
+        /** For the last steps of a problem report: "1920x1080 avc1.640028 30 fps 6000 kb/s". */
+        override fun toString(): String = listOfNotNull(
+            if (width > 0) "${width}x$height" else null,
+            codecs?.substringBefore(','),
+            if (fps > 0f) "${fps.toInt()} fps" else null,
+            if (bandwidth > 0) "${bandwidth / 1000} kb/s" else null,
+        ).joinToString(" ").ifEmpty { "nothing said" }
+    }
 
     /** A master playlist: its versions, and the audio groups whose sound comes as separate parts. */
     class Master(
@@ -55,7 +76,16 @@ internal object Hls {
                 line.isEmpty() || line.startsWith("#") -> Unit
                 pending != null -> {
                     val a = pending
-                    variants += Variant(resolve(base, line), a["BANDWIDTH"]?.toLongOrNull() ?: 0L, a["AUDIO"])
+                    val size = a["RESOLUTION"].orEmpty().lowercase().split('x').mapNotNull { it.trim().toIntOrNull() }
+                    variants += Variant(
+                        resolve(base, line),
+                        a["BANDWIDTH"]?.toLongOrNull() ?: 0L,
+                        a["AUDIO"],
+                        width = if (size.size == 2) size[0] else 0,
+                        height = if (size.size == 2) size[1] else 0,
+                        fps = a["FRAME-RATE"]?.toFloatOrNull() ?: 0f,
+                        codecs = a["CODECS"]?.takeIf { it.isNotBlank() },
+                    )
                     pending = null
                 }
             }
@@ -66,9 +96,23 @@ internal object Hls {
     /**
      * The version to save: the best one whose sound is in the same parts as its picture (a
      * version whose sound comes separately can't be saved as one file). Null when there's none.
+     *
+     * (11.0) Of those, only what [canPlay] says this device shows, and nothing bigger than the screen needs ([screen]: its
+     * longer side in pixels, 0 = not known), as ExoPlayer chooses when it plays the channel directly. When the device
+     * can show none of them, the lightest.
      */
-    fun pick(m: Master): Variant? =
-        m.variants.filter { it.audioGroup == null || it.audioGroup !in m.separateAudio }.maxByOrNull { it.bandwidth }
+    fun pick(m: Master, screen: Int = 0, canPlay: (Variant) -> Boolean = { true }): Variant? {
+        val whole = m.variants.filter { it.audioGroup == null || it.audioGroup !in m.separateAudio }
+        val pictures = whole.filter { !it.soundOnly }
+        if (pictures.isEmpty()) return whole.maxByOrNull { it.bandwidth }
+        // One version: there is nothing to choose.
+        if (pictures.size == 1) return pictures.first()
+        val shown = pictures.filter(canPlay)
+        if (shown.isEmpty()) return pictures.minByOrNull { it.bandwidth }
+        // The smallest version that fills the screen is the biggest one worth having.
+        val enough = if (screen <= 0) 0 else shown.map { it.width }.filter { it >= screen * 0.98f }.minOrNull() ?: 0
+        return (if (enough > 0) shown.filter { it.width <= enough } else shown).maxByOrNull { it.bandwidth }
+    }
 
     fun parseMedia(text: String, base: String): Media {
         val segments = ArrayList<Segment>()

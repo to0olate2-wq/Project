@@ -79,6 +79,9 @@ internal class Capture(
     ringDir: File?,
     val finite: Boolean = false,
     failFast: Boolean = false,
+    /** The screen's longer side in pixels (0: not known) and whether the device shows a version: see [Hls.pick]. */
+    private val screen: Int = 0,
+    private val canPlay: (Hls.Variant) -> Boolean = { true },
 ) {
     /** The player is waiting for it: give up at the first refusal so it can play the channel directly. */
     @Volatile var failFast: Boolean = failFast
@@ -101,6 +104,9 @@ internal class Capture(
      * left out, so the player plays such a channel directly (a recording still works, without them).
      */
     @Volatile var extras: Boolean = false
+        private set
+    /** (11.0) The channel has several qualities: which one is saved, of which (for the last steps of a report). */
+    @Volatile var chosen: String? = null
         private set
     val ring: Ring? = ringDir?.let { Ring(it) }
 
@@ -127,6 +133,7 @@ internal class Capture(
     @Volatile private var stopped = false
     @Volatile private var call: Call? = null
     private val scan = TsScan()
+    private val counters = TsCounters()
     private var lastMarkAt = 0L
     private var lastMarked = -1L
     private var lastTrimAt = 0L
@@ -331,7 +338,8 @@ internal class Capture(
         if (Hls.isMaster(list)) {
             val master = Hls.parseMaster(list, base)
             extras = master.extras
-            val v = Hls.pick(master) ?: throw Unsupported("This channel's sound comes separately, so it can't be saved")
+            val v = Hls.pick(master, screen, canPlay) ?: throw Unsupported("This channel's sound comes separately, so it can't be saved")
+            if (master.variants.size > 1) chosen = "$v (of: " + master.variants.joinToString("; ").take(400) + ")"
             val t = text(v.uri)
             list = t.first
             base = t.second
@@ -400,6 +408,8 @@ internal class Capture(
                 throw Unsupported("This channel is protected and can't be saved")
             }
         }
+        // (11.0) The parts become one stream: their packets' numbers run on from one part to the next.
+        if (!mp4) counters.renumber(data)
         deliver(data, 0, data.size, segmentStart = true)
     }
 

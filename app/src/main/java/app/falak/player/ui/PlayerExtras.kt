@@ -287,9 +287,21 @@ internal fun PlayerActivity.showStreamInfo() {
         .setView(text)
         .setNegativeButton("Close", null)
         .create()
+    // (11.0) Pictures shown since the last look, for channels that don't say their rate.
+    var shownBefore = -1
+    var lookedAt = 0L
+    var perSecond = 0f
     val tick = object : Runnable {
         override fun run() {
-            text.text = streamInfoText()
+            val now = android.os.SystemClock.elapsedRealtime()
+            val shown = exo?.videoDecoderCounters?.let { it.ensureUpdated(); it.renderedOutputBufferCount } ?: -1
+            if (shown >= 0 && shownBefore in 0..shown && now > lookedAt) {
+                val rate = (shown - shownBefore) * 1000f / (now - lookedAt)
+                perSecond = if (perSecond <= 0f) rate else perSecond * 0.6f + rate * 0.4f
+            }
+            shownBefore = shown
+            lookedAt = now
+            text.text = streamInfoText(perSecond)
             if (dialog.isShowing) handler.postDelayed(this, 1_000)
         }
     }
@@ -299,7 +311,7 @@ internal fun PlayerActivity.showStreamInfo() {
 }
 
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
-internal fun PlayerActivity.streamInfoText(): CharSequence {
+internal fun PlayerActivity.streamInfoText(shownFps: Float = 0f): CharSequence {
     val ch = queue.getOrNull(index)
     val p = player
     val v = exo?.videoFormat
@@ -319,7 +331,11 @@ internal fun PlayerActivity.streamInfoText(): CharSequence {
         incomingBps = if (rateSamples.size >= 2) rateBps else 0L,
         bufferedMs = p?.let { (it.bufferedPosition - it.currentPosition).coerceAtLeast(0) } ?: 0L,
         dropped = droppedFrames,
-        link = app.falak.player.player.StreamInfo.linkKind(currentUrl.ifEmpty { ch?.url.orEmpty() }),
+        link = app.falak.player.player.StreamInfo.linkKind(currentUrl.ifEmpty { ch?.url.orEmpty() }) +
+            if (shift != null) ", through the live buffer" else "",
+        videoCodecs = v?.codecs,
+        shownFps = shownFps,
+        decoder = if (exo != null) videoDecoder else null,
     )
     val out = SpannableStringBuilder()
     ch?.let { out.append(it.name, StyleSpan(Typeface.BOLD), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE).append("\n") }
