@@ -50,19 +50,46 @@ object WatchNext {
     }
 
     /** Empties the row of everything from this app (kids mode switched on, playlist removed…). */
-    fun clear(context: Context, playlistId: String? = null) {
+    fun clear(context: Context, playlistId: String? = null) = drop(context) { playlistId == null || of(it, playlistId) }
+
+    /** Deletes the row's items whose key [gone] picks. */
+    private fun drop(context: Context, gone: (String) -> Boolean) {
         if (!supported(context)) return
         val app = context.applicationContext
         worker.execute {
             try {
                 for (p in mine(app)) {
                     val key = p.internalProviderId.orEmpty()
-                    if (playlistId == null || key.startsWith("$playlistId|")) delete(app, p.id)
+                    if (gone(key)) delete(app, p.id)
                 }
             } catch (e: Exception) {
                 Log.w(TAG, "Couldn't clear the home screen row", e)
             }
         }
+    }
+
+    /** A progress key ("playlistId|itemId", "playlistId@profile|itemId") is of this playlist, any profile's. */
+    private fun of(key: String, playlistId: String): Boolean =
+        key.startsWith("$playlistId|") || key.startsWith("$playlistId@")
+
+    /**
+     * (11.3) The titles of playlist [playlistId] left part-way ([progress], every profile's) whose group [shut] says
+     * mustn't show: locked or hidden since they were watched. [groupOf]: the group of an item, by its id (an episode's
+     * is its series').
+     */
+    fun inGroups(progress: Map<String, Watch>, playlistId: String, groupOf: (String) -> String?, shut: (String) -> Boolean): Set<String> {
+        val out = HashSet<String>()
+        for ((key, w) in progress) {
+            if (!of(key, playlistId)) continue
+            val group = groupOf(if (w.seriesId.isNotEmpty()) "s" + w.seriesId else key.substringAfter('|')) ?: continue
+            if (shut(group)) out += key
+        }
+        return out
+    }
+
+    /** Takes these ([inGroups]) out of the row. */
+    fun takeOut(context: Context, keys: Set<String>) {
+        if (keys.isNotEmpty()) drop(context) { it in keys }
     }
 
     @SuppressLint("RestrictedApi")

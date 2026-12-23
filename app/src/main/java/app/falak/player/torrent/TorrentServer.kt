@@ -67,14 +67,20 @@ class TorrentServer(private val file: GrowingFile, private val waitMs: Long = 50
                     break
                 }
                 open.add(socket)
-                pool.execute {
-                    try {
-                        socket.use { handle(it) }
-                    } catch (e: Exception) {
-                        // The player closed the connection (a seek, or it stopped): nothing to do.
-                    } finally {
-                        open.remove(socket)
+                try {
+                    pool.execute {
+                        try {
+                            socket.use { handle(it) }
+                        } catch (e: Exception) {
+                            // The player closed the connection (a seek, or it stopped): nothing to do.
+                        } finally {
+                            open.remove(socket)
+                        }
                     }
+                } catch (e: java.util.concurrent.RejectedExecutionException) {
+                    // (11.3) Closed at that very moment.
+                    open.remove(socket)
+                    runCatching { socket.close() }
                 }
             }
         }, "torrent-http-accept").apply { isDaemon = true }.start()

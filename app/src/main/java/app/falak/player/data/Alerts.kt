@@ -103,6 +103,37 @@ object Alerts {
         return out
     }
 
+    /**
+     * (11.3) Reminders set by hand that aren't among [shown] (the open playlist's, see [upcoming]) but still have to
+     * come as a notification: another playlist's, and what the Kids profile doesn't show ([wanted] says which).
+     */
+    fun elsewhere(reminders: List<Reminder>, shown: List<ProgramAlert>, now: Long, wanted: (Reminder) -> Boolean): List<ProgramAlert> {
+        val there = shown.mapTo(HashSet()) { it.playlistId + "|" + it.key }
+        return reminders.filter { it.start > now && it.playlistId + "|" + it.key !in there && wanted(it) }
+            .map { ProgramAlert(it.playlistId, it.channelId, it.channelName, it.title, it.start, it.stop) }
+            .sortedBy { it.start }
+    }
+
+    /**
+     * (11.3) The notifications to plan. [coming]: the open playlist's ([upcoming]); null while it isn't known yet (the
+     * lists are still being read): what was planned before ([saved]) stays. [later]: see [elsewhere]. [wordsKnown]
+     * false: the guide isn't here yet, so the programmes the alert words found before stay.
+     */
+    fun toPlan(
+        saved: List<ProgramAlert>,
+        coming: List<ProgramAlert>?,
+        later: List<ProgramAlert>,
+        wordsKnown: Boolean,
+        now: Long,
+    ): List<ProgramAlert> {
+        val all = when {
+            coming == null -> saved
+            wordsKnown -> coming + later
+            else -> coming + later + saved.filter { it.word != null }
+        }
+        return all.filter { it.start > now }.distinctBy { it.playlistId + "|" + it.key }.sortedBy { it.start }
+    }
+
     /** "starts in 2 min", "starts now", "started 3 min ago". */
     fun whenLabel(start: Long, now: Long): String {
         val min = Math.round((start - now) / 60_000.0).toInt()

@@ -31,6 +31,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -81,6 +82,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import app.falak.player.R
 import app.falak.player.data.AppState
 import app.falak.player.data.Channel
@@ -150,6 +152,17 @@ internal object BarTabs {
     fun defaultFor(look: String): List<String> = when (look) {
         "classic" -> listOf(HOME, LIVE, GUIDE, MOVIES, SERIES, MORE)
         else -> listOf(HOME, LIVE, MOVIES, SERIES, MORE)
+    }
+
+    /**
+     * (11.3) [bar] is the tabs on show, just moved, added to or taken from. Those of [whole] that can't show now
+     * (Downloads with no download) go back to their places, so they come back later; the ones that don't fit leave.
+     */
+    fun withAway(whole: List<String>, bar: List<String>, max: Int, usable: (String) -> Boolean): List<String> {
+        val away = whole.filter { !usable(it) && it !in bar }
+        val out = bar.toMutableList()
+        for (tab in away.take((max - bar.size).coerceAtLeast(0))) out.add(minOf(whole.indexOf(tab), out.size), tab)
+        return out
     }
 
     /** Classic's flat bar holds six (64 dp each), the others five. */
@@ -270,9 +283,10 @@ fun ArrangeBarDialog(vm: LibraryViewModel, state: AppState, onDismiss: () -> Uni
     // (8.76) The bar of the look in use (each look keeps its own).
     val look = BarTabs.lookOf(state.settings.appLook)
     val max = barTabsRoom()
-    val bar = BarTabs.of(BarTabs.saved(state.settings, look), look, max).filter(usable)
+    val whole = BarTabs.of(BarTabs.saved(state.settings, look), look, max)
+    val bar = whole.filter(usable)
     val rest = BarTabs.ALL.filter { it !in bar && usable(it) }
-    fun save(tabs: List<String>) = vm.updateSettings { BarTabs.save(it, look, tabs) }
+    fun save(tabs: List<String>) = vm.updateSettings { BarTabs.save(it, look, BarTabs.withAway(whole, tabs, max, usable)) }
     androidx.compose.ui.window.Dialog(
         onDismissRequest = onDismiss,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
@@ -281,6 +295,8 @@ fun ArrangeBarDialog(vm: LibraryViewModel, state: AppState, onDismiss: () -> Uni
             Modifier
                 .fillMaxSize()
                 .background(Brush.verticalGradient(listOf(Color(0xFF20262B), Color(0xFF3A2C24), Color(0xFF1C1A1A))))
+                // (11.3: a phone on its side hasn't the height for all of it.)
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 18.dp),
         ) {
             Box(Modifier.fillMaxWidth().height(48.dp)) {
@@ -295,7 +311,7 @@ fun ArrangeBarDialog(vm: LibraryViewModel, state: AppState, onDismiss: () -> Uni
             Spacer(Modifier.height(28.dp))
             ArrangeHeading("TAB BAR")
             // The bar: each tab can be dragged sideways (to move) or down (to take it out).
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
+            BoxWithConstraints(Modifier.fillMaxWidth().zIndex(1f)) {
                 val slot = (maxWidth - 16.dp) / max
                 val slotPx = with(androidx.compose.ui.platform.LocalDensity.current) { slot.toPx() }
                 val downPx = with(androidx.compose.ui.platform.LocalDensity.current) { 56.dp.toPx() }
@@ -303,8 +319,8 @@ fun ArrangeBarDialog(vm: LibraryViewModel, state: AppState, onDismiss: () -> Uni
                     Modifier
                         .fillMaxWidth()
                         .height(72.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(Color.White.copy(alpha = 0.12f))
+                        // (Not clipped: a tab dragged down follows the finger out of the bar.)
+                        .background(Color.White.copy(alpha = 0.12f), RoundedCornerShape(50))
                         .border(1.dp, Color(0xFF8FC1FF).copy(alpha = 0.55f), RoundedCornerShape(50))
                         .padding(horizontal = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -408,7 +424,7 @@ fun ArrangeBarDialog(vm: LibraryViewModel, state: AppState, onDismiss: () -> Uni
                     .focusRing(RoundedCornerShape(50))
                     .clip(RoundedCornerShape(50))
                     .background(Color.White.copy(alpha = 0.1f))
-                    .clickable { save(BarTabs.defaultFor(look)) },
+                    .clickable { vm.updateSettings { BarTabs.save(it, look, BarTabs.defaultFor(look)) } },
                 contentAlignment = Alignment.Center,
             ) {
                 Text("Restore defaults", fontFamily = Sans, fontWeight = FontWeight.Medium, fontSize = 16.sp, color = Color.White)

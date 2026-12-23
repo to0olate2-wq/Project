@@ -92,9 +92,10 @@ fun SeriesScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, 
     // finished), or the first.
     val last = all.mapNotNull { ep -> state.progress[progressKey(me, ep.id)]?.let { ep to it } }.maxByOrNull { it.second.at }
     val lastDone = last != null && last.second.dur > 0 && last.second.pos >= last.second.dur * 0.95
+    val after = last?.let { all.getOrNull(all.indexOf(it.first) + 1) }
     val next = when {
         last == null -> all.firstOrNull()
-        lastDone -> all.getOrNull(all.indexOf(last.first) + 1) ?: last.first
+        lastDone -> after ?: last.first
         else -> last.first
     }
     // (10.9) Back from an actor's page: the remote goes where it was, not to Play.
@@ -122,7 +123,12 @@ fun SeriesScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, 
                     ButtonRow(stage.tv) {
                         if (next != null) {
                             PaperButton(
-                                if (last != null && !lastDone) "Resume" else if (last != null) "Next episode" else "Play",
+                                when {
+                                    last == null -> "Play"
+                                    !lastDone -> "Resume"
+                                    after != null -> "Next episode"
+                                    else -> "Watch again" // (11.3: the last one there is, seen to the end)
+                                },
                                 Icons.Filled.PlayArrow,
                                 Modifier.focusRequester(playFocus),
                             ) { onPlay(all, next) }
@@ -205,7 +211,7 @@ fun SeriesScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, 
                                 // (10.5, the owner: crowded) the season's download at the end of the seasons' row,
                                 // not a line of its own.
                                 item(key = "download") { SeasonDownload(vm, season.episodes) }
-                                item(key = "delete") { SeasonDelete(season.episodes) }
+                                item(key = "delete") { SeasonDelete(vm, season.episodes) }
                             }
                         }
                     } else {
@@ -213,7 +219,7 @@ fun SeriesScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, 
                         item(key = "download") {
                             ChipFlow(column.padding(top = 10.dp, bottom = 8.dp)) {
                                 SeasonDownload(vm, season.episodes)
-                                SeasonDelete(season.episodes)
+                                SeasonDelete(vm, season.episodes)
                             }
                         }
                     }
@@ -282,7 +288,7 @@ private fun EpisodeRow(vm: LibraryViewModel, ep: Channel, watched: Watch?, upNex
                 )
             }
             // Its download, when there is one: how far, or how big the saved copy is.
-            rememberDownloads().firstOrNull { it.id == ep.id }?.let { d ->
+            rememberDownload(vm, ep)?.let { d ->
                 Text(
                     downloadStatusShort(d),
                     style = MaterialTheme.typography.bodySmall,

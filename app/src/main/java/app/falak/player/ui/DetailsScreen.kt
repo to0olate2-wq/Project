@@ -163,7 +163,7 @@ fun DetailsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                         // Save it to watch without internet; delete the copy once it's downloaded.
                         DownloadActions(vm, ch, round = round)
                     }
-                    DownloadProgress(ch)
+                    DownloadProgress(vm, ch)
                     // 8.34: the same film listed again (another language or quality).
                     VersionChips(vm, ch, excluded) { other -> vm.openDetails(other, instead = true) }
                     if (watched != null && watched.dur > 0) {

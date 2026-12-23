@@ -68,7 +68,8 @@ fun KidsLock(vm: LibraryViewModel, state: AppState) {
         title = "Enter the PIN",
         onDismiss = leave,
         onSubmit = { pin ->
-            val ok = pin == state.settings.pin
+            // (11.3) Never an empty one (kids mode with no PIN left opened with nothing typed).
+            val ok = pin.isNotEmpty() && pin == state.settings.pin
             if (ok) vm.kidsUnlocked = true
             ok
         },
@@ -345,7 +346,7 @@ fun KidsTimePage(block: app.falak.player.data.KidsTime.Block, state: AppState, o
             title = "Enter the PIN",
             onDismiss = { askPin = false },
             onSubmit = { pin ->
-                val right = pin == s.pin
+                val right = pin.isNotEmpty() && pin == s.pin
                 if (right) {
                     askPin = false
                     if (bedtime) {

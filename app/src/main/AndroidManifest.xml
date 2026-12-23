@@ -76,7 +76,7 @@
             android:launchMode="singleTask"
             android:resizeableActivity="true"
             android:supportsPictureInPicture="true"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation|uiMode|fontScale|density|locale|layoutDirection"
             android:theme="@style/Theme.Falak.Player" />
 
         <!-- Listen mode: the sound of what was playing, carried on in the background. -->

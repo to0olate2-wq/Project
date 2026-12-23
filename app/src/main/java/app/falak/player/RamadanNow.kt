@@ -54,11 +54,14 @@ object RamadanNow {
     fun lines(context: Context, phase: Ramadan.Phase, now: Long): Pair<String, String> {
         val time = android.text.format.DateFormat.getTimeFormat(context)
         fun clock(at: Long) = time.format(java.util.Date(at))
+        // (11.3) The city it is for: a time zone's own may be half an hour off (Settings → Prayer times → City).
+        val place = PrayerAlerts.place(context, context.repo)
+        val where = if (place.guessed) "" else " in ${place.city}"
         return when (phase) {
             is Ramadan.Phase.Fasting ->
-                "Iftar in ${Ramadan.countdown(now, phase.iftar)}" to "Ramadan · day ${phase.day} · Maghrib at ${clock(phase.iftar)}"
+                "Iftar in ${Ramadan.countdown(now, phase.iftar)}" to "Ramadan · day ${phase.day} · Maghrib$where at ${clock(phase.iftar)}"
             is Ramadan.Phase.Night ->
-                "Suhoor until ${clock(phase.imsak)}" to "Ramadan · day ${phase.day} begins · Imsak in ${Ramadan.countdown(now, phase.imsak)}"
+                "Suhoor until ${clock(phase.imsak)}" to "Ramadan · day ${phase.day} begins · Imsak in ${Ramadan.countdown(now, phase.imsak)}$where"
             is Ramadan.Phase.Soon -> {
                 val first = java.text.SimpleDateFormat("EEEE d MMMM", java.util.Locale.getDefault())
                     .format(java.util.Date(Ramadan.startOf(phase.first) + 12 * 3_600_000L))
@@ -72,13 +75,16 @@ object RamadanNow {
 
 /**
  * Ramadan mode on phones: a notification a set time before Imsak (Settings → Prayer times), while
- * the app is closed too (an ordinary, inexact alarm through [AlertReceiver]). Planned each time the
- * app opens and after each reminder; on a TV nothing (its notifications aren't seen).
+ * the app is closed too (an alarm through [AlertReceiver], see [wakeAt]). Planned each time the app
+ * opens, after each reminder and after a restart; on a TV nothing (its notifications aren't seen).
  */
 internal object SuhoorAlarm {
     const val ACTION = "app.falak.player.SUHOOR_ALARM"
     private const val EXTRA_IMSAK = "imsak"
     private const val CHANNEL = "suhoor"
+
+    /** The morning reminded of last. */
+    private const val LAST = "last"
 
     fun plan(context: Context, repo: Repository) {
         val am = context.getSystemService(AlarmManager::class.java) ?: return
@@ -108,14 +114,21 @@ internal object SuhoorAlarm {
             runCatching { am.cancel(pending(context, 0L)) }
             return
         }
-        // Rings in the ten minutes before the chosen time (Android may hold it a little).
-        runCatching { am.setWindow(AlarmManager.RTC_WAKEUP, at - 10 * 60_000L, 10 * 60_000L, pending(context, imsak)) }
+        // (11.3) At the chosen time, not in the ten minutes before it: planned again inside those minutes, it rang
+        // over and over until the time had come. Also with the phone lying still all night.
+        wakeAt(am, at, pending(context, imsak))
     }
 
     fun onAlarm(context: Context, intent: Intent) {
         val app = context.applicationContext as? FalakApp ?: return
         val imsak = intent.getLongExtra(EXTRA_IMSAK, 0L)
-        if (imsak > System.currentTimeMillis()) notify(context, imsak)
+        // (11.3) Once for each morning (and each choice of how long before).
+        val prefs = context.getSharedPreferences(CHANNEL, Context.MODE_PRIVATE)
+        val what = "$imsak|${app.repo.state.value.settings.suhoorReminder}"
+        if (imsak > System.currentTimeMillis() && prefs.getString(LAST, null) != what) {
+            prefs.edit().putString(LAST, what).apply()
+            notify(context, imsak)
+        }
         plan(context, app.repo)
     }
 

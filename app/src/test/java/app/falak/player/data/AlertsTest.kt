@@ -67,6 +67,33 @@ class AlertsTest {
         assertTrue(Alerts.upcoming("p", emptyList(), listOf("  "), listOf(a, b, c), epg, now).isEmpty())
     }
 
+    /** 11.3: a reminder of the playlist that isn't open still comes, as a notification. */
+    @Test
+    fun remindersElsewhereAreStillPlanned() {
+        val here = Reminder("p", "a", "A", "Match", now + h, now + 2 * h)
+        val other = Reminder("q", "a", "A", "Match", now + h, now + 2 * h) // the same channel id in the other playlist
+        val gone = Reminder("x", "a", "A", "Removed playlist", now + h, now + 2 * h)
+        val over = Reminder("q", "b", "B", "Over", now - h, now)
+        val reminders = listOf(here, other, gone, over)
+        val shown = Alerts.upcoming("p", reminders, emptyList(), listOf(a), epg, now)
+        val later = Alerts.elsewhere(reminders, shown, now) { it.playlistId in setOf("p", "q") }
+        assertEquals(listOf("q"), later.map { it.playlistId })
+        assertEquals(listOf("p", "q"), Alerts.toPlan(emptyList(), shown, later, wordsKnown = true, now = now).map { it.playlistId })
+    }
+
+    /** 11.3: opened and left before the lists were here, the app forgot every reminder. */
+    @Test
+    fun whatWasPlannedStaysUntilTheListsAreHere() {
+        val byHand = ProgramAlert("p", "a", "A", "Match", now + h, now + 2 * h)
+        val word = ProgramAlert("p", "b", "B", "Film", now + 2 * h, now + 3 * h, word = "film")
+        val over = ProgramAlert("p", "c", "C", "Over", now - h, now)
+        val saved = listOf(word, over, byHand)
+        assertEquals(listOf(byHand, word), Alerts.toPlan(saved, null, emptyList(), wordsKnown = false, now = now))
+        // The lists are here, the guide not yet: what the words found stays, a cancelled reminder goes.
+        assertEquals(listOf(word), Alerts.toPlan(saved, emptyList(), emptyList(), wordsKnown = false, now = now))
+        assertTrue(Alerts.toPlan(saved, emptyList(), emptyList(), wordsKnown = true, now = now).isEmpty())
+    }
+
     @Test
     fun whenLabels() {
         assertEquals("starts in 2 min", Alerts.whenLabel(now + 2 * 60_000L, now))

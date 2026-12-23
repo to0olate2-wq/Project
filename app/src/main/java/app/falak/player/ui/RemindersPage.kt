@@ -134,7 +134,7 @@ private fun AlertRow(a: ProgramAlert, vm: LibraryViewModel) {
                 modifier = Modifier
                     .focusRing(shape)
                     .clip(shape)
-                    .clickable { vm.cancelReminder(a.channelId, a.start) }
+                    .clickable { vm.cancelReminder(a.channelId, a.start, a.playlistId) }
                     .padding(horizontal = 10.dp, vertical = 6.dp),
             )
         }

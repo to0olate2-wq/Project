@@ -121,6 +121,15 @@ class PeopleTest {
         assertEquals(listOf("m1"), People.inLibrary(listOf(People.Title("movie", "The Matrix", 1999, "tt0133093", "")), names).map { it.second.id })
     }
 
+    /** 11.3: an answer cut short by the server's time limit isn't kept (for a week the actor had no films). */
+    @Test
+    fun aBrokenAnswerIsNone() {
+        assertTrue(People.whole("""{"results":{"bindings":[]}}"""))
+        assertEquals(false, People.whole("""{"results":{"bindings":[{"w":{"type":"uri"""))
+        assertEquals(false, People.whole("<html>busy</html>"))
+        assertEquals(false, People.whole(""))
+    }
+
     @Test
     fun aProvidersCastLine() {
         assertEquals(listOf("Keanu Reeves", "Laurence Fishburne", "Carrie-Anne Moss"), People.castNames("Keanu Reeves, Laurence Fishburne ,Carrie-Anne Moss,"))

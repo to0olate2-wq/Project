@@ -82,12 +82,19 @@ object PortalLinks {
         return got
     }
 
-    /** A link saved with an older port or token, made right ("" and other links as they are). */
-    fun fix(url: String): String {
-        if (base.isEmpty() || url.startsWith(base) || !url.startsWith("http://127.0.0.1:")) return url
-        val parts = url.removePrefix("http://").split('/', limit = 3)
-        if (parts.size < 3) return url
-        return "$base/${parts[2]}"
+    /**
+     * A link saved with an older port or token, made right ("" and other links as they are). (11.3) One kept with
+     * Continue watching can come from another device too (sync, a backup), where the playlist may have another id:
+     * [playlistId] is the portal playlist's id here (of a combined one, the playlist the item came from; see
+     * [Repository.watchUrl], which knows it).
+     */
+    fun fix(url: String, playlistId: String = ""): String {
+        if (base.isEmpty() || !url.startsWith("http://127.0.0.1:")) return url
+        val parts = url.removePrefix("http://").split('/')
+        // host:port / token / playlist / module / episode / command: anything else isn't a portal's.
+        if (parts.size != 6) return url
+        val id = playlistId.ifEmpty { parts[2] }
+        return "$base/$id/${parts[3]}/${parts[4]}/${parts[5]}"
     }
 
     private const val B64 = android.util.Base64.URL_SAFE or android.util.Base64.NO_WRAP or android.util.Base64.NO_PADDING
@@ -117,7 +124,9 @@ object PortalLinks {
             } catch (e: Exception) {
                 break
             }
-            workers.execute { answer(s) }
+            // (11.3) A player that has moved on closes its side: writing to it then fails, and nothing caught that
+            // (the whole app closed when a slow portal answered at last).
+            workers.execute { runCatching { answer(s) } }
         }
     }
 

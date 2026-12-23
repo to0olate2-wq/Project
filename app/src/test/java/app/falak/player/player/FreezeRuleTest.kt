@@ -43,6 +43,22 @@ class FreezeRuleTest {
     }
 
     @Test
+    fun aLiveStreamThatEndsIsOpenedAgainThreeTimes() {
+        val r = FreezeRule()
+        val out = (0..3).map { r.ended(it * 5_000L, "c1") }
+        assertEquals(List(3) { FreezeRule.Action.RESTART } + FreezeRule.Action.GIVE_UP, out)
+        // One that ends now and then goes on being opened again, and another channel counts afresh.
+        assertEquals(FreezeRule.Action.RESTART, r.ended(400_000L, "c1"))
+        assertEquals(FreezeRule.Action.RESTART, r.ended(401_000L, "c2"))
+        // Counted together with the freezes.
+        val both = FreezeRule()
+        repeat(2) { both.ended(it * 1_000L, "c1") }
+        val stuck = (0..20).map { both.at(2_000L + it * 2_000L, buffering = true, pos = 0) }
+        assertEquals(1, stuck.count { it == FreezeRule.Action.RESTART })
+        assertEquals(1, stuck.count { it == FreezeRule.Action.GIVE_UP })
+    }
+
+    @Test
     fun threeTimesThenItStopsTrying() {
         val r = FreezeRule()
         val out = ArrayList<FreezeRule.Action>()

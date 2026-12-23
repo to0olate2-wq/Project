@@ -19,7 +19,7 @@ import app.falak.player.ui.detectTv
 
 /**
  * Subscription watch on phones and tablets: a notification 7 days and 1 day before an Xtream
- * subscription ends, while the app is closed (an ordinary, inexact alarm; it rings through
+ * subscription ends, while the app is closed (an inexact alarm; it rings through
  * [AlertReceiver]). On a TV the reminder shows in the app only. Planned again each time the
  * account is read, so a renewal moves or cancels it.
  */
@@ -41,7 +41,8 @@ internal object SubscriptionAlarm {
             runCatching { am.cancel(pi) }
             return
         }
-        runCatching { am.setWindow(AlarmManager.RTC_WAKEUP, at, 60 * 60_000L, pi) }
+        // (11.3) Also on a phone lying still; the hour doesn't matter.
+        runCatching { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi) }
     }
 
     fun cancel(context: Context, playlistId: String) {

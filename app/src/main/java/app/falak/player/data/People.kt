@@ -50,6 +50,9 @@ object People {
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
+    /** (11.3) All of an answer is there (every one of these services sends one JSON object), not one cut short. */
+    fun whole(text: String): Boolean = runCatching { json.parseToJsonElement(text) is JsonObject }.getOrDefault(false)
+
     private fun parse(text: String): JsonElement? = try {
         json.parseToJsonElement(text)
     } catch (e: Exception) {

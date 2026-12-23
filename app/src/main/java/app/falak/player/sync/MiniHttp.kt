@@ -26,7 +26,7 @@ internal object MiniHttp {
             if (i > 0) headers[h.substring(0, i).trim().lowercase()] = h.substring(i + 1).trim()
         }
         val length = headers["content-length"]?.toIntOrNull() ?: 0
-        if (length > maxBody) throw IOException("Too big")
+        if (length < 0 || length > maxBody) throw IOException("Too big")
         val body = ByteArray(length)
         var read = 0
         while (read < length) {

@@ -194,7 +194,7 @@ class RemoteServer(private val context: Context, private val repo: Repository) {
         if (wrongCodes.get() >= MAX_WRONG) return error(out, 429, "Too many wrong codes. Close and reopen Phone remote on the TV.")
         val o = body(req) ?: return error(out, 400, "Bad request")
         val code = pairCode ?: return error(out, 403, "On the TV, open Settings → Devices & backup to pair a phone")
-        if (o.str("code") != code) {
+        if (Pairing.plainDigits(o.str("code")) != code) {
             wrongCodes.incrementAndGet()
             return error(out, 403, "Wrong code")
         }

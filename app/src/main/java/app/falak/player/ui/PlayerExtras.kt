@@ -167,6 +167,13 @@ internal fun PlayerActivity.startListening(): Boolean {
         live = live,
         audioLanguage = language,
         index = index,
+        // (11.3) A film's place is kept as it goes on there, also when this player is gone.
+        save = if (live) null else playedItem(ch).let { played ->
+            val app = applicationContext
+            val books = repo
+            val keep: (Long, Long, Boolean) -> Unit = { pos, dur, ended -> played.save(app, books, pos, dur, ended) }
+            keep
+        },
     )
     if (!app.falak.player.ListenService.start(this, item)) return false
     listening = true

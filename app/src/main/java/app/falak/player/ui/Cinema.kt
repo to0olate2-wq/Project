@@ -383,16 +383,23 @@ internal fun LookOption(label: String, about: String, selected: Boolean, look: S
                     }
                 }
             } else {
-                // Classic (8.60): the menu at the side, a picture and what's on at the top, the guide's rows under it.
-                Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Box(Modifier.width(9.dp).fillMaxHeight().clip(block).background(Ink3))
+                // Classic (8.60; its menu is along the top since 8.73): a picture and what's on, the guide's rows under it.
+                // (11.3) Grid's own drawing: no menu, what's on at the left and the picture at the right.
+                val grid = look == "grid"
+                Row(Modifier.fillMaxSize()) {
                     Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Row(Modifier.fillMaxWidth().height(24.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Box(Modifier.width(40.dp).fillMaxHeight().clip(block).background(Ink))
-                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        if (!grid) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                repeat(4) { i -> Box(Modifier.width(14.dp).height(3.dp).clip(block).background(if (i == 0) Paper else Faint)) }
+                            }
+                        }
+                        Row(Modifier.fillMaxWidth().height(if (grid) 26.dp else 20.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            if (!grid) Box(Modifier.width(36.dp).fillMaxHeight().clip(block).background(Ink))
+                            Column(if (grid) Modifier.weight(1f) else Modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Box(Modifier.width(36.dp).height(5.dp).clip(block).background(Paper))
                                 Box(Modifier.width(26.dp).height(3.dp).clip(block).background(Faint))
                             }
+                            if (grid) Box(Modifier.width(44.dp).fillMaxHeight().clip(block).background(Ink))
                         }
                         repeat(4) { i ->
                             Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -426,4 +433,10 @@ object MenuFocus {
         asked++
         return true
     }
+
+    /** (11.3) Grid's lists have no menu along the top: the remote's Menu key opens their own from the left (set by LibraryScreen). */
+    var gridMenu: (() -> Boolean)? = null
+
+    /** The remote's Menu key: up to the menu along the top, or Grid's menu over the page. */
+    fun menuKey(): Boolean = bringUp() || gridMenu?.invoke() == true
 }

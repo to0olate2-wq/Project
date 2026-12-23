@@ -271,7 +271,8 @@ fun ProfilePicker(vm: LibraryViewModel, state: AppState, onBack: () -> Unit) {
                         tile = tile,
                         avatar = c.avatar,
                         modifier = if (i == 0) Modifier.focusRequester(first) else Modifier,
-                        onLongClick = { picturing = c.id },
+                        // (11.3: a locked one's picture isn't the child's to change.)
+                        onLongClick = if (locked) null else ({ picturing = c.id }),
                     ) {
                         if (locked) askPin = c.id else vm.chooseProfile(c.id)
                     }
@@ -497,7 +498,8 @@ fun ProfilesScreen(vm: LibraryViewModel, state: AppState) {
             PageHeader("Profiles", onBack = back)
             Text(
                 "Each person gets their own favorites, lists, recently watched and Continue watching. " +
-                    "The app asks who's watching when it opens. Playlists, hidden groups and locks are shared.",
+                    "The app asks who's watching when it opens. Playlists, hidden groups" +
+                    (if (app.falak.player.data.Addons.enabled) ", locks and Stremio's lists are shared." else " and locks are shared."),
                 fontFamily = Sans,
                 fontSize = 13.sp, lineHeight = 19.sp,
                 color = Muted,
@@ -514,7 +516,7 @@ fun ProfilesScreen(vm: LibraryViewModel, state: AppState) {
                     ProfileRow(
                         pr.name,
                         ProfileTints[(pr.color + 1) % ProfileTints.size],
-                        "This device only",
+                        "Extra profile",
                         avatar = avatarOf(state, pr.id),
                         onPicture = { picturing = pr.id },
                         onRename = { naming = pr.id },

@@ -89,7 +89,8 @@ object MiniPlayerState {
 
     /** Stops the stream now (many providers allow one connection at a time) and closes the mini player. */
     fun close() {
-        player?.stop()
+        // (11.3) Handed to the full player as it plays (PreviewHandoff): that one's now, not stopped here.
+        player?.let { if (!PreviewHandoff.isGone(it)) it.stop() }
         player = null
         request.value = null
     }

@@ -1,5 +1,6 @@
 package app.falak.player.ui
 
+import android.view.View
 import app.falak.player.FreezeWatch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -115,7 +116,7 @@ internal fun PlayerActivity.nextEpisode(): Channel? {
     val n = queue.getOrNull(index + 1) ?: return null
     if (n.kind != Kind.SERIES) return null
     // An Xtream series' queue is its own episodes; in other lists, only the same show follows.
-    if (repo.currentSeries == null) {
+    if (seriesHere == null) {
         val a = episodeShow(ch.name)
         if (a.isEmpty() || !a.equals(episodeShow(n.name), ignoreCase = true)) return null
     }
@@ -139,8 +140,8 @@ internal fun PlayerActivity.showKey(ch: Channel): String? {
         return if (parts.size >= 3) "addon|${parts[0]}" else null
     }
     if (ch.kind != Kind.SERIES) return null
-    val pl = repo.currentPlaylist ?: return null
-    val sid = repo.currentSeries?.seriesId?.takeIf { it.isNotEmpty() }
+    val pl = playlistHere ?: repo.currentPlaylist ?: return null
+    val sid = seriesHere?.seriesId?.takeIf { it.isNotEmpty() }
         ?: repo.state.value.progress[progressKey(repo.state.value.mine(pl.id), ch.id)]?.seriesId?.takeIf { it.isNotEmpty() }
     val show = sid?.let { "s:$it" } ?: episodeShow(ch.name).takeIf { it.isNotBlank() }?.let { "n:" + it.lowercase() } ?: return null
     return "${pl.id}|$show"
@@ -321,6 +322,18 @@ internal fun PlayerActivity.ensureSeriesQueue(ch: Channel) {
         queue = all
         index = at
         repo.playQueue = all
-        if (show != null) repo.currentSeries = show
+        if (show != null) {
+            repo.currentSeries = show
+            seriesHere = show
+        }
+        updateEpisodeButtons()
     }
+}
+
+/** A series' own buttons: its episodes, and the next one (11.3: also once the rest of the series is known). */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.updateEpisodeButtons() {
+    val series = queue.getOrNull(index)?.kind == Kind.SERIES
+    episodesButton.visibility = if (series && queue.size > 1) View.VISIBLE else View.GONE
+    nextButton.visibility = if (series && index < queue.size - 1) View.VISIBLE else View.GONE
 }

@@ -383,13 +383,13 @@ fun hourMinute(ms: Long): String {
 /** A collection of films (8.34): the first film's poster, the collection's name and how many films. */
 @Composable
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-fun CollectionCard(c: app.falak.player.data.Collections.Collection, onClick: () -> Unit, width: Dp = 120.dp) {
+fun CollectionCard(c: app.falak.player.data.Collections.Collection, onClick: () -> Unit, /** Null: as wide as its place (a grid). */ width: Dp? = 120.dp) {
     val shape = RoundedCornerShape(8.dp)
     val row = LocalRow.current
     val tap = LocalCardTap.current
     val first = c.films.first()
     val id = "collection:" + c.name
-    Column(Modifier.width(width).oneNode(c.name)) {
+    Column((if (width != null) Modifier.width(width) else Modifier.fillMaxWidth()).oneNode(c.name)) {
         Box(
             Modifier
                 .fillMaxWidth()

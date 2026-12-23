@@ -35,7 +35,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -67,6 +66,11 @@ import kotlinx.coroutines.withContext
  */
 @Composable
 fun SecondScreenDialog(vm: LibraryViewModel, onClose: () -> Unit) {
+    // (11.3) A grown-up's page (it has the TV's remote, and brings what the TV plays here).
+    if (vm.kidsActive) {
+        LaunchedEffect(Unit) { onClose() }
+        return
+    }
     val context = LocalContext.current
     val sync = context.autoSync
     val repo = context.repo
@@ -141,6 +145,9 @@ fun SecondScreenDialog(vm: LibraryViewModel, onClose: () -> Unit) {
                         val local = s.playlists.firstOrNull { SyncMerge.syncId(s, it.id) == now2.item.playlist }
                         if (local == null) {
                             android.widget.Toast.makeText(context, "That playlist isn't on this phone yet", android.widget.Toast.LENGTH_SHORT).show()
+                        } else if (vm.playlist?.id == local.id && (vm.index.byId[now2.item.channel.id]?.group ?: now2.item.channel.group).let { g -> g.isNotEmpty() && g in vm.currentExclusions() }) {
+                            // (11.3) It wouldn't play here: said, and the TV isn't stopped for nothing.
+                            android.widget.Toast.makeText(context, "Its group is locked or hidden on this phone", android.widget.Toast.LENGTH_SHORT).show()
                         } else {
                             val at = chosen
                             // (Where the TV is now, not 3 s ago: the TV keeps the item, the phone asks once more.)
@@ -199,9 +206,7 @@ private fun NowPlaying(vm: LibraryViewModel, now: app.falak.player.data.NowState
             Text(p.title, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = Paper)
             val wall = System.currentTimeMillis()
             if (p.stop > p.start) {
-                Box(Modifier.padding(vertical = 8.dp).fillMaxWidth().height(3.dp).background(Color(0x33FFFFFF))) {
-                    Box(Modifier.fillMaxWidth(((wall - p.start).toFloat() / (p.stop - p.start)).coerceIn(0f, 1f)).height(3.dp).background(Signal))
-                }
+                Box(Modifier.padding(vertical = 8.dp).fillMaxWidth().height(3.dp).thinProgress((wall - p.start).toFloat() / (p.stop - p.start)))
             }
             if (p.desc.isNotBlank()) Text(p.desc, fontFamily = Sans, fontSize = 14.sp, color = Muted)
         } else {

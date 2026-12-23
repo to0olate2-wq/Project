@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.falak.player.PrayerAlerts
 import app.falak.player.data.AppState
+import app.falak.player.data.PrayerCities
 import app.falak.player.data.PrayerTimes
 import app.falak.player.data.SunTimes
 import app.falak.player.repo
@@ -134,10 +135,13 @@ fun PrayerScreen(vm: LibraryViewModel, state: AppState) {
     val s = state.settings
     val tv = isTv()
     val zone = TimeZone.getDefault()
-    val place = remember { SunTimes.place(context, zone) }
+    val place = remember(s.prayerCity) { PrayerAlerts.place(context, context.repo, zone) }
+    // (11.3) The time zone's own city, and the others in it.
+    val home = remember { SunTimes.place(context, zone) }
+    val cities = remember { PrayerCities.of(zone.id) }
     val fmt = rememberTimeFormat()
-    // Recomputed when the method or Asr choice changes.
-    val today = remember(s.prayerMethod, s.prayerAsr) { PrayerAlerts.today(context, context.repo) }
+    // Recomputed when the method, the Asr choice or the city changes.
+    val today = remember(s.prayerMethod, s.prayerAsr, s.prayerCity, s.ramadanDates) { PrayerAlerts.today(context, context.repo) }
     var nowMin by remember { mutableIntStateOf(minuteOfDay()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -161,7 +165,7 @@ fun PrayerScreen(vm: LibraryViewModel, state: AppState) {
             PageHeader("Prayer times", onBack = back, subtitle = place.city + if (place.guessed) " (approximate)" else "")
             Text(
                 "A reminder at each prayer while The Player is open, worked out on this device for ${place.city} " +
-                    "(from its time zone; nothing goes online). The player can pause for it: OK continues.",
+                    "(nothing goes online). The player can pause for it: OK continues.",
                 fontFamily = Sans,
                 fontSize = 13.sp, lineHeight = 19.sp,
                 color = Muted,
@@ -196,6 +200,13 @@ fun PrayerScreen(vm: LibraryViewModel, state: AppState) {
                 }
             }
             Spacer(Modifier.height(20.dp))
+            if (cities.isNotEmpty()) {
+                ChoiceBlock("City", "Prayer times differ by up to half an hour between cities", null) {
+                    TagChip(home.city, PrayerCities.pick(zone.id, s.prayerCity) == null) { vm.updateSettings { it.copy(prayerCity = "") } }
+                    cities.forEach { c -> TagChip(c.name, s.prayerCity == c.name) { vm.updateSettings { it.copy(prayerCity = c.name) } } }
+                }
+                Spacer(Modifier.height(20.dp))
+            }
             Kicker("Calculation", color = Muted)
             Spacer(Modifier.height(8.dp))
             ChipFlow {

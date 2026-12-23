@@ -57,6 +57,7 @@ class FalakApp : Application(), ImageLoaderFactory {
         OfflineCenter.init(this)
         // Recordings: what's due starts, the next one gets its alarm; old pause buffers go.
         app.falak.player.record.Captures.clearLeftovers(this)
+        app.falak.player.record.GallerySave.clearLeftovers(this)
         // Torrent links: whatever a film that was still arriving left behind.
         if (app.falak.player.torrent.Torrents.available) app.falak.player.torrent.Torrents.clearLeftovers(this)
         app.falak.player.record.RecordCenter.init(this)
@@ -92,7 +93,8 @@ class FalakApp : Application(), ImageLoaderFactory {
                 val header = "The Player ${BuildConfig.VERSION_NAME} · Android ${Build.VERSION.RELEASE} " +
                     "(SDK ${Build.VERSION.SDK_INT}) · ${Build.MANUFACTURER} ${Build.MODEL}\n\n"
                 File(filesDir, Repository.CRASH_FILE).writeText(
-                    header + error.stackTraceToString().take(8000) + "\n\nLast steps:\n" + FreezeWatch.recent(),
+                    // (11.3) Room for the last steps: a report is cut at 8,000 letters, and a long error took them all.
+                    header + error.stackTraceToString().take(5_500) + "\n\nLast steps:\n" + FreezeWatch.recent(),
                 )
             } catch (t: Throwable) {
                 // nothing else we can do
@@ -110,6 +112,8 @@ class FalakApp : Application(), ImageLoaderFactory {
                 refreshRemote()
                 if (visible == 1) PrayerAlerts.schedule(this@FalakApp, repo, visible = true)
                 if (visible == 1) Stats.start(this@FalakApp, repo)
+                // (11.3) A recording Android didn't let start in the background: now it may.
+                if (visible == 1) app.falak.player.record.RecordCenter.onAppShown()
                 if (visible == 1) ProgramAlerts.setVisible(this@FalakApp, true)
             }
 
@@ -140,9 +144,9 @@ class FalakApp : Application(), ImageLoaderFactory {
         MainScope().launch {
             repo.state.map { it.remotes.isNotEmpty() }.distinctUntilChanged().collect { refreshRemote() }
         }
-        // Prayer reminders switched on or off, or another method chosen.
+        // Prayer reminders switched on or off, or another method or city chosen.
         MainScope().launch {
-            repo.state.map { Triple(it.settings.prayerMode, it.settings.prayerMethod, it.settings.prayerAsr) }.distinctUntilChanged()
+            repo.state.map { s -> s.settings.let { listOf(it.prayerMode, it.prayerMethod, it.prayerAsr, it.prayerCity) } }.distinctUntilChanged()
                 .collect { PrayerAlerts.schedule(this@FalakApp, repo, visible > 0) }
         }
     }

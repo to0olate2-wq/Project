@@ -226,11 +226,13 @@ async function load() {
     if (code) show('loginMsg', e.message, true);
   }
 }
-function enter() { code = ${'$'}('code').value.trim(); load(); }
+// (11.3) Some keyboards type ١٢٣٤٥٦: the code goes in the digits it's shown in.
+function digits(s) { return s.replace(/[٠-٩۰-۹]/g, c => String(c.charCodeAt(0) & 15)); }
+function enter() { code = digits(${'$'}('code').value.trim()); load(); }
 ${'$'}('code').addEventListener('keydown', e => { if (e.key === 'Enter') enter(); });
 function tab(t) {
   mode = t;
-  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
+  document.querySelectorAll('.tabs button[data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
   document.querySelectorAll('[data-f]').forEach(f => f.classList.toggle('hidden', f.dataset.f !== t));
   show('addMsg', '');
 }
@@ -371,7 +373,8 @@ async function setHidden(names, hide) {
     applyHidden(new Set(r.hidden)); renderGroups();
   } catch (e) { applyHidden(before); renderGroups(); show('gmsg', e.message, true); }
 }
-load();
+// (11.3) Without a code there's nothing to ask for yet: it only counted as a wrong one.
+if (code) load(); else ${'$'}('login').classList.remove('hidden');
 </script>
 </body>
 </html>

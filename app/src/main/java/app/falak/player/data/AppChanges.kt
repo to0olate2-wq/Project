@@ -10,7 +10,8 @@ package app.falak.player.data
  * "Search", "TV guide", "Add-ons", "More", "Settings"); none: a card in the middle.
  */
 object AppChanges {
-    class Change(val version: String, val title: String, val text: String, val keys: List<String> = emptyList())
+    /** [github]: only the GitHub version has it (add-ons, its own updates), so Google Play's isn't told (11.3). */
+    class Change(val version: String, val title: String, val text: String, val keys: List<String> = emptyList(), val github: Boolean = false)
 
     val BIG = listOf(
         Change(
@@ -190,6 +191,7 @@ object AppChanges {
                 "longer installs updates itself, so Google Play Protect has nothing to block. Blocked server names: " +
                 "Settings → Player → Connection.",
             keys = listOf("Settings"),
+            github = true,
         ),
         Change(
             "8.60",
@@ -204,12 +206,14 @@ object AppChanges {
             "Settings → Playlists to add, edit or remove them; Settings → Add-ons to browse your add-ons. In the " +
                 "Classic look Live TV opens on its groups, and Left there opens the TV guide.",
             keys = listOf("Settings"),
+            github = true,
         ),
         Change(
             "8.62",
             "Playlists and add-ons in Settings",
             "Settings → Playlists and Settings → Add-ons sit with Profiles and Devices & backup, above Help and about.",
             keys = listOf("Settings"),
+            github = true,
         ),
         Change(
             "8.63",
@@ -217,6 +221,7 @@ object AppChanges {
             "When a new version is out, Update downloads it here and opens Android's installer. In the Classic look " +
                 "Home is back in the menu, and the picture shows the group or channel you're on without pressing.",
             keys = listOf("Settings"),
+            github = true,
         ),
         Change(
             "8.70",
@@ -319,6 +324,7 @@ object AppChanges {
                 "on a film's page, subtitles go to the player. Subtitle add-ons can be added now. Its Add-ons page adds, " +
                 "switches off and removes them; the ones you had are already there.",
             keys = listOf("Settings"),
+            github = true,
         ),
         Change(
             "10.9",
@@ -332,8 +338,8 @@ object AppChanges {
     const val FIRST_NOTED = "8.26"
 
     /** The big changes after [seen] up to [current]. */
-    fun since(seen: String, current: String): List<Change> =
-        BIG.filter { newer(it.version, seen) && !newer(it.version, current) }
+    fun since(seen: String, current: String, github: Boolean = Addons.enabled): List<Change> =
+        BIG.filter { newer(it.version, seen) && !newer(it.version, current) && (github || !it.github) }
 
     /** "8.10" is newer than "8.9". */
     fun newer(a: String, b: String): Boolean {

@@ -7,6 +7,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.Environment
 import android.os.StatFs
+import app.falak.player.data.Caught
 import app.falak.player.data.Channel
 import app.falak.player.data.Kind
 import app.falak.player.data.Playlist
@@ -42,13 +43,32 @@ object RecordCenter {
 
     private val running = HashMap<String, Running>()
 
+    /** (11.3) A recording with nothing coming (or its drive out): since when, when it's tried again, and why. */
+    private class Wait(val since: Long, val again: Long, val why: String)
+
+    /** (Used on the recorder's thread only.) */
+    private val waits = HashMap<String, Wait>()
+
+    /** (11.3) Android refused to let the recorder run in the background: not asked again before this. */
+    @Volatile private var blockedUntil = 0L
+
     /** One thread does the recording work (starting, stopping, copying from the buffer). */
     private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "recorder").apply { isDaemon = true } }
     private var lastSave = 0L
 
     /** Stops this far before the storage is full. */
     private const val SPARE_BYTES = 300L shl 20
+    /** (11.3) A channel that doesn't answer: tried on every check for the first minute, then this often. */
+    private const val QUICK_TRIES_MS = 60_000L
+    private const val SLOW_TRY_MS = 30_000L
+    /** However the provider sends a replay, it can't take much longer than the programme itself. */
+    private const val REPLAY_SPARE_MS = 20 * 60_000L
+    /** (11.3) After Android refused the background recorder, the next try. */
+    private const val BLOCKED_MS = 12 * 60_000L
     const val ALARM_ACTION = "app.falak.player.RECORD_ALARM"
+    private const val MISSED = "Missed: the device was off or asleep"
+    /** Under a recording whose drive isn't connected. */
+    const val NO_DRIVE = "Drive not connected"
 
     fun init(context: Context) {
         synchronized(lock) {
@@ -56,9 +76,10 @@ object RecordCenter {
             app = context.applicationContext
             ready = true
             val read = RecordBookStore.read(file())
-            // A finished one whose file has gone (cleared storage, a drive taken out) is forgotten.
+            // A finished one whose file has gone is forgotten. (11.3) Not when its drive is out, or not ready yet as
+            // the device starts: it stays in the list and plays once the drive is back.
             _book.value = read.copy(
-                recordings = read.recordings.filter { it.state != RecState.DONE || it.file.isBlank() || File(it.file).exists() },
+                recordings = read.recordings.filter { it.state != RecState.DONE || it.file.isBlank() || File(it.file).exists() || driveMissing(it) },
             )
         }
     }
@@ -106,6 +127,16 @@ object RecordCenter {
         }
     }
 
+    /** (11.3) The drive or card [r] is on isn't connected: its file isn't lost, only out of reach. */
+    fun driveMissing(r: Recording): Boolean {
+        if (r.file.isBlank()) return false
+        val f = File(r.file)
+        return !f.exists() && !storageThere(f)
+    }
+
+    private fun storageThere(f: File): Boolean =
+        f.path.startsWith(app.filesDir.path + "/") || f.parentFile?.exists() == true || places().any { f.path.startsWith(it.path + "/") }
+
     /** The folder recordings go to now. */
     fun dir(): File {
         val chosen = app.repo.state.value.settings.recordDir
@@ -121,10 +152,12 @@ object RecordCenter {
 
     private fun fileFor(r: Recording): File {
         val day = SimpleDateFormat("yyyy-MM-dd HH-mm", Locale.US).format(Date(if (r.progStart > 0) r.progStart else r.start))
-        val name = "$day ${r.channelName} - ${r.title}".replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), " ").replace(Regex("\\s+"), " ").trim().take(120)
+        val clean = "$day ${r.channelName} - ${r.title}".replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), " ").replace(Regex("\\s+"), " ").trim().take(120)
+        val name = fitName(clean)
         var f = File(dir(), "$name.ts")
         var n = 2
-        while (f.exists()) f = File(dir(), "$name ($n).ts").also { n++ }
+        // (11.3) The .mp4 it may become at the end must be free too, or it would take an earlier recording's place.
+        while (f.exists() || File(f.path.removeSuffix(".ts") + ".mp4").exists()) f = File(dir(), "$name ($n).ts").also { n++ }
         return f
     }
 
@@ -148,7 +181,7 @@ object RecordCenter {
             title = prog?.title?.ifBlank { null } ?: ch.name, desc = prog?.desc.orEmpty(),
             start = start, stop = stop, progStart = prog?.start ?: 0, progStop = prog?.stop ?: 0, from = from,
             url = streamUrl(ch), userAgent = agent(ch, p), referrer = ch.referrer,
-            ruleId = ruleId, addedAt = System.currentTimeMillis(),
+            ruleId = ruleId, addedAt = System.currentTimeMillis(), group = ch.group,
         )
 
     /**
@@ -185,7 +218,7 @@ object RecordCenter {
         val now = System.currentTimeMillis()
         planned(ch.id, prog)?.takeIf { it.replay }?.let { return it }
         // However the provider sends it, it can't take much longer than the programme itself.
-        val r = recordingOf(p, ch, prog, now, now + (prog.stop - prog.start) + 20 * 60_000L).copy(url = url, replay = true)
+        val r = recordingOf(p, ch, prog, now, now + (prog.stop - prog.start) + REPLAY_SPARE_MS).copy(url = url, replay = true)
         change { b -> b.copy(recordings = b.recordings + r) }
         kick()
         return r
@@ -230,10 +263,20 @@ object RecordCenter {
      */
     fun planRules(p: Playlist, programsOf: (String) -> List<Program>?, channels: Map<String, Channel>) {
         if (!ready) return
+        // (11.3) First what's already planned: its channel's address as it is now, and its time as the guide has it now.
+        val programs = { id: String -> channels[id]?.let { programsOf(it.epgKey) } }
+        val before = _book.value
+        change { bk ->
+            RecordRules.moveWithGuide(
+                RecordRules.refreshed(bk, p.id, { id -> channels[id] }) { ch -> Triple(streamUrl(ch), agent(ch, p), ch.referrer) },
+                p.id, programs,
+            )
+        }
         val b = _book.value
+        if (b !== before) planAlarm()
         if (b.rules.none { it.playlistId == p.id }) return
         val now = System.currentTimeMillis()
-        val added = RecordRules.plan(b, p.id, { id -> channels[id]?.let { programsOf(it.epgKey) } }, now, 3 * 86_400_000L) { rule, prog ->
+        val added = RecordRules.plan(b, p.id, programs, now, 3 * 86_400_000L) { rule, prog ->
             val ch = channels[rule.channelId] ?: return@plan null
             val start = prog.start - early()
             recordingOf(p, ch, prog, maxOf(start, now), prog.stop + late(), from = if (start < now) start else 0L, ruleId = rule.id)
@@ -241,6 +284,13 @@ object RecordCenter {
         if (added.isEmpty()) return
         change { bk -> bk.copy(recordings = bk.recordings + added) }
         if (added.any { it.start <= now }) kick() else planAlarm()
+    }
+
+    /** (11.3) A playlist was removed: its planned recordings and series go too. */
+    fun playlistRemoved(playlistId: String) {
+        if (!ready) return
+        change { RecordRules.withoutPlaylist(it, playlistId) }
+        planAlarm()
     }
 
     /** A recording planned or under way for [prog] on [channelId]. */
@@ -319,23 +369,28 @@ object RecordCenter {
         val now = System.currentTimeMillis()
         val list = _book.value.recordings
         for (r in list) {
-            when (r.state) {
-                RecState.SCHEDULED -> when {
-                    now >= r.stop -> update(r.id) { it.copy(state = RecState.FAILED, note = "Missed: the device was off or asleep") }
-                    now >= r.start -> begin(r)
+            // (11.3) One that goes wrong never stops the others.
+            runCatching {
+                when (r.state) {
+                    RecState.SCHEDULED -> when {
+                        now >= r.stop -> update(r.id) { it.copy(state = RecState.FAILED, note = MISSED) }
+                        now >= r.start -> begin(r)
+                        else -> Unit
+                    }
+                    RecState.RECORDING -> follow(r, now)
                     else -> Unit
                 }
-                RecState.RECORDING -> follow(r, now)
-                else -> Unit
-            }
+            }.onFailure { Caught.note("recording", it) }
         }
         // Planned ones left over from a recording that was running when the app closed.
         synchronized(running) {
             val ids = _book.value.recordings.filter { it.state == RecState.RECORDING }.mapTo(HashSet()) { it.id }
             running.keys.filter { it !in ids }.forEach { id -> running.remove(id)?.let { Captures.recordingDone(app, it.capture, it.sink) } }
+            waits.keys.retainAll(ids)
         }
         planAlarm()
-        val soon = _book.value.recordings.any { it.state == RecState.SCHEDULED && it.start - now < 90_000L }
+        // (11.3) One waiting for its channel (or its drive) keeps the recorder going too.
+        val soon = _book.value.recordings.any { (it.state == RecState.SCHEDULED && it.start - now < 90_000L) || it.state == RecState.RECORDING }
         return synchronized(running) { running.isNotEmpty() } || soon
     }
 
@@ -353,43 +408,86 @@ object RecordCenter {
             return
         }
         val f = r.file.takeIf { it.isNotBlank() }?.let(::File) ?: fileFor(r)
+        val now = System.currentTimeMillis()
+        // (11.3) The file before the connection: one that can't be made mustn't leave a connection open.
+        // (11.3) A replay comes from its beginning again, so what a run that was closed had saved goes first.
+        val again = r.replay && f.length() > 0L
+        val sink = try {
+            if (again) f.delete()
+            Sink(f)
+        } catch (e: Exception) {
+            Caught.note("opening a recording's file", e)
+            noFile(r, now)
+            return
+        }
         val capture = Captures.forRecording(app, r.url, r.userAgent.ifBlank { Repository.DEFAULT_UA }, r.referrer, r.replay)
-        val sink = Sink(f)
-        // From the programme's start when the buffer still has it (and only for a fresh file).
+        // From the programme's start when the buffer still has it (and only for a fresh file). (11.3) The minutes
+        // before it are taken when they're there; without them it still begins at the programme's start.
         val from = if (!r.replay && r.from > 0 && f.length() == 0L) {
-            capture.ring?.let { ring -> ring.oldestTime()?.takeIf { it <= r.from + 30_000L }?.let { ring.offsetAt(r.from) } }
+            capture.ring?.let { ring -> ring.oldestTime()?.takeIf { it <= maxOf(r.from, r.progStart) + 30_000L }?.let { ring.offsetAt(r.from) } }
         } else {
             null
         }
         runCatching { capture.addSink(sink, from) }
         synchronized(running) { running[r.id] = Running(capture, sink) }
-        val now = System.currentTimeMillis()
         update(r.id) { it.copy(state = RecState.RECORDING, file = f.absolutePath, startedAt = if (it.startedAt > 0) it.startedAt else now, note = "") }
+        // (And it gets its whole time again.)
+        if (again) update(r.id) { it.copy(stop = maxOf(it.stop, now + (it.progStop - it.progStart).coerceAtLeast(0) + REPLAY_SPARE_MS)) }
+    }
+
+    /** (11.3) [r]'s file can't be made or opened: its drive may still come (the device just started), anything else is final. */
+    private fun noFile(r: Recording, now: Long) {
+        if (now < r.stop && driveMissing(r)) {
+            waits[r.id] = Wait(since = waits[r.id]?.since ?: now, again = now + SLOW_TRY_MS, why = NO_DRIVE)
+            update(r.id) { it.copy(state = RecState.RECORDING, note = NO_DRIVE) }
+        } else {
+            waits.remove(r.id)
+            update(r.id) { finished(it, run = null, note = "Couldn't create the file") }
+        }
     }
 
     private fun follow(r: Recording, now: Long) {
         val run = synchronized(running) { running[r.id] }
         if (run == null) {
-            // Recording when the app was closed suddenly: it carries on in the same file.
-            if (now < r.stop) begin(r) else update(r.id) { finished(it, run = null, note = "Cut short when the app closed") }
+            val wait = waits[r.id]
+            when {
+                // Recording when the app was closed suddenly: it carries on in the same file.
+                now >= r.stop -> {
+                    waits.remove(r.id)
+                    update(r.id) { finished(it, run = null, note = wait?.why ?: "Cut short when the app closed") }
+                }
+                wait == null || now >= wait.again -> begin(r)
+            }
             return
         }
         val c = run.capture
+        if (c.received > 0L) waits.remove(r.id)
         when {
-            now >= r.stop -> end(r.id, note = null, stopTime = now)
+            // (11.3) (A replay still coming then isn't whole: said under it.)
+            now >= r.stop -> end(r.id, note = if (r.replay && c.state != Capture.State.ENDED) "Cut short: it was coming too slowly" else null, stopTime = now)
             r.replay && c.state == Capture.State.ENDED -> end(r.id, note = null, stopTime = now)
             run.sink.error != null -> end(r.id, note = run.sink.error, stopTime = now)
             freeSpace() < SPARE_BYTES -> end(r.id, note = "Stopped early: the storage is full", stopTime = now)
+            // (11.3) A replay that can't go on keeps what came (starting again would begin it from nothing).
+            r.replay && c.state == Capture.State.FAILED && run.sink.bytes > 0L -> end(r.id, note = "Cut short: " + (c.problem ?: "the connection dropped"), stopTime = now)
             c.state == Capture.State.FAILED || (c.done && !r.replay) -> {
                 // The channel dropped for good: a fresh connection into the same file.
                 val why = c.problem
                 Captures.recordingDone(app, c, run.sink)
                 synchronized(running) { running.remove(r.id) }
-                if (c.received == 0L && run.sink.bytes == 0L && now - r.startedAt > 30_000L) {
+                if ((r.replay || c.unsupported) && run.sink.bytes == 0L && now - r.startedAt > 30_000L) {
                     update(r.id) { finished(it, run = null, note = why ?: "The channel didn't play") }
-                } else {
+                    return
+                }
+                // (11.3) A live one is tried until it's over (before, one that didn't answer in its first 30 seconds, as
+                // the router restarted, was given up for good): on every check at first, then twice a minute.
+                val since = waits[r.id]?.since ?: now
+                if (!r.replay && c.received == 0L) waits[r.id] = Wait(since, now + SLOW_TRY_MS, why ?: "The channel didn't play")
+                if (r.replay || now - since < QUICK_TRIES_MS) {
                     update(r.id, persist = false) { it.copy(note = "Reconnecting…") }
                     begin(r)
+                } else {
+                    update(r.id, persist = false) { it.copy(note = (why ?: "The channel isn't answering") + ". Trying again") }
                 }
             }
             else -> update(r.id, persist = false) { it.copy(size = run.sink.bytes, note = "") }
@@ -406,7 +504,7 @@ object RecordCenter {
             if (run?.capture?.mp4 == true && done.file.endsWith(".ts")) {
                 val from = File(done.file)
                 val to = File(done.file.removeSuffix(".ts") + ".mp4")
-                if (from.renameTo(to)) done = done.copy(file = to.absolutePath)
+                if (!to.exists() && from.renameTo(to)) done = done.copy(file = to.absolutePath)
             }
             done.copy(endedAt = stopTime)
         }
@@ -415,7 +513,8 @@ object RecordCenter {
     }
 
     private fun finished(r: Recording, run: Running?, note: String?): Recording {
-        val size = run?.sink?.bytes ?: File(r.file).takeIf { r.file.isNotBlank() }?.length() ?: 0L
+        // (11.3) On a drive that's out: what it had when last seen.
+        val size = run?.sink?.bytes ?: if (r.file.isBlank()) 0L else if (driveMissing(r)) r.size else File(r.file).length()
         return if (size <= 0) {
             r.copy(state = RecState.FAILED, size = 0, note = note ?: run?.capture?.problem ?: "Nothing was recorded")
         } else {
@@ -461,7 +560,15 @@ object RecordCenter {
         cancelOldAlarm(am)
         val pi = alarmIntent()
         val now = System.currentTimeMillis()
-        val next = if (soon) now + 3_000L else _book.value.recordings.filter { it.state == RecState.SCHEDULED }.minOfOrNull { it.start }
+        val list = _book.value.recordings
+        val next = when {
+            // (11.3) Android refused the last start: what's due (one that was recording too) is tried again in a while,
+            // not every few seconds.
+            now < blockedUntil && list.any { due(it, now) } ->
+                minOf(blockedUntil, list.filter { it.state == RecState.SCHEDULED && it.start > now }.minOfOrNull { it.start } ?: Long.MAX_VALUE)
+            soon -> now + 3_000L
+            else -> list.filter { it.state == RecState.SCHEDULED }.minOfOrNull { it.start }
+        }
         if (next == null) {
             runCatching { am.cancel(pi) }
             return
@@ -476,6 +583,47 @@ object RecordCenter {
             }
         }.getOrDefault(false)
         if (!exact) runCatching { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi) }
+    }
+
+    /** [r] should be recording now. */
+    private fun due(r: Recording, now: Long): Boolean =
+        r.stop > now && ((r.state == RecState.SCHEDULED && r.start <= now) || r.state == RecState.RECORDING)
+
+    /** (11.3) The background recorder runs: Android lets it. */
+    internal fun allowed() {
+        blockedUntil = 0L
+    }
+
+    /**
+     * (11.3) Android won't let the recorder run in the background now (its 6 hours a day are used up, say): what's
+     * over is marked, and what's due is tried again in a while.
+     */
+    internal fun notAllowed() {
+        if (!ready) return
+        val now = System.currentTimeMillis()
+        blockedUntil = now + BLOCKED_MS
+        val busy = synchronized(running) { running.keys.toSet() }
+        change { b ->
+            if (b.recordings.none { it.stop <= now && it.id !in busy && (it.state == RecState.SCHEDULED || it.state == RecState.RECORDING) }) return@change b
+            b.copy(
+                recordings = b.recordings.map { r ->
+                    when {
+                        r.stop > now || r.id in busy -> r
+                        r.state == RecState.SCHEDULED -> r.copy(state = RecState.FAILED, note = "Missed: Android didn't let it start in the background")
+                        r.state == RecState.RECORDING -> finished(r, run = null, note = "Cut short when the app closed")
+                        else -> r
+                    }
+                },
+            )
+        }
+        planAlarm()
+    }
+
+    /** (11.3) The app is on screen again after Android refused the recorder: now it may start. */
+    fun onAppShown() {
+        if (!ready || blockedUntil == 0L) return
+        blockedUntil = 0L
+        onAppStart()
     }
 
     /** The app opened (or the device started): what's due starts, the next alarm is set. */

@@ -166,6 +166,13 @@ object Portal {
         return "${u.scheme}://${u.host}" + (if (u.port != defaultPort) ":${u.port}" else "")
     }
 
+    /** The part of a portal an item came from: "itv", "vod" (films, and the series kept with them) or "series". */
+    fun moduleOf(ch: Channel): String = when (ch.kind) {
+        Kind.LIVE -> "itv"
+        Kind.MOVIE -> "vod"
+        Kind.SERIES -> if (ch.id.startsWith("sx")) "series" else "vod"
+    }
+
     /** Genres or categories: id → name ("*", the portal's "All", left out). */
     fun categories(js: JsonElement?): LinkedHashMap<String, String> {
         val out = LinkedHashMap<String, String>()
@@ -269,6 +276,22 @@ object Portal {
     internal fun JsonObject.str(key: String): String {
         val p = this[key] as? JsonPrimitive ?: return ""
         return if (p is JsonNull) "" else p.content
+    }
+}
+
+/** (11.3) What a portal's last list is missing: a refresh takes it from the saved copy (see [KeepMissed]). */
+class PortalMissed(
+    /** The live channels' genres (the PIN lock and hidden groups go by their names). */
+    val genres: Boolean = false,
+    /** Whole parts ("vod", "series") whose categories didn't come. */
+    val modules: Set<String> = emptySet(),
+    /** Categories not read to the end ([group]). */
+    val groups: Set<String> = emptySet(),
+) {
+    val nothing: Boolean get() = !genres && modules.isEmpty() && groups.isEmpty()
+
+    companion object {
+        fun group(module: String, name: String): String = "$module|$name"
     }
 }
 
@@ -395,8 +418,10 @@ class PortalApi(
     }
 
     /** Every page of a list (the first one says how many there are); the rest are read [Portal.PARALLEL] at a time. */
-    private fun allPages(params: List<Pair<String, String>>, limit: Int, onItems: (List<JsonObject>) -> Unit) {
-        fun get(p: Int) = Portal.page(call(*(params + ("p" to p.toString())).toTypedArray()))
+    private fun allPages(params: List<Pair<String, String>>, limit: Int, again: Boolean = false, onItems: (List<JsonObject>) -> Unit) {
+        fun once(p: Int) = Portal.page(call(*(params + ("p" to p.toString())).toTypedArray()))
+        // (11.3) [again]: a page that fails is asked for again (a big list is hundreds of them, one bad one lost the category).
+        fun get(p: Int) = if (again) Downloads.withRetries { once(p) } else once(p)
         val first = get(1)
         onItems(first.items)
         if (first.items.isEmpty()) return
@@ -410,6 +435,10 @@ class PortalApi(
             p++
         }
     }
+
+    /** (11.3) What the last [loadAll] couldn't bring. */
+    var missed: PortalMissed = PortalMissed()
+        private set
 
     /**
      * Live channels, films and series. [link] makes a channel's or film's link (module, episode,
@@ -432,11 +461,14 @@ class PortalApi(
 
         // ---- live TV ----
         val genres = try {
-            Portal.categories(call("type" to "itv", "action" to "get_genres"))
+            Downloads.withRetries { Portal.categories(call("type" to "itv", "action" to "get_genres")) }
         } catch (e: IOException) {
             if (e.message == Portal.REFUSED) throw e
             LinkedHashMap()
         }
+        val lostModules = HashSet<String>()
+        val lostGroups = HashSet<String>()
+        val failed = AtomicInteger(0)
         var live = Portal.page(call("type" to "itv", "action" to "get_all_channels")).items
         if (live.isEmpty()) {
             // Portals without the whole list at once: page by page.
@@ -470,31 +502,40 @@ class PortalApi(
         val budget = AtomicInteger(Portal.MAX_TITLES)
         for (module in listOf("vod", "series")) {
             try {
-                val cats = Portal.categories(call("type" to module, "action" to "get_categories"))
+                val cats = Downloads.withRetries { Portal.categories(call("type" to module, "action" to "get_categories")) }
                 if (cats.isEmpty()) continue
                 val pool = Executors.newFixedThreadPool(Portal.PARALLEL)
                 try {
                     val jobs = cats.map { (catId, catName) ->
-                        pool.submit(Callable {
+                        catName to pool.submit(Callable {
                             val got = ArrayList<JsonObject>()
+                            var whole = true
                             if (budget.get() > 0) {
-                                allPages(listOf("type" to module, "action" to "get_ordered_list", "category" to catId, "genre" to catId,
-                                    "sortby" to "added", "fav" to "0", "hd" to "0", "not_ended" to "0", "abc" to "*", "years" to "*", "search" to ""),
-                                    budget.get().coerceAtLeast(1)) { items ->
-                                    got += items
-                                    budget.addAndGet(-items.size)
-                                    tell(items.size)
+                                try {
+                                    allPages(listOf("type" to module, "action" to "get_ordered_list", "category" to catId, "genre" to catId,
+                                        "sortby" to "added", "fav" to "0", "hd" to "0", "not_ended" to "0", "abc" to "*", "years" to "*", "search" to ""),
+                                        // A server that is down isn't asked three times for each of its 200 categories.
+                                        budget.get().coerceAtLeast(1), again = failed.get() < 4) { items ->
+                                        got += items
+                                        budget.addAndGet(-items.size)
+                                        tell(items.size)
+                                    }
+                                } catch (e: IOException) {
+                                    whole = false // the pages read so far are kept
+                                    failed.incrementAndGet()
                                 }
                             }
-                            catName to got
+                            whole to got
                         })
                     }
-                    for (job in jobs) {
-                        val (catName, items) = try {
+                    for ((catName, job) in jobs) {
+                        val (whole, items) = try {
                             job.get()
                         } catch (e: ExecutionException) {
+                            lostGroups += PortalMissed.group(module, catName)
                             continue // one category that fails leaves the others
                         }
+                        if (!whole) lostGroups += PortalMissed.group(module, catName)
                         for (o in items) addTitle(o, catName, module, root, out, ids, extras, reuse, link)
                     }
                 } finally {
@@ -503,8 +544,10 @@ class PortalApi(
             } catch (e: IOException) {
                 if (e.message == Portal.REFUSED && out.isEmpty()) throw e
                 // films and series are optional
+                lostModules += module
             }
         }
+        missed = PortalMissed(genres = genres.isEmpty(), modules = lostModules, groups = lostGroups)
         progress?.invoke(LoadProgress(out.size))
         return out to extras
     }

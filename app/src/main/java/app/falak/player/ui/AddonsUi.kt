@@ -542,7 +542,7 @@ private fun AddonDetails(
                             }
                         } else if (next != null) {
                             val v = next.second
-                            StremioButton("${next.first} · S${v.season} E${v.episode}", Icons.Filled.PlayArrow, Modifier.focusRequester(main)) { m.playEpisode(v) }
+                            StremioButton("${next.first} · " + (if (v.season > 0) "S${v.season} E${v.episode}" else "Extra ${v.episode}"), Icons.Filled.PlayArrow, Modifier.focusRequester(main)) { m.playEpisode(v) }
                         }
                         // (A phone held upright: the sign alone, so it fits beside the main button.)
                         val mine = if (saved) "In My list" else "My list"

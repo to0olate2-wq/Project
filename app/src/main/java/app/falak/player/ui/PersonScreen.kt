@@ -120,14 +120,19 @@ fun PersonScreen(vm: LibraryViewModel, state: AppState) {
         val c = withContext(Dispatchers.IO) { repo.people.credits(person.id) }
         value = if (c == null) Works(emptyList(), emptyList(), failed = true) else Works(c.first, c.second)
     }
-    val yoursFound by keptState(vm, "yours|$name", test?.yours, works, index) {
+    // (11.3) Never one of a locked, hidden or, in kids mode, grown-up group: another copy of it, if there is one.
+    val excluded = rememberExcluded(vm, state)
+    val yoursFound by keptState(vm, "yours|$name|" + excluded.hashCode(), test?.yours, works, index, excluded) {
         val w = works
         if (test != null || w == null || w.failed) {
             value = test?.yours
             return@keptState
         }
         value = withContext(Dispatchers.Default) {
-            People.inLibrary(w.films + w.series, repo.people.names(index) { index.movies + index.series })
+            People.inLibrary(w.films + w.series, repo.people.names(index) { index.movies + index.series }).mapNotNull { (t, ch) ->
+                val shown = if (ch.group !in excluded) ch else index.copiesOf(ch).firstOrNull { it.group !in excluded }
+                shown?.let { t to it }
+            }
         }
     }
     val page = person?.let { p ->
@@ -334,7 +339,8 @@ fun rememberScores(key: Any?, type: String, imdb: suspend () -> String?): String
 @Composable
 internal fun rememberPeopleFound(vm: LibraryViewModel, query: String): List<People.Person> {
     val repo = LocalContext.current.repo
-    val q = query.trim()
+    // (11.3) Not in kids mode: nothing is looked up there (the privacy policy says so), and an actor's page isn't for it.
+    val q = if (vm.kidsActive) "" else query.trim()
     val found by keptState(vm, "people|$q", emptyList<People.Person>(), q) {
         if (value.isNotEmpty() && value === vm.kept("people|$q", emptyList<People.Person>())) return@keptState
         value = emptyList()

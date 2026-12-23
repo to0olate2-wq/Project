@@ -1,8 +1,11 @@
+@file:OptIn(ExperimentalFoundationApi::class)
+
 package app.falak.player.ui
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,11 +18,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,12 +45,10 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.falak.player.R
 import app.falak.player.data.AppState
 import app.falak.player.data.Channel
 import app.falak.player.data.GroupFolders
@@ -78,6 +82,10 @@ internal fun GridGroupsPanel(
     favorites: Int,
     selected: String?,
     locked: Set<String>,
+    /** (11.3) The app's own lines under Favorites (see [GroupColumn]). */
+    own: Map<String, List<Channel>>,
+    /** Many groups: "Find a group". */
+    onFind: (() -> Unit)?,
     menuOpen: Boolean,
     onSelect: (String?) -> Unit,
     onOptions: (String) -> Unit,
@@ -111,16 +119,22 @@ internal fun GridGroupsPanel(
                     onSelect = { g -> onSelect(g); onClose() },
                     onOptions = onOptions,
                     onManage = onManage,
-                    onFind = null,
+                    onFind = onFind?.let { find -> { onClose(); find() } },
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                     takeFocus = !menuOpen,
+                    own = own,
+                    closed = true,
                 )
             }
         }
     }
 }
 
-/** The menu at the left edge: the profile, the pages, then Settings. Right goes back to what it opened from. */
+/**
+ * The menu at the left edge: the profile, then the lines of [TvMenu.gridItems] (11.3: Settings → "Arrange the menu" is
+ * for this one too), and "Who's watching?" where there are profiles (a child's could only be left by closing the app).
+ * Right goes back to what it opened from.
+ */
 @Composable
 internal fun GridMenuPanel(vm: LibraryViewModel, state: AppState, modifier: Modifier, onClose: () -> Unit) {
     val first = remember { FocusRequester() }
@@ -128,9 +142,12 @@ internal fun GridMenuPanel(vm: LibraryViewModel, state: AppState, modifier: Modi
         delay(60)
         runCatching { first.requestFocus() }
     }
-    val sections = rememberSections(vm, state)
-    val hasLive = vm.index.live.isNotEmpty()
-    val kids = vm.kidsActive
+    val items = TvMenu.gridItems(
+        rememberTvMenu(vm, state),
+        arranged = TvMenu.saved(state.settings, menuLookOf(state.settings)).isNotEmpty(),
+        recordings = vm.index.live.isNotEmpty() && !vm.kidsActive,
+    )
+    val profiles = vm.profilesWanted(state)
     fun go(action: () -> Unit) {
         onClose()
         action()
@@ -145,20 +162,47 @@ internal fun GridMenuPanel(vm: LibraryViewModel, state: AppState, modifier: Modi
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Box(Modifier.padding(start = 6.dp, bottom = 14.dp)) { ProfileCorner(vm, state, 34.dp, named = true) }
-        val items = buildList<Triple<String, @Composable () -> Painter, () -> Unit>> {
-            if (Section.LIVE in sections) add(Triple("TV", { painterResource(R.drawable.ic_nav_live) }, { vm.openSection(Section.LIVE, remote = true) }))
-            if (hasLive) add(Triple("TV guide", { painterResource(R.drawable.ic_nav_guide) }, { vm.openFromMenu(Screen.GUIDE) }))
-            if (Section.MOVIES in sections) add(Triple("Films", { painterResource(R.drawable.ic_nav_films) }, { vm.openSection(Section.MOVIES, remote = true) }))
-            if (Section.SERIES in sections) add(Triple("Series", { painterResource(R.drawable.ic_nav_series) }, { vm.openSection(Section.SERIES, remote = true) }))
-            if (Section.FAVORITES in sections) add(Triple("Favorites", { painterResource(R.drawable.ic_nav_favorites) }, { vm.openSection(Section.FAVORITES, remote = true) }))
-            if (hasLive && !kids) add(Triple("Recordings", { painterResource(R.drawable.ic_pl_record) }, { vm.openFromMenu(Screen.RECORDINGS) }))
-            add(Triple("Search", { painterResource(R.drawable.ic_nav_search) }, { vm.openSearch() }))
-            if (!kids) add(Triple("Settings", { rememberVectorPainter(Icons.Outlined.Settings) }, { vm.openFromMenu(Screen.SETTINGS) }))
-        }
-        items.forEachIndexed { i, (label, icon, action) ->
-            GridMenuLine(icon(), label, if (i == 0) Modifier.focusRequester(first) else Modifier) { go(action) }
+        // (Short lists stand as they did; a long one scrolls under the picture.)
+        CompositionLocalProvider(LocalBringIntoViewSpec provides PlainScroll) {
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                val last = items.lastIndex + if (profiles) 1 else 0
+                items.forEachIndexed { i, key ->
+                    // (Live TV has always been "TV" here.)
+                    GridMenuLine(tvMenuIcon(key), if (key == TvMenu.LIVE) "TV" else TvMenu.label(key), Modifier.gridMenuEdge(i, last).then(if (i == 0) Modifier.focusRequester(first) else Modifier)) {
+                        go { gridMenuOpen(vm, key) }
+                    }
+                }
+                if (profiles) {
+                    GridMenuLine(rememberVectorPainter(Icons.Outlined.Person), "Who's watching?", Modifier.gridMenuEdge(last, last)) { go { vm.choosingProfile = true } }
+                }
+            }
         }
     }
+}
+
+/** What a line of the menu opens (as the menu along the top does, Cinema.kt). */
+private fun gridMenuOpen(vm: LibraryViewModel, key: String) {
+    val section = TvMenu.section(key)
+    if (section != null) {
+        vm.openSection(section, remote = true)
+        return
+    }
+    when (key) {
+        TvMenu.SEARCH -> vm.openSearch()
+        TvMenu.GUIDE -> vm.openFromMenu(Screen.GUIDE)
+        TvMenu.SPORTS -> vm.openSports()
+        TvMenu.PLAYLISTS -> vm.switcherOpen = true
+        TvMenu.RECORDINGS -> vm.openFromMenu(Screen.RECORDINGS)
+        TvMenu.DOWNLOADS -> vm.openFromMenu(Screen.DOWNLOADS)
+        TvMenu.NEWS -> vm.openFromMenu(Screen.NOTICES)
+        TvMenu.UPDATE -> vm.playlist?.let { if (!vm.loading) vm.open(it, refresh = true) }
+        else -> vm.openFromMenu(Screen.SETTINGS)
+    }
+}
+
+/** (11.3) Up on the first line and Down on the last do nothing: they put the remote on the page behind the menu. */
+private fun Modifier.gridMenuEdge(at: Int, last: Int): Modifier = onPreviewKeyEvent { e ->
+    e.type == KeyEventType.KeyDown && ((at == 0 && e.key == Key.DirectionUp) || (at == last && e.key == Key.DirectionDown))
 }
 
 @Composable
@@ -212,10 +256,10 @@ internal fun GridTitleHead(
                 overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp),
             )
             val left = watch?.takeIf { it.dur > 0 && it.pos > 0 && !it.done }?.let { ((it.dur - it.pos) / 60_000L).coerceAtLeast(1) }
-            val rating = info?.rating?.takeIf { it.isNotBlank() && it != "0" } ?: ch.rating.takeIf { it.isNotBlank() && it != "0" }
+            val rating = ratingLabel(info?.rating.orEmpty()) ?: ratingLabel(ch.rating)
             // (11.1) The short facts first: a long group's name ("TOP MOVIES 4K …") cut the rating and the time left off.
             val meta = listOfNotNull(
-                rating?.let { "★ ${it.take(3)}" },
+                rating,
                 left?.let { "$it min left" },
                 info?.year?.takeIf { it.isNotBlank() }?.take(4),
                 info?.duration?.takeIf { it.isNotBlank() },
@@ -227,7 +271,11 @@ internal fun GridTitleHead(
                 Text(plot, fontFamily = Sans, fontSize = 13.sp, lineHeight = 18.sp, color = Faint, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
             }
         }
-        trailing()
+        // (11.3) The time, as on every other page: Grid's have no menu along the top to show it.
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            trailing()
+            Clock(Modifier.padding(start = 16.dp))
+        }
     }
 }
 

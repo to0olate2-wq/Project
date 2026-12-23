@@ -33,7 +33,7 @@ object Downloads {
     fun worthRetrying(e: IOException): Boolean = when (e) {
         is HttpStatusException -> e.code in 500..599 || e.code == 429
         is UnknownHostException -> false
-        else -> true
+        else -> e.message != Portal.REFUSED // (11.3) a MAC portal that says no says it again
     }
 
     /**
@@ -65,5 +65,41 @@ object Downloads {
         is EOFException, is ProtocolException, is SocketException ->
             IOException("The connection to your provider dropped part-way through the playlist. Try again.", e)
         else -> e
+    }
+}
+
+/**
+ * (11.3) A refresh where a part of the provider's list failed: that part stays as the saved copy has it, instead of
+ * leaving the app (every film gone until a later refresh) or losing its groups' names (the PIN lock and hidden groups
+ * go by them, so locked groups were open until the names came back).
+ */
+object KeepMissed {
+    private const val NO_GROUP = "Uncategorized"
+
+    private fun has(list: List<Channel>, kind: Kind, named: Boolean = false) =
+        list.any { it.kind == kind && (!named || it.group != NO_GROUP) }
+
+    /**
+     * An Xtream list just [loaded]: a kind whose list failed ([missed]) comes whole from the [saved] copy, and so does
+     * one whose groups' names failed ([nameless]) when the saved copy has names (some providers have none at all).
+     */
+    fun xtream(loaded: List<Channel>, missed: Set<Kind>, nameless: Set<Kind>, saved: List<Channel>): List<Channel> {
+        val from = Kind.entries.filter { k ->
+            (k in missed && has(saved, k)) || (k in nameless && has(loaded, k) && has(saved, k, named = true))
+        }
+        if (from.isEmpty()) return loaded
+        return Kind.entries.flatMap { k -> (if (k in from) saved else loaded).filter { it.kind == k } }
+    }
+
+    /** A MAC portal's list: the parts and groups [missed] completed from the [saved] copy. */
+    fun portal(loaded: List<Channel>, missed: PortalMissed, saved: List<Channel>): List<Channel> {
+        val live = missed.genres && has(loaded, Kind.LIVE) && has(saved, Kind.LIVE, named = true)
+        val base = if (live) saved.filter { it.kind == Kind.LIVE } + loaded.filter { it.kind != Kind.LIVE } else loaded
+        if (missed.modules.isEmpty() && missed.groups.isEmpty()) return base
+        val here = base.mapTo(HashSet()) { it.id }
+        return base + saved.filter { ch ->
+            val module = Portal.moduleOf(ch)
+            ch.kind != Kind.LIVE && ch.id !in here && (module in missed.modules || PortalMissed.group(module, ch.group) in missed.groups)
+        }
     }
 }

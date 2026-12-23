@@ -164,6 +164,9 @@ class PlayerActivity : ComponentActivity() {
         /** Phones: the least room the name keeps beside the top buttons before it goes under them. */
         const val TITLE_ROOM_DP = 140
 
+        /** (11.3) What this app last sent to the Chromecast; null when nothing is on there. */
+        internal var castSent: CastSent? = null
+
         /** Player picked in the player for this session (overrides Settings until the app restarts). */
         internal var sessionEngine: Engine? = null
     }
@@ -243,17 +246,21 @@ class PlayerActivity : ComponentActivity() {
         }
     }
     internal var cast: com.google.android.gms.cast.framework.CastContext? = null
-    /** The item this phone itself last started (casting can move on without it). */
-    internal var playingHere = -1
+    /** (11.3) Where the Chromecast was last seen in the film or episode. */
+    internal var castPlace: CastPlace? = null
+    /** (11.3) Coming back to the player (not something new opened): what the Chromecast has isn't sent again. */
+    internal var castBack = false
     /** The Chromecast playing what this player had ("Living room TV"), or null. */
     internal var castingTo: String? = null
     internal val castListener = object : com.google.android.gms.cast.framework.SessionManagerListener<com.google.android.gms.cast.framework.CastSession> {
         override fun onSessionStarting(session: com.google.android.gms.cast.framework.CastSession) {}
         override fun onSessionStarted(session: com.google.android.gms.cast.framework.CastSession, sessionId: String) {
+            castSent = null // (another Chromecast, or the same one afresh: nothing is on it yet)
             castNow()
         }
         override fun onSessionStartFailed(session: com.google.android.gms.cast.framework.CastSession, error: Int) = toast("Couldn't connect to the Chromecast")
-        override fun onSessionEnding(session: com.google.android.gms.cast.framework.CastSession) {}
+        // (11.3) The last moment the Chromecast's place can be read.
+        override fun onSessionEnding(session: com.google.android.gms.cast.framework.CastSession) = noteCastPlace()
         override fun onSessionEnded(session: com.google.android.gms.cast.framework.CastSession, error: Int) = castEnded()
         override fun onSessionResuming(session: com.google.android.gms.cast.framework.CastSession, sessionId: String) {}
         override fun onSessionResumed(session: com.google.android.gms.cast.framework.CastSession, wasSuspended: Boolean) = markCasting(session)
@@ -335,7 +342,7 @@ class PlayerActivity : ComponentActivity() {
     internal var browserGroups by mutableStateOf<Map<String, List<Channel>>>(emptyMap())
     internal var currentChannelId by mutableStateOf<String?>(null)
     /** The key that opened/closed the browser: its release must not reach the newly shown views. */
-    private var swallowUpKey = KeyEvent.KEYCODE_UNKNOWN
+    internal var swallowUpKey = KeyEvent.KEYCODE_UNKNOWN
 
     /**
      * (9.6) ▲ ▼ (and CH + / −) on a live channel: +1 / −1 while the key is down and not yet held, 0 otherwise.
@@ -376,6 +383,16 @@ class PlayerActivity : ComponentActivity() {
     internal var index = 0
     internal var retried = false
     internal var resumePositionMs = C.TIME_UNSET
+
+    /** (11.3) On screen (started): nothing starts playing otherwise. */
+    internal var onScreen = false
+
+    /** (11.3) A film was paused (or stopped by the sleep timer) as the player left the screen: it comes back paused. */
+    internal var pausedAway = false
+
+    /** (11.3) The playlist and show of what plays, as it was opened (its progress is kept under them). */
+    internal var playlistHere: app.falak.player.data.Playlist? = null
+    internal var seriesHere: Channel? = null
     internal var inPip = false
     internal var currentUrl = ""
     internal var aspect = 0
@@ -576,24 +593,33 @@ class PlayerActivity : ComponentActivity() {
         NoPicture.init(this)
         // The mini player (and Listen mode) let go of their stream before this one connects.
         MiniPlayerState.close()
+        // (11.3: it saves how far it got as it lets go.)
         app.falak.player.ListenService.handBack("")
         // A sleep timer that ran out while nothing was playing is over.
         if (SleepTimer.due(android.os.SystemClock.elapsedRealtime())) SleepTimer.cancel()
         queue = repo.playQueue
         // Android closed the app while the player was in the background: back to what was playing.
-        val restored = if (queue.isEmpty()) PlayerRestore.read(savedInstanceState) else null
+        val kept = PlayerRestore.read(savedInstanceState)
+        val restored = if (queue.isEmpty()) kept else null
         if (restored != null) {
             queue = restored.queue
             repo.playQueue = restored.queue
             repo.currentPlaylist = restored.playlistId?.let { id -> repo.state.value.playlists.firstOrNull { it.id == id } }
             repo.currentSeries = restored.series
-            if (restored.positionMs > 0) resumePositionMs = restored.positionMs
+            // (11.3) The main screen says who is watching; it isn't made for a player that comes back on its own.
+            repo.kidsActive = repo.state.value.activeProfile == app.falak.player.data.KIDS_PROFILE
         }
         if (queue.isEmpty()) {
             finish()
             return
         }
-        index = restored?.index ?: intent.getIntExtra(EXTRA_INDEX, 0).coerceIn(0, queue.lastIndex)
+        // (11.3) Rebuilt while the list is still there: what was playing, not the item first opened.
+        val again = PlayerRestore.indexIn(queue, kept)
+        index = restored?.index ?: again ?: intent.getIntExtra(EXTRA_INDEX, 0).coerceIn(0, queue.lastIndex)
+        if (kept != null && (restored != null || again != null)) {
+            if (kept.positionMs > 0) resumePositionMs = kept.positionMs
+            pausedAway = kept.paused
+        }
         // Kids screen time used up, or bedtime: nothing plays (the main screen says why).
         if (repo.kidsActive) {
             app.falak.player.data.KidsClock.state(this, repo.state.value.settings).block?.let {
@@ -1121,6 +1147,13 @@ class PlayerActivity : ComponentActivity() {
         val q = repo.playQueue
         if (q.isEmpty()) return
         saveProgress()
+        // (11.3) Listen mode still had the one before: its sound stops here (it saves its own place).
+        if (listening) {
+            listening = false
+            app.falak.player.ListenService.handBack(currentUrl)
+        }
+        pausedAway = false
+        castBack = false
         queue = q
         index = intent.getIntExtra(EXTRA_INDEX, 0).coerceIn(0, queue.lastIndex)
         retried = false
@@ -1130,23 +1163,32 @@ class PlayerActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        onScreen = true
         // (Settings may have been open meanwhile.)
         applyButtonChoice()
         handingOff = false
         cast?.let { c ->
             runCatching { c.sessionManager.addSessionManagerListener(castListener, com.google.android.gms.cast.framework.CastSession::class.java) }
             // Already casting (from before): this player stays quiet.
-            c.sessionManager.currentCastSession?.takeIf { it.isConnected }?.let { markCasting(it) }
+            val session = c.sessionManager.currentCastSession
+            // (11.3) Ended meanwhile: this phone plays again. (One only out of reach for a moment comes back by itself.)
+            if (session == null || session.isDisconnected) castGone() else if (session.isConnected) markCasting(session)
         }
         // Back from Listen mode: the picture again, from where the sound got to.
         if (listening) {
             listening = false
             val pos = app.falak.player.ListenService.handBack(currentUrl)
-            if (pos != null && queue.getOrNull(index)?.kind != Kind.LIVE) resumePositionMs = pos
+            if (queue.getOrNull(index)?.kind != Kind.LIVE) {
+                // (11.3) Heard to its end: it isn't taken up again from where the screen went off.
+                if (pos == C.TIME_END_OF_SOURCE) resumePositionMs = C.TIME_UNSET else if (pos != null) resumePositionMs = pos
+                // (11.3) Paused or stopped there: it doesn't start by itself here.
+                pausedAway = app.falak.player.ListenService.wasQuiet
+            }
         }
         repo.playerOpen = true
         FreezeWatch.note("player opened")
         if (::playerView.isInitialized) initPlayer()
+        castBack = false
         handler.removeCallbacks(rateTick)
         handler.postDelayed(rateTick, 1_000)
         handler.removeCallbacks(freezeTick)
@@ -1164,12 +1206,15 @@ class PlayerActivity : ComponentActivity() {
         super.onSaveInstanceState(outState)
         // (After onStop the player is let go: a film's place is in resumePositionMs then.)
         val ch = queue.getOrNull(index)
+        val film = ch != null && ch.kind != Kind.LIVE
         val position = when {
-            ch == null || ch.kind == Kind.LIVE -> -1L
+            // (11.3) With Listen mode the place is saved there, as it goes on.
+            !film || listening -> -1L
             player != null -> player?.currentPosition ?: -1L
             else -> resumePositionMs
         }
-        runCatching { PlayerRestore.save(outState, queue, index, repo.currentPlaylist?.id, repo.currentSeries, position) }
+        val paused = film && castingTo == null && (pausedAway || sleptByTimer || player?.playWhenReady == false)
+        runCatching { PlayerRestore.save(outState, queue, index, repo.currentPlaylist?.id, repo.currentSeries, position, paused) }
     }
 
     override fun onPause() {
@@ -1180,6 +1225,12 @@ class PlayerActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
+        onScreen = false
+        castBack = true
+        // (11.3) A number typed and not used yet is forgotten.
+        handler.removeCallbacks(commitTyped)
+        typed.setLength(0)
+        if (::numberView.isInitialized) numberView.visibility = View.GONE
         repo.tvRow?.let { w -> runCatching { w() } }
         rememberPlayedFrom()
         cast?.let { c -> runCatching { c.sessionManager.removeSessionManagerListener(castListener, com.google.android.gms.cast.framework.CastSession::class.java) } }
@@ -1215,7 +1266,8 @@ class PlayerActivity : ComponentActivity() {
         // The screen goes back to its own refresh rate while the player isn't showing.
         if (isTvDevice) frameMatch.start(false)
         // Closing the picture-in-picture window stops the activity: finish so it doesn't linger.
-        if (inPip) finish()
+        // (11.3) The screen turned off stops it too: the window comes back with the screen.
+        if (inPip && screenOn()) finish()
     }
 
     override fun onDestroy() {
@@ -1320,7 +1372,7 @@ class PlayerActivity : ComponentActivity() {
             this, caching, st.levelVolume,
             nightSound = nightNow(),
             audioLang = ExoBuild.audioLanguage(st).orEmpty(),
-            subtitleLang = if (st.subtitlesOn) st.subtitleLang.ifBlank { "en" } else "",
+            subtitleLang = if (st.subtitlesOn) ExoBuild.subtitleLanguage(st) else "",
             subtitleLook = SubtitleStyle.vlcOptions(st.subSize, st.subColor, st.subEdge),
             deinterlace = st.deinterlace,
         )
@@ -1391,6 +1443,11 @@ class PlayerActivity : ComponentActivity() {
             if (engine != Engine.VLC && isAutomatic) {
                 needsVlc += ch.id
                 retried = false
+                // (11.3) VLC goes on from here, not from the last saved place.
+                if (ch.kind != Kind.LIVE) {
+                    p.currentPosition.takeIf { it > 0 }?.let { resumePositionMs = it }
+                    saveProgress()
+                }
                 showMessage("Trying VLC…")
                 handler.post { playCurrent(showInfo = false) } // not from inside ExoPlayer's own callback
                 return
@@ -1404,7 +1461,7 @@ class PlayerActivity : ComponentActivity() {
             // another channel plays (see DeadChannels).
             if (ch.kind == Kind.LIVE && !ch.id.startsWith("cu:") && online()) repo.noteLiveFailed(ch)
             val what = if (ch.kind == Kind.LIVE) "channel" else "video"
-            val hint = if (engine != Engine.VLC) "\nTry the ${engine.short} button below → VLC" else ""
+            val hint = if (engine != Engine.VLC) "\nTry Player → VLC" else ""
             showMessage("Can't play this $what right now\n${error.errorCodeName}$hint")
             explainRefusal()
         }
@@ -1430,6 +1487,7 @@ class PlayerActivity : ComponentActivity() {
                 }
                 serviceReady()
                 takeChosenAddonSubtitle()
+                putFoundSubtitleBack()
             }
             // Stopping to load again and again: a lighter version, if Tidy channel list merged one.
             if (playbackState == Player.STATE_BUFFERING && wasReady) {
@@ -1464,6 +1522,8 @@ class PlayerActivity : ComponentActivity() {
                 if (ch != null && nextEpisode() != null && upNextDismissed != ch.id) {
                     if (repo.state.value.settings.autoNextEpisode) playUpNext() else seriesTick()
                 }
+                // (11.3) A live channel has no end: the provider closed the stream.
+                if (ch != null && ch.kind == Kind.LIVE) liveEnded(ch)
             }
         }
 
@@ -1505,9 +1565,7 @@ class PlayerActivity : ComponentActivity() {
             queue.getOrNull(index)?.let { ch ->
                 if (!screenDolby && app.falak.player.player.DolbyVision.onlyDolby(picture) && toldDolby.add(ch.id)) {
                     FreezeWatch.note("Dolby Vision profile 5 on a screen without Dolby Vision: HEVC decoder")
-                    handler.postDelayed({
-                        showMessage("Dolby Vision version: this screen can't show its colours right. Another version of this film may look better.")
-                    }, 1500)
+                    handler.postDelayed({ tellDolby(ch.id) }, 1500)
                 }
             }
             updateTrackButtons()
@@ -1649,8 +1707,8 @@ class PlayerActivity : ComponentActivity() {
             swallowUpKey = event.keyCode
             return true
         }
-        // The ambient screen: any key just brings the picture back.
-        if (ambientOn) {
+        // The ambient screen: any key just brings the picture back (11.3: but the volume's, which do their own job).
+        if (ambientOn && !KeyActions.isVolume(event.keyCode)) {
             if (event.action == KeyEvent.ACTION_DOWN) {
                 hideAmbient()
                 swallowUpKey = event.keyCode
@@ -1811,7 +1869,7 @@ class PlayerActivity : ComponentActivity() {
                         typeDigit(d)
                         return true
                     }
-                KeyEvent.KEYCODE_LAST_CHANNEL -> { recallPrevious(); return true }
+                KeyEvent.KEYCODE_LAST_CHANNEL -> { if (event.repeatCount == 0) recallPrevious(); return true }
                 // Films and episodes: left/right jump 10 s per press, faster while held; the jump
                 // happens once you stop pressing, so it is quick and precise.
                 // Live channels: Left opens the channel list (Right brings up the controls).
@@ -2039,6 +2097,8 @@ class PlayerActivity : ComponentActivity() {
 
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
+        // (11.3) On the way to another player: no small window beside it (two players, two connections).
+        if (handingOff) return
         // Picture-in-picture shows one channel: the one being heard.
         if (dual != null) endDual(keep = heard)
         // Listen mode (phones): the sound carries on in the background instead of a small window.
@@ -2095,6 +2155,12 @@ class PlayerActivity : ComponentActivity() {
                 browserView.visibility = View.GONE
                 renderAutoCaption()
             }
+            // (11.3) The panel and the Menu too: they covered the little picture.
+            if (drawerOpen()) drawer.close()
+            if (menuOpen) {
+                menuOpen = false
+                browserView.visibility = View.GONE
+            }
             bannerView.visibility = View.GONE
             hideMessage()
         } else if (lifecycle.currentState == Lifecycle.State.CREATED) {
@@ -2105,8 +2171,8 @@ class PlayerActivity : ComponentActivity() {
     // ---- progress & picture size ----
 
     /** Saves how far a movie/episode got; finished or barely started items are cleared. */
-    /** Downloaded films and episodes watched to the end here, by id (with their names), to delete on leaving them. */
-    internal val watchedCopies = LinkedHashMap<String, String>()
+    /** Downloaded films and episodes watched to the end here, by id, to delete on leaving them. */
+    internal val watchedCopies = LinkedHashMap<String, app.falak.player.data.OfflineItem>()
 
     // ---- rotation (phone layout) ----
 
@@ -2132,6 +2198,16 @@ class PlayerActivity : ComponentActivity() {
     internal class TrackOption(val label: String, val selected: Boolean, val memo: String? = null, val sub: String? = null, val select: () -> Unit)
 
     internal var captionsSeen = false
+
+    /** (11.3) Subtitles found for a title (online, an add-on): put on again when it is opened again. */
+    internal class FoundSub(val id: String, val file: java.io.File, val lang: String, val mime: String, val label: String) {
+        /** Off once another choice was made for the title. */
+        var on = true
+    }
+
+    internal var foundSub: FoundSub? = null
+    /** … and they are on the player that plays now. */
+    internal var foundSubOn = false
 
     /** Films and episodes: where it was when subtitles were turned on (their first line can be minutes in). */
     internal var captionWatchFrom = 0L
@@ -2187,9 +2263,10 @@ class PlayerActivity : ComponentActivity() {
         override fun run() {
             val p = player ?: return
             if (p.playWhenReady || p.playbackState == Player.STATE_ENDED || p.playbackState == Player.STATE_IDLE) return
-            // Five seconds without a key or a touch: the controls go and the page about what's paused comes.
+            // Five seconds without a key or a touch: the controls go and the page about what's paused comes. (11.3: not
+            // over the caption style panel, nor in the way of the sleep timer's or a prayer's own message.)
             val quiet = android.os.SystemClock.elapsedRealtime() - lastTouchMs
-            if (quiet < PAUSE_PAGE_MS || drawerOpen() || browserOpen || menuOpen) {
+            if (quiet < PAUSE_PAGE_MS || drawerOpen() || browserOpen || menuOpen || styleOpen || sleptByTimer || prayerPaused) {
                 handler.postDelayed(this, 1_000)
                 return
             }
@@ -2545,6 +2622,8 @@ class PlayerActivity : ComponentActivity() {
     internal var kidsFinishing: app.falak.player.data.KidsTime.Block? = null
     /** For a live programme: when it ends (epoch ms); 0 = when the film or episode ends. */
     internal var kidsFinishAt = 0L
+    /** (11.3) The item that may finish: another one started after it stops. */
+    internal var kidsFinishFor: String? = null
     internal var kidsWarned = false
 
     // ---- half-time hop (8.42) ----

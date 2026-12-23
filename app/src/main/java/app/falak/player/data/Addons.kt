@@ -340,7 +340,8 @@ object Addons {
                     paged = "skip" in supported,
                 ).takeIf { it.type.isNotEmpty() && it.id.isNotEmpty() }
             }
-        }
+            // (11.3) Listed twice, a list was two rows of the same name to the page, which closed the app.
+        }.distinctBy { it.type + "|" + it.id }
         val hints = o["behaviorHints"] as? JsonObject
         return Addon(
             url = base,
@@ -393,7 +394,8 @@ object Addons {
                     thumbnail = it.str("thumbnail"),
                 ).takeIf { video -> video.id.isNotEmpty() }
             }
-        }.sortedWith(compareBy({ if (it.season == 0) Int.MAX_VALUE else it.season }, { it.episode }))
+            // (11.3) The same for an episode listed twice.
+        }.distinctBy { it.id }.sortedWith(compareBy({ if (it.season == 0) Int.MAX_VALUE else it.season }, { it.episode }))
         return AddonMeta(
             id = m.str("id"),
             type = m.str("type"),
@@ -500,18 +502,26 @@ object Addons {
         "ice" to "isl", "mac" to "mkd", "may" to "msa", "wel" to "cym", "pob" to "por", "pb" to "pt", "ze" to "zh",
     )
 
+    /** (11.3) Android's languages, read once: "ara" → "ar", "arabic" → "ar" (each look-up went through all of them). */
+    private val CODES: Map<String, String> by lazy {
+        val out = HashMap<String, String>()
+        for (two in java.util.Locale.getISOLanguages()) {
+            val l = java.util.Locale(two)
+            runCatching { l.isO3Language }.getOrNull()?.let { if (it.length == 3 && it !in out) out[it] = two }
+            val name = l.getDisplayLanguage(java.util.Locale.ENGLISH).lowercase(java.util.Locale.ROOT)
+            if (name.length > 3 && name !in out) out[name] = two
+        }
+        out
+    }
+
     /** "ara", "ar", "Arabic" → "ar" (two letters where there are two); what isn't known stays as written, lower case. */
     fun langCode(lang: String): String {
         val l = lang.trim().lowercase(java.util.Locale.ROOT)
         if (l.isEmpty()) return ""
         val code = OTHER_CODES[l] ?: l
         if (code.length == 2) return code
-        if (code.length == 3) {
-            java.util.Locale.getISOLanguages().firstOrNull { runCatching { java.util.Locale(it).isO3Language }.getOrNull() == code }?.let { return it }
-            return code
-        }
-        // A name: "Arabic", "Brazilian Portuguese".
-        return java.util.Locale.getISOLanguages().firstOrNull { java.util.Locale(it).getDisplayLanguage(java.util.Locale.ENGLISH).equals(lang.trim(), ignoreCase = true) } ?: l
+        // Three letters, or a name: "Arabic", "Brazilian Portuguese".
+        return CODES[code] ?: code
     }
 
     /** "ara" → "Arabic"; what isn't known as it is written. */
@@ -525,14 +535,17 @@ object Addons {
     /** The subtitles in your language first ([want]: "ar"), then English, then the rest by language. */
     fun sortSubs(subs: List<AddonSub>, want: String): List<AddonSub> {
         val w = langCode(want)
-        return subs.sortedWith(
-            compareBy<AddonSub> { s -> val c = langCode(s.lang); if (c == w) 0 else if (c == "en") 1 else 2 }.thenBy { langName(it.lang) },
-        )
+        // (11.3) Each language worked out once: a popular film has hundreds of files, and they are sorted as its page is drawn.
+        val places = subs.mapTo(HashSet()) { it.lang }.associateWith { lang ->
+            val c = langCode(lang)
+            (if (c == w) 0 else if (c == "en") 1 else 2) to langName(lang)
+        }
+        return subs.sortedWith(compareBy<AddonSub> { places.getValue(it.lang).first }.thenBy { places.getValue(it.lang).second })
     }
 
     /** The languages on offer, each once, as [sortSubs] orders them: its code → the file to take first. */
     fun subLanguages(subs: List<AddonSub>, want: String): List<Pair<String, AddonSub>> =
-        sortSubs(subs, want).map { langCode(it.lang) to it }.filter { it.first.isNotEmpty() }.distinctBy { it.first }
+        sortSubs(subs, want).distinctBy { it.lang }.map { langCode(it.lang) to it }.filter { it.first.isNotEmpty() }.distinctBy { it.first }
 
     /**
      * A subtitle file as text. Most are UTF-8 (or say what they are with a mark at the start);
@@ -656,7 +669,13 @@ class AddonClient(private val http: OkHttpClient) {
     suspend fun meta(addons: List<Addon>, item: AddonItem): AddonMeta? {
         val order = addons.sortedByDescending { it.url == item.addonUrl }.filter { it.supports("meta", item.type, item.id) }
         for (a in order) {
-            val meta = runCatching { Addons.parseMeta(get("${a.url}/${Addons.metaPath(item.type, item.id)}")) }.getOrNull()
+            val meta = try {
+                Addons.parseMeta(get("${a.url}/${Addons.metaPath(item.type, item.id)}"))
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e // (11.3: another title was opened meanwhile; its page was emptied by this one's end)
+            } catch (e: Exception) {
+                null
+            }
             if (meta != null && meta.name.isNotEmpty()) return meta
         }
         return null

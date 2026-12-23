@@ -110,10 +110,10 @@ internal object LocalStream {
                     }
                     else -> app.falak.player.sync.MiniHttp.send(out, 404, "text/plain", "Not here".toByteArray())
                 }
-            } catch (e: IOException) {
-                // the player let go
             } catch (e: InterruptedException) {
                 // closing
+            } catch (e: Exception) {
+                // the player let go, or (11.3) a request that makes no sense: never a reason to close the app
             }
         }
     }

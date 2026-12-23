@@ -42,6 +42,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import app.falak.player.ProgramAlerts
 import app.falak.player.data.Alerts
 import app.falak.player.data.ProgramAlert
 import kotlinx.coroutines.delay
@@ -69,7 +73,7 @@ fun BoxScope.ProgramAlertCard(
         exit = slideOutVertically(tween(240)) { -it } + fadeOut(tween(180)),
         modifier = Modifier
             .align(if (tv) Alignment.TopEnd else Alignment.TopCenter)
-            .padding(top = if (tv) 24.dp else 12.dp, end = if (tv) 28.dp else 0.dp, start = if (tv) 0.dp else 12.dp),
+            .padding(top = if (tv) 24.dp else 12.dp, end = if (tv) 28.dp else 12.dp, start = if (tv) 0.dp else 12.dp),
     ) {
         val a = alert ?: return@AnimatedVisibility
         val now by produceState(System.currentTimeMillis(), a.key) {
@@ -82,14 +86,20 @@ fun BoxScope.ProgramAlertCard(
         val watch = remember { FocusRequester() }
         // (10.2) When it starts: a countdown, then the channel; "Stay here" (Back) closes the card and stops it.
         var left by remember(a.key) { mutableStateOf<Int?>(null) }
-        if (autoSwitch && a.word == null) LaunchedEffect(a.key) {
-            val wait = a.start - System.currentTimeMillis()
-            if (wait > 0) delay(wait)
-            for (s in SWITCH_SECONDS downTo 1) {
-                left = s
-                delay(1_000)
+        // (11.3) Only on the page in front: under the player (or with the app left) it went on counting, and switched
+        // after "Stay here" there, or a second time.
+        val lifecycle = LocalLifecycleOwner.current.lifecycle
+        if (autoSwitch && a.word == null) LaunchedEffect(a.key, lifecycle) {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                left = null
+                val wait = a.start - System.currentTimeMillis()
+                if (wait > 0) delay(wait)
+                for (s in SWITCH_SECONDS downTo 1) {
+                    left = s
+                    delay(1_000)
+                }
+                if (ProgramAlerts.current.value?.key == a.key) watchNow(a)
             }
-            watchNow(a)
         }
         val counting = left
         // On the lists, the remote lands on "Watch now" so OK is all it takes.

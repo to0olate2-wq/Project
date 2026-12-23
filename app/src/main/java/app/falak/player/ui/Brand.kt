@@ -531,14 +531,23 @@ val LocalChoiceMode = androidx.compose.runtime.staticCompositionLocalOf { Choice
 /** In the choices panel: called after a choice is picked (the panel closes for a setting with one answer). */
 val LocalChoicePicked = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit)?> { null }
 
+/** (11.3) The choices panel has just opened, until [over]: only then does the picked line take the remote. */
+class ChoiceOpening {
+    var over = false
+}
+
+val LocalChoiceOpening = androidx.compose.runtime.staticCompositionLocalOf<ChoiceOpening?> { null }
+
 /** A choice in the panel: its name, and a tick on the one picked. The one picked takes the remote first. */
 @Composable
 private fun ChoiceLine(text: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val picked = LocalChoicePicked.current
+    val opening = LocalChoiceOpening.current
     val shape = RoundedCornerShape(12.dp)
     val first = androidx.compose.runtime.remember { androidx.compose.ui.focus.FocusRequester() }
     if (selected) {
         androidx.compose.runtime.LaunchedEffect(Unit) {
+            if (opening?.over == true) return@LaunchedEffect
             repeat(6) {
                 kotlinx.coroutines.delay(40)
                 if (runCatching { first.requestFocus() }.isSuccess) return@LaunchedEffect

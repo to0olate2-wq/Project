@@ -54,7 +54,8 @@ import app.falak.player.record.RecState
 import app.falak.player.record.RecordCenter
 import app.falak.player.record.Recording
 import app.falak.player.record.SeriesRule
-import coil.compose.AsyncImage
+import app.falak.player.record.recordedAt
+import app.falak.player.record.recordingLocked
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -112,13 +113,16 @@ fun recordingStatus(r: Recording): String = when (r.state) {
 /** Home: recordings saved (and being made) on this device. */
 @Composable
 fun RecordingsShelf(vm: LibraryViewModel, items: List<Recording>, onPlay: (List<Channel>, Channel) -> Unit) {
-    val shown = items.filter { it.state == RecState.DONE || it.state == RecState.RECORDING }.asReversed()
+    val shown = items.filter { it.state == RecState.DONE || it.state == RecState.RECORDING }.sortedByDescending { it.recordedAt }
     if (shown.isEmpty()) return
     Shelf("Recordings", onSeeAll = { vm.screen = Screen.RECORDINGS }) {
         items(shown, key = { "rec:" + it.id }) { r ->
-            val ch = remember(r.id, r.state) { RecordCenter.playable(r) }
             val card = Channel(id = "rec:" + r.id, name = r.title, group = "", url = "", logo = r.logo, kind = Kind.MOVIE)
-            PosterCard(card, null, onClick = { ch?.let { onPlay(listOf(it), it) } ?: run { vm.screen = Screen.RECORDINGS } })
+            PosterCard(card, null, onClick = {
+                // (11.3) Looked at as it's pressed: a recording just begun has a file by then.
+                val ch = RecordCenter.playable(r)
+                if (ch != null) onPlay(listOf(ch), ch) else vm.screen = Screen.RECORDINGS
+            })
         }
     }
 }
@@ -156,7 +160,11 @@ private fun AlarmNote() {
 /** What's recording, planned and saved: play, stop, cancel, delete; the series being recorded. */
 @Composable
 fun RecordingsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, Channel) -> Unit) {
-    val all = rememberRecordings()
+    val everything = rememberRecordings()
+    // (11.3) Those from a group behind the PIN aren't shown until it's entered here.
+    val all = everything.filterNot { recordingLocked(it, state.settings, vm.unlocked) }
+    val behindPin = everything.size - all.size
+    var askPin by remember { mutableStateOf(false) }
     val rules = rememberRules()
     val back = { vm.closePage() }
     BackHandler { back() }
@@ -195,12 +203,43 @@ fun RecordingsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channe
     var confirmAll by remember { mutableStateOf(false) }
     var stopRule by remember { mutableStateOf<SeriesRule?>(null) }
     // Which kind the chips show: everything, or only what's recording, planned, saved, or the series.
-    var filter by rememberSaveable { mutableStateOf(RecFilter.ALL) }
+    var picked by rememberSaveable { mutableStateOf(RecFilter.ALL) }
     val now = all.filter { it.state == RecState.RECORDING }
     val planned = all.filter { it.state == RecState.SCHEDULED }.sortedBy { it.start }
-    val saved = all.filter { it.state == RecState.DONE || it.state == RecState.FAILED }.asReversed()
+    val saved = all.filter { it.state == RecState.DONE || it.state == RecState.FAILED }
+        .sortedByDescending { it.recordedAt }
+    // (11.3) The last one of the kind picked was stopped or deleted: everything again, not an empty page.
+    val filter = when (picked) {
+        RecFilter.NOW -> picked.takeIf { now.isNotEmpty() }
+        RecFilter.PLANNED -> picked.takeIf { planned.isNotEmpty() }
+        RecFilter.SAVED -> picked.takeIf { saved.isNotEmpty() }
+        RecFilter.SERIES -> picked.takeIf { rules.isNotEmpty() }
+        RecFilter.ALL -> picked
+    } ?: RecFilter.ALL
     fun shows(f: RecFilter) = filter == RecFilter.ALL || filter == f
-    val play: (Recording) -> Unit = { r -> RecordCenter.playable(r)?.let { onPlay(listOf(it), it) } }
+    // (11.3) Which saved ones are on a drive that isn't connected (looked at now and then, off the main thread).
+    val away by androidx.compose.runtime.produceState(emptySet<String>(), saved) {
+        while (true) {
+            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                saved.filter { it.state == RecState.DONE && RecordCenter.driveMissing(it) }.mapTo(HashSet()) { it.id }
+            }
+            kotlinx.coroutines.delay(5_000)
+        }
+    }
+    val play: (Recording) -> Unit = { r ->
+        val ch = RecordCenter.playable(r)
+        if (ch != null) {
+            onPlay(listOf(ch), ch)
+        } else {
+            // (11.3) Said why (nothing happened before).
+            val why = when {
+                r.state == RecState.RECORDING -> "Nothing recorded yet: try again in a moment"
+                RecordCenter.driveMissing(r) -> "The drive this recording is on isn't connected"
+                else -> "This recording's file isn't there any more"
+            }
+            android.widget.Toast.makeText(context, why, android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
     val place = remember(state.settings.recordDir) { RecordCenter.places().firstOrNull { it.path == state.settings.recordDir }?.label ?: "This device" }
     val storage = listOfNotNull(
         place + " · " + OfflineCenter.sizeLabel(RecordCenter.freeSpace()) + " free",
@@ -231,11 +270,12 @@ fun RecordingsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channe
             }
         }
         chipRow {
-            TagChip("All", filter == RecFilter.ALL) { filter = RecFilter.ALL }
-            if (now.isNotEmpty()) TagChip("Recording now  ${now.size}", filter == RecFilter.NOW) { filter = RecFilter.NOW }
-            if (planned.isNotEmpty()) TagChip("Planned  ${planned.size}", filter == RecFilter.PLANNED) { filter = RecFilter.PLANNED }
-            if (saved.isNotEmpty()) TagChip("Saved  ${saved.size}", filter == RecFilter.SAVED) { filter = RecFilter.SAVED }
-            if (rules.isNotEmpty()) TagChip("Series  ${rules.size}", filter == RecFilter.SERIES) { filter = RecFilter.SERIES }
+            TagChip("All", filter == RecFilter.ALL) { picked = RecFilter.ALL }
+            if (now.isNotEmpty()) TagChip("Recording now  ${now.size}", filter == RecFilter.NOW) { picked = RecFilter.NOW }
+            if (planned.isNotEmpty()) TagChip("Planned  ${planned.size}", filter == RecFilter.PLANNED) { picked = RecFilter.PLANNED }
+            if (saved.isNotEmpty()) TagChip("Saved  ${saved.size}", filter == RecFilter.SAVED) { picked = RecFilter.SAVED }
+            if (rules.isNotEmpty()) TagChip("Series  ${rules.size}", filter == RecFilter.SERIES) { picked = RecFilter.SERIES }
+            if (behindPin > 0) TagChip("Locked  $behindPin", false) { askPin = true }
             TagChip("Recording settings", false) {
                 vm.openSettingsPage(SettingsPage.RECORDINGS)
             }
@@ -244,11 +284,15 @@ fun RecordingsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channe
         if (planned.isNotEmpty() || rules.isNotEmpty()) AlarmNote()
         if (all.isEmpty() && rules.isEmpty()) {
             Column(Modifier.fillMaxWidth().padding(top = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Nothing recorded yet", fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 22.sp, color = Paper)
+                Text(if (behindPin > 0) "Behind the PIN" else "Nothing recorded yet", fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 22.sp, color = Paper)
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "While watching a live channel, choose Record. In the TV guide, pick a programme to record it, or every episode of a series. " +
-                        "Past programmes with a replay can be saved too.",
+                    if (behindPin > 0) {
+                        "These recordings are from locked groups. Choose Locked and enter the PIN to see them."
+                    } else {
+                        "While watching a live channel, choose Record. In the TV guide, pick a programme to record it, or every episode of a series. " +
+                            "Past programmes with a replay can be saved too."
+                    },
                     fontFamily = Sans,
                     fontSize = 14.sp,
                     color = Muted,
@@ -292,6 +336,7 @@ fun RecordingsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channe
                             row.forEach { r ->
                                 SavedCard(
                                     r,
+                                    away = r.id in away,
                                     onPlay = if (r.state == RecState.DONE) ({ play(r) }) else null,
                                     onDelete = { confirm = r },
                                     onHold = if (!tv && r.state == RecState.DONE) ({ options = r }) else ({ confirm = r }),
@@ -317,6 +362,13 @@ fun RecordingsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channe
             }
         }
     }
+    if (askPin) {
+        PinDialog(
+            title = "Enter PIN to see locked recordings",
+            onDismiss = { askPin = false },
+            onSubmit = { pin -> vm.tryUnlock(pin).also { if (it) askPin = false } },
+        )
+    }
     confirm?.let { r ->
         AlertDialog(
             onDismissRequest = { confirm = null },
@@ -324,6 +376,7 @@ fun RecordingsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channe
             text = {
                 Text(
                     if (r.state == RecState.RECORDING) "“${r.title}” stops recording and what's saved so far is removed."
+                    else if (r.id in away) "“${r.title}” is on a drive that isn't connected. It goes from this list; its file stays on the drive."
                     else "“${r.title}” (${OfflineCenter.sizeLabel(r.size)}) will be removed from this device.",
                 )
             },
@@ -439,12 +492,10 @@ private fun recordedLength(r: Recording): Long =
 @Composable
 private fun RecordingTile(r: Recording, modifier: Modifier, content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit = {}) {
     Box(modifier.aspectRatio(16f / 9f).clip(RoundedCornerShape(10.dp)).background(Ink3)) {
-        AsyncImage(
-            model = r.logo.ifBlank { null },
-            contentDescription = null,
-            contentScale = ContentScale.Fit,
-            modifier = Modifier.align(Alignment.Center).fillMaxWidth(0.5f).fillMaxHeight(0.5f),
-        )
+        // (11.3) No logo: the channel's initials, as everywhere else (it was an empty tile).
+        LogoOr(r.logo, null, ContentScale.Fit, Modifier.align(Alignment.Center).fillMaxWidth(0.5f).fillMaxHeight(0.5f)) {
+            Initials(r.channelName, 20.sp, Modifier.align(Alignment.Center))
+        }
         content()
     }
 }
@@ -511,7 +562,15 @@ private fun RecordingNowCard(r: Recording, tv: Boolean, onWatch: () -> Unit, onS
 /** A saved recording as a card: OK (a tap) plays it; holding it deletes. */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun SavedCard(r: Recording, onPlay: (() -> Unit)?, onDelete: () -> Unit, onHold: () -> Unit = onDelete, modifier: Modifier = Modifier) {
+private fun SavedCard(
+    r: Recording,
+    onPlay: (() -> Unit)?,
+    onDelete: () -> Unit,
+    onHold: () -> Unit = onDelete,
+    /** The drive it's on isn't connected. */
+    away: Boolean = false,
+    modifier: Modifier = Modifier,
+) {
     val shape = RoundedCornerShape(12.dp)
     val failed = r.state == RecState.FAILED
     Column(
@@ -542,10 +601,10 @@ private fun SavedCard(r: Recording, onPlay: (() -> Unit)?, onDelete: () -> Unit,
         Spacer(Modifier.height(6.dp))
         Text(r.title, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(
-            if (failed) r.note.ifBlank { "Couldn't record" } else r.channelName + " · " + whenLabel(r.progStart.takeIf { it > 0 } ?: r.startedAt.takeIf { it > 0 } ?: r.start),
+            if (failed) r.note.ifBlank { "Couldn't record" } else if (away) RecordCenter.NO_DRIVE else r.channelName + " · " + whenLabel(r.progStart.takeIf { it > 0 } ?: r.startedAt.takeIf { it > 0 } ?: r.start),
             fontFamily = Sans,
             fontSize = 12.sp,
-            color = if (failed) Amber else Faint,
+            color = if (failed || away) Amber else Faint,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -563,12 +622,9 @@ private fun RecordingRow(r: Recording, tv: Boolean, onPlay: (() -> Unit)?, onSto
             .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AsyncImage(
-            model = r.logo.ifBlank { null },
-            contentDescription = null,
-            contentScale = ContentScale.Fit,
-            modifier = Modifier.width(72.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(6.dp)).background(Ink3),
-        )
+        Box(Modifier.width(72.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(6.dp)).background(Ink3), contentAlignment = Alignment.Center) {
+            LogoOr(r.logo, null, ContentScale.Fit, Modifier.fillMaxSize()) { Initials(r.channelName, 14.sp) }
+        }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(r.title, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -669,7 +725,9 @@ fun GuideRecordActions(vm: LibraryViewModel, ch: Channel, prog: Program, now: Lo
     val rules = rememberRules()
     val context = LocalContext.current
     val planned = all.firstOrNull { it.channelId == ch.id && it.progStart == prog.start && !it.replay && (it.state == RecState.SCHEDULED || it.state == RecState.RECORDING) }
-    val saving = all.firstOrNull { it.channelId == ch.id && it.progStart == prog.start && it.replay }
+    // (11.3) The one that worked counts, not an earlier one that failed.
+    val saving = all.filter { it.channelId == ch.id && it.progStart == prog.start && it.replay }
+        .let { l -> l.firstOrNull { it.state == RecState.RECORDING } ?: l.firstOrNull { it.state == RecState.DONE } ?: l.firstOrNull() }
     val rule = rules.firstOrNull { it.channelId == ch.id && app.falak.player.record.RecordRules.matches(it, prog) }
     val epg = vm.epg.collectAsState().value
     fun say(text: String) = android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_SHORT).show()

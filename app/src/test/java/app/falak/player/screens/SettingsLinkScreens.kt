@@ -29,6 +29,9 @@ class TvSettingsLinkScreens : ScreenshotBase() {
         shoot("tv-settings-link-3-subpage")
         open(vm, ::drawFrame, "Settings → Player → Connection → Check the connection", SettingsPage.CONNECTION, "first")
         shoot("tv-settings-link-4-connection")
+        // (11.3) A page alone: its first row takes the remote.
+        open(vm, ::drawFrame, "Settings → Channels & TV guide", SettingsPage.PLAYLISTS, SettingsPage.PLAYLISTS.name)
+        shoot("tv-settings-link-5-page")
     }
 }
 

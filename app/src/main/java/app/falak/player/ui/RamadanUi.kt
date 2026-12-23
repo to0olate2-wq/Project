@@ -50,12 +50,10 @@ fun rememberRamadan(): Pair<Ramadan.Span, Ramadan.Phase>? {
             now = RamadanNow.now()
         }
     }
-    return remember(now / 60_000, s.ramadanMode, s.ramadanDates, s.prayerMethod, s.prayerAsr) {
+    return remember(now / 60_000, s.ramadanMode, s.ramadanDates, s.prayerMethod, s.prayerAsr, s.prayerCity) {
         RamadanNow.phase(context, repo, now)
     }
 }
-
-private val MOON = Color(0xFFF2C14E)
 
 /** Home during Ramadan: Iftar in…, Suhoor until…, the days before it, and Eid. */
 @Composable
@@ -75,7 +73,8 @@ fun RamadanCard(phase: Ramadan.Phase) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(if (tv) 44.dp else 38.dp).clip(CircleShape).background(Color(0x26F2C14E)), contentAlignment = Alignment.Center) {
-            CrescentIcon(MOON, if (tv) 22.dp else 19.dp)
+            // (11.3: the day's amber on the light page, where the bright one nearly disappeared.)
+            CrescentIcon(Amber, if (tv) 22.dp else 19.dp)
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
@@ -110,7 +109,7 @@ fun RamadanSettings(vm: LibraryViewModel) {
     val ask = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
     ) { }
-    LaunchedEffect(s.suhoorReminder, s.ramadanMode, s.ramadanDates) { app.falak.player.SuhoorAlarm.plan(context, repo) }
+    LaunchedEffect(s.suhoorReminder, s.ramadanMode, s.ramadanDates, s.prayerMethod, s.prayerCity) { app.falak.player.SuhoorAlarm.plan(context, repo) }
 
     Spacer(Modifier.height(20.dp))
     Kicker("Ramadan", color = Muted)
@@ -141,8 +140,9 @@ fun RamadanSettings(vm: LibraryViewModel) {
                 it.copy(ramadanDates = if (same) it.ramadanDates - key else it.ramadanDates + (key to Ramadan.encode(first, last)))
             }
         }
-        // Up to three days either way from the calendar; at least 29 days in all.
-        val firstMin = Ramadan.plusDays(calendar.first, -3)
+        // Up to three days either way from the calendar; 29 or 30 days in all.
+        // (11.3: and at most 30, for the first day too; a longer one isn't taken, and both days jumped back.)
+        val firstMin = maxOf(Ramadan.plusDays(calendar.first, -3), Ramadan.plusDays(span.last, -29))
         val firstMax = minOf(Ramadan.plusDays(calendar.first, 3), Ramadan.plusDays(span.last, -28))
         val lastMin = maxOf(Ramadan.plusDays(calendar.last, -3), Ramadan.plusDays(span.first, 28))
         val lastMax = minOf(Ramadan.plusDays(calendar.last, 3), Ramadan.plusDays(span.first, 29))

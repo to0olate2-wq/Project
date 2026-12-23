@@ -72,6 +72,37 @@ fun rememberDownloads(): List<OfflineItem> {
     return items
 }
 
+/** (11.3) The download of film or episode [ch] of the open playlist, if there is one. */
+@Composable
+fun rememberDownload(vm: LibraryViewModel, ch: Channel): OfflineItem? = OfflineItem.find(rememberDownloads(), ch, vm.playlist?.id)
+
+/**
+ * (11.3) [items] without those of locked groups (until the PIN is given) and hidden ones, and in kids mode without
+ * those not chosen for kids: they stayed on Home and the Downloads page, and played with no PIN.
+ */
+@Composable
+private fun shownDownloads(vm: LibraryViewModel, state: AppState, items: List<OfflineItem>): List<OfflineItem> {
+    val open = vm.playlist?.id
+    val index = vm.index
+    // Episodes saved before 11.3 don't say their series' group: found by the series' name, in the open playlist.
+    val shows = items.filter { it.playlistId == open && it.show.isNotBlank() && it.showGroup.isEmpty() }.mapTo(HashSet()) { it.show }
+    val groupOfShow = remember(shows, index) {
+        val out = HashMap<String, String>()
+        if (shows.isNotEmpty()) for (s in index.series) if (s.name in shows) out.putIfAbsent(s.name, s.group)
+        out
+    }
+    val kids = vm.kidsActive && state.settings.kidsMode
+    return items.filterNot { item ->
+        val group = when {
+            item.showGroup.isNotEmpty() -> item.showGroup
+            item.show.isBlank() -> item.group
+            item.playlistId == open -> groupOfShow[item.show].orEmpty()
+            else -> ""
+        }
+        OfflineItem.shut(item, group, state.settings, vm.unlocked, kids)
+    }
+}
+
 @Composable
 fun downloadIcon(): ImageVector = ImageVector.vectorResource(R.drawable.ic_download)
 
@@ -117,7 +148,7 @@ private fun ConfirmDelete(item: OfflineItem?, onDismiss: () -> Unit) {
         },
         confirmButton = {
             TextButton(onClick = {
-                OfflineCenter.delete(item.id)
+                OfflineCenter.delete(item)
                 onDismiss()
             }) { Text(if (item.state == OfflineState.DONE) "Delete" else "Cancel download") }
         },
@@ -130,7 +161,7 @@ private fun ConfirmDelete(item: OfflineItem?, onDismiss: () -> Unit) {
 fun DownloadActions(vm: LibraryViewModel, ch: Channel, round: Boolean = false) {
     if (ch.url.isBlank() || ch.isSeriesFolder || ch.kind == Kind.LIVE || ch.id.startsWith("cu:")) return
     val p = vm.playlist ?: return
-    val item = rememberDownloads().firstOrNull { it.id == ch.id }
+    val item = rememberDownload(vm, ch)
     var confirm by remember { mutableStateOf<OfflineItem?>(null) }
     val icon = downloadIcon()
     when (item?.state) {
@@ -145,7 +176,7 @@ fun DownloadActions(vm: LibraryViewModel, ch: Channel, round: Boolean = false) {
             GhostButton("Delete download", Icons.Filled.Delete) { confirm = item }
         }
         OfflineState.RUNNING -> {
-            GhostButton("Pause · ${(item.fraction * 100).toInt()}%", icon) { OfflineCenter.pause(ch.id) }
+            GhostButton("Pause · ${(item.fraction * 100).toInt()}%", icon) { OfflineCenter.pause(item) }
             GhostButton("Cancel download", Icons.Filled.Close) { confirm = item }
         }
         OfflineState.QUEUED -> {
@@ -153,7 +184,7 @@ fun DownloadActions(vm: LibraryViewModel, ch: Channel, round: Boolean = false) {
             GhostButton("Cancel download", Icons.Filled.Close) { confirm = item }
         }
         OfflineState.PAUSED, OfflineState.FAILED -> {
-            GhostButton(if (item.state == OfflineState.FAILED) "Try download again" else "Resume download", icon) { OfflineCenter.resume(ch.id) }
+            GhostButton(if (item.state == OfflineState.FAILED) "Try download again" else "Resume download", icon) { OfflineCenter.resume(item) }
             GhostButton("Cancel download", Icons.Filled.Close) { confirm = item }
         }
     }
@@ -162,8 +193,8 @@ fun DownloadActions(vm: LibraryViewModel, ch: Channel, round: Boolean = false) {
 
 /** Under a film's buttons: how its download is going (a bar and a line), while it isn't finished. */
 @Composable
-fun DownloadProgress(ch: Channel) {
-    val item = rememberDownloads().firstOrNull { it.id == ch.id } ?: return
+fun DownloadProgress(vm: LibraryViewModel, ch: Channel) {
+    val item = rememberDownload(vm, ch) ?: return
     if (item.state == OfflineState.DONE) return
     Column(Modifier.padding(top = 12.dp).widthIn(max = 420.dp).fillMaxWidth()) {
         if (item.size > 0) {
@@ -183,7 +214,7 @@ fun DownloadProgress(ch: Channel) {
 fun EpisodeDownload(vm: LibraryViewModel, ep: Channel) {
     if (ep.url.isBlank()) return
     val p = vm.playlist ?: return
-    val item = rememberDownloads().firstOrNull { it.id == ep.id }
+    val item = rememberDownload(vm, ep)
     var confirm by remember { mutableStateOf<OfflineItem?>(null) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         when (item?.state) {
@@ -197,7 +228,7 @@ fun EpisodeDownload(vm: LibraryViewModel, ep: Channel) {
                 }
             }
             OfflineState.RUNNING -> {
-                IconButton(onClick = { OfflineCenter.pause(ep.id) }) {
+                IconButton(onClick = { OfflineCenter.pause(item) }) {
                     Box(contentAlignment = Alignment.Center) {
                         if (item.size > 0) {
                             CircularProgressIndicator(progress = { item.fraction }, color = Signal, trackColor = Hairline, strokeWidth = 2.5.dp, modifier = Modifier.size(26.dp))
@@ -211,7 +242,7 @@ fun EpisodeDownload(vm: LibraryViewModel, ep: Channel) {
             // Why it waits is said under the episode's name.
             OfflineState.QUEUED -> IconButton(onClick = { confirm = item }) { Icon(Icons.Filled.Close, contentDescription = "Cancel download", tint = Muted) }
             OfflineState.PAUSED, OfflineState.FAILED -> {
-                IconButton(onClick = { OfflineCenter.resume(ep.id) }) {
+                IconButton(onClick = { OfflineCenter.resume(item) }) {
                     Icon(downloadIcon(), contentDescription = "Resume download", tint = Amber)
                 }
                 IconButton(onClick = { confirm = item }) { Icon(Icons.Filled.Close, contentDescription = "Cancel download", tint = Muted) }
@@ -228,7 +259,7 @@ fun SeasonDownload(vm: LibraryViewModel, episodes: List<Channel>) {
     val all = episodes.filter { it.url.isNotBlank() }
     if (all.isEmpty()) return
     val downloads = rememberDownloads()
-    val mine = all.mapNotNull { ep -> downloads.firstOrNull { it.id == ep.id } }
+    val mine = all.mapNotNull { ep -> OfflineItem.find(downloads, ep, p.id) }
     val done = mine.count { it.state == OfflineState.DONE }
     val label = when {
         done == all.size -> "✓ Season downloaded"
@@ -246,9 +277,9 @@ fun SeasonDownload(vm: LibraryViewModel, episodes: List<Channel>) {
 
 /** A season's episodes that are downloaded or on their way: delete them all at once. */
 @Composable
-fun SeasonDelete(episodes: List<Channel>) {
-    val ids = remember(episodes) { episodes.mapTo(HashSet()) { it.id } }
-    val mine = rememberDownloads().filter { it.id in ids }
+fun SeasonDelete(vm: LibraryViewModel, episodes: List<Channel>) {
+    val downloads = rememberDownloads()
+    val mine = episodes.mapNotNull { ep -> OfflineItem.find(downloads, ep, vm.playlist?.id) }
     if (mine.isEmpty()) return
     var confirm by remember { mutableStateOf(false) }
     TagChip("Delete season downloads (${mine.size})", false) { confirm = true }
@@ -259,7 +290,7 @@ fun SeasonDelete(episodes: List<Channel>) {
             text = "${mine.size} episode" + (if (mine.size == 1) "" else "s") + " (${OfflineCenter.sizeLabel(size)}) will be removed from this device. " +
                 "Any still downloading stop.",
             confirm = "Delete",
-            onConfirm = { OfflineCenter.deleteMany(mine.map { it.id }) },
+            onConfirm = { OfflineCenter.deleteMany(mine) },
         ) { confirm = false }
     }
 }
@@ -267,10 +298,11 @@ fun SeasonDelete(episodes: List<Channel>) {
 /** Home: what's saved on this device, to watch without internet. */
 @Composable
 fun DownloadsShelf(vm: LibraryViewModel, items: List<OfflineItem>, onPlay: (List<Channel>, Channel) -> Unit) {
-    val done = items.filter { it.state == OfflineState.DONE }.asReversed()
+    val state by vm.state.collectAsState()
+    val done = shownDownloads(vm, state, items.filter { it.state == OfflineState.DONE }).asReversed()
     if (done.isEmpty()) return
     Shelf("Downloads", onSeeAll = { vm.screen = Screen.DOWNLOADS }) {
-        items(done, key = { "dl:" + it.id }) { item ->
+        items(done, key = { "dl:" + it.key }) { item ->
             val ch = item.asChannel()
             // An episode shows its series' poster and name ("Harbour Lights · S1 · E3").
             PosterCard(ch.copy(name = item.title, logo = item.showPoster.ifBlank { item.logo }), null, onClick = { onPlay(listOf(ch), ch) })
@@ -281,7 +313,10 @@ fun DownloadsShelf(vm: LibraryViewModel, items: List<OfflineItem>, onPlay: (List
 /** Everything downloaded or on its way: play, pause, carry on, delete; Wi-Fi only; the space it takes. */
 @Composable
 fun DownloadsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, Channel) -> Unit) {
-    val items = rememberDownloads()
+    val all = rememberDownloads()
+    val items = shownDownloads(vm, state, all)
+    /** In locked or hidden groups: counted, not named. */
+    val away = if (vm.kidsActive) 0 else all.size - items.size
     val back = { vm.closePage() }
     BackHandler { back() }
     var confirm by remember { mutableStateOf<OfflineItem?>(null) }
@@ -307,7 +342,8 @@ fun DownloadsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel
         val done = items.count { it.state == OfflineState.DONE }
         Text(
             listOfNotNull(
-                if (done > 0) "$done downloaded · ${OfflineCenter.sizeLabel(OfflineCenter.usedSpace())}" else null,
+                if (done > 0) "$done downloaded · ${OfflineCenter.sizeLabel(items.filter { it.state == OfflineState.DONE }.sumOf { it.size })}" else null,
+                if (away > 0 && items.isNotEmpty()) "$away more in locked or hidden groups" else null,
                 "${OfflineCenter.sizeLabel(OfflineCenter.freeSpace())} free",
                 if (wifiOnly) "Downloads use Wi-Fi only" else "Downloads use Wi-Fi or mobile data",
                 if (deleteWatched) "Each one goes once watched to the end" else null,
@@ -317,7 +353,24 @@ fun DownloadsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel
             color = Muted,
             modifier = Modifier.padding(bottom = 10.dp),
         )
-        if (items.isEmpty()) {
+        if (items.isEmpty() && away > 0) {
+            Column(Modifier.fillMaxWidth().padding(top = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    if (away == 1) "One download is in a locked or hidden group" else "$away downloads are in locked or hidden groups",
+                    fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 22.sp, color = Paper,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "Open the locked group with the PIN, or show the hidden one again, to see what's saved from it.",
+                    fontFamily = Sans,
+                    fontSize = 14.sp,
+                    color = Muted,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.widthIn(max = 460.dp),
+                )
+            }
+        } else if (items.isEmpty()) {
             Column(Modifier.fillMaxWidth().padding(top = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("Nothing downloaded yet", fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 22.sp, color = Paper)
                 Spacer(Modifier.height(8.dp))
@@ -334,7 +387,7 @@ fun DownloadsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel
             // On their way first, then the saved ones, newest first.
             val ordered = items.filter { it.state != OfflineState.DONE } + items.filter { it.state == OfflineState.DONE }.asReversed()
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(ordered, key = { it.id }) { item ->
+                items(ordered, key = { it.key }) { item ->
                     DownloadRow(item, tv, onPlay = { ch -> onPlay(listOf(ch), ch) }, onDelete = { confirm = item })
                 }
             }
@@ -348,7 +401,8 @@ fun DownloadsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel
             text = "All ${items.size} (${OfflineCenter.sizeLabel(size)}) will be removed from this device, and downloads on their way stop. " +
                 "You can download them again any time.",
             confirm = "Delete all",
-            onConfirm = { OfflineCenter.deleteAll() },
+            // Ones that aren't shown aren't deleted unseen.
+            onConfirm = { if (all.size == items.size) OfflineCenter.deleteAll() else OfflineCenter.deleteMany(items) },
         ) { confirmAll = false }
     }
 }
@@ -425,9 +479,9 @@ private fun DownloadRow(item: OfflineItem, tv: Boolean, onPlay: (Channel) -> Uni
             if (tv) {
                 when (item.state) {
                     OfflineState.DONE -> TagChip("▶ Play", false) { onPlay(item.asChannel()) }
-                    OfflineState.RUNNING, OfflineState.QUEUED -> TagChip("Pause", false) { OfflineCenter.pause(item.id) }
-                    OfflineState.PAUSED -> TagChip("Resume", false) { OfflineCenter.resume(item.id) }
-                    OfflineState.FAILED -> TagChip("Try again", false) { OfflineCenter.resume(item.id) }
+                    OfflineState.RUNNING, OfflineState.QUEUED -> TagChip("Pause", false) { OfflineCenter.pause(item) }
+                    OfflineState.PAUSED -> TagChip("Resume", false) { OfflineCenter.resume(item) }
+                    OfflineState.FAILED -> TagChip("Try again", false) { OfflineCenter.resume(item) }
                 }
             } else {
                 // Phones: icons, so the words beside them have room.
@@ -435,13 +489,13 @@ private fun DownloadRow(item: OfflineItem, tv: Boolean, onPlay: (Channel) -> Uni
                     OfflineState.DONE -> IconButton(onClick = { onPlay(item.asChannel()) }) {
                         Icon(Icons.Filled.PlayArrow, contentDescription = "Play", tint = Paper)
                     }
-                    OfflineState.RUNNING, OfflineState.QUEUED -> IconButton(onClick = { OfflineCenter.pause(item.id) }) {
+                    OfflineState.RUNNING, OfflineState.QUEUED -> IconButton(onClick = { OfflineCenter.pause(item) }) {
                         Icon(ImageVector.vectorResource(R.drawable.ic_pause), contentDescription = "Pause", tint = Paper)
                     }
-                    OfflineState.PAUSED -> IconButton(onClick = { OfflineCenter.resume(item.id) }) {
+                    OfflineState.PAUSED -> IconButton(onClick = { OfflineCenter.resume(item) }) {
                         Icon(downloadIcon(), contentDescription = "Resume", tint = Amber)
                     }
-                    OfflineState.FAILED -> IconButton(onClick = { OfflineCenter.resume(item.id) }) {
+                    OfflineState.FAILED -> IconButton(onClick = { OfflineCenter.resume(item) }) {
                         Icon(Icons.Filled.Refresh, contentDescription = "Try again", tint = Amber)
                     }
                 }

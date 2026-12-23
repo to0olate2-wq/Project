@@ -48,6 +48,20 @@ class BarTabsTest {
         org.junit.Assert.assertEquals(listOf(BarTabs.HOME, BarTabs.LIVE, BarTabs.GUIDE, BarTabs.MOVIES, BarTabs.MORE), BarTabs.of(seven, "cinema", 5))
     }
 
+    /** (11.3) A tab with nothing behind it now (Downloads) isn't lost when the others are moved. */
+    @Test
+    fun aTabThatCantShowNowKeepsItsPlace() {
+        val usable = { t: String -> t != BarTabs.DOWNLOADS }
+        val whole = listOf("home", "downloads", "live", "movies", "more")
+        assertEquals(listOf("live", "downloads", "home", "movies", "more"), BarTabs.withAway(whole, listOf("live", "home", "movies", "more"), 5, usable))
+        assertEquals(listOf("home", "downloads", "more"), BarTabs.withAway(whole, listOf("home", "more"), 5, usable))
+        // Another tab took its room: it leaves.
+        val full = listOf("home", "live", "movies", "series", "more")
+        assertEquals(full, BarTabs.withAway(whole, full, 5, usable))
+        // One taken out by hand doesn't come back.
+        assertEquals(listOf("home", "downloads", "movies", "more"), BarTabs.withAway(whole, listOf("home", "movies", "more"), 5, usable))
+    }
+
     @Test
     fun arabicNamesReadFromTheRight() {
         org.junit.Assert.assertTrue(startsRightToLeft("فيلم الرسالة (1976)"))

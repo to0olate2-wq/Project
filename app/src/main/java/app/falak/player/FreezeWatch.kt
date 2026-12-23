@@ -34,10 +34,10 @@ object FreezeWatch {
 
     /** Remembers what the app just did (screen opened, channel started…). Cheap; keeps the last 30. */
     fun note(what: String) {
-        val line = clock.format(Date()) + "  " + what
         if (BENCH) android.util.Log.i("FalakStep", what)
         synchronized(crumbs) {
-            crumbs.addLast(line)
+            // (11.3: in here, [clock] can't be used by two threads at once.)
+            crumbs.addLast(clock.format(Date()) + "  " + what)
             while (crumbs.size > 30) crumbs.removeFirst()
         }
         // Kept on disk too (8.37): a native crash kills the app at once, and the steps that led to

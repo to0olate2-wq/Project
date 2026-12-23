@@ -125,7 +125,7 @@ fun SportsShelf(vm: LibraryViewModel, state: AppState, matches: List<Sports.Matc
     val context = LocalContext.current
     var all by remember { mutableStateOf(false) }
     var choose by remember { mutableStateOf<Sports.Match?>(null) }
-    fun reminded(m: Sports.Match) = state.reminders.any { r -> r.start == m.program.start && m.channels.any { it.id == r.channelId } }
+    fun reminded(m: Sports.Match) = state.reminders.any { r -> m.channels.any { r.isFor(vm.playlist?.id, it.id, m.program.start) } }
     Shelf("Sports on now & today", key = "sports", onSeeAll = { all = true }) {
         items(matches.take(30), key = { "m:" + it.title + "|" + it.start }) { m ->
             MatchCard(
@@ -192,7 +192,7 @@ fun SportsDayDialog(
         }
     }
     var choose by remember { mutableStateOf<Sports.Match?>(null) }
-    fun reminded(m: Sports.Match) = state.reminders.any { r -> r.start == m.program.start && m.channels.any { it.id == r.channelId } }
+    fun reminded(m: Sports.Match) = state.reminders.any { r -> m.channels.any { r.isFor(vm.playlist?.id, it.id, m.program.start) } }
     val found = matches ?: return
     if (found.isEmpty()) {
         AlertDialog(
@@ -318,7 +318,7 @@ fun rememberPopular(vm: LibraryViewModel, kind: Kind, excluded: Set<String>): Li
 fun rememberBecause(vm: LibraryViewModel, state: AppState, me: String, kind: Kind?, excluded: Set<String>): Pair<Channel, List<Channel>>? {
     val index = vm.index
     val repo = LocalContext.current.repo
-    val source = remember(state.progress, index, me, kind) {
+    val source = remember(state.progress, index, me, kind, excluded) {
         state.progress.entries.asSequence()
             .filter { it.key.startsWith("$me|") && it.value.kind != Kind.LIVE }
             .sortedByDescending { it.value.at }
@@ -327,6 +327,8 @@ fun rememberBecause(vm: LibraryViewModel, state: AppState, me: String, kind: Kin
                 index.byId[id]?.takeIf { it.kind == Kind.MOVIE }
                     ?: w.seriesId.takeIf { it.isNotEmpty() }?.let { sid -> index.series.firstOrNull { it.seriesId == sid } }
             }
+            // (11.3) The row's title names it: never one of a locked or hidden group.
+            .filter { it.group !in excluded && !ADULT_GROUP.containsMatchIn(it.group) }
             .firstOrNull { kind == null || it.kind == kind }
     }
     val result by keptState<Pair<Channel, List<Channel>>?>(vm, "because|$kind|${source?.id}|" + excluded.hashCode(), null, source?.id, index, excluded, vm.kidsActive) {

@@ -149,7 +149,8 @@ fun HomeRowsDialog(vm: LibraryViewModel, state: AppState, onDismiss: () -> Unit)
                 val hidden = HomeRows.hidden(s)
                 order.forEachIndexed { i, key ->
                     val on = key !in hidden
-                    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                    // (11.3) Kept by its row, and both buttons always there: the remote goes with the row it moves.
+                    androidx.compose.runtime.key(key) { Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                         Row(
                             Modifier
                                 .weight(1f)
@@ -165,10 +166,10 @@ fun HomeRowsDialog(vm: LibraryViewModel, state: AppState, onDismiss: () -> Unit)
                             Spacer(Modifier.width(12.dp))
                             Text(HomeRows.label(key), fontFamily = Sans, fontSize = 15.sp, color = if (on) Paper else Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
-                        if (i > 0) TagChip("Up", false) { vm.updateSettings { HomeRows.movedSettings(it, key, -1) } }
+                        TagChip("Up", false) { if (i > 0) vm.updateSettings { HomeRows.movedSettings(it, key, -1) } }
                         Spacer(Modifier.width(6.dp))
-                        if (i < order.lastIndex) TagChip("Down", false) { vm.updateSettings { HomeRows.movedSettings(it, key, 1) } }
-                    }
+                        TagChip("Down", false) { if (i < order.lastIndex) vm.updateSettings { HomeRows.movedSettings(it, key, 1) } }
+                    } }
                 }
             }
         },

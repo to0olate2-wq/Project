@@ -205,6 +205,83 @@ class CaptureTest {
         }
     }
 
+    /** 11.3: a part that fails halfway: the replay carries on with it, it doesn't begin again. */
+    @Test
+    fun aReplayFromPartsCarriesOnAfterAHiccup() {
+        val parts = listOf(ts(20, 2), ts(30, 3), ts(10, 4))
+        val media = "#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:7\n" +
+            "#EXTINF:2,\ns7.ts\n#EXTINF:2,\ns8.ts\n#EXTINF:2,\ns9.ts\n#EXT-X-ENDLIST\n"
+        val asked = java.util.concurrent.atomic.AtomicInteger()
+        Provider(
+            mapOf(
+                "/r/media.m3u8" to { out -> ok(out, "application/vnd.apple.mpegurl", media.toByteArray()) },
+                "/r/s7.ts" to { out -> ok(out, "video/mp2t", parts[0]) },
+                "/r/s8.ts" to { out ->
+                    if (asked.incrementAndGet() == 1) {
+                        out.write("HTTP/1.1 503 Busy\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray())
+                    } else {
+                        ok(out, "video/mp2t", parts[1])
+                    }
+                },
+                "/r/s9.ts" to { out -> ok(out, "video/mp2t", parts[2]) },
+            ),
+        ).use { provider ->
+            val dir = Files.createTempDirectory("cap").toFile()
+            val c = Capture("t4", provider.base + "/r/media.m3u8", "test", "", OkHttpClient(), null, finite = true)
+            val file = File(dir, "replay.ts")
+            val sink = Sink(file)
+            c.addSink(sink)
+            c.start()
+            waitFor { c.done }
+            assertEquals(Capture.State.ENDED, c.state)
+            c.removeSink(sink)
+            val whole = parts[0] + parts[1] + parts[2]
+            for (p in 0 until 60) whole[p * 188 + 3] = ((whole[p * 188 + 3].toInt() and 0xF0) or (p and 0x0F)).toByte()
+            assertArrayEquals(whole, file.readBytes())
+            dir.deleteRecursively()
+        }
+    }
+
+    /** 11.3: no room for the pause buffer on the device itself: the recording (on a USB drive) still gets everything. */
+    @Test
+    fun aRecordingGoesOnWithoutTheBuffer() {
+        val stream = ts(300, 6)
+        Provider(
+            mapOf(
+                "/live/u/p/3.ts" to { out ->
+                    out.write("HTTP/1.1 200 OK\r\nContent-Type: video/mp2t\r\nConnection: close\r\n\r\n".toByteArray())
+                    out.write(stream)
+                    out.flush()
+                    Thread.sleep(20_000)
+                },
+            ),
+        ).use { provider ->
+            val dir = Files.createTempDirectory("cap").toFile()
+            // A file where the buffer's folder should be: nothing can be written there.
+            val blocked = File(dir, "ring").apply { writeText("x") }
+            val c = Capture("t5", provider.base + "/live/u/p/3.ts", "test", "", OkHttpClient(), blocked)
+            val file = File(dir, "rec.ts")
+            val sink = Sink(file)
+            c.addSink(sink)
+            c.start()
+            waitFor { sink.bytes >= stream.size }
+            assertEquals(Capture.State.RUNNING, c.state)
+            c.removeSink(sink)
+            c.stop()
+            assertArrayEquals(stream, file.readBytes())
+            dir.deleteRecursively()
+        }
+    }
+
+    /** 11.3: whatever another app sends to the local server is refused, not a reason to close the app. */
+    @Test
+    fun aSenselessRequestIsRefused() {
+        val e = runCatching {
+            app.falak.player.sync.MiniHttp.read("GET / HTTP/1.1\r\nContent-Length: -1\r\n\r\n".byteInputStream(), 0)
+        }.exceptionOrNull()
+        assertTrue(e is IOException)
+    }
+
     @Test
     fun aRefusedChannelFailsAtOnceForThePlayer() {
         Provider(

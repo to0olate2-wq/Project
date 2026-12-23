@@ -485,6 +485,10 @@ fun MoreScreen(vm: LibraryViewModel, state: AppState) {
         if (hasLive) {
             item(key = "guide") { MoreRow(painterResource(R.drawable.ic_nav_guide), "TV guide") { open(Screen.GUIDE) } }
         }
+        // (11.3) The day's matches (a tab for them is off until "Arrange tab bar" adds it).
+        if (hasLive && !kids) {
+            item(key = "sports") { MoreRow(painterResource(R.drawable.ic_nav_sports), "Sports today") { vm.openSports() } }
+        }
         if (Section.RECENT in sections) {
             item(key = "recent") { MoreRow(painterResource(R.drawable.ic_nav_recent), "Recently watched") { vm.openListOver(Section.RECENT, null) } }
         }
@@ -518,7 +522,8 @@ fun MoreScreen(vm: LibraryViewModel, state: AppState) {
             }
         }
         // 8.42: the linked TV's second screen (once this phone is linked with a device).
-        if (state.sync.key.isNotEmpty()) {
+        // (11.3) Not in the Kids profile: it shows what the TV plays and is the TV's remote.
+        if (state.sync.key.isNotEmpty() && !kids) {
             item(key = "second") {
                 MoreRow(painterResource(R.drawable.ic_pl_tv), "Second screen", detail = "What the TV plays, and its remote") { secondScreen = true }
             }

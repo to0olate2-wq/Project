@@ -138,9 +138,9 @@ internal fun PlayerActivity.pickVlcSubtitle() {
         autoSubtitlesDone = true
         return
     }
-    val lang = repo.state.value.settings.subtitleLang
-    val langName = languageName(lang)
-    val pick = tracks.firstOrNull { t -> langName != null && t.name.contains(langName, ignoreCase = true) }
+    // (11.3) VLC names its tracks in English ("Arabic - [ara]"), whatever this device's own language.
+    val lang = ExoBuild.subtitleLanguage(repo.state.value.settings)
+    val pick = tracks.getOrNull(TrackMatch.pick("lang:$lang", tracks.map { null to it.name }))
         ?: tracks.firstOrNull { it.name.contains("teletext", ignoreCase = true) && wantVlcSubtitles }
         ?: tracks.first()
     v.selectSubtitle(pick.id)
@@ -478,7 +478,7 @@ internal fun PlayerActivity.searchOnlineSubtitles() {
     val se = Regex("S(\\d+) · E(\\d+)").find(ch.info)
     val season = se?.groupValues?.get(1)?.toIntOrNull()
     val episode = se?.groupValues?.get(2)?.toIntOrNull()
-    val langs = listOf(s.subtitleLang.ifEmpty { "en" }, "en").distinct()
+    val langs = listOf(ExoBuild.subtitleLanguage(s), "en").distinct()
     val client = OpenSubtitles(repo.http, s.osApiKey, s.osUser, s.osPass)
     toast("Searching subtitles for “$title”…")
     lifecycleScope.launch {
@@ -492,11 +492,12 @@ internal fun PlayerActivity.searchOnlineSubtitles() {
             toast("No subtitles found for “$title”")
             return@launch
         }
+        if (queue.getOrNull(index)?.id != ch.id || isFinishing) return@launch // (11.3) another title plays by now
         val shown = results.take(40)
         android.app.AlertDialog.Builder(this@searchOnlineSubtitles, android.R.style.Theme_DeviceDefault_Dialog_Alert)
             .setTitle("Subtitles · $title")
             .setItems(shown.map { "${it.language.uppercase()}  ·  ${it.release}  (${it.downloads}↓)" }.toTypedArray()) { _, which ->
-                downloadSubtitle(client, shown[which])
+                downloadSubtitle(client, shown[which], ch.id)
             }
             .setNegativeButton("Close", null)
             .show()
@@ -504,7 +505,7 @@ internal fun PlayerActivity.searchOnlineSubtitles() {
 }
 
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
-internal fun PlayerActivity.downloadSubtitle(client: OpenSubtitles, result: SubtitleResult) {
+internal fun PlayerActivity.downloadSubtitle(client: OpenSubtitles, result: SubtitleResult, forId: String) {
     lifecycleScope.launch {
         val file = try {
             withContext(Dispatchers.IO) { client.download(result, java.io.File(cacheDir, "subs")) }
@@ -512,7 +513,7 @@ internal fun PlayerActivity.downloadSubtitle(client: OpenSubtitles, result: Subt
             toast(e.message ?: "Subtitle download failed")
             return@launch
         }
-        attachSubtitle(file, result.language)
+        attachSubtitle(forId, file, result.language)
     }
 }
 
@@ -522,7 +523,7 @@ internal fun PlayerActivity.addonSubtitles(): List<app.falak.player.data.AddonSu
     val ch = queue.getOrNull(index) ?: return emptyList()
     if (!ch.id.startsWith("addon:")) return emptyList()
     val known = repo.addonSubs?.takeIf { it.first == ch.id.removePrefix("addon:") }?.second ?: return emptyList()
-    return app.falak.player.data.Addons.sortSubs(known, repo.state.value.settings.subtitleLang.ifEmpty { "en" })
+    return app.falak.player.data.Addons.sortSubs(known, ExoBuild.subtitleLanguage(repo.state.value.settings))
 }
 
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
@@ -549,6 +550,7 @@ internal fun PlayerActivity.takeChosenAddonSubtitle() {
 /** Fetches the file, makes it UTF-8 (old Arabic, Russian… files aren't), and shows it. */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.downloadAddonSubtitle(sub: app.falak.player.data.AddonSub) {
+    val forId = queue.getOrNull(index)?.id ?: return
     toast("Getting the subtitles…")
     lifecycleScope.launch {
         val lang = app.falak.player.data.Addons.langCode(sub.lang).ifEmpty { "und" }
@@ -572,13 +574,55 @@ internal fun PlayerActivity.downloadAddonSubtitle(sub: app.falak.player.data.Add
             toast(e.message ?: "Couldn't get the subtitles")
             return@launch
         }
-        attachSubtitle(got.first, lang, if (got.second) MimeTypes.TEXT_VTT else MimeTypes.APPLICATION_SUBRIP, "Add-on (${lang.uppercase()})")
+        attachSubtitle(forId, got.first, lang, if (got.second) MimeTypes.TEXT_VTT else MimeTypes.APPLICATION_SUBRIP, "Add-on (${lang.uppercase()})")
     }
 }
 
-/** Re-prepares the current video with the downloaded subtitle, keeping the position. */
+/** (11.3) The subtitles of [f] beside the video of [item]. */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
-internal fun PlayerActivity.attachSubtitle(file: java.io.File, lang: String, mime: String = MimeTypes.APPLICATION_SUBRIP, label: String = "Online (${lang.uppercase()})") {
+internal fun PlayerActivity.withSubtitle(item: MediaItem, f: PlayerActivity.FoundSub): MediaItem {
+    val sub = MediaItem.SubtitleConfiguration.Builder(Uri.fromFile(f.file))
+        .setMimeType(f.mime)
+        .setLanguage(f.lang)
+        .setLabel(f.label)
+        .setSelectionFlags(if (f.on) C.SELECTION_FLAG_DEFAULT else 0)
+        .build()
+    return item.buildUpon().setSubtitleConfigurations(listOf(sub)).build()
+}
+
+/** Subtitles on, in [lang]: the ones just found. */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.preferSubtitle(p: ExoPlayer, lang: String) {
+    p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
+        .clearOverridesOfType(C.TRACK_TYPE_TEXT)
+        .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
+        .setPreferredTextLanguage(lang)
+        .build()
+}
+
+/** (11.3) VLC playing (again) a title that subtitles were found for: on it again (ExoPlayer opens it with them). */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.putFoundSubtitleBack() {
+    val v = vlc ?: return
+    val f = foundSub ?: return
+    if (foundSubOn || !f.on || f.id != queue.getOrNull(index)?.id || !f.file.exists()) return
+    foundSubOn = true
+    textMemoryDone = true
+    autoSubtitlesDone = true
+    v.addSubtitleFile(f.file)
+}
+
+/**
+ * Re-prepares the current video with the downloaded subtitle, keeping the position. [forId]: the title it was found
+ * for (11.3: another one playing by now doesn't get it).
+ */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.attachSubtitle(forId: String, file: java.io.File, lang: String, mime: String = MimeTypes.APPLICATION_SUBRIP, label: String = "Online (${lang.uppercase()})") {
+    if (queue.getOrNull(index)?.id != forId) return
+    // (11.3) Kept for the title: the screen off and on, or another player, and they are still there.
+    val found = PlayerActivity.FoundSub(forId, file, lang, mime, label)
+    foundSub = found
+    foundSubOn = player != null
     vlc?.let {
         it.addSubtitleFile(file)
         toast("Subtitles added")
@@ -587,20 +631,9 @@ internal fun PlayerActivity.attachSubtitle(file: java.io.File, lang: String, mim
     val p = exo ?: return
     val item = currentItem ?: return
     val dataSource = currentDataSource ?: return
-    val sub = MediaItem.SubtitleConfiguration.Builder(Uri.fromFile(file))
-        .setMimeType(mime)
-        .setLanguage(lang)
-        .setLabel(label)
-        .setSelectionFlags(C.SELECTION_FLAG_DEFAULT)
-        .build()
-    val withSub = item.buildUpon().setSubtitleConfigurations(listOf(sub)).build()
-    val source = DefaultMediaSourceFactory(dataSource, currentExtractors ?: return).createMediaSource(withSub)
+    val source = DefaultMediaSourceFactory(dataSource, currentExtractors ?: return).createMediaSource(withSubtitle(item, found))
     val pos = p.currentPosition
-    p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
-        .clearOverridesOfType(C.TRACK_TYPE_TEXT)
-        .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
-        .setPreferredTextLanguage(lang)
-        .build()
+    preferSubtitle(p, lang)
     p.setMediaSource(source, pos)
     p.prepare()
     toast("Subtitles added")
@@ -620,9 +653,9 @@ internal fun PlayerActivity.maybeAutoSubtitles() {
     if (cands.isEmpty()) return
     autoSubtitlesDone = true
     if (cands.any { (g, i) -> g.isTrackSelected(i) }) return
-    val lang = repo.state.value.settings.subtitleLang
+    val lang = ExoBuild.subtitleLanguage(repo.state.value.settings)
     fun fmt(c: Pair<androidx.media3.common.Tracks.Group, Int>) = c.first.getTrackFormat(c.second)
-    fun inLang(c: Pair<androidx.media3.common.Tracks.Group, Int>) = lang.isNotEmpty() && fmt(c).language?.startsWith(lang) == true
+    fun inLang(c: Pair<androidx.media3.common.Tracks.Group, Int>) = TrackMatch.sameLanguage(fmt(c).language, lang)
     // "Forced" subtitles only translate the odd foreign line: a full track comes first.
     fun full(c: Pair<androidx.media3.common.Tracks.Group, Int>) = fmt(c).selectionFlags and C.SELECTION_FLAG_FORCED == 0
     val pick = cands.firstOrNull { inLang(it) && full(it) }
@@ -702,6 +735,8 @@ internal fun PlayerActivity.trackKey(): String? {
 
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.rememberTrack(type: Int, value: String) {
+    // (11.3) Another choice (or Off) after subtitles were found: that is what comes back next time.
+    if (type == C.TRACK_TYPE_TEXT) foundSub?.takeIf { it.id == queue.getOrNull(index)?.id }?.let { it.on = value == TrackMatch.valueFor(it.lang, it.label) }
     val key = trackKey() ?: return
     if (type == C.TRACK_TYPE_AUDIO) trackMemory.setAudio(key, value) else if (type == C.TRACK_TYPE_TEXT) trackMemory.setText(key, value)
 }

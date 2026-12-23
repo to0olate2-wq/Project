@@ -117,6 +117,21 @@ const val REPLAY_GROUP = "\u27F2 Replay"
 const val CONTINUE_GROUP = "\u25B6 Continue watching"
 const val RECENT_GROUP = "\u2726 Recently added"
 
+/** (11.3) The rows Cinema has on its pages, as groups in the looks whose Films, Series and Live TV are lists of groups. */
+const val TOP_GROUP = "\u2726 Top 10"
+const val POPULAR_GROUP = "\u2726 Popular now"
+const val BECAUSE_GROUP = "\u2726 Because you watched"
+const val COLLECTIONS_GROUP = "\u2726 Collections"
+const val RECENT_LIVE_GROUP = "\u2726 Recently watched"
+const val SPORTS_GROUP = "\u2726 Sports today"
+const val FILMS_NOW_GROUP = "\u2726 Films on now"
+
+/** Every group of the app's own making (see [isOwnGroup]): there is nothing to arrange, pin or lock in them. */
+internal val OWN_GROUPS = setOf(
+    REPLAY_GROUP, CONTINUE_GROUP, RECENT_GROUP, TOP_GROUP, POPULAR_GROUP, BECAUSE_GROUP, COLLECTIONS_GROUP,
+    RECENT_LIVE_GROUP, SPORTS_GROUP, FILMS_NOW_GROUP,
+)
+
 /** Every film (or series) of the section as a grid: "All" picked on the Films or Series page. */
 const val ALL_FILTER = "\u0000all"
 
@@ -905,20 +920,7 @@ fun ContinueRow(
             }
         }
     }
-    removing?.let { ch ->
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { removing = null },
-            title = { Text("Remove from $title?") },
-            text = { Text("“${ch.name}” leaves this row and counts as watched.") },
-            confirmButton = {
-                androidx.compose.material3.TextButton(onClick = {
-                    removing = null
-                    onRemove?.invoke(ch)
-                }) { Text("Remove") }
-            },
-            dismissButton = { androidx.compose.material3.TextButton(onClick = { removing = null }) { Text("Cancel") } },
-        )
-    }
+    removing?.let { ch -> RemoveDialog(ch, title, onDismiss = { removing = null }) { onRemove?.invoke(ch) } }
     if (finishOpen) {
         FinishDialog(items, progress, playlistId, onDismiss = { finishOpen = false }) { ch ->
             finishOpen = false
@@ -927,6 +929,22 @@ fun ContinueRow(
     }
 }
 
+/** Hold OK / a long press on something started: "Remove from Continue watching?" (one question in every look, 11.3). */
+@Composable
+internal fun RemoveDialog(ch: Channel, title: String, onDismiss: () -> Unit, onRemove: () -> Unit) {
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Remove from $title?") },
+        text = { Text("“${ch.name}” leaves this row and counts as watched.") },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = {
+                onDismiss()
+                onRemove()
+            }) { Text("Remove") }
+        },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
 
 /** The card that asks "What can I finish?" (as tall as the row's cards, a little narrower). */
 @Composable
@@ -956,7 +974,7 @@ private fun FinishCard(width: Dp, onClick: () -> Unit) {
 
 /** Pick the time you have; what you started that ends within it, and when it would end. */
 @Composable
-private fun FinishDialog(items: List<Channel>, progress: Map<String, Watch>, playlistId: String, onDismiss: () -> Unit, onOpen: (Channel) -> Unit) {
+internal fun FinishDialog(items: List<Channel>, progress: Map<String, Watch>, playlistId: String, onDismiss: () -> Unit, onOpen: (Channel) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     var minutes by remember { mutableStateOf(60) }
     val byId = remember(items) { items.associateBy { it.id } }
@@ -1120,6 +1138,20 @@ fun ChannelGrid(
         }
     }
 }
+
+/** (11.3) The quality a cleaned name gave up ("FHD", "4K"), small after the name in every list: two copies of a channel read the same without it. */
+@Composable
+internal fun QualityMark(ch: Channel) {
+    val q = ch.tidyQuality ?: return
+    Text(q, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, color = Amber, maxLines = 1, softWrap = false, modifier = Modifier.padding(start = 6.dp))
+}
+
+/** The same in one line of words ("Atlas News FHD"). */
+internal val Channel.nameAndQuality: String get() = tidyQuality?.let { "$name $it" } ?: name
+
+/** "3 that didn't work are hidden · Show" (11.3: one wording for every look's list). */
+internal fun deadWords(count: Int, shown: Boolean): String =
+    if (shown) "Hide the $count that didn't work" else "$count that didn't work ${if (count == 1) "is" else "are"} hidden · Show"
 
 /** Small badge in a card's corner ("4K", "NEW"). */
 @Composable

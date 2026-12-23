@@ -14,8 +14,10 @@ import android.os.Looper
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import app.falak.player.data.AccountStore
 import app.falak.player.data.Alerts
 import app.falak.player.data.ProgramAlert
+import app.falak.player.record.RecordCenter
 import app.falak.player.ui.MainActivity
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,7 +30,7 @@ import java.io.File
  * Programme reminders and alert words, as they happen. While the app is on screen, a card comes
  * up [Alerts.LEAD_MS] before the start with "Watch now" (the lists and the player show it). While
  * it isn't, a notification comes shortly before instead (Android may hold it a few minutes to save
- * battery). The list of what's coming up is worked out by the library screen ([update]).
+ * battery, unless alarms are allowed). The list of what's coming up is worked out by the library screen ([update]).
  */
 object ProgramAlerts {
     private val _current = MutableStateFlow<ProgramAlert?>(null)
@@ -36,33 +38,66 @@ object ProgramAlerts {
     /** The reminder on screen now, if any. */
     val current: StateFlow<ProgramAlert?> = _current.asStateFlow()
 
-    @Volatile private var upcoming: List<ProgramAlert> = emptyList()
+    /** Null until the open playlist's lists are here (11.3): not the same as nothing coming up. */
+    @Volatile private var upcoming: List<ProgramAlert>? = null
+
+    /** Only for notifications, never a card here (see [Alerts.elsewhere]). */
+    private var later: List<ProgramAlert> = emptyList()
+    private var wordsKnown = true
+
+    /** The Kids profile is on: nothing of a grown-up's shows while the app is on screen. */
+    @Volatile private var quiet = false
 
     /** Shown (or dismissed) since the app started: each one comes up once. */
     private val shown = HashSet<String>()
     private val main = Handler(Looper.getMainLooper())
     private val tick = Runnable { check() }
-    private var visible = false
+    @Volatile private var visible = false
 
-    /** What's coming up, soonest first (see [Alerts.upcoming]). Any thread. */
-    fun update(list: List<ProgramAlert>) {
+    /** The alarm is set by one thread, in turn (11.3: a slow one could set it again after it was taken off). */
+    private val planner = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "alert-plan").apply { isDaemon = true } }
+
+    /**
+     * What's coming up, soonest first (see [Alerts.upcoming]); null while it isn't known yet. [later], [wordsKnown]:
+     * see [Alerts.toPlan]. Any thread.
+     */
+    fun update(
+        context: Context,
+        list: List<ProgramAlert>?,
+        later: List<ProgramAlert> = emptyList(),
+        wordsKnown: Boolean = true,
+        quiet: Boolean = false,
+    ) {
         main.post {
             upcoming = list
+            this.later = later
+            this.wordsKnown = wordsKnown
+            this.quiet = quiet
             if (visible) check()
+            plan(context)
         }
     }
+
+    /** Sets the alarm for what is coming (also with the app on screen: it may be closed without a word). */
+    private fun plan(context: Context) {
+        val app = context.applicationContext
+        val coming = upcoming?.filter { it.key !in shown }
+        val others = later
+        val words = wordsKnown
+        planner.execute { runCatching { AlertAlarm.plan(app, coming, others, words) } }
+    }
+
+    /** With the app on screen, [a] comes as a card (or not at all, see [quiet]): no notification too. */
+    internal fun covers(a: ProgramAlert): Boolean = visible && (quiet || upcoming?.any { it.key == a.key && it.playlistId == a.playlistId } == true)
 
     /** The app came on screen ([on]) or left it: in-app cards, or notifications planned instead. */
     fun setVisible(context: Context, on: Boolean) {
         visible = on
         if (on) {
-            AlertAlarm.cancel(context)
             check()
         } else {
             main.removeCallbacks(tick)
-            val now = System.currentTimeMillis()
-            val left = upcoming.filter { it.key !in shown && it.start > now }
-            Thread({ runCatching { AlertAlarm.plan(context.applicationContext, left) } }, "alert-plan").start()
+            plan(context)
         }
     }
 
@@ -82,6 +117,7 @@ object ProgramAlerts {
         main.removeCallbacks(tick)
         if (!visible) return
         val now = System.currentTimeMillis()
+        val upcoming = upcoming.orEmpty()
         _current.value?.let { cur ->
             // Over, or the reminder was cancelled meanwhile.
             if (now >= cur.start + Alerts.LATE_MS || upcoming.none { it.key == cur.key }) _current.value = null
@@ -101,13 +137,51 @@ object ProgramAlerts {
 }
 
 /**
- * Notifications for reminders while the app is closed: the list is saved, and one alarm (not an
- * exact one: no special permission) wakes the app in the 10 minutes before the next programme.
+ * (11.3) Wakes the app at [at] though the device lies still (Doze), as planned recordings do: on time when alarms are
+ * allowed (Android 12+ asks for that), else about then, asked for at [about].
+ */
+internal fun wakeAt(am: AlarmManager, at: Long, pi: PendingIntent, about: Long = at) {
+    val exact = runCatching {
+        if (RecordCenter.canWakeOnTime()) {
+            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+            true
+        } else {
+            false
+        }
+    }.getOrDefault(false)
+    if (!exact) runCatching { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, about, pi) }
+}
+
+/** (11.3) The device restarted, and Android forgot the alarms: the reminders' are set again. */
+internal fun remindersAfterRestart(context: Context, done: BroadcastReceiver.PendingResult) {
+    val app = context.applicationContext
+    Thread({
+        try {
+            runCatching { AlertAlarm.restore(app) }
+            val repo = (app as? FalakApp)?.repo
+            if (repo != null) {
+                runCatching { SuhoorAlarm.plan(app, repo) }
+                for (p in repo.state.value.playlists) {
+                    AccountStore.get(app, p.id)?.let { a -> runCatching { SubscriptionAlarm.plan(app, p.id, p.name, a) } }
+                }
+            }
+        } finally {
+            done.finish()
+        }
+    }, "alerts-restart").start()
+}
+
+/**
+ * Notifications for reminders while the app is closed: the list is saved, and one alarm wakes the app
+ * a few minutes before the next programme (see [wakeAt]).
  */
 internal object AlertAlarm {
     private const val FILE = "alerts.json"
     private const val CHANNEL = "reminders"
     private const val WINDOW_MS = 10 * 60_000L
+
+    /** How long before the start, when Android wakes the app on time. */
+    private const val AHEAD_MS = 5 * 60_000L
 
     /** Extras on a notification's tap: play this channel of this playlist. */
     const val EXTRA_PLAYLIST = "alert_playlist"
@@ -116,22 +190,33 @@ internal object AlertAlarm {
     private val json = Json { ignoreUnknownKeys = true }
     private val serializer = ListSerializer(ProgramAlert.serializer())
 
-    fun plan(context: Context, list: List<ProgramAlert>) {
-        val keep = list.sortedBy { it.start }.take(80)
+    /** Notified since the app started: planned again (the app was opened and left), it doesn't come twice. */
+    private val told = HashSet<String>()
+
+    /** Plans what's coming, see [Alerts.toPlan]. */
+    @Synchronized
+    fun plan(context: Context, coming: List<ProgramAlert>?, later: List<ProgramAlert>, wordsKnown: Boolean) {
+        val list = Alerts.toPlan(read(context), coming, later, wordsKnown, System.currentTimeMillis())
+        val keep = list.filter { it.playlistId + it.key !in told }.take(80)
         write(context, keep)
         schedule(context, keep.firstOrNull()?.start)
     }
 
-    fun cancel(context: Context) {
-        runCatching { context.getSystemService(AlarmManager::class.java)?.cancel(pending(context)) }
-    }
+    /** The alarm again, for what was planned before (the device restarted). */
+    fun restore(context: Context) = plan(context, null, emptyList(), wordsKnown = true)
 
     /** The alarm went off: notify what's about to start, then wait for the next one. */
+    @Synchronized
     fun onAlarm(context: Context) {
         val now = System.currentTimeMillis()
-        val list = read(context)
+        // (A playlist removed since: its reminders go with it.)
+        val playlists = (context.applicationContext as? FalakApp)?.repo?.state?.value?.playlists?.mapTo(HashSet()) { it.id }
+        val list = read(context).filter { playlists == null || it.playlistId in playlists }
         val due = list.filter { now >= it.start - WINDOW_MS && now < it.start + Alerts.LATE_MS }
-        due.take(4).forEach { notify(context, it) }
+        due.filterNot { ProgramAlerts.covers(it) }.take(4).forEach {
+            told += it.playlistId + it.key
+            notify(context, it)
+        }
         val rest = list.filter { it.start - WINDOW_MS > now }
         write(context, rest)
         schedule(context, rest.firstOrNull()?.start)
@@ -144,9 +229,8 @@ internal object AlertAlarm {
             am.cancel(pi)
             return
         }
-        val now = System.currentTimeMillis()
-        val from = maxOf(now + 5_000L, start - WINDOW_MS)
-        runCatching { am.setWindow(AlarmManager.RTC_WAKEUP, from, (start - from).coerceAtLeast(60_000L), pi) }
+        val soonest = System.currentTimeMillis() + 5_000L
+        wakeAt(am, maxOf(soonest, start - AHEAD_MS), pi, about = maxOf(soonest, start - WINDOW_MS))
     }
 
     private fun pending(context: Context): PendingIntent = PendingIntent.getBroadcast(

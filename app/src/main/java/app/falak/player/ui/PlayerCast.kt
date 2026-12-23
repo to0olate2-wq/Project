@@ -1,16 +1,90 @@
 package app.falak.player.ui
 
-import android.net.Uri
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.media3.common.MediaMetadata
 import androidx.media3.common.util.UnstableApi
-import app.falak.player.R
 import app.falak.player.data.Channel
 import app.falak.player.data.Kind
+import app.falak.player.repo
+import app.falak.player.ui.PlayerActivity.Companion.castSent
+import com.google.android.gms.cast.MediaStatus
+import com.google.android.gms.cast.framework.CastSession
+import com.google.android.gms.cast.framework.media.RemoteMediaClient
 
 // Chromecast (phones, 8.28), moved out of PlayerActivity.kt unchanged (9.1).
+
+/** What was last sent to the Chromecast (11.3): the item and the link it got (a portal's isn't the item's own). */
+internal class CastSent(val id: String, val url: String)
+
+/** (11.3) Where the Chromecast was last seen in the item [id]. */
+internal class CastPlace(val id: String, val pos: Long, val dur: Long)
+
+/** The Chromecast has [ch] on ([url]: the link it would be sent, when known). */
+private fun hasOn(client: RemoteMediaClient, ch: Channel, url: String?): Boolean {
+    val there = client.mediaInfo?.contentId ?: return false
+    if (there.isEmpty() || client.playerState == MediaStatus.PLAYER_STATE_IDLE) return false
+    val sent = castSent
+    return there == url || (sent != null && sent.id == ch.id && sent.url == there)
+}
+
+/** (11.3) [ch] is playing on the Chromecast, not here. */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.castPlays(ch: Channel): Boolean {
+    if (castingTo == null) return false
+    val client = cast?.sessionManager?.currentCastSession?.remoteMediaClient ?: return false
+    return hasOn(client, ch, app.falak.player.cast.CastLinks.castable(ch.url))
+}
+
+/** (11.3) Every 2 s while casting, and as it ends: how far the Chromecast is in the film or episode. */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.noteCastPlace() {
+    val ch = queue.getOrNull(index) ?: return
+    if (ch.kind == Kind.LIVE || !castPlays(ch)) return
+    val client = cast?.sessionManager?.currentCastSession?.remoteMediaClient ?: return
+    val pos = client.approximateStreamPosition
+    // (Some receivers don't say how long it is: this player knows, when it holds the same item.)
+    val dur = client.streamDuration.takeIf { it > 0 } ?: player?.takeIf { currentChannelId == ch.id }?.duration ?: 0L
+    if (pos > 0) castPlace = CastPlace(ch.id, pos, dur)
+}
+
+/** (11.3) Where the Chromecast got to in [ch], or null when it didn't play it. */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.castPlaceOf(ch: Channel): Long? = castPlace?.takeIf { it.id == ch.id }?.pos
+
+/** (11.3) What the Chromecast got to, kept as the item's progress. */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.saveCastProgress() {
+    noteCastPlace()
+    val ch = queue.getOrNull(index) ?: return
+    val at = castPlace?.takeIf { it.id == ch.id } ?: return
+    keepPlace(ch, at.pos, at.dur, ended = false)
+}
+
+/** (11.3) No Chromecast any more (it ended while the player was off the screen): this phone plays again. */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.castGone() {
+    if (castingTo == null) return
+    castingTo = null
+    castSent = null
+    castButton.setColorFilterTint(false)
+    hideMessage()
+    val ch = queue.getOrNull(index) ?: return
+    if (ch.kind != Kind.LIVE) {
+        castPlaceOf(ch)?.let { resumePositionMs = it }
+        pausedAway = true // (it stands where the Chromecast was last seen; nothing starts by itself)
+    }
+    castPlace = null
+}
+
+/** (11.3) The sleep timer and kids' time stop the Chromecast too, not only this phone. */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.stopCast() {
+    val ch = queue.getOrNull(index) ?: return
+    if (!castPlays(ch)) return
+    val client = cast?.sessionManager?.currentCastSession?.remoteMediaClient ?: return
+    runCatching { if (ch.kind == Kind.LIVE) client.stop() else client.pause() }
+}
 
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.castClicked() {
@@ -72,7 +146,7 @@ internal fun PlayerActivity.showCastPicker(c: com.google.android.gms.cast.framew
 }
 
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
-internal fun PlayerActivity.markCasting(session: com.google.android.gms.cast.framework.CastSession) {
+internal fun PlayerActivity.markCasting(session: CastSession) {
     castingTo = session.castDevice?.friendlyName ?: "a Chromecast"
     castButton.setColorFilterTint(true)
     player?.pause()
@@ -86,12 +160,21 @@ internal fun PlayerActivity.markCasting(session: com.google.android.gms.cast.fra
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.castNow(): Boolean {
     val session = cast?.sessionManager?.currentCastSession ?: return false
-    if (session.remoteMediaClient == null) return false
+    val client = session.remoteMediaClient ?: return false
     val ch = queue.getOrNull(index) ?: return false
+    // (11.3) Already on there (the phone was unlocked, the app came back): it plays on, not again from the start of
+    // casting. One that ended there meanwhile isn't started again either.
+    val url = app.falak.player.cast.CastLinks.castable(ch.url)
+    if (hasOn(client, ch, url) || (castBack && castSent?.id == ch.id)) {
+        hideLoading()
+        updateTopBar()
+        markCasting(session)
+        return true
+    }
     // A MAC portal's channel or title (8.35): the portal's own link is asked for first (the app's
     // 127.0.0.1 link can't be reached from the Chromecast), then that goes.
     val portal = app.falak.player.data.PortalLinks.fix(ch.url)
-    if (app.falak.player.data.PortalLinks.ours(portal) && app.falak.player.OfflineCenter.fileFor(ch.id) == null) {
+    if (app.falak.player.data.PortalLinks.ours(portal) && app.falak.player.OfflineCenter.fileFor(ch, repo.currentPlaylist?.id) == null) {
         val at = index
         showLoading(ch)
         Thread {
@@ -99,21 +182,20 @@ internal fun PlayerActivity.castNow(): Boolean {
             runOnUiThread {
                 if (isFinishing || isDestroyed || index != at) return@runOnUiThread
                 val s = cast?.sessionManager?.currentCastSession
-                val url = real.getOrNull()?.let { app.falak.player.cast.CastLinks.castable(it) }
-                if (s == null || url == null) {
+                val link = real.getOrNull()?.let { app.falak.player.cast.CastLinks.castable(it) }
+                if (s == null || link == null) {
                     toast(real.exceptionOrNull()?.message?.let { "The Chromecast can't have it ($it): it plays here." }
                         ?: "This one can't go to a Chromecast: it plays here.")
                     castBypass = true
                     playCurrent(false)
                 } else {
-                    castLoad(s, ch, url)
+                    castLoad(s, ch, link)
                 }
             }
         }.start()
         return true
     }
-    val url = app.falak.player.cast.CastLinks.castable(ch.url)
-    if (url == null || app.falak.player.OfflineCenter.fileFor(ch.id) != null) {
+    if (url == null || app.falak.player.OfflineCenter.fileFor(ch, repo.currentPlaylist?.id) != null) {
         toast("This one can't go to a Chromecast: it plays here (torrent links and downloads stay on this phone).")
         return false
     }
@@ -122,7 +204,7 @@ internal fun PlayerActivity.castNow(): Boolean {
 }
 
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
-internal fun PlayerActivity.castLoad(session: com.google.android.gms.cast.framework.CastSession, ch: Channel, url: String) {
+internal fun PlayerActivity.castLoad(session: CastSession, ch: Channel, url: String) {
     val client = session.remoteMediaClient ?: return
     val live = ch.kind == Kind.LIVE && !ch.id.startsWith("cu:")
     val meta = com.google.android.gms.cast.MediaMetadata(
@@ -136,7 +218,16 @@ internal fun PlayerActivity.castLoad(session: com.google.android.gms.cast.framew
         .setContentType(app.falak.player.cast.CastLinks.contentType(url))
         .setMetadata(meta)
         .build()
-    val from = if (live) 0L else (player?.currentPosition ?: resumePositionMs.takeIf { it > 0 } ?: 0L)
+    // (11.3) This player's place only when it holds this item: the next episode doesn't start where the last one was.
+    val here = player?.takeIf { currentChannelId == ch.id }
+    val from = if (live) 0L else (here?.currentPosition ?: resumePositionMs.takeIf { it > 0 } ?: savedPlace(ch) ?: 0L).coerceAtLeast(0L)
+    // (11.3) A live channel: this phone lets go of its own connection first (many providers allow one).
+    if (live) {
+        player?.stop()
+        releaseShift()
+    }
+    castSent = CastSent(ch.id, url)
+    castPlace = null
     client.load(
         com.google.android.gms.cast.MediaLoadRequestData.Builder().setMediaInfo(info).setAutoplay(true).setCurrentTime(from).build(),
     ).setResultCallback { r ->
@@ -151,9 +242,23 @@ internal fun PlayerActivity.castLoad(session: com.google.android.gms.cast.framew
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.castEnded() {
     if (castingTo == null) return
+    val ch = queue.getOrNull(index)
+    // (11.3) How far the Chromecast got: kept, and carried on from here.
+    val at = ch?.takeIf { it.kind != Kind.LIVE }?.let { c -> castPlace?.takeIf { it.id == c.id } }
+    if (ch != null && at != null) keepPlace(ch, at.pos, at.dur, ended = false)
     castingTo = null
+    castSent = null
+    castPlace = null
     castButton.setColorFilterTint(false)
     hideMessage()
-    // Moved on to another channel or episode while casting: that one starts here.
-    if (playingHere != index) playCurrent(false) else player?.play()
+    val p = player
+    // Moved on to another channel or episode while casting (or no player here any more): it starts here. A live
+    // channel too, its stream was let go.
+    if (p == null || ch == null || ch.kind == Kind.LIVE || currentChannelId != ch.id) {
+        if (at != null) resumePositionMs = at.pos
+        playCurrent(false)
+    } else {
+        if (at != null) p.seekTo(at.pos)
+        p.play()
+    }
 }

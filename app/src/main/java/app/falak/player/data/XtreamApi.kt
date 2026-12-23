@@ -63,6 +63,14 @@ class XtreamApi(
         ""
     }
 
+    /** (11.3) The lists the last [loadAll] couldn't read (films, series): a refresh keeps the saved ones ([KeepMissed]). */
+    var missed: Set<Kind> = emptySet()
+        private set
+
+    /** (11.3) The kinds whose groups' names couldn't be read. */
+    var nameless: Set<Kind> = emptySet()
+        private set
+
     /**
      * Every live channel, film and series. [reuse] keeps identical entries from a previous load;
      * [progress] hears how far it got. A list that fails part-way is read again (see [Downloads]).
@@ -70,6 +78,8 @@ class XtreamApi(
     fun loadAll(reuse: Reuse = Reuse.NONE, progress: ((LoadProgress) -> Unit)? = null): List<Channel> {
         val out = ArrayList<Channel>()
         val ids = HashSet<String>()
+        val lost = HashSet<Kind>()
+        val unnamed = HashSet<Kind>()
 
         fun add(ch: Channel) {
             out += ch
@@ -86,7 +96,7 @@ class XtreamApi(
             }) { forEachObject(action, onItem) }
         }
 
-        val liveCats = categories("get_live_categories")
+        val liveCats = categories("get_live_categories") { unnamed += Kind.LIVE }
         val livePrefix = prefix("live")
         section("get_live_streams") { o ->
             val sid = o["stream_id"].orEmpty()
@@ -108,7 +118,7 @@ class XtreamApi(
 
         // Movies are optional: some servers time out here; keep live TV working regardless.
         try {
-            val vodCats = categories("get_vod_categories")
+            val vodCats = categories("get_vod_categories") { unnamed += Kind.MOVIE }
             val vodPrefix = prefix("movie")
             section("get_vod_streams") { o ->
                 val sid = o["stream_id"].orEmpty()
@@ -128,11 +138,12 @@ class XtreamApi(
             }
         } catch (e: Exception) {
             // ignore: films and series are optional (some servers time out or send broken lists)
+            lost += Kind.MOVIE
         }
 
         // Series list; episodes are fetched when a series is opened.
         try {
-            val seriesCats = categories("get_series_categories")
+            val seriesCats = categories("get_series_categories") { unnamed += Kind.SERIES }
             section("get_series") { o ->
                 val sid = o["series_id"].orEmpty()
                 val id = "s$sid"
@@ -151,7 +162,10 @@ class XtreamApi(
             }
         } catch (e: Exception) {
             // ignore: films and series are optional (some servers time out or send broken lists)
+            lost += Kind.SERIES
         }
+        missed = lost
+        nameless = unnamed
         return out
     }
 
@@ -249,7 +263,8 @@ class XtreamApi(
         base.newBuilder().addPathSegment(kind).addPathSegment(user).addPathSegment(pass)
             .build().toString().trimEnd('/')
 
-    private fun categories(action: String): Map<String, String> {
+    /** Category number → its name. [failed] is told when they can't be had (what came of them is still used). */
+    private fun categories(action: String, failed: () -> Unit): Map<String, String> {
         val map = HashMap<String, String>()
         try {
             Downloads.withRetries(onRetry = { map.clear() }) {
@@ -259,8 +274,10 @@ class XtreamApi(
                 }
             }
         } catch (e: Exception) {
-            // categories are cosmetic
+            failed()
         }
+        // (11.3) An answer with no names at all counts too (an error page read as an empty list).
+        if (map.isEmpty()) failed()
         return map
     }
 

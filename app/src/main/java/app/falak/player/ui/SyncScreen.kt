@@ -110,8 +110,9 @@ fun SyncScreen(vm: LibraryViewModel, state: AppState) {
     // ---- other devices that are sharing ----
     val found = remember { mutableStateListOf<FoundDevice>() }
     DisposableEffect(Unit) {
-        val finder = DeviceFinder(context) { list -> found.clear(); found.addAll(list) }
-        finder.start(skipName = me)
+        // (11.3) This device is left out by its address, not its name: two boxes of the same model have the same name.
+        val finder = DeviceFinder(context, ownPort = { server?.port ?: 0 }) { list -> found.clear(); found.addAll(list) }
+        finder.start(skipName = null)
         onDispose { finder.stop() }
     }
     var copyFrom by remember { mutableStateOf<Pair<FoundDevice?, CopyMode>?>(null) } // device (null = typed address)
@@ -127,9 +128,10 @@ fun SyncScreen(vm: LibraryViewModel, state: AppState) {
                 val c = SyncClient.connect(repo.http, address, code)
                 if (get) {
                     val bundle = SyncClient.fetch(c)
-                    repo.importBundle(bundle).describe() + " from ${bundle.from.ifBlank { "the other device" }}"
+                    // (11.3) Off the main thread: a playlist from a file is read and written whole.
+                    withContext(Dispatchers.IO) { repo.importBundle(bundle) }.describe() + " from ${bundle.from.ifBlank { "the other device" }}"
                 } else {
-                    SyncClient.send(c, repo.exportBundle(me)) + " on the other device"
+                    SyncClient.send(c, withContext(Dispatchers.IO) { repo.exportBundle(me) }) + " on the other device"
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -150,7 +152,7 @@ fun SyncScreen(vm: LibraryViewModel, state: AppState) {
                 val (key, peerId, peerName) = SyncClient.link(c, myId, me)
                 // Start from what both have; the first sync then gives the other device the lot.
                 val bundle = SyncClient.fetch(c)
-                repo.importBundle(bundle)
+                withContext(Dispatchers.IO) { repo.importBundle(bundle) }
                 val name = peerName.ifBlank { bundle.from.ifBlank { "the other device" } }
                 repo.linkSync(key, peerId, name)
                 context.autoSync.syncNow()
@@ -422,9 +424,9 @@ fun SyncScreen(vm: LibraryViewModel, state: AppState) {
     }
 
     copyFrom?.let { (device, mode) ->
-        CopyDialog(device, mode, onDismiss = { copyFrom = null }) { address, code ->
+        CopyDialog(device, mode, onDismiss = { copyFrom = null }) { address, code, picked ->
             copyFrom = null
-            if (mode == CopyMode.LINK) runLink(address, code) else runCopy(address, code, mode == CopyMode.GET)
+            if (picked == CopyMode.LINK) runLink(address, code) else runCopy(address, code, picked == CopyMode.GET)
         }
     }
     if (confirmUnlink) {
@@ -466,9 +468,11 @@ private fun Title(text: String) {
     Box(Modifier.padding(start = 4.dp, top = 26.dp, bottom = 10.dp)) { Kicker(text) }
 }
 
-/** Asks for the code shown on the other device (and its address when it wasn't found). */
+/** Asks for the code shown on the other device (and its address and what to do, when it wasn't found). */
 @Composable
-private fun CopyDialog(device: FoundDevice?, mode: CopyMode, onDismiss: () -> Unit, onGo: (String, String) -> Unit) {
+private fun CopyDialog(device: FoundDevice?, asked: CopyMode, onDismiss: () -> Unit, onGo: (String, String, CopyMode) -> Unit) {
+    // (11.3) A typed address can link and send too, not only get.
+    var mode by remember { mutableStateOf(asked) }
     var address by remember { mutableStateOf(device?.address.orEmpty()) }
     var code by remember { mutableStateOf("") }
     AlertDialog(
@@ -490,6 +494,11 @@ private fun CopyDialog(device: FoundDevice?, mode: CopyMode, onDismiss: () -> Un
                     color = Muted,
                 )
                 if (device == null) {
+                    ChipFlow(Modifier.padding(top = 8.dp)) {
+                        TagChip("Link", mode == CopyMode.LINK) { mode = CopyMode.LINK }
+                        TagChip("Get its playlists", mode == CopyMode.GET) { mode = CopyMode.GET }
+                        TagChip("Send mine", mode == CopyMode.SEND) { mode = CopyMode.SEND }
+                    }
                     OutlinedTextField(
                         address, { address = it.trim() },
                         label = { Text("Address, e.g. 192.168.1.20:8765") },
@@ -508,7 +517,7 @@ private fun CopyDialog(device: FoundDevice?, mode: CopyMode, onDismiss: () -> Un
             }
         },
         confirmButton = {
-            TextButton(enabled = code.length == 6 && address.isNotBlank(), onClick = { onGo(address, code) }) {
+            TextButton(enabled = code.length == 6 && address.isNotBlank(), onClick = { onGo(address, code, mode) }) {
                 Text(
                     when (mode) {
                         CopyMode.GET -> "Get"

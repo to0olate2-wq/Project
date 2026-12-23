@@ -33,8 +33,11 @@ object TvHomeRow {
 
     private val worker = Executors.newSingleThreadExecutor()
 
-    /** One channel for the row: what the launcher shows. */
-    data class Item(val key: String, val name: String, val logo: String, val now: String)
+    /**
+     * One channel for the row: what the launcher shows. (11.3) Not what's on: the row is written as the app goes to
+     * the background, so next morning it still said last night's programme.
+     */
+    data class Item(val key: String, val name: String, val logo: String)
 
     /**
      * Favorites first, then recents; live channels only, each once, none from [excluded] groups
@@ -104,7 +107,6 @@ object TvHomeRow {
                 .setWeight(MAX - i)
                 .setIntentUri(Uri.parse(play.toUri(Intent.URI_INTENT_SCHEME)))
                 .setLive(true)
-            if (item.now.isNotBlank()) b.setDescription(item.now)
             if (item.logo.startsWith("http")) {
                 b.setPosterArtUri(Uri.parse(item.logo))
                     .setPosterArtAspectRatio(TvContractCompat.PreviewPrograms.ASPECT_RATIO_1_1)

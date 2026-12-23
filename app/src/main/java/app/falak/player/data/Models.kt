@@ -700,6 +700,8 @@ data class Settings(
     val prayerMethod: String = "",
     /** Asr: "std", "hanafi", or "" for the local custom. */
     val prayerAsr: String = "",
+    /** (11.3) The city prayer times are for ([PrayerCities]); "" (or another time zone's city) = the time zone's own. */
+    val prayerCity: String = "",
     // (10.1) playerRotation, unused since 8.10, was removed: older versions' files still carry it (ignored).
     // (10.7) turnWithPhone was removed: every page follows the phone's own rotation setting.
     /** Downloads (films and episodes to watch offline) only on Wi-Fi. */
@@ -981,7 +983,7 @@ data class Notice(
     val series: Int,
     /** The groups they went into, biggest first (up to 8). */
     val groups: List<NoticeGroup> = emptyList(),
-    /** A few of the new items, to show and open (up to 12). */
+    /** A few of the new items, to show and open (up to 60). */
     val items: List<String> = emptyList(),
     val read: Boolean = false,
     /** New episodes of a followed series ([show] is its name). */

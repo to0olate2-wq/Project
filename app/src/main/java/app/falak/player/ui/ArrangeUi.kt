@@ -54,7 +54,8 @@ fun GroupMenu(vm: LibraryViewModel, kind: Kind?, group: String, onDismiss: () ->
         title = { Text(group, fontFamily = Serif, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         text = {
             Column {
-                if (kind != null) {
+                // (11.3: "Replay" is the app's own group: it can be hidden, and brought back, but has no place to change.)
+                if (kind != null && !isOwnGroup(group)) {
                     // Where it is now: changes as soon as it moves.
                     val order = vm.groupOrder(kind)
                     val at = order.indexOf(group)
@@ -67,9 +68,9 @@ fun GroupMenu(vm: LibraryViewModel, kind: Kind?, group: String, onDismiss: () ->
                     }
                     Spacer(Modifier.height(8.dp))
                     ChipFlow {
-                        // 8.34: its own row on Home.
+                        // 8.34: its own row on Home (11.3: not in Grid on a TV, which has no Home).
                         val pinned = vm.isPinned(kind, group)
-                        GhostButton(if (pinned) "Unpin from Home" else "Pin to Home") {
+                        if (!(isGrid() && isTv())) GhostButton(if (pinned) "Unpin from Home" else "Pin to Home") {
                             vm.togglePin(kind, group)
                             onDismiss()
                         }

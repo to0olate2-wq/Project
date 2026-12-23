@@ -162,6 +162,91 @@ class BigPlaylistTest {
         }
     }
 
+    /** (11.3) What a refresh fails to bring stays as the saved copy has it. */
+    @Test
+    fun aRefreshThatLosesFilmsOrNamesKeepsTheSavedOnes() {
+        val live = """[{"stream_id":"1","name":"One","category_id":"1"},{"stream_id":"2","name":"Night","category_id":"2"}]"""
+        var broken = false
+        FakeServer { action, _ ->
+            when (action) {
+                "get_live_categories" -> if (broken) FakeServer.status(403) else FakeServer.ok("""[{"category_id":"1","category_name":"News"},{"category_id":"2","category_name":"Adults"}]""")
+                "get_live_streams" -> FakeServer.ok(live)
+                "get_vod_categories" -> FakeServer.ok("""[{"category_id":"5","category_name":"Drama"}]""")
+                "get_vod_streams" -> if (broken) FakeServer.status(503) else FakeServer.ok("""[{"stream_id":"7","name":"Film","category_id":"5"}]""")
+                "get_series_categories" -> FakeServer.ok("""[{"category_id":"6","category_name":"Shows"}]""")
+                "get_series" -> FakeServer.ok(if (broken) """[{"series_id":"8","name":"New show","category_id":"6"}]""" else "[]")
+                else -> FakeServer.ok("{}")
+            }
+        }.use { server ->
+            val repo = ApplicationProvider.getApplicationContext<FalakApp>().repo
+            val p = Playlist("xc", "Xc", SourceType.XTREAM, server.base, "u", "p", userAgent = "Test")
+            runBlocking { repo.loadChannels(p, refresh = true) }
+            broken = true
+            val again = runBlocking { repo.loadChannels(p, refresh = true) }.channels
+            assertEquals(listOf("l1", "l2", "m7", "s8"), again.map { it.id })
+            assertEquals("Adults", again.first { it.id == "l2" }.group)
+            assertEquals("Drama", again.first { it.id == "m7" }.group)
+            assertEquals(again, runBlocking { repo.cachedChannels(p) }!!.channels)
+        }
+    }
+
+    /** (11.3) A sign-in page with a "200" (a hotel's Wi-Fi) doesn't replace the saved playlist. */
+    @Test
+    fun aWebPageIsNotAPlaylist() {
+        var page = ""
+        FakeServer { _, _ -> FakeServer.ok(page.ifEmpty { "#EXTM3U\n#EXTINF:-1,One\nhttp://example.com/1.ts\n" }) }.use { server ->
+            val repo = ApplicationProvider.getApplicationContext<FalakApp>().repo
+            val p = Playlist("page", "Page", SourceType.M3U_URL, "${server.base}/list.m3u", userAgent = "Test")
+            runBlocking { repo.loadChannels(p, refresh = true) }
+            for (answer in listOf("<!DOCTYPE html>\n<html>\n<a href=\"http://wifi.example/\">\nSign in\n", "Your account has expired\n")) {
+                page = answer
+                try {
+                    runBlocking { repo.loadChannels(p, refresh = true) }
+                    fail("should refuse it")
+                } catch (e: IOException) {
+                    assertTrue(e.message, e.message!!.contains("didn't send a playlist"))
+                }
+            }
+            assertEquals(listOf("One"), runBlocking { repo.cachedChannels(p) }!!.channels.map { it.name })
+        }
+    }
+
+    /** (11.3) A guide that fails to download leaves the saved one on screen and on the device. */
+    @Test
+    fun aGuideThatFailsKeepsTheSavedOne() {
+        val fmt = java.text.SimpleDateFormat("yyyyMMddHHmmss", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
+        val now = System.currentTimeMillis()
+        fun prog(ch: String, title: String) =
+            "<programme channel=\"$ch\" start=\"${fmt.format(now - 600_000)} +0000\" stop=\"${fmt.format(now + 7_200_000)} +0000\"><title>$title</title></programme>"
+        val xml = "<?xml version=\"1.0\"?><tv><channel id=\"a\"/><channel id=\"b\"/>"
+        var answer: (String) -> String = { FakeServer.ok(xml + prog("a", "Morning") + prog("b", "Match") + "</tv>") }
+        FakeServer { path, _ -> answer(path) }.use { server ->
+            val repo = ApplicationProvider.getApplicationContext<FalakApp>().repo
+            val list = listOf("a", "b").map { Channel(id = "l$it", name = "Channel $it", group = "News", url = "http://x/$it.ts", kind = Kind.LIVE, tvgId = it) }
+            val p = Playlist("guide", "Guide", SourceType.M3U_URL, "${server.base}/list.m3u", extraEpg = listOf("${server.base}/more.xml"))
+            fun load(force: Boolean) = runBlocking { repo.loadGuide(p, list, "${server.base}/guide.xml", force) }
+            fun title(i: Int) = repo.epg.value[list[i].epgKey]?.firstOrNull()?.title
+            load(false)
+            assertEquals("Match", title(1))
+
+            // Nothing answers: the saved guide stays, and it is tried again within the hour.
+            answer = { FakeServer.status(500) }
+            assertTrue(load(true).contains("couldn't load"))
+            assertEquals(listOf("Morning", "Match"), listOf(title(0), title(1)))
+            assertTrue(repo.guideAgeMs(p.id)!! in 6 * 3_600_000L..7 * 3_600_000L)
+
+            // One of the two answers, for one channel only: the other channel keeps what was saved.
+            answer = { path -> if (path == "/more.xml") FakeServer.ok(xml + prog("a", "Evening") + "</tv>") else FakeServer.status(500) }
+            load(true)
+            assertEquals(listOf("Evening", "Match"), listOf(title(0), title(1)))
+            // And so does the next start of the app.
+            repo.clearEpg()
+            answer = { FakeServer.status(500) }
+            load(false)
+            assertEquals(listOf("Evening", "Match"), listOf(title(0), title(1)))
+        }
+    }
+
     @Test
     fun aDeadServerSaysSoInPlainWords() {
         val port = ServerSocket(0).use { it.localPort } // nothing listens there now

@@ -2,12 +2,15 @@ package app.falak.player.screens
 
 import android.os.Bundle
 import androidx.lifecycle.ViewModelProvider
+import app.falak.player.data.KIDS_PROFILE
 import app.falak.player.data.Kind
 import app.falak.player.repo
 import app.falak.player.ui.ALL_FILTER
 import app.falak.player.ui.FAV_FILTER
 import app.falak.player.ui.LibraryViewModel
 import app.falak.player.ui.MainActivity
+import app.falak.player.ui.Place
+import app.falak.player.ui.SavedPlaces
 import app.falak.player.ui.Screen
 import app.falak.player.ui.Section
 import app.falak.player.ui.SettingsPage
@@ -187,6 +190,19 @@ abstract class PlacesShots : ScreenshotBase() {
         kept.getBundle("places")!!.putLong("at", System.currentTimeMillis() - 3_600_000L)
         val late = ViewModelProvider(Robolectric.buildActivity(MainActivity::class.java).setup(kept).get())[LibraryViewModel::class.java]
         same("An hour later", Screen.LIBRARY to null, late.screen to late.group)
+
+        // (11.3) A film's page isn't opened again once its group needs the PIN.
+        val film = vm.index.movies.first()
+        val page = SavedPlaces.pack(Place(Screen.DETAILS, 5L, film = film))
+        same("A film's page kept", film.id, SavedPlaces.unpack(page, vm.index, emptySet())?.film?.id)
+        same("Its group locked", null, SavedPlaces.unpack(page, vm.index, setOf(film.group)))
+        // Another profile: the PIN given before doesn't count, and Kids doesn't start on a grown-up's page.
+        vm.openDetails(film)
+        vm.unlocked = true
+        vm.chooseProfile(KIDS_PROFILE)
+        same("Kids from a film's page", Screen.LIBRARY to false, vm.screen to vm.unlocked)
+        vm.openPerson("Someone")
+        same("No actors' pages for Kids", Screen.LIBRARY, vm.screen)
     }
 }
 

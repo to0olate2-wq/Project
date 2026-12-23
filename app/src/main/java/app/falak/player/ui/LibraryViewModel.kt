@@ -16,7 +16,6 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.falak.player.CrashReports
 import app.falak.player.data.mine
-import app.falak.player.data.Epg
 import app.falak.player.data.TvHomeRow
 import app.falak.player.data.WatchNext
 import app.falak.player.data.Account
@@ -597,7 +596,8 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         savedPlaces = null
         if (playlist?.id != s.playlistId || screenState.value != Screen.LIBRARY || trail.isNotEmpty() || choosingProfile) return
         val places = ArrayList<Place>()
-        for (b in s.places) places += SavedPlaces.unpack(b, index) ?: break
+        val excluded = currentExclusions()
+        for (b in s.places) places += SavedPlaces.unpack(b, index, excluded) ?: break
         val last = places.removeLastOrNull() ?: return
         scrolls.restore(s.lists, s.grids)
         lastUid = maxOf(lastUid, last.uid, places.maxOfOrNull { it.uid } ?: 0L)
@@ -737,7 +737,8 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     var person by mutableStateOf<PersonOpen?>(null)
 
     fun openPerson(name: String, found: app.falak.player.data.People.Person? = null) {
-        if (name.isBlank()) return
+        // (Kids mode has no actors' pages.)
+        if (name.isBlank() || kidsActive) return
         goTo(Screen.PERSON, again = true) { person = PersonOpen(name.trim(), found) }
     }
 
@@ -803,6 +804,8 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         } else {
             repo.saveProgress(key, 0, 0)
         }
+        // (11.3) Either way it isn't waiting to be watched on: off the TV's Play next row.
+        WatchNext.update(getApplication(), key, ep, 0, 0, allowed = false)
     }
 
     /**
@@ -820,8 +823,11 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
 
     fun clearProgress(ch: Channel) {
         val p = playlist ?: return
-        repo.saveProgress(progressKey(state.value.mine(p.id), ch.id), 0, 0)
+        val key = progressKey(state.value.mine(p.id), ch.id)
+        repo.saveProgress(key, 0, 0)
+        WatchNext.update(getApplication(), key, ch, 0, 0, allowed = false)
     }
+
     /** The add-ons' portal starts a film or episode: the subtitles its add-ons have for it, for the player's list. */
     fun addonSubtitles(videoId: String, subs: List<app.falak.player.data.AddonSub>, pick: app.falak.player.data.AddonSub? = null) {
         repo.addonSubs = videoId to subs
@@ -974,6 +980,14 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    private fun forgetAccount() {
+        accountJob?.cancel()
+        account = null
+        accountReadable = false
+        accountFailed = false
+        accountNoteHidden = false
+    }
+
     /** "OK" on the subscription reminder: not again today. */
     fun hideAccountNote() {
         val p = playlist ?: return
@@ -1013,16 +1027,16 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         private set
 
     fun isReminded(ch: Channel, prog: Program): Boolean =
-        state.value.reminders.any { it.channelId == ch.id && it.start == prog.start }
+        state.value.reminders.any { it.isFor(playlist?.id, ch.id, prog.start) }
 
     /** "Remind me" in the guide (or cancels it). */
     fun toggleReminder(ch: Channel, prog: Program) {
         val p = playlist ?: return
         repo.update { s ->
-            val there = s.reminders.any { it.channelId == ch.id && it.start == prog.start }
+            val there = s.reminders.any { it.isFor(p.id, ch.id, prog.start) }
             s.copy(
                 reminders = if (there) {
-                    s.reminders.filterNot { it.channelId == ch.id && it.start == prog.start }
+                    s.reminders.filterNot { it.isFor(p.id, ch.id, prog.start) }
                 } else {
                     (s.reminders + Reminder(p.id, ch.id, ch.name, prog.title.ifBlank { ch.name }, prog.start, prog.stop)).sortedBy { it.start }
                 },
@@ -1030,8 +1044,8 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun cancelReminder(channelId: String, start: Long) = repo.update { s ->
-        s.copy(reminders = s.reminders.filterNot { it.channelId == channelId && it.start == start })
+    fun cancelReminder(channelId: String, start: Long, playlistId: String? = playlist?.id) = repo.update { s ->
+        s.copy(reminders = s.reminders.filterNot { it.isFor(playlistId, channelId, start) })
     }
 
     fun hasAlertWord(word: String): Boolean {
@@ -1058,7 +1072,6 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         return (index.groupsOf(Kind.LIVE)[ch.group] ?: listOf(ch)) to ch
     }
 
-    /** A reminder's notification was tapped: open its playlist if needed and play the channel. */
     /**
      * The Android TV home screen's row (8.35): this profile's favorite live channels, then the ones
      * watched lately, without hidden, locked or adult groups; emptied in kids mode.
@@ -1076,14 +1089,16 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             TvHomeRow.pick(
                 st.favorites[me].orEmpty().mapNotNull { index.byId[it] },
                 st.recents[me].orEmpty().mapNotNull { index.byId[it] },
-                currentExclusions(),
+                // (11.3) Locked groups stay out after the PIN too: the row is there for everyone, and after the app closes.
+                currentExclusions() + (if (st.settings.pin.isEmpty()) emptyList<String>() else st.settings.lockedGroups[p.id].orEmpty()),
             )
         }
-        val guide = epg.value
-        val now = System.currentTimeMillis()
-        TvHomeRow.update(ctx, chosen.map { ch ->
-            TvHomeRow.Item("${p.id}|${ch.id}", ch.name, ch.logo, Epg.current(guide[ch.epgKey], now)?.title.orEmpty())
-        })
+        // (11.3) A film or episode left part-way in a group locked or hidden since: off the "Play next" row (its poster
+        // and name stayed there for good). Checked here, so it also counts for a lock that came from a linked device.
+        val shut = (st.settings.lockedGroups[p.id].orEmpty() + st.settings.hiddenGroups[p.id].orEmpty()).toHashSet()
+        val idx = index
+        WatchNext.takeOut(ctx, WatchNext.inGroups(st.progress, p.id, { idx.byId[it]?.group }) { it in shut || app.falak.player.data.ADULT_GROUP.containsMatchIn(it) })
+        TvHomeRow.update(ctx, chosen.map { ch -> TvHomeRow.Item("${p.id}|${ch.id}", ch.name, ch.logo) })
     }
 
     /**
@@ -1100,7 +1115,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
                 while (index.byId[sent.id] == null && (loading || index.all.isEmpty())) delay(200)
             }
             if (playlist?.id != p.id) return@launch
-            val ch = index.byId[sent.id] ?: sent.copy(url = app.falak.player.data.PortalLinks.fix(sent.url))
+            val ch = index.byId[sent.id] ?: sent.copy(url = repo.watchUrl(p, sent.id, sent.url))
             if (ch.group.isNotEmpty() && ch.group in currentExclusions()) return@launch
             val live = ch.kind == Kind.LIVE && !ch.id.startsWith("cu:")
             val start = app.falak.player.data.Handoff.startAt(item)
@@ -1112,6 +1127,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** A reminder's notification was tapped: open its playlist if needed and play the channel. */
     fun playFromAlert(playlistId: String, channelId: String) {
         repo.autoPlayChecked = true
         val p = state.value.playlists.firstOrNull { it.id == playlistId } ?: return
@@ -1125,6 +1141,15 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             screen = Screen.LIBRARY
             autoPlay = (index.groupsOf(Kind.LIVE)[ch.group] ?: listOf(ch)) to ch
         }
+    }
+
+    /** A reminder of the open playlist whose channel only the Kids profile leaves out: not hidden, nor PIN-locked. */
+    private fun reminderAllowed(s: app.falak.player.data.AppState, r: Reminder, idx: LibraryIndex): Boolean {
+        val group = idx.byId[r.channelId]?.group ?: return false
+        if (group in s.settings.hiddenGroups[r.playlistId].orEmpty()) return false
+        if (s.settings.pin.isEmpty()) return true
+        return group !in s.settings.lockedGroups[r.playlistId].orEmpty() &&
+            !(s.settings.lockAdult && app.falak.player.data.ADULT_GROUP.containsMatchIn(group))
     }
 
     /**
@@ -1164,7 +1189,18 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
                         }
                     }
                     upcomingAlerts = list
-                    app.falak.player.ProgramAlerts.update(list)
+                    // (11.3) Also the reminders that show no card here (another playlist's, a grown-up's in the Kids
+                    // profile): their notifications are planned all the same. Null: the lists aren't here yet.
+                    val later = Alerts.elsewhere(s.reminders, list, now) { r ->
+                        if (r.playlistId != p?.id) s.playlists.any { it.id == r.playlistId } else kidsActive && reminderAllowed(s, r, idx)
+                    }
+                    app.falak.player.ProgramAlerts.update(
+                        getApplication<Application>(),
+                        list.takeIf { p != null && idx.all.isNotEmpty() },
+                        later,
+                        wordsKnown = s.alertWords.isEmpty() || guide.isNotEmpty(),
+                        quiet = kidsActive,
+                    )
                     if (s.reminders.any { it.stop < now - 3_600_000L }) {
                         repo.update { st -> st.copy(reminders = st.reminders.filter { it.stop >= now - 3_600_000L }) }
                     }
@@ -1225,12 +1261,15 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         update = null
     }
 
-    /** 8.58: the browser downloads the new APK and the person installs it (Play Protect, see [Updater.open]). */
     /** The update downloading (0–1), null when not. */
     var updateProgress by mutableStateOf<Float?>(null)
 
+    /** The download under way, and how far it has got (its window may be hidden). */
+    private var updateJob: Job? = null
+    @Volatile private var updatePart = 0f
+
     /** "Hide" on the download's window: it carries on, and Android's installer opens when it's done. */
-    private var updateHidden = false
+    @Volatile private var updateHidden = false
 
     fun hideUpdateProgress() {
         updateHidden = true
@@ -1244,22 +1283,33 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     fun installUpdate() {
         val info = update ?: return
         val ctx = getApplication<Application>()
+        // (11.3) Still downloading, its window hidden: the window again (two at once spoiled each other's file).
+        if (updateJob?.isActive == true) {
+            update = null
+            updateHidden = false
+            updateProgress = updatePart
+            return
+        }
         if (!Updater.canInstall(ctx)) {
             updateMessage = if (Updater.openInstallPermission(ctx)) {
-                "Allow The Player to install apps, then come back and tap Download again."
+                "Allow The Player to install apps, then come back and tap Update again."
             } else {
-                "Allow installing apps from unknown sources for The Player in your TV's settings (Security / Apps), then tap Download again."
+                "Allow installing apps from unknown sources for The Player in your TV's settings (Security / Apps), then tap Update again."
             }
             return
         }
         if (updateProgress != null) return
         update = null
         updateHidden = false
+        updatePart = 0f
         updateProgress = 0f
-        viewModelScope.launch {
+        updateJob = viewModelScope.launch {
             try {
                 val apk = withContext(Dispatchers.IO) {
-                    Updater.download(ctx, repo.http, info) { p -> if (!updateHidden) updateProgress = p }
+                    Updater.download(ctx, repo.http, info) { p ->
+                        updatePart = p
+                        if (!updateHidden) updateProgress = p
+                    }
                 }
                 updateProgress = null
                 Updater.install(ctx, apk)
@@ -1340,6 +1390,8 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             section = if (state.value.settings.startOn == "live") Section.LIVE else Section.HOME
             sort = Sort.DEFAULT
             guideStatus = ""
+            // (11.3) The last playlist's subscription isn't this one's.
+            if (!accountForTest) forgetAccount()
             // The guide in memory stays when it is this playlist's (the app was only in the background).
             if (!repo.hasGuideFor(p.id)) repo.clearEpg()
         }
@@ -1366,6 +1418,8 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
                     serverTz = kept.serverTz
                     loadedAt = kept.savedAt
                     if (loadToken === token) loading = false
+                    // (11.3) Left before its Top 10 and "one of each film" were worked out: now.
+                    finishCopies(index)
                     openSavedPlaces()
                     maybeStartLastChannel(p)
                     checkAccount()
@@ -1564,11 +1618,14 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     private fun announceNew(p: Playlist, added: List<Channel>, total: Int) {
         // A changed playlist link can make everything look new: that isn't news.
         if (added.size > maxOf(500, total / 4)) return
-        val hidden = currentExclusions()
+        // (11.3) Whoever is watching and even once the PIN was given: an entry stays for two days. Kids mode isn't
+        // counted (What's new needs the PIN there), so the grown-ups hear of what came meanwhile.
+        val s = state.value.settings
+        val hidden = added.mapTo(HashSet()) { it.group }.filterTo(HashSet()) { keptFromNews(s, p.id, it) }
         val shown = if (hidden.isEmpty()) added else added.filter { it.group !in hidden }
         if (shown.isEmpty()) return
         val notice = repo.addNotice(p, shown)
-        if (state.value.settings.notifyNew) app.falak.player.data.Notifier.newContent(getApplication<Application>(), notice)
+        if (s.notifyNew && !kidsActive) app.falak.player.data.Notifier.newContent(getApplication<Application>(), notice)
     }
 
     /** When the open playlist was downloaded (epoch ms). */
@@ -1605,6 +1662,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             val fresh = repo.loadChannels(p, refresh = true, quietly = true, keep = index.byId)
             if (loadToken !== token || playlist?.id != p.id) return
             val added = show(fresh, announce = true, quiet = true)
+            error = null // (11.3) (what an earlier update said)
             noteUpdate(UpdateNote(ok = true, added = added, auto = true))
             // New channels pick up the guide on its next load; don't restart one that's running.
             if (guideJob?.isActive != true) loadGuide(force = false)
@@ -1756,13 +1814,14 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
         if (p != old) {
-            repo.updatePlaylist(p)
             val current = playlist?.id == p.id
+            // (Before it's kept: followOutsideChanges then sees nothing new in it.)
+            if (current) playlist = p
+            repo.updatePlaylist(p)
             if (source || guide) repo.forgetCopy(p.id, guide = guide || login)
             if (current && source) {
                 open(p, refresh = true)
             } else if (current) {
-                playlist = p
                 if (guide) loadGuide(force = true, delayMs = 500)
             }
         }
@@ -1785,11 +1844,6 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     private var guideJob: Job? = null
 
     private var guideRun = 0
-
-    /**
-     * (Re)loads the guide. [delayMs] lets several quick changes (adding sources one by one)
-     * end up as a single download instead of one per tap.
-     */
     private var guideKeeper: Job? = null
 
     /**
@@ -1812,6 +1866,10 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /**
+     * (Re)loads the guide. [delayMs] lets several quick changes (adding sources one by one)
+     * end up as a single download instead of one per tap.
+     */
     fun loadGuide(force: Boolean, delayMs: Long = 0) {
         val p0 = playlist ?: return
         if (channels.isEmpty()) return
@@ -1839,9 +1897,10 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     /** Saves playlist changes; new guide sources reload the guide, a time correction applies instantly. */
     fun updatePlaylist(p0: Playlist, reloadGuide: Boolean) {
         val p = p0.copy(extraEpg = p0.extraEpg.map { it.trim() }.filter { it.isNotEmpty() }.distinct())
+        val current = playlist?.id == p.id
+        if (current) playlist = p
         repo.updatePlaylist(p)
-        if (playlist?.id == p.id) {
-            playlist = p
+        if (current) {
             if (reloadGuide) {
                 loadGuide(force = true, delayMs = 1_500)
             } else {
@@ -1851,26 +1910,29 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** The open playlist as it is kept now (11.3: a linked device may have changed it). */
+    private fun playlistNow(): Playlist? = playlist?.let { p -> state.value.playlists.firstOrNull { it.id == p.id } ?: p }
+
     /** Uses the playlist as it is now (not as a screen last saw it), so quick taps never undo each other. */
     fun addGuideSources(urls: List<String>) {
-        val p = playlist ?: return
+        val p = playlistNow() ?: return
         val next = (p.extraEpg + urls).map { it.trim() }.filter { it.isNotEmpty() }.distinct()
         if (next != p.extraEpg) updatePlaylist(p.copy(extraEpg = next), true)
     }
 
     fun shiftGuide(minutes: Int) {
-        val p = playlist ?: return
+        val p = playlistNow() ?: return
         updatePlaylist(p.copy(epgShiftMinutes = (p.epgShiftMinutes + minutes).coerceIn(-720, 720)), false)
     }
 
     fun removeGuideSource(url: String) {
-        val p = playlist ?: return
+        val p = playlistNow() ?: return
         updatePlaylist(p.copy(extraEpg = p.extraEpg - url, epgSourceShift = p.epgSourceShift - url), true)
     }
 
     /** Moves one guide source's times by [minutes] (total), found by comparing it with the others. */
     fun setGuideSourceShift(url: String, minutes: Int) {
-        val p = playlist ?: return
+        val p = playlistNow() ?: return
         val next = if (minutes == 0) p.epgSourceShift - url else p.epgSourceShift + (url to minutes.coerceIn(-720, 720))
         updatePlaylist(p.copy(epgSourceShift = next), true)
     }
@@ -1912,17 +1974,33 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
 
     fun remove(p: Playlist) {
         app.falak.player.data.PlaylistNotes.forget(getApplication(), p.id)
+        // (First, so nothing under way for it writes its files again.)
+        if (playlist?.id == p.id) closeRemoved()
         repo.removePlaylist(p.id)
+        dropDetails(p.id)
         AccountStore.remove(getApplication(), p.id)
         app.falak.player.SubscriptionAlarm.cancel(getApplication(), p.id)
         app.falak.player.data.WatchNext.clear(getApplication(), p.id)
-        if (playlist?.id == p.id) {
-            loadJob?.cancel()
-            playlist = null
-            channels = emptyList()
-            loading = false
-            repo.clearEpg()
-        }
+    }
+
+    /** The open playlist was removed, here or on a linked device (11.3): its work stops and its lists leave the memory. */
+    private fun closeRemoved() {
+        for (job in listOf(loadJob, refreshJob, guideJob, followJob, copiesJob, heroJob)) job?.cancel()
+        playlist = null
+        channels = emptyList()
+        index = LibraryIndex.EMPTY
+        loading = false
+        savedDetailsFor = null
+        savedDetails.clear()
+        forgetAccount()
+        repo.clearEpg()
+        if (!repo.playerOpen && !repo.listening) repo.currentIndex = LibraryIndex.EMPTY
+        if (screen != Screen.SYNC && screen != Screen.SETTINGS) screen = Screen.PLAYLISTS
+    }
+
+    /** The film and series details kept for a playlist that was removed. */
+    private fun dropDetails(id: String) {
+        viewModelScope.launch(Dispatchers.IO) { runCatching { app.falak.player.data.DetailsCache.delete(detailsDir, id) } }
     }
 
     fun toggleFavorite(ch: Channel) {
@@ -1934,9 +2012,11 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         repo.currentPlaylist = playlist
         repo.currentIndex = index
         repo.excludedGroups = currentExclusions()
-        repo.currentSeries = if (screen == Screen.SERIES) series else null
+        // (11.3: an episode's only. A reminder or the phone remote can play a channel or a film over a series' page.)
+        val show = series.takeIf { screen == Screen.SERIES && ch.kind == Kind.SERIES }
+        repo.currentSeries = show
         // For episodes, remember the series itself in "Recent".
-        val recentId = if (screen == Screen.SERIES) series?.id ?: ch.id else ch.id
+        val recentId = show?.id ?: ch.id
         // (Catch-up and add-on links are one-offs: not in Recent.)
         if (!recentId.startsWith("cu:") && !recentId.startsWith("addon:")) playlist?.let { repo.addRecent(it.id, recentId) }
     }
@@ -2333,6 +2413,10 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     fun chooseProfile(id: String) {
         // A kids' "that's all for today" page belongs to the profile that saw it.
         app.falak.player.data.KidsClock.dismiss()
+        // (11.3) Nor does what plays small, or a PIN given before.
+        MiniPlayerState.close()
+        guidePreview = null
+        unlocked = false
         val kids = id == KIDS_PROFILE
         kidsActive = kids
         repo.kidsActive = kids
@@ -2349,7 +2433,8 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         ) {
             StartPlaylist.lastFor(state.value, id)?.takeIf { it.id != playlist?.id }?.let { open(it) }
         }
-        if (kids && screen in KIDS_LOCKED) screen = if (playlist != null) Screen.LIBRARY else Screen.PLAYLISTS
+        // (11.3: from any page. A grown-up's film page isn't for the Kids profile either.)
+        if (kids && screen != Screen.LIBRARY) screen = if (playlist != null) Screen.LIBRARY else Screen.PLAYLISTS
         if (shortcutWaiting != null) {
             lastChannelPending = false
             shortcutWaiting?.let { openShortcut(it) }
@@ -2383,6 +2468,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     /** [app.falak.player.AppShortcuts]: "LIVE" (Live TV), "LAST" (the last channel), "SEARCH". */
     fun openShortcut(what: String) {
         repo.autoPlayChecked = true // the shortcut decides what opens, not "open the last channel"
+        autoPlay = null // (11.3) (nor one already waiting: the app was still in memory)
         val p = playlist
         if (p == null || index.all.isEmpty() || choosingProfile) {
             shortcutWaiting = what
@@ -2471,7 +2557,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             }
             val ch = index.byId[id]
                 ?: saved?.takeIf { it.url.isNotBlank() }?.let { w ->
-                    Channel(id = id, name = w.title, group = "", url = w.url, logo = w.image, kind = w.kind)
+                    Channel(id = id, name = w.title, group = "", url = repo.watchUrl(p, id, w.url), logo = w.image, kind = w.kind)
                 }
                 ?: return@launch
             if (ch.group.isNotEmpty() && ch.group in currentExclusions()) return@launch
@@ -2730,6 +2816,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         if (ids.size < 2) return "Choose at least two playlists"
         val changed = p.copy(name = name.trim().ifBlank { p.name }, sources = ids)
         if (changed == p) return null
+        if (playlist?.id == p.id) playlist = changed
         repo.updatePlaylist(changed)
         if (playlist?.id == p.id) {
             if (changed.sources != p.sources) {
@@ -2737,8 +2824,6 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
                 repo.openLibrary = null
                 playlist = null
                 open(changed)
-            } else {
-                playlist = changed
             }
         }
         return null
@@ -2765,17 +2850,14 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /**
-     * Playlists can change from another device or a browser (Your devices): follow a rename of the
-     * open playlist, and close it if it was removed.
-     */
     /** Going on to the library, a series or a film ends a detour from the player. */
     private fun forgetDetourOnLeave() {
         viewModelScope.launch {
             androidx.compose.runtime.snapshotFlow { screen }.collect { s ->
                 if (s == Screen.LIBRARY || s == Screen.PLAYLISTS || s == Screen.SERIES || s == Screen.DETAILS) backToPlayer = null
                 // Kids mode: the PIN opens the locked pages for one visit only.
-                if (s == Screen.LIBRARY || s == Screen.SERIES || s == Screen.DETAILS || s == Screen.GUIDE) kidsUnlocked = false
+                // (11.3: any other page ends it, More and an actor's too; MainActivity ends it as the app is left.)
+                if (s !in KIDS_LOCKED) kidsUnlocked = false
             }
         }
     }
@@ -2836,6 +2918,10 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /**
+     * Playlists can change from another device or a browser (Your devices): follow a change of the open playlist
+     * (its name; since 11.3 its address, login and guide too), and close it if it was removed.
+     */
     private fun followOutsideChanges() {
         viewModelScope.launch {
             state.collect { s ->
@@ -2865,17 +2951,30 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
                 val p = playlist ?: return@collect
                 val now = s.playlists.firstOrNull { it.id == p.id }
                 if (now == null) {
-                    loadJob?.cancel()
-                    playlist = null
-                    channels = emptyList()
-                    index = LibraryIndex.EMPTY
-                    loading = false
-                    repo.clearEpg()
-                    if (screen != Screen.SYNC && screen != Screen.SETTINGS) screen = Screen.PLAYLISTS
-                } else if (now.name != p.name) {
-                    playlist = p.copy(name = now.name)
+                    closeRemoved()
+                    dropDetails(p.id)
+                } else if (now != p) {
+                    followChange(p, now)
                 }
             }
+        }
+    }
+
+    /**
+     * (11.3) The open playlist was changed on a linked device, or by a backup: from [was] to [now]. A new address or
+     * login downloads it again, as an edit here does; before, only its name was followed, so this device went on with
+     * the old login and could send it back to the others.
+     */
+    private fun followChange(was: Playlist, now: Playlist) {
+        playlist = now
+        val change = PlaylistChange.of(was, now)
+        if (change.source) {
+            repo.forgetCopy(now.id, guide = change.login)
+            open(now, refresh = true)
+        } else if (change.guide) {
+            loadGuide(force = true, delayMs = 1_500)
+        } else if (was.epgShiftMinutes != now.epgShiftMinutes) {
+            viewModelScope.launch(Dispatchers.Default) { runCatching { repo.publishGuide(now.epgShiftMinutes) } }
         }
     }
 
@@ -2924,10 +3023,6 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         // the developer's counter (see CrashReports), with anything that couldn't go before.
         val crash = repo.takeCrashReport()
         crashedLastTime = crash != null
-        // (8.67) The device check reads the report from the system log (bench build only; never published).
-        if (BuildConfig.BUILD_TYPE == "bench" && crash != null) {
-            crash.lineSequence().forEach { android.util.Log.i("FalakCrash", it) }
-        }
         CrashReports.submit(getApplication<Application>(), repo, crash)
         val s = state.value
         // Kids mode or extra profiles: ask who's watching each time the app opens.
@@ -2945,6 +3040,36 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     }
 }
 
+
+/** What a change of a playlist asks for: its lists again (another login's, or the same one's), its guide again. */
+internal class PlaylistChange(val login: Boolean, val source: Boolean, val guide: Boolean) {
+    companion object {
+        fun of(was: Playlist, now: Playlist): PlaylistChange {
+            val login = now.type != was.type || now.url != was.url || now.username != was.username ||
+                now.password != was.password || now.mac != was.mac || now.sources != was.sources
+            return PlaylistChange(
+                login = login,
+                source = login || now.userAgent != was.userAgent,
+                guide = now.epgUrl != was.epgUrl || now.extraEpg != was.extraEpg || now.epgSourceShift != was.epgSourceShift,
+            )
+        }
+    }
+}
+
+/** This reminder is for that programme of that playlist (the same provider added twice gives the same channel ids). */
+internal fun Reminder.isFor(playlist: String?, channel: String, at: Long): Boolean =
+    channelId == channel && start == at && playlistId == playlist
+
+/**
+ * Groups What's new never tells of, whoever is watching and whether or not the PIN was given: hidden ones, and those
+ * behind the PIN.
+ */
+internal fun keptFromNews(s: Settings, playlistId: String, group: String): Boolean =
+    group in s.hiddenGroups[playlistId].orEmpty() || behindPin(s, playlistId, group)
+
+/** [group] is one the PIN locks, whether or not it was given meanwhile. */
+internal fun behindPin(s: Settings, playlistId: String, group: String): Boolean = s.pin.isNotEmpty() &&
+    (group in s.lockedGroups[playlistId].orEmpty() || (s.lockAdult && app.falak.player.data.ADULT_GROUP.containsMatchIn(group)))
 
 private val KIDS_WORDS = listOf(
     "kid", "child", "cartoon", "toon", "anime", "animation", "animated", "family", "disney", "pixar",

@@ -72,8 +72,38 @@ class FreezeRule {
         return Action.RESTART
     }
 
+    /**
+     * (11.3) A live stream that simply ended (the provider closed it): opened again, counted with the other restarts,
+     * so one that ends each time stops being tried too.
+     */
+    fun ended(now: Long, itemId: String): Action {
+        if (itemId != item) {
+            item = itemId
+            restarts.clear()
+            gaveUp = false
+            lastPos = Long.MIN_VALUE
+        }
+        stuckSince = -1
+        while (restarts.isNotEmpty() && now - restarts.first() > 180_000L) restarts.removeFirst()
+        if (restarts.size >= 3) return Action.GIVE_UP
+        restarts.addLast(now)
+        return Action.RESTART
+    }
+
     /** Played well again after a restart: it starts counting afresh. */
     fun forget() {
         item = null
     }
+}
+
+/** (11.3) Whether a stream that says it ended really did (VLC gives a lost connection as "the end"; StreamEndTest). */
+object StreamEnd {
+    /**
+     * "The end" came at [at] of [length] ms: well before it (more than 2 minutes and a twentieth of it), so the
+     * connection broke. Again near where it broke before ([cutBefore], -1: never): that is the end after all (the
+     * length was a guess).
+     */
+    fun cutShort(at: Long, length: Long, cutBefore: Long): Boolean =
+        length > 0 && length - at > maxOf(120_000L, length / 20) &&
+            (cutBefore < 0 || kotlin.math.abs(at - cutBefore) > 60_000L)
 }

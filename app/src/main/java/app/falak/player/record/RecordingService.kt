@@ -20,6 +20,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import app.falak.player.R
+import app.falak.player.remindersAfterRestart
 import app.falak.player.data.Notifier
 import app.falak.player.repo
 import app.falak.player.ui.MainActivity
@@ -87,11 +88,14 @@ class RecordingService : Service() {
             if (Build.VERSION.SDK_INT >= 29) startForeground(NOTE_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC) else startForeground(NOTE_ID, n)
         } catch (e: Exception) {
             app.falak.player.data.Caught.note("starting a recording", e)
-            // Android won't let it run in the background now: the alarm tries again.
-            RecordCenter.planAlarm()
+            // Android won't let it run in the background now. (11.3) Said once in a notice, and the alarm tries again in
+            // a while (it did every few seconds, and nobody was told).
+            RecordCenter.notAllowed()
+            tellToOpen(this)
             stopSelf()
             return START_NOT_STICKY
         }
+        RecordCenter.allowed()
         handler.removeCallbacks(tick)
         handler.post(tick)
         return START_STICKY
@@ -182,12 +186,15 @@ class RecordingService : Service() {
         internal fun tellToOpen(context: Context) {
             if (!canNotify(context)) return
             channel(context)
-            val next = RecordCenter.book.value.recordings.firstOrNull { it.state == RecState.SCHEDULED || it.state == RecState.RECORDING }
+            // (11.3) The first by time (the list is in the order they were planned).
+            val next = RecordCenter.book.value.recordings
+                .filter { it.state == RecState.SCHEDULED || it.state == RecState.RECORDING }.minByOrNull { it.start } ?: return
             val n = NotificationCompat.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notify)
-                .setContentTitle("Open The Player to record" + (next?.let { " ${it.title}" } ?: ""))
+                .setContentTitle("Open The Player to record ${next.title}")
                 .setContentText("Android didn't let the recording start in the background")
                 .setAutoCancel(true)
+                .setOnlyAlertOnce(true)
                 .setContentIntent(openRecordings(context))
                 .build()
             runCatching { NotificationManagerCompat.from(context).notify(4472, n) }
@@ -207,6 +214,7 @@ class RecordAlarmReceiver : BroadcastReceiver() {
         try {
             ContextCompat.startForegroundService(app, Intent(app, RecordingService::class.java))
         } catch (e: Exception) {
+            RecordCenter.notAllowed()
             RecordingService.tellToOpen(app)
         }
     }
@@ -229,8 +237,12 @@ class RecordReceiver : BroadcastReceiver() {
                 // Android 15 won't start this kind of background work straight from start-up: an alarm in a moment does.
                 RecordCenter.planAlarm(soon = RecordCenter.book.value.recordings.any { it.state == RecState.RECORDING })
                 StartWithTv.onBoot(app)
+                // (11.3) Programme, Suhoor and subscription reminders: their alarms are gone too.
+                remindersAfterRestart(app, goAsync())
             }
-            Intent.ACTION_MY_PACKAGE_REPLACED -> RecordCenter.planAlarm()
+            // (11.3) One that was recording as the app was updated carries on.
+            Intent.ACTION_MY_PACKAGE_REPLACED ->
+                RecordCenter.planAlarm(soon = RecordCenter.book.value.recordings.any { it.state == RecState.RECORDING })
         }
     }
 }

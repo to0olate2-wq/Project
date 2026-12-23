@@ -73,6 +73,8 @@ object Backup {
         val snap = SyncMerge.snapshot(SyncMerge.touchAll(s, now), device)
             // (Not a device: restoring it doesn't add one to the linked devices.)
             .copy(deviceId = "", kids = null)
+            // (11.3) The PIN isn't left readable in a file anybody can open: only a locked one has it.
+            .let { if (password.isNullOrEmpty()) it.copy(parts = it.parts - "${SyncMerge.SET}|pin") else it }
         val open = BackupFile(app = BackupFile.APP, kind = BackupFile.KIND, made = now, version = version, device = device, snapshot = snap)
         val text = json.encodeToString(BackupFile.serializer(), open)
         if (password.isNullOrEmpty()) return text
@@ -153,16 +155,31 @@ object Backup {
     /** [s] with the backup merged in, and the playlists it removed here (their saved copies can go). */
     fun restore(s: AppState, b: BackupFile, now: Long): Pair<AppState, List<String>> = SyncMerge.merge(s, b.snapshot, now)
 
-    /** "3 playlists, 2 add-ons" for the message after a restore, and before it. */
-    fun summary(b: BackupFile): String {
-        val n = b.snapshot.playlists.size
+    /**
+     * "3 playlists, 2 add-ons" for the message after a restore, and before it: what comes back into [s] (11.3; playlists
+     * from a file were counted too, though only their names are in the backup).
+     */
+    fun summary(b: BackupFile, s: AppState = AppState()): String {
+        val come = SyncMerge.arriving(s, b.snapshot)
+        val n = come.size
         val addons = b.snapshot.parts["${SyncMerge.SET}|addons"]?.json?.let { (it as? kotlinx.serialization.json.JsonArray)?.size } ?: 0
-        val favorites = b.snapshot.parts.filterKeys { it.startsWith("${SyncMerge.FAV}|") }.values.sumOf { it.ids?.size ?: 0 }
+        val favorites = b.snapshot.parts.filterKeys { it.startsWith("${SyncMerge.FAV}|") && it.substringAfter('|').substringBefore('@') in come }.values.sumOf { it.ids?.size ?: 0 }
         return listOfNotNull(
             "$n playlist${if (n == 1) "" else "s"}",
             if (favorites > 0) "$favorites favorite${if (favorites == 1) "" else "s"}" else null,
             if (addons > 0) "$addons add-on${if (addons == 1) "" else "s"}" else null,
         ).joinToString(", ")
+    }
+
+    /** (11.3) Said with the summary when some playlists of [b] don't come back into [s]; "" when all do. */
+    fun leftOut(b: BackupFile, s: AppState = AppState()): String {
+        val come = SyncMerge.arriving(s, b.snapshot)
+        val files = b.snapshot.playlists.count { it.playlist.id !in come && it.playlist.type == SourceType.M3U_FILE && !it.playlist.isCombined }
+        return when (files) {
+            0 -> ""
+            1 -> "1 playlist from a file isn't in the backup: add the file again, or copy it with Your devices."
+            else -> "$files playlists from a file aren't in the backup: add the files again, or copy them with Your devices."
+        }
     }
 
     /** "ThePlayer-backup-2026-11-15.json" */

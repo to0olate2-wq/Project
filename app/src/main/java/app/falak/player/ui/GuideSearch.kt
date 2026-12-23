@@ -211,14 +211,12 @@ fun GuideSearch(
 internal fun dayLabel(time: Long, now: Long): String {
     val a = Calendar.getInstance().apply { timeInMillis = now }
     val b = Calendar.getInstance().apply { timeInMillis = time }
-    val days = run {
-        fun dayNumber(c: Calendar) = c.get(Calendar.YEAR) * 400 + c.get(Calendar.DAY_OF_YEAR)
-        dayNumber(b) - dayNumber(a)
-    }
-    return when (days) {
-        0 -> "Today"
-        1 -> "Tomorrow"
-        -1 -> "Yesterday"
+    // (11.3) Dates counted as days (year and day of the year apart were wrong from 31 December to 1 January).
+    fun dayNumber(c: Calendar) = (c.timeInMillis + c.get(Calendar.ZONE_OFFSET) + c.get(Calendar.DST_OFFSET)).floorDiv(86_400_000L)
+    return when (dayNumber(b) - dayNumber(a)) {
+        0L -> "Today"
+        1L -> "Tomorrow"
+        -1L -> "Yesterday"
         else -> java.text.SimpleDateFormat("EEE d", java.util.Locale.getDefault()).format(Date(time))
     }
 }

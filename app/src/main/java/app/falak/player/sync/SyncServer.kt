@@ -76,7 +76,11 @@ class SyncServer(
                 } catch (e: IOException) {
                     break
                 }
-                pool.execute { serve(client) }
+                try {
+                    pool.execute { serve(client) }
+                } catch (e: java.util.concurrent.RejectedExecutionException) {
+                    runCatching { client.close() } // (11.3) sharing was closed at that very moment
+                }
             }
         }, "sync-accept").apply { isDaemon = true }.start()
         return s.localPort

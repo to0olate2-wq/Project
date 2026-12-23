@@ -35,7 +35,8 @@ class OpenSubtitles(private val http: OkHttpClient, private val apiKey: String, 
 
     private fun token(): String? {
         if (user.isBlank() || pass.isBlank()) return null
-        cachedToken?.let { return it }
+        val who = user + "\n" + pass
+        login?.takeIf { it.who == who }?.let { return it.token }
         val body = buildJsonObject {
             put("username", user)
             put("password", pass)
@@ -44,7 +45,7 @@ class OpenSubtitles(private val http: OkHttpClient, private val apiKey: String, 
             if (res.code == 401) throw IOException("OpenSubtitles login failed: check username and password")
             if (!res.isSuccessful) throw IOException("OpenSubtitles login failed (HTTP ${res.code})")
             val root = Json.parseToJsonElement(res.body?.string().orEmpty()) as? JsonObject
-            return root?.text("token")?.takeIf { it.isNotEmpty() }?.also { cachedToken = it }
+            return root?.text("token")?.takeIf { it.isNotEmpty() }?.also { login = Login(who, it) }
         }
     }
 
@@ -80,21 +81,21 @@ class OpenSubtitles(private val http: OkHttpClient, private val apiKey: String, 
         }
     }
 
+    /** The login in use and whose it is (11.3: another name or password logs in anew). */
+    private class Login(val who: String, val token: String)
+
+    /** The download was refused for the login. */
+    private class Refused : IOException("Log in to OpenSubtitles in Settings → Sound & subtitles → Online subtitles to download subtitles")
+
     /** Downloads the subtitle file (SRT) into [dir] and returns it. */
     fun download(result: SubtitleResult, dir: File): File {
-        val body = buildJsonObject { put("file_id", result.fileId) }.toString().toRequestBody(jsonType)
-        val req = request("$base/download").post(body)
-        token()?.let { req.header("Authorization", "Bearer $it") }
-        val link = http.newCall(req.build()).execute().use { res ->
-            val text = res.body?.string().orEmpty()
-            val root = runCatching { Json.parseToJsonElement(text) as? JsonObject }.getOrNull()
-            if (res.code == 406 || res.code == 429) {
-                val reset = root?.text("reset_time").orEmpty()
-                throw IOException("Daily subtitle download limit reached" + if (reset.isNotEmpty()) " (resets in $reset)" else "")
-            }
-            if (res.code == 401) throw IOException("Log in to OpenSubtitles in Settings → Sound & subtitles → Online subtitles to download subtitles")
-            if (!res.isSuccessful) throw IOException("Subtitle download failed (HTTP ${res.code})")
-            root?.text("link").orEmpty()
+        val link = try {
+            linkOf(result)
+        } catch (e: Refused) {
+            // (11.3) A login lasts about a day, and the app can stay open for many: a new one, then once more.
+            if (login == null) throw e
+            login = null
+            linkOf(result)
         }
         if (link.isEmpty()) throw IOException("OpenSubtitles returned no download link")
         dir.mkdirs()
@@ -106,27 +107,47 @@ class OpenSubtitles(private val http: OkHttpClient, private val apiKey: String, 
         return out
     }
 
+    /** Where the file can be fetched from (each question counts in the day's limit). */
+    private fun linkOf(result: SubtitleResult): String {
+        val body = buildJsonObject { put("file_id", result.fileId) }.toString().toRequestBody(jsonType)
+        val req = request("$base/download").post(body)
+        token()?.let { req.header("Authorization", "Bearer $it") }
+        return http.newCall(req.build()).execute().use { res ->
+            val text = res.body?.string().orEmpty()
+            val root = runCatching { Json.parseToJsonElement(text) as? JsonObject }.getOrNull()
+            if (res.code == 406 || res.code == 429) {
+                val reset = root?.text("reset_time").orEmpty()
+                throw IOException("Daily subtitle download limit reached" + if (reset.isNotEmpty()) " (resets in $reset)" else "")
+            }
+            if (res.code == 401) throw Refused()
+            if (!res.isSuccessful) throw IOException("Subtitle download failed (HTTP ${res.code})")
+            root?.text("link").orEmpty()
+        }
+    }
+
     private fun JsonObject.text(key: String): String {
         val p = this[key] as? JsonPrimitive ?: return ""
         return if (p is JsonNull) "" else p.content
     }
 
     companion object {
-        @Volatile private var cachedToken: String? = null
+        @Volatile private var login: Login? = null
 
         private val NOISE = Regex("(?i)\\b(4k|uhd|fhd|hd|sd|1080p|720p|2160p|multi|vostfr|subbed|dubbed|hevc|x265|x264)\\b")
-        private val PREFIX = Regex("^\\s*[\\[(]?[A-Za-z]{2,3}[\\])]?\\s*(?:[|\\-–]\\s+|:\\s*)")
-        private val YEAR = Regex("\\b(19|20)\\d{2}\\b")
 
-        /** "EN - The Matrix (1999) [4K]" → ("the matrix", "1999") */
-        fun cleanTitle(name: String): Pair<String, String?> {
-            val year = YEAR.find(name)?.value
-            var t = PREFIX.replace(name, "")
-            t = t.replace(Regex("[\\[(][^\\])]*[\\])]"), " ")
-            t = NOISE.replace(t, " ")
-            if (year != null) t = t.replace(year, " ")
-            t = t.replace(Regex("[._]+"), " ").replace(Regex("\\s+"), " ").trim(' ', '-', '|', ':')
-            return t to year
+        /**
+         * "EN - The Matrix (1999) [4K]" → ("The Matrix", "1999"). 11.3: tidied as everywhere in the app ([TitleMatch]):
+         * the first year written was taken as the film's and cut out, so "1917 (2019)" asked for nothing at all.
+         */
+        fun cleanTitle(name: String, thisYear: Int = TitleMatch.currentYear()): Pair<String, String?> {
+            // ("The.Matrix.1999.1080p": the dots are its spaces.)
+            val (title, year) = TitleMatch.clean(if (' ' in name.trim()) name else name.replace(DOTS, " "), thisYear)
+            var t = NOISE.replace(title.replace(Regex("[\\[(][^\\])]*[\\])]"), " "), " ")
+            t = t.replace(DOTS, " ").replace(Regex("\\s+"), " ").trim(' ', '-', '|', ':').ifEmpty { title }
+            // (A film called by a year, "1917" with no other: that isn't when it was made.)
+            return t to year?.toString()?.takeIf { it != t }
         }
+
+        private val DOTS = Regex("[._]+")
     }
 }

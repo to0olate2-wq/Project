@@ -85,14 +85,16 @@ fun NoticesScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
             }
             return@Column
         }
+        // (11.3) An entry stays two days: what was hidden or locked since (or locked again) isn't shown from it.
+        val excluded = rememberExcluded(vm, state)
         LazyColumn(contentPadding = PaddingValues(top = 6.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            items(notices, key = { it.id }) { n -> NoticeCard(vm, state, n, onPlay) }
+            items(notices, key = { it.id }) { n -> NoticeCard(vm, state, n, excluded, onPlay) }
         }
     }
 }
 
 @Composable
-private fun NoticeCard(vm: LibraryViewModel, state: AppState, n: Notice, onPlay: (List<Channel>, Channel) -> Unit) {
+private fun NoticeCard(vm: LibraryViewModel, state: AppState, n: Notice, excluded: Set<String>, onPlay: (List<Channel>, Channel) -> Unit) {
     val tv = isTv()
     Column(Modifier.fillMaxWidth().panel(RoundedCornerShape(14.dp)).padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -117,7 +119,7 @@ private fun NoticeCard(vm: LibraryViewModel, state: AppState, n: Notice, onPlay:
         // Everything here opens straight away: channels and films play, a series opens its episodes.
         // The group chips only narrow the row below (they don't take you to the group's list).
         val open = vm.playlist?.id == n.playlistId
-        val items = if (open) n.items.mapNotNull { vm.index.byId[it] } else emptyList()
+        val items = if (open) n.items.mapNotNull { vm.index.byId[it] }.filter { it.group !in excluded } else emptyList()
         var pick by remember(n.id) { mutableStateOf<NoticeGroup?>(null) }
         val shown = pick?.let { g -> items.filter { it.kind == g.kind && it.group == g.group } } ?: items
         if (open && n.groups.size > 1 && items.isNotEmpty()) {

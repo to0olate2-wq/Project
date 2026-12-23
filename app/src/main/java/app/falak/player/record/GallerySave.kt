@@ -79,7 +79,19 @@ object GallerySave {
         val at = r.progStart.takeIf { it > 0 } ?: r.startedAt.takeIf { it > 0 } ?: r.start
         val day = java.text.SimpleDateFormat("d MMM yyyy HH.mm", java.util.Locale.US).format(java.util.Date(at))
         val base = listOf(r.title, r.channelName).filter { it.isNotBlank() }.distinct().joinToString(" · ")
-        return (base.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), " ").replace(Regex("\\s+"), " ").trim().take(80) + " · " + day).trim()
+        return (fitName(base.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), " ").replace(Regex("\\s+"), " ").trim().take(80)) + " · " + day).trim()
+    }
+
+    /** Where the MP4 is made before it's copied. */
+    private fun workDir(app: Context): File = app.getExternalFilesDir(null) ?: app.cacheDir
+
+    /** (11.3) A fresh start: an MP4 (as big as its recording) left by a save that was cut off goes. */
+    fun clearLeftovers(context: Context) {
+        val app = context.applicationContext
+        val before = System.currentTimeMillis()
+        Thread({
+            runCatching { workDir(app).listFiles()?.filter { it.name.startsWith("gallery-") && it.lastModified() < before }?.forEach { it.delete() } }
+        }, "gallery-clear").start()
     }
 
     /** Starts saving [r] (on the main thread). Nothing happens while another save runs. */
@@ -99,7 +111,7 @@ object GallerySave {
             return
         }
         // Room for the MP4 made here and then its copy in the gallery.
-        val work = app.getExternalFilesDir(null) ?: app.cacheDir
+        val work = workDir(app)
         work.listFiles()?.filter { it.name.startsWith("gallery-") }?.forEach { it.delete() }
         val free = runCatching { StatFs(work.path).availableBytes }.getOrDefault(Long.MAX_VALUE)
         if (free < src.length() * 21 / 10 + 100_000_000L) {
