@@ -469,6 +469,9 @@ object NavKeys {
     /** (10.9) TV: the key pressed last (0: none yet), for whether the remote is on its way to the menu. */
     @Volatile var last = 0
 
+    /** (11.3) TV: when it was pressed (uptime). */
+    @Volatile var lastAt = 0L
+
     // 8.61, the Classic look's side menu: Up / Down pressed in it.
     @Volatile private var upDownAt = 0L
 
