@@ -28,7 +28,7 @@ object PlayableVideo {
     fun screenLong(context: Context): Int =
         runCatching { Util.getCurrentDisplayModeSize(context).let { maxOf(it.x, it.y) } }.getOrDefault(0)
 
-    fun canPlay(context: Context, v: Hls.Variant): Boolean {
+    internal fun canPlay(context: Context, v: Hls.Variant): Boolean {
         if (hisilicon && tooMuchForHisilicon(v.codecs, v.width, v.height, v.fps)) return false
         val codec = videoCodec(v.codecs)
         if (codec == null && v.width <= 0) return true // nothing said: as before

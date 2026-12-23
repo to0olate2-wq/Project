@@ -1,5 +1,6 @@
 package app.falak.player.record
 
+import app.falak.player.player.PlayableVideo
 import android.content.Context
 import android.os.StatFs
 import app.falak.player.repo
@@ -43,8 +44,8 @@ internal object Captures {
         val dir = if (finite) null else File(root(app), id)
         return Capture(
             id, url, ua, referrer, app.repo.http, dir, finite = finite, failFast = failFast,
-            screen = app.falak.player.player.PlayableVideo.screenLong(app),
-            canPlay = { v -> app.falak.player.player.PlayableVideo.canPlay(app, v) },
+            screen = PlayableVideo.screenLong(app),
+            canPlay = { v -> PlayableVideo.canPlay(app, v) },
         )
     }
 
