@@ -398,11 +398,12 @@ abstract class ScreenshotBase {
         }
         val root = activity.window.decorView
         // For the project's page: a drawing where the video plays, and pictures asked for by a first frame.
-        (activity as? PlayerActivity)?.let { p -> runCatching { dressPlayer(p, root) } }
-        root.draw(Canvas(Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)))
-        repeat(4) {
-            idle(400)
-            Thread.sleep(150)
+        if (activity !is PlayerActivity) {
+            root.draw(Canvas(Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)))
+            repeat(4) {
+                idle(400)
+                Thread.sleep(150)
+            }
         }
         (activity as? PlayerActivity)?.let { p -> runCatching { dressPlayer(p, root) } }
         val bmp = Bitmap.createBitmap(root.width.coerceAtLeast(1), root.height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
@@ -425,7 +426,7 @@ abstract class ScreenshotBase {
     private fun dressPlayer(p: PlayerActivity, root: android.view.View) {
         p.loadingView?.visibility = android.view.View.GONE
         val live = p.intent.let { app.repo.playQueue.firstOrNull()?.kind == Kind.LIVE }
-        val pictures = if (live) listOf("pitch", "port", "valley", "harbour") else listOf("harbour")
+        val pictures = if (live) listOf("pitch", "port", "valley", "harbour") else listOf("kites")
         var at = 0
         fun walk(v: android.view.View) {
             if (v.id == androidx.media3.ui.R.id.exo_shutter) {
