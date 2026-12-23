@@ -1,0 +1,4 @@
+[   0] form phone, look cinema, screen 1080x2400
+[  13] ['Success']
+[  15] restarting adbd as root
+[  21] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 2499 WaitTime: 2510 Complete
