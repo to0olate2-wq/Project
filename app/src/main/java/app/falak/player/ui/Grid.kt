@@ -241,6 +241,8 @@ internal fun GridTitleHead(
     kicker: String,
     series: Boolean,
     modifier: Modifier = Modifier,
+    /** Under the order and the time (beside them it took the title's room). */
+    under: @Composable () -> Unit = {},
     trailing: @Composable () -> Unit,
 ) {
     LaunchedEffect(ch.id) {
@@ -272,9 +274,12 @@ internal fun GridTitleHead(
             }
         }
         // (11.3) The time, as on every other page: Grid's have no menu along the top to show it.
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            trailing()
-            Clock(Modifier.padding(start = 16.dp))
+        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                trailing()
+                Clock(Modifier.padding(start = 16.dp))
+            }
+            under()
         }
     }
 }
