@@ -23,7 +23,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,6 +46,7 @@ import app.falak.player.data.Channel
 import app.falak.player.data.Tidy
 import app.falak.player.data.VodInfo
 import kotlinx.coroutines.delay
+import androidx.compose.foundation.layout.widthIn
 
 /**
  * (8.75) Films and Series in the Classic look on a TV, "option A" of the pictures (the owner OK'd it): the
@@ -197,7 +197,7 @@ private fun ClassicTitleLine(ch: Channel, info: VodInfo?, current: Boolean, focu
             )
         }
         val rating = info?.rating?.takeIf { it.isNotBlank() && it != "0" } ?: ch.rating.takeIf { it.isNotBlank() && it != "0" }
-        Text(rating?.let { "★ ${it.take(3)}" } ?: "", style = Tabular.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold), color = Paper, maxLines = 1, modifier = Modifier.width(58.dp).padding(start = 8.dp))
+        Text(rating?.let { "★ ${it.take(3)}" } ?: "", style = Tabular.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold), color = Paper, maxLines = 1, softWrap = false, modifier = Modifier.widthIn(min = 58.dp).padding(start = 8.dp))
     }
 }
 
@@ -255,7 +255,7 @@ private fun ClassicTitlePane(ch: Channel, info: VodInfo?, series: Boolean, onOpe
                     ClassicButton("Episodes", rememberVectorPainter(Icons.Filled.PlayArrow), solid = true) { onOpen(ch) }
                 } else {
                     ClassicButton("Play", rememberVectorPainter(Icons.Filled.PlayArrow), solid = true) { onPlay(ch) }
-                    ClassicButton("More info", rememberVectorPainter(Icons.Outlined.Info)) { onOpen(ch) }
+                    ClassicButton("Info", rememberVectorPainter(Icons.Outlined.Info)) { onOpen(ch) }
                 }
             }
         }

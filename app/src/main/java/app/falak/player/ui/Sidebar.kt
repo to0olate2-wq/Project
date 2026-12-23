@@ -66,7 +66,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -99,6 +98,7 @@ import app.falak.player.data.SourceType
 import app.falak.player.data.Watch
 import app.falak.player.data.progressKey
 import coil.compose.AsyncImage
+import androidx.compose.foundation.layout.FlowRow
 
 /*
  * The "Sidebar" look (Settings → Appearance → Look): a side menu instead of tabs, a search bar on
@@ -558,7 +558,10 @@ fun SidebarTopBar(
         // (10.2, the audit: on a 320 dp phone the bell and the refresh button went off the screen) the picture and
         // the playlist's name take only the room the buttons leave; the name is cut first.
         val cornerFills = brand && folded && title == null
-        if (brand) {
+        // (11.1) A narrow phone (or large text): while searching, the box has the picture's and the name's room too (it
+        // was too short to show what was typed).
+        val narrow = androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp / it.fontScale } < 400f
+        if (brand && (cornerFills || !narrow || folded)) {
             Box(if (cornerFills) Modifier.weight(1f) else Modifier, contentAlignment = Alignment.CenterStart) {
                 if (corner != null) corner() else BrandMark(28.dp)
             }
@@ -688,8 +691,14 @@ fun SectionHead(
     onGrid: (Boolean) -> Unit,
 ) {
     val tv = isTv()
-    Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+    // (11.1) On a narrow phone (or with large text) the order and the view go on a line of their own: beside them the
+    // page's name had no room left and showed as "…".
+    FlowRow(
+        Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 10.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(Modifier.align(Alignment.CenterVertically), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 title,
                 fontFamily = Serif,
@@ -711,10 +720,12 @@ fun SectionHead(
             )
             Spacer(Modifier.width(8.dp))
         }
-        if (sorts.size > 1) SortMenu(sorts, sort, onSort)
-        if (grid != null) {
-            Spacer(Modifier.width(8.dp))
-            ViewToggle(grid, onGrid)
+        Row(Modifier.align(Alignment.CenterVertically), verticalAlignment = Alignment.CenterVertically) {
+            if (sorts.size > 1) SortMenu(sorts, sort, onSort)
+            if (grid != null) {
+                Spacer(Modifier.width(8.dp))
+                ViewToggle(grid, onGrid)
+            }
         }
     }
 }

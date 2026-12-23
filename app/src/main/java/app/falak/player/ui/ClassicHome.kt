@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -62,6 +61,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import java.util.Date
 import kotlinx.coroutines.delay
+import androidx.compose.ui.text.style.TextAlign
 
 /**
  * (8.75) Home in the Classic look (the owner OK'd the picture): a set-top box's start page, no big pictures. The
@@ -133,7 +133,7 @@ internal fun ClassicHome(
         // (8.91) The top block as tall as Cinema's panel and starting where it does, with its buttons on
         // the same line; the page's left edge where theirs is.
         Column(Modifier.fillMaxSize().padding(start = 4.dp, bottom = 16.dp)) {
-            head(Modifier.fillMaxWidth().height(HOME_HEAD))
+            head(Modifier.fillMaxWidth().height(HOME_HEAD.withText()))
             Spacer(Modifier.height(18.dp))
             Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                 ClassicPanel(channelsTitle, channelsNote, channels.map { it.id }, Modifier.weight(1.1f).fillMaxHeight(), channelLine)
@@ -141,7 +141,8 @@ internal fun ClassicHome(
             }
         }
     } else {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = BAR_HEIGHT + 24.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), // (11.1) From edge to edge of the page, as every other page (it was set in twice).
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 8.dp, bottom = BAR_HEIGHT + 24.dp)) {
             item(key = "now") { head(Modifier.fillMaxWidth()) }
             panelLines("channels", channelsTitle, channelsNote, channels.size, channelLine)
             panelLines("continue", "Continue watching", continueNote, continueWatching.size, continueLine)
@@ -265,8 +266,9 @@ private val PANEL = 6.dp
 private fun PanelHead(title: String, note: String?) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(title, fontFamily = Sans, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Paper, maxLines = 1, softWrap = false)
-        Spacer(Modifier.width(12.dp).weight(1f))
-        if (note != null) Text(note, fontFamily = Sans, fontSize = 13.sp, color = Faint, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+        Spacer(Modifier.width(12.dp))
+        // (At the panel's right edge; what an empty list is for may take two lines rather than being cut.)
+        if (note != null) Text(note, fontFamily = Sans, fontSize = 13.sp, lineHeight = 17.sp, color = Faint, textAlign = TextAlign.End, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
     }
 }
 

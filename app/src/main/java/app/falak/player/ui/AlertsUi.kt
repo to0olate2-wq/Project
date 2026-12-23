@@ -24,7 +24,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -102,7 +101,7 @@ fun BoxScope.ProgramAlertCard(
             Modifier
                 .widthIn(max = if (tv) 420.dp else 520.dp)
                 .clip(shape)
-                .background(Color(0xF5141210))
+                .background(Color(0xFF141210))
                 .border(1.dp, Color.White.copy(alpha = 0.14f), shape)
                 .padding(horizontal = 18.dp, vertical = 14.dp),
         ) {
@@ -199,7 +198,7 @@ fun BoxScope.SubscriptionCard(text: String?, onDismiss: () -> Unit) {
             Modifier
                 .widthIn(max = if (tv) 420.dp else 520.dp)
                 .clip(shape)
-                .background(Color(0xF5141210))
+                .background(Color(0xFF141210))
                 .border(1.dp, Color.White.copy(alpha = 0.14f), shape)
                 .padding(horizontal = 18.dp, vertical = 14.dp),
         ) {

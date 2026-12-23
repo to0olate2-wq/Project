@@ -122,7 +122,7 @@ val LightPalette = Palette(
     "Light", false,
     ink = Color(0xFFF6F2EA), ink2 = Color(0xFFFFFFFF), ink3 = Color(0xFFEBE5DA), hairline = Color(0x22000000),
     paper = Color(0xFF16130F), muted = Color(0xFF4A423A), faint = Color(0xFF756C62),
-    signal = Color(0xFFDC3A1C), amber = Color(0xFFA86F12), grain = 0.10f,
+    signal = Color(0xFFDC3A1C), amber = Color(0xFF946010), grain = 0.10f,
 )
 
 /** (8.75) The Classic look at night: cool slate, flat (no grain), so it reads as its own look. */
@@ -138,7 +138,7 @@ val ClassicLightPalette = Palette(
     "Classic light", false,
     ink = Color(0xFFF3F5F7), ink2 = Color(0xFFFFFFFF), ink3 = Color(0xFFE4E8EC), hairline = Color(0x22000000),
     paper = Color(0xFF12171C), muted = Color(0xFF3E4852), faint = Color(0xFF66717C),
-    signal = Color(0xFFDC3A1C), amber = Color(0xFFA86F12), grain = 0f,
+    signal = Color(0xFFDC3A1C), amber = Color(0xFF946010), grain = 0f,
 )
 
 /** (10.8) Stremio's own ground, day and night and in every look: near-black, so the pictures carry the page. */

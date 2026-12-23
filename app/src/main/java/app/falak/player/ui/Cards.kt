@@ -33,7 +33,6 @@ import kotlinx.coroutines.Job
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -276,14 +275,18 @@ fun ChannelCard(
                     Text("LIVE", fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, letterSpacing = 1.2.sp, color = Paper)
                 }
             }
-            ch.tidyQuality?.let { CardBadge(it, Amber, Modifier.align(Alignment.TopEnd).padding(7.dp)) }
+            // (11.1) A narrow tile has no room for it beside the logo: there it follows the name, as in the lists.
+            if (!plain) ch.tidyQuality?.let { CardBadge(it, Amber, Modifier.align(Alignment.TopEnd).padding(7.dp)) }
             if (current != null) {
                 val length = (current.stop - current.start).coerceAtLeast(1L).toFloat()
                 EdgeProgress((now - current.start) / length, Modifier.align(Alignment.BottomCenter))
             }
         }
         Spacer(Modifier.height(6.dp))
-        Text(ch.name, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(ch.name, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+            if (plain) ch.tidyQuality?.let { Text(it, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, color = Amber, maxLines = 1, softWrap = false, modifier = Modifier.padding(start = 6.dp)) }
+        }
         Text(
             // (A plain card is narrow: what's on, without the time left, which its line under the logo shows.)
             current?.let { p -> if (plain) p.title else "${p.title}  ·  ${minutesLeft(p, now)}" } ?: if (plain) "" else ch.group,

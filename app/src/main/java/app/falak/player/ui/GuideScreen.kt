@@ -39,7 +39,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -479,7 +478,7 @@ private fun GuideRow(
         Modifier
             .fillMaxWidth()
             .then(if (onRemote != null) Modifier.onFocusChanged { if (it.hasFocus) onRemote() } else Modifier)
-            .height(if (compact) PhoneRowHeight else RowHeight)
+            .height((if (compact) PhoneRowHeight else RowHeight).withText(1.6f))
             .padding(vertical = 2.dp),
     ) {
         Row(

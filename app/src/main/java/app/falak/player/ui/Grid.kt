@@ -19,7 +19,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -205,7 +204,7 @@ internal fun GridTitleHead(
         vm.loadHeroArt(listOf(ch), series = series)
     }
     val info = vm.heroInfo[ch.id]
-    Row(modifier.fillMaxWidth().height(GRID_HEAD), verticalAlignment = Alignment.Top) {
+    Row(modifier.fillMaxWidth().height(GRID_HEAD.withText()), verticalAlignment = Alignment.Top) {
         Column(Modifier.weight(1f).padding(end = 16.dp)) {
             Text(kicker.uppercase(), fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, letterSpacing = 1.6.sp, color = Signal, maxLines = 1)
             Text(

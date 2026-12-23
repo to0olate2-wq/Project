@@ -32,7 +32,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -93,7 +92,7 @@ fun BoxScope.PrayerBanner(alert: PrayerAlerts.Alert?, paused: Boolean, onDismiss
             Modifier
                 .widthIn(max = 560.dp)
                 .clip(shape)
-                .background(Color(0xF2141210))
+                .background(Color(0xFF141210))
                 .border(1.dp, Color.White.copy(alpha = 0.14f), shape)
                 .padding(start = 18.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,

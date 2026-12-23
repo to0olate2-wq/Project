@@ -29,7 +29,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -477,7 +476,7 @@ private fun ClassicHead(
             }
         }
     }
-    Row(Modifier.fillMaxWidth().height(if (grid) 240.dp else 232.dp)) {
+    Row(Modifier.fillMaxWidth().height((if (grid) 240.dp else 232.dp).withText())) {
         if (!grid) {
             picture()
             Spacer(Modifier.width(26.dp))
@@ -501,7 +500,7 @@ private fun ClassicHead(
                     color = Faint,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).padding(end = 12.dp),
                 )
                 // (The clock is in the top bar beside the search box; the Grid look has none: here.)
                 if (grid) Clock()

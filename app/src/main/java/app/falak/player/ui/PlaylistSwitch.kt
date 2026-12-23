@@ -34,7 +34,6 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Face
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -130,7 +129,8 @@ private fun PlaylistBadge(p: Playlist, size: Dp, place: Int) {
             fontFamily = Sans,
             fontWeight = FontWeight.Bold,
             fontSize = (size.value * 0.36f).sp,
-            color = Color.White,
+            // (White on the light tints was hard to read.)
+            color = Color(0xFF16130F),
             maxLines = 1,
         )
     }

@@ -64,7 +64,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -696,7 +695,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                                 active = (if (compact) focusedId != null || !onMobileData(LocalContext.current) else here) && !opened,
                                                 livePreview = state.settings.livePreview,
                                                 onOpen = { focusedCh?.let { ch -> opened = true; openItem(ch) } },
-                                                modifier = if (compact) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().height(170.dp),
+                                                modifier = if (compact) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().height(170.dp.withText()),
                                                 compact = compact,
                                             )
                                             Spacer(Modifier.height(8.dp))

@@ -89,7 +89,7 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
         setTextColor(QUIET)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
         typeface = sans
-        setSingleLine()
+        maxLines = 2
         visibility = if (tv) View.VISIBLE else View.GONE
     }
 
@@ -110,7 +110,7 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
             setStroke(dp(1), 0x2EF3EEE6)
         }
         val pad = dp(if (tv) 12 else 10)
-        setPadding(pad, dp(if (tv) 18 else 12), pad, dp(if (tv) 14 else 8))
+        setPadding(pad, dp(if (tv) 18 else 12), pad, dp(if (tv) 26 else 8))
         val texts = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             addView(heading)
@@ -136,7 +136,8 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
     init {
         val lp = FrameLayout.LayoutParams(dp(if (tv) 372 else 340), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.TOP or Gravity.END)
         // (TV: the safe area, 27 dp and 48 dp.)
-        if (tv) lp.setMargins(0, dp(27), dp(48), dp(27)) else lp.setMargins(dp(12), dp(12), dp(12), dp(12))
+        // (11.1) Down past the buttons, which stood out under its edge; its writing stays inside the safe area.
+        if (tv) lp.setMargins(0, dp(27), dp(48), dp(8)) else lp.setMargins(dp(12), dp(12), dp(12), dp(12))
         view.addView(panel, lp)
     }
 
