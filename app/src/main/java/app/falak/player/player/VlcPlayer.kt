@@ -154,7 +154,34 @@ class VlcPlayer(
         vlc.setEventListener { event -> if (Looper.myLooper() == Looper.getMainLooper()) onEvent(event) else main.post { onEvent(event) } }
     }
 
+    private var lay: VLCVideoLayout? = null
+    private var tried = false
+    private fun say(what: String) {
+        val l = lay ?: return
+        val t = runCatching { vlc.currentVideoTrack }.getOrNull()
+        val sb = StringBuilder()
+        fun walk(v: android.view.View, d: Int) {
+            sb.append(" | ").append(d).append(v.javaClass.simpleName).append(' ').append(v.width).append('x').append(v.height).append('@').append(v.left).append(',').append(v.top).append(" lp").append(v.layoutParams?.width).append('x').append(v.layoutParams?.height)
+            if (v is android.view.ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i), d + 1)
+        }
+        walk(l, 0)
+        android.util.Log.i("FalakVlc", "$what: scale=${vlc.scale} ar=${vlc.aspectRatio} type=${vlc.videoScale} track=${t?.width}x${t?.height} sar=${t?.sarNum}/${t?.sarDen} o=${t?.orientation} vouts=$vouts$sb")
+    }
+    private fun trials() {
+        if (tried || vlc.videoScale != MediaPlayer.ScaleType.SURFACE_FIT_SCREEN) return
+        tried = true
+        say("vout")
+        fun at(ms: Long, name: String, f: () -> Unit) = main.postDelayed({ if (!released) { say("before $name"); f(); main.postDelayed({ if (!released) say("after $name") }, 1000) } }, ms)
+        at(4000, "A scale 0") { vlc.scale = 0f }
+        at(9000, "B scale 1.5") { vlc.scale = 1.5f }
+        at(14000, "C scale 0 then 1.5") { vlc.scale = 0f; vlc.scale = 1.5f }
+        at(19000, "D scale 2.25") { vlc.scale = 2.25f }
+        at(24000, "E fill") { vlc.videoScale = MediaPlayer.ScaleType.SURFACE_FILL }
+        at(29000, "F fit screen again") { vlc.videoScale = MediaPlayer.ScaleType.SURFACE_FIT_SCREEN }
+    }
+
     fun attach(layout: VLCVideoLayout) {
+        lay = layout
         if (!released) vlc.attachViews(layout, null, true, false)
     }
 
@@ -339,7 +366,7 @@ class VlcPlayer(
             MediaPlayer.Event.Vout -> {
                 vouts = event.voutCount
                 updateVideoSize()
-                if (vouts > 0) shapeAgain()
+                if (vouts > 0) { shapeAgain(); trials() }
             }
             MediaPlayer.Event.ESAdded, MediaPlayer.Event.ESDeleted, MediaPlayer.Event.ESSelected -> {
                 updateVideoSize()

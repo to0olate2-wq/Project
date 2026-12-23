@@ -580,7 +580,7 @@ def hit(row, wait=2.5, scroll=9):
     """A row of the page, brought well inside the screen first."""
     rx = row if hasattr(row, "search") else re.compile("^%s$" % re.escape(row))
     for i in range(scroll + 1):
-        got = find(rx, low=0.12, high=0.86)
+        got = find(rx, low=0.12, high=0.93)
         if got:
             sh("input tap %d %d" % got[-1].mid)
             time.sleep(wait)
@@ -1143,6 +1143,24 @@ def _():
     snap("after-player")
 
 
+@scenario("vlc-zoom")
+def _():
+    """What makes VLC's picture fill the screen: the app of this branch tries one way after another and logs it."""
+    c = first_channel(3)
+    open_channel(c)
+    player_button("^(Picture size|Fit|Zoom|Fill)")
+    tap(re.compile("^Zoom"), wait=1.5)
+    player_button("^Player")
+    sh("input tap %d %d" % find(re.compile("^VLC"))[0].mid)
+    t = time.time()
+    for i in range(17):
+        f = shot("vlc-%02d" % i)
+        log("   %.1f s: %s" % (time.time() - t, "fills" if bright(f, 0.06, 0.5) and bright(f, 0.94, 0.5) else "small"))
+        time.sleep(1.2)
+    log(sh("logcat -d -s FalakVlc:I | tail -40"))
+    leave_player()
+
+
 @scenario("two-screens")
 def _():
     c = first_channel(1)
@@ -1556,10 +1574,11 @@ def _():
     fresh()
     setting("Recordings & reminders", "Prayer times")
     snap("prayer")
-    got = find(re.compile("^(Prayer times|Off|On|Prayer reminders)$"), low=0.12)
+    got = find(re.compile("^Reminder$"), low=0.12)
     if got:
         sh("input tap %d %d" % got[-1].mid)
         time.sleep(3)
+    check("prayer reminders can be turned on", (saved().get("settings") or {}).get("prayerMode", "?") not in ("?", "off", "Off", ""), {k: v for k, v in (saved().get("settings") or {}).items() if "rayer" in k})
     snap("prayer-on")
     log("   prayer page:", words()[:30])
 
@@ -1587,12 +1606,13 @@ def _():
     setting("Devices & backup", re.compile("^Restore from a backup file$"))
     time.sleep(2)
     snap("restore-picker")
-    got = find(re.compile("(?i)player.*"), low=0.2)
+    got = find(re.compile("^ThePlayer-backup.*"), low=0.2)
     if got:
         sh("input tap %d %d" % got[0].mid)
         time.sleep(5)
         snap("restored")
         log("   after restoring:", words()[:25])
+        check("the file is read and says what it brings back", not seen("^Files in Downloads") and seen("(?i)restor|playlist"), words()[:12])
 
 
 @scenario("looks")

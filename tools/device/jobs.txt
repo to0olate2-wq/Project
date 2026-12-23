@@ -1,13 +1,11 @@
+tv classic 0/1 vlc-zoom vlc
+tv cinema 0/1 classic-home home
+tv classic 0/1 classic-home home
 tv grid 0/5
 tv classic 0/5
 tv cinema 0/5
 phone cinema 0/5
 phone classic 0/5
-tv grid 1/5
-tv classic 1/5
-tv cinema 1/5
-phone cinema 1/5
-phone classic 1/5
 tv grid 2/5
 tv classic 2/5
 tv cinema 2/5
@@ -23,7 +21,11 @@ tv classic 4/5
 tv cinema 4/5
 phone cinema 4/5
 phone classic 4/5
+tv grid 1/5
+tv classic 1/5
+tv cinema 1/5
+phone cinema 1/5
+phone classic 1/5
 tv grid 5/6
-tv classic 5/6
 tv cinema 5/6
-phone cinema 5/6
+phone classic 5/6
