@@ -1,0 +1,15 @@
+[   0] form tv, look classic, screen 1920x1080
+[  21] ['Success']
+[  22] adbd cannot run as root in production builds
+[  27] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 1886 WaitTime: 1888 Complete
+[  70]    start                      on: Home | LIVE / Entertainment 1 / Programme 27 / 11:30 PM – 11:45 PM / 7m left / What is on: a made-up programme for the device check. / Next 11:45 PM · Creed / Watch / TV guide
+[  70] scenarios: ['guide-ahead']
+[  70] 
+[  70] ## guide-ahead
+[ 110]    guide                      on: Back | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated just now / Today / Tomorrow / All · 721 / ##### UK #####
+[ 162]    programme                  on: None | Programme 12 / ##### UK ##### · 12:00 AM–12:30 AM / What is on: a made-up programme for the device check. / ⏺ Record / Record series / Close / 🔔 Remind me / Watch live
+[ 166] PASS a programme ahead opens its window with Remind me and Record · ['Programme 12', '##### UK ##### · 12:00 AM–12:30 AM', 'What is on: a made-up programme for the device check.', '⏺ Record', 'Record series', 'Close', '🔔 Remind me', 'Watch live']
+[ 174] PASS Remind me is kept · [{'playlistId': 'bench', 'channelId': 'l1', 'channelName': '##### UK #####', 'title': 'Programme 12', 'start': 1798070400000, 'stop': 1798072200000}]
+[ 180] PASS Record on it plans the recording · [('Programme 12', 'SCHEDULED')]
+[ 180]    it starts in 1213 s (the recording in 1093 s)
+[ 181] not finished: [] crashes: 0

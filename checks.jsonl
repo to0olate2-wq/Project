@@ -1,0 +1,3 @@
+{"form": "tv", "look": "classic", "what": "a programme ahead opens its window with Remind me and Record", "ok": true, "note": "['Programme 12', '##### UK ##### · 12:00 AM–12:30 AM', 'What is on: a made-up programme for the device check.', '⏺ Record', 'Record series', 'Close', '🔔 Remind me', 'Watch live']"}
+{"form": "tv", "look": "classic", "what": "Remind me is kept", "ok": true, "note": "[{'playlistId': 'bench', 'channelId': 'l1', 'channelName': '##### UK #####', 'title': 'Programme 12', 'start': 1798070400000, 'stop': 1798072200000}]"}
+{"form": "tv", "look": "classic", "what": "Record on it plans the recording", "ok": true, "note": "[('Programme 12', 'SCHEDULED')]"}
