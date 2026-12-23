@@ -123,6 +123,26 @@ if SCALE > 1:
         return out
 
 LIVE, FILMS, SERIES = live_streams(), films(), series_list()
+
+# REAL (perf.sh): closer to what providers send: long names with marks and tags, Arabic names in Arabic, a picture
+# address of its own for every title (the app decodes each), and a guide for GUIDE_CHANNELS channels.
+if os.environ.get("REAL"):
+    AR = ["الجزيرة", "العربية", "أبو ظبي الرياضية", "دبي", "الكأس", "ام بي سي", "روتانا سينما", "القاهرة والناس", "ناشيونال جيوغرافيك أبوظبي"]
+    MARKS = ["HD", "FHD ᴴᴰ", "4K ᵁᴴᴰ 3840P", "HEVC (Backup)", "SD", "FHD [Multi-Audio]"]
+    groups = {str(i + 1): g for i, g in enumerate(LIVE_GROUPS)}
+    for i, c in enumerate(LIVE):
+        g = groups[c["category_id"]]
+        c["stream_icon"] = "%s/img/logo/%d.png" % (HOST, c["stream_id"])
+        if c["name"].startswith("#"):
+            continue
+        if " AR" in g or g.startswith("AR"):
+            c["name"] = "%s %d %s" % (AR[i % len(AR)], i % 9 + 1, MARKS[i % 5]) if i % 3 else "AR | beIN SPORTS Premium %d %s" % (i % 90, MARKS[i % 6])
+        else:
+            c["name"] = "%s: %s %s" % (g.split(" ")[0], c["name"], MARKS[i % 6])
+    for f in FILMS:
+        f["stream_icon"] = "%s/img/poster/%d.png" % (HOST, f["stream_id"])
+    for x in SERIES:
+        x["cover"] = "%s/img/poster/%d.png" % (HOST, x["series_id"] * 3 + 1)
 print("catalog: %d live, %d films, %d series" % (len(LIVE), len(FILMS), len(SERIES)), flush=True)
 
 
@@ -157,7 +177,7 @@ def vod_info(sid):
 def xmltv():
     start = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0) - timedelta(hours=6)
     out = ['<?xml version="1.0" encoding="UTF-8"?>', '<tv generator-info-name="device-check">']
-    shown = LIVE[:400]
+    shown = LIVE[:int(os.environ.get("GUIDE_CHANNELS", "400"))]
     for c in shown:
         out.append('<channel id="ch%d"><display-name>%s</display-name></channel>' % (c["stream_id"], esc(c["name"])))
     teams = ["Arsenal", "Chelsea", "Liverpool", "Real Madrid", "Barcelona", "Al Hilal", "Al Ahly", "PSG"]
@@ -316,7 +336,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_bytes(addon_sub(m.group(1)), "application/x-subrip")
         m = re.match(r"^/img/(logo|poster|back)/(\d+)\.png$", path)
         if m:
-            return self.send_file(os.path.join(MEDIA, "img", m.group(1), m.group(2) + ".png"), "image/png")
+            return self.send_file(os.path.join(MEDIA, "img", m.group(1), "%d.png" % (int(m.group(2)) % PICS)), "image/png")
         m = re.match(r"^/hls/(\d+)/(uhd|hd)\.m3u8$", path)
         if m:
             return self.send_bytes(hls_list(int(m.group(1)), m.group(2)), "application/vnd.apple.mpegurl")
