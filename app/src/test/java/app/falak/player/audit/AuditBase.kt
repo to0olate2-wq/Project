@@ -242,7 +242,7 @@ abstract class AuditBase : ScreenshotBase() {
                 vm.query = "harb"
                 twice("17-search")
                 vm.query = "عودة"
-                shoot("18-search-arabic")
+                twice("18-search-arabic")
                 vm.query = ""
                 vm.switcherOpen = true
                 shoot("19-switcher")
