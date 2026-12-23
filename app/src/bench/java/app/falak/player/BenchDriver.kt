@@ -74,7 +74,7 @@ object BenchDriver : Application.ActivityLifecycleCallbacks {
     override fun onActivitySaveInstanceState(a: Activity, b: Bundle) = Unit
     override fun onActivityDestroyed(a: Activity) = Unit
 
-    private fun log(s: String) = Log.i(TAG, s)
+    private fun log(s: String) { Log.i(TAG, s) }
 
     private val mainTid by lazy {
         var tid = 0
