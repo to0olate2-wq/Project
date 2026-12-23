@@ -16,14 +16,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInputModeManager
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsFocused
-import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -49,12 +48,22 @@ import org.robolectric.annotation.GraphicsMode
 class MainButtonTest {
     @get:Rule val compose = createComposeRule()
 
+    private var view: android.view.View? = null
+
     private fun draw(name: String): android.graphics.Bitmap {
         compose.waitForIdle()
-        val bmp = compose.onRoot().captureToImage().asAndroidBitmap()
+        val v = view!!.rootView
+        val bmp = android.graphics.Bitmap.createBitmap(v.width, v.height, android.graphics.Bitmap.Config.ARGB_8888)
+        compose.runOnUiThread { v.draw(android.graphics.Canvas(bmp)) }
         val dir = File(System.getProperty("screens.dir") ?: "build/screens").apply { mkdirs() }
         File(dir, "$name.png").outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
         return bmp
+    }
+
+    private fun press() {
+        compose.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(500)
     }
 
     private fun row(theme: String, scale: Float) {
@@ -62,6 +71,7 @@ class MainButtonTest {
         val first = FocusRequester()
         compose.setContent {
             val input = LocalInputModeManager.current
+            view = LocalView.current
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, scale)) {
                 FalakTheme(dark = theme == "dark", layout = "tv") {
                     Column(Modifier.background(Ink).padding(24.dp).width(860.dp)) {
@@ -84,10 +94,10 @@ class MainButtonTest {
         compose.onNodeWithText("Resume 20:00").assertIsFocused()
         val on = draw("$name-1-main")
         val b = compose.onNodeWithText("Resume 20:00").getBoundsInRoot()
-        compose.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+        press()
         compose.onNodeWithText("Start over").assertIsFocused()
         val off = draw("$name-2-beside")
-        compose.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+        press()
         draw("$name-3-round")
         // Just above the middle of the main button: its ring, only while the remote is on it.
         val x = ((b.left + b.right).value / 2 * 2).toInt()
