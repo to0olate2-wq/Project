@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.ui.SettingsLinksTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-23T17:14:37" hostname="runnervmdxvd2" time="0.216">
+  <properties/>
+  <testcase name="everySettingNamedHasItsRow" classname="app.falak.player.ui.SettingsLinksTest" time="0.054"/>
+  <testcase name="theWordsAfterASettingStayWords" classname="app.falak.player.ui.SettingsLinksTest" time="0.002"/>
+  <testcase name="thePlayersWayBackIn" classname="app.falak.player.ui.SettingsLinksTest" time="0.004"/>
+  <testcase name="aPageItsSettingAndAPageOpenedFromAnother" classname="app.falak.player.ui.SettingsLinksTest" time="0.0"/>
+  <testcase name="twoHintsAndNoneThatIsNotOurs" classname="app.falak.player.ui.SettingsLinksTest" time="0.002"/>
+  <testcase name="everyHintInTheAppLeadsSomewhere" classname="app.falak.player.ui.SettingsLinksTest" time="0.152"/>
+  <system-out><![CDATA[SettingsLinksTest: 39 hints read
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

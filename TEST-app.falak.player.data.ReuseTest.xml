@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.data.ReuseTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-23T16:36:28" hostname="runnervmdxvd2" time="0.149">
+  <properties/>
+  <testcase name="groupsAreStoredOnce" classname="app.falak.player.data.ReuseTest" time="0.117"/>
+  <testcase name="guideKeyIsWorkedOutOnceAndNotPartOfEquality" classname="app.falak.player.data.ReuseTest" time="0.005"/>
+  <testcase name="refreshKeepsUnchangedEntries" classname="app.falak.player.data.ReuseTest" time="0.026"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

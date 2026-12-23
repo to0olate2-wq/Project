@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.screens.TvRemoteScreens" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-23T17:08:52" hostname="runnervmdxvd2" time="8.977">
+  <properties/>
+  <testcase name="tvRemote" classname="app.falak.player.screens.TvRemoteScreens" time="8.977"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
