@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,7 +29,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -60,7 +58,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import java.util.Date
 import kotlinx.coroutines.delay
 import androidx.compose.ui.text.style.TextAlign
@@ -242,9 +239,9 @@ private fun ClassicNowPlaying(
             // (8.91) TV: the buttons at the block's foot, on the same line as the other looks' buttons.
             if (tv) Spacer(Modifier.weight(1f).heightIn(min = 12.dp)) else Spacer(Modifier.height(12.dp))
             Row(Modifier.padding(bottom = if (tv) HOME_BUTTONS_BOTTOM else 0.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                ClassicButton("Watch", rememberVectorPainter(Icons.Filled.PlayArrow), solid = true, enabled = ch != null, onClick = onWatch)
-                ClassicButton(if (tv) "TV guide" else "Guide", painterResource(R.drawable.ic_nav_guide), onClick = onGuide)
-                if (tv && LocalDensity.current.fontScale <= 1.15f) ClassicButton("Channels", painterResource(R.drawable.ic_nav_live), onClick = onAll)
+                PaperButton("Watch", Icons.Filled.PlayArrow, enabled = ch != null, onClick = onWatch)
+                OutlinePill(if (tv) "TV guide" else "Guide", painterResource(R.drawable.ic_nav_guide), onClick = onGuide)
+                if (tv && LocalDensity.current.fontScale <= 1.15f) OutlinePill("Channels", painterResource(R.drawable.ic_nav_live), onClick = onAll)
             }
         }
     }
@@ -372,27 +369,4 @@ private fun ClassicLine(row: String, id: String, onClick: () -> Unit, content: @
             .padding(horizontal = 8.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) { content() }
-}
-
-/** Classic's button: square-cornered, the accent filled or a thin outline. */
-@Composable
-internal fun ClassicButton(text: String, icon: Painter?, solid: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(6.dp)
-    val ink = if (solid) OnSignal else Paper
-    Row(
-        Modifier
-            .height(44.dp)
-            .focusRing(shape)
-            .clip(shape)
-            .then(if (solid) Modifier.background(Signal) else Modifier.border(1.dp, Paper.copy(alpha = 0.3f), shape))
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (icon != null) {
-            Icon(icon, contentDescription = null, tint = ink, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-        }
-        Text(text, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = ink, maxLines = 1)
-    }
 }

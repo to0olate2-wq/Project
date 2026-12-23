@@ -43,20 +43,16 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
@@ -834,9 +830,9 @@ private fun PhoneHero(
             }
             Spacer(Modifier.height(14.dp))
             // The buttons stay put while the titles change; they act on the one shown.
-            // 8.56 (the owner picked "C" for phones): glass; Play keeps its word, the others are round icons.
+            // 8.56 (the owner picked "C" for phones): Play keeps its word (white since 11.2), the others are round glass icons.
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-                GlassButton(if (item.isSeriesFolder) "Episodes" else "Play", Icons.Filled.PlayArrow) { onPrimary(item) }
+                PaperButton(if (item.isSeriesFolder) "Episodes" else "Play", Icons.Filled.PlayArrow) { onPrimary(item) }
                 if (!item.isSeriesFolder) GlassButton(null, Icons.Outlined.Info, label = "More info") { onDetails(item) }
                 if (onList != null) GlassButton(null, Icons.Filled.FavoriteBorder, label = "My list") { onList(item) }
             }

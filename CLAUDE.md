@@ -1478,7 +1478,7 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
     kept on the left by a mark after them (`ArabicNamesTest`: every width settles in two tries at most). One line of Arabic takes the line height asked for (the device's font is taller), so rows with Arabic names line up.
     `Dp.withText()`: heights that hold writing grow with the device's text size; `sp.atMost()`: writing with no room to grow.
   - One look for the same thing: `thinProgress` (every "how far" line: accent, never amber; amber = ratings and quality),
-    `nowMark` ("now" at the rows' foot, not a line across the names), `OnSignal` for every word on the accent,
+    `OnSignal` for every word on the accent,
     `tint()` instead of white tints (gone by day), `OnBlack`/`AmberOnBlack` on black badges. Nothing under 11 sp but the
     bell's count (10).
   - Phones on their side: the picture on the left of the channels (it filled the screen). Narrow phones: a page's name keeps
@@ -1487,6 +1487,16 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   - `barShade`: under the bar along the top, the page's own colour over the picture (by day the menu's dark names were on dark posters).
   - TV: every page starts at the same left edge (`pageMargin()`, 48 dp; Prayer times, Profiles, Phone remote, Your devices and
     Recordings each had their own). With large text the pictures keep their size (`PEEK_HEIGHT`, `HOME_HEAD`), the words get the room.
+
+- **11.2 (the owner, after 11.1: "the broken blue dashes" in the guide; "do the Play button as you suggest"):**
+  - `nowLine` (was 11.1's `nowMark`, short pieces at each row's foot, which looked like a fault): one line down the page, drawn
+    before the programmes (it shows through the one on now), half see-through, so the names are written over it.
+  - **One main button in every look: `PaperButton`, a white pill (dark by day)**, for Play / Watch / Resume and every other main
+    action (it was glass in Cinema, square and in the accent in Classic, square on a title's page); `StremioButton` is the same.
+    Beside it `GhostButton`/`OutlinePill`, the same pill outlined. The round glass icon buttons are unchanged. Under a remote the
+    white one gets a ring in the accent colour outside it (`MainButtonTest` draws them).
+  - The guide on a phone gives a channel's name three lines ("UK: SKY SPORT …" was the same on ten rows). Squeezed logos there come
+    squeezed from the provider: the app always fits a logo whole.
 
 - **The GitHub page (README, Dec 2026; the owner: pictures in the light theme, every feature covered):** its pictures
   (`docs/images/`) are real screens from the screen tests, drawn on the branch `readme-light` (never merge it: the theme is

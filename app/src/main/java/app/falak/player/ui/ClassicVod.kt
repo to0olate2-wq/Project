@@ -36,7 +36,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -252,10 +251,15 @@ private fun ClassicTitlePane(ch: Channel, info: VodInfo?, series: Boolean, onOpe
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (series) {
-                    ClassicButton("Episodes", rememberVectorPainter(Icons.Filled.PlayArrow), solid = true) { onOpen(ch) }
+                    PaperButton("Episodes", Icons.Filled.PlayArrow) { onOpen(ch) }
                 } else {
-                    ClassicButton("Play", rememberVectorPainter(Icons.Filled.PlayArrow), solid = true) { onPlay(ch) }
-                    ClassicButton("Info", rememberVectorPainter(Icons.Outlined.Info)) { onOpen(ch) }
+                    PaperButton("Play", Icons.Filled.PlayArrow) { onPlay(ch) }
+                    // (Large text leaves no room for its word: the round button, as in Cinema.)
+                    if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.15f) {
+                        GlassButton(null, Icons.Outlined.Info, label = "Info") { onOpen(ch) }
+                    } else {
+                        GhostButton("Info", Icons.Outlined.Info) { onOpen(ch) }
+                    }
                 }
             }
         }
