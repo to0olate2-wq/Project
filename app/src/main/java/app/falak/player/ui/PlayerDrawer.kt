@@ -303,7 +303,7 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
             addView(TextView(context).apply {
                 text = end
                 isDuplicateParentStateEnabled = true
-                setTextColor(if (r.trailing == null && r.checked) words(accent, accent) else words(QUIET, DARK_QUIET))
+                setTextColor(if (r.trailing == null && r.checked) words(accent, DARK) else words(QUIET, DARK_QUIET))
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, if (r.trailing != null) (if (tv) 16f else 13f) else (if (tv) 22f else 18f))
                 typeface = sans
             }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(12) })

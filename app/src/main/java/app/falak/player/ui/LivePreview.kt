@@ -59,6 +59,9 @@ import java.util.Date
 /** How long the remote rests on a channel before its picture starts (moving on costs nothing). */
 private const val PREVIEW_DWELL_MS = 1_200L
 
+/** The height of the picture above the channel list (TV), at any text size. */
+internal val PEEK_HEIGHT = 170.dp
+
 @Composable
 fun LivePreviewPane(
     vm: LibraryViewModel,
@@ -357,7 +360,8 @@ fun LivePeekHead(
                 }
             }
         }
-        picture(Modifier.fillMaxHeight().aspectRatio(16f / 9f))
+        // (11.1) The picture keeps its size; with larger text only the words get more room.
+        picture(Modifier.height(PEEK_HEIGHT).aspectRatio(16f / 9f))
     }
 }
 

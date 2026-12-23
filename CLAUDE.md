@@ -1484,6 +1484,8 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   - Phones on their side: the picture on the left of the channels (it filled the screen). Narrow phones: a page's name keeps
     its room (`SectionHead` wraps), the search box takes the name's room.
   - Classic's Home makes only the lines in view (150 favourites were all made each time).
+  - TV: every page starts at the same left edge (`pageMargin()`, 48 dp; Prayer times, Profiles, Phone remote, Your devices and
+    Recordings each had their own). With large text the pictures keep their size (`PEEK_HEIGHT`, `HOME_HEAD`), the words get the room.
 
 - **The GitHub page (README, Dec 2026; the owner: pictures in the light theme, every feature covered):** its pictures
   (`docs/images/`) are real screens from the screen tests, drawn on the branch `readme-light` (never merge it: the theme is

@@ -443,7 +443,8 @@ private fun ClassicHead(
     LaunchedEffect(playing) { if (playing != null) MiniPlayerState.close() }
     val timeFormat = rememberTimeFormat()
     val picture: @Composable () -> Unit = {
-        Box(Modifier.fillMaxHeight().aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp)).background(Color.Black)) {
+        // (11.1) As tall as the row at the ordinary text size; with larger text only the words get more room.
+        Box(Modifier.height(232.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp)).background(Color.Black)) {
             val shown = playing
             if (ch != null && shown != null && shown.id == ch.id) {
                 PreviewPicture(

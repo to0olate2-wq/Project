@@ -337,7 +337,7 @@ private fun MenuTool(
                 label,
                 fontFamily = Sans,
                 // (The names stay whole on a device with large text: there is no more room for them.)
-                fontSize = 11.sp.atMost(1.1f),
+                fontSize = 11.sp.atMost(1f),
                 fontWeight = if (focused || selected) FontWeight.SemiBold else FontWeight.Medium,
                 color = if (enabled) paper.copy(alpha = if (focused || selected) 1f else 0.7f) else Faint,
                 maxLines = 1,

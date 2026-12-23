@@ -326,6 +326,7 @@ fun DownloadsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel
                     fontFamily = Sans,
                     fontSize = 14.sp,
                     color = Muted,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     modifier = Modifier.widthIn(max = 460.dp),
                 )
             }

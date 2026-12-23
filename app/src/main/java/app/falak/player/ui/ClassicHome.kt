@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -243,13 +244,14 @@ private fun ClassicNowPlaying(
             Row(Modifier.padding(bottom = if (tv) HOME_BUTTONS_BOTTOM else 0.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 ClassicButton("Watch", rememberVectorPainter(Icons.Filled.PlayArrow), solid = true, enabled = ch != null, onClick = onWatch)
                 ClassicButton(if (tv) "TV guide" else "Guide", painterResource(R.drawable.ic_nav_guide), onClick = onGuide)
-                if (tv) ClassicButton("Channels", painterResource(R.drawable.ic_nav_live), onClick = onAll)
+                if (tv && LocalDensity.current.fontScale <= 1.15f) ClassicButton("Channels", painterResource(R.drawable.ic_nav_live), onClick = onAll)
             }
         }
     }
     if (tv) {
         Row(modifier, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-            picture(Modifier.fillMaxHeight().aspectRatio(16f / 9f))
+            // (11.1) The picture keeps its size; with larger text only the words get more room.
+            picture(Modifier.height(HOME_HEAD).aspectRatio(16f / 9f))
             info(Modifier.weight(1f).fillMaxHeight())
         }
     } else if (LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }) {
