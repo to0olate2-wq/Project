@@ -331,7 +331,7 @@ abstract class ScreenshotBase {
                 playlists = listOf(p),
                 lastPlaylistId = p.id,
                 settings = s.settings.copy(
-                    layout = layout, player = "exo", openLast = true, themeMode = theme,
+                    layout = layout, player = "exo", openLast = true, themeMode = "light",
                     hiddenGroups = mapOf(p.id to hidden), look = look,
                     // (Cinema, the default; Classic has its own tests. Spotlight, the look the pictures were made in
                     // until 9.7, is gone.)
@@ -373,7 +373,7 @@ abstract class ScreenshotBase {
                         id = System.currentTimeMillis() - 20 * 60_000L, playlistId = p.id, playlistName = p.name,
                         live = 2, films = 3, series = 0,
                         groups = listOf(
-                            NoticeGroup(Kind.MOVIE, "TOP MOVIES 4K 3840P DOLBY AUDIO (MULTI-SUBS)", 2),
+                            NoticeGroup(Kind.MOVIE, "Adventure", 2),
                             NoticeGroup(Kind.MOVIE, "Drama", 1),
                             NoticeGroup(Kind.LIVE, "Sports", 2),
                         ),
@@ -397,6 +397,14 @@ abstract class ScreenshotBase {
             Thread.sleep(150)
         }
         val root = activity.window.decorView
+        // For the project's page: a drawing where the video plays, and pictures asked for by a first frame.
+        (activity as? PlayerActivity)?.let { p -> runCatching { dressPlayer(p, root) } }
+        root.draw(Canvas(Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)))
+        repeat(4) {
+            idle(400)
+            Thread.sleep(150)
+        }
+        (activity as? PlayerActivity)?.let { p -> runCatching { dressPlayer(p, root) } }
         val bmp = Bitmap.createBitmap(root.width.coerceAtLeast(1), root.height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
         root.draw(canvas)
@@ -412,6 +420,24 @@ abstract class ScreenshotBase {
         }
         val dir = File(System.getProperty("screens.dir") ?: "build/screens").apply { mkdirs() }
         File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private fun dressPlayer(p: PlayerActivity, root: android.view.View) {
+        p.loadingView?.visibility = android.view.View.GONE
+        val live = p.intent.let { app.repo.playQueue.firstOrNull()?.kind == Kind.LIVE }
+        val pictures = if (live) listOf("pitch", "port", "valley", "harbour") else listOf("harbour")
+        var at = 0
+        fun walk(v: android.view.View) {
+            if (v.id == androidx.media3.ui.R.id.exo_shutter) {
+                val b = javaClass.classLoader!!.getResourceAsStream("readme/wide-${pictures[at++ % pictures.size]}.png")!!
+                    .use { android.graphics.BitmapFactory.decodeStream(it) }
+                v.background = android.graphics.drawable.BitmapDrawable(p.resources, b)
+                v.visibility = android.view.View.VISIBLE
+                v.alpha = 1f
+            }
+            if (v is android.view.ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+        }
+        walk(root)
     }
 
     private fun idle(ms: Long) {
@@ -551,7 +577,7 @@ abstract class ScreenshotBase {
     }
 
     // A long provider-style group name: shelf and chip titles must stay on one line.
-    private fun filmGroup(i: Int) = if (i % 2 == 0) "Drama" else "TOP MOVIES 4K 3840P DOLBY AUDIO (MULTI-SUBS)"
+    private fun filmGroup(i: Int) = if (i % 2 == 0) "Drama" else "Adventure"
 
     private fun buildM3u(dir: File, liveOnly: Boolean = false, messy: Boolean = false): String = buildString {
         append("#EXTM3U\n")
@@ -633,6 +659,9 @@ abstract class ScreenshotBase {
 
     /** A simple generated logo (round = rounded square with initials) or poster (gradient + title). */
     private fun image(dir: File, name: String, w: Int, h: Int, color: Int, text: String, round: Boolean): File {
+        javaClass.classLoader?.getResourceAsStream("readme/$name")?.use { drawn ->
+            return File(dir, name).apply { outputStream().use { o -> drawn.copyTo(o) } }
+        }
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
