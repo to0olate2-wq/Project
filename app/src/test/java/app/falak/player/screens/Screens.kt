@@ -362,7 +362,7 @@ abstract class ScreenshotBase {
                 reminders = if (!reminder) emptyList() else listOf(
                     Reminder(
                         p.id, liveId("Pulse Sports 1"), "Pulse Sports 1", "The Big Match: Final",
-                        System.currentTimeMillis() + 60_000L, System.currentTimeMillis() + 2 * 3_600_000L,
+                        System.currentTimeMillis() + 3 * 3_600_000L, System.currentTimeMillis() + 5 * 3_600_000L,
                     ),
                 ),
                 alertWords = if (!reminder) emptyList() else listOf("Nature Hour"),

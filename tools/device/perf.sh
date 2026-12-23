@@ -83,9 +83,7 @@ for round in $(seq "$ROUNDS"); do
       keep "lib-$id"
       if [ "$look" = "${ZAPLOOK:-classic}" ]; then
         adb logcat -c
-        adb shell "am start -n $PKG/.ui.MainActivity --es app.falak.player.PLAY_CHANNEL 'bench|l60'" > /dev/null
-        sleep 12
-        run zap 120
+        run zap 150
         keep "zap-$id"
       fi
       adb exec-out screencap -p > "$OUT/end-$id.png"

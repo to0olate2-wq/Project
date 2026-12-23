@@ -28,6 +28,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModelProvider
 import app.falak.player.data.Kind
 import app.falak.player.data.Tidy
+import app.falak.player.data.mine
 import app.falak.player.ui.ALL_FILTER
 import app.falak.player.ui.LibraryViewModel
 import app.falak.player.ui.MainActivity
@@ -232,6 +233,13 @@ object BenchDriver : Application.ActivityLifecycleCallbacks {
         val grid = look == "grid"
         fun scroll(label: String, n: Int) = if (tv) hold("$label-hold-down", down, n) else fling("$label-fling", 6)
 
+        // 150 favourite channels, as people with big lists have.
+        val picked = vm.index.live.filter { !it.name.startsWith("#") }.drop(100).take(150)
+        val favs = vm.state.value.let { s -> s.favorites[s.mine(vm.playlist?.id.orEmpty())].orEmpty().size }
+        if (favs < 100) {
+            picked.forEach { ch -> onMain { vm.toggleFavorite(ch) } }
+            SystemClock.sleep(4_000)
+        }
         mem("start")
         if (!grid) {
             page("home") { vm.openFromMenu(Screen.LIBRARY); vm.section = Section.HOME }
@@ -290,6 +298,17 @@ object BenchDriver : Application.ActivityLifecycleCallbacks {
 
     /** In the player: channel after channel, from the key to the first picture. */
     private fun zap(n: Int) {
+        if (shown !is PlayerActivity) {
+            val from = shown as? MainActivity ?: return log("!! no page on screen: ${shown?.javaClass?.simpleName}")
+            onMain {
+                val vm = ViewModelProvider(from)[LibraryViewModel::class.java]
+                val list = vm.index.live.filter { !it.name.startsWith("#") }.drop(300).take(60)
+                vm.prepareQueue(list, list.first())
+                from.startActivity(Intent(from, PlayerActivity::class.java).putExtra(PlayerActivity.EXTRA_INDEX, 0))
+            }
+            for (i in 1..60) { if (shown is PlayerActivity) break; SystemClock.sleep(500) }
+            SystemClock.sleep(8_000)
+        }
         val a = shown as? PlayerActivity ?: return log("!! the player isn't on screen: ${shown?.javaClass?.simpleName}")
         val firsts = ArrayList<Long>()
         val opened = ArrayList<Long>()
