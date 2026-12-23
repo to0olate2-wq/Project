@@ -228,13 +228,13 @@ fun PaperButton(text: String, icon: ImageVector? = null, modifier: Modifier = Mo
             .clip(RoundedCornerShape(50))
             .background(if (enabled) Paper else Paper.copy(alpha = 0.5f))
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 9.dp),
+            .padding(horizontal = 18.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
         if (icon != null) {
             Icon(icon, contentDescription = null, tint = Ink, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(6.dp))
         }
         Text(text, color = Ink, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
@@ -325,7 +325,7 @@ internal fun OutlinePill(text: String, icon: androidx.compose.ui.graphics.painte
     ) {
         if (icon != null) {
             Icon(icon, contentDescription = null, tint = paper, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(6.dp))
         }
         Text(text, color = paper, fontFamily = Sans, fontWeight = FontWeight.Medium, fontSize = 15.sp)
     }

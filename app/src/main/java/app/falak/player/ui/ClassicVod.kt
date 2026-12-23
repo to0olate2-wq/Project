@@ -254,7 +254,12 @@ private fun ClassicTitlePane(ch: Channel, info: VodInfo?, series: Boolean, onOpe
                     PaperButton("Episodes", Icons.Filled.PlayArrow) { onOpen(ch) }
                 } else {
                     PaperButton("Play", Icons.Filled.PlayArrow) { onPlay(ch) }
-                    GhostButton("Info", Icons.Outlined.Info) { onOpen(ch) }
+                    // (Large text leaves no room for its word: the round button, as in Cinema.)
+                    if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.15f) {
+                        GlassButton(null, Icons.Outlined.Info, label = "Info") { onOpen(ch) }
+                    } else {
+                        GhostButton("Info", Icons.Outlined.Info) { onOpen(ch) }
+                    }
                 }
             }
         }

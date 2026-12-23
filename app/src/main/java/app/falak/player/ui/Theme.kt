@@ -554,7 +554,7 @@ internal fun Modifier.nowLine(x: androidx.compose.ui.unit.Dp, color: Color, gap:
         drawRect(color.copy(alpha = NOW_LINE), androidx.compose.ui.geometry.Offset(at, 0f), androidx.compose.ui.geometry.Size(2.dp.toPx(), size.height + gap.toPx()))
     }
 
-internal const val NOW_LINE = 0.7f
+internal const val NOW_LINE = 0.5f
 
 /**
  * (11.1) A tint of the text's colour over the page: lighter at night, darker by day. (Plain white was used in places, and by
