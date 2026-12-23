@@ -67,17 +67,24 @@ internal fun Text(
         fontFamily = fontFamily, letterSpacing = letterSpacing, textDecoration = textDecoration, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow,
         softWrap = softWrap, maxLines = maxLines, minLines = minLines, style = style,
         onTextLayout = { result ->
-            // (Wider again, as when the screen turns: the whole name is tried first.)
-            if (result.size.width > fit.width && fit.width > 0) shown = text
-            fit.width = result.size.width
+            val laid = result.layoutInput.text.text
             val last = result.lineCount - 1
             // A cut line fills its place: one that starts before it, ends after it or is pushed away from its left is wrong.
             val from = result.getLineLeft(last)
-            fit.wrong = result.isLineEllipsized(last) &&
+            val wrong = result.isLineEllipsized(last) &&
                 (from < 0f || from > result.size.width * 0.2f || result.getLineRight(last) > result.size.width + 0.5f)
-            if (fit.wrong) {
-                val kept = result.getLineEnd(last, visibleEnd = true).coerceIn(1, shown.length)
-                shown = shown.substring(0, (kept - 1).coerceAtLeast(0)).trimEnd(' ', '…') + "…"
+            // (Wider again, as when the screen turns: the whole name is tried first.)
+            val room = result.layoutInput.constraints.maxWidth
+            val wider = room > fit.room && fit.room > 0
+            fit.room = room
+            val name = laid.trimEnd('\u200F', '…', ' ')
+            val end = result.getLineEnd(last, visibleEnd = true)
+            val kept = if (end < name.length) end - 1 else minOf(name.length - 1, name.length * 85 / 100)
+            fit.wrong = when {
+                wider && laid != text -> { shown = text; true }
+                // Each time at least a letter shorter; with none left to take off, it is drawn as it is.
+                wrong && kept > 0 -> { if (laid == shown) shown = name.substring(0, kept).trimEnd() + DOTS; true }
+                else -> false
             }
             onTextLayout?.invoke(result)
         },
@@ -111,9 +118,12 @@ internal fun Dp.withText(most: Float = 1.3f): Dp = this * LocalDensity.current.f
 @ReadOnlyComposable
 internal fun TextUnit.atMost(scale: Float): TextUnit = LocalDensity.current.fontScale.let { if (it > scale) this * (scale / it) else this }
 
+/** The dots after a cut Arabic name, on its left: the mark after them (not drawn) keeps them with the Arabic. */
+private const val DOTS = "…\u200F"
+
 /** A long Arabic name on its way to the length that fits ([Text]). */
 private class FittedName(text: String) {
     val shown = mutableStateOf(text)
-    var width = 0
+    var room = 0
     var wrong = false
 }
