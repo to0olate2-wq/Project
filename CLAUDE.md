@@ -1474,8 +1474,8 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   (`AuditBase`/`AuditScreens`; every picture has a list of its texts; `[audit]`), never merged.
   - `ui/Words.kt`: **the app's own `Text`** (same name and arguments as Material's; `ui` files don't import Material's, except
     `SettingsLinks`, which needs an AnnotatedString). A long Arabic name cut with "…" was drawn at the wrong place (Compose
-    shifts an ellipsized right-to-left line whose cut letter got wider): it is cut a little shorter until it fits. One line
-    of Arabic takes the line height asked for (the device's font is taller), so rows with Arabic names line up.
+    shifts an ellipsized right-to-left line whose cut letter got wider): it is cut a little shorter until it fits, its dots
+    kept on the left by a mark after them (`ArabicNamesTest`: every width settles in two tries at most). One line of Arabic takes the line height asked for (the device's font is taller), so rows with Arabic names line up.
     `Dp.withText()`: heights that hold writing grow with the device's text size; `sp.atMost()`: writing with no room to grow.
   - One look for the same thing: `thinProgress` (every "how far" line: accent, never amber; amber = ratings and quality),
     `nowMark` ("now" at the rows' foot, not a line across the names), `OnSignal` for every word on the accent,
@@ -1484,6 +1484,7 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   - Phones on their side: the picture on the left of the channels (it filled the screen). Narrow phones: a page's name keeps
     its room (`SectionHead` wraps), the search box takes the name's room.
   - Classic's Home makes only the lines in view (150 favourites were all made each time).
+  - `barShade`: under the bar along the top, the page's own colour over the picture (by day the menu's dark names were on dark posters).
   - TV: every page starts at the same left edge (`pageMargin()`, 48 dp; Prayer times, Profiles, Phone remote, Your devices and
     Recordings each had their own). With large text the pictures keep their size (`PEEK_HEIGHT`, `HOME_HEAD`), the words get the room.
 
