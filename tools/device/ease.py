@@ -1303,6 +1303,13 @@ def _():
             keys(RIGHT, 6, 0.9)
         step("next-key-%d" % i)
         key(OK, wait=2.5)
+        if i == 1:
+            step("after-ok-1")
+            key(OK, wait=2.5); step("after-ok-2")
+            key(LEFT, wait=1); step("after-left")
+            key(RIGHT, wait=1); key(OK, wait=2.5); step("after-right-ok")
+            log = sh("dumpsys input_method") or ""
+            print("\n".join(x for x in str(log).splitlines() if re.search("ime|action|mServed|EditorInfo", x, re.I))[:3000])
     time.sleep(12)
     s = step("opened")
     check("Done on the password adds the playlist", not any("Server address" in t for t in s["texts"]), s["texts"][:8])
