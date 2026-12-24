@@ -1,0 +1,23 @@
+[   0] form phone, look cinema, screen 1080x2400
+[  14] ['Success']
+[  18] 
+[  18] ## 1-first-run
+[  31]    1-first-run-welcome        on: None | The Player / Welcome to The Player / Your provider's live TV, films and series, in one place. / Live TV with a TV guide / Channels in rows by group, what's on now and lat
+[  31]    # 1-first-run welcome: 0 presses so far, keyboard False 
+[  38]    1-first-run-next           on: None | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[  38]    # 1-first-run next: 1 presses so far, keyboard False 
+[  42]    1-first-run-window         on: None | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[  42]    # 1-first-run window: 1 presses so far, keyboard False 
+[  48]    1-first-run-xtream         on: None | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Server (http://host:port) / Username
+[  48]    # 1-first-run xtream: 2 presses so far, keyboard False 
+[  57]    1-first-run-typing         on: Server (http://host:port) | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Server (http://host:port) / Username
+[  57]    # 1-first-run typing: 3 presses so far, keyboard True 
+[  82]    1-first-run-filled         on: • | Password | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / http://10.0.2.2:9 / Server (http://host:port)
+[  82]    # 1-first-run filled: 5 presses so far, keyboard False 
+[  99]    1-first-run-wrong-server   on: • | Password | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / http://10.0.2.2:9 / Server (http://host:port)
+[ 100]    # 1-first-run wrong-server: 6 presses so far, keyboard False 
+[ 139]    1-first-run-opened         on: Thu, Dec 24 | Thu, Dec 24 / Gmail / Photos / YouTube / Home / Phone / Messages / Chrome / The Player
+[ 139]    # 1-first-run opened: 6 presses so far, keyboard False 
+[ 147]    1-first-run-ready          on: Thu, Dec 24 | Thu, Dec 24 / Gmail / Photos / YouTube / Home / Phone / Messages / Chrome / The Player
+[ 147]    # 1-first-run ready: 6 presses so far, keyboard False 
+[ 147] crashes: 1
