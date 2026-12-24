@@ -1,0 +1,8 @@
+{"form": "phone", "look": "cinema", "what": "a group's long press opens its menu", "ok": true, "note": "Music"}
+{"form": "phone", "look": "cinema", "what": "Hide group hides it", "ok": true, "note": "{\"bench\": [\"Music\"]}"}
+{"form": "phone", "look": "cinema", "what": "Settings has the Classic look", "ok": true, "note": "['Look', 'Changes the menu and the Live TV, Films and Series pages on this device.', 'Cinema', 'A big picture, a big Up next row.', 'Classic', 'Channels and their programmes, plain lists.']"}
+{"form": "phone", "look": "cinema", "what": "Classic is on", "ok": true, "note": "classic"}
+{"form": "phone", "look": "cinema", "what": "Check for updates answers", "ok": true, "note": "['You have the latest version.']"}
+{"form": "phone", "look": "cinema", "what": "Check the connection answers", "ok": true, "note": "['Your internet', '61 Mb/s · enough for 4K', 'Your provider', 'Arriving at 64 Mb/s']"}
+{"form": "phone", "look": "cinema", "what": "prayer reminders can be turned on", "ok": true, "note": "{'prayerMode': 'remind'}"}
+{"form": "phone", "look": "cinema", "what": "a playlist by its link is added and read", "ok": true, "note": "['Test server', 'My link']"}
