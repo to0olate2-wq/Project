@@ -504,7 +504,8 @@ private fun ClassicHead(
                     }
                 }
             }
-            if (ch != null) {
+            // (Classic's is small, with the same words beside it.)
+            if (ch != null && grid) {
                 Text(
                     "$number · ${ch.nameAndQuality}",
                     fontFamily = Sans,
