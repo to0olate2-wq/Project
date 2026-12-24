@@ -1,0 +1,63 @@
+[   0] form tv, look cinema, screen 1920x1080
+[  20] ['Success']
+[  24] 
+[  24] ## n1-phone-adds
+[  46]    n1-phone-adds-welcome      on: Get started | The Player / Welcome to
+The Player / Your provider's live TV, films and series, in one place. / Get started / Live TV with a TV guide / Channels in rows by group, what's 
+[  46]    # n1-phone-adds welcome: 0 presses so far, keyboard False 
+[  46] PASS the remote is on Get started · Get started
+[  53]    n1-phone-adds-add          on: Type it with the remote | Add your playlist / 1 / Point your phone's camera at the code / 2 / Enter what your provider sent you / 3 / Your channels open here by themselves / Copy from another devi
+[  53]    # n1-phone-adds add: 1 presses so far, keyboard False 
+[  53] PASS the page to add from the phone · ['Add your playlist', '1', "Point your phone's camera at the code", '2', 'Enter what your provider sent you', '3', 'Your channels open here by themselves', 'Copy from another device']
+[  53] PASS the remote is on Type it · Type it with the remote
+[  53]    code of 6 digits, or open 10.0.2.16:8765
+[  53] PASS the phone's page 
+[  53] PASS the phone's answer · b'[{"id":"aa81e6b9-ce4e-44ab-970d-b9ecc57d720d","name":"Playlist 1","last":true,"type":"Xtream","server":"10\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2","us'
+[  67]    n1-phone-adds-opened       on: Done | Back / What do you want to see? / Playlist 1 / Untick what you never watch, or hide all of Live TV, Films or Series. You can change it any time in Settings → Channels & T
+[  67]    # n1-phone-adds opened: 1 presses so far, keyboard False 
+[  67] PASS it opened by itself · ['Back', 'What do you want to see?', 'Playlist 1', 'Untick what you never watch, or hide all of Live TV, Films or Series. You can change it any time in Settings → Channels & TV guide → Show & hide gro
+[  70]    n1-phone-adds-start-1      on: Done | Back / What do you want to see? / Playlist 1 / Untick what you never watch, or hide all of Live TV, Films or Series. You can change it any time in Settings → Channels & T
+[  70]    # n1-phone-adds start-1: 1 presses so far, keyboard False 
+[  78]    n1-phone-adds-start-2      on: None | LIVE / Entertainment 1 / Programme 26 / 3:15 PM – 3:30 PM / 11m left / What is on: a made-up programme for the device check. / Next 3:30 PM · Programme 27 / Watch / TV gu
+[  78]    # n1-phone-adds start-2: 1 presses so far, keyboard False 
+[  86]    n1-phone-adds-start-3      on: None | LIVE / Entertainment 1 / Programme 26 / 3:15 PM – 3:30 PM / 11m left / What is on: a made-up programme for the device check. / Next 3:30 PM · Programme 27 / Watch / TV gu
+[  86]    # n1-phone-adds start-3: 1 presses so far, keyboard False 
+[  93]    n1-phone-adds-start-4      on: None | LIVE / Entertainment 1 / Programme 26 / 3:15 PM – 3:30 PM / 11m left / What is on: a made-up programme for the device check. / TV guide / Channels / Top 10 on your playli
+[  93]    # n1-phone-adds start-4: 1 presses so far, keyboard False 
+[ 100]    n1-phone-adds-ready        on: None | LIVE / Entertainment 1 / Programme 26 / 3:15 PM – 3:30 PM / 11m left / What is on: a made-up programme for the device check. / Next 3:30 PM · Programme 27 / Watch / TV gu
+[ 100]    # n1-phone-adds ready: 1 presses so far, keyboard False 
+[ 100] PASS no crash after the first playlist 
+[ 102] PASS the lists are open · ['LIVE', 'Entertainment 1', 'Programme 26', '3:15 PM – 3:30 PM', '11m left', 'What is on: a made-up programme for the device check.', 'Next 3:30 PM · Programme 27', 'Watch']
+[ 102] 
+[ 102] ## n4-category
+[ 177]    n4-category-category       on: None | Action / 90 films / Sort / Default /   ▾ / Show as grid / Show as list / All / 1,080
+[ 177]    # n4-category category: 0 presses so far, keyboard False 
+[ 177] FAIL the remote is on a film · None None
+[ 183]    n4-category-back           on: Action | NEW FILM / EN - The Matrix (1975) / ★ 5.1   ·   2014   ·   Drama   ·   02:49:00 / A made-up film for the device check: two people, a city, one long night. / Play / More i
+[ 183]    # n4-category back: 0 presses so far, keyboard False 
+[ 183] PASS Back: on the category · Action
+[ 183] 
+[ 183] ## n5-live-front
+[ 209]    n5-live-front-on-a-card    on: All channels · 1,009 | LIVE NOW / Programme 26 / Entertainment 3   ·   3:15 PM – 3:30 PM   ·   9m left / Watch / My list / Find a group / UK / AR / FR
+[ 209]    # n5-live-front on-a-card: 0 presses so far, keyboard False 
+[ 217]    n5-live-front-rested       on: All channels · 1,009 | LIVE NOW / Programme 10 / Entertainment 10   ·   3:00 PM – 3:30 PM   ·   9m left / Watch / My list / Find a group / UK / AR / FR
+[ 217]    # n5-live-front rested: 0 presses so far, keyboard False 
+[ 217] PASS a picture plays at the top right 
+[ 220]    n5-live-front-moved        on: Find a group | LIVE NOW / Programme 10 / Entertainment 10   ·   3:00 PM – 3:30 PM   ·   9m left / Watch / My list / All channels · 1,009 / UK / AR / FR
+[ 220]    # n5-live-front moved: 0 presses so far, keyboard False 
+[ 233] FAIL opened full screen 
+[ 235]    n5-live-front-full         on: (a card with no words) 996,212 | Choose a group / All channels / 1009 / ⟲ Replay / 144 / ##### UK ##### / 1 / UK / 5
+[ 235]    # n5-live-front full: 0 presses so far, keyboard True 
+[ 242]    n5-live-front-small        on: (a card with no words) 996,212 | Choose a group / All channels / 1009 / ⟲ Replay / 144 / ##### UK ##### / 1 / UK / 5
+[ 242]    # n5-live-front small: 0 presses so far, keyboard False 
+[ 249]    n5-live-front-closed       on: Find a group | LIVE NOW / Programme 10 / Entertainment 10   ·   3:00 PM – 3:30 PM   ·   8m left / Watch / My list / All channels · 1,009 / UK / AR / FR
+[ 249]    # n5-live-front closed: 0 presses so far, keyboard False 
+[ 258]    n5-live-front-next-row     on: None | LIVE NOW / Programme 10 / Entertainment 10   ·   3:00 PM – 3:30 PM   ·   8m left / Watch / My list / ⟲ Replay / 144 / See all  → / Entertainment 3
+[ 258]    # n5-live-front next-row: 0 presses so far, keyboard False 
+[ 258] 
+[ 258] ## n6-looks
+[ 282]    n6-looks-settings          on: Look & start | Automatic theme · Cinema look · Opens on Home | Settings / Player / Automatic player · Picture: Fit · Auto next episode / Sound & subtitles / Night sound automatic · Audio: This device's language · Subtitles when you c
+[ 282]    # n6-looks settings: 0 presses so far, keyboard False 
+[ 295]    n6-looks-guide             on: Back | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 2 min ago / Today / Tomorrow / All · 721 / ##### UK #####
+[ 296]    # n6-looks guide: 0 presses so far, keyboard False 
+[ 296] crashes: 0
