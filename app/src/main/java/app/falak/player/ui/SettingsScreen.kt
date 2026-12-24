@@ -1212,6 +1212,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 "Clean channel names",
                 "“AR: MBC 1 FHD ᴴᴰ” shows as “MBC 1”",
                 s.cleanNames,
+                focusAt("cleanNames"),
                 more = "With a small FHD mark beside it. The guide, favorites and search work as before.",
             ) { vm.updateSettings { it.copy(cleanNames = !it.cleanNames) } }
         }

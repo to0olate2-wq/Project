@@ -62,9 +62,8 @@ class PhoneAddsToTvScreens : ScreenshotBase() {
         // It opens here without the remote.
         waitFor { drawFrame(); vm.screen == Screen.LIBRARY }
         check(vm.playlist?.name == "From the phone") { "Open: ${vm.playlist?.name}" }
-        // (The phone's page still works for a moment: it asks for the groups after adding.)
-        check(PhoneAdd.start(app) === server) { "Sharing was cut at once" }
-        PhoneAdd.stopNow()
+        // Sharing ends a minute after it: the phone's page is told no more. (The clock runs ahead here while the list loads.)
+        waitFor { drawFrame(); !PhoneAdd.sharing }
     }
 }
 

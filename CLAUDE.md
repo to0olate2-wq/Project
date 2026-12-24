@@ -1538,7 +1538,7 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   - **First run.** A TV adds from the phone: `AddFromPhonePage` (AddFromPhone.kt) serves the same page as Your devices → Start
     sharing (`PhoneAdd`: its QR code, address and 6-digit code), closed when the page is left, a minute after something came; what
     is sent opens by itself (`openArrived`). "Type it with the remote" opens the window phones have, in a provider's own words
-    ("Username & password" first, "A link", "A file", "A MAC address", "A Stremio add-on"), the rest under "More options". A whole
+    ("Username & password" first, "A link", "A file", "A MAC address", "An add-on"), the rest under "More options". A whole
     `get.php` link typed as the server is taken as a link. The welcome page on a TV is in two halves; the guide is three cards
     (`Guide.tour`); Android's question about notifications comes with the first reminder, never at the start.
   - **Colour.** The accent is for what is live, recording or new, the "now" line, switches, the small words over a title, and
