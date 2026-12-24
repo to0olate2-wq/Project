@@ -1,0 +1,57 @@
+[   0] form phone, look classic, screen 1080x2400
+[  11] ['Success']
+[  13] restarting adbd as root
+[  20] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 2766 WaitTime: 2783 Complete
+[  62]    start                      on: None | Me / Test server /  ▾ / Search / TV guide / What's new / LIVE / Entertainment 1 / Creed
+[  62] !! in no part: ['vlc-zoom']
+[  62] scenarios: ['group-menu', 'group-lines', 'looks', 'settings-tools', 'add-m3u']
+[  62] 
+[  62] ## group-menu
+[  89]    group-menu                 on: None | Music / ORDER · 20 OF 22 / To top / Up / Down / Pin to Home / Arrange groups… / Arrange channels… / Hidden groups disappear from lists, Home, the guide and the player. Yo
+[  91] PASS a group's long press opens its menu · Music
+[ 100]    group-hidden               on: None | 3 · Entertainment 3 / 14m left / Programme 29 / 12:00 AM – 12:15 AM  ·  Next 12:15 AM Programme 30 / GROUPS · TEST SERVER / UK / 5 / AR / FR
+[ 102] PASS Hide group hides it · {"bench": ["Music"]}
+[ 102] 
+[ 102] ## group-lines
+[ 151]    (it opened on the last channel)
+[ 177]    groups-top                 on: None | Me / Test server /  ▾ / Search / TV guide / What's new / 19 · Entertainment 19 / 28m left / Programme 12
+[ 179] PASS Recently watched in this look's groups 
+[ 179] PASS Sports today in this look's groups 
+[ 179] PASS Films on now in this look's groups 
+[ 179] PASS Find a group in this look's groups 
+[ 185] 
+[ 185] ## looks
+[ 191]    (it opened on the last channel)
+[ 227]    look-page                  on: None | Back / Look & start / Theme / Automatic / Colour / Orange / Look / Classic / Arrange tab bar
+[ 237] PASS Settings has the Cinema look · ['Look', 'Changes the menu and the Live TV, Films and Series pages on this device.', 'Cinema', 'A big picture, a big Up next row.', 'Classic', 'Channels and their programmes, plain lists.']
+[ 243]    look-cinema                on: None | Look / Changes the menu and the Live TV, Films and Series pages on this device. / Cinema / A big picture, a big Up next row. / Classic / Channels and their programmes, pl
+[ 247] FAIL Cinema is on 
+[ 248] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) }
+Status
+[ 258]    own-look-again             on: None | Me / Test server /  ▾ / Search / TV guide / What's new / LIVE / Entertainment 19 · watched last / Programme 12
+[ 258] 
+[ 258] ## settings-tools
+[ 264]    (it opened on the last channel)
+[ 317]    update-check               on: None | You have the latest version. / OK
+[ 321] PASS Check for updates answers · ['You have the latest version.']
+[ 327]    (it opened on the last channel)
+[ 399]    connection                 on: None | Check the connection / Your internet / 62 Mb/s · enough for 4K / Your provider / Answered in 0.0 s / A channel: Entertainment 19 / Arriving at 202 Mb/s / Your internet an
+[ 403] PASS Check the connection answers · ['Your internet', '62 Mb/s · enough for 4K', 'Your provider', 'Arriving at 202 Mb/s']
+[ 409]    (it opened on the last channel)
+[ 449]    prayer                     on: None | Back / Prayer times / UTC (approximate) / Search / A reminder at each prayer while The Player is open, worked out on this device for UTC (nothing goes online). The player
+[ 460] PASS prayer reminders can be turned on · {'prayerMode': 'remind'}
+[ 462]    prayer-on                  on: None | Back / Prayer times / UTC (approximate) / Search / A reminder at each prayer while The Player is open, worked out on this device for UTC (nothing goes online). The player
+[ 464]    prayer page: ['Back', 'Prayer times', 'UTC (approximate)', 'Search', 'A reminder at each prayer while The Player is open, worked out on this device for UTC (nothing goes online). The player can pause for it: OK continues.', 'Off', 'Reminder', 'Reminder and pause', 'TODAY', 'Fajr', 'Next', '5:20 AM', 'Dhuhr', '12:01 PM', 'Asr', '2:57 PM', 'Maghrib', '5:17 PM', 'Isha', '6:34 PM', 'CALCULATION', 'Automatic (Muslim World League)', 'UAE (Awqaf)', 'Umm al-Qura (Makkah)', 'Egyptian Authority', 'Karachi', 'North America (ISNA)', 'Qatar', 'Kuwait', 'Turkey (Diyanet)']
+[ 464] 
+[ 464] ## add-m3u
+[ 470]    (it opened on the last channel)
+[ 503]    playlists                  on: None | Back / Playlists / Add a playlist / TS / Test server / OPEN NOW / Xtream · 1,009 channels · 1,080 films · 120 series / Until 11 Jul 2027 /   ·  
+[ 515]    add-window                 on: None | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[ 517]    boxes: [('', 'Name (optional)'), ('', 'Playlist link (http://…)'), ('', 'TV guide (EPG) link — optional'), ('', 'User-Agent — optional')]
+[ 547]    m3u-added                  on: None | Back / What do you want to see? / My link / Untick what you never watch, or hide all of Live TV, Films or Series. You can change it any time in Settings → Channels & TV g
+[ 550] PASS a playlist by its link is added and read · ['Test server', 'My link']
+[ 630] !! add-m3u: the app didn't open
+[ 632]    lost-add-m3u               on: None | Me / My link /  ▾ / Search / TV guide / What's new / LIVE / Entertainment 2 / Watch
+[ 712] !! add-m3u: the app didn't open
+[ 714]    lost-add-m3u               on: None | Me / My link /  ▾ / Search / TV guide / What's new / LIVE / Entertainment 2 / Watch
+[ 715] not finished: ['add-m3u'] crashes: 0
