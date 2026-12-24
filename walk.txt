@@ -1,0 +1,21 @@
+[   0] form tv, look grid, screen 1920x1080
+[  15] ['Success']
+[  15] adbd cannot run as root in production builds
+[  20] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 1084 WaitTime: 1085 Complete
+[  62]    start                      on: 2 | Entertainment 1 | Programme 27 | Creed | 2 · Entertainment 1 · All channels / Programme 27 / 12:30 AM – 12:45 AM / ● 3m left / What is on: a made-up programme for the device check. / Next · 12:45 AM Creed / 2 · 
+[  62] scenarios: ['two-screens', 'small-picture']
+[  62] 
+[  62] ## two-screens
+[ 147] PASS two channels at once · (3, ['Entertainment 9  ·  Programme 11', '🔊  Entertainment 6  ·  Programme 27', '◀ ▶  choose the sound     ▲ ▼  change channel     OK  channel list     hold OK  add a screen     BACK  one screen'])
+[ 154] 
+[ 154] ## small-picture
+[ 161]    (it opened on the last channel)
+[ 203]    after 0 s: a picture, 0 channels asked for
+[ 207]    after 4 s: a picture, 0 channels asked for
+[ 212]    after 9 s: a picture, 0 channels asked for
+[ 216]    after 13 s: a picture, 0 channels asked for
+[ 220]    after 17 s: a picture, 0 channels asked for
+[ 225]    after 22 s: a picture, 0 channels asked for
+[ 229]    after 26 s: a picture, 0 channels asked for
+[ 233] PASS the small picture over the list plays 
+[ 233] not finished: [] crashes: 0
