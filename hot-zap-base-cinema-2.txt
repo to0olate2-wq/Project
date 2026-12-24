@@ -1,0 +1,23 @@
+    54 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    17 × ThreadedRenderer.nPauseSurface:-2  <-  (not the app's code)
+    10 × ThreadedRenderer.nDestroyHardwareResources:-2  <-  (not the app's code)
+    4 × ThreadedRenderer.nFence:-2  <-  (not the app's code)
+    3 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    2 × Surface.nativeAllocateBuffers:-2  <-  (not the app's code)
+    1 × DefaultLifecycleObserver.onStart:0  <-  (not the app's code)
+    1 × AssetManager.openXmlAssetNative:-2  <-  PlayerActivity.onCreate:576
+    1 × AssetManager.openXmlAssetNative:-2  <-  PlayerActivity.onCreate:1779
+    1 × Headers$Builder.<init>:1  <-  PlayerActivity.onStart:120
+    1 × SurfaceControl.nativeCreate:-2  <-  (not the app's code)
+    1 × BinderProxy.transactNative:-2  <-  PlayerActivity.onStart:120
+    1 × InvertMatrixKt.dot-p89u6pk:1  <-  (not the app's code)
+    1 × SurfaceControl.nativeCloseTransaction:-2  <-  (not the app's code)
+  == zap-quick: main thread busy (>100 ms at a time) for about 560 ms, 28 samples
+    24 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × Class.getClassLoader:0  <-  PlayerActivity.dispatchKeyEvent:2218
+    1 × BinderProxy.transactNative:-2  <-  PlayerActivity.dispatchKeyEvent:2218
+    1 × String.fastSubstring:-2  <-  (not the app's code)
+    1 × BinderProxy.transactNative:-2  <-  Captures.newCapture:57
+    12 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == player-list-hold-down: main thread busy (>100 ms at a time) for about 20 ms, 1 samples
+    1 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)

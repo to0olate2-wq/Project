@@ -1,0 +1,32 @@
+  == search-matrix: main thread busy (>100 ms at a time) for about 300 ms, 15 samples
+    15 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    47 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    8 × ThreadedRenderer.nFence:-2  <-  (not the app's code)
+    4 × ThreadedRenderer.nSetStopped:-2  <-  (not the app's code)
+    4 × ThreadedRenderer.nDestroyHardwareResources:-2  <-  (not the app's code)
+    3 × ThreadedRenderer.nPauseSurface:-2  <-  (not the app's code)
+    2 × ThreadedRenderer.nLoadSystemProperties:-2  <-  (not the app's code)
+    2 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    1 × DecodeUtils.playCurrent:1  <-  PlayerActivity.onStart:258
+    1 × BinderProxy.transactNative:-2  <-  PlayerActivity.attachExo:153
+    1 × ThreadedRenderer.nSetName:-2  <-  (not the app's code)
+    1 × BinderProxy.transactNative:-2  <-  PlayerActivity.onCreate:2680
+    1 × SurfaceControl.nativeCloseTransaction:-2  <-  (not the app's code)
+  == zap-quick: main thread busy (>100 ms at a time) for about 480 ms, 24 samples
+    18 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × BinderProxy.transactNative:-2  <-  CastSent.setPlaybackState:159
+    1 × TextView.getCompoundPaddingLeft:2565  <-  (not the app's code)
+    1 × Thread.nativeCreate:-2  <-  Capture.start:35
+    1 × HashMap.get:0  <-  PlayerHealthKt$$ExternalSyntheticLambda8.run:113
+    1 × SpannableStringBuilder.sendTextChanged:1248  <-  PlayerActivity.dispatchKeyEvent:2258
+    1 × BinderProxy.transactNative:-2  <-  PlayerHealthKt$$ExternalSyntheticLambda8.run:113
+    21 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == player-list-hold-down: main thread busy (>100 ms at a time) for about 580 ms, 29 samples
+    21 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    2 × BinderProxy.transactNative:-2  <-  PlayerHealthKt$$ExternalSyntheticLambda8.run:113
+    1 × Binder.clearCallingIdentity:-2  <-  (not the app's code)
+    1 × BinderProxy.transactNative:-2  <-  CastSent.setPlaybackState:159
+    1 × Thread.nativeCreate:-2  <-  Captures.stopNow:38
+    1 × ShortEpg.urlFor:35  <-  ShortEpg.urlFor:35
+    1 × SpannableStringBuilder.append:281  <-  PlayerActivity.dispatchKeyEvent:2258
+    1 × UnixFileSystem.createDirectory0:-2  <-  Ring.<init>:39

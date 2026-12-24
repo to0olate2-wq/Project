@@ -1,0 +1,81 @@
+    69 × ThreadedRenderer.nFence:-2  <-  (not the app's code)
+    43 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    13 × Object.wait:-2  <-  (not the app's code)
+    9 × ThreadedRenderer.nSetStopped:-2  <-  (not the app's code)
+    7 × ThreadedRenderer.nPauseSurface:-2  <-  (not the app's code)
+    4 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    2 × DexFile.openDexFileNative:-2  <-  PlayerActivity.onCreate:1622
+    1 × Parcel.nativeWriteStrongBinder:-2  <-  (not the app's code)
+    1 × Surface.nativeReadFromParcel:-2  <-  (not the app's code)
+    1 × AssetManager.openXmlAssetNative:-2  <-  PlayerActivity.onCreate:576
+    1 × Thread.nativeCreate:-2  <-  WordsKt.zza:121
+    1 × AssetManager.openXmlAssetNative:-2  <-  PlayerActivity.onCreate:1450
+    1 × PlayerActivity.onCreate:574  <-  PlayerActivity.onCreate:574
+    1 × Surface.nativeAllocateBuffers:-2  <-  (not the app's code)
+    1 × VectorDrawable.nCreateFullPath:-2  <-  PlayerActivity.onCreate:2547
+  == open-home: main thread busy (>100 ms at a time) for about 80 ms, 4 samples
+    4 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == home-fling: main thread busy (>100 ms at a time) for about 80 ms, 4 samples
+    4 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == open-live-1: main thread busy (>100 ms at a time) for about 120 ms, 6 samples
+    5 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × JobSupport.getKey:1  <-  (not the app's code)
+  == open-movies-1: main thread busy (>100 ms at a time) for about 120 ms, 6 samples
+    6 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == open-series-1: main thread busy (>100 ms at a time) for about 80 ms, 4 samples
+    4 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == open-live-2: main thread busy (>100 ms at a time) for about 0 ms, 0 samples
+  == open-movies-2: main thread busy (>100 ms at a time) for about 100 ms, 5 samples
+    5 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == open-series-2: main thread busy (>100 ms at a time) for about 120 ms, 6 samples
+    6 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == open-live-3: main thread busy (>100 ms at a time) for about 0 ms, 0 samples
+  == groups-fling: main thread busy (>100 ms at a time) for about 0 ms, 0 samples
+  == open-all-channels: main thread busy (>100 ms at a time) for about 140 ms, 7 samples
+    7 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    33 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == channels-fling: main thread busy (>100 ms at a time) for about 380 ms, 19 samples
+    17 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × View.shouldDrawRoundScrollbar:0  <-  (not the app's code)
+    1 × System.nanoTime:-2  <-  (not the app's code)
+  == group-to-group: main thread busy (>100 ms at a time) for about 300 ms, 15 samples
+    10 × Object.wait:-2  <-  (not the app's code)
+    4 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × BoringLayout.getEllipsisCount:368  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1047
+  == open-all-films: main thread busy (>100 ms at a time) for about 60 ms, 3 samples
+    2 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × Reference.get:98  <-  (not the app's code)
+  == films-fling: main thread busy (>100 ms at a time) for about 120 ms, 6 samples
+    6 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == open-films-front: main thread busy (>100 ms at a time) for about 80 ms, 4 samples
+    4 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == films-front-fling: main thread busy (>100 ms at a time) for about 60 ms, 3 samples
+    3 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == open-film-page: main thread busy (>100 ms at a time) for about 80 ms, 4 samples
+    3 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × Canvas.nGetClipBounds:-2  <-  RamadanNow$$ExternalSyntheticLambda0.invoke:2664
+  == open-film-back: main thread busy (>100 ms at a time) for about 80 ms, 4 samples
+    4 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == open-guide: main thread busy (>100 ms at a time) for about 140 ms, 7 samples
+    6 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × MeasureAndLayoutDelegate.forceMeasureTheSubtreeInternal:1  <-  (not the app's code)
+  == guide-fling: main thread busy (>100 ms at a time) for about 60 ms, 3 samples
+    3 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == open-guide-back: main thread busy (>100 ms at a time) for about 120 ms, 6 samples
+    6 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == open-settings: main thread busy (>100 ms at a time) for about 140 ms, 7 samples
+    7 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == open-settings-back: main thread busy (>100 ms at a time) for about 80 ms, 4 samples
+    4 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == open-search-open: main thread busy (>100 ms at a time) for about 360 ms, 18 samples
+    18 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == search-sport: main thread busy (>100 ms at a time) for about 320 ms, 16 samples
+    16 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    7 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == search-arabic: main thread busy (>100 ms at a time) for about 280 ms, 14 samples
+    13 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × ComposerChangeListWriter.realizeNodeMovementOperations:1  <-  (not the app's code)
+    7 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == search-matrix: main thread busy (>100 ms at a time) for about 180 ms, 9 samples
+    8 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × Reference.getReferent:-2  <-  (not the app's code)

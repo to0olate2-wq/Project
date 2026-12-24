@@ -1,0 +1,23 @@
+  == search-matrix: main thread busy (>100 ms at a time) for about 260 ms, 13 samples
+    12 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × TreeMap.getEntryUsingComparator:376  <-  ClassicVodKt$$ExternalSyntheticLambda0.invoke:260
+    89 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    9 × ThreadedRenderer.nFence:-2  <-  (not the app's code)
+    7 × ThreadedRenderer.nSetStopped:-2  <-  (not the app's code)
+    5 × SurfaceControl.nativeCloseTransaction:-2  <-  (not the app's code)
+    2 × ThreadedRenderer.nDestroyHardwareResources:-2  <-  (not the app's code)
+    1 × BaseDexClassLoader.findClass:93  <-  ExoBuild.build$default:282
+    1 × ThreadedRenderer.nLoadSystemProperties:-2  <-  (not the app's code)
+    1 × ViewGroup.removeViewInternal:0  <-  PlayerActivity.onCreate:691
+    1 × PlayerRecordingKt.updateShiftViews:207  <-  PlayerRecordingKt.updateShiftViews:207
+    1 × VectorDrawable.nSetPathString:-2  <-  GuideKt.pill:81
+    1 × ThreadedRenderer.nDestroy:-2  <-  (not the app's code)
+  == zap-quick: main thread busy (>100 ms at a time) for about 380 ms, 19 samples
+    15 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × Class.isAssignableFrom:589  <-  PlayerActivity$listener$1.onTracksChanged:375
+    1 × Thread.nativeCreate:-2  <-  Captures.stopNow:38
+    1 × Intrinsics.checkNotNullParameter:1  <-  FalakAppKt.getRepo:3
+    1 × Thread.nativeCreate:-2  <-  Capture.start:35
+    22 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == player-list-hold-down: main thread busy (>100 ms at a time) for about 20 ms, 1 samples
+    1 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)

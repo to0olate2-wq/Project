@@ -1,0 +1,27 @@
+  == search-matrix: main thread busy (>100 ms at a time) for about 300 ms, 15 samples
+    14 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × Object.wait:-2  <-  BenchHot$$ExternalSyntheticLambda0.run:23
+    82 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    18 × ThreadedRenderer.nFence:-2  <-  (not the app's code)
+    5 × SurfaceControl.nativeCloseTransaction:-2  <-  (not the app's code)
+    4 × ThreadedRenderer.nSetStopped:-2  <-  (not the app's code)
+    3 × BinderProxy.transactNative:-2  <-  BenchDriver$$ExternalSyntheticLambda7.invoke:410
+    3 × ThreadedRenderer.nDestroyHardwareResources:-2  <-  (not the app's code)
+    1 × BenchDriver$$ExternalSyntheticLambda10.invoke:977  <-  BenchDriver$$ExternalSyntheticLambda10.invoke:977
+    1 × zzbj.setPlaybackState:63  <-  PlayerActivity.attachExo:153
+    1 × ICU.getCurrencyCode:-2  <-  LivePreviewKt.LivePeekHead:1120
+    1 × AbstractSet.equals:1  <-  (not the app's code)
+    1 × DexFile.openDexFileNative:-2  <-  PlayerActivity.onCreate:1622
+    1 × PathParser.nParseStringForPath:-2  <-  PlayerActivity.onCreate:2789
+    1 × DexFile.openDexFileNative:-2  <-  Stats$post$1.selectModule:161
+    1 × BinderProxy.transactNative:-2  <-  Captures.newCapture:57
+    1 × Class.isDeclaredAnnotationPresent:-2  <-  (not the app's code)
+  == zap-quick: main thread busy (>100 ms at a time) for about 480 ms, 24 samples
+    18 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    2 × MemoryCacheService.<init>:14  <-  Capture.<init>:120
+    1 × BinderProxy.transactNative:-2  <-  PlayerActivity.dispatchKeyEvent:2218
+    1 × Handler.dispatchMessage:97  <-  (not the app's code)
+    1 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    1 × AnimatedVisibilityKt$AnimatedVisibilityImpl$1$1.invoke:1  <-  (not the app's code)
+    17 × ThreadedRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+  == player-list-hold-down: main thread busy (>100 ms at a time) for about 0 ms, 0 samples

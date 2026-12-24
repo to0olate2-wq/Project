@@ -1,0 +1,344 @@
+[23:59:09] form phone Physical size: 720x1280 Physical density: 320, Android 8.0.0, MemTotal:        1548720 kB, heap 384m, cores , abi x86
+[23:59:09] === base-cinema-1
+  first-base-cinema-1 | lists: names kept read 12 ms, unique ids 30 ms, tidy names 275 ms, tidy merge 1404 ms, tidy 1679 ms, groups 29 ms, copies 0 ms, lists 44 ms, top 10 0 ms, back on the main thread 24 ms
+  first-base-cinema-1 | playlist ready: downloaded in 11269 ms, lists made in 1845 ms, 301348 items, heap 115 of 384 MB
+  first-base-cinema-1 | CALIBRATE one core: 0.027 ms a name; cores 2
+  first-base-cinema-1 | DONE calibrate
+  first-base-cinema-1 | CALIBRATE one core: 0.035 ms a name; cores 2
+  first-base-cinema-1 | DONE calibrate
+  first-base-cinema-1 | copies and Top 10 (worked out) in 16416 ms
+  first-base-cinema-1 | search list ready in 933 ms
+  first-base-cinema-1 | skipped: 1 stalls, biggest 734 ms
+  first-base-cinema-1 | GC: 104, 24661 ms, blocking: 0, ANR: 0, crash: 0, low memory: 0
+  base-cinema-1 | open: TotalTime: 1455 WaitTime: 1491 
+  lib-base-cinema-1 | lists: names kept read 35 ms, unique ids 280 ms, tidy names 111 ms, tidy merge 1282 ms, tidy 1393 ms, groups 31 ms, copies 0 ms, lists 182 ms, top 10 0 ms, back on the main thread 61 ms
+  lib-base-cinema-1 | playlist ready: saved copy read in 2557 ms, lists made in 1984 ms, 301348 items, heap 114 of 384 MB
+  lib-base-cinema-1 | copies and Top 10 (kept) in 2079 ms
+  lib-base-cinema-1 | search list ready in 725 ms
+  lib-base-cinema-1 | MEM start | java=119MB of 384MB, native=19MB
+  lib-base-cinema-1 | PAGE home | first=-1ms ready=-1ms
+  lib-base-cinema-1 | STEP open-home | n=1 took=-1ms ideal=0ms cpuMain=3ms perStep=2.9ms | frames=0 ui50=0.0 ui90=0.0 ui99=0.0 max=0.0 late=0 very=0
+  lib-base-cinema-1 | STEP home-fling | n=5 took=4575ms ideal=2750ms cpuMain=166ms perStep=33.2ms | frames=77 ui50=0.29 ui90=5.75 ui99=20.1 max=21.98 late=3 very=0
+  lib-base-cinema-1 | PAGE live-1 | first=65ms ready=885ms
+  lib-base-cinema-1 | STEP open-live-1 | n=1 took=885ms ideal=0ms cpuMain=112ms perStep=112.2ms | frames=17 ui50=6.84 ui90=22.15 ui99=27.57 max=40.0 late=3 very=0
+  lib-base-cinema-1 | PAGE movies-1 | first=104ms ready=469ms
+  lib-base-cinema-1 | STEP open-movies-1 | n=1 took=469ms ideal=0ms cpuMain=44ms perStep=43.6ms | frames=10 ui50=1.35 ui90=12.04 ui99=12.04 max=17.83 late=1 very=0
+  lib-base-cinema-1 | PAGE series-1 | first=112ms ready=308ms
+  lib-base-cinema-1 | STEP open-series-1 | n=1 took=308ms ideal=0ms cpuMain=55ms perStep=54.8ms | frames=9 ui50=1.96 ui90=10.38 ui99=10.38 max=18.35 late=1 very=0
+  lib-base-cinema-1 | PAGE live-2 | first=58ms ready=346ms
+  lib-base-cinema-1 | STEP open-live-2 | n=1 took=346ms ideal=0ms cpuMain=53ms perStep=52.8ms | frames=11 ui50=1.38 ui90=12.33 ui99=12.33 max=16.97 late=1 very=0
+  lib-base-cinema-1 | PAGE movies-2 | first=120ms ready=456ms
+  lib-base-cinema-1 | STEP open-movies-2 | n=1 took=456ms ideal=0ms cpuMain=40ms perStep=39.7ms | frames=7 ui50=3.42 ui90=8.01 ui99=8.01 max=12.83 late=0 very=0
+  lib-base-cinema-1 | PAGE series-2 | first=111ms ready=315ms
+  lib-base-cinema-1 | STEP open-series-2 | n=1 took=315ms ideal=0ms cpuMain=55ms perStep=55.3ms | frames=8 ui50=2.1 ui90=18.9 ui99=18.9 max=22.56 late=3 very=0
+  lib-base-cinema-1 | PAGE live-3 | first=52ms ready=52ms
+  lib-base-cinema-1 | STEP open-live-3 | n=1 took=52ms ideal=0ms cpuMain=35ms perStep=35.3ms | frames=11 ui50=0.91 ui90=4.53 ui99=4.53 max=14.05 late=0 very=0
+  lib-base-cinema-1 | STEP groups-fling | n=6 took=5403ms ideal=3300ms cpuMain=212ms perStep=35.3ms | frames=66 ui50=0.52 ui90=7.79 ui99=12.86 max=21.74 late=1 very=0
+  lib-base-cinema-1 | PAGE all-channels | first=106ms ready=1366ms
+  lib-base-cinema-1 | STEP open-all-channels | n=1 took=1366ms ideal=0ms cpuMain=109ms perStep=109.3ms | frames=31 ui50=0.23 ui90=16.92 ui99=19.81 max=72.2 late=4 very=1
+  lib-base-cinema-1 | STEP channels-fling | n=6 took=6280ms ideal=3300ms cpuMain=183ms perStep=30.5ms | frames=75 ui50=0.48 ui90=3.99 ui99=9.39 max=11.37 late=0 very=0
+  lib-base-cinema-1 | STEP group-to-group | n=12 took=4515ms ideal=4200ms cpuMain=168ms perStep=14.0ms | frames=57 ui50=0.95 ui90=13.46 ui99=30.43 max=96.86 late=5 very=1 | key50=0 key90=1 keyMax=158
+  lib-base-cinema-1 | PAGE all-films | first=53ms ready=333ms
+  lib-base-cinema-1 | STEP open-all-films | n=1 took=333ms ideal=0ms cpuMain=34ms perStep=34.4ms | frames=9 ui50=0.52 ui90=12.14 ui99=12.14 max=12.31 late=0 very=0
+  lib-base-cinema-1 | STEP films-fling | n=6 took=5270ms ideal=3300ms cpuMain=158ms perStep=26.3ms | frames=53 ui50=0.41 ui90=8.84 ui99=15.7 max=21.55 late=1 very=0
+  lib-base-cinema-1 | PAGE films-front | first=87ms ready=442ms
+  lib-base-cinema-1 | STEP open-films-front | n=1 took=442ms ideal=0ms cpuMain=92ms perStep=91.6ms | frames=9 ui50=4.74 ui90=25.61 ui99=25.61 max=32.59 late=2 very=0
+  lib-base-cinema-1 | STEP films-front-fling | n=6 took=5520ms ideal=3300ms cpuMain=196ms perStep=32.6ms | frames=61 ui50=0.48 ui90=3.71 ui99=24.19 max=30.81 late=2 very=0
+  lib-base-cinema-1 | PAGE film-page | first=188ms ready=296ms
+  lib-base-cinema-1 | STEP open-film-page | n=1 took=296ms ideal=0ms cpuMain=177ms perStep=177.4ms | frames=9 ui50=1.47 ui90=85.52 ui99=85.52 max=123.11 late=2 very=2
+  lib-base-cinema-1 | PAGE film-back | first=134ms ready=550ms
+  lib-base-cinema-1 | STEP open-film-back | n=1 took=550ms ideal=0ms cpuMain=51ms perStep=50.7ms | frames=7 ui50=1.99 ui90=12.42 ui99=12.42 max=17.12 late=1 very=0
+  lib-base-cinema-1 | PAGE guide | first=81ms ready=502ms
+  lib-base-cinema-1 | STEP open-guide | n=1 took=502ms ideal=0ms cpuMain=81ms perStep=81.5ms | frames=9 ui50=5.06 ui90=19.18 ui99=19.18 max=26.9 late=2 very=0
+  lib-base-cinema-1 | STEP guide-fling | n=6 took=5503ms ideal=3300ms cpuMain=412ms perStep=68.7ms | frames=64 ui50=1.19 ui90=7.84 ui99=16.99 max=19.94 late=2 very=0
+  lib-base-cinema-1 | PAGE guide-back | first=113ms ready=681ms
+  lib-base-cinema-1 | STEP open-guide-back | n=1 took=681ms ideal=0ms cpuMain=66ms perStep=65.9ms | frames=8 ui50=6.94 ui90=17.1 ui99=17.1 max=17.83 late=2 very=0
+  lib-base-cinema-1 | PAGE settings | first=99ms ready=99ms
+  lib-base-cinema-1 | STEP open-settings | n=1 took=99ms ideal=0ms cpuMain=39ms perStep=38.9ms | frames=7 ui50=0.78 ui90=7.15 ui99=7.15 max=34.83 late=1 very=0
+  lib-base-cinema-1 | PAGE settings-back | first=98ms ready=519ms
+  lib-base-cinema-1 | STEP open-settings-back | n=1 took=519ms ideal=0ms cpuMain=59ms perStep=58.8ms | frames=7 ui50=7.83 ui90=17.16 ui99=17.16 max=29.75 late=2 very=0
+  lib-base-cinema-1 | PAGE search-open | first=110ms ready=2298ms
+  lib-base-cinema-1 | STEP open-search-open | n=1 took=2298ms ideal=0ms cpuMain=144ms perStep=143.8ms | frames=17 ui50=4.44 ui90=22.14 ui99=36.33 max=42.07 late=4 very=0
+  lib-base-cinema-1 | search: 5 letters, 2240 found in 493 ms
+  lib-base-cinema-1 | STEP search-sport | n=5 took=3132ms ideal=2750ms cpuMain=146ms perStep=29.2ms | frames=28 ui50=0.74 ui90=15.83 ui99=41.43 max=46.0 late=3 very=0
+  lib-base-cinema-1 | STEP search-arabic | n=7 took=3628ms ideal=3250ms cpuMain=177ms perStep=25.2ms | frames=31 ui50=1.15 ui90=19.85 ui99=24.27 max=30.49 late=5 very=0
+  lib-base-cinema-1 | search: 6 letters, 51 found in 615 ms
+  lib-base-cinema-1 | STEP search-matrix | n=6 took=3455ms ideal=3000ms cpuMain=175ms perStep=29.2ms | frames=33 ui50=0.76 ui90=11.08 ui99=29.92 max=116.88 late=4 very=1
+  lib-base-cinema-1 | MEM end | java=164MB of 384MB, native=81MB
+  lib-base-cinema-1 | DONE library
+  lib-base-cinema-1 | skipped: 8 stalls, biggest 1386 ms
+  lib-base-cinema-1 | GC: 94, 39108 ms, blocking: 15, ANR: 0, crash: 0, low memory: 0
+  zap-base-cinema-1 | STEP search-matrix | n=6 took=3455ms ideal=3000ms cpuMain=175ms perStep=29.2ms | frames=33 ui50=0.76 ui90=11.08 ui99=29.92 max=116.88 late=4 very=1
+  zap-base-cinema-1 | MEM end | java=164MB of 384MB, native=81MB
+  zap-base-cinema-1 | DONE library
+  zap-base-cinema-1 | ZAP 0 | key handled 107 ms, first picture 749 ms
+  zap-base-cinema-1 | ZAP 1 | key handled 48 ms, first picture 1029 ms
+  zap-base-cinema-1 | ZAP 2 | key handled 32 ms, first picture 312 ms
+  zap-base-cinema-1 | ZAP 3 | key handled 35 ms, first picture 953 ms
+  zap-base-cinema-1 | ZAP 4 | key handled 53 ms, first picture 642 ms
+  zap-base-cinema-1 | ZAP 5 | key handled 30 ms, first picture 1018 ms
+  zap-base-cinema-1 | ZAP 6 | key handled 45 ms, first picture 321 ms
+  zap-base-cinema-1 | ZAP 7 | key handled 32 ms, first picture 1245 ms
+  zap-base-cinema-1 | STEP zap | n=8 first50=749 first90=1029 firstMax=1245 | key50=35 keyMax=107
+  zap-base-cinema-1 | STEP zap-quick | n=12 took=4215ms ideal=2400ms cpuMain=238ms perStep=19.8ms | frames=58 ui50=0.56 ui90=8.68 ui99=15.75 max=21.17 late=1 very=0 | key50=160 key90=211 keyMax=251
+  zap-base-cinema-1 | STEP player-list-hold-down | n=40 took=2557ms ideal=2400ms cpuMain=59ms perStep=1.5ms | frames=13 ui50=0.37 ui90=0.47 ui99=0.56 max=12.78 late=0 very=0 | key50=2 key90=17 keyMax=160
+  zap-base-cinema-1 | MEM player | java=151MB of 384MB, native=37MB
+  zap-base-cinema-1 | DONE zap
+  zap-base-cinema-1 | skipped: 5 stalls, biggest 818 ms
+  zap-base-cinema-1 | GC: 38, 26545 ms, blocking: 0, ANR: 0, crash: 0, low memory: 0
+  base-cinema-1 | mem Native Heap    24766    24648        0        0    84992    28276    56715
+  base-cinema-1 | mem TOTAL   281332   196816    73616        0   234720   171860    62859
+  base-cinema-1 | mem Java Heap:   158912
+  base-cinema-1 | mem Native Heap:    24648
+  base-cinema-1 | mem Graphics:        0
+  base-cinema-1 | mem TOTAL:   281332       TOTAL SWAP PSS:        0
+[00:05:13] === new-cinema-1
+  new-cinema-1 | open: TotalTime: 1558 WaitTime: 1570 
+  lib-new-cinema-1 | lists: names kept read 69 ms, unique ids 187 ms, tidy names 172 ms, tidy merge 1145 ms, tidy 1317 ms, groups 33 ms, copies 0 ms, lists 341 ms, top 10 0 ms, back on the main thread 88 ms
+  lib-new-cinema-1 | playlist ready: saved copy read in 2757 ms, lists made in 2056 ms, 301348 items, heap 116 of 384 MB
+  lib-new-cinema-1 | copies and Top 10 (kept) in 7257 ms
+  lib-new-cinema-1 | search list ready in 1640 ms
+  lib-new-cinema-1 | MEM start | java=127MB of 384MB, native=33MB
+  lib-new-cinema-1 | PAGE home | first=689ms ready=737ms
+  lib-new-cinema-1 | STEP open-home | n=1 took=737ms ideal=0ms cpuMain=18ms perStep=17.7ms | frames=9 ui50=0.54 ui90=3.45 ui99=3.45 max=8.46 late=0 very=0
+  lib-new-cinema-1 | STEP home-fling | n=5 took=4498ms ideal=2750ms cpuMain=199ms perStep=39.8ms | frames=74 ui50=0.34 ui90=1.77 ui99=22.99 max=30.12 late=2 very=0
+  lib-new-cinema-1 | PAGE live-1 | first=82ms ready=656ms
+  lib-new-cinema-1 | STEP open-live-1 | n=1 took=656ms ideal=0ms cpuMain=96ms perStep=96.2ms | frames=14 ui50=2.66 ui90=15.19 ui99=22.51 max=23.68 late=2 very=0
+  lib-new-cinema-1 | PAGE movies-1 | first=128ms ready=372ms
+  lib-new-cinema-1 | STEP open-movies-1 | n=1 took=372ms ideal=0ms cpuMain=43ms perStep=42.6ms | frames=9 ui50=3.06 ui90=18.44 ui99=18.44 max=20.25 late=2 very=0
+  lib-new-cinema-1 | PAGE series-1 | first=85ms ready=546ms
+  lib-new-cinema-1 | STEP open-series-1 | n=1 took=546ms ideal=0ms cpuMain=40ms perStep=40.4ms | frames=10 ui50=1.02 ui90=8.37 ui99=8.37 max=12.76 late=0 very=0
+  lib-new-cinema-1 | PAGE live-2 | first=62ms ready=361ms
+  lib-new-cinema-1 | STEP open-live-2 | n=1 took=361ms ideal=0ms cpuMain=62ms perStep=62.0ms | frames=11 ui50=4.03 ui90=14.27 ui99=14.27 max=17.24 late=1 very=0
+  lib-new-cinema-1 | PAGE movies-2 | first=99ms ready=276ms
+  lib-new-cinema-1 | STEP open-movies-2 | n=1 took=276ms ideal=0ms cpuMain=51ms perStep=51.0ms | frames=9 ui50=2.09 ui90=12.36 ui99=12.36 max=12.52 late=0 very=0
+  lib-new-cinema-1 | PAGE series-2 | first=113ms ready=396ms
+  lib-new-cinema-1 | STEP open-series-2 | n=1 took=396ms ideal=0ms cpuMain=49ms perStep=49.2ms | frames=8 ui50=2.24 ui90=15.82 ui99=15.82 max=16.14 late=0 very=0
+  lib-new-cinema-1 | PAGE live-3 | first=54ms ready=54ms
+  lib-new-cinema-1 | STEP open-live-3 | n=1 took=54ms ideal=0ms cpuMain=40ms perStep=40.0ms | frames=11 ui50=1.34 ui90=3.81 ui99=3.81 max=17.62 late=1 very=0
+  lib-new-cinema-1 | STEP groups-fling | n=6 took=4583ms ideal=3300ms cpuMain=92ms perStep=15.3ms | frames=92 ui50=6.43 ui90=14.64 ui99=16.66 max=16.91 late=1 very=0
+  lib-new-cinema-1 | PAGE all-channels | first=53ms ready=1294ms
+  lib-new-cinema-1 | STEP open-all-channels | n=1 took=1294ms ideal=0ms cpuMain=54ms perStep=54.4ms | frames=25 ui50=0.26 ui90=6.62 ui99=10.06 max=12.16 late=0 very=0
+  lib-new-cinema-1 | STEP channels-fling | n=6 took=6105ms ideal=3300ms cpuMain=229ms perStep=38.2ms | frames=61 ui50=0.84 ui90=8.86 ui99=17.02 max=34.31 late=2 very=0
+  lib-new-cinema-1 | STEP group-to-group | n=12 took=4374ms ideal=4200ms cpuMain=215ms perStep=17.9ms | frames=59 ui50=1.5 ui90=12.08 ui99=23.25 max=228.8 late=3 very=1 | key50=1 key90=6 keyMax=100
+  lib-new-cinema-1 | PAGE all-films | first=54ms ready=106ms
+  lib-new-cinema-1 | STEP open-all-films | n=1 took=106ms ideal=0ms cpuMain=29ms perStep=29.3ms | frames=8 ui50=0.29 ui90=10.97 ui99=10.97 max=11.39 late=0 very=0
+  lib-new-cinema-1 | STEP films-fling | n=6 took=5483ms ideal=3300ms cpuMain=149ms perStep=24.9ms | frames=57 ui50=0.46 ui90=4.18 ui99=13.67 max=13.91 late=0 very=0
+  lib-new-cinema-1 | PAGE films-front | first=100ms ready=504ms
+  lib-new-cinema-1 | STEP open-films-front | n=1 took=504ms ideal=0ms cpuMain=130ms perStep=129.7ms | frames=9 ui50=11.15 ui90=29.84 ui99=29.84 max=31.74 late=3 very=0
+  lib-new-cinema-1 | STEP films-front-fling | n=6 took=5585ms ideal=3300ms cpuMain=229ms perStep=38.1ms | frames=63 ui50=0.52 ui90=7.63 ui99=13.68 max=24.02 late=1 very=0
+  lib-new-cinema-1 | PAGE film-page | first=213ms ready=348ms
+  lib-new-cinema-1 | STEP open-film-page | n=1 took=348ms ideal=0ms cpuMain=168ms perStep=168.0ms | frames=8 ui50=2.55 ui90=50.92 ui99=50.92 max=118.21 late=2 very=2
+  lib-new-cinema-1 | PAGE film-back | first=142ms ready=556ms
+  lib-new-cinema-1 | STEP open-film-back | n=1 took=556ms ideal=0ms cpuMain=96ms perStep=96.4ms | frames=7 ui50=9.16 ui90=31.65 ui99=31.65 max=54.01 late=3 very=1
+  lib-new-cinema-1 | PAGE guide | first=121ms ready=549ms
+  lib-new-cinema-1 | STEP open-guide | n=1 took=549ms ideal=0ms cpuMain=107ms perStep=107.4ms | frames=7 ui50=1.07 ui90=27.61 ui99=27.61 max=83.39 late=3 very=1
+  lib-new-cinema-1 | STEP guide-fling | n=6 took=5454ms ideal=3300ms cpuMain=302ms perStep=50.4ms | frames=64 ui50=0.99 ui90=5.3 ui99=13.87 max=16.34 late=0 very=0
+  lib-new-cinema-1 | PAGE guide-back | first=106ms ready=662ms
+  lib-new-cinema-1 | STEP open-guide-back | n=1 took=662ms ideal=0ms cpuMain=88ms perStep=88.4ms | frames=8 ui50=9.11 ui90=15.9 ui99=15.9 max=16.74 late=1 very=0
+  lib-new-cinema-1 | PAGE settings | first=96ms ready=524ms
+  lib-new-cinema-1 | STEP open-settings | n=1 took=524ms ideal=0ms cpuMain=61ms perStep=60.8ms | frames=6 ui50=1.52 ui90=21.54 ui99=21.54 max=23.3 late=2 very=0
+  lib-new-cinema-1 | PAGE settings-back | first=96ms ready=96ms
+  lib-new-cinema-1 | STEP open-settings-back | n=1 took=96ms ideal=0ms cpuMain=59ms perStep=59.4ms | frames=7 ui50=0.66 ui90=1.85 ui99=1.85 max=21.07 late=1 very=0
+  lib-new-cinema-1 | PAGE search-open | first=110ms ready=1654ms
+  lib-new-cinema-1 | STEP open-search-open | n=1 took=1654ms ideal=0ms cpuMain=203ms perStep=202.8ms | frames=17 ui50=15.62 ui90=34.04 ui99=35.31 max=54.89 late=8 very=1
+  lib-new-cinema-1 | search: 5 letters, 2240 found in 352 ms
+  lib-new-cinema-1 | STEP search-sport | n=5 took=3100ms ideal=2750ms cpuMain=116ms perStep=23.1ms | frames=28 ui50=0.9 ui90=11.15 ui99=15.07 max=46.02 late=1 very=0
+  lib-new-cinema-1 | search: 7 letters, 0 found in 1523 ms
+  lib-new-cinema-1 | STEP search-arabic | n=7 took=3653ms ideal=3250ms cpuMain=206ms perStep=29.4ms | frames=33 ui50=2.04 ui90=17.06 ui99=34.53 max=37.32 late=5 very=0
+  lib-new-cinema-1 | search: 6 letters, 51 found in 481 ms
+  lib-new-cinema-1 | STEP search-matrix | n=6 took=3289ms ideal=3000ms cpuMain=137ms perStep=22.8ms | frames=30 ui50=1.02 ui90=15.84 ui99=22.94 max=44.78 late=3 very=0
+  lib-new-cinema-1 | MEM end | java=155MB of 384MB, native=37MB
+  lib-new-cinema-1 | DONE library
+  lib-new-cinema-1 | skipped: 7 stalls, biggest 1252 ms
+  lib-new-cinema-1 | GC: 118, 53370 ms, blocking: 8, ANR: 0, crash: 0, low memory: 0
+  zap-new-cinema-1 | STEP search-matrix | n=6 took=3289ms ideal=3000ms cpuMain=137ms perStep=22.8ms | frames=30 ui50=1.02 ui90=15.84 ui99=22.94 max=44.78 late=3 very=0
+  zap-new-cinema-1 | MEM end | java=155MB of 384MB, native=37MB
+  zap-new-cinema-1 | DONE library
+  zap-new-cinema-1 | ZAP 0 | key handled 53 ms, first picture 1387 ms
+  zap-new-cinema-1 | ZAP 1 | key handled 56 ms, first picture 792 ms
+  zap-new-cinema-1 | ZAP 2 | key handled 102 ms, first picture 1109 ms
+  zap-new-cinema-1 | ZAP 3 | key handled 47 ms, first picture 1117 ms
+  zap-new-cinema-1 | ZAP 4 | key handled 50 ms, first picture 289 ms
+  zap-new-cinema-1 | ZAP 5 | key handled 86 ms, first picture 986 ms
+  zap-new-cinema-1 | ZAP 6 | key handled 27 ms, first picture 274 ms
+  zap-new-cinema-1 | ZAP 7 | key handled 12 ms, first picture 873 ms
+  zap-new-cinema-1 | STEP zap | n=8 first50=873 first90=1117 firstMax=1387 | key50=50 keyMax=102
+  zap-new-cinema-1 | STEP zap-quick | n=12 took=3747ms ideal=2400ms cpuMain=252ms perStep=21.0ms | frames=55 ui50=0.9 ui90=11.64 ui99=16.53 max=26.52 late=1 very=0 | key50=76 key90=190 keyMax=236
+  zap-new-cinema-1 | STEP player-list-hold-down | n=40 took=2571ms ideal=2400ms cpuMain=61ms perStep=1.5ms | frames=13 ui50=0.44 ui90=0.56 ui99=4.38 max=14.74 late=0 very=0 | key50=2 key90=14 keyMax=192
+  zap-new-cinema-1 | MEM player | java=157MB of 384MB, native=32MB
+  zap-new-cinema-1 | DONE zap
+  zap-new-cinema-1 | skipped: 2 stalls, biggest 601 ms
+  zap-new-cinema-1 | GC: 33, 24250 ms, blocking: 0, ANR: 0, crash: 0, low memory: 0
+  new-cinema-1 | mem Native Heap    20866    20748        0        0    87040    23656    63383
+  new-cinema-1 | mem TOTAL   315201   198728   104244        0   236159   166631    69527
+  new-cinema-1 | mem Java Heap:   160608
+  new-cinema-1 | mem Native Heap:    20748
+  new-cinema-1 | mem Graphics:        0
+  new-cinema-1 | mem TOTAL:   315201       TOTAL SWAP PSS:        0
+[00:09:13] === base-cinema-2
+  base-cinema-2 | open: TotalTime: 1395 WaitTime: 1399 
+  lib-base-cinema-2 | lists: names kept read 81 ms, unique ids 338 ms, tidy names 76 ms, tidy merge 1380 ms, tidy 1457 ms, groups 27 ms, copies 0 ms, lists 295 ms, top 10 0 ms, back on the main thread 73 ms
+  lib-base-cinema-2 | playlist ready: saved copy read in 2268 ms, lists made in 2274 ms, 301348 items, heap 104 of 384 MB
+  lib-base-cinema-2 | copies and Top 10 (kept) in 7670 ms
+  lib-base-cinema-2 | search list ready in 1644 ms
+  lib-base-cinema-2 | MEM start | java=135MB of 384MB, native=59MB
+  lib-base-cinema-2 | PAGE home | first=618ms ready=618ms
+  lib-base-cinema-2 | STEP open-home | n=1 took=618ms ideal=0ms cpuMain=26ms perStep=25.6ms | frames=9 ui50=0.96 ui90=6.7 ui99=6.7 max=7.82 late=0 very=0
+  lib-base-cinema-2 | STEP home-fling | n=5 took=4572ms ideal=2750ms cpuMain=233ms perStep=46.6ms | frames=52 ui50=0.61 ui90=10.14 ui99=25.85 max=41.45 late=3 very=0
+  lib-base-cinema-2 | PAGE live-1 | first=52ms ready=607ms
+  lib-base-cinema-2 | STEP open-live-1 | n=1 took=607ms ideal=0ms cpuMain=101ms perStep=100.9ms | frames=15 ui50=5.81 ui90=15.55 ui99=21.18 max=29.42 late=2 very=0
+  lib-base-cinema-2 | PAGE movies-1 | first=135ms ready=520ms
+  lib-base-cinema-2 | STEP open-movies-1 | n=1 took=520ms ideal=0ms cpuMain=43ms perStep=43.4ms | frames=9 ui50=1.96 ui90=10.89 ui99=10.89 max=17.57 late=1 very=0
+  lib-base-cinema-2 | PAGE series-1 | first=112ms ready=547ms
+  lib-base-cinema-2 | STEP open-series-1 | n=1 took=547ms ideal=0ms cpuMain=51ms perStep=51.2ms | frames=9 ui50=2.16 ui90=10.28 ui99=10.28 max=28.71 late=1 very=0
+  lib-base-cinema-2 | PAGE live-2 | first=57ms ready=369ms
+  lib-base-cinema-2 | STEP open-live-2 | n=1 took=369ms ideal=0ms cpuMain=54ms perStep=54.0ms | frames=11 ui50=1.4 ui90=15.57 ui99=15.57 max=19.16 late=1 very=0
+  lib-base-cinema-2 | PAGE movies-2 | first=116ms ready=465ms
+  lib-base-cinema-2 | STEP open-movies-2 | n=1 took=465ms ideal=0ms cpuMain=50ms perStep=50.4ms | frames=7 ui50=3.19 ui90=11.98 ui99=11.98 max=22.16 late=1 very=0
+  lib-base-cinema-2 | PAGE series-2 | first=120ms ready=500ms
+  lib-base-cinema-2 | STEP open-series-2 | n=1 took=500ms ideal=0ms cpuMain=69ms perStep=68.8ms | frames=8 ui50=8.87 ui90=16.93 ui99=16.93 max=25.63 late=2 very=0
+  lib-base-cinema-2 | PAGE live-3 | first=63ms ready=63ms
+  lib-base-cinema-2 | STEP open-live-3 | n=1 took=63ms ideal=0ms cpuMain=39ms perStep=39.0ms | frames=11 ui50=2.13 ui90=3.88 ui99=3.88 max=15.6 late=0 very=0
+  lib-base-cinema-2 | STEP groups-fling | n=6 took=4677ms ideal=3300ms cpuMain=94ms perStep=15.7ms | frames=93 ui50=4.38 ui90=14.15 ui99=16.17 max=16.41 late=0 very=0
+  lib-base-cinema-2 | PAGE all-channels | first=57ms ready=2269ms
+  lib-base-cinema-2 | STEP open-all-channels | n=1 took=2269ms ideal=0ms cpuMain=61ms perStep=61.1ms | frames=25 ui50=0.34 ui90=8.82 ui99=14.77 max=16.82 late=1 very=0
+  lib-base-cinema-2 | STEP channels-fling | n=6 took=6337ms ideal=3300ms cpuMain=288ms perStep=48.0ms | frames=60 ui50=0.7 ui90=5.49 ui99=21.56 max=25.95 late=4 very=0
+  lib-base-cinema-2 | STEP group-to-group | n=12 took=4408ms ideal=4200ms cpuMain=225ms perStep=18.7ms | frames=56 ui50=1.39 ui90=14.4 ui99=30.62 max=236.06 late=6 very=1 | key50=1 key90=1 keyMax=122
+  lib-base-cinema-2 | PAGE all-films | first=56ms ready=124ms
+  lib-base-cinema-2 | STEP open-all-films | n=1 took=124ms ideal=0ms cpuMain=45ms perStep=45.4ms | frames=8 ui50=1.1 ui90=8.23 ui99=8.23 max=8.75 late=0 very=0
+  lib-base-cinema-2 | STEP films-fling | n=6 took=5588ms ideal=3300ms cpuMain=251ms perStep=41.8ms | frames=56 ui50=0.6 ui90=6.64 ui99=22.95 max=23.32 late=3 very=0
+  lib-base-cinema-2 | PAGE films-front | first=89ms ready=685ms
+  lib-base-cinema-2 | STEP open-films-front | n=1 took=685ms ideal=0ms cpuMain=176ms perStep=175.8ms | frames=10 ui50=17.0 ui90=38.64 ui99=38.64 max=67.62 late=6 very=1
+  lib-base-cinema-2 | STEP films-front-fling | n=6 took=5645ms ideal=3300ms cpuMain=250ms perStep=41.7ms | frames=65 ui50=0.6 ui90=7.13 ui99=18.48 max=21.15 late=2 very=0
+  lib-base-cinema-2 | PAGE film-page | first=186ms ready=571ms
+  lib-base-cinema-2 | STEP open-film-page | n=1 took=571ms ideal=0ms cpuMain=154ms perStep=154.0ms | frames=7 ui50=10.61 ui90=102.21 ui99=102.21 max=106.24 late=3 very=2
+  lib-base-cinema-2 | PAGE film-back | first=112ms ready=521ms
+  lib-base-cinema-2 | STEP open-film-back | n=1 took=521ms ideal=0ms cpuMain=81ms perStep=81.2ms | frames=7 ui50=9.16 ui90=27.7 ui99=27.7 max=28.47 late=3 very=0
+  lib-base-cinema-2 | PAGE guide | first=114ms ready=472ms
+  lib-base-cinema-2 | STEP open-guide | n=1 took=472ms ideal=0ms cpuMain=86ms perStep=85.9ms | frames=7 ui50=2.49 ui90=20.08 ui99=20.08 max=59.42 late=3 very=1
+  lib-base-cinema-2 | STEP guide-fling | n=6 took=5604ms ideal=3300ms cpuMain=309ms perStep=51.5ms | frames=68 ui50=1.01 ui90=9.46 ui99=15.64 max=16.65 late=0 very=0
+  lib-base-cinema-2 | PAGE guide-back | first=114ms ready=562ms
+  lib-base-cinema-2 | STEP open-guide-back | n=1 took=562ms ideal=0ms cpuMain=81ms perStep=80.6ms | frames=8 ui50=1.78 ui90=14.17 ui99=14.17 max=17.6 late=1 very=0
+  lib-base-cinema-2 | PAGE settings | first=97ms ready=97ms
+  lib-base-cinema-2 | STEP open-settings | n=1 took=97ms ideal=0ms cpuMain=35ms perStep=35.5ms | frames=7 ui50=0.58 ui90=4.96 ui99=4.96 max=30.83 late=1 very=0
+  lib-base-cinema-2 | PAGE settings-back | first=104ms ready=529ms
+  lib-base-cinema-2 | STEP open-settings-back | n=1 took=529ms ideal=0ms cpuMain=68ms perStep=67.7ms | frames=7 ui50=9.63 ui90=15.22 ui99=15.22 max=35.44 late=1 very=0
+  lib-base-cinema-2 | PAGE search-open | first=96ms ready=1505ms
+  lib-base-cinema-2 | STEP open-search-open | n=1 took=1505ms ideal=0ms cpuMain=153ms perStep=153.1ms | frames=16 ui50=2.46 ui90=23.71 ui99=24.05 max=49.16 late=3 very=0
+  lib-base-cinema-2 | search: 5 letters, 2240 found in 446 ms
+  lib-base-cinema-2 | STEP search-sport | n=5 took=3168ms ideal=2750ms cpuMain=124ms perStep=24.8ms | frames=29 ui50=1.93 ui90=10.21 ui99=24.74 max=47.76 late=2 very=0
+  lib-base-cinema-2 | search: 7 letters, 0 found in 1360 ms
+  lib-base-cinema-2 | STEP search-arabic | n=7 took=3625ms ideal=3250ms cpuMain=198ms perStep=28.3ms | frames=31 ui50=2.56 ui90=12.86 ui99=31.42 max=49.03 late=2 very=0
+  lib-base-cinema-2 | search: 6 letters, 51 found in 495 ms
+  lib-base-cinema-2 | STEP search-matrix | n=6 took=3341ms ideal=3000ms cpuMain=181ms perStep=30.1ms | frames=32 ui50=0.89 ui90=16.65 ui99=25.55 max=27.44 late=4 very=0
+  lib-base-cinema-2 | MEM end | java=157MB of 384MB, native=44MB
+  lib-base-cinema-2 | DONE library
+  lib-base-cinema-2 | skipped: 7 stalls, biggest 1219 ms
+  lib-base-cinema-2 | GC: 113, 54577 ms, blocking: 9, ANR: 0, crash: 0, low memory: 0
+  zap-base-cinema-2 | ZAP 0 | key handled 10 ms, first picture 749 ms
+  zap-base-cinema-2 | ZAP 1 | key handled 40 ms, first picture 1099 ms
+  zap-base-cinema-2 | ZAP 2 | key handled 25 ms, first picture 714 ms
+  zap-base-cinema-2 | ZAP 3 | key handled 14 ms, first picture 907 ms
+  zap-base-cinema-2 | ZAP 4 | key handled 34 ms, first picture 349 ms
+  zap-base-cinema-2 | ZAP 5 | key handled 48 ms, first picture 1370 ms
+  zap-base-cinema-2 | ZAP 6 | key handled 17 ms, first picture 995 ms
+  zap-base-cinema-2 | ZAP 7 | key handled 91 ms, first picture 988 ms
+  zap-base-cinema-2 | STEP zap | n=8 first50=907 first90=1099 firstMax=1370 | key50=25 keyMax=91
+  zap-base-cinema-2 | STEP zap-quick | n=12 took=4064ms ideal=2400ms cpuMain=263ms perStep=21.9ms | frames=57 ui50=0.65 ui90=10.07 ui99=50.16 max=52.89 late=4 very=2 | key50=165 key90=196 keyMax=215
+  zap-base-cinema-2 | STEP player-list-hold-down | n=40 took=2565ms ideal=2400ms cpuMain=75ms perStep=1.9ms | frames=13 ui50=0.46 ui90=3.2 ui99=4.11 max=7.18 late=0 very=0 | key50=4 key90=20 keyMax=159
+  zap-base-cinema-2 | MEM player | java=157MB of 384MB, native=32MB
+  zap-base-cinema-2 | DONE zap
+  zap-base-cinema-2 | skipped: 1 stalls, biggest 651 ms
+  zap-base-cinema-2 | GC: 32, 24901 ms, blocking: 0, ANR: 0, crash: 0, low memory: 0
+  base-cinema-2 | mem Native Heap    20811    20692        0        0    95744    23913    71830
+  base-cinema-2 | mem TOTAL   316010   199736   104552        0   245601   167626    77974
+  base-cinema-2 | mem Java Heap:   161684
+  base-cinema-2 | mem Native Heap:    20692
+  base-cinema-2 | mem Graphics:        0
+  base-cinema-2 | mem TOTAL:   316010       TOTAL SWAP PSS:        0
+[00:13:14] === new-cinema-2
+  new-cinema-2 | open: TotalTime: 1431 WaitTime: 1445 
+  lib-new-cinema-2 | lists: names kept read 71 ms, unique ids 160 ms, tidy names 124 ms, tidy merge 1485 ms, tidy 1610 ms, groups 36 ms, copies 0 ms, lists 283 ms, top 10 0 ms, back on the main thread 67 ms
+  lib-new-cinema-2 | playlist ready: saved copy read in 2292 ms, lists made in 2236 ms, 301348 items, heap 114 of 384 MB
+  lib-new-cinema-2 | copies and Top 10 (kept) in 7647 ms
+  lib-new-cinema-2 | search list ready in 1905 ms
+  lib-new-cinema-2 | MEM start | java=131MB of 384MB, native=51MB
+  lib-new-cinema-2 | PAGE home | first=732ms ready=732ms
+  lib-new-cinema-2 | STEP open-home | n=1 took=732ms ideal=0ms cpuMain=14ms perStep=13.6ms | frames=9 ui50=0.66 ui90=2.03 ui99=2.03 max=3.6 late=0 very=0
+  lib-new-cinema-2 | STEP home-fling | n=5 took=4664ms ideal=2750ms cpuMain=162ms perStep=32.5ms | frames=54 ui50=0.56 ui90=2.42 ui99=19.02 max=35.05 late=2 very=0
+  lib-new-cinema-2 | PAGE live-1 | first=91ms ready=730ms
+  lib-new-cinema-2 | STEP open-live-1 | n=1 took=730ms ideal=0ms cpuMain=99ms perStep=99.2ms | frames=14 ui50=5.2 ui90=16.32 ui99=17.62 max=31.36 late=2 very=0
+  lib-new-cinema-2 | PAGE movies-1 | first=116ms ready=532ms
+  lib-new-cinema-2 | STEP open-movies-1 | n=1 took=532ms ideal=0ms cpuMain=52ms perStep=51.7ms | frames=8 ui50=3.15 ui90=15.82 ui99=15.82 max=17.61 late=1 very=0
+  lib-new-cinema-2 | PAGE series-1 | first=112ms ready=556ms
+  lib-new-cinema-2 | STEP open-series-1 | n=1 took=556ms ideal=0ms cpuMain=97ms perStep=97.1ms | frames=9 ui50=8.81 ui90=19.85 ui99=19.85 max=25.22 late=3 very=0
+  lib-new-cinema-2 | PAGE live-2 | first=61ms ready=110ms
+  lib-new-cinema-2 | STEP open-live-2 | n=1 took=110ms ideal=0ms cpuMain=44ms perStep=43.7ms | frames=11 ui50=1.18 ui90=16.84 ui99=16.84 max=18.12 late=2 very=0
+  lib-new-cinema-2 | PAGE movies-2 | first=107ms ready=200ms
+  lib-new-cinema-2 | STEP open-movies-2 | n=1 took=200ms ideal=0ms cpuMain=34ms perStep=34.2ms | frames=7 ui50=3.81 ui90=15.14 ui99=15.14 max=17.19 late=1 very=0
+  lib-new-cinema-2 | PAGE series-2 | first=97ms ready=169ms
+  lib-new-cinema-2 | STEP open-series-2 | n=1 took=169ms ideal=0ms cpuMain=39ms perStep=39.4ms | frames=8 ui50=2.09 ui90=13.61 ui99=13.61 max=23.77 late=1 very=0
+  lib-new-cinema-2 | PAGE live-3 | first=57ms ready=313ms
+  lib-new-cinema-2 | STEP open-live-3 | n=1 took=313ms ideal=0ms cpuMain=63ms perStep=62.9ms | frames=11 ui50=2.07 ui90=14.84 ui99=14.84 max=16.26 late=0 very=0
+  lib-new-cinema-2 | STEP groups-fling | n=6 took=4522ms ideal=3300ms cpuMain=99ms perStep=16.5ms | frames=92 ui50=5.38 ui90=14.13 ui99=16.15 max=16.52 late=0 very=0
+  lib-new-cinema-2 | PAGE all-channels | first=53ms ready=2016ms
+  lib-new-cinema-2 | STEP open-all-channels | n=1 took=2016ms ideal=0ms cpuMain=44ms perStep=44.1ms | frames=24 ui50=0.28 ui90=5.28 ui99=14.89 max=17.11 late=1 very=0
+  lib-new-cinema-2 | STEP channels-fling | n=6 took=6164ms ideal=3300ms cpuMain=182ms perStep=30.3ms | frames=63 ui50=0.81 ui90=5.58 ui99=14.26 max=22.63 late=1 very=0
+  lib-new-cinema-2 | STEP group-to-group | n=12 took=4403ms ideal=4200ms cpuMain=202ms perStep=16.8ms | frames=58 ui50=1.41 ui90=10.24 ui99=31.85 max=140.1 late=5 very=1 | key50=0 key90=3 keyMax=118
+  lib-new-cinema-2 | PAGE all-films | first=56ms ready=389ms
+  lib-new-cinema-2 | STEP open-all-films | n=1 took=389ms ideal=0ms cpuMain=59ms perStep=59.1ms | frames=8 ui50=0.76 ui90=10.89 ui99=10.89 max=15.54 late=0 very=0
+  lib-new-cinema-2 | STEP films-fling | n=6 took=5339ms ideal=3300ms cpuMain=161ms perStep=26.9ms | frames=55 ui50=0.43 ui90=4.47 ui99=9.77 max=13.08 late=0 very=0
+  lib-new-cinema-2 | PAGE films-front | first=120ms ready=548ms
+  lib-new-cinema-2 | STEP open-films-front | n=1 took=548ms ideal=0ms cpuMain=83ms perStep=83.3ms | frames=9 ui50=13.66 ui90=32.32 ui99=32.32 max=35.2 late=4 very=0
+  lib-new-cinema-2 | STEP films-front-fling | n=6 took=5679ms ideal=3300ms cpuMain=302ms perStep=50.4ms | frames=64 ui50=0.56 ui90=7.64 ui99=16.71 max=60.91 late=2 very=1
+  lib-new-cinema-2 | PAGE film-page | first=193ms ready=277ms
+  lib-new-cinema-2 | STEP open-film-page | n=1 took=277ms ideal=0ms cpuMain=160ms perStep=159.7ms | frames=7 ui50=6.08 ui90=52.7 ui99=52.7 max=103.63 late=2 very=2
+  lib-new-cinema-2 | PAGE film-back | first=127ms ready=519ms
+  lib-new-cinema-2 | STEP open-film-back | n=1 took=519ms ideal=0ms cpuMain=57ms perStep=56.6ms | frames=7 ui50=3.85 ui90=20.39 ui99=20.39 max=31.01 late=2 very=0
+  lib-new-cinema-2 | PAGE guide | first=98ms ready=350ms
+  lib-new-cinema-2 | STEP open-guide | n=1 took=350ms ideal=0ms cpuMain=95ms perStep=95.0ms | frames=7 ui50=4.01 ui90=25.35 ui99=25.35 max=64.21 late=2 very=1
+  lib-new-cinema-2 | STEP guide-fling | n=6 took=5318ms ideal=3300ms cpuMain=321ms perStep=53.5ms | frames=63 ui50=1.17 ui90=4.78 ui99=11.39 max=14.18 late=0 very=0
+  lib-new-cinema-2 | PAGE guide-back | first=129ms ready=590ms
+  lib-new-cinema-2 | STEP open-guide-back | n=1 took=590ms ideal=0ms cpuMain=74ms perStep=73.6ms | frames=9 ui50=3.43 ui90=12.52 ui99=12.52 max=21.71 late=1 very=0
+  lib-new-cinema-2 | PAGE settings | first=104ms ready=323ms
+  lib-new-cinema-2 | STEP open-settings | n=1 took=323ms ideal=0ms cpuMain=58ms perStep=57.8ms | frames=7 ui50=3.53 ui90=14.65 ui99=14.65 max=33.52 late=1 very=0
+  lib-new-cinema-2 | PAGE settings-back | first=107ms ready=196ms
+  lib-new-cinema-2 | STEP open-settings-back | n=1 took=196ms ideal=0ms cpuMain=48ms perStep=47.8ms | frames=7 ui50=2.08 ui90=8.71 ui99=8.71 max=16.7 late=1 very=0
+  lib-new-cinema-2 | PAGE search-open | first=113ms ready=1594ms
+  lib-new-cinema-2 | STEP open-search-open | n=1 took=1594ms ideal=0ms cpuMain=207ms perStep=206.6ms | frames=17 ui50=6.69 ui90=37.14 ui99=37.88 max=39.31 late=7 very=0
+  lib-new-cinema-2 | search: 5 letters, 2240 found in 491 ms
+  lib-new-cinema-2 | STEP search-sport | n=5 took=3069ms ideal=2750ms cpuMain=118ms perStep=23.7ms | frames=30 ui50=0.93 ui90=10.55 ui99=20.52 max=21.21 late=2 very=0
+  lib-new-cinema-2 | search: 7 letters, 0 found in 1821 ms
+  lib-new-cinema-2 | STEP search-arabic | n=7 took=3616ms ideal=3250ms cpuMain=206ms perStep=29.5ms | frames=30 ui50=4.43 ui90=15.43 ui99=20.42 max=48.26 late=3 very=0
+  lib-new-cinema-2 | search: 6 letters, 51 found in 544 ms
+  lib-new-cinema-2 | STEP search-matrix | n=6 took=3315ms ideal=3000ms cpuMain=184ms perStep=30.6ms | frames=31 ui50=0.79 ui90=16.34 ui99=25.1 max=32.56 late=3 very=0
+  lib-new-cinema-2 | MEM end | java=153MB of 384MB, native=29MB
+  lib-new-cinema-2 | DONE library
+  lib-new-cinema-2 | skipped: 12 stalls, biggest 1235 ms
+  lib-new-cinema-2 | GC: 111, 54379 ms, blocking: 11, ANR: 0, crash: 0, low memory: 0
+  zap-new-cinema-2 | STEP search-matrix | n=6 took=3315ms ideal=3000ms cpuMain=184ms perStep=30.6ms | frames=31 ui50=0.79 ui90=16.34 ui99=25.1 max=32.56 late=3 very=0
+  zap-new-cinema-2 | MEM end | java=153MB of 384MB, native=29MB
+  zap-new-cinema-2 | DONE library
+  zap-new-cinema-2 | ZAP 0 | key handled 20 ms, first picture 314 ms
+  zap-new-cinema-2 | ZAP 1 | key handled 48 ms, first picture 576 ms
+  zap-new-cinema-2 | ZAP 2 | key handled 26 ms, first picture 310 ms
+  zap-new-cinema-2 | ZAP 3 | key handled 34 ms, first picture 274 ms
+  zap-new-cinema-2 | ZAP 4 | key handled 17 ms, first picture 913 ms
+  zap-new-cinema-2 | ZAP 5 | key handled 109 ms, first picture 1121 ms
+  zap-new-cinema-2 | ZAP 6 | key handled 68 ms, first picture 1132 ms
+  zap-new-cinema-2 | ZAP 7 | key handled 15 ms, first picture 888 ms
+  zap-new-cinema-2 | STEP zap | n=8 first50=576 first90=1121 firstMax=1132 | key50=26 keyMax=109
+  zap-new-cinema-2 | STEP zap-quick | n=12 took=4119ms ideal=2400ms cpuMain=279ms perStep=23.3ms | frames=56 ui50=0.68 ui90=7.23 ui99=13.96 max=14.21 late=0 very=0 | key50=128 key90=199 keyMax=284
+  zap-new-cinema-2 | STEP player-list-hold-down | n=40 took=5552ms ideal=2400ms cpuMain=470ms perStep=11.8ms | frames=74 ui50=0.85 ui90=9.05 ui99=28.43 max=36.71 late=2 very=0 | key50=135 key90=219 keyMax=324
+  zap-new-cinema-2 | MEM player | java=169MB of 384MB, native=33MB
+  zap-new-cinema-2 | DONE zap
+  zap-new-cinema-2 | skipped: 0 stalls, biggest 0 ms
+  zap-new-cinema-2 | GC: 36, 28015 ms, blocking: 0, ANR: 0, crash: 0, low memory: 0
+  new-cinema-2 | mem Native Heap    21411    21292        0        0    79872    29091    50780
+  new-cinema-2 | mem TOTAL   321635   201028   108332        0   229714   172789    56924
+  new-cinema-2 | mem Java Heap:   162224
+  new-cinema-2 | mem Native Heap:    21292
+  new-cinema-2 | mem Graphics:        0
+  new-cinema-2 | mem TOTAL:   321635       TOTAL SWAP PSS:        0
+[00:17:18] done
