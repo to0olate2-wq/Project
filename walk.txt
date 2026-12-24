@@ -1,0 +1,49 @@
+[   0] form tv, look classic, screen 1920x1080
+[  15] ['Success']
+[  15] adbd cannot run as root in production builds
+[  21] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 1432 WaitTime: 1434 Complete
+[  63]    start                      on: Home | LIVE / Entertainment 1 / Creed / 11:45 PM – 12:00 AM / 0m left / What is on: a made-up programme for the device check. / Next 12:00 AM · Programme 29 / Watch / TV guide
+[  63] scenarios: ['classic-home']
+[  63] 
+[  63] ## classic-home
+[ 137]    home-0                     on: Home | LIVE / Entertainment 10 · watched last / Programme 12 / 12:00 AM – 12:30 AM / 29m left / What is on: a made-up programme for the device check. / Next 12:30 AM · The Prest
+[ 139]        home-0 -> Home (359, 58, 502, 174)
+[ 144]    home-down-1                on: Watch | LIVE / Entertainment 10 · watched last / Programme 12 / 12:00 AM – 12:30 AM / 29m left / What is on: a made-up programme for the device check. / Next 12:30 AM · The Prest
+[ 146]        home-down-1 -> Watch (898, 524, 1117, 620)
+[ 151]    home-down-2                on: 1 | Entertainment 10 | Programme 12 | LIVE / Entertainment 10 · watched last / Programme 12 / 12:00 AM – 12:30 AM / 29m left / What is on: a made-up programme for the device check. / Next 12:30 AM · The Prest
+[ 152]        home-down-2 -> 1 | Entertainment 10 | Programme 12 (100, 763, 980, 889)
+[ 157]    home-down-3                on: None | Top 10 on your playlist / 1 / Titanic (2025) / 2 / Friends / 3 / Jaws (2025) HDR / 4 / The Office
+[ 159]        home-down-3 -> None None
+[ 164]    home-down-4                on: None | New films / See all  → / EN - The Matrix (1975) / Heat (1982) 4K / Inception (1989) (MULTI-SUB) / EN - Interstellar (1996) / The Dark Knight (2003) HDR / Gladiator (2010)
+[ 165]        home-down-4 -> None None
+[ 170]    home-down-5                on: None | New series / See all  → / Breaking Bad / The Office / Friends / Dark / Narcos / The Crown / Chernobyl
+[ 171]        home-down-5 -> None None
+[ 176]    home-down-6                on: None | Breaking Bad / The Office / Friends / Dark / Narcos / The Crown / Chernobyl / Sports on now & today / See all  →
+[ 178]        home-down-6 -> None None
+[ 182]    home-down-7                on: None | Breaking Bad / The Office / Friends / Dark / Narcos / The Crown / Chernobyl / Sports on now & today / See all  →
+[ 184]        home-down-7 -> None None
+[ 192]    home-right                 on: None | Breaking Bad / The Office / Friends / Dark / Narcos / The Crown / Chernobyl / Sports on now & today / See all  →
+[ 193]        home-right -> None None
+[ 195]    home-row                   on: None | Breaking Bad / The Office / Friends / Dark / Narcos / The Crown / Chernobyl / Sports on now & today / See all  →
+[ 206]    home-back                  on: Home | Breaking Bad / The Office / Friends / Dark / Narcos / The Crown / Chernobyl / Sports on now & today / See all  →
+[ 206] PASS back on the row of Home it was opened from · (['Breaking Bad', 'The Office', 'Friends', 'Dark', 'Narcos'], ['Breaking Bad', 'The Office', 'Friends', 'Dark', 'Narcos'])
+[ 217]    home-after-settings        on: None | Breaking Bad / The Office / Friends / Dark / Narcos / The Crown / Chernobyl / Sports on now & today / See all  →
+[ 217] PASS back on Home's row after Settings · (['Breaking Bad', 'The Office', 'Friends', 'Dark', 'Narcos'], ['Breaking Bad', 'The Office', 'Friends', 'Dark', 'Narcos'])
+[ 239]    home-from-films            on: Home | Breaking Bad / The Office / Friends / Dark / Narcos / The Crown / Chernobyl / Sports on now & today / See all  →
+[ 244]    home-again-down-1          on: None | Breaking Bad / The Office / Friends / Dark / Narcos / The Crown / Chernobyl / Sports on now & today / See all  →
+[ 245]        home-again-down-1 -> None None
+[ 250]    home-again-down-2          on: None | Breaking Bad / The Office / Friends / Dark / Narcos / The Crown / Chernobyl / Sports on now & today / See all  →
+[ 252]        home-again-down-2 -> None None
+[ 256]    home-again-down-3          on: None | Breaking Bad / The Office / Friends / Dark / Narcos / The Crown / Chernobyl / Sports on now & today / See all  →
+[ 258]        home-again-down-3 -> None None
+[ 263]    home-up-1                  on: None | New series / See all  → / Breaking Bad / The Office / Friends / Dark / Narcos / The Crown / Chernobyl
+[ 264]        home-up-1 -> None None
+[ 269]    home-up-2                  on: See all  → | New series / See all  → / Breaking Bad / The Office / Friends / Dark / Narcos / The Crown / Chernobyl
+[ 270]        home-up-2 -> See all  → (1665, 230, 1828, 312)
+[ 275]    home-up-3                  on: None | New films / See all  → / EN - Alien (2017) 4K / Aliens (2024) (MULTI-SUB) / Toy Story (1980) / EN - Toy Story 2 (1987) HDR / Toy Story 3 (1994) / John Wick (2001) 4K / EN
+[ 277]        home-up-3 -> None None
+[ 281]    home-up-4                  on: See all  → | New films / See all  → / EN - Alien (2017) 4K / Aliens (2024) (MULTI-SUB) / Toy Story (1980) / EN - Toy Story 2 (1987) HDR / Toy Story 3 (1994) / John Wick (2001) 4K / EN
+[ 283]        home-up-4 -> See all  → (1665, 230, 1828, 312)
+[ 288]    home-up-5                  on: None | Top 10 on your playlist / The Office / 5 / Aliens (2025) / 6 / Breaking Bad / 7 / EN - Rocky II (2025) HDR / 8
+[ 289]        home-up-5 -> None None
+[ 290] not finished: [] crashes: 0
