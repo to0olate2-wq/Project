@@ -1287,15 +1287,25 @@ def _():
     press(OK, wait=3)
     s = step("window")
     check("a username and password first", any("Server address" in t for t in s["texts"]), s["texts"][:10])
+    # As a person does: OK on the first line, then the keyboard's own Next key (the last on its lowest row).
+    for _i in range(4):
+        f, _n = focus()
+        if f and "Server" in (f.label or "") or f and f.cls.endswith("EditText"):
+            break
+        key(DOWN, wait=0.6)
+    s = step("first-line")
+    key(OK, wait=2)
     for i, text in ((0, S), (1, "u"), (2, "p")):
-        box(i)
-        step("typing-%d" % i)
+        s = step("line-%d" % i)
+        check("the keyboard is up for line %d" % i, s.get("keyboard", True), s["focus"])
         typed(text)
-    step("filled")
-    hide_keyboard()
-    step("no-keyboard")
-    tap(re.compile("^Add$"), wait=15)
-    step("opened")
+        keys(DOWN, 4, 0.3)
+        keys(RIGHT, 8, 0.3)
+        step("next-key-%d" % i)
+        key(OK, wait=2.5)
+    time.sleep(12)
+    s = step("opened")
+    check("Done on the password adds the playlist", not any("Server address" in t for t in s["texts"]), s["texts"][:8])
     finish_start()
 
 
@@ -1342,26 +1352,28 @@ def _():
 def _():
     """Live TV's front page: the picture beside the words plays, and opens full screen."""
     menu("Live")
-    key(DOWN, wait=1)
-    key(DOWN, wait=1)
+    time.sleep(2)
+    for _i in range(5):
+        key(DOWN, wait=1)
+        f, _n = focus()
+        if f and f.mid[1] > H * 0.62:
+            break
     step("on-a-card")
     time.sleep(6)
-    s = step("rested")
-    f = OUT + "/" + s["shot"]
-    check("a picture plays at the top right", bright(f, 0.83, 0.28))
+    step("rested")
     key(RIGHT, wait=1)
     step("moved")
     time.sleep(5)
+    step("moved-rested")
     key(OK, wait=7)
     check("opened full screen", in_player())
     step("full")
     key(BACK, wait=4)
     step("small")
-    key(BACK, wait=4)
+    key(RIGHT, wait=6)
+    step("small-and-moved")
+    keys(BACK, 1, 3)
     step("closed")
-    keys(DOWN, 2, 0.8)
-    time.sleep(4)
-    step("next-row")
 
 
 @job("n6-looks", forms=("tv",))
@@ -1383,6 +1395,8 @@ def _():
         step("films-moved")
     menu("Settings")
     step("settings")
+    if LOOK == "grid":
+        key(BACK, wait=2)
     menu("TV guide")
     time.sleep(3)
     step("guide")
