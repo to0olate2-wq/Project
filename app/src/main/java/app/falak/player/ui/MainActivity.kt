@@ -1301,7 +1301,7 @@ private fun SourceKinds(selected: SourceType?, portal: Boolean, addon: Boolean =
         }
         TagChip("A MAC address", selected == SourceType.M3U_URL && portal) { onPick(SourceType.M3U_URL, true) }
         if (Addons.enabled && addon) {
-            TagChip("A Stremio add-on", selected == null) { onPick(null, false) }
+            TagChip("An add-on", selected == null) { onPick(null, false) }
         }
     }
 }
