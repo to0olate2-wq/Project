@@ -1,0 +1,4 @@
+{"form": "tv", "look": "grid", "what": "a playlist by its link is added and read", "ok": true, "note": "['Test server', 'My link']"}
+{"form": "tv", "look": "grid", "what": "Check for updates answers", "ok": true, "note": "['You have the latest version.']"}
+{"form": "tv", "look": "grid", "what": "Check the connection answers", "ok": true, "note": "['Your internet', '306 Mb/s · enough for 4K', 'Your provider', 'Arriving at 436 Mb/s']"}
+{"form": "tv", "look": "grid", "what": "prayer reminders can be turned on", "ok": true, "note": "{'prayerMode': 'remind'}"}

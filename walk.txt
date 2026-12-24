@@ -1,0 +1,29 @@
+[   0] form tv, look grid, screen 1920x1080
+[  15] ['Success']
+[  15] adbd cannot run as root in production builds
+[  20] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 1142 WaitTime: 1143 Complete
+[  63]    start                      on: 2 | Entertainment 1 | Programme 27 | Creed | 2 · Entertainment 1 · All channels / Programme 27 / 12:30 AM – 12:45 AM / ● 3m left / What is on: a made-up programme for the device check. / Next · 12:45 AM Creed / 2 · 
+[  63] scenarios: ['add-m3u', 'settings-tools']
+[  63] 
+[  63] ## add-m3u
+[ 108]    playlists                  on: None | Back / Settings  ›  Playlists / Add a playlist / TS / Test server / OPEN NOW / Xtream · 1,009 channels · 1,080 films · 120 series / Until 12 Jul 2027 / Updated just now
+[ 120]    add-window                 on: None | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[ 122]    boxes: [('', 'Name (optional)'), ('', 'Playlist link (http://…)'), ('', 'TV guide (EPG) link — optional'), ('', 'User-Agent — optional')]
+[ 151]    m3u-added                  on: None | 1 · Entertainment 2 · All channels / Entertainment 2 / Nothing in the TV guide / 1 · Entertainment 2 / All channels · 55 / ◀ Groups / 1 / No programme information / 2
+[ 213] !! adb timed out ('shell', 'am broadcast -n app.falak.player/.BenchCopyReceiver --es name state.json --es tag c1')
+[ 220] PASS a playlist by its link is added and read · ['Test server', 'My link']
+[ 244]    which-playlist             on: All channels | 55 | Groups / Linked / 55 / Edit groups / All channels
+[ 244] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) }
+Status
+[ 288]    first-playlist-again       on: None | 2 · Entertainment 1 · All channels / Programme 27 / 12:30 AM – 12:45 AM / ● 0m left / What is on: a made-up programme for the device check. / Next · 12:45 AM Creed / 2 · 
+[ 288] 
+[ 288] ## settings-tools
+[ 348]    update-check               on: None | You have the latest version. / OK
+[ 351] PASS Check for updates answers · ['You have the latest version.']
+[ 444]    connection                 on: None | Check the connection / Your internet / 306 Mb/s · enough for 4K / Your provider / Answered in 0.0 s / A channel: Entertainment 1 / Arriving at 436 Mb/s / Your internet an
+[ 447] PASS Check the connection answers · ['Your internet', '306 Mb/s · enough for 4K', 'Your provider', 'Arriving at 436 Mb/s']
+[ 506]    prayer                     on: None | Back / Prayer times / GMT (approximate) / A reminder at each prayer while The Player is open, worked out on this device for GMT (nothing goes online). The player can paus
+[ 517] PASS prayer reminders can be turned on · {'prayerMode': 'remind'}
+[ 518]    prayer-on                  on: None | Back / Prayer times / GMT (approximate) / A reminder at each prayer while The Player is open, worked out on this device for GMT (nothing goes online). The player can paus
+[ 520]    prayer page: ['Back', 'Prayer times', 'GMT (approximate)', 'A reminder at each prayer while The Player is open, worked out on this device for GMT (nothing goes online). The player can pause for it: OK continues.', 'Off', 'Reminder', 'Reminder and pause', 'TODAY', 'Fajr', 'Next', '5:20 AM', 'Dhuhr', '12:01 PM', 'Asr', '2:57 PM', 'Maghrib', '5:17 PM', 'Isha', '6:34 PM', 'Me', 'Home', 'Live TV', 'Films', 'Series', 'Playlists', 'Search', 'TV guide', 'Settings', '12:48 AM']
+[ 520] not finished: [] crashes: 0
