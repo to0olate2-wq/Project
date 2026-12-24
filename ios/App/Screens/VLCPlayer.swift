@@ -130,6 +130,16 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
     func setAudio(_ i: Int32) { player.currentAudioTrackIndex = i; objectWillChange.send() }
     func setSubtitle(_ i: Int32) { player.currentVideoSubTitleIndex = i; objectWillChange.send() }
 
+    /// Playing speed (films and episodes).
+    var rate: Float { player.rate }
+    func setRate(_ r: Float) { player.rate = r; objectWillChange.send() }
+
+    /// Sound and subtitles earlier or later, in ms (VLC counts microseconds).
+    var audioDelayMs: Int { player.currentAudioPlaybackDelay / 1000 }
+    func moveAudio(_ ms: Int) { player.currentAudioPlaybackDelay += ms * 1000; objectWillChange.send() }
+    var subtitleDelayMs: Int { player.currentVideoSubTitleDelay / 1000 }
+    func moveSubtitle(_ ms: Int) { player.currentVideoSubTitleDelay += ms * 1000; objectWillChange.send() }
+
     private func tracks(_ ids: [Any]?, _ names: [Any]?) -> [(Int32, String)] {
         let i = (ids ?? []).compactMap { ($0 as? NSNumber)?.int32Value }
         let n = (names ?? []).map { "\($0)" }
@@ -331,11 +341,36 @@ struct VLCPlayerView: View {
                     }
                 }
             }
-            if audio.count <= 1 && subs.isEmpty { Text("No other audio or subtitles") }
+            Section("Timing") {
+                Menu("Sound \(delayText(model.audioDelayMs))") {
+                    Button("Half a second earlier") { model.moveAudio(-500) }
+                    Button("Half a second later") { model.moveAudio(500) }
+                    if model.audioDelayMs != 0 { Button("As sent") { model.moveAudio(-model.audioDelayMs) } }
+                }
+                if !subs.isEmpty {
+                    Menu("Subtitles \(delayText(model.subtitleDelayMs))") {
+                        Button("Half a second earlier") { model.moveSubtitle(-500) }
+                        Button("Half a second later") { model.moveSubtitle(500) }
+                        if model.subtitleDelayMs != 0 { Button("As sent") { model.moveSubtitle(-model.subtitleDelayMs) } }
+                    }
+                }
+            }
+            if channel.kind != .live {
+                Picker("Speed", selection: Binding(get: { model.rate }, set: { model.setRate($0) })) {
+                    ForEach([Float(0.5), 0.75, 1, 1.25, 1.5, 2], id: \.self) { r in
+                        Text(r == 1 ? "Normal speed" : "\(r.formatted())×").tag(r)
+                    }
+                }
+                .pickerStyle(.menu)
+            }
         } label: {
             Image(systemName: "captions.bubble").font(.headline).padding(12).background(.ultraThinMaterial, in: Circle())
         }
         .accessibilityLabel("Audio and subtitles")
+    }
+
+    private func delayText(_ ms: Int) -> String {
+        ms == 0 ? "" : String(format: "(%+.1f s)", Double(ms) / 1000)
     }
 }
 #endif
