@@ -1089,7 +1089,7 @@ def _():
                     key(DOWN, wait=0.8)
                 hold()
             else:
-                sh("input swipe %d %d %d %d 900" % (int(W * 0.25), x.mid[1] + 260, int(W * 0.25), x.mid[1] + 260))
+                sh("input swipe %d %d %d %d 900" % (int(W * 0.25), x.mid[1] + (150 if LOOK == "classic" else 260), int(W * 0.25), x.mid[1] + (150 if LOOK == "classic" else 260)))
                 time.sleep(2)
             snap("continue-held")
             got = seen("^Remove")
@@ -1239,6 +1239,85 @@ def _():
         check("the film goes on with VLC from the same place", z[0] == 3 and (z[1] or 0) > before - 8000, (before, z))
     if in_player():
         leave_player()
+
+
+def at(what, wait=2):
+    """One of the player's buttons by its place: with a film paused the screen can't be read in time (its controls go)."""
+    places = dict(speed=(0.924, 0.968), episodes=(0.297, 0.968), next=(0.408, 0.968), more=(0.918, 0.112)) if not TV else \
+        dict(speed=(0.753, 0.936), episodes=(0.334, 0.936), next=(0.407, 0.936), more=(0.929, 0.936))
+    w, h = wh()
+    if TV:
+        sh("input keyevent 20; sleep 1; input tap %d %d" % (w * places[what][0], h * places[what][1]))
+    else:
+        sh("input tap %d %d; sleep 1.2; input tap %d %d" % (w * 0.5, h * 0.72, w * places[what][0], h * places[what][1]))
+    time.sleep(wait)
+
+
+@scenario("film-buttons")
+def _():
+    films_front()
+    if TV:
+        key(OK, wait=4)
+        key(OK, wait=9)
+    else:
+        open_poster()
+        tap(re.compile("^(Play|Resume)"), wait=9)
+    check("a film plays", playing()[0] == 3, playing())
+    time.sleep(6)
+    at("speed")
+    shot("speed")
+    got = find(re.compile("^(1.5×|1\\.5)"))
+    if check("the speed's list", got, words()[:12]):
+        sh("input tap %d %d" % got[0].mid)
+        time.sleep(3)
+        p1 = playing()[1] or 0
+        t1 = time.time()
+        time.sleep(12)
+        p2 = playing()[1] or 0
+        r = (p2 - p1) / 1000.0 / (time.time() - t1)
+        check("1.5× runs faster", 1.25 < r < 1.75, "%.2f" % r)
+    at("more")
+    shot("more")
+    log("   the panel:", words()[:30])
+    leave_player()
+
+
+@scenario("episode-buttons")
+def _():
+    if TV:
+        menu("Series")
+        key(DOWN, wait=1)
+        if LOOK == "grid":
+            keys(RIGHT, 1, 0.6)
+        else:
+            keys(DOWN, 3, 0.8)
+        key(OK, wait=5)
+        key(OK, wait=9)
+    else:
+        tab("Series")
+        swipe_up(2)
+        got = find(re.compile("^(" + "|".join(["Breaking Bad", "The Office", "Friends", "Dark", "Narcos", "The Crown", "Chernobyl", "Sherlock", "Bluey", "Succession", "Severance", "The Bear", "Fargo", "Mindhunter", "Ozark", "Lupin"]) + ")"), low=0.35, high=0.85)
+        sh("input tap %d %d" % (got[0].mid[0], got[0].mid[1] - 60))
+        time.sleep(5)
+        tap(re.compile("^(Play|Resume)"), wait=9)
+    check("an episode plays", playing()[0] == 3, playing())
+    ids = lambda: [x for x in re.findall(r"/series/u/p/(\d+)", "\n".join(requests("/series/")))]
+    a = ids()[-1:]
+    time.sleep(6)
+    at("next", wait=8)
+    shot("next-episode")
+    b = ids()[-1:]
+    check("Next episode plays the next one", a and b and a != b and playing()[0] == 3, (a, b))
+    time.sleep(6)
+    at("episodes", wait=3)
+    shot("episodes-list")
+    got = find(re.compile("Episode [3-6]"))
+    if check("the player's list of episodes", got, words()[:14]):
+        sh("input tap %d %d" % got[-1].mid)
+        time.sleep(8)
+        c = ids()[-1:]
+        check("one picked there plays", c != b and playing()[0] == 3, (b, c))
+    leave_player()
 
 
 @scenario("episodes")
