@@ -164,6 +164,8 @@ jobs:
             limit 120 xcrun simctl ui "$DEV" appearance dark || true
             limit 120 xcrun simctl status_bar "$DEV" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 || true
             limit 600 xcrun simctl install "$DEV" build/Build/Products/Debug-iphonesimulator/ThePlayer.app
+            limit 120 xcrun simctl launch "$DEV" app.falak.player -demo YES >/dev/null || true
+            sleep 25
             shot 40-ipad-home -demo YES
             shot 41-ipad-live -demo YES -tab 0 -openGroup "UK | General"
             shot 42-ipad-films -demo YES -tab 1
