@@ -1,0 +1,16 @@
+[   0] form tv, look classic, screen 1920x1080
+[  13] ['Success']
+[  18] 
+[  18] ## 1-first-run
+[  31]    1-first-run-welcome        on: Get started | The Player / Welcome to The Player / Your provider's live TV, films and series, in one place. / Live TV with a TV guide / Channels in rows by group, what's on now and lat
+[  31]    # 1-first-run welcome: 0 presses so far, keyboard False 
+[  37]    1-first-run-next           on: M3U link | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[  37]    # 1-first-run next: 1 presses so far, keyboard False 
+[  67]       down through the window: M3U link > MAC portal > Name (optional) > Name (optional) > Name (optional) > Name (optional) > Name (optional) > Name (optional) > Name (optional)
+[  71]    way-end                    on: Name (optional) | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[  83]       back up on: Name (optional)
+[ 105]    the remote never got to ^M3U link: Name (optional) > Name (optional) > Name (optional) > Name (optional) > Name (optional) > Name (optional) > Name (optional)
+[ 120] !! 1-first-run: the remote never got to ^Xtream: Name (optional) > Name (optional) > Name (optional) > Name (optional) > Name (optional)
+[ 122]    1-first-run-lost           on: Name (optional) | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[ 122]    # 1-first-run lost: 13 presses so far, keyboard False 
+[ 122] crashes: 0
