@@ -37,6 +37,7 @@ struct BrowseView: View {
                 }
                 .navigationDestination(for: DownloadsLink.self) { _ in DownloadsView() }
                 .navigationDestination(for: RecordingsLink.self) { _ in RecordingsView() }
+                .navigationDestination(for: GuideGridLink.self) { g in GuideGridView(group: g.group, playing: $playing) }
                 .searchable(text: $search, prompt: kind == .live ? "Search channels" : "Search \(title.lowercased())")
                 .refreshable {
                     if let p = library.current { library.open(p, refresh: true) }
@@ -97,6 +98,9 @@ struct BrowseView: View {
             }
             if !openedAtStart, kind == .live, UserDefaults.standard.string(forKey: "openShelf") == "favorites" {
                 path.append(Shelf.favorites)
+            }
+            if !openedAtStart, kind == .live, UserDefaults.standard.string(forKey: "openShelf") == "guide" {
+                path.append(GuideGridLink(group: ""))
             }
             openedAtStart = true
         }
@@ -166,10 +170,18 @@ struct BrowseView: View {
                         shelfHeader("Newly added", all: nil)
                     }
                 }
-                if favs > 0 || recent > 0 || following > 0 || hasDownloads || hasRecordings {
+                if favs > 0 || recent > 0 || following > 0 || hasDownloads || hasRecordings || (kind == .live && !library.guide.isEmpty) {
                     Section {
                         if favs > 0 {
                             shelfRow(Shelf.favorites, "Favourites", "star.fill", .yellow, "\(favs)")
+                        }
+                        if kind == .live && !library.guide.isEmpty {
+                            NavigationLink(value: GuideGridLink(group: "")) {
+                                HStack(spacing: 12) {
+                                    IconTile(symbol: "calendar.day.timeline.left", color: .indigo)
+                                    Text("TV Guide")
+                                }
+                            }
                         }
                         if following > 0 {
                             shelfRow(Shelf.following, "Following", "bell.fill", .red, "\(following)")
@@ -355,6 +367,13 @@ struct ChannelList: View {
         .navigationTitle(group)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            if kind == .live && list.contains(where: { !library.schedule($0).isEmpty }) {
+                ToolbarItem(placement: .primaryAction) {
+                    NavigationLink(value: GuideGridLink(group: group)) {
+                        Label("TV Guide", systemImage: "calendar.day.timeline.left")
+                    }
+                }
+            }
             if !prefs.kidsActive && list.count > 1 {
                 ToolbarItem(placement: .primaryAction) {
                     Button { arranging = ArrangeAsk(group: group) } label: {
@@ -520,7 +539,7 @@ struct ChannelRow: View {
                  name: channel.name, wide: channel.kind == .live)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
-                    Text(channel.name).lineLimit(1)
+                    Text(channel.name).font(.body.weight(.semibold)).lineLimit(1)
                     if let q = channel.tidyQuality {
                         Text(q).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
                             .padding(.horizontal, 4).padding(.vertical, 1)
@@ -538,6 +557,10 @@ struct ChannelRow: View {
                 } else if channel.kind == .live, let now = library.nowPlaying(channel) {
                     Text(now.title).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
                     ProgressView(value: progress(now)).tint(Theme.accent)
+                    if let next = library.schedule(channel).first(where: { $0.start >= now.stop }) {
+                        Text("\(clock(next.start))  \(next.title)")
+                            .font(.footnote).foregroundStyle(.tertiary).lineLimit(1)
+                    }
                 } else if !channel.info.isEmpty {
                     Text(channel.info).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
                 } else if !channel.rating.isEmpty {
@@ -548,7 +571,7 @@ struct ChannelRow: View {
             if channel.kind == .live && (channel.hasCatchup || !library.schedule(channel).isEmpty) {
                 Button { openGuide(channel) } label: {
                     Image(systemName: channel.hasCatchup ? "clock.arrow.circlepath" : "list.bullet.rectangle")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.tint)
                         .frame(width: 36, height: 36)
                         .contentShape(Rectangle())
                 }
@@ -562,6 +585,10 @@ struct ChannelRow: View {
     private func left(_ w: Watch) -> String {
         let mins = Int((w.dur - w.pos) / 60_000)
         return mins >= 60 ? "\(mins / 60) h \(mins % 60) min left" : "\(max(mins, 1)) min left"
+    }
+
+    private func clock(_ ms: Int64) -> String {
+        Date(timeIntervalSince1970: Double(ms) / 1000).formatted(date: .omitted, time: .shortened)
     }
 
     private func progress(_ p: Program) -> Double {
