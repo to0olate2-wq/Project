@@ -1,0 +1,17 @@
+----- last lines -----
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+FirstPlaylistPhoneScreens > phone STARTED
+FirstPlaylistPhoneScreens > phone FAILED
+        Caused by: java.lang.IllegalArgumentException at CoroutineDebugging.kt:42
+            Caused by: java.lang.IllegalArgumentException at FirstPlaylistScreens.kt:58
+FirstPlaylistTvScreens > tv STARTED
+FirstPlaylistTvScreens > tv FAILED
+        Caused by: java.lang.IllegalArgumentException at CoroutineDebugging.kt:42
+            Caused by: java.lang.IllegalArgumentException at FirstPlaylistScreens.kt:65
+> Task :app:testPlayDebugUnitTest FAILED
+* Exception is:
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:testPlayDebugUnitTest'.
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+Caused by: org.gradle.api.internal.exceptions.MarkedVerificationException: There were failing tests. See the report at: file:///home/runner/work/Project/Project/app/build/reports/tests/testPlayDebugUnitTest/index.html
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+BUILD FAILED in 4m 23s
