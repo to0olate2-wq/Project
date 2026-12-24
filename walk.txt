@@ -1,0 +1,18 @@
+[   0] form tv, look cinema, screen 1920x1080
+[  17] ['Success']
+[  18] adbd cannot run as root in production builds
+[  23] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 1273 WaitTime: 1274 Complete
+[  65]    start                      on: Home | NEW SERIES / The Office / ★ 6.2   ·   2019   ·   Drama / Season after season of a made-up story, told for the device check. / Episodes / My list / New films / See all  → 
+[  65] scenarios: ['film-buttons', 'episode-buttons']
+[  65] 
+[  65] ## film-buttons
+[ 114] PASS a film plays · (3, 8515)
+[ 245] FAIL the speed's list 
+[ 310]    the panel: []
+[ 319] 
+[ 319] ## episode-buttons
+[ 362] PASS an episode plays · (3, 8753)
+[ 380] FAIL Next episode plays the next one · (['201'], ['201'])
+[ 396] PASS the player's list of episodes · ['Groups', 'Episodes', '16', '1', 'Episode 1', '2', 'Episode 2', '3', 'Episode 3', '4', 'Episode 4', '5', 'Episode 5', '6']
+[ 404] PASS one picked there plays · (['201'], ['206'])
+[ 408] not finished: [] crashes: 0
