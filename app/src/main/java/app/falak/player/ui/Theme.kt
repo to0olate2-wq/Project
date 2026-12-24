@@ -609,8 +609,10 @@ internal const val FOCUS_OUT_MS = 110
 internal fun Modifier.focusOutline(shape: Shape, color: Color, alpha: () -> Float): Modifier = drawWithContent {
     drawContent()
     val a = alpha()
-    if (a > 0.01f) {
-        val w = 2.dp.toPx()
+    val w = 2.dp.toPx()
+    // (Something squeezed to nothing, as in a window the keyboard has just come up over, has no inside: `inset` stops
+    // the app there.)
+    if (a > 0.01f && size.minDimension > w) {
         inset(w / 2f) {
             drawOutline(shape.createOutline(size, layoutDirection, this), color.copy(alpha = a.coerceAtMost(1f)), style = Stroke(w))
         }
