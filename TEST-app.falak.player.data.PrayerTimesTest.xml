@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.data.PrayerTimesTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-24T18:27:43" hostname="runnervmdxvd2" time="0.137">
+  <properties/>
+  <testcase name="dubaiMatchesAPublishedTimetable" classname="app.falak.player.data.PrayerTimesTest" time="0.034"/>
+  <testcase name="ummAlQuraIshaIsNinetyMinutesAfterMaghrib" classname="app.falak.player.data.PrayerTimesTest" time="0.001"/>
+  <testcase name="ummAlQuraIshaInRamadan" classname="app.falak.player.data.PrayerTimesTest" time="0.001"/>
+  <testcase name="hanafiAsrIsLater" classname="app.falak.player.data.PrayerTimesTest" time="0.001"/>
+  <testcase name="theGulfAndEgyptKeepTheirAngles" classname="app.falak.player.data.PrayerTimesTest" time="0.002"/>
+  <testcase name="anotherCityOfTheZone" classname="app.falak.player.data.PrayerTimesTest" time="0.003"/>
+  <testcase name="aNorthernSummer" classname="app.falak.player.data.PrayerTimesTest" time="0.093"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

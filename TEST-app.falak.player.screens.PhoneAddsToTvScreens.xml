@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.screens.PhoneAddsToTvScreens" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-24T18:32:50" hostname="runnervmdxvd2" time="17.294">
+  <properties/>
+  <testcase name="phoneAdds" classname="app.falak.player.screens.PhoneAddsToTvScreens" time="17.294"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

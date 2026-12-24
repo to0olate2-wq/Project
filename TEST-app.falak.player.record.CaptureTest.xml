@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.record.CaptureTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-24T18:28:19" hostname="runnervmdxvd2" time="2.725">
+  <properties/>
+  <testcase name="liveStreamThroughTheBufferAndIntoARecording" classname="app.falak.player.record.CaptureTest" time="0.587"/>
+  <testcase name="aRefusedChannelFailsAtOnceForThePlayer" classname="app.falak.player.record.CaptureTest" time="0.024"/>
+  <testcase name="aRecordingStillBeingMadeIsReadAsItGrows" classname="app.falak.player.record.CaptureTest" time="1.013"/>
+  <testcase name="replayFromHlsPartsEncryptedOrNot" classname="app.falak.player.record.CaptureTest" time="0.048"/>
+  <testcase name="aSenselessRequestIsRefused" classname="app.falak.player.record.CaptureTest" time="0.001"/>
+  <testcase name="aReplayFromPartsCarriesOnAfterAHiccup" classname="app.falak.player.record.CaptureTest" time="1.028"/>
+  <testcase name="aRecordingGoesOnWithoutTheBuffer" classname="app.falak.player.record.CaptureTest" time="0.023"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

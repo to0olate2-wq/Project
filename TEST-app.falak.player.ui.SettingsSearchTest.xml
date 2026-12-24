@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.ui.SettingsSearchTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-24T19:12:48" hostname="runnervmdxvd2" time="0.176">
+  <properties/>
+  <testcase name="onlyThisDevicesSettings" classname="app.falak.player.ui.SettingsSearchTest" time="0.052"/>
+  <testcase name="arabicWords" classname="app.falak.player.ui.SettingsSearchTest" time="0.008"/>
+  <testcase name="onlySettingsThatAreThere" classname="app.falak.player.ui.SettingsSearchTest" time="0.015"/>
+  <testcase name="aNameAndTheWordsPeopleUse" classname="app.falak.player.ui.SettingsSearchTest" time="0.007"/>
+  <testcase name="everySettingIsThere" classname="app.falak.player.ui.SettingsSearchTest" time="0.093"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
