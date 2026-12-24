@@ -151,6 +151,10 @@ internal fun PreviewPicture(
     modifier: Modifier,
     onPlayer: ((Player?) -> Unit)? = null,
 ) {
+    if (ch.id.isNotEmpty()) {
+        ReadmePicture(ch.name, modifier)
+        return
+    }
     val context = LocalContext.current
     val repo = remember { (context.applicationContext as FalakApp).repo }
     var status by remember { mutableStateOf(PreviewStatus.LOADING) }

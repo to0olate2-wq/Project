@@ -121,7 +121,8 @@ fun LivePreviewPane(
                     modifier = Modifier.fillMaxSize(),
                 )
             } else {
-                Box(Modifier.fillMaxSize().background(Ink3), contentAlignment = Alignment.Center) {
+                ReadmePicture(ch.name, Modifier.fillMaxSize())
+                if (ch.id.isEmpty()) Box(Modifier.fillMaxSize().background(Ink3), contentAlignment = Alignment.Center) {
                     LogoOr(
                         url = ch.shownLogo,
                         contentDescription = null,
@@ -254,7 +255,8 @@ fun LivePeekHead(
                     modifier = Modifier.fillMaxSize(),
                 )
             } else if (ch != null) {
-                Box(Modifier.fillMaxSize().background(Ink3), contentAlignment = Alignment.Center) {
+                ReadmePicture(ch.name, Modifier.fillMaxSize())
+                if (ch.id.isEmpty()) Box(Modifier.fillMaxSize().background(Ink3), contentAlignment = Alignment.Center) {
                     LogoOr(
                         url = ch.shownLogo,
                         contentDescription = null,

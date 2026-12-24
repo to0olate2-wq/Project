@@ -15,8 +15,8 @@ import org.robolectric.annotation.GraphicsMode
 
 /** (10.2) A reminder that started a moment ago: the card counts down to switching. */
 private fun startedReminder() = ProgramAlert(
-    playlistId = "sample", channelId = "none", channelName = "Pulse Sports 1",
-    title = "The Big Match: Final", start = System.currentTimeMillis() - 500, stop = System.currentTimeMillis() + 2 * 3_600_000L,
+    playlistId = "sample", channelId = "none", channelName = "Pulse Sports 1 HD",
+    title = "Alpine Tour: Final", start = System.currentTimeMillis() - 500, stop = System.currentTimeMillis() + 2 * 3_600_000L,
 )
 
 /** (10.2) A 320 dp phone: the top bar's buttons all fit (the playlist's name is cut first); "Automatic" fits. */
