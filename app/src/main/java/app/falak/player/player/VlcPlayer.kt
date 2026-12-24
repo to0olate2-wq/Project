@@ -155,10 +155,22 @@ class VlcPlayer(
     }
 
     fun attach(layout: VLCVideoLayout) {
-        if (!released) vlc.attachViews(layout, null, true, false)
+        if (released) return
+        vlc.attachViews(layout, null, true, false)
+        picture = firstSurface(layout)
+    }
+
+    /** VLC's own picture view: given a size of its own once VLC draws straight on it. */
+    private var picture: android.view.View? = null
+
+    private fun firstSurface(v: android.view.View): android.view.View? = when (v) {
+        is android.view.SurfaceView -> v
+        is android.view.ViewGroup -> (0 until v.childCount).firstNotNullOfOrNull { firstSurface(v.getChildAt(it)) }
+        else -> null
     }
 
     fun detach() {
+        picture = null
         if (!released) runCatching { vlc.detachViews() }
     }
 
@@ -290,13 +302,29 @@ class VlcPlayer(
 
     /** 0 = fit, 1 = fill (stretch), 2 = zoom (crop). */
     fun setScale(mode: Int) {
+        shape = mode
+        shapeAgain()
+    }
+
+    private var shape = 0
+
+    /**
+     * (11.3) Zoom is worked out from the picture's size, and on many live channels VLC doesn't know it: it divided by
+     * zero and the picture stood small in the middle. There, and until the size is known, the whole picture is shown.
+     */
+    private fun shapeAgain() {
         if (released) return
-        vlc.videoScale = when (mode) {
-            1 -> MediaPlayer.ScaleType.SURFACE_FILL
-            2 -> MediaPlayer.ScaleType.SURFACE_FIT_SCREEN
+        val want = when {
+            shape == 1 -> MediaPlayer.ScaleType.SURFACE_FILL
+            shape == 2 && sizeKnown() -> MediaPlayer.ScaleType.SURFACE_FIT_SCREEN
             else -> MediaPlayer.ScaleType.SURFACE_BEST_FIT
         }
+        if (vlc.videoScale != want) vlc.videoScale = want
+        else if (want != MediaPlayer.ScaleType.SURFACE_BEST_FIT) runCatching { vlc.updateVideoSurfaces() }
     }
+
+    /** The picture's size is known: from the stream, or as VLC draws straight on the view. */
+    private fun sizeKnown(): Boolean = videoSize.width > 0 || (picture?.layoutParams?.width ?: 0) > 0
 
     // ---- libVLC events ----
 
@@ -334,6 +362,8 @@ class VlcPlayer(
             MediaPlayer.Event.TimeChanged -> {
                 // (The position itself is read live; this is for when VLC no longer has it.)
                 if (lengthMs > 0 && event.timeChanged > 0) lastMs = event.timeChanged
+                // (Zoom kept, and the picture's size known only now.)
+                if (shape == 2 && vlc.videoScale == MediaPlayer.ScaleType.SURFACE_BEST_FIT && sizeKnown()) shapeAgain()
                 return
             }
             MediaPlayer.Event.Vout -> {
@@ -369,12 +399,6 @@ class VlcPlayer(
         if (now == videoSize) return
         videoSize = now
         shapeAgain()
-    }
-
-    /** (11.3) Fill and Zoom are worked out from the picture's size, which VLC doesn't know until it plays: chosen before
-     *  that (kept from the last time), the picture stood small in the middle. As the VLC app does, asked again then. */
-    private fun shapeAgain() {
-        if (!released && vlc.videoScale != MediaPlayer.ScaleType.SURFACE_BEST_FIT) runCatching { vlc.updateVideoSurfaces() }
     }
 
     // ---- SimpleBasePlayer ----
