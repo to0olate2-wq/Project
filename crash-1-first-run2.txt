@@ -1,0 +1,24 @@
+--------- beginning of crash
+12-24 14:15:17.899  3460  3460 E AndroidRuntime: FATAL EXCEPTION: main
+12-24 14:15:17.899  3460  3460 E AndroidRuntime: Process: app.falak.player, PID: 3460
+12-24 14:15:17.899  3460  3460 E AndroidRuntime: java.lang.IllegalArgumentException: Key 0 was used multiple times 
+12-24 14:15:17.899  3460  3460 E AndroidRuntime: 	at app.falak.player.RamadanNow$$ExternalSyntheticLambda0.invoke(SourceFile:238)
+12-24 14:15:17.899  3460  3460 E AndroidRuntime: 	at androidx.compose.runtime.DisposableEffectImpl.onRemembered(SourceFile:5)
+12-24 14:15:17.899  3460  3460 E AndroidRuntime: 	at androidx.compose.runtime.internal.RememberEventDispatcher.dispatchRememberObservers(SourceFile:137)
+12-24 14:15:17.899  3460  3460 E AndroidRuntime: 	at androidx.compose.runtime.CompositionImpl.applyChangesInLocked(SourceFile:109)
+12-24 14:15:17.899  3460  3460 E AndroidRuntime: 	at androidx.compose.runtime.CompositionImpl.applyChanges(SourceFile:6)
+12-24 14:15:17.899  3460  3460 E AndroidRuntime: 	at app.falak.player.ui.ClassicVodKt$$ExternalSyntheticLambda0.invoke(SourceFile:260)
+12-24 14:15:17.899  3460  3460 E AndroidRuntime: 	at androidx.compose.ui.platform.AndroidUiFrameClock$withFrameNanos$2$callback$1.doFrame(SourceFile:7)
+12-24 14:15:17.899  3460  3460 E AndroidRuntime: 	at androidx.compose.ui.platform.AndroidUiDispatcher$dispatchCallback$1.doFrame(SourceFile:48)
+12-24 14:15:17.899  3460  3460 E AndroidRuntime: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:970)
+12-24 14:15:17.899  3460  3460 E AndroidRuntime: 	at android.view.Choreographer.doCallbacks(Choreographer.java:796)
+12-24 14:15:17.899  3460  3460 E AndroidRuntime: 	at android.view.Choreographer.doFrame(Choreographer.java:727)
+12-24 14:15:17.899  3460  3460 E AndroidRuntime: 	at android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:957)
+12-24 14:15:17.899  3460  3460 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-24 14:15:17.899  3460  3460 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-24 14:15:17.899  3460  3460 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:223)
+12-24 14:15:17.899  3460  3460 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-24 14:15:17.899  3460  3460 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-24 14:15:17.899  3460  3460 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+12-24 14:15:17.899  3460  3460 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
+12-24 14:15:17.899  3460  3460 E AndroidRuntime: 	Suppressed: kotlinx.coroutines.internal.DiagnosticCoroutineContextException: [androidx.compose.ui.platform.AndroidUiFrameClock@de79f5, androidx.compose.ui.platform.MotionDurationScaleImpl@60c38a, StandaloneCoroutine{Cancelling}@b837dfb, AndroidUiDispatcher@2814e18]

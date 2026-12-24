@@ -1,0 +1,45 @@
+[   0] form tv, look cinema, screen 1920x1080
+[  19] ['Success']
+[  24] 
+[  24] ## 1-first-run
+[  43]    1-first-run-welcome        on: Get started | The Player / Welcome to The Player / Your provider's live TV, films and series, in one place. / Live TV with a TV guide / Channels in rows by group, what's on now and lat
+[  43]    # 1-first-run welcome: 0 presses so far, keyboard False 
+[  49]    1-first-run-next           on: M3U link | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[  49]    # 1-first-run next: 1 presses so far, keyboard False 
+[  63]    1-first-run-filled         on: None | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Cancel / Add
+[  63]    # 1-first-run filled: 1 presses so far, keyboard True 
+[  87]    1-first-run-opened         on: Add app to favorites | Search movies, TV, and more / Select to speak your search query / Search movies, TV, and more   / There is 1 system notification / 1 / Settings / Apps / Add app to favori
+[  87]    # 1-first-run opened: 2 presses so far, keyboard False 
+[ 105]    1-first-run-opened-again   on: None | The Player / Settings / The  / Player / Live TV, films and series from your own playlists. / YOUR PLAYLISTS / Devices / Add playlist / M3U
+[ 105]    # 1-first-run opened-again: 2 presses so far, keyboard False 
+[ 112]    1-first-run-ready          on: None | The Player / Settings / The  / Player / Live TV, films and series from your own playlists. / YOUR PLAYLISTS / Devices / Add playlist / M3U
+[ 112]    # 1-first-run ready: 2 presses so far, keyboard False 
+[ 112] 
+[ 112] ## 1-first-run2
+[ 131]    1-first-run2-welcome       on: Get started | The Player / Welcome to The Player / Your provider's live TV, films and series, in one place. / Live TV with a TV guide / Channels in rows by group, what's on now and lat
+[ 131]    # 1-first-run2 welcome: 0 presses so far, keyboard False 
+[ 137]    1-first-run2-next          on: M3U link | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[ 137]    # 1-first-run2 next: 1 presses so far, keyboard False 
+[ 147]    1-first-run2-filled        on: http://10.0.2.2:8080/get.php?username=u&password=p&type=m3u_plus&output=ts | Playlist link (http://…) | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / http://10.0.2.2:8080/get.php?username=u&password=p&type=m3u_plus&output=ts / Playlis
+[ 147]    # 1-first-run2 filled: 1 presses so far, keyboard True 
+[ 171]    1-first-run2-opened        on: http://10.0.2.2:8080/get.php?username=u&password=p&type=m3u_plus&output=ts | Playlist link (http://…) | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / http://10.0.2.2:8080/get.php?username=u&password=p&type=m3u_plus&output=ts / Playlis
+[ 171]    # 1-first-run2 opened: 2 presses so far, keyboard True 
+[ 188]    1-first-run2-opened-again  on: http://10.0.2.2:8080/get.php?username=u&password=p&type=m3u_plus&output=ts | Playlist link (http://…) | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / http://10.0.2.2:8080/get.php?username=u&password=p&type=m3u_plus&output=ts / Playlis
+[ 188]    # 1-first-run2 opened-again: 2 presses so far, keyboard True 
+[ 194]    1-first-run2-ready         on: http://10.0.2.2:8080/get.php?username=u&password=p&type=m3u_plus&output=ts | Playlist link (http://…) | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / http://10.0.2.2:8080/get.php?username=u&password=p&type=m3u_plus&output=ts / Playlis
+[ 194]    # 1-first-run2 ready: 2 presses so far, keyboard True 
+[ 194] 
+[ 194] ## 1-first-run3
+[ 214]    1-first-run3-welcome       on: Get started | The Player / Welcome to The Player / Your provider's live TV, films and series, in one place. / Live TV with a TV guide / Channels in rows by group, what's on now and lat
+[ 214]    # 1-first-run3 welcome: 0 presses so far, keyboard False 
+[ 220]    1-first-run3-next          on: M3U link | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[ 220]    # 1-first-run3 next: 1 presses so far, keyboard False 
+[ 227]    1-first-run3-filled        on: None | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Cancel / Add
+[ 227]    # 1-first-run3 filled: 1 presses so far, keyboard True 
+[ 251]    1-first-run3-opened        on: Add app to favorites | Search movies, TV, and more / Select to speak your search query / Search movies, TV, and more   / There is 1 system notification / 1 / Settings / Apps / Add app to favori
+[ 251]    # 1-first-run3 opened: 2 presses so far, keyboard False 
+[ 270]    1-first-run3-opened-again  on: None | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[ 270]    # 1-first-run3 opened-again: 2 presses so far, keyboard False 
+[ 276]    1-first-run3-ready         on: None | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[ 276]    # 1-first-run3 ready: 2 presses so far, keyboard False 
+[ 276] crashes: 2
