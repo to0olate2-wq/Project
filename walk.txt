@@ -1,0 +1,21 @@
+[   0] form tv, look classic, screen 1920x1080
+[  15] ['Success']
+[  19] 
+[  19] ## n2-type
+[  48]    n2-type-window             on: Username & password | Add playlist / What did your provider give you? / A link / A file / A MAC address / An add-on / Username & password / Server address (http://…) / Username
+[  48]    # n2-type window: 2 presses so far, keyboard False 
+[  48] PASS a username and password first · ['Add playlist', 'What did your provider give you?', 'A link', 'A file', 'A MAC address', 'An add-on', 'Username & password', 'Server address (http://…)', 'Username', 'Password']
+[  58]    n2-type-first-line         on: Server address (http://…) | Add playlist / Username & password / A link / A file / A MAC address / An add-on / Server address (http://…) / Username / Password
+[  58]    # n2-type first-line: 2 presses so far, keyboard True 
+[  62]    n2-type-keys-0             on: Server address (http://…) | Add playlist / Username & password / A link / A file / A MAC address / An add-on / Server address (http://…) / Username / Password
+[  62]    # n2-type keys-0: 2 presses so far, keyboard True 
+[  70]    n2-type-typed-0            on: http://10.0.2.2:8080 | Server address (http://…) | Add playlist / Username & password / A link / A file / A MAC address / An add-on / http://10.0.2.2:8080 / Server address (http://…) / Username
+[  70]    # n2-type typed-0: 2 presses so far, keyboard False 
+[  78]    n2-type-keys-1             on: Add app to favorites | Search movies, TV, and more / Select to speak your search query / Search movies, TV, and more   / There is 1 system notification / 1 / Settings / Apps / Add app to favori
+[  78]    # n2-type keys-1: 2 presses so far, keyboard False 
+[  82]    n2-type-typed-1            on: Add app to favorites | Search movies, TV, and more / Select to speak your search query / Search movies, TV, and more   / There is 1 system notification / 1 / Settings / Apps / Add app to favori
+[  82]    # n2-type typed-1: 2 presses so far, keyboard False 
+[  84] !! n2-type: no box to type in
+[  86]    n2-type-lost               on: Add app to favorites | Search movies, TV, and more / Select to speak your search query / Search movies, TV, and more   / There is 1 system notification / 1 / Settings / Apps / Add app to favori
+[  86]    # n2-type lost: 2 presses so far, keyboard False 
+[  86] crashes: 1
