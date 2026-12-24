@@ -1,0 +1,12 @@
+{"form": "phone", "look": "classic", "what": "a channel plays", "ok": true, "note": "(3, -1)"}
+{"form": "phone", "look": "classic", "what": "the next channel plays", "ok": true, "note": "(3, -1)"}
+{"form": "phone", "look": "classic", "what": "the sleep timer opens", "ok": true, "note": ""}
+{"form": "phone", "look": "classic", "what": "the sleep timer runs", "ok": false, "note": "None"}
+{"form": "phone", "look": "classic", "what": "the player's list has VLC", "ok": true, "note": ""}
+{"form": "phone", "look": "classic", "what": "the channel plays with VLC", "ok": true, "note": "(3, -1)"}
+{"form": "phone", "look": "classic", "what": "VLC pauses and plays on", "ok": true, "note": "((2, -1), (3, -1))"}
+{"form": "phone", "look": "classic", "what": "the small picture over the list plays", "ok": false, "note": ""}
+{"form": "phone", "look": "classic", "what": "the picture in the corner plays", "ok": false, "note": ""}
+{"form": "phone", "look": "classic", "what": "two channels at once", "ok": true, "note": "(2, ['🔊  Entertainment 18  ·  Programme 12', 'Entertainment 17  ·  Programme 12', 'Channels', 'Add', 'One screen'])"}
+{"form": "phone", "look": "classic", "what": "Android's Home leaves the channel in a small window", "ok": true, "note": "8"}
+{"form": "phone", "look": "classic", "what": "the player is there after the screen was off", "ok": true, "note": "((None, None), (None, None), (3, 10413))"}
