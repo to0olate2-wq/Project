@@ -602,7 +602,7 @@ private fun AddonDetails(
     // A series: the episode's subtitles and sources over the page.
     if (series && m.streamsFor != null) {
         Dialog(onDismissRequest = { m.closeLinks() }) {
-            Surface(shape = RoundedCornerShape(20.dp), color = Ink2) {
+            Surface(shape = RoundedCornerShape(16.dp), color = Ink2) {
                 LazyColumn(Modifier.heightIn(max = 560.dp).padding(16.dp)) {
                     item(key = "title") {
                         Text(m.streamsTitle, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, color = Paper, modifier = Modifier.padding(bottom = 8.dp))
@@ -794,7 +794,7 @@ private fun TorrentWindow(s: AddonStream, onReady: (String) -> Unit, onCancel: (
 
 @Composable
 private fun StreamRow(s: AddonStream, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(8.dp)
     Row(
         Modifier
             .fillMaxWidth()

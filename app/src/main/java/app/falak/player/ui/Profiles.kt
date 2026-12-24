@@ -155,7 +155,7 @@ internal fun AvatarDialog(current: String, onDismiss: () -> Unit, profileId: Str
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     app.falak.player.data.Avatars.KEYS.forEach { key ->
-                        val shape = RoundedCornerShape(14.dp)
+                        val shape = RoundedCornerShape(12.dp)
                         Box(
                             Modifier
                                 .size(64.dp)
@@ -316,7 +316,7 @@ private fun ProfileCard(
     onClick: () -> Unit,
 ) {
     val tv = isTv()
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(16.dp)
     Column(
         modifier
             .width(tile + 24.dp)
@@ -578,7 +578,7 @@ private const val MAX_PROFILES = 5
 
 @Composable
 private fun ToggleRow(title: String, subtitle: String, on: Boolean, onToggle: () -> Unit) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(8.dp)
     Row(
         Modifier
             .fillMaxWidth()
@@ -669,7 +669,7 @@ fun ExitDialog(onStay: () -> Unit, onExit: () -> Unit) {
                 if (runCatching { stay.requestFocus() }.isSuccess) return@LaunchedEffect
             }
         }
-        val shape = RoundedCornerShape(18.dp)
+        val shape = RoundedCornerShape(16.dp)
         Column(
             Modifier
                 .widthIn(max = 440.dp)

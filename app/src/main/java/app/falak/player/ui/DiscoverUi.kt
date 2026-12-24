@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -378,7 +377,7 @@ fun VersionChips(vm: LibraryViewModel, ch: Channel, excluded: Set<String>, onPic
         Spacer(Modifier.padding(top = 4.dp))
         ChipFlow {
             copies.forEachIndexed { i, c ->
-                FilterChip(selected = c.id == ch.id, onClick = { if (c.id != ch.id) onPick(c) }, label = { Text(labels[i]) })
+                TagChip(labels[i], c.id == ch.id) { if (c.id != ch.id) onPick(c) }
             }
         }
     }

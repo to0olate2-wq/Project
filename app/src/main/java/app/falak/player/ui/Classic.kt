@@ -185,7 +185,7 @@ internal fun ClassicGroupsPage(
     }
     if (tv) {
         Row(modifier) {
-            list(Modifier.width(400.dp).fillMaxHeight().background(Ink2, RoundedCornerShape(14.dp)).padding(horizontal = 10.dp, vertical = 12.dp))
+            list(Modifier.width(400.dp).fillMaxHeight().background(Ink2, RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 12.dp))
             Spacer(Modifier.width(26.dp))
             Column(Modifier.weight(1f).fillMaxHeight()) {
                 head(Modifier.fillMaxWidth())
@@ -251,7 +251,7 @@ internal fun ClassicCategories(
 ) {
     Row(modifier) {
         Column(
-            Modifier.width(240.dp).fillMaxHeight().background(Ink2, RoundedCornerShape(14.dp))
+            Modifier.width(240.dp).fillMaxHeight().background(Ink2, RoundedCornerShape(12.dp))
                 .then(
                     if (onLeft == null) Modifier else Modifier.onPreviewKeyEvent { e ->
                         if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft) { onLeft(); true } else false
@@ -435,7 +435,7 @@ private fun DeadLine(count: Int, shown: Boolean, takeFocus: Boolean, onLeft: () 
             if (!NavKeys.upDown() && !NavKeys.restOpened()) runCatching { focus.requestFocus() }
         }
     }
-    val shape = RoundedCornerShape(6.dp)
+    val shape = RoundedCornerShape(8.dp)
     Text(
         deadWords(count, shown),
         fontFamily = Sans,
@@ -485,7 +485,7 @@ private fun ClassicHead(
     val timeFormat = rememberTimeFormat()
     val picture: @Composable () -> Unit = {
         // (11.1) As tall as the row at the ordinary text size; with larger text only the words get more room.
-        Box(Modifier.height(232.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp)).background(Color.Black)) {
+        Box(Modifier.height(if (grid) 232.dp else CLASSIC_HEAD).aspectRatio(16f / 9f).clip(RoundedCornerShape(12.dp)).background(Color.Black)) {
             val shown = playing
             if (ch != null && shown != null && shown.id == ch.id) {
                 PreviewPicture(
@@ -504,7 +504,8 @@ private fun ClassicHead(
                     }
                 }
             }
-            if (ch != null) {
+            // (Classic's is small, with the same words beside it.)
+            if (ch != null && grid) {
                 Text(
                     "$number · ${ch.nameAndQuality}",
                     fontFamily = Sans,
@@ -513,12 +514,12 @@ private fun ClassicHead(
                     color = OnBlack,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(10.dp).clip(RoundedCornerShape(6.dp)).background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 8.dp, vertical = 3.dp),
+                    modifier = Modifier.padding(10.dp).clip(RoundedCornerShape(8.dp)).background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 8.dp, vertical = 3.dp),
                 )
             }
         }
     }
-    Row(Modifier.fillMaxWidth().height((if (grid) 240.dp else 232.dp).withText())) {
+    Row(Modifier.fillMaxWidth().height((if (grid) 240.dp else CLASSIC_HEAD).withText())) {
         if (!grid) {
             picture()
             Spacer(Modifier.width(26.dp))
@@ -529,7 +530,7 @@ private fun ClassicHead(
             val current = Epg.current(programs, now)
             val next = Epg.next(programs, now)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(width = 40.dp, height = 30.dp).clip(RoundedCornerShape(7.dp)).background(Ink3), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(width = 40.dp, height = 30.dp).clip(RoundedCornerShape(8.dp)).background(Ink3), contentAlignment = Alignment.Center) {
                     LogoOr(url = ch.shownLogo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(3.dp)) {
                         Initials(ch.name, 10.sp)
                     }
@@ -547,19 +548,19 @@ private fun ClassicHead(
                 // (The clock is in the top bar beside the search box; the Grid look has none: here.)
                 if (grid) Clock()
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(if (grid) 10.dp else 4.dp))
             Text(
                 current?.shownTitle ?: ch.name,
                 fontFamily = Serif,
                 fontWeight = FontWeight.Bold,
-                fontSize = 28.sp,
-                lineHeight = 33.sp,
+                fontSize = if (grid) 28.sp else 23.sp,
+                lineHeight = if (grid) 33.sp else 28.sp,
                 color = Paper,
-                maxLines = 2,
+                maxLines = if (grid) 2 else 1,
                 overflow = TextOverflow.Ellipsis,
             )
             if (current != null) {
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(if (grid) 8.dp else 3.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         "${timeFormat.format(Date(current.start))} – ${timeFormat.format(Date(current.stop))}",
@@ -571,9 +572,10 @@ private fun ClassicHead(
                 }
                 if (current.stop > current.start) {
                     val done = ((now - current.start).toFloat() / (current.stop - current.start)).coerceIn(0f, 1f)
-                    Box(Modifier.padding(top = 8.dp).widthIn(max = 340.dp).fillMaxWidth().height(4.dp).thinProgress(done))
+                    Box(Modifier.padding(top = 8.dp).widthIn(max = 340.dp).fillMaxWidth().height(4.dp).thinProgress(done, Signal))
                 }
-                current.desc?.takeIf { it.isNotBlank() }?.let { desc ->
+                // (11.4) Classic: the programme's story is in the guide (OK on it); the rows get its room here.
+                current.desc?.takeIf { grid && it.isNotBlank() }?.let { desc ->
                     Spacer(Modifier.height(10.dp))
                     Text(desc, fontFamily = Sans, fontSize = 14.sp, lineHeight = 20.sp, color = Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
@@ -599,6 +601,9 @@ private fun ClassicHead(
         }
     }
 }
+
+/** (11.4, the owner's pick) Classic's picture and what's on: 138 dp, so that five channels are in view under it (three with 232). */
+private val CLASSIC_HEAD = 138.dp
 
 /** One channel and its programmes over the window; the one the remote is on (or shown above) is lit glass. */
 @Composable
@@ -630,7 +635,7 @@ private fun ClassicGuideRow(
         }
     }
     val lit = focused || (classicFocusedForTest != null && ch.id == classicFocusedForTest)
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(8.dp)
     Row(
         modifier
             .fillMaxWidth()
@@ -678,7 +683,7 @@ private fun ClassicGuideRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text("$number", style = Tabular.copy(fontSize = 13.sp), color = Faint, maxLines = 1, modifier = Modifier.width(38.dp))
-            Box(Modifier.size(width = 40.dp, height = 30.dp).clip(RoundedCornerShape(7.dp)).background(Ink3), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(width = 40.dp, height = 30.dp).clip(RoundedCornerShape(8.dp)).background(Ink3), contentAlignment = Alignment.Center) {
                 LogoOr(url = ch.shownLogo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(3.dp)) {
                     Initials(ch.name, 10.sp)
                 }

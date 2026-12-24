@@ -103,24 +103,18 @@ internal fun GroupLine(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(6.dp)
+    val shape = RoundedCornerShape(8.dp)
     Row(
         modifier
             .fillMaxWidth()
             .focusRing(shape)
             .clip(shape)
-            .background(if (selected) Ink3 else Color.Transparent)
+            .pickedLine(selected, shape)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(vertical = if (sub == null) 10.dp else 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            Modifier
-                .padding(start = indent, end = 10.dp)
-                .width(3.dp)
-                .height(18.dp)
-                .background(if (selected) Signal else Color.Transparent, RoundedCornerShape(2.dp)),
-        )
+        Spacer(Modifier.width(indent + 13.dp))
         Column(Modifier.weight(1f)) {
             Text(
                 name,
@@ -144,7 +138,7 @@ internal fun GroupLine(
 /** A folder of groups: OK (or a tap) opens and closes it in place; marked when the open group is inside. */
 @Composable
 private fun FolderLine(name: String, groups: Int, open: Boolean, holdsPicked: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(6.dp)
+    val shape = RoundedCornerShape(8.dp)
     Row(
         Modifier
             .fillMaxWidth()
@@ -177,7 +171,7 @@ private fun FolderLine(name: String, groups: Int, open: Boolean, holdsPicked: Bo
 /** "Find a group", as the first line of a list of groups. */
 @Composable
 private fun FindLine(onClick: () -> Unit) {
-    val shape = RoundedCornerShape(6.dp)
+    val shape = RoundedCornerShape(8.dp)
     Row(
         Modifier.fillMaxWidth().padding(bottom = 4.dp).focusRing(shape).clip(shape).background(Ink2).clickable(onClick = onClick).padding(vertical = 10.dp, horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -343,8 +337,8 @@ internal fun GroupColumn(
                 modifier = Modifier
                     .padding(top = 12.dp)
                     .onPreviewKeyEvent { e -> closed && e.type == KeyEventType.KeyDown && e.key == Key.DirectionDown }
-                    .focusRing(RoundedCornerShape(6.dp))
-                    .clip(RoundedCornerShape(6.dp))
+                    .focusRing(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(8.dp))
                     .clickable { onManage() }
                     .padding(horizontal = 13.dp, vertical = 8.dp),
             )
@@ -378,7 +372,7 @@ internal fun GroupBar(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         contentPadding = PaddingValues(horizontal = 2.dp),
     ) {
-        item(key = "__find") { FindChip(RoundedCornerShape(10.dp), onFind) }
+        item(key = "__find") { FindChip(RoundedCornerShape(8.dp), onFind) }
         item(key = "__all") { CountChip("All", total, selected == null) { onSelect(null) } }
         if (favorites > 0) {
             item(key = "__fav") { CountChip("★ Favorites", favorites, selected == FAV_FILTER) { onSelect(FAV_FILTER) } }
@@ -448,7 +442,7 @@ internal fun GroupFinderDialog(
             Text("Choose a group", fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, color = Paper)
             Spacer(Modifier.height(10.dp))
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Ink3).padding(start = 12.dp, end = 4.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(Ink3).padding(start = 12.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(Icons.Outlined.Search, contentDescription = null, tint = Muted, modifier = Modifier.size(18.dp))
@@ -509,8 +503,8 @@ internal fun GroupFinderDialog(
                         color = Muted,
                         modifier = Modifier
                             .padding(top = 12.dp)
-                            .focusRing(RoundedCornerShape(6.dp))
-                            .clip(RoundedCornerShape(6.dp))
+                            .focusRing(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(8.dp))
                             .clickable(onClick = onManage)
                             .padding(horizontal = 13.dp, vertical = 8.dp),
                     )
@@ -586,7 +580,7 @@ private fun ChannelTile(
     onLongClick: () -> Unit,
     onFocus: ((Channel) -> Unit)?,
 ) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(8.dp)
     Column(
         modifier
             .then(if (onFocus != null) Modifier.onFocusChanged { if (it.isFocused) onFocus(ch) } else Modifier)
@@ -596,7 +590,7 @@ private fun ChannelTile(
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(10.dp),
     ) {
-        Box(Modifier.size(60.dp, 36.dp).clip(RoundedCornerShape(6.dp)).background(Ink3), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(60.dp, 36.dp).clip(RoundedCornerShape(8.dp)).background(Ink3), contentAlignment = Alignment.Center) {
             LogoOr(ch.shownLogo, null, ContentScale.Fit, Modifier.size(60.dp, 36.dp).padding(4.dp)) { Initials(ch.name, 13.sp) }
         }
         Spacer(Modifier.height(8.dp))
@@ -604,7 +598,7 @@ private fun ChannelTile(
         Text(current?.title.orEmpty(), fontFamily = Sans, fontSize = 11.sp, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         val length = if (current != null) (current.stop - current.start).coerceAtLeast(1L).toFloat() else 1f
         Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(2.dp).background(if (current != null) Hairline else Color.Transparent)) {
-            if (current != null) Box(Modifier.fillMaxWidth(((now - current.start) / length).coerceIn(0f, 1f)).height(2.dp).background(Signal))
+            if (current != null) Box(Modifier.fillMaxWidth(((now - current.start) / length).coerceIn(0f, 1f)).height(2.dp).background(Along))
         }
     }
 }

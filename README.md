@@ -149,7 +149,8 @@ play, and subtitles in your language. No add-on comes with the app.
 1. Open **[Releases](https://github.com/to0olate2-wq/Project/releases/latest)** and download `ThePlayer-….apk`.
 2. **Phone:** open the file and allow installing from your browser or Files app when Android asks.
    **Android TV / box:** use the *Downloader* app (or a USB stick), open the file, and allow unknown apps.
-3. Add your playlist: an Xtream login (`http://host:port`, user name and password), an M3U link, or a MAC portal.
+3. Add your playlist: what your provider gave you (a user name and password with a server address, a link, a file, or a MAC
+   address). On a TV, point your phone's camera at the code on the screen and enter it there.
 
 After that, the app tells you when a new version is out and updates in one tap.
 Because the app is not installed from Google Play, Android may show a warning while installing.

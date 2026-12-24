@@ -213,7 +213,7 @@ fun ChannelBrowser(
                             ) {
                                 itemsIndexed(groupNames, key = { _, g -> g }) { _, g ->
                                     val sel = g == group
-                                    val shape = RoundedCornerShape(6.dp)
+                                    val shape = RoundedCornerShape(8.dp)
                                     val own = remember { FocusRequester() }
                                     Text(
                                         g,
@@ -228,7 +228,7 @@ fun ChannelBrowser(
                                             .padding(horizontal = 8.dp)
                                             .focusRequester(if (sel) groupFocus else own)
                                             .onFocusChanged { if (it.isFocused) group = g }
-                                            .rowFocus(shape, if (sel) Ink3 else Color.Transparent)
+                                            .rowFocus(shape, if (sel) Paper.copy(alpha = GLASS_LIT_FILL * 0.7f) else Color.Transparent)
                                             .clickable {
                                                 group = g
                                                 shown = g
@@ -344,7 +344,7 @@ fun ChannelBrowser(
                     ) {
                         itemsIndexed(channels, key = { _, ch -> ch.id }) { i, ch ->
                             val playing = ch.id == currentId
-                            val shape = RoundedCornerShape(6.dp)
+                            val shape = RoundedCornerShape(8.dp)
                             val own = remember { FocusRequester() }
                             val prog = Epg.current(epg[ch.epgKey], now)
                             val handle = when {
@@ -383,7 +383,7 @@ fun ChannelBrowser(
                                     modifier = Modifier.width(32.dp),
                                 )
                                 Box(
-                                    Modifier.size(if (tv) 44.dp else 48.dp, if (tv) 28.dp else 30.dp).clip(RoundedCornerShape(5.dp)).background(Ink3),
+                                    Modifier.size(if (tv) 44.dp else 48.dp, if (tv) 28.dp else 30.dp).clip(RoundedCornerShape(4.dp)).background(Ink3),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     LogoOr(
@@ -410,8 +410,8 @@ fun ChannelBrowser(
                                             )
                                             val length = (prog.stop - prog.start).coerceAtLeast(1L).toFloat()
                                             Spacer(Modifier.width(8.dp))
-                                            Box(Modifier.width(44.dp).height(3.dp).clip(RoundedCornerShape(2.dp)).background(Hairline)) {
-                                                Box(Modifier.fillMaxWidth(((now - prog.start) / length).coerceIn(0f, 1f)).height(3.dp).background(Signal))
+                                            Box(Modifier.width(44.dp).height(3.dp).clip(RoundedCornerShape(4.dp)).background(Hairline)) {
+                                                Box(Modifier.fillMaxWidth(((now - prog.start) / length).coerceIn(0f, 1f)).height(3.dp).background(Along))
                                             }
                                         }
                                     }

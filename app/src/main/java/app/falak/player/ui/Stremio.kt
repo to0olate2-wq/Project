@@ -779,7 +779,7 @@ internal fun StremioAddons(
 /** One add-on: its picture, what it does here, its switch and Remove. */
 @Composable
 private fun AddonRow(a: Addon?, link: String, on: Boolean, broken: String?, onToggle: () -> Unit, onRemove: () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(12.dp)
     val name = a?.name ?: hostOf(link)
     Row(
         Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(shape).background(Ink2).padding(end = 4.dp),
@@ -789,7 +789,7 @@ private fun AddonRow(a: Addon?, link: String, on: Boolean, broken: String?, onTo
             Modifier.weight(1f).focusRing(shape).clip(shape).clickable(onClick = onToggle).padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)).background(Ink3), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(44.dp).clip(RoundedCornerShape(8.dp)).background(Ink3), contentAlignment = Alignment.Center) {
                 LogoOr(a?.logo.orEmpty(), null, ContentScale.Fit, Modifier.fillMaxSize()) { Initials(name, 15.sp) }
             }
             Spacer(Modifier.width(14.dp))

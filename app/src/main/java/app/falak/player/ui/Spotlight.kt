@@ -67,6 +67,7 @@ fun Modifier.spotlights(ch: Channel): Modifier {
 val HOME_HEAD = 212.dp
 val HOME_BUTTONS_BOTTOM = 6.dp
 val CINEMA_PANEL = HOME_HEAD
+internal val LIVE_PANEL = 182.dp
 
 /**
  * The Cinema look, TV: what the spotlight says about [ch] (the card the remote is on, or the
@@ -82,6 +83,8 @@ fun CinemaPanel(
     /** The remote is on the panel's buttons. */
     onFocus: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    /** Live TV's front page (11.4): less tall, so the first row of channels is whole under it, with its names and programmes. */
+    short: Boolean = false,
 ) {
     val epg by vm.epg.collectAsStateWithLifecycle()
     val now by produceState(System.currentTimeMillis()) {
@@ -92,7 +95,7 @@ fun CinemaPanel(
     }
     val tap = LocalCardTap.current
     val back = LocalReturnFocus.current?.row == HERO_ROW
-    Column(modifier.fillMaxWidth().height(CINEMA_PANEL.withText()).onFocusChanged { onFocus(it.hasFocus) }) {
+    Column(modifier.fillMaxWidth().height((if (short) LIVE_PANEL else CINEMA_PANEL).withText()).onFocusChanged { onFocus(it.hasFocus) }) {
         Box(Modifier.fillMaxWidth(0.58f).weight(1f).padding(start = 4.dp, top = 6.dp)) {
             if (ch != null) {
                 AnimatedContent(
@@ -166,7 +169,7 @@ private fun LiveSpot(ch: Channel, guide: List<Program>?, now: Long) {
         if (current != null) {
             val length = (current.stop - current.start).coerceAtLeast(1L).toFloat()
             Spacer(Modifier.height(9.dp))
-            Box(Modifier.width(280.dp).height(3.dp).clip(RoundedCornerShape(2.dp)).background(Paper.copy(alpha = 0.22f))) {
+            Box(Modifier.width(280.dp).height(3.dp).clip(RoundedCornerShape(4.dp)).background(Paper.copy(alpha = 0.22f))) {
                 Box(Modifier.fillMaxWidth(((now - current.start) / length).coerceIn(0f, 1f)).height(3.dp).background(Signal))
             }
         }

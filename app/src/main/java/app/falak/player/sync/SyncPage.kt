@@ -59,7 +59,7 @@ function copyIt() {
 <style>
   :root { --ink:#121110; --ink2:#1b1918; --ink3:#282523; --line:rgba(255,255,255,.12); --paper:#f7f3ec; --muted:#d2cbc1; --faint:#a0988e; --signal:#ff5a3c; }
   @media (prefers-color-scheme: light) {
-    :root { --ink:#f6f2ea; --ink2:#ffffff; --ink3:#ebe5da; --line:rgba(0,0,0,.12); --paper:#16130f; --muted:#4a423a; --faint:#756c62; --signal:#dc3a1c; }
+    :root { --ink:#f6f2ea; --ink2:#ffffff; --ink3:#ebe5da; --line:rgba(0,0,0,.12); --paper:#16130f; --muted:#4a423a; --faint:#6d645b; --signal:#bf3319; }
   }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--ink); color:var(--paper); font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
@@ -81,6 +81,7 @@ function copyIt() {
   button.primary { background:var(--paper); color:var(--ink); border-color:var(--paper); }
   button.small { padding:8px 12px; font-size:13px; }
   .tabs { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-bottom:10px; }
+  .tabs.four { grid-template-columns:repeat(4, auto); }
   .tabs button { padding:10px 4px; font-size:14px; white-space:nowrap; }
   button, .btn { white-space:nowrap; }
   .tabs button[aria-pressed="true"] { background:var(--paper); color:var(--ink); }
@@ -93,6 +94,8 @@ function copyIt() {
   .actions.two > * { text-align:center; }
   .hidden { display:none !important; }
   .empty { color:var(--faint); padding:8px 0; }
+  .ask { margin:0 0 10px; color:var(--muted); }
+  details { margin:6px 0; } summary { color:var(--muted); padding:8px 2px; cursor:pointer; }
   .code { font:600 28px/1 ui-monospace,Menlo,monospace; letter-spacing:.3em; text-align:center; }
   footer { color:var(--faint); font-size:13px; margin-top:34px; }
   /* show & hide groups */
@@ -132,10 +135,10 @@ function copyIt() {
   </section>
 
   <div id="app" class="hidden">
-    <h2>Playlists</h2>
-    <div class="card"><div id="list"></div></div>
+    <h2 id="ptitle">Playlists</h2>
+    <div class="card" id="pcard"><div id="list"></div></div>
 
-    <h2>Show &amp; hide groups</h2>
+    <h2 id="gtitle">Show &amp; hide groups</h2>
     <div class="card" id="groups">
       <div class="gctl">
         <select id="gpl" class="hidden" aria-label="Playlist" onchange="loadGroups(this.value)"></select>
@@ -158,20 +161,28 @@ function copyIt() {
 
     <h2>Add a playlist</h2>
     <div class="card">
-      <div class="tabs">
-        <button data-t="m3u" aria-pressed="true" onclick="tab('m3u')">M3U link</button>
-        <button data-t="xtream" aria-pressed="false" onclick="tab('xtream')">Xtream</button>
-        <button data-t="file" aria-pressed="false" onclick="tab('file')">M3U file</button>
+      <p class="ask">What did your provider give you?</p>
+      <div class="tabs four">
+        <button data-t="xtream" aria-pressed="true" onclick="tab('xtream')">Login</button>
+        <button data-t="m3u" aria-pressed="false" onclick="tab('m3u')">A link</button>
+        <button data-t="file" aria-pressed="false" onclick="tab('file')">A file</button>
+        <button data-t="mac" aria-pressed="false" onclick="tab('mac')">A MAC</button>
       </div>
-      <input id="name" placeholder="Name (optional)">
-      <div data-f="m3u"><input id="url" type="url" placeholder="Playlist link (http://…)"></div>
-      <div data-f="xtream" class="hidden">
-        <input id="server" type="url" placeholder="Server (http://…)">
-        <input id="user" placeholder="Username" autocapitalize="off">
+      <div data-f="m3u" class="hidden"><input id="url" type="url" placeholder="Playlist link (http://…)"></div>
+      <div data-f="xtream">
+        <input id="server" type="url" placeholder="Server address (http://…)">
+        <input id="user" placeholder="Username" autocapitalize="off" autocorrect="off" spellcheck="false">
         <input id="pass" type="password" placeholder="Password">
       </div>
+      <div data-f="mac" class="hidden">
+        <input id="portal" type="url" placeholder="Portal address (http://…)">
+        <input id="mac" placeholder="MAC address (00:1A:79:…)" autocapitalize="characters" autocorrect="off" spellcheck="false">
+      </div>
       <div data-f="file" class="hidden"><input id="file" type="file" accept=".m3u,.m3u8,.txt,audio/x-mpegurl"></div>
-      <input id="epg" type="url" placeholder="TV guide link (optional)">
+      <details><summary>More options</summary>
+        <input id="name" placeholder="Name (optional)">
+        <input id="epg" type="url" placeholder="TV guide link (optional)">
+      </details>
       <div class="actions"><button class="primary" id="addBtn" onclick="add()">Add playlist</button></div>
       <div id="addMsg" class="msg"></div>
     </div>
@@ -191,7 +202,7 @@ function copyIt() {
 </main>
 <script>
 let code = new URLSearchParams(location.search).get('code') || '';
-let mode = 'm3u';
+let mode = 'xtream';
 const ${'$'} = id => document.getElementById(id);
 
 async function api(path, body) {
@@ -209,7 +220,10 @@ function esc(s) { return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&l
 function render(list) {
   const el = ${'$'}('list');
   fillGroupPlaylists(list);
-  if (!list.length) { el.innerHTML = '<div class="empty">No playlists yet. Add one below.</div>'; return; }
+  // (11.4) Nothing added yet: the page is only the lines to add one.
+  ${'$'}('gtitle').classList.toggle('hidden', !list.length); ${'$'}('groups').classList.toggle('hidden', !list.length);
+  ${'$'}('ptitle').classList.toggle('hidden', !list.length); ${'$'}('pcard').classList.toggle('hidden', !list.length);
+  if (!list.length) { el.innerHTML = ''; return; }
   el.innerHTML = list.map(p => '<div class="row"><div class="t"><div class="name">' + esc(p.name) + '</div><div class="meta">' +
     esc([p.type, p.server, p.user].filter(Boolean).join(' · ')) + '</div></div>' +
     '<button class="small" onclick="rename(\'' + p.id + '\', this)">Rename</button>' +
@@ -240,13 +254,14 @@ async function add() {
   const b = { type: mode, name: ${'$'}('name').value, epgUrl: ${'$'}('epg').value };
   if (mode === 'm3u') b.url = ${'$'}('url').value;
   if (mode === 'xtream') { b.url = ${'$'}('server').value; b.username = ${'$'}('user').value; b.password = ${'$'}('pass').value; }
+  if (mode === 'mac') { b.url = ${'$'}('portal').value; b.mac = ${'$'}('mac').value; }
   const f = mode === 'file' ? ${'$'}('file').files[0] : null;
   if (mode === 'file' && !f) return show('addMsg', 'Choose an M3U file', true);
-  ${'$'}('addBtn').disabled = true; show('addMsg', mode === 'xtream' ? 'Signing in…' : f ? 'Sending to the TV…' : 'Adding…');
+  ${'$'}('addBtn').disabled = true; show('addMsg', mode === 'xtream' || mode === 'mac' ? 'Signing in…' : f ? 'Sending to the TV…' : 'Adding…');
   try {
     render(f ? await upload(f, b.name, b.epgUrl) : await api('/api/playlists', b));
     show('addMsg', 'Added. It\'s on the TV now.');
-    ['name','url','server','user','pass','epg'].forEach(id => ${'$'}(id).value = ''); ${'$'}('file').value = '';
+    ['name','url','server','user','pass','portal','mac','epg'].forEach(id => ${'$'}(id).value = ''); ${'$'}('file').value = '';
   } catch (e) { show('addMsg', e.message, true); }
   ${'$'}('addBtn').disabled = false;
 }

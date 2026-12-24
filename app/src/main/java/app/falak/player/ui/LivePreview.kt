@@ -46,6 +46,7 @@ import app.falak.player.data.Channel
 import app.falak.player.data.Epg
 import app.falak.player.data.Program
 import coil.compose.AsyncImage
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import java.util.Date
 
@@ -204,6 +205,45 @@ fun LivePreviewPane(
     }
 }
 
+/** (11.4) A channel's picture on a page of rows: its logo, then the channel playing small after a moment on it ([active]). */
+@Composable
+internal fun CornerPicture(vm: LibraryViewModel, ch: Channel, active: Boolean, livePreview: Boolean, onOpen: () -> Unit, modifier: Modifier) {
+    var playing by remember { mutableStateOf<Channel?>(null) }
+    // (What was left playing small stays: this one waits until it is closed.)
+    val mini by MiniPlayerState.request.collectAsStateWithLifecycle()
+    LaunchedEffect(ch.id, active && mini == null, livePreview) {
+        if (!active || mini != null || !livePreview) {
+            playing = null
+            return@LaunchedEffect
+        }
+        if (playing?.id == ch.id) return@LaunchedEffect
+        playing = null
+        delay(PREVIEW_DWELL_MS)
+        playing = ch
+    }
+    Box(modifier.clip(RoundedCornerShape(12.dp)).background(Ink3), contentAlignment = Alignment.Center) {
+        val shown = playing
+        if (shown != null && shown.id == ch.id) {
+            PreviewPicture(
+                shown,
+                shown.userAgent.ifBlank { vm.playlist?.userAgent.orEmpty() },
+                onOpen = {
+                    playing = null
+                    onOpen()
+                },
+                modifier = Modifier.fillMaxSize().background(Color.Black),
+            )
+        } else {
+            LogoOr(
+                url = ch.shownLogo,
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxWidth(0.4f).fillMaxHeight(0.46f),
+            ) { Initials(ch.name, 28.sp) }
+        }
+    }
+}
+
 /**
  * TV, Live TV as a list (8.43; the owner sent a picture, "Peek before you jump in"): above the list,
  * on the left what's on the channel the remote is on (its number and name, the programme, its time
@@ -290,7 +330,7 @@ fun LivePeekHead(
                     )
                     if (current != null && current.stop > current.start) {
                         val done = ((now - current.start).toFloat() / (current.stop - current.start)).coerceIn(0f, 1f)
-                        Box(Modifier.padding(top = 8.dp).fillMaxWidth().height(3.dp).thinProgress(done))
+                        Box(Modifier.padding(top = 8.dp).fillMaxWidth().height(3.dp).thinProgress(done, Signal))
                     }
                     Text(
                         listOfNotNull(
@@ -384,9 +424,9 @@ fun PeekBar(
     /** 8.59, a phone: the group as one wide glass button (the same groups as the TV), then Guide and Search. */
     compact: Boolean = false,
 ) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(8.dp)
     if (compact) {
-        val pill = RoundedCornerShape(14.dp)
+        val pill = RoundedCornerShape(12.dp)
         Row(modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(
                 Modifier

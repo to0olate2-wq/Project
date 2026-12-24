@@ -373,7 +373,7 @@ internal fun MarqueeBackdrop(
                                     .padding(top = h * 0.2f, end = 48.dp)
                                     .height(h * 0.62f)
                                     .aspectRatio(2f / 3f)
-                                    .clip(RoundedCornerShape(10.dp)),
+                                    .clip(RoundedCornerShape(8.dp)),
                             )
                         }
                     }
@@ -574,6 +574,8 @@ fun MarqueePage(
     onPlay: (List<Channel>, Channel) -> Unit,
     /** Off for Live TV: no picture and no featured title on the page (a TV still names it at the top). */
     hero: Boolean = true,
+    /** TV, Live TV (11.4): what is at the top right, beside the words about the channel: its picture. (Channel, the remote is on the page.) */
+    beside: (@Composable (Channel, Boolean, Modifier) -> Unit)? = null,
     rows: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
 ) {
     val tv = isTv()
@@ -610,7 +612,9 @@ fun MarqueePage(
         }) else null
     }
 
-    Box(Modifier.fillMaxSize().onGloballyPositioned { myTop = it.positionInRoot().y }) {
+    // The remote is on this page (not in the menu along the top).
+    var here by remember { mutableStateOf(false) }
+    Box(Modifier.fillMaxSize().onFocusChanged { here = it.hasFocus }.onGloballyPositioned { myTop = it.positionInRoot().y }) {
         val wide = stage?.wide == true
         val current = marqueeSlot(vm, section, featured)
         val item = featured.getOrNull(current)
@@ -660,7 +664,11 @@ fun MarqueePage(
                 val rested = rememberRested(spot, PANEL_REST_MS)
                 val panelSpot = if (heroFocused) spot else rested
                 Column(Modifier.fillMaxSize()) {
-                    CinemaPanel(vm, panelSpot ?: item, onPrimary, onFocus = { heroFocused = it })
+                    Box(Modifier.fillMaxWidth()) {
+                        val about = panelSpot ?: item
+                        if (beside != null && about != null) beside(about, spot != null && here, Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 4.dp))
+                        CinemaPanel(vm, about, onPrimary, onFocus = { heroFocused = it }, short = !hero)
+                    }
                     LazyColumn(
                         Modifier.weight(1f).fillMaxWidth().onPlaced { scroller?.viewport = it },
                         state = listState,
@@ -860,7 +868,7 @@ private fun PhoneHero(
                             Modifier
                                 .width(if (i == current) 16.dp else 6.dp)
                                 .height(4.dp)
-                                .clip(RoundedCornerShape(2.dp))
+                                .clip(RoundedCornerShape(4.dp))
                                 .background(if (i == current) Paper else Paper.copy(alpha = 0.35f)),
                         )
                     }
@@ -999,7 +1007,7 @@ private fun MarqueeHero(
                         Modifier
                             .width(if (i == current) 22.dp else 10.dp)
                             .height(4.dp)
-                            .clip(RoundedCornerShape(2.dp))
+                            .clip(RoundedCornerShape(4.dp))
                             .background(if (i == current) Paper else Paper.copy(alpha = 0.35f)),
                     )
                 }

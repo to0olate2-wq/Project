@@ -38,7 +38,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.ContentScale
@@ -100,7 +99,7 @@ internal fun ClassicVodPage(
         Row(Modifier.fillMaxWidth().weight(1f)) {
             Column(Modifier.weight(1.05f).fillMaxHeight()) {
                 head()
-                val shape = RoundedCornerShape(6.dp)
+                val shape = RoundedCornerShape(8.dp)
                 val seen = LocalCardSeen.current
                 if (list.isEmpty()) {
                     Box(Modifier.fillMaxWidth().weight(1f).clip(shape).background(Ink2).border(1.dp, Hairline, shape), contentAlignment = Alignment.Center) {
@@ -153,28 +152,28 @@ private fun ClassicCategoryRow(
     LazyRow(Modifier.fillMaxWidth(), state = row, horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 2.dp, vertical = 4.dp)) {
         items(entries, key = { it.first ?: "\u0000" }) { (key, name, count) ->
             val on = key == selected
-            val shape = RoundedCornerShape(6.dp)
+            val shape = RoundedCornerShape(50)
             Row(
                 Modifier
                     .height(40.dp)
                     .focusRing(shape)
                     .clip(shape)
-                    .then(if (on) Modifier.background(Signal) else Modifier.border(1.dp, Paper.copy(alpha = 0.25f), shape))
+                    .pickedChip(on, shape)
                     .combinedClickable(onClick = { onSelect(key) }, onLongClick = if (key == null || key == FAV_FILTER) null else ({ onOptions(key) }))
                     .padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(name, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = if (on) OnSignal else Paper, maxLines = 1)
+                Text(name, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Paper, maxLines = 1)
                 Spacer(Modifier.width(8.dp))
                 if (key != null && key in locked) {
-                    Icon(Icons.Filled.Lock, contentDescription = "Locked", tint = if (on) OnSignal else Faint, modifier = Modifier.size(14.dp))
+                    Icon(Icons.Filled.Lock, contentDescription = "Locked", tint = Faint, modifier = Modifier.size(14.dp))
                 } else {
-                    Text(countLabel(count), style = Tabular.copy(fontSize = 13.sp), color = if (on) OnSignal else Faint, maxLines = 1)
+                    Text(countLabel(count), style = Tabular.copy(fontSize = 13.sp), color = Faint, maxLines = 1)
                 }
             }
         }
         item(key = "\u0000manage") {
-            val shape = RoundedCornerShape(6.dp)
+            val shape = RoundedCornerShape(50)
             Box(Modifier.height(40.dp).focusRing(shape).clip(shape).clickable(onClick = onManage).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
                 Text("Edit groups", fontFamily = Sans, fontSize = 15.sp, color = Muted, maxLines = 1)
             }
@@ -193,7 +192,6 @@ private fun ClassicTitleLine(ch: Channel, info: VodInfo?, watch: Watch?, current
         }
     }
     val shape = RoundedCornerShape(4.dp)
-    val signal = Signal
     val quality = remember(ch.name) { Tidy.qualityLabel(ch.name) }
     // (11.3) Started and not finished: the time left first, and how far it is under the words.
     val left = watch?.takeIf { it.dur > 0 && it.pos > 0 && !it.done }?.let { ((it.dur - it.pos) / 60_000L).coerceAtLeast(1) }
@@ -210,13 +208,12 @@ private fun ClassicTitleLine(ch: Channel, info: VodInfo?, watch: Watch?, current
             .focusRequester(focus)
             .focusRing(shape)
             .clip(shape)
-            .then(if (current) Modifier.background(Ink3) else Modifier)
-            .then(if (current) Modifier.drawLeftMark(signal) else Modifier)
+            .pickedLine(current, shape)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(34.dp).height(50.dp).clip(RoundedCornerShape(3.dp)).background(Ink3)) {
+        Box(Modifier.width(34.dp).height(50.dp).clip(RoundedCornerShape(4.dp)).background(Ink3)) {
             LogoOr(url = info?.poster?.takeIf { it.isNotBlank() } ?: ch.shownLogo, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) { Initials(ch.name, 10.sp) }
         }
         Spacer(Modifier.width(14.dp))
@@ -233,7 +230,7 @@ private fun ClassicTitleLine(ch: Channel, info: VodInfo?, watch: Watch?, current
                         color = OnSignal,
                         maxLines = 1,
                         softWrap = false,
-                        modifier = Modifier.padding(start = 8.dp).background(Signal, RoundedCornerShape(3.dp)).padding(horizontal = 5.dp, vertical = 1.dp),
+                        modifier = Modifier.padding(start = 8.dp).background(Signal, RoundedCornerShape(4.dp)).padding(horizontal = 5.dp, vertical = 1.dp),
                     )
                 }
             }
@@ -256,16 +253,11 @@ private fun ClassicTitleLine(ch: Channel, info: VodInfo?, watch: Watch?, current
     }
 }
 
-/** A 3 dp bar down the left edge (the line the pane shows). */
-private fun Modifier.drawLeftMark(color: Color): Modifier = drawBehind {
-    drawRect(color, size = androidx.compose.ui.geometry.Size(3.dp.toPx(), size.height))
-}
-
 @Composable
 private fun ClassicTitlePane(ch: Channel, info: VodInfo?, series: Boolean, onOpen: (Channel) -> Unit, onPlay: (Channel) -> Unit, onList: (Channel) -> Unit, modifier: Modifier) {
     Row(modifier) {
         // (9.5) 30 dp narrower than before: the TV's safe area took that much, and "More" was cut.
-        Box(Modifier.width(180.dp).height(270.dp).clip(RoundedCornerShape(6.dp)).background(Ink3)) {
+        Box(Modifier.width(180.dp).height(270.dp).clip(RoundedCornerShape(8.dp)).background(Ink3)) {
             LogoOr(url = info?.poster?.takeIf { it.isNotBlank() } ?: ch.shownLogo, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Initials(ch.name, 30.sp) }
             }

@@ -745,7 +745,7 @@ data class Settings(
     /** playlistId -> (channel guide key -> guide channel id chosen by hand; "" = no guide) */
     val guideOverrides: Map<String, Map<String, String>> = emptyMap(),
     /** Tidy channel list: names without provider labels and quality tags ("AR: MBC 1 FHD" → "MBC 1"). */
-    val cleanNames: Boolean = false,
+    val cleanNames: Boolean = true,
     /** Tidy channel list: one entry for a channel a group lists in several qualities. */
     val mergeDuplicates: Boolean = true, // on since 9.3 (the owner: the best default)
     /** Back from a live channel keeps it playing small in a corner of the lists. */

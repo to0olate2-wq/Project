@@ -62,7 +62,7 @@ fun RamadanCard(phase: Ramadan.Phase) {
     val now = RamadanNow.now()
     val (title, line) = RamadanNow.lines(context, phase, now)
     val tv = isTv()
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(12.dp)
     Row(
         Modifier
             .fillMaxWidth()
@@ -126,7 +126,7 @@ fun RamadanSettings(vm: LibraryViewModel) {
     }
     if (s.ramadanMode == "off" || span == null) return
     Spacer(Modifier.height(14.dp))
-    Column(Modifier.fillMaxWidth().panel(RoundedCornerShape(14.dp)).padding(horizontal = 16.dp, vertical = 8.dp)) {
+    Column(Modifier.fillMaxWidth().panel(RoundedCornerShape(12.dp)).padding(horizontal = 16.dp, vertical = 8.dp)) {
         Text(
             "Ramadan ${span.hijriYear} · ${Ramadan.epochDay(span.last) - Ramadan.epochDay(span.first) + 1} days" +
                 if (span.moved) " · moved by hand" else " · Umm al-Qura calendar",

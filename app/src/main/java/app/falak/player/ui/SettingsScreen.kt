@@ -552,7 +552,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         item {
             val dark = LocalPalette.current.dark
             val picked = Accents.of(s.accent)
-            PictureChoice("Colour", picked.name, (if (tvLayout) picked.name + " · for" else "For") + " what's live, progress and what's selected") {
+            PictureChoice("Colour", picked.name, (if (tvLayout) picked.name + " · for" else "For") + " what's live, what's new and the switches") {
                 ChipFlow {
                     Accents.ALL.forEach { a ->
                         AccentDot(a, dark, a.key == picked.key) { vm.updateSettings { it.copy(accent = a.key) } }
@@ -1212,6 +1212,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 "Clean channel names",
                 "“AR: MBC 1 FHD ᴴᴰ” shows as “MBC 1”",
                 s.cleanNames,
+                focusAt("cleanNames"),
                 more = "With a small FHD mark beside it. The guide, favorites and search work as before.",
             ) { vm.updateSettings { it.copy(cleanNames = !it.cleanNames) } }
         }
@@ -2195,7 +2196,7 @@ private fun HubRow(
 ) {
     if (isTv()) {
         // TV (8.49, the owner: the list looked awkward): one line per page, all eight in view without
-        // scrolling; the page shown has a fill and an accent mark, nothing moves when it changes, and
+        // scrolling; the page shown is lit glass (11.4), nothing moves when it changes, and
         // there is no arrow (the page is already beside it). What's set shows on the page itself.
         val shape = RoundedCornerShape(12.dp)
         Row(
@@ -2204,16 +2205,12 @@ private fun HubRow(
                 .height(40.dp)
                 .focusRing(shape)
                 .clip(shape)
-                .background(if (selected) Ink3 else androidx.compose.ui.graphics.Color.Transparent)
+                .pickedLine(selected, shape)
                 .clickable(onClick = onClick)
                 .padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
-                Modifier.width(3.dp).height(20.dp).clip(RoundedCornerShape(2.dp))
-                    .background(if (selected) Signal else androidx.compose.ui.graphics.Color.Transparent),
-            )
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(8.dp))
             Box(Modifier.size(22.dp), contentAlignment = Alignment.Center) { icon() }
             Spacer(Modifier.width(12.dp))
             Text(
@@ -2228,13 +2225,13 @@ private fun HubRow(
         }
         return
     }
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(12.dp)
     Row(
         modifier
             .fillMaxWidth()
             .focusRing(shape)
             .clip(shape)
-            .background(if (selected) Ink3.copy(alpha = 0.7f) else androidx.compose.ui.graphics.Color.Transparent)
+            .pickedLine(selected, shape)
             .clickable(onClick = onClick)
             .padding(vertical = 11.dp, horizontal = if (selected) 8.dp else 4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -2327,7 +2324,7 @@ private fun ThemeOption(label: String, selected: Boolean, palettes: List<Palette
         modifier
             .focusRing(shape)
             .clip(shape)
-            .border(if (selected) 2.dp else 1.dp, if (selected) Signal else Hairline, shape)
+            .border(if (selected) 2.dp else 1.dp, if (selected) Paper else Hairline, shape)
             .clickable(onClick = onClick)
             .padding(8.dp),
     ) {
@@ -2591,7 +2588,7 @@ internal fun SwitchRow(
     icon: Painter? = null,
     onToggle: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(8.dp)
     var focused by remember { mutableStateOf(false) }
     Row(
         settingRow(title).then(modifier).fillMaxWidth().phoneLine().onFocusChanged { focused = it.isFocused }.focusRing(shape).clip(shape).clickable(onClick = onToggle)
@@ -2633,7 +2630,7 @@ private fun SettingWords(short: String?, more: String?, focused: Boolean) {
     var open by remember { mutableStateOf(false) }
     if (!tv && more != null) {
         // (10.7, the owner: a phone's Settings pages were six screens long) one line under the name, "More" at its end.
-        val opens = Modifier.clip(RoundedCornerShape(6.dp)).clickable { open = !open }.padding(vertical = 3.dp)
+        val opens = Modifier.clip(RoundedCornerShape(8.dp)).clickable { open = !open }.padding(vertical = 3.dp)
         if (open) {
             Column(opens) {
                 if (short != null) Text(short, style = MaterialTheme.typography.bodySmall, color = quiet)
@@ -2724,7 +2721,7 @@ internal fun ChoiceBlock(
     var focused by remember { mutableStateOf(false) }
     val tv = isTv()
     var open by remember { mutableStateOf(choicePanelForTest == title) }
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(8.dp)
     Row(
         settingRow(title).then(modifier).fillMaxWidth().phoneLine().onFocusChanged { focused = it.isFocused }.focusRing(shape).clip(shape).clickable { open = true }
             .padding(vertical = if (tv) 10.dp else 15.dp, horizontal = 4.dp),
@@ -3053,7 +3050,7 @@ private fun ClickRow(
     more: String? = null,
     onClick: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(8.dp)
     var focused by remember { mutableStateOf(false) }
     Row(
         settingRow(title).then(modifier).fillMaxWidth().phoneLine().onFocusChanged { focused = it.isFocused }.focusRing(shape).clip(shape).clickable(onClick = onClick)
@@ -3299,7 +3296,7 @@ private fun ChoicePanel(title: String, short: String?, oneAnswer: Boolean, onClo
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
     ) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {
-            val shape = RoundedCornerShape(22.dp)
+            val shape = RoundedCornerShape(16.dp)
             Column(
                 Modifier
                     .padding(top = 24.dp, bottom = 24.dp, end = TV_SAFE_SIDE - 12.dp)

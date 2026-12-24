@@ -180,7 +180,7 @@ private fun NowPlaying(vm: LibraryViewModel, now: app.falak.player.data.NowState
     val clock = android.text.format.DateFormat.getTimeFormat(LocalContext.current)
     Row(verticalAlignment = Alignment.CenterVertically) {
         val pic = ch.logo.ifBlank { null }
-        Box(Modifier.size(if (ch.kind == Kind.LIVE) 64.dp else 72.dp).clip(RoundedCornerShape(10.dp)).background(Ink3), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(if (ch.kind == Kind.LIVE) 64.dp else 72.dp).clip(RoundedCornerShape(8.dp)).background(Ink3), contentAlignment = Alignment.Center) {
             if (pic != null) {
                 AsyncImage(pic, contentDescription = null, contentScale = if (ch.kind == Kind.LIVE) ContentScale.Fit else ContentScale.Crop, modifier = Modifier.fillMaxSize().padding(if (ch.kind == Kind.LIVE) 6.dp else 0.dp))
             } else {

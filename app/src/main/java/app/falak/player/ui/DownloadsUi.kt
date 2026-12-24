@@ -446,7 +446,7 @@ private fun DownloadRow(item: OfflineItem, tv: Boolean, onPlay: (Channel) -> Uni
             modifier = Modifier
                 .width(if (still) 96.dp else 56.dp)
                 .aspectRatio(if (still) 16f / 9f else 2f / 3f)
-                .clip(RoundedCornerShape(6.dp))
+                .clip(RoundedCornerShape(8.dp))
                 .background(Ink3),
         )
         Spacer(Modifier.width(12.dp))

@@ -189,12 +189,15 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     val sort = if (isVod) vm.sort else Sort.DEFAULT
     // Films, Series and Live TV: no group is their front page (rows); "All" is every title as a
     // grid, every channel as the list.
+    // (11.4) TV: the remote goes to the first film, series or channel of a group just picked (it went up to the menu).
+    // Grid's panel and Classic's Live TV do it themselves.
+    val toFirst = tvForm && !gridTv && (isVod || section == Section.LIVE && !classic)
     val selectGroup: (String?) -> Unit = { g ->
         when (g) {
             // (11.3) Not a list: the day's matches, over the page.
             SPORTS_GROUP -> vm.sportsAsked = true
             in locked -> pinForGroup = g
-            else -> vm.openGroup(section, g ?: if (isVod || section == Section.LIVE) ALL_FILTER else null)
+            else -> vm.openGroup(section, g ?: if (isVod || section == Section.LIVE) ALL_FILTER else null, toFirst)
         }
     }
     // Hold OK / a long press on a group: its menu (never on the app's own groups; "Replay" can be hidden: 11.3).
@@ -398,6 +401,15 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     // Back on the lists: the remote goes back to the card it came from (TV; see ReturnFocus).
     LaunchedEffect(vm.listsShownAgain) { vm.onLibraryShown(placeKey) }
     val posters = isVod && (gridTv || gridView && !(classic && isTv()))
+    LaunchedEffect(vm.firstOf, result) {
+        val wanted = vm.firstOf ?: return@LaunchedEffect
+        val r = result?.takeIf { it.key == placeKey } ?: return@LaunchedEffect
+        // (Gone elsewhere meanwhile, or back from the player: the remote's place is known.)
+        if (r.key.startsWith(wanted) && vm.focusId == null) {
+            vm.focusId = (r.list.firstOrNull { it.kind != Kind.LIVE || !isDividerName(it.name) } ?: r.list.firstOrNull())?.id
+        }
+        vm.firstOf = null
+    }
     LaunchedEffect(focusId, visible) {
         val id = focusId ?: return@LaunchedEffect
         // Home, the search's page and the Films, Series and Live TV front pages put the remote back themselves.
@@ -985,7 +997,9 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                                     }
                                                 }
                                             }
-                                        } else Column(cm) {
+                                        } else Box(cm) {
+                                            if (headCh != null) GridArt(vm, headCh, Modifier.align(Alignment.TopEnd))
+                                            Column(Modifier.fillMaxSize()) {
                                             if (headCh == null) {
                                                 WithClock {
                                                     SectionHead(
@@ -1005,7 +1019,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                                     kicker = "$groupTitle · ${list.size}",
                                                     series = shown == Section.SERIES,
                                                     // (11.3) As at the end of the other looks' Continue watching.
-                                                    under = { if (pickedGroup == CONTINUE_GROUP && list.size >= 2) GhostButton("What can I finish?") { gridFinish = true } },
+                                                    under = { if (pickedGroup == CONTINUE_GROUP && list.size >= 2) GhostButton("What can I finish?", modifier = Modifier.background(Ink.copy(alpha = 0.7f), RoundedCornerShape(50))) { gridFinish = true } },
                                                 ) { if (sorts.size > 1) SortMenu(sorts, sort) { vm.sort = it } }
                                             }
                                             if (gridFinish) {
@@ -1018,8 +1032,9 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                                 PosterGrid(
                                                     list, gridAt, state.progress, me, focusId, openItem,
                                                     { ch -> vm.listSheetFor = ch }, Modifier.weight(1f).fillMaxWidth(),
-                                                    minCell = 100.dp,
+                                                    minCell = 124.dp,
                                                 )
+                                            }
                                             }
                                         }
                                     }
@@ -1070,8 +1085,17 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                             FAV_FILTER -> "Favorites"
                                             else -> liveTree.title(pickedGroup)
                                         }
-                                        shown == Section.MOVIES -> group?.takeIf { it.startsWith(COLLECTION_FILTER) }?.let { it.removePrefix(COLLECTION_FILTER) + " collection" } ?: "All films"
-                                        shown == Section.SERIES -> "All series"
+                                        // (11.4) The category's name when one is picked, as on a TV's Classic (it said "All films").
+                                        shown == Section.MOVIES -> when (pickedGroup) {
+                                            null -> "All films"
+                                            FAV_FILTER -> "Favorites"
+                                            else -> if (pickedGroup.startsWith(COLLECTION_FILTER)) pickedGroup.removePrefix(COLLECTION_FILTER) + " collection" else pickedGroup
+                                        }
+                                        shown == Section.SERIES -> when (pickedGroup) {
+                                            null -> "All series"
+                                            FAV_FILTER -> "Favorites"
+                                            else -> pickedGroup
+                                        }
                                         shown == Section.RECENT -> "Recently watched"
                                         else -> shown.label
                                     },
@@ -1223,7 +1247,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
             onSubmit = { pin ->
                 val ok = vm.tryUnlock(pin)
                 if (ok) {
-                    vm.openGroup(section, g)
+                    vm.openGroup(section, g, toFirst)
                     pinForGroup = null
                 }
                 ok
@@ -1253,7 +1277,7 @@ fun rememberLockedGroups(vm: LibraryViewModel, state: AppState): Set<String> {
 /** Phones, under the Live TV list: the channel watched last and what's on it now; a tap plays it. */
 @Composable
 private fun ResumeBar(ch: Channel, current: Program?, onPlay: () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(12.dp)
     Row(
         Modifier
             .fillMaxWidth()
@@ -1326,7 +1350,7 @@ private fun PosterGrid(
     onOpen: (Channel) -> Unit,
     onLongPress: (Channel) -> Unit,
     modifier: Modifier,
-    /** (10.5) The Grid look's films and series: smaller posters, five in a row. */
+    /** The Grid look's films and series: four in a row beside the categories (11.4; 10.5 had five smaller ones). */
     minCell: androidx.compose.ui.unit.Dp? = null,
 ) {
     if (list.isEmpty()) {
@@ -1445,7 +1469,7 @@ private fun ChannelRow(
     modifier: Modifier,
 ) {
     // 8.57 ("C" on phones): rounder, and the channel you were on is lit glass.
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(12.dp)
     val isLive = ch.kind == Kind.LIVE
     val focus = remember { FocusRequester() }
     LaunchedEffect(focusMe) {
@@ -1542,8 +1566,8 @@ private fun ChannelRow(
                         overflow = TextOverflow.Ellipsis,
                     )
                     val length = (current.stop - current.start).coerceAtLeast(1L).toFloat()
-                    Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Hairline)) {
-                        Box(Modifier.fillMaxWidth(((now - current.start) / length).coerceIn(0f, 1f)).height(3.dp).clip(RoundedCornerShape(2.dp)).background(Signal))
+                    Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(3.dp).clip(RoundedCornerShape(4.dp)).background(Hairline)) {
+                        Box(Modifier.fillMaxWidth(((now - current.start) / length).coerceIn(0f, 1f)).height(3.dp).clip(RoundedCornerShape(4.dp)).background(Along))
                     }
                 }
                 !isLive -> {
@@ -1557,7 +1581,7 @@ private fun ChannelRow(
                     )
                     if (watched != null && watched.dur > 0) {
                         Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(2.dp).background(Hairline)) {
-                            Box(Modifier.fillMaxWidth((watched.pos.toFloat() / watched.dur).coerceIn(0f, 1f)).height(2.dp).background(Signal))
+                            Box(Modifier.fillMaxWidth((watched.pos.toFloat() / watched.dur).coerceIn(0f, 1f)).height(2.dp).background(Along))
                         }
                     }
                 }
@@ -1648,7 +1672,7 @@ private fun PeekRow(
         } else {
         Text("$number", style = Tabular.copy(fontSize = 13.sp), color = if (focused) soft else Faint, maxLines = 1, modifier = Modifier.width(40.dp))
         Box(
-            Modifier.size(30.dp).clip(RoundedCornerShape(7.dp)).background(Ink3),
+            Modifier.size(30.dp).clip(RoundedCornerShape(8.dp)).background(Ink3),
             contentAlignment = Alignment.Center,
         ) {
             LogoOr(
@@ -1678,7 +1702,7 @@ private fun PeekRow(
                     fontSize = 11.sp,
                     color = soft,
                     maxLines = 1,
-                    modifier = Modifier.border(1.dp, soft.copy(alpha = 0.6f), RoundedCornerShape(3.dp)).padding(horizontal = 4.dp, vertical = 1.dp),
+                    modifier = Modifier.border(1.dp, soft.copy(alpha = 0.6f), RoundedCornerShape(4.dp)).padding(horizontal = 4.dp, vertical = 1.dp),
                 )
             }
         }
@@ -1742,7 +1766,7 @@ private fun PhonePeekRow(
     onLongClick: () -> Unit,
     modifier: Modifier,
 ) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(12.dp)
     Row(
         modifier
             .fillMaxWidth()
@@ -1775,7 +1799,7 @@ private fun PhonePeekRow(
             return@Row
         }
         Text("$number", style = Tabular.copy(fontSize = 13.sp), color = if (shown) Paper else Faint, maxLines = 1, modifier = Modifier.width(34.dp))
-        Box(Modifier.size(width = 52.dp, height = 40.dp).clip(RoundedCornerShape(10.dp)).background(Ink3), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(width = 52.dp, height = 40.dp).clip(RoundedCornerShape(8.dp)).background(Ink3), contentAlignment = Alignment.Center) {
             LogoOr(url = ch.shownLogo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(4.dp)) {
                 Initials(ch.name, 12.sp)
             }

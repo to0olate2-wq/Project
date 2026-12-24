@@ -57,17 +57,18 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -94,6 +95,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -131,7 +133,6 @@ class MainActivity : ComponentActivity() {
         // one the app was first opened with (a reminder's channel played again hours later).
         val asked = savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0
         if (!vm.offerPlaces(savedInstanceState?.getBundle(SavedPlaces.KEY)) && asked) handleOpen(intent)
-        askForNotificationsOnce()
         app.falak.player.sync.RemoteBridge.handler = remoteHandler
         repo.tvRow = { vm.writeTvRow() }
         setContent {
@@ -153,7 +154,7 @@ class MainActivity : ComponentActivity() {
                 if (stremio) StremioTheme { Backdrop() } else Backdrop()
                 // A first reminder or alert word on a phone: may notifications come when the app is closed?
                 val wantsAlerts = state.reminders.isNotEmpty() || state.alertWords.isNotEmpty()
-                LaunchedEffect(wantsAlerts) { if (wantsAlerts) askForNotificationsOnce(forReminders = true) }
+                LaunchedEffect(wantsAlerts) { if (wantsAlerts) askForNotificationsOnce() }
                 val tvNow = isTv()
                 // (10.7, the owner: the app must follow the phone's own setting) phones and tablets turn with the device
                 // unless rotation is locked in the phone, as the player does; a TV stays as it is.
@@ -341,6 +342,7 @@ class MainActivity : ComponentActivity() {
                     }
                     val listsShown = vm.screen == Screen.LIBRARY && vm.playlist != null && !vm.startingUp && !vm.kidsActive &&
                         !(vm.choosingProfile && vm.profilesWanted(state)) && vm.offerGroupsFor == null && !vm.groupsFirstTime
+                    val onTv = isTv()
                     LaunchedEffect(listsShown, state.settings.tourDue, state.settings.seenVersion, vm.changesAgain) {
                         if (!Guide.auto || !listsShown || Guide.steps != null) return@LaunchedEffect
                         val current = BuildConfig.VERSION_NAME
@@ -350,7 +352,7 @@ class MainActivity : ComponentActivity() {
                         kotlinx.coroutines.delay(1_200)
                         val now = vm.state.value.settings
                         when {
-                            now.tourDue -> Guide.start(Guide.TOUR) {
+                            now.tourDue -> Guide.start(Guide.tour(onTv)) {
                                 vm.updateSettings { it.copy(tourDue = false, seenVersion = current) }
                             }
                             vm.changesAgain || now.seenVersion != current -> {
@@ -519,14 +521,17 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Android 13+: ask once whether "New in your playlist" notifications may be shown. */
+    /**
+     * Android 13+: may notifications be shown? Asked once, with the first reminder or alert word (11.4; until then the
+     * question came over the welcome page, before there was anything to be told about). Settings' "Tell me what's new" asks too.
+     */
     private val notifyPermission = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { }
 
-    private fun askForNotificationsOnce(forReminders: Boolean = false) {
+    private fun askForNotificationsOnce() {
         val s = vm.state.value.settings
-        if (android.os.Build.VERSION.SDK_INT < 33 || !(s.notifyNew || forReminders) || s.askedNotify) return
+        if (android.os.Build.VERSION.SDK_INT < 33 || s.askedNotify) return
         // On a TV the reminder shows in the app; its notifications aren't seen there.
-        if (forReminders && detectTv(this)) return
+        if (detectTv(this)) return
         val granted = androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) ==
             android.content.pm.PackageManager.PERMISSION_GRANTED
         vm.updateSettings { it.copy(askedNotify = true) }
@@ -815,7 +820,14 @@ private fun UpdateDialogs(vm: LibraryViewModel) {
 private fun PlaylistsScreen(vm: LibraryViewModel, state: AppState) {
     val addonLinks = if (Addons.enabled) state.settings.addons else emptyList()
     var adding by remember { mutableStateOf(state.playlists.isEmpty() && addonLinks.isEmpty()) }
-    LaunchedEffect(addAddonForTest, addPortalForTest) { if (addAddonForTest || addPortalForTest) adding = true }
+    // (11.4) A TV adds from the phone (AddFromPhonePage); this window is what its "Type it with the remote" opens.
+    var typing by remember { mutableStateOf(false) }
+    LaunchedEffect(addAddonForTest, addPortalForTest, typePlaylistForTest) {
+        if (addAddonForTest || addPortalForTest || typePlaylistForTest) {
+            adding = true
+            typing = true
+        }
+    }
     LaunchedEffect(vm.addPlaylistAsked) {
         if (vm.addPlaylistAsked) {
             vm.addPlaylistAsked = false
@@ -832,7 +844,9 @@ private fun PlaylistsScreen(vm: LibraryViewModel, state: AppState) {
 
     BackHandler(enabled = vm.playlist != null || vm.hasBehind) { vm.back() }
 
-    Column(Modifier.fillMaxSize().padding(horizontal = if (tv) 56.dp else 22.dp, vertical = 18.dp)) {
+    if (adding && tv) {
+        AddFromPhonePage(vm, state, watching = !typing, onType = { typing = true }) { adding = false }
+    } else Column(Modifier.fillMaxSize().padding(horizontal = if (tv) 56.dp else 22.dp, vertical = 18.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             BrandMark(if (tv) 44.dp else 38.dp)
             Spacer(Modifier.weight(1f))
@@ -876,12 +890,7 @@ private fun PlaylistsScreen(vm: LibraryViewModel, state: AppState) {
         Rule()
         if (state.playlists.isEmpty() && addonLinks.isEmpty()) {
             Text(
-                if (Addons.enabled) {
-                    "Add your provider's M3U link, an M3U file, your Xtream login or an add-on to begin. " +
-                        "The Player doesn't come with any channels."
-                } else {
-                    "Add your provider's M3U link, an M3U file, or your Xtream login to begin. The Player doesn't come with any channels."
-                },
+                "Add what your provider gave you (a username and password, or a link) to begin. The Player doesn't come with any channels.",
                 fontFamily = Sans,
                 fontSize = 14.sp, lineHeight = 20.sp,
                 color = Muted,
@@ -1005,14 +1014,18 @@ private fun PlaylistsScreen(vm: LibraryViewModel, state: AppState) {
 
     // Combining needs two playlists of your own (not combined ones).
     val canCombine = state.playlists.count { !it.isCombined } >= 2
-    if (adding) {
+    if (adding && (!tv || typing)) {
         AddPlaylistDialog(
             vm,
             addonLinks,
-            onCombine = if (canCombine) ({ adding = false; combiningNew = true }) else null,
+            onCombine = if (canCombine) ({ adding = false; typing = false; combiningNew = true }) else null,
             startWithAddon = addAddonForTest,
             startWithPortal = addPortalForTest,
-        ) { adding = false }
+        ) { added ->
+            // (A TV that typed nothing goes back to the page with the code.)
+            typing = false
+            if (added || !tv) adding = false
+        }
     }
     if (combiningNew) CombineDialog(vm, state, null) { combiningNew = false }
     combineEdit?.let { p -> CombineDialog(vm, state, p) { combineEdit = null } }
@@ -1105,9 +1118,11 @@ private fun AddPlaylistDialog(
     startWithPortal: Boolean = false,
     /** 8.59: a playlist to change (everything, not only its name); the window says "Edit" and "Save". */
     existing: Playlist? = null,
-    onClose: () -> Unit,
+    /** true: added, or saved. */
+    onClose: (Boolean) -> Unit,
 ) {
-    var type by remember { mutableStateOf(existing?.type ?: SourceType.M3U_URL) }
+    // (11.4) In the words a provider's message uses; what most send, a username and password, is there first.
+    var type by remember { mutableStateOf(existing?.type ?: SourceType.XTREAM) }
     // The MAC portal choice (8.33): stored as an M3U link playlist with a MAC address.
     var portal by remember { mutableStateOf(existing?.isPortal ?: startWithPortal) }
     var mac by remember { mutableStateOf(existing?.mac.orEmpty()) }
@@ -1136,9 +1151,9 @@ private fun AddPlaylistDialog(
             already = addonLinks,
             onAdd = { a ->
                 vm.addAddon(a)
-                onClose()
+                onClose(true)
             },
-            onDismiss = onClose,
+            onDismiss = { onClose(false) },
             kinds = {
                 SourceKinds(null, portal = false) { t, isPortal ->
                     if (t != null) {
@@ -1151,8 +1166,31 @@ private fun AddPlaylistDialog(
         )
         return
     }
+    // Name, guide link and User-Agent: most people need none of them.
+    var more by remember { mutableStateOf(existing != null && (existing.epgUrl.isNotBlank() || ua.isNotBlank())) }
+    val submit: () -> Unit = {
+        if (!busy) {
+            busy = true
+            error = null
+            scope.launch {
+                val err = if (existing == null) {
+                    vm.addPlaylist(type, name, url, user, pass, epg, ua, file, portal = portal, mac = mac)
+                } else {
+                    vm.editPlaylist(existing, type, name, url, user, pass, epg, ua, file, portal = portal, mac = mac)
+                }
+                busy = false
+                if (err == null) onClose(true) else error = err
+            }
+        }
+    }
+    // The keyboard's own key goes to the next line, and adds from the last one (a TV's keyboard covers the lines below).
+    val last = if (more) null else submit
+    val wide = isTv()
     AlertDialog(
-        onDismissRequest = { if (!busy) onClose() },
+        onDismissRequest = { if (!busy) onClose(false) },
+        // (11.4) A TV's own width for a window (440 dp) put the choices in two rows and the window from edge to edge.
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = !wide),
+        modifier = if (wide) Modifier.width(560.dp).padding(vertical = 16.dp) else Modifier,
         title = { Text(if (existing == null) "Add playlist" else "Edit ${existing.name}") },
         text = {
             Column(
@@ -1161,7 +1199,7 @@ private fun AddPlaylistDialog(
             ) {
                 if (existing != null) {
                     Text(
-                        "Change anything: a new server address from your provider, the login, the kind… " +
+                        "Change anything: a new server address from your provider, the login, the kind. " +
                             "Favorites, history and hidden groups stay.",
                         fontSize = 12.sp,
                         color = Muted,
@@ -1178,12 +1216,12 @@ private fun AddPlaylistDialog(
                 }
                 // Two or more playlists already: put them together in one list.
                 if (onCombine != null && existing == null) {
-                    FilterChip(selected = false, onClick = onCombine, label = { Text("Combine my playlists…") })
+                    TagChip("Combine my playlists…", selected = false, onClick = onCombine)
                 }
-                Field(name, { name = it }, if (existing == null) "Name (optional)" else "Name")
+                if (existing != null) Field(name, { name = it }, "Name")
                 if (portal) {
-                    Field(url, { url = it }, "Portal (http://host:port/c/)", KeyboardType.Uri)
-                    Field(mac, { mac = it }, "MAC address (00:1A:79:…)")
+                    Field(url, { url = it }, "Portal address (http://…/c/)", KeyboardType.Uri)
+                    Field(mac, { mac = it }, "MAC address (00:1A:79:…)", onDone = last)
                     Text(
                         "The MAC address your provider activated for you. Live TV, films and series come from the portal.",
                         fontSize = 12.sp,
@@ -1191,73 +1229,79 @@ private fun AddPlaylistDialog(
                     )
                 } else when (type) {
                     SourceType.M3U_URL ->
-                        Field(url, { url = it }, "Playlist link (http://…)", KeyboardType.Uri)
+                        Field(url, { url = it }, "Playlist link (http://…)", KeyboardType.Uri, onDone = last)
                     SourceType.M3U_FILE ->
                         OutlinedButton(
                             onClick = {
                                 try {
                                     picker.launch(arrayOf("*/*"))
                                 } catch (e: ActivityNotFoundException) {
-                                    error = "This device has no file picker. Use an M3U link instead."
+                                    error = "This device has no file picker. Use a link instead."
                                 }
                             },
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(
                                 file?.lastPathSegment?.substringAfterLast('/')
-                                    ?: if (existing?.type == SourceType.M3U_FILE) "Keep this file, or choose another" else "Choose .m3u file",
+                                    ?: if (existing?.type == SourceType.M3U_FILE) "Keep this file, or choose another" else "Choose the .m3u file",
                             )
                         }
                     SourceType.XTREAM -> {
-                        Field(url, { url = it }, "Server (http://host:port)", KeyboardType.Uri)
+                        Field(url, { url = it }, "Server address (http://…)", KeyboardType.Uri)
                         Field(user, { user = it }, "Username")
-                        Field(pass, { pass = it }, "Password", KeyboardType.Password, password = true)
+                        Field(pass, { pass = it }, "Password", KeyboardType.Password, password = true, onDone = last)
                     }
                 }
-                Field(epg, { epg = it }, "TV guide (EPG) link — optional", KeyboardType.Uri)
-                Field(ua, { ua = it }, "User-Agent — optional")
+                if (more) {
+                    if (existing == null) Field(name, { name = it }, "Name (optional)")
+                    Field(epg, { epg = it }, "TV guide (EPG) link (optional)", KeyboardType.Uri)
+                    Field(ua, { ua = it }, "User-Agent (optional)", onDone = submit)
+                } else {
+                    MoreOptions { more = true }
+                }
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
         },
         confirmButton = {
-            TextButton(
-                enabled = !busy,
-                onClick = {
-                    busy = true
-                    error = null
-                    scope.launch {
-                        val err = if (existing == null) {
-                            vm.addPlaylist(type, name, url, user, pass, epg, ua, file, portal = portal, mac = mac)
-                        } else {
-                            vm.editPlaylist(existing, type, name, url, user, pass, epg, ua, file, portal = portal, mac = mac)
-                        }
-                        busy = false
-                        if (err == null) onClose() else error = err
-                    }
-                },
-            ) { Text(if (busy) "Checking…" else if (existing == null) "Add" else "Save") }
+            TextButton(enabled = !busy, onClick = submit) { Text(if (busy) "Checking…" else if (existing == null) "Add" else "Save") }
         },
-        dismissButton = { TextButton(enabled = !busy, onClick = onClose) { Text("Cancel") } },
+        dismissButton = { TextButton(enabled = !busy, onClick = { onClose(false) }) { Text("Cancel") } },
     )
 }
 
+/** The Add window's lines few need, kept away until asked for. */
+@Composable
+private fun MoreOptions(onOpen: () -> Unit) {
+    val shape = RoundedCornerShape(50)
+    Row(
+        Modifier.focusRing(shape).clip(shape).clickable(onClick = onOpen).padding(horizontal = 10.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text("More options", fontFamily = Sans, fontWeight = FontWeight.Medium, fontSize = 14.sp, color = Muted)
+        Spacer(Modifier.width(4.dp))
+        Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = Muted, modifier = Modifier.size(18.dp))
+    }
+}
+
 /**
- * The Add window's choices: M3U link, M3U file, Xtream, MAC portal (an M3U link playlist with a MAC,
+ * The Add window's choices, in plain words (11.4): a username and password (Xtream), a link (M3U), a file (M3U), a MAC
+ * address (a portal: an M3U link playlist with a MAC,
  * `onPick(M3U_URL, true)`) and (GitHub version) Add-on, which is null.
  */
 @Composable
 private fun SourceKinds(selected: SourceType?, portal: Boolean, addon: Boolean = true, onPick: (SourceType?, Boolean) -> Unit) {
+    Text("What did your provider give you?", fontFamily = Sans, fontSize = 14.sp, color = Muted, modifier = Modifier.padding(bottom = 8.dp))
     ChipFlow {
         listOf(
-            SourceType.M3U_URL to "M3U link",
-            SourceType.M3U_FILE to "M3U file",
-            SourceType.XTREAM to "Xtream",
+            SourceType.XTREAM to "Username & password",
+            SourceType.M3U_URL to "A link",
+            SourceType.M3U_FILE to "A file",
         ).forEach { (t, label) ->
-            FilterChip(selected = selected == t && !portal, onClick = { onPick(t, false) }, label = { Text(label) })
+            TagChip(label, selected == t && !portal) { onPick(t, false) }
         }
-        FilterChip(selected = selected == SourceType.M3U_URL && portal, onClick = { onPick(SourceType.M3U_URL, true) }, label = { Text("MAC portal") })
+        TagChip("A MAC address", selected == SourceType.M3U_URL && portal) { onPick(SourceType.M3U_URL, true) }
         if (Addons.enabled && addon) {
-            FilterChip(selected = selected == null, onClick = { onPick(null, false) }, label = { Text("Add-on") })
+            TagChip("An add-on", selected == null) { onPick(null, false) }
         }
     }
 }
@@ -1283,6 +1327,10 @@ internal fun RemoveAddonDialog(name: String, onRemove: () -> Unit, onClose: () -
 @androidx.annotation.VisibleForTesting
 internal var addAddonForTest by mutableStateOf(false)
 
+/** Screen tests: a TV's Playlists page opens the Add window itself (its "Type it with the remote"). */
+@androidx.annotation.VisibleForTesting
+internal var typePlaylistForTest by mutableStateOf(false)
+
 /** Screen tests: the Playlists page opens the Edit window of its first playlist. */
 @androidx.annotation.VisibleForTesting
 internal var editPlaylistForTest by mutableStateOf(false)
@@ -1298,13 +1346,21 @@ private fun Field(
     label: String,
     keyboard: KeyboardType = KeyboardType.Text,
     password: Boolean = false,
+    /** The last line: what a phone keyboard's Done does (null: it goes to the next line). */
+    onDone: (() -> Unit)? = null,
 ) {
+    // A TV's keyboard stays as it was: it stops listening to the remote when Next changes the line under it (tried on
+    // an emulator, also with the keyboard hidden in between), so there the remote itself goes from line to line.
+    val tv = isTv()
+    val board = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    val action = if (tv) ImeAction.Default else if (onDone != null) ImeAction.Done else ImeAction.Next
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
         label = { Text(label) },
         singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = keyboard),
+        keyboardOptions = KeyboardOptions(keyboardType = keyboard, imeAction = action),
+        keyboardActions = if (onDone != null && !tv) KeyboardActions(onDone = { board?.hide(); onDone() }) else KeyboardActions.Default,
         visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
         modifier = Modifier.fillMaxWidth(),
     )

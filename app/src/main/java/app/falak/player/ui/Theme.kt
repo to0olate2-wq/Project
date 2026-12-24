@@ -75,7 +75,7 @@ class Palette(
 /**
  * The accent colour (8.45; the owner picked "colour themes" of what premium apps have): what's live,
  * progress and the selected item. Orange is the app's own; the dark and light pages each get a shade
- * that reads on them. Kept as ARGB numbers too, for the player's own (non-Compose) views.
+ * that reads on them (11.4: by day at least 4.5:1 on every ground of the light pages, the cards' too). Kept as ARGB numbers too, for the player's own (non-Compose) views.
  */
 class Accent(val key: String, val name: String, val darkArgb: Long, val lightArgb: Long) {
     val dark: Color get() = Color(darkArgb)
@@ -84,13 +84,13 @@ class Accent(val key: String, val name: String, val darkArgb: Long, val lightArg
 
 object Accents {
     val ALL = listOf(
-        Accent("orange", "Orange", 0xFFFF5A3C, 0xFFDC3A1C),
-        Accent("red", "Red", 0xFFFF4D5E, 0xFFD01F35),
-        Accent("pink", "Pink", 0xFFFF5FA2, 0xFFCC2A72),
+        Accent("orange", "Orange", 0xFFFF5A3C, 0xFFBF3319),
+        Accent("red", "Red", 0xFFFF4D5E, 0xFFC61D32),
+        Accent("pink", "Pink", 0xFFFF5FA2, 0xFFBC2769),
         Accent("purple", "Purple", 0xFFB384FF, 0xFF7446D1),
-        Accent("blue", "Blue", 0xFF4FA3FF, 0xFF1B68CF),
-        Accent("teal", "Teal", 0xFF2CCBC0, 0xFF0B857D),
-        Accent("green", "Green", 0xFF4CD787, 0xFF168A4C),
+        Accent("blue", "Blue", 0xFF4FA3FF, 0xFF1A63C5),
+        Accent("teal", "Teal", 0xFF2CCBC0, 0xFF09726B),
+        Accent("green", "Green", 0xFF4CD787, 0xFF127440),
     )
 
     fun of(key: String): Accent = ALL.firstOrNull { it.key == key } ?: ALL[0]
@@ -119,8 +119,8 @@ val DarkPalette = Palette(
 val LightPalette = Palette(
     "Light", false,
     ink = Color(0xFFF6F2EA), ink2 = Color(0xFFFFFFFF), ink3 = Color(0xFFEBE5DA), hairline = Color(0x22000000),
-    paper = Color(0xFF16130F), muted = Color(0xFF4A423A), faint = Color(0xFF756C62),
-    signal = Color(0xFFDC3A1C), amber = Color(0xFF946010), grain = 0.10f,
+    paper = Color(0xFF16130F), muted = Color(0xFF4A423A), faint = Color(0xFF6D645B),
+    signal = Color(0xFFBF3319), amber = Color(0xFF8D5B0F), grain = 0.10f,
 )
 
 /** (8.75) The Classic look at night: cool slate, flat (no grain), so it reads as its own look. */
@@ -135,8 +135,8 @@ val ClassicDarkPalette = Palette(
 val ClassicLightPalette = Palette(
     "Classic light", false,
     ink = Color(0xFFF3F5F7), ink2 = Color(0xFFFFFFFF), ink3 = Color(0xFFE4E8EC), hairline = Color(0x22000000),
-    paper = Color(0xFF12171C), muted = Color(0xFF3E4852), faint = Color(0xFF66717C),
-    signal = Color(0xFFDC3A1C), amber = Color(0xFF946010), grain = 0f,
+    paper = Color(0xFF12171C), muted = Color(0xFF3E4852), faint = Color(0xFF5E6872),
+    signal = Color(0xFFBF3319), amber = Color(0xFF8D5B0F), grain = 0f,
 )
 
 /** (10.8) Stremio's own ground, day and night and in every look: near-black, so the pictures carry the page. */
@@ -535,12 +535,36 @@ fun Modifier.glass(shape: Shape): Modifier {
 }
 
 /**
- * (11.1) How far something is (a programme, a film), as one thin line: the accent over a quiet track. The same in every
+ * (11.4) The one way "this is the one picked" is drawn, in lists as on the chips ([TagChip]): lit glass with a bright edge.
+ * (It was five: white, orange, grey, an orange bar beside grey, an orange outline.) Not picked: nothing.
+ */
+@Composable
+internal fun Modifier.pickedLine(selected: Boolean, shape: androidx.compose.ui.graphics.Shape): Modifier {
+    if (!selected) return this
+    val paper = Paper
+    return this.background(paper.copy(alpha = GLASS_LIT_FILL * 0.7f), shape).border(1.dp, paper.copy(alpha = 0.55f), shape)
+}
+
+/** (11.4) The same for a chip: glass, lit when it is the one picked. */
+@Composable
+internal fun Modifier.pickedChip(selected: Boolean, shape: androidx.compose.ui.graphics.Shape): Modifier {
+    val paper = Paper
+    return this.background(paper.copy(alpha = if (selected) GLASS_LIT_FILL else GLASS_FILL), shape)
+        .border(if (selected) 1.5.dp else 1.dp, paper.copy(alpha = if (selected) 0.8f else GLASS_EDGE), shape)
+}
+
+/** (11.4) How far a programme or a film is, in the lists: quiet, not the accent (see [thinProgress]). */
+val Along: Color @Composable get() = Paper.copy(alpha = 0.55f)
+
+/**
+ * (11.1) How far something is (a programme, a film), as one thin line over a quiet track. The same in every
  * look and on every page: some lists had it in the ratings' amber, and by day the track (white) didn't show at all.
+ * (11.4) Quiet in the lists: with the accent on ten rows at once nothing stood out. The accent is for the channel or title
+ * at the top of a page (the one the remote is on), the "now" line, what is live and what is recording.
  * Drawn as one element, not two boxes (rows of it scroll past). Under the remote, on a white row: [fill] and [track].
  */
 @Composable
-fun Modifier.thinProgress(done: Float, fill: Color = Signal, track: Color = Paper.copy(alpha = 0.16f)): Modifier =
+fun Modifier.thinProgress(done: Float, fill: Color = Along, track: Color = Paper.copy(alpha = 0.16f)): Modifier =
     this.drawBehind {
         val r = androidx.compose.ui.geometry.CornerRadius(size.height / 2)
         drawRoundRect(track, cornerRadius = r)
@@ -585,8 +609,10 @@ internal const val FOCUS_OUT_MS = 110
 internal fun Modifier.focusOutline(shape: Shape, color: Color, alpha: () -> Float): Modifier = drawWithContent {
     drawContent()
     val a = alpha()
-    if (a > 0.01f) {
-        val w = 2.dp.toPx()
+    val w = 2.dp.toPx()
+    // (Something squeezed to nothing, as in a window the keyboard has just come up over, has no inside: `inset` stops
+    // the app there.)
+    if (a > 0.01f && size.minDimension > w) {
         inset(w / 2f) {
             drawOutline(shape.createOutline(size, layoutDirection, this), color.copy(alpha = a.coerceAtMost(1f)), style = Stroke(w))
         }

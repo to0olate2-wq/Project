@@ -166,16 +166,20 @@ fun SeriesScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, 
                         Text(next.name, style = MaterialTheme.typography.bodySmall, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
                     }
                     // 8.34: the same series listed again (another language or quality).
-                    VersionChips(vm, show, excluded) { other -> vm.openSeries(other, instead = true) }
+                    // (11.4) A TV: under the episodes, with the cast. The remote went through both to reach the first episode.
+                    if (!stage.tv) VersionChips(vm, show, excluded) { other -> vm.openSeries(other, instead = true) }
                 }
             }
-            info?.cast?.takeIf { it.isNotBlank() }?.let { cast ->
-                item(key = "credits") {
-                    Column(Modifier.padding(horizontal = pageMargin()).padding(top = 16.dp).widthIn(max = 760.dp)) {
-                        CastNames(vm, "Cast", app.falak.player.data.People.castNames(cast))
+            val credits: () -> Unit = {
+                info?.cast?.takeIf { it.isNotBlank() }?.let { cast ->
+                    item(key = "credits") {
+                        Column(Modifier.padding(horizontal = pageMargin()).padding(top = 16.dp).widthIn(max = 760.dp)) {
+                            CastNames(vm, "Cast", app.falak.player.data.People.castNames(cast))
+                        }
                     }
                 }
             }
+            if (!stage.tv) credits()
             when {
                 info == null && vm.seriesError == null -> item(key = "loading") {
                     Column(column.padding(top = 22.dp)) {
@@ -240,6 +244,10 @@ fun SeriesScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, 
                     }
                 }
             }
+            if (stage.tv) {
+                credits()
+                item(key = "versions") { Box(column) { VersionChips(vm, show, excluded) { other -> vm.openSeries(other, instead = true) } } }
+            }
         }
     }
 }
@@ -265,7 +273,7 @@ private fun EpisodeRow(vm: LibraryViewModel, ep: Channel, watched: Watch?, upNex
                 model = ep.logo,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.size(96.dp, 54.dp).clip(RoundedCornerShape(6.dp))
+                modifier = Modifier.size(96.dp, 54.dp).clip(RoundedCornerShape(8.dp))
                     .background(Ink3),
             )
         } else {

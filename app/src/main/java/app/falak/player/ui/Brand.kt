@@ -334,7 +334,15 @@ internal fun OutlinePill(text: String, icon: androidx.compose.ui.graphics.painte
 /** Filter chip: outline, or filled paper when selected. Long-press for options. */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-fun TagChip(text: String, selected: Boolean, onLongClick: (() -> Unit)? = null, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun TagChip(
+    text: String,
+    selected: Boolean,
+    onLongClick: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
+    /** A line icon before the words (11.4; an emoji looked different on every device). */
+    icon: androidx.compose.ui.graphics.painter.Painter? = null,
+    onClick: () -> Unit,
+) {
     // (10.5) A TV's Settings: a chip is only its name when it is the one picked (the setting's line), or a line of
     // its own in the choices panel.
     when (LocalChoiceMode.current) {
@@ -357,21 +365,33 @@ fun TagChip(text: String, selected: Boolean, onLongClick: (() -> Unit)? = null, 
         label = "chipBg",
     )
     val edge by animateColorAsState(paper.copy(alpha = if (selected) 0.8f else GLASS_EDGE), tween(220), label = "chipEdge")
-    Text(
-        text,
-        color = paper,
-        fontFamily = Sans,
-        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-        fontSize = 13.sp,
-        maxLines = 1,
-        modifier = modifier
-            .focusRing(shape)
-            .clip(shape)
-            .background(fill)
-            .border(if (selected) 1.5.dp else 1.dp, edge, shape)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .padding(horizontal = 14.dp, vertical = 7.dp),
-    )
+    val chip = modifier
+        .focusRing(shape)
+        .clip(shape)
+        .background(fill)
+        .border(if (selected) 1.5.dp else 1.dp, edge, shape)
+        .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+        .padding(horizontal = 14.dp, vertical = 7.dp)
+    val words: @Composable (Modifier) -> Unit = { m ->
+        Text(
+            text,
+            color = paper,
+            fontFamily = Sans,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            fontSize = 13.sp,
+            maxLines = 1,
+            modifier = m,
+        )
+    }
+    if (icon == null) {
+        words(chip)
+    } else {
+        Row(chip, verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, contentDescription = null, tint = paper, modifier = Modifier.size(15.dp))
+            Spacer(Modifier.width(6.dp))
+            words(Modifier)
+        }
+    }
 }
 
 /** Serif section title with an optional count and "See all". */
@@ -405,8 +425,8 @@ fun SectionHeader(title: String, onSeeAll: (() -> Unit)? = null, count: String? 
                 maxLines = 1,
                 softWrap = false,
                 modifier = (if (row != null) Modifier.comeBackHere(row, SEE_ALL) else Modifier)
-                    .focusRing(RoundedCornerShape(6.dp))
-                    .clip(RoundedCornerShape(6.dp))
+                    .focusRing(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(8.dp))
                     .clickable(onClick = onSeeAll)
                     .padding(horizontal = 6.dp, vertical = 4.dp),
             )

@@ -199,7 +199,7 @@ fun SyncScreen(vm: LibraryViewModel, state: AppState) {
                 Column(
                     Modifier
                         .fillMaxWidth()
-                        .panel(RoundedCornerShape(14.dp))
+                        .panel(RoundedCornerShape(12.dp))
                         .padding(18.dp),
                 ) {
                     if (!linked) {
@@ -251,7 +251,7 @@ fun SyncScreen(vm: LibraryViewModel, state: AppState) {
                 Column(
                     Modifier
                         .fillMaxWidth()
-                        .panel(RoundedCornerShape(14.dp))
+                        .panel(RoundedCornerShape(12.dp))
                         .padding(18.dp),
                 ) {
                     if (s == null) {
@@ -280,7 +280,7 @@ fun SyncScreen(vm: LibraryViewModel, state: AppState) {
                                         filterQuality = FilterQuality.None,
                                         modifier = Modifier
                                             .size(if (tv) 168.dp else 136.dp)
-                                            .clip(RoundedCornerShape(10.dp))
+                                            .clip(RoundedCornerShape(8.dp))
                                             .background(Color.White)
                                             .padding(8.dp),
                                     )
@@ -378,7 +378,7 @@ fun SyncScreen(vm: LibraryViewModel, state: AppState) {
                 }
             }
             item {
-                val shape = RoundedCornerShape(10.dp)
+                val shape = RoundedCornerShape(8.dp)
                 Text(
                     "Not listed? Type its address",
                     color = Signal,

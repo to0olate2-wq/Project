@@ -6,7 +6,7 @@ package app.falak.player.data
  * than the version last opened are shown once as a short guide (Guide), each pointing at the
  * button it is about when that button is on screen. Add an entry here with a release only when
  * it changes how something the owner uses works or where it is; small fixes don't belong here.
- * [keys]: the buttons it may point at (Guide.TOUR's names: "Home", "Live", "Films", "Series",
+ * [keys]: the buttons it may point at (Guide.tour's names: "Home", "Live", "Films", "Series",
  * "Search", "TV guide", "Add-ons", "More", "Settings"); none: a card in the middle.
  */
 object AppChanges {
@@ -337,6 +337,18 @@ object AppChanges {
             "The same features in every look",
             "Classic's Home has the rows of Cinema's under it, and Classic's and Grid's groups have Recently watched, Sports today, " +
                 "Films on now, Top 10 and Collections. Hold OK, or press and hold, works in all of them.",
+        ),
+        Change(
+            "11.4",
+            "Channel names without the codes",
+            "“AR: MBC 1 FHD” shows as “MBC 1”, with a small FHD mark beside it. To see the names as your provider writes them: " +
+                "Settings → Channels & TV guide → Clean channel names.",
+        ),
+        Change(
+            "11.4",
+            "A TV adds a playlist from your phone",
+            "Add playlist on a TV shows a code: point your phone's camera at it and enter what your provider sent you there. " +
+                "The channels open on the TV by themselves.",
         ),
     )
 

@@ -239,6 +239,7 @@ internal fun PlayerActivity.playCurrent(showInfo: Boolean, overrideUrl: String? 
         ch.info.ifBlank { ch.group }
     }
     currentChannelId = ch.id
+    onLive = ch.kind == Kind.LIVE && !ch.id.startsWith("cu:")
     // Auto frame rate for this video (or the screen's own rate back).
     if (isTvDevice) {
         frameMatch.start(

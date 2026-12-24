@@ -90,7 +90,7 @@ fun RemoteScreen(vm: LibraryViewModel, state: AppState) {
             )
             Spacer(Modifier.height(16.dp))
             Row(
-                Modifier.fillMaxWidth().panel(RoundedCornerShape(14.dp)).padding(18.dp),
+                Modifier.fillMaxWidth().panel(RoundedCornerShape(12.dp)).padding(18.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val a = address
@@ -103,7 +103,7 @@ fun RemoteScreen(vm: LibraryViewModel, state: AppState) {
                             filterQuality = FilterQuality.None,
                             modifier = Modifier
                                 .size(if (tv) 168.dp else 136.dp)
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(RoundedCornerShape(8.dp))
                                 .background(Color.White)
                                 .padding(8.dp),
                         )

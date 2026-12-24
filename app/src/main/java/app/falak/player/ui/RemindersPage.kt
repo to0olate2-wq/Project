@@ -72,7 +72,7 @@ internal fun LazyListScope.remindersPage(
     item {
         ChipFlow(Modifier.padding(horizontal = 4.dp, vertical = 6.dp)) {
             for (w in state.alertWords) TagChip("$w  ✕", false) { vm.toggleAlertWord(w) }
-            TagChip("+ Add alert word", true, modifier = first) { onAddWord() }
+            TagChip("+ Add alert word", false, modifier = first) { onAddWord() }
         }
     }
 
@@ -82,7 +82,8 @@ internal fun LazyListScope.remindersPage(
             "Switch to the channel when it starts",
             "After a 10-second countdown, while the app is open",
             state.settings.reminderSwitch,
-            more = "Only for reminders you set (“Remind me”), not for alert words. “Stay here” on the card stops it.",
+            more = "Only from a live channel or the lists: a film or an episode is never stopped, the card only asks. Not for alert words. " +
+                "“Stay here” on the card stops it.",
         ) { vm.updateSettings { it.copy(reminderSwitch = !it.reminderSwitch) } }
     }
     item {

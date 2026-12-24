@@ -341,6 +341,9 @@ class PlayerActivity : ComponentActivity() {
     internal var browserShowGroups by mutableStateOf(false)
     internal var browserGroups by mutableStateOf<Map<String, List<Channel>>>(emptyMap())
     internal var currentChannelId by mutableStateOf<String?>(null)
+
+    /** (11.4) What's playing is a live channel (not a film, an episode, a recording or a replayed programme). */
+    internal var onLive by mutableStateOf(false)
     /** The key that opened/closed the browser: its release must not reach the newly shown views. */
     internal var swallowUpKey = KeyEvent.KEYCODE_UNKNOWN
 
@@ -1052,8 +1055,9 @@ class PlayerActivity : ComponentActivity() {
                             keysHint = true,
                             onWatch = { watchAlert(it) },
                             onDismiss = { ProgramAlerts.dismiss() },
-                            // Not while several screens play (switching would end them).
-                            autoSwitch = reminderSwitch && dual == null,
+                            // Not while several screens play (switching would end them), and (11.4) only from a live channel: a
+                            // film, an episode, a recording or a replayed programme is only asked about, never stopped.
+                            autoSwitch = reminderSwitch && dual == null && onLive,
                         )
                         // Paused for a while: the ambient screen, over everything.
                         if (ambientOn) AmbientScreen(ambientSlides, paused = queue.getOrNull(index)?.name) { hideAmbient() }

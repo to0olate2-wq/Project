@@ -107,7 +107,7 @@ fun LocksScreen(vm: LibraryViewModel, state: AppState) {
         top = {
             // The adult lock lives here with the groups, not on the Settings page.
             val on = state.settings.lockAdult
-            val shape = RoundedCornerShape(10.dp)
+            val shape = RoundedCornerShape(8.dp)
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -194,7 +194,7 @@ private fun GroupPickerPage(
         }
         Spacer(Modifier.height(12.dp))
         Row(
-            Modifier.fillMaxWidth().panel(RoundedCornerShape(10.dp)).padding(horizontal = 14.dp, vertical = 11.dp),
+            Modifier.fillMaxWidth().panel(RoundedCornerShape(8.dp)).padding(horizontal = 14.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(Icons.Outlined.Search, contentDescription = null, tint = Muted, modifier = Modifier.size(18.dp))
@@ -232,7 +232,7 @@ private fun GroupPickerPage(
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
             items(names, key = { it }) { g ->
                 val on = g in chosen
-                val shape = RoundedCornerShape(6.dp)
+                val shape = RoundedCornerShape(8.dp)
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -246,9 +246,9 @@ private fun GroupPickerPage(
                     Box(
                         Modifier
                             .size(22.dp)
-                            .clip(RoundedCornerShape(5.dp))
+                            .clip(RoundedCornerShape(4.dp))
                             .background(if (on) Signal else Color.Transparent)
-                            .border(1.5.dp, if (on) Signal else Faint, RoundedCornerShape(5.dp)),
+                            .border(1.5.dp, if (on) Signal else Faint, RoundedCornerShape(4.dp)),
                         contentAlignment = Alignment.Center,
                     ) {
                         if (on) Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))

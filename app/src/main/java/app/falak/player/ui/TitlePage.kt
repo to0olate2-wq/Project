@@ -1,5 +1,8 @@
 package app.falak.player.ui
 
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.ui.focus.onFocusChanged
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
@@ -101,11 +104,14 @@ internal fun TitleStage(
             )
         }
         // (Over the page, so it is there however far the page has scrolled.)
-        IconButton(onClick = onBack, modifier = Modifier.padding(start = pageMargin() - 12.dp, top = 6.dp).then(if (disc && !tv) Modifier.background(Ink.copy(alpha = 0.6f), CircleShape) else Modifier)) {
+        // (11.4) The page's name slid along under the arrow. A TV has them at the top of the page only (its remote has a
+        // Back key); a phone has the arrow on a round of its own once the page has moved.
+        val atTop by remember(list) { derivedStateOf { list.firstVisibleItemIndex == 0 && list.firstVisibleItemScrollOffset < 24 } }
+        if (!tv || atTop) IconButton(onClick = onBack, modifier = Modifier.padding(start = pageMargin() - 12.dp, top = 6.dp).then(if (!tv && (disc || !atTop)) Modifier.background(Ink.copy(alpha = 0.6f), CircleShape) else Modifier)) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Paper)
         }
         // The search of everything, opposite Back (8.48).
-        SearchAnywhereButton(Modifier.align(Alignment.TopEnd).padding(end = pageMargin() - 12.dp, top = 6.dp))
+        if (!tv || atTop) SearchAnywhereButton(Modifier.align(Alignment.TopEnd).padding(end = pageMargin() - 12.dp, top = 6.dp))
     }
 }
 

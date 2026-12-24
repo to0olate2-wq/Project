@@ -22,8 +22,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material3.Icon
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -49,9 +47,9 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import app.falak.player.R
+import app.falak.player.data.Addons
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
@@ -121,27 +119,32 @@ object Guide {
         onDone = null
     }
 
-    /** The guide for a first start: the app's main buttons, then the player. */
-    val TOUR = listOf(
-        GuideStep(listOf("Home"), "Home", "What you were watching, what's new on your playlist, and your favourites, all in one place."),
-        GuideStep(listOf("Live", "Live TV"), "Live TV", "Every channel, in rows by group. On a big playlist, the chips at the top fold groups into folders, and \"Find a group\" finds one by its name."),
-        GuideStep(listOf("Films"), "Films", "Browse by group, or start with the Top 10 of what's new."),
-        GuideStep(listOf("Series"), "Series", "Follow a show and you're told when a new episode arrives."),
-        GuideStep(listOf("Search"), "Search", "Channels, films, series and what's on, all in one search. Or press the microphone and say it."),
-        GuideStep(listOf("TV guide"), "TV guide", "What's on now and later. Set a reminder, or record a programme."),
-        GuideStep(listOf("Add-ons"), "Add-ons", "Every Stremio add-on works together here: one Home, Films, Series and My list, with their sources and subtitles."),
-        GuideStep(listOf("More"), "More", "Favorites, recordings, downloads, what's new, and Settings, where your phone and TV are linked over Wi-Fi."),
-        GuideStep(listOf("Settings"), "Settings", "Playback, subtitles, the parental lock, and your playlists."),
+    /**
+     * The guide for a first start: three cards (11.4; it was ten, one for each button, whose names say it already),
+     * for what isn't seen by looking at the screen.
+     */
+    fun tour(tv: Boolean) = listOf(
+        GuideStep(
+            listOf("Search"),
+            "Find anything",
+            "Channels, films, series and what's on, all in one search. Or press the microphone and say it.",
+        ),
+        GuideStep(
+            listOf("Live", "Live TV"),
+            "Hold for more",
+            (if (tv) "Keep OK pressed on" else "Press and hold") + " a channel, a film or a series to save it, put it in a list, or record it.",
+        ),
         GuideStep(
             emptyList(),
             "While you watch",
-            "On a phone, the house at the top of the player takes you straight back to Home. \"Skip intro\" shows while an intro plays: press it to skip, or let it play. " +
+            (if (tv) "Up and Down change the channel, OK shows the buttons. " else "The house at the top of the player takes you straight back to Home. ") +
+                "\"Skip intro\" shows while an intro plays: press it to skip, or let it play. " +
                 "You can see this guide again in Settings → Help and about.",
         ),
     )
 }
 
-/** Tells the guide where this button is (by [key]: its name, as in Guide.TOUR). */
+/** Tells the guide where this button is (by [key]: its name, as in Guide.tour). */
 fun Modifier.guideAnchor(key: String): Modifier = composed {
     DisposableEffect(key) { onDispose { Guide.anchors.remove(key) } }
     onGloballyPositioned { c ->
@@ -213,7 +216,7 @@ fun GuideOverlay(onSetting: (SettingsTarget) -> Unit = {}) {
         val cardW = with(density) { minOf(380.dp.toPx(), w - 32.dp.toPx()) }
         val gap = with(density) { 14.dp.toPx() }
         val edge = with(density) { 16.dp.toPx() }
-        val shape = RoundedCornerShape(14.dp)
+        val shape = RoundedCornerShape(12.dp)
         androidx.compose.ui.layout.Layout(content = { Column(
             Modifier
                 .width(with(density) { cardW.toDp() })
@@ -285,14 +288,35 @@ fun WelcomeScreen(onStart: () -> Unit) {
         delay(120)
         runCatching { start.requestFocus() }
     }
+    // (11.4) A TV: in two halves, all of it in view (in one column it was taller than the screen: going to the button at its
+    // foot pushed the logo out at the top).
+    if (tv) {
+        Row(
+            Modifier.fillMaxSize().background(Ink).padding(horizontal = 72.dp, vertical = 28.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                BrandMark(72.dp)
+                Spacer(Modifier.height(22.dp))
+                Text("Welcome to\nThe Player", fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 40.sp, lineHeight = 48.sp, color = Paper)
+                Spacer(Modifier.height(12.dp))
+                Text("Your provider's live TV, films and series, in one place.", fontFamily = Sans, fontSize = 17.sp, lineHeight = 24.sp, color = Muted)
+                Spacer(Modifier.height(28.dp))
+                PaperButton("Get started", modifier = Modifier.focusRequester(start), onClick = onStart)
+            }
+            Spacer(Modifier.width(56.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) { WelcomeLines(tv) }
+        }
+        return
+    }
     Box(Modifier.fillMaxSize().background(Ink), contentAlignment = Alignment.Center) {
         Column(
             Modifier.widthIn(max = 520.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 28.dp, vertical = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            BrandMark(if (tv) 72.dp else 64.dp)
+            BrandMark(64.dp)
             Spacer(Modifier.height(20.dp))
-            Text("Welcome to The Player", fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = if (tv) 32.sp else 28.sp, color = Paper, textAlign = TextAlign.Center)
+            Text("Welcome to The Player", fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 28.sp, color = Paper, textAlign = TextAlign.Center)
             Spacer(Modifier.height(8.dp))
             Text(
                 "Your provider's live TV, films and series, in one place.",
@@ -302,10 +326,7 @@ fun WelcomeScreen(onStart: () -> Unit) {
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(26.dp))
-            WelcomeLine(navIcon(Section.LIVE), "Live TV with a TV guide", "Channels in rows by group, what's on now and later, reminders and recording.")
-            WelcomeLine(navIcon(Section.MOVIES), "Films and series", "Pick up where you stopped, follow a show, skip the intro.")
-            WelcomeLine(painterResource(R.drawable.ic_nav_addons), "Add-ons", "Stremio add-ons for even more films and series.")
-            WelcomeLine(rememberVectorPainter(Icons.Outlined.Phone), "Phone and TV together", "Link them over Wi-Fi: your playlists, favourites and lists on both.")
+            WelcomeLines(tv)
             Spacer(Modifier.height(26.dp))
             PaperButton("Get started", modifier = Modifier.focusRequester(start), onClick = onStart)
             Spacer(Modifier.height(10.dp))
@@ -321,15 +342,23 @@ fun WelcomeScreen(onStart: () -> Unit) {
 }
 
 @Composable
-private fun WelcomeLine(icon: Painter, title: String, text: String) {
+private fun WelcomeLines(tv: Boolean) {
+    WelcomeLine(navIcon(Section.LIVE), "Live TV with a TV guide", "Channels in rows by group, what's on now and later, reminders and recording.", tv)
+    WelcomeLine(navIcon(Section.MOVIES), "Films and series", "Pick up where you stopped, follow a show, skip the intro.", tv)
+    if (Addons.enabled) WelcomeLine(painterResource(R.drawable.ic_nav_addons), "Add-ons", "Stremio add-ons for even more films and series.", tv)
+    WelcomeLine(painterResource(R.drawable.ic_pl_phone), "Phone and TV together", "Link them over Wi-Fi: your playlists, favourites and lists on both.", tv)
+}
+
+@Composable
+private fun WelcomeLine(icon: Painter, title: String, text: String, tv: Boolean) {
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.Start) {
-        Box(Modifier.size(38.dp).background(Ink2, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = Signal, modifier = Modifier.size(20.dp))
+        Box(Modifier.size(if (tv) 44.dp else 38.dp).background(Ink2, RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = Paper, modifier = Modifier.size(if (tv) 23.dp else 20.dp))
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Paper)
-            Text(text, fontFamily = Sans, fontSize = 13.sp, lineHeight = 18.sp, color = Muted)
+            Text(title, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = if (tv) 18.sp else 15.sp, color = Paper)
+            Text(text, fontFamily = Sans, fontSize = if (tv) 15.sp else 13.sp, lineHeight = if (tv) 21.sp else 18.sp, color = Muted)
         }
     }
 }

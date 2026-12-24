@@ -237,9 +237,9 @@ fun ArrangeMenuDialog(vm: LibraryViewModel, state: AppState, onDismiss: () -> Un
                 Modifier
                     .width(620.dp)
                     .fillMaxHeight(0.92f)
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .background(Ink2)
-                    .border(1.dp, Hairline, RoundedCornerShape(18.dp))
+                    .border(1.dp, Hairline, RoundedCornerShape(16.dp))
                     .padding(horizontal = 24.dp, vertical = 18.dp),
             ) {
                 Text("Arrange the menu", fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, color = Paper)
@@ -308,7 +308,7 @@ fun ArrangeMenuDialog(vm: LibraryViewModel, state: AppState, onDismiss: () -> Un
 private fun ArrangeMenuLine(key: String, on: Boolean, focusHere: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val requester = remember { FocusRequester() }
     LaunchedEffect(focusHere) { if (focusHere) runCatching { requester.requestFocus() } }
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(8.dp)
     Row(
         modifier
             .height(44.dp)

@@ -28,16 +28,13 @@ class PhoneGuideScreens : ScreenshotBase() {
                 vm.updateSettings { it.copy(tourDue = true, seenVersion = BuildConfig.VERSION_NAME) }
                 shoot("phone-guide-1-home")
                 val tour = Guide.steps ?: error("The guide didn't start")
-                check(tour.first().title == "Home") { "It starts at ${tour.first().title}" }
-                // The phone's bar: Home, Live, Films, Series, More; and the search box.
+                // (11.4: three cards; it was one for each button.)
                 val shown = tour.map { it.title }
-                for (t in listOf("Home", "Live TV", "Films", "Series", "Search", "More")) check(t in shown) { "No $t in the guide: $shown" }
+                check(shown == listOf("Find anything", "Hold for more", "While you watch")) { "In the guide: $shown" }
                 Guide.next()
-                shoot("phone-guide-2-live")
-                repeat(3) { Guide.next() }
-                shoot("phone-guide-5-search")
-                while (Guide.steps != null && Guide.at < tour.lastIndex) Guide.next()
-                shoot("phone-guide-9-player")
+                shoot("phone-guide-2-hold")
+                Guide.next()
+                shoot("phone-guide-3-player")
                 Guide.next()
                 shoot("phone-guide-done")
                 check(Guide.steps == null) { "The guide is still on screen" }
@@ -78,14 +75,11 @@ class TvGuideScreens : ScreenshotBase() {
                 shoot("tv-guide-1-home")
                 val tour = Guide.steps ?: error("The guide didn't start")
                 val shown = tour.map { it.title }
-                // The TV's menu at the left: the sections, the guide and Settings.
-                for (t in listOf("Home", "Live TV", "Films", "Series", "TV guide", "Settings")) check(t in shown) { "No $t in the guide: $shown" }
+                check(shown == listOf("Find anything", "Hold for more", "While you watch")) { "In the guide: $shown" }
                 Guide.next()
-                shoot("tv-guide-2-live")
-                while (Guide.steps != null && tour[Guide.at].title != "Settings") Guide.next()
-                shoot("tv-guide-settings")
+                shoot("tv-guide-2-hold")
                 Guide.next()
-                shoot("tv-guide-player")
+                shoot("tv-guide-3-player")
                 Guide.finish()
                 vm.screen = Screen.PLAYLISTS
                 app.repo.update(stamp = false) { it.copy(playlists = emptyList(), settings = it.settings.copy(seenVersion = "")) }

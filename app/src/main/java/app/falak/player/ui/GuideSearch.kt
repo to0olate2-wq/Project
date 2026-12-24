@@ -1,5 +1,6 @@
 package app.falak.player.ui
 
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -112,7 +113,7 @@ fun GuideSearch(
     val field = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { field.requestFocus() } }
     Row(
-        Modifier.fillMaxWidth().padding(vertical = 6.dp).panel(RoundedCornerShape(10.dp)).padding(horizontal = 14.dp, vertical = 11.dp),
+        Modifier.fillMaxWidth().padding(vertical = 6.dp).panel(RoundedCornerShape(8.dp)).padding(horizontal = 14.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(Icons.Outlined.Search, contentDescription = null, tint = Muted, modifier = Modifier.size(18.dp))
@@ -132,9 +133,10 @@ fun GuideSearch(
     if (onAlert != null && query.trim().length >= 2) {
         Row(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 6.dp)) {
             TagChip(
-                if (alertOn) "🔔 Alert on for “${query.trim()}” · tap to stop" else "🔔 Alert me whenever “${query.trim()}” is on",
+                if (alertOn) "Alert on for “${query.trim()}” · tap to stop" else "Alert me whenever “${query.trim()}” is on",
                 alertOn,
                 modifier = Modifier.widthIn(max = 520.dp),
+                icon = androidx.compose.ui.graphics.vector.rememberVectorPainter(Icons.Outlined.Notifications),
             ) { onAlert() }
         }
     }
@@ -196,7 +198,7 @@ fun GuideSearch(
                         if (live) {
                             val done = ((now - p.start).toFloat() / (p.stop - p.start).coerceAtLeast(1)).coerceIn(0f, 1f)
                             Box(Modifier.padding(top = 5.dp).fillMaxWidth(0.5f).height(3.dp).background(Hairline)) {
-                                Box(Modifier.fillMaxWidth(done).height(3.dp).background(Signal))
+                                Box(Modifier.fillMaxWidth(done).height(3.dp).background(Along))
                             }
                         }
                     }

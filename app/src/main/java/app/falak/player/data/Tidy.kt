@@ -1,7 +1,7 @@
 package app.falak.player.data
 
 /**
- * Tidy channel list (Settings → Playlists & TV guide, off unless chosen):
+ * Tidy channel list (Settings → Playlists & TV guide; both on unless switched off, the names since 11.4):
  * - clean names: "AR: MBC 1 FHD ᴴᴰ" shows as "MBC 1", its quality as a small mark (the guide,
  *   favorites and everything else work as before: only the name on screen changes; live
  *   channels only, film and series titles stay as they are);

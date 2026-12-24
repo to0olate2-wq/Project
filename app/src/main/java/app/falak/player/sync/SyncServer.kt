@@ -2,6 +2,7 @@ package app.falak.player.sync
 
 import app.falak.player.data.Kind
 import app.falak.player.data.Playlist
+import app.falak.player.data.Portal
 import app.falak.player.data.Repository
 import app.falak.player.data.SourceType
 import app.falak.player.data.SyncBundle
@@ -464,16 +465,34 @@ class SyncServer(
                 val server = o.str("url").trim()
                 val user = o.str("username").trim()
                 val pass = o.str("password").trim()
-                if (server.isEmpty() || user.isEmpty() || pass.isEmpty()) return error(out, 400, "Fill in server, username and password")
-                val normalized = XtreamApi.normalize(server)
-                try {
-                    runBlocking { repo.xtreamLogin(normalized, user, pass, "") }
-                } catch (e: Exception) {
-                    return error(out, 400, app.falak.player.data.hideAddresses(e.message ?: "Couldn't sign in", normalized))
+                // (11.4) The whole link in the server's line has the username and password in it.
+                val whole = user.isEmpty() && pass.isEmpty() && XtreamApi.fromM3uLink(server) != null
+                if (!whole && (server.isEmpty() || user.isEmpty() || pass.isEmpty())) return error(out, 400, "Fill in server, username and password")
+                if (whole) {
+                    Playlist(id, name, SourceType.M3U_URL, server, epgUrl = epg)
+                } else {
+                    val normalized = XtreamApi.normalize(server)
+                    try {
+                        runBlocking { repo.xtreamLogin(normalized, user, pass, "") }
+                    } catch (e: Exception) {
+                        return error(out, 400, app.falak.player.data.hideAddresses(e.message ?: "Couldn't sign in", normalized))
+                    }
+                    Playlist(id, name, SourceType.XTREAM, normalized, user, pass, epg)
                 }
-                Playlist(id, name, SourceType.XTREAM, normalized, user, pass, epg)
             }
-            else -> return error(out, 400, "Choose M3U link, M3U file or Xtream")
+            "mac" -> { // (11.4) A MAC portal, checked before it's added, as on the TV's own window
+                val portal = o.str("url").trim()
+                if (portal.isEmpty()) return error(out, 400, "Enter the portal's address")
+                val mac = Portal.normalizeMac(o.str("mac"))
+                    ?: return error(out, 400, "That MAC address isn't right: it has 12 letters and digits, like 00:1A:79:12:34:56")
+                try {
+                    runBlocking { repo.portalLogin(portal, mac, "") }
+                } catch (e: Exception) {
+                    return error(out, 400, app.falak.player.data.hideAddresses(e.message ?: "Couldn't sign in", portal))
+                }
+                Playlist(id, name, SourceType.M3U_URL, portal, epgUrl = epg, userAgent = Portal.MAG_UA, mac = mac)
+            }
+            else -> return error(out, 400, "Choose a login, a link, a file or a MAC address")
         }
         repo.update { s -> s.copy(playlists = s.playlists + p, lastPlaylistId = s.lastPlaylistId ?: p.id) }
         onEvent("Added “$name” from $who")

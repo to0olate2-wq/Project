@@ -381,7 +381,7 @@ private fun RailIcon(
     // (Where the guide points at it: the icon's square at the rail's edge.)
     Box(Modifier.fillMaxWidth()) {
         Box(Modifier.padding(start = side).size(box).guideAnchor(label))
-        // The section you're in: a short orange mark on the rail's edge.
+        // The section you're in: a short mark on the rail's edge.
         if (selected) {
             Box(
                 Modifier
@@ -389,7 +389,7 @@ private fun RailIcon(
                     .width(3.dp)
                     .height(22.dp)
                     .clip(RoundedCornerShape(topEnd = 3.dp, bottomEnd = 3.dp))
-                    .background(Signal),
+                    .background(Paper),
             )
         }
         Row(
@@ -466,19 +466,18 @@ internal fun NavItem(
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(8.dp)
-    val bg by animateColorAsState(if (selected) Ink3 else Color.Transparent, tween(180), label = "navBg")
     Row(
         modifier
             .fillMaxWidth()
             .padding(vertical = 2.dp)
             .focusRing(shape)
             .clip(shape)
-            .background(bg)
+            .pickedLine(selected, shape)
             .clickable(onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, tint = if (selected) Signal else Muted, modifier = Modifier.size(20.dp))
+        Icon(icon, contentDescription = null, tint = if (selected) Paper else Muted, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(12.dp))
         Text(
             label,
@@ -749,12 +748,14 @@ fun SectionHead(
 @Composable
 internal fun SortMenu(sorts: List<Sort>, sort: Sort, onSort: (Sort) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(8.dp)
     Box {
         Row(
             Modifier
                 .focusRing(shape)
                 .clip(shape)
+                // (Over a picture in the Grid look; on the page's own colour it isn't seen.)
+                .background(Ink.copy(alpha = 0.7f))
                 .border(1.dp, Hairline, shape)
                 .clickable { open = true }
                 .padding(horizontal = 12.dp, vertical = 8.dp),
@@ -763,7 +764,7 @@ internal fun SortMenu(sorts: List<Sort>, sort: Sort, onSort: (Sort) -> Unit) {
             Icon(painterResource(R.drawable.ic_sort), contentDescription = "Sort", tint = Muted, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(8.dp))
             if (isTv()) {
-                Text("Sort", fontFamily = Sans, fontSize = 12.sp, color = Faint)
+                Text("Sort", fontFamily = Sans, fontSize = 12.sp, color = Muted)
                 Spacer(Modifier.width(6.dp))
             }
             Text(sort.label, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = Paper, maxLines = 1)
@@ -785,17 +786,17 @@ internal fun SortMenu(sorts: List<Sort>, sort: Sort, onSort: (Sort) -> Unit) {
 
 @Composable
 private fun ViewToggle(grid: Boolean, onGrid: (Boolean) -> Unit) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(8.dp)
     Row(Modifier.border(1.dp, Hairline, shape).padding(3.dp)) {
         listOf(true to R.drawable.ic_view_grid, false to R.drawable.ic_view_list).forEach { (g, icon) ->
             val sel = g == grid
-            val inner = RoundedCornerShape(7.dp)
+            val inner = RoundedCornerShape(8.dp)
             Box(
                 Modifier
                     .size(34.dp, 30.dp)
                     .focusRing(inner)
                     .clip(inner)
-                    .background(if (sel) Ink3 else Color.Transparent)
+                    .pickedLine(sel, inner)
                     .clickable { onGrid(g) },
                 contentAlignment = Alignment.Center,
             ) {
@@ -847,14 +848,13 @@ fun FilterChips(
 @Composable
 @OptIn(ExperimentalFoundationApi::class)
 internal fun CountChip(label: String, count: Int?, selected: Boolean, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(10.dp)
-    val bg by animateColorAsState(if (selected) Paper else Ink3, tween(200), label = "countChipBg")
-    val fg = if (selected) Ink else Paper
+    val shape = RoundedCornerShape(50)
+    val fg = Paper
     Row(
         Modifier
             .focusRing(shape)
             .clip(shape)
-            .background(bg)
+            .pickedChip(selected, shape)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = 13.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -862,7 +862,7 @@ internal fun CountChip(label: String, count: Int?, selected: Boolean, onLongClic
         Text(
             label,
             fontFamily = Sans,
-            fontWeight = FontWeight.Medium,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
             fontSize = 13.sp,
             color = fg,
             maxLines = 1,
@@ -871,7 +871,7 @@ internal fun CountChip(label: String, count: Int?, selected: Boolean, onLongClic
         )
         if (count != null) {
             Spacer(Modifier.width(7.dp))
-            Text(countLabel(count), style = Tabular.copy(fontSize = 11.sp), color = fg.copy(alpha = 0.55f), maxLines = 1)
+            Text(countLabel(count), style = Tabular.copy(fontSize = 11.sp), color = Faint, maxLines = 1)
         }
     }
 }
@@ -1011,8 +1011,8 @@ internal fun FinishDialog(items: List<Channel>, progress: Map<String, Watch>, pl
                             Column(
                                 Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .cardFocus(RoundedCornerShape(10.dp))
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .cardFocus(RoundedCornerShape(8.dp))
                                     .clickable { onOpen(ch) }
                                     .padding(horizontal = 10.dp, vertical = 10.dp),
                             ) {
@@ -1097,7 +1097,7 @@ private fun ContinueCard(ch: Channel, backdrop: String?, watched: Watch?, width:
         if (watched != null && watched.dur > 0) {
             val done = (watched.pos.toFloat() / watched.dur).coerceIn(0f, 1f)
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(3.dp).background(Color(0x55FFFFFF))) {
-                Box(Modifier.fillMaxWidth(done).height(3.dp).background(Signal))
+                Box(Modifier.fillMaxWidth(done).height(3.dp).background(Color.White.copy(alpha = 0.8f)))
             }
         }
     }
@@ -1172,8 +1172,8 @@ fun CardBadge(text: String, color: Color, modifier: Modifier = Modifier) {
         letterSpacing = 1.sp,
         color = color,
         modifier = modifier
-            .background(Color(0xCC000000), RoundedCornerShape(5.dp))
-            .border(1.dp, color.copy(alpha = 0.35f), RoundedCornerShape(5.dp))
+            .background(Color(0xCC000000), RoundedCornerShape(4.dp))
+            .border(1.dp, color.copy(alpha = 0.35f), RoundedCornerShape(4.dp))
             .padding(horizontal = 6.dp, vertical = 2.dp),
     )
 }
