@@ -1,0 +1,10 @@
+{"form": "tv", "look": "grid", "what": "a PIN is set", "ok": true, "note": ""}
+{"form": "tv", "look": "grid", "what": "a group is locked", "ok": true, "note": "{\"bench\": [\"UK | News\"]}"}
+{"form": "tv", "look": "grid", "what": "a profile is added", "ok": true, "note": ""}
+{"form": "tv", "look": "grid", "what": "the app asks who's watching", "ok": true, "note": ""}
+{"form": "tv", "look": "grid", "what": "Sara's own page opens", "ok": true, "note": "pc588a8e4"}
+{"form": "tv", "look": "grid", "what": "Grid's menu has a way to another profile", "ok": true, "note": "['Sara', 'TV', 'TV guide', 'Films', 'Series', 'Recordings', 'Search', 'Settings', 'Playlists', 'Profiles', 'Groups', 'Find a group', 'All channels', '1009', '✦ Sports today', '60', '✦ Films on now', '1', '⟲ Replay', '137', '##### UK #####', '1', 'UK', '5', 'AR']"}
+{"form": "tv", "look": "grid", "what": "Kids mode is on", "ok": true, "note": ""}
+{"form": "tv", "look": "grid", "what": "the app asks who's watching, Kids there", "ok": true, "note": "['The Player', \"Who's watching?\", 'Me', 'Me', 'Needs the PIN', 'Sara', 'Sara', 'Needs the PIN', 'Kids', 'Kids']"}
+{"form": "tv", "look": "grid", "what": "the Kids profile shows only its groups", "ok": true, "note": "['1 · Kids 1 · All channels', '12:07 AM', 'Programme 12', '12:00 AM – 12:30 AM', '● 22m left', 'What is on: a made-up programme for the device check.', 'Next · 12:30 AM Gladiator', '1 · Kids 1', 'All channels · 96', '12:00 AM', '12:30 AM', '1:00 AM', '1:30 AM', '◀ Groups', '1', 'Kids 1', 'Programme "}
+{"form": "tv", "look": "grid", "what": "the Kids profile has a way out", "ok": false, "note": "['1 · Kids 1 · All channels', '12:07 AM', 'Programme 12', '12:00 AM – 12:30 AM', '● 22m left', 'What is on: a made-up programme for the device check.', 'Next · 12:30 AM Gladiator', '1 · Kids 1', 'All channels · 96', '12:00 AM', '12:30 AM', '1:00 AM', '1:30 AM', '◀ Groups', '1', 'Kids 1', 'Programme "}
