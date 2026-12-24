@@ -1,0 +1,7 @@
+{"form": "tv", "look": "classic", "what": "a film plays", "ok": true, "note": "(3, 8431)"}
+{"form": "tv", "look": "classic", "what": "1.5× runs faster", "ok": true, "note": "1.49"}
+{"form": "tv", "look": "classic", "what": "the film goes on with VLC from the same place", "ok": true, "note": "(43299, (3, 79130), '24 01:22:15.634  5190  5190 I FalakStep: play movie with vlc')"}
+{"form": "tv", "look": "classic", "what": "an episode plays", "ok": true, "note": "(3, 8066)"}
+{"form": "tv", "look": "classic", "what": "Next episode plays the next one", "ok": true, "note": "(['1401'], ['1402'])"}
+{"form": "tv", "look": "classic", "what": "the player's list of episodes", "ok": true, "note": "['Groups', 'Episodes', '16', '1', 'Episode 1', '2', 'Episode 2', '3', 'Episode 3', '4', 'Episode 4', '5', 'Episode 5', '6']"}
+{"form": "tv", "look": "classic", "what": "one picked there plays", "ok": true, "note": "(['1402'], ['1406'])"}
