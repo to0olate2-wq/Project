@@ -104,6 +104,11 @@ jobs:
           limit 120 xcrun simctl launch "$DEV" app.falak.player >/dev/null || true
           sleep 25
           shot 1-welcome
+          # The proposed new look (after UHF and iMPlayer), for the owner to judge before every screen changes.
+          shot 60-new-home -demo YES -newLook YES
+          shot 61-new-live -demo YES -newLook YES -tab 0
+          shot 62-new-film -demo YES -newLook YES -tab 1 -openFilm YES
+          shot 63-new-guide -demo YES -newLook YES -tab 0 -openShelf guide
           shot 1b-add-ways -addStep ways
           shot 1c-add-xtream -addStep xtream
           shot 2-live-groups -demo YES -tab 0

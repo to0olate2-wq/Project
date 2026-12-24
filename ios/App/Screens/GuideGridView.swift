@@ -116,6 +116,12 @@ struct GuideGridView: View {
         }
     }
 
+    /// What's on now stands out; in the new look each row takes its channel's colour (as UHF's guide).
+    private func blockStyle(_ ch: Channel, _ onNow: Bool) -> AnyShapeStyle {
+        if NewLook.on { return AnyShapeStyle(Artwork.hue(ch.name).0.opacity(onNow ? 0.75 : 0.32)) }
+        return onNow ? AnyShapeStyle(.tint.opacity(0.18)) : AnyShapeStyle(.quaternary.opacity(0.5))
+    }
+
     private func row(_ ch: Channel, width: CGFloat) -> some View {
         let end = start + Self.span
         // Programmes in the window, leaving out slivers too thin to read (a few minutes at either edge).
@@ -150,8 +156,7 @@ struct GuideGridView: View {
                         }
                         .padding(.horizontal, 8)
                         .frame(width: max(b - a - 2, 1), height: 56, alignment: .leading)
-                        .background(onNow ? AnyShapeStyle(.tint.opacity(0.18)) : AnyShapeStyle(.quaternary.opacity(0.5)),
-                                    in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                        .background(blockStyle(ch, onNow), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                         .clipped()
                     }
                     .buttonStyle(.plain)

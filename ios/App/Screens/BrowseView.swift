@@ -57,7 +57,9 @@ struct BrowseView: View {
                 .navigationDestination(for: DownloadsLink.self) { _ in DownloadsView() }
                 .navigationDestination(for: RecordingsLink.self) { _ in RecordingsView() }
                 .navigationDestination(for: GuideGridLink.self) { g in GuideGridView(group: g.group, playing: $playing) }
-                .navigationDestination(for: FilmLink.self) { f in FilmView(film: f.film, playing: $playing) }
+                .navigationDestination(for: FilmLink.self) { f in
+                    if NewLook.on { NLFilm(film: f.film, playing: $playing) } else { FilmView(film: f.film, playing: $playing) }
+                }
                 .navigationDestination(for: PersonLink.self) { p in PersonView(name: p.name, playing: $playing) }
                 .searchable(text: $search, prompt: kind == .live ? "Search channels" : "Search \(title.lowercased())")
                 .refreshable {

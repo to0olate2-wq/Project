@@ -219,7 +219,7 @@ struct HomeShelf<Content: View>: View {
 }
 
 /// Opens a tile: a series' page, or the player.
-private struct TileButton<Face: View>: View {
+struct TileButton<Face: View>: View {
     let channel: Channel
     @Binding var playing: Channel?
     /// A film opens its page (false: it plays straight away, as Continue watching does).
