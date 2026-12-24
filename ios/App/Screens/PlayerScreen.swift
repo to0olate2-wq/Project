@@ -111,6 +111,9 @@ struct PlayerScreen: View {
                 CastingCard(device: device, title: title) { cast.stop() }
             }
             if multi == nil && current.kind == .live { zapper }
+            if NewLook.on && multi == nil && current.kind == .live && (chrome || UserDefaults.standard.bool(forKey: "playLive")) {
+                liveCard
+            }
             if let coming { nextUp(coming) }
             if multi == nil, coming == nil, let target = intro.offer {
                 Button {
@@ -344,6 +347,35 @@ struct PlayerScreen: View {
     /// Live TV's buttons in one glass bar along the bottom, as the iPhone's own player keeps its controls: previous and
     /// next channel at the ends, the channel list, two at once, record, Chromecast and the sleep timer between. They
     /// fade with the other controls and come back with a touch.
+    /// The new look: what's on, on a card above the buttons — the channel's logo on its colour, its name, the
+    /// programme, how far in and what's next (iMPlayer's live screen).
+    private var liveCard: some View {
+        let now = library.nowPlaying(current)
+        return HStack(spacing: 12) {
+            Logo(url: current.logo.isEmpty ? (library.guideLogos[current.epgKey] ?? "") : current.logo, name: current.name)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(current.name).font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.75)).lineLimit(1)
+                Text(now?.title ?? current.name).font(.headline).foregroundStyle(.white).lineLimit(1)
+                if let now {
+                    let len = Double(now.stop - now.start)
+                    ProgressView(value: len > 0 ? min(max(Double(nowMs() - now.start) / len, 0), 1) : 0).tint(Theme.accent)
+                    if let next = library.schedule(current).first(where: { $0.start >= now.stop }) {
+                        Text("Next  \(next.title)").font(.caption).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
+                    }
+                }
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: 420)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .environment(\.colorScheme, .dark)
+        .padding(.horizontal, 16)
+        .padding(.bottom, 176)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        .allowsHitTesting(false)
+        .transition(.opacity)
+    }
+
     @ViewBuilder private var zapper: some View {
         if chrome || UserDefaults.standard.bool(forKey: "playLive") {
             HStack(spacing: 22) {
