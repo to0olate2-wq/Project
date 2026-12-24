@@ -1,0 +1,63 @@
+[   0] form tv, look cinema, screen 1920x1080
+[  18] ['Success']
+[  22] 
+[  22] ## 1-first-run
+[  41]    1-first-run-welcome        on: Get started | The Player / Welcome to The Player / Your provider's live TV, films and series, in one place. / Live TV with a TV guide / Channels in rows by group, what's on now and lat
+[  41]    # 1-first-run welcome: 0 presses so far, keyboard False 
+[  46]    1-first-run-next           on: M3U link | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[  46]    # 1-first-run next: 1 presses so far, keyboard False 
+[  48]    1-first-run-window         on: M3U link | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[  48]    # 1-first-run window: 1 presses so far, keyboard False 
+[  53]    1-first-run-xtream         on: None | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Server (http://host:port) / Username
+[  53]    # 1-first-run xtream: 2 presses so far, keyboard False 
+[  59]    1-first-run-typing         on: Server (http://host:port) | Add playlist / MAC portal / Add-on / Name (optional) / Server (http://host:port) / Username / Password / TV guide (EPG) link — optional / Cancel
+[  59]    # 1-first-run typing: 3 presses so far, keyboard True 
+[  80]    1-first-run-filled         on: • | Password | Add playlist / http://10.0.2.2:9u / Server (http://host:port) / Username / • / Password / TV guide (EPG) link — optional / User-Agent — optional / Cancel
+[  80]    # 1-first-run filled: 5 presses so far, keyboard False 
+[  96]    1-first-run-wrong-server   on: • | Password | Add playlist / http://10.0.2.2:9u / Server (http://host:port) / Username / • / Password / TV guide (EPG) link — optional / User-Agent — optional / Cancel
+[  96]    # 1-first-run wrong-server: 6 presses so far, keyboard False 
+[ 129]    1-first-run-opened         on: http://10.0.2.2:8080 | Server (http://host:port) | Add playlist / MAC portal / Add-on / Name (optional) / http://10.0.2.2:8080 / Server (http://host:port) / Username / • / Password
+[ 129]    # 1-first-run opened: 6 presses so far, keyboard False 
+[ 136]    1-first-run-ready          on: http://10.0.2.2:8080 | Server (http://host:port) | Add playlist / MAC portal / Add-on / Name (optional) / http://10.0.2.2:8080 / Server (http://host:port) / Username / • / Password
+[ 136]    # 1-first-run ready: 6 presses so far, keyboard False 
+[ 136] 
+[ 136] ## 1-first-run2
+[ 154]    1-first-run2-welcome       on: Get started | The Player / Welcome to The Player / Your provider's live TV, films and series, in one place. / Live TV with a TV guide / Channels in rows by group, what's on now and lat
+[ 154]    # 1-first-run2 welcome: 0 presses so far, keyboard False 
+[ 160]    1-first-run2-next          on: M3U link | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[ 160]    # 1-first-run2 next: 1 presses so far, keyboard False 
+[ 161]    1-first-run2-window        on: M3U link | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[ 161]    # 1-first-run2 window: 1 presses so far, keyboard False 
+[ 167]    1-first-run2-xtream        on: None | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Server (http://host:port) / Username
+[ 167]    # 1-first-run2 xtream: 2 presses so far, keyboard False 
+[ 172]    1-first-run2-typing        on: Server (http://host:port) | Add playlist / MAC portal / Add-on / Name (optional) / Server (http://host:port) / Username / Password / TV guide (EPG) link — optional / Cancel
+[ 172]    # 1-first-run2 typing: 3 presses so far, keyboard True 
+[ 190]    1-first-run2-filled        on: • | Password | Add playlist / http://10.0.2.2:8080u / Server (http://host:port) / Username / • / Password / TV guide (EPG) link — optional / User-Agent — optional / Cancel
+[ 190]    # 1-first-run2 filled: 5 presses so far, keyboard False 
+[ 206]    1-first-run2-wrong-server  on: • | Password | Add playlist / http://10.0.2.2:8080u / Server (http://host:port) / Username / • / Password / TV guide (EPG) link — optional / User-Agent — optional / Cancel
+[ 206]    # 1-first-run2 wrong-server: 6 presses so far, keyboard False 
+[ 215]    1-first-run2-opened        on: • | Password | Add playlist / http://10.0.2.2:8080u / Server (http://host:port) / Username / • / Password / TV guide (EPG) link — optional / User-Agent — optional / Cancel
+[ 216]    # 1-first-run2 opened: 6 presses so far, keyboard False 
+[ 222]    1-first-run2-ready         on: • | Password | Add playlist / http://10.0.2.2:8080u / Server (http://host:port) / Username / • / Password / TV guide (EPG) link — optional / User-Agent — optional / Cancel
+[ 222]    # 1-first-run2 ready: 6 presses so far, keyboard False 
+[ 222] 
+[ 222] ## 1-first-run3
+[ 240]    1-first-run3-welcome       on: Get started | The Player / Welcome to The Player / Your provider's live TV, films and series, in one place. / Live TV with a TV guide / Channels in rows by group, what's on now and lat
+[ 240]    # 1-first-run3 welcome: 0 presses so far, keyboard False 
+[ 246]    1-first-run3-next          on: M3U link | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[ 246]    # 1-first-run3 next: 1 presses so far, keyboard False 
+[ 247]    1-first-run3-window        on: M3U link | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[ 247]    # 1-first-run3 window: 1 presses so far, keyboard False 
+[ 253]    1-first-run3-xtream        on: None | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Server (http://host:port) / Username
+[ 253]    # 1-first-run3 xtream: 2 presses so far, keyboard False 
+[ 258]    1-first-run3-typing        on: Server (http://host:port) | Add playlist / MAC portal / Add-on / Name (optional) / Server (http://host:port) / Username / Password / TV guide (EPG) link — optional / Cancel
+[ 258]    # 1-first-run3 typing: 3 presses so far, keyboard True 
+[ 276]    1-first-run3-filled        on: • | Password | Add playlist / http://10.0.2.2:9u / Server (http://host:port) / Username / • / Password / TV guide (EPG) link — optional / User-Agent — optional / Cancel
+[ 276]    # 1-first-run3 filled: 5 presses so far, keyboard False 
+[ 292]    1-first-run3-wrong-server  on: • | Password | Add playlist / http://10.0.2.2:9u / Server (http://host:port) / Username / • / Password / TV guide (EPG) link — optional / User-Agent — optional / Cancel
+[ 292]    # 1-first-run3 wrong-server: 6 presses so far, keyboard False 
+[ 325]    1-first-run3-opened        on: http://10.0.2.2:8080 | Server (http://host:port) | Add playlist / MAC portal / Add-on / Name (optional) / http://10.0.2.2:8080 / Server (http://host:port) / Username / • / Password
+[ 325]    # 1-first-run3 opened: 6 presses so far, keyboard False 
+[ 332]    1-first-run3-ready         on: http://10.0.2.2:8080 | Server (http://host:port) | Add playlist / MAC portal / Add-on / Name (optional) / http://10.0.2.2:8080 / Server (http://host:port) / Username / • / Password
+[ 332]    # 1-first-run3 ready: 6 presses so far, keyboard False 
+[ 332] crashes: 0
