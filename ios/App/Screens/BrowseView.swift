@@ -175,6 +175,29 @@ struct BrowseView: View {
                         shelfHeader("Newly added", all: nil)
                     }
                 }
+                let top = kind == .live || Prefs.shared.kidsActive ? [] : library.topTen(kind)
+                if !top.isEmpty {
+                    Section {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            LazyHStack(alignment: .top, spacing: 14) {
+                                ForEach(Array(top.enumerated()), id: \.element.id) { i, ch in
+                                    HStack(alignment: .bottom, spacing: 2) {
+                                        Text("\(i + 1)")
+                                            .font(.system(size: 54, weight: .heavy, design: .rounded))
+                                            .foregroundStyle(.tertiary)
+                                            .frame(minWidth: 30)
+                                        PosterTile(channel: ch, playing: $playing)
+                                    }
+                                }
+                            }
+                            .padding(.horizontal, 16)
+                        }
+                        .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+                        .listRowBackground(Color.clear)
+                    } header: {
+                        shelfHeader("Top 10 of the new", all: nil)
+                    }
+                }
                 if favs > 0 || recent > 0 || following > 0 || hasDownloads || hasRecordings || (kind == .live && !library.guide.isEmpty) {
                     Section {
                         if favs > 0 {

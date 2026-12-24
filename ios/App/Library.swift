@@ -879,6 +879,22 @@ final class Library {
         return list
     }
 
+    /// Top 10: the best rated of the 300 newest, one poster per title (none when the provider gives no ratings).
+    func topTen(_ kind: Kind) -> [Channel] {
+        _ = madeVersion
+        let stamp = shownStamp + "|\(keysMade?.0 ?? "")|top"
+        if let m = topMade[kind], m.0 == stamp { return m.1 }
+        let rated = newestAll(kind).compactMap { c -> (Channel, Double)? in
+            guard let r = Double(c.rating.replacingOccurrences(of: ",", with: ".")), r > 0 else { return nil }
+            return (c, r)
+        }
+        let sorted = rated.sorted { $0.1 > $1.1 }.map(\.0)
+        let list = sorted.count < 5 ? [] : Array(Versions.oneEach(sorted, titleKeys()).prefix(10))
+        topMade[kind] = (stamp, list)
+        return list
+    }
+    @ObservationIgnored private var topMade: [Kind: (String, [Channel])] = [:]
+
     /// The 300 newest of [kind] by the date the provider added them, sorted once for each list.
     private func newestAll(_ kind: Kind) -> [Channel] {
         let stamp = shownStamp
