@@ -42,7 +42,7 @@ abstract class PlacesShots : ScreenshotBase() {
 
     protected fun walk(vm: LibraryViewModel) {
         val sports = vm.index.groupsOf(Kind.LIVE).getValue("Sports")
-        val news = vm.index.live.first { it.name == "Atlas News" }
+        val news = vm.index.live.first { it.name == "Atlas News HD" }
         // Settings from a group, its pages, and a page it opens: one step back at a time.
         vm.openSection(Section.LIVE)
         vm.openGroup(Section.LIVE, "Sports")

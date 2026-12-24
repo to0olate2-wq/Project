@@ -2065,7 +2065,7 @@ class PlayerActivity : ComponentActivity() {
             playerView.showController()
         } else {
             playerView.hideController()
-            startOverOffer = ch to app.falak.player.data.Program(now - 38 * 60_000L, now + 22 * 60_000L, "The Big Match", "")
+            startOverOffer = ch to app.falak.player.data.Program(now - 38 * 60_000L, now + 22 * 60_000L, "Coast to Coast", "")
         }
     }
 

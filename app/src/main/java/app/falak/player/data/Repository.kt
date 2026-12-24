@@ -1898,7 +1898,7 @@ class Repository(private val context: Context) {
         }
 
         /** The guide line when a playlist has no guide (GuideScreen shows its own hint under it). */
-        const val NO_GUIDE = "No TV guide for this playlist yet"
+        const val NO_GUIDE = ""
         /** (8.95) Channels checked against the provider after each guide download. */
         const val CHECK_MAX = 30
 

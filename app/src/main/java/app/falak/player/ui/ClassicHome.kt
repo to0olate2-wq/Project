@@ -235,7 +235,8 @@ private fun ClassicNowPlaying(
             if (ch != null && shown != null && shown.id == ch.id) {
                 PreviewPicture(shown, shown.userAgent.ifBlank { vm.playlist?.userAgent.orEmpty() }, onOpen = { playing = null; onWatch() }, modifier = Modifier.fillMaxSize())
             } else if (ch != null) {
-                Box(Modifier.fillMaxSize().background(Ink3), contentAlignment = Alignment.Center) {
+                ReadmePicture(ch.name, Modifier.fillMaxSize())
+                if (ch.id.isEmpty()) Box(Modifier.fillMaxSize().background(Ink3), contentAlignment = Alignment.Center) {
                     LogoOr(url = ch.shownLogo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth(0.3f).fillMaxHeight(0.4f)) { Initials(ch.name, 28.sp) }
                 }
             }
