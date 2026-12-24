@@ -195,7 +195,7 @@ fun PosterCard(
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(7.dp)
-                        .background(Signal, RoundedCornerShape(3.dp))
+                        .background(Signal, RoundedCornerShape(4.dp))
                         .padding(horizontal = 5.dp, vertical = 1.dp),
                 )
             } else if (details) {

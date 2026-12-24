@@ -497,7 +497,7 @@ private fun RecordingTile(
     low: Boolean = false,
     content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit = {},
 ) {
-    Box(modifier.aspectRatio(16f / 9f).clip(RoundedCornerShape(10.dp)).background(Ink3)) {
+    Box(modifier.aspectRatio(16f / 9f).clip(RoundedCornerShape(8.dp)).background(Ink3)) {
         // (11.3) No logo: the channel's initials, as everywhere else (it was an empty tile).
         val at = if (low) Alignment.BottomCenter else Alignment.Center
         LogoOr(r.logo, null, ContentScale.Fit, Modifier.align(at).padding(bottom = if (low) 5.dp else 0.dp).fillMaxWidth(0.5f).fillMaxHeight(0.5f)) {
@@ -510,7 +510,7 @@ private fun RecordingTile(
 /** A recording under way: big, with Watch from the start and Stop (phones: the buttons under it). */
 @Composable
 private fun RecordingNowCard(r: Recording, tv: Boolean, onWatch: () -> Unit, onStop: () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(12.dp)
     val time = rememberTimeFormat()
     val buttons: @Composable () -> Unit = {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -629,7 +629,7 @@ private fun RecordingRow(r: Recording, tv: Boolean, onPlay: (() -> Unit)?, onSto
             .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(72.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(6.dp)).background(Ink3), contentAlignment = Alignment.Center) {
+        Box(Modifier.width(72.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(8.dp)).background(Ink3), contentAlignment = Alignment.Center) {
             LogoOr(r.logo, null, ContentScale.Fit, Modifier.fillMaxSize()) { Initials(r.channelName, 14.sp) }
         }
         Spacer(Modifier.width(12.dp))
@@ -751,7 +751,7 @@ fun GuideRecordActions(vm: LibraryViewModel, ch: Channel, prog: Program, now: Lo
                 when {
                     planned != null && planned.state == RecState.RECORDING -> TagChip("● Recording · stop", true) { RecordCenter.stop(planned.id) }
                     planned != null -> TagChip("✓ Recording planned · cancel", true) { RecordCenter.cancel(planned.id) }
-                    else -> TagChip("⏺ Record", false) {
+                    else -> TagChip("Record", false, icon = androidx.compose.ui.res.painterResource(app.falak.player.R.drawable.ic_pl_record)) {
                         val r = RecordCenter.schedule(p, ch, prog)
                         if (r == null) say("This programme can't be recorded")
                         else sayWithLimit(if (r.state == RecState.SCHEDULED) "Planned: it's in Recordings" else "Recording now: it's in Recordings", r)

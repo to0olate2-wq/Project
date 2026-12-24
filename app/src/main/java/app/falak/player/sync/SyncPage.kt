@@ -59,7 +59,7 @@ function copyIt() {
 <style>
   :root { --ink:#121110; --ink2:#1b1918; --ink3:#282523; --line:rgba(255,255,255,.12); --paper:#f7f3ec; --muted:#d2cbc1; --faint:#a0988e; --signal:#ff5a3c; }
   @media (prefers-color-scheme: light) {
-    :root { --ink:#f6f2ea; --ink2:#ffffff; --ink3:#ebe5da; --line:rgba(0,0,0,.12); --paper:#16130f; --muted:#4a423a; --faint:#756c62; --signal:#dc3a1c; }
+    :root { --ink:#f6f2ea; --ink2:#ffffff; --ink3:#ebe5da; --line:rgba(0,0,0,.12); --paper:#16130f; --muted:#4a423a; --faint:#6d645b; --signal:#bf3319; }
   }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--ink); color:var(--paper); font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }

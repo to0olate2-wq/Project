@@ -91,7 +91,7 @@ fun GuidePreviewPane(
             Modifier
                 .fillMaxHeight()
                 .aspectRatio(16f / 9f)
-                .clip(RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(8.dp))
                 .background(Color.Black),
         )
         Column(Modifier.weight(1f).fillMaxHeight()) {

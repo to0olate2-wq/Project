@@ -282,7 +282,7 @@ internal fun LazyListScope.homeRows(home: HomeData, skip: Set<String> = emptySet
         item(key = "ramadan") {
             if (isTv() && skip.isNotEmpty()) {
                 // Under Classic's first screen the page only stops where the remote does: the card is a stop.
-                val shape = RoundedCornerShape(14.dp)
+                val shape = RoundedCornerShape(12.dp)
                 Box(Modifier.pinToTop().padding(top = 10.dp).focusRing(shape).focusable()) { RamadanCard(r.second) }
             } else {
                 RamadanCard(r.second)

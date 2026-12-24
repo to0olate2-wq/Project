@@ -1285,7 +1285,7 @@ fun rememberLockedGroups(vm: LibraryViewModel, state: AppState): Set<String> {
 /** Phones, under the Live TV list: the channel watched last and what's on it now; a tap plays it. */
 @Composable
 private fun ResumeBar(ch: Channel, current: Program?, onPlay: () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(12.dp)
     Row(
         Modifier
             .fillMaxWidth()
@@ -1477,7 +1477,7 @@ private fun ChannelRow(
     modifier: Modifier,
 ) {
     // 8.57 ("C" on phones): rounder, and the channel you were on is lit glass.
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(12.dp)
     val isLive = ch.kind == Kind.LIVE
     val focus = remember { FocusRequester() }
     LaunchedEffect(focusMe) {
@@ -1574,8 +1574,8 @@ private fun ChannelRow(
                         overflow = TextOverflow.Ellipsis,
                     )
                     val length = (current.stop - current.start).coerceAtLeast(1L).toFloat()
-                    Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Hairline)) {
-                        Box(Modifier.fillMaxWidth(((now - current.start) / length).coerceIn(0f, 1f)).height(3.dp).clip(RoundedCornerShape(2.dp)).background(Along))
+                    Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(3.dp).clip(RoundedCornerShape(4.dp)).background(Hairline)) {
+                        Box(Modifier.fillMaxWidth(((now - current.start) / length).coerceIn(0f, 1f)).height(3.dp).clip(RoundedCornerShape(4.dp)).background(Along))
                     }
                 }
                 !isLive -> {
@@ -1680,7 +1680,7 @@ private fun PeekRow(
         } else {
         Text("$number", style = Tabular.copy(fontSize = 13.sp), color = if (focused) soft else Faint, maxLines = 1, modifier = Modifier.width(40.dp))
         Box(
-            Modifier.size(30.dp).clip(RoundedCornerShape(7.dp)).background(Ink3),
+            Modifier.size(30.dp).clip(RoundedCornerShape(8.dp)).background(Ink3),
             contentAlignment = Alignment.Center,
         ) {
             LogoOr(
@@ -1710,7 +1710,7 @@ private fun PeekRow(
                     fontSize = 11.sp,
                     color = soft,
                     maxLines = 1,
-                    modifier = Modifier.border(1.dp, soft.copy(alpha = 0.6f), RoundedCornerShape(3.dp)).padding(horizontal = 4.dp, vertical = 1.dp),
+                    modifier = Modifier.border(1.dp, soft.copy(alpha = 0.6f), RoundedCornerShape(4.dp)).padding(horizontal = 4.dp, vertical = 1.dp),
                 )
             }
         }
@@ -1774,7 +1774,7 @@ private fun PhonePeekRow(
     onLongClick: () -> Unit,
     modifier: Modifier,
 ) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(12.dp)
     Row(
         modifier
             .fillMaxWidth()
@@ -1807,7 +1807,7 @@ private fun PhonePeekRow(
             return@Row
         }
         Text("$number", style = Tabular.copy(fontSize = 13.sp), color = if (shown) Paper else Faint, maxLines = 1, modifier = Modifier.width(34.dp))
-        Box(Modifier.size(width = 52.dp, height = 40.dp).clip(RoundedCornerShape(10.dp)).background(Ink3), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(width = 52.dp, height = 40.dp).clip(RoundedCornerShape(8.dp)).background(Ink3), contentAlignment = Alignment.Center) {
             LogoOr(url = ch.shownLogo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(4.dp)) {
                 Initials(ch.name, 12.sp)
             }

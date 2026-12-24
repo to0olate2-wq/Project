@@ -748,7 +748,7 @@ fun SectionHead(
 @Composable
 internal fun SortMenu(sorts: List<Sort>, sort: Sort, onSort: (Sort) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(8.dp)
     Box {
         Row(
             Modifier
@@ -784,11 +784,11 @@ internal fun SortMenu(sorts: List<Sort>, sort: Sort, onSort: (Sort) -> Unit) {
 
 @Composable
 private fun ViewToggle(grid: Boolean, onGrid: (Boolean) -> Unit) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(8.dp)
     Row(Modifier.border(1.dp, Hairline, shape).padding(3.dp)) {
         listOf(true to R.drawable.ic_view_grid, false to R.drawable.ic_view_list).forEach { (g, icon) ->
             val sel = g == grid
-            val inner = RoundedCornerShape(7.dp)
+            val inner = RoundedCornerShape(8.dp)
             Box(
                 Modifier
                     .size(34.dp, 30.dp)
@@ -1009,8 +1009,8 @@ internal fun FinishDialog(items: List<Channel>, progress: Map<String, Watch>, pl
                             Column(
                                 Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .cardFocus(RoundedCornerShape(10.dp))
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .cardFocus(RoundedCornerShape(8.dp))
                                     .clickable { onOpen(ch) }
                                     .padding(horizontal = 10.dp, vertical = 10.dp),
                             ) {
@@ -1170,8 +1170,8 @@ fun CardBadge(text: String, color: Color, modifier: Modifier = Modifier) {
         letterSpacing = 1.sp,
         color = color,
         modifier = modifier
-            .background(Color(0xCC000000), RoundedCornerShape(5.dp))
-            .border(1.dp, color.copy(alpha = 0.35f), RoundedCornerShape(5.dp))
+            .background(Color(0xCC000000), RoundedCornerShape(4.dp))
+            .border(1.dp, color.copy(alpha = 0.35f), RoundedCornerShape(4.dp))
             .padding(horizontal = 6.dp, vertical = 2.dp),
     )
 }

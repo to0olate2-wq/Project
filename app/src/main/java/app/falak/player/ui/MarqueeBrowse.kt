@@ -373,7 +373,7 @@ internal fun MarqueeBackdrop(
                                     .padding(top = h * 0.2f, end = 48.dp)
                                     .height(h * 0.62f)
                                     .aspectRatio(2f / 3f)
-                                    .clip(RoundedCornerShape(10.dp)),
+                                    .clip(RoundedCornerShape(8.dp)),
                             )
                         }
                     }
@@ -868,7 +868,7 @@ private fun PhoneHero(
                             Modifier
                                 .width(if (i == current) 16.dp else 6.dp)
                                 .height(4.dp)
-                                .clip(RoundedCornerShape(2.dp))
+                                .clip(RoundedCornerShape(4.dp))
                                 .background(if (i == current) Paper else Paper.copy(alpha = 0.35f)),
                         )
                     }
@@ -1007,7 +1007,7 @@ private fun MarqueeHero(
                         Modifier
                             .width(if (i == current) 22.dp else 10.dp)
                             .height(4.dp)
-                            .clip(RoundedCornerShape(2.dp))
+                            .clip(RoundedCornerShape(4.dp))
                             .background(if (i == current) Paper else Paper.copy(alpha = 0.35f)),
                     )
                 }

@@ -228,7 +228,7 @@ private fun ClassicNowPlaying(
         playing = ch
     }
     LaunchedEffect(playing) { if (playing != null) MiniPlayerState.close() }
-    val shape = RoundedCornerShape(6.dp)
+    val shape = RoundedCornerShape(8.dp)
     val picture: @Composable (Modifier) -> Unit = { m ->
         Box(m.clip(shape).background(Color.Black).border(1.dp, Hairline, shape)) {
             val shown = playing
@@ -319,7 +319,7 @@ private fun ClassicNowPlaying(
     }
 }
 
-private val PANEL = 6.dp
+private val PANEL = 8.dp
 
 /** The heading line of a panel: its name, and a word about it on the right. */
 @Composable
@@ -372,7 +372,7 @@ private fun ClassicChannelLine(number: Int, ch: Channel, epg: Map<String, List<P
     val current = Epg.current(epg[ch.epgKey], now)
     ClassicLine("channels", ch.id, onLongClick, onClick) {
         Text("$number", style = Tabular.copy(fontSize = 13.sp), color = Faint, modifier = Modifier.width(24.dp))
-        Box(Modifier.size(32.dp).clip(RoundedCornerShape(5.dp)).background(Ink3), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(32.dp).clip(RoundedCornerShape(4.dp)).background(Ink3), contentAlignment = Alignment.Center) {
             LogoOr(url = ch.shownLogo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(3.dp)) { Initials(ch.name, 11.sp) }
         }
         Spacer(Modifier.width(12.dp))

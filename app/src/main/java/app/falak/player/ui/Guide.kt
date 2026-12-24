@@ -218,7 +218,7 @@ fun GuideOverlay(onSetting: (SettingsTarget) -> Unit = {}) {
         val cardW = with(density) { minOf(380.dp.toPx(), w - 32.dp.toPx()) }
         val gap = with(density) { 14.dp.toPx() }
         val edge = with(density) { 16.dp.toPx() }
-        val shape = RoundedCornerShape(14.dp)
+        val shape = RoundedCornerShape(12.dp)
         androidx.compose.ui.layout.Layout(content = { Column(
             Modifier
                 .width(with(density) { cardW.toDp() })
@@ -354,7 +354,7 @@ private fun WelcomeLines(tv: Boolean) {
 @Composable
 private fun WelcomeLine(icon: Painter, title: String, text: String, tv: Boolean) {
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.Start) {
-        Box(Modifier.size(if (tv) 44.dp else 38.dp).background(Ink2, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(if (tv) 44.dp else 38.dp).background(Ink2, RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = null, tint = Signal, modifier = Modifier.size(if (tv) 23.dp else 20.dp))
         }
         Spacer(Modifier.width(14.dp))

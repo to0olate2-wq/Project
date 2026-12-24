@@ -151,7 +151,7 @@ private fun TakeFocus(first: FocusRequester) {
 /** A playlist as one line: badge, name, kind · end date, a tag ("LAST WATCHED") and ✓ for the open one. */
 @Composable
 private fun PlaylistLine(p: Playlist, place: Int, tag: String?, current: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(12.dp)
     val end = rememberEndNote(p)
     Row(
         modifier
@@ -191,7 +191,7 @@ internal fun switchable(state: AppState): Boolean =
 /** Stremio as one line beside the playlists: the add-ons' picture, its name and which add-ons are in it. */
 @Composable
 private fun StremioLine(about: String, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(12.dp)
     Row(
         Modifier
             .fillMaxWidth()
@@ -217,7 +217,7 @@ private fun StremioLine(about: String, onClick: () -> Unit) {
 /** "Add a playlist", "Manage playlists"…: a plain line with an icon. */
 @Composable
 private fun ActionLine(label: String, icon: ImageVector, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(12.dp)
     Row(
         Modifier
             .fillMaxWidth()
@@ -238,7 +238,7 @@ private fun ActionLine(label: String, icon: ImageVector, onClick: () -> Unit) {
 /** A TV card on the "Which playlist?" page. */
 @Composable
 private fun PlaylistCard(p: Playlist, place: Int, last: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(16.dp)
     val end = rememberEndNote(p)
     Column(
         modifier
@@ -302,7 +302,7 @@ fun PlaylistPicker(vm: LibraryViewModel, state: AppState, onBack: () -> Unit) {
                             vm.switchTo(p)
                         }
                     }
-                    val shape = RoundedCornerShape(18.dp)
+                    val shape = RoundedCornerShape(16.dp)
                     Column(
                         Modifier
                             .width(150.dp)
@@ -369,14 +369,14 @@ fun PlaylistSwitcher(vm: LibraryViewModel, state: AppState, onDismiss: () -> Uni
                 Modifier
                     .fillMaxWidth()
                     .widthIn(max = 560.dp)
-                    .clip(RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp))
+                    .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
                     .background(Ink)
                     .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 20.dp)
             }
             Column(panel.pointerInput(Unit) { detectTapGestures { } }) {
                 if (!tv) {
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        Box(Modifier.width(40.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Faint))
+                        Box(Modifier.width(40.dp).height(4.dp).clip(RoundedCornerShape(4.dp)).background(Faint))
                     }
                     Spacer(Modifier.height(12.dp))
                 }
@@ -437,7 +437,7 @@ private fun NameTag(text: String, color: Color, first: Boolean = false) {
         maxLines = 1,
         modifier = Modifier
             .padding(start = if (first) 0.dp else 8.dp)
-            .clip(RoundedCornerShape(5.dp))
+            .clip(RoundedCornerShape(4.dp))
             .background(color.copy(alpha = 0.16f))
             .padding(horizontal = 6.dp, vertical = 2.dp),
     )
@@ -468,7 +468,7 @@ fun ManagePlaylistRow(
     val note = remember(p.id, index) { PlaylistNotes.get(ctx, p.id) }
     val savedAt = remember(p.id, index) { vm.savedCopyAt(p) }
     val end = rememberEndNote(p, sayNoEnd = true)
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(12.dp)
     Column(
         Modifier
             .fillMaxWidth()
@@ -482,8 +482,8 @@ fun ManagePlaylistRow(
         Row(
             headModifier
                 .fillMaxWidth()
-                .focusRing(RoundedCornerShape(10.dp))
-                .clip(RoundedCornerShape(10.dp))
+                .focusRing(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(8.dp))
                 .clickable { if (tv) vm.switchTo(p) else tapped = !tapped }
                 .padding(6.dp),
             verticalAlignment = Alignment.CenterVertically,

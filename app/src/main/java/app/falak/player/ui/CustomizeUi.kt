@@ -82,7 +82,7 @@ fun ChannelEditDialog(vm: LibraryViewModel, ch: Channel, onDismiss: () -> Unit) 
                     model = logo.trim().ifBlank { original.logo }.ifBlank { null },
                     contentDescription = null,
                     contentScale = ContentScale.Fit,
-                    modifier = Modifier.width(96.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(6.dp)).background(Ink3),
+                    modifier = Modifier.width(96.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(8.dp)).background(Ink3),
                 )
                 Spacer(Modifier.height(12.dp))
                 Kicker("Name", color = Muted)
@@ -125,9 +125,9 @@ private fun Tick(checked: Boolean) {
     Box(
         Modifier
             .size(22.dp)
-            .clip(RoundedCornerShape(5.dp))
+            .clip(RoundedCornerShape(4.dp))
             .background(if (checked) Signal else Color.Transparent)
-            .border(1.5.dp, if (checked) Signal else Faint, RoundedCornerShape(5.dp)),
+            .border(1.5.dp, if (checked) Signal else Faint, RoundedCornerShape(4.dp)),
         contentAlignment = Alignment.Center,
     ) {
         if (checked) Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
@@ -154,8 +154,8 @@ fun HomeRowsDialog(vm: LibraryViewModel, state: AppState, onDismiss: () -> Unit)
                         Row(
                             Modifier
                                 .weight(1f)
-                                .focusRing(RoundedCornerShape(6.dp))
-                                .clip(RoundedCornerShape(6.dp))
+                                .focusRing(RoundedCornerShape(8.dp))
+                                .clip(RoundedCornerShape(8.dp))
                                 .clickable {
                                     vm.updateSettings { HomeRows.toggled(it, key) }
                                 }

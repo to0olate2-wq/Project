@@ -156,7 +156,7 @@ internal fun AddFromPhonePage(vm: LibraryViewModel, state: AppState, watching: B
                         qr,
                         contentDescription = "QR code for this page",
                         filterQuality = FilterQuality.None,
-                        modifier = Modifier.size(264.dp).clip(RoundedCornerShape(14.dp)).background(Color.White).padding(12.dp),
+                        modifier = Modifier.size(264.dp).clip(RoundedCornerShape(12.dp)).background(Color.White).padding(12.dp),
                     )
                     Spacer(Modifier.height(16.dp))
                 }

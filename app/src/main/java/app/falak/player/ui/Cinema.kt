@@ -359,7 +359,7 @@ private fun MenuTool(
 internal fun LookOption(label: String, about: String, selected: Boolean, look: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val cinema = look == "cinema"
     val shape = RoundedCornerShape(12.dp)
-    val block = RoundedCornerShape(3.dp)
+    val block = RoundedCornerShape(4.dp)
     Column(
         modifier
             .focusRing(shape)

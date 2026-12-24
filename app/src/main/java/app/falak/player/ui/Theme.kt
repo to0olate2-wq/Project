@@ -75,7 +75,7 @@ class Palette(
 /**
  * The accent colour (8.45; the owner picked "colour themes" of what premium apps have): what's live,
  * progress and the selected item. Orange is the app's own; the dark and light pages each get a shade
- * that reads on them. Kept as ARGB numbers too, for the player's own (non-Compose) views.
+ * that reads on them (11.5: by day at least 4.5:1 on every ground of the light pages, the cards' too). Kept as ARGB numbers too, for the player's own (non-Compose) views.
  */
 class Accent(val key: String, val name: String, val darkArgb: Long, val lightArgb: Long) {
     val dark: Color get() = Color(darkArgb)
@@ -84,13 +84,13 @@ class Accent(val key: String, val name: String, val darkArgb: Long, val lightArg
 
 object Accents {
     val ALL = listOf(
-        Accent("orange", "Orange", 0xFFFF5A3C, 0xFFDC3A1C),
-        Accent("red", "Red", 0xFFFF4D5E, 0xFFD01F35),
-        Accent("pink", "Pink", 0xFFFF5FA2, 0xFFCC2A72),
+        Accent("orange", "Orange", 0xFFFF5A3C, 0xFFBF3319),
+        Accent("red", "Red", 0xFFFF4D5E, 0xFFC61D32),
+        Accent("pink", "Pink", 0xFFFF5FA2, 0xFFBC2769),
         Accent("purple", "Purple", 0xFFB384FF, 0xFF7446D1),
-        Accent("blue", "Blue", 0xFF4FA3FF, 0xFF1B68CF),
-        Accent("teal", "Teal", 0xFF2CCBC0, 0xFF0B857D),
-        Accent("green", "Green", 0xFF4CD787, 0xFF168A4C),
+        Accent("blue", "Blue", 0xFF4FA3FF, 0xFF1A63C5),
+        Accent("teal", "Teal", 0xFF2CCBC0, 0xFF09726B),
+        Accent("green", "Green", 0xFF4CD787, 0xFF127440),
     )
 
     fun of(key: String): Accent = ALL.firstOrNull { it.key == key } ?: ALL[0]
@@ -119,8 +119,8 @@ val DarkPalette = Palette(
 val LightPalette = Palette(
     "Light", false,
     ink = Color(0xFFF6F2EA), ink2 = Color(0xFFFFFFFF), ink3 = Color(0xFFEBE5DA), hairline = Color(0x22000000),
-    paper = Color(0xFF16130F), muted = Color(0xFF4A423A), faint = Color(0xFF756C62),
-    signal = Color(0xFFDC3A1C), amber = Color(0xFF946010), grain = 0.10f,
+    paper = Color(0xFF16130F), muted = Color(0xFF4A423A), faint = Color(0xFF6D645B),
+    signal = Color(0xFFBF3319), amber = Color(0xFF8D5B0F), grain = 0.10f,
 )
 
 /** (8.75) The Classic look at night: cool slate, flat (no grain), so it reads as its own look. */
@@ -135,8 +135,8 @@ val ClassicDarkPalette = Palette(
 val ClassicLightPalette = Palette(
     "Classic light", false,
     ink = Color(0xFFF3F5F7), ink2 = Color(0xFFFFFFFF), ink3 = Color(0xFFE4E8EC), hairline = Color(0x22000000),
-    paper = Color(0xFF12171C), muted = Color(0xFF3E4852), faint = Color(0xFF66717C),
-    signal = Color(0xFFDC3A1C), amber = Color(0xFF946010), grain = 0f,
+    paper = Color(0xFF12171C), muted = Color(0xFF3E4852), faint = Color(0xFF5E6872),
+    signal = Color(0xFFBF3319), amber = Color(0xFF8D5B0F), grain = 0f,
 )
 
 /** (10.8) Stremio's own ground, day and night and in every look: near-black, so the pictures carry the page. */

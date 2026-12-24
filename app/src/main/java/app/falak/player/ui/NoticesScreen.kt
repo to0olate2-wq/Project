@@ -96,7 +96,7 @@ fun NoticesScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
 @Composable
 private fun NoticeCard(vm: LibraryViewModel, state: AppState, n: Notice, excluded: Set<String>, onPlay: (List<Channel>, Channel) -> Unit) {
     val tv = isTv()
-    Column(Modifier.fillMaxWidth().panel(RoundedCornerShape(14.dp)).padding(16.dp)) {
+    Column(Modifier.fillMaxWidth().panel(RoundedCornerShape(12.dp)).padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (!n.read) {
                 Box(Modifier.size(8.dp).background(Signal, CircleShape))

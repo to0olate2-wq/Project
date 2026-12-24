@@ -99,7 +99,7 @@ internal fun ClassicVodPage(
         Row(Modifier.fillMaxWidth().weight(1f)) {
             Column(Modifier.weight(1.05f).fillMaxHeight()) {
                 head()
-                val shape = RoundedCornerShape(6.dp)
+                val shape = RoundedCornerShape(8.dp)
                 val seen = LocalCardSeen.current
                 if (list.isEmpty()) {
                     Box(Modifier.fillMaxWidth().weight(1f).clip(shape).background(Ink2).border(1.dp, Hairline, shape), contentAlignment = Alignment.Center) {
@@ -213,7 +213,7 @@ private fun ClassicTitleLine(ch: Channel, info: VodInfo?, watch: Watch?, current
             .padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(34.dp).height(50.dp).clip(RoundedCornerShape(3.dp)).background(Ink3)) {
+        Box(Modifier.width(34.dp).height(50.dp).clip(RoundedCornerShape(4.dp)).background(Ink3)) {
             LogoOr(url = info?.poster?.takeIf { it.isNotBlank() } ?: ch.shownLogo, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) { Initials(ch.name, 10.sp) }
         }
         Spacer(Modifier.width(14.dp))
@@ -230,7 +230,7 @@ private fun ClassicTitleLine(ch: Channel, info: VodInfo?, watch: Watch?, current
                         color = OnSignal,
                         maxLines = 1,
                         softWrap = false,
-                        modifier = Modifier.padding(start = 8.dp).background(Signal, RoundedCornerShape(3.dp)).padding(horizontal = 5.dp, vertical = 1.dp),
+                        modifier = Modifier.padding(start = 8.dp).background(Signal, RoundedCornerShape(4.dp)).padding(horizontal = 5.dp, vertical = 1.dp),
                     )
                 }
             }
@@ -257,7 +257,7 @@ private fun ClassicTitleLine(ch: Channel, info: VodInfo?, watch: Watch?, current
 private fun ClassicTitlePane(ch: Channel, info: VodInfo?, series: Boolean, onOpen: (Channel) -> Unit, onPlay: (Channel) -> Unit, onList: (Channel) -> Unit, modifier: Modifier) {
     Row(modifier) {
         // (9.5) 30 dp narrower than before: the TV's safe area took that much, and "More" was cut.
-        Box(Modifier.width(180.dp).height(270.dp).clip(RoundedCornerShape(6.dp)).background(Ink3)) {
+        Box(Modifier.width(180.dp).height(270.dp).clip(RoundedCornerShape(8.dp)).background(Ink3)) {
             LogoOr(url = info?.poster?.takeIf { it.isNotBlank() } ?: ch.shownLogo, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Initials(ch.name, 30.sp) }
             }

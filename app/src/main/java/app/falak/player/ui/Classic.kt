@@ -185,7 +185,7 @@ internal fun ClassicGroupsPage(
     }
     if (tv) {
         Row(modifier) {
-            list(Modifier.width(400.dp).fillMaxHeight().background(Ink2, RoundedCornerShape(14.dp)).padding(horizontal = 10.dp, vertical = 12.dp))
+            list(Modifier.width(400.dp).fillMaxHeight().background(Ink2, RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 12.dp))
             Spacer(Modifier.width(26.dp))
             Column(Modifier.weight(1f).fillMaxHeight()) {
                 head(Modifier.fillMaxWidth())
@@ -251,7 +251,7 @@ internal fun ClassicCategories(
 ) {
     Row(modifier) {
         Column(
-            Modifier.width(240.dp).fillMaxHeight().background(Ink2, RoundedCornerShape(14.dp))
+            Modifier.width(240.dp).fillMaxHeight().background(Ink2, RoundedCornerShape(12.dp))
                 .then(
                     if (onLeft == null) Modifier else Modifier.onPreviewKeyEvent { e ->
                         if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft) { onLeft(); true } else false
@@ -435,7 +435,7 @@ private fun DeadLine(count: Int, shown: Boolean, takeFocus: Boolean, onLeft: () 
             if (!NavKeys.upDown() && !NavKeys.restOpened()) runCatching { focus.requestFocus() }
         }
     }
-    val shape = RoundedCornerShape(6.dp)
+    val shape = RoundedCornerShape(8.dp)
     Text(
         deadWords(count, shown),
         fontFamily = Sans,
@@ -485,7 +485,7 @@ private fun ClassicHead(
     val timeFormat = rememberTimeFormat()
     val picture: @Composable () -> Unit = {
         // (11.1) As tall as the row at the ordinary text size; with larger text only the words get more room.
-        Box(Modifier.height(if (grid) 232.dp else CLASSIC_HEAD).aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp)).background(Color.Black)) {
+        Box(Modifier.height(if (grid) 232.dp else CLASSIC_HEAD).aspectRatio(16f / 9f).clip(RoundedCornerShape(12.dp)).background(Color.Black)) {
             val shown = playing
             if (ch != null && shown != null && shown.id == ch.id) {
                 PreviewPicture(
@@ -513,7 +513,7 @@ private fun ClassicHead(
                     color = OnBlack,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(10.dp).clip(RoundedCornerShape(6.dp)).background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 8.dp, vertical = 3.dp),
+                    modifier = Modifier.padding(10.dp).clip(RoundedCornerShape(8.dp)).background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 8.dp, vertical = 3.dp),
                 )
             }
         }
@@ -529,7 +529,7 @@ private fun ClassicHead(
             val current = Epg.current(programs, now)
             val next = Epg.next(programs, now)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(width = 40.dp, height = 30.dp).clip(RoundedCornerShape(7.dp)).background(Ink3), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(width = 40.dp, height = 30.dp).clip(RoundedCornerShape(8.dp)).background(Ink3), contentAlignment = Alignment.Center) {
                     LogoOr(url = ch.shownLogo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(3.dp)) {
                         Initials(ch.name, 10.sp)
                     }
@@ -634,7 +634,7 @@ private fun ClassicGuideRow(
         }
     }
     val lit = focused || (classicFocusedForTest != null && ch.id == classicFocusedForTest)
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(8.dp)
     Row(
         modifier
             .fillMaxWidth()
@@ -682,7 +682,7 @@ private fun ClassicGuideRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text("$number", style = Tabular.copy(fontSize = 13.sp), color = Faint, maxLines = 1, modifier = Modifier.width(38.dp))
-            Box(Modifier.size(width = 40.dp, height = 30.dp).clip(RoundedCornerShape(7.dp)).background(Ink3), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(width = 40.dp, height = 30.dp).clip(RoundedCornerShape(8.dp)).background(Ink3), contentAlignment = Alignment.Center) {
                 LogoOr(url = ch.shownLogo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(3.dp)) {
                     Initials(ch.name, 10.sp)
                 }

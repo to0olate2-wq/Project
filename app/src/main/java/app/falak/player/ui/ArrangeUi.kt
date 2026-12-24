@@ -188,7 +188,7 @@ fun ArrangeScreen(vm: LibraryViewModel) {
         }
         LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(bottom = 32.dp)) {
             itemsIndexed(items, key = { _, it -> it.first }) { i, (id, name) ->
-                val shape = RoundedCornerShape(6.dp)
+                val shape = RoundedCornerShape(8.dp)
                 fun move(delta: Int, top: Boolean = false) {
                     val at = if (group == null) {
                         vm.moveGroup(kind, id, delta, toTop = top)

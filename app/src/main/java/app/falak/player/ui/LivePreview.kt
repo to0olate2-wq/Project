@@ -423,9 +423,9 @@ fun PeekBar(
     /** 8.59, a phone: the group as one wide glass button (the same groups as the TV), then Guide and Search. */
     compact: Boolean = false,
 ) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(8.dp)
     if (compact) {
-        val pill = RoundedCornerShape(14.dp)
+        val pill = RoundedCornerShape(12.dp)
         Row(modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(
                 Modifier

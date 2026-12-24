@@ -19,6 +19,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.layout
 import androidx.compose.runtime.ReadOnlyComposable
@@ -50,6 +51,50 @@ internal fun Text(
     minLines: Int = 1,
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
     style: TextStyle = LocalTextStyle.current,
+) {
+    // (11.5) Read from across the room: a TV's small writing is a little larger ([forTv]).
+    val asked = if (fontSize.isSp) fontSize else style.fontSize
+    val bigger = if (isTv() && asked.isSp) forTv(asked.value) else 0f
+    if (bigger > 0f) {
+        val high = if (lineHeight.isSp) lineHeight else style.lineHeight
+        Words(
+            text, modifier, color, bigger.sp, fontStyle, fontWeight, fontFamily, letterSpacing, textDecoration, textAlign,
+            if (high.isSp) (high.value + bigger - asked.value).sp else lineHeight, overflow, softWrap, maxLines, minLines, onTextLayout, style,
+        )
+    } else {
+        Words(
+            text, modifier, color, fontSize, fontStyle, fontWeight, fontFamily, letterSpacing, textDecoration, textAlign,
+            lineHeight, overflow, softWrap, maxLines, minLines, onTextLayout, style,
+        )
+    }
+}
+
+/** What a size of 13 sp or less is on a TV (0: as it is). Half the words of a page were 12 sp or smaller there. */
+private fun forTv(sp: Float): Float = when {
+    sp < 10f -> 0f
+    sp <= 13f -> sp + 1f
+    else -> 0f
+}
+
+@Composable
+private fun Words(
+    text: String,
+    modifier: Modifier,
+    color: Color,
+    fontSize: TextUnit,
+    fontStyle: FontStyle?,
+    fontWeight: FontWeight?,
+    fontFamily: FontFamily?,
+    letterSpacing: TextUnit,
+    textDecoration: TextDecoration?,
+    textAlign: TextAlign?,
+    lineHeight: TextUnit,
+    overflow: TextOverflow,
+    softWrap: Boolean,
+    maxLines: Int,
+    minLines: Int,
+    onTextLayout: ((TextLayoutResult) -> Unit)?,
+    style: TextStyle,
 ) {
     val arabic = hasArabic(text)
     if (!arabic || overflow != TextOverflow.Ellipsis || !startsRightToLeft(text)) {

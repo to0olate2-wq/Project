@@ -179,7 +179,7 @@ fun PrayerScreen(vm: LibraryViewModel, state: AppState) {
             Spacer(Modifier.height(20.dp))
             Kicker("Today", color = Muted)
             Spacer(Modifier.height(8.dp))
-            Column(Modifier.fillMaxWidth().panel(RoundedCornerShape(14.dp)).padding(horizontal = 16.dp, vertical = 6.dp)) {
+            Column(Modifier.fillMaxWidth().panel(RoundedCornerShape(12.dp)).padding(horizontal = 16.dp, vertical = 6.dp)) {
                 today.forEachIndexed { i, p ->
                     val isNext = p == next
                     Row(Modifier.fillMaxWidth().padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {

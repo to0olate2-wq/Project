@@ -2,6 +2,7 @@
 
 package app.falak.player.ui
 
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -455,7 +456,9 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
                     if (prog.start > now) {
                         val on = state.reminders.any { it.isFor(openId, ch.id, prog.start) }
                         TextButton(onClick = { vm.toggleReminder(ch, prog) }) {
-                            Text(if (on) "🔔 Reminder set · cancel" else "🔔 Remind me")
+                            Icon(Icons.Outlined.Notifications, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(if (on) "Reminder set · cancel" else "Remind me")
                         }
                     }
                     if (Catchup.canReplay(ch, prog, now)) {
@@ -507,7 +510,7 @@ private fun GuideRow(
 ) {
     val compact = compactTimes != null
     val colors = MaterialTheme.colorScheme
-    val cellShape = RoundedCornerShape(10.dp)
+    val cellShape = RoundedCornerShape(8.dp)
     // The programme on now takes the remote when the guide is come back to; with none, the channel.
     val onNow = programs?.any { now >= it.start && now < it.stop && it.stop > windowStart && it.start < windowEnd } == true
     Row(
@@ -622,14 +625,23 @@ private fun GuideRow(
                                     }
                                 },
                             ) {
-                                Text(
-                                    (if (prog.start in reminded) "🔔 " else "") +
-                                        (if (Catchup.canReplay(ch, prog, now) && !live) "⟲ " else "") + prog.title,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontWeight = if (live) FontWeight.SemiBold else FontWeight.Normal,
-                                    maxLines = if (compact) 1 else 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
+                                val bell = prog.start in reminded
+                                val weight = if (live) FontWeight.SemiBold else FontWeight.Normal
+                                val pad = if (cellWidth < 74.dp) 4.dp else 8.dp
+                                val whole = (if (Catchup.canReplay(ch, prog, now) && !live) "⟲ " else "") + prog.title
+                                val name = cellTitle(whole, cellWidth - pad * 2 - 2.dp - (if (bell) 16.dp else 0.dp), weight)
+                                Row {
+                                    if (bell) Icon(Icons.Outlined.Notifications, contentDescription = "Reminder set", tint = Paper, modifier = Modifier.padding(end = 3.dp, top = 2.dp).size(13.dp))
+                                    Text(
+                                        name ?: whole,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        fontWeight = weight,
+                                        // (Its first word alone is too long for the cell: one line of it, cut with dots.)
+                                        maxLines = if (compact || name == null) 1 else 2,
+                                        softWrap = name != null,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
                                 if (compactTimes != null) {
                                     Text(
                                         "${compactTimes.format(Date(prog.start))}–${compactTimes.format(Date(prog.stop))}",
@@ -644,6 +656,29 @@ private fun GuideRow(
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * (11.5) A short programme's name with no word broken in two ("Champi / onship"): the words that fit whole, then dots. Null:
+ * not even the first one does. Only narrow cells are measured.
+ */
+@Composable
+private fun cellTitle(title: String, room: androidx.compose.ui.unit.Dp, weight: FontWeight): String? {
+    if (room >= 150.dp) return title
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 0)
+    val density = LocalDensity.current
+    // (As the text will be drawn: a little larger on a TV, see Words.kt.)
+    val style = MaterialTheme.typography.bodySmall.let { it.copy(fontWeight = weight, fontSize = (it.fontSize.value + if (isTv()) 1f else 0f).sp) }
+    return remember(title, room, density, style) {
+        val most = with(density) { room.toPx() }
+        val words = title.split(' ')
+        val wide = words.indexOfFirst { w -> w.length > 3 && measurer.measure(w, style, softWrap = false, maxLines = 1).size.width > most }
+        when {
+            wide < 0 -> title
+            words.take(wide).none { w -> w.any { it.isLetterOrDigit() } } -> null
+            else -> words.take(wide).joinToString(" ") + "…"
         }
     }
 }

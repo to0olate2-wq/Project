@@ -74,6 +74,15 @@ fun ItemSheet(vm: LibraryViewModel, state: AppState, ch: Channel, orderInList: S
         title = { Text(ch.name, fontFamily = Serif, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         text = {
             Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState())) {
+                // (11.5) Recording before the lists and the order: it is what a channel is held for with something on.
+                if (ch.kind == Kind.LIVE && !vm.kidsActive) {
+                    SheetLine("Record…") {
+                        onDismiss()
+                        vm.recordFor = ch
+                    }
+                    Rule()
+                    Spacer(Modifier.height(12.dp))
+                }
                 Kicker("Save to", color = Muted)
                 Spacer(Modifier.height(4.dp))
                 CheckLine("Favorites", ch.id in favIds) { on -> vm.setInList(DEFAULT_LIST, ch, on) }
@@ -95,8 +104,8 @@ fun ItemSheet(vm: LibraryViewModel, state: AppState, ch: Channel, orderInList: S
                         color = Signal,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .focusRing(RoundedCornerShape(6.dp))
-                            .clip(RoundedCornerShape(6.dp))
+                            .focusRing(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(8.dp))
                             .clickable { creating = true }
                             .padding(vertical = 11.dp, horizontal = 4.dp),
                     )
@@ -132,8 +141,8 @@ fun ItemSheet(vm: LibraryViewModel, state: AppState, ch: Channel, orderInList: S
                         color = Paper,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .focusRing(RoundedCornerShape(6.dp))
-                            .clip(RoundedCornerShape(6.dp))
+                            .focusRing(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(8.dp))
                             .clickable {
                                 onDismiss()
                                 vm.guideFixFor = ch
@@ -141,10 +150,6 @@ fun ItemSheet(vm: LibraryViewModel, state: AppState, ch: Channel, orderInList: S
                             .padding(vertical = 12.dp, horizontal = 4.dp),
                     )
                     if (!vm.kidsActive) {
-                        SheetLine("Record…") {
-                            onDismiss()
-                            vm.recordFor = ch
-                        }
                         SheetLine("Rename or change logo…") {
                             onDismiss()
                             vm.editFor = ch
@@ -167,8 +172,8 @@ private fun SheetLine(label: String, onClick: () -> Unit) {
         color = Paper,
         modifier = Modifier
             .fillMaxWidth()
-            .focusRing(RoundedCornerShape(6.dp))
-            .clip(RoundedCornerShape(6.dp))
+            .focusRing(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(8.dp))
             .clickable(onClick = onClick)
             .padding(vertical = 12.dp, horizontal = 4.dp),
     )
@@ -176,7 +181,7 @@ private fun SheetLine(label: String, onClick: () -> Unit) {
 
 @Composable
 internal fun CheckLine(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    val shape = RoundedCornerShape(6.dp)
+    val shape = RoundedCornerShape(8.dp)
     Row(
         Modifier
             .fillMaxWidth()
@@ -189,9 +194,9 @@ internal fun CheckLine(label: String, checked: Boolean, onChange: (Boolean) -> U
         Box(
             Modifier
                 .size(22.dp)
-                .clip(RoundedCornerShape(5.dp))
+                .clip(RoundedCornerShape(4.dp))
                 .background(if (checked) Signal else Color.Transparent)
-                .border(1.5.dp, if (checked) Signal else Faint, RoundedCornerShape(5.dp)),
+                .border(1.5.dp, if (checked) Signal else Faint, RoundedCornerShape(4.dp)),
             contentAlignment = Alignment.Center,
         ) {
             if (checked) Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
@@ -261,8 +266,8 @@ fun ListEditDialog(vm: LibraryViewModel, list: FavList, onDismiss: () -> Unit) {
                         fontFamily = Sans,
                         fontSize = 14.sp,
                         modifier = Modifier
-                            .focusRing(RoundedCornerShape(6.dp))
-                            .clip(RoundedCornerShape(6.dp))
+                            .focusRing(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(8.dp))
                             .clickable { confirmDelete = true }
                             .padding(vertical = 8.dp, horizontal = 4.dp),
                     )
@@ -363,7 +368,7 @@ fun GuideFixDialog(vm: LibraryViewModel, ch: Channel, onDismiss: () -> Unit) {
                             item { Text("No guide channel matches “$query”.", color = Faint, modifier = Modifier.padding(8.dp)) }
                         }
                         items(matches, key = { it.source + "|" + it.id }) { g ->
-                            val shape = RoundedCornerShape(6.dp)
+                            val shape = RoundedCornerShape(8.dp)
                             Column(
                                 Modifier
                                     .fillMaxWidth()

@@ -169,7 +169,7 @@ private fun LiveSpot(ch: Channel, guide: List<Program>?, now: Long) {
         if (current != null) {
             val length = (current.stop - current.start).coerceAtLeast(1L).toFloat()
             Spacer(Modifier.height(9.dp))
-            Box(Modifier.width(280.dp).height(3.dp).clip(RoundedCornerShape(2.dp)).background(Paper.copy(alpha = 0.22f))) {
+            Box(Modifier.width(280.dp).height(3.dp).clip(RoundedCornerShape(4.dp)).background(Paper.copy(alpha = 0.22f))) {
                 Box(Modifier.fillMaxWidth(((now - current.start) / length).coerceIn(0f, 1f)).height(3.dp).background(Signal))
             }
         }

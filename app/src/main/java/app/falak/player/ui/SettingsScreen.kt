@@ -2224,7 +2224,7 @@ private fun HubRow(
         }
         return
     }
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(12.dp)
     Row(
         modifier
             .fillMaxWidth()
@@ -2587,7 +2587,7 @@ internal fun SwitchRow(
     icon: Painter? = null,
     onToggle: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(8.dp)
     var focused by remember { mutableStateOf(false) }
     Row(
         settingRow(title).then(modifier).fillMaxWidth().phoneLine().onFocusChanged { focused = it.isFocused }.focusRing(shape).clip(shape).clickable(onClick = onToggle)
@@ -2629,7 +2629,7 @@ private fun SettingWords(short: String?, more: String?, focused: Boolean) {
     var open by remember { mutableStateOf(false) }
     if (!tv && more != null) {
         // (10.7, the owner: a phone's Settings pages were six screens long) one line under the name, "More" at its end.
-        val opens = Modifier.clip(RoundedCornerShape(6.dp)).clickable { open = !open }.padding(vertical = 3.dp)
+        val opens = Modifier.clip(RoundedCornerShape(8.dp)).clickable { open = !open }.padding(vertical = 3.dp)
         if (open) {
             Column(opens) {
                 if (short != null) Text(short, style = MaterialTheme.typography.bodySmall, color = quiet)
@@ -2720,7 +2720,7 @@ internal fun ChoiceBlock(
     var focused by remember { mutableStateOf(false) }
     val tv = isTv()
     var open by remember { mutableStateOf(choicePanelForTest == title) }
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(8.dp)
     Row(
         settingRow(title).then(modifier).fillMaxWidth().phoneLine().onFocusChanged { focused = it.isFocused }.focusRing(shape).clip(shape).clickable { open = true }
             .padding(vertical = if (tv) 10.dp else 15.dp, horizontal = 4.dp),
@@ -3049,7 +3049,7 @@ private fun ClickRow(
     more: String? = null,
     onClick: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(8.dp)
     var focused by remember { mutableStateOf(false) }
     Row(
         settingRow(title).then(modifier).fillMaxWidth().phoneLine().onFocusChanged { focused = it.isFocused }.focusRing(shape).clip(shape).clickable(onClick = onClick)
@@ -3295,7 +3295,7 @@ private fun ChoicePanel(title: String, short: String?, oneAnswer: Boolean, onClo
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
     ) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {
-            val shape = RoundedCornerShape(22.dp)
+            val shape = RoundedCornerShape(16.dp)
             Column(
                 Modifier
                     .padding(top = 24.dp, bottom = 24.dp, end = TV_SAFE_SIDE - 12.dp)
