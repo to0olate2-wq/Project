@@ -225,6 +225,12 @@ public struct VodInfo: Hashable, Sendable {
     public var duration: String
     public var rating: String
     public var trailer: String
+
+    public init(plot: String = "", poster: String = "", backdrop: String = "", genre: String = "", cast: String = "",
+                director: String = "", year: String = "", duration: String = "", rating: String = "", trailer: String = "") {
+        self.plot = plot; self.poster = poster; self.backdrop = backdrop; self.genre = genre; self.cast = cast
+        self.director = director; self.year = year; self.duration = duration; self.rating = rating; self.trailer = trailer
+    }
 }
 
 /// An Xtream account as the provider reports it ("user_info").
