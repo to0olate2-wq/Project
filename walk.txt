@@ -1,0 +1,32 @@
+[   0] form tv, look classic, screen 1920x1080
+[  21] ['Success']
+[  26] 
+[  26] ## n2-type
+[  54]    n2-type-window             on: Username & password | Add playlist / What did your provider give you? / A link / A file / A MAC address / An add-on / Username & password / Server address (http://…) / Username
+[  55]    # n2-type window: 2 presses so far, keyboard False 
+[  55] PASS a username and password first · ['Add playlist', 'What did your provider give you?', 'A link', 'A file', 'A MAC address', 'An add-on', 'Username & password', 'Server address (http://…)', 'Username', 'Password']
+[  64]    n2-type-first-line         on: Server address (http://…) | Add playlist / Username & password / A link / A file / A MAC address / An add-on / Server address (http://…) / Username / Password
+[  64]    # n2-type first-line: 2 presses so far, keyboard True 
+[  66]    n2-type-line-0             on: Server address (http://…) | Add playlist / Username & password / A link / A file / A MAC address / An add-on / Server address (http://…) / Username / Password
+[  66]    # n2-type line-0: 2 presses so far, keyboard True 
+[  66] PASS the keyboard is up for line 0 · Server address (http://…)
+[  85]    n2-type-next-key-0         on: http://10.0.2.2:8080 | Server address (http://…) | Add playlist / Username & password / A link / A file / A MAC address / An add-on / http://10.0.2.2:8080 / Server address (http://…) / Username
+[  85]    # n2-type next-key-0: 2 presses so far, keyboard True 
+[  90]    n2-type-line-1             on: Username | Add playlist / Username & password / A link / A file / A MAC address / An add-on / http://10.0.2.2:8080 / Server address (http://…) / Username
+[  90]    # n2-type line-1: 2 presses so far, keyboard True 
+[  90] PASS the keyboard is up for line 1 · Username
+[ 106]    n2-type-next-key-1         on: u | Username | Add playlist / Username & password / A link / A file / A MAC address / An add-on / http://10.0.2.2:8080 / Server address (http://…) / u
+[ 106]    # n2-type next-key-1: 2 presses so far, keyboard True 
+[ 111]    n2-type-line-2             on: u | Username | Add playlist / Username & password / A link / A file / A MAC address / An add-on / http://10.0.2.2:8080 / Server address (http://…) / u
+[ 111]    # n2-type line-2: 2 presses so far, keyboard True 
+[ 111] PASS the keyboard is up for line 2 · u | Username
+[ 127]    n2-type-next-key-2         on: up | Username | Add playlist / Username & password / A link / A file / A MAC address / An add-on / http://10.0.2.2:8080 / Server address (http://…) / up
+[ 127]    # n2-type next-key-2: 2 presses so far, keyboard True 
+[ 144]    n2-type-opened             on: up | Username | Add playlist / Username & password / A link / A file / A MAC address / An add-on / http://10.0.2.2:8080 / Server address (http://…) / up
+[ 144]    # n2-type opened: 2 presses so far, keyboard True 
+[ 144] FAIL Done on the password adds the playlist · ['Add playlist', 'Username & password', 'A link', 'A file', 'A MAC address', 'An add-on', 'http://10.0.2.2:8080', 'Server address (http://…)']
+[ 147]    n2-type-ready              on: up | Username | Add playlist / Username & password / A link / A file / A MAC address / An add-on / http://10.0.2.2:8080 / Server address (http://…) / up
+[ 147]    # n2-type ready: 2 presses so far, keyboard True 
+[ 147] PASS no crash after the first playlist 
+[ 149] FAIL the lists are open · ['Add playlist', 'Username & password', 'A link', 'A file', 'A MAC address', 'An add-on', 'http://10.0.2.2:8080', 'Server address (http://…)']
+[ 149] crashes: 0
