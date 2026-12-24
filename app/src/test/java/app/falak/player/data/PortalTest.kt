@@ -110,13 +110,16 @@ class PortalTest {
     private val links = AtomicInteger()
     @Volatile private var forgetOnce = false
     @Volatile private var sawMac = ""
+    @Volatile private var brokenPage = false
 
     @After
     fun stop() = server.stop()
 
     private fun start(): String {
         val port = server.port
-        server.routes["/stalker_portal/server/load.php"] = { ask -> api(ask, port) }
+        server.routes["/stalker_portal/server/load.php"] = { ask ->
+            if (brokenPage && "p=2" in ask.uri.rawQuery.orEmpty().split('&')) null else api(ask, port)
+        }
         server.routes["/stream/"] = { ask -> "PLAYING ${ask.uri.rawPath}" }
         server.start()
         return "http://127.0.0.1:$port/stalker_portal/c/"
@@ -178,6 +181,51 @@ class PortalTest {
         }
     }
 
+    /** (11.3) A page of a category that can't be read costs that page, and the list says which category it was. */
+    @Test
+    fun aPageThatFailsLeavesTheRestAndIsTold() {
+        val api = PortalApi(OkHttpClient(), start(), "001a79000001")
+        val link = { module: String, series: Int, cmd: String, ext: String -> "http://127.0.0.1:1/t/pl1/$module/$series/$cmd.$ext" }
+        val whole = api.loadAll(link = link).first
+        assertTrue(api.missed.nothing)
+        brokenPage = true
+        val (list, _) = api.loadAll(link = link)
+        assertEquals(listOf("l11", "l12", "m501", "m502"), list.map { it.id })
+        assertEquals(setOf(PortalMissed.group("vod", "Drama")), api.missed.groups)
+        // A refresh takes the rest of that category from the saved copy.
+        assertEquals(whole.map { it.id }, KeepMissed.portal(list, api.missed, whole).map { it.id })
+    }
+
+    /** (11.3) The player moved on (its side closed) before a slow portal said no: nothing breaks. */
+    @Test
+    fun aPlayerThatLeftBeforeThePortalAnsweredIsFine() {
+        PortalLinks.ensure(ApplicationProvider.getApplicationContext())
+        val asked = java.util.concurrent.CountDownLatch(1)
+        val gone = java.util.concurrent.CountDownLatch(1)
+        PortalLinks.resolve = { _, _, _, _ ->
+            asked.countDown()
+            gone.await(5, java.util.concurrent.TimeUnit.SECONDS)
+            throw java.io.IOException("The portal didn't answer")
+        }
+        val uncaught = java.util.concurrent.atomic.AtomicReference<Throwable>()
+        val before = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { _, e -> uncaught.set(e) }
+        try {
+            val url = URI(PortalLinks.link("pl1", "itv", 0, "slow", "ts"))
+            Socket("127.0.0.1", url.port).use { s ->
+                s.setSoLinger(true, 0) // closes as a player that is torn down does
+                s.getOutputStream().write("GET ${url.rawPath} HTTP/1.1\r\nHost: x\r\n\r\n".toByteArray())
+                s.getOutputStream().flush()
+                assertTrue(asked.await(5, java.util.concurrent.TimeUnit.SECONDS))
+            }
+            gone.countDown()
+            Thread.sleep(300)
+            assertNull(uncaught.get())
+        } finally {
+            Thread.setDefaultUncaughtExceptionHandler(before)
+        }
+    }
+
     @Test
     fun playsAPortalThroughTheLinkServer() {
         val portalUrl = start()
@@ -229,6 +277,10 @@ class PortalTest {
         val old = "http://127.0.0.1:1/" + PortalLinks.base.substringAfterLast('/') + "/pl1/itv/0/abc.ts"
         assertTrue(PortalLinks.fix(old).startsWith(PortalLinks.base))
         assertEquals("http://other/x.ts", PortalLinks.fix("http://other/x.ts"))
+        // (11.3) Kept by another device, where the playlist has another id: this one's.
+        assertEquals(PortalLinks.base + "/mine/vod/2/abc.mkv", PortalLinks.fix("http://127.0.0.1:1/othertoken/theirs/vod/2/abc.mkv", "mine"))
+        // Something else on this device (a torrent, a recording) isn't a portal's.
+        assertEquals("http://127.0.0.1:1/file/1", PortalLinks.fix("http://127.0.0.1:1/file/1", "mine"))
         // A wrong token gets nothing.
         val wrong = PortalLinks.base.substringBeforeLast('/') + "/nope/pl1/itv/0/abc.ts"
         assertEquals(404, http.newCall(Request.Builder().url(wrong).build()).execute().use { it.code })

@@ -1498,6 +1498,37 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   - The guide on a phone gives a channel's name three lines ("UK: SKY SPORT …" was the same on ten rows). Squeezed logos there come
     squeezed from the provider: the app always fits a logo whole.
 
+- **11.3 (the owner: "a last review of every line; check every function; whatever comes in several versions must match, some
+  looks lack features"):** the whole app read again, some 150 faults fixed. What a later change must keep:
+  - **Every look has every feature.** One source for Continue watching in all looks (`unfinished()` in HomeScreen.kt), one for Home's
+    rows (`rememberHomeData` + `homeRows`: Classic's Home draws them under its own first screen, which stays as it was). What Cinema
+    has as rows, Classic and Grid have as the app's own groups (`OWN_GROUPS` in Sidebar.kt: Recently watched, Sports today, Films on
+    now, Often on at this time; for films Top 10, Popular now, Because you watched, Collections). Grid's side menu comes from the same list as the menu
+    along the top (`TvMenu.gridItems`), scrolls, and has "Profiles" ("Who's watching?"); Left at the edge, Back and the Menu key open it on every
+    page of Grid (`MenuFocus.menuKey`). A new feature goes in all of them.
+  - **Locked, hidden and adult groups**: rows, badges and lists of the app's own go through `excluded` (`rememberExcluded`), and through
+    `ADULT_GROUP` where it is a row nobody asked for. Downloads and recordings too (`OfflineItem.shut`, `recordingLocked`), the service
+    report, What's new and the TV's own Home rows. Kids has no actors' pages. A profile change locks again.
+  - **What failed never costs what was saved**: a guide (`nothingCame`, `keepSavedGuide`, `GuideCut`), films or series a provider didn't
+    send (`KeepMissed`), a web page instead of an M3U (`M3uParser.isPage`). A guide picked by hand always wins.
+  - A download is known by its playlist and number (`OfflineItem.find`), a reminder by its playlist, channel and time (`isFor`), a
+    Continue watching link goes through `Repository.watchUrl` (a MAC portal's changes with each run).
+  - Player: `onScreen` (nothing starts otherwise), `pausedAway`, `playlistHere`/`seriesHere` + `PlayedItem.save` (whose progress it is),
+    `castSent`/`castPlace` (what the Chromecast has and how far), `liveEnded` (a live stream the provider closed is opened again, 3 times
+    in 3 minutes), `StreamEnd` + `VlcPlayer.lastMs` (VLC says "end" for a cut too), `SoundFocus` (VLC gives way to calls).
+  - VLC's own Zoom divides by the picture's size, 0x0 on live TS drawn by GL (deinterlacing, software decoding): `VlcPlayer.shapeAgain`
+    shows the whole picture until the size is known. A wide card's growth is capped at 8 dp (`cardFocus`): more is cut at its row's edge.
+    The guide's quarter-hour cells have their name (`GuideScreen`, less padding under 74 dp).
+  - Recordings: one that can't start is tried until its end (`waits`), a drive that is out is "Drive not connected", planned ones take
+    the channel's address again as the guide loads (`RecordRules.refreshed`, `moveWithGuide`).
+  - Alarms for reminders, Suhoor and the subscription go through `wakeAt` and are set again after a restart (`remindersAfterRestart`).
+    `ExitReasons.withLog` reads a crash's log off the main thread. Prayer times: a city to choose where the time zone has several
+    (`Settings.prayerCity`), Umm al-Qura's Isha two hours after Maghrib in Ramadan, Fajr and Isha bounded above 48 degrees.
+  - **Android 9, 10 and early 13 refused the app's own updates from 9.0 to 11.2** (`Updater.keyOf` asked for the new key only): those
+    devices need one install by hand from the release page; from 11.3 on they update themselves.
+  - Not done, the owner's to decide: which profile list wins when linking (the newest does), hidden group names shared by channels and
+    films, `tvg-shift`, the phone's own Play while casting. `DayScreens` draws the light theme's badges in every look.
+
 - **The GitHub page (README, Dec 2026; the owner: pictures in the light theme, every feature covered):** its pictures
   (`docs/images/`) are real screens from the screen tests, drawn on the branch `readme-light` (never merge it: the theme is
   forced to light; the channels' logos, programmes, playing pictures and posters come from `tools/readme/art.py`: made-up

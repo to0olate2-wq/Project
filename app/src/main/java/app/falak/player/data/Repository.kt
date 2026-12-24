@@ -94,8 +94,10 @@ class Repository(private val context: Context) {
         if (_state.value.playlists.any { it.isPortal }) runCatching { portalLinks() }
     }
 
-    fun portalExtra(playlistId: String, itemId: String): PortalExtra? {
-        portalExtras?.takeIf { it.first == playlistId }?.let { return it.second[itemId] }
+    fun portalExtra(playlistId: String, itemId: String): PortalExtra? = portalExtrasOf(playlistId)[itemId]
+
+    private fun portalExtrasOf(playlistId: String): Map<String, PortalExtra> {
+        portalExtras?.takeIf { it.first == playlistId }?.let { return it.second }
         val read = try {
             portalExtrasFile(playlistId).takeIf { it.exists() }?.inputStream()?.buffered()?.use {
                 json.decodeFromStream(portalExtrasSerializer, it)
@@ -104,8 +106,15 @@ class Repository(private val context: Context) {
             null
         } ?: emptyMap()
         portalExtras = playlistId to read
-        return read[itemId]
+        return read
     }
+
+    /**
+     * (11.3) The link kept with Continue watching for item [itemId] of [p] ([Watch.url]), right for this device: a MAC
+     * portal's goes to this run's link server and to the portal as it is known here (it may have been kept by another
+     * device). Other links come back as they are.
+     */
+    fun watchUrl(p: Playlist, itemId: String, url: String): String = PortalLinks.fix(url, sourceOf(p, itemId).id)
 
     private val _epg = MutableStateFlow<Map<String, List<Program>>>(emptyMap())
     val epg: StateFlow<Map<String, List<Program>>> = _epg.asStateFlow()
@@ -165,7 +174,11 @@ class Repository(private val context: Context) {
     @Volatile var openLibrary: OpenLibrary? = null
 
     /** Which playlist the guide in memory belongs to, when it was saved, and which channels it covers. */
-    private class GuideMemo(val playlistId: String, val savedAt: Long, val scope: Set<String>, val matched: Int, val total: Int)
+    private class GuideMemo(
+        val playlistId: String, val savedAt: Long, val scope: Set<String>, val matched: Int, val total: Int,
+        /** (11.3) When it counts as downloaded: earlier than it was after a guide failed, so it is tried again soon. */
+        val freshAt: Long = savedAt,
+    )
 
     @Volatile private var guideMemo: GuideMemo? = null
 
@@ -183,6 +196,9 @@ class Repository(private val context: Context) {
         if (ch.kind != Kind.LIVE) return
         val now = System.currentTimeMillis()
         val key = ch.epgKey
+        // (11.3) A guide picked by hand, or "no guide", is what this channel shows, whatever the provider says.
+        val playlistId = guideFixesFor ?: currentPlaylist?.id
+        if (playlistId != null && key in _state.value.settings.guideOverrides[playlistId].orEmpty()) return
         // (8.96) A channel with a guide is checked against the provider too (once per half hour, like the others):
         // the 30 checked after each download are a few of many, this is the one being watched.
         val guide = rawGuide[key]
@@ -214,7 +230,7 @@ class Repository(private val context: Context) {
             guideFixesFor?.let { id -> markSuspect(id, key) }
         }
         shortGuides[key] = list
-        publishShort()
+        withContext(Dispatchers.Default) { publishShort() } // (11.3) it may wait for the guide being moved
     }
 
     /** (8.96) Guide keys found to show another channel's programmes this session (their short answers stay on top). */
@@ -243,15 +259,20 @@ class Repository(private val context: Context) {
     /** (8.74) The short answers of this playlist (guide key → programmes), shown over the full guide. */
     private val shortGuides = java.util.concurrent.ConcurrentHashMap<String, List<Program>>()
 
+    /**
+     * (11.3) The guide's own lock: moving a big guide's times copies every programme, and with the state's lock
+     * ([update]) a favorite pressed meanwhile waited for it with the screen frozen.
+     */
+    private val guideLock = Any()
+
     /** (8.74) The guide shown = the full guide + the short answers, made without copying the guide. */
-    @Synchronized
-    private fun publishShort() {
+    private fun publishShort() = synchronized(guideLock) {
         _epg.value = GuideWithShort.of(rawGuide, shortGuides)
     }
 
     /** (8.71) How old this playlist's guide in memory is, or null when there is none. */
     fun guideAgeMs(playlistId: String): Long? =
-        guideMemo?.takeIf { it.playlistId == playlistId }?.let { System.currentTimeMillis() - it.savedAt }
+        guideMemo?.takeIf { it.playlistId == playlistId }?.let { System.currentTimeMillis() - it.freshAt }
 
     /**
      * Returns (and clears) the crash saved by FalakApp on the previous run, or else a report of a
@@ -328,6 +349,9 @@ class Repository(private val context: Context) {
     /** Restores a backup file; returns what came back ("2 playlists, 14 favorites"). Throws IllegalArgumentException when it isn't one. */
     fun restoreBackup(text: String): String {
         val b = Backup.read(text)
+        // (Counted before it's merged in: what comes back.)
+        val summary = Backup.summary(b, _state.value)
+        val leftOut = Backup.leftOut(b, _state.value)
         var gone: List<String> = emptyList()
         // Stamped as merged, so linked devices take it on too.
         update(stamp = false) { s ->
@@ -336,7 +360,7 @@ class Repository(private val context: Context) {
             next
         }
         gone.forEach { deleteCaches(it) }
-        return Backup.summary(b)
+        return summary + if (leftOut.isEmpty()) "" else ". " + leftOut.removeSuffix(".")
     }
 
     /** Takes in what another linked device sent. Returns true when something here changed. */
@@ -412,10 +436,6 @@ class Repository(private val context: Context) {
         }
     }
 
-    /**
-     * One low-priority thread for heavy background work (guide downloads, quiet playlist refreshes):
-     * jobs run one at a time and never compete with the screen for the CPU.
-     */
     /** (8.80) The guides being downloaded and read side by side ([GUIDES_AT_ONCE]), at background priority. */
     private val guideWork: CoroutineDispatcher by lazy {
         Executors.newFixedThreadPool(GUIDES_AT_ONCE) { r ->
@@ -426,6 +446,10 @@ class Repository(private val context: Context) {
         }.asCoroutineDispatcher()
     }
 
+    /**
+     * One low-priority thread for heavy background work (guide downloads, quiet playlist refreshes):
+     * jobs run one at a time and never compete with the screen for the CPU.
+     */
     val background: CoroutineDispatcher = Executors.newSingleThreadExecutor { r ->
         Thread({
             android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
@@ -453,12 +477,16 @@ class Repository(private val context: Context) {
         File(cacheDir, "$id.bin").delete()
         File(cacheDir, "$id.guide.json").delete()
         File(cacheDir, "$id.guide.bin").delete()
+        File(cacheDir, "$id.copies").delete()
+        guideStatsFile(id).delete()
         guideFixesFile(id).delete()
         tidyNamesFile(id).delete()
         portalExtrasFile(id).delete()
         portals.remove(id)
         File(importDir, "$id.m3u").delete()
         ServiceLogStore.clear(context.filesDir, id)
+        // (11.3) What was planned to record from it, and its series, go too.
+        app.falak.player.record.RecordCenter.playlistRemoved(id)
     }
 
     /**
@@ -593,7 +621,6 @@ class Repository(private val context: Context) {
     /** "movie|The Matrix|1999" → its IMDb number, or "" when none is sure (this session; see TitleMatch). */
     private val imdbFound = java.util.concurrent.ConcurrentHashMap<String, String>()
 
-    /** The IMDb number of a provider's film or series ([type] "movie" or "series"), found by its name; null if not sure. Network: call off the main thread. */
     /** The playlist's titles among what is popular now ([kind] films or series), most popular first (8.34). */
     fun popularIn(index: LibraryIndex, kind: Kind): List<Channel> {
         val titles = people.popular(if (kind == Kind.SERIES) "series" else "movie") ?: return emptyList()
@@ -615,6 +642,7 @@ class Repository(private val context: Context) {
         return People.inLibrary(titles, names).map { it.second }.filter { it.id !in same }.take(24)
     }
 
+    /** The IMDb number of a provider's film or series ([type] "movie" or "series"), found by its name; null if not sure. Network: call off the main thread. */
     fun imdbFor(type: String, name: String, year: Int?): String? {
         val key = "$type|${TitleMatch.norm(name)}|${year ?: ""}"
         imdbFound[key]?.let { return it.ifEmpty { null } }
@@ -832,6 +860,17 @@ class Repository(private val context: Context) {
 
     /** A saved playlist's groups per kind with item counts, or null if it was never loaded here. */
     fun savedGroups(playlistId: String): Map<Kind, LinkedHashMap<String, Int>>? {
+        val all = _state.value.playlists
+        all.firstOrNull { it.id == playlistId && it.isCombined }?.let { p ->
+            // (11.3) A combined playlist has no saved copy of its own: its playlists' groups, those of one name as one.
+            val parts = Combined.sourcesOf(p, all).mapNotNull { (src, _) -> savedGroups(src.id) }
+            if (parts.isEmpty()) return null
+            return Kind.entries.associateWith { kind ->
+                val sum = LinkedHashMap<String, Int>()
+                for (part in parts) for ((g, n) in part[kind].orEmpty()) sum[g] = (sum[g] ?: 0) + n
+                sum
+            }
+        }
         val f = File(cacheDir, "$playlistId.bin")
         if (!f.exists()) return null
         return try {
@@ -963,7 +1002,6 @@ class Repository(private val context: Context) {
             }
         }
 
-    /** The saved copy of a playlist, or null if there is none (or it can't be read). Fast. */
     /** (8.93) When [p]'s saved copy was written (0 = none); a combined one, its oldest part's. */
     fun savedCopyAt(p: Playlist): Long =
         if (p.isCombined) {
@@ -980,6 +1018,7 @@ class Repository(private val context: Context) {
             File(cacheDir, "${p.id}.bin").exists() || File(cacheDir, "${p.id}.json").exists()
         }
 
+    /** The saved copy of a playlist, or null if there is none (or it can't be read). Fast. */
     suspend fun cachedChannels(p: Playlist): PlaylistCache? = withContext(Dispatchers.IO) {
         if (p.isCombined) {
             // Put together from the saved copies of the playlists it combines (none: load them).
@@ -1076,9 +1115,13 @@ class Repository(private val context: Context) {
             if (p.isPortal) {
                 portalLinks()
                 val api = portalFor(p) ?: throw IOException("That portal isn't right")
-                val (list, extras) = api.loadAll(reuse, progress) { module, series, cmd, ext ->
+                val (list, told) = api.loadAll(reuse, progress) { module, series, cmd, ext ->
                     PortalLinks.link(p.id, module, series, cmd, ext)
                 }
+                // (11.3) What the portal failed to send this time stays as the saved copy has it.
+                val saved = if (api.missed.nothing) null else cachedChannels(p)
+                val whole = if (saved == null) list else KeepMissed.portal(list, api.missed, saved.channels)
+                val extras = if (whole === list) told else whole.mapTo(HashSet()) { it.id }.let { ids -> portalExtrasOf(p.id).filterKeys { it in ids } + told }
                 try {
                     portalExtrasFile(p.id).outputStream().buffered().use {
                         json.encodeToStream(portalExtrasSerializer, extras, it)
@@ -1087,7 +1130,7 @@ class Repository(private val context: Context) {
                     portalExtrasFile(p.id).delete() // details only
                 }
                 portalExtras = p.id to extras
-                PlaylistCache(list)
+                PlaylistCache(if (whole === list) list else whole.map { reuse.of(it) })
             } else when (p.type) {
                 SourceType.M3U_URL -> loadXtreamStyleLink(p, reuse, progress) ?: downloadM3u(p, reuse, progress)
                 SourceType.M3U_FILE -> {
@@ -1095,8 +1138,7 @@ class Repository(private val context: Context) {
                     PlaylistCache(parsed.channels, parsed.epgUrl)
                 }
                 SourceType.XTREAM -> {
-                    val api = XtreamApi(listHttp, p.url, p.username, p.password, p.userAgent)
-                    PlaylistCache(api.loadAll(reuse, progress), api.epgUrl, api.serverTimezone())
+                    fromXtream(p, XtreamApi(listHttp, p.url, p.username, p.password, p.userAgent), reuse, progress)
                 }
             }
         } catch (e: IOException) {
@@ -1143,15 +1185,28 @@ class Repository(private val context: Context) {
      * Many providers block get.php downloads (e.g. HTTP 884), so load those through the
      * Xtream API instead. Returns null when the link isn't that kind or the API doesn't answer.
      */
-    private fun loadXtreamStyleLink(p: Playlist, reuse: Reuse, progress: ((LoadProgress) -> Unit)?): PlaylistCache? {
+    private suspend fun loadXtreamStyleLink(p: Playlist, reuse: Reuse, progress: ((LoadProgress) -> Unit)?): PlaylistCache? {
         val (server, user, pass) = XtreamApi.fromM3uLink(p.url) ?: return null
         return try {
-            val api = XtreamApi(listHttp, server, user, pass, p.userAgent)
-            val list = api.loadAll(reuse, progress)
-            if (list.isEmpty()) null else PlaylistCache(list, api.epgUrl, api.serverTimezone())
+            fromXtream(p, XtreamApi(listHttp, server, user, pass, p.userAgent), reuse, progress).takeIf { it.channels.isNotEmpty() }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             null // fall back to downloading the M3U file
         }
+    }
+
+    /** Everything an Xtream provider lists; (11.3) what it failed to send this time stays as the saved copy has it. */
+    private suspend fun fromXtream(p: Playlist, api: XtreamApi, reuse: Reuse, progress: ((LoadProgress) -> Unit)?): PlaylistCache {
+        val list = api.loadAll(reuse, progress)
+        if (list.isEmpty()) return PlaylistCache(list)
+        val zone = api.serverTimezone()
+        val saved = if (api.missed.isEmpty() && api.nameless.isEmpty()) null else cachedChannels(p)
+        val whole = if (saved == null) list else KeepMissed.xtream(list, api.missed, api.nameless, saved.channels)
+        return PlaylistCache(
+            if (whole === list) list else whole.map { reuse.of(it) },
+            api.epgUrl, zone.ifBlank { saved?.serverTz.orEmpty() },
+        )
     }
 
     /**
@@ -1162,14 +1217,23 @@ class Repository(private val context: Context) {
         val agents = if (p.userAgent.isNotBlank()) listOf(p.userAgent) else FALLBACK_UAS
         val counted: ((Int) -> Unit)? = progress?.let { report -> { n: Int -> report(LoadProgress(n)) } }
         var lastCode = 0
+        var page = false
         for (ua in agents) {
             val req = Request.Builder().url(p.url.trim()).header("User-Agent", ua).build()
             val got = Downloads.withRetries(onRetry = { attempt -> progress?.invoke(LoadProgress(0, attempt)) }) {
                 listHttp.newCall(req).execute().use { res ->
                     if (res.isSuccessful) {
                         val body = res.body ?: throw IOException("Empty playlist")
-                        val parsed = M3uParser.parse(body.charStream().buffered(), reuse, counted)
-                        PlaylistCache(parsed.channels, parsed.epgUrl)
+                        // (11.3) A web page with a "200" (a hotel's Wi-Fi sign-in, the provider's "account expired")
+                        // used to become a list of its lines, over the good saved copy.
+                        val reader = body.charStream().buffered()
+                        val parsed = if (M3uParser.isPage(reader)) null else M3uParser.parse(reader, reuse, counted)
+                        if (parsed == null || (!parsed.marked && parsed.channels.isNotEmpty() && parsed.channels.none { "://" in it.url })) {
+                            page = true
+                            null
+                        } else {
+                            PlaylistCache(parsed.channels, parsed.epgUrl)
+                        }
                     } else {
                         lastCode = res.code
                         null
@@ -1178,6 +1242,7 @@ class Repository(private val context: Context) {
             }
             if (got != null) return got
         }
+        if (page) throw IOException("That link didn't send a playlist. Check the link, or whether this Wi-Fi asks you to sign in first.")
         throw IOException(
             if (lastCode == 404) "Playlist not found (HTTP 404). Check the link."
             else "Your provider refused the playlist download (HTTP $lastCode). " +
@@ -1189,6 +1254,9 @@ class Repository(private val context: Context) {
      * TV guide for a playlist: the provider's guide plus any extra sources, matched by id or
      * channel name (see [GuideMatcher]) and merged (first source with data for a channel wins).
      * Uses the disk cache unless [force] or it is older than 8 hours. Returns a short status line.
+     * (11.3) A guide that fails never costs the saved one: with nothing downloaded the saved guide stays as it is, with
+     * a part of it missing the saved programmes stay on the channels the new guide has nothing for; both are tried
+     * again in half an hour.
      */
     suspend fun loadGuide(p: Playlist, channels: List<Channel>, providerUrl: String, force: Boolean): String =
         withContext(background) {
@@ -1198,6 +1266,11 @@ class Repository(private val context: Context) {
             // [channels] are the visible ones: hidden groups get no guide (no matching, no memory).
             val overrides = _state.value.settings.guideOverrides[p.id].orEmpty()
             guideFixesFor = p.id
+            // (11.3) A guide just picked by hand: what the provider said for that channel is off it.
+            for (k in overrides.keys) {
+                shortGuides.remove(k)
+                providerOnly.remove(k)
+            }
             // (8.95) What the last check against the provider learnt: pairings never to make again, source times.
             var fixes = readGuideFixes(p.id)
             if (fixes.sourceShift.isNotEmpty()) {
@@ -1213,7 +1286,7 @@ class Repository(private val context: Context) {
             val matcher = GuideMatcher(channels, overrides, fixes.bannedSets())
             // Already in memory, fresh and covering these channels: nothing to read or download.
             guideMemo?.let { m ->
-                if (!force && m.playlistId == p.id && now - m.savedAt < 8 * 3_600_000L && matcher.keys.all { it in m.scope } && rawGuide.isNotEmpty()) {
+                if (!force && m.playlistId == p.id && now - m.freshAt < 8 * 3_600_000L && matcher.keys.all { it in m.scope } && rawGuide.isNotEmpty()) {
                     return@withContext guideStatus(GuideCache(m.savedAt, emptyMap(), m.matched, m.total))
                 }
             }
@@ -1253,7 +1326,24 @@ class Repository(private val context: Context) {
             val logos = HashMap<String, String>()
             val listed = ArrayList<GuideChannel>()
             val failed = ArrayList<String>()
+            /** The links of the ones that failed ("portal": the portal's own). */
+            val lost = HashSet<String>()
             val stats = ArrayList<GuideSourceStat>()
+            val before = readGuideStats(p.id)
+            // Found wrong while watched: the saved guide isn't to be trusted on these.
+            val doubted = fixes.suspects.toHashSet()
+            fun couldnt() = if (failed.isNotEmpty()) " · couldn't load: ${failed.joinToString()}" else ""
+
+            /** Nothing came: the saved guide (if any) stays, on screen and on the device, and it is tried again soon. */
+            fun nothingCame(): String {
+                val m = guideMemo?.takeIf { hadGuide }
+                val memo = GuideMemo(
+                    p.id, m?.savedAt ?: now, m?.scope ?: matcher.keys, m?.matched ?: 0, m?.total ?: matcher.keys.size,
+                    freshAt = now - GUIDE_RETRY_AGE,
+                )
+                guideMemo = memo
+                return guideStatus(GuideCache(memo.savedAt, emptyMap(), memo.matched, memo.total)) + couldnt()
+            }
             // A MAC portal's own guide (the next day), by its channel ids; other guides fill the gaps.
             if (p.isPortal) {
                 try {
@@ -1269,8 +1359,10 @@ class Repository(private val context: Context) {
                 } catch (e: Exception) {
                     app.falak.player.data.Caught.note("portal guide", e)
                     failed += "portal guide"
+                    lost += "portal"
                     stats += GuideSourceStat("portal", "Your portal's guide", true, 0, 0, ok = false)
                 }
+                if (merged.isEmpty() && sources.isEmpty() && failed.isNotEmpty()) return@withContext nothingCame()
                 if (merged.isEmpty() && sources.isEmpty()) return@withContext "This portal sends no TV guide. Add one in Settings → Channels & TV guide."
             }
             // The first guide with data is the yardstick the later ones are checked against.
@@ -1312,7 +1404,10 @@ class Repository(private val context: Context) {
                 try {
                     run {
                         val applied = p.epgSourceShift[url] ?: 0
-                        val part = fetch.await().getOrThrow()
+                        val got = fetch.await()
+                        // (11.3) Cut off part-way: what came is used, and it counts as failed (see below).
+                        val cut = got.exceptionOrNull() as? GuideCut
+                        val part = cut?.part ?: got.getOrThrow()
                         coroutineContext.ensureActive() // a newer load replaced this one
                         var matched = 0
                         var added = 0
@@ -1334,19 +1429,25 @@ class Repository(private val context: Context) {
                         listed += part.channels
                         for ((k, v) in part.logos) logos.putIfAbsent(k, v)
                         stats += GuideSourceStat(
-                            url, label, isProvider, matched, added, ok = true,
+                            url, label, isProvider, matched, added, ok = cut == null,
                             compared = tally.compared, agree = tally.agree,
                             suggestShift = tally.suggestedShift, shiftVotes = tally.shiftVotes,
                             applied = applied, against = reference,
                             auto = auto,
                         )
                         if (reference.isEmpty() && matched > 0) reference = label
+                        if (cut != null) {
+                            app.falak.player.data.Caught.note("loading a guide", cut)
+                            failed += if (isProvider) "provider guide" else sourceLabel(url)
+                            lost += url
+                        }
                     }
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     app.falak.player.data.Caught.note("loading a guide", e)
                     failed += if (isProvider) "provider guide" else sourceLabel(url)
+                    lost += url
                     stats += GuideSourceStat(url, label, isProvider, 0, 0, ok = false, auto = auto)
                 }
                 if (!hadGuide) {
@@ -1369,7 +1470,7 @@ class Repository(private val context: Context) {
             }
             }
             // (9.5) Only free guides were tried and none had these channels: nothing to save or show.
-            if (freeOnly && merged.isEmpty()) return@withContext NO_GUIDE
+            if (freeOnly && merged.isEmpty() && (failed.isEmpty() || !hadGuide)) return@withContext NO_GUIDE
             // (8.95) Checked against the provider's own word, then saved as checked.
             var checkNote = ""
             if (job?.isActive != false) {
@@ -1384,28 +1485,51 @@ class Repository(private val context: Context) {
                     // A check that fails changes nothing.
                 }
             }
-            guideChannels = listed
-            GuideLogos.map = logos
             _guideStats.value = stats
             writeGuideStats(p.id, stats)
-            val result = GuideCache(now, merged, matched = merged.size, total = matcher.keys.size, channels = listed, scope = matcher.keys, logos = logos)
-            guideMemo = GuideMemo(p.id, now, matcher.keys, result.matched, result.total)
+            if (failed.isNotEmpty() && merged.isEmpty()) return@withContext nothingCame()
+            if (failed.isNotEmpty() && hadGuide) {
+                val saved = try {
+                    Store.readGuide(file, only = matcher.keys)
+                } catch (e: Exception) {
+                    null
+                }
+                if (saved != null) {
+                    keepSavedGuide(
+                        merged, saved.programs, matcher.pastMs, now,
+                        cut = { k -> sourceOf[k] in lost },
+                        skip = { k -> k in doubted || k in providerOnly || overrides[k] == "" },
+                    )
+                    for ((k, v) in saved.logos) logos.putIfAbsent(k, v)
+                    val away = lost.mapTo(HashSet()) { sourceLabel(it) }
+                    listed += saved.channels.filter { it.source in away }
+                }
+            }
+            guideChannels = listed
+            GuideLogos.map = logos
+            // Tried again in half an hour, but only once for a guide that keeps failing (a dead link in the list would
+            // otherwise download all the others every half hour).
+            val soon = lost.any { url -> before.firstOrNull { it.url == url }?.ok != false }
+            val datedAt = if (soon) now - GUIDE_RETRY_AGE else now
+            val result = GuideCache(datedAt, merged, matched = merged.size, total = matcher.keys.size, channels = listed, scope = matcher.keys, logos = logos)
+            guideMemo = GuideMemo(p.id, now, matcher.keys, result.matched, result.total, freshAt = datedAt)
             // (8.81) The guide shown is the saved file read back: its descriptions then stay in the file (see Program)
             // instead of in memory, where the downloaded ones were half of the app's memory on a big playlist.
+            var written = false
             val shown = try {
                 Store.writeGuide(file, result)
+                written = true
                 Store.readGuide(file, only = matcher.keys).programs
             } catch (e: Throwable) {
                 app.falak.player.data.Caught.note("saving the guide", e)
-                file.delete()
+                if (written) file.delete() // (11.3) no room for the new one: the old one is still there
                 null
             }
             if (merged.isNotEmpty() && (hadGuide || shown != null)) {
                 setRawGuide(shown ?: merged)
                 publishGuide(p.epgShiftMinutes)
             }
-            guideStatus(result) + checkNote +
-                if (failed.isNotEmpty()) " · couldn't load: ${failed.joinToString()}" else ""
+            guideStatus(GuideCache(now, emptyMap(), result.matched, result.total)) + checkNote + couldnt()
         }
 
     private fun guideFixesFile(playlistId: String) = File(context.filesDir, "$playlistId.guidefix.json")
@@ -1456,11 +1580,13 @@ class Repository(private val context: Context) {
         now: Long,
     ): GuideChecked {
         if (android.os.Build.FINGERPRINT == "robolectric") return GuideChecked(fixes0, "")
+        // (11.3) A guide picked by hand is never judged: the check used to put the provider's programmes over it.
+        val picked = _state.value.settings.guideOverrides[p.id].orEmpty()
         val linkOf = HashMap<String, String>()
         for (ch in channels) {
             if (ch.kind != Kind.LIVE) continue
             val k = ch.epgKey
-            if (k in linkOf || merged[k].isNullOrEmpty() || k !in sourceOf) continue
+            if (k in linkOf || k in picked || merged[k].isNullOrEmpty() || k !in sourceOf) continue
             ShortEpg.urlFor(ch.url)?.let { linkOf[k] = it }
         }
         if (linkOf.isEmpty()) return GuideChecked(fixes0, "")
@@ -1553,8 +1679,7 @@ class Repository(private val context: Context) {
     @Volatile private var rawGuide: Map<String, List<Program>> = emptyMap()
     @Volatile private var rawShift = 0L
 
-    @Synchronized
-    private fun setRawGuide(programs: Map<String, List<Program>>) {
+    private fun setRawGuide(programs: Map<String, List<Program>>) = synchronized(guideLock) {
         rawGuide = programs
         rawShift = 0L
     }
@@ -1567,8 +1692,7 @@ class Repository(private val context: Context) {
     }
 
     /** Applies the playlist's guide time correction without downloading again. */
-    @Synchronized
-    fun publishGuide(shiftMinutes: Int) {
+    fun publishGuide(shiftMinutes: Int) = synchronized(guideLock) {
         val delta = shiftMinutes * 60_000L - rawShift
         if (delta != 0L) {
             rawGuide = rawGuide.mapValues { (_, list) -> list.map { it.copy(start = it.start + delta, stop = it.stop + delta) } }
@@ -1629,13 +1753,17 @@ class Repository(private val context: Context) {
         var added = 0
         var updated = 0
         var unchanged = 0
+        // (11.3) Two MAC accounts on one portal are two playlists, and each one here is matched once: the second took the
+        // first one's place.
+        val theirIds = bundle.playlists.mapTo(HashSet()) { it.playlist.id }
+        val matched = HashSet<String>()
         for (sp in bundle.playlists) {
             val inc = sp.playlist
             val match = before.firstOrNull { it.id == inc.id } ?: before.firstOrNull {
-                it.type == inc.type && it.type != SourceType.M3U_FILE &&
-                    it.url.trimEnd('/').equals(inc.url.trimEnd('/'), ignoreCase = true) && it.username == inc.username
+                it.id !in theirIds && it.id !in matched && SyncMerge.sameSource(it, inc)
             }
             if (match != null) {
+                matched += match.id
                 idMap[inc.id] = match.id
                 val merged = inc.copy(
                     id = match.id,
@@ -1745,6 +1873,29 @@ class Repository(private val context: Context) {
         const val GUIDES_AT_ONCE = 2
         /** (8.95) Free guides added by themselves at most, for the channels the others leave empty. */
         const val AUTO_GUIDES = 3
+
+        /**
+         * (11.3) A guide that couldn't be loaded counts as this old: the quiet update (after 7 hours, see
+         * LibraryViewModel.keepGuideFresh) tries it again half an hour later.
+         */
+        private const val GUIDE_RETRY_AGE = 7 * 3_600_000L - 30 * 60_000L
+
+        /**
+         * (11.3) Puts into [merged] what the [saved] guide still says about channels the new one has nothing for, as
+         * a guide that failed would have covered them; nothing older than [pastMs] (by key), and not where [skip].
+         * Where the new one was [cut] off, the one of the two that goes further.
+         */
+        internal fun keepSavedGuide(
+            merged: MutableMap<String, List<Program>>, saved: Map<String, List<Program>>,
+            pastMs: Map<String, Long>, now: Long, cut: (String) -> Boolean, skip: (String) -> Boolean,
+        ) {
+            for ((k, list) in saved) {
+                val fresh = merged[k].orEmpty()
+                if ((fresh.isNotEmpty() && !cut(k)) || skip(k)) continue
+                val left = list.filter { it.stop > now - (pastMs[k] ?: 0L) }
+                if (left.any { it.stop > now } && left.last().stop > (fresh.lastOrNull()?.stop ?: 0L)) merged[k] = left
+            }
+        }
 
         /** The guide line when a playlist has no guide (GuideScreen shows its own hint under it). */
         const val NO_GUIDE = "No TV guide for this playlist yet"

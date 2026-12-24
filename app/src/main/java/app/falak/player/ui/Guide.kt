@@ -130,7 +130,7 @@ object Guide {
         GuideStep(listOf("Search"), "Search", "Channels, films, series and what's on, all in one search. Or press the microphone and say it."),
         GuideStep(listOf("TV guide"), "TV guide", "What's on now and later. Set a reminder, or record a programme."),
         GuideStep(listOf("Add-ons"), "Add-ons", "Every Stremio add-on works together here: one Home, Films, Series and My list, with their sources and subtitles."),
-        GuideStep(listOf("More"), "More", "Downloads, recordings, add-ons, settings, and linking your phone and TV over Wi-Fi."),
+        GuideStep(listOf("More"), "More", "Favorites, recordings, downloads, what's new, and Settings, where your phone and TV are linked over Wi-Fi."),
         GuideStep(listOf("Settings"), "Settings", "Playback, subtitles, the parental lock, and your playlists."),
         GuideStep(
             emptyList(),

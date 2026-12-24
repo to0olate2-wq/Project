@@ -51,6 +51,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,9 +64,13 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.layout.layout
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import app.falak.player.data.AppState
@@ -114,7 +119,9 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
         }
     }
     var day by remember { mutableIntStateOf(0) }
-    val windowStart = remember(day) {
+    // (11.3) Counts the returns to the guide that found "now" gone from view: the hours shown start afresh then.
+    var hoursAnew by remember { mutableIntStateOf(0) }
+    val windowStart = remember(day, hoursAnew) {
         if (day == 0) {
             System.currentTimeMillis() / HALF_HOUR * HALF_HOUR - 2 * HALF_HOUR
         } else {
@@ -165,9 +172,33 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
             (at - screenPx)..(at + step + 2 * screenPx)
         }
     }
-    LaunchedEffect(day) {
+    LaunchedEffect(day, hoursAnew) {
         val target = if (day == 0) with(density) { xOf(System.currentTimeMillis() - HALF_HOUR, windowStart).roundToPx() } else 0
         hScroll.scrollTo(target.coerceAtLeast(0))
+    }
+    // (11.3) Back from a match of two hours the guide still stood at the time it was left. Hours scrolled to on
+    // purpose stay ("now" wasn't in view as it was left), unless today's hours are over.
+    val startNow by rememberUpdatedState(windowStart)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        fun nowInView(): Boolean = with(density) {
+            val at = xOf(System.currentTimeMillis(), startNow).roundToPx()
+            val room = (MinuteWidth * (28 * 30)).roundToPx() - hScroll.maxValue
+            at >= hScroll.value && at <= hScroll.value + room
+        }
+        var wasInView = false
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_STOP -> wasInView = day == 0 && nowInView()
+                Lifecycle.Event.ON_START -> if (day == 0) {
+                    val over = System.currentTimeMillis() >= startNow + 28 * HALF_HOUR
+                    if (over || (wasInView && !nowInView())) hoursAnew++
+                }
+                else -> Unit
+            }
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
     }
     val replayDays = remember(channels) { channels.maxOfOrNull { it.catchupDays }?.coerceAtMost(3) ?: 0 }
     val timeFormat = rememberTimeFormat()
@@ -191,8 +222,9 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
         if (vm.guidePreview?.id == ch.id) full(list, ch) else vm.guidePreview = ch
     }
     // Programmes with a reminder, by channel (a bell on them in the guide).
-    val remindedAt = remember(state.reminders) {
-        state.reminders.groupBy({ it.channelId }, { it.start }).mapValues { it.value.toHashSet() }
+    val openId = vm.playlist?.id
+    val remindedAt = remember(state.reminders, openId) {
+        state.reminders.filter { it.playlistId == openId }.groupBy({ it.channelId }, { it.start }).mapValues { it.value.toHashSet() }
     }
     val hits by produceState<List<Pair<Channel, Program>>?>(null, query, guided, Same(epg)) {
         val q = query.trim()
@@ -349,7 +381,9 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
                 val seen = LocalCardSeen.current
                 val came = LocalReturnFocus.current
                 var goTo by remember { mutableStateOf(came ?: if (tv) vm.cardAt(GUIDE_PLACE) else null) }
-                LaunchedEffect(Unit) {
+                LaunchedEffect(hoursAnew) {
+                    // (Other hours are drawn: the programme the remote was on may be gone from them.)
+                    if (hoursAnew > 0 && tv) goTo = vm.cardAt(GUIDE_PLACE)
                     delay(2_500)
                     goTo = null
                 }
@@ -419,7 +453,7 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
                 Row {
                     // Coming up: a reminder 2 minutes before it starts.
                     if (prog.start > now) {
-                        val on = state.reminders.any { it.channelId == ch.id && it.start == prog.start }
+                        val on = state.reminders.any { it.isFor(openId, ch.id, prog.start) }
                         TextButton(onClick = { vm.toggleReminder(ch, prog) }) {
                             Text(if (on) "🔔 Reminder set · cancel" else "🔔 Remind me")
                         }
@@ -428,6 +462,8 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
                         val live = now >= prog.start && now < prog.stop
                         TextButton(onClick = {
                             details = null
+                            // (11.3: the small picture lets go of its connection first.)
+                            vm.guidePreview = null
                             val item = vm.replay(ch, prog, now)
                             if (item != null) onPlay(listOf(item), item)
                         }) { Text(if (live) "Watch from start" else "Watch replay") }
@@ -528,7 +564,9 @@ private fun GuideRow(
                         "No guide information",
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.onSurfaceVariant,
-                        modifier = Modifier.offset(x = xOf(now, windowStart)).padding(start = 8.dp, top = 18.dp),
+                        // (11.3: on another day than today, at the start of what is in view.)
+                        modifier = (if (now in windowStart until windowEnd) Modifier.offset(x = xOf(now, windowStart)) else Modifier.offset { IntOffset(hScroll.value, 0) })
+                            .padding(start = 8.dp, top = 18.dp),
                     )
                 }
                 // Only the programmes in [shownPx], and one more on each side, so the remote moving Left or Right
@@ -564,7 +602,8 @@ private fun GuideRow(
                                 )
                                 .combinedClickable(onClick = { onProgram(prog) }, onLongClick = { onProgramLong(prog) })
                                 .oneNode(prog.title)
-                                .padding(horizontal = 8.dp, vertical = 6.dp),
+                                // (11.3) A quarter of an hour had no name at all: it has room for one with less around it.
+                                .padding(horizontal = if (cellWidth < 74.dp) 4.dp else 8.dp, vertical = 6.dp),
                         ) {
                             Column(
                                 // A programme that started before the visible part keeps its title in view
@@ -572,8 +611,8 @@ private fun GuideRow(
                                 modifier = Modifier.layout { measurable, constraints ->
                                     // Scrolling re-places the title only (no recomposition). A sliver of a
                                     // programme too narrow to read shows no title at all.
-                                    val keep = 56.dp.roundToPx()
                                     val hidden = (hScroll.value - cellX.roundToPx()).coerceAtLeast(0)
+                                    val keep = (if (hidden > 0) 56.dp else 28.dp).roundToPx()
                                     val visible = constraints.maxWidth - hidden
                                     if (visible < keep) {
                                         layout(constraints.maxWidth, 0) {}

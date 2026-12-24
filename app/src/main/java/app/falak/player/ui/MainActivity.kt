@@ -127,7 +127,10 @@ class MainActivity : ComponentActivity() {
         })
         // (10.9) Closed by Android in the background less than half an hour ago: the page it was on opens again (what
         // the app was first opened for is over).
-        if (!vm.offerPlaces(savedInstanceState?.getBundle(SavedPlaces.KEY))) handleOpen(intent)
+        // (11.3) Nor is it asked for again when Android makes this screen anew, or from Recents: the intent is still the
+        // one the app was first opened with (a reminder's channel played again hours later).
+        val asked = savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0
+        if (!vm.offerPlaces(savedInstanceState?.getBundle(SavedPlaces.KEY)) && asked) handleOpen(intent)
         askForNotificationsOnce()
         app.falak.player.sync.RemoteBridge.handler = remoteHandler
         repo.tvRow = { vm.writeTvRow() }
@@ -179,6 +182,8 @@ class MainActivity : ComponentActivity() {
                         // Pages slide and fade: forward from the right, back from the left.
                         val tv = isTv()
                         val picking = vm.choosingProfile && vm.profilesWanted(state)
+                        // (11.3) A channel playing small doesn't stay over "Who's watching?".
+                        LaunchedEffect(picking) { if (picking) MiniPlayerState.close() }
                         // Sidebar look: the menu stays beside the lists and the pages opened from them
                         // (a rail on the left, or a bar along the bottom of a phone held upright).
                         val shell = if (picking) ShellMode.NONE else shellMode(vm.playlist != null, vm.screen, tv, maxWidth, grid = isGrid())
@@ -265,8 +270,9 @@ class MainActivity : ComponentActivity() {
                         PrayerBanner(prayer, paused = false) { app.falak.player.PrayerAlerts.dismiss() }
                         // A programme reminder or alert word: "Watch now" plays the channel.
                         val alert by app.falak.player.ProgramAlerts.current.collectAsStateWithLifecycle()
+                        // (11.3: not over "Who's watching?": it could open a channel before anyone is chosen.)
                         ProgramAlertCard(
-                            alert,
+                            alert.takeIf { !picking },
                             keysHint = false,
                             onWatch = { a ->
                                 app.falak.player.ProgramAlerts.dismiss()
@@ -286,7 +292,7 @@ class MainActivity : ComponentActivity() {
                         SubscriptionCard(subscriptionNote) { vm.hideAccountNote() }
                         // Back from a live channel: it carries on small in a corner (Settings → Mini player).
                         val mini by MiniPlayerState.request.collectAsStateWithLifecycle()
-                        mini?.let { m ->
+                        mini?.takeIf { !picking }?.let { m ->
                             if (m.playlistId != vm.playlist?.id) {
                                 // Another playlist opened meanwhile: its channel isn't this one's.
                                 LaunchedEffect(m) { MiniPlayerState.close() }
@@ -477,6 +483,7 @@ class MainActivity : ComponentActivity() {
         }
         intent?.getStringExtra(app.falak.player.data.Notifier.EXTRA_OPEN)?.let { where ->
             repo.autoPlayChecked = true // opened for What's new: don't start a channel over it
+            vm.autoPlay = null
             intent.removeExtra(app.falak.player.data.Notifier.EXTRA_OPEN)
             vm.navigate(where)
         }
@@ -528,6 +535,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        askingOutside = false
         ScreenReader.check(this)
         // (10.5) What's new: entries older than 48 h leave.
         repo.dropOldNotices()
@@ -590,6 +598,7 @@ class MainActivity : ComponentActivity() {
         }
         if (event.action == android.view.KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
             NavKeys.last = event.keyCode
+            NavKeys.lastAt = event.eventTime
             if (event.keyCode == android.view.KeyEvent.KEYCODE_BACK || event.keyCode == android.view.KeyEvent.KEYCODE_MENU) vm.stayedHere()
         }
         // The remote's search (microphone) key, when Android passes it to the app: voice search.
@@ -599,9 +608,9 @@ class MainActivity : ComponentActivity() {
             if (event.action == android.view.KeyEvent.ACTION_UP) speak?.invoke() ?: vm.openSearch()
             return true
         }
-        // (10.5) The remote's Menu key: up to the menu along the top (TV).
+        // (10.5) The remote's Menu key: up to the menu along the top (TV); Grid's own menu on its lists (11.3).
         if (event.keyCode == android.view.KeyEvent.KEYCODE_MENU && event.action == android.view.KeyEvent.ACTION_DOWN && event.repeatCount == 0 &&
-            MenuFocus.bringUp()
+            MenuFocus.menuKey()
         ) {
             return true
         }
@@ -617,6 +626,18 @@ class MainActivity : ComponentActivity() {
         vm.keepGuideFresh(false)
         super.onStop()
         vm.writeTvRow()
+        // (11.3) Kids mode: whoever comes back finds Settings behind the PIN again.
+        if (!fromPlayer && !askingOutside && !isChangingConfigurations) vm.kidsUnlocked = false
+    }
+
+    /** A page of Android's was opened for an answer (choosing a file or a photo): that isn't leaving the app. */
+    private var askingOutside = false
+
+    @Deprecated("Android's own; every page opened for an answer goes through it")
+    override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
+        if (requestCode >= 0) askingOutside = true
+        @Suppress("DEPRECATION")
+        super.startActivityForResult(intent, requestCode, options)
     }
 
     override fun onDestroy() {
@@ -696,7 +717,7 @@ class MainActivity : ComponentActivity() {
         if (vm.state.value.settings.player == app.falak.player.player.Engine.EXTERNAL.key) {
             // "Another app" chosen in Settings: hand the stream straight to it (a downloaded copy
             // as the file itself, with permission to read it).
-            val saved = app.falak.player.OfflineCenter.fileFor(channel.id)
+            val saved = app.falak.player.OfflineCenter.fileFor(channel, vm.playlist?.id)
             val uri = saved?.let { androidx.core.content.FileProvider.getUriForFile(this, "$packageName.offline", it) }
                 ?: android.net.Uri.parse(channel.url)
             val intent = app.falak.player.player.ExternalPlayer.intent(

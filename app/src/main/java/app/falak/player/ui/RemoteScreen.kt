@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,6 +36,9 @@ import androidx.compose.ui.unit.sp
 import app.falak.player.data.AppState
 import app.falak.player.falakApp
 import app.falak.player.sync.SyncServer
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 /**
  * Settings → Phone remote: a QR code that pairs a phone as this device's remote control and
@@ -49,10 +53,18 @@ fun RemoteScreen(vm: LibraryViewModel, state: AppState) {
     BackHandler { back() }
     var code by remember { mutableStateOf("") }
     var address by remember { mutableStateOf<String?>(null) }
+    fun readAddress(): String? = SyncServer.localAddress()?.let { ip -> if (app.remote.port > 0) "$ip:${app.remote.port}" else null }
+    // (11.3) Read again while the page is open: opened with no Wi-Fi, it went on asking for it after it was connected.
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(3_000)
+            address = withContext(Dispatchers.IO) { readAddress() }
+        }
+    }
     DisposableEffect(Unit) {
         app.pairingRemote = true
         code = app.remote.openPairing()
-        address = SyncServer.localAddress()?.let { ip -> if (app.remote.port > 0) "$ip:${app.remote.port}" else null }
+        address = readAddress()
         onDispose {
             app.remote.closePairing()
             app.pairingRemote = false

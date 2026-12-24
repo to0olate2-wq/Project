@@ -293,7 +293,7 @@ jobs:
     runs-on: ubuntu-24.04
     continue-on-error: true
     # A stuck screen test must not hold a runner for hours.
-    timeout-minutes: 65
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
@@ -352,8 +352,8 @@ jobs:
       - name: Draw the screens
         continue-on-error: true
         # A full run took 12 to 20 minutes; since 8.73 it takes 28 to 30 (442 tests), and 8.73's own runs were cut off
-        # at 32 with no results written (8.74): 50 now. A stuck test is still cut off (the log's tail says which).
-        timeout-minutes: 50
+        # at 32 with no results written (8.74); 47 with 645 tests (11.3): 75 now. A stuck test is still cut off (the log's tail says which).
+        timeout-minutes: 75
         run: |
           chmod +x gradlew
           # A quick run of some tests only: "[only app.falak.player.torrent.*]" in the commit's first line.

@@ -59,6 +59,15 @@ class CombinedTest {
     }
 
     @Test
+    fun twoFilmsOfOneNameInOnePlaylistAreTwo() {
+        // (11.3) "Cinderella" of 1950 and of 2015, listed without years by one provider.
+        val own = PlaylistCache(listOf(ch("m1", "Cinderella", "Films", Kind.MOVIE), ch("m2", "Cinderella", "Films", Kind.MOVIE)))
+        val other = PlaylistCache(listOf(ch("m3", "Cinderella", "Films", Kind.MOVIE), ch("m4", "Cinderella", "Old films", Kind.MOVIE)))
+        val out = Combined.combine(listOf(Triple(a, "ta", own), Triple(b, "tb", other)))
+        assertEquals(listOf("m1~ta", "m2~ta", "m4~tb"), out.channels.map { it.id })
+    }
+
+    @Test
     fun findsWhereAnItemCameFrom() {
         val (ta, tb) = Combined.sourcesOf(both, all).map { it.second }
         assertEquals("pa", Combined.sourceFor(both, "m7~$ta", all)?.id)

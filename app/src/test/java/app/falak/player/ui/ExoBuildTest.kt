@@ -26,4 +26,17 @@ class ExoBuildTest {
         assertEquals(java.util.Locale.getDefault().language.ifBlank { null }, ExoBuild.audioLanguage(s))
         assertEquals("ar", ExoBuild.audioLanguage(s.copy(audioLang = "ar")))
     }
+
+    @Test
+    fun subtitlesFollowTheDeviceUnlessPicked() {
+        val s = Settings()
+        val before = java.util.Locale.getDefault()
+        try {
+            java.util.Locale.setDefault(java.util.Locale("ar", "EG"))
+            assertEquals("ar", ExoBuild.subtitleLanguage(s.copy(subtitleLang = "")))
+            assertEquals("fr", ExoBuild.subtitleLanguage(s.copy(subtitleLang = "fr")))
+        } finally {
+            java.util.Locale.setDefault(before)
+        }
+    }
 }

@@ -1,5 +1,6 @@
 package app.falak.player.screens
 
+import app.falak.player.data.Kind
 import app.falak.player.ui.Screen
 import app.falak.player.ui.Section
 import app.falak.player.ui.SettingsPage
@@ -25,6 +26,14 @@ class TvClassicScreens : ScreenshotBase() {
         try {
             app.repo.setLastLive(vm.playlist!!.id, vm.index.live.first().id)
             vm.updateSettings { it.copy(appLook = "classic") }
+            // (8.75) Classic's own Home; (11.3) under it, as it was, the rows of Cinema's Home.
+            vm.togglePin(Kind.LIVE, "Music")
+            vm.section = Section.HOME
+            shoot("tv-classic-0-home")
+            shoot("tv-classic-0-home")
+            vm.marqueeStateFor(Section.HOME).requestScrollToItem(1)
+            shoot("tv-classic-0b-home-rows")
+            shoot("tv-classic-0b-home-rows")
             vm.section = Section.LIVE
             // 8.61: Live TV opens on its groups; a group shows its channels with their programmes.
             shoot("tv-classic-1-groups")
@@ -41,6 +50,18 @@ class TvClassicScreens : ScreenshotBase() {
             vm.group = ALL_FILTER
             shoot("tv-classic-3-films")
             shoot("tv-classic-3-films")
+            // (11.3) A category behind the PIN: a lock in place of its count.
+            vm.updateSettings { it.copy(pin = "1234", lockedGroups = mapOf(vm.playlist!!.id to listOf(vm.index.movies.first { m -> m.group != "Drama" }.group))) }
+            shoot("tv-classic-3b-films-locked")
+            vm.updateSettings { it.copy(pin = "", lockedGroups = emptyMap()) }
+            // (11.3) A channel that didn't work: left out of the list, and said so.
+            vm.section = Section.LIVE
+            vm.group = "Kids"
+            val gone = vm.index.live.first { it.group == "Kids" }
+            app.repo.update(stamp = false) { it.copy(dead = mapOf(vm.playlist!!.id to mapOf(gone.id to System.currentTimeMillis()))) }
+            shoot("tv-classic-2b-one-hidden")
+            app.repo.forgetDead()
+            vm.group = ALL_FILTER
             vm.section = Section.SERIES
             shoot("tv-classic-4-series")
             vm.settingsPage = SettingsPage.APPEARANCE
@@ -84,6 +105,10 @@ class PhoneClassicScreens : ScreenshotBase() {
             vm.section = Section.HOME
             shoot("phone-classic-4-home")
             shoot("phone-classic-4-home")
+            // (11.3) Further down: the rows of Cinema's Home (1 the picture, then the two lists' lines).
+            vm.marqueeStateFor(Section.HOME).requestScrollToItem(7)
+            shoot("phone-classic-4b-home-rows")
+            shoot("phone-classic-4b-home-rows")
             // (8.76) Classic's bar can be arranged too.
             arrangeBarForTest = true
             shoot("phone-classic-5-arrange")

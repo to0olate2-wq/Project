@@ -70,6 +70,12 @@ class GroupFoldersTest {
         assertEquals(listOf("AR | SPORTS HD"), GroupFolders.find(names, "hd ar"))
         assertEquals(emptyList<String>(), GroupFolders.find(names, "   "))
         assertEquals(emptyList<String>(), GroupFolders.find(names, "cinema"))
+        // (11.3) Arabic letters written either way, accents and marks, as in every other search.
+        val more = listOf("AR | رياضة", "AR: الأطفال", "FR | Cinéma", "US - Sci-Fi")
+        assertEquals(listOf("AR | رياضة"), GroupFolders.find(more, "رياضه"))
+        assertEquals(listOf("AR: الأطفال"), GroupFolders.find(more, "الاطفال"))
+        assertEquals(listOf("FR | Cinéma"), GroupFolders.find(more, "cinema fr"))
+        assertEquals(listOf("US - Sci-Fi"), GroupFolders.find(more, "sci-fi"))
     }
 
     @Test

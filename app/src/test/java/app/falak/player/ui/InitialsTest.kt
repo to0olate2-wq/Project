@@ -30,5 +30,7 @@ class InitialsTest {
         assertEquals("4K", initialsOf("4K"))
         assertEquals("TV", initialsOf(""))
         assertEquals("TV", initialsOf(" | "))
+        // (11.3) Letters that take two places in the text stay whole.
+        assertEquals("𝗕𝗦", initialsOf("𝗕𝗲𝗜𝗡 𝗦𝗽𝗼𝗿𝘁𝘀"))
     }
 }

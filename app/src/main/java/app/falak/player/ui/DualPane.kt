@@ -24,6 +24,8 @@ import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.extractor.DefaultExtractorsFactory
+import androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import app.falak.player.R
@@ -180,7 +182,9 @@ internal class DualPane(
                 }
             }
             .build()
-        p.setMediaSource(DefaultMediaSourceFactory(DefaultDataSource.Factory(context, httpSource)).createMediaSource(item))
+        // (11.3) As the main picture: some channels never send the full key pictures (IDR) it otherwise waits for.
+        val extractors = DefaultExtractorsFactory().setTsExtractorFlags(DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES)
+        p.setMediaSource(DefaultMediaSourceFactory(DefaultDataSource.Factory(context, httpSource), extractors).createMediaSource(item))
         p.prepare()
         p.playWhenReady = true
     }

@@ -41,7 +41,14 @@ data class OfflineItem(
     /** Episodes: the series' name and poster (an episode's own name rarely says which series). */
     val show: String = "",
     val showPoster: String = "",
+    /** (11.3) Episodes: the series' group (an episode's own is its season), for locked and hidden groups. */
+    val showGroup: String = "",
+    /** (11.3) What its files are called, without the ending; "" on downloads from before (the id alone then). */
+    val fileName: String = "",
 ) {
+    /** (11.3) Two providers can use one number for two films: a download is known by its playlist too. */
+    val key: String get() = "$playlistId|$id"
+
     val fraction: Float get() = if (size > 0) (done.toFloat() / size).coerceIn(0f, 1f) else 0f
 
     /** "S1 · E3" from an episode's "S1 · E3 · 45 min" (empty for films). */
@@ -51,7 +58,9 @@ data class OfflineItem(
     val title: String get() = if (show.isBlank()) name else listOf(show, episodeMark).filter { it.isNotBlank() }.joinToString(" · ")
 
     /** The download in progress, before it is renamed to its finished name. */
-    val partName: String get() = safeName(id) + ".part"
+    val partName: String get() = "$baseName.part"
+
+    val baseName: String get() = fileName.ifEmpty { safeName(id) }
 
     /** The item as a playable channel (the player uses the saved file, see OfflineCenter.fileFor). */
     fun asChannel(): Channel = Channel(
@@ -62,6 +71,28 @@ data class OfflineItem(
     companion object {
         /** A file name from an id ("m123" → "m123"; anything odd becomes "_"). */
         fun safeName(id: String): String = id.replace(Regex("[^A-Za-z0-9._-]"), "_").take(80)
+
+        /**
+         * (11.3) The download of film or episode [ch] of playlist [playlistId]: the same address (played from the
+         * Downloads page over another playlist, or from the same provider added again), else its number in that playlist.
+         */
+        fun find(list: List<OfflineItem>, ch: Channel, playlistId: String?): OfflineItem? {
+            val same = list.filter { it.id == ch.id }
+            return same.firstOrNull { it.url == ch.url } ?: same.firstOrNull { it.playlistId == playlistId }
+        }
+
+        /**
+         * (11.3) True when [item], of [group] ("" not known), mustn't show: a hidden group, one behind the PIN
+         * ([unlocked]: it was given), and with [kids] every one not chosen for kids.
+         */
+        fun shut(item: OfflineItem, group: String, s: Settings, unlocked: Boolean, kids: Boolean): Boolean {
+            val id = item.playlistId
+            if (kids && group !in s.kidsGroups[id].orEmpty()) return true
+            if (group.isEmpty()) return false
+            if (group in s.hiddenGroups[id].orEmpty()) return true
+            return s.pin.isNotEmpty() && !unlocked &&
+                (group in s.lockedGroups[id].orEmpty() || (s.lockAdult && ADULT_GROUP.containsMatchIn(group)))
+        }
     }
 }
 

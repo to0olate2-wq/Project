@@ -3,13 +3,17 @@ package app.falak.player
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import app.falak.player.data.PrayerCities
 import app.falak.player.data.PrayerTimes
+import app.falak.player.data.Ramadan
+import app.falak.player.data.RamadanCalendar
 import app.falak.player.data.Repository
 import app.falak.player.data.SunTimes
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.util.Calendar
+import java.util.TimeZone
 
 /**
  * Prayer time reminders while the app is open (Settings → Prayer times, off by default): at each
@@ -58,22 +62,37 @@ object PrayerAlerts {
         _current.value = null
     }
 
+    /** Where prayer times are for: the city chosen in Settings (11.3), else the time zone's own. */
+    fun place(context: Context, repo: Repository, zone: TimeZone = TimeZone.getDefault()): SunTimes.Place {
+        val home = SunTimes.place(context, zone)
+        val city = PrayerCities.pick(zone.id, repo.state.value.settings.prayerCity) ?: return home
+        return home.copy(city = city.name, lat = city.lat, lon = city.lon, guessed = false)
+    }
+
     /** Today's five prayers where the user is, with the chosen (or local) method. */
     fun today(context: Context, repo: Repository, day: Calendar = Calendar.getInstance()): List<PrayerTimes.Prayer> {
         val s = repo.state.value.settings
-        val place = SunTimes.place(context, day.timeZone)
+        val place = place(context, repo, day.timeZone)
         val method = PrayerTimes.methodFor(s.prayerMethod, day.timeZone)
         val hanafi = when (s.prayerAsr) {
             "hanafi" -> true
             "std" -> false
             else -> PrayerTimes.defaultHanafi(day.timeZone.id)
         }
-        return PrayerTimes.forDay(day, place.lat, place.lon, method, hanafi)
+        // (11.3) Umm al-Qura's timetable has Isha two hours after Maghrib during Ramadan, not an hour and a half.
+        val isha = if (method == PrayerTimes.Method.UMM_AL_QURA && inRamadan(day, s.ramadanDates)) PrayerTimes.RAMADAN_ISHA_MINUTES else method.ishaMinutes
+        return PrayerTimes.forDay(day, place.lat, place.lon, method, hanafi, isha)
     }
+
+    private fun inRamadan(day: Calendar, moved: Map<String, String>): Boolean = runCatching {
+        val span = RamadanCalendar.current(day.timeInMillis, moved, day.timeZone)
+        Ramadan.ymd(day.timeInMillis, day.timeZone) in span.first..span.last
+    }.getOrDefault(false)
 
     private fun nextPrayer(context: Context, repo: Repository): Pair<Long, PrayerTimes.Prayer>? {
         val now = System.currentTimeMillis()
-        for (offset in 0..1) {
+        // (11.3) From last night's: far north in summer, its Isha comes after midnight.
+        for (offset in -1..1) {
             val day = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, offset) }
             for (p in today(context, repo, day)) {
                 val at = (day.clone() as Calendar).apply {

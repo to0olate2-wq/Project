@@ -17,9 +17,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.falak.player.data.AppState
+import app.falak.player.data.Channel
 import app.falak.player.data.ConnectionCheck
 import app.falak.player.data.Playlist
 import app.falak.player.data.SourceType
+import app.falak.player.data.isDividerName
 import app.falak.player.data.mine
 import app.falak.player.repo
 import kotlinx.coroutines.Dispatchers
@@ -39,12 +41,17 @@ fun ConnectionCheckDialog(vm: LibraryViewModel, state: AppState, p: Playlist?, o
     var step by remember { mutableIntStateOf(0) }
     var round by remember { mutableIntStateOf(0) }
     val index = vm.index
-    // The channel watched last (else the first one): how fast a real channel comes.
+    // The channel watched last (else the first one): how fast a real channel comes. (11.3: never the provider's
+    // divider lines, nor one of a hidden or locked group.)
     val channel = remember(p?.id, index) {
-        p?.let { state.lastLive[state.mine(it.id)] }?.let { index.byId[it] }?.takeIf { it.url.startsWith("http") }
-            ?: index.live.firstOrNull { it.url.startsWith("http") }
+        val out = vm.currentExclusions()
+        fun real(ch: Channel) = ch.url.startsWith("http") && ch.group !in out && !isDividerName(ch.name)
+        p?.let { state.lastLive[state.mine(it.id)] }?.let { index.byId[it] }?.takeIf(::real)
+            ?: index.live.firstOrNull(::real)
     }
     LaunchedEffect(round) {
+        // (11.3) The mini player would share the line, and take the one connection some subscriptions have.
+        MiniPlayerState.close()
         net = null; provider = null; stream = null
         step = 1
         val metered = onMobileData(context)
@@ -112,7 +119,7 @@ fun ConnectionCheckDialog(vm: LibraryViewModel, state: AppState, p: Playlist?, o
                             step < 3 -> "Waiting"
                             stream == null -> if (step == 3) "Measuring…" else "—"
                             stream!!.failed != null -> "Didn't open (${stream!!.failed})"
-                            else -> ConnectionCheck.rate(stream!!.mbps) + " from your provider · " + ConnectionCheck.goodFor(stream!!.mbps)
+                            else -> ConnectionCheck.channelLine(stream!!)
                         },
                     )
                 }

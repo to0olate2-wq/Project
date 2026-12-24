@@ -70,6 +70,7 @@ class PhoneLiveScreens : ScreenshotBase() {
     @Test @Config(qualifiers = ScreenshotBase.PHONE)
     fun phoneLive(): Unit = run {
         groupPrefixes = true
+        discoverSample = true
         mainScreens("phone", watching = true, habits = true) { vm, shoot ->
             try {
                 vm.section = Section.LIVE
@@ -94,7 +95,14 @@ class PhoneLiveScreens : ScreenshotBase() {
                 shoot("phone-live-3-finder")
                 groupFinderTyped = "s"
                 shoot("phone-live-4-finder-typed")
+                groupFinderOpen = false
+                // (11.3) Classic's groups: Recently watched, Sports today and Films on now under Favorites, "Find a group" on top.
+                vm.updateSettings { it.copy(appLook = "classic") }
+                vm.group = null
+                shoot("phone-live-5-classic-groups")
+                shoot("phone-live-5-classic-groups")
             } finally {
+                discoverSample = false
                 groupFinderOpen = false
                 groupFinderTyped = ""
                 vm.liveFolder = null

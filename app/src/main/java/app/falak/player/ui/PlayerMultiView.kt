@@ -244,7 +244,15 @@ internal fun PlayerActivity.endDual(keep: Int = heard, replay: Boolean = true) {
     applyDualVolume()
     applyVideoArea()
     FreezeWatch.note("screens: 1")
-    if (!replay) return
+    if (!replay) {
+        // (11.3) One picture again: its own buttons come back (they waited for the next channel).
+        queue.getOrNull(index)?.let {
+            twoButton.visibility = if (it.kind == Kind.LIVE && !it.id.startsWith("cu:")) View.VISIBLE else View.GONE
+        }
+        updateHopButton()
+        updateHandoffButton()
+        return
+    }
     if (keptChannel != null && list != null) {
         saveProgress()
         rememberPrevious()

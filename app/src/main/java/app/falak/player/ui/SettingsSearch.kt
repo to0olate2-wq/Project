@@ -107,6 +107,8 @@ object SettingsSearch {
         Entry("Allow alarms & reminders", SettingsPage.RECORDINGS, "permission on time"),
         Entry("Reminders & alerts", SettingsPage.RECORDINGS, "alert words match تذكير تنبيه"),
         Entry("Prayer times", SettingsPage.RECORDINGS, "azan adhan salah اذان صلاة"),
+        // (On the Prayer times page; only where the time zone has other cities.)
+        Entry("City", SettingsPage.RECORDINGS, "prayer times iftar maghrib jeddah makkah alexandria مدينة مواقيت الصلاة"),
         Entry("Switch to the channel when it starts", SettingsPage.REMINDERS, "reminder automatic تذكير"),
 
         page(SettingsPage.FAMILY, "kids pin users اطفال رقم سري"),
@@ -135,6 +137,37 @@ object SettingsSearch {
         Entry("What changed in this version", SettingsPage.ABOUT, "news changelog الجديد"),
         Entry("What's new", SettingsPage.ABOUT, "new channels films series الجديد"),
         Entry("Privacy policy", SettingsPage.ABOUT, "data خصوصية"),
+    )
+
+    /** (11.3) What this device has now: settings that aren't on their page without it aren't found. */
+    class Here(
+        /** A playlist is open. */
+        val playlist: Boolean,
+        /** Its account can be read (Xtream or a portal). */
+        val account: Boolean,
+        /** Android doesn't let the app wake on time yet. */
+        val alarmsOff: Boolean,
+        /** A phone, not a tablet. */
+        val phone: Boolean,
+        /** The version that updates itself. */
+        val updates: Boolean,
+        val kids: Boolean,
+    )
+
+    private val OF_A_PLAYLIST = setOf(
+        "Show & hide groups", "Subscription", "Service report", "Guide sources", "Add free guides by themselves",
+        "Guide time correction", "Locked groups", "Kids mode", "Groups for kids", "Watching time a day", "Bedtime",
+    )
+
+    fun there(e: Entry, here: Here): Boolean = e.wholePage || (
+        (here.playlist || e.title !in OF_A_PLAYLIST) && when (e.title) {
+            "Subscription" -> here.account
+            "Allow alarms & reminders" -> here.alarmsOff
+            "Arrange tab bar" -> here.phone
+            "Check for updates" -> here.updates
+            "What's new" -> !here.kids
+            else -> true
+        }
     )
 
     /** Letters the way they are searched: small, one alef, one ya, one ha, no accents of Arabic. */

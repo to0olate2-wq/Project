@@ -1,5 +1,6 @@
 package app.falak.player.screens
 
+import app.falak.player.data.Profile
 import app.falak.player.ui.GridPanel
 import app.falak.player.ui.Screen
 import app.falak.player.ui.Section
@@ -37,6 +38,17 @@ class TvGridScreens : ScreenshotBase() {
             shoot("tv-grid-4-films")
             vm.section = Section.SERIES
             shoot("tv-grid-5-series")
+            // (11.3) Favorites: the time, and Grid's menu over it (there was no way out); "Who's watching?" with profiles.
+            vm.openSection(Section.FAVORITES)
+            shoot("tv-grid-7-favorites")
+            app.repo.update(stamp = false) { it.copy(profiles = listOf(Profile("p0", "Sara", color = 0)), settings = it.settings.copy(profilesOn = true)) }
+            gridPanelForTest = GridPanel.MENU
+            shoot("tv-grid-8-favorites-menu")
+            // The menu arranged with everything: it scrolls.
+            vm.updateSettings { it.copy(cinemaMenu = listOf("live", "movies", "series", "favorites", "recent", "sports", "search", "guide", "news", "update", "settings")) }
+            shoot("tv-grid-9-menu-arranged")
+            vm.updateSettings { it.copy(cinemaMenu = emptyList(), profilesOn = false) }
+            gridPanelForTest = GridPanel.NONE
             vm.settingsPage = SettingsPage.APPEARANCE
             vm.screen = Screen.SETTINGS
             shoot("tv-grid-6-look")

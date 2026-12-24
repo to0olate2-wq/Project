@@ -30,6 +30,7 @@ import app.falak.player.data.Notifier
 import app.falak.player.data.OfflineItem
 import app.falak.player.data.OfflineState
 import app.falak.player.data.OfflineStore
+import app.falak.player.data.PortalLinks
 import app.falak.player.data.Repository
 import app.falak.player.ui.MainActivity
 import kotlinx.coroutines.CancellationException
@@ -110,7 +111,11 @@ object OfflineCenter {
     /** Where downloads are kept: the app's own folder (removed with the app; no permission needed). */
     fun dir(): File = (app.getExternalFilesDir(Environment.DIRECTORY_MOVIES) ?: File(app.filesDir, "downloads")).apply { mkdirs() }
 
-    fun item(id: String): OfflineItem? = if (ready) _items.value.firstOrNull { it.id == id } else null
+    /** The download of [ch], a film or episode of playlist [playlistId] (see [OfflineItem.find]). */
+    fun item(ch: Channel, playlistId: String?): OfflineItem? = if (ready) OfflineItem.find(_items.value, ch, playlistId) else null
+
+    /** [item] as it stands now; null once it was deleted. */
+    internal fun latest(item: OfflineItem): OfflineItem? = _items.value.firstOrNull { it.key == item.key }
 
     /** Screenshot tests: downloads in every state, without fetching anything. */
     @androidx.annotation.VisibleForTesting
@@ -119,8 +124,8 @@ object OfflineCenter {
     }
 
     /** The saved copy of this film or episode, when it is fully downloaded and still there. */
-    fun fileFor(id: String): File? {
-        val i = item(id) ?: return null
+    fun fileFor(ch: Channel, playlistId: String?): File? {
+        val i = item(ch, playlistId) ?: return null
         if (i.state != OfflineState.DONE) return null
         return File(i.file).takeIf { it.exists() }
     }
@@ -136,9 +141,9 @@ object OfflineCenter {
     /** Adds [ch] to the downloads ([show]: the series an episode belongs to). */
     fun download(ch: Channel, playlistId: String, userAgent: String, show: Channel? = null) {
         if (ch.url.isBlank() || ch.isSeriesFolder) return
-        val existing = item(ch.id)
+        val existing = item(ch, playlistId)
         if (existing != null) {
-            if (existing.state != OfflineState.DONE) resume(ch.id)
+            if (existing.state != OfflineState.DONE) resume(existing)
             return
         }
         change(persist = true) { list ->
@@ -147,45 +152,41 @@ object OfflineCenter {
                 seriesId = ch.seriesId, group = ch.group, url = ch.url,
                 userAgent = ch.userAgent.ifBlank { userAgent }, referrer = ch.referrer,
                 state = OfflineState.QUEUED, addedAt = System.currentTimeMillis(),
-                show = show?.name.orEmpty(), showPoster = show?.logo.orEmpty(),
+                show = show?.name.orEmpty(), showPoster = show?.logo.orEmpty(), showGroup = show?.group.orEmpty(),
+                fileName = OfflineItem.safeName("${ch.id}_$playlistId"),
             )
         }
         schedule()
     }
 
-    fun pause(id: String) {
-        update(id) { if (it.state == OfflineState.RUNNING || it.state == OfflineState.QUEUED) it.copy(state = OfflineState.PAUSED, note = "") else it }
-        interrupt(id)
+    fun pause(item: OfflineItem) {
+        update(item.key) { if (it.state == OfflineState.RUNNING || it.state == OfflineState.QUEUED) it.copy(state = OfflineState.PAUSED, note = "") else it }
+        interrupt(item.key)
     }
 
-    fun resume(id: String) {
-        update(id) { if (it.state != OfflineState.DONE) it.copy(state = OfflineState.QUEUED, note = "") else it }
+    fun resume(item: OfflineItem) {
+        update(item.key) { if (it.state != OfflineState.DONE) it.copy(state = OfflineState.QUEUED, note = "") else it }
         schedule()
     }
 
     /** Stops it if it's downloading and removes it, file and all. */
-    fun delete(id: String) {
-        val gone = item(id) ?: return
-        change(persist = true) { list -> list.filterNot { it.id == id } }
-        interrupt(id)
-        deleteFiles(gone)
-    }
+    fun delete(item: OfflineItem) = deleteMany(listOf(item))
 
     /** Removes these downloads, files and all (stopping any that are downloading). */
-    fun deleteMany(ids: Collection<String>) {
-        val set = ids.toHashSet()
-        val gone = _items.value.filter { it.id in set }
+    fun deleteMany(items: Collection<OfflineItem>) {
+        val set = items.mapTo(HashSet()) { it.key }
+        val gone = _items.value.filter { it.key in set }
         if (gone.isEmpty()) return
-        change(persist = true) { list -> list.filterNot { it.id in set } }
+        change(persist = true) { list -> list.filterNot { it.key in set } }
         for (item in gone) {
-            interrupt(item.id)
+            interrupt(item.key)
             deleteFiles(item)
         }
     }
 
     /** Removes every download, and anything left over in the downloads folder. */
     fun deleteAll() {
-        deleteMany(_items.value.map { it.id })
+        deleteMany(_items.value)
         runCatching { dir().listFiles()?.forEach { if (it.isFile) it.delete() } }
     }
 
@@ -242,12 +243,12 @@ object OfflineCenter {
         }
     }
 
-    private fun update(id: String, persist: Boolean = true, f: (OfflineItem) -> OfflineItem) =
-        change(persist) { list -> list.map { if (it.id == id) f(it) else it } }
+    private fun update(key: String, persist: Boolean = true, f: (OfflineItem) -> OfflineItem) =
+        change(persist) { list -> list.map { if (it.key == key) f(it) else it } }
 
-    private fun interrupt(id: String) {
+    private fun interrupt(key: String) {
         val a = active
-        if (a != null && a.first == id) a.second.cancel()
+        if (a != null && a.first == key) a.second.cancel()
     }
 
     private fun deleteFiles(item: OfflineItem) {
@@ -279,9 +280,9 @@ object OfflineCenter {
         val folder = dir()
         val part = File(folder, start.partName)
         var have = if (part.exists()) part.length() else 0L
-        update(start.id) { it.copy(state = OfflineState.RUNNING, note = "", done = have) }
+        update(start.key) { it.copy(state = OfflineState.RUNNING, note = "", done = have) }
         val request = Request.Builder()
-            .url(start.url)
+            .url(PortalLinks.fix(start.url)) // (11.3) a MAC portal's: this run's link server
             .header("User-Agent", start.userAgent.ifBlank { Repository.DEFAULT_UA })
             .apply {
                 if (start.referrer.isNotBlank()) header("Referer", start.referrer)
@@ -290,10 +291,10 @@ object OfflineCenter {
             .build()
         val client = app.repo.http.newBuilder().readTimeout(45, TimeUnit.SECONDS).build()
         val call = client.newCall(request)
-        active = start.id to call
+        active = start.key to call
         // Stopped by Android (no more Wi-Fi, say): drop the connection rather than wait on it.
         val stopping = coroutineContext[kotlinx.coroutines.Job]?.invokeOnCompletion { call.cancel() }
-        fun keepGoing() = !stopped() && !watching.value && item(start.id)?.state == OfflineState.RUNNING
+        fun keepGoing() = !stopped() && !watching.value && latest(start)?.state == OfflineState.RUNNING
         try {
             call.execute().use { response ->
                 if (response.code == 416 && have > 0) {
@@ -332,7 +333,7 @@ object OfflineCenter {
                         return@withContext Fetch.Failed("Not enough space: it needs ${sizeLabel(need)}")
                     }
                 }
-                update(start.id) { it.copy(size = total, done = have) }
+                update(start.key) { it.copy(size = total, done = have) }
                 FileOutputStream(part, have > 0).use { out ->
                     val input = body.byteStream()
                     val buffer = ByteArray(256 * 1024)
@@ -346,8 +347,8 @@ object OfflineCenter {
                         val now = System.currentTimeMillis()
                         if (now - lastReport > 700) {
                             lastReport = now
-                            update(start.id, persist = false) { it.copy(done = have) }
-                            item(start.id)?.let(onProgress)
+                            update(start.key, persist = false) { it.copy(done = have) }
+                            latest(start)?.let(onProgress)
                         }
                     }
                 }
@@ -360,31 +361,31 @@ object OfflineCenter {
             if (call.isCanceled() || !keepGoing()) Fetch.Stopped else Fetch.Retry(e.message ?: "No connection")
         } finally {
             stopping?.dispose()
-            if (active?.first == start.id) active = null
+            if (active?.first == start.key) active = null
         }
     }
 
     private fun finish(item: OfflineItem, part: File, size: Long, contentType: String): Fetch {
         if (size <= 0) return Fetch.Failed("Nothing was sent")
-        val target = File(part.parentFile, OfflineItem.safeName(item.id) + "." + OfflineStore.extensionFor(item.url, contentType))
+        val target = File(part.parentFile, item.baseName + "." + OfflineStore.extensionFor(item.url, contentType))
         target.delete()
         if (!part.renameTo(target)) return Fetch.Retry("Couldn't save the file")
-        if (item(item.id) == null) {
+        if (latest(item) == null) {
             // Deleted meanwhile.
             target.delete()
             return Fetch.Stopped
         }
-        update(item.id) { it.copy(state = OfflineState.DONE, file = target.absolutePath, size = size, done = size, note = "") }
+        update(item.key) { it.copy(state = OfflineState.DONE, file = target.absolutePath, size = size, done = size, note = "") }
         return Fetch.Done
     }
 
-    internal fun failed(id: String, why: String) = update(id) { it.copy(state = OfflineState.FAILED, note = why) }
+    internal fun failed(item: OfflineItem, why: String) = update(item.key) { it.copy(state = OfflineState.FAILED, note = why) }
 
-    internal fun retrying(id: String, why: String) = update(id) { it.copy(state = OfflineState.QUEUED, note = "$why: trying again") }
+    internal fun retrying(item: OfflineItem, why: String) = update(item.key) { it.copy(state = OfflineState.QUEUED, note = "$why: trying again") }
 
     /** A deleted download's part file, once its fetch has stopped. */
-    internal fun cleanUp(id: String) {
-        if (item(id) == null) runCatching { File(dir(), OfflineItem.safeName(id) + ".part").delete() }
+    internal fun cleanUp(item: OfflineItem) {
+        if (latest(item) == null) runCatching { File(dir(), item.partName).delete() }
     }
 
     // ---- notifications ----
@@ -485,25 +486,25 @@ class OfflineWorker(context: Context, params: WorkerParameters) : CoroutineWorke
                 }
                 when (val r = OfflineCenter.fetch(item, { isStopped }) { OfflineCenter.showProgress(it) }) {
                     is OfflineCenter.Fetch.Done -> {
-                        tries.remove(item.id)
-                        OfflineCenter.item(item.id)?.let { OfflineCenter.showDone(it) }
+                        tries.remove(item.key)
+                        OfflineCenter.latest(item)?.let { OfflineCenter.showDone(it) }
                     }
                     is OfflineCenter.Fetch.Stopped -> {
-                        OfflineCenter.cleanUp(item.id)
+                        OfflineCenter.cleanUp(item)
                         // Stopped by Android or by the player starting: it waits in line again.
-                        if (OfflineCenter.item(item.id)?.state == OfflineState.RUNNING) OfflineCenter.requeueRunning()
+                        if (OfflineCenter.latest(item)?.state == OfflineState.RUNNING) OfflineCenter.requeueRunning()
                     }
                     is OfflineCenter.Fetch.Retry -> {
-                        val n = (tries[item.id] ?: 0) + 1
-                        tries[item.id] = n
+                        val n = (tries[item.key] ?: 0) + 1
+                        tries[item.key] = n
                         if (n > 3) {
-                            OfflineCenter.failed(item.id, r.why)
+                            OfflineCenter.failed(item, r.why)
                         } else {
-                            OfflineCenter.retrying(item.id, r.why)
+                            OfflineCenter.retrying(item, r.why)
                             delay(10_000L * n)
                         }
                     }
-                    is OfflineCenter.Fetch.Failed -> OfflineCenter.failed(item.id, r.why)
+                    is OfflineCenter.Fetch.Failed -> OfflineCenter.failed(item, r.why)
                 }
             }
         } finally {

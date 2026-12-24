@@ -181,7 +181,13 @@ class AddonsModel(private val client: AddonClient, private val scope: CoroutineS
         val key = item.type + "|" + item.id
         if (item.about.isNotBlank() && item.background.isNotBlank() || key in details || !asking.add(key)) return
         scope.launch {
-            val got = runCatching { client.meta(addons, item) }.getOrNull()
+            val got = try {
+                client.meta(addons, item)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
             if (got != null) details[key] = got
         }
     }
@@ -405,7 +411,15 @@ class AddonsModel(private val client: AddonClient, private val scope: CoroutineS
         streamJob?.cancel()
         metaJob = scope.launch {
             metaLoading = true
-            val m = runCatching { client.meta(addons, item) }.getOrNull()
+            val m = try {
+                client.meta(addons, item)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
+            // (11.3) A late answer for a title already left stays out of the next one's page.
+            if (open !== item) return@launch
             meta = m
             metaLoading = false
             val seasons = m?.videos?.map { it.season }?.distinct().orEmpty()
@@ -533,11 +547,14 @@ class AddonsModel(private val client: AddonClient, private val scope: CoroutineS
     }
 
     /**
-     * What a series' big button plays: the episode left unfinished ("Resume"), the one after the
+     * What a series' big button plays: the episode left unfinished ("Resume"; an extra too, 11.3), the one after the
      * episode watched last ("Next episode"), or its first ("Play"). Null: no episodes, or the last
      * one has been watched.
      */
     fun upNext(left: app.falak.player.data.AddonWatch?): Pair<String, AddonVideo>? {
+        if (left != null && !left.done) {
+            meta?.videos?.firstOrNull { it.season <= 0 && it.id == left.videoId }?.let { return "Resume" to it }
+        }
         val all = meta?.videos?.filter { it.season > 0 }?.sortedWith(compareBy({ it.season }, { it.episode })).orEmpty()
         if (all.isEmpty()) return null
         val at = if (left == null) -1 else all.indexOfFirst { it.id == left.videoId }

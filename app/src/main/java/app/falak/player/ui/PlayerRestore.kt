@@ -16,6 +16,7 @@ internal object PlayerRestore {
     private const val PLAYLIST = "restore.playlist"
     private const val SERIES = "restore.series"
     private const val POSITION = "restore.position"
+    private const val PAUSED = "restore.paused"
 
     /** Channels kept on each side of the one playing. */
     const val AROUND = 25
@@ -30,6 +31,8 @@ internal object PlayerRestore {
         val series: Channel?,
         /** Where a film or episode got to (ms), or negative for none. */
         val positionMs: Long,
+        /** (11.3) A film or episode that was paused: it comes back paused. */
+        val paused: Boolean = false,
     )
 
     /** [index] in [queue] and the [AROUND] channels on each side: the short list and the index in it. */
@@ -41,7 +44,16 @@ internal object PlayerRestore {
         return queue.subList(from, to).toList() to at - from
     }
 
-    fun save(out: Bundle, queue: List<Channel>, index: Int, playlistId: String?, series: Channel?, positionMs: Long) {
+    /** (11.3) Where the item kept in [saved] is in [queue] (the list still in memory), or null when it isn't there. */
+    fun indexIn(queue: List<Channel>, saved: Saved?): Int? {
+        val id = saved?.queue?.getOrNull(saved.index)?.id ?: return null
+        return queue.indexOfFirst { it.id == id }.takeIf { it >= 0 }
+    }
+
+    fun save(
+        out: Bundle, queue: List<Channel>, index: Int, playlistId: String?, series: Channel?, positionMs: Long,
+        paused: Boolean = false,
+    ) {
         val (list, at) = window(queue, index)
         if (list.isEmpty()) return
         out.putString(QUEUE, json.encodeToString(listSerializer, list))
@@ -49,6 +61,7 @@ internal object PlayerRestore {
         playlistId?.let { out.putString(PLAYLIST, it) }
         series?.let { out.putString(SERIES, json.encodeToString(Channel.serializer(), it)) }
         out.putLong(POSITION, positionMs)
+        out.putBoolean(PAUSED, paused)
     }
 
     /** What [save] kept, or null when there's nothing (or it can't be read). */
@@ -63,6 +76,7 @@ internal object PlayerRestore {
                 playlistId = state.getString(PLAYLIST),
                 series = state.getString(SERIES)?.let { json.decodeFromString(Channel.serializer(), it) },
                 positionMs = state.getLong(POSITION, -1L),
+                paused = state.getBoolean(PAUSED, false),
             )
         }.getOrNull()
     }

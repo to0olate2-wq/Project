@@ -69,17 +69,25 @@ object Combined {
         val streams = HashSet<String>()
         val titles = HashSet<String>()
         for ((src, t, cache) in parts) {
+            // (11.3) What this playlist brings counts against the next ones only: two films of the same name in one
+            // provider's group ("Cinderella" of 1950 and of 2015) are two films, as they are without combining.
+            val here = HashSet<String>()
             for (ch in cache.channels) {
                 // The same stream in two of them: once.
                 if (ch.url.isNotBlank() && !streams.add(ch.url)) continue
                 // The same film or series in a group of the same name: the first playlist's.
-                if (ch.kind != Kind.LIVE && !titles.add(ch.kind.name + "|" + ch.group + "|" + ch.name.trim().lowercase())) continue
+                if (ch.kind != Kind.LIVE) {
+                    val title = ch.kind.name + "|" + ch.group + "|" + ch.name.trim().lowercase()
+                    if (title in titles) continue
+                    here += title
+                }
                 out += ch.copy(
                     id = ch.id + MARK + t,
                     seriesId = if (ch.seriesId.isEmpty()) "" else ch.seriesId + MARK + t,
                     userAgent = ch.userAgent.ifBlank { src.userAgent },
                 )
             }
+            titles += here
         }
         // Every playlist's guide (each one's own link, else its provider's, and the extra ones).
         val guides = parts.flatMap { (src, _, cache) -> listOf(src.epgUrl.ifBlank { cache.epgUrl }) + src.extraEpg }

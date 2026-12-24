@@ -979,7 +979,7 @@ internal fun PlayerActivity.runKeyAction(job: String): Boolean {
         KeyActions.CHANNELS -> openBrowser()
         KeyActions.GUIDE -> leaveTo("GUIDE")
         KeyActions.FAVORITE -> if (ch != null && canFavorite(ch)) toggleFavorite(ch) else return false
-        KeyActions.RECORD -> if (live) showRecordDialog() else return false
+        KeyActions.RECORD -> if (live && !repo.kidsActive) showRecordDialog() else return false
         KeyActions.RECORDINGS -> leaveTo("RECORDINGS")
         KeyActions.AUDIO -> showTrackDialog(C.TRACK_TYPE_AUDIO)
         KeyActions.SUBTITLES -> showTrackDialog(C.TRACK_TYPE_TEXT)

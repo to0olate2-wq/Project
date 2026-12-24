@@ -19,6 +19,7 @@ import app.falak.player.data.Channel
 import app.falak.player.data.Kind
 import app.falak.player.repo
 import app.falak.player.ui.PlayerActivity.Companion.NO_PICTURE_MS
+import app.falak.player.ui.PlayerActivity.Companion.sessionEngine
 
 // Keeping playback going: no internet, no picture, a frozen picture, stalls, the provider's account and the
 // service log, moved out of PlayerActivity.kt unchanged (9.1). Fields stay in PlayerActivity.
@@ -84,10 +85,19 @@ internal fun PlayerActivity.internetTick() {
  */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.keepProgress() {
-    val p = player ?: return
     val ch = queue.getOrNull(index) ?: return
-    if (ch.kind == Kind.LIVE || ch.id.startsWith("cu:") || !p.isPlaying) return
     val now = android.os.SystemClock.elapsedRealtime()
+    // (11.3) Casting: the Chromecast's place, seen every time and kept every 2 minutes.
+    if (castPlays(ch)) {
+        noteCastPlace()
+        if (now - keptAt >= 120_000) {
+            keptAt = now
+            saveProgress()
+        }
+        return
+    }
+    val p = player ?: return
+    if (ch.kind == Kind.LIVE || ch.id.startsWith("cu:") || !p.isPlaying) return
     val due = if (keptFor != ch.id) p.currentPosition >= 45_000 else now - keptAt >= 120_000
     if (!due) return
     keptFor = ch.id
@@ -151,6 +161,13 @@ internal fun PlayerActivity.checkVlcPicture(v: VlcPlayer) {
 internal fun PlayerActivity.noPictureSwitch(ch: Channel, why: String, picture: androidx.media3.common.Format? = null) {
     if (NoPicture.has(ch.id) || engine == Engine.VLC || queue.getOrNull(index)?.id != ch.id) return
     NoPicture.note(ch.id, picture ?: exo?.videoFormat)
+    // (11.3) This player was picked by hand: it isn't changed, and opening it again would only be black again.
+    if (sessionEngine != null && desiredEngine(ch) != Engine.VLC) {
+        FreezeWatch.note("no picture with ${engine.short} ($why), picked by hand")
+        hideLoading()
+        showMessage("No picture with this player\nTry Player → VLC")
+        return
+    }
     FreezeWatch.note("no picture with ${engine.short} ($why): VLC")
     player?.let { p -> if (ch.kind != Kind.LIVE || ch.id.startsWith("cu:")) resumePositionMs = p.currentPosition }
     saveProgress()
@@ -193,7 +210,11 @@ internal fun PlayerActivity.checkFrozen() {
             retried = false
             if (live) {
                 handler.post { playCurrent(showInfo = false) }
-            } else if (exo != null) {
+            } else if (exo == null) {
+                // (11.3) VLC: opened again where it was.
+                p.currentPosition.takeIf { it > 0 }?.let { resumePositionMs = it }
+                handler.post { playCurrent(showInfo = false) }
+            } else {
                 // A film or episode: opened again where it was.
                 val at = p.currentPosition
                 p.stop()
@@ -204,12 +225,57 @@ internal fun PlayerActivity.checkFrozen() {
         }
         app.falak.player.player.FreezeRule.Action.GIVE_UP -> {
             FreezeWatch.note("stuck: gave up")
-            val what = if (ch.kind == Kind.LIVE) "channel" else "video"
-            val hint = if (engine != Engine.VLC) "\nTry another channel, or the ${engine.short} button below → VLC" else "\nTry another channel"
-            showMessage("This $what keeps freezing$hint")
+            showKeepsFreezing(ch)
         }
         app.falak.player.player.FreezeRule.Action.NONE -> {}
     }
+}
+
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+private fun PlayerActivity.showKeepsFreezing(ch: Channel) {
+    val what = if (ch.kind == Kind.LIVE) "channel" else "video"
+    val hint = if (engine != Engine.VLC) "\nTry another channel, or Player → VLC" else "\nTry another channel"
+    showMessage("This $what keeps freezing$hint")
+}
+
+/**
+ * (11.3) The provider closed a live channel's stream (no error, just its end): the last picture stood still for good.
+ * Opened again a second later, no more often than a frozen one ([app.falak.player.player.FreezeRule]).
+ */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.liveEnded(ch: Channel) {
+    if (castingTo != null || sleptByTimer || player?.playWhenReady != true) return
+    if (internetWait.goneNow()) {
+        handler.post { if (queue.getOrNull(index)?.id == ch.id) waitForInternet(ch) }
+        return
+    }
+    if (freezeRule.ended(android.os.SystemClock.elapsedRealtime(), ch.id) != app.falak.player.player.FreezeRule.Action.RESTART) {
+        FreezeWatch.note("live stream ended again: gave up")
+        hideLoading()
+        showKeepsFreezing(ch)
+        return
+    }
+    FreezeWatch.note("live stream ended: started again")
+    showMessage("Reconnecting…")
+    retried = false
+    handler.postDelayed({
+        if (queue.getOrNull(index)?.id == ch.id && player?.playbackState == Player.STATE_ENDED && !sleptByTimer) playCurrent(showInfo = false)
+    }, 1_000)
+}
+
+private const val DOLBY_NOTE =
+    "Dolby Vision version: this screen can't show its colours right. Another version of this film may look better."
+
+/** (11.3) The Dolby Vision note, once the film [id] plays (starting clears the messages), for 8 seconds. */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.tellDolby(id: String, tries: Int = 0) {
+    if (queue.getOrNull(index)?.id != id) return
+    if (player?.playbackState != Player.STATE_READY && tries < 30) {
+        handler.postDelayed({ tellDolby(id, tries + 1) }, 1_000)
+        return
+    }
+    showMessage(DOLBY_NOTE)
+    handler.postDelayed({ if (messageView.text.toString() == DOLBY_NOTE) hideMessage() }, 8_000)
 }
 
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
@@ -277,6 +343,9 @@ internal fun PlayerActivity.serviceStall() {
 internal fun PlayerActivity.serviceFailed(ch: Channel) {
     serviceStartAt = 0L
     if (!countsForService(ch)) return
+    // (11.3) The report names it, for anyone who opens Settings: not a channel behind the PIN.
+    val s = repo.state.value.settings
+    if (behindPin(s, repo.currentPlaylist?.id.orEmpty(), ch.group)) return
     serviceLog { app.falak.player.data.ServiceReport.add(it, System.currentTimeMillis(), failed = ch.name) }
 }
 

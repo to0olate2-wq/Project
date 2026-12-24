@@ -89,7 +89,8 @@ object MiniPlayerState {
 
     /** Stops the stream now (many providers allow one connection at a time) and closes the mini player. */
     fun close() {
-        player?.stop()
+        // (11.3) Handed to the full player as it plays (PreviewHandoff): that one's now, not stopped here.
+        player?.let { if (!PreviewHandoff.isGone(it)) it.stop() }
         player = null
         request.value = null
     }
@@ -163,8 +164,16 @@ internal fun BoxScope.MiniPlayer(r: MiniPlayerState.Request, onOpen: () -> Unit,
     // TVs: the remote lands on it (after the list has put its focus back on the channel), so OK is
     // all it takes to go back; any arrow moves on to the page.
     if (tv && r.takeFocus) LaunchedEffect(r) {
+        val from = android.os.SystemClock.uptimeMillis()
         delay(700)
         runCatching { focus.requestFocus() }
+        // (11.3) The app opened on the last channel: the list behind it is made only now and takes the remote as it
+        // comes in, after this, and Back asked to leave the app. Again, until a key is pressed.
+        repeat(8) {
+            delay(350)
+            if (NavKeys.lastAt > from) return@LaunchedEffect
+            if (!focused) runCatching { focus.requestFocus() }
+        }
     }
     val shape = RoundedCornerShape(12.dp)
     val density = LocalDensity.current

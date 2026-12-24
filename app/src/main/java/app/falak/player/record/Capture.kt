@@ -110,6 +110,10 @@ internal class Capture(
         private set
     val ring: Ring? = ringDir?.let { Ring(it) }
 
+    /** (11.3) It streams in a way that can't be saved (protected, say): trying again won't help. */
+    @Volatile var unsupported = false
+        private set
+
     /** fMP4 parts: [header] goes before them (in every file and every read of the buffer). */
     @Volatile var mp4 = false
         private set
@@ -142,6 +146,9 @@ internal class Capture(
 
     /** A replay whose connection dropped: the bytes it had, to carry on from there. */
     private var resumeFrom = 0L
+
+    /** (11.3) HLS: the last part saved. A new connection carries on after it (a replay began again, live TV repeated parts). */
+    private var lastSeq = -1L
 
     val stopping: Boolean get() = stopped
 
@@ -206,6 +213,7 @@ internal class Capture(
                     problem = e.message
                     if (received == 0L) return fail(e.message ?: "Your provider refused it")
                 } catch (e: Unsupported) {
+                    unsupported = true
                     return fail(e.message ?: "This channel can't be saved")
                 } catch (e: IOException) {
                     if (stopped) break
@@ -345,7 +353,6 @@ internal class Capture(
             base = t.second
         }
         val mediaUrl = base
-        var lastSeq = -1L
         var lastNewAt = System.currentTimeMillis()
         while (!stopped) {
             val media = Hls.parseMedia(list, base)
@@ -368,7 +375,14 @@ internal class Capture(
                 return
             }
             val now = System.currentTimeMillis()
-            if (now - lastNewAt > 3 * media.targetMs + 15_000) throw IOException("The channel stopped sending")
+            if (now - lastNewAt > 3 * media.targetMs + 15_000) {
+                // (11.3) A replay whose list never says it's complete: nothing more comes, so that was all of it.
+                if (finite && received > 0L) {
+                    state = State.ENDED
+                    return
+                }
+                throw IOException("The channel stopped sending")
+            }
             Thread.sleep(if (todo.isEmpty()) (media.targetMs / 2).coerceIn(1_000, 5_000) else (media.targetMs / 3).coerceIn(500, 3_000))
             val t = text(mediaUrl)
             list = t.first
@@ -420,7 +434,14 @@ internal class Capture(
         val r = ring
         synchronized(writeLock) {
             val at = r?.end ?: received
-            r?.append(b, off, len)
+            try {
+                r?.append(b, off, len)
+            } catch (e: IOException) {
+                // (11.3) This device's own storage is full: pause and rewind go, but a recording (on a USB drive, say)
+                // carries on. Only the player needs it: it plays the channel directly, as before.
+                if (sinks.isEmpty()) throw e
+                r?.close()
+            }
             if (r != null) {
                 if (segmentStart) {
                     r.mark(now, at)

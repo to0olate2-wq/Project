@@ -23,6 +23,8 @@ internal fun PlayerActivity.ambientTick() {
     val resting = p != null && !p.playWhenReady && p.playbackState != Player.STATE_IDLE && p.playbackState != Player.STATE_ENDED &&
         !browserOpen && !menuOpen && !styleOpen && upNext == null && !inPip
     pausedSecs = if (resting) pausedSecs + 1 else 0
+    // (11.3) Playing again some other way (a headset's button, back from Home): the pictures go.
+    if (!resting && ambientOn) ambientOn = false
     if (!ambientOn && pausedSecs >= AMBIENT_PAUSED_S && repo.state.value.settings.ambient) {
         val idx = repo.currentIndex
         ambientSlides = ambientSlides(idx.movies, idx.series, emptyMap(), repo.excludedGroups)
@@ -64,7 +66,10 @@ internal fun PlayerActivity.endPrayerPause(resume: Boolean) {
     if (resume && wasPaused) {
         val p = player ?: return
         // Live TV picks up where the channel is now, not where it stopped.
-        if (queue.getOrNull(index)?.kind == Kind.LIVE) p.seekToDefaultPosition()
+        // (11.3: through the buffer that is its newest point, not where this player opened it.)
+        if (queue.getOrNull(index)?.kind == Kind.LIVE) {
+            if (shift != null) shiftToLive() else p.seekToDefaultPosition()
+        }
         p.play()
     }
 }
@@ -84,6 +89,11 @@ internal fun PlayerActivity.kidsTick() {
     val block = st.block ?: return
     val waiting = kidsFinishing
     if (waiting != null) {
+        // (11.3) Only what was on when the time ran out may finish, not what is picked after it.
+        if (queue.getOrNull(index)?.id != kidsFinishFor) {
+            kidsStop(waiting)
+            return
+        }
         if (kidsFinishAt > 0L && System.currentTimeMillis() >= kidsFinishAt) kidsStop(waiting)
         return
     }
@@ -95,6 +105,7 @@ internal fun PlayerActivity.kidsTick() {
             val rest = p.duration - p.currentPosition
             if (p.duration > 0 && rest in 0L..app.falak.player.data.KidsTime.GRACE_MS) {
                 kidsFinishing = block
+                kidsFinishFor = ch.id
                 kidsFinishAt = 0L
                 android.widget.Toast.makeText(this, "That's all after this one", android.widget.Toast.LENGTH_LONG).show()
                 return
@@ -103,6 +114,7 @@ internal fun PlayerActivity.kidsTick() {
             val prog = repo.epg.value[ch.epgKey]?.firstOrNull { wall >= it.start && wall < it.stop }
             if (prog != null && prog.stop - wall in 0L..app.falak.player.data.KidsTime.GRACE_MS) {
                 kidsFinishing = block
+                kidsFinishFor = ch.id
                 kidsFinishAt = prog.stop
                 android.widget.Toast.makeText(this, "That's all after “${prog.title}”", android.widget.Toast.LENGTH_LONG).show()
                 return
@@ -118,6 +130,7 @@ internal fun PlayerActivity.kidsStop(block: app.falak.player.data.KidsTime.Block
     FreezeWatch.note("kids screen time: stopped")
     app.falak.player.data.KidsClock.flush(this)
     saveProgress()
+    stopCast()
     app.falak.player.data.KidsClock.stop(block)
     finish()
 }
@@ -263,6 +276,8 @@ internal fun PlayerActivity.setSleepVolume(v: Float, always: Boolean = false) {
 internal fun PlayerActivity.sleepStop() {
     SleepTimer.cancel()
     FreezeWatch.note("sleep timer stopped playback")
+    // (11.3) Several screens: all of them stop, not only the main one.
+    if (dual != null) endDual(keep = 0, replay = false)
     stopForNow("Stopped by the sleep timer\n${if (tvLayout) "OK" else "Play"} carries on")
 }
 
@@ -270,6 +285,7 @@ internal fun PlayerActivity.sleepStop() {
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.stopForNow(message: String) {
     saveProgress()
+    stopCast()
     val ch = queue.getOrNull(index)
     val p = player
     if (ch != null && ch.kind == Kind.LIVE && !ch.id.startsWith("cu:")) {
@@ -285,6 +301,16 @@ internal fun PlayerActivity.stopForNow(message: String) {
     playerView.hideController()
     showMessage(message)
     updateSleepButton()
+}
+
+/** (11.3) Playing again after the sleep timer by any way (the paused page, the play button): its message goes. */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.carriedOn() {
+    if (!sleptByTimer) return
+    sleptByTimer = false
+    playerView.keepScreenOn = true
+    hideMessage()
+    resumeAutoCaptions()
 }
 
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])

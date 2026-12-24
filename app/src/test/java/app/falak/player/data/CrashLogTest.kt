@@ -63,4 +63,12 @@ class CrashLogTest {
         assertTrue(got.contains("libother.so (thing+12)"))
         assertFalse(got.contains("app.falak.player"))
     }
+
+    /** 11.3: the system log is read as the report is sent, in the place kept for it. */
+    @Test
+    fun theLogIsPutInItsPlace() {
+        assertEquals("A report", ExitReasons.withLog("A report"))
+        val got = ExitReasons.withLog("Memory then: 5 MB\n\n{system log of 790}\nLast steps:\nopened Live")
+        assertTrue(got, got.startsWith("Memory then: 5 MB\n\nCrash details") && got.endsWith("\nLast steps:\nopened Live") && "{system log" !in got)
+    }
 }

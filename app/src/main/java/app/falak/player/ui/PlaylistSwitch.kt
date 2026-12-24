@@ -114,7 +114,8 @@ private fun rememberEndNote(p: Playlist, sayNoEnd: Boolean = false): EndNote? {
 
 @Composable
 private fun endColor(n: EndNote): Color = when (n.level) {
-    2 -> Color(0xFFE5484D)
+    // (11.3: by day the darker red, and green, of the app's own colours: the pale ones can't be read on a light page.)
+    2 -> if (LocalPalette.current.dark) Color(0xFFE5484D) else Color(0xFFD01F35)
     1 -> Amber
     else -> Muted
 }
@@ -492,7 +493,7 @@ fun ManagePlaylistRow(
             val counts = PlaylistNotes.countsLine(note)
             val kindLine = if (counts.isEmpty()) playlistKind(p) else playlistKind(p) + " · " + counts
             val updated = PlaylistNotes.updatedLine(savedAt, failed = (note?.failedAt ?: 0L) > savedAt, now = System.currentTimeMillis())
-            val endColour = end?.let { if (it.level == 0) Color(0xFF4CC38A) else endColor(it) }
+            val endColour = end?.let { if (it.level != 0) endColor(it) else if (LocalPalette.current.dark) Color(0xFF4CC38A) else Color(0xFF168A4C) }
             Column(Modifier.weight(1f)) {
                 if (tv) {
                     Row(verticalAlignment = Alignment.CenterVertically) {

@@ -53,6 +53,8 @@ import app.falak.player.data.FavList
 import app.falak.player.data.GuideChannel
 import app.falak.player.data.Kind
 import app.falak.player.data.countryAgreement
+import app.falak.player.data.done
+import app.falak.player.data.progressKey
 import app.falak.player.data.countryOf
 import app.falak.player.data.guideCountry
 import app.falak.player.data.nameWords
@@ -109,6 +111,15 @@ fun ItemSheet(vm: LibraryViewModel, state: AppState, ch: Channel, orderInList: S
                         GhostButton("To top") { vm.moveInList(orderInList, ch, 0, toTop = true) }
                         GhostButton("Up") { vm.moveInList(orderInList, ch, -1) }
                         GhostButton("Down") { vm.moveInList(orderInList, ch, 1) }
+                    }
+                }
+                // (11.3) Out of Continue watching from any list, in every look (only Cinema's row could).
+                if (ch.kind != Kind.LIVE && state.progress[progressKey(state.mine(p.id), ch.id)]?.let { !it.done } == true) {
+                    Spacer(Modifier.height(10.dp))
+                    Rule()
+                    SheetLine("Remove from Continue watching") {
+                        onDismiss()
+                        vm.removeFromContinue(ch)
                     }
                 }
                 if (ch.kind == Kind.LIVE) {

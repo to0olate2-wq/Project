@@ -25,6 +25,7 @@ class SettingsSearchTest {
     fun arabicWords() {
         assertTrue("Show subtitles automatically" in titles("ترجمة"))
         assertTrue("Prayer times" in titles("أذان"))
+        assertTrue("City" in titles("مدينة"))
         assertTrue("Kids mode" in titles("اطفال"))
     }
 
@@ -35,11 +36,26 @@ class SettingsSearchTest {
         assertTrue("Arrange the menu" in titles("arrange", tv = true))
     }
 
+    /** (11.3) Settings that aren't on their page now aren't found. */
+    @Test
+    fun onlySettingsThatAreThere() {
+        fun found(q: String, here: SettingsSearch.Here) = SettingsSearch.find(q, tv = false) { SettingsSearch.there(it, here) }.map { it.title }
+        val bare = SettingsSearch.Here(playlist = false, account = false, alarmsOff = false, phone = false, updates = false, kids = false)
+        val full = SettingsSearch.Here(playlist = true, account = true, alarmsOff = true, phone = true, updates = true, kids = false)
+        for (name in listOf("Subscription", "Guide sources", "Allow alarms & reminders", "Arrange tab bar", "Check for updates", "Kids mode")) {
+            assertTrue(name, name !in found(name, bare))
+            assertTrue(name, name in found(name, full))
+        }
+        // An M3U playlist has no account to read.
+        assertTrue("Subscription" !in found("subscription", SettingsSearch.Here(true, false, true, true, true, false)))
+        assertTrue("Theme" in found("theme", bare))
+    }
+
     /** Every setting written in SettingsScreen is in the index, and the index names nothing that isn't there. */
     @Test
     fun everySettingIsThere() {
         val screen = source("SettingsScreen.kt")
-        val text = screen + source("RemindersPage.kt")
+        val text = screen + source("RemindersPage.kt") + source("PrayerUi.kt")
         val rows = Regex("""(?:SwitchRow|ClickRow|ChoiceBlock|PictureChoice|LanguageRow)\(\s*(?:title = )?"([^"$]+)"""").findAll(text).map { it.groupValues[1] }.toSet()
         assertTrue("only ${rows.size} settings read", rows.size > 60)
         // Not settings: links at the end of a page.

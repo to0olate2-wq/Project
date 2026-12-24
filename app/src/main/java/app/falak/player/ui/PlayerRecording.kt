@@ -209,6 +209,7 @@ internal fun PlayerActivity.updateRecordButton() {
 /** Record this channel: the programme on now (from its start when the buffer has it), or for a while; or stop. */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.showRecordDialog() {
+    if (repo.kidsActive) return // (11.3) as the button, which isn't there in Kids
     val ch = queue.getOrNull(index) ?: return
     val pl = repo.currentPlaylist ?: return
     if (ch.kind != Kind.LIVE || ch.id.startsWith("cu:")) return

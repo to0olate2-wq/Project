@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -41,9 +42,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
@@ -248,6 +256,13 @@ internal fun GroupColumn(
     listState: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
     /** (10.9) With [takeFocus]: the line the remote goes to (null: the first), when that isn't the one marked. */
     focusOn: String? = selected,
+    /**
+     * (11.3) The app's own lines, under Favorites: Recently watched, Sports today, Films on now (Cinema has them as rows).
+     * Not in [tree]: they come and go with the guide, and a new tree closes the folders opened.
+     */
+    own: Map<String, List<Channel>> = emptyMap(),
+    /** (11.3) A panel over the page (Grid): Down on the last line stays there instead of going to the page behind. */
+    closed: Boolean = false,
 ) {
     val first = remember { androidx.compose.ui.focus.FocusRequester() }
     val picked = remember { androidx.compose.ui.focus.FocusRequester() }
@@ -258,6 +273,7 @@ internal fun GroupColumn(
         if (onFind != null) add("__find")
         add("__all")
         if (favorites > 0) add("__fav")
+        own.keys.forEach { add("g:$it") }
         for (e in tree.entries) when (e) {
             is GroupFolders.Leaf -> add("g:${e.group}")
             is GroupFolders.Folder -> {
@@ -285,8 +301,14 @@ internal fun GroupColumn(
             }
         }
     }
+    // (11.3) Down from the menu comes in on "All channels", as before there was a line to find a group above it.
+    val fromAbove = if (!takeFocus || onFind == null) Modifier else Modifier.focusProperties {
+        onEnter = {
+            if (requestedFocusDirection == FocusDirection.Down && listState.layoutInfo.visibleItemsInfo.any { it.key == "__all" }) first.requestFocus()
+        }
+    }.focusGroup()
     LazyColumn(
-        modifier,
+        modifier.then(fromAbove),
         state = listState, contentPadding = PaddingValues(top = 2.dp, bottom = 32.dp)) {
         if (onFind != null) item(key = "__find") { FindLine(onFind) }
         item(key = "__all") {
@@ -304,6 +326,13 @@ internal fun GroupColumn(
                 ) { onSelect(FAV_FILTER) }
             }
         }
+        items(own.keys.toList(), key = { "g:$it" }) { g ->
+            GroupLine(
+                g, own[g]?.size ?: 0, selected == g, false, {},
+                modifier = (if (onRest != null) Modifier.onFocusChanged { if (it.isFocused) onRest(g) } else Modifier)
+                    .then(if (focusOn == g) Modifier.focusRequester(picked) else Modifier),
+            ) { onSelect(g) }
+        }
         groupTree(tree, groups, selected, locked, open, { open = if (it in open) open - it else open + it }, onSelect, onOptions, onRest, picked, focusOn)
         item(key = "__manage") {
             Text(
@@ -313,6 +342,7 @@ internal fun GroupColumn(
                 color = Muted,
                 modifier = Modifier
                     .padding(top = 12.dp)
+                    .onPreviewKeyEvent { e -> closed && e.type == KeyEventType.KeyDown && e.key == Key.DirectionDown }
                     .focusRing(RoundedCornerShape(6.dp))
                     .clip(RoundedCornerShape(6.dp))
                     .clickable { onManage() }
@@ -394,13 +424,17 @@ internal fun GroupFinderDialog(
     lately: List<String>,
     onPick: (String?) -> Unit,
     onOptions: (String) -> Unit,
+    /** (11.3) "Edit groups", the last line (Cinema's Live TV had it only behind a long press). */
+    onManage: () -> Unit,
     onDismiss: () -> Unit,
+    /** The app's own lines (see [GroupColumn]). */
+    own: Map<String, List<Channel>> = emptyMap(),
 ) {
     val typed = groupFinderTyped
     // (Opened afresh each time; a screen test types into it before it opens.)
     DisposableEffect(Unit) { onDispose { groupFinderTyped = "" } }
     var open by remember(tree) { mutableStateOf(setOfNotNull(tree.folderOf(selected)?.name)) }
-    val names = remember(groups) { groups.keys.toList() }
+    val names = remember(groups, own) { own.keys + groups.keys }.toList()
     val found = remember(names, typed) { GroupFolders.find(names, typed) }
     val tv = isTv()
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -452,6 +486,7 @@ internal fun GroupFinderDialog(
                         if (favorites > 0) {
                             item(key = "__fav") { GroupLine("★ Favorites", favorites, selected == FAV_FILTER, false, {}) { onPick(FAV_FILTER) } }
                         }
+                        items(own.keys.toList(), key = { "g:$it" }) { g -> GroupLine(g, own[g]?.size ?: 0, selected == g, false, {}) { onPick(g) } }
                         groupTree(tree, groups, selected, locked, open, { open = if (it in open) open - it else open + it }, onPick, onOptions)
                     }
                     found.isEmpty() -> item(key = "__none") {
@@ -462,9 +497,23 @@ internal fun GroupFinderDialog(
                             Box(Modifier.padding(top = 6.dp, bottom = 4.dp)) { Kicker(if (found.size == 1) "1 group" else "${found.size} groups") }
                         }
                         items(found, key = { "r:$it" }) { g ->
-                            GroupLine(tree.label(g), groups[g]?.size ?: 0, selected == g, g in locked, { onOptions(g) }, sub = tree.folderOf(g)?.name) { onPick(g) }
+                            GroupLine(tree.label(g), (groups[g] ?: own[g])?.size ?: 0, selected == g, g in locked, { onOptions(g) }, sub = tree.folderOf(g)?.name) { onPick(g) }
                         }
                     }
+                }
+                item(key = "__manage") {
+                    Text(
+                        "Edit groups",
+                        fontFamily = Sans,
+                        fontSize = 14.sp,
+                        color = Muted,
+                        modifier = Modifier
+                            .padding(top = 12.dp)
+                            .focusRing(RoundedCornerShape(6.dp))
+                            .clip(RoundedCornerShape(6.dp))
+                            .clickable(onClick = onManage)
+                            .padding(horizontal = 13.dp, vertical = 8.dp),
+                    )
                 }
             }
         }

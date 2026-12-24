@@ -197,10 +197,11 @@ internal fun PreviewPicture(
             if (PreviewHandoff.isGone(exo)) break
             if (exo.isPlaying) app.falak.player.data.KidsClock.watched(context, 1_000L)
             val block = app.falak.player.data.KidsClock.state(context, repo.state.value.settings).block ?: continue
+            // (11.3: it goes on looking. Coming back to the app, or the next channel, started the picture again.)
+            if (exo.playbackState == Player.STATE_IDLE) continue
             exo.stop()
             app.falak.player.data.KidsClock.flush(context)
             app.falak.player.data.KidsClock.stop(block)
-            break
         }
     }
     // 8.61: while it plays, opening this channel full screen starts from its picture (PreviewHandoff).

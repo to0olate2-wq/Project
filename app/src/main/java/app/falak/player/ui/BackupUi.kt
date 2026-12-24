@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -25,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import app.falak.player.BuildConfig
 import app.falak.player.data.Backup
 import app.falak.player.data.BackupFile
+import app.falak.player.data.SourceType
 import app.falak.player.data.SyncBundle
 import app.falak.player.repo
 import kotlinx.coroutines.Dispatchers
@@ -48,6 +50,9 @@ fun rememberBackup(onNote: (String?) -> Unit): BackupControl {
     val json = remember { Json { ignoreUnknownKeys = true; encodeDefaults = true } }
     var choosing by remember { mutableStateOf(false) }
     var lockWith by remember { mutableStateOf<String?>(null) }
+    // (11.3) A password was chosen, kept if Android rebuilds the screen behind the file picker (the password itself isn't:
+    // then nothing is saved, rather than an open file).
+    var locking by rememberSaveable { mutableStateOf(false) }
     var locked by remember { mutableStateOf<String?>(null) }
     var ready by remember { mutableStateOf<BackupFile?>(null) }
     var older by remember { mutableStateOf<SyncBundle?>(null) }
@@ -56,8 +61,14 @@ fun rememberBackup(onNote: (String?) -> Unit): BackupControl {
 
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         val password = lockWith
+        val lost = locking && password == null
         lockWith = null
+        locking = false
         if (uri == null) return@rememberLauncherForActivityResult
+        if (lost) {
+            onNote("Not saved: the app was restarted meanwhile and forgot the password. Choose “Save” again.")
+            return@rememberLauncherForActivityResult
+        }
         scope.launch {
             onNote(if (password != null) "Locking the file…" else null)
             onNote(
@@ -69,7 +80,8 @@ fun rememberBackup(onNote: (String?) -> Unit): BackupControl {
                     if (password != null) {
                         "Saved and locked. You'll need the password to restore it: without it nobody can open the file, you included."
                     } else {
-                        "Saved. Keep the file private: it holds your playlists' passwords."
+                        "Saved. Keep the file private: it holds your playlists' passwords." +
+                            (if (ctx.repo.state.value.settings.pin.isNotEmpty()) " Your PIN isn't in it: set it again after restoring on a new device." else "")
                     }
                 } catch (e: Exception) {
                     app.falak.player.data.Caught.note("backup save", e)
@@ -113,10 +125,12 @@ fun rememberBackup(onNote: (String?) -> Unit): BackupControl {
         fun pick(chosen: String?) {
             choosing = false
             lockWith = chosen
+            locking = chosen != null
             try {
                 save.launch(Backup.fileName(System.currentTimeMillis()))
             } catch (e: ActivityNotFoundException) {
                 lockWith = null
+                locking = false
                 onNote(noPicker)
             }
         }
@@ -126,6 +140,15 @@ fun rememberBackup(onNote: (String?) -> Unit): BackupControl {
             text = {
                 Column {
                     Text("The file holds your playlists' logins. With a password, nobody can read it without the password, and you'll need it to restore the file.")
+                    // (11.3) Said before saving, not found out after restoring.
+                    val files = remember { ctx.repo.state.value.playlists.filter { it.type == SourceType.M3U_FILE && !it.isCombined } }
+                    if (files.isNotEmpty()) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            (if (files.size == 1) "“${files[0].name}” was added from a file, so it isn't in the backup" else "${files.size} playlists were added from a file, so they aren't in the backup") +
+                                ": copy ${if (files.size == 1) "it" else "them"} with Your devices.",
+                        )
+                    }
                     Spacer(Modifier.height(10.dp))
                     PasswordField(password, { password = it }, "Password (${Backup.MIN_PASSWORD} or more letters or numbers)")
                     PasswordField(again, { again = it }, "Password again")
@@ -175,7 +198,11 @@ fun rememberBackup(onNote: (String?) -> Unit): BackupControl {
         AlertDialog(
             onDismissRequest = { ready = null },
             title = { Text("Restore this backup?") },
-            text = { Text("${Backup.summary(b)}, ${savedOn(b).replaceFirstChar { it.lowercase() }}") },
+            text = {
+                val here = remember(b) { ctx.repo.state.value }
+                val leftOut = Backup.leftOut(b, here)
+                Text("${Backup.summary(b, here)}, ${savedOn(b).replaceFirstChar { it.lowercase() }}" + (if (leftOut.isNotEmpty()) " $leftOut" else ""))
+            },
             confirmButton = {
                 TextButton(onClick = {
                     ready = null
@@ -200,7 +227,7 @@ fun rememberBackup(onNote: (String?) -> Unit): BackupControl {
             confirmButton = {
                 TextButton(onClick = {
                     older = null
-                    onNote(ctx.repo.importBundle(bundle).describe())
+                    scope.launch { onNote(withContext(Dispatchers.IO) { ctx.repo.importBundle(bundle) }.describe()) }
                 }) { Text("Restore") }
             },
             dismissButton = { TextButton(onClick = { older = null }) { Text("Cancel") } },

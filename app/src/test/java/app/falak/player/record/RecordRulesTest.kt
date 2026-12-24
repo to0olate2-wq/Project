@@ -1,8 +1,11 @@
 package app.falak.player.record
 
+import app.falak.player.data.Channel
 import app.falak.player.data.Program
+import app.falak.player.data.Settings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -44,5 +47,83 @@ class RecordRulesTest {
         assertTrue(again.isEmpty())
         // Another playlist's rules don't plan here.
         assertTrue(plan(RecordBook(rules = listOf(rule.copy(playlistId = "other")))).isEmpty())
+    }
+
+    private val min = 60_000L
+    private val t0 = 1_700_000_000_000L
+
+    private fun rec(id: String, from: Long, to: Long, state: RecState = RecState.SCHEDULED, ruleId: String = "r1", url: String = "old") = Recording(
+        id = id, playlistId = "pl", channelId = "ch1", channelName = "MBC 1", title = "Bab Al-Hara",
+        start = from - 2 * min, stop = to + 5 * min, progStart = from, progStop = to, url = url, state = state, ruleId = ruleId,
+    )
+
+    private fun planned(book: RecordBook, progs: List<Program>) =
+        RecordRules.plan(book, "pl", { progs }, t0, 72 * 60 * min) { r, p -> rec("new" + p.start, p.start, p.stop, ruleId = r.id) }
+
+    /** 11.3: the guide moved an episode by 5 minutes; it's one recording, at its new time. */
+    @Test
+    fun anEpisodeTheGuideMovedIsRecordedOnce() {
+        val eight = t0 + 60 * min
+        val book = RecordBook(recordings = listOf(rec("a", eight, eight + 30 * min), rec("b", eight + 30 * min, eight + 60 * min)), rules = listOf(rule))
+        val guide = listOf(
+            Program(eight + 5 * min, eight + 35 * min, "Bab Al-Hara", ""),
+            Program(eight + 35 * min, eight + 65 * min, "Bab Al-Hara", ""),
+        )
+        val moved = RecordRules.moveWithGuide(book, "pl") { guide }
+        assertEquals(listOf(eight + 5 * min, eight + 35 * min), moved.recordings.map { it.progStart })
+        // The minutes early and late move along.
+        assertEquals(eight + 3 * min, moved.recordings[0].start)
+        assertEquals(eight + 40 * min, moved.recordings[0].stop)
+        assertTrue(planned(moved, guide).isEmpty())
+        // Nothing moved: the same book, nothing to save.
+        assertSame(moved, RecordRules.moveWithGuide(moved, "pl") { guide })
+        // One under way isn't moved, and isn't recorded a second time either.
+        val running = book.copy(recordings = listOf(rec("a", eight, eight + 30 * min, RecState.RECORDING)))
+        assertSame(running, RecordRules.moveWithGuide(running, "pl") { guide.take(1) })
+        assertTrue(planned(running, guide.take(1)).isEmpty())
+        // The next episode is another one, even where the guide lets it start a minute early.
+        assertEquals(listOf(eight + 29 * min), planned(running, listOf(Program(eight + 29 * min, eight + 60 * min, "Bab Al-Hara", ""))).map { it.progStart })
+    }
+
+    /** 11.3: a playlist edited (a new server) or removed. */
+    @Test
+    fun plannedOnesFollowTheirPlaylist() {
+        val ch = Channel(id = "ch1", name = "MBC 1", group = "Arabic", url = "http://new/1.ts")
+        val book = RecordBook(
+            recordings = listOf(rec("a", t0, t0 + min), rec("b", t0, t0 + min, RecState.DONE), rec("c", t0, t0 + min).copy(channelId = "gone"), rec("d", t0, t0 + min).copy(playlistId = "other")),
+            rules = listOf(rule, rule.copy(id = "r2", playlistId = "other")),
+        )
+        val fresh = RecordRules.refreshed(book, "pl", { id -> ch.takeIf { it.id == id } }) { Triple(it.url, "ua", "") }
+        assertEquals(listOf("http://new/1.ts", "old", "old", "old"), fresh.recordings.map { it.url })
+        assertEquals("ua", fresh.recordings[0].userAgent)
+        assertSame(fresh, RecordRules.refreshed(fresh, "pl", { id -> ch.takeIf { it.id == id } }) { Triple(it.url, "ua", "") })
+        val without = RecordRules.withoutPlaylist(book, "pl")
+        assertEquals(listOf("b", "d"), without.recordings.map { it.id })
+        assertEquals(listOf("r2"), without.rules.map { it.id })
+    }
+
+    /** 11.3: a file name's limit is in bytes: 120 Hindi letters are 360. */
+    @Test
+    fun aLongNameFitsItsFile() {
+        assertEquals("News", fitName("News"))
+        val hindi = fitName("क".repeat(120))
+        assertEquals(66, hindi.length)
+        assertTrue(hindi.toByteArray().size <= 200)
+        // Never half a letter.
+        assertEquals("😀".repeat(50), fitName("😀".repeat(60)))
+    }
+
+    /** 11.3: a recording from a locked group needs the PIN, as its channel does. */
+    @Test
+    fun lockedGroupsKeepTheirRecordings() {
+        val r = rec("a", t0, t0 + min, RecState.DONE)
+        val s = Settings(pin = "1234", lockAdult = true, lockedGroups = mapOf("pl" to listOf("Films")))
+        assertTrue(recordingLocked(r.copy(group = "Films"), s, unlocked = false))
+        assertTrue(recordingLocked(r.copy(group = "XXX"), s, unlocked = false))
+        assertFalse(recordingLocked(r.copy(group = "Films"), s, unlocked = true))
+        assertFalse(recordingLocked(r.copy(group = "News"), s, unlocked = false))
+        assertFalse(recordingLocked(r.copy(group = "Films"), s.copy(pin = ""), unlocked = false))
+        // Made before 11.3: its group isn't known.
+        assertFalse(recordingLocked(r, s, unlocked = false))
     }
 }

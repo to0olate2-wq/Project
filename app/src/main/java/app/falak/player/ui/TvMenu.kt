@@ -131,6 +131,19 @@ internal object TvMenu {
         else -> shown + key
     }
 
+    /**
+     * (11.3) The Grid look's side menu, from what the menu along the top has ([shown], see [rememberTvMenu]): no Home (Grid
+     * has none). Never arranged ([arranged] false): the lines it always had, in their order, then the rest that shows
+     * (Playlists, Downloads). Arranged: the order chosen. [recordings]: Recordings can be used; it always has a line here.
+     */
+    fun gridItems(shown: List<String>, arranged: Boolean, recordings: Boolean): List<String> {
+        val items = shown.filter { it != HOME }
+        val all = if (recordings && RECORDINGS !in items) items + RECORDINGS else items
+        return if (arranged) all else GRID_ORDER.filter { it in all } + all.filter { it !in GRID_ORDER }
+    }
+
+    private val GRID_ORDER = listOf(LIVE, GUIDE, MOVIES, SERIES, FAVORITES, RECORDINGS, SEARCH, SETTINGS)
+
     /** Where the sections' row ends: after the last section shown (0 = no section). */
     fun sectionsEnd(items: List<String>): Int = items.indexOfLast { it in SECTIONS } + 1
 

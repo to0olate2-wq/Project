@@ -271,7 +271,8 @@ fun ProfilePicker(vm: LibraryViewModel, state: AppState, onBack: () -> Unit) {
                         tile = tile,
                         avatar = c.avatar,
                         modifier = if (i == 0) Modifier.focusRequester(first) else Modifier,
-                        onLongClick = { picturing = c.id },
+                        // (11.3: a locked one's picture isn't the child's to change.)
+                        onLongClick = if (locked) null else ({ picturing = c.id }),
                     ) {
                         if (locked) askPin = c.id else vm.chooseProfile(c.id)
                     }
@@ -385,7 +386,9 @@ internal fun ProfileTile(label: String, tint: Color, kids: Boolean, size: androi
 @Composable
 fun ProfileCorner(vm: LibraryViewModel, state: AppState, size: androidx.compose.ui.unit.Dp, named: Boolean = false) {
     val p = state.profiles.firstOrNull { it.id == state.activeProfile }
-    val name = p?.name ?: state.settings.mainProfileName.ifBlank { "Me" }
+    // (11.3) In the Kids profile its own picture and name (it was the main profile's).
+    val kids = vm.kidsActive
+    val name = if (kids) "Kids" else p?.name ?: state.settings.mainProfileName.ifBlank { "Me" }
     // (8.92) Two playlists or more (or Stremio beside one, 10.8): the picture opens the quick switcher (playlists, then who's watching).
     val switcher = !vm.kidsActive && switchable(state)
     val onClick = {
@@ -397,7 +400,7 @@ fun ProfileCorner(vm: LibraryViewModel, state: AppState, size: androidx.compose.
     }
     val picture = @Composable {
         AvatarImage(
-            avatarOf(state, p?.id ?: ""),
+            avatarOf(state, if (kids) KIDS_PROFILE else p?.id ?: ""),
             name,
             Modifier
                 .size(size)
@@ -497,7 +500,8 @@ fun ProfilesScreen(vm: LibraryViewModel, state: AppState) {
             PageHeader("Profiles", onBack = back)
             Text(
                 "Each person gets their own favorites, lists, recently watched and Continue watching. " +
-                    "The app asks who's watching when it opens. Playlists, hidden groups and locks are shared.",
+                    "The app asks who's watching when it opens. Playlists, hidden groups" +
+                    (if (app.falak.player.data.Addons.enabled) ", locks and Stremio's lists are shared." else " and locks are shared."),
                 fontFamily = Sans,
                 fontSize = 13.sp, lineHeight = 19.sp,
                 color = Muted,
@@ -514,7 +518,7 @@ fun ProfilesScreen(vm: LibraryViewModel, state: AppState) {
                     ProfileRow(
                         pr.name,
                         ProfileTints[(pr.color + 1) % ProfileTints.size],
-                        "This device only",
+                        "Extra profile",
                         avatar = avatarOf(state, pr.id),
                         onPicture = { picturing = pr.id },
                         onRename = { naming = pr.id },

@@ -56,6 +56,14 @@ class SyncMergeTest {
     }
 
     @Test
+    fun aRemovedPlaylistTakesItsContinueWatchingAlong() {
+        // (11.3) Every profile's; a playlist whose id only starts the same keeps its own.
+        val keys = listOf(progressKey("p2", "film"), progressKey("p2@x", "film"), progressKey("p22", "film"))
+        val a = device("A", pl("p2"), pl("p22")).copy(progress = keys.associateWith { Watch(pos = 1_000, dur = 5_000, at = t0) })
+        assertEquals(setOf(keys[2]), SyncMerge.withoutPlaylist(a, "p2").progress.keys)
+    }
+
+    @Test
     fun samePlaylistAddedOnBothBecomesOne() {
         val a = device("A", pl("zzz", url = "http://host/list.m3u"))
         val b = device("B", pl("aaa", url = "http://host/list.m3u"))
@@ -97,6 +105,23 @@ class SyncMergeTest {
         // The screen layout belongs to each device.
         assertEquals("auto", a2.settings.layout)
         assertEquals("tv", b2.settings.layout)
+    }
+
+    /** 11.3: the PIN removed on the phone leaves the TV's kids mode locked; once kids mode is off there, it goes too. */
+    @Test
+    fun aRemovedPinStaysWhereKidsModeIsOn() {
+        val both = Settings(pin = "1234")
+        var phone = device("A", pl("p1")).copy(settings = both)
+        val tv = device("B", pl("p1")).copy(settings = both.copy(kidsMode = true))
+        phone = SyncMerge.stamp(phone, phone.copy(settings = phone.settings.copy(pin = "")), t0 + 1)
+        val (phone2, tv2) = round(phone, tv, t0 + 2)
+        assertEquals("1234", tv2.settings.pin)
+        assertEquals("", phone2.settings.pin)
+        val off = tv2.copy(settings = tv2.settings.copy(kidsMode = false))
+        assertEquals("", round(phone2, off, t0 + 3).second.settings.pin)
+        // A changed PIN still arrives.
+        phone = SyncMerge.stamp(phone2, phone2.copy(settings = phone2.settings.copy(pin = "9999")), t0 + 4)
+        assertEquals("9999", round(phone, tv2, t0 + 5).second.settings.pin)
     }
 
     @Test

@@ -3,6 +3,7 @@ package app.falak.player
 import android.content.Context
 import android.os.Build
 import app.falak.player.data.CrashText
+import app.falak.player.data.ExitReasons
 import app.falak.player.data.Repository
 import app.falak.player.ui.detectTv
 import kotlinx.serialization.json.buildJsonObject
@@ -34,7 +35,11 @@ object CrashReports {
         Thread({
             if (!busy.compareAndSet(false, true)) return@Thread
             try {
-                send(app, repository, report)
+                // (11.3) An engine crash on Android 11: what the system log says of it is read here, not as the app starts.
+                val whole = report?.let { ExitReasons.withLog(it) }
+                // (8.67) The device check reads the report from the system log (bench build only; never published).
+                if (BuildConfig.BUILD_TYPE == "bench" && whole != null) whole.lineSequence().forEach { android.util.Log.i("FalakCrash", it) }
+                send(app, repository, whole)
             } catch (e: Exception) {
                 // Never in the way: the report waits for the next start.
             } finally {

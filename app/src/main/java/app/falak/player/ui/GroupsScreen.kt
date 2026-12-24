@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.falak.player.data.AppState
+import app.falak.player.data.Channel
 import app.falak.player.data.Kind
 
 /** Show or hide whole groups in one tap; hidden groups vanish from lists, Home, guide and player. */
@@ -67,7 +68,12 @@ fun GroupsScreen(vm: LibraryViewModel, state: AppState) {
     var kind by remember { mutableStateOf(kinds.firstOrNull() ?: Kind.LIVE) }
     var query by remember { mutableStateOf("") }
     val hidden = state.settings.hiddenGroups[p.id].orEmpty().toSet()
-    val groups = index.groupsOf(kind)
+    // (11.3) Live TV's "Replay" is the app's own group: hidden from its menu, it could never be brought back.
+    val groups = remember(index, kind) {
+        val own = index.groupsOf(kind)
+        val replay = if (kind == Kind.LIVE) index.live.filter { it.hasCatchup } else emptyList()
+        if (replay.isEmpty()) own else LinkedHashMap<String, List<Channel>>(own.size + 1).apply { put(REPLAY_GROUP, replay); putAll(own) }
+    }
     val names = remember(groups, query) {
         groups.keys.filter { query.isBlank() || it.contains(query.trim(), ignoreCase = true) }
     }

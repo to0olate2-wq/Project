@@ -47,6 +47,10 @@ object KeyActions {
 
     fun label(job: String): String = ALL.firstOrNull { it.first == job }?.second ?: job
 
+    /** (11.3) The volume's own keys: never taken by a page that is over the picture. */
+    fun isVolume(code: Int): Boolean =
+        code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN || code == KeyEvent.KEYCODE_VOLUME_MUTE
+
     /** Buttons that keep their own job: the arrows, OK, Back, Home, volume, numbers, channel up and down. */
     private val RESERVED = setOf(
         KeyEvent.KEYCODE_UNKNOWN,

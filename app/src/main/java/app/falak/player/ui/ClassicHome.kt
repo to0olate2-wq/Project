@@ -1,8 +1,12 @@
+@file:OptIn(ExperimentalFoundationApi::class)
+
 package app.falak.player.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,17 +23,21 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -45,10 +53,11 @@ import app.falak.player.data.Epg
 import app.falak.player.data.Kind
 import app.falak.player.data.Program
 import app.falak.player.data.isDividerName
-import app.falak.player.data.done
+import app.falak.player.data.progressKey
 import app.falak.player.data.mine
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
@@ -67,6 +76,10 @@ import androidx.compose.ui.text.style.TextAlign
  * channel watched last playing small with what's on and Watch / TV guide / All channels, then two lists: your
  * favorite channels with what's on now (the channels watched lately when there are no favorites), and Continue
  * watching. TV: the picture and the lists side by side; phones: one column.
+ *
+ * (11.3; the owner: every look has everything) Under that first screen, as it was, come the rows of Cinema's Home
+ * ([homeRows], as Settings → Home rows has them), without the two lists already here. TV: Down from the lists; each
+ * row slides to the top as the remote reaches it ([HomeScroller]), Up from the first brings the first screen back.
  */
 @Composable
 internal fun ClassicHome(
@@ -76,75 +89,111 @@ internal fun ClassicHome(
     epg: Map<String, List<Program>>,
     now: Long,
     onPlay: (List<Channel>, Channel) -> Unit,
-) = ComeBackCards(vm) {
-    val p = vm.playlist ?: return@ComeBackCards
+) {
+    val p = vm.playlist ?: return
     val index = vm.index
     val me = state.mine(p.id)
     val tv = isTv()
     fun ok(ch: Channel) = locked.isEmpty() || ch.group !in locked
-    val favIds = state.favorites[me].orEmpty()
-    val recentIds = state.recents[me].orEmpty()
-    val favLive = remember(favIds, index, locked) { favIds.mapNotNull { index.byId[it] }.filter { it.kind == Kind.LIVE && ok(it) } }
-    val recentLive = remember(recentIds, index, locked) {
-        recentIds.mapNotNull { index.byId[it] }.filter { it.kind == Kind.LIVE && ok(it) }.take(app.falak.player.data.PlayFrom.RECENT_ROW)
-    }
-    val channels = favLive.ifEmpty { recentLive }
-    val channelsTitle = if (favLive.isNotEmpty()) "Favorite channels" else "Recently watched"
-    val continueWatching = remember(state.progress, index, me, locked) {
-        state.progress.entries.toList().asReversed()
-            .filter { it.key.startsWith("$me|") && !it.value.done }
-            .mapNotNull { (key, w) ->
-                val id = key.substringAfter('|')
-                val ch = index.byId[id] ?: if (w.url.isNotBlank()) {
-                    Channel(id = id, name = w.title, group = "", url = w.url, logo = w.image, kind = w.kind)
-                } else {
-                    null
-                }
-                ch?.takeIf { it.kind != Kind.LIVE && ok(it) }?.let { it to w }
-            }
-            .take(20)
-    }
-    val lastLive = remember(state.lastLive[me], index, locked, channels) {
+    val home = rememberHomeData(vm, state, p, locked, epg, now, onPlay)
+    val channels = home.favLive.ifEmpty { home.recentLive }
+    val channelsTitle = if (home.favLive.isNotEmpty()) "Favorite channels" else "Recently watched"
+    val continueWatching = home.continueWatching
+    val here = setOf("continue", if (home.favLive.isNotEmpty()) "favLive" else "recentLive")
+    val watchedLast = remember(state.lastLive[me], index, locked) {
         state.lastLive[me]?.let { index.byId[it] }?.takeIf { it.kind == Kind.LIVE && ok(it) }
-            ?: channels.firstOrNull()
-            ?: index.live.firstOrNull { ok(it) && !isDividerName(it.name) }
     }
+    val lead = watchedLast ?: channels.firstOrNull() ?: remember(index, locked) { index.live.firstOrNull { ok(it) && !isDividerName(it.name) } }
     val openItem: (Channel) -> Unit = { ch ->
         when {
             ch.isSeriesFolder -> vm.openSeries(ch)
             ch.kind == Kind.MOVIE && index.byId.containsKey(ch.id) -> vm.openDetails(ch)
-            else -> onPlay(continueWatching.map { it.first }, ch)
+            // (11.3) By itself, as in Cinema: "next" went to another show's episode.
+            else -> onPlay(listOf(ch), ch)
         }
     }
-    val playLast: () -> Unit = { lastLive?.let { onPlay(channels.takeIf { l -> l.any { c -> c.id == it.id } } ?: listOf(it), it) } }
+    // (11.3) With its group, so the next and previous channel work (as Cinema's Up next).
+    val playLast: () -> Unit = {
+        lead?.let { ch -> onPlay(index.groupsOf(Kind.LIVE)[ch.group]?.takeIf { l -> l.any { it.id == ch.id } } ?: listOf(ch), ch) }
+    }
     val allChannels: () -> Unit = {
         vm.openListOver(Section.LIVE, ALL_FILTER)
     }
+    var removing by remember { mutableStateOf<Channel?>(null) }
+    var finishOpen by remember { mutableStateOf(false) }
 
-    val head: @Composable (Modifier) -> Unit = { m -> ClassicNowPlaying(vm, lastLive, epg, now, playLast, { vm.screen = Screen.GUIDE }, allChannels, tv, state.settings.livePreview, m) }
+    val head: @Composable (Modifier) -> Unit = { m ->
+        ClassicNowPlaying(vm, lead, watchedLast != null, epg, now, playLast, { vm.screen = Screen.GUIDE }, allChannels, tv, state.settings.livePreview, m)
+    }
     // (11.1) Both lists make only the lines in view: with 150 favourites every line was made each time Home opened.
-    val channelsNote = if (channels.isEmpty()) "Press ☆ on a channel to keep it here" else "On now"
+    val channelsNote = if (channels.isEmpty()) (if (tv) "Hold OK on a channel to keep it here" else "Long-press a channel to keep it here") else "On now"
     val continueNote = if (continueWatching.isEmpty()) "Films and episodes you stop show here" else null
-    val channelLine: @Composable (Int) -> Unit = { i -> channels.getOrNull(i)?.let { ch -> ClassicChannelLine(i + 1, ch, epg, now) { onPlay(channels, ch) } } }
-    val continueLine: @Composable (Int) -> Unit = { i -> continueWatching.getOrNull(i)?.let { (ch, w) -> ClassicContinueLine(ch, w.pos, w.dur) { openItem(ch) } } }
+    val channelLine: @Composable (Int) -> Unit = { i ->
+        channels.getOrNull(i)?.let { ch -> ClassicChannelLine(i + 1, ch, epg, now, { vm.listSheetFor = ch }) { onPlay(channels, ch) } }
+    }
+    // "What can I finish?" is the list's last line, once there are two to choose from (as the row's last card in Cinema).
+    val continueLines = continueWatching.size + if (continueWatching.size >= 2) 1 else 0
+    val continueLine: @Composable (Int) -> Unit = { i ->
+        val ch = continueWatching.getOrNull(i)
+        if (ch == null) {
+            ClassicFinishLine { finishOpen = true }
+        } else {
+            val w = state.progress[progressKey(me, ch.id)]
+            ClassicContinueLine(ch, w?.pos ?: 0, w?.dur ?: 0, { removing = ch }) { openItem(ch) }
+        }
+    }
 
-    if (tv) {
-        // (8.91) The top block as tall as Cinema's panel and starting where it does, with its buttons on
-        // the same line; the page's left edge where theirs is.
-        Column(Modifier.fillMaxSize().padding(start = 4.dp, bottom = 16.dp)) {
-            head(Modifier.fillMaxWidth().height(HOME_HEAD.withText()))
-            Spacer(Modifier.height(18.dp))
-            Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                ClassicPanel(channelsTitle, channelsNote, channels.map { it.id }, Modifier.weight(1.1f).fillMaxHeight(), channelLine)
-                ClassicPanel("Continue watching", continueNote, continueWatching.map { it.first.id }, Modifier.weight(1f).fillMaxHeight(), continueLine)
+    HomeFromTopInNewLook(vm, "classic")
+    val page = vm.marqueeStateFor(Section.HOME)
+    val scope = rememberCoroutineScope()
+    val inherited = LocalBringIntoViewSpec.current
+    val scroller = remember(page, tv) { if (tv) HomeScroller(page, scope, inherited) else null }
+    val returning = rememberReturning(vm, page, firstRow = 1)
+    // Coming back, each list opens at the line left. (Kept here: the first screen goes while the rows are looked at.)
+    val channelsAt = rememberLazyListState(remember { (channels.indexOfFirst { it.id == returning?.id } - 3).coerceAtLeast(0) })
+    val continueAt = rememberLazyListState(remember { (continueWatching.indexOfFirst { it.id == returning?.id } - 3).coerceAtLeast(0) })
+    val rowStates = remember(vm) { { key: String -> vm.rowState(Section.HOME, key) } }
+    val tapMemory = remember(vm) { { row: String?, id: String -> vm.lastCard = ReturnFocus(row, id) } }
+    CompositionLocalProvider(
+        LocalHomeScroller provides scroller,
+        LocalBringIntoViewSpec provides (scroller?.manual ?: inherited),
+        LocalRowStates provides rowStates,
+        LocalCardTap provides tapMemory,
+        LocalReturnFocus provides returning,
+    ) {
+        if (tv) {
+            LazyColumn(Modifier.fillMaxSize().onPlaced { scroller?.viewport = it }, state = page) {
+                item(key = "first") {
+                    // (8.91) The top block as tall as Cinema's panel and starting where it does, with its buttons on
+                    // the same line; the page's left edge where theirs is.
+                    Column(Modifier.fillParentMaxSize().pinToTop().padding(start = 4.dp, bottom = 16.dp)) {
+                        head(Modifier.fillMaxWidth().height(HOME_HEAD.withText()))
+                        Spacer(Modifier.height(18.dp))
+                        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                            ClassicPanel(channelsTitle, channelsNote, channels.size, channelsAt, Modifier.weight(1.1f).fillMaxHeight(), channelLine)
+                            ClassicPanel("Continue watching", continueNote, continueLines, continueAt, Modifier.weight(1f).fillMaxHeight(), continueLine)
+                        }
+                    }
+                }
+                homeRows(home, skip = here)
+                item(key = "foot") { Spacer(Modifier.height(40.dp)) }
+            }
+        } else {
+            LazyColumn(Modifier.fillMaxSize(), state = page, // (11.1) From edge to edge of the page, as every other page (it was set in twice).
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 8.dp, bottom = BAR_HEIGHT + 24.dp)) {
+                item(key = "now") { head(Modifier.fillMaxWidth()) }
+                panelLines("channels", channelsTitle, channelsNote, channels.size, channelLine)
+                panelLines("continue", "Continue watching", continueNote, continueLines, continueLine)
+                homeRows(home, skip = here)
             }
         }
-    } else {
-        LazyColumn(Modifier.fillMaxSize(), // (11.1) From edge to edge of the page, as every other page (it was set in twice).
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 8.dp, bottom = BAR_HEIGHT + 24.dp)) {
-            item(key = "now") { head(Modifier.fillMaxWidth()) }
-            panelLines("channels", channelsTitle, channelsNote, channels.size, channelLine)
-            panelLines("continue", "Continue watching", continueNote, continueWatching.size, continueLine)
+    }
+
+    removing?.let { ch -> RemoveDialog(ch, "Continue watching", onDismiss = { removing = null }) { vm.removeFromContinue(ch) } }
+    if (finishOpen) {
+        FinishDialog(continueWatching, state.progress, me, onDismiss = { finishOpen = false }) { ch ->
+            finishOpen = false
+            onPlay(listOf(ch), ch)
         }
     }
 }
@@ -154,6 +203,8 @@ internal fun ClassicHome(
 private fun ClassicNowPlaying(
     vm: LibraryViewModel,
     ch: Channel?,
+    /** [ch] is the channel watched last (false: nothing watched yet, a favorite or the first one stands there). */
+    last: Boolean,
     epg: Map<String, List<Program>>,
     now: Long,
     onWatch: () -> Unit,
@@ -201,7 +252,7 @@ private fun ClassicNowPlaying(
     val info: @Composable (Modifier) -> Unit = { m ->
         Column(m) {
             Text(
-                if (ch == null) "No channel yet" else "${ch.name} · watched last",
+                if (ch == null) "No channel yet" else if (last) "${ch.nameAndQuality} · watched last" else ch.nameAndQuality,
                 fontFamily = Sans,
                 fontSize = 14.sp,
                 color = Faint,
@@ -278,15 +329,16 @@ private fun PanelHead(title: String, note: String?) {
     }
 }
 
-/** TV: a flat panel with a heading line, its lines scrolling within it; coming back, it opens at the line left. */
+/** TV: a flat panel with a heading line, its [count] lines scrolling within it. */
 @Composable
-private fun ClassicPanel(title: String, note: String?, ids: List<String>, modifier: Modifier, line: @Composable (Int) -> Unit) {
+private fun ClassicPanel(title: String, note: String?, count: Int, list: LazyListState, modifier: Modifier, line: @Composable (Int) -> Unit) {
     val shape = RoundedCornerShape(PANEL)
-    val backTo = LocalReturnFocus.current?.id
-    val list = rememberLazyListState(remember { (ids.indexOf(backTo) - 3).coerceAtLeast(0) })
     Column(modifier.clip(shape).background(Ink2).border(1.dp, Hairline, shape)) {
         PanelHead(title, note)
-        LazyColumn(Modifier.fillMaxWidth().weight(1f), state = list) { items(ids.size) { line(it) } }
+        // (The page places whole rows itself, see HomeScroller; the panel scrolls to its line as any list.)
+        CompositionLocalProvider(LocalBringIntoViewSpec provides (LocalHomeScroller.current?.inner ?: LocalBringIntoViewSpec.current)) {
+            LazyColumn(Modifier.fillMaxWidth().weight(1f), state = list) { items(count) { line(it) } }
+        }
     }
 }
 
@@ -313,16 +365,19 @@ private fun Modifier.panelPart(first: Boolean, last: Boolean): Modifier {
 
 /** One channel: number, logo, name, what's on now and how far it is. */
 @Composable
-private fun ClassicChannelLine(number: Int, ch: Channel, epg: Map<String, List<Program>>, now: Long, onClick: () -> Unit) {
+private fun ClassicChannelLine(number: Int, ch: Channel, epg: Map<String, List<Program>>, now: Long, onLongClick: () -> Unit, onClick: () -> Unit) {
     val current = Epg.current(epg[ch.epgKey], now)
-    ClassicLine("channels", ch.id, onClick) {
+    ClassicLine("channels", ch.id, onLongClick, onClick) {
         Text("$number", style = Tabular.copy(fontSize = 13.sp), color = Faint, modifier = Modifier.width(24.dp))
         Box(Modifier.size(32.dp).clip(RoundedCornerShape(5.dp)).background(Ink3), contentAlignment = Alignment.Center) {
             LogoOr(url = ch.shownLogo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(3.dp)) { Initials(ch.name, 11.sp) }
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(ch.name, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(ch.name, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                QualityMark(ch)
+            }
             Text(current?.shownTitle ?: "Nothing in the TV guide", fontFamily = Sans, fontSize = 13.sp, color = Faint, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (current != null && current.stop > current.start) {
@@ -333,8 +388,8 @@ private fun ClassicChannelLine(number: Int, ch: Channel, epg: Map<String, List<P
 
 /** A film or episode to go on with: its picture, name, time left and how far it is. */
 @Composable
-private fun ClassicContinueLine(ch: Channel, pos: Long, dur: Long, onClick: () -> Unit) {
-    ClassicLine("continue", ch.id, onClick) {
+private fun ClassicContinueLine(ch: Channel, pos: Long, dur: Long, onLongClick: () -> Unit, onClick: () -> Unit) {
+    ClassicLine("continue", ch.id, onLongClick, onClick) {
         Box(Modifier.width(72.dp).height(40.dp).clip(RoundedCornerShape(4.dp)).background(Ink3), contentAlignment = Alignment.Center) {
             LogoOr(url = ch.shownLogo, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) { Initials(ch.name, 12.sp) }
         }
@@ -350,14 +405,30 @@ private fun ClassicContinueLine(ch: Channel, pos: Long, dur: Long, onClick: () -
     }
 }
 
+/** (11.3) "What can I finish?", the last line of Continue watching ([FinishDialog]). */
+@Composable
+private fun ClassicFinishLine(onClick: () -> Unit) {
+    ClassicLine("continue", "cw:finish", null, onClick) {
+        Box(Modifier.width(72.dp).height(40.dp).clip(RoundedCornerShape(4.dp)).background(Ink3), contentAlignment = Alignment.Center) {
+            Icon(painterResource(R.drawable.ic_pl_hop), contentDescription = null, tint = Signal, modifier = Modifier.size(20.dp))
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text("What can I finish?", fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("In the time you have", fontFamily = Sans, fontSize = 13.sp, color = Faint, maxLines = 1)
+        }
+    }
+}
+
 @Composable
 private fun ClassicBar(done: Float) {
     Box(Modifier.padding(start = 10.dp).width(80.dp).height(3.dp).thinProgress(done))
 }
 
 @Composable
-private fun ClassicLine(row: String, id: String, onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
+private fun ClassicLine(row: String, id: String, onLongClick: (() -> Unit)?, onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
     val shape = RoundedCornerShape(4.dp)
+    val tap = LocalCardTap.current
     Row(
         Modifier
             .fillMaxWidth()
@@ -365,7 +436,7 @@ private fun ClassicLine(row: String, id: String, onClick: () -> Unit, content: @
             .comeBackHere(row, id)
             .focusRing(shape)
             .clip(shape)
-            .clickable(onClick = onClick)
+            .combinedClickable(onClick = { tap?.invoke(row, id); onClick() }, onLongClick = onLongClick)
             .padding(horizontal = 8.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) { content() }

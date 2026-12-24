@@ -3,6 +3,7 @@ package app.falak.player.ui
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -99,6 +100,9 @@ internal fun ClassicGroupsPage(
     livePreview: Boolean,
     onPlay: (Channel) -> Unit,
     modifier: Modifier,
+    /** (11.3) The app's own lines under Favorites (see [GroupColumn]), and "Find a group" where there are many. */
+    own: Map<String, List<Channel>> = emptyMap(),
+    onFind: (() -> Unit)? = null,
 ) {
     val tv = isTv()
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -106,13 +110,13 @@ internal fun ClassicGroupsPage(
     // rests on (its first channel; the one watched last when it is in that group); before that, the channel
     // watched last. Locked groups show nothing of theirs.
     var restingOn by remember { mutableStateOf<String?>("\u0001") }
-    val shownCh = remember(last, groups, locked, restingOn) {
+    val shownCh = remember(last, groups, own, locked, restingOn) {
         fun firstOf(list: List<Channel>?) = list?.firstOrNull { !isDividerName(it.name) }
         val group = restingOn
         when {
             group == "\u0001" || group == null || group == FAV_FILTER -> null
             group in locked -> null
-            else -> groups[group]?.let { l -> l.firstOrNull { it.id == last?.id } ?: firstOf(l) }
+            else -> (groups[group] ?: own[group])?.let { l -> l.firstOrNull { it.id == last?.id } ?: firstOf(l) }
         } ?: last ?: groups.entries.asSequence().filter { it.key !in locked }.flatMap { it.value.asSequence() }
             .firstOrNull { !isDividerName(it.name) }
     }
@@ -138,7 +142,8 @@ internal fun ClassicGroupsPage(
     // (8.69) The same lambdas every time: the remote moving along the groups changes [restingOn], and new lambdas
     // here redrew the whole group column at every step.
     val select by androidx.compose.runtime.rememberUpdatedState(onSelect)
-    val pickGroup = remember(vm) { { g: String? -> vm.classicLiveGroup = g; select(g) } }
+    // (Sports today opens a window over this page: there is no list to come back from.)
+    val pickGroup = remember(vm) { { g: String? -> if (g != SPORTS_GROUP) vm.classicLiveGroup = g; select(g) } }
     val rest = remember {
         { g: String? ->
             restingOn = g
@@ -166,12 +171,13 @@ internal fun ClassicGroupsPage(
                 back ?: last?.group ?: "\u0000", locked,
                 pickGroup,
                 onOptions, onManage,
-                onFind = null,
+                onFind = onFind,
                 // TV: the remote starts on the groups (8.61; the TV emulator showed it in the search box, keyboard up).
                 takeFocus = tv,
                 onRest = if (tv) rest else null,
                 listState = vm.listState("groups|LIVE"),
                 focusOn = vm.classicRest?.takeIf { cameBack } ?: back ?: last?.group,
+                own = own,
                 // (8.62, the owner: Left on the groups no longer opens the TV guide; it reaches the menu.)
                 modifier = Modifier.weight(1f).fillMaxWidth(),
             )
@@ -297,6 +303,10 @@ internal fun ClassicLive(
     modifier: Modifier,
     /** (9.8) The Grid look: what's on at the left and the picture at the right, the programme under the remote lit. */
     grid: Boolean = false,
+    /** (11.3) How many here didn't work lately (left out, or shown: [deadShown]), and showing or hiding them. */
+    dead: Int = 0,
+    deadShown: Boolean = false,
+    onDead: () -> Unit = {},
 ) {
     var focusedId by remember { mutableStateOf<String?>(null) }
     var here by remember { mutableStateOf(false) }
@@ -337,19 +347,27 @@ internal fun ClassicLive(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.width(CHANNEL_CELL).padding(start = 8.dp, end = 8.dp),
             )
-            Row(Modifier.weight(1f)) {
-                repeat(4) { i ->
-                    Text(
-                        timeFormat.format(Date(windowStart + i * HALF_HOUR)),
-                        style = Tabular.copy(fontSize = 13.sp),
-                        color = Faint,
-                        modifier = Modifier.weight(1f),
-                    )
+            // (11.3) Each time stands over its half hour: the hint on the right took its width from this row alone, so the
+            // times came up to 90 dp before their programmes. It is written over the end of the last half hour now.
+            Box(Modifier.weight(1f)) {
+                Row(Modifier.fillMaxWidth()) {
+                    repeat(4) { i ->
+                        Text(
+                            timeFormat.format(Date(windowStart + i * HALF_HOUR)),
+                            style = Tabular.copy(fontSize = 13.sp),
+                            color = Faint,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 }
+                Text("◀ Groups", fontFamily = Sans, fontSize = 12.sp, color = Faint, modifier = Modifier.align(Alignment.CenterEnd).padding(end = 4.dp))
             }
-            Text(if (grid) "◀ Groups" else "◀ Back to groups", fontFamily = Sans, fontSize = 12.sp, color = Faint, modifier = Modifier.padding(start = 12.dp, end = 4.dp))
         }
         Spacer(Modifier.height(4.dp))
+        // (11.3) The channels left out since they didn't work: said, and one press away, as in Cinema.
+        if (dead > 0) DeadLine(dead, deadShown, takeFocus = list.isEmpty(), onLeft = toGroups, onClick = onDead)
         if (list.isEmpty()) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Text("No channels here", color = Muted)
@@ -406,6 +424,37 @@ internal fun ClassicLive(
     }
 }
 
+/** "3 that didn't work are hidden · Show", over the channels; Left goes to the groups from here too. */
+@Composable
+private fun DeadLine(count: Int, shown: Boolean, takeFocus: Boolean, onLeft: () -> Unit, onClick: () -> Unit) {
+    val focus = remember { FocusRequester() }
+    // (Nothing else to stand on where every channel of the group is left out.)
+    LaunchedEffect(takeFocus) {
+        if (takeFocus) {
+            delay(120)
+            if (!NavKeys.upDown() && !NavKeys.restOpened()) runCatching { focus.requestFocus() }
+        }
+    }
+    val shape = RoundedCornerShape(6.dp)
+    Text(
+        deadWords(count, shown),
+        fontFamily = Sans,
+        fontSize = 13.sp,
+        color = Muted,
+        maxLines = 1,
+        modifier = Modifier
+            .padding(bottom = 4.dp)
+            .focusRequester(focus)
+            .onPreviewKeyEvent { e ->
+                if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft) { onLeft(); true } else false
+            }
+            .focusRing(shape)
+            .clip(shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 5.dp),
+    )
+}
+
 private val CHANNEL_CELL = 250.dp
 
 @Composable
@@ -457,7 +506,7 @@ private fun ClassicHead(
             }
             if (ch != null) {
                 Text(
-                    "$number · ${ch.name}",
+                    "$number · ${ch.nameAndQuality}",
                     fontFamily = Sans,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 11.sp,
@@ -487,7 +536,7 @@ private fun ClassicHead(
                 }
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    listOf("$number", ch.name, groupTitle).joinToString(" · "),
+                    listOf("$number", ch.nameAndQuality, groupTitle).joinToString(" · "),
                     fontFamily = Sans,
                     fontSize = 13.sp,
                     color = Faint,
@@ -616,12 +665,15 @@ private fun ClassicGuideRow(
             )
             return@Row
         }
+        // (11.3) No programme on now to light up: the outline is on the channel (only a faint tint said where the remote was).
+        val alone = lit && Epg.current(programs, now) == null
         Row(
             Modifier
                 .width(CHANNEL_CELL - 8.dp)
                 .fillMaxHeight()
                 .clip(shape)
                 .background(if (lit) tint(0.08f) else Color.Transparent)
+                .then(if (alone) Modifier.border(1.5.dp, tint(0.75f), shape) else Modifier)
                 .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -632,16 +684,19 @@ private fun ClassicGuideRow(
                 }
             }
             Spacer(Modifier.width(10.dp))
-            Text(
-                ch.name,
-                fontFamily = Sans,
-                fontWeight = if (lit) FontWeight.SemiBold else FontWeight.Medium,
-                fontSize = 15.sp,
-                color = Paper,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    ch.name,
+                    fontFamily = Sans,
+                    fontWeight = if (lit) FontWeight.SemiBold else FontWeight.Medium,
+                    fontSize = 15.sp,
+                    color = Paper,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                QualityMark(ch)
+            }
             if (isFav) Text("★", fontSize = 12.sp, color = Amber, modifier = Modifier.padding(start = 4.dp))
         }
         Spacer(Modifier.width(8.dp))

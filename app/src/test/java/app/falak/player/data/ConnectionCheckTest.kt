@@ -25,7 +25,22 @@ class ConnectionCheckTest {
         assertTrue(ConnectionCheck.verdict(failed, failed, null).startsWith("This device can't reach the internet"))
         assertTrue(ConnectionCheck.verdict(m(2.0), m(1.0), m(1.0)).startsWith("Your internet is the slow part"))
         assertTrue(ConnectionCheck.verdict(m(50.0), failed, null).contains("your provider didn't answer"))
-        assertTrue(ConnectionCheck.verdict(m(50.0), m(1.0), m(2.0)).contains("provider is sending slowly"))
+        // 11.3: 4 to 8 Mb/s is a working line, not "couldn't finish".
+        assertTrue(ConnectionCheck.verdict(m(6.0), m(1.0), m(5.0)).contains("both look fine"))
+        assertTrue(ConnectionCheck.verdict(m(4.5), m(1.0), null).contains("both look fine"))
+        // Only the speed test's own address didn't answer.
+        assertTrue(ConnectionCheck.verdict(failed, m(1.0), m(3.0)).startsWith("Your provider answers"))
+        // A live channel comes at its own rate: 2 or 3 Mb/s is that channel, not a slow provider.
+        assertTrue(ConnectionCheck.verdict(m(50.0), m(1.0), m(2.0)).contains("both look fine"))
+        // Next to nothing in seven seconds is.
+        val trickle = ConnectionCheck.Measure(60_000, 7_000, 300)
+        assertTrue(ConnectionCheck.verdict(m(50.0), m(1.0), trickle).contains("provider is sending slowly"))
+        // An HLS channel answers with a short text, at once.
+        val hls = ConnectionCheck.Measure(900, 20, 400)
+        assertTrue(ConnectionCheck.verdict(m(50.0), m(1.0), hls).contains("both look fine"))
+        assertEquals("Opened in 0.4 s", ConnectionCheck.channelLine(hls))
+        assertEquals("Arriving at 3.0 Mb/s", ConnectionCheck.channelLine(m(3.0)))
+        assertEquals("Opened, but almost nothing arrived", ConnectionCheck.channelLine(trickle))
         assertTrue(ConnectionCheck.verdict(m(50.0), m(1.0, firstMs = 5000), null).contains("provider is sending slowly"))
         assertTrue(ConnectionCheck.verdict(m(50.0), m(1.0), failed).contains("the channel didn't open"))
         assertTrue(ConnectionCheck.verdict(m(50.0), m(1.0), m(12.0)).contains("both look fine"))

@@ -201,6 +201,34 @@ class AddonsTest {
         assertNull(Addons.pickLink(emptyList(), "Direct|480p|h"))
     }
 
+    /** 11.3: hundreds of files are sorted with each language looked up once; the order stays the add-ons' own within one. */
+    @Test
+    fun manySubtitlesInOrder() {
+        val langs = listOf("spa", "eng", "ara", "pob", "Arabic", "xx", "")
+        val subs = (0 until 700).map { AddonSub("S", langs[it % langs.size], "https://s.example/$it.srt") }
+        val sorted = Addons.sortSubs(subs, "ar")
+        assertEquals(setOf("ara", "Arabic"), sorted.take(200).map { it.lang }.toSet())
+        assertEquals(sorted.take(200).map { subs.indexOf(it) }, sorted.take(200).map { subs.indexOf(it) }.sorted())
+        assertTrue(sorted.subList(200, 300).all { it.lang == "eng" })
+        assertEquals(listOf("ar", "en", "pt", "es", "xx"), Addons.subLanguages(subs, "ar").map { it.first })
+        assertEquals("pt", Addons.langCode("Portuguese"))
+    }
+
+    /** 11.3: the same episode or list written twice closed the app on its page. */
+    @Test
+    fun writtenTwiceIsOne() {
+        val meta = Addons.parseMeta(
+            """{"meta":{"id":"tt1","type":"series","name":"Show","videos":[{"id":"tt1:1:2","season":1,"episode":2},
+               {"id":"tt1:1:1","season":1,"episode":1},{"id":"tt1:1:2","season":1,"episode":2,"title":"Again"}]}}""",
+        )!!
+        assertEquals(listOf("tt1:1:1", "tt1:1:2"), meta.videos.map { it.id })
+        val a = Addons.parseManifest(
+            "https://a.example",
+            """{"id":"a","name":"A","resources":["catalog"],"catalogs":[{"type":"movie","id":"top"},{"type":"series","id":"top"},{"type":"movie","id":"top","name":"Top"}]}""",
+        )
+        assertEquals(listOf("movie", "series"), a.catalogs.map { it.type })
+    }
+
     @Test
     fun subtitlesFromAddOns() {
         val subs = Addons.parseSubtitles(

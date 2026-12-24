@@ -2,7 +2,9 @@ package app.falak.player.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,8 +23,11 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,6 +49,8 @@ import androidx.compose.ui.unit.sp
 import app.falak.player.data.Channel
 import app.falak.player.data.Tidy
 import app.falak.player.data.VodInfo
+import app.falak.player.data.Watch
+import app.falak.player.data.done
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.widthIn
 
@@ -70,6 +77,15 @@ internal fun ClassicVodPage(
     onOpen: (Channel) -> Unit,
     onPlay: (Channel) -> Unit,
     modifier: Modifier,
+    /** (11.3) Hold OK on a title: its sheet, as in every other list. */
+    onLongPress: (Channel) -> Unit,
+    /** How far a title was watched (null: not started). */
+    watched: (Channel) -> Watch?,
+    /** Categories behind the PIN: a lock in place of how many they hold. */
+    locked: Set<String>,
+    /** Hold OK on a category: its menu; and the row's last button, "Edit groups". */
+    onOptions: (String) -> Unit,
+    onManage: () -> Unit,
 ) {
     var focused by remember(list) { mutableStateOf(list.firstOrNull()) }
     val shown = focused?.takeIf { f -> list.any { it.id == f.id } } ?: list.firstOrNull()
@@ -79,26 +95,32 @@ internal fun ClassicVodPage(
         vm.loadHeroArt(listOf(ch), series = true)
     }
     Column(modifier) {
-        ClassicCategoryRow(vm.rowState(if (series) Section.SERIES else Section.MOVIES, "\u0000categories"), series, groups, total, favorites, selected, onSelect)
+        ClassicCategoryRow(vm.rowState(if (series) Section.SERIES else Section.MOVIES, "\u0000categories"), series, groups, total, favorites, selected, onSelect, locked, onOptions, onManage)
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth().weight(1f)) {
             Column(Modifier.weight(1.05f).fillMaxHeight()) {
                 head()
                 val shape = RoundedCornerShape(6.dp)
                 val seen = LocalCardSeen.current
+                if (list.isEmpty()) {
+                    Box(Modifier.fillMaxWidth().weight(1f).clip(shape).background(Ink2).border(1.dp, Hairline, shape), contentAlignment = Alignment.Center) {
+                        Text("Nothing here yet", color = Muted)
+                    }
+                    return@Column
+                }
                 LazyColumn(
                     state = rows,
                     modifier = Modifier.fillMaxWidth().weight(1f).clip(shape).background(Ink2).border(1.dp, Hairline, shape),
                     contentPadding = PaddingValues(vertical = 4.dp),
                 ) {
                     items(list, key = { it.id }) { ch ->
-                        ClassicTitleLine(ch, vm.heroInfo[ch.id], ch.id == shown?.id, ch.id == focusId, { focused = ch; seen?.invoke(null, ch.id) }) { onOpen(ch) }
+                        ClassicTitleLine(ch, vm.heroInfo[ch.id], watched(ch), ch.id == shown?.id, ch.id == focusId, { focused = ch; seen?.invoke(null, ch.id) }, { onLongPress(ch) }) { onOpen(ch) }
                     }
                 }
             }
             Spacer(Modifier.width(22.dp))
             if (shown != null) {
-                ClassicTitlePane(shown, vm.heroInfo[shown.id], series, onOpen, onPlay, Modifier.weight(1f).fillMaxHeight())
+                ClassicTitlePane(shown, vm.heroInfo[shown.id], series, onOpen, onPlay, onLongPress, Modifier.weight(1f).fillMaxHeight())
             } else {
                 Spacer(Modifier.weight(1f))
             }
@@ -106,8 +128,9 @@ internal fun ClassicVodPage(
     }
 }
 
-/** The categories as flat buttons along the top: All, Favorites, then the provider's groups. */
+/** The categories as flat buttons along the top: All, Favorites, then the provider's groups; "Edit groups" at the end. */
 @Composable
+@OptIn(ExperimentalFoundationApi::class)
 private fun ClassicCategoryRow(
     row: androidx.compose.foundation.lazy.LazyListState,
     series: Boolean,
@@ -116,6 +139,9 @@ private fun ClassicCategoryRow(
     favorites: Int,
     selected: String?,
     onSelect: (String?) -> Unit,
+    locked: Set<String>,
+    onOptions: (String) -> Unit,
+    onManage: () -> Unit,
 ) {
     val entries = remember(groups, total, favorites) {
         buildList {
@@ -134,20 +160,31 @@ private fun ClassicCategoryRow(
                     .focusRing(shape)
                     .clip(shape)
                     .then(if (on) Modifier.background(Signal) else Modifier.border(1.dp, Paper.copy(alpha = 0.25f), shape))
-                    .clickable { onSelect(key) }
+                    .combinedClickable(onClick = { onSelect(key) }, onLongClick = if (key == null || key == FAV_FILTER) null else ({ onOptions(key) }))
                     .padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(name, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = if (on) OnSignal else Paper, maxLines = 1)
                 Spacer(Modifier.width(8.dp))
-                Text(countLabel(count), style = Tabular.copy(fontSize = 13.sp), color = if (on) OnSignal else Faint, maxLines = 1)
+                if (key != null && key in locked) {
+                    Icon(Icons.Filled.Lock, contentDescription = "Locked", tint = if (on) OnSignal else Faint, modifier = Modifier.size(14.dp))
+                } else {
+                    Text(countLabel(count), style = Tabular.copy(fontSize = 13.sp), color = if (on) OnSignal else Faint, maxLines = 1)
+                }
+            }
+        }
+        item(key = "\u0000manage") {
+            val shape = RoundedCornerShape(6.dp)
+            Box(Modifier.height(40.dp).focusRing(shape).clip(shape).clickable(onClick = onManage).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+                Text("Edit groups", fontFamily = Sans, fontSize = 15.sp, color = Muted, maxLines = 1)
             }
         }
     }
 }
 
 @Composable
-private fun ClassicTitleLine(ch: Channel, info: VodInfo?, current: Boolean, focusMe: Boolean, onFocus: () -> Unit, onClick: () -> Unit) {
+@OptIn(ExperimentalFoundationApi::class)
+private fun ClassicTitleLine(ch: Channel, info: VodInfo?, watch: Watch?, current: Boolean, focusMe: Boolean, onFocus: () -> Unit, onLongClick: () -> Unit, onClick: () -> Unit) {
     val focus = remember { androidx.compose.ui.focus.FocusRequester() }
     LaunchedEffect(focusMe) {
         if (focusMe) {
@@ -158,11 +195,13 @@ private fun ClassicTitleLine(ch: Channel, info: VodInfo?, current: Boolean, focu
     val shape = RoundedCornerShape(4.dp)
     val signal = Signal
     val quality = remember(ch.name) { Tidy.qualityLabel(ch.name) }
-    val about = listOfNotNull(
+    // (11.3) Started and not finished: the time left first, and how far it is under the words.
+    val left = watch?.takeIf { it.dur > 0 && it.pos > 0 && !it.done }?.let { ((it.dur - it.pos) / 60_000L).coerceAtLeast(1) }
+    val about = (listOfNotNull(left?.let { "$it min left" }) + listOfNotNull(
         info?.year?.takeIf { it.isNotBlank() }?.take(4),
         info?.genre?.takeIf { it.isNotBlank() }?.substringBefore(',')?.trim(),
         info?.duration?.takeIf { it.isNotBlank() },
-    ).ifEmpty { listOf(ch.group) }.joinToString(" · ")
+    ).ifEmpty { listOf(ch.group) }).joinToString(" · ")
     Row(
         Modifier
             .fillMaxWidth()
@@ -173,7 +212,7 @@ private fun ClassicTitleLine(ch: Channel, info: VodInfo?, current: Boolean, focu
             .clip(shape)
             .then(if (current) Modifier.background(Ink3) else Modifier)
             .then(if (current) Modifier.drawLeftMark(signal) else Modifier)
-            .clickable(onClick = onClick)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -182,8 +221,25 @@ private fun ClassicTitleLine(ch: Channel, info: VodInfo?, current: Boolean, focu
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(ch.name, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(ch.name, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                if (ch.isNew()) {
+                    Text(
+                        "NEW",
+                        fontFamily = Sans,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 11.sp,
+                        letterSpacing = 1.2.sp,
+                        color = OnSignal,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.padding(start = 8.dp).background(Signal, RoundedCornerShape(3.dp)).padding(horizontal = 5.dp, vertical = 1.dp),
+                    )
+                }
+            }
             Text(about, fontFamily = Sans, fontSize = 13.sp, color = Faint, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // (A watched title too, whole, as on the posters. The line's height stays what the poster makes it.)
+            if (watch != null && watch.dur > 0) Box(Modifier.padding(top = 3.dp).fillMaxWidth().height(3.dp).thinProgress(watch.pos.toFloat() / watch.dur))
         }
         if (quality != null) {
             Text(
@@ -195,8 +251,8 @@ private fun ClassicTitleLine(ch: Channel, info: VodInfo?, current: Boolean, focu
                 modifier = Modifier.padding(start = 8.dp).border(1.dp, Hairline, RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 2.dp),
             )
         }
-        val rating = info?.rating?.takeIf { it.isNotBlank() && it != "0" } ?: ch.rating.takeIf { it.isNotBlank() && it != "0" }
-        Text(rating?.let { "★ ${it.take(3)}" } ?: "", style = Tabular.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold), color = Paper, maxLines = 1, softWrap = false, modifier = Modifier.widthIn(min = 58.dp).padding(start = 8.dp))
+        val rating = ratingLabel(info?.rating.orEmpty()) ?: ratingLabel(ch.rating)
+        Text(rating.orEmpty(), style = Tabular.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold), color = Paper, maxLines = 1, softWrap = false, modifier = Modifier.widthIn(min = 58.dp).padding(start = 8.dp))
     }
 }
 
@@ -206,7 +262,7 @@ private fun Modifier.drawLeftMark(color: Color): Modifier = drawBehind {
 }
 
 @Composable
-private fun ClassicTitlePane(ch: Channel, info: VodInfo?, series: Boolean, onOpen: (Channel) -> Unit, onPlay: (Channel) -> Unit, modifier: Modifier) {
+private fun ClassicTitlePane(ch: Channel, info: VodInfo?, series: Boolean, onOpen: (Channel) -> Unit, onPlay: (Channel) -> Unit, onList: (Channel) -> Unit, modifier: Modifier) {
     Row(modifier) {
         // (9.5) 30 dp narrower than before: the TV's safe area took that much, and "More" was cut.
         Box(Modifier.width(180.dp).height(270.dp).clip(RoundedCornerShape(6.dp)).background(Ink3)) {
@@ -230,8 +286,8 @@ private fun ClassicTitlePane(ch: Channel, info: VodInfo?, series: Boolean, onOpe
                     }
                 }
             }
-            val rating = info?.rating?.takeIf { it.isNotBlank() && it != "0" } ?: ch.rating.takeIf { it.isNotBlank() && it != "0" }
-            if (rating != null) Text("★ ${rating.take(3)}", fontFamily = Sans, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Amber, modifier = Modifier.padding(top = 8.dp))
+            val rating = ratingLabel(info?.rating.orEmpty()) ?: ratingLabel(ch.rating)
+            if (rating != null) Text(rating, fontFamily = Sans, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Amber, modifier = Modifier.padding(top = 8.dp))
             val plot = info?.plot.orEmpty()
             Text(
                 plot.ifBlank { if (info == null) " " else "No story from the provider." },
@@ -254,13 +310,10 @@ private fun ClassicTitlePane(ch: Channel, info: VodInfo?, series: Boolean, onOpe
                     PaperButton("Episodes", Icons.Filled.PlayArrow) { onOpen(ch) }
                 } else {
                     PaperButton("Play", Icons.Filled.PlayArrow) { onPlay(ch) }
-                    // (Large text leaves no room for its word: the round button, as in Cinema.)
-                    if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.15f) {
-                        GlassButton(null, Icons.Outlined.Info, label = "Info") { onOpen(ch) }
-                    } else {
-                        GhostButton("Info", Icons.Outlined.Info) { onOpen(ch) }
-                    }
+                    // (Round, as in Cinema: 11.3 put My list beside it, and there is no room for both words.)
+                    GlassButton(null, Icons.Outlined.Info, label = "Info") { onOpen(ch) }
                 }
+                GlassButton(null, Icons.Filled.FavoriteBorder, label = "My list") { onList(ch) }
             }
         }
     }

@@ -81,11 +81,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.falak.player.data.done
 import app.falak.player.data.ADULT_GROUP
 import app.falak.player.data.AppState
 import app.falak.player.data.Channel
 import app.falak.player.data.Kind
+import app.falak.player.repo
 import app.falak.player.data.mine
 import app.falak.player.data.progressKey
 import coil.compose.AsyncImage
@@ -411,6 +411,23 @@ private fun barShade(bar: Float, end: Float): Brush {
     return Brush.verticalGradient(0f to Ink.copy(alpha = if (day) 0.9f else 0.68f), bar to Ink.copy(alpha = if (day) 0.7f else 0.4f), end to Color.Transparent)
 }
 
+/**
+ * The films' collections found in their names (8.34), never with one from a locked, hidden or adult group.
+ * (8.49) Worked out away from the screen: finding the collections cleans every film's name, which
+ * froze a TV box for 8 s and more on a big playlist when it ran here.
+ */
+@Composable
+internal fun rememberCollections(vm: LibraryViewModel, excluded: Set<String>, most: Int): List<app.falak.player.data.Collections.Collection> {
+    val index = vm.index
+    val list by keptState(vm, "collections|$most|" + excluded.hashCode(), emptyList<app.falak.player.data.Collections.Collection>(), index, excluded, most) {
+        BackgroundPass.settle()
+        value = kotlinx.coroutines.withContext(BackgroundPass.dispatcher) {
+            index.collections.filter { c -> c.films.none { it.group in excluded || ADULT_GROUP.containsMatchIn(it.group) } }.take(most)
+        }
+    }
+    return list
+}
+
 /** The Films or Series page (no group chosen, nothing searched). */
 @Composable
 fun MarqueeBrowse(
@@ -434,15 +451,9 @@ fun MarqueeBrowse(
 
     val newOfKind = remember(index, excluded, kind) { (if (films) index.newMovies else index.newSeries).filter(::ok) }
     val featured = rememberMarqueeFeatured(vm, section, excluded)
+    val repo = LocalContext.current.repo
     val continueOfKind = remember(state.progress, index, me, excluded, kind) {
-        state.progress.entries.toList().asReversed()
-            .filter { it.key.startsWith("$me|") && !it.value.done }
-            .mapNotNull { (key, w) ->
-                val id = key.substringAfter('|')
-                index.byId[id] ?: if (w.url.isNotBlank()) Channel(id = id, name = w.title, group = "", url = w.url, logo = w.image, kind = w.kind) else null
-            }
-            .filter { it.kind == kind && ok(it) }
-            .take(20)
+        unfinished(state.progress, index, me, excluded, kind) { id, kept -> repo.watchUrl(p, id, kept) }.map { it.first }
     }
     val top = remember(index, excluded, kind) { index.trending.filter { it.kind == kind && ok(it) }.take(10) }
     val favIds = state.favorites[me].orEmpty()
@@ -459,18 +470,7 @@ fun MarqueeBrowse(
     // 8.34: popular now, "Because you watched", and (films) the collections found in the names.
     val popular = rememberPopular(vm, kind, excluded)
     val because = rememberBecause(vm, state, me, kind, excluded)
-    // (8.49) Worked out away from the screen: finding the collections cleans every film's name, which
-    // froze a TV box for 8 s and more on a big playlist when it ran here.
-    val collections by keptState(vm, "collections|$films|" + excluded.hashCode(), emptyList<app.falak.player.data.Collections.Collection>(), index, excluded, films) {
-        value = if (!films) {
-            emptyList()
-        } else {
-            BackgroundPass.settle()
-            kotlinx.coroutines.withContext(BackgroundPass.dispatcher) {
-                index.collections.filter { c -> c.films.all(::ok) && c.films.none { ADULT_GROUP.containsMatchIn(it.group) } }.take(30)
-            }
-        }
-    }
+    val collections = if (films) rememberCollections(vm, excluded, 30) else emptyList()
     val allCount by keptState(vm, "allCount|$films", 0, groups, index) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             app.falak.player.data.Versions.oneEach(groups.values.flatten(), index.titleKeys).size
@@ -599,28 +599,7 @@ fun MarqueePage(
             else -> onPlay(listOf(ch), ch)
         }
     }
-    // TV: back from a film, its details or episodes, the remote goes back to the card picked
-    // (only just set: an old one belongs to another visit).
-    val returning = vm.returnFocus?.takeIf { tv && System.currentTimeMillis() - it.at < 5_000 }
-    LaunchedEffect(vm.returnFocus) {
-        val card = vm.returnFocus
-        if (card != null) {
-            // (10.9) Its row isn't on screen (the remote was held up and stopped as the page still moved): one row up
-            // or down from there. (Not after the player: the small picture has the remote then.)
-            delay(700)
-            if (tv && MiniPlayerState.request.value == null && !vm.remoteLanded(card)) {
-                val from = listState.firstVisibleItemIndex
-                for (i in listOf(from - 1, from + 1, from)) {
-                    if (i !in 0 until listState.layoutInfo.totalItemsCount) continue
-                    listState.scrollToItem(i)
-                    delay(300)
-                    if (vm.remoteLanded(card)) break
-                }
-            }
-            delay(1_800)
-            vm.returnFocus = null
-        }
-    }
+    val returning = rememberReturning(vm, listState)
     val rowStates = remember(vm, section) { { key: String -> vm.rowState(section, key) } }
     val tapMemory = remember(vm) { { row: String?, id: String -> vm.lastCard = ReturnFocus(row, id) } }
     // TV: the card the remote is on shows in the spotlight.
@@ -732,6 +711,43 @@ fun MarqueePage(
             }
         }
     }
+}
+
+/**
+ * TV: back from a film, its details or episodes, the remote goes back to the card picked
+ * (only just set: an old one belongs to another visit). [listState]: the page's rows. (11.3: Classic's Home too.)
+ */
+@Composable
+internal fun rememberReturning(
+    vm: LibraryViewModel,
+    listState: androidx.compose.foundation.lazy.LazyListState,
+    /** The page's first row (Classic's Home: under its first screen, which never slides away to look for a card). */
+    firstRow: Int = 0,
+): ReturnFocus? {
+    val tv = isTv()
+    val returning = vm.returnFocus?.takeIf { tv && System.currentTimeMillis() - it.at < 5_000 }
+    LaunchedEffect(vm.returnFocus) {
+        val card = vm.returnFocus
+        if (card != null) {
+            // (10.9) Its row isn't on screen (the remote was held up and stopped as the page still moved): one row up
+            // or down from there. (Not after the player: the small picture has the remote then.)
+            val began = android.os.SystemClock.uptimeMillis()
+            delay(700)
+            val from = listState.firstVisibleItemIndex
+            // (11.3) A key pressed meanwhile: the remote is on its way elsewhere, and the page stays with it.
+            if (tv && from >= firstRow && NavKeys.lastAt <= began && MiniPlayerState.request.value == null && !vm.remoteLanded(card)) {
+                for (i in listOf(from - 1, from + 1, from)) {
+                    if (i !in firstRow until listState.layoutInfo.totalItemsCount) continue
+                    listState.scrollToItem(i)
+                    delay(300)
+                    if (vm.remoteLanded(card) || NavKeys.lastAt > began) break
+                }
+            }
+            delay(1_800)
+            vm.returnFocus = null
+        }
+    }
+    return returning
 }
 
 /**

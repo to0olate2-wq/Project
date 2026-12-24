@@ -43,6 +43,21 @@ class PlayerRestoreTest {
     }
 
     @Test
+    fun aRebuiltPlayerKeepsTheItemAndThePause() {
+        val b = Bundle()
+        PlayerRestore.save(b, queue, 150, "pl1", null, 60_000L, paused = true)
+        val saved = PlayerRestore.read(b)!!
+        assertEquals(true, saved.paused)
+        // The list still in memory: the item's place in it, not in the short list saved.
+        assertEquals(150, PlayerRestore.indexIn(queue, saved))
+        assertNull(PlayerRestore.indexIn(queue.take(100), saved))
+        assertNull(PlayerRestore.indexIn(queue, null))
+        // Saved by a version before 11.3: playing.
+        b.remove("restore.paused")
+        assertEquals(false, PlayerRestore.read(b)!!.paused)
+    }
+
+    @Test
     fun nothingSavedIsNothing() {
         assertNull(PlayerRestore.read(null))
         assertNull(PlayerRestore.read(Bundle()))

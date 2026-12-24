@@ -3,6 +3,8 @@ package app.falak.player.data
 import android.util.Xml
 import org.xmlpull.v1.XmlPullParser
 import java.io.BufferedInputStream
+import java.io.FilterInputStream
+import java.io.IOException
 import java.io.InputStream
 import java.util.zip.GZIPInputStream
 
@@ -168,11 +170,46 @@ class ParsedGuide(
     val fedBy: Map<String, String> = emptyMap(),
 )
 
+/**
+ * (11.3) The connection broke while a guide was read: [part] is what had come by then. An error, so what is saved
+ * isn't replaced by a tenth of a guide, but some providers cut every download: what came is still of use.
+ */
+class GuideCut(val part: ParsedGuide, cause: IOException) : IOException(cause.message, cause)
+
 object Epg {
+
+    /**
+     * (11.3) A programme with no end time is given this odd length while the file is read (XMLTV times are whole
+     * seconds, so no other has it), then ends where the next one starts, [LONGEST_OPEN_MS] on at most.
+     */
+    private const val OPEN_MS = 30 * 60_000L + 1
+    private const val LONGEST_OPEN_MS = 4 * 3_600_000L
+
+    /** (11.3) Remembers that the connection itself broke, to tell a cut download from a badly written file. */
+    private class Watched(input: InputStream) : FilterInputStream(input) {
+        var broke: IOException? = null
+            private set
+
+        override fun read(): Int = try {
+            super.read()
+        } catch (e: IOException) {
+            broke = e
+            throw e
+        }
+
+        override fun read(b: ByteArray, off: Int, len: Int): Int = try {
+            super.read(b, off, len)
+        } catch (e: IOException) {
+            broke = e
+            throw e
+        }
+    }
 
     /**
      * Streams an XMLTV file (plain or .gz) and returns programmes for matched channels plus the
      * list of every channel the file offers. [shiftMs] corrects guides with a wrong time zone.
+     * A badly written file gives what could be read; a connection that breaks part-way is a [GuideCut]
+     * (11.3: a guide cut at a tenth used to pass for the whole one).
      */
     fun parse(
         input: InputStream,
@@ -182,7 +219,8 @@ object Epg {
         shiftMs: Long = 0,
         cancelled: () -> Boolean = { false },
     ): ParsedGuide {
-        val buffered = BufferedInputStream(input, 64 * 1024)
+        val watched = Watched(input)
+        val buffered = BufferedInputStream(watched, 64 * 1024)
         buffered.mark(4)
         val b1 = buffered.read()
         val b2 = buffered.read()
@@ -202,6 +240,7 @@ object Epg {
         val pool = HashMap<String, String>()
         fun shared(s: String): String = pool.getOrPut(s) { s }
         var events = 0
+        var cut: IOException? = null
         // Descriptions are only shown for what's on around now; elsewhere they'd just fill memory.
         var keepDesc = false
         val descFrom = now - 6 * 3_600_000L
@@ -258,7 +297,7 @@ object Epg {
                             } else {
                                 start = Epg.parseTime(parser.getAttributeValue(null, "start"))
                                 stop = Epg.parseTime(parser.getAttributeValue(null, "stop"))
-                                if (stop <= start) stop = start + 30 * 60_000L
+                                if (stop <= start) stop = start + OPEN_MS
                                 start += shiftMs
                                 stop += shiftMs
                                 keepDesc = start in descFrom..descTo
@@ -298,6 +337,7 @@ object Epg {
                 event = parser.next()
             }
         } catch (e: Exception) {
+            cut = watched.broke
             app.falak.player.data.Caught.note("reading a guide file", e)
             // Broken guide files are common; keep whatever was read.
         }
@@ -308,6 +348,7 @@ object Epg {
             while (i < list.size) {
                 if (list[i].start < list[i - 1].stop && list[i].start == list[i - 1].start) list.removeAt(i) else i++
             }
+            closeOpen(list)
         }
         val listed = names.map { (id, n) -> GuideChannel(id, n.firstOrNull { it.isNotBlank() } ?: id, source, icons[id].orEmpty()) }
         // Which playlist keys each logo goes to (the guide channel that feeds them).
@@ -316,7 +357,19 @@ object Epg {
         val fedBy = HashMap<String, String>()
         routes?.forEach { (id, keys) -> for (k in keys) fedBy[k] = id }
         for ((id, keys) in late) for (k in keys) fedBy.putIfAbsent(k, id)
-        return ParsedGuide(out, listed, logos, fedBy)
+        val read = ParsedGuide(out, listed, logos, fedBy)
+        cut?.let { throw GuideCut(read, it) }
+        return read
+    }
+
+    /** (11.3) Programmes with no end time end where the next one starts (the last one, and before a long gap: see [OPEN_MS]). */
+    private fun closeOpen(list: MutableList<Program>) {
+        for (i in list.indices) {
+            val p = list[i]
+            if (p.stop - p.start != OPEN_MS) continue
+            val next = list.getOrNull(i + 1)?.start
+            list[i] = p.copy(stop = if (next == null) p.start + 30 * 60_000L else minOf(next, p.start + LONGEST_OPEN_MS))
+        }
     }
 
     /**

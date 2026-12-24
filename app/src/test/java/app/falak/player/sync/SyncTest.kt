@@ -122,6 +122,19 @@ class SyncTest {
         }
     }
 
+    /** 11.3: two MAC accounts on one portal stay two playlists. */
+    @Test
+    fun twoAccountsOnOnePortalStayTwo() {
+        val repo = ApplicationProvider.getApplicationContext<FalakApp>().repo
+        fun portal(id: String, mac: String) = Playlist(id, id, SourceType.M3U_URL, "http://portal.example/c/", mac = mac)
+        repo.update { it.copy(playlists = listOf(portal("tv", "00:1A:79:00:00:01"))) }
+        val result = repo.importBundle(
+            SyncBundle(from = "Phone", playlists = listOf(SyncPlaylist(portal("one", "00:1A:79:00:00:01")), SyncPlaylist(portal("two", "00:1A:79:00:00:02")))),
+        )
+        assertEquals("1 playlist added, 1 updated", result.describe())
+        assertEquals(listOf("tv" to "00:1A:79:00:00:01", "two" to "00:1A:79:00:00:02"), repo.state.value.playlists.map { it.id to it.mac })
+    }
+
     /** 9.0: linking is sealed with a key from the code; the code and passwords never cross in the open. */
     @Test
     fun sealedLinking() {

@@ -17,6 +17,8 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
+import java.net.InetAddress
+import java.net.NetworkInterface
 import java.util.ArrayDeque
 
 /** Another device running The Player that is sharing right now. */
@@ -75,6 +77,8 @@ class Announcer(context: Context, private val serviceType: String = SERVICE_TYPE
 class DeviceFinder(
     context: Context,
     private val serviceType: String = SERVICE_TYPE,
+    /** (11.3) The port this device shares on now (0: it doesn't), to leave itself out by its address. */
+    private val ownPort: () -> Int = { 0 },
     private val onChange: (List<FoundDevice>) -> Unit,
 ) {
     private val nsd = context.applicationContext.getSystemService(Context.NSD_SERVICE) as? NsdManager
@@ -82,9 +86,12 @@ class DeviceFinder(
     private val found = LinkedHashMap<String, FoundDevice>()
     private val toResolve = ArrayDeque<NsdServiceInfo>()
     private var resolving = false
+    /** (11.3) How often each device's address was asked for in vain. */
+    private val tries = HashMap<String, Int>()
     private var listener: NsdManager.DiscoveryListener? = null
     private var ownName: String? = null
 
+    /** [skipName]: this device's own name, only where every device's is different ([ownPort] otherwise). */
     fun start(skipName: String?) {
         val manager = nsd ?: return
         ownName = skipName
@@ -103,6 +110,8 @@ class DeviceFinder(
 
             override fun onServiceLost(info: NsdServiceInfo) {
                 main.post {
+                    toResolve.removeAll { it.serviceName == info.serviceName }
+                    tries.remove(info.serviceName)
                     if (found.remove(info.serviceName) != null) onChange(found.values.toList())
                 }
             }
@@ -113,6 +122,24 @@ class DeviceFinder(
         } catch (e: Exception) {
             // no discovery on this device: the address can still be typed in
         }
+    }
+
+    private fun isThisDevice(host: InetAddress?, port: Int): Boolean =
+        host != null && port > 0 && port == ownPort() && runCatching { NetworkInterface.getByInetAddress(host) != null }.getOrDefault(false)
+
+    /** (11.3) One lost answer on a weak Wi-Fi: asked again in 2 s, up to 3 times (before, the device stayed unseen). */
+    private fun askAgain(info: NsdServiceInfo) {
+        val name = info.serviceName.orEmpty()
+        val n = (tries[name] ?: 0) + 1
+        if (n > 3) return
+        tries[name] = n
+        main.postDelayed({
+            // (Not one that has gone meanwhile, or was found.)
+            if (listener != null && name in tries && name !in found) {
+                toResolve.add(info)
+                resolveNext()
+            }
+        }, 2_000)
     }
 
     /** Older Android versions resolve one service at a time. */
@@ -127,6 +154,7 @@ class DeviceFinder(
                 override fun onResolveFailed(info: NsdServiceInfo, errorCode: Int) {
                     main.post {
                         resolving = false
+                        askAgain(next)
                         resolveNext()
                     }
                 }
@@ -134,8 +162,9 @@ class DeviceFinder(
                 override fun onServiceResolved(info: NsdServiceInfo) {
                     main.post {
                         resolving = false
+                        tries.remove(info.serviceName)
                         val host = info.host?.hostAddress
-                        if (host != null && listener != null) {
+                        if (host != null && listener != null && !isThisDevice(info.host, info.port)) {
                             val address = if (host.contains(':')) "[$host]:${info.port}" else "$host:${info.port}"
                             found[info.serviceName] = FoundDevice(info.serviceName, address)
                             onChange(found.values.toList())
@@ -146,6 +175,8 @@ class DeviceFinder(
             })
         } catch (e: Exception) {
             resolving = false
+            askAgain(next)
+            resolveNext()
         }
     }
 

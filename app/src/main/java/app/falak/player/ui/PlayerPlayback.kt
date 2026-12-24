@@ -35,6 +35,7 @@ import app.falak.player.data.Kind
 import app.falak.player.data.Repository
 import app.falak.player.data.progressKey
 import app.falak.player.repo
+import app.falak.player.ui.PlayerActivity.Companion.castSent
 import app.falak.player.ui.PlayerActivity.Companion.needsVlc
 import app.falak.player.ui.PlayerActivity.Companion.sessionEngine
 
@@ -45,7 +46,11 @@ import app.falak.player.ui.PlayerActivity.Companion.sessionEngine
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.initPlayer() {
     if (player != null) return
+    // (11.3) A film left paused (or stopped by the sleep timer) comes back paused.
+    val stay = pausedAway
+    pausedAway = false
     playCurrent(showInfo = true)
+    if (stay && castingTo == null && queue.getOrNull(index)?.kind != Kind.LIVE) player?.pause()
 }
 
 /** Settings' choice, the in-player choice, or (Automatic) what suits this TV and this channel. */
@@ -103,7 +108,14 @@ internal fun PlayerActivity.releasePlayer() {
     val p = player ?: return
     saveProgress()
     val ch = queue.getOrNull(index)
-    resumePositionMs = if (ch != null && ch.kind != Kind.LIVE) p.currentPosition else C.TIME_UNSET
+    if (castingTo == null) {
+        val film = ch != null && ch.kind != Kind.LIVE
+        resumePositionMs = if (film) p.currentPosition else C.TIME_UNSET
+        pausedAway = film && (!p.playWhenReady || sleptByTimer)
+    } else if (ch != null && ch.kind != Kind.LIVE && ch.id == currentChannelId) {
+        // (11.3) Casting: the Chromecast's place comes before this player's own, which stands still.
+        resumePositionMs = castPlaceOf(ch) ?: p.currentPosition
+    }
     releaseEngine()
 }
 
@@ -148,7 +160,7 @@ internal fun PlayerActivity.showEngineDialog() {
     // (8.71) In the panel on the right: the players (the best one for this TV said), then stream info and the
     // sound's timing.
     val rows = choices.map { e ->
-        PlayerDrawer.Row(e.label, if (e == advice.engine) "Best for this TV" else null, checked = e == engine) {
+        PlayerDrawer.Row(e.label, if (e == advice.engine) (if (isTvDevice) "Best for this TV" else "Best for this phone") else null, checked = e == engine) {
             if (e != engine || e == Engine.EXTERNAL) switchEngine(e)
         }
     } + listOf(
@@ -162,9 +174,17 @@ internal fun PlayerActivity.showEngineDialog() {
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.playCurrent(showInfo: Boolean, overrideUrl: String? = null) {
     val ch = queue.getOrNull(index) ?: return
+    // (11.3) Not on screen (a reminder's countdown or a typed number that ran out meanwhile): it plays on coming back.
+    if (!onScreen) return
+    // (11.3) A jump still waiting was for the title before.
+    if (pendingSeek != null && ch.id != currentChannelId) dropSeek()
+    // (11.3) Its progress is kept under these, whatever the app opens meanwhile.
+    playlistHere = repo.currentPlaylist
+    seriesHere = repo.currentSeries
     // (9.3) Opened from its small picture: that picture's player, still playing, carries on here (PreviewHandoff).
-    val handed = if (player == null) PreviewHandoff.claim(ch.id) else null
-    val takeOver = handed?.takeIf { canTakeOver(it, ch, overrideUrl) }
+    // (11.3: asked for also with a player already here, so it is let go at once and never heard beside this one.)
+    val handed = PreviewHandoff.claim(ch.id)
+    val takeOver = handed?.takeIf { player == null && canTakeOver(it, ch, overrideUrl) }
     // (Not usable here: stopped at once, so the provider's one connection is free for this player.)
     if (handed != null && takeOver == null) {
         PreviewHandoff.letGo(handed)
@@ -184,7 +204,6 @@ internal fun PlayerActivity.playCurrent(showInfo: Boolean, overrideUrl: String? 
     // Casting: the next channel or episode goes to the Chromecast, not here.
     if (castingTo != null && !castBypass && castNow()) return
     castBypass = false
-    playingHere = index
     showLoading(ch)
     loadSkips(ch)
     serviceStarting(ch)
@@ -195,6 +214,7 @@ internal fun PlayerActivity.playCurrent(showInfo: Boolean, overrideUrl: String? 
     val resync = captions && repo.state.value.settings.syncedCaptions != exoSynced
     if (takeOver != null) {
         adoptExo(takeOver)
+        applySubtitleTiming(app.falak.player.player.SubtitleTiming.keptFor(ch.id)) // (11.3) on its own subtitles now
         FreezeWatch.note("small picture taken over")
     } else if (player == null || wanted != engine || captions != exoCaptions || resync) {
         startEngine(wanted, captions)
@@ -244,11 +264,10 @@ internal fun PlayerActivity.playCurrent(showInfo: Boolean, overrideUrl: String? 
     browseButton.visibility = if (ch.kind != Kind.LIVE || ((ch.id.startsWith("cu:") || ch.id.startsWith("addon:")) && queue.size <= 1)) View.GONE else View.VISIBLE
     // (8.71) A film or episode: from the start; a series: its episodes and the next one.
     restartButton.visibility = if (ch.kind != Kind.LIVE || ch.id.startsWith("cu:")) View.VISIBLE else View.GONE
-    episodesButton.visibility = if (ch.kind == Kind.SERIES && queue.size > 1) View.VISIBLE else View.GONE
-    nextButton.visibility = if (ch.kind == Kind.SERIES && index < queue.size - 1) View.VISIBLE else View.GONE
+    updateEpisodeButtons()
     val settings = repo.state.value.settings
     // A downloaded film or episode plays from its saved copy (no internet needed).
-    val savedCopy = if (overrideUrl == null) app.falak.player.OfflineCenter.fileFor(ch.id) else null
+    val savedCopy = if (overrideUrl == null) app.falak.player.OfflineCenter.fileFor(ch, repo.currentPlaylist?.id) else null
     val url = overrideUrl
         ?: savedCopy?.let { android.net.Uri.fromFile(it).toString() }
         ?: if (settings.preferHls && ch.url.contains("/live/") && ch.url.endsWith(".ts")) {
@@ -287,6 +306,7 @@ internal fun PlayerActivity.playCurrent(showInfo: Boolean, overrideUrl: String? 
     autoSubtitlesDone = false
     audioMemoryDone = false
     textMemoryDone = false
+    foundSubOn = false
     wasReady = false
     stalls.clear()
     failedUrl = null
@@ -304,12 +324,7 @@ internal fun PlayerActivity.playCurrent(showInfo: Boolean, overrideUrl: String? 
     if (dual != null) updateDualLabels()
     hideMessage()
     // Resume movies/episodes where they were left (this session first, then saved progress).
-    val saved = if (ch.id.startsWith("addon:")) {
-        val video = ch.id.removePrefix("addon:")
-        repo.state.value.settings.addonWatch.firstOrNull { it.videoId == video }?.pos?.takeIf { it > 0 }
-    } else {
-        repo.currentPlaylist?.let { pl -> repo.state.value.progress[progressKey(repo.state.value.mine(pl.id), ch.id)]?.takeUnless { it.done }?.pos }
-    }
+    val saved = savedPlace(ch)
     val resume = when {
         ch.kind == Kind.LIVE -> C.TIME_UNSET
         resumePositionMs > 0 -> resumePositionMs
@@ -364,7 +379,19 @@ internal fun PlayerActivity.playCurrent(showInfo: Boolean, overrideUrl: String? 
         handler.post { caughtUp(p) }
         return
     }
-    val source = if (playUrl.contains("m3u8", ignoreCase = true)) {
+    // (11.3) Subtitles found for this title before (online, an add-on): on it again.
+    val found = foundSub?.takeIf { it.id == ch.id && it.file.exists() }
+    if (found != null) {
+        foundSubOn = true
+        if (found.on) {
+            textMemoryDone = true
+            autoSubtitlesDone = true
+            preferSubtitle(p, found.lang)
+        }
+    }
+    val source = if (found != null) {
+        DefaultMediaSourceFactory(dataSource, extractors).createMediaSource(withSubtitle(item, found))
+    } else if (playUrl.contains("m3u8", ignoreCase = true)) {
         // Expose closed captions (CEA-608) carried inside HLS video even when the playlist doesn't declare them.
         @Suppress("DEPRECATION")
         HlsMediaSource.Factory(dataSource)
@@ -395,7 +422,7 @@ internal fun PlayerActivity.canTakeOver(h: PreviewHandoff.Handed, ch: Channel, o
     if (overrideUrl != null || ch.kind != Kind.LIVE || ch.id.startsWith("cu:") || ch.id.startsWith("addon:")) return false
     if (dual != null || castingTo != null) return false
     if (h.player.playerError != null || h.player.playbackState == Player.STATE_IDLE || h.player.playbackState == Player.STATE_ENDED) return false
-    if (app.falak.player.OfflineCenter.fileFor(ch.id) != null) return false
+    if (app.falak.player.OfflineCenter.fileFor(ch, repo.currentPlaylist?.id) != null) return false
     if (desiredEngine(ch) != Engine.EXO || autoCaptionsChosen(ch)) return false
     val settings = repo.state.value.settings
     val url = if (settings.preferHls && ch.url.contains("/live/") && ch.url.endsWith(".ts")) ch.url.removeSuffix(".ts") + ".m3u8" else ch.url
@@ -437,77 +464,49 @@ internal fun PlayerActivity.zap(delta: Int) {
 internal fun PlayerActivity.deleteWatchedCopies(except: String? = null) {
     val gone = watchedCopies.keys.filter { it != except }
     if (gone.isEmpty()) return
-    val names = gone.mapNotNull { watchedCopies[it] }
-    gone.forEach { watchedCopies.remove(it) }
-    app.falak.player.OfflineCenter.deleteMany(gone)
+    val copies = gone.mapNotNull { watchedCopies.remove(it) }
+    val names = copies.map { it.name }
+    app.falak.player.OfflineCenter.deleteMany(copies)
     val text = if (names.size == 1) "Watched: “${names[0]}” deleted from Downloads" else "Watched: ${names.size} deleted from Downloads"
     android.widget.Toast.makeText(applicationContext, text, android.widget.Toast.LENGTH_SHORT).show()
 }
 
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.saveProgress() {
-    val p = player ?: return
     val ch = queue.getOrNull(index) ?: return
-    // An add-on's film or episode (8.23): where it was left, for the portal's Continue watching.
-    // (Not with the playlist's: its link can change, so carrying on starts from its page.)
-    if (ch.id.startsWith("addon:")) {
-        val length = p.duration
-        if (length > 0) {
-            val at = p.currentPosition
-            repo.noteAddonProgress(ch.id.removePrefix("addon:"), at, length, p.playbackState == Player.STATE_ENDED || at > length - 120_000)
-        }
+    // (11.3) Casting: how far the Chromecast got (the player here stands still, or still holds the title before).
+    if (castingTo != null && (castPlays(ch) || castSent?.id == ch.id)) {
+        saveCastProgress()
         return
     }
-    if (ch.kind == Kind.LIVE || ch.id.startsWith("cu:")) return
-    val pl = repo.currentPlaylist ?: return
-    val dur = p.duration
-    if (dur <= 0) return
-    val pos = p.currentPosition
-    val finished = p.playbackState == Player.STATE_ENDED || pos > dur - 120_000
-    val show = repo.currentSeries
-    val meta = metaFor(ch)
-    val key = progressKey(repo.state.value.mine(pl.id), ch.id)
-    // Finished: kept as watched (8.31, see Watch.done); barely started: forgotten.
-    val kept = when {
-        finished -> dur
-        pos < 30_000 -> 0
-        else -> pos
-    }
-    repo.saveProgress(key, kept, dur, meta, show?.seriesId.orEmpty())
+    val p = player ?: return
+    if (castingTo != null && currentChannelId != ch.id) return
+    keepPlace(ch, p.currentPosition, p.duration, p.playbackState == Player.STATE_ENDED)
+}
+
+/** Keeps [pos] of [dur] as the progress of [ch], the item playing. */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.keepPlace(ch: Channel, pos: Long, dur: Long, ended: Boolean) {
+    val finished = playedItem(ch).save(this, repo, pos, dur, ended) ?: return
     // Its saved copy goes once the player leaves it (Downloads → Delete when watched).
-    if (finished && repo.state.value.settings.downloadDeleteWatched && app.falak.player.OfflineCenter.fileFor(ch.id) != null) {
-        watchedCopies += ch.id to ch.name
+    val copy = app.falak.player.OfflineCenter.item(ch, (playlistHere ?: repo.currentPlaylist)?.id)?.takeIf { it.state == app.falak.player.data.OfflineState.DONE }
+    if (finished && repo.state.value.settings.downloadDeleteWatched && copy != null) {
+        watchedCopies[ch.id] = copy
     } else {
         watchedCopies.remove(ch.id)
     }
-    // Android TV home screen row: never for hidden, locked or adult groups, nor in kids mode.
-    val s = repo.state.value.settings
-    val group = if (show != null && ch.kind == Kind.SERIES) show.group else ch.group
-    val onHome = !repo.kidsActive && group !in repo.excludedGroups &&
-        group !in s.lockedGroups[pl.id].orEmpty() && !app.falak.player.data.ADULT_GROUP.containsMatchIn(group)
-    app.falak.player.data.WatchNext.update(this, key, meta, if (finished) 0 else kept, dur, onHome && !ch.id.startsWith("rec:"))
-    if (finished && ch.kind == Kind.SERIES) {
-        // Watched to the end: the next episode waits in Continue watching (and on the TV's
-        // Play next row), and the show is followed for new episodes.
-        nextEpisode()?.let { n ->
-            val nextKey = progressKey(repo.state.value.mine(pl.id), n.id)
-            if (repo.state.value.progress[nextKey] == null) {
-                val nm = metaFor(n)
-                repo.saveProgress(nextKey, 1, 0, nm, show?.seriesId.orEmpty())
-                app.falak.player.data.WatchNext.update(this, nextKey, nm, 1, 0, onHome, next = true)
-            }
-        }
-        if (show != null && show.seriesId.isNotEmpty() && !repo.kidsActive) {
-            repo.follow(pl.id, show, if (queue.size > 1) queue.size else 0)
-        }
-    }
 }
 
-/** Episodes are saved with the show's name and artwork so "Continue watching" looks right. */
+/** [ch], the item playing, with what its progress is saved under. */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
-internal fun PlayerActivity.metaFor(ch: Channel): Channel {
-    val show = repo.currentSeries
-    if (show == null || ch.kind != Kind.SERIES) return ch
-    val episode = ch.info.split(" · ").take(2).joinToString(" ").ifBlank { ch.name }
-    return ch.copy(name = "${show.name} · $episode", logo = show.logo.ifBlank { ch.logo })
+internal fun PlayerActivity.playedItem(ch: Channel) =
+    PlayedItem(ch, playlistHere ?: repo.currentPlaylist, seriesHere, nextEpisode(), if (queue.size > 1) queue.size else 0)
+
+/** Where a film or episode was left (saved progress), or null. */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.savedPlace(ch: Channel): Long? = if (ch.id.startsWith("addon:")) {
+    val video = ch.id.removePrefix("addon:")
+    repo.state.value.settings.addonWatch.firstOrNull { it.videoId == video }?.pos?.takeIf { it > 0 }
+} else {
+    repo.currentPlaylist?.let { pl -> repo.state.value.progress[progressKey(repo.state.value.mine(pl.id), ch.id)]?.takeUnless { it.done }?.pos }
 }

@@ -124,7 +124,11 @@ internal fun LiveRows(
                 LiveOnNow(
                     lead, Epg.current(epg[lead.epgKey], now), now,
                     isFav = lead.id in favIds,
-                    onWatch = { onPlay(featured, lead) },
+                    // (11.3) With its group, so the next and previous channel work ([featured] can be this one alone).
+                    onWatch = {
+                        val row = vm.index.groupsOf(app.falak.player.data.Kind.LIVE)[lead.group]?.takeIf { l -> l.any { it.id == lead.id } } ?: listOf(lead)
+                        onPlay(if (dead.isEmpty()) row else row.filter { it.id !in dead || it.id == lead.id }, lead)
+                    },
                     onGuide = { vm.screen = Screen.GUIDE },
                     onFav = { vm.toggleFavorite(lead) },
                 )

@@ -24,6 +24,7 @@ import org.videolan.libvlc.util.VLCVideoLayout
  * zapping and progress saving work with either engine. VLC draws the picture and its own
  * subtitles (closed captions, teletext, DVB…) into a [VLCVideoLayout].
  */
+@androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
 class VlcPlayer(
     context: Context,
     cachingMs: Int,
@@ -103,6 +104,42 @@ class VlcPlayer(
     private var released = false
     private var speed = 1f
 
+    /** What [load] was given, to open the same stream again. */
+    private class Stream(val url: String, val userAgent: String, val referrer: String, val hardware: Boolean)
+    private var stream: Stream? = null
+
+    /**
+     * (11.3) Where a film or episode is, as VLC last said it: a VLC stopped, failed or still opening gives no time,
+     * and 0 in its place lost the film's place. 0 on live channels.
+     */
+    private var lastMs = 0L
+
+    /** (11.3) Where the stream last broke off before its end (-1: it didn't), see [StreamEnd]. */
+    private var cutAt = -1L
+    private var couldSeek = false
+
+    /** (11.3) Calls, other apps' sound and headphones coming out, as ExoPlayer handles them by itself. */
+    private val sound = SoundFocus(
+        context,
+        isPlaying = { heard() },
+        pause = { byItself(play = false) },
+        resume = { byItself(play = true) },
+    )
+
+    private fun heard(): Boolean =
+        !released && !muted && playWhenReady && (state == Player.STATE_READY || state == Player.STATE_BUFFERING)
+
+    private fun byItself(play: Boolean) {
+        if (released) return
+        playWhenReady = play
+        if (play) vlc.play() else vlc.pause()
+        invalidateState()
+    }
+
+    private fun takeSound() {
+        if (!muted && !released && item != null) sound.take()
+    }
+
     /** VLC's picture outputs: 0 while it draws nothing (8.52, the black-picture check). */
     var vouts = 0
         private set
@@ -118,28 +155,31 @@ class VlcPlayer(
     }
 
     fun attach(layout: VLCVideoLayout) {
-        if (!released) vlc.attachViews(layout, null, true, false)
+        if (released) return
+        vlc.attachViews(layout, null, true, false)
+        picture = firstSurface(layout)
+    }
+
+    /** VLC's own picture view: given a size of its own once VLC draws straight on it. */
+    private var picture: android.view.View? = null
+
+    private fun firstSurface(v: android.view.View): android.view.View? = when (v) {
+        is android.view.SurfaceView -> v
+        is android.view.ViewGroup -> (0 until v.childCount).firstNotNullOfOrNull { firstSurface(v.getChildAt(it)) }
+        else -> null
     }
 
     fun detach() {
+        picture = null
         if (!released) runCatching { vlc.detachViews() }
     }
 
-    /** Starts [url]; [startMs] > 0 resumes a film or episode. */
+    /** Plays [url] (also when the one before was paused); [startMs] > 0 resumes a film or episode. */
     fun load(url: String, title: String, userAgent: String, referrer: String, startMs: Long, hardware: Boolean) {
         if (released) return
-        val media = Media(libVlc, Uri.parse(url))
-        vouts = 0
-        media.setHWDecoderEnabled(hardware, false)
-        if (deinterlace && hardware) {
-            media.addOption(":no-mediacodec-dr")
-            media.addOption(":no-omxil-dr")
-        }
-        media.addOption(":http-user-agent=$userAgent")
-        if (referrer.isNotBlank()) media.addOption(":http-referrer=$referrer")
-        if (startMs > 0) media.addOption(":start-time=${startMs / 1000}")
-        vlc.media = media
-        media.release()
+        stream = Stream(url, userAgent, referrer, hardware)
+        cutAt = -1L
+        couldSeek = false
         item = MediaItem.Builder()
             .setUri(url)
             .setMediaMetadata(MediaMetadata.Builder().setTitle(title).build())
@@ -150,9 +190,39 @@ class VlcPlayer(
         seekable = false
         videoSize = VideoSize.UNKNOWN
         state = Player.STATE_BUFFERING
-        if (playWhenReady) vlc.play()
-        if (speed != 1f) vlc.rate = speed
+        // (11.3) Picked while the one before was paused: it plays, as with ExoPlayer.
+        playWhenReady = true
+        takeSound()
+        open(startMs.coerceAtLeast(0L))
         invalidateState()
+    }
+
+    /** Opens the stream (again) from [startMs]. */
+    private fun open(startMs: Long) {
+        val s = stream ?: return
+        val media = Media(libVlc, Uri.parse(s.url))
+        vouts = 0
+        media.setHWDecoderEnabled(s.hardware, false)
+        if (deinterlace && s.hardware) {
+            media.addOption(":no-mediacodec-dr")
+            media.addOption(":no-omxil-dr")
+        }
+        media.addOption(":http-user-agent=${s.userAgent}")
+        if (s.referrer.isNotBlank()) media.addOption(":http-referrer=${s.referrer}")
+        if (startMs > 0) media.addOption(":start-time=${startMs / 1000}")
+        lastMs = startMs
+        vlc.media = media
+        media.release()
+        vlc.play()
+        if (speed != 1f) vlc.rate = speed
+    }
+
+    /** (11.3) After its end VLC does nothing with "play" or a new time until it is stopped: opened again from [startMs]. */
+    private fun again(startMs: Long) {
+        cutAt = -1L
+        vlc.stop()
+        state = Player.STATE_BUFFERING
+        open(startMs)
     }
 
     /** The video's frame rate as VLC reads it from the stream (for auto frame rate), or 0 while unknown. */
@@ -217,7 +287,10 @@ class VlcPlayer(
 
     /** Silent (two-screen mode, while the other picture is heard). Kept across channels. */
     fun setMuted(on: Boolean) {
+        val was = muted
         muted = on
+        // (11.3) The other picture is heard: this one leaves the sound to it.
+        if (on && !was) sound.drop() else if (was && !on && playWhenReady) takeSound()
         if (!released) runCatching { vlc.volume = if (on) 0 else level }
     }
 
@@ -229,13 +302,29 @@ class VlcPlayer(
 
     /** 0 = fit, 1 = fill (stretch), 2 = zoom (crop). */
     fun setScale(mode: Int) {
+        shape = mode
+        shapeAgain()
+    }
+
+    private var shape = 0
+
+    /**
+     * (11.3) Zoom is worked out from the picture's size, and on many live channels VLC doesn't know it: it divided by
+     * zero and the picture stood small in the middle. There, and until the size is known, the whole picture is shown.
+     */
+    private fun shapeAgain() {
         if (released) return
-        vlc.videoScale = when (mode) {
-            1 -> MediaPlayer.ScaleType.SURFACE_FILL
-            2 -> MediaPlayer.ScaleType.SURFACE_FIT_SCREEN
+        val want = when {
+            shape == 1 -> MediaPlayer.ScaleType.SURFACE_FILL
+            shape == 2 && sizeKnown() -> MediaPlayer.ScaleType.SURFACE_FIT_SCREEN
             else -> MediaPlayer.ScaleType.SURFACE_BEST_FIT
         }
+        if (vlc.videoScale != want) vlc.videoScale = want
+        else if (want != MediaPlayer.ScaleType.SURFACE_BEST_FIT) runCatching { vlc.updateVideoSurfaces() }
     }
+
+    /** The picture's size is known: from the stream, or as VLC draws straight on the view. */
+    private fun sizeKnown(): Boolean = videoSize.width > 0 || (picture?.layoutParams?.width ?: 0) > 0
 
     // ---- libVLC events ----
 
@@ -253,37 +342,63 @@ class VlcPlayer(
                 if (muted) runCatching { vlc.volume = 0 } else if (level != 100) runCatching { vlc.volume = level }
                 if (audioDelayUs != 0L) runCatching { vlc.setAudioDelay(audioDelayUs) }
                 if (spuDelayUs != 0L) runCatching { vlc.setSpuDelay(spuDelayUs) }
+                // (11.3) Paused while it was still opening: VLC takes a pause only now.
+                if (!playWhenReady) vlc.pause()
             }
             MediaPlayer.Event.Paused -> if (state == Player.STATE_BUFFERING) state = Player.STATE_READY
-            MediaPlayer.Event.EndReached -> state = Player.STATE_ENDED
-            MediaPlayer.Event.EncounteredError -> {
-                error = PlaybackException(
-                    "VLC couldn't play this stream",
-                    null,
-                    PlaybackException.ERROR_CODE_IO_UNSPECIFIED,
-                )
-                state = Player.STATE_IDLE
+            MediaPlayer.Event.EndReached -> if (couldSeek && StreamEnd.cutShort(lastMs, lengthMs, cutAt)) {
+                // (11.3) VLC says "end" for a connection lost in the middle too: an error, so it is tried again from there.
+                cutAt = lastMs
+                fail("The stream stopped before its end")
+            } else {
+                state = Player.STATE_ENDED
             }
+            MediaPlayer.Event.EncounteredError -> fail("VLC couldn't play this stream")
             MediaPlayer.Event.LengthChanged -> lengthMs = event.lengthChanged
-            MediaPlayer.Event.SeekableChanged -> seekable = event.seekable
+            MediaPlayer.Event.SeekableChanged -> {
+                seekable = event.seekable
+                if (seekable) couldSeek = true
+            }
+            MediaPlayer.Event.TimeChanged -> {
+                // (The position itself is read live; this is for when VLC no longer has it.)
+                if (lengthMs > 0 && event.timeChanged > 0) lastMs = event.timeChanged
+                // (Zoom kept, and the picture's size known only now.)
+                if (shape == 2 && vlc.videoScale == MediaPlayer.ScaleType.SURFACE_BEST_FIT && sizeKnown()) shapeAgain()
+                return
+            }
             MediaPlayer.Event.Vout -> {
                 vouts = event.voutCount
                 updateVideoSize()
+                if (vouts > 0) shapeAgain()
             }
             MediaPlayer.Event.ESAdded, MediaPlayer.Event.ESDeleted, MediaPlayer.Event.ESSelected -> {
                 updateVideoSize()
                 onTracksChanged?.invoke()
             }
-            else -> return // TimeChanged & co.: the position is read live, nothing else to update
+            else -> return // nothing to update
         }
         invalidateState()
+    }
+
+    private fun fail(what: String) {
+        error = PlaybackException(what, null, PlaybackException.ERROR_CODE_IO_UNSPECIFIED)
+        state = Player.STATE_IDLE
+    }
+
+    private fun positionMs(): Long = when {
+        released -> 0L
+        state == Player.STATE_IDLE || error != null -> lastMs
+        else -> vlc.time.let { if (it > 0) it else lastMs }
     }
 
     private fun updateVideoSize() {
         val t = runCatching { vlc.currentVideoTrack }.getOrNull() ?: return
         if (t.width <= 0 || t.height <= 0) return
         val par = if (t.sarNum > 0 && t.sarDen > 0) t.sarNum.toFloat() / t.sarDen else 1f
-        videoSize = VideoSize(t.width, t.height, par)
+        val now = VideoSize(t.width, t.height, par)
+        if (now == videoSize) return
+        videoSize = now
+        shapeAgain()
     }
 
     // ---- SimpleBasePlayer ----
@@ -299,7 +414,8 @@ class VlcPlayer(
             Player.COMMAND_GET_METADATA,
             Player.COMMAND_SET_SPEED_AND_PITCH,
         )
-        val canSeek = seekable && lengthMs > 0
+        // (Ended: back to any place of it, see [again].)
+        val canSeek = (seekable || state == Player.STATE_ENDED) && lengthMs > 0
         if (canSeek) {
             commands.addAll(
                 Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM,
@@ -329,14 +445,20 @@ class VlcPlayer(
         return builder
             .setPlaylist(listOf(data))
             .setPlaybackState(if (error != null) Player.STATE_IDLE else state)
-            .setContentPositionMs(PositionSupplier { if (released) 0L else vlc.time.coerceAtLeast(0L) })
+            .setContentPositionMs(PositionSupplier { positionMs() })
             .build()
     }
 
     override fun handleSetPlayWhenReady(playWhenReady: Boolean): ListenableFuture<*> {
         this.playWhenReady = playWhenReady
         if (!released) {
-            if (playWhenReady) vlc.play() else vlc.pause()
+            if (playWhenReady) {
+                takeSound()
+                if (state == Player.STATE_ENDED) again(0L) else vlc.play()
+            } else {
+                sound.chosen()
+                vlc.pause()
+            }
         }
         return Futures.immediateVoidFuture()
     }
@@ -345,14 +467,17 @@ class VlcPlayer(
         if (!released && item != null) {
             error = null
             state = Player.STATE_BUFFERING
+            if (playWhenReady) takeSound()
             vlc.stop()
-            vlc.play()
+            // (11.3) From where it was, not from where it was first opened.
+            open(lastMs)
         }
         return Futures.immediateVoidFuture()
     }
 
     override fun handleStop(): ListenableFuture<*> {
         if (!released) vlc.stop()
+        sound.drop()
         state = Player.STATE_IDLE
         return Futures.immediateVoidFuture()
     }
@@ -365,13 +490,22 @@ class VlcPlayer(
     }
 
     override fun handleSeek(mediaItemIndex: Int, positionMs: Long, seekCommand: Int): ListenableFuture<*> {
-        if (!released && positionMs != C.TIME_UNSET && seekable) vlc.setTime(positionMs, false)
+        if (released) return Futures.immediateVoidFuture()
+        when {
+            // (Without a place, as the play button asks at the end: from the start.)
+            state == Player.STATE_ENDED -> again(if (positionMs == C.TIME_UNSET) 0L else positionMs)
+            positionMs != C.TIME_UNSET && seekable -> {
+                if (lengthMs > 0) lastMs = positionMs
+                vlc.setTime(positionMs, false)
+            }
+        }
         return Futures.immediateVoidFuture()
     }
 
     override fun handleRelease(): ListenableFuture<*> {
         if (!released) {
             released = true
+            sound.drop()
             onTracksChanged = null
             runCatching {
                 vlc.setEventListener(null)

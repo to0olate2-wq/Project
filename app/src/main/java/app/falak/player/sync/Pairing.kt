@@ -116,9 +116,13 @@ object Pairing {
     internal val M: Point by lazy { fixedPoint("The Player SPAKE2 P-256 M") }
     internal val NP: Point by lazy { fixedPoint("The Player SPAKE2 P-256 N") }
 
+    /** (11.3) [code] as typed, in the digits it's shown in: some keyboards type ١٢٣٤٥٦. */
+    fun plainDigits(code: String): String =
+        code.trim().map { c -> Character.digit(c, 10).let { d -> if (d >= 0) '0' + d else c } }.joinToString("")
+
     /** The code as a number on the curve's scale (never 0). */
     internal fun w(code: String): BigInteger =
-        BigInteger(1, sha256(("The Player pairing code\u0000" + code.trim()).toByteArray())).mod(N).max(BigInteger.ONE)
+        BigInteger(1, sha256(("The Player pairing code\u0000" + plainDigits(code)).toByteArray())).mod(N).max(BigInteger.ONE)
 
     private val random = SecureRandom()
 

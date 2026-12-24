@@ -53,6 +53,41 @@ class StremioModelTest {
         assertTrue("Didn't happen: $what (asked: $asked)", ready())
     }
 
+    /** 11.3: the first title's add-on answers after it was left and another opened: the other's page stays whole. */
+    @Test
+    fun aLateAnswerStaysOffTheNextPage() {
+        val slow = java.util.concurrent.CountDownLatch(1)
+        val late = OkHttpClient.Builder().addInterceptor { chain ->
+            if (chain.request().url.toString().contains("/meta/movie/tt2")) slow.await(10, java.util.concurrent.TimeUnit.SECONDS)
+            chain.proceed(chain.request())
+        }.addInterceptor(http.interceptors.first()).build()
+        val model = AddonsModel(AddonClient(late), CoroutineScope(Dispatchers.Unconfined))
+        model.load(listOf("https://lists.example"))
+        until("the rows") { model.rows.isNotEmpty() && !model.loading }
+        val (one, two) = model.rows.values.first()
+        model.openItem(two)
+        model.closeItem()
+        model.openItem(one)
+        until("the story") { model.meta != null }
+        slow.countDown()
+        Thread.sleep(500)
+        assertEquals("A story.", model.meta?.description)
+        assertEquals("tt1", model.open?.id)
+    }
+
+    /** 11.3: an extra left half way is what the big button carries on with. */
+    @Test
+    fun anExtraLeftHalfWay() {
+        fun video(id: String, season: Int, episode: Int) = app.falak.player.data.AddonVideo(id, "", season, episode, "", "")
+        val meta = Addons.parseMeta("""{"meta":{"id":"tt9","type":"series","name":"Show"}}""")!!
+            .copy(videos = listOf(video("tt9:1:1", 1, 1), video("tt9:1:2", 1, 2), video("tt9:0:3", 0, 3)))
+        m.showForTest(emptyList(), emptyMap(), open = AddonItem("https://lists.example", "tt9", "series", "Show"), meta = meta)
+        fun left(id: String, done: Boolean) = app.falak.player.data.AddonWatch("series", "tt9", "Show", videoId = id, pos = 60_000, dur = 600_000, done = done)
+        assertEquals("Resume" to "tt9:0:3", m.upNext(left("tt9:0:3", false))?.let { it.first to it.second.id })
+        assertEquals("Play" to "tt9:1:1", m.upNext(left("tt9:0:3", true))?.let { it.first to it.second.id })
+        assertEquals("Next episode" to "tt9:1:2", m.upNext(left("tt9:1:1", true))?.let { it.first to it.second.id })
+    }
+
     /** The owner's report: a subtitle add-on was refused for having "no movies or series to add". */
     @Test
     fun aSubtitleAddonCanBeAdded() = runBlocking {

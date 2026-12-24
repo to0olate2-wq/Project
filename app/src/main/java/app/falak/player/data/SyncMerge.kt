@@ -7,6 +7,7 @@ import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 
 /**
@@ -156,6 +157,19 @@ object SyncMerge {
     /** Stamps that aren't about a playlist (kept when linking or unlinking). */
     fun wholeAppStamps(stamps: Map<String, Long>): Map<String, Long> =
         stamps.filterKeys { it.startsWith("$SET|") || it == PROFILES || it == REMINDERS || it == ALERTS }
+
+    /**
+     * (11.3) The playlists in [r] that [merge] brings into [s], or that are there already (by the other device's ids).
+     * The rest came from a file, which doesn't go along, or were removed here since.
+     */
+    fun arriving(s: AppState, r: SyncSnapshot): Set<String> {
+        val here = s.playlists.mapTo(HashSet()) { syncId(s, it.id) }
+        return r.playlists.filter { rp ->
+            val p = rp.playlist
+            p.id in here || s.playlists.any { sameSource(it, p) } ||
+                ((p.type != SourceType.M3U_FILE || p.isCombined) && (s.sync.removed[p.id] ?: -1L) < rp.at)
+        }.mapTo(HashSet()) { it.playlist.id }
+    }
 
     /** Two playlists from the same source (same link and login): the same playlist on two devices. */
     fun sameSource(a: Playlist, b: Playlist): Boolean =
@@ -506,6 +520,9 @@ object SyncMerge {
                 if (part.at > (stamps[key] ?: 0L)) stamps[key] = part.at
                 continue
             }
+            // (11.3) The PIN removed on another device isn't removed here while kids mode is on: it would stay on with
+            // no lock at all (kids mode is each device's own).
+            if (name == "pin" && settings.kidsMode && (value as? JsonPrimitive)?.content.isNullOrEmpty()) continue
             val mine = stamps[key] ?: 0L
             // Never changed here and still as it came: the other device's choice.
             if (part.at > mine || (mine == 0L && current == defaultSettings[name])) {
@@ -640,6 +657,8 @@ object SyncMerge {
         reminders = s.reminders.filterNot { it.playlistId == id },
         arranged = s.arranged - id,
         channelEdits = s.channelEdits - id,
+        // (11.3) Continue watching too: its links hold that provider's login, and it took up places in the list.
+        progress = s.progress.filterKeys { !it.startsWith("$id|") && !it.startsWith("$id@") },
     )
 
     /** The parts of two states that sync, for telling whether a merge changed anything. */

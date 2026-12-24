@@ -50,6 +50,26 @@ class BackupTest {
         assertEquals(1, again.playlists.size)
     }
 
+    /** 11.3: only what comes back is counted, and the PIN isn't in a file anybody can read. */
+    @Test
+    fun filePlaylistsAndThePin() {
+        val file = Playlist("f1", "From a file", SourceType.M3U_FILE, "/data/f1.m3u")
+        val s = phone().let { it.copy(playlists = it.playlists + file, favorites = it.favorites + ("f1" to listOf("x")), settings = it.settings.copy(pin = "1234")) }
+        val b = Backup.read(Backup.make(s, "Pixel 8", "11.3", t0))
+        assertEquals("1 playlist, 2 favorites, 1 add-on", Backup.summary(b))
+        assertTrue(Backup.leftOut(b).startsWith("1 playlist from a file"))
+        val (fresh, _) = Backup.restore(AppState(), b, t0 + 1)
+        assertEquals(1, fresh.playlists.size)
+        assertEquals("", fresh.settings.pin)
+        // Where the file playlist still is, it counts.
+        assertEquals("2 playlists, 3 favorites, 1 add-on", Backup.summary(b, s))
+        assertEquals("", Backup.leftOut(b, s))
+        // Restoring here doesn't take the PIN away; a locked file has it.
+        assertEquals("1234", Backup.restore(s, b, t0 + 1).first.settings.pin)
+        val locked = Backup.read(Backup.make(s, "Pixel 8", "11.3", t0, password = "open sesame", rounds = 10), "open sesame")
+        assertEquals("1234", Backup.restore(AppState(), locked, t0 + 1).first.settings.pin)
+    }
+
     @Test
     fun notABackup() {
         for (text in listOf("", "{}", "hello", """{"app":"Other","kind":"backup"}""", """{"app":"The Player","kind":"backup","v":9}""")) {

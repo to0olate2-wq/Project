@@ -77,7 +77,7 @@ internal class Listed(
 
 /** A group of the app's own ("All", Favorites, Replay, Recently added, a collection), not one of the provider's. */
 internal fun isOwnGroup(g: String): Boolean =
-    g.startsWith("\u0000") || g == REPLAY_GROUP || g == CONTINUE_GROUP || g == RECENT_GROUP
+    g.startsWith("\u0000") || g in OWN_GROUPS
 
 /** TV: told which card or row (its row and id) the remote is on, so coming back puts it there again. */
 internal val LocalCardSeen = staticCompositionLocalOf<((String?, String) -> Unit)?> { null }
@@ -196,13 +196,13 @@ internal class SavedPlaces(
             putString("person", p.person?.name)
         }
 
-        /** The page kept in [b], or null when it can't be opened again (its film is gone, or it needs a PIN). */
-        fun unpack(b: Bundle, index: LibraryIndex): Place? {
+        /** The page kept in [b], or null when it can't be opened again (its film is gone, or its group is in [excluded]: it needs a PIN). */
+        fun unpack(b: Bundle, index: LibraryIndex, excluded: Set<String>): Place? {
             val screen = Screen.entries.firstOrNull { it.name == b.getString("screen") } ?: return null
             val item = b.getString("item")?.let { index.byId[it] }
             val person = b.getString("person")
             when (screen) {
-                Screen.DETAILS, Screen.SERIES -> if (item == null) return null
+                Screen.DETAILS, Screen.SERIES -> if (item == null || item.group in excluded) return null
                 Screen.PERSON -> if (person == null) return null
                 Screen.LIBRARY, Screen.SETTINGS, Screen.GUIDE, Screen.MORE, Screen.DOWNLOADS, Screen.RECORDINGS, Screen.NOTICES -> Unit
                 else -> return null

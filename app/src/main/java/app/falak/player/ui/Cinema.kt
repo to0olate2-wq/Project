@@ -79,6 +79,9 @@ val TV_SAFE_SIDE = 48.dp
 // (10.6, the owner picked "B": a name under every icon) the menu's buttons are 58 dp tall now (were 40).
 val TOP_MENU_HEIGHT = 72.dp + TV_SAFE_TOP
 
+/** (11.3) The menu's longest names, written a little smaller where ten buttons share the row ("Downlo…"). */
+private val WIDE_LABELS = setOf("Downloads", "Recordings", "What's new")
+
 /** (10.6) How wide each button of the TV menu is: as wide as the screen leaves for that many (56–76 dp). */
 private val LocalMenuItemWidth = androidx.compose.runtime.staticCompositionLocalOf { 72.dp }
 
@@ -337,13 +340,14 @@ private fun MenuTool(
                 label,
                 fontFamily = Sans,
                 // (The names stay whole on a device with large text: there is no more room for them.)
-                fontSize = 11.sp.atMost(1f),
+                // (11.3) The three widest a little smaller where ten buttons share the menu: it said "Downlo…".
+                fontSize = (if (LocalMenuItemWidth.current < 66.dp && label in WIDE_LABELS) 10.sp else 11.sp).atMost(1f),
                 fontWeight = if (focused || selected) FontWeight.SemiBold else FontWeight.Medium,
                 color = if (enabled) paper.copy(alpha = if (focused || selected) 1f else 0.7f) else Faint,
                 maxLines = 1,
                 softWrap = false,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 4.dp, start = 3.dp, end = 3.dp),
+                modifier = Modifier.padding(top = 4.dp, start = 1.dp, end = 1.dp),
             )
         }
         if (dot) Box(Modifier.align(Alignment.TopEnd).offset(x = (-12).dp, y = 7.dp).size(7.dp).background(Signal, CircleShape))
@@ -383,16 +387,23 @@ internal fun LookOption(label: String, about: String, selected: Boolean, look: S
                     }
                 }
             } else {
-                // Classic (8.60): the menu at the side, a picture and what's on at the top, the guide's rows under it.
-                Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Box(Modifier.width(9.dp).fillMaxHeight().clip(block).background(Ink3))
+                // Classic (8.60; its menu is along the top since 8.73): a picture and what's on, the guide's rows under it.
+                // (11.3) Grid's own drawing: no menu, what's on at the left and the picture at the right.
+                val grid = look == "grid"
+                Row(Modifier.fillMaxSize()) {
                     Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Row(Modifier.fillMaxWidth().height(24.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Box(Modifier.width(40.dp).fillMaxHeight().clip(block).background(Ink))
-                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        if (!grid) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                repeat(4) { i -> Box(Modifier.width(14.dp).height(3.dp).clip(block).background(if (i == 0) Paper else Faint)) }
+                            }
+                        }
+                        Row(Modifier.fillMaxWidth().height(if (grid) 26.dp else 20.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            if (!grid) Box(Modifier.width(36.dp).fillMaxHeight().clip(block).background(Ink))
+                            Column(if (grid) Modifier.weight(1f) else Modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Box(Modifier.width(36.dp).height(5.dp).clip(block).background(Paper))
                                 Box(Modifier.width(26.dp).height(3.dp).clip(block).background(Faint))
                             }
+                            if (grid) Box(Modifier.width(44.dp).fillMaxHeight().clip(block).background(Ink))
                         }
                         repeat(4) { i ->
                             Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -426,4 +437,10 @@ object MenuFocus {
         asked++
         return true
     }
+
+    /** (11.3) Grid's lists have no menu along the top: the remote's Menu key opens their own from the left (set by LibraryScreen). */
+    var gridMenu: (() -> Boolean)? = null
+
+    /** The remote's Menu key: up to the menu along the top, or Grid's menu over the page. */
+    fun menuKey(): Boolean = bringUp() || gridMenu?.invoke() == true
 }

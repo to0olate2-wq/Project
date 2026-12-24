@@ -69,6 +69,17 @@ class PairingTest {
         spaced.finish(a2.message, a2.proof)
     }
 
+    /** 11.3: a keyboard with Arabic (or Persian) digits. */
+    @Test
+    fun theCodeInArabicDigitsIsTheSameCode() {
+        assertEquals("048213", Pairing.plainDigits(" ٠٤٨٢١٣ "))
+        assertEquals("048213", Pairing.plainDigits("۰۴۸۲۱۳"))
+        assertEquals("nope", Pairing.plainDigits("nope"))
+        val typed = Pairing.start("٠٤٨٢١٣")
+        val answer = Pairing.answer("048213", typed.message)
+        typed.finish(answer.message, answer.proof)
+    }
+
     @Test
     fun aWrongCodeIsCaughtOnBothSides() {
         val start = Pairing.start("111111")

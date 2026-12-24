@@ -90,12 +90,15 @@ object GroupFolders {
 
     fun flat(names: List<String>): Tree = Tree(names.map { Leaf(it, it) })
 
-    /** The groups whose names have every word typed (in any order, any case), in the order given. */
+    /**
+     * The groups whose names have every word typed (in any order, any case), in the order given. (11.3) Letters
+     * compared as every other search does: "رياضه" finds "رياضة", "cinema" finds "Cinéma".
+     */
     fun find(names: List<String>, typed: String): List<String> {
-        val words = typed.lowercase().split(Regex("""\s+""")).filter { it.isNotEmpty() }
+        val words = SearchText.normalize(typed).split(' ').filter { it.isNotEmpty() }
         if (words.isEmpty()) return emptyList()
         return names.filter { n ->
-            val low = n.lowercase()
+            val low = SearchText.normalize(n)
             words.all { it in low }
         }
     }

@@ -16,6 +16,7 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import androidx.media3.common.C
+import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import app.falak.player.R
 import app.falak.player.data.Epg
@@ -28,6 +29,8 @@ import app.falak.player.repo
 internal fun PlayerActivity.pauseChanged() {
     handler.removeCallbacks(pauseCheck)
     val p = player ?: return
+    // (A live channel stopped by the timer is idle, still "to play": that is not carrying on.)
+    if (p.playWhenReady && p.playbackState != Player.STATE_IDLE) carriedOn()
     if (p.playWhenReady || FREEZE_OFF) {
         hidePausePage()
         return
@@ -147,9 +150,12 @@ internal fun PlayerActivity.showPausePage() {
         // A provider's film: its story and cast, asked once (the film's page asks the same).
         if (d == null && !FREEZE_OFF && ch.kind == Kind.MOVIE && ch.id.startsWith("m") && pauseDetailsFor != ch.id) {
             pauseDetailsFor = ch.id
+            pauseDetails = null // (11.3) the film's before: never shown for this one
             val pl = repo.currentPlaylist
             if (pl != null) lifecycleScope.launch {
-                pauseDetails = runCatching { repo.loadVodInfo(pl, ch.id.removePrefix("m")) }.getOrNull()
+                val got = runCatching { repo.loadVodInfo(pl, ch.id.removePrefix("m")) }.getOrNull()
+                if (pauseDetailsFor != ch.id) return@launch
+                pauseDetails = got
                 if (pausePage?.visibility == View.VISIBLE && queue.getOrNull(index)?.id == ch.id && pauseDetails != null) showPausePage()
             }
         }
@@ -228,6 +234,8 @@ internal fun PlayerActivity.pauseKeys(event: KeyEvent): Boolean {
     val page = pausePage ?: return false
     if (page.visibility != View.VISIBLE) return false
     val code = event.keyCode
+    // (11.3) The volume keeps working, and the page stays.
+    if (KeyActions.isVolume(code)) return false
     if (code == KeyEvent.KEYCODE_MEDIA_PLAY || code == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || code == KeyEvent.KEYCODE_MEDIA_PAUSE) {
         hidePausePage()
         return false
@@ -240,6 +248,7 @@ internal fun PlayerActivity.pauseKeys(event: KeyEvent): Boolean {
             @Suppress("UNCHECKED_CAST")
             val act = pauseButtons.getOrNull(pauseAt)?.tag as? () -> Unit
             if (act != null) act() else { hidePausePage(); player?.play() }
+            swallowUpKey = code // (11.3) letting go of OK doesn't bring the controls up
         }
         else -> {
             hidePausePage()

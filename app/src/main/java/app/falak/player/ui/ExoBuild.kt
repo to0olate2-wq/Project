@@ -252,7 +252,7 @@ internal object ExoBuild {
         p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().apply {
             audioLanguage(s)?.let { setPreferredAudioLanguage(it) }
             if (s.subtitlesOn) {
-                setPreferredTextLanguage(s.subtitleLang.ifEmpty { null })
+                setPreferredTextLanguage(subtitleLanguage(s))
                 setSelectUndeterminedTextLanguage(true)
             }
         }.build()
@@ -262,6 +262,10 @@ internal object ExoBuild {
     /** (9.3) The sound language to look for first: the one picked in Settings, else this device's own language. */
     fun audioLanguage(s: Settings): String? =
         s.audioLang.ifEmpty { java.util.Locale.getDefault().language }.takeIf { it.isNotBlank() }
+
+    /** (11.3) The subtitles' language to look for: the one picked, else this device's own ("This device's language"). */
+    fun subtitleLanguage(s: Settings): String =
+        s.subtitleLang.ifBlank { java.util.Locale.getDefault().language }.ifBlank { "en" }
 
     /** The movie sound settings the full player plays with (it asks for the sound, unlike a small picture). */
     val movieAudio: AudioAttributes

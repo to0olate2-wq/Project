@@ -78,7 +78,7 @@ object ExitReasons {
     @RequiresApi(Build.VERSION_CODES.R)
     private fun trace(i: ApplicationExitInfo): String? {
         val bytes = i.traceInputStream?.use { s -> s.readNBytesCompat(1_000_000) }
-            ?: return if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && isCrashSignal(i)) fromLog(i) else null
+            ?: return if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && isCrashSignal(i)) "$LOG_OF${i.pid}}" else null
         return when (i.reason) {
             ApplicationExitInfo.REASON_ANR -> {
                 val text = String(bytes)
@@ -107,9 +107,22 @@ object ExitReasons {
         i.reason == ApplicationExitInfo.REASON_CRASH_NATIVE ||
             (i.reason == ApplicationExitInfo.REASON_SIGNALED && i.status in CRASH_SIGNALS)
 
+    /** Stands in a report where the system log has to be read (11.3: that takes seconds on a slow box, see [withLog]). */
+    private const val LOG_OF = "{system log of "
+
+    /** [report] with what the system log says of the crash, where it is needed. Off the main thread. */
+    fun withLog(report: String): String {
+        val at = report.indexOf(LOG_OF)
+        if (at < 0) return report
+        val end = report.indexOf('}', at)
+        val pid = if (end < 0) null else report.substring(at + LOG_OF.length, end).toIntOrNull()
+        if (pid == null) return report
+        val found = runCatching { fromLog(pid) }.getOrElse { "Crash details: not in the system log ($it)" }
+        return report.replaceRange(at, end + 1, found)
+    }
+
     /** (8.67) Android 11 gives no crash record: the crash's summary in the system log, if it's still there. */
-    @RequiresApi(Build.VERSION_CODES.R)
-    private fun fromLog(i: ApplicationExitInfo): String? {
+    private fun fromLog(pid: Int): String {
         // The crash part first; some devices keep the crashing process's own line in the main part.
         val problems = ArrayList<String>()
         for (buffer in listOf("crash", "main")) {
@@ -119,8 +132,8 @@ object ExitReasons {
                 problems += "$buffer: ${read.problem}"
                 continue
             }
-            CrashLog.pick(text, i.pid)?.let { return "Crash details (system log):\n$it" }
-            problems += "$buffer: ${text.lineSequence().count()} lines, none of pid ${i.pid}"
+            CrashLog.pick(text, pid)?.let { return "Crash details (system log):\n$it" }
+            problems += "$buffer: ${text.lineSequence().count()} lines, none of pid $pid"
         }
         return "Crash details: not in the system log (${problems.joinToString("; ")})"
     }

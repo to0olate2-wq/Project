@@ -38,7 +38,7 @@ object PrayerTimes {
         }
     }
 
-    /** One prayer at [minute] minutes after local midnight. */
+    /** One prayer at [minute] minutes after local midnight (1440 and more: that night, after midnight). */
     data class Prayer(val name: String, val minute: Int)
 
     val NAMES = listOf("Fajr", "Dhuhr", "Asr", "Maghrib", "Isha")
@@ -58,8 +58,24 @@ object PrayerTimes {
     /** Hanafi Asr (shadow twice the length) is the custom in South Asia. */
     fun defaultHanafi(zone: String): Boolean = zone in setOf("Asia/Karachi", "Asia/Kolkata", "Asia/Calcutta", "Asia/Dhaka")
 
-    /** The five prayers for [day] (local date), in order. */
-    fun forDay(day: Calendar, lat: Double, lon: Double, method: Method, hanafi: Boolean): List<Prayer> {
+    /** Umm al-Qura's Isha during Ramadan: two hours after Maghrib (11.3). */
+    const val RAMADAN_ISHA_MINUTES = 120
+
+    /** Farther from the equator than this, Fajr and Isha stay within a seventh of the night (11.3). */
+    private const val FAR = 48.0
+
+    /**
+     * The five prayers for [day] (local date), in order. [ishaMinutes]: Isha this long after Maghrib (0: by the
+     * method's angle).
+     */
+    fun forDay(
+        day: Calendar,
+        lat: Double,
+        lon: Double,
+        method: Method,
+        hanafi: Boolean,
+        ishaMinutes: Int = method.ishaMinutes,
+    ): List<Prayer> {
         val y = day.get(Calendar.YEAR)
         val m = day.get(Calendar.MONTH) + 1
         val d = day.get(Calendar.DAY_OF_MONTH)
@@ -72,11 +88,13 @@ object PrayerTimes {
 
         fun sun(t: Double): Pair<Double, Double> = sunPosition(jd + t)
         fun midDay(t: Double) = fixHour(12 - sun(t).second)
-        fun angleTime(angle: Double, t: Double, before: Boolean): Double {
+        fun reach(angle: Double, t: Double): Double {
             val decl = sun(t).first
+            return (-dsin(angle) - dsin(decl) * dsin(lat)) / (dcos(decl) * dcos(lat))
+        }
+        fun angleTime(angle: Double, t: Double, before: Boolean): Double {
             val noonT = midDay(t)
-            val x = (-dsin(angle) - dsin(decl) * dsin(lat)) / (dcos(decl) * dcos(lat))
-            val h = darccos(x.coerceIn(-1.0, 1.0)) / 15
+            val h = darccos(reach(angle, t).coerceIn(-1.0, 1.0)) / 15
             return if (before) noonT - h else noonT + h
         }
         fun asrTime(t: Double): Double {
@@ -86,12 +104,27 @@ object PrayerTimes {
         }
 
         val shift = tz - lon / 15
-        val fajr = angleTime(method.fajr, 5 / 24.0, before = true) + shift
+        val sunrise = angleTime(0.833, 6 / 24.0, before = true) + shift
         val dhuhr = midDay(12 / 24.0) + shift + 1 / 60.0 // a minute after noon, as timetables do
         val asr = asrTime(13 / 24.0) + shift
         val maghrib = angleTime(0.833, 18 / 24.0, before = false) + shift
-        val isha = if (method.ishaMinutes > 0) maghrib + method.ishaMinutes / 60.0 else angleTime(method.isha, 18 / 24.0, before = false) + shift
-        return listOf(fajr, dhuhr, asr, maghrib, isha).mapIndexed { i, h -> Prayer(NAMES[i], (h * 60).roundToInt().mod(24 * 60)) }
+        // (11.3) Summer far north: the sun never gets that low (Fajr and Isha both came out as the middle of the
+        // night), or only near midnight. The usual rule there: a seventh of the night from sunrise and from sunset.
+        val seventh = (24 - (maghrib - sunrise)) / 7
+        fun nightTime(angle: Double, t: Double, before: Boolean): Double {
+            val edge = if (before) sunrise else maghrib
+            val at = angleTime(angle, t, before) + shift
+            val never = reach(angle, t) !in -1.0..1.0
+            return if (never || (abs(lat) > FAR && abs(at - edge) > seventh)) (if (before) edge - seventh else edge + seventh) else at
+        }
+        val fajr = nightTime(method.fajr, 5 / 24.0, before = true)
+        val isha = if (ishaMinutes > 0) maghrib + ishaMinutes / 60.0 else nightTime(method.isha, 18 / 24.0, before = false)
+        // Hours of this date (some zones by the date line come out a day on); an Isha after midnight stays past 24.
+        val dayOn = floor(dhuhr / 24) * 24
+        return listOf(fajr, dhuhr, asr, maghrib, isha).mapIndexed { i, h ->
+            val minute = ((h - dayOn) * 60).roundToInt()
+            Prayer(NAMES[i], if (minute < 0) minute.mod(24 * 60) else minute)
+        }
     }
 
     /** "5:45 PM" style label for minutes after midnight, in the device's 12/24-hour format. */
@@ -145,4 +178,38 @@ object PrayerTimes {
 
     /** The zone's default when no method is chosen. */
     fun methodFor(key: String, zone: TimeZone = TimeZone.getDefault()): Method = Method.of(key) ?: defaultMethod(zone.id)
+}
+
+/**
+ * (11.3) Other cities of a time zone, for prayer times only: a whole country shares one zone, and Maghrib in Jeddah is
+ * half an hour after Riyadh's (Iftar was that early). Settings → Prayer times → City (`Settings.prayerCity`).
+ */
+object PrayerCities {
+    data class City(val name: String, val lat: Double, val lon: Double)
+
+    private val ALL: Map<String, List<City>> = mapOf(
+        "Asia/Riyadh" to listOf(
+            City("Jeddah", 21.49, 39.19), City("Makkah", 21.42, 39.83), City("Madinah", 24.47, 39.61), City("Dammam", 26.43, 50.10),
+            City("Abha", 18.22, 42.51), City("Tabuk", 28.38, 36.57), City("Buraydah", 26.33, 43.97),
+        ),
+        "Africa/Cairo" to listOf(
+            City("Alexandria", 31.20, 29.92), City("Aswan", 24.09, 32.90), City("Luxor", 25.69, 32.64), City("Port Said", 31.26, 32.30),
+        ),
+        "Asia/Dubai" to listOf(
+            City("Abu Dhabi", 24.45, 54.38), City("Sharjah", 25.35, 55.42), City("Al Ain", 24.21, 55.76),
+            City("Ras Al Khaimah", 25.79, 55.94), City("Fujairah", 25.13, 56.33),
+        ),
+        "Asia/Amman" to listOf(City("Irbid", 32.55, 35.85), City("Aqaba", 29.53, 35.01)),
+        "Asia/Baghdad" to listOf(City("Basra", 30.51, 47.78), City("Mosul", 36.34, 43.13), City("Erbil", 36.19, 44.01)),
+        "Europe/Istanbul" to listOf(City("Ankara", 39.93, 32.86), City("Izmir", 38.42, 27.14), City("Gaziantep", 37.07, 37.38)),
+        "Asia/Karachi" to listOf(City("Lahore", 31.55, 74.34), City("Faisalabad", 31.42, 73.08), City("Islamabad", 33.68, 73.05)),
+        "Africa/Casablanca" to listOf(City("Rabat", 34.02, -6.84), City("Fes", 34.03, -5.00), City("Marrakesh", 31.63, -7.99)),
+        "Africa/Algiers" to listOf(City("Oran", 35.70, -0.63), City("Constantine", 36.37, 6.61)),
+    )
+
+    /** The other cities of [zone] (its own city, the usual one, isn't among them); empty where there are none to pick. */
+    fun of(zone: String): List<City> = ALL[if (zone == "Asia/Istanbul") "Europe/Istanbul" else zone].orEmpty()
+
+    /** The city [saved] in Settings when it is one of [zone]'s; null: the zone's own city. */
+    fun pick(zone: String, saved: String): City? = of(zone).firstOrNull { it.name == saved }
 }

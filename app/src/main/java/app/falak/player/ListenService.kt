@@ -63,6 +63,8 @@ class ListenService : Service() {
         val audioLanguage: String?,
         /** The player's place in its list, to come back to it. */
         val index: Int,
+        /** (11.3) Films and episodes: keeps how far it got (position, length, heard to its end). */
+        val save: ((Long, Long, Boolean) -> Unit)? = null,
     )
 
     private val handler = Handler(Looper.getMainLooper())
@@ -71,6 +73,7 @@ class ListenService : Service() {
     private var item: Item? = null
     private var failures = 0
     private var foreground = false
+    private var savedAt = 0L
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -169,6 +172,7 @@ class ListenService : Service() {
         }.getOrNull()
         goForeground(notification())
         app.repo.listening = true
+        savedAt = android.os.SystemClock.elapsedRealtime()
         handler.post(sleepTick)
     }
 
@@ -187,8 +191,19 @@ class ListenService : Service() {
             } else if (p.volume != 1f) {
                 p.volume = 1f
             }
+            // (11.3) How far it got, once a minute (and as it stops).
+            if (p.isPlaying && now - savedAt >= 60_000) savePlace(p)
             handler.postDelayed(this, 1_000)
         }
+    }
+
+    private fun savePlace(p: ExoPlayer) {
+        savedAt = android.os.SystemClock.elapsedRealtime()
+        val i = item ?: return
+        val length = p.duration
+        if (i.live || length <= 0) return
+        val ended = p.playbackState == Player.STATE_ENDED
+        i.save?.invoke(if (ended) length else p.currentPosition, length, ended)
     }
 
     private val listener = object : Player.Listener {
@@ -215,8 +230,7 @@ class ListenService : Service() {
             handler.postDelayed({
                 if (player === p) {
                     if (item?.live == true || error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) p.seekToDefaultPosition()
-                    p.prepare()
-                    p.play()
+                    p.prepare() // (11.3: paused meanwhile, it stays paused)
                 }
             }, 2_000L * failures)
         }
@@ -311,7 +325,12 @@ class ListenService : Service() {
         if (p != null) {
             val i = item
             lastUrl = i?.url
-            lastPosition = if (i != null && !i.live && p.playbackState != Player.STATE_ENDED) p.currentPosition else C.TIME_UNSET
+            savePlace(p)
+            lastPosition = when {
+                i == null || i.live -> C.TIME_UNSET
+                p.playbackState == Player.STATE_ENDED -> C.TIME_END_OF_SOURCE
+                else -> p.currentPosition
+            }
             p.removeListener(listener)
             p.release()
         }
@@ -355,6 +374,10 @@ class ListenService : Service() {
         private var lastUrl: String? = null
         private var lastPosition: Long = C.TIME_UNSET
 
+        /** (11.3) At the last [handBack]: nothing was playing any more (paused, stopped, the sleep timer). */
+        var wasQuiet = false
+            private set
+
         /** Hands [item] over to the service (from the player, while it's still on screen). */
         fun start(context: Context, item: Item): Boolean {
             pending = item
@@ -371,12 +394,13 @@ class ListenService : Service() {
 
         /**
          * Back in the player: listening stops now. Returns where a film or episode got to (for
-         * [url], the stream that was handed over), or null.
+         * [url], the stream that was handed over), [C.TIME_END_OF_SOURCE] when it was heard to its end, or null.
          */
         fun handBack(url: String): Long? {
+            wasQuiet = pending == null && instance?.player?.playWhenReady != true
             pending = null // not started yet: it stops as soon as it does
             instance?.stopNow()
-            val pos = lastPosition.takeIf { lastUrl == url && it != C.TIME_UNSET && it > 0 }
+            val pos = lastPosition.takeIf { lastUrl == url && it != C.TIME_UNSET && (it > 0 || it == C.TIME_END_OF_SOURCE) }
             lastUrl = null
             lastPosition = C.TIME_UNSET
             return pos

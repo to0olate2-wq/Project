@@ -22,11 +22,14 @@ class PeopleClient(private val http: OkHttpClient, private val dir: File? = null
         if (testing) return null
         val file = stored(url)
         if (file != null && file.isFile && System.currentTimeMillis() - file.lastModified() < keepMs) {
-            runCatching { return file.readText() }
+            val kept = runCatching { file.readText() }.getOrNull()
+            // (One cut short, kept before 11.3, is asked for again.)
+            if (kept != null && kept.trimEnd().endsWith("}")) return kept
         }
         val text = try {
             http.newCall(Request.Builder().url(url).header("User-Agent", agent).header("Accept", accept).build()).execute().use { r ->
-                if (r.isSuccessful) r.body?.string() else null
+                // (11.3) Cut short by the server's time limit, an answer is no answer: kept for a week, the actor had no films.
+                if (r.isSuccessful) r.body?.string()?.takeIf { People.whole(it) } else null
             }
         } catch (e: Exception) {
             null

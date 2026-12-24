@@ -10,13 +10,14 @@ import java.util.TimeZone
  *
  * - Xtream: /timeshift/{user}/{pass}/{minutes}/{YYYY-MM-DD:HH-MM in server time}/{id}.{ext}
  * - M3U catchup="default|append" with catchup-source placeholders ({utc}, {utcend}, {lutc},
- *   {duration}, {offset}, ${start}, ${end}, ${duration}, ${timestamp}, {Y}{m}{d}{H}{M}{S})
+ *   {duration}, {offset}, ${start}, ${end}, ${duration}, ${timestamp}, {Y}{m}{d}{H}{M}{S}; (11.3) Kodi's longer
+ *   ones too: {duration:60} (in minutes), {offset:60}, {utc:Y-m-d:H-M}…)
  * - M3U catchup="shift" (adds utc= & lutc=) and catchup="flussonic"
  */
 object Catchup {
 
     private val XC_LONG = Regex("^(https?://[^/]+(?:/[^/]+)*?)/live/([^/]+)/([^/]+)/(\\d+)\\.(\\w+)$")
-    private val XC_SHORT = Regex("^(https?://[^/]+)/([^/]+)/([^/]+)/(\\d+)$")
+    private val XC_SHORT = Regex("^(https?://[^/]+)/([^/]+)/([^/]+)/(\\d+)(?:\\.(\\w+))?$")
 
     /** True if [prog] on [ch] can be replayed right now (it has started and is inside the archive). */
     fun canReplay(ch: Channel, prog: Program, now: Long): Boolean =
@@ -33,7 +34,8 @@ object Catchup {
         // A MAC portal (8.35): its link server asks the portal for the recording at play time.
         if (type == "stb") return portalArchive(ch.url, ch.id, start)
         if (type == "xc" || type.startsWith("xtream") || type.startsWith("xstream") || type.isEmpty()) {
-            xtream(ch.url, start, durSec, serverTz)?.let { return it }
+            // A plain "/user/pass/123.ts" counts as Xtream's unless the playlist says how to replay it.
+            xtream(ch.url, start, durSec, serverTz, ending = type.isNotEmpty() || ch.catchupSource.isBlank())?.let { return it }
         }
         if (ch.catchupSource.isNotBlank()) {
             val filled = fill(ch.catchupSource, start, stop, now, durSec)
@@ -51,7 +53,7 @@ object Catchup {
         }
     }
 
-    private fun xtream(liveUrl: String, start: Long, durSec: Long, serverTz: String): String? {
+    private fun xtream(liveUrl: String, start: Long, durSec: Long, serverTz: String, ending: Boolean): String? {
         val fmt = SimpleDateFormat("yyyy-MM-dd:HH-mm", Locale.US).apply {
             timeZone = TimeZone.getTimeZone(serverTz.ifBlank { "UTC" })
         }
@@ -60,8 +62,8 @@ object Catchup {
         XC_LONG.find(liveUrl)?.destructured?.let { (base, user, pass, id, ext) ->
             return "$base/timeshift/$user/$pass/$minutes/$time/$id.$ext"
         }
-        XC_SHORT.find(liveUrl)?.destructured?.let { (base, user, pass, id) ->
-            return "$base/timeshift/$user/$pass/$minutes/$time/$id.ts"
+        XC_SHORT.find(liveUrl)?.destructured?.let { (base, user, pass, id, ext) ->
+            if (ext.isEmpty() || ending) return "$base/timeshift/$user/$pass/$minutes/$time/$id.${ext.ifEmpty { "ts" }}"
         }
         return null
     }
@@ -102,6 +104,18 @@ object Catchup {
         val e = stop / 1000
         val n = now / 1000
         return template
+            .replace(DIVIDED) { m ->
+                val by = m.groupValues[2].toLongOrNull()?.takeIf { it > 0 } ?: 1L
+                "${(if (m.groupValues[1] == "duration") durSec else n - s) / by}"
+            }
+            .replace(WRITTEN) { m ->
+                val at = when (m.groupValues[1]) {
+                    "utc", "start" -> s
+                    "utcend", "end" -> e
+                    else -> n
+                }
+                written(m.groupValues[2], at * 1000)
+            }
             .replace("\${start}", "$s").replace("{start}", "$s").replace("{utc}", "$s")
             .replace("\${end}", "$e").replace("{end}", "$e").replace("{utcend}", "$e")
             .replace("\${now}", "$n").replace("{now}", "$n").replace("{lutc}", "$n").replace("\${timestamp}", "$n")
@@ -109,6 +123,28 @@ object Catchup {
             .replace("\${offset}", "${n - s}").replace("{offset}", "${n - s}")
             .replace("{Y}", f("yyyy")).replace("{m}", f("MM")).replace("{d}", f("dd"))
             .replace("{H}", f("HH")).replace("{M}", f("mm")).replace("{S}", f("ss"))
+    }
+
+    /** "{duration:60}", "${offset:60}": the length, or how long ago it began, divided. */
+    private val DIVIDED = Regex("\\$?\\{(duration|offset):(\\d+)\\}")
+
+    /** "{utc:YmdHMS}", "${end:Y-m-d:H-M}": a moment written that way. */
+    private val WRITTEN = Regex("\\$?\\{(utcend|utc|start|end|lutc|now|timestamp):([^\\}]+)\\}")
+
+    private fun written(pattern: String, at: Long): String {
+        val d = Date(at)
+        fun f(p: String) = SimpleDateFormat(p, Locale.US).format(d)
+        return buildString {
+            for (c in pattern) when (c) {
+                'Y' -> append(f("yyyy"))
+                'm' -> append(f("MM"))
+                'd' -> append(f("dd"))
+                'H' -> append(f("HH"))
+                'M' -> append(f("mm"))
+                'S' -> append(f("ss"))
+                else -> append(c)
+            }
+        }
     }
 
     /** A playable item for the replay (seekable, not part of channel zapping). */

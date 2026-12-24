@@ -9,6 +9,8 @@ import android.provider.Settings
 import android.os.Build
 import app.falak.player.BuildConfig
 import app.falak.player.data.ReleasePage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -184,7 +186,10 @@ object Updater {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             val flags = PackageManager.GET_SIGNING_CERTIFICATES
             val mine = pm.getPackageInfo(context.packageName, flags).signingInfo
-            val theirs = pm.getPackageArchiveInfo(apk.path, flags)?.signingInfo
+            // (11.3) With the old flag too: Android 9, 10 and early 13 read a file's certificates only when that one
+            // is asked for, so every update was refused there as unreadable. What is compared stays the same.
+            @Suppress("DEPRECATION")
+            val theirs = pm.getPackageArchiveInfo(apk.path, flags or PackageManager.GET_SIGNATURES)?.signingInfo
             // The key this copy is signed with now; the file must hold it in its proven history.
             val current = mine?.apkContentsSigners?.map { it.toCharsString() }?.toSet()
             val proven = theirs?.let { t ->
@@ -209,8 +214,9 @@ object Updater {
         app.falak.player.data.UpdateKey.Verdict.UNREADABLE
     }
 
-    fun install(context: Context, apk: File) {
-        when (keyOf(context, apk)) {
+    /** Checks the file's key (11.3: off the main thread, it reads the whole file), then opens Android's installer. */
+    suspend fun install(context: Context, apk: File) {
+        when (withContext(Dispatchers.IO) { keyOf(context, apk) }) {
             app.falak.player.data.UpdateKey.Verdict.OURS -> Unit
             app.falak.player.data.UpdateKey.Verdict.NOT_OURS -> { apk.delete(); throw NotOurs() }
             app.falak.player.data.UpdateKey.Verdict.UNREADABLE -> { apk.delete(); throw CantCheck() }

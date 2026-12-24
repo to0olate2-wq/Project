@@ -274,7 +274,7 @@ fun LivePeekHead(
                 val next = Epg.next(programs, now)
                 Column(Modifier.padding(horizontal = 4.dp, vertical = 10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("$number · ${ch.name}", style = Tabular.copy(fontSize = 12.sp), color = Faint, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        Text("$number · ${ch.nameAndQuality}", style = Tabular.copy(fontSize = 12.sp), color = Faint, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                         current?.let { Text(minutesLeft(it, now), fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = Signal, maxLines = 1) }
                     }
                     Text(
@@ -316,7 +316,7 @@ fun LivePeekHead(
                 val next = Epg.next(programs, now)
                 // (The clock is in the menu along the top.)
                 Text(
-                    "$number   ${ch.name}",
+                    "$number   ${ch.nameAndQuality}",
                     style = Tabular.copy(fontSize = 13.sp),
                     color = Faint,
                     maxLines = 1,

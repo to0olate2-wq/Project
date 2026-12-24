@@ -797,7 +797,8 @@ private fun AddonRow(a: Addon?, link: String, on: Boolean, broken: String?, onTo
                 Text(name, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = if (on) Paper else Faint, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val does = when {
                     on && broken != null -> "Can't be reached: $broken"
-                    a == null -> "Reading it…"
+                    // (11.3: switched off and not read, it isn't being read.)
+                    a == null -> if (on) "Reading it…" else "Off"
                     else -> Addons.jobs(a).filter { it != Addons.Job.DETAILS || Addons.jobs(a).size == 1 }.joinToString("  ·  ") { it.label }
                 }
                 Text(does, fontFamily = Sans, fontSize = 13.sp, color = if (on && broken != null) androidx.compose.material3.MaterialTheme.colorScheme.error else if (on) Muted else Faint, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -821,7 +822,7 @@ internal fun SubtitlesPart(m: AddonsModel, settings: Settings) {
     if (!m.subsLoading && m.subs.isEmpty() && m.addons.none { Addons.Job.SUBTITLES in Addons.jobs(it) }) return
     Column(Modifier.fillMaxWidth().padding(top = 18.dp)) {
         SectionHeader("Subtitles", count = m.subs.size.takeIf { it > 0 }?.toString())
-        val languages = Addons.subLanguages(m.subs, settings.subtitleLang.ifEmpty { "en" })
+        val languages = remember(m.subs, settings.subtitleLang) { Addons.subLanguages(m.subs, settings.subtitleLang.ifEmpty { "en" }) }
         when {
             m.subsLoading -> StremioNote("Looking for subtitles…")
             languages.isEmpty() -> StremioNote("Your add-ons have none for this one.")

@@ -51,6 +51,12 @@ object DetailsCache {
         emptyMap()
     }
 
+    /** (11.3) A playlist that was removed: what was kept for it goes. */
+    @Synchronized
+    fun delete(dir: File, playlistId: String) {
+        file(dir, playlistId).delete()
+    }
+
     /** One write at a time (they share the temporary file). */
     @Synchronized
     fun write(dir: File, playlistId: String, entries: Map<String, Pair<VodInfo, Long>>) {

@@ -184,6 +184,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         resumed++
         onPauseOrDispose { }
     }
+    val alarmsOff = remember(resumed) { !app.falak.player.record.RecordCenter.canWakeOnTime() }
     var pendingAction by remember { mutableStateOf<(() -> Unit)?>(null) }
     // Changing parental settings needs the PIN once per session.
     val guarded: (() -> Unit) -> Unit = { action ->
@@ -197,6 +198,10 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
     // by side: it opens on the pages as tiles, OK opens one across the screen, Back returns to the tiles. The code for
     // the two panes stays behind `twoPane` (off).
     val tvLayout = isTv()
+    // (11.3) Grid has no Home page, and only a phone has a tab bar (a tablet has the menu at its side): what sets those
+    // isn't offered there.
+    val gridHere = tvLayout && isGrid()
+    val phoneHere = isPhone()
     val twoPane = false
     // (TV: a page is always open on the right; the first until another is picked.)
     val page = vm.settingsPage ?: if (twoPane) {
@@ -205,8 +210,8 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         null
     }
     val appContext = androidx.compose.ui.platform.LocalContext.current
-    // Checked each time a page opens (the user may have changed it in Android's settings).
-    val notificationsOff = remember(page) {
+    // Checked each time a page opens and (11.3) on coming back to it: it may have been changed in Android's settings.
+    val notificationsOff = remember(page, resumed) {
         !androidx.core.app.NotificationManagerCompat.from(appContext).areNotificationsEnabled()
     }
     // TV: where the remote is (the list or the page), and asking for it to go into the page.
@@ -315,7 +320,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             nav.started = true
             nav.wantPanel = false
             try {
-                val reached = findSetting(flash, flash in HUB_KEYS, twoPane, focus, hubFocus, pageList)
+                val reached = findSetting(flash, flash in HUB_KEYS, twoPane, focus, hubFocus, pageList, tvLayout)
                 if (reached) {
                     vm.settingsLinkReached = flash
                     // Lit while it comes into view, not after: scrolling can take a moment.
@@ -375,7 +380,8 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         add(
             HubEntry(
                 SettingsPage.APPEARANCE, "Look & start",
-                "$theme theme · ${when (s.appLook) { "classic" -> "Classic"; "grid" -> "Grid"; else -> "Cinema" }} look · Opens on ${if (s.startOn == "live") "Live TV" else "Home"}",
+                "$theme theme · ${when (s.appLook) { "classic" -> "Classic"; "grid" -> "Grid"; else -> "Cinema" }} look" +
+                    if (gridHere) "" else " · Opens on ${if (s.startOn == "live") "Live TV" else "Home"}",
             ) { ThemeGlyph(Paper) },
         )
         val engine = app.falak.player.player.Engine.of(s.player)?.short ?: "Automatic player"
@@ -587,13 +593,13 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             }
         }
         // A phone's bar is yours to arrange, in every look (8.76; each look its own).
-        if (!tvLayout) {
+        if (phoneHere) {
             item {
                 var arranging by remember { mutableStateOf(false) }
                 ClickRow("Arrange tab bar", "Pick the tabs you actually use, and their order", focusAt("arrange"), arrow = true) { arranging = true }
                 if (arranging) ArrangeBarDialog(vm, state) { arranging = false }
             }
-        } else {
+        } else if (tvLayout) {
             // (8.77) A TV's menu along the top, the same idea: what shows and in which order, each look its own.
             item {
                 var arranging by remember { mutableStateOf(false) }
@@ -614,7 +620,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             }
         }
 
-        item {
+        if (!gridHere) item {
             ClickRow(
                 "Home rows",
                 if (s.homeRows.isEmpty() && s.homeHidden.isEmpty()) "Choose which rows Home shows, and their order"
@@ -681,7 +687,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 vm.updateSettings { it.copy(startLastChannel = !it.startLastChannel) }
             }
         }
-        item {
+        if (!gridHere) item {
             ChoiceBlock("Open on", "The page a playlist opens on, on this device", null) {
                 ChipFlow {
                     TagChip("Home", s.startOn != "live") { vm.updateSettings { it.copy(startOn = "home") } }
@@ -1515,7 +1521,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             Column {
                 ClickRow(
                     "Save a backup file",
-                    "Everything, in one file you keep",
+                    "Playlists, favorites and settings, in one file you keep",
                     focusAt("backup"),
                     more = "Playlists with their logins, favorites, lists, where you left films, add-ons and settings. You can lock it with a password.",
                 ) { backup.save() }
@@ -1875,11 +1881,17 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 if (query.isBlank()) {
                     if (page == null) hubItems() else pageItems(page)
                 } else {
+                    // (11.3) Not one that isn't on its page now (it opened the page with nothing lit).
+                    val here = SettingsSearch.Here(
+                        playlist = p != null, account = vm.accountReadable || vm.account != null, alarmsOff = alarmsOff,
+                        phone = phoneHere, updates = Updater.enabled, kids = vm.kidsActive,
+                    )
                     val found = SettingsSearch.find(query, tv = false) { e ->
-                        when (e.page) {
+                        SettingsSearch.there(e, here) && when (e.page) {
                             SettingsPage.ADDONS -> Addons.enabled && !vm.kidsActive
                             else -> (e.title != "Add an add-on" || Addons.enabled) &&
-                                (e.title != "Ask before torrents use mobile data" || app.falak.player.torrent.Torrents.available)
+                                (e.title != "Ask before torrents use mobile data" || app.falak.player.torrent.Torrents.available) &&
+                                (e.title != "City" || app.falak.player.data.PrayerCities.of(java.util.TimeZone.getDefault().id).isNotEmpty())
                         }
                     }
                     if (found.isEmpty()) item(key = "settings-none") { Note("No setting found for “${query.trim()}”.") }
@@ -1906,6 +1918,8 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                                 val name = when {
                                     missing -> e.after!!
                                     e.title == "Set a PIN" && pinSet -> "Change or remove PIN"
+                                    // (11.3) It is on the Prayer times page: that row.
+                                    e.title == "City" -> "Prayer times"
                                     else -> e.title
                                 }
                                 val target = SettingsTarget(e.page, FOUND + name, name)
@@ -2696,7 +2710,7 @@ private const val MORE_REST_MS = 350L
  * under the name and [more] once the remote rests on it; a phone shows both in the sheet.
  */
 @Composable
-private fun ChoiceBlock(
+internal fun ChoiceBlock(
     title: String,
     short: String?,
     more: String? = null,
@@ -3165,9 +3179,18 @@ private suspend fun findSetting(
     focus: Map<String, FocusRequester>,
     hubFocus: Map<String, FocusRequester>,
     list: LazyListState,
+    tv: Boolean,
 ): Boolean {
-    // A phone opens the page itself: nothing more to find.
-    if (inList && !twoPane) return true
+    // The page itself: nothing more to find. (11.3) On a TV its first row takes the remote (nothing did).
+    if (inList && !twoPane) {
+        for (i in 0 until 10) {
+            if (!tv) break
+            delay(50)
+            val rows = listOfNotNull(focus["first"]) + focus.values
+            if (rows.any { runCatching { it.requestFocus() }.isSuccess }) break
+        }
+        return true
+    }
     var atEnd = 0
     repeat(100) {
         // A frame and a moment each step: the page is laid out a frame at a time.
@@ -3300,9 +3323,17 @@ private fun ChoicePanel(title: String, short: String?, oneAnswer: Boolean, onClo
                     Text(short, fontFamily = Sans, fontSize = 12.sp, lineHeight = 16.sp, color = Muted, modifier = Modifier.padding(start = 10.dp, end = 10.dp, top = 4.dp))
                 }
                 Spacer(Modifier.height(12.dp))
+                // (11.3) The picked line takes the remote as the panel opens only: one that becomes the picked one later
+                // ("In step" on the way through 0) took it off the line being pressed.
+                val opening = remember { ChoiceOpening() }
+                LaunchedEffect(opening) {
+                    delay(400)
+                    opening.over = true
+                }
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                     CompositionLocalProvider(
                         LocalChoiceMode provides ChoiceMode.PANEL,
+                        LocalChoiceOpening provides opening,
                         LocalChoicePicked provides if (oneAnswer) onClose else null,
                     ) { content() }
                 }

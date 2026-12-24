@@ -45,6 +45,31 @@ class TvMenuTest {
     }
 
     @Test
+    fun gridsSideMenuIsTheSameMenu() {
+        // Never arranged: the lines it always had, in their order; then what shows only when there is something behind it.
+        val plain = listOf("home", "live", "movies", "series", "favorites", "search", "guide", "settings")
+        assertEquals(
+            listOf("live", "guide", "movies", "series", "favorites", "recordings", "search", "settings"),
+            TvMenu.gridItems(plain, arranged = false, recordings = true),
+        )
+        assertEquals(
+            listOf("live", "guide", "movies", "series", "favorites", "recordings", "search", "settings", "playlists", "downloads"),
+            TvMenu.gridItems(TvMenu.defaultFor("cinema"), arranged = false, recordings = true),
+        )
+        // A child's profile, or no channels: no Recordings.
+        assertEquals(false, "recordings" in TvMenu.gridItems(plain, arranged = false, recordings = false))
+        // Arranged: that order, without Home; Recordings keeps its line.
+        assertEquals(
+            listOf("movies", "live", "sports", "settings", "recordings"),
+            TvMenu.gridItems(listOf("movies", "home", "live", "sports", "settings"), arranged = true, recordings = true),
+        )
+        assertEquals(
+            listOf("recordings", "live", "settings"),
+            TvMenu.gridItems(listOf("recordings", "live", "settings"), arranged = true, recordings = true),
+        )
+    }
+
+    @Test
     fun eachLookSavesItsOwnAndTheDefaultIsKeptAsNothing() {
         val s = TvMenu.save(Settings(), "classic", listOf("movies", "live", "settings"))
         assertEquals(listOf("movies", "live", "settings"), s.classicMenu)
