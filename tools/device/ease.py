@@ -788,7 +788,11 @@ def _():
     if TV:
         sh("input keyevent 3; sleep 1; input keyevent 20 19")
     sh("am start -W -n " + MAIN)
-    time.sleep(7)
+    time.sleep(12)
+    for _i in range(6):
+        if not find("Wait", exact=True):
+            break
+        tap("Wait", exact=True, wait=6)
     step("welcome")
     if TV:
         press(OK, wait=3)
@@ -877,6 +881,10 @@ def _():
         step("guide-%d" % (i + 1))
     time.sleep(3)
     step("ready")
+
+
+JOBS.append(("1-first-run2", JOBS[0][1]))
+JOBS.append(("1-first-run3", JOBS[0][1]))
 
 
 @job("1b-devices")
@@ -1258,7 +1266,7 @@ sh("settings put secure immersive_mode_confirmations confirmed; settings put glo
 adb("logcat", "-c")
 time.sleep(4)
 SEEDED = False
-for name, fn in sorted(JOBS, key=lambda j: (0 if j[0].startswith("1") and not j[0].startswith(("10", "11")) else 1, [int(x) for x in re.findall(r"^\d+", j[0])], j[0])):
+for name, fn in JOBS:
     JOB, COUNT = name, 0
     log("")
     log("##", name)
@@ -1284,7 +1292,8 @@ for name, fn in sorted(JOBS, key=lambda j: (0 if j[0].startswith("1") and not j[
             step("broke")
         except Exception as x:
             log("  ", x)
-    if time.time() - T0 > 62 * 60:
+    open(OUT + "/crash-%s.txt" % name, "w").write(adb("logcat", "-b", "crash", "-d", t=60))
+    if time.time() - T0 > 25 * 60:
         log("out of time")
         break
 crash = adb("logcat", "-b", "crash", "-d", t=60)
