@@ -1,0 +1,23 @@
+{"width":2673,"height":1233,"density":3.0,"font":1.0,"items":[
+{"k":"b","w":0,"t":"Show player controls","x":0.0,"y":0.0,"r":2673.0,"b":1233.0},
+{"k":"b","w":0,"t":"FrameLayout","x":0.0,"y":0.0,"r":2673.0,"b":1233.0},
+{"k":"b","w":0,"t":"LinearLayout","x":1617.0,"y":36.0,"r":2637.0,"b":1197.0},
+{"k":"t","w":0,"t":"Sleep timer","x":1683.0,"y":92.04,"r":1979.0,"b":142.8,"sx":1683.0,"sy":72.0,"sr":2475.0,"sb":150.0,"sp":18.0,"lines":1,"ell":false,"over":false,"face":"view","weight":600},
+{"k":"t","w":0,"t":"Harbor News HD","x":1683.0,"y":172.36,"r":1972.0,"b":206.2,"sx":1683.0,"sy":159.0,"sr":1972.0,"sb":211.0,"sp":12.0,"lines":1,"ell":false,"over":false,"face":"view","weight":500},
+{"k":"t","w":0,"t":"✕","x":2517.0,"y":122.04,"r":2565.0,"b":172.8,"sx":2475.0,"sy":75.0,"sr":2607.0,"sb":207.0,"sp":18.0,"lines":1,"ell":false,"over":false,"face":"view","weight":400},
+{"k":"b","w":0,"t":"Close","x":2475.0,"y":75.0,"r":2607.0,"b":207.0},
+{"k":"b","w":0,"t":"LinearLayout","x":1647.0,"y":262.0,"r":2607.0,"b":406.0},
+{"k":"t","w":0,"t":"At the end of “Coast to Coast” (4:00 PM)","x":1683.0,"y":317.7,"r":2559.0,"b":360.0,"sx":1683.0,"sy":301.0,"sr":2571.0,"sb":366.0,"sp":15.0,"lines":1,"ell":false,"over":false,"face":"view","weight":500},
+{"k":"b","w":0,"t":"LinearLayout","x":1647.0,"y":412.0,"r":2607.0,"b":556.0},
+{"k":"t","w":0,"t":"In 15 minutes","x":1683.0,"y":467.7,"r":1963.0,"b":510.0,"sx":1683.0,"sy":451.0,"sr":2571.0,"sb":516.0,"sp":15.0,"lines":1,"ell":false,"over":false,"face":"view","weight":500},
+{"k":"b","w":0,"t":"LinearLayout","x":1647.0,"y":562.0,"r":2607.0,"b":706.0},
+{"k":"t","w":0,"t":"In 30 minutes","x":1683.0,"y":617.7,"r":1973.0,"b":660.0,"sx":1683.0,"sy":601.0,"sr":2571.0,"sb":666.0,"sp":15.0,"lines":1,"ell":false,"over":false,"face":"view","weight":500},
+{"k":"b","w":0,"t":"LinearLayout","x":1647.0,"y":712.0,"r":2607.0,"b":856.0},
+{"k":"t","w":0,"t":"In 45 minutes","x":1683.0,"y":767.7,"r":1974.0,"b":810.0,"sx":1683.0,"sy":751.0,"sr":2571.0,"sb":816.0,"sp":15.0,"lines":1,"ell":false,"over":false,"face":"view","weight":500},
+{"k":"b","w":0,"t":"LinearLayout","x":1647.0,"y":862.0,"r":2607.0,"b":1006.0},
+{"k":"t","w":0,"t":"In 1 hour","x":1683.0,"y":917.7,"r":1863.0,"b":960.0,"sx":1683.0,"sy":901.0,"sr":2571.0,"sb":966.0,"sp":15.0,"lines":1,"ell":false,"over":false,"face":"view","weight":500},
+{"k":"b","w":0,"t":"LinearLayout","x":1647.0,"y":1012.0,"r":2607.0,"b":1156.0},
+{"k":"t","w":0,"t":"In 1½ hours","x":1683.0,"y":1067.7,"r":1926.0,"b":1110.0,"sx":1683.0,"sy":1051.0,"sr":2571.0,"sb":1116.0,"sp":15.0,"lines":1,"ell":false,"over":false,"face":"view","weight":500},
+{"k":"b","w":0,"t":"LinearLayout","x":1647.0,"y":1162.0,"r":2607.0,"b":1306.0},
+{"k":"t","w":0,"t":"In 2 hours","x":1683.0,"y":1217.7,"r":1896.0,"b":1260.0,"sx":36.0,"sy":945.0,"sr":924.0,"sb":1010.0,"sp":15.0,"lines":1,"ell":false,"over":false,"face":"view","weight":500}
+]}

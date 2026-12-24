@@ -1,0 +1,12 @@
+{"width":1920,"height":1080,"density":2.0,"font":1.0,"items":[
+{"k":"t","w":0,"t":"Welcome to\nThe Player","x":144.0,"y":423.8,"r":599.1992,"b":595.0,"sx":144.0,"sy":403.0,"sr":601.0,"sb":601.0,"sp":40.0,"lines":2,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"t","w":0,"t":"Your provider's live TV, films and series, in one place.","x":144.0,"y":635.84,"r":871.7656,"b":715.8,"sx":144.0,"sy":625.0,"sr":904.0,"sb":721.0,"sp":17.0,"lines":2,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Get started","x":144.0,"y":777.0,"r":391.0,"b":865.0},
+{"k":"t","w":0,"t":"Get started","x":437.0,"y":809.8,"r":611.0,"b":838.0,"sx":180.0,"sy":797.0,"sr":355.0,"sb":845.0,"sp":15.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"Live TV with a TV guide","x":1132.0,"y":308.36,"r":1561.4023,"b":342.2,"sx":1132.0,"sy":298.0,"sr":1563.0,"sb":346.0,"sp":18.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"Channels in rows by group, what's on now and later, reminders and recording.","x":1132.0,"y":355.8,"r":1771.3359,"b":426.0,"sx":1132.0,"sy":346.0,"sr":1776.0,"sb":430.0,"sp":15.0,"lines":2,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"Films and series","x":1132.0,"y":484.36,"r":1426.3516,"b":518.2,"sx":1132.0,"sy":474.0,"sr":1428.0,"sb":522.0,"sp":18.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"Pick up where you stopped, follow a show, skip the intro.","x":1132.0,"y":531.8,"r":1771.4492,"b":602.0,"sx":1132.0,"sy":522.0,"sr":1776.0,"sb":606.0,"sp":15.0,"lines":2,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"Phone and TV together","x":1132.0,"y":660.36,"r":1552.7188,"b":694.2,"sx":1132.0,"sy":650.0,"sr":1554.0,"sb":698.0,"sp":18.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"Link them over Wi-Fi: your playlists, favourites and lists on both.","x":1132.0,"y":707.8,"r":1670.6602,"b":778.0,"sx":1132.0,"sy":698.0,"sr":1776.0,"sb":782.0,"sp":15.0,"lines":2,"ell":false,"over":false,"face":"Inter","weight":400}
+]}

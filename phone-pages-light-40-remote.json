@@ -1,0 +1,16 @@
+{"width":1233,"height":2673,"density":3.0,"font":1.0,"items":[
+{"k":"b","w":0,"t":"Back","x":24.0,"y":30.0,"r":144.0,"b":150.0},
+{"k":"t","w":0,"t":"Phone remote","x":162.0,"y":66.380005,"r":582.1172,"b":125.6,"sx":162.0,"sy":48.0,"sr":583.0,"sb":132.0,"sp":21.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"b","w":0,"t":"Search","x":1089.0,"y":30.0,"r":1209.0,"b":150.0},
+{"k":"t","w":0,"t":"Use your phone as this TV's remote and keyboard: arrows and OK, channel up and down, search typed on the phone, and your channels, films and series to start with a tap. Pair it once; after that it works whenever The Player is open here and the phone is on the same Wi-Fi.","x":48.0,"y":194.14,"r":1163.3633,"b":458.8,"sx":48.0,"sy":180.0,"sr":1185.0,"sb":465.0,"sp":13.0,"lines":5,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"SCAN WITH THE PHONE'S CAMERA","x":570.0,"y":590.58,"r":1088.1797,"b":693.6,"sx":570.0,"sy":567.0,"sr":1131.0,"sb":711.0,"sp":11.0,"lines":2,"ell":false,"over":false,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"Or open http:\/\/10.0.130.116:8766","x":570.0,"y":747.7,"r":1118.375,"b":862.0,"sx":570.0,"sy":729.0,"sr":1131.0,"sb":873.0,"sp":15.0,"lines":2,"ell":false,"over":false,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"AND ENTER THE CODE","x":570.0,"y":932.58,"r":1017.60004,"b":963.6,"sx":570.0,"sy":909.0,"sr":1019.0,"sb":981.0,"sp":11.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"605 541","x":570.0,"y":999.28,"r":945.0,"b":1072.6,"sx":570.0,"sy":981.0,"sr":946.0,"sb":1076.0,"sp":26.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"NO PHONES PAIRED YET","x":48.0,"y":1219.58,"r":533.5594,"b":1250.6,"sx":48.0,"sy":1196.0,"sr":535.0,"sb":1268.0,"sp":11.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"b","w":0,"t":"Home","x":66.0,"y":2517.0,"r":276.0,"b":2661.0},
+{"k":"b","w":0,"t":"Live","x":288.0,"y":2517.0,"r":498.0,"b":2661.0},
+{"k":"b","w":0,"t":"Films","x":510.0,"y":2517.0,"r":721.0,"b":2661.0},
+{"k":"b","w":0,"t":"Series","x":733.0,"y":2517.0,"r":944.0,"b":2661.0},
+{"k":"b","w":0,"t":"More","x":956.0,"y":2517.0,"r":1167.0,"b":2661.0}
+]}

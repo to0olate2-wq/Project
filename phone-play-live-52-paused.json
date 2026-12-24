@@ -1,0 +1,12 @@
+{"width":2673,"height":1233,"density":3.0,"font":1.0,"items":[
+{"k":"b","w":0,"t":"Show player controls","x":0.0,"y":0.0,"r":2673.0,"b":1233.0},
+{"k":"b","w":0,"t":"FrameLayout","x":0.0,"y":0.0,"r":2673.0,"b":1233.0},
+{"k":"t","w":0,"t":"❚❚  PAUSED  ·  3  ·  HARBOR NEWS HD","x":72.0,"y":350.2248,"r":663.0,"b":381.696,"sx":72.0,"sy":337.0,"sr":1551.0,"sb":387.0,"sp":11.16,"lines":1,"ell":false,"over":false,"face":"view","weight":600},
+{"k":"t","w":0,"t":"2:30 PM – 4:00 PM  ·  30 min left","x":72.0,"y":400.2248,"r":586.0,"b":431.696,"sx":72.0,"sy":387.0,"sr":1551.0,"sb":436.0,"sp":11.16,"lines":1,"ell":false,"over":false,"face":"view","weight":500},
+{"k":"t","w":0,"t":"Coast to Coast","x":72.0,"y":514.4272,"r":730.0,"b":605.344,"sx":72.0,"sy":472.0,"sr":1551.0,"sb":614.0,"sp":32.24,"lines":1,"ell":false,"over":false,"face":"view","weight":700},
+{"k":"t","w":0,"t":"Life in the towns along the shore, and the weather for the weekend.","x":72.0,"y":652.472,"r":1263.0,"b":687.44,"sx":72.0,"sy":638.0,"sr":1551.0,"sb":693.0,"sp":12.399999,"lines":1,"ell":false,"over":false,"face":"view","weight":500},
+{"k":"t","w":0,"t":"Next  ·  4:00 PM   Local News","x":72.0,"y":736.8484,"r":562.0,"b":770.068,"sx":72.0,"sy":723.0,"sr":1551.0,"sb":775.0,"sp":11.78,"lines":1,"ell":false,"over":false,"face":"view","weight":500},
+{"k":"t","w":0,"t":"Resume","x":216.0,"y":879.92,"r":380.0,"b":919.4,"sx":72.0,"sy":835.0,"sr":452.0,"sb":955.0,"sp":14.0,"lines":1,"ell":false,"over":false,"face":"view","weight":600},
+{"k":"b","w":0,"t":"Resume","x":72.0,"y":835.0,"r":452.0,"b":955.0},
+{"k":"t","w":0,"t":"3:29 PM   |   ends at 4:00 PM","x":2055.0,"y":66.14,"r":2589.0,"b":102.8,"sx":2019.0,"sy":36.0,"sr":2625.0,"sb":123.0,"sp":13.0,"lines":1,"ell":false,"over":false,"face":"view","weight":500}
+]}

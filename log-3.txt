@@ -1,0 +1,7 @@
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+LookFirstTv > look STARTED
+LookFirstTv > look PASSED
+LookPhoneClassicLight > look STARTED
+LookPhoneClassicLight > look PASSED
+LookTvGridDark > look STARTED
+LookTvGridDark > look PASSED

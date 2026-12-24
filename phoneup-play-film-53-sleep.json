@@ -1,0 +1,23 @@
+{"width":1233,"height":2673,"density":3.0,"font":1.0,"items":[
+{"k":"b","w":0,"t":"Show player controls","x":0.0,"y":0.0,"r":1233.0,"b":2673.0},
+{"k":"b","w":0,"t":"FrameLayout","x":0.0,"y":0.0,"r":1233.0,"b":2673.0},
+{"k":"b","w":0,"t":"LinearLayout","x":177.0,"y":36.0,"r":1197.0,"b":2637.0},
+{"k":"t","w":0,"t":"Sleep timer","x":243.0,"y":92.04,"r":539.0,"b":142.8,"sx":243.0,"sy":72.0,"sr":1035.0,"sb":150.0,"sp":18.0,"lines":1,"ell":false,"over":false,"face":"view","weight":600},
+{"k":"t","w":0,"t":"Paper Kites","x":243.0,"y":172.36,"r":439.0,"b":206.2,"sx":243.0,"sy":159.0,"sr":439.0,"sb":211.0,"sp":12.0,"lines":1,"ell":false,"over":false,"face":"view","weight":500},
+{"k":"t","w":0,"t":"✕","x":1077.0,"y":122.04,"r":1125.0,"b":172.8,"sx":1035.0,"sy":75.0,"sr":1167.0,"sb":207.0,"sp":18.0,"lines":1,"ell":false,"over":false,"face":"view","weight":400},
+{"k":"b","w":0,"t":"Close","x":1035.0,"y":75.0,"r":1167.0,"b":207.0},
+{"k":"b","w":0,"t":"LinearLayout","x":207.0,"y":262.0,"r":1167.0,"b":406.0},
+{"k":"t","w":0,"t":"At the end of this film","x":243.0,"y":317.7,"r":699.0,"b":360.0,"sx":243.0,"sy":301.0,"sr":1131.0,"sb":366.0,"sp":15.0,"lines":1,"ell":false,"over":false,"face":"view","weight":500},
+{"k":"b","w":0,"t":"LinearLayout","x":207.0,"y":412.0,"r":1167.0,"b":556.0},
+{"k":"t","w":0,"t":"In 15 minutes","x":243.0,"y":467.7,"r":523.0,"b":510.0,"sx":243.0,"sy":451.0,"sr":1131.0,"sb":516.0,"sp":15.0,"lines":1,"ell":false,"over":false,"face":"view","weight":500},
+{"k":"b","w":0,"t":"LinearLayout","x":207.0,"y":562.0,"r":1167.0,"b":706.0},
+{"k":"t","w":0,"t":"In 30 minutes","x":243.0,"y":617.7,"r":533.0,"b":660.0,"sx":243.0,"sy":601.0,"sr":1131.0,"sb":666.0,"sp":15.0,"lines":1,"ell":false,"over":false,"face":"view","weight":500},
+{"k":"b","w":0,"t":"LinearLayout","x":207.0,"y":712.0,"r":1167.0,"b":856.0},
+{"k":"t","w":0,"t":"In 45 minutes","x":243.0,"y":767.7,"r":534.0,"b":810.0,"sx":243.0,"sy":751.0,"sr":1131.0,"sb":816.0,"sp":15.0,"lines":1,"ell":false,"over":false,"face":"view","weight":500},
+{"k":"b","w":0,"t":"LinearLayout","x":207.0,"y":862.0,"r":1167.0,"b":1006.0},
+{"k":"t","w":0,"t":"In 1 hour","x":243.0,"y":917.7,"r":423.0,"b":960.0,"sx":243.0,"sy":901.0,"sr":1131.0,"sb":966.0,"sp":15.0,"lines":1,"ell":false,"over":false,"face":"view","weight":500},
+{"k":"b","w":0,"t":"LinearLayout","x":207.0,"y":1012.0,"r":1167.0,"b":1156.0},
+{"k":"t","w":0,"t":"In 1½ hours","x":243.0,"y":1067.7,"r":486.0,"b":1110.0,"sx":243.0,"sy":1051.0,"sr":1131.0,"sb":1116.0,"sp":15.0,"lines":1,"ell":false,"over":false,"face":"view","weight":500},
+{"k":"b","w":0,"t":"LinearLayout","x":207.0,"y":1162.0,"r":1167.0,"b":1306.0},
+{"k":"t","w":0,"t":"In 2 hours","x":243.0,"y":1217.7,"r":456.0,"b":1260.0,"sx":243.0,"sy":1201.0,"sr":1131.0,"sb":1266.0,"sp":15.0,"lines":1,"ell":false,"over":false,"face":"view","weight":500}
+]}
