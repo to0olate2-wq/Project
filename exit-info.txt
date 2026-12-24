@@ -1,0 +1,8 @@
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000
+  package: app.falak.player
+    Historical Process Exit for uid=10192
+        ApplicationExitInfo #0:
+          timestamp=2026-12-24 15:24:15.091 pid=4477 realUid=10192 packageUid=10192 definingUid=10192 user=0
+          process=app.falak.player reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=230MB rss=363MB description=stop app.falak.player due to from pid 5810 state=empty trace=null
