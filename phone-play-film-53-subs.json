@@ -1,0 +1,15 @@
+{"width":2673,"height":1233,"density":3.0,"font":1.0,"items":[
+{"k":"b","w":0,"t":"Show player controls","x":0.0,"y":0.0,"r":2673.0,"b":1233.0},
+{"k":"b","w":0,"t":"FrameLayout","x":0.0,"y":0.0,"r":2673.0,"b":1233.0},
+{"k":"b","w":0,"t":"LinearLayout","x":1617.0,"y":36.0,"r":2637.0,"b":1197.0},
+{"k":"t","w":0,"t":"Subtitles","x":1683.0,"y":92.04,"r":1914.0,"b":142.8,"sx":1683.0,"sy":72.0,"sr":2475.0,"sb":150.0,"sp":18.0,"lines":1,"ell":false,"over":false,"face":"view","weight":600},
+{"k":"t","w":0,"t":"Paper Kites","x":1683.0,"y":172.36,"r":1879.0,"b":206.2,"sx":1683.0,"sy":159.0,"sr":1879.0,"sb":211.0,"sp":12.0,"lines":1,"ell":false,"over":false,"face":"view","weight":500},
+{"k":"t","w":0,"t":"✕","x":2517.0,"y":122.04,"r":2565.0,"b":172.8,"sx":2475.0,"sy":75.0,"sr":2607.0,"sb":207.0,"sp":18.0,"lines":1,"ell":false,"over":false,"face":"view","weight":400},
+{"k":"b","w":0,"t":"Close","x":2475.0,"y":75.0,"r":2607.0,"b":207.0},
+{"k":"b","w":0,"t":"LinearLayout","x":1647.0,"y":262.0,"r":2607.0,"b":406.0},
+{"k":"t","w":0,"t":"Find subtitles online","x":1683.0,"y":317.7,"r":2111.0,"b":360.0,"sx":1683.0,"sy":301.0,"sr":2513.0,"sb":366.0,"sp":15.0,"lines":1,"ell":false,"over":false,"face":"view","weight":500},
+{"k":"t","w":0,"t":"›","x":2549.0,"y":315.04,"r":2571.0,"b":365.8,"sx":2549.0,"sy":295.0,"sr":2571.0,"sb":373.0,"sp":18.0,"lines":1,"ell":false,"over":false,"face":"view","weight":500},
+{"k":"b","w":0,"t":"LinearLayout","x":1647.0,"y":412.0,"r":2607.0,"b":556.0},
+{"k":"t","w":0,"t":"Caption style","x":1683.0,"y":467.7,"r":1966.0,"b":510.0,"sx":1683.0,"sy":451.0,"sr":2513.0,"sb":516.0,"sp":15.0,"lines":1,"ell":false,"over":false,"face":"view","weight":500},
+{"k":"t","w":0,"t":"›","x":2549.0,"y":465.04,"r":2571.0,"b":515.8,"sx":2549.0,"sy":445.0,"sr":2571.0,"sb":523.0,"sp":18.0,"lines":1,"ell":false,"over":false,"face":"view","weight":500}
+]}

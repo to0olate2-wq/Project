@@ -1,0 +1,21 @@
+{"width":1233,"height":2673,"density":3.0,"font":1.0,"items":[
+{"k":"b","w":0,"t":"Back","x":24.0,"y":30.0,"r":144.0,"b":150.0},
+{"k":"t","w":0,"t":"Profiles","x":162.0,"y":66.380005,"r":390.2422,"b":125.6,"sx":162.0,"sy":48.0,"sr":391.0,"sb":132.0,"sp":21.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"b","w":0,"t":"Search","x":1089.0,"y":30.0,"r":1209.0,"b":150.0},
+{"k":"t","w":0,"t":"Each person gets their own favorites, lists, recently watched and Continue watching. The app asks who's watching when it opens. Playlists, hidden groups and locks are shared.","x":48.0,"y":194.14,"r":1104.6719,"b":401.8,"sx":48.0,"sy":180.0,"sr":1185.0,"sb":408.0,"sp":13.0,"lines":4,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Profiles","x":48.0,"y":444.0,"r":1185.0,"b":660.0},
+{"k":"t","w":0,"t":"Profiles","x":90.0,"y":498.7,"r":261.7539,"b":541.0,"sx":90.0,"sy":480.0,"sr":263.0,"sb":552.0,"sp":15.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"Off","x":90.0,"y":574.36,"r":145.59375,"b":608.2,"sx":90.0,"sy":552.0,"sr":147.0,"sb":624.0,"sp":12.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Home","x":66.0,"y":2517.0,"r":276.0,"b":2661.0},
+{"k":"b","w":0,"t":"Live","x":288.0,"y":2517.0,"r":498.0,"b":2661.0},
+{"k":"b","w":0,"t":"Films","x":510.0,"y":2517.0,"r":721.0,"b":2661.0},
+{"k":"b","w":0,"t":"Series","x":733.0,"y":2517.0,"r":944.0,"b":2661.0},
+{"k":"b","w":0,"t":"More","x":956.0,"y":2517.0,"r":1167.0,"b":2661.0},
+{"k":"t","w":0,"t":"STARTING NOW","x":291.0,"y":101.58,"r":589.186,"b":132.6,"sx":291.0,"sy":78.0,"sr":591.0,"sb":150.0,"sp":11.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"Alpine Tour: Final","x":222.0,"y":182.82,"r":724.96484,"b":236.4,"sx":222.0,"sy":168.0,"sr":726.0,"sb":241.0,"sp":19.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"t","w":0,"t":"Switching to Pulse Sports 1 HD in 9 s","x":222.0,"y":262.14,"r":951.47266,"b":298.8,"sx":222.0,"sy":250.0,"sr":953.0,"sb":304.0,"sp":13.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Watch now","x":222.0,"y":340.0,"r":658.0,"b":472.0},
+{"k":"t","w":0,"t":"Watch now","x":657.0,"y":388.7,"r":912.0,"b":431.0,"sx":348.0,"sy":370.0,"sr":604.0,"sb":442.0,"sp":15.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"b","w":0,"t":"Stay here","x":688.0,"y":340.0,"r":1012.0,"b":472.0},
+{"k":"t","w":0,"t":"Stay here","x":742.0,"y":388.7,"r":956.66016,"b":431.0,"sx":742.0,"sy":370.0,"sr":958.0,"sb":442.0,"sp":15.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500}
+]}

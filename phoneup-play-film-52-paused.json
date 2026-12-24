@@ -1,0 +1,7 @@
+{"width":1233,"height":2673,"density":3.0,"font":1.0,"items":[
+{"k":"b","w":0,"t":"Show player controls","x":0.0,"y":0.0,"r":1233.0,"b":2673.0},
+{"k":"b","w":0,"t":"FrameLayout","x":0.0,"y":0.0,"r":1233.0,"b":2673.0},
+{"k":"t","w":0,"t":"Paper Kites","x":72.0,"y":1301.416,"r":684.0,"b":1406.32,"sx":72.0,"sy":1252.0,"sr":716.0,"sb":1416.0,"sp":37.2,"lines":1,"ell":false,"over":false,"face":"view","weight":700},
+{"k":"t","w":0,"t":"1 h 32 min","x":72.0,"y":1441.8484,"r":240.0,"b":1475.068,"sx":72.0,"sy":1428.0,"sr":716.0,"sb":1480.0,"sp":11.78,"lines":1,"ell":false,"over":false,"face":"view","weight":500},
+{"k":"t","w":0,"t":"1:19 PM   |   ends at 2:28 PM","x":634.0,"y":66.14,"r":1149.0,"b":102.8,"sx":598.0,"sy":36.0,"sr":1185.0,"sb":123.0,"sp":13.0,"lines":1,"ell":false,"over":false,"face":"view","weight":500}
+]}
