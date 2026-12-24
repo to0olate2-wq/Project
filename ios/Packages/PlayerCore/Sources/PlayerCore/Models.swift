@@ -244,6 +244,12 @@ public struct Account: Codable, Hashable, Sendable {
     public var max: Int?
     public var checkedAt: Int64 = 0
 
+    public init(status: String = "", expires: Int64? = nil, trial: Bool = false, active: Int? = nil, max: Int? = nil,
+                checkedAt: Int64 = 0) {
+        self.status = status; self.expires = expires; self.trial = trial; self.active = active; self.max = max
+        self.checkedAt = checkedAt
+    }
+
     public var isActive: Bool { status.isEmpty || status.caseInsensitiveCompare("Active") == .orderedSame }
     /// Every connection the account allows is in use.
     public var allInUse: Bool {

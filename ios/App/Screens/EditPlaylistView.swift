@@ -16,6 +16,8 @@ struct EditPlaylistView: View {
         _p = State(initialValue: playlist)
     }
 
+    @State private var account: Account?
+
     var body: some View {
         NavigationStack {
             Form {
@@ -26,6 +28,23 @@ struct EditPlaylistView: View {
                 }
                 if !p.isCombined {
                     connection
+                }
+                if let acct = account {
+                    Section("Subscription") {
+                        if !acct.status.isEmpty { LabeledContent("Status", value: acct.status) }
+                        if let end = acct.expires {
+                            let days = Int((end - nowMs()) / 86_400_000)
+                            LabeledContent("Ends") {
+                                Text(Date(timeIntervalSince1970: Double(end) / 1000).formatted(date: .abbreviated, time: .omitted))
+                                    + Text(days >= 0 ? " · in \(days) days" : " · ended").foregroundStyle(days < 7 ? Color.red : Color.secondary)
+                            }
+                        } else {
+                            LabeledContent("Ends", value: "No end date")
+                        }
+                        if let max = acct.max, max > 0 {
+                            LabeledContent("Watching now", value: "\(acct.active ?? 0) of \(max) screens")
+                        }
+                    }
                 }
                 Section {
                     FormField(label: "Guide link", text: $p.epgUrl, prompt: "Your provider's")
@@ -76,6 +95,7 @@ struct EditPlaylistView: View {
                 }
             }
             .navigationTitle(p.name.isBlank ? original.name : p.name)
+            .task { account = await library.account(original) }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }

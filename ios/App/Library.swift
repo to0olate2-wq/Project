@@ -908,6 +908,16 @@ final class Library {
         return try await seriesInfo(series, of: p, extra: extras[series.id])
     }
 
+    /// An Xtream playlist's subscription as the provider reports it (status, end date, connections); nil for
+    /// other kinds or when the provider doesn't answer.
+    func account(_ p: Playlist) async -> Account? {
+        #if DEBUG
+        if DemoData.on { return Account(status: "Active", expires: nowMs() + 78 * 86_400_000, active: 0, max: 2) }
+        #endif
+        guard !p.isCombined, !p.isPortal, let api = loader.xtream(for: p) else { return nil }
+        return try? await api.account()
+    }
+
     /// A film's details from an Xtream provider (story, cast, year, length, backdrop); nil when the provider
     /// has none or the playlist isn't Xtream.
     func filmInfo(_ film: Channel) async -> VodInfo? {
