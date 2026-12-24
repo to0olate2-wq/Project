@@ -27,6 +27,20 @@ enum ProgramReminders {
         return true
     }
 
+    /// "Back in…": leave a channel at half-time and get a notification after [minutes] that opens it again.
+    static func backIn(_ ch: Channel, minutes: Int) async -> Bool {
+        let center = UNUserNotificationCenter.current()
+        guard (try? await center.requestAuthorization(options: [.alert, .sound])) == true else { return false }
+        let content = UNMutableNotificationContent()
+        content.title = "Back to \(ch.name)"
+        content.body = "Your \(minutes) minutes are up. Touch to carry on watching."
+        content.sound = .default
+        content.userInfo = ["channel": ch.id]
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: Double(minutes * 60), repeats: false)
+        try? await center.add(UNNotificationRequest(identifier: "backin:\(ch.id)", content: content, trigger: trigger))
+        return true
+    }
+
     static func cancel(_ ch: Channel, _ p: Program) {
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id(ch, p)])
     }

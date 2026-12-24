@@ -337,10 +337,20 @@ struct PlayerScreen: View {
                     .frame(width: 24, height: 24)
                 Menu {
                     SleepMenu(sleep: sleep)
+                    Section("Back in…") {
+                        ForEach([10, 15, 20, 30], id: \.self) { m in
+                            Button("\(m) minutes") {
+                                let ch = current
+                                Task {
+                                    if await ProgramReminders.backIn(ch, minutes: m) { dismiss() }
+                                }
+                            }
+                        }
+                    }
                 } label: {
                     Image(systemName: sleep.endsAt == nil ? "moon.zzz" : "moon.zzz.fill")
                 }
-                .accessibilityLabel("Sleep timer")
+                .accessibilityLabel("Sleep timer and Back in")
                 if siblings.count > 1 {
                     Button { step(1) } label: { Image(systemName: "chevron.forward") }
                         .accessibilityLabel("Next channel")
