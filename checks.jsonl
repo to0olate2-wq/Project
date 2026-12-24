@@ -1,0 +1,11 @@
+{"form": "tv", "look": "classic", "what": "a PIN is set", "ok": true, "note": ""}
+{"form": "tv", "look": "classic", "what": "a group is locked", "ok": true, "note": "{\"bench\": [\"UK | News\"]}"}
+{"form": "tv", "look": "classic", "what": "a profile is added", "ok": true, "note": ""}
+{"form": "tv", "look": "classic", "what": "the app asks who's watching", "ok": true, "note": ""}
+{"form": "tv", "look": "classic", "what": "Sara's own page opens", "ok": true, "note": "p75655ff7"}
+{"form": "tv", "look": "classic", "what": "the menu has a way to another profile", "ok": true, "note": "['LIVE', 'Entertainment 1', 'Programme 29', '12:00 AM – 12:15 AM', '10m left', 'What is on: a made-up programme for the device check.', 'Next 12:15 AM · Programme 30', 'Watch', 'TV guide', 'Channels', 'Recently watched', 'Hold OK on a channel to keep it here', 'Continue watching', 'Films and episode"}
+{"form": "tv", "look": "classic", "what": "Kids mode is on", "ok": true, "note": ""}
+{"form": "tv", "look": "classic", "what": "the app asks who's watching, Kids there", "ok": true, "note": "['The Player', \"Who's watching?\", 'Me', 'Me', 'Needs the PIN', 'Sara', 'Sara', 'Needs the PIN', 'Kids', 'Kids']"}
+{"form": "tv", "look": "classic", "what": "the Kids profile shows only its groups", "ok": true, "note": "['LIVE', 'Kids 1', 'Programme 12', '12:00 AM – 12:30 AM', '22m left', 'What is on: a made-up programme for the device check.', 'Next 12:30 AM · Gladiator', 'Watch', 'TV guide', 'Channels', 'Recently watched', 'Hold OK on a channel to keep it here', 'Continue watching', 'Films and episodes you stop s"}
+{"form": "tv", "look": "classic", "what": "the Kids profile has a way out", "ok": true, "note": "['LIVE', 'Kids 1', 'Programme 12', '12:00 AM – 12:30 AM', '22m left', 'What is on: a made-up programme for the device check.', 'Next 12:30 AM · Gladiator', 'Watch', 'TV guide', 'Channels', 'Recently watched', 'Hold OK on a channel to keep it here', 'Continue watching', 'Films and episodes you stop s"}
+{"form": "tv", "look": "classic", "what": "leaving Kids asks for the PIN", "ok": true, "note": "['Enter the PIN', 'PIN', 'Cancel', 'OK']"}

@@ -1,0 +1,41 @@
+[   0] form tv, look classic, screen 1920x1080
+[  22] ['Success']
+[  23] adbd cannot run as root in production builds
+[  29] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 1733 WaitTime: 1735 Complete
+[  72]    start                      on: Home | LIVE / Entertainment 1 / Creed / 11:45 PM – 12:00 AM / 0m left / What is on: a made-up programme for the device check. / Next 12:00 AM · Programme 29 / Watch / TV guide
+[  72] !! in no part: ['vlc-zoom']
+[  72] scenarios: ['pin-and-locks', 'profiles', 'kids']
+[  72] 
+[  72] ## pin-and-locks
+[ 137] PASS a PIN is set 
+[ 145]    locks                      on: None | Back / Locked groups / Test server / Ticked groups need the PIN before they open. Adult groups are locked anyway. / Lock adult groups automatically / Groups named XXX, Ad
+[ 158]    locked                     on: News | Back / Locked groups / Test server / Ticked groups need the PIN before they open. Adult groups are locked anyway. / Lock adult groups automatically / Groups named XXX, Ad
+[ 161] PASS a group is locked · {"bench": ["UK | News"]}
+[ 201]    search-locked              on: News 1 | Search / News 1 / Clear search / Top matches / LIVE / News 10 / News 11 / News 12 / Channels  ·  22
+[ 203]    found: ['News 1', 'News 1', 'News 1', 'News 10', 'News 11', 'News 12', 'News 1', 'News 1', 'News 10', 'News 11', 'News 12']
+[ 260]    no-news-group              on: None | GROUPS · TEST SERVER / Find a group / All channels / 1009 / ✦ Sports today / 60 / ✦ Films on now / 1 / ⟲ Replay
+[ 260]    the locked group isn't on this page
+[ 260] 
+[ 260] ## profiles
+[ 317]    profiles-on                on: None | Back / Profiles / Each person gets their own favorites, lists, recently watched and Continue watching. The app asks who's watching when it opens. Playlists, hidden groups
+[ 335]    profile-added              on: None | Back / Profiles / Each person gets their own favorites, lists, recently watched and Continue watching. The app asks who's watching when it opens. Playlists, hidden groups
+[ 338] PASS a profile is added 
+[ 353]    whos-watching              on: None | The Player / Who's watching? / Me / Sara
+[ 354] PASS the app asks who's watching 
+[ 367]    as-sara                    on: None | LIVE / Entertainment 1 / Programme 29 / 12:00 AM – 12:15 AM / 10m left / What is on: a made-up programme for the device check. / Next 12:15 AM · Programme 30 / Watch / TV
+[ 371] PASS Sara's own page opens · p75655ff7
+[ 380] PASS the menu has a way to another profile · ['LIVE', 'Entertainment 1', 'Programme 29', '12:00 AM – 12:15 AM', '10m left', 'What is on: a made-up programme for the device check.', 'Next 12:15 AM · Programme 30', 'Watch', 'TV guide', 'Channels',
+[ 381]    profiles: [{"id": "p75655ff7", "name": "Sara", "avatar": "astronaut"}]
+[ 381] 
+[ 381] ## kids
+[ 471]    kids-on                    on: None | Back / Settings  ›  Profiles & parental control / Profiles / On · Me, Sara / PARENTAL CONTROL / Change or remove PIN / PIN is on / Locked groups / Adult groups and 1 grou
+[ 474] PASS Kids mode is on 
+[ 490] PASS the app asks who's watching, Kids there · ['The Player', "Who's watching?", 'Me', 'Me', 'Needs the PIN', 'Sara', 'Sara', 'Needs the PIN', 'Kids', 'Kids']
+[ 502]    as-kids                    on: None | LIVE / Kids 1 / Programme 12 / 12:00 AM – 12:30 AM / 22m left / What is on: a made-up programme for the device check. / Next 12:30 AM · Gladiator / Watch / TV guide
+[ 504] PASS the Kids profile shows only its groups · ['LIVE', 'Kids 1', 'Programme 12', '12:00 AM – 12:30 AM', '22m left', 'What is on: a made-up programme for the device check.', 'Next 12:30 AM · Gladiator', 'Watch', 'TV guide', 'Channels', 'Recently w
+[ 507]    kids-menu                  on: Home | LIVE / Kids 1 / Programme 12 / 12:00 AM – 12:30 AM / 22m left / What is on: a made-up programme for the device check. / Next 12:30 AM · Gladiator / Watch / TV guide
+[ 511] PASS the Kids profile has a way out · ['LIVE', 'Kids 1', 'Programme 12', '12:00 AM – 12:30 AM', '22m left', 'What is on: a made-up programme for the device check.', 'Next 12:30 AM · Gladiator', 'Watch', 'TV guide', 'Channels', 'Recently w
+[ 516]    kids-out                   on: None | The Player / Who's watching? / Me / Needs the PIN / Sara / Kids
+[ 526] PASS leaving Kids asks for the PIN · ['Enter the PIN', 'PIN', 'Cancel', 'OK']
+[ 545]    kids-left                  on: None | LIVE / Entertainment 1 / Programme 29 / 12:00 AM – 12:15 AM / 7m left / What is on: a made-up programme for the device check. / Next 12:15 AM · Programme 30 / Watch / TV 
+[ 548] not finished: [] crashes: 0
