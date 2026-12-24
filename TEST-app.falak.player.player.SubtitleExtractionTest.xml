@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.player.SubtitleExtractionTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-24T15:09:15" hostname="runnervmdxvd2" time="4.894">
+  <properties/>
+  <testcase name="movTextInMp4" classname="app.falak.player.player.SubtitleExtractionTest" time="4.532"/>
+  <testcase name="oldNamesSwappedForSameLengthOnes" classname="app.falak.player.player.SubtitleExtractionTest" time="0.053"/>
+  <testcase name="assInMkv" classname="app.falak.player.player.SubtitleExtractionTest" time="0.095"/>
+  <testcase name="srtInMkv" classname="app.falak.player.player.SubtitleExtractionTest" time="0.165"/>
+  <testcase name="olderSsaNameInMkv" classname="app.falak.player.player.SubtitleExtractionTest" time="0.048"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

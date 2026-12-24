@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.record.RecordRulesTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-24T15:09:31" hostname="runnervmdxvd2" time="0.079">
+  <properties/>
+  <testcase name="plansWhatsComingUpOnceEach" classname="app.falak.player.record.RecordRulesTest" time="0.051"/>
+  <testcase name="aLongNameFitsItsFile" classname="app.falak.player.record.RecordRulesTest" time="0.003"/>
+  <testcase name="lockedGroupsKeepTheirRecordings" classname="app.falak.player.record.RecordRulesTest" time="0.015"/>
+  <testcase name="anEpisodeTheGuideMovedIsRecordedOnce" classname="app.falak.player.record.RecordRulesTest" time="0.004"/>
+  <testcase name="plannedOnesFollowTheirPlaylist" classname="app.falak.player.record.RecordRulesTest" time="0.002"/>
+  <testcase name="theSameShowWhateverItsEpisodeName" classname="app.falak.player.record.RecordRulesTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.data.SubtitlesTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-24T15:09:02" hostname="runnervmdxvd2" time="0.258">
+  <properties/>
+  <testcase name="theTitleAndYearAskedFor" classname="app.falak.player.data.SubtitlesTest" time="0.197"/>
+  <testcase name="aLoginThatRanOutIsMadeAgain" classname="app.falak.player.data.SubtitlesTest" time="0.06"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

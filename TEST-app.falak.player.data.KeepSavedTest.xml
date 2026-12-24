@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.data.KeepSavedTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-24T15:08:19" hostname="runnervmdxvd2" time="0.045">
+  <properties/>
+  <testcase name="groupsKeepTheirNamesForTheLock" classname="app.falak.player.data.KeepSavedTest" time="0.024"/>
+  <testcase name="filmsThatDidNotComeStay" classname="app.falak.player.data.KeepSavedTest" time="0.001"/>
+  <testcase name="aPortalsMissingGroupsComeFromTheSavedCopy" classname="app.falak.player.data.KeepSavedTest" time="0.008"/>
+  <testcase name="theSavedGuideFillsWhatAFailedOneLeaves" classname="app.falak.player.data.KeepSavedTest" time="0.012"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
