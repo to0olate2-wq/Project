@@ -1,0 +1,22 @@
+[   0] form tv, look cinema, screen 1920x1080
+[  18] ['Success']
+[  23] 
+[  23] ## n5-live-front
+[ 105]    n5-live-front-on-a-card    on: None | LIVE NOW / Programme 27 / Entertainment 3   ·   3:30 PM – 3:45 PM   ·   9m left / Next   ·   3:45 PM   Oppenheimer / Watch / My list / ⟲ Replay / 144 / See all  →
+[ 105]    # n5-live-front on-a-card: 0 presses so far, keyboard False 
+[ 113]    n5-live-front-rested       on: None | LIVE NOW / Programme 27 / Entertainment 3   ·   3:30 PM – 3:45 PM   ·   8m left / Next   ·   3:45 PM   Oppenheimer / Watch / My list / ⟲ Replay / 144 / See all  →
+[ 113]    # n5-live-front rested: 0 presses so far, keyboard False 
+[ 118]    n5-live-front-moved        on: None | LIVE NOW / Programme 11 / Entertainment 10   ·   3:30 PM – 4:00 PM   ·   23m left / Next   ·   4:00 PM   Programme 12 / Watch / My list / ⟲ Replay / 144 / See all  →
+[ 118]    # n5-live-front moved: 0 presses so far, keyboard False 
+[ 125]    n5-live-front-moved-rested on: None | LIVE NOW / Programme 11 / Entertainment 10   ·   3:30 PM – 4:00 PM   ·   23m left / Next   ·   4:00 PM   Programme 12 / Watch / My list / ⟲ Replay / 144 / See all  →
+[ 125]    # n5-live-front moved-rested: 0 presses so far, keyboard False 
+[ 133] PASS opened full screen 
+[ 135]    n5-live-front-full         on: Show player controls | ⟲  From the start / Programme 11 · started 6 min ago / OK / Show player controls
+[ 135]    # n5-live-front full: 0 presses so far, keyboard False 
+[ 142]    n5-live-front-small        on: Entertainment 10 | OK  full screen  ·  Hold OK  move  ·  Back  close | LIVE NOW / Programme 11 / Entertainment 10   ·   3:30 PM – 4:00 PM   ·   23m left / Next   ·   4:00 PM   Programme 12 / Watch / My list / ⟲ Replay / 144 / Entertainment 3
+[ 142]    # n5-live-front small: 0 presses so far, keyboard False 
+[ 151]    n5-live-front-small-and-moved on: Entertainment 10 | OK  full screen  ·  Hold OK  move  ·  Back  close | LIVE NOW / Programme 11 / Entertainment 10   ·   3:30 PM – 4:00 PM   ·   23m left / Next   ·   4:00 PM   Programme 12 / Watch / My list / ⟲ Replay / 144 / Entertainment 3
+[ 152]    # n5-live-front small-and-moved: 0 presses so far, keyboard False 
+[ 157]    n5-live-front-closed       on: None | LIVE NOW / Programme 11 / Entertainment 10   ·   3:30 PM – 4:00 PM   ·   23m left / Next   ·   4:00 PM   Programme 12 / Watch / My list / ⟲ Replay / 144 / See all  →
+[ 157]    # n5-live-front closed: 0 presses so far, keyboard False 
+[ 157] crashes: 0
