@@ -1,0 +1,30 @@
+catalog: 1012 live, 1080 films, 120 series
+live 1012, films 1080, series 120, guide 4406961 bytes
+13:58:42 "GET /player_api.php?username=u&password=p HTTP/1.1" 200 -
+14:02:07 "GET /player_api.php?username=u&password=p HTTP/1.1" 200 -
+14:02:08 "GET /player_api.php?username=u&password=p&action=get_live_categories HTTP/1.1" 200 -
+14:02:08 "GET /player_api.php?username=u&password=p&action=get_live_streams HTTP/1.1" 200 -
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 57610)
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+    self.handle()
+  File "/usr/lib/python3.12/http/server.py", line 438, in handle
+    self.handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 404, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/socket.py", line 707, in readinto
+    return self._sock.recv_into(b)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+----------------------------------------
+14:04:00 "GET /player_api.php?username=u&password=p HTTP/1.1" 200 -
+14:04:01 "GET /player_api.php?username=u&password=p&action=get_live_categories HTTP/1.1" 200 -
+14:04:01 "GET /player_api.php?username=u&password=p&action=get_live_streams HTTP/1.1" 200 -
+14:04:01 "GET /player_api.php?username=u&password=p&action=get_vod_categories HTTP/1.1" 200 -
+14:04:01 "GET /player_api.php?username=u&password=p&action=get_vod_streams HTTP/1.1" 200 -
