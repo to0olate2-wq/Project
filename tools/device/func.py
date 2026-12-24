@@ -319,7 +319,7 @@ def fresh(wait=10):
                         sh("input tap %d %d" % ok_[0].mid)
                         time.sleep(4)
                 continue
-        if any(x.own in ("Films", "Settings", "Series", "Groups", "◀ Groups") for x in nodes):
+        if any(x.own in ("Films", "Settings", "Series", "Groups", "◀ Groups", "Live TV", "More") for x in nodes):
             time.sleep(wait - 7 if wait > 7 else 1)
             return
         time.sleep(1.5)
@@ -1740,6 +1740,38 @@ def _():
     time.sleep(4)
     shot("screen-on-again")
     check("the player is there after the screen was off", in_player(), (a, z, playing()))
+
+
+@scenario("screen-off", forms=("phone",))
+def _():
+    """A film and a channel with the screen turned off and on: is the picture its own shape again, and when?"""
+    def look(what):
+        t = time.time()
+        for i in range(6):
+            f = shot("%s-%d" % (what, i))
+            from PIL import Image
+            im = Image.open(f + ".png").convert("RGB")
+            top = im.getpixel((im.width // 8, int(im.height * 0.12)))
+            log("   %s, %.1f s: %s" % (what, time.time() - t, "whole screen" if max(top) - min(top) > 120 else "its own shape"))
+            time.sleep(2)
+        check(what + ": its own shape", max(top) - min(top) <= 120, top)
+    films_front()
+    open_poster()
+    tap(re.compile("^(Play|Resume)"), wait=8)
+    look("film-first")
+    key(26, wait=9)
+    key(224, wait=1)
+    sh("wm dismiss-keyguard")
+    look("film-again")
+    leave_player()
+    c = first_channel(3)
+    open_channel(c)
+    look("live-first")
+    key(26, wait=9)
+    key(224, wait=1)
+    sh("wm dismiss-keyguard")
+    look("live-again")
+    leave_player()
 
 
 @scenario("classic-home", forms=("tv",), looks=("classic", "cinema"))

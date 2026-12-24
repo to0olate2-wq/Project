@@ -337,7 +337,7 @@ class Handler(BaseHTTPRequestHandler):
             if kind == "live" and sid % 25 == 0 and os.path.isdir(os.path.join(MEDIA, "hls")):
                 return self.send_bytes(hls_master(sid), "application/vnd.apple.mpegurl")
             if kind == "live":
-                return self.send_file(os.path.join(MEDIA, "live-small.ts" if sid % 2 and os.path.exists(os.path.join(MEDIA, "live-small.ts")) else "live.ts"), "video/mp2t", ranges=False)
+                return self.send_file(os.path.join(MEDIA, "live-small.ts" if sid % 2 and os.path.exists(os.path.join(MEDIA, "live-small.ts")) else "live.ts"), "video/mp2t", ranges=False, endless=True)
             name = "film-hevc.mkv" if ext == "mkv" else "film.mp4"
             return self.send_file(os.path.join(MEDIA, name), "video/x-matroska" if ext == "mkv" else "video/mp4")
         self.send_error(404)
@@ -349,7 +349,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def send_file(self, fn, ctype, ranges=True):
+    def send_file(self, fn, ctype, ranges=True, endless=False):
         if not os.path.exists(fn):
             return self.send_error(404)
         size = os.path.getsize(fn)
@@ -366,7 +366,12 @@ class Handler(BaseHTTPRequestHandler):
         if ranges:
             self.send_header("Accept-Ranges", "bytes")
         self.send_header("Content-Type", ctype)
-        self.send_header("Content-Length", str(end - start + 1))
+        # (A live channel has no length, as a provider's: with one the app reads the file's end first.)
+        if endless:
+            self.send_header("Connection", "close")
+            self.close_connection = True
+        else:
+            self.send_header("Content-Length", str(end - start + 1))
         self.end_headers()
         try:
             with open(fn, "rb") as f:

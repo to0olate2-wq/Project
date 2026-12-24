@@ -1,2 +1,5 @@
-tv classic 0/1 vlc-zoom vlc
-tv cinema 0/1 vlc-zoom vlc
+phone classic 0/1 small-picture small
+phone cinema 0/1 small-picture small
+phone classic 0/1 screen-off off
+phone cinema 0/1 screen-off off
+phone classic 0/1 add-m3u m3u
