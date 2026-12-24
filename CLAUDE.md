@@ -1531,6 +1531,10 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
 
 - **11.4 (the owner asked how beautiful and how easy the app is, got 12 proposals and a list of small ones with pictures, and
   said "do all of them, the small ones too"):**
+  - **`focusOutline` on something squeezed under 2 dp** (a TV's Add window as the keyboard comes up) stopped the app with "Width and
+    height must be greater than or equal to zero" (from 11.2, found by a walk on an emulator): it isn't drawn there now
+    (`FocusOutlineTest`). Any `inset` needs the same check.
+  - **A TV's keyboard has no Next/Done of ours:** with `ImeAction.Next` the emulator's TV keyboard stopped listening to the remote.
   - **A crash on every new install since 10.9:** the first page had the lists' own number (`LISTS_UID`), so the first playlist's
     lists came up under the same key as the page still sliding away ("Key 0 was used multiple times"). `placeUid` starts at 1
     (`FirstPlaylistScreens`). Compose hands such a failure to the thread's handler, which Robolectric only writes down: since 11.4
