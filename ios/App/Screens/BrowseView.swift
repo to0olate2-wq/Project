@@ -39,6 +39,7 @@ struct BrowseView: View {
                 .navigationDestination(for: RecordingsLink.self) { _ in RecordingsView() }
                 .navigationDestination(for: GuideGridLink.self) { g in GuideGridView(group: g.group, playing: $playing) }
                 .navigationDestination(for: FilmLink.self) { f in FilmView(film: f.film, playing: $playing) }
+                .navigationDestination(for: PersonLink.self) { p in PersonView(name: p.name, playing: $playing) }
                 .searchable(text: $search, prompt: kind == .live ? "Search channels" : "Search \(title.lowercased())")
                 .refreshable {
                     if let p = library.current { library.open(p, refresh: true) }
@@ -99,6 +100,9 @@ struct BrowseView: View {
             }
             if !openedAtStart, kind == .live, UserDefaults.standard.string(forKey: "openShelf") == "favorites" {
                 path.append(Shelf.favorites)
+            }
+            if !openedAtStart, kind == .movie, let who = UserDefaults.standard.string(forKey: "openPerson") {
+                path.append(PersonLink(name: who))
             }
             if !openedAtStart, kind == .movie, UserDefaults.standard.bool(forKey: "openFilm"),
                let film = library.newest(.movie, limit: 1).first {

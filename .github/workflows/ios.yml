@@ -114,6 +114,7 @@ jobs:
           shot 7-favourites -demo YES -tab 0 -openShelf favorites
           shot 7b-tv-guide -demo YES -tab 0 -openShelf guide
           shot 4b-film-page -demo YES -tab 1 -openFilm YES
+          shot 4c-person -demo YES -tab 1 -openPerson "Ahmed Helmy"
           shot 8-guide -demo YES -tab 0 -openGuide "ITV 1"
           shot 9-locked-group -demo YES -tab 0 -demoPin YES
           shot 10-settings-light -demo YES -tab 3 -themeMode light

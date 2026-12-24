@@ -284,6 +284,27 @@ struct PlayerScreen: View {
         }
     }
 
+    @State private var streamInfo: [(String, String)]?
+
+    /// Stream info, as Android's Player → Stream info: the picture's size, the rate, the player in use.
+    private var infoButton: some View {
+        Button { streamInfo = PlayState.info() } label: {
+            Image(systemName: "info.circle")
+                .font(.headline)
+                .foregroundStyle(.white)
+                .padding(12)
+                .background(.ultraThinMaterial, in: Circle())
+        }
+        .accessibilityLabel("Stream info")
+        .padding(.top, 8)
+        .alert("Stream info", isPresented: Binding(get: { streamInfo != nil }, set: { if !$0 { streamInfo = nil } })) {
+            Button("OK") {}
+        } message: {
+            Text((streamInfo ?? []).isEmpty ? "Nothing yet: the stream hasn't started." :
+                    (streamInfo ?? []).map { "\($0.0): \($0.1)" }.joined(separator: "\n"))
+        }
+    }
+
     private var closeButton: some View {
         Button {
             dismiss()
@@ -523,7 +544,10 @@ struct PlayerScreen: View {
                 otherPlayer()
             }
             .ignoresSafeArea()
-            closeButton
+            HStack(spacing: 10) {
+                closeButton
+                if chrome { infoButton }
+            }
         }
     }
 }
@@ -780,6 +804,18 @@ struct SystemPlayer: UIViewControllerRepresentable {
         }, seek: { [weak player] ms in
             player?.seek(to: CMTime(value: ms, timescale: 1000), toleranceBefore: .zero, toleranceAfter: .zero)
         }, pause: { [weak player] in player?.pause() })
+        PlayState.info = { [weak player] in
+            guard let item = player?.currentItem else { return [] }
+            var out: [(String, String)] = [("Player", "Apple's player")]
+            let size = item.presentationSize
+            if size.width > 0 { out.append(("Picture", "\(Int(size.width)) × \(Int(size.height))")) }
+            if let e = item.accessLog()?.events.last {
+                if e.indicatedBitrate > 0 { out.append(("Stream rate", String(format: "%.1f Mb/s", e.indicatedBitrate / 1_000_000))) }
+                if e.observedBitrate > 0 { out.append(("Your connection", String(format: "%.1f Mb/s", e.observedBitrate / 1_000_000))) }
+                if e.numberOfDroppedVideoFrames > 0 { out.append(("Dropped frames", "\(e.numberOfDroppedVideoFrames)")) }
+            }
+            return out
+        }
         return vc
     }
 

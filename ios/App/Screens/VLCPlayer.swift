@@ -58,6 +58,7 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
         }, seek: { [weak self] ms in
             self?.player.time = VLCTime(int: Int32(clamping: ms))
         }, failed: { [weak self] in self?.failed ?? false }, pause: { [weak self] in self?.player.pause() })
+        PlayState.info = { [weak self] in self?.streamInfo ?? [] }
         // Play and pause from the lock screen, Control Center and headphones.
         let c = MPRemoteCommandCenter.shared()
         commands = [
@@ -129,6 +130,21 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
     var subtitleTrack: Int32 { player.currentVideoSubTitleIndex }
     func setAudio(_ i: Int32) { player.currentAudioTrackIndex = i; objectWillChange.send() }
     func setSubtitle(_ i: Int32) { player.currentVideoSubTitleIndex = i; objectWillChange.send() }
+
+    /// Stream info: the picture's size and the kinds of picture and sound, as VLC reads them.
+    var streamInfo: [(String, String)] {
+        var out: [(String, String)] = [("Player", "VLC")]
+        let size = player.videoSize
+        if size.width > 0 { out.append(("Picture", "\(Int(size.width)) × \(Int(size.height))")) }
+        for t in (player.media?.tracksInformation ?? []).compactMap({ $0 as? [String: Any] }) {
+            let type = t[VLCMediaTracksInformationType] as? String
+            guard let codec = (t[VLCMediaTracksInformationCodec] as? NSNumber)?.uint32Value, codec != 0 else { continue }
+            let name = VLCMedia.codecName(forFourCC: codec, trackType: type ?? "")
+            if type == VLCMediaTracksInformationTypeVideo { out.append(("Video", name)) }
+            if type == VLCMediaTracksInformationTypeAudio { out.append(("Sound", name)) }
+        }
+        return out
+    }
 
     /// Playing speed (films and episodes).
     var rate: Float { player.rate }
@@ -340,6 +356,9 @@ struct VLCPlayerView: View {
                         }
                     }
                 }
+            }
+            Section("Stream info") {
+                ForEach(model.streamInfo, id: \.0) { k, v in Text("\(k): \(v)") }
             }
             Section("Timing") {
                 Menu("Sound \(delayText(model.audioDelayMs))") {

@@ -110,6 +110,8 @@ enum PlayState {
     static var failed: () -> Bool = { false }
     /// Pauses what's playing (a prayer time).
     static var pause: () -> Void = {}
+    /// Stream info: the picture's size, its kind, the rate and the player in use (lines of label and value).
+    static var info: () -> [(String, String)] = { [] }
     /// The player that set these, so one closing after the next one opened leaves them be.
     private static var owner: ObjectIdentifier?
 
@@ -123,6 +125,7 @@ enum PlayState {
         Self.left = left
         Self.position = position
         Self.seek = seek
+        Self.info = { [] }
     }
 
     static func clear(_ by: AnyObject) {
@@ -134,6 +137,7 @@ enum PlayState {
         seek = { _ in }
         failed = { false }
         pause = {}
+        info = { [] }
     }
 }
 

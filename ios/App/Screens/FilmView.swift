@@ -52,8 +52,8 @@ struct FilmView: View {
                 }
                 if let info, !info.cast.isEmpty || !info.director.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
-                        if !info.cast.isEmpty { fact("Starring", info.cast) }
-                        if !info.director.isEmpty { fact("Director", info.director) }
+                        if !info.cast.isEmpty { CastRow(line: info.cast) }
+                        if !info.director.isEmpty { CastRow(line: info.director, label: "Director") }
                     }
                     .padding(.horizontal)
                 }

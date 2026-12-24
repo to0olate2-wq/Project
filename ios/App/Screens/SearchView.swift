@@ -26,6 +26,7 @@ struct SearchView: View {
                 .toolbar { ToolbarItem(placement: .topBarTrailing) { AccountButton() } }
                 .navigationDestination(for: Channel.self) { series in SeriesView(series: series, playing: $playing) }
                 .navigationDestination(for: FilmLink.self) { f in FilmView(film: f.film, playing: $playing) }
+                .navigationDestination(for: PersonLink.self) { p in PersonView(name: p.name, playing: $playing) }
                 .navigationDestination(for: GuideFor.self) { g in ScheduleView(channel: g.channel, playing: $playing) }
                 .navigationDestination(for: SearchMore.self) { more in
                     List(more.items) { ch in ChannelRow(channel: ch, playing: $playing) }

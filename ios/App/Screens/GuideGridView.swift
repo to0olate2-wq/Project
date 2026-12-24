@@ -141,9 +141,12 @@ struct GuideGridView: View {
                         if onNow { playing = DownloadCenter.shared.playable(ch) } else { openGuide(ch) }
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(p.title).font(.subheadline.weight(onNow ? .semibold : .regular)).lineLimit(1)
-                            Text(Date(timeIntervalSince1970: Double(p.start) / 1000).formatted(date: .omitted, time: .shortened))
-                                .font(.caption2).foregroundStyle(.secondary)
+                            // Too narrow to read (a few minutes at the window's edge): only its colour.
+                            if b - a >= 56 {
+                                Text(p.title).font(.subheadline.weight(onNow ? .semibold : .regular)).lineLimit(1)
+                                Text(Date(timeIntervalSince1970: Double(p.start) / 1000).formatted(date: .omitted, time: .shortened))
+                                    .font(.caption2).foregroundStyle(.secondary)
+                            }
                         }
                         .padding(.horizontal, 8)
                         .frame(width: max(b - a - 2, 1), height: 56, alignment: .leading)

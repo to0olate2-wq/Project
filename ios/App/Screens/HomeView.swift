@@ -81,6 +81,7 @@ struct HomeView: View {
             }
             .navigationDestination(for: Channel.self) { series in SeriesView(series: series, playing: $playing) }
             .navigationDestination(for: FilmLink.self) { f in FilmView(film: f.film, playing: $playing) }
+            .navigationDestination(for: PersonLink.self) { p in PersonView(name: p.name, playing: $playing) }
             .navigationDestination(for: HomeAll.self) { all in ShelfList(kind: all.kind, shelf: all.shelf, playing: $playing) }
             .navigationDestination(for: GuideFor.self) { g in ScheduleView(channel: g.channel, playing: $playing) }
             .refreshable {

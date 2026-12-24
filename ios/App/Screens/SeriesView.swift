@@ -84,6 +84,9 @@ struct SeriesView: View {
                 }
             }
             .padding(.horizontal)
+            if let cast = info?.cast, !cast.isEmpty {
+                CastRow(line: cast).padding(.horizontal)
+            }
             if let plot = info?.plot, !plot.isEmpty {
                 Text(plot)
                     .font(.callout)
