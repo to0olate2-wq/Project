@@ -1,0 +1,49 @@
+[   0] form tv, look cinema, screen 1920x1080
+[  15] ['Success']
+[  15] adbd cannot run as root in production builds
+[  21] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 1375 WaitTime: 1376 Complete
+[  63]    start                      on: Home | NEW SERIES / The Office / ★ 6.2   ·   2019   ·   Drama / Season after season of a made-up story, told for the device check. / Episodes / My list / New films / See all  → 
+[  63] scenarios: ['classic-home']
+[  63] 
+[  63] ## classic-home
+[ 131]    home-0                     on: Home | NEW FILM / 4K / Heat (1982) 4K / ★ 5.2   ·   2014   ·   Drama   ·   02:49:00 / A made-up film for the device check: two people, a city, one long night. / Play / More info
+[ 133]        home-0 -> Home (359, 58, 502, 174)
+[ 137]    home-down-1                on: My list | NEW FILM / 4K / Heat (1982) 4K / ★ 5.2   ·   2014   ·   Drama   ·   02:49:00 / A made-up film for the device check: two people, a city, one long night. / Play / More info
+[ 139]        home-down-1 -> My list (415, 524, 511, 620)
+[ 144]    home-down-2                on: None | NEW FILM / 4K / Heat (1982) 4K / ★ 5.2   ·   2014   ·   Drama   ·   02:49:00 / A made-up film for the device check: two people, a city, one long night. / Play / More info
+[ 145]        home-down-2 -> None None
+[ 150]    home-down-3                on: None | NEW SERIES / The Office / ★ 6.2   ·   2019   ·   Drama / Season after season of a made-up story, told for the device check. / Episodes / My list / New series / See all  →
+[ 152]        home-down-3 -> None None
+[ 156]    home-down-4                on: None | LIVE NOW / Programme 12 / beIN Sports 2 HD   ·   12:00 AM – 12:30 AM   ·   28m left / Next   ·   12:30 AM   Blade Runner 2049 / Watch / My list / Sports on now & today / 
+[ 158]        home-down-4 -> None None
+[ 163]    home-down-5                on: None | LIVE NOW / Programme 12 / beIN Sports 2 HD   ·   12:00 AM – 12:30 AM   ·   28m left / Next   ·   12:30 AM   Blade Runner 2049 / Watch / My list / Sports on now & today / 
+[ 164]        home-down-5 -> None None
+[ 169]    home-down-6                on: None | LIVE NOW / Programme 12 / beIN Sports 2 HD   ·   12:00 AM – 12:30 AM   ·   28m left / Next   ·   12:30 AM   Blade Runner 2049 / Watch / My list / Sports on now & today / 
+[ 171]        home-down-6 -> None None
+[ 175]    home-down-7                on: None | LIVE NOW / Programme 12 / beIN Sports 2 HD   ·   12:00 AM – 12:30 AM   ·   28m left / Next   ·   12:30 AM   Blade Runner 2049 / Watch / My list / Sports on now & today / 
+[ 177]        home-down-7 -> None None
+[ 185]    home-right                 on: None | LIVE NOW / Programme 12 / SSC 1   ·   12:00 AM – 12:30 AM   ·   28m left / Next   ·   12:30 AM   Dune: Part Two / Watch / My list / Sports on now & today / See all  → / A
+[ 186]        home-right -> None None
+[ 188]    home-row                   on: None | LIVE NOW / Programme 12 / SSC 1   ·   12:00 AM – 12:30 AM   ·   28m left / Next   ·   12:30 AM   Dune: Part Two / Watch / My list / Sports on now & today / See all  → / A
+[ 199]    home-back                  on: Home | LIVE NOW / Programme 12 / SSC 1   ·   12:00 AM – 12:30 AM   ·   28m left / Next   ·   12:30 AM   Dune: Part Two / Watch / My list / Sports on now & today / See all  → / A
+[ 199] PASS back on the row of Home it was opened from · (['LIVE NOW', 'Programme 12', 'SSC 1   ·   12:00 AM – 12:30 AM   ·   28m left', 'Next   ·   12:30 AM   Dune: Part Two', 'Watch'], ['LIVE NOW', 'Programme 12', 'SSC 1   ·   12:00 AM – 12:30 AM   ·   28
+[ 210]    home-after-settings        on: None | LIVE NOW / Programme 12 / SSC 1   ·   12:00 AM – 12:30 AM   ·   27m left / Next   ·   12:30 AM   Dune: Part Two / Watch / My list / Sports on now & today / See all  → / A
+[ 210] PASS back on Home's row after Settings · (['LIVE NOW', 'Programme 12', 'SSC 1   ·   12:00 AM – 12:30 AM   ·   28m left', 'Next   ·   12:30 AM   Dune: Part Two', 'Watch'], ['LIVE NOW', 'Programme 12', 'SSC 1   ·   12:00 AM – 12:30 AM   ·   27
+[ 228]    home-from-films            on: Home | LIVE NOW / Programme 29 / Entertainment 7   ·   12:00 AM – 12:15 AM   ·   12m left / Next   ·   12:15 AM   Programme 30 / Watch / My list / Sports on now & today / See al
+[ 232]    home-again-down-1          on: My list | LIVE NOW / Programme 29 / Entertainment 7   ·   12:00 AM – 12:15 AM   ·   12m left / Next   ·   12:15 AM   Programme 30 / Watch / My list / Sports on now & today / See al
+[ 234]        home-again-down-1 -> My list (335, 524, 431, 620)
+[ 239]    home-again-down-2          on: None | LIVE NOW / Programme 12 / SSC 2   ·   12:00 AM – 12:30 AM   ·   27m left / Next   ·   12:30 AM   Coco / Watch / My list / Sports on now & today / See all  → / Al Ahly v C
+[ 240]        home-again-down-2 -> None None
+[ 245]    home-again-down-3          on: None | LIVE NOW / Programme 12 / SSC 2   ·   12:00 AM – 12:30 AM   ·   27m left / Next   ·   12:30 AM   Coco / Watch / My list / Sports on now & today / See all  → / Al Ahly v C
+[ 246]        home-again-down-3 -> None None
+[ 251]    home-up-1                  on: See all  → | LIVE NOW / Programme 12 / SSC 2   ·   12:00 AM – 12:30 AM   ·   27m left / Next   ·   12:30 AM   Coco / Watch / My list / Sports on now & today / See all  → / Al Ahly v C
+[ 253]        home-up-1 -> See all  → (1665, 654, 1828, 736)
+[ 257]    home-up-2                  on: None | NEW SERIES / Severance / ★ 7.1   ·   2019   ·   Drama / Season after season of a made-up story, told for the device check. / Episodes / My list / New series / See all  → 
+[ 259]        home-up-2 -> None None
+[ 264]    home-up-3                  on: See all  → | NEW SERIES / Severance / ★ 7.1   ·   2019   ·   Drama / Season after season of a made-up story, told for the device check. / Episodes / My list / New series / See all  → 
+[ 265]        home-up-3 -> See all  → (1665, 654, 1828, 736)
+[ 270]    home-up-4                  on: None | NEW FILM / 4K / EN - Alien (2017) 4K / ★ 5.7   ·   2014   ·   Drama   ·   02:49:00 / A made-up film for the device check: two people, a city, one long night. / Play / Mor
+[ 272]        home-up-4 -> None None
+[ 276]    home-up-5                  on: See all  → | NEW FILM / 4K / EN - Alien (2017) 4K / ★ 5.7   ·   2014   ·   Drama   ·   02:49:00 / A made-up film for the device check: two people, a city, one long night. / Play / Mor
+[ 278]        home-up-5 -> See all  → (1665, 654, 1828, 736)
+[ 278] not finished: [] crashes: 0
