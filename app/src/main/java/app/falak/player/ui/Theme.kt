@@ -612,7 +612,7 @@ internal fun Modifier.focusOutline(shape: Shape, color: Color, alpha: () -> Floa
     val w = 2.dp.toPx()
     // (Something squeezed to nothing, as in a window the keyboard has just come up over, has no inside: `inset` stops
     // the app there.)
-    if (a > 0.01f && size.minDimension > w) {
+    if (a > 0.01f) {
         inset(w / 2f) {
             drawOutline(shape.createOutline(size, layoutDirection, this), color.copy(alpha = a.coerceAtMost(1f)), style = Stroke(w))
         }

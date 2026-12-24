@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+        part: [1]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -30,7 +30,7 @@ jobs:
         run: |
           chmod +x gradlew
           # The part's share of the audit's classes.
-          classes=$(grep -rhoE '^(internal )?class \w+' app/src/test/java | awk '{print $NF}' | sort -u | awk -v p=${{ matrix.part }} 'NR % 12 == p % 12')
+          classes=FocusOutlineTest
           picks=(); for c in $classes; do picks+=(--tests "*.$c"); done
           ./gradlew testPlayDebugUnitTest "${picks[@]}" --no-daemon --stacktrace 2>&1 | tee audit.log | tail -40
       - name: Keep the log
@@ -52,6 +52,6 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { path: /tmp/res, merge-multiple: true }
       - run: |
-          cd /tmp/res && git init -q && git checkout -q -b polish-parts-results && git add -A
+          cd /tmp/res && git init -q && git checkout -q -b ring-nofix-results && git add -A
           git -c user.name="CI" -c user.email="ci@users.noreply.github.com" commit -q -m "Audit, run ${{ github.run_number }} (${{ github.sha }})"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" polish-parts-results
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ring-nofix-results
