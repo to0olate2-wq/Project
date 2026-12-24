@@ -644,7 +644,7 @@ class PlayerActivity : ComponentActivity() {
             setBackgroundColor(Color.TRANSPARENT)
             keepScreenOn = true
             setShowBuffering(PlayerView.SHOW_BUFFERING_ALWAYS)
-            controllerShowTimeoutMs = 3500
+            controllerShowTimeoutMs = 60_000
             setShowNextButton(true)
             setShowPreviousButton(true)
             // Our CC button lists only captions that really carry text; the built-in one would list them all.
@@ -846,7 +846,7 @@ class PlayerActivity : ComponentActivity() {
         drawer = PlayerDrawer(this, tvLayout, accentInt).also { d ->
             root.addView(d.view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             d.onClosed = {
-                playerView.controllerShowTimeoutMs = 3500
+                playerView.controllerShowTimeoutMs = 60_000
                 if (playerView.isControllerFullyVisible || !tvLayout) playerView.showController()
             }
         }
@@ -2576,7 +2576,7 @@ class PlayerActivity : ComponentActivity() {
     internal val FREEZE_OFF = android.os.Build.FINGERPRINT == "robolectric"
 
     /** (8.71) Paused this long without a key or a touch: the page about what's paused comes. */
-    private val PAUSE_PAGE_MS = 5_000L
+    private val PAUSE_PAGE_MS = 25_000L
     private val freezeTick = object : Runnable {
         override fun run() {
             checkPicture()

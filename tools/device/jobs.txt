@@ -1,0 +1,4 @@
+tv classic n1-phone-adds,n4-category,n6-looks a
+tv cinema n1-phone-adds,n4-category,n5-live-front,n6-looks a
+tv grid n2-type,n6-looks a
+phone cinema n3-phone a

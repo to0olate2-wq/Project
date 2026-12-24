@@ -1,433 +1,23 @@
-name: Build APK
+name: How easy is it
 
 on:
   push:
-  workflow_dispatch:
+    branches: [polish-walk]
 
 permissions:
-  contents: write # needed to publish releases (one-tap updates read the latest release)
+  contents: write # only to push the results to the branches nav-<form>-<look>
 
 jobs:
-  # The user counter (stats/), deployed to the owner's Cloudflare account when the repository has
-  # the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets (STATS_PASSWORD locks its page).
-  # Without them nothing is deployed and the app is built without counting.
-  stats:
-    runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
-    outputs:
-      url: ${{ steps.deploy.outputs.url }}
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Deploy the user counter
-        id: deploy
-        continue-on-error: true
-        working-directory: stats
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          STATS_PASSWORD: ${{ secrets.STATS_PASSWORD }}
-        run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "::notice::No Cloudflare secrets yet: the user counter isn't deployed and the app counts nothing."
-            exit 0
-          fi
-          # A new Cloudflare account has no workers.dev address yet: make one.
-          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain"
-          sub=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api" | jq -r '.result.subdomain // empty')
-          if [ -z "$sub" ]; then
-            sub="theplayer-$(printf '%s' "$CLOUDFLARE_ACCOUNT_ID" | sha256sum | cut -c1-8)"
-            curl -s -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" \
-              --data "{\"subdomain\":\"$sub\"}" "$api" | jq -c '{success, errors}'
-          fi
-          set -o pipefail
-          npx --yes wrangler@4 deploy 2>&1 | tee deploy.log
-          url=$(grep -oE 'https://[A-Za-z0-9.-]+\.workers\.dev' deploy.log | head -1)
-          if [ -z "$url" ]; then
-            echo "::error::The user counter didn't deploy: check the Cloudflare token and account ID."
-            exit 1
-          fi
-          if [ -n "$STATS_PASSWORD" ]; then
-            printf '%s' "$STATS_PASSWORD" | npx --yes wrangler@4 secret put STATS_PASSWORD
-          else
-            echo "::warning::No STATS_PASSWORD secret: the stats page stays locked."
-          fi
-          echo "url=$url" >> "$GITHUB_OUTPUT"
-          echo "### User counter is live: $url (sign in with any name and your STATS_PASSWORD)" >> "$GITHUB_STEP_SUMMARY"
-
-      # From outside, without adding a user: the page wants the password, the password opens it,
-      # and a bad count is refused. (A new workers.dev address can take a minute to answer.)
-      - name: Check the user counter
-        if: steps.deploy.outputs.url != ''
-        continue-on-error: true
-        env:
-          URL: ${{ steps.deploy.outputs.url }}
-          STATS_PASSWORD: ${{ secrets.STATS_PASSWORD }}
-        run: |
-          for i in $(seq 1 18); do
-            locked=$(curl -s -o /dev/null -w '%{http_code}' "$URL/")
-            [ "$locked" = 401 ] && break
-            sleep 10
-          done
-          opened=$(curl -s -o page.json -w '%{http_code}' -u "owner:$STATS_PASSWORD" "$URL/stats.json")
-          refused=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$URL/v1/ping" -d '{"id":"x"}')
-          badcrash=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$URL/v1/crash" -d '{"id":"x","type":"crash","report":"x"}')
-          crashes=$(grep -c '"crashes"' page.json || true)
-          rm -f page.json
-          if [ "$locked" = 401 ] && [ "$opened" = 200 ] && [ "$refused" = 400 ] && [ "$badcrash" = 400 ] && [ "$crashes" = 1 ]; then
-            echo "::notice::User counter OK at $URL: locked without the password, opens with it, refuses bad counts and bad crash reports, lists crash reports."
-          else
-            echo "::error::User counter check: without password $locked (want 401), with password $opened (want 200), bad count $refused (want 400), bad crash report $badcrash (want 400), crash list $crashes (want 1)."
-          fi
-
-  # 9.0: Android's own code check (lint) on every push. A new error stops the release (see "Publish release");
-  # the problems known when this started are in app/lint-baseline.xml and aren't reported again. Its findings
-  # are kept with the run (the "lint-results" download).
-  lint:
-    runs-on: ubuntu-latest
+  app:
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
+    outputs:
+      jobs: ${{ steps.jobs.outputs.jobs }}
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-
-      - uses: gradle/actions/setup-gradle@v4
-
-      - name: Check the code (lint)
-        run: |
-          chmod +x gradlew
-          set -o pipefail
-          ./gradlew lintGithubRelease --no-daemon 2>&1 | tee lint.log | tail -40
-
-      - name: Report lint errors
-        if: failure()
-        run: |
-          grep -E "Error: |errors?, [0-9]+ warnings?|baseline" lint.log | head -40 | while IFS= read -r line; do
-            echo "::error::$line"
-          done
-
-      # The findings (and a baseline lint has just made, when app/lint-baseline.xml isn't in the repo yet) also go
-      # to the branch "lint-<branch>", readable without downloading the run's files.
-      - name: Publish the findings to the lint branch
-        if: always()
-        run: |
-          mkdir -p /tmp/lint
-          cp app/build/reports/lint-results*.xml /tmp/lint/ 2>/dev/null || true
-          git ls-files --error-unmatch app/lint-baseline.xml >/dev/null 2>&1 || cp app/lint-baseline.xml /tmp/lint/ 2>/dev/null || true
-          grep -E "Error: |errors?, [0-9]+ warnings?|baseline|What went wrong" lint.log > /tmp/lint/log.txt 2>/dev/null || true
-          cd /tmp/lint
-          git init -q
-          git checkout -q -b "lint-${GITHUB_REF_NAME}"
-          git add -A
-          git -c user.name="CI" -c user.email="ci@users.noreply.github.com" commit -q -m "Lint for ${{ github.sha }}"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "lint-${GITHUB_REF_NAME}"
-
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: lint-results
-          path: |
-            app/build/reports/lint-results*
-            app/lint-baseline.xml
-          if-no-files-found: ignore
-
-  build:
-    needs: [stats, lint]
-    # Builds even when the counter is skipped (other branches) or couldn't deploy.
-    if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
-    env:
-      VERSION_CODE: ${{ github.run_number }}
-      STATS_URL: ${{ needs.stats.outputs.url }}
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-
-      - uses: gradle/actions/setup-gradle@v4
-
-      # 8.66: the release keys live in the repository's secrets (the old key was in the repo, in the open, until
-      # 8.65). A release can't go out without them; other branches build with a throwaway key and a warning.
-      - name: Unpack the signing keys
-        env:
-          KEYS_B64: ${{ secrets.RELEASE_KEYS_B64 }}
-        run: |
-          if [ -z "$KEYS_B64" ]; then
-            if [ "$GITHUB_REF" = "refs/heads/main" ]; then
-              echo "::error::The RELEASE_KEYS_B64 secret is missing: the release can't be signed"; exit 1
-            fi
-            echo "::warning::No release keys: this build is signed with a throwaway key"; exit 0
-          fi
-          printf '%s' "$KEYS_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/release-keys.p12"
-          echo "RELEASE_KEYS_FILE=$RUNNER_TEMP/release-keys.p12" >> "$GITHUB_ENV"
-
-      # Only the app: the APK that the app's own updates install.
-      - name: Build APK
-        env:
-          RELEASE_KEYS_PASSWORD: ${{ secrets.RELEASE_KEYS_PASSWORD }}
-        run: |
-          chmod +x gradlew
-          set -o pipefail
-          ./gradlew assembleGithubRelease -PstatsUrl="$STATS_URL" --no-daemon --stacktrace 2>&1 | tee build.log
-
-      - name: Report build errors
-        if: failure()
-        run: |
-          grep -E "^e: |What went wrong|error:|requires|Dependency '" -A4 build.log | head -60 | while IFS= read -r line; do
-            echo "::error::$line"
-          done
-
-      # Key rotation (8.66): Android 9 and later check the new key (APK Signature Scheme v3), which carries the old
-      # key's signed hand-over (the lineage), so phones and TVs update over 8.65 and keep everything. Android 7–8
-      # can't read v3 and keep checking the old key (v2). An APK signed with only the old key can't be installed
-      # over a rotated one (rollback off). Both fingerprints are public; the checks stop a release signed any
-      # other way.
-      - name: Sign with key rotation
-        if: env.RELEASE_KEYS_FILE != ''
-        env:
-          KP: ${{ secrets.RELEASE_KEYS_PASSWORD }}
-          OLD: 48157755d6dc71b17db00039b74aab55bdd2a0137fcec3e4a246b3085efe3002
-          NEW: ad58fc29934f7a27a84a8fb5ad7d9f390da3892e17a42ac0545f830b0e0f9975
-        run: |
-          set -eo pipefail
-          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); echo "build-tools: $BT"
-          S="$BT/apksigner"
-          APK=$(ls app/build/outputs/apk/github/release/*.apk | head -1)
-          SIGNED="$RUNNER_TEMP/signed.apk"
-          "$S" rotate --out "$RUNNER_TEMP/lineage" \
-            --old-signer --ks "$RELEASE_KEYS_FILE" --ks-key-alias old --ks-pass env:KP \
-              --set-installed-data true --set-shared-uid true --set-permission true --set-rollback false --set-auth true \
-            --new-signer --ks "$RELEASE_KEYS_FILE" --ks-key-alias new --ks-pass env:KP
-          "$S" sign --ks "$RELEASE_KEYS_FILE" --ks-key-alias old --ks-pass env:KP \
-            --next-signer --ks "$RELEASE_KEYS_FILE" --ks-key-alias new --ks-pass env:KP \
-            --lineage "$RUNNER_TEMP/lineage" --rotation-min-sdk-version 28 \
-            --out "$SIGNED" "$APK"
-          fail() { echo "::error::$1"; exit 1; }
-          "$S" verify --verbose --print-certs "$SIGNED" | tee verify.txt
-          grep -q "Verified using v2 scheme (APK Signature Scheme v2): true" verify.txt || fail "no v2 signature (Android 7–8)"
-          grep -q "Verified using v3 scheme (APK Signature Scheme v3): true" verify.txt || fail "no v3 signature (Android 9+)"
-          echo "--- Android 7-8 check:"; "$S" verify --print-certs --max-sdk-version 27 "$SIGNED" | tee old.txt
-          grep -q "SHA-256 digest: $OLD" old.txt || fail "Android 7–8 would not see the old key"
-          ! grep -q "$NEW" old.txt || fail "Android 7–8 would see the new key"
-          echo "--- Android 9+ check:"; "$S" verify --print-certs --min-sdk-version 28 "$SIGNED" | tee new.txt
-          grep -q "SHA-256 digest: $NEW" new.txt || fail "Android 9+ would not see the new key"
-          echo "--- Hand-over:"; "$S" lineage --in "$SIGNED" --print-certs -v | tee lineage.txt
-          grep -q "$OLD" lineage.txt && grep -q "$NEW" lineage.txt || fail "the old key's hand-over is not in the APK"
-          # Signing again must keep the native libraries aligned as Gradle left them (or Android can't load them).
-          for opt in "-P 16" "-p"; do
-            if "$BT/zipalign" -c $opt 4 "$APK" >/dev/null 2>&1; then
-              "$BT/zipalign" -c $opt 4 "$SIGNED" >/dev/null 2>&1 || fail "signing again broke the alignment ($opt)"
-              echo "alignment kept ($opt)"; break
-            fi
-          done
-          mv "$SIGNED" "$APK"
-          echo "::notice::Signed: Android 7–8 old key, Android 9+ new key with the hand-over"
-
-      - name: Name the APK
-        run: |
-          VNAME=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
-          echo "VNAME=$VNAME" >> "$GITHUB_ENV"
-          mkdir -p out
-          cp app/build/outputs/apk/github/release/*.apk "out/ThePlayer-$VNAME-build${{ github.run_number }}.apk"
-          ls -la out
-
-      # Torrent links (8.16): the app must carry libtorrent for both kinds of device, and the code that
-      # the library calls back into must survive the shrinker. A build without them would only fail on a device.
-      - name: Check the torrent library is in the APK
-        run: |
-          APK=$(ls out/*.apk | head -1)
-          unzip -l "$APK" | grep -E "lib/.*/libtorrent4j\.so" | awk '{print "::notice::" $4 " " $1 " bytes"}'
-          for abi in armeabi-v7a arm64-v8a; do
-            unzip -l "$APK" | grep -q "lib/$abi/libtorrent4j.so" || { echo "::error::lib/$abi/libtorrent4j.so is missing from the APK"; exit 1; }
-          done
-          mkdir -p dexcheck && unzip -q -o "$APK" 'classes*.dex' -d dexcheck
-          grep -l "Lorg/libtorrent4j/swig/libtorrent_jni;" dexcheck/classes*.dex >/dev/null || { echo "::error::org.libtorrent4j.swig.libtorrent_jni is missing from the APK's code"; exit 1; }
-          echo "::notice::torrent library and its Java side are in the APK"
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ThePlayer-build
-          path: out/*
-
-      - name: Held back by the code check
-        if: needs.lint.result != 'success' && github.ref == 'refs/heads/main'
-        run: |
-          echo "::error::The code check (lint) found a new error, so this build isn't published. See the lint job."
-          exit 1
-
-      - name: Publish release
-        # "[no release]" in main's commit message: only the counter page (stats/) changed, no new APK is published.
-        # "[trial]" in a branch's commit message (8.89): a pre-release for the owner to install by hand. The app's
-        # updates read only the latest release, which a pre-release never is, so nobody else gets it.
-        # 9.0: never when the code check (lint) found a new error.
-        if: needs.lint.result == 'success' && ((github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, '[no release]')) || (github.ref != 'refs/heads/main' && contains(github.event.head_commit.message, '[trial]')))
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          git log -1 --pretty=%B | grep -vE '^(Co-Authored-By|Claude-Session):' | sed 's/ *\[trial\]//' > notes.txt
-          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
-            kind="--latest"; title="The Player $VNAME (build ${{ github.run_number }})"
-          else
-            kind="--prerelease --latest=false"; title="The Player $VNAME trial (build ${{ github.run_number }})"
-          fi
-          gh release create "build-${{ github.run_number }}" out/*.apk \
-            --target "${{ github.sha }}" \
-            --title "$title" \
-            --notes-file notes.txt \
-            $kind
-
-  # Draws the main screens with sample data (Robolectric) and publishes them to the
-  # "screenshots" branch, for reviewing layout without a device. Never blocks a release.
-  screens:
-    # Pinned: since ubuntu-latest moved to Ubuntu 26, the screen tests sometimes hang there.
-    runs-on: ubuntu-24.04
-    continue-on-error: true
-    # A stuck screen test must not hold a runner for hours.
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-
-      - uses: gradle/actions/setup-gradle@v4
-
-      # Robolectric's own download of its Android jar (~150 MB) kept failing ("Failed to fetch maven
-      # artifact"), taking whole test classes with it. Kept between runs, and fetched here with retries;
-      # Robolectric uses a jar already in ~/.m2. (The version follows Robolectric 4.15.1 and SDK 35.)
-      - name: Keep Robolectric's Android jar
-        uses: actions/cache@v4
-        with:
-          path: ~/.m2/repository/org/robolectric/android-all-instrumented
-          key: robolectric-android-all-15-robolectric-12650502-i7
-
-      - name: Fetch Robolectric's Android jar (retried)
-        continue-on-error: true
-        run: |
-          v=15-robolectric-12650502-i7
-          d=~/.m2/repository/org/robolectric/android-all-instrumented/$v
-          base=https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/$v/android-all-instrumented-$v
-          mkdir -p "$d"
-          for i in 1 2 3 4 5 6; do
-            if [ -s "$d/android-all-instrumented-$v.jar" ]; then break; fi
-            if curl -fsSL --retry 3 -o /tmp/aa.jar "$base.jar" && curl -fsSL --retry 3 -o /tmp/aa.sha512 "$base.jar.sha512" \
-               && [ "$(sha512sum /tmp/aa.jar | cut -d' ' -f1)" = "$(cut -d' ' -f1 /tmp/aa.sha512)" ]; then
-              mv /tmp/aa.jar "$d/android-all-instrumented-$v.jar"
-              curl -fsSL --retry 3 -o "$d/android-all-instrumented-$v.pom" "$base.pom" || true
-            else
-              echo "try $i failed"; sleep 15
-            fi
-          done
-          ls -la "$d"
-
-      - name: Check the speech model download
-        # Auto captions download this model on the device: is it there, whole, with the SHA-256 the app checks?
-        continue-on-error: true
-        run: |
-          base=https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-kroko-2025-08-06/resolve/main
-          for f in tokens.txt joiner.onnx decoder.onnx encoder.onnx; do
-            sha=$(curl -sI "$base/$f" | tr -d '\r' | awk 'tolower($1)=="x-linked-etag:" {print $2}' | tr -d '"')
-            code=$(curl -sL -o "/tmp/$f" -w '%{http_code}' "$base/$f")
-            size=$(stat -c %s "/tmp/$f" 2>/dev/null || echo 0)
-            got=$(sha256sum "/tmp/$f" | cut -d' ' -f1)
-            # The app checks the tag of a redirected (large) file only; a small file's tag isn't a SHA-256.
-            redirect=$(curl -sI "$base/$f" | head -1 | awk '{print $2}')
-            if [ -z "$sha" ]; then check="no tag given (not checked)"; elif [ "$sha" = "$got" ]; then check="SHA-256 matches"; elif [ "$redirect" = "302" ]; then check="SHA-256 MISMATCH"; else check="served directly, tag not a SHA-256 (not checked by the app)"; fi
-            echo "::notice::Speech model $f: HTTP $code, $size bytes, $check"
-            rm -f "/tmp/$f"
-          done
-
-      - name: Draw the screens
-        continue-on-error: true
-        # A full run took 12 to 20 minutes; since 8.73 it takes 28 to 30 (442 tests), and 8.73's own runs were cut off
-        # at 32 with no results written (8.74); 47 with 645 tests (11.3): 75 now. A stuck test is still cut off (the log's tail says which).
-        timeout-minutes: 75
-        run: |
-          chmod +x gradlew
-          # A quick run of some tests only: "[only app.falak.player.torrent.*]" in the commit's first line.
-          only=$(git log -1 --format=%s | sed -n 's/.*\[only \([^]]*\)\].*/\1/p')
-          if [ -n "$only" ]; then
-            export TORRENT_TEST_REPEAT=6
-            # Tests that ask a real site (SkipSegmentsLiveTest) run only when asked for like this.
-            export LIVE_CHECKS=1
-            # A crash in native code leaves its memory behind, for gdb to say where (below).
-            sudo sysctl -q -w kernel.core_pattern=/tmp/core.%p || true
-            ulimit -c unlimited || true
-          fi
-          # (Several, separated by spaces: "[only *GuideScreens *TitleMatch*]".)
-          picks=()
-          set -f
-          for t in $only; do picks+=(--tests "$t"); done
-          set +f
-          ./gradlew testPlayDebugUnitTest "${picks[@]}" --no-daemon --stacktrace 2>&1 | tee screens.log | tail -60
-
-      # main's screens go to "screenshots"; another branch's (work in progress) to "screenshots-<branch>".
-      - name: Publish to the screenshots branch
-        if: always()
-        env:
-          TARGET: ${{ github.ref == 'refs/heads/main' && 'screenshots' || format('screenshots-{0}', github.ref_name) }}
-        run: |
-          mkdir -p /tmp/screens
-          cp app/build/screens/*.png /tmp/screens/ 2>/dev/null || true
-          # Where a hung test was stuck (see ScreenshotBase.watched).
-          cp app/build/screens/hang-*.txt /tmp/screens/ 2>/dev/null || true
-          # Compile errors first, then the end of the run (the last test started is the one that stuck).
-          { grep -E "^e: |^w: .*screens" screens.log | head -40; echo "----- last lines -----"; grep -E "STARTED|PASSED|FAILED|SKIPPED|Exception|Error:|at app\.falak|Caused by" screens.log | tail -120; } > /tmp/screens/log.txt || true
-          find app/build/test-results -name "*.xml" -exec cp {} /tmp/screens/ \; 2>/dev/null || true
-          # A test that crashed in native code (the torrent library): where, from Java's own crash report.
-          find . /tmp -maxdepth 4 -name "hs_err_pid*.log" 2>/dev/null | head -3 | while read -r f; do head -150 "$f" > "/tmp/screens/crash-$(basename "$f" .log).txt"; done || true
-          grep -n -B2 -A12 "^# \|fatal error\|exit value 13" screens.log | head -120 > /tmp/screens/crash-log.txt || true
-          [ -s /tmp/screens/crash-log.txt ] || rm -f /tmp/screens/crash-log.txt
-          core=$(ls /tmp/core.* 2>/dev/null | head -1)
-          if [ -n "$core" ]; then
-            which gdb >/dev/null 2>&1 || sudo apt-get install -y -q gdb >/dev/null 2>&1 || true
-            java=$(file "$core" | sed -n "s/.*execfn: '\([^']*\)'.*/\1/p")
-            { ls -la /tmp/core.*; echo "java: $java"; gdb -batch -ex "p \$_siginfo.si_signo" -ex "p \$_siginfo.si_code" -ex "p \$_siginfo._sifields" -ex "info registers rip rsp rax" -ex "x/6i \$pc" -ex "x/48ga \$sp" -ex "bt 40" -ex "info sharedlibrary" -ex "thread apply all bt 12" "${java:-java}" "$core" 2>&1 | grep -v "^\[New LWP\|^warning" | head -500; } > /tmp/screens/crash-gdb.txt || true
-          fi
-          cd /tmp/screens
-          git init -q
-          git checkout -q -b "$TARGET"
-          git add -A
-          git -c user.name="CI" -c user.email="ci@users.noreply.github.com" commit -q -m "Screens for build ${{ github.run_number }} (${{ github.sha }})"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$TARGET"
-
-  # Device check (8.54): the app (a release-speed "bench" build) on an Android phone and an Android TV
-  # emulator, walked through its pages against a made-up provider (tools/device), keeping the screens,
-  # frame timings, memory and crash / not-responding logs. Only when the commit's first line has [device].
-  # Emulators draw with the processor (SwiftShader), so frame times are far slower than a real device's:
-  # they compare pages and versions, they don't say how a real TV box feels.
-  device:
-    if: contains(github.event.head_commit.message, '[device]')
-    runs-on: ubuntu-24.04
-    timeout-minutes: 75
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - form: phone
-            api: 34
-            target: google_apis
-            arch: x86_64
-            profile: pixel_6
-          - form: tv
-            api: 30
-            target: android-tv
-            arch: x86
-            profile: tv_1080p
-    steps:
-      - uses: actions/checkout@v4
+      - id: jobs
+        run: echo "jobs=$(python3 tools/device/jobs.py)" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-java@v4
         with:
@@ -441,9 +31,32 @@ jobs:
           VERSION_CODE: "999999"
         run: |
           chmod +x gradlew
-          ./gradlew assembleGithubBench --no-daemon -q 2>&1 | tail -20
+          # (Maven Central sometimes answers 429: tried again.)
+          for i in 1 2 3 4 5; do ./gradlew assembleGithubBench --no-daemon -q 2>&1 | tail -20; ls app/build/outputs/apk/github/bench/*.apk && break; sleep 45; done
           ls -la app/build/outputs/apk/github/bench/
           unzip -l app/build/outputs/apk/github/bench/*.apk | grep -c "lib/x86" || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bench
+          path: app/build/outputs/apk/github/bench/*.apk
+          if-no-files-found: error
+
+  device:
+    needs: app
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.app.outputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: bench
+          path: apk
 
       - name: Make the test provider's videos and pictures
         run: |
@@ -453,23 +66,18 @@ jobs:
           python3 tools/device/make_media.py media
           ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=frequency=440:sample_rate=48000 \
             -t 600 -c:v libx264 -preset ultrafast -b:v 900k -g 50 -c:a aac -b:a 96k -f mpegts media/live.ts
-          # (11.0) Every second channel sends another picture size: the decoder made anew between them.
-          ffmpeg -loglevel error -f lavfi -i testsrc=size=640x360:rate=25 -f lavfi -i sine=frequency=660:sample_rate=48000 \
-            -t 600 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -b:v 500k -g 50 -c:a aac -b:a 96k -f mpegts media/live-small.ts
-          mkdir -p media/hls
-          ffmpeg -loglevel error -i media/live.ts -c copy -f hls -hls_time 2 -hls_list_size 0 -hls_segment_filename 'media/hls/hd%d.ts' media/hls/hd.m3u8
-          ffmpeg -loglevel error -i media/live-small.ts -c copy -f hls -hls_time 2 -hls_list_size 0 -hls_segment_filename 'media/hls/uhd%d.ts' media/hls/uhd.m3u8
-          ffmpeg -loglevel error -f lavfi -i testsrc2=size=1920x1080:rate=24 -f lavfi -i sine=frequency=330:sample_rate=48000 \
-            -t 90 -c:v libx264 -preset veryfast -b:v 3M -c:a aac -b:a 128k -movflags +faststart media/film.mp4
+          ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=24 -f lavfi -i sine=frequency=330:sample_rate=48000 \
+            -t 600 -c:v libx264 -preset ultrafast -b:v 1200k -maxrate 1500k -bufsize 3M -c:a aac -b:a 128k -movflags +faststart media/film.mp4
           ffmpeg -loglevel error -f lavfi -i testsrc2=size=1920x1080:rate=24 -f lavfi -i sine=frequency=550:sample_rate=48000 \
             -t 40 -c:v libx265 -preset ultrafast -pix_fmt yuv420p10le -c:a aac -b:a 128k media/film-hevc.mkv
+          ffmpeg -loglevel error -i media/live.ts -t 60 -c copy -f mpegts media/replay.ts
           ls -la media
 
       - name: Start the test provider
         run: |
           # [big] (8.57): a big provider, and timing.sh instead of the walk. [huge] (8.67): ~300,000 items, the
           # size of the owner's playlist (it took ~36 s to open on his Formuler).
-          SCALE=${{ contains(github.event.head_commit.message, '[owner]') && '43' || ((contains(github.event.head_commit.message, '[huge]') || contains(github.event.head_commit.message, '[smooth]')) && '34' || (contains(github.event.head_commit.message, '[big]') && '8' || '1')) }} nohup python3 tools/device/server.py media 8080 > server.log 2>&1 &
+          SCALE=1 nohup python3 tools/device/server.py media 8080 > server.log 2>&1 &
           sleep 10
           curl -s "http://127.0.0.1:8080/player_api.php?username=u&password=p" | head -c 120; echo
 
@@ -486,16 +94,15 @@ jobs:
           target: ${{ matrix.target }}
           arch: ${{ matrix.arch }}
           profile: ${{ matrix.profile }}
-          ram-size: ${{ contains(github.event.head_commit.message, '[lowram]') && '2048M' || '4096M' }}
+          ram-size: 4096M
           disk-size: 6G
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
           # [classic] (8.61): the walk in the Classic look.
           # Then (8.67) crash.sh: a native crash and the report the next start makes of it. [smooth] (8.69): smooth.sh,
           # the big playlist in both looks (moving, previews, searching) with where the main thread was busy.
-          # [zap] (11.0): zap.sh, changing channels between two picture sizes, and a channel with two qualities.
           # [stremio] (10.8): stremio.sh, Stremio with made-up add-ons from server.py.
-          script: LOOK=${{ contains(github.event.head_commit.message, '[classic]') && 'classic' || 'cinema' }} bash tools/device/${{ contains(github.event.head_commit.message, '[smooth]') && 'smooth' || contains(github.event.head_commit.message, '[stremio]') && 'stremio' || contains(github.event.head_commit.message, '[zap]') && 'zap' || ((contains(github.event.head_commit.message, '[big]') || contains(github.event.head_commit.message, '[huge]')) && 'timing' || 'walk') }}.sh ${{ matrix.form }} app/build/outputs/apk/github/bench/app-github-bench.apk out-${{ matrix.form }}; bash tools/device/crash.sh ${{ matrix.form }} out-${{ matrix.form }}
+          script: NAV_PART=0 NAV_ONLY=${{ matrix.only }} FUNC_PART=${{ matrix.part }} python3 tools/device/${{ matrix.what }}.py ${{ matrix.form }} ${{ matrix.look }} apk/app-github-bench.apk out-${{ matrix.form }}
 
       # Also on a branch (device-phone / device-tv): the artifacts' storage can't be reached from every place
       # the results are read from.
@@ -506,16 +113,16 @@ jobs:
           cp server.log /tmp/dev/ 2>/dev/null || true
           cd /tmp/dev
           git init -q
-          git checkout -q -b "device-${{ matrix.form }}${{ contains(github.event.head_commit.message, '[smooth]') && '-smooth' || (contains(github.event.head_commit.message, '[huge]') && '-huge' || '') }}"
+          git checkout -q -b "${{ matrix.name }}"
           git add -A
           git -c user.name="CI" -c user.email="ci@users.noreply.github.com" commit -q -m "Device check ${{ matrix.form }}, run ${{ github.run_number }} (${{ github.sha }})"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "device-${{ matrix.form }}${{ contains(github.event.head_commit.message, '[smooth]') && '-smooth' || (contains(github.event.head_commit.message, '[huge]') && '-huge' || '') }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "${{ matrix.name }}"
 
       - name: Keep what it saw
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: device-${{ matrix.form }}
+          name: ${{ matrix.name }}
           path: |
             out-${{ matrix.form }}
             server.log

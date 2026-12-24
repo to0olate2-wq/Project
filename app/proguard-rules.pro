@@ -31,3 +31,4 @@
 
 # Chromecast: the cast library finds its options class by the name in the manifest.
 -keep class app.falak.player.cast.CastSetup { *; }
+-dontobfuscate
