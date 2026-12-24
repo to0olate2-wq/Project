@@ -13,8 +13,10 @@ struct PlayerScreen: View {
     @State private var resolved: Channel?
     @State private var problem: String?
     @State private var useVLC: Bool
-    /// Apple's player couldn't open it and there's no VLC to try.
+    /// Both players were tried and neither started it.
     @State private var gaveUp = false
+    /// The players already tried on this channel ("vlc", "apple"), so each is tried once.
+    @State private var tried: Set<String> = []
     @State private var showList = false
     @State private var sleep = SleepTimer()
     @State private var still = StillWatching()
@@ -69,6 +71,8 @@ struct PlayerScreen: View {
                     }
                 }
                 .id(current.id + (useVLC ? "~vlc" : ""))
+                .task(id: current.id + (useVLC ? "~vlc" : "~apple")) { await watchStart(resolved) }
+                if gaveUp { notPlaying }
             } else {
                 VStack(spacing: 12) {
                     if let problem {
@@ -257,6 +261,8 @@ struct PlayerScreen: View {
         coming = nil
         current = ch
         problem = nil
+        tried = []
+        gaveUp = false
         if Portal.parseLink(ch.url) == nil {
             resolved = ch
             useVLC = Sources.vlcAvailable && Sources.prefersVLC(ch)
@@ -436,15 +442,73 @@ struct PlayerScreen: View {
                 if !Task.isCancelled, multi == nil, current.id == ch.id, let scope = library.scope { HabitBook.record(ch, scope: scope) }
                 return
             }
-            if gaveUp || (useVLC && PlayState.failed()) { library.liveFailed(ch); return }
+            if gaveUp { library.liveFailed(ch); return }
         }
+    }
+
+    /// Waits for what was opened to start. A player that reports it can't open the link, or that hasn't
+    /// started after a while (a live channel 12 s, a film 25 s), hands over to the other player, once each.
+    private func watchStart(_ ch: Channel) async {
+        let limit = ch.kind == .live ? 24 : 50
+        for _ in 0..<limit {
+            try? await Task.sleep(for: .milliseconds(500))
+            if Task.isCancelled || multi != nil || resolved?.id != ch.id { return }
+            if started { return }
+            if useVLC && PlayState.failed() { break }
+        }
+        if Task.isCancelled || started || resolved?.id != ch.id { return }
+        otherPlayer()
+    }
+
+    /// The picture is moving: Apple's player says it's playing; VLC also has its clock past zero (it can say
+    /// "playing" while still waiting for the stream).
+    private var started: Bool {
+        guard PlayState.playing() else { return false }
+        return !useVLC || (PlayState.position() ?? 0) > 0
+    }
+
+    /// The player in use couldn't start it: the other one tries (VLC with the original link, Apple's with
+    /// the HLS form), and when both have tried, a note says so.
+    private func otherPlayer() {
+        tried.insert(useVLC ? "vlc" : "apple")
+        if useVLC, !tried.contains("apple") {
+            useVLC = false
+        } else if !useVLC, Sources.vlcAvailable, !tried.contains("vlc") {
+            useVLC = true
+        } else {
+            gaveUp = true
+        }
+    }
+
+    private var notPlaying: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "antenna.radiowaves.left.and.right.slash").font(.largeTitle)
+            Text("This channel isn't playing right now").font(.headline)
+            Text("Both players tried it. The provider may be down, or the channel may be off for now.")
+                .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            Button("Try Again") {
+                guard let ch = resolved else { return }
+                tried = []
+                gaveUp = false
+                resolved = nil
+                Task { @MainActor in
+                    useVLC = Sources.vlcAvailable && Sources.prefersVLC(ch)
+                    resolved = ch
+                }
+            }
+            .buttonStyle(.borderedProminent)
+        }
+        .foregroundStyle(.white)
+        .padding(30)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.black)
     }
 
     private func system(_ ch: Channel) -> some View {
         ZStack(alignment: .topLeading) {
             SystemPlayer(channel: ch, title: current.name, subtitle: library.nowPlaying(current)?.title,
                          startAt: library.resumeAt(current), stopped: stopped(for: current), finished: finished) {
-                if Sources.vlcAvailable { useVLC = true } else { gaveUp = true }
+                otherPlayer()
             }
             .ignoresSafeArea()
             closeButton
@@ -744,13 +808,12 @@ enum Sources {
         if scheme != "http" && scheme != "https" { return scheme != "file" }
         if choice == "apple" { return false }
         let ext = u.pathExtension.lowercased()
-        if ch.kind == .live, ext == "ts", u.path.contains("/live/") { return false } // asked for as .m3u8
         if ["m3u8", "m3u", "mp4", "m4v", "mov", "mp3", "aac", "m4a", "wav"].contains(ext) { return false }
         return true
     }
 
-    /// What Apple's player is asked to open. Xtream live channels are asked for as HLS (".m3u8"), which
-    /// Apple's player reads; the ".ts" form Android uses needs the second player (coming with VLC).
+    /// What Apple's player is asked to open. Live channels go to VLC with their own ".ts" link first, as on
+    /// Android; when Apple's player takes over, an Xtream channel is asked for in the HLS form (".m3u8").
     static func url(for ch: Channel) -> URL? {
         var s = ch.url.trimmingCharacters(in: .whitespacesAndNewlines)
         if ch.kind == .live, s.hasSuffix(".ts"), s.contains("/live/") {
