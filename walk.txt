@@ -1,0 +1,49 @@
+[   0] form tv, look classic, screen 1920x1080
+[  15] ['Success']
+[  19] 
+[  19] ## n1-phone-adds
+[  38]    n1-phone-adds-welcome      on: Get started | The Player / Welcome to
+The Player / Your provider's live TV, films and series, in one place. / Get started / Live TV with a TV guide / Channels in rows by group, what's 
+[  38]    # n1-phone-adds welcome: 0 presses so far, keyboard False 
+[  38] PASS the remote is on Get started · Get started
+[  45]    n1-phone-adds-add          on: Type it with the remote | Add your playlist / 1 / Point your phone's camera at the code / 2 / Enter what your provider sent you / 3 / Your channels open here by themselves / Copy from another devi
+[  45]    # n1-phone-adds add: 1 presses so far, keyboard False 
+[  45] PASS the page to add from the phone · ['Add your playlist', '1', "Point your phone's camera at the code", '2', 'Enter what your provider sent you', '3', 'Your channels open here by themselves', 'Copy from another device']
+[  45] PASS the remote is on Type it · Type it with the remote
+[  45]    code of 6 digits, or open 10.0.2.16:8765
+[  45] PASS the phone's page 
+[  45] PASS the phone's answer · b'[{"id":"38853312-96c9-4031-9c64-6dc93381afac","name":"Playlist 1","last":true,"type":"Xtream","server":"10\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2","us'
+[  58]    n1-phone-adds-opened       on: Done | Back / What do you want to see? / Playlist 1 / Untick what you never watch, or hide all of Live TV, Films or Series. You can change it any time in Settings → Channels & T
+[  59]    # n1-phone-adds opened: 1 presses so far, keyboard False 
+[  59] PASS it opened by itself · ['Back', 'What do you want to see?', 'Playlist 1', 'Untick what you never watch, or hide all of Live TV, Films or Series. You can change it any time in Settings → Channels & TV guide → Show & hide gro
+[  62]    n1-phone-adds-start-1      on: Done | Back / What do you want to see? / Playlist 1 / Untick what you never watch, or hide all of Live TV, Films or Series. You can change it any time in Settings → Channels & T
+[  62]    # n1-phone-adds start-1: 1 presses so far, keyboard False 
+[  69]    n1-phone-adds-start-2      on: None | LIVE / Entertainment 1 / Programme 26 / 3:15 PM – 3:30 PM / 11m left / What is on: a made-up programme for the device check. / Next 3:30 PM · Programme 27 / Watch / TV gu
+[  69]    # n1-phone-adds start-2: 1 presses so far, keyboard False 
+[  76]    n1-phone-adds-start-3      on: None | LIVE / Entertainment 1 / Programme 26 / 3:15 PM – 3:30 PM / 11m left / What is on: a made-up programme for the device check. / Next 3:30 PM · Programme 27 / Watch / TV gu
+[  76]    # n1-phone-adds start-3: 1 presses so far, keyboard False 
+[  83]    n1-phone-adds-start-4      on: None | LIVE / Entertainment 1 / Programme 26 / 3:15 PM – 3:30 PM / 11m left / What is on: a made-up programme for the device check. / TV guide / Channels / Top 10 on your playli
+[  83]    # n1-phone-adds start-4: 1 presses so far, keyboard False 
+[  91]    n1-phone-adds-ready        on: None | LIVE / Entertainment 1 / Programme 26 / 3:15 PM – 3:30 PM / 11m left / What is on: a made-up programme for the device check. / Next 3:30 PM · Programme 27 / Watch / TV gu
+[  91]    # n1-phone-adds ready: 1 presses so far, keyboard False 
+[  91] PASS no crash after the first playlist 
+[  93] PASS the lists are open · ['LIVE', 'Entertainment 1', 'Programme 26', '3:15 PM – 3:30 PM', '11m left', 'What is on: a made-up programme for the device check.', 'Next 3:30 PM · Programme 27', 'Watch']
+[  93] 
+[  93] ## n4-category
+[ 166]    n4-category-category       on: EN - Aliens (1988) | NEW | 2014 · Drama · 02:49:00 | ★ 5.1 | All films / 1,080 / Recently added / 90 / Action / Comedy / Drama / Thriller / Animation
+[ 166]    # n4-category category: 0 presses so far, keyboard False 
+[ 166] PASS the remote is on a film · EN - Aliens (1988) | NEW | 2014 · Drama · 02:49:00 | ★ 5.1 (523, 516)
+[ 171]    n4-category-back           on: Action | NEW FILM / EN - The Matrix (1975) / ★ 5.1   ·   2014   ·   Drama   ·   02:49:00 / A made-up film for the device check: two people, a city, one long night. / Play / More i
+[ 171]    # n4-category back: 0 presses so far, keyboard False 
+[ 171] PASS Back: on the category · Action
+[ 171] 
+[ 171] ## n6-looks
+[ 214]    n6-looks-live-list         on: 11 | Entertainment 10 | Programme 10 | Programme 11 | 11 · Entertainment 10 / 11 · Entertainment 10 · All channels / Programme 10 / 3:00 PM – 3:30 PM / ● 9m left / Next · 3:30 PM Programme 11 / All channels · 1,009 / ◀ Group
+[ 214]    # n6-looks live-list: 0 presses so far, keyboard False 
+[ 225]    n6-looks-films             on: Films | NEW FILM / EN - The Matrix (1975) / ★ 5.1   ·   2014   ·   Drama   ·   02:49:00 / A made-up film for the device check: two people, a city, one long night. / Play / More i
+[ 225]    # n6-looks films: 0 presses so far, keyboard False 
+[ 232]    n6-looks-settings          on: Look & start | Automatic theme · Classic look · Opens on Home | Settings / Player / Automatic player · Picture: Fit · Auto next episode / Sound & subtitles / Night sound automatic · Audio: This device's language · Subtitles when you c
+[ 232]    # n6-looks settings: 0 presses so far, keyboard False 
+[ 245]    n6-looks-guide             on: Back | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated just now / Today / Tomorrow / All · 721 / ##### UK #####
+[ 245]    # n6-looks guide: 0 presses so far, keyboard False 
+[ 245] crashes: 0
