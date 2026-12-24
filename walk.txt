@@ -1,0 +1,34 @@
+[   0] form tv, look cinema, screen 1920x1080
+[  19] ['Success']
+[  19] adbd cannot run as root in production builds
+[  25] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 1949 WaitTime: 1950 Complete
+[  67]    start                      on: Home | NEW SERIES / The Office / ★ 6.2   ·   2019   ·   Drama / Season after season of a made-up story, told for the device check. / Episodes / My list / New films / See all  → 
+[  67] !! in no part: ['vlc-zoom']
+[  67] scenarios: ['player-live', 'small-picture', 'two-screens']
+[  67] 
+[  67] ## player-live
+[ 121] PASS a channel plays · (3, -1)
+[ 128] PASS the next channel plays · (3, -1)
+[ 180] PASS the sleep timer opens 
+[ 197] PASS the sleep timer runs · Programme 29  ·  13 min left  ·  Next: Programme 30
+[ 213] PASS the player's list has VLC 
+[ 224] PASS VLC's picture fills the screen too (Zoom) · out-tv/06-vlc-playing
+[ 224] PASS the channel plays with VLC · (3, -1)
+[ 231] PASS VLC pauses and plays on · ((2, -1), (3, -1))
+[ 243]    after-player               on: None | 8   Entertainment 7 / Programme 29 / On now / 12:00 AM–12:15 AM   12m left / Up next · 12:15 AM / Programme 30 / What is on: a made-up programme for the device check. / A
+[ 243] 
+[ 243] ## small-picture
+[ 249]    (it opened on the last channel)
+[ 300]    after 1 s: none, 0 channels asked for
+[ 306]    after 7 s: none, 0 channels asked for
+[ 310]    after 12 s: a picture, 1 channels asked for
+[ 315]    after 16 s: a picture, 1 channels asked for
+[ 319]    after 21 s: a picture, 1 channels asked for
+[ 324]    after 25 s: a picture, 1 channels asked for
+[ 328]    after 30 s: a picture, 1 channels asked for
+[ 332] PASS the small picture over the list plays 
+[ 332] 
+[ 332] ## two-screens
+[ 338]    (it opened on the last channel)
+[ 441] PASS two channels at once · (2, ['Groups', 'Now playing', '1009', '6', 'Entertainment 5', 'Programme 29', 'Add to Favorites', '7', 'Entertainment 6', 'Programme 29', 'Add to Favorites', '8'])
+[ 456] not finished: [] crashes: 0

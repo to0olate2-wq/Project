@@ -1,0 +1,10 @@
+{"form": "tv", "look": "cinema", "what": "a channel plays", "ok": true, "note": "(3, -1)"}
+{"form": "tv", "look": "cinema", "what": "the next channel plays", "ok": true, "note": "(3, -1)"}
+{"form": "tv", "look": "cinema", "what": "the sleep timer opens", "ok": true, "note": ""}
+{"form": "tv", "look": "cinema", "what": "the sleep timer runs", "ok": true, "note": "Programme 29  ·  13 min left  ·  Next: Programme 30"}
+{"form": "tv", "look": "cinema", "what": "the player's list has VLC", "ok": true, "note": ""}
+{"form": "tv", "look": "cinema", "what": "VLC's picture fills the screen too (Zoom)", "ok": true, "note": "out-tv/06-vlc-playing"}
+{"form": "tv", "look": "cinema", "what": "the channel plays with VLC", "ok": true, "note": "(3, -1)"}
+{"form": "tv", "look": "cinema", "what": "VLC pauses and plays on", "ok": true, "note": "((2, -1), (3, -1))"}
+{"form": "tv", "look": "cinema", "what": "the small picture over the list plays", "ok": true, "note": ""}
+{"form": "tv", "look": "cinema", "what": "two channels at once", "ok": true, "note": "(2, ['Groups', 'Now playing', '1009', '6', 'Entertainment 5', 'Programme 29', 'Add to Favorites', '7', 'Entertainment 6', 'Programme 29', 'Add to Favorites', '8'])"}
