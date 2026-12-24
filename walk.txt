@@ -1,0 +1,92 @@
+[   0] form tv, look cinema, screen 1920x1080
+[  20] ['Success']
+[  20] adbd cannot run as root in production builds
+[  26] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 1913 WaitTime: 1914 Complete
+[  68]    start                      on: Home | NEW SERIES / The Office / ★ 6.2   ·   2019   ·   Drama / Season after season of a made-up story, told for the device check. / Episodes / My list / New films / See all  → 
+[  68] !! in no part: ['vlc-zoom']
+[  68] scenarios: ['group-menu', 'looks', 'settings-tools', 'classic-home', 'add-m3u']
+[  68] 
+[  68] ## group-menu
+[  92]    live-front                 on: My list | LIVE NOW / Programme 29 / Entertainment 3   ·   12:00 AM – 12:15 AM   ·   14m left / Next   ·   12:15 AM   Programme 30 / Watch / My list / All channels · 1,009 / Find a 
+[ 107]    find-a-group               on: (a card with no words) 996,212 | Choose a group / All channels / 1009 / ⟲ Replay / 144 / ##### UK ##### / 1 / UK / 5
+[ 143]    group-menu                 on: To top | Music / ORDER · 20 OF 22 / Up / Down / To top / Pin to Home / Arrange groups… / Arrange channels… / Hidden groups disappear from lists, Home, the guide and the player. Yo
+[ 145] PASS a group's long press opens its menu · Music | 48
+[ 153]    group-hidden               on: None | LIVE NOW / Programme 12 / Entertainment 24   ·   12:00 AM – 12:30 AM   ·   28m left / Next   ·   12:30 AM   Shrek 2 / Watch / My list / All channels · 961 / Find a group 
+[ 156] PASS Hide group hides it · {"bench": ["Music"]}
+[ 156] 
+[ 156] ## looks
+[ 181]    look-page                  on: None | Back / Settings  ›  Look & start / Theme / Light from sunrise (6:41 AM) and dark from sunset (5:17 PM) for your time zone (GMT). Follows the sun every day. / Aa / Automat
+[ 188] PASS Settings has the Classic look · ['Aa', 'Aa', 'Automatic', 'Aa', 'Light', 'Aa', 'Dark', 'Colour', "Orange · for what's live, progress and what's selected", 'Orange, chosen', '✓', 'Red', 'Pink', 'Purple', 'Blue', 'Teal', 'Green', 'Loo
+[ 194]    look-classic               on: None | Aa / Automatic / Light / Dark / Colour / Orange · for what's live, progress and what's selected / Orange, chosen / ✓ / Red
+[ 198] PASS Classic is on · classic
+[ 201] PASS Settings has the Grid look · ['Aa', 'Aa', 'Automatic', 'Aa', 'Light', 'Aa', 'Dark', 'Colour', "Orange · for what's live, progress and what's selected", 'Orange, chosen', '✓', 'Red', 'Pink', 'Purple', 'Blue', 'Teal', 'Green', 'Loo
+[ 207]    look-grid                  on: None | Aa / Automatic / Light / Dark / Colour / Orange · for what's live, progress and what's selected / Orange, chosen / ✓ / Red
+[ 210] PASS Grid is on · grid
+[ 211] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) }
+Status
+[ 221]    own-look-again             on: None | NEW FILM / 4K / Heat (1982) 4K / ★ 5.2   ·   2014   ·   Drama   ·   02:49:00 / A made-up film for the device check: two people, a city, one long night. / Play / More info
+[ 221] 
+[ 221] ## settings-tools
+[ 261]    update-check               on: None | You have the latest version. / OK
+[ 264] PASS Check for updates answers · ['You have the latest version.']
+[ 339]    connection                 on: None | Check the connection / Your internet / 162 Mb/s · enough for 4K / Your provider / Answered in 0.0 s / A channel: Entertainment 1 / Arriving at 375 Mb/s / Your internet an
+[ 342] PASS Check the connection answers · ['Your internet', '162 Mb/s · enough for 4K', 'Your provider', 'Arriving at 375 Mb/s']
+[ 381]    prayer                     on: None | Back / Prayer times / GMT (approximate) / A reminder at each prayer while The Player is open, worked out on this device for GMT (nothing goes online). The player can paus
+[ 391] PASS prayer reminders can be turned on · {'prayerMode': 'remind'}
+[ 393]    prayer-on                  on: None | Back / Prayer times / GMT (approximate) / A reminder at each prayer while The Player is open, worked out on this device for GMT (nothing goes online). The player can paus
+[ 395]    prayer page: ['Back', 'Prayer times', 'GMT (approximate)', 'A reminder at each prayer while The Player is open, worked out on this device for GMT (nothing goes online). The player can pause for it: OK continues.', 'Off', 'Reminder', 'Reminder and pause', 'TODAY', 'Fajr', 'Next', '5:20 AM', 'Dhuhr', '12:01 PM', 'Asr', '2:57 PM', 'Maghrib', '5:17 PM', 'Isha', '6:34 PM', 'Me', 'Home', 'Live TV', 'Films', 'Series', 'Playlists', 'Search', 'TV guide', 'Settings', '12:05 AM']
+[ 395] 
+[ 395] ## classic-home
+[ 467]    home-0                     on: Home | NEW FILM / 4K / Heat (1982) 4K / ★ 5.2   ·   2014   ·   Drama   ·   02:49:00 / A made-up film for the device check: two people, a city, one long night. / Play / More info
+[ 469]        home-0 -> Home (359, 58, 502, 174)
+[ 473]    home-down-1                on: My list | NEW FILM / 4K / Heat (1982) 4K / ★ 5.2   ·   2014   ·   Drama   ·   02:49:00 / A made-up film for the device check: two people, a city, one long night. / Play / More info
+[ 475]        home-down-1 -> My list (415, 524, 511, 620)
+[ 480]    home-down-2                on: None | NEW FILM / 4K / Heat (1982) 4K / ★ 5.2   ·   2014   ·   Drama   ·   02:49:00 / A made-up film for the device check: two people, a city, one long night. / Play / More info
+[ 481]        home-down-2 -> None None
+[ 486]    home-down-3                on: None | NEW SERIES / The Office / ★ 6.2   ·   2019   ·   Drama / Season after season of a made-up story, told for the device check. / Episodes / My list / New series / See all  →
+[ 488]        home-down-3 -> None None
+[ 493]    home-down-4                on: None | LIVE NOW / Programme 12 / beIN Sports 2 HD   ·   12:00 AM – 12:30 AM   ·   23m left / Next   ·   12:30 AM   Blade Runner 2049 / Watch / My list / Sports on now & today / 
+[ 494]        home-down-4 -> None None
+[ 499]    home-down-5                on: None | LIVE NOW / Programme 12 / beIN Sports 2 HD   ·   12:00 AM – 12:30 AM   ·   23m left / Next   ·   12:30 AM   Blade Runner 2049 / Watch / My list / Sports on now & today / 
+[ 500]        home-down-5 -> None None
+[ 505]    home-down-6                on: None | LIVE NOW / Programme 12 / beIN Sports 2 HD   ·   12:00 AM – 12:30 AM   ·   23m left / Next   ·   12:30 AM   Blade Runner 2049 / Watch / My list / Sports on now & today / 
+[ 507]        home-down-6 -> None None
+[ 512]    home-down-7                on: None | LIVE NOW / Programme 12 / beIN Sports 2 HD   ·   12:00 AM – 12:30 AM   ·   23m left / Next   ·   12:30 AM   Blade Runner 2049 / Watch / My list / Sports on now & today / 
+[ 513]        home-down-7 -> None None
+[ 521]    home-right                 on: None | LIVE NOW / Programme 12 / SSC 1   ·   12:00 AM – 12:30 AM   ·   23m left / Next   ·   12:30 AM   Dune: Part Two / Watch / My list / Sports on now & today / See all  → / A
+[ 523]        home-right -> None None
+[ 524]    home-row                   on: None | LIVE NOW / Programme 12 / SSC 1   ·   12:00 AM – 12:30 AM   ·   22m left / Next   ·   12:30 AM   Dune: Part Two / Watch / My list / Sports on now & today / See all  → / A
+[ 536]    home-back                  on: Home | LIVE NOW / Programme 12 / SSC 1   ·   12:00 AM – 12:30 AM   ·   22m left / Next   ·   12:30 AM   Dune: Part Two / Watch / My list / Sports on now & today / See all  → / A
+[ 536] PASS back on the row of Home it was opened from · (['LIVE NOW', 'Programme 12', 'SSC 1   ·   12:00 AM – 12:30 AM   ·   22m left', 'Next   ·   12:30 AM   Dune: Part Two', 'Watch'], ['LIVE NOW', 'Programme 12', 'SSC 1   ·   12:00 AM – 12:30 AM   ·   22
+[ 547]    home-after-settings        on: None | LIVE NOW / Programme 12 / SSC 1   ·   12:00 AM – 12:30 AM   ·   22m left / Next   ·   12:30 AM   Dune: Part Two / Watch / My list / Sports on now & today / See all  → / A
+[ 547] PASS back on Home's row after Settings · (['LIVE NOW', 'Programme 12', 'SSC 1   ·   12:00 AM – 12:30 AM   ·   22m left', 'Next   ·   12:30 AM   Dune: Part Two', 'Watch'], ['LIVE NOW', 'Programme 12', 'SSC 1   ·   12:00 AM – 12:30 AM   ·   22
+[ 571]    home-from-films            on: Home | LIVE NOW / Programme 29 / Entertainment 7   ·   12:00 AM – 12:15 AM   ·   6m left / Next   ·   12:15 AM   Programme 30 / Watch / My list / Sports on now & today / See all
+[ 575]    home-again-down-1          on: My list | LIVE NOW / Programme 29 / Entertainment 7   ·   12:00 AM – 12:15 AM   ·   6m left / Next   ·   12:15 AM   Programme 30 / Watch / My list / Sports on now & today / See all
+[ 577]        home-again-down-1 -> My list (335, 524, 431, 620)
+[ 582]    home-again-down-2          on: None | LIVE NOW / Programme 12 / SSC 2   ·   12:00 AM – 12:30 AM   ·   21m left / Next   ·   12:30 AM   Coco / Watch / My list / Sports on now & today / See all  → / Al Ahly v C
+[ 583]        home-again-down-2 -> None None
+[ 588]    home-again-down-3          on: None | LIVE NOW / Programme 12 / SSC 2   ·   12:00 AM – 12:30 AM   ·   21m left / Next   ·   12:30 AM   Coco / Watch / My list / Sports on now & today / See all  → / Al Ahly v C
+[ 590]        home-again-down-3 -> None None
+[ 595]    home-up-1                  on: See all  → | LIVE NOW / Programme 12 / SSC 2   ·   12:00 AM – 12:30 AM   ·   21m left / Next   ·   12:30 AM   Coco / Watch / My list / Sports on now & today / See all  → / Al Ahly v C
+[ 596]        home-up-1 -> See all  → (1665, 654, 1828, 736)
+[ 601]    home-up-2                  on: None | NEW SERIES / Severance / ★ 7.1   ·   2019   ·   Drama / Season after season of a made-up story, told for the device check. / Episodes / My list / New series / See all  → 
+[ 603]        home-up-2 -> None None
+[ 607]    home-up-3                  on: See all  → | NEW SERIES / Severance / ★ 7.1   ·   2019   ·   Drama / Season after season of a made-up story, told for the device check. / Episodes / My list / New series / See all  → 
+[ 609]        home-up-3 -> See all  → (1665, 654, 1828, 736)
+[ 614]    home-up-4                  on: None | NEW FILM / EN - Fight Club (1990) HDR / ★ 7.5   ·   2014   ·   Drama   ·   02:49:00 / A made-up film for the device check: two people, a city, one long night. / Play / Mo
+[ 615]        home-up-4 -> None None
+[ 620]    home-up-5                  on: See all  → | NEW FILM / EN - Fight Club (1990) HDR / ★ 7.5   ·   2014   ·   Drama   ·   02:49:00 / A made-up film for the device check: two people, a city, one long night. / Play / Mo
+[ 622]        home-up-5 -> See all  → (1665, 654, 1828, 736)
+[ 622] 
+[ 622] ## add-m3u
+[ 628]    (it opened on the last channel)
+[ 662]    playlists                  on: None | Back / Settings  ›  Playlists / Add a playlist / TS / Test server / OPEN NOW / Xtream · 1,009 channels · 1,080 films · 120 series / Until 11 Jul 2027 / Updated 10 min ago
+[ 674]    add-window                 on: None | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[ 676]    boxes: [('', 'Name (optional)'), ('', 'Playlist link (http://…)'), ('', 'TV guide (EPG) link — optional'), ('', 'User-Agent — optional')]
+[ 706]    m3u-added                  on: None | Back / What do you want to see? / My link / Untick what you never watch, or hide all of Live TV, Films or Series. You can change it any time in Settings → Channels & TV g
+[ 709] PASS a playlist by its link is added and read · ['Test server', 'My link']
+[ 729]    which-playlist             on: Live TV | LIVE TV / Entertainment 2 / Linked / Watch / My list / All channels · 55 / 55 / See all  → / Entertainment 3
+[ 730] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) }
+Status
+[ 757]    first-playlist-again       on: None | NEW FILM / 4K / Heat (1982) 4K / ★ 5.2   ·   2014   ·   Drama   ·   02:49:00 / A made-up film for the device check: two people, a city, one long night. / Play / More info
+[ 757] not finished: [] crashes: 0

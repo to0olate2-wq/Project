@@ -1,0 +1,12 @@
+{"form": "tv", "look": "cinema", "what": "a group's long press opens its menu", "ok": true, "note": "Music | 48"}
+{"form": "tv", "look": "cinema", "what": "Hide group hides it", "ok": true, "note": "{\"bench\": [\"Music\"]}"}
+{"form": "tv", "look": "cinema", "what": "Settings has the Classic look", "ok": true, "note": "['Aa', 'Aa', 'Automatic', 'Aa', 'Light', 'Aa', 'Dark', 'Colour', \"Orange · for what's live, progress and what's selected\", 'Orange, chosen', '✓', 'Red', 'Pink', 'Purple', 'Blue', 'Teal', 'Green', 'Look', 'Changes the menu and the Live TV, Films and Series pages on this device.', 'Cinema', 'A big pic"}
+{"form": "tv", "look": "cinema", "what": "Classic is on", "ok": true, "note": "classic"}
+{"form": "tv", "look": "cinema", "what": "Settings has the Grid look", "ok": true, "note": "['Aa', 'Aa', 'Automatic', 'Aa', 'Light', 'Aa', 'Dark', 'Colour', \"Orange · for what's live, progress and what's selected\", 'Orange, chosen', '✓', 'Red', 'Pink', 'Purple', 'Blue', 'Teal', 'Green', 'Look', 'Changes the menu and the Live TV, Films and Series pages on this device.', 'Cinema', 'A big pic"}
+{"form": "tv", "look": "cinema", "what": "Grid is on", "ok": true, "note": "grid"}
+{"form": "tv", "look": "cinema", "what": "Check for updates answers", "ok": true, "note": "['You have the latest version.']"}
+{"form": "tv", "look": "cinema", "what": "Check the connection answers", "ok": true, "note": "['Your internet', '162 Mb/s · enough for 4K', 'Your provider', 'Arriving at 375 Mb/s']"}
+{"form": "tv", "look": "cinema", "what": "prayer reminders can be turned on", "ok": true, "note": "{'prayerMode': 'remind'}"}
+{"form": "tv", "look": "cinema", "what": "back on the row of Home it was opened from", "ok": true, "note": "(['LIVE NOW', 'Programme 12', 'SSC 1   ·   12:00 AM – 12:30 AM   ·   22m left', 'Next   ·   12:30 AM   Dune: Part Two', 'Watch'], ['LIVE NOW', 'Programme 12', 'SSC 1   ·   12:00 AM – 12:30 AM   ·   22m left', 'Next   ·   12:30 AM   Dune: Part Two', 'Watch'])"}
+{"form": "tv", "look": "cinema", "what": "back on Home's row after Settings", "ok": true, "note": "(['LIVE NOW', 'Programme 12', 'SSC 1   ·   12:00 AM – 12:30 AM   ·   22m left', 'Next   ·   12:30 AM   Dune: Part Two', 'Watch'], ['LIVE NOW', 'Programme 12', 'SSC 1   ·   12:00 AM – 12:30 AM   ·   22m left', 'Next   ·   12:30 AM   Dune: Part Two', 'Watch'])"}
+{"form": "tv", "look": "cinema", "what": "a playlist by its link is added and read", "ok": true, "note": "['Test server', 'My link']"}
