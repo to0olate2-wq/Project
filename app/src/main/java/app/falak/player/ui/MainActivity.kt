@@ -1349,17 +1349,33 @@ private fun Field(
     /** The last line: what the keyboard's Done does (null: it goes to the next line). */
     onDone: (() -> Unit)? = null,
 ) {
+    val tv = isTv()
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    val board = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    val scope = rememberCoroutineScope()
+    // A TV's keyboard stops listening to the remote when the line under it changes while it is up: it goes, the next
+    // line is picked, and it comes back for that one.
+    val next: () -> Unit = {
+        board?.hide()
+        scope.launch {
+            delay(NEXT_LINE_MS)
+            focus.moveFocus(androidx.compose.ui.focus.FocusDirection.Next)
+        }
+    }
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
         label = { Text(label) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = keyboard, imeAction = if (onDone != null) ImeAction.Done else ImeAction.Next),
-        keyboardActions = if (onDone != null) KeyboardActions(onDone = { onDone() }) else KeyboardActions.Default,
+        keyboardActions = if (onDone != null) KeyboardActions(onDone = { onDone() }) else if (tv) KeyboardActions(onNext = { next() }) else KeyboardActions.Default,
         visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
         modifier = Modifier.fillMaxWidth(),
     )
 }
+
+/** How long a TV's keyboard takes to go, before the next line of the Add window is picked. */
+private const val NEXT_LINE_MS = 400L
 
 /** Pages the ambient screen may come up over (not Settings, the guide's preview or pages being typed in). */
 private val AMBIENT_SCREENS = setOf(Screen.LIBRARY, Screen.SERIES, Screen.DETAILS, Screen.NOTICES, Screen.PLAYLISTS)
