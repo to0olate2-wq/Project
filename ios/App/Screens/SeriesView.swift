@@ -31,7 +31,6 @@ struct SeriesView: View {
             .padding(.bottom, 30)
         }
         .ignoresSafeArea(edges: .top)
-        .brandPage()
         .navigationTitle(series.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
@@ -52,7 +51,7 @@ struct SeriesView: View {
                 .frame(height: 300)
                 .frame(maxWidth: .infinity)
                 .clipped()
-                .overlay(LinearGradient(colors: [.clear, Palette.current.ink], startPoint: .center, endPoint: .bottom))
+                .overlay(LinearGradient(colors: [.clear, Color(.systemBackground)], startPoint: .center, endPoint: .bottom))
                 HStack(alignment: .bottom, spacing: 16) {
                     Logo(url: cover, name: series.name, wide: false)
                         .scaleEffect(2.4, anchor: .bottomLeading)

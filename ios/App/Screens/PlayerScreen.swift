@@ -1,6 +1,7 @@
 import AVKit
 import PlayerCore
 import SwiftUI
+import TipKit
 
 /// Full-screen playback. Apple's player (picture in picture, AirPlay, its own controls) for what it can open;
 /// VLC for the rest (.ts links, .mkv films, rtmp/udp), and also when Apple's player gives up on a link.
@@ -317,6 +318,7 @@ struct PlayerScreen: View {
                         .accessibilityLabel("Previous channel")
                     Button { showList = true } label: { Image(systemName: "list.bullet") }
                         .accessibilityLabel("Channels")
+                        .popoverTip(ChannelsTip(), arrowEdge: .bottom)
                 }
                 if canMulti {
                     Button { pickingSecond = true } label: { Image(systemName: "rectangle.split.2x1") }

@@ -1,5 +1,6 @@
 import PlayerCore
 import SwiftUI
+import TipKit
 
 /// The viewings "For this hour" learns from (Habits), kept on this iPhone only.
 @MainActor
@@ -62,20 +63,13 @@ struct HomeView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            let hero = heroItems
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 28) {
-                    if !hero.isEmpty { HomeHero(items: hero, playing: $playing) }
+                LazyVStack(alignment: .leading, spacing: 30) {
                     shelves
                 }
-                .padding(.bottom, 12)
-                .padding(.top, hero.isEmpty ? 12 : 0)
+                .padding(.vertical, 12)
             }
-            .ignoresSafeArea(edges: hero.isEmpty ? [] : .top)
-            .brandPage()
-            .navigationTitle(hero.isEmpty ? (prefs.settings.profilesOn || prefs.kidsActive ? "Hi, \(prefs.activeName)" : "Home") : "")
-            .navigationBarTitleDisplayMode(hero.isEmpty ? .large : .inline)
-            .toolbarBackground(hero.isEmpty ? .automatic : .hidden, for: .navigationBar)
+            .navigationTitle(prefs.settings.profilesOn || prefs.kidsActive ? "Hi, \(prefs.activeName)" : "Home")
             .toolbar {
                 if AddonStore.enabled && !prefs.kidsActive && !prefs.settings.addons.isEmpty {
                     ToolbarItem(placement: .topBarLeading) {
@@ -94,19 +88,6 @@ struct HomeView: View {
         }
         .environment(\.openGuide) { ch in path.append(GuideFor(channel: ch)) }
         .fullScreenCover(item: $playing) { ch in PlayerScreen(channel: ch) }
-    }
-
-    /// The top of Home: the newest films and series with a picture (those without after), a few of each.
-    private var heroItems: [(Channel, String)] {
-        if prefs.kidsActive { return [] }
-        let films = library.newest(.movie).sorted { !$0.logo.isEmpty && $1.logo.isEmpty }.prefix(3).map { ($0, "New film") }
-        let series = library.newest(.series).sorted { !$0.logo.isEmpty && $1.logo.isEmpty }.prefix(3).map { ($0, "New series") }
-        var out: [(Channel, String)] = []
-        for i in 0..<max(films.count, series.count) {
-            if i < films.count { out.append(films[i]) }
-            if i < series.count { out.append(series[i]) }
-        }
-        return out
     }
 
     @ViewBuilder private var shelves: some View {
@@ -141,7 +122,7 @@ struct HomeView: View {
         }
         if !going.isEmpty {
             HomeShelf(title: "Continue watching") {
-                ForEach(going.prefix(20), id: \.0.id) { ch, w in PosterTile(channel: ch, playing: $playing, watch: w) }
+                ForEach(going.prefix(20), id: \.0.id) { ch, w in UpNextCard(channel: ch, watch: w, playing: $playing) }
             }
         }
         if !hour.isEmpty {
@@ -199,17 +180,21 @@ struct HomeShelf<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(title).brandHeading(21, relativeTo: .title3)
-                Spacer()
+            Group {
                 if let all {
+                    // As in Apple's TV app: the row's name with a chevron opens all of it.
                     NavigationLink(value: all) {
-                        HStack(spacing: 3) { Text("See all"); Image(systemName: "arrow.right") }
+                        HStack(spacing: 4) {
+                            Text(title)
+                            Image(systemName: "chevron.right").font(.title3.weight(.semibold)).foregroundStyle(.secondary)
+                        }
                     }
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(.secondary)
+                    .buttonStyle(.plain)
+                } else {
+                    Text(title)
                 }
             }
+            .font(.title2.bold())
             .padding(.horizontal)
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(alignment: .top, spacing: 12) { content }
@@ -251,6 +236,50 @@ private struct TileButton<Face: View>: View {
     }
 }
 
+/// A film or episode you were watching, wide as in Apple's TV app's "Up Next": its picture, its name, the time
+/// left and how far in.
+struct UpNextCard: View {
+    let channel: Channel
+    let watch: Watch
+    @Binding var playing: Channel?
+
+    var body: some View {
+        TileButton(channel: channel, playing: $playing) {
+            VStack(alignment: .leading, spacing: 6) {
+                ZStack(alignment: .bottomLeading) {
+                    Color.clear
+                        .frame(width: 260, height: 146)
+                        .overlay {
+                            RemoteImage(url: watch.image.isEmpty ? channel.logo : watch.image, points: 260) { DrawnPoster(name: "") }
+                        }
+                        .clipped()
+                    LinearGradient(colors: [.clear, .black.opacity(0.7)], startPoint: .center, endPoint: .bottom)
+                    VStack(alignment: .leading, spacing: 6) {
+                        if let left = leftText { Text(left).font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.85)) }
+                        ProgressView(value: watch.fraction).tint(.white)
+                    }
+                    .padding(10)
+                }
+                .frame(width: 260, height: 146)
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                Text(channel.name)
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+                    .frame(width: 260, alignment: .leading)
+            }
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel(channel.name)
+    }
+
+    private var leftText: String? {
+        let leftMs = max(watch.dur - watch.pos, 0)
+        guard watch.dur > 0, leftMs > 0 else { return nil }
+        let min = Int((Double(leftMs) / 60_000).rounded(.up))
+        return min >= 60 ? "\(min / 60) h \(min % 60) min left" : "\(min) min left"
+    }
+}
+
 /// A film or series: its poster, name and, part-watched, how far in.
 struct PosterTile: View {
     let channel: Channel
@@ -279,7 +308,7 @@ struct PosterTile: View {
                     }
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 10))
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(.white.opacity(0.08), lineWidth: 0.5))
+                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.quaternary, lineWidth: 0.5))
                 Text(channel.name)
                     .font(.footnote)
                     .lineLimit(2)
@@ -306,7 +335,7 @@ struct LiveTile: View {
                 }
                 .padding(14)
                 .frame(width: 164, height: 92)
-                .background(Palette.current.ink3, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .background(Color(.secondarySystemFill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 Text(channel.name).font(.footnote.weight(.semibold)).lineLimit(1)
                 if let now = library.nowPlaying(channel) {
                     Text(now.title).font(.caption).foregroundStyle(.secondary).lineLimit(1)
@@ -337,7 +366,7 @@ struct AccountButton: View {
             }
         }
         .accessibilityLabel("Settings")
-        .guideAnchor("settings")
+        .popoverTip(SettingsTip(), arrowEdge: .top)
     }
 }
 

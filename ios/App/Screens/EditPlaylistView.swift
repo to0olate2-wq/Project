@@ -75,7 +75,6 @@ struct EditPlaylistView: View {
                         .frame(maxWidth: .infinity)
                 }
             }
-            .brandPage()
             .navigationTitle(p.name.isBlank ? original.name : p.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

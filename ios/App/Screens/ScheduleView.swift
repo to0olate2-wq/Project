@@ -48,7 +48,6 @@ struct ScheduleView: View {
                 }
             }
         }
-        .brandPage()
         .navigationTitle("TV guide")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $picked) { p in
@@ -227,7 +226,6 @@ struct ProgramSheet: View {
                 }
                 if RecordCenter.canRecord(channel) { recordSection(now) }
             }
-            .brandPage()
             .navigationTitle(channel.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }

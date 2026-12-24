@@ -22,7 +22,6 @@ struct SearchView: View {
     var body: some View {
         NavigationStack(path: $path) {
             content
-                .brandPage()
                 .navigationTitle("Search")
                 .toolbar { ToolbarItem(placement: .topBarTrailing) { AccountButton() } }
                 .navigationDestination(for: Channel.self) { series in SeriesView(series: series, playing: $playing) }
@@ -30,7 +29,6 @@ struct SearchView: View {
                 .navigationDestination(for: SearchMore.self) { more in
                     List(more.items) { ch in ChannelRow(channel: ch, playing: $playing) }
                         .listStyle(.plain)
-                        .brandPage()
                         .navigationTitle(more.title)
                         .navigationBarTitleDisplayMode(.inline)
                 }

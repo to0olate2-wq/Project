@@ -1,0 +1,48 @@
+import SwiftUI
+import TipKit
+
+// Short tips, the iPhone's own way (TipKit): each points at its button the first times you're near it, and
+// goes once you've used the button or closed the tip. "Show Tips Again" in Settings brings them all back.
+
+enum AppTips {
+    /// Starts the tips (once, at launch). A reset asked for in Settings is done first, as iOS requires.
+    static func setUp() {
+        let d = UserDefaults.standard
+        #if DEBUG
+        if d.bool(forKey: "demo") && !d.bool(forKey: "tour") { return } // screenshots: no tips unless asked
+        if d.bool(forKey: "tour") { try? Tips.resetDatastore() }
+        #endif
+        if d.bool(forKey: "resetTips") {
+            d.removeObject(forKey: "resetTips")
+            try? Tips.resetDatastore()
+        }
+        try? Tips.configure([.displayFrequency(.immediate)])
+    }
+
+    /// Asked from Settings: the tips come back the next time the app opens.
+    static func showAgain() { UserDefaults.standard.set(true, forKey: "resetTips") }
+}
+
+struct SettingsTip: Tip {
+    var title: Text { Text("Your playlists and settings") }
+    var message: Text? { Text("Add a playlist, lock groups with a PIN, set up kids mode and see downloads here.") }
+    var image: Image? { Image(systemName: "gearshape") }
+}
+
+struct LiveTip: Tip {
+    var title: Text { Text("Favourites and the TV guide") }
+    var message: Text? { Text("Swipe a channel to the right to add it to Favourites. Touch and hold it for the TV guide.") }
+    var image: Image? { Image(systemName: "star") }
+}
+
+struct PosterTip: Tip {
+    var title: Text { Text("More on each title") }
+    var message: Text? { Text("Touch and hold a poster to download it, add it to Favourites or pick another version.") }
+    var image: Image? { Image(systemName: "hand.tap") }
+}
+
+struct ChannelsTip: Tip {
+    var title: Text { Text("Change channel") }
+    var message: Text? { Text("Use the arrows for the next channel in the group, or open the list to jump to any of them.") }
+    var image: Image? { Image(systemName: "list.bullet") }
+}

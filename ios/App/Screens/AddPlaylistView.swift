@@ -82,7 +82,6 @@ struct AddPlaylistView: View {
                 Text("Not sure? Most providers send an Xtream login. Your playlist stays on this iPhone.")
             }
         }
-        .brandPage()
         .navigationTitle("Add playlist")
         .toolbar {
             if !firstRun {
@@ -174,7 +173,6 @@ struct PlaylistForm: View {
         .scrollDismissesKeyboard(.interactively)
         .onSubmit { if ready && !busy { Task { await add() } } }
         .safeAreaInset(edge: .bottom) { addButton }
-        .brandPage()
         .navigationTitle(way.title)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {

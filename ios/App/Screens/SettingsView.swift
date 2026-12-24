@@ -5,6 +5,7 @@ struct SettingsView: View {
     @Environment(Library.self) private var library
     @Environment(Prefs.self) private var prefs
     @State private var adding = false
+    @State private var tipsBack = false
     @State private var combining: CombineAsk?
     @State private var editingPlaylist: Playlist?
     @State private var removing: Playlist?
@@ -116,11 +117,8 @@ struct SettingsView: View {
                     }
                 }
                 Section {
-                    row("Look", "paintpalette.fill", .orange, value: (Look(rawValue: prefs.settings.appLook) ?? .cinema).name) {
-                        page("Look") {
-                            LookPicker()
-                            lookSection
-                        }
+                    row("Appearance", "paintpalette.fill", .orange, value: themeName) {
+                        page("Appearance") { lookSection }
                     }
                     row("PIN Lock and Kids", "lock.fill", .red,
                         value: prefs.settings.pin.isEmpty ? (prefs.settings.kidsMode ? "Kids on" : "Off") : "On") {
@@ -174,17 +172,18 @@ struct SettingsView: View {
                 }
                 Section {
                     Button {
-                        // The guide points at the tabs, so Settings closes first.
-                        prefs.settingsOpen = false
-                        Task {
-                            try? await Task.sleep(for: .milliseconds(700))
-                            Guide.shared.start()
-                        }
+                        AppTips.showAgain()
+                        tipsBack = true
                     } label: {
                         HStack(spacing: 12) {
-                            IconTile(symbol: "sparkles", color: .orange)
-                            Text("Show the Guide Again").foregroundStyle(.primary)
+                            IconTile(symbol: "lightbulb.fill", color: .yellow)
+                            Text("Show Tips Again").foregroundStyle(.primary)
                         }
+                    }
+                    .alert("Tips come back next time", isPresented: $tipsBack) {
+                        Button("OK") {}
+                    } message: {
+                        Text("They show again the next time you open The Player.")
                     }
                     HStack(spacing: 12) {
                         IconTile(symbol: "info", color: .gray)
@@ -192,7 +191,6 @@ struct SettingsView: View {
                     }
                 }
             }
-            .brandPage()
             .navigationTitle("Settings")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { prefs.settingsOpen = false } }
@@ -248,7 +246,6 @@ struct SettingsView: View {
     /// One part of Settings on a page of its own.
     private func page<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
         Form { content() }
-            .brandPage()
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
     }
@@ -422,9 +419,17 @@ struct SettingsView: View {
         return note
     }
 
+    private var themeName: String {
+        switch prefs.settings.themeMode {
+        case "light": "Light"
+        case "dark": "Dark"
+        default: "As the iPhone"
+        }
+    }
+
     private var lookSection: some View {
-        Section("Colours and start") {
-            Picker("Appearance", selection: settings.themeMode) {
+        Section {
+            Picker("Light or Dark", selection: settings.themeMode) {
                 Text("As the iPhone").tag("auto")
                 Text("Light").tag("light")
                 Text("Dark").tag("dark")
@@ -495,7 +500,6 @@ struct HiddenGroupsView: View {
                                        description: Text("Swipe a group to the left in the list to hide it."))
             }
         }
-        .brandPage()
         .navigationTitle("Hidden groups")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -551,7 +555,6 @@ struct TabBarSettings: View {
             }
         }
         .environment(\.editMode, .constant(.active))
-        .brandPage()
         .navigationTitle("Tab bar")
         .navigationBarTitleDisplayMode(.inline)
     }

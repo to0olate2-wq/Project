@@ -1,6 +1,7 @@
 import PlayerCore
 import UIKit
 import SwiftUI
+import TipKit
 
 /// One tab: the groups of live channels, films or series, and a search over them.
 struct BrowseView: View {
@@ -20,7 +21,6 @@ struct BrowseView: View {
     var body: some View {
         NavigationStack(path: $path) {
             content
-                .brandPage()
                 .navigationTitle(title)
                 .toolbar { ToolbarItem(placement: .topBarTrailing) { AccountButton() } }
                 .navigationDestination(for: String.self) { group in
@@ -134,6 +134,11 @@ struct BrowseView: View {
             List {
                 if let error = library.error {
                     Section { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
+                }
+                if kind == .live {
+                    TipView(LiveTip()).listRowBackground(Color.clear).listRowInsets(EdgeInsets())
+                } else {
+                    TipView(PosterTip()).listRowBackground(Color.clear).listRowInsets(EdgeInsets())
                 }
                 if !ramadanTitles.isEmpty {
                     Section {
@@ -347,7 +352,6 @@ struct ChannelList: View {
                 }
             }
         }
-        .brandPage()
         .navigationTitle(group)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -452,7 +456,6 @@ struct ShelfList: View {
             }
         }
         .listStyle(.plain)
-        .brandPage()
         .navigationTitle(shelf.title)
         .navigationBarTitleDisplayMode(.inline)
     }

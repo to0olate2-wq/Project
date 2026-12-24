@@ -15,8 +15,7 @@ struct ThePlayerApp: App {
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
         Avatars.photoDir = ProfilePhotos.dir
         CastCenter.setUp()
-        BrandFont.setUp()
-        BrandFont.styleBars(Look.current)
+        AppTips.setUp()
     }
 
     var body: some Scene {
@@ -24,8 +23,7 @@ struct ThePlayerApp: App {
             RootView()
                 .environment(library)
                 .environment(prefs)
-                // Aura is always dark (as on Android).
-                .preferredColorScheme(prefs.settings.appLook == Look.aura.rawValue ? .dark : prefs.colorScheme)
+                .preferredColorScheme(prefs.colorScheme)
                 .tint(Theme.accent)
                 .onContinueUserActivity(CSSearchableItemActionType) { Spotlight.handle($0) }
                 .task {

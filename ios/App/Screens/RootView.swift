@@ -8,8 +8,6 @@ struct RootView: View {
     /// launch argument "-tab" (3 = Settings, which opens over Home).
     @State private var tab = RootView.startTab
     @State private var startedSettings = false
-    /// The welcome tour: once, when the first playlist is in.
-    @State private var touring = false
 
     private static var startTab: Int {
         let d = UserDefaults.standard
@@ -58,16 +56,6 @@ struct RootView: View {
                     if prefs.kidsActive && !prefs.kidsSettingsOpen { KidsLockView() } else { SettingsView() }
                 }
             }
-            .overlay { GuideOverlay() }
-            .onChange(of: touring) { _, on in
-                guard on else { return }
-                touring = false
-                Task {
-                    try? await Task.sleep(for: .seconds(1.5)) // the tab bar laid out first
-                    Guide.shared.start()
-                }
-            }
-            .onChange(of: library.playlists.isEmpty) { _, empty in if !empty { offerTour() } }
             .fullScreenCover(isPresented: Binding(get: { prefs.addonsOpen && !prefs.kidsActive }, set: { prefs.addonsOpen = $0 })) {
                 AddonsPortal()
             }
@@ -78,9 +66,7 @@ struct RootView: View {
                 if d.object(forKey: "tab") != nil && d.integer(forKey: "tab") == 3 { prefs.settingsOpen = true }
                 #if DEBUG
                 if d.bool(forKey: "addons") { prefs.addonsOpen = true }
-                if d.bool(forKey: "tour") { touring = true; return }
                 #endif
-                offerTour()
             }
             // Kids screen time is up, or it's bedtime: a friendly page over everything.
             .fullScreenCover(isPresented: Binding(get: { KidsClock.shared.blocked != nil && prefs.kidsActive && library.requested == nil },
@@ -89,26 +75,7 @@ struct RootView: View {
             }
     }
 
-    /// Shows the welcome tour the first time there's a playlist (not over the screenshots' made-up lists, and not
-    /// while "Who's watching?" is up: it waits for the next start then).
-    private func offerTour() {
-        #if DEBUG
-        if DemoData.on { return }
-        #endif
-        guard !WelcomeTour.seen, !library.playlists.isEmpty, !prefs.askWho, !prefs.kidsActive, library.openedFile == nil else { return }
-        Task {
-            try? await Task.sleep(for: .seconds(1))
-            touring = true
-        }
-    }
-
     @ViewBuilder private var content: some View {
-        // Drawn again when the look changes, so every title bar takes its face.
-        looked.id(prefs.settings.appLook)
-            .onChange(of: prefs.settings.appLook) { _, l in BrandFont.styleBars(Look(rawValue: l) ?? .cinema) }
-    }
-
-    @ViewBuilder private var looked: some View {
         if library.playlists.isEmpty {
             NavigationStack { WelcomeView() }
         } else {
