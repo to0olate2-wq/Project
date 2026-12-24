@@ -1,0 +1,61 @@
+Applications Graphics Acceleration Info:
+Uptime: 1222122 Realtime: 1222122
+
+** Graphics info for pid 21818 [app.falak.player] **
+
+Stats since: 1201903288511ns
+Total frames rendered: 108
+Janky frames: 108 (100.00%)
+50th percentile: 69ms
+90th percentile: 200ms
+95th percentile: 200ms
+99th percentile: 250ms
+Number Missed Vsync: 62
+Number High input latency: 1
+Number Slow UI thread: 40
+Number Slow bitmap uploads: 6
+Number Slow issue draw commands: 107
+Number Frame deadline missed: 107
+HISTOGRAM: 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms=0 16ms=0 17ms=0 18ms=0 19ms=0 20ms=0 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 26ms=1 27ms=1 28ms=0 29ms=2 30ms=3 31ms=1 32ms=3 34ms=2 36ms=3 38ms=5 40ms=6 42ms=3 44ms=0 46ms=4 48ms=2 53ms=2 57ms=5 61ms=5 65ms=3 69ms=7 73ms=9 77ms=3 81ms=6 85ms=4 89ms=2 93ms=0 97ms=0 101ms=0 105ms=1 109ms=3 113ms=1 117ms=0 121ms=0 125ms=1 129ms=0 133ms=1 150ms=7 200ms=10 250ms=2 300ms=0 350ms=0 400ms=0 450ms=0 500ms=0 550ms=0 600ms=0 650ms=0 700ms=0 750ms=0 800ms=0 850ms=0 900ms=0 950ms=0 1000ms=0 1050ms=0 1100ms=0 1150ms=0 1200ms=0 1250ms=0 1300ms=0 1350ms=0 1400ms=0 1450ms=0 1500ms=0 1550ms=0 1600ms=0 1650ms=0 1700ms=0 1750ms=0 1800ms=0 1850ms=0 1900ms=0 1950ms=0 2000ms=0 2050ms=0 2100ms=0 2150ms=0 2200ms=0 2250ms=0 2300ms=0 2350ms=0 2400ms=0 2450ms=0 2500ms=0 2550ms=0 2600ms=0 2650ms=0 2700ms=0 2750ms=0 2800ms=0 2850ms=0 2900ms=0 2950ms=0 3000ms=0 3050ms=0 3100ms=0 3150ms=0 3200ms=0 3250ms=0 3300ms=0 3350ms=0 3400ms=0 3450ms=0 3500ms=0 3550ms=0 3600ms=0 3650ms=0 3700ms=0 3750ms=0 3800ms=0 3850ms=0 3900ms=0 3950ms=0 4000ms=0 4050ms=0 4100ms=0 4150ms=0 4200ms=0 4250ms=0 4300ms=0 4350ms=0 4400ms=0 4450ms=0 4500ms=0 4550ms=0 4600ms=0 4650ms=0 4700ms=0 4750ms=0 4800ms=0 4850ms=0 4900ms=0 4950ms=0
+50th gpu percentile: 12ms
+90th gpu percentile: 4950ms
+95th gpu percentile: 4950ms
+99th gpu percentile: 4950ms
+GPU HISTOGRAM: 1ms=0 2ms=1 3ms=8 4ms=4 5ms=3 6ms=9 7ms=9 8ms=3 9ms=6 10ms=3 11ms=7 12ms=4 13ms=5 14ms=4 15ms=5 16ms=5 17ms=4 18ms=1 19ms=5 20ms=3 21ms=1 22ms=2 23ms=2 24ms=1 25ms=1 4950ms=12
+Font Cache (CPU):
+  Size: 461.00 kB 
+  Glyph Count: 85 
+CPU Caches:
+GPU Caches:
+  Shadow Gaussian Falloff:
+    Texture: 128.00 bytes (1 entry)
+  Other:
+    Other: 31.05 KB (1 entry)
+    Buffer Object: 2.05 KB (2 entries)
+  Image:
+    Texture: 73.88 KB (71 entries)
+  Scratch:
+    RenderTarget: 53.67 MB (19 entries)
+    Buffer Object: 174.00 KB (5 entries)
+    Texture: 2.17 MB (2 entries)
+Other Caches:
+                         Current / Maximum
+  Layers Total           0.00 KB (numLayers = 0)
+Total GPU memory usage:
+  58837096 bytes, 56.11 MB (46.00 MB is purgeable)
+
+
+Pipeline=Skia (OpenGL)
+Profile data in ms:
+
+	app.falak.player/app.falak.player.ui.MainActivity/android.view.ViewRootImpl@4ef4a19 (visibility=0)
+View hierarchy:
+
+  app.falak.player/app.falak.player.ui.MainActivity/android.view.ViewRootImpl@4ef4a19
+  6 views, 7.38 kB of render nodes
+
+
+Total ViewRootImpl   : 1
+Total attached Views : 6
+Total RenderNode     : 7.38 kB (used) / 32.03 kB (capacity)
+

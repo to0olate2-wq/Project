@@ -1,0 +1,121 @@
+### classic-groups-fast
+  Total frames rendered: 434
+  Janky frames: 434 (100.00%)
+  50th percentile: 69ms
+  90th percentile: 93ms
+  99th percentile: 150ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  search list ready in 451 ms
+  == classic-groups-fast: main thread busy (>100 ms at a time) for about 1440 ms, 72 samples
+    34 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+    26 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    2 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+    2 × Reference.getReferent:-2  <-  (not the app's code)
+    1 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    1 × Bitmap.nativePrepareToDraw:-2  <-  (not the app's code)
+    1 × HardwareRenderer.nSetSurface:-2  <-  (not the app's code)
+    1 × Choreographer.doCallbacks:790  <-  (not the app's code)
+    1 × Player$Events.<init>:4  <-  GroupsUiKt$$ExternalSyntheticLambda0.invoke:164
+    1 × Constraints.getMinWidth-impl:0  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+    1 × ContinuationImpl.getContext:1  <-  (not the app's code)
+    1 × SlotTableKt.access$groupSize:1  <-  ClassicVodKt$$ExternalSyntheticLambda0.invoke:638
+### classic-groups-preview
+  Total frames rendered: 209
+  Janky frames: 209 (100.00%)
+  50th percentile: 69ms
+  90th percentile: 97ms
+  99th percentile: 150ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == classic-groups-preview: main thread busy (>100 ms at a time) for about 120 ms, 6 samples
+    5 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × Cleaner.add:0  <-  (not the app's code)
+### classic-channels-fast
+  Total frames rendered: 267
+  Janky frames: 267 (100.00%)
+  50th percentile: 57ms
+  90th percentile: 81ms
+  99th percentile: 101ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == classic-channels-fast: main thread busy (>100 ms at a time) for about 60 ms, 3 samples
+    3 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+### classic-channels-preview
+  Total frames rendered: 357
+  Janky frames: 357 (100.00%)
+  50th percentile: 65ms
+  90th percentile: 89ms
+  99th percentile: 121ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == classic-channels-preview: main thread busy (>100 ms at a time) for about 60 ms, 3 samples
+    3 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+### classic-all-fast
+  Total frames rendered: 305
+  Janky frames: 305 (100.00%)
+  50th percentile: 53ms
+  90th percentile: 81ms
+  99th percentile: 113ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == classic-all-fast: main thread busy (>100 ms at a time) for about 140 ms, 7 samples
+    6 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+### classic-search
+  Total frames rendered: 92
+  Janky frames: 92 (100.00%)
+  50th percentile: 81ms
+  90th percentile: 109ms
+  99th percentile: 150ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == classic-search: main thread busy (>100 ms at a time) for about 520 ms, 26 samples
+    22 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    3 × HardwareRenderer.nLoadSystemProperties:-2  <-  (not the app's code)
+    1 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+### cinema-home
+  Total frames rendered: 283
+  Janky frames: 283 (100.00%)
+  50th percentile: 97ms
+  90th percentile: 200ms
+  99th percentile: 300ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == cinema-home: main thread busy (>100 ms at a time) for about 4760 ms, 238 samples
+    188 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    29 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+    6 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+    1 × TreeSet.isEmpty:216  <-  (not the app's code)
+    1 × HitTestResultKt.requireLayoutNode:9  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+    1 × RenderNode.hasDisplayList:460  <-  (not the app's code)
+    1 × DrawResult.<init>:1  <-  ArrangeUiKt$$ExternalSyntheticLambda3.invoke:518
+    1 × Reference.get:104  <-  (not the app's code)
+    1 × JobSupport$Finishing.getRootCause:1  <-  (not the app's code)
+    1 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    1 × Bitmap.nativePrepareToDraw:-2  <-  (not the app's code)
+    1 × SlotWriter.groupIndexToAddress:1  <-  AddonsUiKt$$ExternalSyntheticOutline2.m:17
+    1 × Unsafe.unpark:-2  <-  Repository.loadVodInfoAsSent:11
+    1 × Modifier$Companion.all:0  <-  ClassicVodKt$$ExternalSyntheticLambda0.invoke:638
+    1 × Message.recycleUnchecked:327  <-  (not the app's code)
+### cinema-live
+  Total frames rendered: 319
+  Janky frames: 319 (100.00%)
+  50th percentile: 57ms
+  90th percentile: 85ms
+  99th percentile: 113ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == cinema-live: main thread busy (>100 ms at a time) for about 60 ms, 3 samples
+    2 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+### cinema-films
+  Total frames rendered: 290
+  Janky frames: 290 (100.00%)
+  50th percentile: 57ms
+  90th percentile: 85ms
+  99th percentile: 109ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == cinema-films: main thread busy (>100 ms at a time) for about 0 ms, 0 samples
+### cinema-search
+  Total frames rendered: 48
+  Janky frames: 48 (100.00%)
+  50th percentile: 93ms
+  90th percentile: 200ms
+  99th percentile: 200ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == cinema-search: main thread busy (>100 ms at a time) for about 440 ms, 22 samples
+    21 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
