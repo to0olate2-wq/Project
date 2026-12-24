@@ -341,6 +341,12 @@ struct BrowseView: View {
         if library.groups(kind).first != g {
             Button { library.groupToTop(kind, g) } label: { Label("Move to top", systemImage: "arrow.up.to.line") }
         }
+        if let pid = library.currentId {
+            let pinned = prefs.settings.homePins.contains(AppSettings.pinKey(pid, kind, g))
+            Button { prefs.settings.togglePin(pid, kind, g) } label: {
+                Label(pinned ? "Unpin from Home" : "Pin to Home", systemImage: pinned ? "pin.slash" : "pin")
+            }
+        }
         Button { arranging = ArrangeAsk(group: nil) } label: { Label("Arrange groups", systemImage: "arrow.up.arrow.down") }
         Button { library.setHidden(g, true) } label: { Label("Hide this group", systemImage: "eye.slash") }
         if !prefs.settings.pin.isEmpty && !(prefs.settings.lockAdult && isAdultGroup(g)) {
@@ -454,6 +460,8 @@ struct RecordingsLink: Hashable {}
 
 enum Shelf: Hashable {
     case favorites, recent, continuing, following, ramadan, collections
+    /// A group pinned to Home, in full.
+    case group(String)
 
     var title: String {
         switch self {
@@ -463,6 +471,7 @@ enum Shelf: Hashable {
         case .following: "Following"
         case .ramadan: "Ramadan series"
         case .collections: "Collections"
+        case .group(let g): g
         }
     }
 }
@@ -488,6 +497,8 @@ struct ShelfList: View {
                 if let span = RamadanNow.span() {
                     ForEach(RamadanNow.titles(library, span).0) { ch in ChannelRow(channel: ch, playing: $playing) }
                 }
+            case .group(let g):
+                ForEach(library.groupItems(kind, g)) { ch in ChannelRow(channel: ch, playing: $playing) }
             case .collections:
                 ForEach(library.collections(), id: \.name) { c in
                     Section(c.name) {

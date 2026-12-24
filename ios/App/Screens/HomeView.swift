@@ -134,6 +134,18 @@ struct HomeView: View {
         if !kids {
             OnTVShelves(playing: $playing)
         }
+        if !kids, let pid = library.currentId {
+            ForEach(prefs.settings.pinnedGroups(pid), id: \.1) { kind, group in
+                let items = library.groupItems(kind, group)
+                if !items.isEmpty {
+                    HomeShelf(title: group, all: items.count > 12 ? HomeAll(kind: kind, shelf: .group(group)) : nil) {
+                        ForEach(items.prefix(12)) { ch in
+                            if kind == .live { LiveTile(channel: ch, playing: $playing) } else { PosterTile(channel: ch, playing: $playing) }
+                        }
+                    }
+                }
+            }
+        }
         if !favLive.isEmpty {
             HomeShelf(title: "Favourite channels", all: favLive.count > 8 ? HomeAll(kind: .live, shelf: .favorites) : nil) {
                 ForEach(favLive.prefix(12)) { ch in LiveTile(channel: ch, playing: $playing) }

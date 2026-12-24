@@ -102,8 +102,29 @@ public struct AppSettings: Codable, Equatable, Sendable {
     /// The app's look: "cinema" (warm near-black, serif headings), "classic" (cool and plain) or "aura" (violet).
     /// Android's name for it.
     public var appLook = "cinema"
+    /// Groups shown as rows on Home, as Android's "Pin to Home": "playlistId|KIND|group", in the order pinned.
+    public var homePins: [String] = []
 
     public init() {}
+
+    public static func pinKey(_ playlistId: String, _ kind: Kind, _ group: String) -> String {
+        "\(playlistId)|\(kind.rawValue)|\(group)"
+    }
+
+    /// Pins or unpins a group on Home.
+    public mutating func togglePin(_ playlistId: String, _ kind: Kind, _ group: String) {
+        let k = Self.pinKey(playlistId, kind, group)
+        if let i = homePins.firstIndex(of: k) { homePins.remove(at: i) } else { homePins.append(k) }
+    }
+
+    /// This playlist's pinned groups, in the order pinned.
+    public func pinnedGroups(_ playlistId: String) -> [(Kind, String)] {
+        homePins.compactMap { k in
+            let parts = k.split(separator: "|", maxSplits: 2, omittingEmptySubsequences: false).map(String.init)
+            guard parts.count == 3, parts[0] == playlistId, let kind = Kind(rawValue: parts[1]) else { return nil }
+            return (kind, parts[2])
+        }
+    }
 
     private enum CodingKeys: String, CodingKey {
         case player, aspect, bigBuffer, audioLang, subtitlesOn, subtitleLang, autoNextEpisode, autoRefreshHours
@@ -112,7 +133,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case kidsMode, kidsGroups, kidsDailyMinutes, kidsBedtime, kidsWakeUp, unlockWithFaceID, intros
         case osApiKey, osUser, subSize, subColor, subEdge, followed, arranged, channelEdits, hideDead, dead, prayerMode, prayerMethod, prayerAsr
         case ramadanMode, ramadanDates, suhoorReminder
-        case addons, addonPick, addonSaved, addonWatch, startOn, phoneTabs, mainAvatar, kidsAvatar, appLook
+        case addons, addonPick, addonSaved, addonWatch, startOn, phoneTabs, mainAvatar, kidsAvatar, appLook, homePins
     }
 
     /// Missing or unreadable fields keep their defaults, so an older or newer copy always reads.
@@ -183,6 +204,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         mainAvatar = v(.mainAvatar, d.mainAvatar)
         kidsAvatar = v(.kidsAvatar, d.kidsAvatar)
         appLook = v(.appLook, d.appLook)
+        homePins = v(.homePins, d.homePins)
         if !["cinema", "classic", "aura"].contains(appLook) { appLook = "cinema" }
     }
 
