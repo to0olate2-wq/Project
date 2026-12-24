@@ -52,6 +52,7 @@ internal object PhoneAdd {
     private var announcer: Announcer? = null
     private val main = Handler(Looper.getMainLooper())
     private val stop = Runnable { stopNow() }
+    internal val sharing: Boolean get() = server != null
 
     /** Sharing, now or already; null: it can't start. */
     fun start(context: Context): SyncServer? {

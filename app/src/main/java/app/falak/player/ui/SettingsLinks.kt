@@ -73,6 +73,7 @@ object SettingsLinks {
             "Check the connection" to "first",
         ),
         SettingsPage.PLAYLISTS to listOf(
+            "Clean channel names" to "cleanNames",
             "Show & hide groups" to "groups",
             "Guide sources" to "guideSources",
             "Add free guides by themselves" to "autoGuides",
