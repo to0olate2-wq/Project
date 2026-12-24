@@ -1,0 +1,121 @@
+### classic-groups-fast
+  Total frames rendered: 450
+  Janky frames: 450 (100.00%)
+  50th percentile: 73ms
+  90th percentile: 105ms
+  99th percentile: 150ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  search list ready in 4375 ms
+  == classic-groups-fast: main thread busy (>100 ms at a time) for about 1460 ms, 73 samples
+    33 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+    31 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    2 × HardwareRenderer.nPause:-2  <-  (not the app's code)
+    2 × Reference.getReferent:-2  <-  (not the app's code)
+    1 × Intrinsics.checkNotNullParameter:1  <-  GridKt$$ExternalSyntheticLambda1.invoke:2628
+    1 × Choreographer.doCallbacks:790  <-  (not the app's code)
+    1 × AssetManager.nativeAssetRead:-2  <-  GridKt$$ExternalSyntheticLambda1.invoke:2628
+    1 × ViewRootImpl.pokeDrawLockIfNeeded:1565  <-  OfflineWorker$$ExternalSyntheticLambda0.invoke:467
+    1 × AtomicInteger.compareAndSet:134  <-  SidebarKt$SidebarFrame$2$1.invoke:389
+### classic-groups-preview
+  Total frames rendered: 274
+  Janky frames: 274 (100.00%)
+  50th percentile: 69ms
+  90th percentile: 97ms
+  99th percentile: 125ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == classic-groups-preview: main thread busy (>100 ms at a time) for about 20 ms, 1 samples
+    1 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+### classic-channels-fast
+  Total frames rendered: 253
+  Janky frames: 253 (100.00%)
+  50th percentile: 57ms
+  90th percentile: 81ms
+  99th percentile: 105ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == classic-channels-fast: main thread busy (>100 ms at a time) for about 60 ms, 3 samples
+    3 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+### classic-channels-preview
+  Total frames rendered: 366
+  Janky frames: 366 (100.00%)
+  50th percentile: 69ms
+  90th percentile: 93ms
+  99th percentile: 125ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == classic-channels-preview: main thread busy (>100 ms at a time) for about 40 ms, 2 samples
+    1 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+### classic-all-fast
+  Total frames rendered: 290
+  Janky frames: 290 (100.00%)
+  50th percentile: 57ms
+  90th percentile: 81ms
+  99th percentile: 113ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == classic-all-fast: main thread busy (>100 ms at a time) for about 100 ms, 5 samples
+    2 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    2 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+    1 × Reference.getReferent:-2  <-  (not the app's code)
+### classic-search
+  Total frames rendered: 46
+  Janky frames: 46 (100.00%)
+  50th percentile: 85ms
+  90th percentile: 121ms
+  99th percentile: 150ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == classic-search: main thread busy (>100 ms at a time) for about 380 ms, 19 samples
+    12 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    3 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+    3 × HardwareRenderer.nLoadSystemProperties:-2  <-  (not the app's code)
+    1 × ContinuationImpl.getContext:1  <-  (not the app's code)
+### cinema-home
+  Total frames rendered: 283
+  Janky frames: 283 (100.00%)
+  50th percentile: 97ms
+  90th percentile: 200ms
+  99th percentile: 250ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == cinema-home: main thread busy (>100 ms at a time) for about 4420 ms, 221 samples
+    181 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    22 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+    2 × RenderNode.<init>:226  <-  (not the app's code)
+    2 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    2 × MemoryIntArray.nativeSize:-2  <-  CardsKt.hourMinute:15
+    1 × SurfaceControl.nativeReadFromParcel:-2  <-  (not the app's code)
+    1 × MeasurePassDelegate.getParentData:1  <-  (not the app's code)
+    1 × Paint.nGetRunAdvance:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+    1 × GraphicsLayerV29.getAlpha:1  <-  OfflineWorker$$ExternalSyntheticLambda0.invoke:467
+    1 × SnapshotKt.current:1  <-  ShellKt$AppShell$1$1.invokeSuspend:12
+    1 × BaseRecordingCanvas.nDrawTextRun:-2  <-  (not the app's code)
+    1 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+    1 × MutableIntObjectMap.findFirstAvailableSlot:47  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+    1 × ComposerImpl.shouldExecute:1  <-  ClassicVodKt$$ExternalSyntheticLambda0.invoke:638
+    1 × MessageQueue.enqueueMessage:550  <-  (not the app's code)
+### cinema-live
+  Total frames rendered: 320
+  Janky frames: 320 (100.00%)
+  50th percentile: 57ms
+  90th percentile: 77ms
+  99th percentile: 101ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == cinema-live: main thread busy (>100 ms at a time) for about 0 ms, 0 samples
+### cinema-films
+  Total frames rendered: 292
+  Janky frames: 292 (100.00%)
+  50th percentile: 53ms
+  90th percentile: 77ms
+  99th percentile: 93ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == cinema-films: main thread busy (>100 ms at a time) for about 20 ms, 1 samples
+    1 × Class.isAssignableFrom:590  <-  (not the app's code)
+### cinema-search
+  Total frames rendered: 47
+  Janky frames: 47 (100.00%)
+  50th percentile: 85ms
+  90th percentile: 150ms
+  99th percentile: 250ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == cinema-search: main thread busy (>100 ms at a time) for about 420 ms, 21 samples
+    16 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    3 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+    1 × SurfaceControl.nativeSetFlags:-2  <-  (not the app's code)
+    1 × CombinedContext.get:7  <-  (not the app's code)
