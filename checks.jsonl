@@ -1,0 +1,11 @@
+{"form": "tv", "look": "cinema", "what": "a PIN is set", "ok": true, "note": ""}
+{"form": "tv", "look": "cinema", "what": "a group is locked", "ok": true, "note": "{\"bench\": [\"UK | News\"]}"}
+{"form": "tv", "look": "cinema", "what": "a profile is added", "ok": true, "note": ""}
+{"form": "tv", "look": "cinema", "what": "the app asks who's watching", "ok": true, "note": ""}
+{"form": "tv", "look": "cinema", "what": "Sara's own page opens", "ok": true, "note": "p450244cf"}
+{"form": "tv", "look": "cinema", "what": "the menu has a way to another profile", "ok": true, "note": "['NEW FILM', 'Inception (1989) (MULTI-SUB)', '★ 5.3   ·   2014   ·   Drama   ·   02:49:00', 'A made-up film for the device check: two people, a city, one long night.', 'Play', 'More info', 'My list', 'Top 10 on your playlist', '1', 'Titanic (2025)', '2', 'Friends', '3', 'Jaws (2025) HDR', '4', 'The "}
+{"form": "tv", "look": "cinema", "what": "Kids mode is on", "ok": true, "note": ""}
+{"form": "tv", "look": "cinema", "what": "the app asks who's watching, Kids there", "ok": true, "note": "['The Player', \"Who's watching?\", 'Me', 'Me', 'Needs the PIN', 'Sara', 'Sara', 'Needs the PIN', 'Kids', 'Kids']"}
+{"form": "tv", "look": "cinema", "what": "the Kids profile shows only its groups", "ok": true, "note": "['NEW SERIES', 'Breaking Bad 17', '★ 6.8   ·   2019   ·   Drama', 'Season after season of a made-up story, told for the device check.', 'Episodes', 'My list', 'Top 10 on your playlist', '1', 'EN - Toy Story 2 (2025)', '2', 'EN - Toy Story 3 (2025) (MULTI-SUB)', '3', 'Sherlock', '4', 'EN - Shrek (202"}
+{"form": "tv", "look": "cinema", "what": "the Kids profile has a way out", "ok": true, "note": "['NEW SERIES', 'Lupin 16', '★ 6.7   ·   2019   ·   Drama', 'Season after season of a made-up story, told for the device check.', 'Episodes', 'My list', 'Top 10 on your playlist', '1', 'EN - Toy Story 2 (2025)', '2', 'EN - Toy Story 3 (2025) (MULTI-SUB)', '3', 'Sherlock', '4', 'EN - Shrek (2025) (MUL"}
+{"form": "tv", "look": "cinema", "what": "leaving Kids asks for the PIN", "ok": true, "note": "['Enter the PIN', 'PIN', 'Cancel', 'OK']"}

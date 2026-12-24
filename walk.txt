@@ -1,0 +1,41 @@
+[   0] form tv, look cinema, screen 1920x1080
+[  17] ['Success']
+[  17] adbd cannot run as root in production builds
+[  23] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 1452 WaitTime: 1455 Complete
+[  65]    start                      on: Home | NEW SERIES / The Office / ★ 6.2   ·   2019   ·   Drama / Season after season of a made-up story, told for the device check. / Episodes / My list / New films / See all  → 
+[  65] !! in no part: ['vlc-zoom']
+[  65] scenarios: ['pin-and-locks', 'profiles', 'kids']
+[  65] 
+[  65] ## pin-and-locks
+[ 115] PASS a PIN is set 
+[ 123]    locks                      on: None | Back / Locked groups / Test server / Ticked groups need the PIN before they open. Adult groups are locked anyway. / Lock adult groups automatically / Groups named XXX, Ad
+[ 135]    locked                     on: News | Back / Locked groups / Test server / Ticked groups need the PIN before they open. Adult groups are locked anyway. / Lock adult groups automatically / Groups named XXX, Ad
+[ 138] PASS a group is locked · {"bench": ["UK | News"]}
+[ 167]    search-locked              on: News 1 | Search / News 1 / Clear search / Top matches / LIVE / News 10 / News 11 / News 12 / Channels  ·  22
+[ 168]    found: ['News 1', 'News 1', 'News 1', 'News 10', 'News 11', 'News 12', 'News 1', 'News 1', 'News 10', 'News 11', 'News 12']
+[ 211]    no-news-group              on: None | LIVE NOW / Programme 12 / Entertainment 24   ·   12:00 AM – 12:30 AM   ·   28m left / Next   ·   12:30 AM   Shrek 2 / Watch / My list / See all  → / Locked  → / UK · Kids
+[ 211]    the locked group isn't on this page
+[ 211] 
+[ 211] ## profiles
+[ 260]    profiles-on                on: None | Back / Profiles / Each person gets their own favorites, lists, recently watched and Continue watching. The app asks who's watching when it opens. Playlists, hidden groups
+[ 277]    profile-added              on: None | Back / Profiles / Each person gets their own favorites, lists, recently watched and Continue watching. The app asks who's watching when it opens. Playlists, hidden groups
+[ 280] PASS a profile is added 
+[ 294]    whos-watching              on: None | The Player / Who's watching? / Me / Sara
+[ 295] PASS the app asks who's watching 
+[ 304]    as-sara                    on: None | NEW FILM / EN - The Matrix (1975) / ★ 5.1   ·   2014   ·   Drama   ·   02:49:00 / A made-up film for the device check: two people, a city, one long night. / Play / More i
+[ 308] PASS Sara's own page opens · p450244cf
+[ 316] PASS the menu has a way to another profile · ['NEW FILM', 'Inception (1989) (MULTI-SUB)', '★ 5.3   ·   2014   ·   Drama   ·   02:49:00', 'A made-up film for the device check: two people, a city, one long night.', 'Play', 'More info', 'My list', 
+[ 316]    profiles: [{"id": "p450244cf", "name": "Sara", "avatar": "alien"}]
+[ 316] 
+[ 316] ## kids
+[ 395]    kids-on                    on: None | Back / Settings  ›  Profiles & parental control / Profiles / On · Me, Sara / PARENTAL CONTROL / Change or remove PIN / PIN is on / Locked groups / Adult groups and 1 grou
+[ 398] PASS Kids mode is on 
+[ 413] PASS the app asks who's watching, Kids there · ['The Player', "Who's watching?", 'Me', 'Me', 'Needs the PIN', 'Sara', 'Sara', 'Needs the PIN', 'Kids', 'Kids']
+[ 422]    as-kids                    on: None | NEW SERIES / Lupin 16 / ★ 6.7   ·   2019   ·   Drama / Season after season of a made-up story, told for the device check. / Episodes / My list / Top 10 on your playlist /
+[ 425] PASS the Kids profile shows only its groups · ['NEW SERIES', 'Breaking Bad 17', '★ 6.8   ·   2019   ·   Drama', 'Season after season of a made-up story, told for the device check.', 'Episodes', 'My list', 'Top 10 on your playlist', '1', 'EN - Toy
+[ 428]    kids-menu                  on: Home | NEW SERIES / Breaking Bad 17 / ★ 6.8   ·   2019   ·   Drama / Season after season of a made-up story, told for the device check. / Episodes / My list / Top 10 on your pla
+[ 431] PASS the Kids profile has a way out · ['NEW SERIES', 'Lupin 16', '★ 6.7   ·   2019   ·   Drama', 'Season after season of a made-up story, told for the device check.', 'Episodes', 'My list', 'Top 10 on your playlist', '1', 'EN - Toy Story 
+[ 437]    kids-out                   on: None | The Player / Who's watching? / Me / Needs the PIN / Sara / Kids
+[ 446] PASS leaving Kids asks for the PIN · ['Enter the PIN', 'PIN', 'Cancel', 'OK']
+[ 462]    kids-left                  on: None | NEW FILM / EN - The Matrix (1975) / ★ 5.1   ·   2014   ·   Drama   ·   02:49:00 / A made-up film for the device check: two people, a city, one long night. / Play / More i
+[ 462] not finished: [] crashes: 0
