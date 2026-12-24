@@ -1,0 +1,18 @@
+{"form": "tv", "look": "classic", "what": "moving ahead in a film", "ok": true, "note": "(3, 101152)"}
+{"form": "tv", "look": "classic", "what": "the film's page offers to go on", "ok": true, "note": "['SCI-FI', 'Memento (2001) (MULTI-SUB)', '2014  ·  2h 49m  ·  IMDb 8.4', 'Drama', 'A made-up film for the device check: two people, a city, one long night.', 'Resume 1:43', 'Start over', 'My list', 'Download', 'Cast', 'Actor One', 'Actor Two']"}
+{"form": "tv", "look": "classic", "what": "how far it got is kept", "ok": true, "note": "[('bench|m908', {'pos': 103207, 'dur': 600000, 'title': 'Memento (2001) (MULTI-SUB)', 'image': 'http://10.0.2.2:8080/img/poster/8.png', 'url': 'http://10.0.2.2:8080/movie/u/p/908.mp4', 'at': 1798071137709})]"}
+{"form": "tv", "look": "classic", "what": "Continue watching on this look's Home", "ok": true, "note": ""}
+{"form": "tv", "look": "classic", "what": "a long press there offers to take it out", "ok": true, "note": "['Remove from Continue watching?', '“Memento (2001) (MULTI-SUB)” leaves this row and counts as watched.', 'Cancel', 'Remove']"}
+{"form": "tv", "look": "classic", "what": "it is taken out", "ok": true, "note": ""}
+{"form": "tv", "look": "classic", "what": "a film plays", "ok": true, "note": "(3, 7526)"}
+{"form": "tv", "look": "classic", "what": "Pause", "ok": true, "note": "(2, 7975)"}
+{"form": "tv", "look": "classic", "what": "Play again", "ok": true, "note": "(3, 11758)"}
+{"form": "tv", "look": "classic", "what": "a film plays", "ok": true, "note": "(3, 7690)"}
+{"form": "tv", "look": "classic", "what": "Pause", "ok": true, "note": "(2, 7866)"}
+{"form": "tv", "look": "classic", "what": "Play again", "ok": true, "note": "(3, 11516)"}
+{"form": "tv", "look": "classic", "what": "an episode plays", "ok": true, "note": "(3, 7667)"}
+{"form": "tv", "look": "classic", "what": "an episode plays", "ok": true, "note": "(3, 8242)"}
+{"form": "tv", "look": "classic", "what": "a film downloads", "ok": true, "note": "['COMEDY', 'EN - Creed (2025)', '2014  ·  2h 49m  ·  ★ 6.9', 'Drama', 'A made-up film for the device check: two people, a city, one long night.', 'Resume 6:45', 'Start over', 'My list', 'Downloaded', 'Delete download', 'Cast', 'Actor One', 'Actor Two', 'Director', 'A Director', 'More like this', 'Ba"}
+{"form": "tv", "look": "classic", "what": "Downloads lists it", "ok": true, "note": ""}
+{"form": "tv", "look": "classic", "what": "it plays with no internet", "ok": true, "note": "((3, 407547), (3, 410525))"}
+{"form": "tv", "look": "classic", "what": "Delete takes it away", "ok": true, "note": ""}

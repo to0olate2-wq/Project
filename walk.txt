@@ -1,0 +1,53 @@
+[   0] form tv, look classic, screen 1920x1080
+[  13] ['Success']
+[  13] adbd cannot run as root in production builds
+[  19] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 1485 WaitTime: 1492 Complete
+[  61]    start                      on: Home | LIVE / Entertainment 1 / Programme 25 / 12:00 AM – 12:15 AM / 4m left / What is on: a made-up programme for the device check. / Next 12:15 AM · Programme 26 / Watch / TV 
+[  61] !! in no part: ['vlc-zoom']
+[  61] scenarios: ['continue', 'player-film', 'episodes', 'download']
+[  61] 
+[  61] ## continue
+[ 112]    film                       on: Play | SCI-FI / Memento (2001) (MULTI-SUB) / 2014  ·  2h 49m  ·  IMDb 8.4 / Drama / A made-up film for the device check: two people, a city, one long night. / Play / My list / D
+[ 143] PASS moving ahead in a film · (3, 101152)
+[ 149]    film-resume                on: Resume 1:43 | SCI-FI / Memento (2001) (MULTI-SUB) / 2014  ·  2h 49m  ·  IMDb 8.4 / Drama / A made-up film for the device check: two people, a city, one long night. / Resume 1:43 / Star
+[ 152] PASS the film's page offers to go on · ['SCI-FI', 'Memento (2001) (MULTI-SUB)', '2014  ·  2h 49m  ·  IMDb 8.4', 'Drama', 'A made-up film for the device check: two people, a city, one long night.', 'Resume 1:43', 'Start over', 'My list', 'D
+[ 160] PASS how far it got is kept · [('bench|m908', {'pos': 103207, 'dur': 600000, 'title': 'Memento (2001) (MULTI-SUB)', 'image': 'http://10.0.2.2:8080/img/poster/8.png', 'url': 'http://10.0.2.2:8080/movie/u/p/908.mp4', 'at': 179807113
+[ 193]    home-continue              on: Home | LIVE / Entertainment 1 / Programme 25 / 12:00 AM – 12:15 AM / 2m left / What is on: a made-up programme for the device check. / Next 12:15 AM · Programme 26 / Watch / TV 
+[ 193] PASS Continue watching on this look's Home 
+[ 206]    continue-held              on: Cancel | Remove from Continue watching? / “Memento (2001) (MULTI-SUB)” leaves this row and counts as watched. / Cancel / Remove
+[ 210] PASS a long press there offers to take it out · ['Remove from Continue watching?', '“Memento (2001) (MULTI-SUB)” leaves this row and counts as watched.', 'Cancel', 'Remove']
+[ 222]    continue-removed           on: None | LIVE / Entertainment 1 / Programme 25 / 12:00 AM – 12:15 AM / 1m left / What is on: a made-up programme for the device check. / Next 12:15 AM · Programme 26 / Watch / TV 
+[ 222] PASS it is taken out 
+[ 222] 
+[ 222] ## player-film
+[ 276] PASS a film plays · (3, 7526)
+[ 279] PASS Pause · (2, 7975)
+[ 310] PASS Play again · (3, 11758)
+[ 873] !! player-film: the player has no button ^(Speed|1×|Normal) (seen: [])
+[ 876]    lost-player-film           on: Show player controls | Show player controls
+[ 930] PASS a film plays · (3, 7690)
+[ 932] PASS Pause · (2, 7866)
+[ 963] PASS Play again · (3, 11516)
+[1526] !! player-film: the player has no button ^(Speed|1×|Normal) (seen: [])
+[1529]    lost-player-film           on: Show player controls | Show player controls
+[1529] 
+[1529] ## episodes
+[1568]    series                     on: Play | DRAMA SERIES / Mindhunter / 2019  ·  ★ 7.4  ·  2 seasons / Drama / Season after season of a made-up story, told for the device check. / Play / Follow / My list / VERSIONS
+[1577] PASS an episode plays · (3, 7667)
+[2141] !! episodes: the player has no button ^Next episode (seen: [])
+[2144]    lost-episodes              on: Show player controls | Show player controls
+[2183]    series                     on: Play | COMEDY SERIES / Friends / 2019  ·  ★ 9.4  ·  2 seasons / Drama / Season after season of a made-up story, told for the device check. / Play / Follow / My list / VERSIONS
+[2193] PASS an episode plays · (3, 8242)
+[2757] !! episodes: the player has no button ^Next episode (seen: [])
+[2759]    lost-episodes              on: Show player controls | Show player controls
+[2759] 
+[2759] ## download
+[2805]    film                       on: Resume 6:45 | COMEDY / EN - Creed (2025) / 2014  ·  2h 49m  ·  ★ 6.9 / Drama / A made-up film for the device check: two people, a city, one long night. / Resume 6:45 / Start over / My 
+[2815]    downloaded                 on: None | COMEDY / EN - Creed (2025) / 2014  ·  2h 49m  ·  ★ 6.9 / Drama / A made-up film for the device check: two people, a city, one long night. / Resume 6:45 / Start over / My 
+[2819] PASS a film downloads · ['COMEDY', 'EN - Creed (2025)', '2014  ·  2h 49m  ·  ★ 6.9', 'Drama', 'A made-up film for the device check: two people, a city, one long night.', 'Resume 6:45', 'Start over', 'My list', 'Downloaded', 
+[2845]    downloads                  on: Downloads | Back / Downloads / ✓ Wi-Fi only / Delete when watched / Delete all / 1 downloaded · 95 MB  ·  5.2 GB free  ·  Downloads use Wi-Fi only / EN - Creed (2025) / Downloaded · 
+[2846] PASS Downloads lists it 
+[2861] PASS it plays with no internet · ((3, 407547), (3, 410525))
+[2881]    download-deleted           on: None | Back / Downloads / ✓ Wi-Fi only / Delete when watched / 5.3 GB free  ·  Downloads use Wi-Fi only / Nothing downloaded yet / On a film's page, or beside an episode, tap Do
+[2883] PASS Delete takes it away 
+[2883] not finished: ['player-film', 'episodes'] crashes: 0
