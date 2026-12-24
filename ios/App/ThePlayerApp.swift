@@ -16,6 +16,7 @@ struct ThePlayerApp: App {
         Avatars.photoDir = ProfilePhotos.dir
         CastCenter.setUp()
         AppTips.setUp()
+        Timeshift.clearLeftovers()
     }
 
     var body: some Scene {

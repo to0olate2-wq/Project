@@ -16,8 +16,12 @@ struct PlayerScreen: View {
     @State private var useVLC: Bool
     /// Both players were tried and neither started it.
     @State private var gaveUp = false
-    /// The players already tried on this channel ("vlc", "apple"), so each is tried once.
+    /// The players already tried on this channel ("vlc", "apple", "buffer"), so each is tried once.
     @State private var tried: Set<String> = []
+    /// Pause and rewind live TV: the channel read into a buffer on this iPhone, and the address VLC plays it from.
+    @State private var shift: Timeshift?
+    @State private var shiftURL: String?
+    @State private var shiftEpoch = 0
     @State private var showList = false
     @State private var sleep = SleepTimer()
     @State private var still = StillWatching()
@@ -71,8 +75,8 @@ struct PlayerScreen: View {
                         system(resolved)
                     }
                 }
-                .id(current.id + (useVLC ? "~vlc" : ""))
-                .task(id: current.id + (useVLC ? "~vlc" : "~apple")) { await watchStart(resolved) }
+                .id(current.id + (useVLC ? "~vlc\(shiftEpoch)" : ""))
+                .task(id: current.id + (useVLC ? "~vlc\(shiftEpoch)" : "~apple")) { await watchStart(resolved) }
                 if gaveUp { notPlaying }
             } else {
                 VStack(spacing: 12) {
@@ -152,6 +156,15 @@ struct PlayerScreen: View {
         // Downloads wait while the provider streams (many allow one stream at once).
         .onChange(of: current.url, initial: true) { _, url in DownloadCenter.shared.streaming(!url.hasPrefix("file:")) }
         .onDisappear { DownloadCenter.shared.streaming(false) }
+        .onDisappear { stopShift() }
+        .onChange(of: (resolved?.id ?? "") + (useVLC ? "~vlc" : ""), initial: true) { _, _ in
+            if let r = resolved, useVLC, multi == nil, shift?.capture.url != r.url.trimmingCharacters(in: .whitespacesAndNewlines) {
+                startShift(r)
+            } else if !useVLC || resolved == nil {
+                stopShift()
+            }
+        }
+        .onChange(of: multi == nil) { _, single in if !single { stopShift() } }
         .task(id: current.id) { await resolve() }
         .task(id: current.id) { await intro.watch(current, in: library.currentId) }
         .task(id: current.id) { await watchHealth(current) }
@@ -341,6 +354,19 @@ struct PlayerScreen: View {
                         .accessibilityLabel("Channels")
                         .popoverTip(ChannelsTip(), arrowEdge: .bottom)
                 }
+                if shift != nil {
+                    Button { rewind(30) } label: { Image(systemName: "gobackward.30") }
+                        .accessibilityLabel("Back 30 seconds")
+                    TimelineView(.periodic(from: .now, by: 1)) { _ in
+                        let behind = shift?.behind(PlayState.position() ?? 0) ?? 0
+                        if behind > 8_000 {
+                            Button { goLive() } label: {
+                                Text("Live · -\(Self.clock(behind))").font(.caption.weight(.semibold))
+                            }
+                            .accessibilityLabel("Back to live")
+                        }
+                    }
+                }
                 if canMulti {
                     Button { pickingSecond = true } label: { Image(systemName: "rectangle.split.2x1") }
                         .accessibilityLabel("Watch two at once")
@@ -423,9 +449,44 @@ struct PlayerScreen: View {
         }
     }
 
+    private func startShift(_ ch: Channel) {
+        stopShift()
+        guard Sources.vlcAvailable, !tried.contains("buffer"), let ts = Timeshift.open(ch) else { return }
+        shift = ts
+        shiftURL = ts.live()
+        shiftEpoch += 1
+    }
+
+    private func stopShift() {
+        shift?.close()
+        shift = nil
+        shiftURL = nil
+    }
+
+    /// Back [seconds] in the buffer (as far as it keeps).
+    private func rewind(_ seconds: Int64) {
+        guard let shift else { return }
+        let showing = shift.openedAt + max(PlayState.position() ?? 0, 0)
+        shiftURL = shift.at(max(showing - seconds * 1000, shift.oldest() ?? 0))
+        shiftEpoch += 1
+    }
+
+    /// Back to live from the buffer.
+    private func goLive() {
+        guard let shift else { return }
+        shiftURL = shift.live()
+        shiftEpoch += 1
+    }
+
     @ViewBuilder private func vlc(_ ch: Channel) -> some View {
         #if canImport(MobileVLCKit)
-        VLCPlayerView(channel: ch, title: title, startAt: library.resumeAt(current),
+        let source: Channel = {
+            guard let u = shiftURL, shift?.capture.url == ch.url.trimmingCharacters(in: .whitespacesAndNewlines) else { return ch }
+            var c = ch
+            c.url = u
+            return c
+        }()
+        VLCPlayerView(channel: source, title: title, startAt: library.resumeAt(current),
                       stopped: stopped(for: current), finished: finished) { dismiss() }
         #else
         EmptyView()
@@ -503,6 +564,13 @@ struct PlayerScreen: View {
     /// The player in use couldn't start it: the other one tries (VLC with the original link, Apple's with
     /// the HLS form), and when both have tried, a note says so.
     private func otherPlayer() {
+        // Through the buffer first; when that didn't start, VLC plays the channel directly.
+        if useVLC, shift != nil {
+            tried.insert("buffer")
+            stopShift()
+            shiftEpoch += 1
+            return
+        }
         tried.insert(useVLC ? "vlc" : "apple")
         if useVLC, !tried.contains("apple") {
             useVLC = false
@@ -511,6 +579,11 @@ struct PlayerScreen: View {
         } else {
             gaveUp = true
         }
+    }
+
+    static func clock(_ ms: Int64) -> String {
+        let s = Int(ms / 1000)
+        return s >= 3600 ? String(format: "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60) : String(format: "%d:%02d", s / 60, s % 60)
     }
 
     private var notPlaying: some View {

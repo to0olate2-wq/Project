@@ -102,6 +102,10 @@ public struct AppSettings: Codable, Equatable, Sendable {
     /// The app's look: "cinema" (warm near-black, serif headings), "classic" (cool and plain) or "aura" (violet).
     /// Android's name for it.
     public var appLook = "cinema"
+    /// Pause and rewind live TV (Android's liveBuffer): live channels play through a buffer kept on this iPhone.
+    public var liveBuffer = "on"
+    /// How far back live TV can be rewound, in minutes.
+    public var liveBufferMinutes = 30
     /// Groups shown as rows on Home, as Android's "Pin to Home": "playlistId|KIND|group", in the order pinned.
     public var homePins: [String] = []
 
@@ -133,7 +137,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case kidsMode, kidsGroups, kidsDailyMinutes, kidsBedtime, kidsWakeUp, unlockWithFaceID, intros
         case osApiKey, osUser, subSize, subColor, subEdge, followed, arranged, channelEdits, hideDead, dead, prayerMode, prayerMethod, prayerAsr
         case ramadanMode, ramadanDates, suhoorReminder
-        case addons, addonPick, addonSaved, addonWatch, startOn, phoneTabs, mainAvatar, kidsAvatar, appLook, homePins
+        case addons, addonPick, addonSaved, addonWatch, startOn, phoneTabs, mainAvatar, kidsAvatar, appLook, homePins, liveBuffer, liveBufferMinutes
     }
 
     /// Missing or unreadable fields keep their defaults, so an older or newer copy always reads.
@@ -205,6 +209,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
         kidsAvatar = v(.kidsAvatar, d.kidsAvatar)
         appLook = v(.appLook, d.appLook)
         homePins = v(.homePins, d.homePins)
+        liveBuffer = v(.liveBuffer, d.liveBuffer) == "off" ? "off" : "on"
+        liveBufferMinutes = min(max(v(.liveBufferMinutes, d.liveBufferMinutes), 5), 240)
         if !["cinema", "classic", "aura"].contains(appLook) { appLook = "cinema" }
     }
 

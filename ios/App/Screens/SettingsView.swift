@@ -295,6 +295,15 @@ struct SettingsView: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            Picker("Pause and rewind live TV", selection: Binding(
+                get: { prefs.settings.liveBuffer == "off" ? 0 : prefs.settings.liveBufferMinutes },
+                set: { m in
+                    prefs.settings.liveBuffer = m == 0 ? "off" : "on"
+                    if m > 0 { prefs.settings.liveBufferMinutes = m }
+                })) {
+                Text("Off").tag(0)
+                ForEach([15, 30, 60, 120], id: \.self) { m in Text(m < 60 ? "\(m) minutes" : "\(m / 60) h").tag(m) }
+            }
             Toggle("Bigger buffer", isOn: settings.bigBuffer)
             Toggle("Next episode by itself", isOn: settings.autoNextEpisode)
             Picker("Still watching?", selection: settings.stillWatchingHours) {
