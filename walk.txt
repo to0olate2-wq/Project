@@ -1,0 +1,18 @@
+[   0] form tv, look grid, screen 1920x1080
+[  16] ['Success']
+[  16] adbd cannot run as root in production builds
+[  21] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 1183 WaitTime: 1184 Complete
+[  63]    start                      on: 2 | Entertainment 1 | Programme 25 | Programme 26 | 2 · Entertainment 1 · All channels / Programme 26 / 1:15 AM – 1:30 AM / ● 9m left / What is on: a made-up programme for the device check. / Next · 1:30 AM Programme 27 / 
+[  63] scenarios: ['film-buttons', 'episode-buttons']
+[  63] 
+[  63] ## film-buttons
+[ 120] PASS a film plays · (3, 8069)
+[ 149] PASS 1.5× runs faster · 1.50
+[ 172] PASS the film goes on with VLC from the same place · (44415, (3, 77121), '24 01:22:37.779  5007  5007 I FalakStep: play movie with vlc')
+[ 178] 
+[ 178] ## episode-buttons
+[ 229] PASS an episode plays · (3, 8403)
+[ 246] PASS Next episode plays the next one · (['101'], ['102'])
+[ 262] PASS the player's list of episodes · ['Groups', 'Episodes', '16', '1', 'Episode 1', '2', 'Episode 2', '3', 'Episode 3', '4', 'Episode 4', '5', 'Episode 5', '6']
+[ 271] PASS one picked there plays · (['102'], ['106'])
+[ 274] not finished: [] crashes: 0
