@@ -1,0 +1,153 @@
+[   0] form tv, look grid, screen 1920x1080
+[  18] ['Success']
+[  23] 
+[  23] ## 1-first-run
+[  36]    1-first-run-welcome        on: Get started | The Player / Welcome to The Player / Your provider's live TV, films and series, in one place. / Live TV with a TV guide / Channels in rows by group, what's on now and lat
+[  36]    # 1-first-run welcome: 0 presses so far, keyboard False 
+[  42]    1-first-run-next           on: M3U link | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[  42]    # 1-first-run next: 1 presses so far, keyboard False 
+[  72]       down through the window: M3U link > MAC portal > Name (optional) > Name (optional) > Name (optional) > Name (optional) > Name (optional) > Name (optional) > Name (optional)
+[  75]    way-end                    on: Name (optional) | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[  88]       back up on: Name (optional)
+[ 115]    the remote never got to ^M3U link: Name (optional) > Name (optional) > Name (optional) > Name (optional) > Name (optional) > Name (optional) > Name (optional)
+[ 130] !! 1-first-run: the remote never got to ^Xtream: Name (optional) > Name (optional) > Name (optional) > Name (optional) > Name (optional)
+[ 132]    1-first-run-lost           on: Name (optional) | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[ 132]    # 1-first-run lost: 13 presses so far, keyboard False 
+[ 132] 
+[ 132] ## 1b-devices
+[ 150]    1b-devices-empty-page      on: None | The Player / Settings / The  / Player / Live TV, films and series from your own playlists. / YOUR PLAYLISTS / Devices / Add playlist / Add your provider's M3U link, an M3
+[ 150]    # 1b-devices empty-page: 1 presses so far, keyboard False 
+[ 159]    1b-devices-devices         on: None | Back / Your devices / Set your playlists up once, then use them on every TV, phone and tablet. 0 playlists on AOSP TV on x86. / SYNC AUTOMATICALLY / Link your TVs and pho
+[ 159]    # 1b-devices devices: 2 presses so far, keyboard False 
+[ 163]    1b-devices-devices-more    on: None | SYNC AUTOMATICALLY / Link your TVs and phones once: playlists, favorites, Continue watching, profiles and settings then stay the same on all of them, by themselves, while
+[ 163]    # 1b-devices devices-more: 2 presses so far, keyboard False 
+[ 163] 
+[ 163] ## 2-channel
+[ 215]    2-channel-open             on: 2 | Entertainment 1 | Programme 25 | Programme 26 | 2 · Entertainment 1 · All channels / Programme 26 / 1:15 PM – 1:30 PM / ● 1m left / What is on: a made-up programme for the device check. / Next · 1:30 PM Programme 27 / 
+[ 215]    # 2-channel open: 0 presses so far, keyboard False 
+[ 227]       way to ^TV$: TV
+[ 231]    2-channel-live             on: All channels | 1009 | Groups / Find a group / ✦ Sports today / 60 / ⟲ Replay / 144 / ##### UK ##### / 1 / UK
+[ 231]    # 2-channel live: 3 presses so far, keyboard False 
+[ 235]    2-channel-groups           on: TV | Me / TV / TV guide / Films / Series / Recordings / Search / Settings / Groups
+[ 235]    # 2-channel groups: 4 presses so far, keyboard False 
+[ 275] !! 2-channel: the remote never got to Sports: TV > TV guide > Films > Series > Recordings > Search > Settings > Settings > Settings > Settings > Settings > Settings > Settings > Settings > Settings
+[ 277]    2-channel-lost             on: Settings | Me / TV / TV guide / Films / Series / Recordings / Search / Settings / Groups
+[ 277]    # 2-channel lost: 19 presses so far, keyboard False 
+[ 277] 
+[ 277] ## 3-keys
+[ 337]    3-keys-key-ok              on: 10 | Entertainment 9 | Programme 11  ·  28m left | Next 2:00 PM  Programme 12 | Groups / Now playing / 1009 / 8 / Entertainment 7 / Programme 27 / Add to Favorites / 9 / Entertainment 8
+[ 337]    # 3-keys key-ok: 1 presses so far, keyboard False 
+[ 345]    3-keys-key-left            on: 10 | Entertainment 9 | Programme 11  ·  28m left | Next 2:00 PM  Programme 12 | Groups / Now playing / 1009 / 8 / Entertainment 7 / Programme 27 / Add to Favorites / 9 / Entertainment 8
+[ 345]    # 3-keys key-left: 2 presses so far, keyboard False 
+[ 357]    3-keys-key-right           on: Pause | Hide player controls / 1:31 PM   |   ends at 2:00 PM / ●  LIVE  ·  10 / Entertainment 9 / Programme 11  ·  28 min left  ·  Next: Programme 12 / 720p / Pause / Channels / 
+[ 357]    # 3-keys key-right: 3 presses so far, keyboard False 
+[ 367]    3-keys-key-up              on: Show player controls | Show player controls
+[ 367]    # 3-keys key-up: 4 presses so far, keyboard False 
+[ 414]    3-keys-key-down            on: Show player controls | Show player controls
+[ 414]    # 3-keys key-down: 5 presses so far, keyboard False 
+[ 457] 
+[ 457] ## 4-film
+[ 465]    (it opened on the last channel)
+[ 501]       way to ^Films$: TV > TV guide > Films
+[ 506]    4-film-films               on: All films | 1080 | FILMS · 1,080 / ✦ Recently added / 40 / ✦ Top 10 / 10 / ✦ Popular now / 7 / ✦ Collections / 9
+[ 506]    # 4-film films: 5 presses so far, keyboard False 
+[ 522]       way to ^Action: ✦ Recently added | 40 > ✦ Top 10 | 10 > ✦ Popular now | 7 > ✦ Collections | 9 > Recently added | 90 > Action | 90
+[ 527]    4-film-category            on: Action | 90 | FILMS · 1,080 / ✦ Popular now / 7 / ✦ Collections / 9 / Recently added / 90 / Comedy / Drama
+[ 527]    # 4-film category: 12 presses so far, keyboard False 
+[ 530]    4-film-on-a-film           on: None | FILMS · 1,080 / ✦ Popular now / 7 / ✦ Collections / 9 / Recently added / 90 / Action / Comedy
+[ 530]    # 4-film on-a-film: 13 presses so far, keyboard False 
+[ 537]    4-film-page                on: Play | ACTION / EN - Aliens (1988) / 2014  ·  2h 49m  ·  ★ 5.1 / Drama / A made-up film for the device check: two people, a city, one long night. / Play / My list / Download / C
+[ 537]    # 4-film page: 14 presses so far, keyboard False 
+[ 548]    4-film-playing             on: Show player controls | Show player controls
+[ 548]    # 4-film playing: 15 presses so far, keyboard False 
+[ 610]    4-film-controls            on: None | 
+[ 610]    # 4-film controls: 16 presses so far, keyboard False 
+[1174]    the player has no button ^Subtitles (seen: [])
+[1273]    the player has no button ^Audio (seen: [' / ', '10 min', '10:00', '1:46 PM   |   ends at 1:46 PM', '720p', 'Add to Favorites', 'EN - Aliens (1988)', 'From the start', 'Hide player controls', 'Picture size  ·  Fit', 'Play', 'Player  ·  ExoPlayer', 'Search', 'Sleep', 'Speed', 'Subtitles'])
+[1273] 
+[1273] ## 5-episode
+[1282]    (it opened on the last channel)
+[1320]       way to ^Series$: TV > TV guide > Films > Series
+[1325]    5-episode-series           on: All series | 120 | SERIES · 120 / ✦ Recently added / 40 / ✦ Top 10 / 10 / ✦ Popular now / 3 / Drama series / 20
+[1325]    # 5-episode series: 6 presses so far, keyboard False 
+[1334]    5-episode-on-a-series      on: None | SERIES · 120 / All series / 120 / ✦ Recently added / 40 / ✦ Top 10 / 10 / ✦ Popular now / 3
+[1334]    # 5-episode on-a-series: 10 presses so far, keyboard False 
+[1341]    5-episode-page             on: Play | COMEDY SERIES / Friends / 2019  ·  ★ 9.4  ·  2 seasons / Drama / Season after season of a made-up story, told for the device check. / Play / Follow / My list / VERSIONS
+[1341]    # 5-episode page: 11 presses so far, keyboard False 
+[1354]    5-episode-on-an-episode    on: Episode 1 | S1 · E1 · 00:42:00 | Download Episode 1 | Friends / 2019  ·  ★ 9.4  ·  2 seasons / Drama / Season after season of a made-up story, told for the device check. / Play / Follow / My list / VERSIONS / Netflix origina
+[1354]    # 5-episode on-an-episode: 15 presses so far, keyboard False 
+[1365]    5-episode-playing          on: Show player controls | Show player controls
+[1365]    # 5-episode playing: 16 presses so far, keyboard False 
+[1365] 
+[1365] ## 6-search
+[1374]    (it opened on the last channel)
+[1415]       way to ^Search$: TV > TV guide > Films > Series > Recordings > Search
+[1422]    6-search-search            on: (a card with no words) 908,93 | Search / Voice search in English / EN / LIVE / Entertainment 9 · watched last / Programme 11 / 1:30 PM – 2:00 PM / 11m left / What is on: a made-up programme for the devi
+[1422]    # 6-search search: 8 presses so far, keyboard True 
+[1424]       the remote is on 
+[1428]    6-search-keyboard          on: q | Search / q / Clear search / Nothing found for “q” / Check the spelling or try fewer words. Search looks through the names of channels, films and series, and what's on TV 
+[1429]    # 6-search keyboard: 9 presses so far, keyboard True 
+[1435]    6-search-typed             on: qheat | Search / qheat / Clear search / Top matches / FILM / Heat (1989) / Heat (1998) / Heat (2020) / Heat (1993)
+[1435]    # 6-search typed: 9 presses so far, keyboard True 
+[1439]    6-search-keyboard-away     on: qheat | Search / qheat / Clear search / Top matches / FILM / Heat (1989) / Heat (1998) / Heat (2020) / Heat (1993)
+[1439]    # 6-search keyboard-away: 9 presses so far, keyboard False 
+[1455]    6-search-on-result         on: qheat | Search / qheat / Clear search / Top matches / FILM / Heat (1989) / Heat (1998) / Heat (2020) / Heat (1993)
+[1455]    # 6-search on-result: 14 presses so far, keyboard False 
+[1462]    6-search-found             on: qheat | Search / qheat / Clear search / Top matches / FILM / Heat (1989) / Heat (1998) / Heat (2020) / Heat (1993)
+[1462]    # 6-search found: 15 presses so far, keyboard False 
+[1462] 
+[1462] ## 7-favorite
+[1471]    (it opened on the last channel)
+[1518]    7-favorite-list            on: 10 | Entertainment 9 | Programme 11 | Programme 12 | 10 · Entertainment 9 · All channels / Programme 11 / 1:30 PM – 2:00 PM / ● 9m left / What is on: a made-up programme for the device check. / Next · 2:00 PM Programme 12 /
+[1518]    # 7-favorite list: 0 presses so far, keyboard False 
+[1524]    7-favorite-held            on: Favorites | Entertainment 9 / SAVE TO / ＋  New list / ORDER IN “UK | ENTERTAINMENT” · 9 OF 48 / To top / Up / Down / Arrange… / Fix TV guide…
+[1524]    # 7-favorite held: 1 presses so far, keyboard False 
+[1526]       way to ^Favorites: Favorites
+[1531]    7-favorite-saved           on: Favorites | Entertainment 9 / SAVE TO / ＋  New list / ORDER IN “UK | ENTERTAINMENT” · 9 OF 48 / To top / Up / Down / Arrange… / Fix TV guide…
+[1531]    # 7-favorite saved: 2 presses so far, keyboard False 
+[1555]       way to ^Favorites$: TV > TV guide > Films > Series > Favorites
+[1560]    7-favorite-favorites       on: None | Favorites / 1 item / Favorites · 1 / ＋ New list / 1 / Entertainment 9 / Programme 11  ·  8m left / In your lists
+[1560]    # 7-favorite favorites: 9 presses so far, keyboard False 
+[1560] 
+[1560] ## 8-guide
+[1569]    (it opened on the last channel)
+[1602]       way to ^TV guide$: TV > TV guide
+[1611]    8-guide-guide              on: Back | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 23 min ago / Today / Tomorrow / All · 721 / ##### UK #####
+[1611]    # 8-guide guide: 4 presses so far, keyboard False 
+[1619]    8-guide-ahead              on: Programme 29 | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 23 min ago / Mon 21 / Tue 22 / Yesterday / Today
+[1619]    # 8-guide ahead: 9 presses so far, keyboard False 
+[1623]    8-guide-programme          on: ⏺ Record | Programme 29 / Entertainment 1 · 2:00 PM–2:15 PM / What is on: a made-up programme for the device check. / Record series / ⏺ Record / Close / 🔔 Remind me / Watch live
+[1623]    # 8-guide programme: 10 presses so far, keyboard False 
+[1623] 
+[1623] ## 9-look
+[1632]    (it opened on the last channel)
+[1679]       way to ^Settings$: TV > TV guide > Films > Series > Favorites > Recordings > Search > Settings
+[1684]    9-look-settings            on: Look & start | Automatic theme · Grid look | Settings / Player / Automatic player · Picture: Fit · Auto next episode / Sound & subtitles / Night sound automatic · Audio: This device's language · Subtitles when you c
+[1684]    # 9-look settings: 10 presses so far, keyboard False 
+[1687]    9-look-settings-down       on: Recordings & reminders | Pause & rewind on · No recordings | Settings / Look & start / Automatic theme · Grid look / Player / Automatic player · Picture: Fit · Auto next episode / Sound & subtitles / Night sound automatic · Audio: 
+[1687]    # 9-look settings-down: 11 presses so far, keyboard False 
+[1724]    9-look-look-page           on: Aa | Automatic | Back / Settings  ›  Look & start / Theme / Light from sunrise (6:41 AM) and dark from sunset (5:17 PM) for your time zone (GMT). Follows the sun every day. / Aa / Light /
+[1724]    # 9-look look-page: 22 presses so far, keyboard False 
+[1751] !! 9-look: the remote never got to ^(App look|Look)\b: Aa | Automatic > Pink > Cinema | A big picture, a big Up next ro > Arrange the menu | Pick what shows in th > Screen | TV: made for the remote, big sc > Ambient screen | A clock and slideshow w > Playlist | The one watched last (each pr > Start with the last channel | Opens play > Open when the TV starts | Off: The Playe > Open when the TV starts | Off: The Playe
+[1753]    9-look-lost                on: Open when the TV starts | Off: The Player opens when you choose it | Arrange the menu / Pick what shows in the menu at the top, and its order / Screen / TV: made for the remote, big screen and slideshow. Phone & tablet: made for touch. / A
+[1753]    # 9-look lost: 32 presses so far, keyboard False 
+[1753] 
+[1753] ## 10-back
+[1761]    (it opened on the last channel)
+[1823]    10-back-back-1             on: Entertainment 9 | OK  full screen  ·  Hold OK  move  ·  Back  close | 10 · Entertainment 9 · All channels / Programme 11 / 1:30 PM – 2:00 PM / ● 4m left / What is on: a made-up programme for the device check. / Next · 2:00 PM Programme 12 /
+[1823]    # 10-back back-1: 1 presses so far, keyboard False 
+[1827]    10-back-back-2             on: 10 | Entertainment 9 | ★ | Programme 11 | 10 · Entertainment 9 · All channels / Programme 11 / 1:30 PM – 2:00 PM / ● 4m left / What is on: a made-up programme for the device check. / Next · 2:00 PM Programme 12 /
+[1827]    # 10-back back-2: 2 presses so far, keyboard False 
+[1832]    10-back-back-3             on: 10 | Entertainment 9 | ★ | Programme 11 | 10 · Entertainment 9 · All channels / Programme 11 / 1:30 PM – 2:00 PM / ● 4m left / What is on: a made-up programme for the device check. / Next · 2:00 PM Programme 12 /
+[1832]    # 10-back back-3: 3 presses so far, keyboard False 
+[1837]    10-back-back-4             on: Stay | The Player / Leave The Player? / Your playlists, favorites and place in films stay as they are for next time. / Exit / Stay
+[1837]    # 10-back back-4: 4 presses so far, keyboard False 
+[1837] 
+[1837] ## 11-empty
+[1846]    (it opened on the last channel)
+[1886]    11-empty-favorites-empty   on: None | Favorites / 1 item / Favorites · 1 / ＋ New list / 1 / Entertainment 9 / Programme 11  ·  3m left / In your lists
+[1886]    # 11-empty favorites-empty: 0 presses so far, keyboard False 
+[1992] !! 11-empty: the remote never got to ^All channels (last on: UK)
+[1994]    11-empty-lost              on: UK | 2 · Entertainment 1 · All channels / Creed / 1:45 PM – 2:00 PM / ● 1m left / What is on: a made-up programme for the device check. / Next · 2:00 PM Programme 29 / No prev
+[1994]    # 11-empty lost: 0 presses so far, keyboard False 
+[1994] crashes: 0
