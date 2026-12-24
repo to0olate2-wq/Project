@@ -1,0 +1,53 @@
+[   0] form tv, look cinema, screen 1920x1080
+[  15] ['Success']
+[  20] 
+[  20] ## 1-first-run
+[  39]    1-first-run-welcome        on: Get started | The Player / Welcome to The Player / Your provider's live TV, films and series, in one place. / Live TV with a TV guide / Channels in rows by group, what's on now and lat
+[  39]    # 1-first-run welcome: 0 presses so far, keyboard False 
+[  45]    1-first-run-next           on: M3U link | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[  45]    # 1-first-run next: 1 presses so far, keyboard False 
+[  57]    1-first-run-filled         on: None | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Cancel / Add
+[  58]    # 1-first-run filled: 1 presses so far, keyboard True 
+[  82]    1-first-run-opened         on: None | Back / What do you want to see? / Playlist 1 / Untick what you never watch, or hide all of Live TV, Films or Series. You can change it any time in Settings → Channels & T
+[  82]    # 1-first-run opened: 2 presses so far, keyboard False 
+[  98]    1-first-run-opened-again   on: None | Back / What do you want to see? / Playlist 1 / Untick what you never watch, or hide all of Live TV, Films or Series. You can change it any time in Settings → Channels & T
+[  98]    # 1-first-run opened-again: 2 presses so far, keyboard False 
+[ 104]    1-first-run-guide-1        on: Home | Back / What do you want to see? / Playlist 1 / Untick what you never watch, or hide all of Live TV, Films or Series. You can change it any time in Settings → Channels & T
+[ 104]    # 1-first-run guide-1: 3 presses so far, keyboard False 
+[ 110]    1-first-run-guide-2        on: Home | LIVE / Entertainment 1 / Programme 26 / 2:15 PM – 2:30 PM / 13m left / What is on: a made-up programme for the device check. / Next 2:30 PM · Programme 27 / Watch / TV gu
+[ 110]    # 1-first-run guide-2: 4 presses so far, keyboard False 
+[ 116]    1-first-run-ready          on: Home | LIVE / Entertainment 1 / Programme 26 / 2:15 PM – 2:30 PM / 13m left / What is on: a made-up programme for the device check. / Next 2:30 PM · Programme 27 / Watch / TV gu
+[ 116]    # 1-first-run ready: 4 presses so far, keyboard False 
+[ 116] 
+[ 116] ## 1-first-run2
+[ 136]    1-first-run2-welcome       on: Get started | The Player / Welcome to The Player / Your provider's live TV, films and series, in one place. / Live TV with a TV guide / Channels in rows by group, what's on now and lat
+[ 136]    # 1-first-run2 welcome: 0 presses so far, keyboard False 
+[ 141]    1-first-run2-next          on: M3U link | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[ 141]    # 1-first-run2 next: 1 presses so far, keyboard False 
+[ 149]    1-first-run2-filled        on: http://10.0.2.2:8080/get.php?username=u&password=p&type=m3u_plus&output=ts | Playlist link (http://…) | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / http://10.0.2.2:8080/get.php?username=u&password=p&type=m3u_plus&output=ts / Playlis
+[ 149]    # 1-first-run2 filled: 1 presses so far, keyboard True 
+[ 173]    1-first-run2-opened        on: http://10.0.2.2:8080/get.php?username=u&password=p&type=m3u_plus&output=ts | Playlist link (http://…) | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / http://10.0.2.2:8080/get.php?username=u&password=p&type=m3u_plus&output=ts / Playlis
+[ 173]    # 1-first-run2 opened: 2 presses so far, keyboard True 
+[ 189]    1-first-run2-opened-again  on: http://10.0.2.2:8080/get.php?username=u&password=p&type=m3u_plus&output=ts | Playlist link (http://…) | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / http://10.0.2.2:8080/get.php?username=u&password=p&type=m3u_plus&output=ts / Playlis
+[ 190]    # 1-first-run2 opened-again: 2 presses so far, keyboard True 
+[ 196]    1-first-run2-ready         on: http://10.0.2.2:8080/get.php?username=u&password=p&type=m3u_plus&output=ts | Playlist link (http://…) | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / http://10.0.2.2:8080/get.php?username=u&password=p&type=m3u_plus&output=ts / Playlis
+[ 196]    # 1-first-run2 ready: 2 presses so far, keyboard True 
+[ 196] 
+[ 196] ## 1-first-run3
+[ 215]    1-first-run3-welcome       on: Get started | The Player / Welcome to The Player / Your provider's live TV, films and series, in one place. / Live TV with a TV guide / Channels in rows by group, what's on now and lat
+[ 215]    # 1-first-run3 welcome: 0 presses so far, keyboard False 
+[ 220]    1-first-run3-next          on: M3U link | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[ 220]    # 1-first-run3 next: 1 presses so far, keyboard False 
+[ 228]    1-first-run3-filled        on: None | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Cancel / Add
+[ 228]    # 1-first-run3 filled: 1 presses so far, keyboard True 
+[ 252]    1-first-run3-opened        on: None | Back / What do you want to see? / Playlist 1 / Untick what you never watch, or hide all of Live TV, Films or Series. You can change it any time in Settings → Channels & T
+[ 252]    # 1-first-run3 opened: 2 presses so far, keyboard False 
+[ 268]    1-first-run3-opened-again  on: None | Back / What do you want to see? / Playlist 1 / Untick what you never watch, or hide all of Live TV, Films or Series. You can change it any time in Settings → Channels & T
+[ 268]    # 1-first-run3 opened-again: 2 presses so far, keyboard False 
+[ 274]    1-first-run3-guide-1       on: Home | Back / What do you want to see? / Playlist 1 / Untick what you never watch, or hide all of Live TV, Films or Series. You can change it any time in Settings → Channels & T
+[ 274]    # 1-first-run3 guide-1: 3 presses so far, keyboard False 
+[ 280]    1-first-run3-guide-2       on: Home | LIVE / Entertainment 1 / Programme 26 / 2:15 PM – 2:30 PM / 10m left / What is on: a made-up programme for the device check. / Next 2:30 PM · Programme 27 / Watch / TV gu
+[ 280]    # 1-first-run3 guide-2: 4 presses so far, keyboard False 
+[ 286]    1-first-run3-ready         on: Home | LIVE / Entertainment 1 / Programme 26 / 2:15 PM – 2:30 PM / 10m left / What is on: a made-up programme for the device check. / Next 2:30 PM · Programme 27 / Watch / TV gu
+[ 286]    # 1-first-run3 ready: 4 presses so far, keyboard False 
+[ 286] crashes: 0
