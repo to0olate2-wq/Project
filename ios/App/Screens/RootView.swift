@@ -86,6 +86,7 @@ struct RootView: View {
                         .tag(Self.tag(t))
                 }
             }
+            .modifier(NewLookDark())
         }
     }
 
@@ -94,6 +95,8 @@ struct RootView: View {
         switch t {
         case PhoneTabs.live where NewLook.on: NLLive()
         case PhoneTabs.home where NewLook.on: NLHome()
+        case PhoneTabs.movies where NewLook.on: NLVod(kind: .movie)
+        case PhoneTabs.series where NewLook.on: NLVod(kind: .series)
         case PhoneTabs.live: BrowseView(kind: .live, title: "Live TV")
         case PhoneTabs.movies: BrowseView(kind: .movie, title: "Films")
         case PhoneTabs.series: BrowseView(kind: .series, title: "Series")

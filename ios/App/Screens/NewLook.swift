@@ -38,6 +38,12 @@ struct RatingBadge: View {
     }
 }
 
+struct NewLookDark: ViewModifier {
+    func body(content: Content) -> some View {
+        if NewLook.on { content.preferredColorScheme(.dark) } else { content }
+    }
+}
+
 // MARK: Home
 
 struct NLHome: View {
@@ -265,6 +271,9 @@ struct NLLive: View {
                 }
                 ScrollView {
                     LazyVStack(spacing: 10) {
+                        if let first = (library.recents(.live).first ?? list.first) {
+                            NLOnNow(channel: first, playing: $playing).padding(.bottom, 6)
+                        }
                         ForEach(list) { ch in NLChannelCard(channel: ch, playing: $playing) }
                     }
                     .padding(.horizontal, 16).padding(.bottom, 20)
@@ -406,5 +415,345 @@ struct NLFilm: View {
             Image(systemName: symbol).font(.headline).foregroundStyle(.white)
                 .frame(width: 48, height: 48).background(NewLook.card2, in: Circle())
         }
+    }
+}
+
+// MARK: Zoom into a poster (iOS 18; a plain push before)
+
+struct ZoomSource: ViewModifier {
+    let id: String
+    let ns: Namespace.ID?
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *), let ns { content.matchedTransitionSource(id: id, in: ns) } else { content }
+    }
+}
+
+struct ZoomInto: ViewModifier {
+    let id: String
+    let ns: Namespace.ID?
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *), let ns { content.navigationTransition(.zoom(sourceID: id, in: ns)) } else { content }
+    }
+}
+
+// MARK: Films and Series
+
+/// Films or Series as a place to browse, not a list of groups: a big picture of something new, what's left to
+/// finish, the Top 10 with big numbers, the groups as picture tiles, collections, then rows. A poster zooms
+/// open into its page.
+struct NLVod: View {
+    let kind: Kind
+    @Environment(Library.self) private var library
+    @State private var playing: Channel?
+    @State private var path = NavigationPath()
+    @State private var page = 0
+    @Namespace private var zoom
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 30) {
+                    hero
+                    sections
+                }
+                .padding(.bottom, 30)
+            }
+            .ignoresSafeArea(edges: .top)
+            .background(Color.black)
+            .overlay(alignment: .top) { topBar }
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: FilmLink.self) { f in
+                NLFilm(film: f.film, playing: $playing).modifier(ZoomInto(id: f.film.id, ns: zoom))
+            }
+            .navigationDestination(for: Channel.self) { s in
+                SeriesView(series: s, playing: $playing).modifier(ZoomInto(id: s.id, ns: zoom))
+            }
+            .navigationDestination(for: String.self) { g in NLGrid(kind: kind, group: g, zoom: zoom) }
+            .onAppear {
+                #if DEBUG
+                if path.isEmpty, kind == .movie, UserDefaults.standard.bool(forKey: "openFilm"),
+                   let film = library.newest(.movie, limit: 1).first { path.append(FilmLink(film: film)) }
+                if path.isEmpty, let g = UserDefaults.standard.string(forKey: "openGroup"), !g.isEmpty { path.append(g) }
+                #endif
+            }
+        }
+        .fullScreenCover(item: $playing) { ch in PlayerScreen(channel: ch) }
+    }
+
+    private var title: String { kind == .series ? "Series" : "Films" }
+
+    private var topBar: some View {
+        HStack {
+            Text(title).font(.largeTitle.bold()).foregroundStyle(.white)
+            Spacer()
+            AccountButton()
+                .foregroundStyle(.white)
+                .frame(width: 40, height: 40).background(.ultraThinMaterial, in: Circle())
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 54)
+    }
+
+    private var hero: some View {
+        let items = Array(library.newest(kind).prefix(6))
+        return TabView(selection: $page) {
+            ForEach(Array(items.enumerated()), id: \.element.id) { i, ch in
+                VodLink(item: ch) {
+                    ZStack(alignment: .bottom) {
+                        Color.clear.overlay { RemoteImage(url: ch.logo, points: 500) { DrawnPoster(name: ch.name) } }.clipped()
+                        LinearGradient(colors: [.black.opacity(0.5), .clear, .clear, .black.opacity(0.85), .black],
+                                       startPoint: .top, endPoint: .bottom)
+                        VStack(spacing: 8) {
+                            Text("NEW").font(.caption.weight(.heavy)).tracking(2).foregroundStyle(Theme.accent)
+                            Text(ch.name).font(.system(size: 32, weight: .heavy)).multilineTextAlignment(.center)
+                                .lineLimit(2).minimumScaleFactor(0.7)
+                            Text([ch.rating.isEmpty ? "" : "★ \(ch.rating)", ch.group].filter { !$0.isEmpty }.joined(separator: "  ·  "))
+                                .font(.subheadline).foregroundStyle(.white.opacity(0.75))
+                            Label(kind == .series ? "Episodes" : "Play", systemImage: "play.fill")
+                                .font(.headline).foregroundStyle(.black)
+                                .padding(.horizontal, 34).padding(.vertical, 12)
+                                .background(.white, in: Capsule())
+                                .padding(.top, 6)
+                        }
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 24).padding(.bottom, 36)
+                    }
+                    .modifier(ZoomSource(id: ch.id, ns: zoom))
+                }
+                .buttonStyle(.plain)
+                .tag(i)
+            }
+        }
+        .tabViewStyle(.page(indexDisplayMode: .always))
+        .frame(height: 520)
+    }
+
+
+    @ViewBuilder private var sections: some View {
+        let going = library.continueWatching(kind)
+        let top = library.topTen(kind)
+        let groups = library.groups(kind)
+        let sets = kind == .movie ? library.collections() : []
+        if !going.isEmpty {
+            NLRow(title: "Continue watching") {
+                ForEach(going.prefix(12), id: \.0.id) { ch, w in UpNextCard(channel: ch, watch: w, playing: $playing) }
+            }
+        }
+        if !top.isEmpty {
+            NLRow(title: "Top 10") {
+                ForEach(Array(top.enumerated()), id: \.element.id) { i, ch in
+                    VodLink(item: ch) {
+                        HStack(alignment: .bottom, spacing: -14) {
+                            Text("\(i + 1)").font(.system(size: 96, weight: .black, design: .rounded))
+                                .foregroundStyle(Color(white: 0.16))
+                                .shadow(color: .white.opacity(0.7), radius: 0, x: 1, y: 1)
+                                .shadow(color: .white.opacity(0.7), radius: 0, x: -1, y: -1)
+                                .frame(height: 100, alignment: .bottom)
+                                .offset(y: 14)
+                            poster(ch, width: 110)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .modifier(ZoomSource(id: ch.id, ns: zoom))
+                }
+            }
+        }
+        if groups.count > 1 {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Browse").font(.title3.bold()).foregroundStyle(.white).padding(.horizontal, 16)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    LazyHGrid(rows: [GridItem(.fixed(96)), GridItem(.fixed(96))], spacing: 12) {
+                        ForEach(groups.prefix(24), id: \.self) { g in
+                            NavigationLink(value: g) { GroupTile(kind: kind, group: g) }.buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                }
+            }
+        }
+        if !sets.isEmpty {
+            NLRow(title: "Collections") {
+                ForEach(sets.prefix(10), id: \.name) { c in CollectionTile(collection: c) }
+            }
+        }
+        ForEach(groups.prefix(8), id: \.self) { g in
+            let list = Array(library.groupItems(kind, g).prefix(20))
+            if !list.isEmpty {
+                VStack(alignment: .leading, spacing: 12) {
+                    NavigationLink(value: g) {
+                        HStack(spacing: 4) {
+                            Text(g).font(.title3.bold()).lineLimit(1)
+                            Image(systemName: "chevron.right").font(.subheadline.weight(.bold)).foregroundStyle(.secondary)
+                            Spacer()
+                        }
+                        .foregroundStyle(.white)
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.horizontal, 16)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        LazyHStack(alignment: .top, spacing: 12) {
+                            ForEach(list) { ch in
+                                VodLink(item: ch) { poster(ch, width: 120) }
+                                    .buttonStyle(.plain)
+                                    .modifier(ZoomSource(id: ch.id, ns: zoom))
+                            }
+                        }
+                        .padding(.horizontal, 16)
+                    }
+                }
+            }
+        }
+    }
+
+    private func poster(_ ch: Channel, width: CGFloat) -> some View {
+        Color.clear
+            .frame(width: width, height: width * 1.5)
+            .overlay { RemoteImage(url: ch.logo, points: width * 1.5) { DrawnPoster(name: ch.name) } }
+            .overlay(alignment: .topLeading) { RatingBadge(rating: ch.rating) }
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+}
+
+/// A group as a wide tile: its name over three of its posters fanned out, on a colour of its own.
+struct GroupTile: View {
+    let kind: Kind
+    let group: String
+    @Environment(Library.self) private var library
+
+    var body: some View {
+        let three = Array(library.groupItems(kind, group).prefix(3))
+        ZStack(alignment: .bottomLeading) {
+            RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Artwork.hue(group).0.gradient)
+            HStack(spacing: -22) {
+                ForEach(Array(three.enumerated()), id: \.element.id) { i, ch in
+                    Color.clear.frame(width: 48, height: 72)
+                        .overlay { RemoteImage(url: ch.logo, points: 72) { DrawnPoster(name: ch.name) } }
+                        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                        .rotationEffect(.degrees(Double(i - 1) * 8))
+                        .shadow(radius: 4)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+            .padding(.trailing, 14)
+            Text(group).font(.headline.weight(.bold)).foregroundStyle(.white).lineLimit(2)
+                .frame(width: 110, alignment: .leading)
+                .padding(12)
+        }
+        .frame(width: 236, height: 96)
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+}
+
+/// A film collection as a wide card: its posters side by side and how many films.
+struct CollectionTile: View {
+    let collection: Collections.Collection
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 2) {
+                ForEach(collection.films.prefix(3)) { ch in
+                    Color.clear.frame(width: 80, height: 120)
+                        .overlay { RemoteImage(url: ch.logo, points: 120) { DrawnPoster(name: ch.name) } }
+                        .clipped()
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            Text(collection.name).font(.caption.weight(.semibold)).foregroundStyle(.white).lineLimit(1)
+            Text("\(collection.films.count) films").font(.caption2).foregroundStyle(.secondary)
+        }
+    }
+}
+
+/// One group in full: posters three across, each zooming open.
+struct NLGrid: View {
+    let kind: Kind
+    let group: String
+    let zoom: Namespace.ID
+    @Environment(Library.self) private var library
+
+    var body: some View {
+        let list = library.groupItems(kind, group)
+        ScrollView {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 14) {
+                ForEach(list) { ch in
+                    VodLink(item: ch) {
+                        VStack(alignment: .leading, spacing: 5) {
+                            Color.clear.aspectRatio(2 / 3, contentMode: .fit)
+                                .overlay { RemoteImage(url: ch.logo, points: 180) { DrawnPoster(name: ch.name) } }
+                                .overlay(alignment: .topLeading) { RatingBadge(rating: ch.rating) }
+                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            Text(ch.name).font(.caption).foregroundStyle(.white).lineLimit(1)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .modifier(ZoomSource(id: ch.id, ns: zoom))
+                }
+            }
+            .padding(16)
+        }
+        .background(Color.black)
+        .navigationTitle(group)
+        .toolbarBackground(Color.black, for: .navigationBar)
+    }
+}
+
+/// Opens a film's page or a series' episodes.
+struct VodLink<Label: View>: View {
+    let item: Channel
+    @ViewBuilder let label: Label
+    var body: some View {
+        if item.kind == .series {
+            NavigationLink(value: item) { label }
+        } else {
+            NavigationLink(value: FilmLink(film: item)) { label }
+        }
+    }
+}
+
+/// The channel last watched as a big card at the top of Live TV: its colour, logo, what's on, how far in and
+/// what's next, one tap back into it (the preview iMPlayer keeps at the top of its live screen).
+struct NLOnNow: View {
+    let channel: Channel
+    @Binding var playing: Channel?
+    @Environment(Library.self) private var library
+
+    var body: some View {
+        let now = library.nowPlaying(channel)
+        Button { playing = DownloadCenter.shared.playable(channel) } label: {
+            ZStack(alignment: .bottomLeading) {
+                LinearGradient(colors: [Artwork.hue(channel.name).0, Artwork.hue(channel.name).1.opacity(0.6), .black],
+                               startPoint: .topTrailing, endPoint: .bottomLeading)
+                RemoteImage(url: channel.logo, points: 140, fit: true) {
+                    Text(Artwork.initials(channel.name)).font(.system(size: 54, weight: .heavy, design: .rounded))
+                        .foregroundStyle(.white.opacity(0.9))
+                }
+                .frame(width: 130, height: 80)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                .padding(18)
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 6) {
+                        Circle().fill(.red).frame(width: 8, height: 8)
+                        Text("LIVE  ·  \(channel.name)").font(.caption.weight(.heavy)).tracking(0.8)
+                    }
+                    Text(now?.title ?? channel.name).font(.title2.bold()).lineLimit(2)
+                    if let now {
+                        let len = Double(now.stop - now.start)
+                        ProgressView(value: len > 0 ? min(max(Double(nowMs() - now.start) / len, 0), 1) : 0)
+                            .tint(.white)
+                        if let next = library.schedule(channel).first(where: { $0.start >= now.stop }) {
+                            Text("Next  \(next.title)").font(.footnote).foregroundStyle(.white.opacity(0.7)).lineLimit(1)
+                        }
+                    }
+                }
+                .foregroundStyle(.white)
+                .padding(18)
+                Image(systemName: "play.circle.fill").font(.system(size: 44)).foregroundStyle(.white)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                    .padding(18)
+            }
+            .frame(height: 210)
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        }
+        .buttonStyle(.plain)
     }
 }

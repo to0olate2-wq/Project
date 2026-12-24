@@ -109,6 +109,8 @@ jobs:
           shot 61-new-live -demo YES -newLook YES -tab 0
           shot 62-new-film -demo YES -newLook YES -tab 1 -openFilm YES
           shot 63-new-guide -demo YES -newLook YES -tab 0 -openShelf guide
+          shot 64-new-films -demo YES -newLook YES -tab 1
+          shot 65-new-series -demo YES -newLook YES -tab 2
           shot 1b-add-ways -addStep ways
           shot 1c-add-xtream -addStep xtream
           shot 2-live-groups -demo YES -tab 0
