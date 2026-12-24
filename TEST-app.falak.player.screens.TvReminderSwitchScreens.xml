@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.screens.TvReminderSwitchScreens" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-24T00:42:36" hostname="runnervmdxvd2" time="10.369">
+  <properties/>
+  <testcase name="tvReminderSwitch" classname="app.falak.player.screens.TvReminderSwitchScreens" time="10.369"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
