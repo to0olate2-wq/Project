@@ -1,0 +1,6 @@
+{"form": "tv", "look": "grid", "what": "a list of your own is made with the channel in it", "ok": true, "note": ""}
+{"form": "tv", "look": "grid", "what": "a channel's new name shows in the list", "ok": true, "note": ""}
+{"form": "tv", "look": "grid", "what": "films can be sorted", "ok": true, "note": "['FILMS · 1,080', '✦ Popular now', '6', '✦ Collections', '9', 'Recently added', '90', 'Action', '90', 'Comedy', '90', 'Drama', '90', 'Thriller', '90', 'Animation', '90', 'Arabic films', '90', '4K UHD']"}
+{"form": "tv", "look": "grid", "what": "the order changes", "ok": true, "note": ""}
+{"form": "tv", "look": "grid", "what": "search finds channels", "ok": true, "note": "['Search', 'sport', 'Clear search', 'Top matches', 'LIVE', 'Sky Sports 1', 'LIVE', 'Sky Sports 2', 'LIVE', 'Sky Sports 3', 'LIVE', 'Sky Sports 4', 'LIVE', 'Sky Sports 5', 'Channels  ·  180']"}
+{"form": "tv", "look": "grid", "what": "search finds what's on", "ok": true, "note": "['Search', 'programme', 'Clear search', 'On TV now  ·  30', '##### UK #####', 'My channel', 'Entertainment 10', 'Entertainment 11', 'Entertainment 12']"}

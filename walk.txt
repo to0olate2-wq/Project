@@ -1,0 +1,27 @@
+[   0] form tv, look grid, screen 1920x1080
+[  15] ['Success']
+[  15] adbd cannot run as root in production builds
+[  21] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 1143 WaitTime: 1144 Complete
+[  63]    start                      on: 2 | Entertainment 1 | Programme 27 | Creed | 2 · Entertainment 1 · All channels / Programme 27 / 12:30 AM – 12:45 AM / ● 3m left / What is on: a made-up programme for the device check. / Next · 12:45 AM Creed / 2 · 
+[  63] scenarios: ['rename-and-list', 'sort-and-view', 'search']
+[  63] 
+[  63] ## rename-and-list
+[ 126]    new-list                   on: None | Entertainment 9 / SAVE TO / Favorites / Mine / ＋  New list / ORDER IN “UK | ENTERTAINMENT” · 9 OF 48 / To top / Up / Down
+[ 164] PASS a list of your own is made with the channel in it 
+[ 172]    rename                     on: None | Rename or change logo / NAME / Entertainment 9 / Your provider calls it “Entertainment 9” / LOGO / Leave it empty for your provider's logo. Your names and logos show in t
+[ 191]    renamed                    on: None | 10 · My channel · All channels / Programme 11 / 12:30 AM – 1:00 AM / ● 16m left / What is on: a made-up programme for the device check. / Next · 1:00 AM Programme 12 / 10
+[ 192] PASS a channel's new name shows in the list 
+[ 192] 
+[ 192] ## sort-and-view
+[ 248]    films-group                on: None | FILMS · 1,080 / ✦ Popular now / 6 / ✦ Collections / 9 / Recently added / 90 / Action / Comedy
+[ 251] PASS films can be sorted · ['FILMS · 1,080', '✦ Popular now', '6', '✦ Collections', '9', 'Recently added', '90', 'Action', '90', 'Comedy', '90', 'Drama', '90', 'Thriller', '90', 'Animation', '90', 'Arabic films', '90', '4K UHD'
+[ 255]    sort-list                  on: None | Default / Newest / A–Z / Top rated
+[ 262]    sorted                     on: None | FILMS · 1,080 / ✦ Popular now / 6 / ✦ Collections / 9 / Recently added / 90 / Action / Comedy
+[ 262] PASS the order changes 
+[ 262] 
+[ 262] ## search
+[ 311]    search-channels            on: sport | Search / sport / Clear search / Top matches / LIVE / Sky Sports 1 / Sky Sports 2 / Sky Sports 3 / Sky Sports 4
+[ 314] PASS search finds channels · ['Search', 'sport', 'Clear search', 'Top matches', 'LIVE', 'Sky Sports 1', 'LIVE', 'Sky Sports 2', 'LIVE', 'Sky Sports 3', 'LIVE', 'Sky Sports 4', 'LIVE', 'Sky Sports 5', 'Channels  ·  180']
+[ 328]    search-programmes          on: programme | Search / programme / Clear search / On TV now  ·  30 / ##### UK ##### / My channel / Entertainment 10 / Entertainment 11 / Entertainment 12
+[ 331] PASS search finds what's on · ['Search', 'programme', 'Clear search', 'On TV now  ·  30', '##### UK #####', 'My channel', 'Entertainment 10', 'Entertainment 11', 'Entertainment 12']
+[ 332] not finished: [] crashes: 0
