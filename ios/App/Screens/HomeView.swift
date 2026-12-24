@@ -80,6 +80,7 @@ struct HomeView: View {
                 ToolbarItem(placement: .topBarTrailing) { AccountButton() }
             }
             .navigationDestination(for: Channel.self) { series in SeriesView(series: series, playing: $playing) }
+            .navigationDestination(for: FilmLink.self) { f in FilmView(film: f.film, playing: $playing) }
             .navigationDestination(for: HomeAll.self) { all in ShelfList(kind: all.kind, shelf: all.shelf, playing: $playing) }
             .navigationDestination(for: GuideFor.self) { g in ScheduleView(channel: g.channel, playing: $playing) }
             .refreshable {
@@ -208,6 +209,8 @@ struct HomeShelf<Content: View>: View {
 private struct TileButton<Face: View>: View {
     let channel: Channel
     @Binding var playing: Channel?
+    /// A film opens its page (false: it plays straight away, as Continue watching does).
+    var opensPage = true
     @ViewBuilder let label: Face
     @Environment(Library.self) private var library
     @Environment(\.openGuide) private var openGuide
@@ -216,6 +219,8 @@ private struct TileButton<Face: View>: View {
         Group {
             if channel.kind == .series && channel.isSeriesFolder {
                 NavigationLink(value: channel) { label }
+            } else if channel.kind == .movie && opensPage {
+                NavigationLink(value: FilmLink(film: channel)) { label }
             } else {
                 Button { playing = DownloadCenter.shared.playable(channel) } label: { label }
             }
@@ -244,7 +249,7 @@ struct UpNextCard: View {
     @Binding var playing: Channel?
 
     var body: some View {
-        TileButton(channel: channel, playing: $playing) {
+        TileButton(channel: channel, playing: $playing, opensPage: false) {
             VStack(alignment: .leading, spacing: 6) {
                 ZStack(alignment: .bottomLeading) {
                     Color.clear

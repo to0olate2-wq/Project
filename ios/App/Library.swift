@@ -908,6 +908,21 @@ final class Library {
         return try await seriesInfo(series, of: p, extra: extras[series.id])
     }
 
+    /// A film's details from an Xtream provider (story, cast, year, length, backdrop); nil when the provider
+    /// has none or the playlist isn't Xtream.
+    func filmInfo(_ film: Channel) async -> VodInfo? {
+        #if DEBUG
+        if DemoData.on {
+            return VodInfo(plot: "Two strangers share a long night on a river boat, and by morning neither is quite who they were.",
+                           poster: film.logo, backdrop: "", genre: "Drama", cast: "Mona Zaki, Ahmed Helmy",
+                           director: "Yousry Nasrallah", year: "2024", duration: "1h 52m", rating: film.rating, trailer: "")
+        }
+        #endif
+        guard let p = current, !p.isCombined, !p.isPortal, film.kind == .movie, film.id.hasPrefix("m"),
+              let api = loader.xtream(for: p) else { return nil }
+        return try? await api.vodInfo(String(film.id.dropFirst()))
+    }
+
     /// A series' seasons and episodes in [p], which need not be the open playlist.
     func seriesInfo(_ series: Channel, of p: Playlist, extra: PortalExtra?) async throws -> SeriesInfo {
         if p.isCombined {

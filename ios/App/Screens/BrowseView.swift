@@ -38,6 +38,7 @@ struct BrowseView: View {
                 .navigationDestination(for: DownloadsLink.self) { _ in DownloadsView() }
                 .navigationDestination(for: RecordingsLink.self) { _ in RecordingsView() }
                 .navigationDestination(for: GuideGridLink.self) { g in GuideGridView(group: g.group, playing: $playing) }
+                .navigationDestination(for: FilmLink.self) { f in FilmView(film: f.film, playing: $playing) }
                 .searchable(text: $search, prompt: kind == .live ? "Search channels" : "Search \(title.lowercased())")
                 .refreshable {
                     if let p = library.current { library.open(p, refresh: true) }
@@ -98,6 +99,10 @@ struct BrowseView: View {
             }
             if !openedAtStart, kind == .live, UserDefaults.standard.string(forKey: "openShelf") == "favorites" {
                 path.append(Shelf.favorites)
+            }
+            if !openedAtStart, kind == .movie, UserDefaults.standard.bool(forKey: "openFilm"),
+               let film = library.newest(.movie, limit: 1).first {
+                path.append(FilmLink(film: film))
             }
             if !openedAtStart, kind == .live, UserDefaults.standard.string(forKey: "openShelf") == "guide" {
                 path.append(GuideGridLink(group: ""))
@@ -496,6 +501,8 @@ struct ChannelRow: View {
         Group {
             if channel.kind == .series && channel.isSeriesFolder {
                 NavigationLink(value: channel) { row }
+            } else if channel.kind == .movie && watch == nil {
+                NavigationLink(value: FilmLink(film: channel)) { row }
             } else {
                 Button { playing = DownloadCenter.shared.playable(channel) } label: { row }
                     .buttonStyle(.plain)

@@ -58,7 +58,7 @@ struct SeriesView: View {
                         .frame(width: 106, height: 154, alignment: .bottomLeading)
                         .shadow(color: .black.opacity(0.4), radius: 10, y: 4)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(series.name).brandHeading(26, relativeTo: .title2).lineLimit(3)
+                        Text(series.name).font(.title.bold()).lineLimit(3)
                         let facts = [info?.year ?? "", info?.genre ?? "", info?.rating.isEmpty == false ? "★ " + info!.rating : ""]
                             .filter { !$0.isEmpty }
                         if !facts.isEmpty {
@@ -114,28 +114,23 @@ struct SeriesView: View {
         return " S\(season) E\(n + 1)"
     }
 
-    /// The seasons as round buttons in a row.
+    /// The seasons in a menu over the episodes, as Apple's TV app has it.
     private func seasonPicker(_ info: SeriesInfo) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+        Menu {
+            Picker("Season", selection: $season) {
                 ForEach(info.seasons.indices, id: \.self) { i in
-                    let on = i == season
-                    Button {
-                        withAnimation(.snappy) { season = i }
-                    } label: {
-                        Text("Season \(info.seasons[i].number)")
-                            .font(.subheadline.weight(on ? .semibold : .regular))
-                            .foregroundStyle(on ? .white : .primary)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 8)
-                            .background(on ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(.quaternary), in: Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(on ? .isSelected : [])
+                    Text("Season \(info.seasons[i].number)").tag(i)
                 }
             }
-            .padding(.horizontal)
+        } label: {
+            HStack(spacing: 6) {
+                Text("Season \(info.seasons[min(season, info.seasons.count - 1)].number)")
+                Image(systemName: "chevron.down").font(.subheadline.weight(.semibold))
+            }
+            .font(.title3.bold())
+            .foregroundStyle(.primary)
         }
+        .padding(.horizontal)
     }
 
     private func episodeList(_ episodes: [Channel]) -> some View {
