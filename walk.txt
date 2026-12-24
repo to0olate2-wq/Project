@@ -1,0 +1,53 @@
+[   0] form tv, look cinema, screen 1920x1080
+[  14] ['Success']
+[  14] adbd cannot run as root in production builds
+[  20] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 1634 WaitTime: 1636 Complete
+[  62]    start                      on: Home | NEW SERIES / The Office / ★ 6.2   ·   2019   ·   Drama / Season after season of a made-up story, told for the device check. / Episodes / My list / New films / See all  → 
+[  62] !! in no part: ['vlc-zoom']
+[  62] scenarios: ['record', 'replay', 'favorite', 'rename-and-list', 'search', 'sort-and-view']
+[  62] 
+[  62] ## record
+[ 113]    record-window              on: None | Record Entertainment 7 / “Programme 25” now / Next: “Programme 26” / For 30 min / For 1 hour / For 2 hours / Close
+[ 135] PASS Record from a channel's long press starts · [('RECORDING', 375113616, None)]
+[ 167]    recordings                 on: None | Recordings / This device · 3.1 GB free / All / Recording now  1 / Recording settings / ● REC / RECORDING NOW / Programme 25 / Entertainment 7 · since 12:14 AM · until 12:
+[ 169] PASS Recordings shows what is recording 
+[ 179] PASS Stop keeps what was recorded · [('DONE', 1778084400, None)]
+[ 181]    recording-saved            on: None | Recordings / This device · 2.6 GB free  ·  1 saved use 1.7 GB / All / Saved  1 / Recording settings / Delete all saved / SAVED / Hold OK on one to delete it / 0 min
+[ 193] PASS the recording plays · ((3, 6698), (3, 9724))
+[ 193] 
+[ 193] ## replay
+[ 256]    guide-earlier              on: None | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 2 min ago / Today / Tomorrow / All · 721 / ##### UK #####
+[ 258]     Entertainment 3 -> Programme 21
+[ 262]    programme-over             on: None | Programme 21 / Entertainment 3 · 11:00 PM–11:15 PM / What is on: a made-up programme for the device check. / Save replay / Close / Watch replay / Watch live
+[ 265] PASS a programme that is over can be watched again · ['Programme 21', 'Entertainment 3 · 11:00 PM–11:15 PM', 'What is on: a made-up programme for the device check.', 'Save replay', 'Close', 'Watch replay', 'Watch live']
+[ 276] PASS the replay plays · ((3, 8060), ['00:17:28 "GET /timeshift/u/p/15/2026-12-23:23-00/7.ts HTTP/1.1" 200 -'])
+[ 276] 
+[ 276] ## favorite
+[ 323]    sheet                      on: Favorites | Entertainment 7 / SAVE TO / ＋  New list / ORDER IN “UK | ENTERTAINMENT” · 7 OF 48 / To top / Up / Down / Arrange… / Fix TV guide…
+[ 325] PASS a channel's long press opens its sheet · 8 | Entertainment 7 | Programme 26 | Full screen
+[ 333] PASS Favorites from the long press is kept · {'bench': ['l11']}
+[ 413] PASS the player's star changes Favorites · Remove from Favorites
+[ 419] 
+[ 419] ## rename-and-list
+[ 424]    (it opened on the last channel)
+[ 493]    new-list                   on: None | Entertainment 7 / SAVE TO / Favorites / Mine / ＋  New list / ORDER IN “UK | ENTERTAINMENT” · 7 OF 48 / To top / Up / Down
+[ 496] PASS a list of your own is made with the channel in it 
+[ 504]    rename                     on: None | Rename or change logo / NAME / Entertainment 7 / Your provider calls it “Entertainment 7” / LOGO / Leave it empty for your provider's logo. Your names and logos show in t
+[ 521]    renamed                    on: None | 8   My channel / Programme 26 / On now / 12:15 AM–12:30 AM   8m left / Up next · 12:30 AM / Programme 27 / What is on: a made-up programme for the device check. / All cha
+[ 522] PASS a channel's new name shows in the list 
+[ 522] 
+[ 522] ## search
+[ 527]    (it opened on the last channel)
+[ 564]    search-channels            on: sport | Search / sport / Clear search / Top matches / LIVE / Sky Sports 1 / Sky Sports 2 / Sky Sports 3 / Sky Sports 4
+[ 567] PASS search finds channels · ['Search', 'sport', 'Clear search', 'Top matches', 'LIVE', 'Sky Sports 1', 'LIVE', 'Sky Sports 2', 'LIVE', 'Sky Sports 3', 'LIVE', 'Sky Sports 4', 'LIVE', 'Sky Sports 5', 'Channels  ·  180']
+[ 583]    search-programmes          on: programme | Search / programme / Clear search / On TV now  ·  30 / ##### UK ##### / Entertainment 1 / Entertainment 2 / Entertainment 3 / Entertainment 4
+[ 586] PASS search finds what's on · ['Search', 'programme', 'Clear search', 'On TV now  ·  30', '##### UK #####', 'Entertainment 1', 'Entertainment 2', 'Entertainment 3', 'Entertainment 4', 'Me', 'Home', 'Live TV', 'Films', 'Series', 'F
+[ 586] 
+[ 586] ## sort-and-view
+[ 591]    (it opened on the last channel)
+[ 642]    films-group                on: None | All films / 90 films / Sort / Default /   ▾ / Show as grid / Show as list / All / 1,080
+[ 645] PASS films can be sorted · ['All films', '90 films', 'Sort', 'Sort', 'Default', '  ▾', 'Show as grid', 'Show as list', 'All', '1,080', 'Recently added', '90', 'Action', '90', 'Comedy', '90', 'Drama', '90', 'Thriller', '90']
+[ 649]    sort-list                  on: None | Default / Newest / A–Z / Top rated
+[ 656]    sorted                     on: None | All films / 90 films / Sort / Top rated /   ▾ / Show as grid / Show as list / All / 1,080
+[ 656] PASS the order changes 
+[ 656] not finished: [] crashes: 0

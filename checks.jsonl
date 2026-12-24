@@ -1,0 +1,15 @@
+{"form": "tv", "look": "cinema", "what": "Record from a channel's long press starts", "ok": true, "note": "[('RECORDING', 375113616, None)]"}
+{"form": "tv", "look": "cinema", "what": "Recordings shows what is recording", "ok": true, "note": ""}
+{"form": "tv", "look": "cinema", "what": "Stop keeps what was recorded", "ok": true, "note": "[('DONE', 1778084400, None)]"}
+{"form": "tv", "look": "cinema", "what": "the recording plays", "ok": true, "note": "((3, 6698), (3, 9724))"}
+{"form": "tv", "look": "cinema", "what": "a programme that is over can be watched again", "ok": true, "note": "['Programme 21', 'Entertainment 3 · 11:00 PM–11:15 PM', 'What is on: a made-up programme for the device check.', 'Save replay', 'Close', 'Watch replay', 'Watch live']"}
+{"form": "tv", "look": "cinema", "what": "the replay plays", "ok": true, "note": "((3, 8060), ['00:17:28 \"GET /timeshift/u/p/15/2026-12-23:23-00/7.ts HTTP/1.1\" 200 -'])"}
+{"form": "tv", "look": "cinema", "what": "a channel's long press opens its sheet", "ok": true, "note": "8 | Entertainment 7 | Programme 26 | Full screen"}
+{"form": "tv", "look": "cinema", "what": "Favorites from the long press is kept", "ok": true, "note": "{'bench': ['l11']}"}
+{"form": "tv", "look": "cinema", "what": "the player's star changes Favorites", "ok": true, "note": "Remove from Favorites"}
+{"form": "tv", "look": "cinema", "what": "a list of your own is made with the channel in it", "ok": true, "note": ""}
+{"form": "tv", "look": "cinema", "what": "a channel's new name shows in the list", "ok": true, "note": ""}
+{"form": "tv", "look": "cinema", "what": "search finds channels", "ok": true, "note": "['Search', 'sport', 'Clear search', 'Top matches', 'LIVE', 'Sky Sports 1', 'LIVE', 'Sky Sports 2', 'LIVE', 'Sky Sports 3', 'LIVE', 'Sky Sports 4', 'LIVE', 'Sky Sports 5', 'Channels  ·  180']"}
+{"form": "tv", "look": "cinema", "what": "search finds what's on", "ok": true, "note": "['Search', 'programme', 'Clear search', 'On TV now  ·  30', '##### UK #####', 'Entertainment 1', 'Entertainment 2', 'Entertainment 3', 'Entertainment 4', 'Me', 'Home', 'Live TV', 'Films', 'Series', 'Favorites']"}
+{"form": "tv", "look": "cinema", "what": "films can be sorted", "ok": true, "note": "['All films', '90 films', 'Sort', 'Sort', 'Default', '  ▾', 'Show as grid', 'Show as list', 'All', '1,080', 'Recently added', '90', 'Action', '90', 'Comedy', '90', 'Drama', '90', 'Thriller', '90']"}
+{"form": "tv", "look": "cinema", "what": "the order changes", "ok": true, "note": ""}
