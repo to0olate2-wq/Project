@@ -1,0 +1,35 @@
+[   0] form tv, look grid, screen 1920x1080
+[  17] ['Success']
+[  18] adbd cannot run as root in production builds
+[  23] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 1165 WaitTime: 1167 Complete
+[  65]    start                      on: 2 | Entertainment 1 | Programme 25 | Programme 26 | 2 · Entertainment 1 · All channels / Programme 25 / 12:00 AM – 12:15 AM / ● 3m left / What is on: a made-up programme for the device check. / Next · 12:15 AM Programme 26
+[  65] !! in no part: ['vlc-zoom']
+[  65] scenarios: ['player-live', 'small-picture', 'two-screens']
+[  65] 
+[  65] ## player-live
+[ 118] PASS a channel plays · (3, -1)
+[ 125] PASS the next channel plays · (3, -1)
+[ 186] PASS the sleep timer opens 
+[ 197] PASS the sleep timer runs · Programme 10  ·  15 min left  ·  Next: Programme 11
+[ 210] PASS the player's list has VLC 
+[ 221] PASS VLC's picture fills the screen too (Zoom) · out-tv/06-vlc-playing
+[ 221] PASS the channel plays with VLC · (3, -1)
+[ 228] PASS VLC pauses and plays on · ((2, -1), (3, -1))
+[ 240]    after-player               on: None | 10 · Entertainment 9 · All channels / Programme 10 / 12:00 AM – 12:30 AM / ● 15m left / What is on: a made-up programme for the device check. / Next · 12:30 AM Programme 
+[ 240] 
+[ 240] ## small-picture
+[ 246]    (it opened on the last channel)
+[ 319] !! small-picture: the app didn't open
+[ 321]    lost-small-picture         on: None | 2 · Entertainment 1 · All channels / Programme 26 / 12:15 AM – 12:30 AM / ● 14m left / What is on: a made-up programme for the device check. / Next · 12:30 AM Programme 2
+[ 326]    (it opened on the last channel)
+[ 399] !! small-picture: the app didn't open
+[ 401]    lost-small-picture         on: None | 2 · Entertainment 1 · All channels / Programme 26 / 12:15 AM – 12:30 AM / ● 12m left / What is on: a made-up programme for the device check. / Next · 12:30 AM Programme 2
+[ 401] 
+[ 401] ## two-screens
+[ 406]    (it opened on the last channel)
+[ 479] !! two-screens: the app didn't open
+[ 481]    lost-two-screens           on: None | 2 · Entertainment 1 · All channels / Programme 26 / 12:15 AM – 12:30 AM / ● 11m left / What is on: a made-up programme for the device check. / Next · 12:30 AM Programme 2
+[ 486]    (it opened on the last channel)
+[ 558] !! two-screens: the app didn't open
+[ 560]    lost-two-screens           on: None | 2 · Entertainment 1 · All channels / Programme 26 / 12:15 AM – 12:30 AM / ● 10m left / What is on: a made-up programme for the device check. / Next · 12:30 AM Programme 2
+[ 560] not finished: ['small-picture', 'two-screens'] crashes: 0

@@ -1,0 +1,8 @@
+{"form": "tv", "look": "grid", "what": "a channel plays", "ok": true, "note": "(3, -1)"}
+{"form": "tv", "look": "grid", "what": "the next channel plays", "ok": true, "note": "(3, -1)"}
+{"form": "tv", "look": "grid", "what": "the sleep timer opens", "ok": true, "note": ""}
+{"form": "tv", "look": "grid", "what": "the sleep timer runs", "ok": true, "note": "Programme 10  ·  15 min left  ·  Next: Programme 11"}
+{"form": "tv", "look": "grid", "what": "the player's list has VLC", "ok": true, "note": ""}
+{"form": "tv", "look": "grid", "what": "VLC's picture fills the screen too (Zoom)", "ok": true, "note": "out-tv/06-vlc-playing"}
+{"form": "tv", "look": "grid", "what": "the channel plays with VLC", "ok": true, "note": "(3, -1)"}
+{"form": "tv", "look": "grid", "what": "VLC pauses and plays on", "ok": true, "note": "((2, -1), (3, -1))"}
