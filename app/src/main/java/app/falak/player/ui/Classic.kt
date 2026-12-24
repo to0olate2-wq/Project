@@ -504,7 +504,8 @@ private fun ClassicHead(
                     }
                 }
             }
-            if (ch != null) {
+            // (Classic's is small, with the same words beside it.)
+            if (ch != null && grid) {
                 Text(
                     "$number · ${ch.nameAndQuality}",
                     fontFamily = Sans,
@@ -573,7 +574,7 @@ private fun ClassicHead(
                     val done = ((now - current.start).toFloat() / (current.stop - current.start)).coerceIn(0f, 1f)
                     Box(Modifier.padding(top = 8.dp).widthIn(max = 340.dp).fillMaxWidth().height(4.dp).thinProgress(done, Signal))
                 }
-                // (11.4) Classic: the programme's story is one press away (hold OK); the rows get its room.
+                // (11.4) Classic: the programme's story is in the guide (OK on it); the rows get its room here.
                 current.desc?.takeIf { grid && it.isNotBlank() }?.let { desc ->
                     Spacer(Modifier.height(10.dp))
                     Text(desc, fontFamily = Sans, fontSize = 14.sp, lineHeight = 20.sp, color = Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)

@@ -72,7 +72,7 @@ internal fun LazyListScope.remindersPage(
     item {
         ChipFlow(Modifier.padding(horizontal = 4.dp, vertical = 6.dp)) {
             for (w in state.alertWords) TagChip("$w  ✕", false) { vm.toggleAlertWord(w) }
-            TagChip("+ Add alert word", true, modifier = first) { onAddWord() }
+            TagChip("+ Add alert word", false, modifier = first) { onAddWord() }
         }
     }
 

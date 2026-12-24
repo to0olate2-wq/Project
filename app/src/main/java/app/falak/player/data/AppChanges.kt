@@ -6,7 +6,7 @@ package app.falak.player.data
  * than the version last opened are shown once as a short guide (Guide), each pointing at the
  * button it is about when that button is on screen. Add an entry here with a release only when
  * it changes how something the owner uses works or where it is; small fixes don't belong here.
- * [keys]: the buttons it may point at (Guide.TOUR's names: "Home", "Live", "Films", "Series",
+ * [keys]: the buttons it may point at (Guide.tour's names: "Home", "Live", "Films", "Series",
  * "Search", "TV guide", "Add-ons", "More", "Settings"); none: a card in the middle.
  */
 object AppChanges {

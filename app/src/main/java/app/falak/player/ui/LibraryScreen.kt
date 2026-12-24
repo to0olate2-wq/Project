@@ -1019,7 +1019,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                                     kicker = "$groupTitle · ${list.size}",
                                                     series = shown == Section.SERIES,
                                                     // (11.3) As at the end of the other looks' Continue watching.
-                                                    under = { if (pickedGroup == CONTINUE_GROUP && list.size >= 2) GhostButton("What can I finish?") { gridFinish = true } },
+                                                    under = { if (pickedGroup == CONTINUE_GROUP && list.size >= 2) GhostButton("What can I finish?", modifier = Modifier.background(Ink.copy(alpha = 0.7f), RoundedCornerShape(50))) { gridFinish = true } },
                                                 ) { if (sorts.size > 1) SortMenu(sorts, sort) { vm.sort = it } }
                                             }
                                             if (gridFinish) {

@@ -46,6 +46,7 @@ import app.falak.player.data.Channel
 import app.falak.player.data.Epg
 import app.falak.player.data.Program
 import coil.compose.AsyncImage
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import java.util.Date
 
@@ -208,8 +209,10 @@ fun LivePreviewPane(
 @Composable
 internal fun CornerPicture(vm: LibraryViewModel, ch: Channel, active: Boolean, livePreview: Boolean, onOpen: () -> Unit, modifier: Modifier) {
     var playing by remember { mutableStateOf<Channel?>(null) }
-    LaunchedEffect(ch.id, active, livePreview) {
-        if (!active || !livePreview) {
+    // (What was left playing small stays: this one waits until it is closed.)
+    val mini by MiniPlayerState.request.collectAsStateWithLifecycle()
+    LaunchedEffect(ch.id, active && mini == null, livePreview) {
+        if (!active || mini != null || !livePreview) {
             playing = null
             return@LaunchedEffect
         }
@@ -218,8 +221,6 @@ internal fun CornerPicture(vm: LibraryViewModel, ch: Channel, active: Boolean, l
         delay(PREVIEW_DWELL_MS)
         playing = ch
     }
-    // One small picture at a time.
-    LaunchedEffect(playing) { if (playing != null) MiniPlayerState.close() }
     Box(modifier.clip(RoundedCornerShape(12.dp)).background(Ink3), contentAlignment = Alignment.Center) {
         val shown = playing
         if (shown != null && shown.id == ch.id) {
@@ -329,7 +330,7 @@ fun LivePeekHead(
                     )
                     if (current != null && current.stop > current.start) {
                         val done = ((now - current.start).toFloat() / (current.stop - current.start)).coerceIn(0f, 1f)
-                        Box(Modifier.padding(top = 8.dp).fillMaxWidth().height(3.dp).thinProgress(done))
+                        Box(Modifier.padding(top = 8.dp).fillMaxWidth().height(3.dp).thinProgress(done, Signal))
                     }
                     Text(
                         listOfNotNull(

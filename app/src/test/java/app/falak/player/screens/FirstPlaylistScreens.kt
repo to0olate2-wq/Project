@@ -6,6 +6,7 @@ import app.falak.player.data.SourceType
 import app.falak.player.ui.LibraryViewModel
 import app.falak.player.ui.MainActivity
 import app.falak.player.ui.Screen
+import app.falak.player.ui.typePlaylistForTest
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -34,9 +35,13 @@ abstract class FirstPlaylistShots : ScreenshotBase() {
             },
         )
         val p = Playlist("first", "First", SourceType.M3U_FILE, m3u.path)
+        // On a TV: typed with the remote. (What the phone sends opens by itself: PhoneAddsToTvScreens.)
+        typePlaylistForTest = layout == "tv"
+        repeat(4) { drawFrame() }
         app.repo.addPlaylist(p)
         vm.offerGroupsFor = null
         vm.open(p)
+        typePlaylistForTest = false
         // Both pages are drawn while the first gives way (a third of a second), then the lists alone.
         repeat(20) { drawFrame() }
         waitFor { drawFrame(); vm.index.all.size == 30 }

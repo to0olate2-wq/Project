@@ -527,7 +527,7 @@ private fun GuideRow(
                 .then(if (onRemote != null && !onNow) Modifier.comeBackHere(null, ch.id) else Modifier)
                 .focusRing(cellShape)
                 .panel(cellShape, raised = true)
-                .then(if (previewing) Modifier.border(1.5.dp, Signal, cellShape) else Modifier)
+                .then(if (previewing) Modifier.border(1.5.dp, Paper, cellShape) else Modifier)
                 .combinedClickable(onClick = onChannel, onLongClick = onChannelLong)
                 .oneNode(ch.name)
                 .padding(if (compact) 5.dp else 6.dp),

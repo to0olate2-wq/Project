@@ -754,6 +754,8 @@ internal fun SortMenu(sorts: List<Sort>, sort: Sort, onSort: (Sort) -> Unit) {
             Modifier
                 .focusRing(shape)
                 .clip(shape)
+                // (Over a picture in the Grid look; on the page's own colour it isn't seen.)
+                .background(Ink.copy(alpha = 0.7f))
                 .border(1.dp, Hairline, shape)
                 .clickable { open = true }
                 .padding(horizontal = 12.dp, vertical = 8.dp),
@@ -762,7 +764,7 @@ internal fun SortMenu(sorts: List<Sort>, sort: Sort, onSort: (Sort) -> Unit) {
             Icon(painterResource(R.drawable.ic_sort), contentDescription = "Sort", tint = Muted, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(8.dp))
             if (isTv()) {
-                Text("Sort", fontFamily = Sans, fontSize = 12.sp, color = Faint)
+                Text("Sort", fontFamily = Sans, fontSize = 12.sp, color = Muted)
                 Spacer(Modifier.width(6.dp))
             }
             Text(sort.label, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = Paper, maxLines = 1)
