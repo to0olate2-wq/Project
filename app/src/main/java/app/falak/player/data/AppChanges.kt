@@ -338,6 +338,18 @@ object AppChanges {
             "Classic's Home has the rows of Cinema's under it, and Classic's and Grid's groups have Recently watched, Sports today, " +
                 "Films on now, Top 10 and Collections. Hold OK, or press and hold, works in all of them.",
         ),
+        Change(
+            "11.4",
+            "Channel names without the codes",
+            "“AR: MBC 1 FHD” shows as “MBC 1”, with a small FHD mark beside it. To see the names as your provider writes them: " +
+                "Settings → Channels & TV guide → Clean channel names.",
+        ),
+        Change(
+            "11.4",
+            "A TV adds a playlist from your phone",
+            "Add playlist on a TV shows a code: point your phone's camera at it and enter what your provider sent you there. " +
+                "The channels open on the TV by themselves.",
+        ),
     )
 
     /** Versions before 8.27 didn't note which one was opened last: taken as this one. */

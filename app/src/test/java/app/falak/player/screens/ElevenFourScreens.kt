@@ -30,7 +30,7 @@ import java.net.URL
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PhoneAddsToTvScreens : ScreenshotBase() {
     @Test @Config(qualifiers = ScreenshotBase.TV)
-    fun phoneAdds() {
+    fun phoneAdds() = watched {
         app.repo.update { s -> s.copy(settings = s.settings.copy(layout = "tv", appLook = "classic", player = "exo", seenVersion = "test")) }
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         shownActivity = activity
