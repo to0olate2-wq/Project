@@ -1,2 +1,2 @@
-tv classic n2-type f
-tv cinema n2-type f
+tv classic n2-type g
+phone cinema n3-phone g
