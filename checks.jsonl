@@ -1,0 +1,4 @@
+{"form": "phone", "look": "classic", "what": "a film plays", "ok": true, "note": "(3, 1798)"}
+{"form": "phone", "look": "classic", "what": "the speed's list", "ok": true, "note": "['Show player controls', 'Speed', 'Inception (2011) (MULTI-SUB)  ·  Normal', '✕', '0.5×', '0.75×', 'Normal', '1×', '✓', '1.25×', '1.5×', '1.75×']"}
+{"form": "phone", "look": "classic", "what": "1.5× runs faster", "ok": false, "note": "1.23"}
+{"form": "phone", "look": "classic", "what": "the film goes on with VLC from the same place", "ok": false, "note": "(39435, (1, 39435), '24 01:22:19.050  5140  5140 I FalakStep: play movie with vlc')"}

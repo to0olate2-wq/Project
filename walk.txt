@@ -1,0 +1,13 @@
+[   0] form phone, look classic, screen 1080x2400
+[  21] ['Success']
+[  22] restarting adbd as root
+[  30] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 3099 WaitTime: 3127 Complete
+[  75]    start                      on: None | Pixel Launcher isn't responding / Close app / Wait
+[  75] scenarios: ['film-buttons']
+[  75] 
+[  75] ## film-buttons
+[ 130] PASS a film plays · (3, 1798)
+[ 149] PASS the speed's list · ['Show player controls', 'Speed', 'Inception (2011) (MULTI-SUB)  ·  Normal', '✕', '0.5×', '0.75×', 'Normal', '1×', '✓', '1.25×', '1.5×', '1.75×']
+[ 164] FAIL 1.5× runs faster · 1.23
+[ 171] FAIL the film goes on with VLC from the same place · (39435, (1, 39435), '24 01:22:19.050  5140  5140 I FalakStep: play movie with vlc')
+[ 176] not finished: [] crashes: 0
