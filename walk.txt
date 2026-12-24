@@ -1,0 +1,91 @@
+[   0] form phone, look classic, screen 1080x2400
+[  10] ['Success']
+[  15] 
+[  15] ## 1-first-run
+[  33]    1-first-run-welcome        on: None | The Player / Welcome to The Player / Your provider's live TV, films and series, in one place. / Live TV with a TV guide / Channels in rows by group, what's on now and lat
+[  33]    # 1-first-run welcome: 0 presses so far, keyboard False 
+[  40]    1-first-run-next           on: None | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[  40]    # 1-first-run next: 1 presses so far, keyboard False 
+[  43]    1-first-run-window         on: None | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[  43]    # 1-first-run window: 1 presses so far, keyboard False 
+[  49]    1-first-run-xtream         on: None | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Server (http://host:port) / Username
+[  49]    # 1-first-run xtream: 2 presses so far, keyboard False 
+[  57]    1-first-run-typing         on: Server (http://host:port) | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Server (http://host:port) / Username
+[  57]    # 1-first-run typing: 3 presses so far, keyboard True 
+[  76]    1-first-run-filled         on: • | Password | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / http://10.0.2.2:9 / Server (http://host:port)
+[  76]    # 1-first-run filled: 5 presses so far, keyboard False 
+[  93]    1-first-run-wrong-server   on: • | Password | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / http://10.0.2.2:9 / Server (http://host:port)
+[  93]    # 1-first-run wrong-server: 6 presses so far, keyboard False 
+[ 127]    1-first-run-opened         on: None | Back / What do you want to see? / Playlist 1 / Untick what you never watch, or hide all of Live TV, Films or Series. You can change it any time in Settings → Channels & T
+[ 127]    # 1-first-run opened: 6 presses so far, keyboard False 
+[ 144]    1-first-run-opened-again   on: None | Back / What do you want to see? / Playlist 1 / Untick what you never watch, or hide all of Live TV, Films or Series. You can change it any time in Settings → Channels & T
+[ 144]    # 1-first-run opened-again: 6 presses so far, keyboard False 
+[ 150]    1-first-run-guide-1        on: None | Me / Search / TV guide / What's new / NEW FILM / EN - The Matrix (1975) / ★ 5.1  ·  2014  ·  Drama  ·  02:49:00 / A made-up film for the device check: two people, a city,
+[ 150]    # 1-first-run guide-1: 7 presses so far, keyboard False 
+[ 156]    1-first-run-guide-2        on: None | Me / Search / TV guide / What's new / NEW FILM / 4K / Heat (1982) 4K / ★ 5.2  ·  2014  ·  Drama  ·  02:49:00 / A made-up film for the device check: two people, a city, on
+[ 156]    # 1-first-run guide-2: 8 presses so far, keyboard False 
+[ 162]    1-first-run-guide-3        on: None | Me / Search / TV guide / What's new / NEW FILM / Inception (1989) (MULTI-SUB) / ★ 5.3  ·  2014  ·  Drama  ·  02:49:00 / A made-up film for the device check: two people, a
+[ 162]    # 1-first-run guide-3: 9 presses so far, keyboard False 
+[ 168]    1-first-run-guide-4        on: None | Me / Search / TV guide / What's new / NEW FILM / Inception (1989) (MULTI-SUB) / ★ 5.3  ·  2014  ·  Drama  ·  02:49:00 / A made-up film for the device check: two people, a
+[ 168]    # 1-first-run guide-4: 10 presses so far, keyboard False 
+[ 174]    1-first-run-guide-5        on: None | Me / Search / TV guide / What's new / NEW FILM / EN - Interstellar (1996) / ★ 5.4  ·  2014  ·  Drama  ·  02:49:00 / A made-up film for the device check: two people, a cit
+[ 174]    # 1-first-run guide-5: 11 presses so far, keyboard False 
+[ 180]    1-first-run-guide-6        on: None | Me / Search / TV guide / What's new / NEW SERIES / Breaking Bad / ★ 6.1  ·  2019  ·  Drama / Season after season of a made-up story, told for the device check. / Episodes
+[ 180]    # 1-first-run guide-6: 12 presses so far, keyboard False 
+[ 186]    1-first-run-guide-7        on: None | Me / Search / TV guide / What's new / NEW SERIES / The Office / ★ 6.2  ·  2019  ·  Drama / Season after season of a made-up story, told for the device check. / Episodes
+[ 186]    # 1-first-run guide-7: 13 presses so far, keyboard False 
+[ 192]    1-first-run-guide-8        on: None | Me / Search / TV guide / What's new / NEW FILM / A made-up film for the device check: two people, a city, one long night. / Play / More info / My list
+[ 192]    # 1-first-run guide-8: 14 presses so far, keyboard False 
+[ 198]    1-first-run-guide-9        on: None | Me / Search / TV guide / What's new / NEW FILM / 4K / Heat (1982) 4K / ★ 5.2  ·  2014  ·  Drama  ·  02:49:00 / A made-up film for the device check: two people, a city, on
+[ 198]    # 1-first-run guide-9: 15 presses so far, keyboard False 
+[ 206]    1-first-run-ready          on: None | Me / Search / TV guide / What's new / NEW FILM / Inception (1989) (MULTI-SUB) / ★ 5.3  ·  2014  ·  Drama  ·  02:49:00 / A made-up film for the device check: two people, a
+[ 206]    # 1-first-run ready: 15 presses so far, keyboard False 
+[ 206] 
+[ 206] ## 1-first-run2
+[ 266] !! adb timed out ('shell', 'am start -W -n app.falak.player/.ui.MainActivity')
+[ 306]    1-first-run2-welcome       on: None | 
+[ 306]    # 1-first-run2 welcome: 0 presses so far, keyboard False 
+[ 319] !! 1-first-run2: nothing on screen like Get started
+[ 333]    1-first-run2-lost          on: None | 
+[ 333]    # 1-first-run2 lost: 0 presses so far, keyboard False 
+[ 333] 
+[ 333] ## 1-first-run3
+[ 351]    1-first-run3-welcome       on: None | The Player / Welcome to The Player / Your provider's live TV, films and series, in one place. / Live TV with a TV guide / Channels in rows by group, what's on now and lat
+[ 351]    # 1-first-run3 welcome: 0 presses so far, keyboard False 
+[ 358]    1-first-run3-next          on: None | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[ 358]    # 1-first-run3 next: 1 presses so far, keyboard False 
+[ 360]    1-first-run3-window        on: None | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[ 360]    # 1-first-run3 window: 1 presses so far, keyboard False 
+[ 366]    1-first-run3-xtream        on: None | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Server (http://host:port) / Username
+[ 366]    # 1-first-run3 xtream: 2 presses so far, keyboard False 
+[ 373]    1-first-run3-typing        on: Server (http://host:port) | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Server (http://host:port) / Username
+[ 373]    # 1-first-run3 typing: 3 presses so far, keyboard True 
+[ 391]    1-first-run3-filled        on: • | Password | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / http://10.0.2.2:9 / Server (http://host:port)
+[ 391]    # 1-first-run3 filled: 5 presses so far, keyboard False 
+[ 407]    1-first-run3-wrong-server  on: • | Password | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / http://10.0.2.2:9 / Server (http://host:port)
+[ 407]    # 1-first-run3 wrong-server: 6 presses so far, keyboard False 
+[ 440]    1-first-run3-opened        on: None | Back / What do you want to see? / Playlist 1 / Untick what you never watch, or hide all of Live TV, Films or Series. You can change it any time in Settings → Channels & T
+[ 440]    # 1-first-run3 opened: 6 presses so far, keyboard False 
+[ 457]    1-first-run3-opened-again  on: None | Back / What do you want to see? / Playlist 1 / Untick what you never watch, or hide all of Live TV, Films or Series. You can change it any time in Settings → Channels & T
+[ 457]    # 1-first-run3 opened-again: 6 presses so far, keyboard False 
+[ 463]    1-first-run3-guide-1       on: None | Me / Search / TV guide / What's new / NEW FILM / EN - The Matrix (1975) / ★ 5.1  ·  2014  ·  Drama  ·  02:49:00 / A made-up film for the device check: two people, a city,
+[ 463]    # 1-first-run3 guide-1: 7 presses so far, keyboard False 
+[ 469]    1-first-run3-guide-2       on: None | Me / Search / TV guide / What's new / NEW FILM / 4K / Heat (1982) 4K / ★ 5.2  ·  2014  ·  Drama  ·  02:49:00 / A made-up film for the device check: two people, a city, on
+[ 469]    # 1-first-run3 guide-2: 8 presses so far, keyboard False 
+[ 475]    1-first-run3-guide-3       on: None | Me / Search / TV guide / What's new / NEW FILM / Inception (1989) (MULTI-SUB) / ★ 5.3  ·  2014  ·  Drama  ·  02:49:00 / A made-up film for the device check: two people, a
+[ 475]    # 1-first-run3 guide-3: 9 presses so far, keyboard False 
+[ 481]    1-first-run3-guide-4       on: None | Me / Search / TV guide / What's new / NEW FILM / Inception (1989) (MULTI-SUB) / ★ 5.3  ·  2014  ·  Drama  ·  02:49:00 / A made-up film for the device check: two people, a
+[ 481]    # 1-first-run3 guide-4: 10 presses so far, keyboard False 
+[ 487]    1-first-run3-guide-5       on: None | Me / Search / TV guide / What's new / NEW FILM / EN - Interstellar (1996) / ★ 5.4  ·  2014  ·  Drama  ·  02:49:00 / A made-up film for the device check: two people, a cit
+[ 487]    # 1-first-run3 guide-5: 11 presses so far, keyboard False 
+[ 493]    1-first-run3-guide-6       on: None | Me / Search / TV guide / What's new / NEW SERIES / Breaking Bad / ★ 6.1  ·  2019  ·  Drama / Season after season of a made-up story, told for the device check. / Episodes
+[ 493]    # 1-first-run3 guide-6: 12 presses so far, keyboard False 
+[ 499]    1-first-run3-guide-7       on: None | Me / Search / TV guide / What's new / NEW SERIES / The Office / ★ 6.2  ·  2019  ·  Drama / Season after season of a made-up story, told for the device check. / Episodes
+[ 499]    # 1-first-run3 guide-7: 13 presses so far, keyboard False 
+[ 505]    1-first-run3-guide-8       on: None | Me / Search / TV guide / What's new / NEW FILM / A made-up film for the device check: two people, a city, one long night. / Play / More info / My list
+[ 505]    # 1-first-run3 guide-8: 14 presses so far, keyboard False 
+[ 511]    1-first-run3-guide-9       on: None | Me / Search / TV guide / What's new / NEW FILM / 4K / Heat (1982) 4K / ★ 5.2  ·  2014  ·  Drama  ·  02:49:00 / A made-up film for the device check: two people, a city, on
+[ 511]    # 1-first-run3 guide-9: 15 presses so far, keyboard False 
+[ 518]    1-first-run3-ready         on: None | Me / Search / TV guide / What's new / NEW FILM / Inception (1989) (MULTI-SUB) / ★ 5.3  ·  2014  ·  Drama  ·  02:49:00 / A made-up film for the device check: two people, a
+[ 519]    # 1-first-run3 ready: 15 presses so far, keyboard False 
+[ 519] crashes: 0
