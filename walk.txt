@@ -1,0 +1,41 @@
+[   0] form phone, look cinema, screen 1080x2400
+[   6] ['Success']
+[   8] restarting adbd as root
+[  15] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 3114 WaitTime: 3117 Complete
+[  58]    start                      on: None | Me / Test server /  ▾ / Search / TV guide / What's new / NEW SERIES / The Office / ★ 6.2  ·  2019  ·  Drama
+[  58] scenarios: ['screen-off']
+[  58] 
+[  58] ## screen-off
+[  98]    film-first, 0.6 s: its own shape
+[ 100]    film-first, 3.1 s: its own shape
+[ 103]    film-first, 5.5 s: its own shape
+[ 105]    film-first, 7.9 s: its own shape
+[ 107]    film-first, 10.4 s: its own shape
+[ 110]    film-first, 12.9 s: its own shape
+[ 112] PASS film-first: its own shape · (0, 0, 0)
+[ 123]    film-again, 0.9 s: its own shape
+[ 126]    film-again, 3.4 s: its own shape
+[ 128]    film-again, 5.9 s: its own shape
+[ 131]    film-again, 8.3 s: its own shape
+[ 133]    film-again, 10.8 s: its own shape
+[ 136]    film-again, 13.3 s: its own shape
+[ 138] PASS film-again: its own shape · (0, 0, 0)
+[ 154] !! screen-off: no tab Live
+[ 157]    lost-screen-off            on: None | RECENTLY ADDED / Heat (1982) 4K / 2014  ·  2h 49m  ·  ★ 5.2 / Drama / Resume 0:37 / Start over / My list / Download / A made-up film for the device check: two people, a c
+[ 195]    film-first, 0.4 s: its own shape
+[ 197]    film-first, 2.9 s: its own shape
+[ 200]    film-first, 5.3 s: its own shape
+[ 202]    film-first, 7.7 s: its own shape
+[ 205]    film-first, 10.2 s: its own shape
+[ 207]    film-first, 12.6 s: its own shape
+[ 209] PASS film-first: its own shape · (0, 0, 0)
+[ 220]    film-again, 1.0 s: its own shape
+[ 223]    film-again, 3.6 s: its own shape
+[ 225]    film-again, 6.0 s: its own shape
+[ 228]    film-again, 8.5 s: its own shape
+[ 230]    film-again, 11.0 s: its own shape
+[ 233]    film-again, 13.4 s: its own shape
+[ 235] PASS film-again: its own shape · (0, 0, 0)
+[ 252] !! screen-off: no tab Live
+[ 254]    lost-screen-off            on: None | DRAMA / EN - The Prestige (2005) (MULTI-SUB) / 2014  ·  2h 49m  ·  IMDb 8.5 / Drama / Resume 0:37 / Start over / My list / Download / A made-up film for the device check:
+[ 255] not finished: ['screen-off'] crashes: 0
