@@ -1,0 +1,48 @@
+[   0] form phone, look classic, screen 1080x2400
+[  22] ['Success']
+[  24] restarting adbd as root
+[  30] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 2793 WaitTime: 2829 Complete
+[  77]    start                      on: None | Pixel Launcher isn't responding / Close app / Wait
+[  77] !! in no part: ['vlc-zoom']
+[  77] scenarios: ['continue', 'player-film', 'episodes', 'download']
+[  77] 
+[  77] ## continue
+[ 135]    film                       on: None | RECENTLY ADDED / Heat (1982) 4K / 2014  ·  2h 49m  ·  ★ 5.2 / Drama / Play / My list / Download / A made-up film for the device check: two people, a city, one long night.
+[ 158] PASS moving ahead in a film · (3, 275897)
+[ 167]    film-resume                on: None | RECENTLY ADDED / Heat (1982) 4K / 2014  ·  2h 49m  ·  ★ 5.2 / Drama / Resume 4:40 / Start over / My list / Download / A made-up film for the device check: two people, a c
+[ 171] PASS the film's page offers to go on · ['RECENTLY ADDED', 'Heat (1982) 4K', '2014  ·  2h 49m  ·  ★ 5.2', 'Drama', 'Resume 4:40', 'Start over', 'My list', 'Download', 'A made-up film for the device check: two people, a city, one long night.
+[ 174] PASS how far it got is kept · [('bench|m2', {'pos': 280477, 'dur': 600000, 'title': 'Heat (1982) 4K', 'image': 'http://10.0.2.2:8080/img/poster/2.png', 'url': 'http://10.0.2.2:8080/movie/u/p/2.mp4', 'at': 1798070521052})]
+[ 212]    home-continue              on: None | Me / Test server /  ▾ / Search / TV guide / What's new / LIVE / Entertainment 1 / Programme 29
+[ 212] PASS Continue watching on this look's Home 
+[ 219]    continue-held              on: None | Me / Test server /  ▾ / Search / TV guide / What's new / LIVE / Entertainment 1 / Programme 29
+[ 224] FAIL a long press there offers to take it out · ['Continue watching', 'Heat (1982) 4K', '5 min left', 'Top 10 on your playlist', 'Titanic (2025)', 'Friends', 'Jaws (2025) HDR', 'Home', 'Live', 'Films', 'Series', 'More']
+[ 224] 
+[ 224] ## player-film
+[ 275] PASS a film plays · (3, 2459)
+[ 278] PASS Pause · (2, 1800)
+[ 309] PASS Play again · (3, 5358)
+[ 486] FAIL the speed's list 
+[1061] !! player-film: the player has no button ^Audio (seen: [' / ', '0 min', '00:05', '00:40', '10', '1080p', '12:12', '12:12 AM   |   ends at 12:12 AM', '12:14', '12:14 AM   |   ends at 12:14 AM', '12:15', '12:15 AM   |   ends at 12:15 AM', 'Add to Favorites', 'Avatar (2006) (MULTI-SUB)', 'Cast to a Chromecast', 'EN - Heat (2013)', 'Film  ·  Animation', 'Film  ·  Arabic films', 'Film  ·  Horror', 'From the start', 'Hide player controls', 'Home', 'Inception (2011) (MULTI-SUB)', 'Lock the screen', 'Next', 'Paused: Inception (2011) (MULTI-SUB)', 'Picture size  ·  Fit', 'Play', 'Player  ·  VLC', 'Previous'])
+[1064]    lost-player-film           on: None | Show player controls
+[1114] PASS a film plays · (3, 6518)
+[1116] PASS Pause · (2, 6600)
+[1146] PASS Play again · (3, 9739)
+[1620] FAIL the speed's list 
+[2097] !! player-film: the player has no button ^Audio (seen: [' / ', '00:10', '10', '10 min', '10:00', '12:27', '12:27 AM   |   ends at 12:36 AM', '12:29', '12:29 AM   |   ends at 12:38 AM', '12:31', '12:31 AM   |   ends at 12:40 AM', '12:34', '12:34 AM   |   ends at 12:43 AM', '720p', 'Add to Favorites', 'Cast to a Chromecast', 'EN - Fight Club (2006)', 'EN - Memento (1999) (MULTI-SUB)', 'Film  ·  Action', 'Film  ·  Kids', 'Film  ·  Sci-Fi', 'Film  ·  Thriller', 'From the start', 'Frozen (2011)', 'Hide player controls', 'Home', 'Lock the screen', 'Next', 'Oppenheimer (2013) 4K', 'Paused: EN - Memento (1999) (MULTI-SUB)'])
+[2158]    lost-player-film           on: None | 
+[2158] 
+[2158] ## episodes
+[2196]    series                     on: None | COMEDY SERIES / Friends / 2019  ·  ★ 9.4  ·  2 seasons / Drama / Play / Follow / My list / VERSIONS / Netflix originals
+[2207] PASS an episode plays · (3, 6740)
+[2765] FAIL Next episode plays the next one · ['3401']
+[2909] 
+[2909] ## download
+[2950]    film                       on: None | ARABIC FILMS / EN - Memento (1999) (MULTI-SUB) / 2014  ·  2h 49m  ·  IMDb 8.4 / Drama / Play / My list / Download / A made-up film for the device check: two people, a cit
+[2967]    downloaded                 on: None | ARABIC FILMS / EN - Memento (1999) (MULTI-SUB) / 2014  ·  2h 49m  ·  IMDb 8.4 / Drama / Play / My list / Downloaded / Delete download / A made-up film for the device chec
+[2971] PASS a film downloads · ['ARABIC FILMS', 'EN - Memento (1999) (MULTI-SUB)', '2014  ·  2h 49m  ·  IMDb 8.4', 'Drama', 'Play', 'My list', 'Downloaded', 'Delete download', 'A made-up film for the device check: two people, a cit
+[3005]    downloads                  on: None | Back / Downloads / Search / ✓ Wi-Fi only / Delete when watched / Delete all / 1 downloaded · 95 MB  ·  4.5 GB free  ·  Downloads use Wi-Fi only / EN - Memento (1999) (MUL
+[3007] PASS Downloads lists it 
+[3022] PASS it plays with no internet · ((3, 3545), (3, 6635))
+[3041]    download-deleted           on: None | Back / Downloads / Search / ✓ Wi-Fi only / Delete when watched / 4.6 GB free  ·  Downloads use Wi-Fi only / Nothing downloaded yet / On a film's page, or beside an episod
+[3043] PASS Delete takes it away 
+[3044] not finished: ['player-film'] crashes: 0
