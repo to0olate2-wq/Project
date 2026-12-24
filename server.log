@@ -1,0 +1,10 @@
+catalog: 1012 live, 1080 films, 120 series
+live 1012, films 1080, series 120, guide 4406961 bytes
+13:56:43 "GET /player_api.php?username=u&password=p HTTP/1.1" 200 -
+14:00:07 "GET /player_api.php?username=u&password=p HTTP/1.1" 200 -
+14:00:08 "GET /player_api.php?username=u&password=p&action=get_live_categories HTTP/1.1" 200 -
+14:00:08 "GET /player_api.php?username=u&password=p&action=get_live_streams HTTP/1.1" 200 -
+14:02:07 "GET /player_api.php?username=u&password=p HTTP/1.1" 200 -
+14:04:06 "GET /player_api.php?username=u&password=p HTTP/1.1" 200 -
+14:04:06 "GET /player_api.php?username=u&password=p&action=get_live_categories HTTP/1.1" 200 -
+14:04:06 "GET /player_api.php?username=u&password=p&action=get_live_streams HTTP/1.1" 200 -

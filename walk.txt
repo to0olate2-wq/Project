@@ -1,0 +1,63 @@
+[   0] form phone, look classic, screen 1080x2400
+[  14] ['Success']
+[  19] 
+[  19] ## 1-first-run
+[  38]    1-first-run-welcome        on: None | The Player / Welcome to The Player / Your provider's live TV, films and series, in one place. / Live TV with a TV guide / Channels in rows by group, what's on now and lat
+[  39]    # 1-first-run welcome: 0 presses so far, keyboard False 
+[  47]    1-first-run-next           on: None | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[  47]    # 1-first-run next: 1 presses so far, keyboard False 
+[  49]    1-first-run-window         on: None | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[  50]    # 1-first-run window: 1 presses so far, keyboard False 
+[  56]    1-first-run-xtream         on: None | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Server (http://host:port) / Username
+[  56]    # 1-first-run xtream: 2 presses so far, keyboard False 
+[  64]    1-first-run-typing         on: Server (http://host:port) | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Server (http://host:port) / Username
+[  64]    # 1-first-run typing: 3 presses so far, keyboard True 
+[  86]    1-first-run-filled         on: • | Password | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / http://10.0.2.2:9 / Server (http://host:port)
+[  86]    # 1-first-run filled: 5 presses so far, keyboard False 
+[ 103]    1-first-run-wrong-server   on: • | Password | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / http://10.0.2.2:9 / Server (http://host:port)
+[ 103]    # 1-first-run wrong-server: 6 presses so far, keyboard False 
+[ 139]    1-first-run-opened         on: None | Thu, Dec 24 / Gmail / Photos / YouTube / Home / Phone / Messages / Chrome / The Player
+[ 139]    # 1-first-run opened: 6 presses so far, keyboard False 
+[ 147]    1-first-run-ready          on: None | Thu, Dec 24 / Gmail / Photos / YouTube / Home / Phone / Messages / Chrome / The Player
+[ 147]    # 1-first-run ready: 6 presses so far, keyboard False 
+[ 147] 
+[ 147] ## 1-first-run2
+[ 165]    1-first-run2-welcome       on: None | The Player / Welcome to The Player / Your provider's live TV, films and series, in one place. / Live TV with a TV guide / Channels in rows by group, what's on now and lat
+[ 165]    # 1-first-run2 welcome: 0 presses so far, keyboard False 
+[ 172]    1-first-run2-next          on: None | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[ 172]    # 1-first-run2 next: 1 presses so far, keyboard False 
+[ 174]    1-first-run2-window        on: None | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[ 175]    # 1-first-run2 window: 1 presses so far, keyboard False 
+[ 181]    1-first-run2-xtream        on: None | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Server (http://host:port) / Username
+[ 181]    # 1-first-run2 xtream: 2 presses so far, keyboard False 
+[ 188]    1-first-run2-typing        on: Server (http://host:port) | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Server (http://host:port) / Username
+[ 188]    # 1-first-run2 typing: 3 presses so far, keyboard True 
+[ 208]    1-first-run2-filled        on: • | Password | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / http://10.0.2.2:9 / Server (http://host:port)
+[ 208]    # 1-first-run2 filled: 5 presses so far, keyboard False 
+[ 224]    1-first-run2-wrong-server  on: • | Password | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / http://10.0.2.2:9 / Server (http://host:port)
+[ 224]    # 1-first-run2 wrong-server: 6 presses so far, keyboard False 
+[ 259]    1-first-run2-opened        on: None | Thu, Dec 24 / Gmail / Photos / YouTube / Home / Phone / Messages / Chrome / The Player
+[ 259]    # 1-first-run2 opened: 6 presses so far, keyboard False 
+[ 267]    1-first-run2-ready         on: None | Thu, Dec 24 / Gmail / Photos / YouTube / Home / Phone / Messages / Chrome / The Player
+[ 267]    # 1-first-run2 ready: 6 presses so far, keyboard False 
+[ 267] 
+[ 267] ## 1-first-run3
+[ 285]    1-first-run3-welcome       on: None | The Player / Welcome to The Player / Your provider's live TV, films and series, in one place. / Live TV with a TV guide / Channels in rows by group, what's on now and lat
+[ 285]    # 1-first-run3 welcome: 0 presses so far, keyboard False 
+[ 292]    1-first-run3-next          on: None | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[ 292]    # 1-first-run3 next: 1 presses so far, keyboard False 
+[ 294]    1-first-run3-window        on: None | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[ 294]    # 1-first-run3 window: 1 presses so far, keyboard False 
+[ 300]    1-first-run3-xtream        on: None | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Server (http://host:port) / Username
+[ 300]    # 1-first-run3 xtream: 2 presses so far, keyboard False 
+[ 307]    1-first-run3-typing        on: Server (http://host:port) | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Server (http://host:port) / Username
+[ 307]    # 1-first-run3 typing: 3 presses so far, keyboard True 
+[ 327]    1-first-run3-filled        on: • | Password | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / http://10.0.2.2:9 / Server (http://host:port)
+[ 327]    # 1-first-run3 filled: 5 presses so far, keyboard False 
+[ 343]    1-first-run3-wrong-server  on: • | Password | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / http://10.0.2.2:9 / Server (http://host:port)
+[ 344]    # 1-first-run3 wrong-server: 6 presses so far, keyboard False 
+[ 377]    1-first-run3-opened        on: Thu, Dec 24 | Thu, Dec 24 / Gmail / Photos / YouTube / Home / Phone / Messages / Chrome / The Player
+[ 378]    # 1-first-run3 opened: 6 presses so far, keyboard False 
+[ 385]    1-first-run3-ready         on: Thu, Dec 24 | Thu, Dec 24 / Gmail / Photos / YouTube / Home / Phone / Messages / Chrome / The Player
+[ 385]    # 1-first-run3 ready: 6 presses so far, keyboard False 
+[ 385] crashes: 3
