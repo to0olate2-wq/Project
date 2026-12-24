@@ -1,0 +1,35 @@
+[   0] form tv, look grid, screen 1920x1080
+[  26] ['Success']
+[  30] 
+[  30] ## n2-type
+[  60]    n2-type-window             on: Username & password | Add playlist / What did your provider give you? / A link / A file / A MAC address / A Stremio add-on / Username & password / Server address (http://…) / Username
+[  60]    # n2-type window: 2 presses so far, keyboard False 
+[  60] PASS a username and password first · ['Add playlist', 'What did your provider give you?', 'A link', 'A file', 'A MAC address', 'A Stremio add-on', 'Username & password', 'Server address (http://…)', 'Username', 'Password']
+[  66]    n2-type-typing-0           on: Server address (http://…) | Add playlist / What did your provider give you? / Username & password / A link / A file / A MAC address / A Stremio add-on / Server address (http://…) / Username
+[  66]    # n2-type typing-0: 2 presses so far, keyboard True 
+[  73]    n2-type-typing-1           on: Username | Add playlist / What did your provider give you? / Username & password / A link / A file / A MAC address / A Stremio add-on / http://10.0.2.2:8080 / Server address (http:/
+[  74]    # n2-type typing-1: 2 presses so far, keyboard True 
+[  81]    n2-type-typing-2           on: u | Username | Add playlist / What did your provider give you? / Username & password / A link / A file / A MAC address / A Stremio add-on / http://10.0.2.2:8080 / Server address (http:/
+[  81]    # n2-type typing-2: 2 presses so far, keyboard True 
+[  84]    n2-type-filled             on: up | Username | Add playlist / What did your provider give you? / Username & password / A link / A file / A MAC address / A Stremio add-on / http://10.0.2.2:8080 / Server address (http:/
+[  84]    # n2-type filled: 2 presses so far, keyboard True 
+[  88]    n2-type-no-keyboard        on: up | Username | Add playlist / What did your provider give you? / Username & password / A link / A file / A MAC address / A Stremio add-on / http://10.0.2.2:8080 / Server address (http:/
+[  88]    # n2-type no-keyboard: 2 presses so far, keyboard False 
+[ 107]    n2-type-opened             on: up | Username | Add playlist / What did your provider give you? / Username & password / A link / A file / A MAC address / A Stremio add-on / http://10.0.2.2:8080 / Server address (http:/
+[ 107]    # n2-type opened: 2 presses so far, keyboard False 
+[ 111]    n2-type-ready              on: up | Username | Add playlist / What did your provider give you? / Username & password / A link / A file / A MAC address / A Stremio add-on / http://10.0.2.2:8080 / Server address (http:/
+[ 111]    # n2-type ready: 2 presses so far, keyboard False 
+[ 111] PASS no crash after the first playlist 
+[ 113] FAIL the lists are open · ['Add playlist', 'What did your provider give you?', 'Username & password', 'A link', 'A file', 'A MAC address', 'A Stremio add-on', 'http://10.0.2.2:8080']
+[ 113] 
+[ 113] ## n6-looks
+[ 191]    n6-looks-films             on: All films | 1080 | FILMS · 1,080 / ✦ Recently added / 40 / ✦ Top 10 / 10 / ✦ Popular now / 7 / ✦ Collections / 9
+[ 192]    # n6-looks films: 0 presses so far, keyboard False 
+[ 199]    n6-looks-films-moved       on: None | FILMS · 1,080 / All films / 1080 / ✦ Recently added / 40 / ✦ Top 10 / 10 / ✦ Popular now / 7
+[ 199]    # n6-looks films-moved: 0 presses so far, keyboard False 
+[ 226]    n6-looks-settings          on: Look & start | Automatic theme · Grid look | Settings / Player / Automatic player · Picture: Fit · Auto next episode / Sound & subtitles / Night sound automatic · Audio: This device's language · Subtitles when you c
+[ 226]    # n6-looks settings: 0 presses so far, keyboard False 
+[ 251] !! n6-looks: Grid's menu didn't open
+[ 253]    n6-looks-lost              on: Look & start | Automatic theme · Grid look | Settings / Player / Automatic player · Picture: Fit · Auto next episode / Sound & subtitles / Night sound automatic · Audio: This device's language · Subtitles when you c
+[ 253]    # n6-looks lost: 0 presses so far, keyboard False 
+[ 253] crashes: 0

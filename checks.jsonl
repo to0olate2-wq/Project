@@ -1,0 +1,3 @@
+{"form": "tv", "look": "grid", "what": "a username and password first", "ok": true, "note": "['Add playlist', 'What did your provider give you?', 'A link', 'A file', 'A MAC address', 'A Stremio add-on', 'Username & password', 'Server address (http://…)', 'Username', 'Password']"}
+{"form": "tv", "look": "grid", "what": "no crash after the first playlist", "ok": true, "note": ""}
+{"form": "tv", "look": "grid", "what": "the lists are open", "ok": false, "note": "['Add playlist', 'What did your provider give you?', 'Username & password', 'A link', 'A file', 'A MAC address', 'A Stremio add-on', 'http://10.0.2.2:8080']"}
