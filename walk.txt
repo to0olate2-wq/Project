@@ -1,0 +1,16 @@
+[   0] form tv, look grid, screen 1920x1080
+[  16] ['Success']
+[  16] adbd cannot run as root in production builds
+[  22] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 1118 WaitTime: 1119 Complete
+[  64]    start                      on: 2 | Entertainment 1 | Programme 25 | Programme 26 | 2 · Entertainment 1 · All channels / Programme 25 / 12:00 AM – 12:15 AM / ● 7m left / What is on: a made-up programme for the device check. / Next · 12:15 AM Programme 26
+[  64] !! in no part: ['vlc-zoom']
+[  64] scenarios: ['guide-ahead']
+[  64] 
+[  64] ## guide-ahead
+[  98]    guide                      on: Back | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated just now / Today / Tomorrow / All · 721 / ##### UK #####
+[ 152]    programme                  on: None | Programme 27 / Entertainment 2 · 12:30 AM–12:45 AM / What is on: a made-up programme for the device check. / ⏺ Record / Record series / Close / 🔔 Remind me / Watch live
+[ 155] PASS a programme ahead opens its window with Remind me and Record · ['Programme 27', 'Entertainment 2 · 12:30 AM–12:45 AM', 'What is on: a made-up programme for the device check.', '⏺ Record', 'Record series', 'Close', '🔔 Remind me', 'Watch live']
+[ 181] PASS Remind me is kept · [{'playlistId': 'bench', 'channelId': 'l6', 'channelName': 'Entertainment 2', 'title': 'Programme 27', 'start': 1798072200000, 'stop': 1798073100000}]
+[ 188] PASS Record on it plans the recording · [('Programme 27', 'SCHEDULED')]
+[ 188]    it starts in 1203 s (the recording in 1083 s)
+[ 189] not finished: [] crashes: 0
