@@ -81,6 +81,7 @@ function copyIt() {
   button.primary { background:var(--paper); color:var(--ink); border-color:var(--paper); }
   button.small { padding:8px 12px; font-size:13px; }
   .tabs { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-bottom:10px; }
+  .tabs.four { grid-template-columns:repeat(4, auto); }
   .tabs button { padding:10px 4px; font-size:14px; white-space:nowrap; }
   button, .btn { white-space:nowrap; }
   .tabs button[aria-pressed="true"] { background:var(--paper); color:var(--ink); }
@@ -134,8 +135,8 @@ function copyIt() {
   </section>
 
   <div id="app" class="hidden">
-    <h2>Playlists</h2>
-    <div class="card"><div id="list"></div></div>
+    <h2 id="ptitle">Playlists</h2>
+    <div class="card" id="pcard"><div id="list"></div></div>
 
     <h2 id="gtitle">Show &amp; hide groups</h2>
     <div class="card" id="groups">
@@ -161,16 +162,21 @@ function copyIt() {
     <h2>Add a playlist</h2>
     <div class="card">
       <p class="ask">What did your provider give you?</p>
-      <div class="tabs">
+      <div class="tabs four">
         <button data-t="xtream" aria-pressed="true" onclick="tab('xtream')">Login</button>
         <button data-t="m3u" aria-pressed="false" onclick="tab('m3u')">A link</button>
         <button data-t="file" aria-pressed="false" onclick="tab('file')">A file</button>
+        <button data-t="mac" aria-pressed="false" onclick="tab('mac')">A MAC</button>
       </div>
       <div data-f="m3u" class="hidden"><input id="url" type="url" placeholder="Playlist link (http://…)"></div>
       <div data-f="xtream">
         <input id="server" type="url" placeholder="Server address (http://…)">
         <input id="user" placeholder="Username" autocapitalize="off" autocorrect="off" spellcheck="false">
         <input id="pass" type="password" placeholder="Password">
+      </div>
+      <div data-f="mac" class="hidden">
+        <input id="portal" type="url" placeholder="Portal address (http://…)">
+        <input id="mac" placeholder="MAC address (00:1A:79:…)" autocapitalize="characters" autocorrect="off" spellcheck="false">
       </div>
       <div data-f="file" class="hidden"><input id="file" type="file" accept=".m3u,.m3u8,.txt,audio/x-mpegurl"></div>
       <details><summary>More options</summary>
@@ -216,7 +222,8 @@ function render(list) {
   fillGroupPlaylists(list);
   // (11.4) Nothing added yet: the page is only the lines to add one.
   ${'$'}('gtitle').classList.toggle('hidden', !list.length); ${'$'}('groups').classList.toggle('hidden', !list.length);
-  if (!list.length) { el.innerHTML = '<div class="empty">No playlists yet. Add one below.</div>'; return; }
+  ${'$'}('ptitle').classList.toggle('hidden', !list.length); ${'$'}('pcard').classList.toggle('hidden', !list.length);
+  if (!list.length) { el.innerHTML = ''; return; }
   el.innerHTML = list.map(p => '<div class="row"><div class="t"><div class="name">' + esc(p.name) + '</div><div class="meta">' +
     esc([p.type, p.server, p.user].filter(Boolean).join(' · ')) + '</div></div>' +
     '<button class="small" onclick="rename(\'' + p.id + '\', this)">Rename</button>' +
@@ -247,13 +254,14 @@ async function add() {
   const b = { type: mode, name: ${'$'}('name').value, epgUrl: ${'$'}('epg').value };
   if (mode === 'm3u') b.url = ${'$'}('url').value;
   if (mode === 'xtream') { b.url = ${'$'}('server').value; b.username = ${'$'}('user').value; b.password = ${'$'}('pass').value; }
+  if (mode === 'mac') { b.url = ${'$'}('portal').value; b.mac = ${'$'}('mac').value; }
   const f = mode === 'file' ? ${'$'}('file').files[0] : null;
   if (mode === 'file' && !f) return show('addMsg', 'Choose an M3U file', true);
-  ${'$'}('addBtn').disabled = true; show('addMsg', mode === 'xtream' ? 'Signing in…' : f ? 'Sending to the TV…' : 'Adding…');
+  ${'$'}('addBtn').disabled = true; show('addMsg', mode === 'xtream' || mode === 'mac' ? 'Signing in…' : f ? 'Sending to the TV…' : 'Adding…');
   try {
     render(f ? await upload(f, b.name, b.epgUrl) : await api('/api/playlists', b));
-    show('addMsg', 'Added. It\'s opening on the TV now.');
-    ['name','url','server','user','pass','epg'].forEach(id => ${'$'}(id).value = ''); ${'$'}('file').value = '';
+    show('addMsg', 'Added. It\'s on the TV now.');
+    ['name','url','server','user','pass','portal','mac','epg'].forEach(id => ${'$'}(id).value = ''); ${'$'}('file').value = '';
   } catch (e) { show('addMsg', e.message, true); }
   ${'$'}('addBtn').disabled = false;
 }

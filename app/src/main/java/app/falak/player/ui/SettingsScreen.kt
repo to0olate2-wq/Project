@@ -552,7 +552,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         item {
             val dark = LocalPalette.current.dark
             val picked = Accents.of(s.accent)
-            PictureChoice("Colour", picked.name, (if (tvLayout) picked.name + " · for" else "For") + " what's live, progress and what's selected") {
+            PictureChoice("Colour", picked.name, (if (tvLayout) picked.name + " · for" else "For") + " what's live, what's new and the switches") {
                 ChipFlow {
                     Accents.ALL.forEach { a ->
                         AccentDot(a, dark, a.key == picked.key) { vm.updateSettings { it.copy(accent = a.key) } }

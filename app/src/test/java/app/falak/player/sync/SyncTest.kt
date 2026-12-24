@@ -60,6 +60,13 @@ class SyncTest {
                 assertEquals(200, it.code)
             }
             assertEquals(listOf("Home", "From phone"), repo.state.value.playlists.map { it.name })
+            // (11.4) A MAC address it can't read is said so, and nothing is added.
+            val mac = """{"type":"mac","url":"http://127.0.0.1:1/c/","mac":"00:1A:79"}""".toRequestBody(jsonType)
+            http.newCall(Request.Builder().url("$base/api/playlists").header("X-Code", server.code).post(mac).build()).execute().use {
+                assertEquals(400, it.code)
+                assertTrue(it.body!!.string().contains("MAC address isn't right"))
+            }
+            assertEquals(2, repo.state.value.playlists.size)
 
             // Another device sends its playlists: the same one is merged, a new one is added.
             val incoming = SyncBundle(

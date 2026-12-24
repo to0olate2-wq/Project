@@ -1541,8 +1541,8 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
     ("Username & password" first, "A link", "A file", "A MAC address", "A Stremio add-on"), the rest under "More options". A whole
     `get.php` link typed as the server is taken as a link. The welcome page on a TV is in two halves; the guide is three cards
     (`Guide.TOUR`); Android's question about notifications comes with the first reminder, never at the start.
-  - **Colour.** The accent is for what is live, what is recording, the "now" line, and the one progress line at the top of a page;
-    in the lists progress is quiet (`Along`, `thinProgress`'s default). "This is the one picked" has one form: lit glass with a
+  - **Colour.** The accent is for what is live, recording or new, the "now" line, switches, the small words over a title, and
+    the one progress line at the top of a page; in the lists progress is quiet (`Along`, `thinProgress`'s default). "This is the one picked" has one form: lit glass with a
     bright edge (`pickedChip`, `pickedLine`, `TagChip`); no Material `FilterChip` any more. By day every accent, the faint grey and
     the amber read at 4.5:1 or more on cards too. Corners: 4, 8, 12, 16 dp or a pill, nothing else.
   - **TV.** `Text` (Words.kt) draws 10 to 13 sp one size larger. A category picked: the remote on its first film, series or channel

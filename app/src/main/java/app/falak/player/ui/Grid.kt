@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import coil.compose.AsyncImage
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
@@ -304,8 +305,15 @@ internal fun GridArt(vm: LibraryViewModel, ch: Channel, modifier: Modifier) {
         model = art,
         contentDescription = null,
         contentScale = ContentScale.Crop,
-        alpha = if (LocalPalette.current.dark) 0.6f else 0.4f,
+        alpha = if (LocalPalette.current.dark) 0.5f else 0.28f,
         modifier = modifier.fillMaxWidth(0.72f).height(236.dp)
+            // Up to the screen's own edges, past the page's margins (30 dp above, 44 beside).
+            .layout { m, c ->
+                val up = 30.dp.roundToPx()
+                val side = 44.dp.roundToPx()
+                val p = m.measure(c.copy(minWidth = c.maxWidth + side, maxWidth = c.maxWidth + side, minHeight = c.maxHeight + up, maxHeight = c.maxHeight + up))
+                layout(c.maxWidth, c.maxHeight) { p.place(0, -up) }
+            }
             .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
             .drawWithContent {
                 drawContent()
