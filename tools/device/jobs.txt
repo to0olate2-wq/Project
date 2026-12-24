@@ -1,3 +1,1 @@
-tv classic n2-type b
-tv cinema n5-live-front b
-tv grid n2-type,n6-looks b
+tv classic n2-type c

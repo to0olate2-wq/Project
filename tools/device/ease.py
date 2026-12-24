@@ -1294,13 +1294,12 @@ def _():
             break
         key(DOWN, wait=0.6)
     s = step("first-line")
-    key(OK, wait=2)
     for i, text in ((0, S), (1, "u"), (2, "p")):
         s = step("line-%d" % i)
         check("the keyboard is up for line %d" % i, s.get("keyboard", True), s["focus"])
         typed(text)
-        keys(DOWN, 4, 0.3)
-        keys(RIGHT, 8, 0.3)
+        keys(DOWN, 3, 0.9)
+        keys(RIGHT, 6, 0.9)
         step("next-key-%d" % i)
         key(OK, wait=2.5)
     time.sleep(12)
