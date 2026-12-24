@@ -1036,7 +1036,7 @@ struct Logo: View {
         .accessibilityHidden(true)
     }
 
-    private var plain: some View {
+    @ViewBuilder private var plain: some View {
         let size = wide ? CGSize(width: 64, height: 40) : CGSize(width: 44, height: 64)
         RemoteImage(url: url, points: max(size.width, size.height), fit: wide) {
             if wide {
