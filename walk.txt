@@ -1,0 +1,29 @@
+[   0] form tv, look cinema, screen 1920x1080
+[  23] ['Success']
+[  24] adbd cannot run as root in production builds
+[  30] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 1875 WaitTime: 1877 Complete
+[  72]    start                      on: Home | NEW SERIES / The Office / ★ 6.2   ·   2019   ·   Drama / Season after season of a made-up story, told for the device check. / Episodes / My list / New films / See all  → 
+[  72] scenarios: ['vlc-zoom']
+[  72] 
+[  72] ## vlc-zoom
+[ 195]    1.2 s: small
+[ 198]    4.5 s: fills
+[ 200]    6.8 s: fills
+[ 203]    9.2 s: fills
+[ 206]    12.4 s: fills
+[ 208]    14.7 s: fills
+[ 211]    17.3 s: fills
+[ 213]    19.7 s: fills
+[ 216]    22.1 s: fills
+[ 218]    24.8 s: fills
+[ 221]    27.3 s: fills
+[ 223]    29.9 s: fills
+[ 226]    32.3 s: fills
+[ 228]    34.7 s: fills
+[ 231]    37.6 s: fills
+[ 233]    39.9 s: fills
+[ 236]    42.6 s: fills
+[ 238] --------- beginning of main
+--------- beginning of system
+
+[ 245] not finished: [] crashes: 0
