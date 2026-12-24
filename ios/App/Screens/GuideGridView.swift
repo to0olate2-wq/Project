@@ -46,7 +46,8 @@ struct GuideGridView: View {
                             Divider().padding(.leading, Self.logoWidth)
                         }
                     }
-                    .overlay(alignment: .topLeading) { nowLine(width: width) }
+                    // Behind the programmes, so it never runs through their names and times.
+                    .background(alignment: .topLeading) { nowLine(width: width) }
                 }
             }
         }
@@ -95,12 +96,30 @@ struct GuideGridView: View {
     private func timeBar(width: CGFloat) -> some View {
         ZStack(alignment: .topLeading) {
             Color.clear.frame(height: 28)
+            // The hours named ("10 PM", or "22" on a 24-hour clock), the half hours as a tick: six times in a row
+            // ran into each other on a phone.
             ForEach(0..<6, id: \.self) { i in
                 let t = start + Int64(i) * 1_800_000
-                Text(Date(timeIntervalSince1970: Double(t) / 1000).formatted(date: .omitted, time: .shortened))
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .offset(x: Self.logoWidth + x(t, width) + 6, y: 6)
+                if t % 3_600_000 == 0 {
+                    Text(Date(timeIntervalSince1970: Double(t) / 1000).formatted(.dateTime.hour()))
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .fixedSize()
+                        .offset(x: Self.logoWidth + x(t, width) + 6, y: 6)
+                } else {
+                    Rectangle().fill(.tertiary).frame(width: 1, height: 8)
+                        .offset(x: Self.logoWidth + x(t, width), y: 14)
+                }
+            }
+            let now = nowMs()
+            if now >= start && now <= start + Self.span {
+                Text(Date(timeIntervalSince1970: Double(now) / 1000).formatted(date: .omitted, time: .shortened))
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(.white)
+                    .fixedSize()
+                    .padding(.horizontal, 5).padding(.vertical, 2)
+                    .background(.red, in: Capsule())
+                    .offset(x: Self.logoWidth + x(now, width) - 24, y: 5)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

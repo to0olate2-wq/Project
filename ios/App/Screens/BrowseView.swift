@@ -19,10 +19,17 @@ struct BrowseView: View {
     @State private var arranging: ArrangeAsk?
     /// What can I finish? The minutes picked.
     @State private var finishIn: Int?
+    /// Films and Series' own search field is open (the new look has no title bar to hold it).
+    @State private var searching = false
+    @FocusState private var searchFocused: Bool
+    /// The Live TV group picked in the chips ("★" for Favourites).
+    @AppStorage("liveGroup") private var liveGroup = ""
+    /// Channels that didn't work are shown too.
+    @State private var showDead = false
 
     var body: some View {
         NavigationStack(path: $path) {
-            content
+            page
                 .navigationTitle(title)
                 .toolbar {
                     if kind != .live && !library.continueWatching(kind).isEmpty {
@@ -57,10 +64,13 @@ struct BrowseView: View {
                 .navigationDestination(for: DownloadsLink.self) { _ in DownloadsView() }
                 .navigationDestination(for: RecordingsLink.self) { _ in RecordingsView() }
                 .navigationDestination(for: GuideGridLink.self) { g in GuideGridView(group: g.group, playing: $playing) }
-                .navigationDestination(for: FilmLink.self) { f in
-                    if NewLook.on { NLFilm(film: f.film, playing: $playing) } else { FilmView(film: f.film, playing: $playing) }
-                }
+                .navigationDestination(for: FilmLink.self) { f in FilmView(film: f.film, playing: $playing) }
                 .navigationDestination(for: PersonLink.self) { p in PersonView(name: p.name, playing: $playing) }
+                .navigationDestination(for: AllGroupsLink.self) { _ in
+                    List { ForEach(library.groups(kind), id: \.self) { g in groupRow(g) } }
+                        .navigationTitle("All groups")
+                        .navigationBarTitleDisplayMode(.inline)
+                }
                 .searchable(text: $search, prompt: kind == .live ? "Search channels" : "Search \(title.lowercased())")
                 .refreshable {
                     if let p = library.current { library.open(p, refresh: true) }
@@ -125,6 +135,9 @@ struct BrowseView: View {
             if !openedAtStart, kind == .movie, let who = UserDefaults.standard.string(forKey: "openPerson") {
                 path.append(PersonLink(name: who))
             }
+            if !openedAtStart, kind == .movie, let g = UserDefaults.standard.string(forKey: "openVodGroup") {
+                path.append(g)
+            }
             if !openedAtStart, kind == .movie, UserDefaults.standard.bool(forKey: "openFilm"),
                let film = library.newest(.movie, limit: 1).first {
                 path.append(FilmLink(film: film))
@@ -135,6 +148,330 @@ struct BrowseView: View {
             openedAtStart = true
         }
     }
+
+    // MARK: The new look
+
+    @ViewBuilder private var page: some View {
+        if NewLook.on && kind == .live && search.isBlank {
+            liveCards
+        } else if NewLook.on && kind != .live {
+            if searching {
+                VStack(spacing: 0) {
+                    HStack(spacing: 10) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                            TextField("Search \(title.lowercased())", text: $search)
+                                .focused($searchFocused)
+                                .submitLabel(.search)
+                                .autocorrectionDisabled()
+                        }
+                        .padding(.horizontal, 12).padding(.vertical, 10)
+                        .background(NewLook.chip, in: Capsule())
+                        Button("Cancel") { search = ""; searching = false }
+                    }
+                    .padding(.horizontal, 16).padding(.vertical, 8)
+                    if search.isBlank {
+                        ContentUnavailableView("Search \(title.lowercased())", systemImage: "magnifyingglass",
+                                               description: Text("Arabic and English both work."))
+                    } else {
+                        content
+                    }
+                }
+                .toolbar(.hidden, for: .navigationBar)
+                .onAppear { searchFocused = true }
+            } else {
+                vodPage
+            }
+        } else {
+            content
+        }
+    }
+
+    /// Films or Series as a place to browse: a big picture of something new, what's left to finish, the Top 10,
+    /// your lists, the groups as picture tiles, a row for each group, then every group.
+    private var vodPage: some View {
+        GeometryReader { g in
+            let groups = library.groups(kind)
+            let kids = prefs.kidsActive
+            let hero = noHero ? [] : Array(library.newest(kind, limit: 20).prefix(6))
+            let going = library.continueWatching(kind)
+            let top = kids ? [] : library.topTen(kind)
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 28) {
+                    ZStack(alignment: .top) {
+                        if hero.isEmpty {
+                            Color.clear.frame(height: g.safeAreaInsets.top + 64)
+                        } else {
+                            NLHero(items: hero, playing: $playing)
+                        }
+                        NLTopBar(top: g.safeAreaInsets.top, overPicture: !hero.isEmpty) {
+                            Text(title)
+                        } trailing: {
+                            Button { searching = true } label: { GlassCircle { Image(systemName: "magnifyingglass") } }
+                                .accessibilityLabel("Search \(title.lowercased())")
+                            if !going.isEmpty {
+                                Menu {
+                                    Section("What can I finish in…") {
+                                        ForEach([20, 30, 45, 60, 90, 120], id: \.self) { m in
+                                            Button(m < 60 ? "\(m) minutes" : (m % 60 == 0 ? "\(m / 60) h" : "1 h 30 min")) { finishIn = m }
+                                        }
+                                    }
+                                } label: { GlassCircle { Image(systemName: "timer") } }
+                                .accessibilityLabel("What can I finish?")
+                            }
+                            GlassCircle { AccountButton() }
+                        }
+                    }
+                    if let error = library.error {
+                        Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.orange).padding(.horizontal)
+                    }
+                    TipView(PosterTip()).padding(.horizontal)
+                    if !going.isEmpty {
+                        NLShelf(title: "Continue watching", all: going.count > 3 ? Shelf.continuing : nil) {
+                            ForEach(going.prefix(20), id: \.0.id) { ch, w in UpNextCard(channel: ch, watch: w, playing: $playing) }
+                        }
+                    }
+                    if !top.isEmpty { TopTenRow(items: top, playing: $playing) }
+                    vodPills
+                    if groups.count > 1 {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("Browse").font(.title3.bold()).padding(.horizontal, 16)
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                LazyHGrid(rows: [GridItem(.fixed(96), spacing: 12), GridItem(.fixed(96))], spacing: 12) {
+                                    ForEach(groups.prefix(20), id: \.self) { grp in groupTile(grp) }
+                                }
+                                .padding(.horizontal, 16)
+                            }
+                        }
+                    }
+                    ForEach(groups.filter { !(library.isLocked($0) && !prefs.unlocked) }.prefix(6), id: \.self) { grp in
+                        let items = Array(library.groupItems(kind, grp).prefix(15))
+                        if !items.isEmpty {
+                            VStack(alignment: .leading, spacing: 12) {
+                                Button { path.append(grp) } label: {
+                                    HStack(spacing: 4) {
+                                        Text(grp).font(.title3.bold()).lineLimit(1)
+                                        Image(systemName: "chevron.right").font(.subheadline.weight(.bold)).foregroundStyle(.secondary)
+                                    }
+                                }
+                                .buttonStyle(.plain)
+                                .padding(.horizontal, 16)
+                                ScrollView(.horizontal, showsIndicators: false) {
+                                    LazyHStack(alignment: .top, spacing: 12) {
+                                        ForEach(items) { ch in PosterTile(channel: ch, playing: $playing) }
+                                    }
+                                    .padding(.horizontal, 16)
+                                }
+                            }
+                        }
+                    }
+                    if !groups.isEmpty {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("All groups").font(.title3.bold()).padding(.horizontal, 16)
+                            LazyVStack(spacing: 0) {
+                                ForEach(groups, id: \.self) { grp in
+                                    allGroupsLine(grp)
+                                    if grp != groups.last { Divider().padding(.leading, 16) }
+                                }
+                            }
+                            .background(NewLook.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .padding(.horizontal, 16)
+                        }
+                    }
+                }
+                .padding(.bottom, 24)
+            }
+            .ignoresSafeArea(edges: .top)
+            .overlay {
+                if groups.isEmpty {
+                    if let loading = library.loading {
+                        ProgressView(loading)
+                    } else {
+                        ContentUnavailableView("Nothing here", systemImage: "tray",
+                                               description: Text("This playlist has no \(title.lowercased())."))
+                    }
+                }
+            }
+            .refreshable {
+                if let p = library.current { library.open(p, refresh: true) }
+            }
+        }
+        .toolbar(.hidden, for: .navigationBar)
+    }
+
+    /// The screenshots' "-nlNoHero": Films without the picture at the top, to show what's under it.
+    private var noHero: Bool {
+        #if DEBUG
+        UserDefaults.standard.bool(forKey: "nlNoHero")
+        #else
+        false
+        #endif
+    }
+
+    /// The tab's own lists as pills: Ramadan, Collections, Favourites, Following, Recently watched, Downloads.
+    @ViewBuilder private var vodPills: some View {
+        let kids = prefs.kidsActive
+        let ramadan = kids ? nil : RamadanNow.phase()
+        let ramadanCount: Int = {
+            guard let r = ramadan, !r.1.isEid else { return 0 }
+            let t = RamadanNow.titles(library, r.0).0
+            return t.first?.kind == kind ? t.count : 0
+        }()
+        let collections = kind == .movie && !kids ? library.collections().count : 0
+        let favs = library.favorites(kind).count
+        let following = kind == .series ? library.followedShows().count : 0
+        let recent = library.recents(kind).count
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 10) {
+                if ramadanCount > 0 { pill(Shelf.ramadan, "Ramadan", "moon.stars.fill", .teal, ramadanCount) }
+                if collections > 0 { pill(Shelf.collections, "Collections", "square.stack.fill", .orange, collections) }
+                if favs > 0 { pill(Shelf.favorites, "Favourites", "star.fill", .yellow, favs) }
+                if following > 0 { pill(Shelf.following, "Following", "bell.fill", .red, following) }
+                if recent > 0 { pill(Shelf.recent, "Recently watched", "clock.fill", .blue, recent) }
+                if hasDownloads {
+                    Button { path.append(DownloadsLink()) } label: {
+                        ListPill(title: "Downloads", symbol: "arrow.down.circle.fill", color: .blue, count: "\(DownloadCenter.shared.items.count)")
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 16)
+        }
+    }
+
+    private func pill(_ shelf: Shelf, _ title: String, _ symbol: String, _ color: Color, _ count: Int) -> some View {
+        Button { path.append(shelf) } label: { ListPill(title: title, symbol: symbol, color: color, count: "\(count)") }
+            .buttonStyle(.plain)
+    }
+
+    /// A group as a picture tile; a locked one asks for the PIN first.
+    @ViewBuilder private func groupTile(_ g: String) -> some View {
+        let locked = library.isLocked(g) && !prefs.unlocked
+        Button {
+            if locked { askingPin = g } else { path.append(g) }
+        } label: {
+            GroupTile(kind: kind, group: g, locked: locked)
+        }
+        .buttonStyle(.plain)
+        .contextMenu { if !prefs.kidsActive { groupMenu(g) } }
+    }
+
+    /// One line of "All groups": its name and size; a locked one asks for the PIN first.
+    private func allGroupsLine(_ g: String) -> some View {
+        let locked = library.isLocked(g) && !prefs.unlocked
+        return Button {
+            if locked { askingPin = g } else { path.append(g) }
+        } label: {
+            HStack {
+                Text(g).foregroundStyle(.primary).lineLimit(1)
+                if locked { Image(systemName: "lock.fill").font(.caption).foregroundStyle(.secondary) }
+                Spacer()
+                if !locked { Text("\(count(g))").foregroundStyle(.secondary).monospacedDigit() }
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+            }
+            .padding(.horizontal, 16).padding(.vertical, 13)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .contextMenu { if !prefs.kidsActive { groupMenu(g) } }
+    }
+
+    /// Live TV: the groups as chips, the channel last watched in a big card, quick links, then the channels as
+    /// cards with what's on and what's next (iMPlayer).
+    private var liveCards: some View {
+        let groups = library.groups(.live)
+        let favs = library.favorites(.live)
+        let open = groups.filter { !(library.isLocked($0) && !prefs.unlocked) }
+        let chosen: String = {
+            if liveGroup == "★" && !favs.isEmpty { return "★" }
+            if open.contains(liveGroup) { return liveGroup }
+            return favs.isEmpty ? (open.first ?? "") : "★"
+        }()
+        let all = chosen == "★" ? favs : library.groupItems(.live, chosen)
+        let dead = showDead ? [] : library.deadNow()
+        let list = dead.isEmpty ? all : all.filter { !dead.contains($0.id) }
+        let hidden = all.count - list.count
+        let last = library.recents(.live).first
+        return List {
+            if let error = library.error {
+                Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.orange).plainRow()
+            }
+            TipView(LiveTip()).plainRow()
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(spacing: 8) {
+                    if !favs.isEmpty {
+                        Button { liveGroup = "★" } label: { GroupChip(title: "Favourites", on: chosen == "★") }.buttonStyle(.plain)
+                    }
+                    ForEach(groups, id: \.self) { g in
+                        let locked = library.isLocked(g) && !prefs.unlocked
+                        Button {
+                            if locked { askingPin = g } else { liveGroup = g }
+                        } label: { GroupChip(title: g, on: chosen == g, locked: locked) }
+                        .buttonStyle(.plain)
+                        .contextMenu { if !prefs.kidsActive { groupMenu(g) } }
+                    }
+                }
+                .padding(.horizontal, 16).padding(.vertical, 6)
+            }
+            .plainRow()
+            if let last {
+                NLOnNow(channel: last, playing: $playing).padding(.horizontal, 16).padding(.vertical, 4).plainRow()
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    if !library.guide.isEmpty {
+                        Button { path.append(GuideGridLink(group: chosen == "★" ? "" : chosen)) } label: {
+                            ListPill(title: "TV Guide", symbol: "calendar.day.timeline.left", color: .indigo)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    if library.recents(.live).count > 1 {
+                        Button { path.append(Shelf.recent) } label: {
+                            ListPill(title: "Recently watched", symbol: "clock.fill", color: .blue)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    if hasRecordings {
+                        Button { path.append(RecordingsLink()) } label: {
+                            ListPill(title: "Recordings", symbol: "record.circle", color: .red)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    if groups.count > 1 {
+                        Button { path.append(AllGroupsLink()) } label: {
+                            ListPill(title: "All groups", symbol: "square.grid.2x2.fill", color: .gray, count: "\(groups.count)")
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, 16).padding(.vertical, 4)
+            }
+            .plainRow()
+            ForEach(list) { ch in ChannelRow(channel: ch, playing: $playing, card: true) }
+            if hidden > 0 {
+                Button { showDead = true } label: {
+                    Text(hidden == 1 ? "1 channel that didn't work lately is hidden. Show it"
+                                     : "\(hidden) channels that didn't work lately are hidden. Show them")
+                        .font(.footnote)
+                }
+                .padding(.horizontal, 16).padding(.vertical, 8)
+                .plainRow()
+            }
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .overlay {
+            if groups.isEmpty {
+                if let loading = library.loading {
+                    ProgressView(loading)
+                } else {
+                    ContentUnavailableView("Nothing here", systemImage: "tray", description: Text("This playlist has no live channels."))
+                }
+            }
+        }
+    }
+
+    // MARK: The earlier look, and the search results of both
 
     @ViewBuilder private var content: some View {
         if !search.isBlank {
@@ -551,6 +888,8 @@ struct ChannelRow: View {
     var watch: Watch? = nil
     /// In a plain list the row lies on the page's own background; in a card list it keeps the card.
     var onPage = true
+    /// The new look's Live TV: each channel on a card of its own.
+    var card = false
     @Environment(Library.self) private var library
     @Environment(Prefs.self) private var prefs
     @Environment(\.openGuide) private var openGuide
@@ -567,7 +906,9 @@ struct ChannelRow: View {
                     .buttonStyle(.plain)
             }
         }
-        .listRowBackground(onPage ? Color.clear : nil)
+        .listRowBackground(rowBackground)
+        .listRowSeparator(card ? .hidden : .automatic)
+        .listRowInsets(card ? EdgeInsets(top: 14, leading: 28, bottom: 14, trailing: 24) : nil)
         .swipeActions(edge: .leading) {
             Button { library.toggleFavorite(channel) } label: {
                 Label(fav ? "Remove from Favourites" : "Add to Favourites", systemImage: fav ? "star.slash" : "star")
@@ -598,6 +939,14 @@ struct ChannelRow: View {
     }
 
     private var fav: Bool { library.isFavorite(channel) }
+
+    private var rowBackground: AnyView? {
+        if card {
+            return AnyView(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(NewLook.card)
+                .padding(.vertical, 5).padding(.horizontal, 16))
+        }
+        return onPage ? AnyView(Color.clear) : nil
+    }
 
     private var row: some View {
         HStack(spacing: 12) {
@@ -670,6 +1019,24 @@ struct Logo: View {
     var wide = true
 
     var body: some View {
+        if NewLook.on && wide { tile } else { plain }
+    }
+
+    /// The new look: the logo on a square of the channel's colour (UHF, iMPlayer).
+    private var tile: some View {
+        ZStack {
+            LinearGradient(colors: [Artwork.hue(name).0, Artwork.hue(name).1], startPoint: .topLeading, endPoint: .bottomTrailing)
+            RemoteImage(url: url, points: 64, fit: true) {
+                Text(initials).font(.headline.weight(.heavy)).foregroundStyle(.white)
+            }
+            .padding(8)
+        }
+        .frame(width: 58, height: 58)
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .accessibilityHidden(true)
+    }
+
+    private var plain: some View {
         let size = wide ? CGSize(width: 64, height: 40) : CGSize(width: 44, height: 64)
         RemoteImage(url: url, points: max(size.width, size.height), fit: wide) {
             if wide {
@@ -765,5 +1132,12 @@ struct FinishView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
         }
+    }
+}
+
+extension View {
+    /// A list row with no background, separator or insets (chips, cards and pills in the new look's lists).
+    func plainRow() -> some View {
+        listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
     }
 }

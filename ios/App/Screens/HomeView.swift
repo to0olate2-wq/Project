@@ -63,22 +63,7 @@ struct HomeView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 30) {
-                    shelves
-                }
-                .padding(.vertical, 12)
-            }
-            .navigationTitle(prefs.settings.profilesOn || prefs.kidsActive ? "Hi, \(prefs.activeName)" : "Home")
-            .toolbar {
-                if AddonStore.enabled && !prefs.kidsActive && !prefs.settings.addons.isEmpty {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Button { prefs.addonsOpen = true } label: { Image(systemName: "puzzlepiece.extension") }
-                            .accessibilityLabel("Add-ons")
-                    }
-                }
-                ToolbarItem(placement: .topBarTrailing) { AccountButton() }
-            }
+            page
             .navigationDestination(for: Channel.self) { series in SeriesView(series: series, playing: $playing) }
             .navigationDestination(for: FilmLink.self) { f in FilmView(film: f.film, playing: $playing) }
             .navigationDestination(for: PersonLink.self) { p in PersonView(name: p.name, playing: $playing) }
@@ -90,6 +75,96 @@ struct HomeView: View {
         }
         .environment(\.openGuide) { ch in path.append(GuideFor(channel: ch)) }
         .fullScreenCover(item: $playing) { ch in PlayerScreen(channel: ch) }
+    }
+
+    @ViewBuilder private var page: some View {
+        if NewLook.on {
+            GeometryReader { g in
+                let hero = heroItems
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 30) {
+                        ZStack(alignment: .top) {
+                            if hero.isEmpty {
+                                Color.clear.frame(height: g.safeAreaInsets.top + 64)
+                            } else {
+                                NLHero(items: hero, playing: $playing)
+                            }
+                            NLTopBar(top: g.safeAreaInsets.top, overPicture: !hero.isEmpty) {
+                                homeTitle(hero.isEmpty ? Color.primary : Color.white)
+                            } trailing: {
+                                if AddonStore.enabled && !prefs.kidsActive && !prefs.settings.addons.isEmpty {
+                                    Button { prefs.addonsOpen = true } label: {
+                                        GlassCircle { Image(systemName: "puzzlepiece.extension") }
+                                    }
+                                    .accessibilityLabel("Add-ons")
+                                }
+                                GlassCircle { AccountButton() }
+                            }
+                        }
+                        shelves
+                    }
+                    .padding(.bottom, 12)
+                }
+                .ignoresSafeArea(edges: .top)
+            }
+            .toolbar(.hidden, for: .navigationBar)
+        } else {
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 30) {
+                    shelves
+                }
+                .padding(.vertical, 12)
+            }
+            .navigationTitle(greeting ?? "Home")
+            .toolbar {
+                if AddonStore.enabled && !prefs.kidsActive && !prefs.settings.addons.isEmpty {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button { prefs.addonsOpen = true } label: { Image(systemName: "puzzlepiece.extension") }
+                            .accessibilityLabel("Add-ons")
+                    }
+                }
+                ToolbarItem(placement: .topBarTrailing) { AccountButton() }
+            }
+        }
+    }
+
+    private var greeting: String? { prefs.settings.profilesOn || prefs.kidsActive ? "Hi, \(prefs.activeName)" : nil }
+
+    /// What's new, films and series in turn, for the picture at the top.
+    private var heroItems: [Channel] {
+        let films = Array(library.newest(.movie).prefix(3))
+        let series = Array(library.newest(.series).prefix(3))
+        var out: [Channel] = []
+        for i in 0..<max(films.count, series.count) {
+            if i < films.count { out.append(films[i]) }
+            if i < series.count { out.append(series[i]) }
+        }
+        return out
+    }
+
+    /// The greeting, or the playlist's name with a menu to change playlist (UHF's "Home ⌄").
+    @ViewBuilder private func homeTitle(_ color: Color) -> some View {
+        let title = greeting ?? (library.current?.name ?? "Home")
+        if library.playlists.count > 1 && !prefs.kidsActive {
+            Menu {
+                ForEach(library.playlists) { p in
+                    Button {
+                        library.open(p)
+                    } label: {
+                        if p.id == library.currentId { Label(p.name, systemImage: "checkmark") } else { Text(p.name) }
+                    }
+                }
+            } label: {
+                HStack(spacing: 6) {
+                    Text(title)
+                    Image(systemName: "chevron.down").font(.title3.weight(.bold))
+                }
+                .foregroundStyle(color)
+            }
+            .accessibilityLabel("\(title), change playlist")
+        } else {
+            Text(title)
+        }
     }
 
     @ViewBuilder private var shelves: some View {
@@ -208,7 +283,7 @@ struct HomeShelf<Content: View>: View {
                     Text(title)
                 }
             }
-            .font(.title2.bold())
+            .font(NewLook.on ? .title3.bold() : .title2.bold())
             .padding(.horizontal)
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(alignment: .top, spacing: 12) { content }
@@ -305,17 +380,23 @@ struct PosterTile: View {
     var watch: Watch? = nil
     /// As wide as its column in a grid (a group's films), instead of the shelves' fixed width.
     var fill = false
+    /// The name under the poster (the Top 10 shows the poster alone).
+    var named = true
     @Environment(Library.self) private var library
 
     var body: some View {
+        let width: CGFloat = NewLook.on ? 120 : 116
         TileButton(channel: channel, playing: $playing) {
             VStack(alignment: .leading, spacing: 6) {
                 ZStack(alignment: .bottom) {
                     Color.clear
                         .aspectRatio(116.0 / 172.0, contentMode: .fit)
-                        .frame(width: fill ? nil : 116)
+                        .frame(width: fill ? nil : width)
                         .overlay {
-                            RemoteImage(url: channel.logo, points: fill ? 160 : 172) { DrawnPoster(name: channel.name) }
+                            RemoteImage(url: channel.logo, points: fill ? 160 : 180) { DrawnPoster(name: channel.name) }
+                        }
+                        .overlay(alignment: .topLeading) {
+                            if NewLook.on { RatingBadge(rating: channel.rating) }
                         }
                         .clipped()
                     if let w = watch ?? library.watch(channel), !w.done, channel.kind != .live {
@@ -325,13 +406,15 @@ struct PosterTile: View {
                             .padding(.bottom, 8)
                     }
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 10))
-                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.quaternary, lineWidth: 0.5))
-                Text(channel.name)
-                    .font(.footnote)
-                    .lineLimit(2)
-                    .frame(width: fill ? nil : 116, alignment: .leading)
-                    .frame(maxWidth: fill ? .infinity : nil, alignment: .leading)
+                .clipShape(RoundedRectangle(cornerRadius: NewLook.on ? 12 : 10, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: NewLook.on ? 12 : 10, style: .continuous).strokeBorder(.quaternary, lineWidth: 0.5))
+                if named {
+                    Text(channel.name)
+                        .font(NewLook.on ? .footnote.weight(.medium) : .footnote)
+                        .lineLimit(2)
+                        .frame(width: fill ? nil : width, alignment: .leading)
+                        .frame(maxWidth: fill ? .infinity : nil, alignment: .leading)
+                }
             }
             .contentShape(Rectangle())
         }
@@ -347,8 +430,42 @@ struct LiveTile: View {
 
     var body: some View {
         TileButton(channel: channel, playing: $playing) {
+            if NewLook.on { square } else { wide }
+        }
+        .accessibilityLabel(channel.name)
+    }
+
+    private var logo: String { channel.logo.isEmpty ? (library.guideLogos[channel.epgKey] ?? "") : channel.logo }
+
+    /// The new look: a square of the channel's colour with its logo, its name and what's on (UHF's channel tiles).
+    private var square: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            ZStack {
+                LinearGradient(colors: [Artwork.hue(channel.name).0, Artwork.hue(channel.name).1],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                RemoteImage(url: logo, points: 120, fit: true) {
+                    Text(Artwork.initials(channel.name)).font(.system(size: 30, weight: .heavy, design: .rounded))
+                        .foregroundStyle(.white)
+                }
+                .padding(18)
+            }
+            .frame(width: 108, height: 108)
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            Text(channel.name).font(.caption.weight(.semibold)).lineLimit(1)
+            if let now = library.nowPlaying(channel) {
+                Text(now.title).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                let len = Double(now.stop - now.start)
+                ProgressView(value: len > 0 ? min(max(Double(nowMs() - now.start) / len, 0), 1) : 0)
+                    .tint(Theme.accent)
+            }
+        }
+        .frame(width: 108, alignment: .leading)
+        .contentShape(Rectangle())
+    }
+
+    private var wide: some View {
             VStack(alignment: .leading, spacing: 6) {
-                RemoteImage(url: channel.logo.isEmpty ? (library.guideLogos[channel.epgKey] ?? "") : channel.logo, points: 140, fit: true) {
+                RemoteImage(url: logo, points: 140, fit: true) {
                     DrawnLogo(name: channel.name).frame(width: 52, height: 52)
                 }
                 .padding(14)
@@ -364,8 +481,6 @@ struct LiveTile: View {
             }
             .frame(width: 164, alignment: .leading)
             .contentShape(Rectangle())
-        }
-        .accessibilityLabel(channel.name)
     }
 }
 

@@ -39,8 +39,64 @@ struct SeriesView: View {
 
     private var cover: String { info?.cover.isEmpty == false ? info!.cover : series.logo }
 
+    @ViewBuilder private var hero: some View {
+        if NewLook.on { newHero } else { oldHero }
+    }
+
+    /// The new look: the poster full width fading into the page, the name and facts centred, a wide Play and
+    /// Follow beside it (UHF).
+    private var newHero: some View {
+        VStack(spacing: 14) {
+            ZStack(alignment: .bottom) {
+                Color.clear.frame(height: 460)
+                    .overlay { RemoteImage(url: cover, points: 460) { DrawnPoster(name: series.name) } }
+                    .clipped()
+                LinearGradient(colors: [.clear, .clear, Color(.systemBackground)], startPoint: .top, endPoint: .bottom)
+                Text(series.name).font(.system(size: 34, weight: .heavy)).multilineTextAlignment(.center)
+                    .lineLimit(3).minimumScaleFactor(0.6)
+                    .padding(.horizontal, 24)
+            }
+            let facts = [info?.year ?? "", info?.genre ?? "", info?.rating.isEmpty == false ? "★ " + info!.rating : ""]
+                .filter { !$0.isEmpty }
+            if !facts.isEmpty {
+                Text(facts.joined(separator: "  ·  ")).font(.subheadline).foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center).lineLimit(2).padding(.horizontal, 20)
+            }
+            HStack(spacing: 12) {
+                if let next = nextUp {
+                    Button {
+                        playing = DownloadCenter.shared.playable(next.0)
+                    } label: {
+                        Label(next.1, systemImage: "play.fill")
+                            .font(.headline).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
+                            .frame(maxWidth: .infinity).padding(.vertical, 15)
+                            .background(Theme.accent, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
+                if !series.seriesId.isEmpty {
+                    FollowButton(show: series, episodes: info.map { $0.seasons.reduce(0) { $0 + $1.episodes.count } })
+                        .controlSize(.large)
+                }
+            }
+            .padding(.horizontal, 20)
+            if let plot = info?.plot, !plot.isEmpty {
+                Text(plot)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(showPlot ? nil : 3)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .onTapGesture { withAnimation { showPlot.toggle() } }
+                    .padding(.horizontal, 20)
+            }
+            if let cast = info?.cast, !cast.isEmpty {
+                CastRow(line: cast).padding(.horizontal, 20).frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
     /// The poster over a blurred copy of it, the name, the facts, Play and Follow, as the iPhone's TV app opens a show.
-    private var hero: some View {
+    private var oldHero: some View {
         VStack(alignment: .leading, spacing: 14) {
             ZStack(alignment: .bottomLeading) {
                 RemoteImage(url: cover, points: 300) {
@@ -118,7 +174,30 @@ struct SeriesView: View {
     }
 
     /// The seasons in a menu over the episodes, as Apple's TV app has it.
-    private func seasonPicker(_ info: SeriesInfo) -> some View {
+    @ViewBuilder private func seasonPicker(_ info: SeriesInfo) -> some View {
+        if NewLook.on {
+            // The seasons as chips to tap through (iMPlayer, UHF).
+            ScrollViewReader { proxy in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(info.seasons.indices, id: \.self) { i in
+                            Button { withAnimation { season = i } } label: {
+                                GroupChip(title: "Season \(info.seasons[i].number)", on: min(season, info.seasons.count - 1) == i)
+                            }
+                            .buttonStyle(.plain)
+                            .id(i)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                }
+                .onAppear { proxy.scrollTo(min(season, info.seasons.count - 1)) }
+            }
+        } else {
+            oldSeasonPicker(info)
+        }
+    }
+
+    private func oldSeasonPicker(_ info: SeriesInfo) -> some View {
         Menu {
             Picker("Season", selection: $season) {
                 ForEach(info.seasons.indices, id: \.self) { i in

@@ -30,13 +30,24 @@ struct WelcomeView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             VStack(spacing: 6) {
-                Button {
-                    adding = true
-                } label: {
-                    Text("Add your playlist").font(.headline).frame(maxWidth: .infinity)
+                if NewLook.on {
+                    Button {
+                        adding = true
+                    } label: {
+                        Text("Add your playlist").font(.headline).foregroundStyle(.white)
+                            .frame(maxWidth: .infinity).padding(.vertical, 16)
+                            .background(Theme.accent, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                } else {
+                    Button {
+                        adding = true
+                    } label: {
+                        Text("Add your playlist").font(.headline).frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
                 Button("Copy from another device") { copying = true }
                     .font(.subheadline.weight(.medium))
                     .padding(.vertical, 8)
@@ -44,6 +55,26 @@ struct WelcomeView: View {
             .padding(.horizontal, 24)
             .padding(.bottom, 12)
             .frame(maxWidth: 560)
+        }
+        .background(alignment: .top) {
+            if NewLook.on {
+                // A soft glow of the app's colour behind the logo, and the channel colours faintly under it.
+                ZStack {
+                    RadialGradient(colors: [Theme.accent.opacity(0.45), .clear], center: .top, startRadius: 10, endRadius: 420)
+                    HStack(spacing: 10) {
+                        ForEach(["News", "Sports", "Films", "Kids", "Music"], id: \.self) { n in
+                            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                .fill(Artwork.hue(n).0.opacity(0.35))
+                                .frame(width: 84, height: 84)
+                                .rotationEffect(.degrees(-8))
+                        }
+                    }
+                    .offset(y: -150)
+                    .blur(radius: 2)
+                }
+                .frame(height: 520)
+                .ignoresSafeArea()
+            }
         }
         .toolbar(.hidden, for: .navigationBar)
         .navigationDestination(isPresented: $adding) { AddPlaylistView(firstRun: true) }

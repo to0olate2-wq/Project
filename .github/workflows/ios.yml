@@ -80,7 +80,7 @@ jobs:
         working-directory: ios
         env:
           # A commit marked [looks] takes only the pictures that compare the looks (50-69), to be quicker.
-          ONLY: ${{ contains(github.event.head_commit.message, '[looks]') && '^[56][0-9]-' || '' }}
+          ONLY: ${{ contains(github.event.head_commit.message, '[looks]') && '^[567][0-9]-' || '' }}
         run: |
           DEV=$(xcrun simctl list devices available -j | python3 -c '
           import json, sys
@@ -109,19 +109,22 @@ jobs:
           sleep 25
           shot 1-welcome
           # The proposed new look (after UHF and iMPlayer), for the owner to judge before every screen changes.
-          # With pictures for the films and series (free stock photos), as a real playlist has posters.
-          WAIT=12 shot 50-now-home -demo YES -demoArt YES
-          WAIT=12 shot 52-now-film -demo YES -demoArt YES -tab 1 -openFilm YES
-          WAIT=12 shot 54-now-films -demo YES -demoArt YES -tab 1
-          WAIT=12 shot 55-now-series -demo YES -demoArt YES -tab 2
-          WAIT=12 shot 60-new-home -demo YES -demoArt YES -newLook YES
-          WAIT=8 shot 61-new-live -demo YES -newLook YES -tab 0
-          WAIT=12 shot 62-new-film -demo YES -demoArt YES -newLook YES -tab 1 -openFilm YES
-          WAIT=8 shot 63-new-guide -demo YES -newLook YES -tab 0 -openShelf guide
-          WAIT=12 shot 64-new-films -demo YES -demoArt YES -newLook YES -tab 1
-          WAIT=12 shot 65-new-series -demo YES -demoArt YES -newLook YES -tab 2
-          WAIT=12 shot 66-new-films-more -demo YES -demoArt YES -newLook YES -tab 1 -nlNoHero YES
-          WAIT=12 shot 67-new-group -demo YES -demoArt YES -newLook YES -tab 1 -openGroup Action
+          # The final screens, with pictures for the films and series (free stock photos), as a real playlist has posters.
+          WAIT=12 shot 60-new-home -demo YES -demoArt YES
+          WAIT=8 shot 61-new-live -demo YES -tab 0
+          WAIT=12 shot 62-new-film -demo YES -demoArt YES -tab 1 -openFilm YES
+          WAIT=8 shot 63-new-guide -demo YES -tab 0 -openShelf guide
+          WAIT=12 shot 64-new-films -demo YES -demoArt YES -tab 1
+          WAIT=12 shot 65-new-series -demo YES -demoArt YES -tab 2
+          WAIT=12 shot 66-new-films-more -demo YES -demoArt YES -tab 1 -nlNoHero YES
+          WAIT=12 shot 67-new-group -demo YES -demoArt YES -tab 1 -openVodGroup Action
+          WAIT=12 shot 68-new-search -demo YES -demoArt YES -tab 4 -searchFor road
+          WAIT=12 shot 69-new-series-page -demo YES -demoArt YES -tab 2 -openSeries "Cairo Nights"
+          WAIT=8 shot 70-new-no-posters -demo YES -tab 1
+          WAIT=12 shot 71-new-light-home -demo YES -demoArt YES -themeMode light
+          WAIT=8 shot 72-new-light-live -demo YES -tab 0 -themeMode light
+          WAIT=12 shot 73-new-light-film -demo YES -demoArt YES -tab 1 -openFilm YES -themeMode light
+          WAIT=12 shot 74-new-big-films -demo YES -demoBig 120000 -tab 1
           shot 1b-add-ways -addStep ways
           shot 1c-add-xtream -addStep xtream
           shot 2-live-groups -demo YES -tab 0

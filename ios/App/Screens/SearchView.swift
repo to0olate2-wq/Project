@@ -94,7 +94,22 @@ struct SearchView: View {
     @State private var looking = false
 
     @ViewBuilder private func part(_ title: String, _ items: [Channel], all kind: Kind) -> some View {
-        if !items.isEmpty {
+        if !items.isEmpty && NewLook.on && kind != .live {
+            // Films and series as posters to swipe through.
+            Section(title) {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    LazyHStack(alignment: .top, spacing: 12) {
+                        ForEach(items.prefix(20)) { ch in PosterTile(channel: ch, playing: $playing) }
+                    }
+                    .padding(.horizontal, 16).padding(.vertical, 6)
+                }
+                .listRowInsets(EdgeInsets())
+                if items.count > 20 {
+                    NavigationLink("All \(items.count)\(items.count >= limit ? "+" : "")",
+                                   value: SearchMore(title: title, items: items))
+                }
+            }
+        } else if !items.isEmpty {
             Section(title) {
                 ForEach(items.prefix(6)) { ch in ChannelRow(channel: ch, playing: $playing, onPage: false) }
                 if items.count > 6 {
