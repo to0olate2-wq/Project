@@ -22,8 +22,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material3.Icon
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -49,7 +47,6 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import app.falak.player.R
 import app.falak.player.data.Addons
@@ -348,14 +345,14 @@ private fun WelcomeLines(tv: Boolean) {
     WelcomeLine(navIcon(Section.LIVE), "Live TV with a TV guide", "Channels in rows by group, what's on now and later, reminders and recording.", tv)
     WelcomeLine(navIcon(Section.MOVIES), "Films and series", "Pick up where you stopped, follow a show, skip the intro.", tv)
     if (Addons.enabled) WelcomeLine(painterResource(R.drawable.ic_nav_addons), "Add-ons", "Stremio add-ons for even more films and series.", tv)
-    WelcomeLine(rememberVectorPainter(Icons.Outlined.Phone), "Phone and TV together", "Link them over Wi-Fi: your playlists, favourites and lists on both.", tv)
+    WelcomeLine(painterResource(R.drawable.ic_pl_phone), "Phone and TV together", "Link them over Wi-Fi: your playlists, favourites and lists on both.", tv)
 }
 
 @Composable
 private fun WelcomeLine(icon: Painter, title: String, text: String, tv: Boolean) {
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.Start) {
         Box(Modifier.size(if (tv) 44.dp else 38.dp).background(Ink2, RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = Signal, modifier = Modifier.size(if (tv) 23.dp else 20.dp))
+            Icon(icon, contentDescription = null, tint = Paper, modifier = Modifier.size(if (tv) 23.dp else 20.dp))
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
