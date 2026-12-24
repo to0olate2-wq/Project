@@ -1,0 +1,24 @@
+[   0] form phone, look classic, screen 1080x2400
+[  18] ['Success']
+[  20] restarting adbd as root
+[  27] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 2871 WaitTime: 2878 Complete
+[  72]    start                      on: None | Pixel Launcher isn't responding / Close app / Wait
+[  72] scenarios: ['small-picture']
+[  72] 
+[  72] ## small-picture
+[ 127]    after 1 s: a picture, 1 channels asked for
+[ 132]    after 7 s: a picture, 1 channels asked for
+[ 138]    after 12 s: a picture, 1 channels asked for
+[ 145]    after 20 s: a picture, 1 channels asked for
+[ 150]    after 25 s: a picture, 1 channels asked for
+[ 155]    after 30 s: a picture, 1 channels asked for
+[ 160]    after 35 s: a picture, 1 channels asked for
+[ 165] PASS the small picture over the list plays 
+[ 177]    the corner's, after 2 s: none
+[ 181]    the corner's, after 7 s: a picture
+[ 186]    the corner's, after 11 s: a picture
+[ 191]    the corner's, after 16 s: a picture
+[ 195]    the corner's, after 21 s: a picture
+[ 200]    the corner's, after 25 s: a picture
+[ 204] PASS the picture in the corner plays 
+[ 205] not finished: [] crashes: 0
