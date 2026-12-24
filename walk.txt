@@ -1,0 +1,10 @@
+[   0] form phone, look classic, screen 1080x2400
+[  13] ['Success']
+[  18] 
+[  18] ## 1-first-run
+[  30]    1-first-run-welcome        on: None | Pixel Launcher isn't responding / Close app / Wait
+[  30]    # 1-first-run welcome: 0 presses so far, keyboard False 
+[  32] !! 1-first-run: nothing on screen like Get started
+[  35]    1-first-run-lost           on: None | Pixel Launcher isn't responding / Close app / Wait
+[  35]    # 1-first-run lost: 0 presses so far, keyboard False 
+[  35] crashes: 0

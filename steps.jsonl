@@ -1,0 +1,2 @@
+{"job": "1-first-run", "step": "welcome", "presses": 0, "focus": null, "keyboard": false, "player": false, "note": "", "shot": "01-1-first-run-welcome", "texts": ["Pixel Launcher isn't responding", "Close app", "Wait"]}
+{"job": "1-first-run", "step": "lost", "presses": 0, "focus": null, "keyboard": false, "player": false, "note": "", "shot": "02-1-first-run-lost", "texts": ["Pixel Launcher isn't responding", "Close app", "Wait"]}
