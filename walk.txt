@@ -1,0 +1,81 @@
+[15:19:50] form tv, screen 1920x1080, big playlist
+Success
+[15:20:46] ready after 37529 ms (wall clock): playlist ready: downloaded in 30817 ms, lists made in 6502 ms, 238276 items, heap 83 of 576 MB
+[15:21:06] stalls in the first 20 s: 2 stalls, 130 frames skipped in all, biggest 92 frames (~1536 ms)
+[15:21:07] garbage collection (first open): 60 collections, 31527 ms in all, 2 waits for a blocking GC
+[15:21:08]   hot: == first-open: main thread busy (>100 ms at a time) for about 2600 ms, 130 samples
+[15:21:08]   hot:   77 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+[15:21:08]   hot:   39 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+[15:21:08]   hot:   2 × AssetManager.nativeAssetRead:-2  <-  GridKt$$ExternalSyntheticLambda1.invoke:2628
+[15:21:08]   hot:   2 × Channel.getKind:1  <-  Channel.getKind:1
+[15:21:08]   hot:   1 × HardwareRenderer.nPause:-2  <-  (not the app's code)
+[15:21:08]   hot:   1 × ArrayList$Itr.hasNext:854  <-  LibraryViewModel.show:56
+[15:21:08]   hot:   1 × Lambda.<init>:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1157
+[15:21:08]   hot:   1 × RectangleShapeKt$RectangleShape$1.createOutline-Pq9zytI:1  <-  (not the app's code)
+[15:21:08]   hot:   1 × LookaheadCapablePlaceable.captureRulers-OSxE8f4:9  <-  (not the app's code)
+[15:21:08]   hot:   1 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+[15:21:08]   hot:   1 × FocusChangedElement.create:8  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1157
+[15:21:08]   hot:   1 × BinderProxy.transactNative:-2  <-  (not the app's code)
+[15:21:08]   hot:   1 × Bitmap.nativePrepareToDraw:-2  <-  (not the app's code)
+[15:21:08]   hot:   1 × RealStrongMemoryCache.pathStringToNodes:81  <-  ProfilesKt.AvatarImage:582
+[15:21:08] shot 01-first-open
+  [home] Total frames rendered: 210
+  [home] Janky frames: 210 (100.00%)
+  [home] 90th percentile: 250ms
+  [home] Number Slow UI thread: 114
+[15:21:46] stalls opening Films: 0 stalls, 0 frames skipped in all, biggest 0 frames (~0 ms)
+[15:21:46] shot 02-films
+[15:21:52] stalls opening Live TV: 0 stalls, 0 frames skipped in all, biggest 0 frames (~0 ms)
+[15:21:52] shot 03-live
+[15:21:59] ready after 4079 ms (wall clock): playlist ready: saved copy read in 1108 ms, lists made in 2531 ms, 238276 items, heap 98 of 576 MB
+[15:22:14] stalls in the first 15 s (opening 1): 2 stalls, 86 frames skipped in all, biggest 50 frames (~835 ms)
+[15:22:14] garbage collection (opening 1): 7 collections, 3126 ms in all, 2 waits for a blocking GC
+[15:22:15]   hot: == opening-1: main thread busy (>100 ms at a time) for about 1680 ms, 84 samples
+[15:22:15]   hot:   48 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+[15:22:15]   hot:   33 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+[15:22:15]   hot:   1 × ComposerImpl.nextSlot:1  <-  CardsKt.comeBackHere:178
+[15:22:15]   hot:   1 × EventLoopImplPlatform.decrementUseCount:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+[15:22:15]   hot:   1 × DrawResult.<init>:1  <-  ArrangeUiKt$$ExternalSyntheticLambda3.invoke:518
+[15:22:15] shot 04-reopen
+[15:22:21] ready after 3771 ms (wall clock): playlist ready: saved copy read in 923 ms, lists made in 2343 ms, 238276 items, heap 207 of 576 MB
+[15:22:36] stalls in the first 15 s (opening 2): 2 stalls, 87 frames skipped in all, biggest 53 frames (~885 ms)
+[15:22:37] garbage collection (opening 2): 9 collections, 3199 ms in all, 2 waits for a blocking GC
+[15:22:38]   hot: == opening-2: main thread busy (>100 ms at a time) for about 1700 ms, 85 samples
+[15:22:38]   hot:   50 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+[15:22:38]   hot:   24 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+[15:22:38]   hot:   2 × HardwareRenderer.nPause:-2  <-  (not the app's code)
+[15:22:38]   hot:   1 × ResourcesManager.applyConfigurationToResourcesLocked:0  <-  (not the app's code)
+[15:22:38]   hot:   1 × LocaleList.getDefault:494  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+[15:22:38]   hot:   1 × RealNetworkObserver.setSize-uvyYCjk:9  <-  (not the app's code)
+[15:22:38]   hot:   1 × AssetManager.nativeOpenNonAssetFd:-2  <-  GridKt$$ExternalSyntheticLambda1.invoke:2628
+[15:22:38]   hot:   1 × HomeScreenKt$homeRows$9$$ExternalSyntheticLambda0.invoke:101  <-  HomeScreenKt$homeRows$9$$ExternalSyntheticLambda0.invoke:101
+[15:22:38]   hot:   1 × WindowInsets.isVisible:370  <-  (not the app's code)
+[15:22:38]   hot:   1 × BinderProxy.transactNative:-2  <-  MarqueeBrowseKt.MarqueePage:197
+[15:22:38]   hot:   1 × Rect.<init>:1  <-  (not the app's code)
+[15:22:38]   hot:   1 × DirectByteBuffer.getShort:465  <-  Hls$Key.process:116
+[15:22:45] ready after 5001 ms (wall clock): playlist ready: saved copy read in 1428 ms, lists made in 2566 ms, 238276 items, heap 100 of 576 MB
+[15:23:00] stalls in the first 15 s (opening 3): 2 stalls, 78 frames skipped in all, biggest 44 frames (~734 ms)
+[15:23:00] garbage collection (opening 3): 6 collections, 3024 ms in all, 2 waits for a blocking GC
+[15:23:01]   hot: == opening-3: main thread busy (>100 ms at a time) for about 1680 ms, 84 samples
+[15:23:01]   hot:   48 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+[15:23:01]   hot:   34 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+[15:23:01]   hot:   1 × Bitmap.nativePrepareToDraw:-2  <-  (not the app's code)
+[15:23:01]   hot:   1 × AssetManager.nativeAssetRead:-2  <-  GridKt$$ExternalSyntheticLambda1.invoke:2628
+[15:23:01] waiting 90 s for the background work, then a heap dump
+File: /data/local/tmp/app.hprof
+
+Exception occurred while executing 'dumpheap':
+java.lang.SecurityException: Process not debuggable: ProcessRecord{ec9847c 5331:app.falak.player/u0a76}
+	at com.android.server.am.ActivityManagerService.dumpHeap(ActivityManagerService.java:18605)
+	at com.android.server.am.ActivityManagerShellCommand.runDumpHeap(ActivityManagerShellCommand.java:962)
+	at com.android.server.am.ActivityManagerShellCommand.onCommand(ActivityManagerShellCommand.java:207)
+	at android.os.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:98)
+	at android.os.ShellCommand.exec(ShellCommand.java:44)
+	at com.android.server.am.ActivityManagerService.onShellCommand(ActivityManagerService.java:10523)
+	at android.os.Binder.shellCommand(Binder.java:929)
+	at android.os.Binder.onTransact(Binder.java:813)
+	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:5027)
+	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2883)
+	at android.os.Binder.execTransactInternal(Binder.java:1159)
+	at android.os.Binder.execTransact(Binder.java:1123)
+heap dump: 0 bytes
