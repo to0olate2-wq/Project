@@ -1,0 +1,120 @@
+app running at the end: yes
+crashes: 0
+[15:24:45] ready after 55914 ms (wall clock): playlist ready: downloaded in 45873 ms, lists made in 8886 ms, 238276 items, heap 101 of 512 MB
+[15:25:05] stalls in the first 20 s: 2 stalls, 159 frames skipped in all, biggest 111 frames (~1853 ms)
+[15:25:07] garbage collection (first open): 56 collections, 36501 ms in all, 0 waits for a blocking GC
+[15:25:08]   hot: == first-open: main thread busy (>100 ms at a time) for about 3860 ms, 193 samples
+[15:25:08]   hot:   134 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+[15:25:08]   hot:   33 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+[15:25:08]   hot:   4 × ArrayList$Itr.next:859  <-  LibraryViewModel.show:56
+[15:25:08]   hot:   4 × Reference.getReferent:-2  <-  (not the app's code)
+[15:25:08]   hot:   3 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+[15:25:08]   hot:   1 × ImageDecoder.nDecodeBitmap:-2  <-  BrandKt.Backdrop:92
+[15:25:08]   hot:   1 × AndroidUiDispatcher.access$performTrampolineDispatch:1  <-  (not the app's code)
+[15:25:09]   hot:   1 × LineBreaker.nComputeLineBreaks:-2  <-  (not the app's code)
+[15:25:09]   hot:   1 × ArrayList.size:292  <-  SidebarKt$SidebarFrame$2$1.invoke:389
+[15:25:09]   hot:   1 × ArrayList$Itr.hasNext:854  <-  LibraryViewModel.show:56
+[15:25:09]   hot:   1 × Intrinsics.checkNotNull:0  <-  (not the app's code)
+[15:25:09]   hot:   1 × DrawResult.<init>:74  <-  (not the app's code)
+[15:25:09]   hot:   1 × Insets$Api29Impl.getContentCaptureSession:1  <-  ThemeKt$openOnRest$1$1.invoke:108
+[15:25:09]   hot:   1 × Expect_jvmKt.currentThreadId:1  <-  (not the app's code)
+[15:25:09]   hot:   1 × BinderProxy.transactNative:-2  <-  (not the app's code)
+[15:25:52] stalls opening Films: 0 stalls, 0 frames skipped in all, biggest 0 frames (~0 ms)
+[15:25:59] stalls opening Live TV: 0 stalls, 0 frames skipped in all, biggest 0 frames (~0 ms)
+[15:26:11] ready after 8973 ms (wall clock): playlist ready: saved copy read in 1892 ms, lists made in 6166 ms, 238276 items, heap 121 of 512 MB
+[15:26:26] stalls in the first 15 s (opening 1): 3 stalls, 138 frames skipped in all, biggest 51 frames (~851 ms)
+[15:26:27] garbage collection (opening 1): 10 collections, 9407 ms in all, 2 waits for a blocking GC
+[15:26:28]   hot: == opening-1: main thread busy (>100 ms at a time) for about 2760 ms, 138 samples
+[15:26:28]   hot:   82 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+[15:26:28]   hot:   34 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+[15:26:28]   hot:   2 × HardwareRenderer.nSetSurface:-2  <-  (not the app's code)
+[15:26:28]   hot:   2 × BinderProxy.transactNative:-2  <-  MainActivity.onCreate:33
+[15:26:28]   hot:   1 × String.indexOf:1711  <-  SunTimes.table$lambda$4$lambda$2$lambda$1:15
+[15:26:28]   hot:   1 × LayoutNode.get_children$ui_release:12  <-  ArrangeUiKt$$ExternalSyntheticLambda3.invoke:518
+[15:26:28]   hot:   1 × Font$Builder.nBuild:-2  <-  GridKt$$ExternalSyntheticLambda5.invoke:2629
+[15:26:28]   hot:   1 × Object.wait:-2  <-  LibraryViewModel.<init>:383
+[15:26:28]   hot:   1 × Insets$Api29Impl.getContentCaptureSession:1  <-  ThemeKt$openOnRest$1$1.invoke:108
+[15:26:28]   hot:   1 × ArrayList.add:467  <-  SidebarKt$SidebarFrame$2$1.invoke:389
+[15:26:28]   hot:   1 × Intrinsics.checkNotNullExpressionValue:1  <-  ClassicHomeKt$ClassicPanel$1$1.invoke:39
+[15:26:28]   hot:   1 × NativeAllocationRegistry.registerNativeAllocation:234  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+[15:26:28]   hot:   1 × Parcel.nativeFreeBuffer:-2  <-  (not the app's code)
+[15:26:28]   hot:   1 × Trace.traceEnd:215  <-  (not the app's code)
+[15:26:28]   hot:   1 × Wrapper_androidKt.setContent:89  <-  (not the app's code)
+[15:26:40] ready after 9634 ms (wall clock): playlist ready: saved copy read in 4892 ms, lists made in 4121 ms, 238276 items, heap 109 of 512 MB
+[15:26:55] stalls in the first 15 s (opening 2): 2 stalls, 86 frames skipped in all, biggest 45 frames (~751 ms)
+[15:26:55] garbage collection (opening 2): 8 collections, 7671 ms in all, 1 waits for a blocking GC
+[15:26:56]   hot: == opening-2: main thread busy (>100 ms at a time) for about 2160 ms, 108 samples
+[15:26:56]   hot:   72 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+[15:26:56]   hot:   24 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+[15:26:56]   hot:   1 × TitlePageKt$TitleStage$1.invoke:313  <-  TitlePageKt$TitleStage$1.invoke:313
+[15:26:56]   hot:   1 × ArrayList.get:436  <-  ArrangeUiKt$$ExternalSyntheticLambda3.invoke:518
+[15:26:56]   hot:   1 × DisposeOnCancel.<init>:1  <-  (not the app's code)
+[15:26:56]   hot:   1 × Operations.pushOp:85  <-  Hls.Words-fLXpl1I:42
+[15:26:56]   hot:   1 × NodeCoordinator.rectInParent$ui_release:1  <-  OfflineCenter$$ExternalSyntheticLambda5.invoke:335
+[15:26:56]   hot:   1 × AtomicIntegerFieldUpdater$AtomicIntegerFieldUpdaterImpl.accessCheck:456  <-  LibraryViewModel$readSavedDetails$1.invokeSuspend:41
+[15:26:56]   hot:   1 × ThreadLocalWorkSource.restore:76  <-  (not the app's code)
+[15:26:56]   hot:   1 × String.startsWith:1431  <-  RamadanCalendar.calendar:13
+[15:26:56]   hot:   1 × Object.hashCode:115  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+[15:26:56]   hot:   1 × Message.recycleUnchecked:327  <-  (not the app's code)
+[15:26:56]   hot:   1 × ScatterMapKt.normalizeCapacity:4  <-  ClassicVodKt$$ExternalSyntheticLambda0.invoke:638
+[15:26:56]   hot:   1 × AccessibilityManager.isEnabled:501  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+[15:27:06] ready after 7568 ms (wall clock): playlist ready: saved copy read in 2700 ms, lists made in 4316 ms, 238276 items, heap 137 of 512 MB
+[15:27:21] stalls in the first 15 s (opening 3): 2 stalls, 85 frames skipped in all, biggest 47 frames (~784 ms)
+[15:27:22] garbage collection (opening 3): 8 collections, 6486 ms in all, 0 waits for a blocking GC
+[15:27:23]   hot: == opening-3: main thread busy (>100 ms at a time) for about 2380 ms, 119 samples
+[15:27:23]   hot:   79 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+[15:27:23]   hot:   22 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+[15:27:23]   hot:   1 × MainActivity.onCreate:346  <-  MainActivity.onCreate:346
+[15:27:23]   hot:   1 × LayoutModifierNodeCoordinator.getTail:5  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+[15:27:23]   hot:   1 × AssetManager.nativeAssetRead:-2  <-  GridKt$$ExternalSyntheticLambda5.invoke:2629
+[15:27:23]   hot:   1 × NativeConverter.decode:-2  <-  SunTimes.table:87
+[15:27:23]   hot:   1 × Object.getClass:74  <-  (not the app's code)
+[15:27:23]   hot:   1 × Object.wait:-2  <-  LibraryViewModel.<init>:383
+[15:27:23]   hot:   1 × PathParserKt.drawArc:287  <-  (not the app's code)
+[15:27:23]   hot:   1 × NodeCoordinator.onMeasured:13  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+[15:27:23]   hot:   1 × BinderProxy.transactNative:-2  <-  AutoSync.<init>:21
+[15:27:23]   hot:   1 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+[15:27:23]   hot:   1 × BinderProxy.transactNative:-2  <-  (not the app's code)
+[15:27:23]   hot:   1 × SlotWriter.moveSlotGapTo:1  <-  SpotlightKt.CinemaPanel:558
+[15:27:23]   hot:   1 × IntSize.equals-impl0:0  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+lists: names kept read 31 ms, unique ids 165 ms, tidy names 605 ms, tidy merge 6669 ms, tidy 7275 ms, groups 522 ms, copies 0 ms, lists 666 ms, top 10 0 ms, back on the main thread 71 ms
+playlist ready: downloaded in 45873 ms, lists made in 8886 ms, 238276 items, heap 101 of 512 MB
+lists: names kept read 240 ms, unique ids 496 ms, tidy names 657 ms, tidy merge 3203 ms, tidy 3958 ms, groups 474 ms, copies 0 ms, lists 925 ms, top 10 0 ms, back on the main thread 68 ms
+playlist ready: saved copy read in 1892 ms, lists made in 6166 ms, 238276 items, heap 121 of 512 MB
+copies and Top 10 (kept) in 4078 ms
+search list ready in 1911 ms
+lists: names kept read 181 ms, unique ids 656 ms, tidy names 220 ms, tidy merge 2274 ms, tidy 2494 ms, groups 222 ms, copies 0 ms, lists 524 ms, top 10 0 ms, back on the main thread 26 ms
+playlist ready: saved copy read in 4892 ms, lists made in 4121 ms, 238276 items, heap 109 of 512 MB
+copies and Top 10 (kept) in 2217 ms
+search list ready in 911 ms
+lists: names kept read 169 ms, unique ids 285 ms, tidy names 559 ms, tidy merge 1820 ms, tidy 2380 ms, groups 437 ms, copies 0 ms, lists 956 ms, top 10 0 ms, back on the main thread 42 ms
+playlist ready: saved copy read in 2700 ms, lists made in 4316 ms, 238276 items, heap 137 of 512 MB
+copies and Top 10 (kept) in 2682 ms
+search list ready in 940 ms
+  Native Heap    69599    69552        0        0    71464   197004    32949   153824
+           Java Heap:   119632                         137576
+         Native Heap:    69552                          71464
+           TOTAL PSS:   245867            TOTAL RSS:   371500      TOTAL SWAP (KB):        0
+heap:
+not a heap dump (0 bytes, starts b'')
+slow-opening report (bench sends it after 1 s):
+  The Player 11.4 · Android 11 (SDK 30) · Google AOSP TV on x86
+  
+  Slow to open a playlist: 8 s from its saved copy
+  playlist ready: saved copy read in 1892 ms, lists made in 6166 ms, 238276 items, heap 121 of 512 MB
+  Making the lists: names kept read 240 ms, unique ids 496 ms, tidy names 657 ms, tidy merge 3203 ms, tidy 3958 ms, groups 474 ms, copies 0 ms, lists 925 ms, top 10 0 ms, back on the main thread 68 ms
+  Playlist: XTREAM · 10081 channels, 183600 films, 20400 series · groups 211/120/60
+  Tidy names true, merge true, own order false, own names 0
+  Device: 2 cores, x86, 32-bit app
+  
+  The Player 11.4 · Android 11 (SDK 30) · Google AOSP TV on x86
+  
+  Slow to open a playlist: 9 s from its saved copy
+  playlist ready: saved copy read in 4892 ms, lists made in 4121 ms, 238276 items, heap 109 of 512 MB
+  Making the lists: names kept read 181 ms, unique ids 656 ms, tidy names 220 ms, tidy merge 2274 ms, tidy 2494 ms, groups 222 ms, copies 0 ms, lists 524 ms, top 10 0 ms, back on the main thread 26 ms
+  Playlist: XTREAM · 10081 channels, 183600 films, 20400 series · groups 211/120/60
+  Tidy names true, merge true, own order false, own names 0
+  Device: 2 cores, x86, 32-bit app
+  
+  The Player 11.4 · Android 11 (SDK 30) · Google AOSP TV on x86
+  

@@ -1,0 +1,596 @@
+--------- beginning of main
+12-24 15:26:53.981   284   304 D goldfish-address-space: claimShared: Ask to claim region [0x3fb633000 0x3fb9b7000]
+12-24 15:26:54.070  5272  5373 D HostConnection: HostConnection::get() New Host Connection established 0xee6c89e0, tid 5373
+12-24 15:26:54.125  5272  5373 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-24 15:26:54.129  5272  5373 D EGL_emulation: eglCreateContext: 0xee6c8740: maj 3 min 0 rcv 3
+12-24 15:26:54.130  5272  5373 D EGL_emulation: eglMakeCurrent: 0xee6c8740: ver 3 0 (tinfo 0xb57426b0) (first time)
+12-24 15:26:54.694  5272  5272 I FalakHot: == opening-2: main thread busy (>100 ms at a time) for about 2160 ms, 108 samples
+12-24 15:26:54.695  5272  5272 I FalakHot:   72 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-24 15:26:54.695  5272  5272 I FalakHot:   24 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+12-24 15:26:54.695  5272  5272 I FalakHot:   1 × TitlePageKt$TitleStage$1.invoke:313  <-  TitlePageKt$TitleStage$1.invoke:313
+12-24 15:26:54.695  5272  5272 I FalakHot:   1 × ArrayList.get:436  <-  ArrangeUiKt$$ExternalSyntheticLambda3.invoke:518
+12-24 15:26:54.695  5272  5272 I FalakHot:   1 × DisposeOnCancel.<init>:1  <-  (not the app's code)
+12-24 15:26:54.695  5272  5272 I FalakHot:   1 × Operations.pushOp:85  <-  Hls.Words-fLXpl1I:42
+12-24 15:26:54.695  5272  5272 I FalakHot:   1 × NodeCoordinator.rectInParent$ui_release:1  <-  OfflineCenter$$ExternalSyntheticLambda5.invoke:335
+12-24 15:26:54.695  5272  5272 I FalakHot:   1 × AtomicIntegerFieldUpdater$AtomicIntegerFieldUpdaterImpl.accessCheck:456  <-  LibraryViewModel$readSavedDetails$1.invokeSuspend:41
+12-24 15:26:54.695  5272  5272 I FalakHot:   1 × ThreadLocalWorkSource.restore:76  <-  (not the app's code)
+12-24 15:26:54.695  5272  5272 I FalakHot:   1 × String.startsWith:1431  <-  RamadanCalendar.calendar:13
+12-24 15:26:54.695  5272  5272 I FalakHot:   1 × Object.hashCode:115  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+12-24 15:26:54.695  5272  5272 I FalakHot:   1 × Message.recycleUnchecked:327  <-  (not the app's code)
+12-24 15:26:54.695  5272  5272 I FalakHot:   1 × ScatterMapKt.normalizeCapacity:4  <-  ClassicVodKt$$ExternalSyntheticLambda0.invoke:638
+12-24 15:26:54.695  5272  5272 I FalakHot:   1 × AccessibilityManager.isEnabled:501  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+--------- beginning of system
+12-24 15:26:55.791   476  4184 I ActivityManager: Force stopping app.falak.player appid=10076 user=0: from pid 5399
+12-24 15:26:55.791   476  4184 I ActivityManager: Killing 5272:app.falak.player/u0a76 (adj 0): stop app.falak.player due to from pid 5399
+12-24 15:26:55.791   476  4184 W ActivityTaskManager: Force removing ActivityRecord{49e5d40 u0 app.falak.player/.ui.MainActivity t7 f}}: app died, no saved state
+12-24 15:26:55.798   476  4184 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:55.798   476  4184 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:55.798   476  4184 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:55.798   476  4184 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:55.798   476  4184 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:55.798   476  4184 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:55.798   476  4184 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:55.798   476  4184 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:55.798   476  4184 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:55.798   476  4184 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:55.798   476  4184 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:55.798   476  4184 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:55.798   476  4184 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:55.798   476  4184 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:55.798   476  4184 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:55.798   476  4184 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:55.798   476  4184 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:55.798   476  4184 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:55.798   476  4184 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:55.798   476  4184 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:55.802  5399  5401 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-24 15:26:55.803  1276  5262 E ActivityThread: Failed to find provider info for tvlauncher.mic
+12-24 15:26:55.809   285   302 W EmuHWC2 : No layers, exit, buffer 0x0
+12-24 15:26:55.825   285   302 W EmuHWC2 : No layers, exit, buffer 0x0
+12-24 15:26:55.826   284   304 D goldfish-address-space: claimShared: Ask to claim region [0x3f8000000 0x3f87e9000]
+12-24 15:26:55.828  1276  1276 W HomeController: onResume: List view global layout completed.
+12-24 15:26:55.829  4207  4222 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-24 15:26:55.844   285   302 W EmuHWC2 : No layers, exit, buffer 0x0
+12-24 15:26:55.846   284   304 D goldfish-address-space: claimShared: Ask to claim region [0x3fab2f000 0x3fb318000]
+12-24 15:26:55.849   284   303 D goldfish-address-space: claimShared: Ask to claim region [0x3fb318000 0x3fbb01000]
+12-24 15:26:55.854   985  1644 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 536)
+12-24 15:26:55.855   985  1644 W GmsClient: IGmsServiceBroker.getService failed
+12-24 15:26:55.855   985  1644 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-24 15:26:55.855   985  1644 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+12-24 15:26:55.855   985  1644 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+12-24 15:26:55.855   985  1644 W GmsClient: 	at nut.fj(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-24 15:26:55.855   985  1644 W GmsClient: 	at nsz.s(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+12-24 15:26:55.855   985  1644 W GmsClient: 	at ncr.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-24 15:26:55.855   985  1644 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-24 15:26:55.855   985  1644 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-24 15:26:55.855   985  1644 W GmsClient: 	at zla.hP(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-24 15:26:55.855   985  1644 W GmsClient: 	at zla.dispatchMessage(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+12-24 15:26:55.855   985  1644 W GmsClient: 	at android.os.Looper.loop(Looper.java:223)
+12-24 15:26:55.855   985  1644 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-24 15:26:55.861   476  1856 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=34, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&FOREGROUND Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: app.falak.player] ], android.os.BinderProxy@e40c9bd)
+12-24 15:26:55.863   476   508 W ActivityManager: setHasOverlayUi called on unknown pid: 5272
+12-24 15:26:55.870   265   265 I Zygote  : Process 5272 exited due to signal 9 (Killed)
+12-24 15:26:55.876   285   302 W EmuHWC2 : No layers, exit, buffer 0x0
+12-24 15:26:55.879  1012  1012 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3466 
+12-24 15:26:55.879  1012  1012 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():2045 
+12-24 15:26:55.879  1012  1012 I DeviceUnlockedTag: DeviceUnlockedTag.notifyDeviceLockStatusChanged():38 Notify device unlocked.
+12-24 15:26:55.882   476   516 I libprocessgroup: Successfully killed process cgroup uid 10076 pid 5272 in 90ms
+12-24 15:26:57.938   476   618 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=app.falak.player/.ui.MainActivity} from uid 2000
+12-24 15:26:57.948   476   508 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10076; state: DISABLED
+12-24 15:26:57.948   476   515 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10076; state: ENABLED
+12-24 15:26:57.980   284   304 D goldfish-address-space: claimShared: Ask to claim region [0x3f87e9000 0x3f8fd2000]
+12-24 15:26:58.090   265   265 D Zygote  : Forked child process 5409
+12-24 15:26:58.091   476   515 W ActivityManager: Slow operation: 143ms so far, now at startProcess: returned from zygote!
+12-24 15:26:58.091   476   515 W ActivityManager: Slow operation: 143ms so far, now at startProcess: done updating battery stats
+12-24 15:26:58.091   476   515 W ActivityManager: Slow operation: 143ms so far, now at startProcess: building log message
+12-24 15:26:58.092   476   515 I ActivityManager: Start proc 5409:app.falak.player/u0a76 for pre-top-activity {app.falak.player/app.falak.player.ui.MainActivity}
+12-24 15:26:58.092   476   515 W ActivityManager: Slow operation: 143ms so far, now at startProcess: starting to update pids map
+12-24 15:26:58.092   476   515 W ActivityManager: Slow operation: 144ms so far, now at startProcess: done updating pids map
+12-24 15:26:58.100  5409  5409 W pp.falak.playe: Unexpected CPU variant for X86 using defaults: x86
+12-24 15:26:58.104  5409  5409 E pp.falak.playe: Not starting debugger since process cannot load the jdwp agent.
+12-24 15:26:58.109   476  3521 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:58.109   476  3521 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:58.109   476  3521 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:58.109   476  3521 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:58.109   476  3521 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:58.109   476  3521 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:58.109   476  3521 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:58.109   476  3521 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:58.109   476  3521 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:58.109   476  3521 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:58.109   476  3521 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:58.109   476  3521 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:58.109   476  3521 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:58.109   476  3521 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:58.109   476  3521 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:58.109   476  3521 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:58.109   476  3521 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:58.109   476  3521 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:58.109   476  3521 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:58.109   476  3521 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-24 15:26:58.147  5409  5409 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-24 15:26:58.147  5409  5409 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-24 15:26:58.149  5409  5409 D WM-WrkMgrInitializer: Initializing WorkManager with default configuration.
+12-24 15:26:58.153  5409  5409 I TetheringManager: registerTetheringEventCallback:app.falak.player
+12-24 15:26:58.153  5409  5409 D WM-PackageManagerHelper: Skipping component enablement for androidx.work.impl.background.systemjob.SystemJobService
+12-24 15:26:58.153  5409  5409 D WM-Schedulers: Created SystemJobScheduler and enabled SystemJobService
+12-24 15:26:58.170   284   304 D goldfish-address-space: claimShared: Ask to claim region [0x3f8fd2000 0x3f97bb000]
+12-24 15:26:58.174  5409  5429 D WM-ForceStopRunnable: The default process name was not specified.
+12-24 15:26:58.211  5409  5409 I FalakStep: app started
+12-24 15:26:58.222  5409  5429 D WM-ForceStopRunnable: Performing cleanup operations.
+12-24 15:26:58.230  5409  5447 D libEGL  : loaded /vendor/lib/egl/libEGL_emulation.so
+12-24 15:26:58.231  5409  5447 D libEGL  : loaded /vendor/lib/egl/libGLESv1_CM_emulation.so
+12-24 15:26:58.240  5409  5447 D libEGL  : loaded /vendor/lib/egl/libGLESv2_emulation.so
+12-24 15:26:58.332  5409  5429 D WM-ForceStopRunnable: Application was force-stopped, rescheduling.
+12-24 15:26:58.363  5409  5448 D WM-PackageManagerHelper: Skipping component enablement for androidx.work.impl.background.systemalarm.RescheduleReceiver
+12-24 15:26:58.578  5409  5409 I FalakStep: app in front
+12-24 15:26:58.682  5409  5445 D HostConnection: HostConnection::get() New Host Connection established 0xee6da170, tid 5445
+12-24 15:26:58.691  5409  5445 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-24 15:26:58.703   160   160 I hwservicemanager: getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device manifest.
+12-24 15:26:58.708  5409  5445 D EGL_emulation: eglCreateContext: 0xee6dae20: maj 3 min 0 rcv 3
+12-24 15:26:58.709  5409  5445 D EGL_emulation: eglMakeCurrent: 0xee6dae20: ver 3 0 (tinfo 0xeea36450) (first time)
+12-24 15:26:58.718   284   304 D goldfish-address-space: claimShared: Ask to claim region [0x3fb318000 0x3fbb01000]
+12-24 15:26:58.719   160   160 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-24 15:26:58.719  5409  5445 I Gralloc4: mapper 4.x is not supported
+12-24 15:26:58.720  5409  5445 D HostConnection: createUnique: call
+12-24 15:26:58.720  5409  5445 D HostConnection: HostConnection::get() New Host Connection established 0xee6db6e0, tid 5445
+12-24 15:26:58.720  5409  5445 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-24 15:26:58.720  5409  5445 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f7ffe000 size 0x2000
+12-24 15:26:58.755  5409  5445 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-24 15:26:58.756   284   304 D goldfish-address-space: claimShared: Ask to claim region [0x3f97bb000 0x3f9fa4000]
+12-24 15:26:58.758   284   304 D goldfish-address-space: claimShared: Ask to claim region [0x3f9fa4000 0x3fa78d000]
+12-24 15:26:59.175  1276  1276 E Clearcut-EventLogger: Unexpected log parameter tray_notification_count
+12-24 15:26:59.208  5409  5445 I OpenGLRenderer: Davey! duration=1048ms; Flags=1, IntendedVsync=251312597265, Vsync=251745930581, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=251751249412, AnimationStart=251751250232, PerformTraversalsStart=251751328675, DrawStart=251913419945, SyncQueued=251918213083, SyncStart=251920052830, IssueDrawCommandsStart=251920099901, SwapBuffers=252300731087, FrameCompleted=252362486079, DequeueBufferDuration=713039, QueueBufferDuration=3059622, GpuCompleted=72904454231491230, 
+12-24 15:26:59.215   476   513 D ArtManagerInternalImpl: /data/misc/iorapd/app.falak.player/999999/app.falak.player.ui.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-24 15:26:59.215   476   513 I ActivityTaskManager: Displayed app.falak.player/.ui.MainActivity: +1s274ms
+12-24 15:26:59.236  5409  5409 I FalakStep: screen library · home · TV
+12-24 15:26:59.237  5409  5409 I Choreographer: Skipped 38 frames!  The application may be doing too much work on its main thread.
+12-24 15:26:59.289  1012  1012 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3466 
+12-24 15:26:59.289  1012  1012 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():2045 
+12-24 15:26:59.290  1012  1012 I DeviceUnlockedTag: DeviceUnlockedTag.notifyDeviceLockStatusChanged():38 Notify device unlocked.
+12-24 15:26:59.352   985  1003 I FontLog : Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-24 15:26:59.352   985  1003 I FontLog : Query [emojicompat-emoji-font] resolved to {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-24 15:26:59.354   985  1003 I FontLog : Fetch {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-24 15:26:59.359   985  1003 I FontLog : Pulling font file for id = 5, cache size = 5 [CONTEXT service_id=132 ]
+12-24 15:26:59.956   476  1122 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-24 15:26:59.362   985  1003 I FontLog : Pulling font file for id = 5, cache size = 5 [CONTEXT service_id=132 ]
+12-24 15:27:01.059  4207  4222 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-24 15:27:01.115   985  1644 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 536)
+12-24 15:27:01.117   985  1644 W GmsClient: IGmsServiceBroker.getService failed
+12-24 15:27:01.117   985  1644 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-24 15:27:01.117   985  1644 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+12-24 15:27:01.117   985  1644 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+12-24 15:27:01.117   985  1644 W GmsClient: 	at nut.fj(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-24 15:27:01.117   985  1644 W GmsClient: 	at nsz.s(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+12-24 15:27:01.117   985  1644 W GmsClient: 	at ncr.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-24 15:27:01.117   985  1644 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-24 15:27:01.117   985  1644 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-24 15:27:01.117   985  1644 W GmsClient: 	at zla.hP(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-24 15:27:01.117   985  1644 W GmsClient: 	at zla.dispatchMessage(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+12-24 15:27:01.117   985  1644 W GmsClient: 	at android.os.Looper.loop(Looper.java:223)
+12-24 15:27:01.117   985  1644 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-24 15:27:02.185  5409  5421 I pp.falak.playe: Background young concurrent copying GC freed 1344173(70MB) AllocSpace objects, 14(344KB) LOS objects, 20% free, 91MB/115MB, paused 8.436ms total 2.087s
+12-24 15:27:03.184  5409  5421 I pp.falak.playe: WaitForGcToComplete blocked RunEmptyCheckpoint on ProfileSaver for 8.071ms
+12-24 15:27:04.204  5409  5487 D ProfileInstaller: Skipping profile installation for app.falak.player
+12-24 15:27:04.327   453   453 E wifi_forwarder: qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:wififorward' service: Invalid argument
+12-24 15:27:04.328   453   453 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+12-24 15:27:04.393   447   447 E netmgr  : qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:network' service: Invalid argument
+12-24 15:27:04.393   447   447 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+12-24 15:27:05.474  5409  5409 I FalakTiming: lists: names kept read 169 ms, unique ids 285 ms, tidy names 559 ms, tidy merge 1820 ms, tidy 2380 ms, groups 437 ms, copies 0 ms, lists 956 ms, top 10 0 ms, back on the main thread 42 ms
+12-24 15:27:05.518  5409  5409 I FalakStep: playlist ready: saved copy read in 2700 ms, lists made in 4316 ms, 238276 items, heap 137 of 512 MB
+12-24 15:27:05.518  5409  5409 I FalakTiming: playlist ready: saved copy read in 2700 ms, lists made in 4316 ms, 238276 items, heap 137 of 512 MB
+12-24 15:27:05.518  5409  5409 I FalakSlow: The Player 11.4 · Android 11 (SDK 30) · Google AOSP TV on x86
+12-24 15:27:05.518  5409  5409 I FalakSlow: 
+12-24 15:27:05.518  5409  5409 I FalakSlow: Slow to open a playlist: 7 s from its saved copy
+12-24 15:27:05.518  5409  5409 I FalakSlow: playlist ready: saved copy read in 2700 ms, lists made in 4316 ms, 238276 items, heap 137 of 512 MB
+12-24 15:27:05.518  5409  5409 I FalakSlow: Making the lists: names kept read 169 ms, unique ids 285 ms, tidy names 559 ms, tidy merge 1820 ms, tidy 2380 ms, groups 437 ms, copies 0 ms, lists 956 ms, top 10 0 ms, back on the main thread 42 ms
+12-24 15:27:05.518  5409  5409 I FalakSlow: Playlist: XTREAM · 10081 channels, 183600 films, 20400 series · groups 211/120/60
+12-24 15:27:05.518  5409  5409 I FalakSlow: Tidy names true, merge true, own order false, own names 0
+12-24 15:27:05.518  5409  5409 I FalakSlow: Device: 2 cores, x86, 32-bit app
+12-24 15:27:05.518  5409  5409 I FalakSlow: 
+12-24 15:27:05.622   476   629 D ConnectivityService: NetReassign [no changes]
+12-24 15:27:05.694   160   160 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.allocator@4.0::IAllocator/default in either framework or device manifest.
+12-24 15:27:05.695  5409  5503 W Gralloc4: allocator 3.x is not supported
+12-24 15:27:05.697   284   304 D goldfish-address-space: claimShared: Ask to claim region [0x3fbb01000 0x3fbb56000]
+12-24 15:27:05.712   284   304 D goldfish-address-space: claimShared: Ask to claim region [0x3fbb56000 0x3fbbab000]
+12-24 15:27:05.722  5409  5504 D HostConnection: HostConnection::get() New Host Connection established 0xee6e4510, tid 5504
+12-24 15:27:05.728  5409  5504 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-24 15:27:05.729  5409  5504 D EGL_emulation: eglCreateContext: 0xee6e34e0: maj 3 min 0 rcv 3
+12-24 15:27:05.730  5409  5504 D EGL_emulation: eglMakeCurrent: 0xee6e34e0: ver 3 0 (tinfo 0xeea37090) (first time)
+12-24 15:27:05.734  5409  5503 D HostConnection: HostConnection::get() New Host Connection established 0xee6c83c0, tid 5503
+12-24 15:27:05.737  5409  5502 D HostConnection: HostConnection::get() New Host Connection established 0xee6e3940, tid 5502
+12-24 15:27:05.900  5409  5502 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-24 15:27:05.911  5409  5503 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-24 15:27:06.013   284   304 D goldfish-address-space: claimShared: Ask to claim region [0x3fbbab000 0x3fbc00000]
+12-24 15:27:06.068  5409  5421 I pp.falak.playe: Background concurrent copying GC freed 1891152(69MB) AllocSpace objects, 1(132KB) LOS objects, 24% free, 73MB/97MB, paused 164us total 2.691s
+12-24 15:27:06.105   284   303 D goldfish-address-space: claimShared: Ask to claim region [0x3fbc00000 0x3fbc55000]
+12-24 15:27:06.170   284   304 D goldfish-address-space: claimShared: Ask to claim region [0x3fbc55000 0x3fbcaa000]
+12-24 15:27:06.184   284   304 D goldfish-address-space: claimShared: Ask to claim region [0x3fbcaa000 0x3fbcff000]
+12-24 15:27:06.267   284   304 D goldfish-address-space: claimShared: Ask to claim region [0x3fa78d000 0x3fab11000]
+12-24 15:27:06.301   284   304 D goldfish-address-space: claimShared: Ask to claim region [0x3fbcff000 0x3fbd54000]
+12-24 15:27:06.308  4207  4222 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-24 15:27:06.539   985  1644 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 536)
+12-24 15:27:06.539   985  1644 W GmsClient: IGmsServiceBroker.getService failed
+12-24 15:27:06.539   985  1644 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-24 15:27:06.539   985  1644 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+12-24 15:27:06.539   985  1644 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+12-24 15:27:06.539   985  1644 W GmsClient: 	at nut.fj(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-24 15:27:06.539   985  1644 W GmsClient: 	at nsz.s(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+12-24 15:27:06.539   985  1644 W GmsClient: 	at ncr.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-24 15:27:06.539   985  1644 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-24 15:27:06.539   985  1644 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-24 15:27:06.539   985  1644 W GmsClient: 	at zla.hP(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-24 15:27:06.539   985  1644 W GmsClient: 	at zla.dispatchMessage(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+12-24 15:27:06.539   985  1644 W GmsClient: 	at android.os.Looper.loop(Looper.java:223)
+12-24 15:27:06.539   985  1644 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-24 15:27:06.540  5409  5445 I OpenGLRenderer: Davey! duration=1096ms; Flags=0, IntendedVsync=258596131063, Vsync=258679464393, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=258681439050, AnimationStart=258681440409, PerformTraversalsStart=258738085730, DrawStart=258738133148, SyncQueued=258894699915, SyncStart=258897212594, IssueDrawCommandsStart=258897327916, SwapBuffers=259688101050, FrameCompleted=259695057608, DequeueBufferDuration=113267, QueueBufferDuration=404387, GpuCompleted=253039017207, 
+12-24 15:27:06.543  5409  5409 I Choreographer: Skipped 47 frames!  The application may be doing too much work on its main thread.
+12-24 15:27:06.738  5409  5420 I pp.falak.playe: JIT allocated 53KB for compiled code of void app.falak.player.ui.LibraryScreenKt.LibraryScreen(app.falak.player.ui.LibraryViewModel, app.falak.player.data.AppState, kotlin.jvm.functions.Function2, androidx.compose.runtime.ComposerImpl, int)
+12-24 15:27:06.739  5409  5420 I pp.falak.playe: Compiler allocated 9977KB to compile void app.falak.player.ui.LibraryScreenKt.LibraryScreen(app.falak.player.ui.LibraryViewModel, app.falak.player.data.AppState, kotlin.jvm.functions.Function2, androidx.compose.runtime.ComposerImpl, int)
+12-24 15:27:07.117  5409  5421 I pp.falak.playe: Background young concurrent copying GC freed 320804(13MB) AllocSpace objects, 18(356KB) LOS objects, 0% free, 96MB/97MB, paused 52us total 200.346ms
+12-24 15:27:07.391  5409  5421 I pp.falak.playe: Background concurrent copying GC freed 456767(17MB) AllocSpace objects, 2(44KB) LOS objects, 20% free, 93MB/117MB, paused 106us total 273.434ms
+12-24 15:27:07.938  5409  5421 I pp.falak.playe: Background concurrent copying GC freed 1891298(37MB) AllocSpace objects, 0(0B) LOS objects, 19% free, 101MB/125MB, paused 47us total 255.732ms
+12-24 15:27:08.197  5409  5409 I FalakTiming: copies and Top 10 (kept) in 2682 ms
+12-24 15:27:08.242   284   304 D goldfish-address-space: claimShared: Ask to claim region [0x3fbd54000 0x3fbda9000]
+12-24 15:27:08.249   284   304 D goldfish-address-space: claimShared: Ask to claim region [0x3fbda9000 0x3fbdfe000]
+12-24 15:27:08.276   284   304 D goldfish-address-space: claimShared: Ask to claim region [0x3fbdfe000 0x3fbe53000]
+12-24 15:27:08.282   284   304 D goldfish-address-space: claimShared: Ask to claim region [0x3fbe53000 0x3fbea8000]
+12-24 15:27:08.290   284   304 D goldfish-address-space: claimShared: Ask to claim region [0x3fbea8000 0x3fbefd000]
+12-24 15:27:08.665  5409  5421 I pp.falak.playe: Background young concurrent copying GC freed 607894(20MB) AllocSpace objects, 8(160KB) LOS objects, 12% free, 108MB/125MB, paused 42.347ms total 387.011ms
+12-24 15:27:09.081  5409  5421 I pp.falak.playe: Background concurrent copying GC freed 1720482(59MB) AllocSpace objects, 2(40KB) LOS objects, 17% free, 112MB/136MB, paused 96us total 333.007ms
+12-24 15:27:09.137  5409  5409 I FalakTiming: search list ready in 940 ms
+12-24 15:27:10.631  5409  5421 I pp.falak.playe: NativeAlloc concurrent copying GC freed 804010(23MB) AllocSpace objects, 0(0B) LOS objects, 18% free, 105MB/129MB, paused 22us total 259.394ms
+12-24 15:27:11.557  4207  4222 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-24 15:27:11.579   985  1644 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 536)
+12-24 15:27:11.579   985  1644 W GmsClient: IGmsServiceBroker.getService failed
+12-24 15:27:11.579   985  1644 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-24 15:27:11.579   985  1644 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+12-24 15:27:11.579   985  1644 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+12-24 15:27:11.579   985  1644 W GmsClient: 	at nut.fj(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-24 15:27:11.579   985  1644 W GmsClient: 	at nsz.s(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+12-24 15:27:11.579   985  1644 W GmsClient: 	at ncr.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-24 15:27:11.579   985  1644 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-24 15:27:11.579   985  1644 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-24 15:27:11.579   985  1644 W GmsClient: 	at zla.hP(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-24 15:27:11.579   985  1644 W GmsClient: 	at zla.dispatchMessage(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+12-24 15:27:11.579   985  1644 W GmsClient: 	at android.os.Looper.loop(Looper.java:223)
+12-24 15:27:11.579   985  1644 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-24 15:27:13.164   284   304 D goldfish-address-space: claimShared: Ask to claim region [0x3fab11000 0x3fae95000]
+12-24 15:27:13.303  5409  5504 D HostConnection: HostConnection::get() New Host Connection established 0xee6c62f0, tid 5504
+12-24 15:27:13.351  5409  5504 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-24 15:27:13.353  5409  5504 D EGL_emulation: eglCreateContext: 0xee6c69f0: maj 3 min 0 rcv 3
+12-24 15:27:13.360  5409  5504 D EGL_emulation: eglMakeCurrent: 0xee6c69f0: ver 3 0 (tinfo 0xeea37090) (first time)
+12-24 15:27:15.096  4951  4973 I Finsky  : [305] Stats for Executor: LightweightExecutor org@aeb2b9c[Running, pool size = 2, active threads = 0, queued tasks = 0, completed tasks = 613]
+12-24 15:27:15.096  4951  4973 I Finsky  : [305] Stats for Executor: BlockingExecutor org@41349a5[Running, pool size = 4, active threads = 0, queued tasks = 0, completed tasks = 141]
+12-24 15:27:15.132  4951  4973 I Finsky  : [305] Stats for Executor: bgExecutor org@744d17a[Running, pool size = 4, active threads = 0, queued tasks = 0, completed tasks = 1355]
+12-24 15:27:15.605  5031  5054 I Finsky:background: [309] Stats for Executor: bgExecutor org@1c8c4dd[Running, pool size = 4, active threads = 0, queued tasks = 0, completed tasks = 103]
+12-24 15:27:15.642  5031  5054 I Finsky:background: [309] Stats for Executor: LightweightExecutor org@e655852[Running, pool size = 2, active threads = 0, queued tasks = 0, completed tasks = 123]
+12-24 15:27:15.701  5031  5054 I Finsky:background: [309] Stats for Executor: BlockingExecutor org@37bc723[Running, pool size = 2, active threads = 0, queued tasks = 0, completed tasks = 16]
+12-24 15:27:16.596  4207  4222 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-24 15:27:16.618   985  1644 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 536)
+12-24 15:27:16.619   985  1644 W GmsClient: IGmsServiceBroker.getService failed
+12-24 15:27:16.619   985  1644 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-24 15:27:16.619   985  1644 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+12-24 15:27:16.619   985  1644 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+12-24 15:27:16.619   985  1644 W GmsClient: 	at nut.fj(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-24 15:27:16.619   985  1644 W GmsClient: 	at nsz.s(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+12-24 15:27:16.619   985  1644 W GmsClient: 	at ncr.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-24 15:27:16.619   985  1644 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-24 15:27:16.619   985  1644 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-24 15:27:16.619   985  1644 W GmsClient: 	at zla.hP(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-24 15:27:16.619   985  1644 W GmsClient: 	at zla.dispatchMessage(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+12-24 15:27:16.619   985  1644 W GmsClient: 	at android.os.Looper.loop(Looper.java:223)
+12-24 15:27:16.619   985  1644 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-24 15:27:17.674  4951  4951 I Finsky  : [2] SCH: job service start with id 9228.
+12-24 15:27:17.707  4951  5510 I Finsky  : [443] SCH: Satisfied jobs for 9228 are: 10-101
+12-24 15:27:17.708  4951  5509 I Finsky  : [442] SCH: Job 10-101 starting
+12-24 15:27:17.708  4951  4951 I Finsky  : [2] WM::SCH: Logging work start for 10-101
+12-24 15:27:17.708  4951  4951 I Finsky  : [2] AIM: AppInfoManager-Perf > getLocalApps > called: USE_CACHE
+12-24 15:27:17.709  4951  4951 I Finsky  : [2] AIM: getLocalApps returned 90 cached apps
+12-24 15:27:17.710  4951  4990 I Finsky  : [320] SCH: jobFinished: 10-101. TimeElapsed: 2ms.
+12-24 15:27:17.710  4951  4990 I Finsky  : [320] WM::SCH: Logging work end for 10-101
+12-24 15:27:17.710  4951  4983 I Finsky  : [315] AU2: current managed auto update config: AUTO_UPDATE_POLICY_UNSPECIFIED
+12-24 15:27:17.710  4951  4983 I Finsky  : [315] AU2: current managed auto update config: AUTO_UPDATE_POLICY_UNSPECIFIED
+12-24 15:27:17.720  4951  4990 I Finsky  : [320] SCH: Scheduling phonesky job Id: 1-1337, CT: 1798125978491, Constraints: [{ L: 14399999, D: 44910712, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+12-24 15:27:17.720  4951  4990 I Finsky  : [320] SCH: Scheduling phonesky job Id: 10-4, CT: 1798125977663, Constraints: [{ L: 1200000, D: 86400000, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+12-24 15:27:17.721  4951  4990 I Finsky  : [320] SCH: Scheduling phonesky job Id: 10-11, CT: 1798125977663, Constraints: [{ L: 600000, D: 86400000, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+12-24 15:27:17.721  4951  4990 I Finsky  : [320] SCH: Scheduling phonesky job Id: 10-26, CT: 1798125977663, Constraints: [{ L: 600000, D: 86400000, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+12-24 15:27:17.721  4951  4990 I Finsky  : [320] SCH: Scheduling phonesky job Id: 10-93, CT: 1798125977664, Constraints: [{ L: 300000, D: 86400000, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+12-24 15:27:17.721  4951  4990 I Finsky  : [320] SCH: Scheduling phonesky job Id: 10-123, CT: 1798125977665, Constraints: [{ L: 600000, D: 86400000, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+12-24 15:27:17.722  4951  4999 I Finsky  : [328] SCH: Scheduling 1 system job(s)
+12-24 15:27:17.722  4951  4999 I Finsky  : [328] SCH: Scheduling system job Id: 9235, L: 239942, D: 44851481, C: false, I: false, N: 1
+12-24 15:27:17.725  4951  5509 I Finsky  : [442] SCH: job service finished with id 9228.
+12-24 15:27:19.220  5031  5138 I PlayCommon: [360] Preparing logs for uploading
+12-24 15:27:19.221  5031  5138 W PlayCommon: [360] No account for auth token provided
+12-24 15:27:19.221  5031  5138 I PlayCommon: [360] Connecting to server: https://play.googleapis.com/play/log?format=raw&proto_v2=true
+12-24 15:27:19.299  5031  5138 I PlayCommon: [360] Successfully uploaded logs.
+12-24 15:27:20.276   284   304 D goldfish-address-space: claimShared: Ask to claim region [0x3fae95000 0x3fb219000]
+12-24 15:27:20.371  5409  5504 D HostConnection: HostConnection::get() New Host Connection established 0xee6cb680, tid 5504
+12-24 15:27:20.602  5409  5504 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-24 15:27:20.606  5409  5504 D EGL_emulation: eglCreateContext: 0xee6e98a0: maj 3 min 0 rcv 3
+12-24 15:27:20.758  5409  5504 D EGL_emulation: eglMakeCurrent: 0xee6e98a0: ver 3 0 (tinfo 0xeea37090) (first time)
+12-24 15:27:21.178  5409  5409 I FalakHot: == opening-3: main thread busy (>100 ms at a time) for about 2380 ms, 119 samples
+12-24 15:27:21.178  5409  5409 I FalakHot:   79 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-24 15:27:21.178  5409  5409 I FalakHot:   22 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+12-24 15:27:21.178  5409  5409 I FalakHot:   1 × MainActivity.onCreate:346  <-  MainActivity.onCreate:346
+12-24 15:27:21.178  5409  5409 I FalakHot:   1 × LayoutModifierNodeCoordinator.getTail:5  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+12-24 15:27:21.178  5409  5409 I FalakHot:   1 × AssetManager.nativeAssetRead:-2  <-  GridKt$$ExternalSyntheticLambda5.invoke:2629
+12-24 15:27:21.178  5409  5409 I FalakHot:   1 × NativeConverter.decode:-2  <-  SunTimes.table:87
+12-24 15:27:21.178  5409  5409 I FalakHot:   1 × Object.getClass:74  <-  (not the app's code)
+12-24 15:27:21.178  5409  5409 I FalakHot:   1 × Object.wait:-2  <-  LibraryViewModel.<init>:383
+12-24 15:27:21.178  5409  5409 I FalakHot:   1 × PathParserKt.drawArc:287  <-  (not the app's code)
+12-24 15:27:21.178  5409  5409 I FalakHot:   1 × NodeCoordinator.onMeasured:13  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+12-24 15:27:21.178  5409  5409 I FalakHot:   1 × BinderProxy.transactNative:-2  <-  AutoSync.<init>:21
+12-24 15:27:21.178  5409  5409 I FalakHot:   1 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+12-24 15:27:21.178  5409  5409 I FalakHot:   1 × BinderProxy.transactNative:-2  <-  (not the app's code)
+12-24 15:27:21.178  5409  5409 I FalakHot:   1 × SlotWriter.moveSlotGapTo:1  <-  SpotlightKt.CinemaPanel:558
+12-24 15:27:21.178  5409  5409 I FalakHot:   1 × IntSize.equals-impl0:0  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+12-24 15:27:21.626  4207  4222 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-24 15:27:21.648   985  1644 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 536)
+12-24 15:27:21.649   985  1644 W GmsClient: IGmsServiceBroker.getService failed
+12-24 15:27:21.649   985  1644 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-24 15:27:21.649   985  1644 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+12-24 15:27:21.649   985  1644 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+12-24 15:27:21.649   985  1644 W GmsClient: 	at nut.fj(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-24 15:27:21.649   985  1644 W GmsClient: 	at nsz.s(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+12-24 15:27:21.649   985  1644 W GmsClient: 	at ncr.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-24 15:27:21.649   985  1644 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-24 15:27:21.649   985  1644 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-24 15:27:21.649   985  1644 W GmsClient: 	at zla.hP(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-24 15:27:21.649   985  1644 W GmsClient: 	at zla.dispatchMessage(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+12-24 15:27:21.649   985  1644 W GmsClient: 	at android.os.Looper.loop(Looper.java:223)
+12-24 15:27:21.649   985  1644 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-24 15:27:22.441  1143  1143 I katniss_interactor_KatnissIpcConnection: Will disconnect service connection. .KatnissSearchProcessService
+12-24 15:27:22.474  1893  1893 I katniss_search_KatnissIpcConnection: Will disconnect service connection. .KatnissInteractorProcessService
+12-24 15:27:26.178  4951  4999 E AbstractLogEventBuilder: The provided ProductIdOrigin 3 is not one of the process-level expected values: 1 or 2
+12-24 15:27:26.668  4207  4222 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-24 15:27:26.691   985  1644 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 536)
+12-24 15:27:26.691   985  1644 W GmsClient: IGmsServiceBroker.getService failed
+12-24 15:27:26.691   985  1644 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-24 15:27:26.691   985  1644 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+12-24 15:27:26.691   985  1644 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+12-24 15:27:26.691   985  1644 W GmsClient: 	at nut.fj(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-24 15:27:26.691   985  1644 W GmsClient: 	at nsz.s(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+12-24 15:27:26.691   985  1644 W GmsClient: 	at ncr.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-24 15:27:26.691   985  1644 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-24 15:27:26.691   985  1644 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-24 15:27:26.691   985  1644 W GmsClient: 	at zla.hP(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-24 15:27:26.691   985  1644 W GmsClient: 	at zla.dispatchMessage(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+12-24 15:27:26.691   985  1644 W GmsClient: 	at android.os.Looper.loop(Looper.java:223)
+12-24 15:27:26.691   985  1644 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-24 15:27:27.072  5031  5050 I ding:backgroun: oneway function results will be dropped but finished with status UNKNOWN_TRANSACTION and parcel size 0
+12-24 15:27:27.235   284   304 D goldfish-address-space: claimShared: Ask to claim region [0x3f8000000 0x3f8384000]
+12-24 15:27:27.350  5409  5504 D HostConnection: HostConnection::get() New Host Connection established 0xee6e9830, tid 5504
+12-24 15:27:27.397  5409  5504 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-24 15:27:27.416  5409  5504 D EGL_emulation: eglCreateContext: 0xee6cb680: maj 3 min 0 rcv 3
+12-24 15:27:27.425  5409  5504 D EGL_emulation: eglMakeCurrent: 0xee6cb680: ver 3 0 (tinfo 0xeea37090) (first time)
+12-24 15:27:30.904  4951  5126 I android.vendin: oneway function results will be dropped but finished with status UNKNOWN_TRANSACTION and parcel size 0
+12-24 15:27:31.717  4207  4222 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-24 15:27:31.740   985  1644 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 536)
+12-24 15:27:31.740   985  1644 W GmsClient: IGmsServiceBroker.getService failed
+12-24 15:27:31.740   985  1644 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-24 15:27:31.740   985  1644 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+12-24 15:27:31.740   985  1644 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+12-24 15:27:31.740   985  1644 W GmsClient: 	at nut.fj(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-24 15:27:31.740   985  1644 W GmsClient: 	at nsz.s(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+12-24 15:27:31.740   985  1644 W GmsClient: 	at ncr.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-24 15:27:31.740   985  1644 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-24 15:27:31.740   985  1644 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-24 15:27:31.740   985  1644 W GmsClient: 	at zla.hP(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-24 15:27:31.740   985  1644 W GmsClient: 	at zla.dispatchMessage(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+12-24 15:27:31.740   985  1644 W GmsClient: 	at android.os.Looper.loop(Looper.java:223)
+12-24 15:27:31.740   985  1644 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-24 15:27:32.956  2440  2440 I chromium: [2440:2440:INFO:metrics_stat_logger.cc(55)] Metrics stat for the past 60 secs : total=0
+12-24 15:27:33.088  2440  2499 I chromium: [2440:2499:INFO:wifi_proximity.cc(177)] Request scan.
+12-24 15:27:35.042   282   282 I WVCdm   : [cdm_engine.cpp(114):OpenSession] Opening session
+12-24 15:27:35.042   282   282 D WVCdm   : [crypto_session.cpp(714):Open] Opening crypto session: requested_security_level = Default
+12-24 15:27:35.049   282   282 I WVCdm   : [cdm_engine.cpp(148):OpenSession] New session ID: sid6
+12-24 15:27:35.049   282   282 I WVCdm   : [cdm_engine.cpp(871):QueryOemCryptoSessionId] Querying OEMCrypto Session ID: session_id = sid6
+12-24 15:27:35.050   282   282 I WVCdm   : [cdm_engine.cpp(194):CloseSession] Closing session: session_id = sid6
+12-24 15:27:35.052  2440  2518 I cr_ClientAuthCredsWidevine: ensureProvisioned: already provisioned, nothing more to do.
+12-24 15:27:35.053   282   282 I WVCdm   : [cdm_engine.cpp(911):GetProvisioningRequest] Getting provisioning request
+12-24 15:27:35.053   282   282 D WVCdm   : [crypto_session.cpp(714):Open] Opening crypto session: requested_security_level = Default
+12-24 15:27:35.236  2440  2518 D cr_ClientAuthCredsWidevine: [ClientAuthCredsWidevine.java:276] PostRequest:https://www.googleapis.com/certificateprovisioning/v1/devicecertificates/create?key=AIzaSyB-5OLKTx2iU5mko18DfdwK5611JIjbUhE&signedRequest=CugYEgRNCqPnGhMIARIPY2FzdC5nb29nbGUuY29tKqgYCgx3aWRldmluZS5jb20SEFFDT-KkTHY7zCyCai1u-aca8BXDX4qTvO_Gi2eECukNuRddKbuLts-JMR7RSWKSZ6AbyoXd81zozC1iZRh2sr0yWphbkXsG05DuRkdtkz1PqcuTLZ5D1zyqoEBVPxk5CUZogrZb5k4zlp7TKyW7MXpRygGUsLAYz9o9hGjk7IMONlM9wUUId2PqNdZXg0hBX6z5pkFYjHBWHDTueAUNfhe0aor4kC2m04Gyb57o73FCw7PWjMKqH_wEqKeMh7we4yr2pzYNVHyVZkSZxhxLRthhTXCW5Ulp-OZwbjcWxqJoFN76RtLdbpqh9OI1YXauGOP3uqmd0A5RKHPivaRtLxAfiPhsrUPmeZy_zIzXHm0PBCety39Wrr47l9rCPF2sYNR1Yps1yYhxm3uMvjNTG8-n0qj8ePZXpbuG0Z9QuCEzshbePQcLBJThjbHYgq7NRC1AJqLF7yWA8QnEgFpCBmvVqgkl_Mr6wUOJmDBqfZU4eWJxME6P_ao97fbtxclwR0FV35kLvAUKYBKOBLUV9s_D42W9tO6iZqId9RtUg05vsxiircUU-Cihsm4GNnL75LrCHfcIrgewLawIoNLHClRz96Uq9bk-XVKxPdi58yGJF5GKlZlPZ-3_7uYlJTcNxmaQapWuQQwlxJTX_H9EoWY39Gbu5lEgsDejYNdGAbkiJbIsF6eE5kZ5Cdggidudj71LcmQilrZtC2T3F0HVS5rMw-_4_6rcNtD1Rw0s3WlEvUZN8K0eDMCb-xCrC1UtDstmWIwzB0_RXL-WLbqnzlcGMdfa38APqg-mgodBbIixgw6kd0_5n2mHiabgD2f-sEwXM7zkreLffxjU_2Q2I_byOFP7LPYjpHySHet2Gr6bXFmtxzAUgF11bI1Ok4YqvBMgm6ZUJAKQtjIgi7dyLGcdX3yPjAMRwYU5L_FZiZHFx2zsI6Rol2zAAfyGi27_8PueQuJWRzd-TtnjFdh8k6_VSd9u7s0VD-RFCDLAs5R8fm7Xs1PY0R8aulXQWVxD0Lm-hx1WsEKMxtGpDEYPA1xstS7K8CNI_oyXyTG0n1zqR3zJOYa3RrirDp2XlOmhzQ0iLts1poURl3etIyi4DJ-q3ar7uoEHxi6wRb0eA68d3dyKJbp3EJwjbuIBOgyLXP9CQHszjERT58fCRM6IA3xWmq9eO80oKwsUexlyZea8Fb4mIwwQnw5NT1iXML7sMUePCEK3VBt0VJYPyqzcncCV-SoCIvlkuqpkFBHxNNQR06n9mQ3BnhoFfmlJnMpxbsZd5yjcOYVLuQTho4kKX7uwgXxqRk5Iborh7gVBU9uxCllMDe-5TgizdWiXSmm7zj0bCSsN2G3dp1mtMnIE-7VDZvEp1h8VAiULBr5fv3iSjveLz1oFp2p_0KARztPgPu4-qJYEV6--SexEFWZZ_2xVdm7KChUtMfSZRPqn-AxOKwCDlFxK7OnGQ7zaBpFaO15lEOiXwe62OllvfhajSI4GDlIjf4_som1FLSqeBTSzr8bJUy1zM7kA2j3CDx0hxmO2tCSEISSVxyjuW7oeIdMHKAXa1d6R40qAntAK9Dw7iPyGyr5PMZbO1tbdFPehhkuq48GM5j5t9WS2NMO_Leo68VD0_JJheYd6qz8fPA2FK3f0apUGujzQ7GLDdBxfaHKrhhZZwADou_i1EwmkjBRQW2mbz7hVi5plzfUiypir5lC9eGrfO4ynCsP7aAoku3oWDgJoV0Q4uzVKzXKvX5Tz5ZGf38hx-960i-hxpUmDjspN8ahYsrp2rIjz6v15CLJBEGUUYevFUKTSdpXl4LV4eV1ubRzIddo_4fZE3522SWQk8FWavwx_L0bvAan7aRagMDQQDQy2JtYDJwZJUab5xEAZHF_dtoHAkhMb91nvjYzfp_np6UQr9_-ydNz4Ba94z3dbP-jY0Hu5PvhuXGWU7bO9aAp1cCZspoSZF0WNdZ4sWUKihNlF601OJxvhkAweOX0zoq8qt776ReXrIQigejn97Hk6ZH4rA-7xQuJCZdzU9xi34yGNnTx-D5mZHBKlHr2VrqaWXJrFnE_InEgzTV5LZMhN0Mw3hC52R3H30T3cvwb16x-2mpgDUfMycyulZvOYbo2IJwr2CIOuugBr8m5HGfVXhrwpP-8r9GnVpoV7b-icaf2Z_T5TfZLfX-b9ZSFporfhBLRzY3vDEUEJKUFySJJjgxT21kUt9NN32FZE9e0E1XXmrZUWqF2JrFP1do9tMkVxqw-4dck8NNt-Fa1Uz8Naxxfd0rOoLiIlGoiHGqxQm3IQJryS6bSo4fA3AITGckNFePrIWF25SaZgfP4vUeUqwhzMK-rSeIH7PsC-nAZnBEcPut95pfNpHH4zIvqGGkBW6p9LQ5cgh7i8VhA8NNObiSNUZvlLQCeE4YUjkEZcVMt_klsjxGM4bMH1_hoRxV6bdRNo9JihD6MT4TIJ_vma1zKxDY-e0g_8Xm6kPkN8Nx5NGtK-3soV4dOzKZOaxiSYGdncbNDTEos6LfuTiAIlQ4NBK94ziI4ET3xLOMAVng9L9w9OtH2eH6AE1CsVwoBgPfKKw3-qCczdx_MRUq8wULAppXSZKZpN8tu6AIJi399jiNpyHsZgLkDY3nlKgNTAXiQ8B0vTq0fd6gtmFS9wthSBQH--SdSCZeOfXF5GNFzMsyPdSOETq6FdkPC-zeuWwLCaDZK2hp2ExWJvtQmfQNdnmaKcBbD4zGp5-wUfJzt75GWKhyJ_Ledwag0eIpl_Zh6NB0zzmXYPq1vl9h2e8YoLefNlSwhywBTj7mI3Np_iQ8n2yESbZBgW33gbOJ8MbWZZKcHnE5JT1p1yEPy6ugaD5dA4dQ-nXrrWjMtdm73jwFAb1FrclYTFqbrGYRwsto3wxzUopGPHw7HWht8WRrELmxopnTw1m9qE8Te8XlvmJ8UIsNn5l1PAoLZ5FT4tcsPEdgjqSi9wDsD4qnHnQNkN_-zYQDOOLA8u0uMwPippq_cfZoxWu42c2jnIRWuvfGhGrqDnxmS8aGTXJ8uNaOE4v20bT5hjAXaxy4b8ZJY6y9CNdn61HcH7pODHsXl3CQCK2YfYgflqeGBA13RIheWusFtuvCHyg7pFqAigj00fzqcNleQTGKCa-fM23GKG4rzZKydX1pigkTdYzoNTHywZxV6mrSt3T_LKvhHhrrU8sdWcEqnJBOgEUHE0YKoE3XWfNgd6FlOTWShs_mZKzwKNfxacPiPhURtI0eKnmGQd32YYL5RI2ZKdEmUO6ahpa2bZtCzp0NMicGih8TxZIgTy84YFZoA3ochKf7P-8Xo6igwBzt5W5Af6aSV41hinKSIFiFlTVE-CaM4le_xLuBN4CpvQ5vEEUbZTXaF4MX1OAfyEmI63VI7TiaJyJTwIbr9yeaeFJoWF2z3r4WfahPYtG3qHWsyR-UG5UTKN8JAYhvqZextTTkxXJvyr2tqjpq1GDCBf04SmfdNy66kMcJ_fewB3RhB0pxcvlonENQuneIYTxk9TjhwKJmlMMfRX9BC3m4P7S6IURQdaT4HDOejuynOqFI3asT2xxYmbo2qzuEW1ncrFcBuEBli7y2DzJAvrm2E8Vkn0oDYZjjY9F4iS4TZ7y86Yqy0Wm2y-0QcYxpPU3w0EvjCU3_Cy47xxmp4z0pgAL2kjQ6XcqM74ESUq5MAtB5Lqkc9SA5MBHz4Zt-W9jTBbVuKIUGHVKVdgjaYK9k-U1Uh_MgmQwA_devAXDXmwi42yvIsLIhDshEAMFsr613BTfZCLPhBGKoACE6
+12-24 15:27:35.316  2440  2518 E cr_ClientAuthCredsWidevine: Server returned HTTP error code 401
+12-24 15:27:35.316  2440  2518 E cr_ClientAuthCredsWidevine: attemptCredsProvisioning. Received null response.
+12-24 15:27:35.316  2440  2518 I cr_ClientAuthCredsProvisioning: ClientAuthCredsProvisioning. Next attempt(secs): 60
+12-24 15:27:35.856  5409  5420 I pp.falak.playe: JIT allocated 53KB for compiled code of void app.falak.player.ui.LibraryScreenKt.LibraryScreen(app.falak.player.ui.LibraryViewModel, app.falak.player.data.AppState, kotlin.jvm.functions.Function2, androidx.compose.runtime.ComposerImpl, int)
+12-24 15:27:35.856  5409  5420 I pp.falak.playe: Compiler allocated 9945KB to compile void app.falak.player.ui.LibraryScreenKt.LibraryScreen(app.falak.player.ui.LibraryViewModel, app.falak.player.data.AppState, kotlin.jvm.functions.Function2, androidx.compose.runtime.ComposerImpl, int)
+12-24 15:27:36.767  4207  4222 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-24 15:27:36.789   985  1644 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 536)
+12-24 15:27:36.790   985  1644 W GmsClient: IGmsServiceBroker.getService failed
+12-24 15:27:36.790   985  1644 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-24 15:27:36.790   985  1644 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+12-24 15:27:36.790   985  1644 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+12-24 15:27:36.790   985  1644 W GmsClient: 	at nut.fj(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-24 15:27:36.790   985  1644 W GmsClient: 	at nsz.s(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+12-24 15:27:36.790   985  1644 W GmsClient: 	at ncr.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-24 15:27:36.790   985  1644 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-24 15:27:36.790   985  1644 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-24 15:27:36.790   985  1644 W GmsClient: 	at zla.hP(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-24 15:27:36.790   985  1644 W GmsClient: 	at zla.dispatchMessage(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+12-24 15:27:36.790   985  1644 W GmsClient: 	at android.os.Looper.loop(Looper.java:223)
+12-24 15:27:36.790   985  1644 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-24 15:27:41.485   284   304 D goldfish-address-space: claimShared: Ask to claim region [0x3f8384000 0x3f8708000]
+12-24 15:27:41.526  5409  5504 D HostConnection: HostConnection::get() New Host Connection established 0xee6cbdf0, tid 5504
+12-24 15:27:41.713  5409  5504 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-24 15:27:41.859  5409  5504 D EGL_emulation: eglCreateContext: 0xee6cbed0: maj 3 min 0 rcv 3
+12-24 15:27:41.868  5409  5504 D EGL_emulation: eglMakeCurrent: 0xee6cbed0: ver 3 0 (tinfo 0xeea37090) (first time)
+12-24 15:27:42.643  5409  5421 I pp.falak.playe: NativeAlloc concurrent copying GC freed 916049(27MB) AllocSpace objects, 8(160KB) LOS objects, 19% free, 100MB/124MB, paused 22us total 601.318ms
+12-24 15:28:01.965  2233  4179 I GMS_MM_Logger: Memory Metric Logging not allowed. Stopping.
+12-24 15:28:02.939  2440  2475 I chromium: [2440:2475:INFO:wifi_frame_histogram_capturer.cc(405)] No histogram or IOCTL data
+12-24 15:28:02.956  2440  2440 I chromium: [2440:2440:INFO:metrics_recorder.cc(188)] Record action: Cast.CecHdmiInputState.Unknown
+12-24 15:28:02.956  2440  2440 I chromium: [2440:2440:INFO:metrics_recorder.cc(188)] Record action: Cast.CecStandby.Unknown
+12-24 15:28:04.382   453   453 E wifi_forwarder: qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:wififorward' service: Invalid argument
+12-24 15:28:04.382   453   453 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+12-24 15:28:04.413   447   447 E netmgr  : qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:network' service: Invalid argument
+12-24 15:28:04.413   447   447 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+12-24 15:28:09.711  2440  2500 I chromium: [2440:2500:INFO:structure_info_from_trusted_devices.cc(311)] Getting trusted devices from HDS, num_in_flight_requests = 1
+12-24 15:28:09.712  2440  2440 W chromium: [2440:2440:WARNING:client_auth_signer.cc(168)] No private key, hence empty signature.
+12-24 15:28:09.712  2440  2440 I chromium: [2440:2440:INFO:application_identification_settings.cc(1437)] CreateJwt completed; running all done signing callbacks.
+12-24 15:28:09.712  2440  2440 I chromium: [2440:2440:INFO:application_identification_settings.cc(1442)] Missing signature, return empty JWT
+12-24 15:28:09.712  2440  2440 E chromium: [2440:2440:ERROR:ccs_transport_https.cc(1198)] CreateAndSignJwtAsync() returned invalid JWT. Not attaching to headers.
+12-24 15:28:09.712  2440  2440 E chromium: [2440:2440:ERROR:cast_auth_headers.cc(169)] Unable to update signature header
+12-24 15:28:09.712  2440  2440 I chromium: [2440:2440:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.GetTrustedDevices.Out
+12-24 15:28:09.909  2440  2440 E chromium: [2440:2440:ERROR:ccs_transport_https.cc(1846)] Received response code 401 for message_id = a5fe1911-f430-407e-aace-5a21e823b77d - 
+12-24 15:28:09.909  2440  2440 I chromium: [2440:2440:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.GetTrustedDevices.Out.Error
+12-24 15:28:09.909  2440  2500 E chromium: [2440:2500:ERROR:structure_info_from_trusted_devices.cc(379)] Failed to get trusted devices from HDS.
+12-24 15:28:21.987   160   160 E SELinux : avc:  denied  { find } for interface=android.hardware.memtrack::IMemtrack sid=u:r:gmscore_app:s0:c512,c768 pid=985 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:hal_memtrack_hwservice:s0 tclass=hwservice_manager permissive=0
+12-24 15:28:21.988   985  5539 E memtrack: Couldn't load memtrack module
+12-24 15:28:25.175  2440  2440 I chromium: [2440:2440:INFO:debug_endpoint_manager_grpc_client.cc(365)] gRPC client channel state changed to GRPC_CHANNEL_TRANSIENT_FAILURE
+12-24 15:28:27.819   985   985 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.clearcut.service.START pkg=com.google.android.gms }
+12-24 15:28:30.956   160   160 E SELinux : avc:  denied  { find } for interface=android.hardware.memtrack::IMemtrack sid=u:r:gmscore_app:s0:c512,c768 pid=2233 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:hal_memtrack_hwservice:s0 tclass=hwservice_manager permissive=0
+12-24 15:28:30.966  2233  5540 E memtrack: Couldn't load memtrack module
+12-24 15:28:32.899  2440  2440 I chromium: [2440:2440:INFO:grpc_manager_impl.cc(818)] GRPC[uri=]: num_pending_calls=0, num_active_handlers=0, num_free_handlers=0
+12-24 15:28:32.899  2440  2440 I chromium: [2440:2440:INFO:grpc_manager_impl.cc(818)] GRPC[uri=[::]:0]: num_pending_calls=0, num_active_handlers=3, num_free_handlers=0
+12-24 15:28:32.924  2440  2500 I chromium: [2440:2500:INFO:grpc_manager_impl.cc(818)] GRPC[uri=binder:com.google.android.apps.mediashell:usonia-ipc-socket]: num_pending_calls=0, num_active_handlers=0, num_free_handlers=0
+12-24 15:28:32.924  2440  2440 I chromium: [2440:2440:INFO:grpc_manager_impl.cc(818)] GRPC[uri=]: num_pending_calls=0, num_active_handlers=0, num_free_handlers=0
+12-24 15:28:32.924  2440  2440 I chatty  : uid=10048(com.google.android.apps.mediashell) identical 1 line
+12-24 15:28:32.924  2440  2440 I chromium: [2440:2440:INFO:grpc_manager_impl.cc(818)] GRPC[uri=]: num_pending_calls=0, num_active_handlers=0, num_free_handlers=0
+12-24 15:28:32.956  2440  2440 I chromium: [2440:2440:INFO:metrics_stat_logger.cc(55)] Metrics stat for the past 60 secs : total=7
+12-24 15:28:32.956  2440  2440 I chromium: [metrics_stat_logger] AppRunning=1
+12-24 15:28:32.956  2440  2440 I chromium: [metrics_stat_logger] Cast.CecHdmiInputState.Unknown=1
+12-24 15:28:32.956  2440  2440 I chromium: [metrics_stat_logger] Cast.CecStandby.Unknown=1
+12-24 15:28:32.956  2440  2440 I chromium: [metrics_stat_logger] Cast.ConnectionType.Unknown=1
+12-24 15:28:32.956  2440  2440 I chromium: [metrics_stat_logger] Cast.Network.CheckIn=1
+12-24 15:28:32.956  2440  2440 I chromium: [metrics_stat_logger] Cloud.Transport.Https.GetTrustedDevices.Out=1
+12-24 15:28:32.956  2440  2440 I chromium: [metrics_stat_logger] Cloud.Transport.Https.GetTrustedDevices.Out.Error=1
+12-24 15:28:35.317   282   282 I WVCdm   : [cdm_engine.cpp(114):OpenSession] Opening session
+12-24 15:28:35.317   282   282 D WVCdm   : [crypto_session.cpp(714):Open] Opening crypto session: requested_security_level = Default
+12-24 15:28:35.318   282   282 I WVCdm   : [cdm_engine.cpp(148):OpenSession] New session ID: sid7
+12-24 15:28:35.318   282   282 I WVCdm   : [cdm_engine.cpp(871):QueryOemCryptoSessionId] Querying OEMCrypto Session ID: session_id = sid7
+12-24 15:28:35.319   282   282 I WVCdm   : [cdm_engine.cpp(194):CloseSession] Closing session: session_id = sid7
+12-24 15:28:35.319  2440  2518 I cr_ClientAuthCredsWidevine: ensureProvisioned: already provisioned, nothing more to do.
+12-24 15:28:35.319   282   282 I WVCdm   : [cdm_engine.cpp(911):GetProvisioningRequest] Getting provisioning request
+12-24 15:28:35.319   282   282 D WVCdm   : [crypto_session.cpp(714):Open] Opening crypto session: requested_security_level = Default
+12-24 15:28:35.352  2440  2518 D cr_ClientAuthCredsWidevine: [ClientAuthCredsWidevine.java:276] PostRequest:https://www.googleapis.com/certificateprovisioning/v1/devicecertificates/create?key=AIzaSyB-5OLKTx2iU5mko18DfdwK5611JIjbUhE&signedRequest=CugYEgSCQhuPGhMIARIPY2FzdC5nb29nbGUuY29tKqgYCgx3aWRldmluZS5jb20SEFFDT-KkTHY7zCyCai1u-aca8BWr9rzrdZ59DBXl99Z0_RNdCUBBu-zGivKbx7-Np4p4br4CU8XW93phWvaFIftKCtDZOywV4KhX3E_Gdw1oW0FZ3yEwJbikx8tISIqEdfttvyaYUu-XTX46iuHGdEW3gI9_BvIQ-akS4SL7tiMCkOYN_fpz7WkDRNCO1oX9_F35icnAaxK_f9xE8cPHhUUZHfWgeuKXUHdz2K71e55lgkr5HyPpJUZVyCMgbAvUTd6ADWQMjW7GeTiKEPeZBft8_9BqT6pSDPx-oJEyasjn00y1_9mue8qb_2WFSOevQDP-f3HkqHyvutkQyoQpBhXFaWSX89Fpu51b5_3Q-no8fzKjmTIuScrBo7ShZr9ZapOU4dn4HbHvjYz5LcD00iuE2iG57RNKMYXzsFpQEsdoY6zbU3pKWxC2_7tfj6GMO9DjB1VzliHdmDONgiwdU9puxqHX8lDQuyqltqBhhGCWQ1hxLYQ16EQ1dhP9DxFWqyfs94ZRTPvi2SpypwrcX8xDHA-4788aXKmJFoCgddMoiXg3zsH-9x7xVV2N25zS-Ad2GRxSyIOLgbUReV0EJqfF461ikiUg-EQ2j_iGpLKgoNNWlJarODdLH3DCegr1vk9EkRWExH57aRxnufa5iJDBIn4QGCABbAcsEttFHigQtMEVd_SKRs54oLRqbr8JdmvvKc6_cOrJGXqeGP60Drm55JuUIfCgcPk2S4KWoaJzI43iN6nN91KPidFeOsDDViDd0HQlWOH6x_M0BIUHQc2uDhEuIWEHyoGkxdTVCVtnUcpQdRNZtZ16Hj4b5aEYAyucaaeK2v3T88wmghGeK6GCWC4P6QIRz02bSZDl46jsLC51J7TCNhStpmXSpTptXNDqYuxXTj82N-N4zV_Eg9bEvdekByGWGDTI_nJz57-n-G5GxMS-tSvD6DZMlpn8AWo8-YVTG4kPRccuuRbdbJ8RmsUT37xXJYHuMHQiJm4jH3CzVsj9Slcg5wCP_sMa-vK6EUv2v9aHSp9glWNcUuipmMuZOcTftdBx1qO0IrR5qcT3fWxvSuOsRTS3vn4UFC4NBdD7qvcEHwp1sTxM0rT78ulcBmcai0nTiKdAEUnxVcNGrQ42HFKm1xUgwCYsaIeH5W2FH3DWK-OWnGmZjV7tlo4oziZD1OujlnLkVM0Fo4nzUD0aXqwgMQTZ6PZYhHvQfgMSIabdmzgyf1D-5GjZwXDCb9Mi440cTTla-owXGFoZQwdkczCRjI3MBw11Io5yCdB_y4rPn7WCmKU3YPuR_drN6_UzN-3EcyUP19X9b40XLMCYDKqDOw9ATeKGtXId09LfBKGc7yLnExWsQkvZBbSa7G8eP1xMKYWTZLAqEXEFhCug79gloAb5G_ZRnLzoIJ3FGKf9OdpscNTWtFPvjrZBdcfLwcqa9XqrcMtXET2KCsVX1S7MYcjr31HjpXFlg83L6pjW1ATfDicm9rEJHTLOHVHnZD9GHSe4ebLalYpP6mfehZMPwfN7gpE7FaG7_miPgnoo_sh_RFoem3u0ylYH1r5GQx11nYC7QkUNJVi6sl678ZJtzuviwxT9e2M__kcHSVSdizhG3t5BUjYt9p8MuGWUrotP_4CC_El_rVKnoosxDDZpdyVrYmRzX3-4_MTAHFBPTJHxG7AjKJAtN018ZSdfwR3idmjvvBXc074MRuyZc-g_RUSxBkSKeJkbLyQ7-DxtBqjmo1ISYxJqiNrVM88UeL5POm5v31JcHMTgrtx09-Ujpa72WDB_tZaYeR3WRhJs6gRPUPq29E6qAlsSP59dC8OcfiM4Ir8AXXb38QxuaXmq7Gvq3IDebv9U36yEhhPEKkYPJHBJOLmaC0R7-Mxt8iWlcWNOQxt4HYXOEU4hJRNgg3gcOSXMurYWfZqEkRy9R2UcruZXjSgopuOsD41_A3UJSOiAooFFjAQjueviul5hfRFFuzUlB7Y5Gw2gZEK_lZGurKacDPedGZGyk2-8y2_t9kDqGKgb-0RSkS9CA0zeLKxibRO8RomdHm0_FHf1kuTwFmpr-1mT1k_qyBG7GAh5CuYU9YES8QbTB4PoYLmQfpH--cKblsuEdvaZpsjpqRqLuAxUxKz7uTu0quwn6tcn2qXD71AuYl6xvPLSWYixFt-1M1qNORZvGIsmzyeCb_gb2B9qvG-p7Bi-4O-IOe5wIHNk3cPmub96JcCjG9jDdI4J3hsC7o7sTKWvWiCyTmwMNYL9vEaFYQZyA1EGwgkFUjqjUZ5QBxphVjz_2XICw-k9XPfbKnfYp7ngptgtcI1IKaK_N2vztOvCRsP-LBlgzqFJzxtA2way9RY0eHA8VL6ItCchFlkIi4wuebUXKVUVSYf0PcYiWFDmxRtZVzMOMflN1ZP80XxW0eQkxcEwVL6iYq6fo7RSpwz_ezpzhmON46BWYr_-rajZ0I5M8bFVz9Hvyi5P1AtIDhO20Ws7AGsFcJ_HLlODbs6rjVGUJmE9R142P-JVIuTiGwllKOLr9bYXToLu_6fONxzzpFX0qI7w1E3oG7ysARENTa328tq2VjZhgQHKPCKHCcM51jyNxkAJMtfr3_obefLUoVZWzYqqF4NdzQSIj_uLHXo8pclkZ9ZimiAXkDYVb4syWz_YwyDbqokHygquPSDqqZPJ_xw7TwZbPx2eLV-zhVw4lXlQMTr5DpsAe4baBRoVZ5vdJL7Ssz7FgopC1OvvUTmf5O2HpIiIt_MyDAGsAjlQw3xM5nmwoazDRvbBCL7nIVFhs_evBiDVUKgsafq6bvzb2MILksMSpYTRpq8OHvu3dejHVqR2JuHfiGegZbW9rbfMd7eyEKXdE5XRAJD3tN9ujhx-wYf9MmZRrPafiCKtn5d8JnsDHGT5Z5zO2orAvFStq1xC_5hTdSUtqgWT59LfDVvJVekAuPy-He4URlUGA_J_tv8RuMkDocYre5dvwyeQgBq5cnXK-HW6FiHWN8j2E1tRwdEVFRN-3pKBHAvz6cIX0MFm3wK1pe48G8395oi5XpYbL7aEy4ApAZOANDEVmDPkUIa0bYG8LbocpQOipAXNsHMl0sEovQNo5Yf1d5Pu0hz48ov84ue9_SC_xpslltWMNIGlhmbjMdNOr1_QVqPx2xCQVlN4THIL3RozoKYsH5vD9RtjEhAPw-8Anav-6bvJAVPig-RQPXq87k-t2OuzGitMW3_WskGB3Kaw6_kjtbkDr9S43T4D-5-q_M1ReN-Mx8Fr0AtMDDmaO-09R830i8CV6bfuNi9pEnpmp0xYS-KZ08UEDC2y6U6X1doAl0lXrwSwmSMv_nV1VaUvFx-kWmvHn44fJ-bT3tbu7j67EOfNzg4nw2Abe4DaaUwM5yzQgqTKzescVznzOOp_ckIap4bpJvEpcrMRLT8F-rOiP95ZCMKH44uXSYeGLVUKkOrSFoZPWqOfI3GP1Abxix1NrrIjpuZEIGik6CEwb9Fc20yPkFiJ1HzeTILf8BYh7WnFCQu-EDD23r8CjwwfzmYCclhhPwaDIzhP_faOt9KbgFSWPz5JvZ_qyf2euUpMeLv8olSicVbLyxEQg-APO6bQiNPh44xbUL8pAk5gQEPYUUAaq2JAxohphwZu1W3WoJiDzbqAewZiH_m-aixfnkYL0MLcilZRj2VHZIqwIk4kBRIQdRVcF9TUxKtSrv_I0_mwWTud80n9LgPiK-c7hlCMbjdjsZEnr9jVhLoRWC45XgQ3Kfp1xGW1IhBF8tu61htGMSHRY4OHj02JKoACc1
+12-24 15:28:35.431  2440  2518 E cr_ClientAuthCredsWidevine: Server returned HTTP error code 401
+12-24 15:28:35.432  2440  2518 E cr_ClientAuthCredsWidevine: attemptCredsProvisioning. Received null response.
+12-24 15:28:35.432  2440  2518 I cr_ClientAuthCredsProvisioning: ClientAuthCredsProvisioning. Next attempt(secs): 60
+12-24 15:28:41.809   985  5531 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.auth.account.be.legacy.AuthCronService started execution. cause:4 exec_start_elapsed_seconds: 354 [CONTEXT service_id=218 ]
+12-24 15:28:41.860  2233  3178 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-24 15:28:41.860  2233  3178 E libc    : Access denied finding property "service.adb.tls.port"
+12-24 15:28:41.856  2233  2233 W Binder:2233_7: type=1400 audit(0.0:163): avc: denied { read } for name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=8431 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-24 15:28:41.856  2233  2233 W Binder:2233_7: type=1400 audit(0.0:164): avc: denied { read } for name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=8289 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-24 15:28:41.995   985  3563 W GLSUser : [AppCertManager] Failed to get security token.
+12-24 15:28:41.995   985  3563 W GLSUser : java.io.IOException: Invalid scope
+12-24 15:28:41.995   985  3563 W GLSUser : 	at xom.d(:com.google.android.gms@223616104@22.36.16 (180706-476895098):22)
+12-24 15:28:41.995   985  3563 W GLSUser : 	at xom.c(:com.google.android.gms@223616104@22.36.16 (180706-476895098):8)
+12-24 15:28:41.995   985  3563 W GLSUser : 	at jpp.b(:com.google.android.gms@223616104@22.36.16 (180706-476895098):14)
+12-24 15:28:41.995   985  3563 W GLSUser : 	at jpn.b(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-24 15:28:41.995   985  3563 W GLSUser : 	at jpi.a(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-24 15:28:41.995   985  3563 W GLSUser : 	at jpl.a(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-24 15:28:41.995   985  3563 W GLSUser : 	at hob.call(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+12-24 15:28:41.995   985  3563 W GLSUser : 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-24 15:28:41.995   985  3563 W GLSUser : 	at oiz.c(:com.google.android.gms@223616104@22.36.16 (180706-476895098):6)
+12-24 15:28:41.995   985  3563 W GLSUser : 	at oiz.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):7)
+12-24 15:28:41.995   985  3563 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-24 15:28:41.995   985  3563 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-24 15:28:41.995   985  3563 W GLSUser : 	at ooc.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-24 15:28:41.995   985  3563 W GLSUser : 	at java.lang.Thread.run(Thread.java:923)
+12-24 15:28:42.048   985  3563 E GmsTaskScheduler: sendWakeUpEvent called on SchedulerClientBroadcastStrategy
+12-24 15:28:42.049   985  3563 W GLSUser : [AppCertManager] IOException while requesting key: 
+12-24 15:28:42.049   985  3563 W GLSUser : java.io.IOException: Invalid device key response.
+12-24 15:28:42.049   985  3563 W GLSUser : 	at jpp.b(:com.google.android.gms@223616104@22.36.16 (180706-476895098):30)
+12-24 15:28:42.049   985  3563 W GLSUser : 	at jpn.b(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-24 15:28:42.049   985  3563 W GLSUser : 	at jpi.a(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-24 15:28:42.049   985  3563 W GLSUser : 	at jpl.a(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-24 15:28:42.049   985  3563 W GLSUser : 	at hob.call(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+12-24 15:28:42.049   985  3563 W GLSUser : 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-24 15:28:42.049   985  3563 W GLSUser : 	at oiz.c(:com.google.android.gms@223616104@22.36.16 (180706-476895098):6)
+12-24 15:28:42.049   985  3563 W GLSUser : 	at oiz.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):7)
+12-24 15:28:42.049   985  3563 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-24 15:28:42.049   985  3563 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-24 15:28:42.049   985  3563 W GLSUser : 	at ooc.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-24 15:28:42.049   985  3563 W GLSUser : 	at java.lang.Thread.run(Thread.java:923)
+12-24 15:28:42.052   985  5531 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.auth.account.be.legacy.AuthCronService finished executing. cause:4 result: 3 elapsed_millis: 247 uptime_millis: 247 exec_start_elapsed_seconds: 354 [CONTEXT service_id=218 ]
+12-24 15:28:45.820   985  5531 I GMS_MM_Logger: Memory Metric Logging not allowed. Stopping.
+12-24 15:28:52.439  5551  5552 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-24 15:28:56.329  1143  1143 D RetryBindingHandler: Handle WHAT_RETRY_GET_LOCAL_CLOUDCAST_SERVICE_INFO message
+12-24 15:28:56.330  2440  2440 E cr_LocalGrpcAuthService: Calling package not allowed.
+12-24 15:28:56.331  1143  1143 E LocalGrpcAuthClientImpl: invalid message
+12-24 15:28:56.331  1143  1143 D RetryBindingHandler: retry get auth info
+12-24 15:28:56.331  1143  1143 D RetryBindingHandler: send message in 256000 ms
+12-24 15:28:56.331  1143  1143 E cr_AssistantManagerInternal$AssistantLocalGrpcAuthCallback: the port or token cannot be retrieved from local grpc client
+12-24 15:29:04.422   453   453 E wifi_forwarder: qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:wififorward' service: Invalid argument
+12-24 15:29:04.422   453   453 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+12-24 15:29:04.466   447   447 E netmgr  : qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:network' service: Invalid argument
+12-24 15:29:04.466   447   447 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+12-24 15:29:32.956  2440  2440 I chromium: [2440:2440:INFO:metrics_stat_logger.cc(55)] Metrics stat for the past 60 secs : total=0
+12-24 15:29:33.179  2440  2499 I chromium: [2440:2499:INFO:wifi_proximity.cc(177)] Request scan.
+12-24 15:29:35.432   282   282 I WVCdm   : [cdm_engine.cpp(114):OpenSession] Opening session
+12-24 15:29:35.432   282   282 D WVCdm   : [crypto_session.cpp(714):Open] Opening crypto session: requested_security_level = Default
+12-24 15:29:35.434   282   282 I WVCdm   : [cdm_engine.cpp(148):OpenSession] New session ID: sid8
+12-24 15:29:35.434   282   282 I WVCdm   : [cdm_engine.cpp(871):QueryOemCryptoSessionId] Querying OEMCrypto Session ID: session_id = sid8
+12-24 15:29:35.435   282   282 I WVCdm   : [cdm_engine.cpp(194):CloseSession] Closing session: session_id = sid8
+12-24 15:29:35.435  2440  2518 I cr_ClientAuthCredsWidevine: ensureProvisioned: already provisioned, nothing more to do.
+12-24 15:29:35.435   282  4519 I WVCdm   : [cdm_engine.cpp(911):GetProvisioningRequest] Getting provisioning request
+12-24 15:29:35.435   282  4519 D WVCdm   : [crypto_session.cpp(714):Open] Opening crypto session: requested_security_level = Default
+12-24 15:29:35.466  2440  2518 D cr_ClientAuthCredsWidevine: [ClientAuthCredsWidevine.java:276] PostRequest:https://www.googleapis.com/certificateprovisioning/v1/devicecertificates/create?key=AIzaSyB-5OLKTx2iU5mko18DfdwK5611JIjbUhE&signedRequest=CugYEgQBUJJEGhMIARIPY2FzdC5nb29nbGUuY29tKqgYCgx3aWRldmluZS5jb20SEFFDT-KkTHY7zCyCai1u-aca8BXhA9mXNQ0j0Gqh2_UOyxAtlBHwZ9xmu4R4yvif3wdhb4gvQ6oicnameZG35VtYvQ4SgVIMPaAXOEft69npz4_ON2KP5wVriIoGqB5T3JW6jNyiUAQksMKCciPJTaUtgTiK0HLiqI7eZsTlN0_6P1UMfGtj_3sNu93for3HZJyyW7EBNOCEvhgDbNToZcAcZ0H1udMJ0QgrmeYAcezGFUQWogRyLKZRL9ffBqcmvYTn3C6cpJBjuKV7Raw5nv7xaPmDTtVo3ykaT-LkNQu5qwLQvVg6KogBNTzppZhyQuv7bYgk2QdangEfZ0tqoeN6vl7EWpLNpehVUhaOt9-lC-FRfxJpp33V_y6WDAY6LGL-PFAHIXPuYlCCSdUCJsZacu33xAgxFzyAsYlcq5tUpEJCcOmvHX9DuSOwXedOdfLI53kMXFUcd_P8BGpQ62eiY6CdEmpsdyQD4VKpT4lJBy81r7z2oT25h8X8A0MJRKtwpv-_SAcFM5idcd5H4JOJDEf6feHsb0Xf4lkERVqA-tatCd4kEw6H6SQht8k144xt4UW_WWslnnAnR_tcrimc_1VlZO8Ptan1ws5iYS1g6WbOf0SRUP0NkXHkHbCpLUWXid3YXX9-KXNcb4e7GUqnnQrecaJliT4BDi3Ab4hw1L-8G_igSvCA7QlI3tk9QffaHdVDfDo2YeIfDRpoGtChDqtzfIX-58slLFLPEcIaWvSWVXZ7mZutdqr2FXgfKNIkoy81yXjxiwhK0iEUh5hI6O_nb7c8ECCO83J93Gc8PyqAQR6MgXru4GXCNKEv0fEpWZoUIZ_QsYhWnYFZji6QfIV9ZC15zLivuYNVQmNl6Bgav4O8oxpj9I9_ZXA4TUpD3qAIPaRGLi3kbfi1Helrht4_FT4-OjxdzcVPXw8ltE_-svK9GdLh6kZIMYH0BCXftHvxQh9BkzZi6_kNjFrzq2PIoKS7PLie5KNMJmmIr1oWCVViJqmDsx4rR-j_I0Adr4HIgcBD3elHBxtaULnxSRYc0h_Wd9Elr1Xr_F6FcShVaw1w7It5JkVsMZm_1nOcfFKYztNr438pNGjzk-ncRJTiEgx4ljCq9lv-S6G63ftfRa7OZwIri2zPhK6xe71IZQeE9HTVlXHQJEDAf0Cpr9T36CFPGh7_46360lNLvQOZAdZSMCzYPa5VZKceXEz4WYxv2PiR8Uzze4cGVN4Kl1VTfmuKuwWIEoySqbvD5Uv6qSUlEEJFddidS60bOYvuwxfzfDn7Xla5dDRR3fyK0Frk0-DARpnrVwXvq91bTpDW4PkXHS4b_Hrx3z7K_dZqjWk6iMKCcoqOT6Pt-hzmf7FdjQFlm5A7_azFx3OQS0cj_oIx4qJFuG1bQdzdhnm0UzzMUQE9ouuwCUzSp1GsWzFSOD7nfY4rnnohVNtSpqwttD0ieOB8UHUj-w4nRyF7z_RWYF92OUK8_Mzv3HtH_GM8dfz4b1d5t2IWp5mkqO7iwKDVXfBi3C_wm7XoHbSafRkj1LQkBWsyP9D01j46iNOXF4KJ3myZtAm8SIx_M7LrgH04vqSKmOjZMCIo9JPlWiR0wYwRJaGUOEcaOP82Eo6PEsKBNycBgbXU-Uu12QUt9ioJS6ejCcuV-GXUN12iUGaQWOGT_vTKO9FXuiq1pTNeF6yOolRIXlErM2YF1zF5joPFWr_IlaZ9lbB-FgXF_hgUlDJu7ieqWvLCD6te0KgU479YNvX4opLwT9zlQeprHPgd9DFPM9NkJL6vt9TLXc3DBdDRMoU6MMW41TtkgbI4JA8Tgli2cEtR1NxZ3-UDrbyvWW-OyzRUijRvQzDXo6-lEANqCuQQB2pFVMs5906e76RmWUdJR4UhfbOwe_WsTnmP0aKHP_UDtcI2m3ax9OmPA6Ov3oshYBlKgNtsvMhgbMbeCdVDJpRCjRB_2o_lM9J2t3ReTc1Nbw3V1PXlbYYLRX6ZEROIkLBIvbXkOJzfqO5hO4qz3_iQbIPqJlqohOuSxgNMXzQGFS6EgBORdoJd7M1s-svsbMATFt_A9gZBCHAluRZwSaM9ACWm-ssBofgKdMuRGcmwWwoeMowgmP7cl8_q_roHU01OGDXkB_115lY_OS48ybgxd5d04RAurb4Dbl26kf-22IdgcsAYAKleiU-5Gl238pWjvBDfrTdRjWPG7UapxwIN8q6h70nQzRai1tvuc_2QvAsdwk6-IPofa3iDDvHxNtqi7NIVhKF31yJzoutehYJrF2PTdT-iKwmVU8mYA7u4D8OelIB7uAFHB-TIc4lAbXhK-t1n31D0M6u08mKLrTe2r4eEpnQFdqbd7yhkHrl4VDks58518iF9voV1gZZ-Ge7itwr1hGdJpwATp5Xk9XPFF6-wHVxmUKQ4mA6yQEk8SsBKfdgH4Dz1mHhpMLXa52beoOXU7schxvlO0nzGP1VSff0VpYp7ef3yGe7du3n84Z1xoDIJmdP0jsmc1ULomX9rxayJcdaqaOkwzkqP1qTeKdpLkYBdgpEuNP8_HjvtwVdp-XoaqhJhmR6WNfJvrBvEDWKBcqxvK0wUBiOgL8UnPAIuBwvH4Jdbralz54D5nUjYgzoN9HLI4T9pjboEfYYzHDUAWLLU80I2yuy3oWtddvZ9FKKdN_O8gS4D4I_a5G2hRCNEoNicddTl6UNrSMNK_OodUMlQ3hcU1lw60z4sC4qBjgU36Hy5mPZ_INZ5XCwZQpId9Kp6ILaLah-naFt5UGJDvzDe7wKL7TMjuH0ozIxcymWuwM8mb2z_VLJV7XVB7f9knEEfMXjh_C-R1ldEkrXy_Xb8MCOJDoAA4xnrWjqzbmJraHafcILN61ZBgZICo_gGRJthXVnwAmPn1LIGvOrNC7tekDuNhXbMnFMflSm0MfLUdzcGi3A2izhXPfk4cAjDKnV6J58DXFyT6Q316Wmp5K8WBBwv8fZKeS1H-GXYw0PsC7gFX32ZWHeztawc2iVGv8RNkuyBrCQf-Qxe95glJKxibHpmD7jHtrZUQmbbhnBxTXi8s_VZ4MphW608HKcQuLjTjSGWALOnYekZViXBj5pUXcrIaf2T2UwdaZ0tEsgcCT6YeoNoW0-qZ6hgTBsAKr2LhfL65tTEfz4V1PzRhpR4m4d3aAIQcxkDV8RZ-nWaLCcr4-oeKInFdn8UTdd8KEVZml9WnPAcegKyvROLflR3EGZO67E0wIwcOVOFEdDAGON7kT7AoxI1yeMPXe_pfkAPOVlf5RdTC6e1w4Xg6Xif4jNMFXST6tiDbD6peVG3HicQ3m2Dx0me9QfQow8AELZp_xh6sfCc-T6yi2_a29aDEgh8p5OMR4nOSvx9oFPRGzVhOzEPOl17L4E5dgw2MjsRIU_gmJ6iSBeUfnR-klkc3ZWOgj4F86Ajy3ut8JdP9G_NIIgwio_fS-gSLFO9o78wOS0IbeynCma-hjfebvsPoN-d-z61ipjEbnQP6L0BO9XNXt9RqsPhe4UkqtjrV90iQy0Bovie57dBWig1Z0x6MUy_t4vsMLBPqPgr-m6D5KJJEzqGEVVEHLX5awS8Nm7w1zLbmAZV1JoX_9QI1rralZE-ep7k-nfsOu_5LW0AYBaaoyf-GsEnGQNTcpYTO35z9SyrZtLZPKl4AW8HzmQ_plPQd4IPpcxqHm8G6CVIyzaYpH6jmnv8up4eLls1j3pGY6elo1ydlZIkdJZ7J8NxHpT5-9KAueonEGUQXguBIhCWe6C3NBQaEqY5QyOs1jw0KoACTB
+12-24 15:29:35.539  2440  2518 E cr_ClientAuthCredsWidevine: Server returned HTTP error code 401
+12-24 15:29:35.539  2440  2518 E cr_ClientAuthCredsWidevine: attemptCredsProvisioning. Received null response.
+12-24 15:29:35.539  2440  2518 I cr_ClientAuthCredsProvisioning: ClientAuthCredsProvisioning. Next attempt(secs): 60
+12-24 15:29:41.384  1143  3725 W chromium: [FTL:1143:3725:WARNING:publisher.cc(34)] No subscribers for event
+12-24 15:29:41.384  1143  3725 W chromium: "assistant.api.events.MetricEvent" from publisher "UmaMetricsForwarder"
+12-24 15:30:02.079  2440  2440 W chromium: [2440:2440:WARNING:ccs_manager_impl.cc(1522)] Device does not have a weave device id
+12-24 15:30:02.079  2440  2440 I chromium: [2440:2440:INFO:ccs_transport_https.cc(1242)] No cloud settings for register request
+12-24 15:30:02.079  2440  2440 W chromium: [2440:2440:WARNING:client_auth_signer.cc(168)] No private key, hence empty signature.
+12-24 15:30:02.079  2440  2440 I chromium: [2440:2440:INFO:ccs_manager_impl.cc(1452)] Registering device with CCS: message_id = b8e7d752-3167-4807-968d-9620706f0681
+12-24 15:30:02.079  2440  2440 I chromium: [2440:2440:INFO:application_identification_settings.cc(1437)] CreateJwt completed; running all done signing callbacks.
+12-24 15:30:02.079  2440  2440 I chromium: [2440:2440:INFO:application_identification_settings.cc(1442)] Missing signature, return empty JWT
+12-24 15:30:02.079  2440  2440 E chromium: [2440:2440:ERROR:ccs_transport_https.cc(1198)] CreateAndSignJwtAsync() returned invalid JWT. Not attaching to headers.
+12-24 15:30:02.079  2440  2440 E chromium: [2440:2440:ERROR:cast_auth_headers.cc(169)] Unable to update signature header
+12-24 15:30:02.079  2440  2440 I chromium: [2440:2440:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.Register.Out
+12-24 15:30:02.241  2440  2440 E chromium: [2440:2440:ERROR:ccs_transport_https.cc(1846)] Received response code 403 for message_id = b8e7d752-3167-4807-968d-9620706f0681 - 
+12-24 15:30:02.241  2440  2440 I chromium: [2440:2440:INFO:metrics_recorder.cc(188)] cast event: Cloud.Transport.Https.Register.Out.Error
+12-24 15:30:02.241  2440  2440 I chromium: [2440:2440:INFO:ccs_manager_impl.cc(2465)] Scheduling next register for device in time: 449.968 s
+12-24 15:30:04.472   447   447 E netmgr  : qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:network' service: Invalid argument
+12-24 15:30:04.472   447   447 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+12-24 15:30:04.478   453   453 E wifi_forwarder: qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:wififorward' service: Invalid argument
+12-24 15:30:04.478   453   453 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+12-24 15:30:05.108   985   985 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.phenotype.service.START pkg=com.google.android.gms }
+12-24 15:30:08.737   160   160 E SELinux : avc:  denied  { find } for interface=android.hardware.memtrack::IMemtrack sid=u:r:gmscore_app:s0:c512,c768 pid=4207 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:hal_memtrack_hwservice:s0 tclass=hwservice_manager permissive=0
+12-24 15:30:08.738  4207  5633 E memtrack: Couldn't load memtrack module
+12-24 15:30:16.363   476   487 W System  : A resource failed to call release. 
+12-24 15:30:16.364   476   487 W System  : A resource failed to call release. 
+12-24 15:30:21.186  4207  4255 I GMS_MM_Logger: Memory Metric Logging not allowed. Stopping.
+12-24 15:30:32.957  2440  2440 I chromium: [2440:2440:INFO:metrics_stat_logger.cc(55)] Metrics stat for the past 60 secs : total=2
+12-24 15:30:32.957  2440  2440 I chromium: [metrics_stat_logger] Cloud.Transport.Https.Register.Out=1
+12-24 15:30:32.957  2440  2440 I chromium: [metrics_stat_logger] Cloud.Transport.Https.Register.Out.Error=1
+12-24 15:30:35.540   282  4519 I WVCdm   : [cdm_engine.cpp(114):OpenSession] Opening session
+12-24 15:30:35.540   282  4519 D WVCdm   : [crypto_session.cpp(714):Open] Opening crypto session: requested_security_level = Default
+12-24 15:30:35.542   282  4519 I WVCdm   : [cdm_engine.cpp(148):OpenSession] New session ID: sid9
+12-24 15:30:35.542   282  4519 I WVCdm   : [cdm_engine.cpp(871):QueryOemCryptoSessionId] Querying OEMCrypto Session ID: session_id = sid9
+12-24 15:30:35.543   282  4519 I WVCdm   : [cdm_engine.cpp(194):CloseSession] Closing session: session_id = sid9
+12-24 15:30:35.543  2440  2518 I cr_ClientAuthCredsWidevine: ensureProvisioned: already provisioned, nothing more to do.
+12-24 15:30:35.543   282  4519 I WVCdm   : [cdm_engine.cpp(911):GetProvisioningRequest] Getting provisioning request
+12-24 15:30:35.544   282  4519 D WVCdm   : [crypto_session.cpp(714):Open] Opening crypto session: requested_security_level = Default
+12-24 15:30:35.575  2440  2518 D cr_ClientAuthCredsWidevine: [ClientAuthCredsWidevine.java:276] PostRequest:https://www.googleapis.com/certificateprovisioning/v1/devicecertificates/create?key=AIzaSyB-5OLKTx2iU5mko18DfdwK5611JIjbUhE&signedRequest=CugYEgQ9uSLpGhMIARIPY2FzdC5nb29nbGUuY29tKqgYCgx3aWRldmluZS5jb20SEFFDT-KkTHY7zCyCai1u-aca8BURPaA648C2UkvCV1Kziy9ybge1kwy_k-Prmrgm4Jhfkvn-AHsYGGJ8ygMxpcKDgL_7KiqVbzLf8_hXXGtPN-Z27gCArmGqA1DQuanT9czeHFRpBRU4y2PO_QwjPMxzDp8hePOI9TmZmkPwI-Y8yppaD-cWhgQdElwO6jPdkVV4Pn8xoO_sIQ3mIXVAOYfzennmd-RZXAq8aPv9iVjjMjsb27_aiyctrRFZJi-7dkuDTM9ypCFDJOSAIu1dC3_p68DMQXFH0sZKL0ezcIdApBTd5pTspgpVO7utTabYcEhKtApyaXOYdMmc0Fhl1T7w7365MXRGuD6JeeMCMlfQxxLcUmCc4bau_O8qYhQY_ZgOdXfzwVuzR2X6yAdOXqOCT1MCmJTRtF2_mVyqDEGJZEHw7SQrcuyH2qXNHkcR7v-3_z4e69Mufa6KVqxXXlORYEw8uV0wqH87YIz74Mu5Fve2qNCp_J4gPRW6Vaqxe9toPiaBVJBJZVMwToSwNewjnw2T-QcgCscsKqBvd29wOR7N40TEURDVVjiQi5TAxXGEjMbq24pFadScYJiysEUDM9eFpMLn-oXa4o53IjWjJaOjQNFCK5felbWupzxp-xxEc7MNHin1XKLC8qXyaxo7yM9jqUTnZGHtE0wopQy8BuGnR3rGMFoAhy4OQTIn6GFWfbb-KReDf6NA2cxC5s3TgRelY6R4JAxFGaKvP7zAOFotc1DUw1wYktSTzyS-occPbWa9Lt4d7vPBlTrTzWDfSCC5qlR6F3La1_9R3z_RGsLaxYxbWM71xir4lY6nqCFpiWkjWasRaaDg2nN4dlwKPvHNl4rKAQI07m4AvGt9HgHjjCYJ5gD_TWapSszWX6TuPbAvYXLQYEPxmaLNW9_1amkT4E2ehwKxpNxnhyBBSm3Zy9fJmQqjva93gRT20AHjzm9k7u3pqpN3E-nurrsPpc27OQSaL9vlHab4zai2AxUjqjNz6idsPmdY7yLm1uC1GweOVR3F3ZNTEj_6VE8ks-wyT5I96iwfoDzo_ESSWQItHkVqs9RWOBrYcfT3Wq4mL_c_qd9ohj2f2jIP3Jf04s3DA011Zil17O48xBX-uhSXmPP9u2CUDdPQuRxoi3DgWKAb4XLBfCL8iJavVZSwwejb5VGr9J_CEZ7AtWbIpbGIN3oQBuHswabQMPPqgxoNfGxE2yYt5yImwrI6SkE0iXGK43tG4jMXQ4euDWojSrD0-jiRd-lk_DuL5h7AH7H8Zy77zh8hu5XfJnCWvWS34SN8dhCn4a23KyWmb3trQwDUoDK-d8Rj1Gq-Ew9Sg1M2Iw6kgLAXCkggamSQR3gBuIuoryt7OOtqlcNROGKZ-TqMQ8gMnuzuV_6mcwD0JPUoYEjmL1tiA_AzTOBr722jT_-rmqfOiVppKHNyHMwvh6Eo9wHHM2a5bUkVRmlFJBf3Vd1x4jKNE9IhLHxLpewihSkfsm665mDSebMDLwtQm9o5b3H8BeoSWPct2BNW97Je7R7QCmobfjOLFSw7rENCf8YELCGg4roeTp6rLvF41GOfqsOasYW57VbY79ATavtTB-4v3Tp815QznaX4p2ZS0q4kajKDG3MiPdlTjTCH9E-4_I5CUZhLI0kJdx8EJnamgfANJV4UwtTr-pk9RDuXJgAtOjbsktBSm3zGkR0QfGbUCafPf2V7opoQlSE1ZMO_uByHrKhHKNFp_-c56hk8KLyNR7NVAMEDJnAk_kptETOExpEX-AgCToBwP20iNWTxQQS4TQWOie1OJaw-BUcgWoPY0vzGYHIkzG5qtTORzmWhPOuBuxyW0iG6LHh06cT3PTt4OafykkWgL-nyCBix6-g547k1gXzp63ZvX1YjbkWoJn7Wc7NMd_Eu4Z0orZ9HhV3pyFV3rgUuxX7JybIGHWxb-3ZCpZp5AXRJcnA3LXpzrcTuJzhFaScEGNf3QxuhH3r_EX3wBbneLQvur6MZiiTcFE6j8KdAYt_giOtW1w5a-Erj6JWGbkiDe2qpf1cMeZugqkFggyBHhQSLFWm69vQasY3e7IpT9rhSKdr-o6rhmDb0bkljjGEnhF61ZZgD5a4RSyn3jz4y0u-XX7kj6ewZ5omwILIvAHDNPwFxlHZWFhIMJpJEB6dviuSivsnvQ4vxmm0iTz0ooo440OGNLlWhWp5kub7gYmSJx7l2O9D13s4l5Ccgmx0mV08MQDI5_MYay96CT68N2oJq6fyxfIHLoAbIIm6oBMWabMplfdH7kKB10AB00Vy2XNhLtYY15tQJoKLKgUmeUC2YREf8bsHhCVjkbfoWX8FU44ObaEHDFFA5TYfNTZQCYKHbJCHaES-nfvfLKaJcpjIlvzmowdFsLmOk3phPT44qvGLKxldYCHPo9MZ32vXtXu-glSXxf5wovUz-wFsJeGJqlmRq2tx61BAUIX7mE2nQGxzRvXr58zjnKdGT3XiVV5VfJmn581ui8YcBT1IkZ6M2GBCcVUZPo-z0tVRsxFZTyc5Zue3xDOZ5vMLw4Lohmm-VZemgJLmXmkeS5hh6rjTow67lNvZFwVBcWMdOx4EwHAGlmKD8coGuLk9n4LjLGcEnH1GYJvDv_YwDdSLll3xFz6qbyPmc6FU7wXgxG0AkukL_-HZ_4ePJ29-TCifa1UH8EqjmEDbHDPLLQBkhUU-rQpEf5jJ0Hox0w8jVSn0XhQ2n7nR-W1M1sklSrmD_O5dFkkHGXMr11T5HalXPX_zDEVHBpls2Kxh0ymCvCpDF1G8woRFkI0ychxbJzePyHVafu2iflNj-GUkdV_7OZ2q2bCnGZ60l0c9zF8EVMbPs0v3UDqbO5uuZtVB7s58TurK7gFdo5X6LY435jrNN1eOZAO2o4c6hkSTb_jJD5_Jkh3PEBVsE6PzAG1NlPyKaWGmx_8iOlGkxx3MO11mmG5tHA5h-9Hh4siqvTqW7shrMR2cO5TeAxOdVCdj74lRoDbgRp2x1hABDctqp2zLYFrfIi-lD1RJqC2esU7nSnWUUkOP5xU0dKMlgcQlOpSwAJ8xK0x0NJ8AOZSZO7l69xdQxKgk7fPfugqx_j3A7xhrpK0-MAAn7TEw1fgxYxkGUt2OqahbobtysKBcFzZTYMguXWYL6QMI4QUK8mGwRMHauHMu27PA9vtrmxp1XEr0aJWl-PeOzG-Zm861_FvP7pTkUbSjDZI4VtMfZtaUiUiLQu7Lv2kmjA0P_Ex6ki7_1dxmz8zQjTJAF0Kv7q-QjlamkqDYI3a-CRwhcQcBd4XO0R2Ba1WbguF7x8EgBflTQ1MTti8zxr71cp1-YxoiPZRYmJo3wJUEDuxYdMkjJUDUOlrjDGG9ZV-una9fIVsxY3Q_i-Rv67B3cA-kDL8ngyPK4bNfvaETRCHLC1wpXJ5AVrPv3c376SLZYOagDON-Cvd00N4Ijcquqw0eflYPRZGFfoX0Ak9brX93yFzmU0lEAbw5UTg2uAAmT8tY-nKhs_CSwZ5Wo68IqQARC7SW2UbGIQPbvp3mCSorEhqP9g3PyiqiwfJvDcC0tOxWWhfqflHkqJqxsWL-rW2yZdOq398JwjkJ7p0yGYvBeNviTDWmZ35ag09DiSKaghCJrBuomOFba7JCJD6pkUNuOhcPA5EN8aqsUbw56UJPLK5Yg1rfHCVcYxmsNR5TML_V0J_jOuMb-26CUaLyUL5GJlq_LlTID83Wdfu7rrVC3xrtUPss0LkKgLbA2IhCcWFvpYF06S2lqhvNXOkgiKoACiN
+12-24 15:30:35.651  2440  2518 E cr_ClientAuthCredsWidevine: Server returned HTTP error code 401
+12-24 15:30:35.652  2440  2518 E cr_ClientAuthCredsWidevine: attemptCredsProvisioning. Received null response.
+12-24 15:30:35.652  2440  2518 I cr_ClientAuthCredsProvisioning: ClientAuthCredsProvisioning. Next attempt(secs): 60
+12-24 15:30:48.296  2440  2440 I chromium: [2440:2440:INFO:debug_endpoint_manager_grpc_client.cc(365)] gRPC client channel state changed to GRPC_CHANNEL_TRANSIENT_FAILURE
+12-24 15:31:03.517   985  5531 E GmsTaskScheduler: sendWakeUpEvent called on SchedulerClientBroadcastStrategy
+12-24 15:31:03.517   985  5531 E GmsTaskScheduler: sendWakeUpEvent called on SchedulerClientBroadcastStrategy
+12-24 15:31:04.506   447   447 E netmgr  : qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:network' service: Invalid argument
+12-24 15:31:04.506   447   447 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+12-24 15:31:04.532   453   453 E wifi_forwarder: qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:wififorward' service: Invalid argument
+12-24 15:31:04.532   453   453 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+12-24 15:31:15.363  4951  5003 I PlayCommon: [329] Preparing logs for uploading
+12-24 15:31:15.364  4951  5003 W PlayCommon: [329] No account for auth token provided
+12-24 15:31:15.364  4951  5003 I PlayCommon: [329] Connecting to server: https://play.googleapis.com/play/log?format=raw&proto_v2=true
+12-24 15:31:15.457  4951  5003 I PlayCommon: [329] Successfully uploaded logs.
+12-24 15:31:32.966  2440  2440 I chromium: [2440:2440:INFO:metrics_stat_logger.cc(55)] Metrics stat for the past 60 secs : total=0
+12-24 15:31:33.279  2440  2499 I chromium: [2440:2499:INFO:wifi_proximity.cc(177)] Request scan.
+12-24 15:31:35.652   282  4519 I WVCdm   : [cdm_engine.cpp(114):OpenSession] Opening session
+12-24 15:31:35.652   282  4519 D WVCdm   : [crypto_session.cpp(714):Open] Opening crypto session: requested_security_level = Default
+12-24 15:31:35.654   282  4519 I WVCdm   : [cdm_engine.cpp(148):OpenSession] New session ID: sid10
+12-24 15:31:35.654   282  4519 I WVCdm   : [cdm_engine.cpp(871):QueryOemCryptoSessionId] Querying OEMCrypto Session ID: session_id = sid10
+12-24 15:31:35.655   282  4519 I WVCdm   : [cdm_engine.cpp(194):CloseSession] Closing session: session_id = sid10
+12-24 15:31:35.655  2440  2518 I cr_ClientAuthCredsWidevine: ensureProvisioned: already provisioned, nothing more to do.
+12-24 15:31:35.655   282  4519 I WVCdm   : [cdm_engine.cpp(911):GetProvisioningRequest] Getting provisioning request
+12-24 15:31:35.655   282  4519 D WVCdm   : [crypto_session.cpp(714):Open] Opening crypto session: requested_security_level = Default
+12-24 15:31:35.694  2440  2518 D cr_ClientAuthCredsWidevine: [ClientAuthCredsWidevine.java:276] PostRequest:https://www.googleapis.com/certificateprovisioning/v1/devicecertificates/create?key=AIzaSyB-5OLKTx2iU5mko18DfdwK5611JIjbUhE&signedRequest=CugYEgRJydk-GhMIARIPY2FzdC5nb29nbGUuY29tKqgYCgx3aWRldmluZS5jb20SEFFDT-KkTHY7zCyCai1u-aca8BXh24xoJJdLrtsaOkkrDuwYsraLZjAzOUwxtD-Fwgt9RurMPKRs4ZnSLPLBOtz86KDCb-GWS_wWqPkftL6zFeJCAsQcpFBtD2J8IXi2GRf4DKXVd_cBF1wyhwKieD8-A7vkI9FVilYSmTJsHrNcinkrpq1TKIvmiSCN_CaJtmiH_Bok2RO0joqPj4j45KQGMzWc14cw7vVkm5QzTcc1iYlZV5xKxCtivuXXLYTgkNxjiNZnYVo9Q3_ffCWfNrj5hacmD0xGP2mjLLtsnuFQeZVa8_GRxTmEp4kcE-BJcmQSozX8OtcBdy3SClzIAQWwXuO3vJdEOsYJfCHNpV99it5YAF8_0UwtxSaY97Cb4vvL1-P14cNhUcnSfVv0bNW9-_2PI0TvMKfErgWqUPSK_spmU5gPKfCaWpAysb2ounzFPHQh3Ph1sP7e92QXYZdXd8zUxdM0ORFTsyX7d3qOefun27w3ekq7TmBXpU9OMZ22UvNQzRZVRFxQxSTOBWFLmQ3LMJq05w5kZwqTSeyltm6AVbkKjbangdDWrDNagGsQQhXiB8_fVbvld486RvOWVXKG_-eu4Wy9Bmap4RzghotWmgbY5q4x2gCln4P2xjLo-e1VM_l4OQxG4iXI8ABkl_hFX7RlWvCb56TdTFsOR9J0DTzpftS-cXKyIsUvC1dkHi04Ch95zuvLqOMQHtzsiGMbOgq1mo7ROq49pxJq6Ed0z55FvDsqNc-94rY1_ct7Qui8mIMDHun1Aq96P5ChtWcEuK5RGTyd0XIhV39eLUIX9whowFsD_oW5qSvh20kHA-5aVAlnW49m0ioqprEfETeDCoOCNxpOCYTva49yle0GRcboH1XZGBzrjpFOHEzNo9VT4DearQVnGSH7idArvBcaRc5tHsvJlcC8-oSisBTYqMTRKzqsOs1L28lFmOpty8GVoYZPO19Kqt6RtnLW2vNt2gWxDv4GrwF2DJLeGTNsT9zUnuyTxPqfbHBGQjbE-0XYmFOAFhCnLQR4qmhTXCmOm4CPSfe5meJ1m_MVuS1U5Y4nyQ2wN9Y-PoMkLB6vpqVvr6olDIqks7CX8OujhjsSLYdrw8kzKYE_UNjT1f6eRF7CzSOypyf2KgTUPYfkG7cO1SnuzfTHNQPSjmKjDA3f-C3hZRO4DkFyWKBdPsHzMfbdR1mQKjR3YuGWE0Pb2JoLo7r3zYpo57is86lQpQRKmRIJC7ab2iPYmLROvF5Z-aqOFU-12gpNH88wcAGpiwvC52SCmwpczTmxHLe5qnO43C5a1yo18Yr7KOa-v-wwxJX69xOMELVIcBtJbx33zx1SllC7KROejsDjP3qCLDXFECcwPtyuzsjzj2JlO-PLbgngoPcKjOdcv3At6GXkp8LEsQ4sAMeOzx50iV5JuBnYUEM2Wl4H9T-3XR-pFcOt55I_VwfAg3g-08rsvPi63dmrvbvaTfQAV42Yh8rUH6BTo_yIkVU0kyot05aWOY4JkHP7AHTzAwlX92m71lOKpC6pAfhMJxWyyOsRj11sx21UWTgxOHPEOJWbjnHRNHV4gCZOBbg8gJwF2GbjUq2ySIt3mMUCVXWUWfQg7wPObh9OzsclpT9LvOu4XmD1gJnVtjfI8KpPKA95fFI9OW2INqnv-EhQgVqzbZXyA4hqcA0dZfe80A0Nf7NoxXLglcphAyPcupwOIz1oSbEQBcKkLs_osbs5U2ZaNa0xT3iAYS6yECbS93qJUUNWc7aSYpCP6EzZNQfF6OeXiMcgwqG8FAIfNPw0Husvv1nrsrIHkH5bCx-XXtipA3tNCyvQ3fguUODAI8edsLC2VpIQUR_MxaKPhFNTIK0jEjGh0gUGoSE0UZDYhWKWliejH1p764bh5nbDQwpC9cmeIoYoGt8V7n0pZjR1dSvMOeB1JBW2DgfObLKl7Tma_u9T4GgGEEpEmqseRJspQwKuTOhmhzWaUbxazB7N4_v5Sp5ef42GM_Ub0L65KjVREorG-n4crhtFUikTsQKLbqcYs2mrilLYR4eDVal2dDSMaXxRDkAoapZ4bKpvtj9RAUI-zHaVpkzIzKjX2MGtxXeOtmcJe2HQaVko4fI7rc8X3f6z_Q9f3Tf76OGnmiGItr6jw_pJMa5l0mLW19EjzeAsu26CrTpcTp6ewRD-GfI0o9J9HeJbhkMJC26SUbm14knw3JhY1AxLPil0kawbm3HLXLyRW4vsnKIIN0x-G_SW_Md3UqDUKQTPZv72KK73XQZ9mSvfLHVQvQK9bPi_sjmcuvtytQt0G94SP6PgZ5z6xAimfnIk0Mtf7u6cpksCKaklLt4cl8wrTqZxcCAku623SrkHpbChtSopbMaX311wE7Y8V_pd7PPttYSFT6SsZ1RJkGBI8vTx_GKEXOzvwWZKETjNKTTis39QztVLyg-vx47ptlfq0knUWVIWbsh7hjZAejejkjhm5_s1smikV-4DUl1iV-keHvNHB-fNJ01VfIFmvBBRPbSweq-cgatPqWR1MoC0vcZzbIDni8qhfg79pUVWmX4OOi5U48orq5T_2LGyHzW2eA-n2BYN6Wlet19kQVRzXadZ2q7HUm-GYJ95TYSeGxQSU05wBkzld8g8HBXD4ypvx9U8t12Q_qkWu5iwxe2l_ewDOGXcgmYbMR1X1463zP9jug4PrAy_OO_XaIiJ41yMfEzckWbxpeFSglaph8R6b78T4J5DYQOa7FaIGe6bCx5-OzlOOo1IJprKB8LIuOi3awE43UcIznSyEZSqCUa_AiHjNz3x-eMHWFF2pUurLjdA6w9aVYky9Om_740j7wYUfvcD5IG97Xe86MLMEkQLUvjy-AXIYr-KRxUnCeQEgzfUa6cRzyIA9RPlEPvS8b2DQx59lv8UaM9kYcLYahRXUPDrtLb319gR5aoaZh9ZZ34sYSDxr6J8LBJjvrNyLD6NIoTZZlTjqURNZzY_SUdY4QA2Crc-H6g0YIK3pNRT1ph3r9FKiy5NjMBC3ZJirXW9sgZ_K3z23fmPEKwF1A8G2c3mDl_dMdyboQt9O50cDjygmU4j_WIUe1zZ17BMg7z2N1_pvzmFJNrOp7hHl0Cv4cQlxivhTcrl_RzFLC1RvGuP2OdTIjNxvT1m3BobLj8w_0wr0--l0qky1FUfZYS1XvIr6OYDfCpRlaPAaxLSFxNNu8b-LhAwAtiavDMV4ZqvkpDtAqMkkweODB4grqDjlWb08EQqvm4jASBWnafDxpdeTujA9ZQSx3hBFELAJYsEt3i52bnBd68Mhd-hWNF-s21o2ZizqTr-099xg5O4t1gFzgbK5PCoKdID-ILvqJifPnuwGea6g6igx7oOfaOdE5co9ZtpeI94ahANYCJG70I841griA37i-86BvSuLbdH8Eq3d_Dg2wqkv1XffScyh8cES_9z61jkg29Dy34xcPRsSPZoH8Fyp6mOhO-gLOZ_tLe5wHTLiX5ha5g1Rpez_QwMdfHVpZyMOZwB1p0YzkQ9fObJoSrnWt0BonD9-40J_6bwPAVm8a60s8p18l4hB8SEsVjuQSdUXDuAHv8OyVX4MxoAO6g1HWpr0xZyvxp3et0jVnXNbclk10K_f-B-gR9H5p-szg_b7Rqjka1dAx4e_SW5fNMNvFFido2M8MH_HaY35Ui3oXXkHbFyENiaFkdblQOWfzasBU4zXpFSc9lcD3Cn8t9EP_yO56e-w-w7ApMA5rAhSYMMLRytgWsHYhfPIhCfcGmAJPUoZKlzeDhYEd-OKoACbO
+12-24 15:31:35.766  2440  2518 E cr_ClientAuthCredsWidevine: Server returned HTTP error code 401
+12-24 15:31:35.766  2440  2518 E cr_ClientAuthCredsWidevine: attemptCredsProvisioning. Received null response.
+12-24 15:31:35.766  2440  2518 I cr_ClientAuthCredsProvisioning: ClientAuthCredsProvisioning. Next attempt(secs): 60

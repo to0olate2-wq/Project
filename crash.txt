@@ -1,0 +1,66 @@
+[15:31:56] crash check (tv, Android 11)
+[15:32:04] app running as pid 5409; sending it SIGABRT
+[15:32:11] after the signal: 5788 (was 5409)
+[15:32:11] crash part of the system log: 56 lines, 54 from the crash dump
+[15:32:21] crash report on the next start (62 lines):
+--------- beginning of main
+--------- beginning of system
+--------- beginning of crash
+The Player 11.4 · Android 11 (SDK 30) · Google AOSP TV on x86
+
+Crashed outside the app's own code, in Android or the video engine (native crash)
+When: 24 Dec 15:32:04
+Android says: crash
+Memory then: 259 MB (PSS), 381 MB (RSS)
+
+Crash details (system log):
+Fatal signal 6 (SIGABRT), code 0 (SI_USER) in tid 5409 (pp.falak.player), pid 5409 (pp.falak.player)
+Build fingerprint: 'google/sdk_google_atv_x86/generic_x86:11/RTU1.221129.002/9351025:user/dev-keys'
+pid: 5409, tid: 5409, name: pp.falak.player  >>> app.falak.player <<<
+signal 6 (SIGABRT), code 0 (SI_USER), fault addr --------
+backtrace:
+#00 pc 00000b99  [vdso] (__kernel_vsyscall+9)
+#01 pc 000ccd17  /apex/com.android.runtime/lib/bionic/libc.so (kill+23)
+#02 pc 001273c5  /system/lib/libandroid_runtime.so (android_os_Process_sendSignal(_JNIEnv*, _jobject*, int, int)+69)
+#03 pc 00223912  /system/framework/x86/boot-framework.oat (art_jni_trampoline+162)
+#04 pc 0013bc72  /apex/com.android.art/lib/libart.so (art_quick_invoke_static_stub+418)
+#05 pc 001d0512  /apex/com.android.art/lib/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+258)
+#06 pc 00386871  /apex/com.android.art/lib/libart.so (art::interpreter::ArtInterpreterToCompiledCodeBridge(art::Thread*, art::ArtMethod*, art::ShadowFrame*, unsigned short, art::JValue*)+385)
+#07 pc 0037abae  /apex/com.android.art/lib/libart.so (bool art::interpreter::DoCall<false, false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, art::JValue*)+1070)
+#08 pc 007a6b7d  /apex/com.android.art/lib/libart.so (MterpInvokeStatic+637)
+#09 pc 00135aa1  /apex/com.android.art/lib/libart.so (mterp_op_invoke_static+33)
+#10 pc 0043e624  /data/app/~~YpMpzOJmohWV_hsJSCkS8Q==/app.falak.player-e9focYRtSeQjR2_CGzCB5w==/oat/x86/base.vdex (app.falak.player.BenchSeedActivity.onCreate+44)
+#11 pc 0036fc72  /apex/com.android.art/lib/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.llvm.10827788305307183576)+370)
+#12 pc 00379c70  /apex/com.android.art/lib/libart.so (art::interpreter::EnterInterpreterFromEntryPoint(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*)+176)
+#13 pc 0078d175  /apex/com.android.art/lib/libart.so (artQuickToInterpreterBridge+1061)
+#14 pc 0014238d  /apex/com.android.art/lib/libart.so (art_quick_to_interpreter_bridge+77)
+#15 pc 005b4394  /system/framework/x86/boot-framework.oat (android.app.Activity.performCreate+484)
+#16 pc 00323df8  /system/framework/x86/boot-framework.oat (android.app.Instrumentation.callActivityOnCreate+72)
+#17 pc 004063f6  /system/framework/x86/boot-framework.oat (android.app.ActivityThread.performLaunchActivity+2678)
+#18 pc 0040cf1d  /system/framework/x86/boot-framework.oat (android.app.ActivityThread.handleLaunchActivity+381)
+#19 pc 005c1505  /system/framework/x86/boot-framework.oat (android.app.servertransaction.LaunchActivityItem.execute+517)
+#20 pc 0035155d  /system/framework/x86/boot-framework.oat (android.app.servertransaction.TransactionExecutor.executeCallbacks+509)
+#21 pc 003512c6  /system/framework/x86/boot-framework.oat (android.app.servertransaction.TransactionExecutor.execute+598)
+#22 pc 003f1414  /system/framework/x86/boot-framework.oat (android.app.ActivityThread$H.handleMessage+532)
+#23 pc 006328e1  /system/framework/x86/boot-framework.oat (android.os.Handler.dispatchMessage+161)
+#24 pc 00635ca9  /system/framework/x86/boot-framework.oat (android.os.Looper.loop+1609)
+#25 pc 004056aa  /system/framework/x86/boot-framework.oat (android.app.ActivityThread.main+746)
+#26 pc 0013bc72  /apex/com.android.art/lib/libart.so (art_quick_invoke_static_stub+418)
+#27 pc 001d0512  /apex/com.android.art/lib/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+258)
+#28 pc 00631e58  /apex/com.android.art/lib/libart.so (art::InvokeMethod(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jobject*, _jobject*, unsigned int)+1464)
+#29 pc 0058a4f0  /apex/com.android.art/lib/libart.so (art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*)+80)
+#30 pc 0008a778  /apex/com.android.art/javalib/x86/boot.oat (art_jni_trampoline+168)
+#31 pc 0088a559  /system/framework/x86/boot-framework.oat (com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run+137)
+#32 pc 00892f66  /system/framework/x86/boot-framework.oat (com.android.internal.os.ZygoteInit.main+2102)
+#33 pc 0013bc72  /apex/com.android.art/lib/libart.so (art_quick_invoke_static_stub+418)
+#34 pc 001d0512  /apex/com.android.art/lib/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+258)
+#35 pc 006304a3  /apex/com.android.art/lib/libart.so (art::JValue art::InvokeWithVarArgs<art::ArtMethod*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, art::ArtMethod*, char*)+579)
+#36 pc 00630975  /apex/com.android.art/lib/libart.so (art::JValue art::InvokeWithVarArgs<_jmethodID*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, char*)+85)
+#37 pc 004cf62f  /apex/com.android.art/lib/libart.so (art::JNI<true>::CallStaticVoidMethodV(_JNIEnv*, _jclass*, _jmethodID*, char*)+735)
+#38 pc 0008faee  /system/lib/libandroid_runtime.so (_JNIEnv::CallStaticVoidMethod(_jclass*, _jmethodID*, ...)+62)
+#39 pc 00098e6e  /system/lib/libandroid_runtime.so (android::AndroidRuntime::start(char const*, android::Vector<android::String8> const&, bool)+910)
+Last steps:
+15:26:58  app started
+15:26:58  app in front
+15:26:59  screen library · home · TV
+[15:32:21] RESULT: the report says where it crashed
