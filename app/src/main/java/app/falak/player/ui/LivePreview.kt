@@ -240,6 +240,7 @@ internal fun CornerPicture(vm: LibraryViewModel, ch: Channel, active: Boolean, l
                 contentScale = ContentScale.Fit,
                 modifier = Modifier.fillMaxWidth(0.4f).fillMaxHeight(0.46f),
             ) { Initials(ch.name, 28.sp) }
+            ReadmePicture(ch.name, Modifier.fillMaxSize())
         }
     }
 }
