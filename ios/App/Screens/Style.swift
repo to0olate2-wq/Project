@@ -38,21 +38,19 @@ enum Artwork {
     }
 }
 
-/// A poster drawn for a title the provider sent none for: its colour and its name.
+/// A poster drawn for a title the provider sent none for: its colour and its initials (its name is under it).
 struct DrawnPoster: View {
     let name: String
 
     var body: some View {
         let (top, bottom) = Artwork.hue(name)
-        ZStack(alignment: .bottomLeading) {
+        ZStack {
             LinearGradient(colors: [top, bottom], startPoint: .top, endPoint: .bottom)
-            Text(name)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.white)
-                .lineLimit(3)
-                .minimumScaleFactor(0.8)
-                .padding(10)
+            Text(Artwork.initials(name))
+                .font(.system(size: 34, weight: .bold, design: .rounded))
+                .foregroundStyle(.white.opacity(0.4))
         }
+        .accessibilityHidden(true)
     }
 }
 

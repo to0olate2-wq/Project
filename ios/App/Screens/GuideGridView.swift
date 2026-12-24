@@ -36,6 +36,7 @@ struct GuideGridView: View {
         GeometryReader { g in
             let width = max(g.size.width - Self.logoWidth, 100)
             VStack(spacing: 0) {
+                controls
                 timeBar(width: width)
                 Divider()
                 ScrollView {
@@ -55,17 +56,30 @@ struct GuideGridView: View {
         })
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItemGroup(placement: .bottomBar) {
-                Button { move(-1) } label: { Image(systemName: "chevron.backward") }
-                    .accessibilityLabel("An hour earlier")
-                Spacer()
-                Button("Now") { withAnimation { start = Self.halfHour(nowMs()) } }
-                Spacer()
-                Button { move(1) } label: { Image(systemName: "chevron.forward") }
-                    .accessibilityLabel("An hour later")
+    }
+
+    /// The day and Earlier, Now and Later, over the grid.
+    private var controls: some View {
+        HStack {
+            Button { move(-1) } label: { Image(systemName: "chevron.backward").frame(width: 36, height: 30) }
+                .accessibilityLabel("An hour earlier")
+            Spacer()
+            Text(Date(timeIntervalSince1970: Double(start) / 1000).formatted(.dateTime.weekday(.wide).day().month()))
+                .font(.subheadline.weight(.semibold))
+            if start != Self.halfHour(nowMs()) {
+                Button("Now") { withAnimation(.snappy) { start = Self.halfHour(nowMs()) } }
+                    .font(.subheadline.weight(.semibold))
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.capsule)
+                    .controlSize(.small)
             }
+            Spacer()
+            Button { move(1) } label: { Image(systemName: "chevron.forward").frame(width: 36, height: 30) }
+                .accessibilityLabel("An hour later")
         }
+        .font(.headline)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
     }
 
     private func move(_ hours: Int64) {
@@ -104,7 +118,8 @@ struct GuideGridView: View {
 
     private func row(_ ch: Channel, width: CGFloat) -> some View {
         let end = start + Self.span
-        let shown = library.schedule(ch).filter { $0.stop > start && $0.start < end }
+        // Programmes in the window, leaving out slivers too thin to read (a few minutes at either edge).
+        let shown = library.schedule(ch).filter { $0.stop > start + 300_000 && $0.start < end - 300_000 }
         let now = nowMs()
         return HStack(spacing: 0) {
             Button { playing = DownloadCenter.shared.playable(ch) } label: {
