@@ -1,0 +1,37 @@
+[   0] form tv, look cinema, screen 1920x1080
+[   8] ['Success']
+[  13] 
+[  13] ## n2-type
+[  40]    n2-type-window             on: Username & password | Add playlist / What did your provider give you? / A link / A file / A MAC address / An add-on / Username & password / Server address (http://…) / Username
+[  40]    # n2-type window: 2 presses so far, keyboard False 
+[  40] PASS a username and password first · ['Add playlist', 'What did your provider give you?', 'A link', 'A file', 'A MAC address', 'An add-on', 'Username & password', 'Server address (http://…)', 'Username', 'Password']
+[  48]    n2-type-first-line         on: Server address (http://…) | Add playlist / Username & password / A link / A file / A MAC address / An add-on / Server address (http://…) / Username / Password
+[  48]    # n2-type first-line: 2 presses so far, keyboard True 
+[  52]    n2-type-keys-0             on: Server address (http://…) | Add playlist / Username & password / A link / A file / A MAC address / An add-on / Server address (http://…) / Username / Password
+[  52]    # n2-type keys-0: 2 presses so far, keyboard True 
+[  58]    n2-type-typed-0            on: http://10.0.2.2:8080 | Server address (http://…) | Add playlist / Username & password / A link / A file / A MAC address / An add-on / http://10.0.2.2:8080 / Server address (http://…) / Username
+[  58]    # n2-type typed-0: 2 presses so far, keyboard False 
+[  65]    n2-type-keys-1             on: None | Add playlist / Username & password / A link / A file / A MAC address / An add-on / http://10.0.2.2:8080 / Server address (http://…) / Cancel
+[  65]    # n2-type keys-1: 2 presses so far, keyboard True 
+[  70]    n2-type-typed-1            on: u | Username | Add playlist / Username & password / A link / A file / A MAC address / An add-on / http://10.0.2.2:8080 / Server address (http://…) / u
+[  70]    # n2-type typed-1: 2 presses so far, keyboard False 
+[  78]    n2-type-keys-2             on: None | Add playlist / Username & password / A link / A file / A MAC address / An add-on / http://10.0.2.2:8080 / Server address (http://…) / Cancel
+[  78]    # n2-type keys-2: 2 presses so far, keyboard True 
+[  83]    n2-type-typed-2            on: • | Password | Add playlist / Username & password / A link / A file / A MAC address / An add-on / http://10.0.2.2:8080 / Server address (http://…) / u
+[  83]    # n2-type typed-2: 2 presses so far, keyboard False 
+[ 102]    n2-type-opened             on: None | Back / What do you want to see? / Playlist 1 / Untick what you never watch, or hide all of Live TV, Films or Series. You can change it any time in Settings → Channels & T
+[ 102]    # n2-type opened: 2 presses so far, keyboard False 
+[ 102] PASS Done on the password adds the playlist · ['Back', 'What do you want to see?', 'Playlist 1', 'Untick what you never watch, or hide all of Live TV, Films or Series. You can change it any time in Settings → Channels & TV guide → Show & hide gro
+[ 105]    n2-type-start-1            on: None | Back / What do you want to see? / Playlist 1 / Untick what you never watch, or hide all of Live TV, Films or Series. You can change it any time in Settings → Channels & T
+[ 105]    # n2-type start-1: 2 presses so far, keyboard False 
+[ 112]    n2-type-start-2            on: None | LIVE / Entertainment 1 / Creed / 4:45 PM – 5:00 PM / 7m left / What is on: a made-up programme for the device check. / Next 5:00 PM · Programme 29 / Watch / TV guide
+[ 112]    # n2-type start-2: 2 presses so far, keyboard False 
+[ 119]    n2-type-start-3            on: None | LIVE / Entertainment 1 / Creed / 4:45 PM – 5:00 PM / 7m left / What is on: a made-up programme for the device check. / Next 5:00 PM · Programme 29 / Watch / TV guide
+[ 119]    # n2-type start-3: 2 presses so far, keyboard False 
+[ 126]    n2-type-start-4            on: None | LIVE / Entertainment 1 / Creed / 4:45 PM – 5:00 PM / 7m left / What is on: a made-up programme for the device check. / TV guide / Channels / Top 10 on your playlist
+[ 126]    # n2-type start-4: 2 presses so far, keyboard False 
+[ 133]    n2-type-ready              on: None | LIVE / Entertainment 1 / Creed / 4:45 PM – 5:00 PM / 7m left / What is on: a made-up programme for the device check. / Next 5:00 PM · Programme 29 / Watch / TV guide
+[ 133]    # n2-type ready: 2 presses so far, keyboard False 
+[ 133] PASS no crash after the first playlist 
+[ 134] PASS the lists are open · ['LIVE', 'Entertainment 1', 'Creed', '4:45 PM – 5:00 PM', '7m left', 'What is on: a made-up programme for the device check.', 'Next 5:00 PM · Programme 29', 'Watch']
+[ 134] crashes: 0
