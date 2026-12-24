@@ -1,0 +1,52 @@
+[   0] form phone, look classic, screen 1080x2400
+[  16] ['Success']
+[  18] restarting adbd as root
+[  25] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 2780 WaitTime: 2785 Complete
+[  71]    start                      on: None | Pixel Launcher isn't responding / Close app / Wait
+[  71] !! in no part: ['vlc-zoom']
+[  71] scenarios: ['pin-and-locks', 'profiles', 'kids', 'backup']
+[  71] 
+[  71] ## pin-and-locks
+[ 146] PASS a PIN is set 
+[ 156]    locks                      on: None | Back / Locked groups / Test server / Ticked groups need the PIN before they open. Adult groups are locked anyway. / Lock adult groups automatically / Groups named XXX, Ad
+[ 170]    locked                     on: News | Back / Locked groups / Test server / Ticked groups need the PIN before they open. Adult groups are locked anyway. / Lock adult groups automatically / Groups named XXX, Ad
+[ 173] PASS a group is locked · {"bench": ["UK | News"]}
+[ 231]    search-locked              on: News 1 | Me / Test server /  ▾ / News 1 / Clear search / TV guide / What's new / Top matches / LIVE
+[ 233]    found: ['News 1', 'News 1', 'News 1', 'News 10', 'News 1', 'News 1']
+[ 307]    no-news-group              on: None | 3 · Entertainment 3 / 11m left / Programme 29 / 12:00 AM – 12:15 AM  ·  Next 12:15 AM Programme 30 / GROUPS · TEST SERVER / AR / 5 / FR / 2
+[ 307]    the locked group isn't on this page
+[ 307] 
+[ 307] ## profiles
+[ 368]    profiles-on                on: None | Back / Profiles / Search / Each person gets their own favorites, lists, recently watched and Continue watching. The app asks who's watching when it opens. Playlists, hidd
+[ 386]    profile-added              on: None | Back / Profiles / Search / Each person gets their own favorites, lists, recently watched and Continue watching. The app asks who's watching when it opens. Playlists, hidd
+[ 389] PASS a profile is added 
+[ 404]    whos-watching              on: None | The Player / Who's watching? / Me / Sara
+[ 406] PASS the app asks who's watching 
+[ 421]    as-sara                    on: None | Sara / Test server /  ▾ / Search / TV guide / What's new / LIVE / Entertainment 1 / Programme 29
+[ 426] PASS Sara's own page opens · p3a33e063
+[ 440] PASS a way to another profile · ['Sara', 'Test server', ' ▾', 'Search', 'TV guide', "What's new", 'LIVE', 'Entertainment 1', 'Programme 29', '12:00 AM – 12:15 AM', '9m left', 'Next 12:15 AM · Programme 30']
+[ 442]    profiles: [{"id": "p3a33e063", "name": "Sara", "avatar": "dino"}]
+[ 442] 
+[ 442] ## kids
+[ 544]    kids-on                    on: None | Back / Profiles & parental control / Profiles / On · Me, Sara / PARENTAL CONTROL / Change or remove PIN / PIN is on / Locked groups / Adult groups and 1 group need the PI
+[ 547] PASS Kids mode is on 
+[ 564] PASS the app asks who's watching, Kids there · ['The Player', "Who's watching?", 'Me', 'Me', 'Needs the PIN', 'Sara', 'Sara', 'Needs the PIN', 'Kids', 'Kids']
+[ 578]    as-kids                    on: None | Kids / Search / TV guide / LIVE / Kids 1 / Programme 12 / 12:00 AM – 12:30 AM / 21m left / Next 12:30 AM · Gladiator
+[ 584] PASS the Kids profile shows only its groups · ['Kids', 'Search', 'TV guide', 'LIVE', 'Kids 1', 'Programme 12', '12:00 AM – 12:30 AM', '21m left', 'Next 12:30 AM · Gladiator', 'Watch', 'Guide', 'Recently watched', 'Long-press a channel to keep it 
+[ 592]    kids-menu                  on: None | Kids / Search / TV guide / LIVE / Kids 1 / Programme 12 / 12:00 AM – 12:30 AM / 21m left / Next 12:30 AM · Gladiator
+[ 604] PASS the Kids profile has a way out · ['Kids', 'Search', 'TV guide', 'LIVE', 'Kids 1', 'Programme 12', '12:00 AM – 12:30 AM', '21m left', 'Next 12:30 AM · Gladiator', 'Watch', 'Guide', 'Recently watched', 'Long-press a channel to keep it 
+[ 609]    kids-out                   on: None | The Player / Who's watching? / Me / Needs the PIN / Sara / Kids
+[ 620] PASS leaving Kids asks for the PIN · ['Enter the PIN', 'PIN', 'Cancel', 'OK']
+[ 641]    kids-left                  on: None | Me / Test server /  ▾ / Search / TV guide / What's new / LIVE / Entertainment 1 / Programme 29
+[ 641] 
+[ 641] ## backup
+[ 706]    backup-picker              on: None | Lock the file with a password? / The file holds your playlists' logins. With a password, nobody can read it without the password, and you'll need it to restore the file. 
+[ 716]    backup-picker-2            on: None | Downloads / Files in Downloads / List view / Show roots / New folder / More options / No items / ThePlayer-backup-2026-12-24.json / SAVE
+[ 720] PASS Android asks where to save the backup · ['Downloads', 'Files in Downloads', 'List view', 'Show roots', 'Downloads', 'New folder', 'More options', 'No items', 'ThePlayer-backup-2026-12-24.json', 'SAVE']
+[ 729]    backup-saved               on: None | Back / Devices & backup / Save a backup file / Playlists, favorites and settings, in one file you keep / More / Restore from a backup file / Brings back what the file has
+[ 729] PASS the backup file is there · /sdcard/Documents: total 0  /sdcard/Download: total 12 -rw-rw---- 1 u0_a183 media_rw 6299 2026-12-24 00:11 ThePlayer-backup-2026-12-24.json
+[ 795]    restore-picker             on: None | Downloads / Images / Audio / Videos / Documents / Files in Downloads / List view / Show roots / Search
+[ 804]    restored                   on: None | Restore this backup? / 1 playlist, 2 add-ons, saved on Dec 24, 2026 on sdk_gphone64_x86_64. / Cancel / Restore
+[ 806]    after restoring: ['Restore this backup?', '1 playlist, 2 add-ons, saved on Dec 24, 2026 on sdk_gphone64_x86_64.', 'Cancel', 'Restore']
+[ 812] PASS the file is read and says what it brings back · ['Restore this backup?', '1 playlist, 2 add-ons, saved on Dec 24, 2026 on sdk_gphone64_x86_64.', 'Cancel', 'Restore']
+[ 812] not finished: [] crashes: 0
