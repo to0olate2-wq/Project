@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.screens.PhoneAddsToTvScreens" tests="1" skipped="0" failures="1" errors="0" timestamp="2026-12-24T15:49:04" hostname="ip-10-0-135-228" time="15.044">
+  <properties/>
+  <testcase name="phoneAdds" classname="app.falak.player.screens.PhoneAddsToTvScreens" time="15.044">
+    <failure message="java.lang.IllegalStateException: Sharing was cut at once: now 11821835, again app.falak.player.sync.SyncServer@2eda5639, log [soon at 790[&#9;at app.falak.player.ui.PhoneAdd.stopSoon(AddFromPhone.kt:75), &#9;at app.falak.player.ui.AddFromPhoneKt$AddFromPhonePage$lambda$8$lambda$7$$inlined$onDispose$1.dispose(Effects.kt:70), &#9;at app.falak.player.screens.ScreenshotBase.idle(Screens.kt:431), &#9;at app.falak.player.screens.ScreenshotBase.drawFrame(Screens.kt:265)], now at 60795[&#9;at app.falak.player.ui.PhoneAdd.stopNow(AddFromPhone.kt:82), &#9;at app.falak.player.ui.PhoneAdd.stop$lambda$0(AddFromPhone.kt:54), &#9;at app.falak.player.screens.ScreenshotBase.idle(Screens.kt:431), &#9;at app.falak.player.screens.ScreenshotBase.drawFrame(Screens.kt:265)]]" type="java.lang.IllegalStateException">java.lang.IllegalStateException: Sharing was cut at once: now 11821835, again app.falak.player.sync.SyncServer@2eda5639, log [soon at 790[	at app.falak.player.ui.PhoneAdd.stopSoon(AddFromPhone.kt:75), 	at app.falak.player.ui.AddFromPhoneKt$AddFromPhonePage$lambda$8$lambda$7$$inlined$onDispose$1.dispose(Effects.kt:70), 	at app.falak.player.screens.ScreenshotBase.idle(Screens.kt:431), 	at app.falak.player.screens.ScreenshotBase.drawFrame(Screens.kt:265)], now at 60795[	at app.falak.player.ui.PhoneAdd.stopNow(AddFromPhone.kt:82), 	at app.falak.player.ui.PhoneAdd.stop$lambda$0(AddFromPhone.kt:54), 	at app.falak.player.screens.ScreenshotBase.idle(Screens.kt:431), 	at app.falak.player.screens.ScreenshotBase.drawFrame(Screens.kt:265)]]
+	at app.falak.player.screens.PhoneAddsToTvScreens.phoneAdds$lambda$10(ElevenFourScreens.kt:66)
+	at app.falak.player.screens.ScreenshotBase.watched(Screens.kt:296)
+	at app.falak.player.screens.PhoneAddsToTvScreens.phoneAdds(ElevenFourScreens.kt:33)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:524)
+	at org.robolectric.internal.SandboxTestRunner.executeInSandbox(SandboxTestRunner.java:494)
+	at org.robolectric.internal.SandboxTestRunner.access$900(SandboxTestRunner.java:67)
+	at org.robolectric.internal.SandboxTestRunner$7.evaluate(SandboxTestRunner.java:442)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.robolectric.internal.SandboxTestRunner.access$600(SandboxTestRunner.java:67)
+	at org.robolectric.internal.SandboxTestRunner$6.evaluate(SandboxTestRunner.java:333)
+	at org.robolectric.internal.SandboxTestRunner$3.evaluate(SandboxTestRunner.java:233)
+	at org.robolectric.internal.SandboxTestRunner$5.lambda$evaluate$0(SandboxTestRunner.java:317)
+	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:101)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+	Suppressed: org.robolectric.android.internal.AndroidTestEnvironment$UnExecutedRunnablesException: Main looper has queued unexecuted runnables. This might be the cause of the test failure. You might need a shadowOf(Looper.getMainLooper()).idle() call.
+</failure>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
