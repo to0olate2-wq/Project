@@ -14,18 +14,17 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class ProtoPhoneForm : AuditBase() {
-    @Test @Config(qualifiers = "w411dp-h891dp-port-xxhdpi") fun look() = mainScreens("phone", theme = "light") { vm, take ->
+class ProtoNames : AuditBase() {
+    @Test @Config(qualifiers = "w960dp-h540dp-land-xhdpi") fun look() = mainScreens("tv", messy = true) { vm, take ->
         try {
-            vm.screen = Screen.PLAYLISTS
-            addPortalForTest = true
-            take("p-phone-form")
-        } finally { addPortalForTest = false }
+            vm.updateSettings { it.copy(appLook = "classic", cleanNames = false, mergeDuplicates = true) }
+            Thread.sleep(1500)
+            vm.section = Section.LIVE
+            vm.group = ALL_FILTER
+            take("p-names-off"); Thread.sleep(500); take("p-names-off")
+            vm.updateSettings { it.copy(cleanNames = true, mergeDuplicates = true) }
+            Thread.sleep(1500)
+            take("p-names-on"); Thread.sleep(500); take("p-names-on")
+        } finally { classicFocusedForTest = null }
     }
-}
-
-@RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class ProtoTvGrid : AuditBase() {
-    @Test @Config(qualifiers = "w960dp-h540dp-land-xhdpi") fun look() = lists("p-tv-grid-dark", tv = true, look = "grid", theme = "dark")
 }
