@@ -52,7 +52,7 @@ internal fun Text(
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
     style: TextStyle = LocalTextStyle.current,
 ) {
-    // (11.5) Read from across the room: a TV's small writing is a little larger ([forTv]).
+    // (11.4) Read from across the room: a TV's small writing is a little larger ([forTv]).
     val asked = if (fontSize.isSp) fontSize else style.fontSize
     val bigger = if (isTv() && asked.isSp) forTv(asked.value) else 0f
     if (bigger > 0f) {

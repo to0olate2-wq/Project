@@ -164,7 +164,7 @@ internal fun ClassicHome(
                 item(key = "first") {
                     // (8.91) The top block as tall as Cinema's panel and starting where it does, with its buttons on
                     // the same line; the page's left edge where theirs is.
-                    // (11.5) Nothing watched and no favorites yet: no empty boxes, the rows (Top 10, new films…) come up instead.
+                    // (11.4) Nothing watched and no favorites yet: no empty boxes, the rows (Top 10, new films…) come up instead.
                     // With only one of the two, it has the whole width.
                     val none = channels.isEmpty() && continueWatching.isEmpty()
                     Column((if (none) Modifier.fillMaxWidth() else Modifier.fillParentMaxSize()).pinToTop().padding(start = 4.dp, bottom = 16.dp)) {

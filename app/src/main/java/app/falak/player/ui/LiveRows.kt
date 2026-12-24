@@ -120,7 +120,7 @@ internal fun LiveRows(
             plain = true,
         )
     }
-    // (11.5) Beside the words at the top: the channel's picture, playing small once the remote rests on it (Settings → Live
+    // (11.4) Beside the words at the top: the channel's picture, playing small once the remote rests on it (Settings → Live
     // preview), as on the list of a group. Not again after it was opened full screen, until the remote moves on.
     val open: (List<Channel>, Channel) -> Unit = { row, ch ->
         opened = ch.id

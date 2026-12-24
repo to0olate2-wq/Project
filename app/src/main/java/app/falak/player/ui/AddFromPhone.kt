@@ -44,7 +44,7 @@ import app.falak.player.sync.deviceName
 import kotlinx.coroutines.delay
 
 /**
- * (11.5) The page this TV serves on the home network while a playlist is being added from a phone: the same as "Your
+ * (11.4) The page this TV serves on the home network while a playlist is being added from a phone: the same as "Your
  * devices → Start sharing" (its address, QR code and 6-digit code), started by the page itself.
  */
 internal object PhoneAdd {
@@ -86,7 +86,7 @@ internal object PhoneAdd {
 }
 
 /**
- * (11.5) A TV's page for adding a playlist: a code for the phone's camera, where the provider's message is and can be
+ * (11.4) A TV's page for adding a playlist: a code for the phone's camera, where the provider's message is and can be
  * pasted from. Typing with the remote, and copying from another device, are its two buttons. What the phone sends opens by
  * itself ([watching]: not while something is being typed here, which opens on its own).
  */

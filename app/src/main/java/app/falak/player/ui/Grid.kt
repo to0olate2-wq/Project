@@ -292,7 +292,7 @@ internal fun GridTitleHead(
 }
 
 /**
- * (11.5) Behind Grid's title and the first posters: the picture of the title the remote is on, fading out to the left and
+ * (11.4) Behind Grid's title and the first posters: the picture of the title the remote is on, fading out to the left and
  * down. (The page was grey boxes on grey; the other looks have a picture there.)
  */
 @Composable

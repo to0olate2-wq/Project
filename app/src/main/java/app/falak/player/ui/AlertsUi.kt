@@ -102,6 +102,7 @@ fun BoxScope.ProgramAlertCard(
             }
         }
         val counting = left
+        androidx.compose.runtime.SideEffect { alertCountingForTest = counting != null }
         // On the lists, the remote lands on "Watch now" so OK is all it takes.
         if (!keysHint && tv) LaunchedEffect(a.key) {
             delay(150)
@@ -176,6 +177,10 @@ fun BoxScope.ProgramAlertCard(
         }
     }
 }
+
+/** Screen tests: the card on screen counts down to its channel. */
+@androidx.annotation.VisibleForTesting
+internal var alertCountingForTest = false
 
 /** (10.2) The countdown before a reminder switches to its channel. */
 const val SWITCH_SECONDS = 10

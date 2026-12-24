@@ -574,7 +574,7 @@ private fun ClassicHead(
                     val done = ((now - current.start).toFloat() / (current.stop - current.start)).coerceIn(0f, 1f)
                     Box(Modifier.padding(top = 8.dp).widthIn(max = 340.dp).fillMaxWidth().height(4.dp).thinProgress(done, Signal))
                 }
-                // (11.5) Classic: the programme's story is one press away (hold OK); the rows get its room.
+                // (11.4) Classic: the programme's story is one press away (hold OK); the rows get its room.
                 current.desc?.takeIf { grid && it.isNotBlank() }?.let { desc ->
                     Spacer(Modifier.height(10.dp))
                     Text(desc, fontFamily = Sans, fontSize = 14.sp, lineHeight = 20.sp, color = Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -602,7 +602,7 @@ private fun ClassicHead(
     }
 }
 
-/** (11.5, the owner's pick) Classic's picture and what's on: 138 dp, so that five channels are in view under it (three with 232). */
+/** (11.4, the owner's pick) Classic's picture and what's on: 138 dp, so that five channels are in view under it (three with 232). */
 private val CLASSIC_HEAD = 138.dp
 
 /** One channel and its programmes over the window; the one the remote is on (or shown above) is lit glass. */

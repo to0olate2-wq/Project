@@ -189,22 +189,15 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     val sort = if (isVod) vm.sort else Sort.DEFAULT
     // Films, Series and Live TV: no group is their front page (rows); "All" is every title as a
     // grid, every channel as the list.
-    // (11.5) TV: the remote goes to the first film, series or channel of a group just picked (it went up to the menu).
-    // Grid's panel and Classic's Live TV do it themselves. The group's list, until it is there ([Listed.key]'s start).
-    var firstOf by remember { mutableStateOf<String?>(null) }
-    val toFirst: (String?) -> Unit = { g ->
-        if (tvForm && !gridTv && (isVod || section == Section.LIVE && !classic)) firstOf = vm.listKey(section, g)
-    }
+    // (11.4) TV: the remote goes to the first film, series or channel of a group just picked (it went up to the menu).
+    // Grid's panel and Classic's Live TV do it themselves.
+    val toFirst = tvForm && !gridTv && (isVod || section == Section.LIVE && !classic)
     val selectGroup: (String?) -> Unit = { g ->
         when (g) {
             // (11.3) Not a list: the day's matches, over the page.
             SPORTS_GROUP -> vm.sportsAsked = true
             in locked -> pinForGroup = g
-            else -> {
-                val picked = g ?: if (isVod || section == Section.LIVE) ALL_FILTER else null
-                vm.openGroup(section, picked)
-                toFirst(picked)
-            }
+            else -> vm.openGroup(section, g ?: if (isVod || section == Section.LIVE) ALL_FILTER else null, toFirst)
         }
     }
     // Hold OK / a long press on a group: its menu (never on the app's own groups; "Replay" can be hidden: 11.3).
@@ -408,14 +401,14 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     // Back on the lists: the remote goes back to the card it came from (TV; see ReturnFocus).
     LaunchedEffect(vm.listsShownAgain) { vm.onLibraryShown(placeKey) }
     val posters = isVod && (gridTv || gridView && !(classic && isTv()))
-    LaunchedEffect(firstOf, result) {
-        val wanted = firstOf ?: return@LaunchedEffect
+    LaunchedEffect(vm.firstOf, result) {
+        val wanted = vm.firstOf ?: return@LaunchedEffect
         val r = result?.takeIf { it.key == placeKey } ?: return@LaunchedEffect
         // (Gone elsewhere meanwhile, or back from the player: the remote's place is known.)
         if (r.key.startsWith(wanted) && vm.focusId == null) {
             vm.focusId = (r.list.firstOrNull { it.kind != Kind.LIVE || !isDividerName(it.name) } ?: r.list.firstOrNull())?.id
         }
-        firstOf = null
+        vm.firstOf = null
     }
     LaunchedEffect(focusId, visible) {
         val id = focusId ?: return@LaunchedEffect
@@ -1092,7 +1085,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                             FAV_FILTER -> "Favorites"
                                             else -> liveTree.title(pickedGroup)
                                         }
-                                        // (11.5) The category's name when one is picked, as on a TV's Classic (it said "All films").
+                                        // (11.4) The category's name when one is picked, as on a TV's Classic (it said "All films").
                                         shown == Section.MOVIES -> when (pickedGroup) {
                                             null -> "All films"
                                             FAV_FILTER -> "Favorites"
@@ -1254,8 +1247,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
             onSubmit = { pin ->
                 val ok = vm.tryUnlock(pin)
                 if (ok) {
-                    vm.openGroup(section, g)
-                    toFirst(g)
+                    vm.openGroup(section, g, toFirst)
                     pinForGroup = null
                 }
                 ok
@@ -1358,7 +1350,7 @@ private fun PosterGrid(
     onOpen: (Channel) -> Unit,
     onLongPress: (Channel) -> Unit,
     modifier: Modifier,
-    /** The Grid look's films and series: four in a row beside the categories (11.5; 10.5 had five smaller ones). */
+    /** The Grid look's films and series: four in a row beside the categories (11.4; 10.5 had five smaller ones). */
     minCell: androidx.compose.ui.unit.Dp? = null,
 ) {
     if (list.isEmpty()) {

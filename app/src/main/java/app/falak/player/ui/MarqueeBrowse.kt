@@ -574,7 +574,7 @@ fun MarqueePage(
     onPlay: (List<Channel>, Channel) -> Unit,
     /** Off for Live TV: no picture and no featured title on the page (a TV still names it at the top). */
     hero: Boolean = true,
-    /** TV, Live TV (11.5): what is at the top right, beside the words about the channel: its picture. (Channel, the remote is on the page.) */
+    /** TV, Live TV (11.4): what is at the top right, beside the words about the channel: its picture. (Channel, the remote is on the page.) */
     beside: (@Composable (Channel, Boolean, Modifier) -> Unit)? = null,
     rows: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
 ) {

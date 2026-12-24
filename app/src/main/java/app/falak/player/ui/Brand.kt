@@ -339,7 +339,7 @@ fun TagChip(
     selected: Boolean,
     onLongClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
-    /** A line icon before the words (11.5; an emoji looked different on every device). */
+    /** A line icon before the words (11.4; an emoji looked different on every device). */
     icon: androidx.compose.ui.graphics.painter.Painter? = null,
     onClick: () -> Unit,
 ) {
