@@ -1,0 +1,46 @@
+[   0] form phone, look cinema, screen 1080x2400
+[  15] ['Success']
+[  17] restarting adbd as root
+[  23] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 2460 WaitTime: 2671 Complete
+[  66]    start                      on: None | Me / Test server /  ▾ / Search / TV guide / What's new / NEW SERIES / The Office / ★ 6.2  ·  2019  ·  Drama
+[  66] !! in no part: ['vlc-zoom']
+[  66] scenarios: ['continue', 'player-film', 'episodes', 'download']
+[  66] 
+[  66] ## continue
+[ 101]    film                       on: None | RECENTLY ADDED / Heat (1982) 4K / 2014  ·  2h 49m  ·  ★ 5.2 / Drama / Play / My list / Download / A made-up film for the device check: two people, a city, one long night.
+[ 122] PASS moving ahead in a film · (3, 278891)
+[ 130]    film-resume                on: None | RECENTLY ADDED / Heat (1982) 4K / 2014  ·  2h 49m  ·  ★ 5.2 / Drama / Resume 4:43 / Start over / My list / Download / A made-up film for the device check: two people, a c
+[ 134] PASS the film's page offers to go on · ['RECENTLY ADDED', 'Heat (1982) 4K', '2014  ·  2h 49m  ·  ★ 5.2', 'Drama', 'Resume 4:43', 'Start over', 'My list', 'Download', 'A made-up film for the device check: two people, a city, one long night.
+[ 137] PASS how far it got is kept · [('bench|m2', {'pos': 283065, 'dur': 600000, 'title': 'Heat (1982) 4K', 'image': 'http://10.0.2.2:8080/img/poster/2.png', 'url': 'http://10.0.2.2:8080/movie/u/p/2.mp4', 'at': 1798070459140})]
+[ 158]    home-continue              on: None | Me / Test server /  ▾ / Search / TV guide / What's new / NEW FILM / Inception (1989) (MULTI-SUB) / ★ 5.3  ·  2014  ·  Drama  ·  02:49:00
+[ 158] PASS Continue watching on this look's Home 
+[ 164]    continue-held              on: None | Remove from Up next? / “Heat (1982) 4K” leaves this row and counts as watched. / Cancel / Remove
+[ 168] PASS a long press there offers to take it out · ['Remove from Up next?', '“Heat (1982) 4K” leaves this row and counts as watched.', 'Cancel', 'Remove']
+[ 180]    continue-removed           on: None | Me / Test server /  ▾ / Search / TV guide / What's new / NEW SERIES / The Office / ★ 6.2  ·  2019  ·  Drama
+[ 180] PASS it is taken out 
+[ 180] 
+[ 180] ## player-film
+[ 218] PASS a film plays · (3, 6284)
+[ 221] PASS Pause · (2, 6330)
+[ 251] PASS Play again · (3, 9523)
+[ 840] FAIL the speed's list 
+[1811] !! player-film: the player has no button ^Audio (seen: [])
+[1871]    lost-player-film           on: None | 
+[1910] PASS a film plays · (3, 6264)
+[1913] PASS Pause · (2, 6289)
+[1943] PASS Play again · (3, 9426)
+[2316] FAIL the speed's list 
+[2839] !! player-film: the player has no button ^Audio (seen: [' / ', '00:09', '10', '10 min', '10:00', '12:38', '12:38 AM   |   ends at 12:47 AM', '12:40', '12:40 AM   |   ends at 12:49 AM', '12:42', '12:42 AM   |   ends at 12:51 AM', '720p', 'Add to Favorites', 'Cast to a Chromecast', 'Film  ·  Action', 'Film  ·  Animation', 'Film  ·  Documentary', 'From the start', 'Heat (1982) 4K', 'Hide player controls', 'Home', 'Interstellar (1976)', 'Lock the screen', 'Next', 'Paused: Heat (1982) 4K', 'Picture size  ·  Fit', 'Play', 'Player  ·  ExoPlayer', 'Previous', 'Search'])
+[2900]    lost-player-film           on: None | 
+[2900] 
+[2900] ## episodes
+[2929]    series                     on: None | DRAMA SERIES / Breaking Bad / 2019  ·  ★ 6.1  ·  2 seasons / Drama / Play / Follow / My list / VERSIONS / Comedy series
+[2940] PASS an episode plays · (3, 6797)
+[3797] !! episodes: the player has no button ^Next episode (seen: ['Show player controls'])
+[3857]    lost-episodes              on: None | 
+[3886]    series                     on: None | DRAMA SERIES / Breaking Bad / 2019  ·  ★ 6.1  ·  2 seasons / Drama / Play / Follow / My list / VERSIONS / Comedy series
+[3897] PASS an episode plays · (3, 6108)
+[4753] !! episodes: the player has no button ^Next episode (seen: ['Show player controls'])
+[4813]    lost-episodes              on: None | 
+[4813] out of time
+[4814] not finished: ['player-film', 'episodes'] crashes: 0

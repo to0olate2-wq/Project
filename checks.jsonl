@@ -1,0 +1,16 @@
+{"form": "phone", "look": "cinema", "what": "moving ahead in a film", "ok": true, "note": "(3, 278891)"}
+{"form": "phone", "look": "cinema", "what": "the film's page offers to go on", "ok": true, "note": "['RECENTLY ADDED', 'Heat (1982) 4K', '2014  ·  2h 49m  ·  ★ 5.2', 'Drama', 'Resume 4:43', 'Start over', 'My list', 'Download', 'A made-up film for the device check: two people, a city, one long night.', 'Cast', 'Actor One', 'Actor Two']"}
+{"form": "phone", "look": "cinema", "what": "how far it got is kept", "ok": true, "note": "[('bench|m2', {'pos': 283065, 'dur': 600000, 'title': 'Heat (1982) 4K', 'image': 'http://10.0.2.2:8080/img/poster/2.png', 'url': 'http://10.0.2.2:8080/movie/u/p/2.mp4', 'at': 1798070459140})]"}
+{"form": "phone", "look": "cinema", "what": "Continue watching on this look's Home", "ok": true, "note": ""}
+{"form": "phone", "look": "cinema", "what": "a long press there offers to take it out", "ok": true, "note": "['Remove from Up next?', '“Heat (1982) 4K” leaves this row and counts as watched.', 'Cancel', 'Remove']"}
+{"form": "phone", "look": "cinema", "what": "it is taken out", "ok": true, "note": ""}
+{"form": "phone", "look": "cinema", "what": "a film plays", "ok": true, "note": "(3, 6284)"}
+{"form": "phone", "look": "cinema", "what": "Pause", "ok": true, "note": "(2, 6330)"}
+{"form": "phone", "look": "cinema", "what": "Play again", "ok": true, "note": "(3, 9523)"}
+{"form": "phone", "look": "cinema", "what": "the speed's list", "ok": false, "note": ""}
+{"form": "phone", "look": "cinema", "what": "a film plays", "ok": true, "note": "(3, 6264)"}
+{"form": "phone", "look": "cinema", "what": "Pause", "ok": true, "note": "(2, 6289)"}
+{"form": "phone", "look": "cinema", "what": "Play again", "ok": true, "note": "(3, 9426)"}
+{"form": "phone", "look": "cinema", "what": "the speed's list", "ok": false, "note": ""}
+{"form": "phone", "look": "cinema", "what": "an episode plays", "ok": true, "note": "(3, 6797)"}
+{"form": "phone", "look": "cinema", "what": "an episode plays", "ok": true, "note": "(3, 6108)"}
