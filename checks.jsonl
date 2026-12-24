@@ -1,0 +1,16 @@
+{"form": "tv", "look": "classic", "what": "a group's long press opens its menu", "ok": true, "note": "Music | 48"}
+{"form": "tv", "look": "classic", "what": "Hide group hides it", "ok": true, "note": "{\"bench\": [\"Music\"]}"}
+{"form": "tv", "look": "classic", "what": "Recently watched in this look's groups", "ok": true, "note": ""}
+{"form": "tv", "look": "classic", "what": "Sports today in this look's groups", "ok": true, "note": ""}
+{"form": "tv", "look": "classic", "what": "Films on now in this look's groups", "ok": true, "note": ""}
+{"form": "tv", "look": "classic", "what": "Find a group in this look's groups", "ok": true, "note": ""}
+{"form": "tv", "look": "classic", "what": "Settings has the Cinema look", "ok": true, "note": "['Aa', 'Aa', 'Automatic', 'Aa', 'Light', 'Aa', 'Dark', 'Colour', \"Orange · for what's live, progress and what's selected\", 'Orange, chosen', '✓', 'Red', 'Pink', 'Purple', 'Blue', 'Teal', 'Green', 'Look', 'Changes the menu and the Live TV, Films and Series pages on this device.', 'Cinema', 'A big pic"}
+{"form": "tv", "look": "classic", "what": "Cinema is on", "ok": false, "note": "None"}
+{"form": "tv", "look": "classic", "what": "Settings has the Grid look", "ok": true, "note": "['Aa', 'Aa', 'Automatic', 'Aa', 'Light', 'Aa', 'Dark', 'Colour', \"Orange · for what's live, progress and what's selected\", 'Orange, chosen', '✓', 'Red', 'Pink', 'Purple', 'Blue', 'Teal', 'Green', 'Look', 'Changes the menu and the Live TV, Films and Series pages on this device.', 'Cinema', 'A big pic"}
+{"form": "tv", "look": "classic", "what": "Grid is on", "ok": true, "note": "grid"}
+{"form": "tv", "look": "classic", "what": "Check for updates answers", "ok": true, "note": "['You have the latest version.']"}
+{"form": "tv", "look": "classic", "what": "Check the connection answers", "ok": true, "note": "['Your internet', '259 Mb/s · enough for 4K', 'Your provider', 'Arriving at 448 Mb/s']"}
+{"form": "tv", "look": "classic", "what": "prayer reminders can be turned on", "ok": true, "note": "{'prayerMode': 'remind'}"}
+{"form": "tv", "look": "classic", "what": "back on the row of Home it was opened from", "ok": true, "note": "(['Breaking Bad', 'The Office', 'Friends', 'Dark', 'Narcos'], ['Breaking Bad', 'The Office', 'Friends', 'Dark', 'Narcos'])"}
+{"form": "tv", "look": "classic", "what": "back on Home's row after Settings", "ok": true, "note": "(['Breaking Bad', 'The Office', 'Friends', 'Dark', 'Narcos'], ['Breaking Bad', 'The Office', 'Friends', 'Dark', 'Narcos'])"}
+{"form": "tv", "look": "classic", "what": "a playlist by its link is added and read", "ok": true, "note": "['Test server', 'My link']"}

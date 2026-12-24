@@ -1,0 +1,103 @@
+[   0] form tv, look classic, screen 1920x1080
+[  15] ['Success']
+[  16] adbd cannot run as root in production builds
+[  21] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 1662 WaitTime: 1664 Complete
+[  64]    start                      on: Home | LIVE / Entertainment 1 / Creed / 11:45 PM – 12:00 AM / 0m left / What is on: a made-up programme for the device check. / Next 12:00 AM · Programme 29 / Watch / TV guide
+[  64] !! in no part: ['vlc-zoom']
+[  64] scenarios: ['group-menu', 'group-lines', 'looks', 'settings-tools', 'classic-home', 'add-m3u']
+[  64] 
+[  64] ## group-menu
+[ 158]    group-menu                 on: To top | Music / ORDER · 20 OF 22 / Up / Down / To top / Pin to Home / Arrange groups… / Arrange channels… / Hidden groups disappear from lists, Home, the guide and the player. Yo
+[ 160] PASS a group's long press opens its menu · Music | 48
+[ 171]    group-hidden               on: None | GROUPS · TEST SERVER / FR / 2 / US / 3 / DE | Sport / 48 / IN | Hindi / TR | Ulusal
+[ 174] PASS Hide group hides it · {"bench": ["Music"]}
+[ 174] 
+[ 174] ## group-lines
+[ 238]    (it opened on the last channel)
+[ 282]    groups-top                 on: Live TV | GROUPS · TEST SERVER / Find a group / All channels / 961 / ✦ Recently watched / 1 / ✦ Sports today / 60 / ✦ Films on now
+[ 284] PASS Recently watched in this look's groups 
+[ 284] PASS Sports today in this look's groups 
+[ 284] PASS Films on now in this look's groups 
+[ 284] PASS Find a group in this look's groups 
+[ 289] 
+[ 289] ## looks
+[ 295]    (it opened on the last channel)
+[ 326]    look-page                  on: None | Back / Settings  ›  Look & start / Theme / Light from sunrise (6:41 AM) and dark from sunset (5:17 PM) for your time zone (GMT). Follows the sun every day. / Aa / Automat
+[ 333] PASS Settings has the Cinema look · ['Aa', 'Aa', 'Automatic', 'Aa', 'Light', 'Aa', 'Dark', 'Colour', "Orange · for what's live, progress and what's selected", 'Orange, chosen', '✓', 'Red', 'Pink', 'Purple', 'Blue', 'Teal', 'Green', 'Loo
+[ 339]    look-cinema                on: None | Aa / Automatic / Light / Dark / Colour / Orange · for what's live, progress and what's selected / Orange, chosen / ✓ / Red
+[ 342] FAIL Cinema is on 
+[ 345] PASS Settings has the Grid look · ['Aa', 'Aa', 'Automatic', 'Aa', 'Light', 'Aa', 'Dark', 'Colour', "Orange · for what's live, progress and what's selected", 'Orange, chosen', '✓', 'Red', 'Pink', 'Purple', 'Blue', 'Teal', 'Green', 'Loo
+[ 351]    look-grid                  on: None | Aa / Automatic / Light / Dark / Colour / Orange · for what's live, progress and what's selected / Orange, chosen / ✓ / Red
+[ 355] PASS Grid is on · grid
+[ 356] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) }
+Status
+[ 368]    own-look-again             on: None | LIVE / Entertainment 10 · watched last / Programme 12 / 12:00 AM – 12:30 AM / 25m left / What is on: a made-up programme for the device check. / Next 12:30 AM · The Prest
+[ 368] 
+[ 368] ## settings-tools
+[ 373]    (it opened on the last channel)
+[ 428]    update-check               on: None | You have the latest version. / OK
+[ 431] PASS Check for updates answers · ['You have the latest version.']
+[ 437]    (it opened on the last channel)
+[ 530]    connection                 on: None | Check the connection / Your internet / 259 Mb/s · enough for 4K / Your provider / Answered in 0.0 s / A channel: Entertainment 10 / Arriving at 448 Mb/s / Your internet a
+[ 533] PASS Check the connection answers · ['Your internet', '259 Mb/s · enough for 4K', 'Your provider', 'Arriving at 448 Mb/s']
+[ 538]    (it opened on the last channel)
+[ 598]    prayer                     on: None | Back / Prayer times / GMT (approximate) / A reminder at each prayer while The Player is open, worked out on this device for GMT (nothing goes online). The player can paus
+[ 609] PASS prayer reminders can be turned on · {'prayerMode': 'remind'}
+[ 611]    prayer-on                  on: None | Back / Prayer times / GMT (approximate) / A reminder at each prayer while The Player is open, worked out on this device for GMT (nothing goes online). The player can paus
+[ 613]    prayer page: ['Back', 'Prayer times', 'GMT (approximate)', 'A reminder at each prayer while The Player is open, worked out on this device for GMT (nothing goes online). The player can pause for it: OK continues.', 'Off', 'Reminder', 'Reminder and pause', 'TODAY', 'Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha', 'Me', 'Home', 'Live TV', 'Films', 'Series', 'Playlists', 'Search', 'TV guide', 'Settings', '12:09 AM', 'Entertainment 10', 'Programme 12']
+[ 613] 
+[ 613] ## classic-home
+[ 619]    (it opened on the last channel)
+[ 724]    home-0                     on: Home | LIVE / Entertainment 10 · watched last / Programme 12 / 12:00 AM – 12:30 AM / 19m left / What is on: a made-up programme for the device check. / Next 12:30 AM · The Prest
+[ 727]        home-0 -> Home (359, 58, 502, 174)
+[ 733]    home-down-1                on: Watch | LIVE / Entertainment 10 · watched last / Programme 12 / 12:00 AM – 12:30 AM / 19m left / What is on: a made-up programme for the device check. / Next 12:30 AM · The Prest
+[ 735]        home-down-1 -> Watch (898, 524, 1117, 620)
+[ 740]    home-down-2                on: 1 | Entertainment 10 | Programme 12 | LIVE / Entertainment 10 · watched last / Programme 12 / 12:00 AM – 12:30 AM / 18m left / What is on: a made-up programme for the device check. / Next 12:30 AM · The Prest
+[ 741]        home-down-2 -> 1 | Entertainment 10 | Programme 12 (100, 763, 980, 889)
+[ 746]    home-down-3                on: None | Top 10 on your playlist / 1 / Titanic (2025) / 2 / Friends / 3 / Jaws (2025) HDR / 4 / The Office
+[ 748]        home-down-3 -> None None
+[ 753]    home-down-4                on: None | New films / See all  → / EN - The Matrix (1975) / Heat (1982) 4K / Inception (1989) (MULTI-SUB) / EN - Interstellar (1996) / The Dark Knight (2003) HDR / Gladiator (2010)
+[ 754]        home-down-4 -> None None
+[ 759]    home-down-5                on: None | New series / See all  → / Breaking Bad / The Office / Friends / Dark / Narcos / The Crown / Chernobyl
+[ 761]        home-down-5 -> None None
+[ 765]    home-down-6                on: None | Breaking Bad / The Office / Friends / Dark / Narcos / The Crown / Chernobyl / Sports on now & today / See all  →
+[ 767]        home-down-6 -> None None
+[ 772]    home-down-7                on: None | Breaking Bad / The Office / Friends / Dark / Narcos / The Crown / Chernobyl / Sports on now & today / See all  →
+[ 773]        home-down-7 -> None None
+[ 781]    home-right                 on: None | Breaking Bad / The Office / Friends / Dark / Narcos / The Crown / Chernobyl / Sports on now & today / See all  →
+[ 782]        home-right -> None None
+[ 784]    home-row                   on: None | Breaking Bad / The Office / Friends / Dark / Narcos / The Crown / Chernobyl / Sports on now & today / See all  →
+[ 795]    home-back                  on: Home | Breaking Bad / The Office / Friends / Dark / Narcos / The Crown / Chernobyl / Sports on now & today / See all  →
+[ 795] PASS back on the row of Home it was opened from · (['Breaking Bad', 'The Office', 'Friends', 'Dark', 'Narcos'], ['Breaking Bad', 'The Office', 'Friends', 'Dark', 'Narcos'])
+[ 806]    home-after-settings        on: None | Breaking Bad / The Office / Friends / Dark / Narcos / The Crown / Chernobyl / Sports on now & today / See all  →
+[ 806] PASS back on Home's row after Settings · (['Breaking Bad', 'The Office', 'Friends', 'Dark', 'Narcos'], ['Breaking Bad', 'The Office', 'Friends', 'Dark', 'Narcos'])
+[ 831]    home-from-films            on: Home | LIVE / Entertainment 10 · watched last / Programme 12 / 12:00 AM – 12:30 AM / 17m left / What is on: a made-up programme for the device check. / Next 12:30 AM · The Prest
+[ 838]    home-again-down-1          on: Watch | LIVE / Entertainment 10 · watched last / Programme 12 / 12:00 AM – 12:30 AM / 17m left / What is on: a made-up programme for the device check. / Next 12:30 AM · The Prest
+[ 839]        home-again-down-1 -> Watch (898, 524, 1117, 620)
+[ 844]    home-again-down-2          on: 1 | Entertainment 10 | Programme 12 | LIVE / Entertainment 10 · watched last / Programme 12 / 12:00 AM – 12:30 AM / 17m left / What is on: a made-up programme for the device check. / Next 12:30 AM · The Prest
+[ 846]        home-again-down-2 -> 1 | Entertainment 10 | Programme 12 (100, 763, 980, 889)
+[ 851]    home-again-down-3          on: None | Top 10 on your playlist / Titanic (2025) / 2 / Friends / 3 / Jaws (2025) HDR / 4 / The Office / 5
+[ 852]        home-again-down-3 -> None None
+[ 857]    home-up-1                  on: 1 | Entertainment 10 | Programme 12 | LIVE / Entertainment 10 · watched last / Programme 12 / 12:00 AM – 12:30 AM / 17m left / What is on: a made-up programme for the device check. / Next 12:30 AM · The Prest
+[ 859]        home-up-1 -> 1 | Entertainment 10 | Programme 12 (100, 763, 980, 889)
+[ 864]    home-up-2                  on: Watch | LIVE / Entertainment 10 · watched last / Programme 12 / 12:00 AM – 12:30 AM / 16m left / What is on: a made-up programme for the device check. / Next 12:30 AM · The Prest
+[ 866]        home-up-2 -> Watch (898, 524, 1117, 620)
+[ 870]    home-up-3                  on: Home | LIVE / Entertainment 10 · watched last / Programme 12 / 12:00 AM – 12:30 AM / 16m left / What is on: a made-up programme for the device check. / Next 12:30 AM · The Prest
+[ 872]        home-up-3 -> Home (359, 58, 502, 174)
+[ 877]    home-up-4                  on: Home | LIVE / Entertainment 10 · watched last / Programme 12 / 12:00 AM – 12:30 AM / 16m left / What is on: a made-up programme for the device check. / Next 12:30 AM · The Prest
+[ 879]        home-up-4 -> Home (359, 58, 502, 174)
+[ 884]    home-up-5                  on: Home | LIVE / Entertainment 10 · watched last / Programme 12 / 12:00 AM – 12:30 AM / 16m left / What is on: a made-up programme for the device check. / Next 12:30 AM · The Prest
+[ 885]        home-up-5 -> Home (359, 58, 502, 174)
+[ 885] 
+[ 885] ## add-m3u
+[ 891]    (it opened on the last channel)
+[ 925]    playlists                  on: None | Back / Settings  ›  Playlists / Add a playlist / TS / Test server / OPEN NOW / Xtream · 1,009 channels · 1,080 films · 120 series / Until 11 Jul 2027 / Updated 14 min ago
+[ 937]    add-window                 on: None | Add playlist / M3U link / M3U file / Xtream / MAC portal / Add-on / Name (optional) / Playlist link (http://…) / TV guide (EPG) link — optional
+[ 938]    boxes: [('', 'Name (optional)'), ('', 'Playlist link (http://…)'), ('', 'TV guide (EPG) link — optional'), ('', 'User-Agent — optional')]
+[ 968]    m3u-added                  on: None | Back / What do you want to see? / My link / Untick what you never watch, or hide all of Live TV, Films or Series. You can change it any time in Settings → Channels & TV g
+[ 971] PASS a playlist by its link is added and read · ['Test server', 'My link']
+[ 996]    which-playlist             on: Live TV | GROUPS · MY LINK / All channels / 55 / Linked / Edit groups / 1 · Entertainment 2 / Entertainment 2 / Nothing in the TV guide / OK opens a group  ·  ▲ Menu
+[ 996] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) }
+Status
+[1028]    first-playlist-again       on: None | LIVE / Entertainment 10 · watched last / Programme 12 / 12:00 AM – 12:30 AM / 14m left / What is on: a made-up programme for the device check. / Next 12:30 AM · The Prest
+[1028] not finished: [] crashes: 0
