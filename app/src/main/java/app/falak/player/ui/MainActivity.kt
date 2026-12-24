@@ -107,6 +107,7 @@ import app.falak.player.data.AppState
 import app.falak.player.data.Channel
 import app.falak.player.data.Playlist
 import app.falak.player.data.SourceType
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
