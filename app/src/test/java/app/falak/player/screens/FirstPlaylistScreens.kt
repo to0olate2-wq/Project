@@ -20,7 +20,7 @@ import java.io.File
  * the app closed. One test per class (see CLAUDE.md).
  */
 abstract class FirstPlaylistShots : ScreenshotBase() {
-    protected fun first(layout: String, look: String) {
+    protected fun first(layout: String, look: String) = watched {
         app.repo.update { s -> s.copy(settings = s.settings.copy(layout = layout, appLook = look, player = "exo", seenVersion = "test")) }
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         shownActivity = activity
