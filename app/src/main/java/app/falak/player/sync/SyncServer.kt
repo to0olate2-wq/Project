@@ -464,14 +464,20 @@ class SyncServer(
                 val server = o.str("url").trim()
                 val user = o.str("username").trim()
                 val pass = o.str("password").trim()
-                if (server.isEmpty() || user.isEmpty() || pass.isEmpty()) return error(out, 400, "Fill in server, username and password")
-                val normalized = XtreamApi.normalize(server)
-                try {
-                    runBlocking { repo.xtreamLogin(normalized, user, pass, "") }
-                } catch (e: Exception) {
-                    return error(out, 400, app.falak.player.data.hideAddresses(e.message ?: "Couldn't sign in", normalized))
+                // (11.5) The whole link in the server's line has the username and password in it.
+                val whole = user.isEmpty() && pass.isEmpty() && XtreamApi.fromM3uLink(server) != null
+                if (!whole && (server.isEmpty() || user.isEmpty() || pass.isEmpty())) return error(out, 400, "Fill in server, username and password")
+                if (whole) {
+                    Playlist(id, name, SourceType.M3U_URL, server, epgUrl = epg)
+                } else {
+                    val normalized = XtreamApi.normalize(server)
+                    try {
+                        runBlocking { repo.xtreamLogin(normalized, user, pass, "") }
+                    } catch (e: Exception) {
+                        return error(out, 400, app.falak.player.data.hideAddresses(e.message ?: "Couldn't sign in", normalized))
+                    }
+                    Playlist(id, name, SourceType.XTREAM, normalized, user, pass, epg)
                 }
-                Playlist(id, name, SourceType.XTREAM, normalized, user, pass, epg)
             }
             else -> return error(out, 400, "Choose M3U link, M3U file or Xtream")
         }

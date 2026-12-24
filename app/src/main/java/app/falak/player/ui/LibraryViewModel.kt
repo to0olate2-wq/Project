@@ -1722,7 +1722,10 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     suspend fun addPlaylist(
         type: SourceType, name: String, url: String, user: String, pass: String,
         epgUrl: String, userAgent: String, file: Uri?, portal: Boolean = false, mac: String = "",
-    ): String? = try {
+    ): String? = if (type == SourceType.XTREAM && user.isBlank() && pass.isBlank() && XtreamApi.fromM3uLink(url.trim()) != null) {
+        // (11.5) The provider's whole link pasted as the server (the window opens on a username and password): it has both in it.
+        addPlaylist(SourceType.M3U_URL, name, url, "", "", epgUrl, userAgent, null)
+    } else try {
         val id = UUID.randomUUID().toString()
         val epg = epgUrl.trim()
         val ua = userAgent.trim()
@@ -1762,6 +1765,14 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         throw e
     } catch (e: Exception) {
         app.falak.player.data.hideAddresses(e.message ?: "Something went wrong", url)
+    }
+
+    /** (11.5) Playlists sent from a phone to a TV's "Add your playlist" page: the one that came opens by itself, as one added here. */
+    fun openArrived(came: List<Playlist>) {
+        val p = came.firstOrNull { it.id == state.value.lastPlaylistId } ?: came.firstOrNull() ?: return
+        // (A backup with several brings what was hidden with it.)
+        if (came.size == 1) offerGroupsFor = p.id
+        open(p)
     }
 
     /**
