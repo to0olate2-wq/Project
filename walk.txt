@@ -1,0 +1,15 @@
+[   0] form phone, look classic, screen 1080x2400
+[  18] ['Success']
+[  19] restarting adbd as root
+[  27] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 3279 WaitTime: 3290 Complete
+[  71]    start                      on: None | Me / Test server /  ▾ / Search / TV guide / What's new / LIVE / Entertainment 1 / Programme 25
+[  71] !! in no part: ['vlc-zoom']
+[  71] scenarios: ['guide-ahead']
+[  71] 
+[  71] ## guide-ahead
+[ 109]    guide                      on: None | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated just now / Today / Tomorrow / All · 721 / ##### UK #####
+[ 139]    programme                  on: None | Programme 26 / Entertainment 2 · 12:15 AM–12:30 AM / What is on: a made-up programme for the device check. / ⏺ Record / Record series / 🔔 Remind me / Watch live / Close
+[ 145] PASS a programme ahead opens its window with Remind me and Record · ['Programme 26', 'Entertainment 2 · 12:15 AM–12:30 AM', 'What is on: a made-up programme for the device check.', '⏺ Record', 'Record series', '🔔 Remind me', 'Watch live', 'Close']
+[ 154] PASS Remind me is kept · [{'playlistId': 'bench', 'channelId': 'l6', 'channelName': 'Entertainment 2', 'title': 'Programme 26', 'start': 1798071300000, 'stop': 1798072200000}]
+[ 161] FAIL Record on it plans the recording · [('Programme 26', 'RECORDING')]
+[ 162] not finished: [] crashes: 0
