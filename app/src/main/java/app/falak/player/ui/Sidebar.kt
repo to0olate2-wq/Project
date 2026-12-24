@@ -847,14 +847,16 @@ fun FilterChips(
 @Composable
 @OptIn(ExperimentalFoundationApi::class)
 internal fun CountChip(label: String, count: Int?, selected: Boolean, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(10.dp)
-    val bg by animateColorAsState(if (selected) Paper else Ink3, tween(200), label = "countChipBg")
-    val fg = if (selected) Ink else Paper
+    val shape = RoundedCornerShape(50)
+    val paper = Paper
+    val bg by animateColorAsState(paper.copy(alpha = if (selected) GLASS_LIT_FILL else GLASS_FILL), tween(200), label = "countChipBg")
+    val fg = Paper
     Row(
         Modifier
             .focusRing(shape)
             .clip(shape)
             .background(bg)
+            .border(if (selected) 1.5.dp else 1.dp, paper.copy(alpha = if (selected) 0.8f else GLASS_EDGE), shape)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = 13.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

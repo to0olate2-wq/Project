@@ -51,6 +51,6 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { path: /tmp/res, merge-multiple: true }
       - run: |
-          cd /tmp/res && git init -q && git checkout -q -b look-check-pictures && git add -A
+          cd /tmp/res && git init -q && git checkout -q -b look-proto-pictures && git add -A
           git -c user.name="CI" -c user.email="ci@users.noreply.github.com" commit -q -m "Audit, run ${{ github.run_number }} (${{ github.sha }})"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" look-check-pictures
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" look-proto-pictures

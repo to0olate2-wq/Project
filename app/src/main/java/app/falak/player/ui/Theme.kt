@@ -540,7 +540,7 @@ fun Modifier.glass(shape: Shape): Modifier {
  * Drawn as one element, not two boxes (rows of it scroll past). Under the remote, on a white row: [fill] and [track].
  */
 @Composable
-fun Modifier.thinProgress(done: Float, fill: Color = Signal, track: Color = Paper.copy(alpha = 0.16f)): Modifier =
+fun Modifier.thinProgress(done: Float, fill: Color = Paper.copy(alpha = 0.5f), track: Color = Paper.copy(alpha = 0.16f)): Modifier =
     this.drawBehind {
         val r = androidx.compose.ui.geometry.CornerRadius(size.height / 2)
         drawRoundRect(track, cornerRadius = r)

@@ -153,23 +153,23 @@ private fun ClassicCategoryRow(
     LazyRow(Modifier.fillMaxWidth(), state = row, horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 2.dp, vertical = 4.dp)) {
         items(entries, key = { it.first ?: "\u0000" }) { (key, name, count) ->
             val on = key == selected
-            val shape = RoundedCornerShape(6.dp)
+            val shape = RoundedCornerShape(50)
             Row(
                 Modifier
                     .height(40.dp)
                     .focusRing(shape)
                     .clip(shape)
-                    .then(if (on) Modifier.background(Signal) else Modifier.border(1.dp, Paper.copy(alpha = 0.25f), shape))
+                    .background(Paper.copy(alpha = if (on) GLASS_LIT_FILL else GLASS_FILL)).border(if (on) 1.5.dp else 1.dp, Paper.copy(alpha = if (on) 0.8f else GLASS_EDGE), shape)
                     .combinedClickable(onClick = { onSelect(key) }, onLongClick = if (key == null || key == FAV_FILTER) null else ({ onOptions(key) }))
                     .padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(name, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = if (on) OnSignal else Paper, maxLines = 1)
+                Text(name, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = if (on) Paper else Paper, maxLines = 1)
                 Spacer(Modifier.width(8.dp))
                 if (key != null && key in locked) {
-                    Icon(Icons.Filled.Lock, contentDescription = "Locked", tint = if (on) OnSignal else Faint, modifier = Modifier.size(14.dp))
+                    Icon(Icons.Filled.Lock, contentDescription = "Locked", tint = if (on) Paper else Faint, modifier = Modifier.size(14.dp))
                 } else {
-                    Text(countLabel(count), style = Tabular.copy(fontSize = 13.sp), color = if (on) OnSignal else Faint, maxLines = 1)
+                    Text(countLabel(count), style = Tabular.copy(fontSize = 13.sp), color = if (on) Paper else Faint, maxLines = 1)
                 }
             }
         }

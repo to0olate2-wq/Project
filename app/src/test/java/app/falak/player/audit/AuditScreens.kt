@@ -1,5 +1,11 @@
 package app.falak.player.audit
 
+import app.falak.player.ui.ALL_FILTER
+import app.falak.player.ui.Screen
+import app.falak.player.ui.Section
+import app.falak.player.ui.addPortalForTest
+import app.falak.player.ui.classicFocusedForTest
+import app.falak.player.ui.protoPage
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -8,132 +14,82 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class LookTvCinemaDark : AuditBase() {
-    @Test @Config(qualifiers = "w960dp-h540dp-land-xhdpi") fun look() = lists("tv-cinema-dark", tv = true, look = "cinema", theme = "dark")
+class ProtoTvPages : AuditBase() {
+    @Test @Config(qualifiers = "w960dp-h540dp-land-xhdpi") fun look() = mainScreens("tv", watching = true) { vm, take ->
+        try {
+            for (t in listOf("dark", "light")) {
+                vm.updateSettings { it.copy(themeMode = t) }
+                protoPage = "addtv"; take("p-tv-add-$t"); take("p-tv-add-$t")
+                protoPage = "welcome"; take("p-tv-welcome-$t")
+            }
+            protoPage = ""
+            vm.updateSettings { it.copy(themeMode = "dark") }
+            vm.screen = Screen.PLAYLISTS
+            addPortalForTest = true
+            take("p-tv-form")
+        } finally { protoPage = ""; addPortalForTest = false }
+    }
 }
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class LookTvClassicDark : AuditBase() {
-    @Test @Config(qualifiers = "w960dp-h540dp-land-xhdpi") fun look() = lists("tv-classic-dark", tv = true, look = "classic", theme = "dark")
+class ProtoPhoneForm : AuditBase() {
+    @Test @Config(qualifiers = "w411dp-h891dp-port-xxhdpi") fun look() = mainScreens("phone") { vm, take ->
+        try {
+            vm.screen = Screen.PLAYLISTS
+            addPortalForTest = true
+            take("p-phone-form")
+        } finally { addPortalForTest = false }
+    }
 }
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class LookTvGridDark : AuditBase() {
-    @Test @Config(qualifiers = "w960dp-h540dp-land-xhdpi") fun look() = lists("tv-grid-dark", tv = true, look = "grid", theme = "dark")
+class ProtoTvCinema : AuditBase() {
+    @Test @Config(qualifiers = "w960dp-h540dp-land-xhdpi") fun look() = lists("p-tv-cinema-dark", tv = true, look = "cinema", theme = "dark")
 }
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class LookPagesTvDark : AuditBase() {
-    @Test @Config(qualifiers = "w960dp-h540dp-land-xhdpi") fun look() = pages("tv-pages-dark", tv = true, look = "cinema", theme = "dark")
+class ProtoTvClassic : AuditBase() {
+    @Test @Config(qualifiers = "w960dp-h540dp-land-xhdpi") fun look() = lists("p-tv-classic-dark", tv = true, look = "classic", theme = "dark")
 }
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class LookPhoneCinemaDark : AuditBase() {
-    @Test @Config(qualifiers = "w411dp-h891dp-port-xxhdpi") fun look() = lists("phone-cinema-dark", tv = false, look = "cinema", theme = "dark")
+class ProtoTvGrid : AuditBase() {
+    @Test @Config(qualifiers = "w960dp-h540dp-land-xhdpi") fun look() = lists("p-tv-grid-dark", tv = true, look = "grid", theme = "dark")
 }
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class LookPhoneClassicDark : AuditBase() {
-    @Test @Config(qualifiers = "w411dp-h891dp-port-xxhdpi") fun look() = lists("phone-classic-dark", tv = false, look = "classic", theme = "dark")
+class ProtoPhoneCinema : AuditBase() {
+    @Test @Config(qualifiers = "w411dp-h891dp-port-xxhdpi") fun look() = lists("p-phone-cinema-dark", tv = false, look = "cinema", theme = "dark")
 }
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class LookPagesPhoneDark : AuditBase() {
-    @Test @Config(qualifiers = "w411dp-h891dp-port-xxhdpi") fun look() = pages("phone-pages-dark", tv = false, look = "cinema", theme = "dark")
+class ProtoTvNew : AuditBase() {
+    @Test @Config(qualifiers = "w960dp-h540dp-land-xhdpi") fun look() = mainScreens("tv", watching = false) { vm, take ->
+        vm.updateSettings { it.copy(appLook = "classic") }
+        vm.section = Section.HOME
+        take("p-tv-classic-new"); take("p-tv-classic-new")
+    }
 }
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class LookTvCinemaLight : AuditBase() {
-    @Test @Config(qualifiers = "w960dp-h540dp-land-xhdpi") fun look() = lists("tv-cinema-light", tv = true, look = "cinema", theme = "light")
-}
-
-@RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class LookTvClassicLight : AuditBase() {
-    @Test @Config(qualifiers = "w960dp-h540dp-land-xhdpi") fun look() = lists("tv-classic-light", tv = true, look = "classic", theme = "light")
-}
-
-@RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class LookTvGridLight : AuditBase() {
-    @Test @Config(qualifiers = "w960dp-h540dp-land-xhdpi") fun look() = lists("tv-grid-light", tv = true, look = "grid", theme = "light")
-}
-
-@RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class LookPagesTvLight : AuditBase() {
-    @Test @Config(qualifiers = "w960dp-h540dp-land-xhdpi") fun look() = pages("tv-pages-light", tv = true, look = "cinema", theme = "light")
-}
-
-@RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class LookPhoneCinemaLight : AuditBase() {
-    @Test @Config(qualifiers = "w411dp-h891dp-port-xxhdpi") fun look() = lists("phone-cinema-light", tv = false, look = "cinema", theme = "light")
-}
-
-@RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class LookPhoneClassicLight : AuditBase() {
-    @Test @Config(qualifiers = "w411dp-h891dp-port-xxhdpi") fun look() = lists("phone-classic-light", tv = false, look = "classic", theme = "light")
-}
-
-@RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class LookPagesPhoneLight : AuditBase() {
-    @Test @Config(qualifiers = "w411dp-h891dp-port-xxhdpi") fun look() = pages("phone-pages-light", tv = false, look = "cinema", theme = "light")
-}
-
-@RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class LookPlayTvLive : AuditBase() {
-    @Test @Config(qualifiers = "w960dp-h540dp-land-xhdpi") fun look() = playing("tv-play-live", tv = true, live = true)
-}
-
-@RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class LookPlayTvFilm : AuditBase() {
-    @Test @Config(qualifiers = "w960dp-h540dp-land-xhdpi") fun look() = playing("tv-play-film", tv = true, live = false)
-}
-
-@RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class LookPlayPhoneLive : AuditBase() {
-    @Test @Config(qualifiers = "w891dp-h411dp-land-xxhdpi") fun look() = playing("phone-play-live", tv = false, live = true)
-}
-
-@RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class LookPlayPhoneFilm : AuditBase() {
-    @Test @Config(qualifiers = "w891dp-h411dp-land-xxhdpi") fun look() = playing("phone-play-film", tv = false, live = false)
-}
-
-@RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class LookPlayPhoneupLive : AuditBase() {
-    @Test @Config(qualifiers = "w411dp-h891dp-port-xxhdpi") fun look() = playing("phoneup-play-live", tv = false, live = true)
-}
-
-@RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class LookPlayPhoneupFilm : AuditBase() {
-    @Test @Config(qualifiers = "w411dp-h891dp-port-xxhdpi") fun look() = playing("phoneup-play-film", tv = false, live = false)
-}
-
-@RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class LookPlayTvLiveClassic : AuditBase() {
-    @Test @Config(qualifiers = "w960dp-h540dp-land-xhdpi") fun look() = playing("tv-play-live-classic", tv = true, live = true, look = "classic")
-}
-
-@RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class LookPlayTvLiveLight : AuditBase() {
-    @Test @Config(qualifiers = "w960dp-h540dp-land-xhdpi") fun look() = playing("tv-play-live-light", tv = true, live = true, theme = "light")
+class ProtoNames : AuditBase() {
+    @Test @Config(qualifiers = "w960dp-h540dp-land-xhdpi") fun look() = mainScreens("tv", messy = true) { vm, take ->
+        try {
+            vm.updateSettings { it.copy(appLook = "classic", cleanNames = false, mergeDuplicates = false) }
+            Thread.sleep(1500)
+            vm.section = Section.LIVE
+            vm.group = ALL_FILTER
+            take("p-names-off"); Thread.sleep(500); take("p-names-off")
+            vm.updateSettings { it.copy(cleanNames = true, mergeDuplicates = true) }
+            Thread.sleep(1500)
+            take("p-names-on"); Thread.sleep(500); take("p-names-on")
+        } finally { classicFocusedForTest = null }
+    }
 }

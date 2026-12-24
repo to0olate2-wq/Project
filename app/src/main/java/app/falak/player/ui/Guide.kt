@@ -157,6 +157,10 @@ fun Modifier.guideAnchor(key: String): Modifier = composed {
  */
 @Composable
 fun GuideOverlay(onSetting: (SettingsTarget) -> Unit = {}) {
+    when (protoPage) {
+        "welcome" -> { ProtoWelcome(); return }
+        "addtv" -> { ProtoAddTv(); return }
+    }
     val steps = Guide.steps ?: return
     val i = Guide.at.coerceIn(0, steps.lastIndex)
     val step = steps[i]

@@ -1107,9 +1107,9 @@ private fun AddPlaylistDialog(
     existing: Playlist? = null,
     onClose: () -> Unit,
 ) {
-    var type by remember { mutableStateOf(existing?.type ?: SourceType.M3U_URL) }
+    var type by remember { mutableStateOf(existing?.type ?: SourceType.XTREAM) }
     // The MAC portal choice (8.33): stored as an M3U link playlist with a MAC address.
-    var portal by remember { mutableStateOf(existing?.isPortal ?: startWithPortal) }
+    var portal by remember { mutableStateOf(existing?.isPortal ?: false) }
     var mac by remember { mutableStateOf(existing?.mac.orEmpty()) }
     // The fourth choice (GitHub version): an add-on, added with just its link.
     var addon by remember { mutableStateOf(existing == null && startWithAddon && Addons.enabled) }
@@ -1167,6 +1167,7 @@ private fun AddPlaylistDialog(
                         color = Muted,
                     )
                 }
+                Text("What did your provider give you?", fontSize = 14.sp, color = Muted)
                 SourceKinds(type, portal, addon = existing == null) { t, isPortal ->
                     if (t == null) {
                         addon = true
@@ -1180,7 +1181,6 @@ private fun AddPlaylistDialog(
                 if (onCombine != null && existing == null) {
                     FilterChip(selected = false, onClick = onCombine, label = { Text("Combine my playlists…") })
                 }
-                Field(name, { name = it }, if (existing == null) "Name (optional)" else "Name")
                 if (portal) {
                     Field(url, { url = it }, "Portal (http://host:port/c/)", KeyboardType.Uri)
                     Field(mac, { mac = it }, "MAC address (00:1A:79:…)")
@@ -1209,13 +1209,19 @@ private fun AddPlaylistDialog(
                             )
                         }
                     SourceType.XTREAM -> {
-                        Field(url, { url = it }, "Server (http://host:port)", KeyboardType.Uri)
+                        Field(url, { url = it }, "Server address (http://…)", KeyboardType.Uri)
                         Field(user, { user = it }, "Username")
                         Field(pass, { pass = it }, "Password", KeyboardType.Password, password = true)
                     }
                 }
-                Field(epg, { epg = it }, "TV guide (EPG) link — optional", KeyboardType.Uri)
-                Field(ua, { ua = it }, "User-Agent — optional")
+                var more by remember { mutableStateOf(false) }
+                if (more) {
+                    Field(name, { name = it }, "Name")
+                    Field(epg, { epg = it }, "TV guide (EPG) link", KeyboardType.Uri)
+                    Field(ua, { ua = it }, "User-Agent", KeyboardType.Text)
+                } else {
+                    Text("More options  \u25BE", fontSize = 14.sp, color = Muted, modifier = Modifier.clickable { more = true }.padding(vertical = 10.dp))
+                }
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
         },
@@ -1249,15 +1255,15 @@ private fun AddPlaylistDialog(
 private fun SourceKinds(selected: SourceType?, portal: Boolean, addon: Boolean = true, onPick: (SourceType?, Boolean) -> Unit) {
     ChipFlow {
         listOf(
-            SourceType.M3U_URL to "M3U link",
-            SourceType.M3U_FILE to "M3U file",
-            SourceType.XTREAM to "Xtream",
+            SourceType.XTREAM to "Username & password",
+            SourceType.M3U_URL to "A link",
+            SourceType.M3U_FILE to "A file",
         ).forEach { (t, label) ->
-            FilterChip(selected = selected == t && !portal, onClick = { onPick(t, false) }, label = { Text(label) })
+            TagChip(label, selected == t && !portal) { onPick(t, false) }
         }
-        FilterChip(selected = selected == SourceType.M3U_URL && portal, onClick = { onPick(SourceType.M3U_URL, true) }, label = { Text("MAC portal") })
+        TagChip("A MAC address", selected == SourceType.M3U_URL && portal) { onPick(SourceType.M3U_URL, true) }
         if (Addons.enabled && addon) {
-            FilterChip(selected = selected == null, onClick = { onPick(null, false) }, label = { Text("Add-on") })
+            TagChip("Add-on", selected == null) { onPick(null, false) }
         }
     }
 }

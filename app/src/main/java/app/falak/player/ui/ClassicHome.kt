@@ -166,10 +166,11 @@ internal fun ClassicHome(
                 item(key = "first") {
                     // (8.91) The top block as tall as Cinema's panel and starting where it does, with its buttons on
                     // the same line; the page's left edge where theirs is.
-                    Column(Modifier.fillParentMaxSize().pinToTop().padding(start = 4.dp, bottom = 16.dp)) {
+                    val bare = channels.isEmpty() && continueWatching.isEmpty()
+                    Column((if (bare) Modifier.fillMaxWidth() else Modifier.fillParentMaxSize()).pinToTop().padding(start = 4.dp, bottom = 16.dp)) {
                         head(Modifier.fillMaxWidth().height(HOME_HEAD.withText()))
                         Spacer(Modifier.height(18.dp))
-                        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                        if (!bare) Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                             ClassicPanel(channelsTitle, channelsNote, channels.size, channelsAt, Modifier.weight(1.1f).fillMaxHeight(), channelLine)
                             ClassicPanel("Continue watching", continueNote, continueLines, continueAt, Modifier.weight(1f).fillMaxHeight(), continueLine)
                         }
@@ -279,7 +280,7 @@ private fun ClassicNowPlaying(
                 }
                 if (current.stop > current.start) {
                     val done = ((now - current.start).toFloat() / (current.stop - current.start)).coerceIn(0f, 1f)
-                    Box(Modifier.padding(top = if (tv) 8.dp else 10.dp).fillMaxWidth().height(4.dp).thinProgress(done))
+                    Box(Modifier.padding(top = if (tv) 8.dp else 10.dp).fillMaxWidth().height(4.dp).thinProgress(done, Signal))
                 }
                 if (tv && current.desc.isNotBlank()) {
                     Text(current.desc, fontFamily = Sans, fontSize = 15.sp, lineHeight = 21.sp, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))

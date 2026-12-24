@@ -598,7 +598,7 @@ private fun GuideRow(
                                 .focusRing(shape)
                                 .clip(shape)
                                 .background(
-                                    if (live) Signal.copy(alpha = 0.16f) else Ink2,
+                                    if (live) Paper.copy(alpha = 0.13f) else Ink2,
                                 )
                                 .combinedClickable(onClick = { onProgram(prog) }, onLongClick = { onProgramLong(prog) })
                                 .oneNode(prog.title)

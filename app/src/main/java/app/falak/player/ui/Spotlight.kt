@@ -82,6 +82,7 @@ fun CinemaPanel(
     /** The remote is on the panel's buttons. */
     onFocus: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    short: Boolean = false,
 ) {
     val epg by vm.epg.collectAsStateWithLifecycle()
     val now by produceState(System.currentTimeMillis()) {
@@ -92,7 +93,7 @@ fun CinemaPanel(
     }
     val tap = LocalCardTap.current
     val back = LocalReturnFocus.current?.row == HERO_ROW
-    Column(modifier.fillMaxWidth().height(CINEMA_PANEL.withText()).onFocusChanged { onFocus(it.hasFocus) }) {
+    Column(modifier.fillMaxWidth().height((if (short) 178.dp else CINEMA_PANEL).withText()).onFocusChanged { onFocus(it.hasFocus) }) {
         Box(Modifier.fillMaxWidth(0.58f).weight(1f).padding(start = 4.dp, top = 6.dp)) {
             if (ch != null) {
                 AnimatedContent(

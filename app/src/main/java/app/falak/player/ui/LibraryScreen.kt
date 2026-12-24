@@ -985,7 +985,9 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                                     }
                                                 }
                                             }
-                                        } else Column(cm) {
+                                        } else Box(cm) {
+                                            if (headCh != null) ProtoArt(vm, headCh, Modifier.align(Alignment.TopEnd))
+                                            Column(Modifier.fillMaxSize()) {
                                             if (headCh == null) {
                                                 WithClock {
                                                     SectionHead(
@@ -1018,8 +1020,9 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                                 PosterGrid(
                                                     list, gridAt, state.progress, me, focusId, openItem,
                                                     { ch -> vm.listSheetFor = ch }, Modifier.weight(1f).fillMaxWidth(),
-                                                    minCell = 100.dp,
+                                                    minCell = 124.dp,
                                                 )
+                                            }
                                             }
                                         }
                                     }
@@ -1543,7 +1546,7 @@ private fun ChannelRow(
                     )
                     val length = (current.stop - current.start).coerceAtLeast(1L).toFloat()
                     Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Hairline)) {
-                        Box(Modifier.fillMaxWidth(((now - current.start) / length).coerceIn(0f, 1f)).height(3.dp).clip(RoundedCornerShape(2.dp)).background(Signal))
+                        Box(Modifier.fillMaxWidth(((now - current.start) / length).coerceIn(0f, 1f)).height(3.dp).clip(RoundedCornerShape(2.dp)).background(Paper.copy(alpha = 0.5f)))
                     }
                 }
                 !isLive -> {
@@ -1557,7 +1560,7 @@ private fun ChannelRow(
                     )
                     if (watched != null && watched.dur > 0) {
                         Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(2.dp).background(Hairline)) {
-                            Box(Modifier.fillMaxWidth((watched.pos.toFloat() / watched.dur).coerceIn(0f, 1f)).height(2.dp).background(Signal))
+                            Box(Modifier.fillMaxWidth((watched.pos.toFloat() / watched.dur).coerceIn(0f, 1f)).height(2.dp).background(Paper.copy(alpha = 0.5f)))
                         }
                     }
                 }

@@ -660,7 +660,11 @@ fun MarqueePage(
                 val rested = rememberRested(spot, PANEL_REST_MS)
                 val panelSpot = if (heroFocused) spot else rested
                 Column(Modifier.fillMaxSize()) {
-                    CinemaPanel(vm, panelSpot ?: item, onPrimary, onFocus = { heroFocused = it })
+                    Box(Modifier.fillMaxWidth()) {
+                        val liveHere = !hero && (panelSpot ?: item)?.kind == Kind.LIVE
+                        if (liveHere) ProtoLivePicture((panelSpot ?: item)!!, Modifier.align(Alignment.TopEnd))
+                        CinemaPanel(vm, panelSpot ?: item, onPrimary, onFocus = { heroFocused = it }, short = !hero)
+                    }
                     LazyColumn(
                         Modifier.weight(1f).fillMaxWidth().onPlaced { scroller?.viewport = it },
                         state = listState,
