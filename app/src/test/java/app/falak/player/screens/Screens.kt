@@ -271,7 +271,7 @@ abstract class ScreenshotBase {
      * A screen test that hangs (it happens now and then on CI) writes where every thread is after
      * two and a half minutes, as hang-<test>.txt beside the pictures, to find out why.
      */
-    private fun watched(block: () -> Unit) {
+    protected fun watched(block: () -> Unit) {
         val done = java.util.concurrent.atomic.AtomicBoolean(false)
         val name = javaClass.simpleName
         Thread {
@@ -287,11 +287,18 @@ abstract class ScreenshotBase {
             }
             runCatching { File(dir, "hang-$name.txt").writeText(text) }
         }.apply { isDaemon = true }.start()
+        // (11.4) A page that stops the app stops the test: Compose hands what went wrong in its own frames to the thread's
+        // handler, which only wrote it down here, and the page stayed as it was, its picture and the checks passing.
+        val before = Thread.currentThread().uncaughtExceptionHandler
+        var broke: Throwable? = null
+        Thread.currentThread().setUncaughtExceptionHandler { _, e -> if (broke == null) broke = e }
         try {
             block()
         } finally {
             done.set(true)
+            Thread.currentThread().uncaughtExceptionHandler = before
         }
+        broke?.let { throw AssertionError("The app closed on this page: $it", it) }
     }
 
     /** Saves sample playlist + settings, as if the user had set the app up. */
