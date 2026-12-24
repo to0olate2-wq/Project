@@ -1529,6 +1529,31 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   - Not done, the owner's to decide: which profile list wins when linking (the newest does), hidden group names shared by channels and
     films, `tvg-shift`, the phone's own Play while casting. `DayScreens` draws the light theme's badges in every look.
 
+- **11.4 (the owner asked how beautiful and how easy the app is, got 12 proposals and a list of small ones with pictures, and
+  said "do all of them, the small ones too"):**
+  - **A crash on every new install since 10.9:** the first page had the lists' own number (`LISTS_UID`), so the first playlist's
+    lists came up under the same key as the page still sliding away ("Key 0 was used multiple times"). `placeUid` starts at 1
+    (`FirstPlaylistScreens`). Compose hands such a failure to the thread's handler, which Robolectric only writes down: since 11.4
+    `ScreenshotBase.watched` fails the test for it.
+  - **First run.** A TV adds from the phone: `AddFromPhonePage` (AddFromPhone.kt) serves the same page as Your devices → Start
+    sharing (`PhoneAdd`: its QR code, address and 6-digit code), closed when the page is left, a minute after something came; what
+    is sent opens by itself (`openArrived`). "Type it with the remote" opens the window phones have, in a provider's own words
+    ("Username & password" first, "A link", "A file", "A MAC address", "A Stremio add-on"), the rest under "More options". A whole
+    `get.php` link typed as the server is taken as a link. The welcome page on a TV is in two halves; the guide is three cards
+    (`Guide.TOUR`); Android's question about notifications comes with the first reminder, never at the start.
+  - **Colour.** The accent is for what is live, what is recording, the "now" line, and the one progress line at the top of a page;
+    in the lists progress is quiet (`Along`, `thinProgress`'s default). "This is the one picked" has one form: lit glass with a
+    bright edge (`pickedChip`, `pickedLine`, `TagChip`); no Material `FilterChip` any more. By day every accent, the faint grey and
+    the amber read at 4.5:1 or more on cards too. Corners: 4, 8, 12, 16 dp or a pill, nothing else.
+  - **TV.** `Text` (Words.kt) draws 10 to 13 sp one size larger. A category picked: the remote on its first film, series or channel
+    (`openGroup(…, toFirst)`, `firstOf`). Cinema's Live TV: a shorter panel (`LIVE_PANEL`) with the channel's picture beside it
+    (`CornerPicture`: plays after a moment, by the Live preview setting; not again after it was opened full screen). Classic's Live
+    TV: `CLASSIC_HEAD` 138 dp, five channels in view. Classic's Home: no empty boxes, the rows come up instead. Grid's films and
+    series: the title's picture behind (`GridArt`), four posters in a row. A series' page: the episodes before the cast and versions.
+  - A reminder never leaves a film, an episode, a recording or a replay by itself (`PlayerActivity.onLive`): it only asks.
+  - Clean channel names are on unless switched off (whoever never touched the setting gets them).
+  - The guide breaks no word in two in a narrow cell (`cellTitle`); line icons, no emoji, on buttons (`TagChip(icon = …)`).
+
 - **The GitHub page (README, Dec 2026; the owner: pictures in the light theme, every feature covered):** its pictures
   (`docs/images/`) are real screens from the screen tests, drawn on the branch `readme-light` (never merge it: the theme is
   forced to light; the channels' logos, programmes, playing pictures and posters come from `tools/readme/art.py`: made-up
