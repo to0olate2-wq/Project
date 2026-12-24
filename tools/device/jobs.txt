@@ -1,1 +1,2 @@
-tv classic n2-type e
+tv classic n2-type f
+tv cinema n2-type f
