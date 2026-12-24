@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.screens.FirstOfCategoryCinemaScreens" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-24T16:47:29" hostname="ip-10-0-137-129" time="9.098">
+  <properties/>
+  <testcase name="cinema" classname="app.falak.player.screens.FirstOfCategoryCinemaScreens" time="9.098"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

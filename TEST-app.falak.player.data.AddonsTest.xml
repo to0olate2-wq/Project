@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.data.AddonsTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-24T16:45:59" hostname="runnervmdxvd2" time="0.189">
+  <properties/>
+  <testcase name="whichAddonsFindLinks" classname="app.falak.player.data.AddonsTest" time="0.051"/>
+  <testcase name="addonsSwitchedOff" classname="app.falak.player.data.AddonsTest" time="0.008"/>
+  <testcase name="onlyLinksThePlayerCanOpen" classname="app.falak.player.data.AddonsTest" time="0.003"/>
+  <testcase name="manySubtitlesInOrder" classname="app.falak.player.data.AddonsTest" time="0.041"/>
+  <testcase name="severalAddonsAnswersTogether" classname="app.falak.player.data.AddonsTest" time="0.018"/>
+  <testcase name="listsWithPicksAndPages" classname="app.falak.player.data.AddonsTest" time="0.005"/>
+  <testcase name="catalogPaths" classname="app.falak.player.data.AddonsTest" time="0.001"/>
+  <testcase name="subtitleFilesBecomeReadableText" classname="app.falak.player.data.AddonsTest" time="0.049"/>
+  <testcase name="continueWatching" classname="app.falak.player.data.AddonsTest" time="0.0"/>
+  <testcase name="oneTapPicksTheKindChosenLast" classname="app.falak.player.data.AddonsTest" time="0.004"/>
+  <testcase name="subtitlesFromAddOns" classname="app.falak.player.data.AddonsTest" time="0.0"/>
+  <testcase name="linksAsPeoplePasteThem" classname="app.falak.player.data.AddonsTest" time="0.0"/>
+  <testcase name="catalogAndMeta" classname="app.falak.player.data.AddonsTest" time="0.003"/>
+  <testcase name="rowNames" classname="app.falak.player.data.AddonsTest" time="0.001"/>
+  <testcase name="manifest" classname="app.falak.player.data.AddonsTest" time="0.001"/>
+  <testcase name="writtenTwiceIsOne" classname="app.falak.player.data.AddonsTest" time="0.0"/>
+  <testcase name="oneChipForEachLanguage" classname="app.falak.player.data.AddonsTest" time="0.0"/>
+  <testcase name="whatEachAddonDoesInStremio" classname="app.falak.player.data.AddonsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

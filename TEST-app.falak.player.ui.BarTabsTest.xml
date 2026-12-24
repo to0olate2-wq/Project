@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.ui.BarTabsTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-24T16:51:14" hostname="ip-10-0-131-67" time="0.032">
+  <properties/>
+  <testcase name="eachLookKeepsItsOwnBar" classname="app.falak.player.ui.BarTabsTest" time="0.024"/>
+  <testcase name="aTabThatCantShowNowKeepsItsPlace" classname="app.falak.player.ui.BarTabsTest" time="0.0"/>
+  <testcase name="arabicNamesReadFromTheRight" classname="app.falak.player.ui.BarTabsTest" time="0.006"/>
+  <testcase name="aWiderPhoneHoldsMore" classname="app.falak.player.ui.BarTabsTest" time="0.001"/>
+  <testcase name="theBarKeepsMoreAndFiveAtMost" classname="app.falak.player.ui.BarTabsTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
