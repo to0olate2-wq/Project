@@ -24,7 +24,7 @@ enum NewLook {
     /// A chip or round button on the page.
     static let chip = Color(.tertiarySystemFill)
     /// How tall the picture at the top is.
-    static func heroHeight(_ regular: Bool) -> CGFloat { regular ? 470 : 520 }
+    static func heroHeight(_ regular: Bool) -> CGFloat { regular ? 540 : 520 }
 }
 
 /// Rating badge in a poster's corner (iMPlayer).
@@ -127,7 +127,7 @@ struct NLHero: View {
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, 40)
-                .padding(.top, 70)
+                .padding(.top, 150)
             } else {
                 words(ch, align: .center)
                     .padding(.horizontal, 24)

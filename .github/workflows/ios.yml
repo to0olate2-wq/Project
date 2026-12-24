@@ -194,6 +194,9 @@ jobs:
             shot 43-ipad-series -demo YES -tab 2 -openSeries "The Crossing" -demoFollow YES
             shot 44-ipad-settings -demo YES -tab 3
             shot 45-ipad-guide -demo YES -tab 0 -openGuide "ITV 1"
+            WAIT=12 shot 75-ipad-home -demo YES -demoArt YES
+            WAIT=12 shot 76-ipad-films -demo YES -demoArt YES -tab 1
+            WAIT=8 shot 77-ipad-live -demo YES -tab 0
           else
             echo "No iPad simulator on this machine"
           fi
