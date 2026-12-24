@@ -1,0 +1,43 @@
+[   0] form tv, look grid, screen 1920x1080
+[  19] ['Success']
+[  20] adbd cannot run as root in production builds
+[  25] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 1346 WaitTime: 1348 Complete
+[  68]    start                      on: 2 | Entertainment 1 | Programme 25 | Programme 26 | 2 · Entertainment 1 · All channels / Programme 25 / 12:00 AM – 12:15 AM / ● 1m left / What is on: a made-up programme for the device check. / Next · 12:15 AM Programme 26
+[  68] !! in no part: ['vlc-zoom']
+[  68] scenarios: ['continue', 'player-film', 'episodes', 'download']
+[  68] 
+[  68] ## continue
+[ 119]    film                       on: Play | RECENTLY ADDED / EN - John Wick: Chapter 2 (2008) (MULTI-SUB) / 2014  ·  2h 49m  ·  ★ 6.3 / Drama / A made-up film for the device check: two people, a city, one long nigh
+[ 150] PASS moving ahead in a film · (3, 100501)
+[ 156]    film-resume                on: Resume 1:43 | RECENTLY ADDED / EN - John Wick: Chapter 2 (2008) (MULTI-SUB) / 2014  ·  2h 49m  ·  ★ 6.3 / Drama / A made-up film for the device check: two people, a city, one long nigh
+[ 159] PASS the film's page offers to go on · ['RECENTLY ADDED', 'EN - John Wick: Chapter 2 (2008) (MULTI-SUB)', '2014  ·  2h 49m  ·  ★ 6.3', 'Drama', 'A made-up film for the device check: two people, a city, one long night.', 'Resume 1:43', 'Sta
+[ 162] PASS how far it got is kept · [('bench|m13', {'pos': 103241, 'dur': 600000, 'title': 'EN - John Wick: Chapter 2 (2008) (MULTI-SUB)', 'image': 'http://10.0.2.2:8080/img/poster/13.png', 'url': 'http://10.0.2.2:8080/movie/u/p/13.mp4'
+[ 193]    grid-continue              on: All films | 1080 | FILMS · 1,080 / ▶ Continue watching / 1 / ✦ Recently added / 40 / ✦ Top 10 / 10 / ✦ Popular now / 6
+[ 195] PASS Continue watching in this look 
+[ 195] 
+[ 195] ## player-film
+[ 249] PASS a film plays · (3, 108097)
+[ 252] PASS Pause · (2, 108601)
+[ 283] PASS Play again · (3, 112269)
+[ 835] PASS the speed's list 
+[ 848]    ran at 1.47
+[ 848] PASS 1.5× runs faster · 1.47
+[1819] !! player-film: the player has no button ^Audio (seen: [])
+[1880]    lost-player-film           on: None | 
+[1936] PASS a film plays · (3, 8202)
+[1939] PASS Pause · (2, 8472)
+[1970] PASS Play again · (3, 12182)
+[2533] !! player-film: the player has no button ^(Speed|1×|Normal) (seen: [])
+[2535]    lost-player-film           on: Show player controls | Show player controls
+[2535] 
+[2535] ## episodes
+[2576]    series                     on: Play | DRAMA SERIES / Breaking Bad / 2019  ·  ★ 6.1  ·  2 seasons / Drama / Season after season of a made-up story, told for the device check. / Play / Follow / My list / VERSIO
+[2586] PASS an episode plays · (3, 8238)
+[3150] !! episodes: the player has no button ^Next episode (seen: [])
+[3152]    lost-episodes              on: Show player controls | Show player controls
+[3197]    series                     on: Show player controls | Show player controls
+[3207] PASS an episode plays · (3, 422432)
+[3770] !! episodes: the player has no button ^Next episode (seen: [])
+[3772]    lost-episodes              on: Show player controls | Show player controls
+[3772] out of time
+[3773] not finished: ['player-film', 'episodes'] crashes: 0
