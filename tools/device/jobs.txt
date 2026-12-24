@@ -1,5 +1,3 @@
-tv classic
-tv cinema
-tv grid
-phone cinema
-phone classic
+phone classic x first
+phone cinema x first
+tv classic x first

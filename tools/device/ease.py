@@ -769,7 +769,7 @@ def go_menu(name):
 
 def job(name, forms=("phone", "tv"), looks=("cinema", "classic", "grid")):
     def deco(fn):
-        if FORM in forms and LOOK in looks and (not ONLY or name in ONLY):
+        if FORM in forms and LOOK in looks and name.startswith("1-"):
             JOBS.append((name, fn))
         return fn
     return deco
@@ -1289,3 +1289,5 @@ for name, fn in sorted(JOBS, key=lambda j: (0 if j[0].startswith("1") and not j[
         break
 crash = adb("logcat", "-b", "crash", "-d", t=60)
 log("crashes:", crash.count("FATAL EXCEPTION"))
+open(OUT + "/crash.txt", "w").write(crash)
+open(OUT + "/logcat.txt", "w").write(adb("logcat", "-d", "-v", "time", t=60)[-400000:])

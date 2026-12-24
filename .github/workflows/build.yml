@@ -2,7 +2,7 @@ name: How easy is it
 
 on:
   push:
-    branches: [look-walk]
+    branches: [look-crash]
 
 permissions:
   contents: write # only to push the results to the branches nav-<form>-<look>
