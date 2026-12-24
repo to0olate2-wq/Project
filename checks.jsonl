@@ -1,0 +1,9 @@
+{"form": "tv", "look": "grid", "what": "Record from a channel's long press starts", "ok": true, "note": "[('RECORDING', 299292284, None)]"}
+{"form": "tv", "look": "grid", "what": "Recordings shows what is recording", "ok": true, "note": ""}
+{"form": "tv", "look": "grid", "what": "Stop keeps what was recorded", "ok": true, "note": "[('DONE', 1536651432, None)]"}
+{"form": "tv", "look": "grid", "what": "the recording plays", "ok": true, "note": "((3, 6840), (3, 9882))"}
+{"form": "tv", "look": "grid", "what": "a programme that is over can be watched again", "ok": true, "note": "['Programme 21', 'Entertainment 3 · 11:00 PM–11:15 PM', 'What is on: a made-up programme for the device check.', 'Save replay', 'Close', 'Watch replay', 'Watch live']"}
+{"form": "tv", "look": "grid", "what": "the replay plays", "ok": true, "note": "((3, 10591), ['00:10:59 \"GET /timeshift/u/p/15/2026-12-23:23-00/7.ts HTTP/1.1\" 200 -'])"}
+{"form": "tv", "look": "grid", "what": "a channel's long press opens its sheet", "ok": true, "note": "10 | Entertainment 9 | Programme 10 | Programme 11"}
+{"form": "tv", "look": "grid", "what": "Favorites from the long press is kept", "ok": true, "note": "{'bench': ['l13']}"}
+{"form": "tv", "look": "grid", "what": "the player's star changes Favorites", "ok": true, "note": "Remove from Favorites"}

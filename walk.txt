@@ -1,0 +1,55 @@
+[   0] form tv, look grid, screen 1920x1080
+[  14] ['Success']
+[  15] adbd cannot run as root in production builds
+[  20] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 1195 WaitTime: 1197 Complete
+[  62]    start                      on: 2 | Entertainment 1 | Programme 25 | Programme 26 | 2 · Entertainment 1 · All channels / Programme 25 / 12:00 AM – 12:15 AM / ● 7m left / What is on: a made-up programme for the device check. / Next · 12:15 AM Programme 26
+[  62] !! in no part: ['vlc-zoom']
+[  62] scenarios: ['record', 'replay', 'favorite', 'rename-and-list', 'search', 'sort-and-view']
+[  62] 
+[  62] ## record
+[ 117]    record-window              on: None | Record Entertainment 9 / “Programme 10” now / Next: “Programme 11” / For 30 min / For 1 hour / For 2 hours / Close
+[ 138] PASS Record from a channel's long press starts · [('RECORDING', 299292284, None)]
+[ 171]    recordings                 on: Live TV | Recordings / This device · 3.0 GB free / All / Recording now  1 / Recording settings / ● REC / RECORDING NOW / Programme 10 / Entertainment 9 · since 12:08 AM · until 12:
+[ 172] PASS Recordings shows what is recording 
+[ 183] PASS Stop keeps what was recorded · [('DONE', 1536651432, None)]
+[ 184]    recording-saved            on: None | Recordings / This device · 2.8 GB free  ·  1 saved use 1.4 GB / All / Saved  1 / Recording settings / Delete all saved / SAVED / Hold OK on one to delete it / 0 min
+[ 197] PASS the recording plays · ((3, 6840), (3, 9882))
+[ 197] 
+[ 197] ## replay
+[ 236]    replay-group               on: 1 | Entertainment 3 | Programme 25 | Programme 26 | 1 · Entertainment 3 · ⟲ Replay / Programme 25 / 12:00 AM – 12:15 AM / ● 4m left / What is on: a made-up programme for the device check. / Next · 12:15 AM Programme 26 / 1
+[ 261]    guide-earlier              on: None | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 2 min ago / Today / Tomorrow / All · 721 / ##### UK #####
+[ 263]     Entertainment 3 -> Programme 21
+[ 267]    programme-over             on: None | Programme 21 / Entertainment 3 · 11:00 PM–11:15 PM / What is on: a made-up programme for the device check. / Save replay / Close / Watch replay / Watch live
+[ 270] PASS a programme that is over can be watched again · ['Programme 21', 'Entertainment 3 · 11:00 PM–11:15 PM', 'What is on: a made-up programme for the device check.', 'Save replay', 'Close', 'Watch replay', 'Watch live']
+[ 281] PASS the replay plays · ((3, 10591), ['00:10:59 "GET /timeshift/u/p/15/2026-12-23:23-00/7.ts HTTP/1.1" 200 -'])
+[ 281] 
+[ 281] ## favorite
+[ 325]    sheet                      on: Favorites | Entertainment 9 / SAVE TO / ＋  New list / ORDER IN “UK | ENTERTAINMENT” · 9 OF 48 / To top / Up / Down / Arrange… / Fix TV guide…
+[ 328] PASS a channel's long press opens its sheet · 10 | Entertainment 9 | Programme 10 | Programme 11
+[ 337] PASS Favorites from the long press is kept · {'bench': ['l13']}
+[ 414] PASS the player's star changes Favorites · Remove from Favorites
+[ 420] 
+[ 420] ## rename-and-list
+[ 426]    (it opened on the last channel)
+[ 497] !! rename-and-list: the app didn't open
+[ 499]    lost-rename-and-list       on: None | 2 · Entertainment 1 · All channels / Programme 25 / 12:00 AM – 12:15 AM / ● 0m left / What is on: a made-up programme for the device check. / Next · 12:15 AM Programme 26
+[ 504]    (it opened on the last channel)
+[ 575] !! rename-and-list: the app didn't open
+[ 577]    lost-rename-and-list       on: None | 2 · Entertainment 1 · All channels / Programme 26 / 12:15 AM – 12:30 AM / ● 14m left / What is on: a made-up programme for the device check. / Next · 12:30 AM Programme 2
+[ 577] 
+[ 577] ## search
+[ 582]    (it opened on the last channel)
+[ 654] !! search: the app didn't open
+[ 656]    lost-search                on: None | 2 · Entertainment 1 · All channels / Programme 26 / 12:15 AM – 12:30 AM / ● 12m left / What is on: a made-up programme for the device check. / Next · 12:30 AM Programme 2
+[ 661]    (it opened on the last channel)
+[ 734] !! search: the app didn't open
+[ 736]    lost-search                on: None | 2 · Entertainment 1 · All channels / Programme 26 / 12:15 AM – 12:30 AM / ● 11m left / What is on: a made-up programme for the device check. / Next · 12:30 AM Programme 2
+[ 736] 
+[ 736] ## sort-and-view
+[ 742]    (it opened on the last channel)
+[ 814] !! sort-and-view: the app didn't open
+[ 816]    lost-sort-and-view         on: None | 2 · Entertainment 1 · All channels / Programme 26 / 12:15 AM – 12:30 AM / ● 10m left / What is on: a made-up programme for the device check. / Next · 12:30 AM Programme 2
+[ 822]    (it opened on the last channel)
+[ 894] !! sort-and-view: the app didn't open
+[ 895]    lost-sort-and-view         on: None | 2 · Entertainment 1 · All channels / Programme 26 / 12:15 AM – 12:30 AM / ● 8m left / What is on: a made-up programme for the device check. / Next · 12:30 AM Programme 27
+[ 896] not finished: ['rename-and-list', 'search', 'sort-and-view'] crashes: 0
