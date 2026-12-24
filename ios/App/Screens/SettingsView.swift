@@ -6,6 +6,8 @@ struct SettingsView: View {
     @Environment(Prefs.self) private var prefs
     @State private var adding = false
     @State private var tipsBack = false
+    /// Settings has a search of its own, as on Android and in the iPhone's Settings.
+    @State private var query = ""
     @State private var combining: CombineAsk?
     @State private var editingPlaylist: Playlist?
     @State private var removing: Playlist?
@@ -192,6 +194,15 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Settings")
+            .searchable(text: $query, prompt: "Search settings")
+            .overlay {
+                if !query.isBlank {
+                    List { searchResults }
+                        .overlay {
+                            if !searchHits { ContentUnavailableView.search(text: query) }
+                        }
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { prefs.settingsOpen = false } }
             }
@@ -304,6 +315,12 @@ struct SettingsView: View {
                 Text("Off").tag(0)
                 ForEach([15, 30, 60, 120], id: \.self) { m in Text(m < 60 ? "\(m) minutes" : "\(m / 60) h").tag(m) }
             }
+            Picker("Night sound", selection: settings.nightSound) {
+                Text("In the evening").tag("auto")
+                Text("Always").tag("on")
+                Text("Off").tag("off")
+            }
+            NavigationLink("Check the Connection") { ConnectionView() }
             Toggle("Bigger buffer", isOn: settings.bigBuffer)
             Toggle("Next episode by itself", isOn: settings.autoNextEpisode)
             Picker("Still watching?", selection: settings.stillWatchingHours) {
@@ -426,6 +443,44 @@ struct SettingsView: View {
             note += " Anyone whose \(face == "Touch ID" ? "finger" : "face") opens this iPhone can open them too."
         }
         return note
+    }
+
+    /// What a search finds: each page and the words that lead to it.
+    private static let index: [(String, String)] = [
+        ("Appearance", "appearance light dark mode theme colour color tab bar opens on start home live"),
+        ("PIN Lock and Kids", "pin lock password kids children adult face id touch id groups bedtime time limit"),
+        ("Player and Subtitles", "player vlc apple subtitles subtitle audio language sound picture zoom fill buffer pause rewind live timeshift connection speed internet test night sound compressor still watching next episode speed opensubtitles prayer"),
+        ("Downloads and Recordings", "downloads download recordings record offline wifi space storage"),
+        ("Channel Lists", "channel lists tidy names clean hidden groups hide dead channels duplicates one entry"),
+        ("Prayer Times", "prayer times adhan ramadan suhoor"),
+        ("Copy to or from Another Device", "copy sync device android tv wifi pair link"),
+        ("Backup", "backup restore file save"),
+        ("Add-ons", "addons add-ons stremio sources"),
+    ]
+
+    private var matches: [String] {
+        let words = query.lowercased().split(separator: " ")
+        return Self.index.filter { title, keys in
+            words.allSatisfy { w in title.lowercased().contains(w) || keys.contains(w) }
+        }.map(\.0).filter { $0 != "Add-ons" || AddonStore.enabled }
+    }
+
+    private var searchHits: Bool { !matches.isEmpty }
+
+    @ViewBuilder private var searchResults: some View {
+        ForEach(matches, id: \.self) { title in
+            switch title {
+            case "Appearance": row(title, "paintpalette.fill", .orange) { page(title) { lookSection } }
+            case "PIN Lock and Kids": row(title, "lock.fill", .red) { page(title) { lockSection } }
+            case "Player and Subtitles": row(title, "play.rectangle.fill", .gray) { page(title) { playerSection } }
+            case "Downloads and Recordings": row(title, "arrow.down.circle.fill", .blue) { page(title) { downloadsSection } }
+            case "Channel Lists": row(title, "list.bullet.rectangle.fill", .green) { page(title) { listsSection } }
+            case "Prayer Times": row(title, "moon.stars.fill", .teal) { PrayerSettingsView() }
+            case "Copy to or from Another Device": row(title, "arrow.left.arrow.right", .cyan) { DevicesView() }
+            case "Backup": row(title, "externaldrive.fill", .gray) { BackupView() }
+            default: row(title, "puzzlepiece.extension.fill", .purple) { AddonsManageView(inSettings: true) }
+            }
+        }
     }
 
     private var themeName: String {

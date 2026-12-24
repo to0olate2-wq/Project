@@ -17,12 +17,31 @@ struct BrowseView: View {
     @State private var askingPin: String?
     /// Arrange groups is open.
     @State private var arranging: ArrangeAsk?
+    /// What can I finish? The minutes picked.
+    @State private var finishIn: Int?
 
     var body: some View {
         NavigationStack(path: $path) {
             content
                 .navigationTitle(title)
-                .toolbar { ToolbarItem(placement: .topBarTrailing) { AccountButton() } }
+                .toolbar {
+                    if kind != .live && !library.continueWatching(kind).isEmpty {
+                        ToolbarItem(placement: .topBarLeading) {
+                            Menu {
+                                Section("What can I finish in…") {
+                                    ForEach([20, 30, 45, 60, 90, 120], id: \.self) { m in
+                                        Button(m < 60 ? "\(m) minutes" : (m % 60 == 0 ? "\(m / 60) h" : "1 h 30 min")) { finishIn = m }
+                                    }
+                                }
+                            } label: { Image(systemName: "timer") }
+                            .accessibilityLabel("What can I finish?")
+                        }
+                    }
+                    ToolbarItem(placement: .topBarTrailing) { AccountButton() }
+                }
+                .sheet(item: Binding(get: { finishIn.map(FinishAsk.init) }, set: { finishIn = $0?.minutes })) { ask in
+                    FinishView(kind: kind, minutes: ask.minutes, playing: $playing)
+                }
                 .navigationDestination(for: String.self) { group in
                     ChannelList(kind: kind, group: group, playing: $playing)
                 }
@@ -689,6 +708,60 @@ struct VersionsMenu: View {
             } label: {
                 Label("Versions (\(copies.count))", systemImage: "square.on.square")
             }
+        }
+    }
+}
+
+struct FinishAsk: Identifiable {
+    let minutes: Int
+    var id: Int { minutes }
+}
+
+/// What can I finish? (as on Android): of what you were watching, what has no more than the time you have left.
+struct FinishView: View {
+    let kind: Kind
+    let minutes: Int
+    @Binding var playing: Channel?
+    @Environment(Library.self) private var library
+    @Environment(\.dismiss) private var dismiss
+
+    private var spanText: String {
+        minutes < 60 ? "\(minutes) min" : minutes % 60 == 0 ? "\(minutes / 60) h" : "\(minutes / 60) h \(minutes % 60) min"
+    }
+
+    var body: some View {
+        let fit = library.continueWatching(kind).filter { _, w in w.dur > 0 && w.dur - w.pos <= Int64(minutes) * 60_000 }
+        NavigationStack {
+            List(fit, id: \.0.id) { ch, w in
+                Button {
+                    dismiss()
+                    let c = DownloadCenter.shared.playable(ch)
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .milliseconds(400))
+                        playing = c
+                    }
+                } label: {
+                    HStack(spacing: 12) {
+                        Logo(url: ch.logo, name: ch.name, wide: false)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(ch.name).lineLimit(2)
+                            Text("\(max(Int((w.dur - w.pos) / 60_000), 1)) min left").font(.subheadline).foregroundStyle(.secondary)
+                            ProgressView(value: w.fraction).tint(Theme.accent)
+                        }
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+            .overlay {
+                if fit.isEmpty {
+                    ContentUnavailableView("Nothing that short",
+                                           systemImage: "timer",
+                                           description: Text("None of what you were watching ends within \(minutes) minutes."))
+                }
+            }
+            .navigationTitle("Done within " + spanText)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
         }
     }
 }

@@ -102,6 +102,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
     /// The app's look: "cinema" (warm near-black, serif headings), "classic" (cool and plain) or "aura" (violet).
     /// Android's name for it.
     public var appLook = "cinema"
+    /// Night sound (clearer voices, softer bangs): "auto" = in the evening and at night, "on", "off".
+    public var nightSound = "auto"
     /// Pause and rewind live TV (Android's liveBuffer): live channels play through a buffer kept on this iPhone.
     public var liveBuffer = "on"
     /// How far back live TV can be rewound, in minutes.
@@ -137,7 +139,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case kidsMode, kidsGroups, kidsDailyMinutes, kidsBedtime, kidsWakeUp, unlockWithFaceID, intros
         case osApiKey, osUser, subSize, subColor, subEdge, followed, arranged, channelEdits, hideDead, dead, prayerMode, prayerMethod, prayerAsr
         case ramadanMode, ramadanDates, suhoorReminder
-        case addons, addonPick, addonSaved, addonWatch, startOn, phoneTabs, mainAvatar, kidsAvatar, appLook, homePins, liveBuffer, liveBufferMinutes
+        case addons, addonPick, addonSaved, addonWatch, startOn, phoneTabs, mainAvatar, kidsAvatar, appLook, homePins, liveBuffer, liveBufferMinutes, nightSound
     }
 
     /// Missing or unreadable fields keep their defaults, so an older or newer copy always reads.
@@ -210,6 +212,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
         appLook = v(.appLook, d.appLook)
         homePins = v(.homePins, d.homePins)
         liveBuffer = v(.liveBuffer, d.liveBuffer) == "off" ? "off" : "on"
+        nightSound = v(.nightSound, d.nightSound)
+        if !["auto", "on", "off"].contains(nightSound) { nightSound = "auto" }
         liveBufferMinutes = min(max(v(.liveBufferMinutes, d.liveBufferMinutes), 5), 240)
         if !["cinema", "classic", "aura"].contains(appLook) { appLook = "cinema" }
     }

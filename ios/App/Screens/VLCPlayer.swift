@@ -8,7 +8,28 @@ import SwiftUI
 /// The second player, VideoLAN's VLC: it opens what Apple's player can't (.ts links, .mkv films, rtmp, udp).
 @MainActor
 final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
-    let player = VLCMediaPlayer()
+    let player: VLCMediaPlayer
+
+    /// The player's own settings: subtitles as set in Settings (size, colour, box or outline), and night sound
+    /// (a compressor: voices clearer, bangs softer) when it's on, or in the evening and at night on "auto".
+    static func options() -> [String] {
+        let s = Prefs.shared.settings
+        var o: [String] = []
+        let size = [22, 18, 14, 11][min(max(s.subSize, 0), 3)] // VLC: the bigger the number, the smaller the text
+        o.append("--freetype-rel-fontsize=\(size)")
+        o.append("--freetype-color=\(s.subColor == "yellow" ? 16776960 : 16777215)")
+        if s.subEdge == "box" {
+            o.append("--freetype-background-opacity=160")
+            o.append("--freetype-background-color=0")
+        } else {
+            o.append("--freetype-outline-thickness=6")
+        }
+        let hour = Calendar.current.component(.hour, from: Date())
+        if s.nightSound == "on" || (s.nightSound == "auto" && (hour >= 20 || hour < 6)) {
+            o.append("--audio-filter=compressor")
+        }
+        return o
+    }
     @Published var playing = false
     @Published var buffering = true
     @Published var failed = false
@@ -30,6 +51,7 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
 
     init(channel: Channel, startAt: Int64) {
         live = channel.kind == .live
+        player = VLCMediaPlayer(options: Self.options())
         super.init()
         guard let url = URL(string: channel.url.trimmingCharacters(in: .whitespacesAndNewlines)) else {
             failed = true
