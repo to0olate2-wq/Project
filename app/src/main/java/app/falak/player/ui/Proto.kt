@@ -49,13 +49,13 @@ internal fun ProtoLivePicture(ch: Channel, modifier: Modifier) {
 internal fun ProtoArt(vm: LibraryViewModel, ch: Channel, modifier: Modifier) {
     val art = vm.heroArt[ch.id]?.takeIf { it.isNotBlank() } ?: ch.logo
     AsyncImage(
-        model = art, contentDescription = null, contentScale = ContentScale.Crop, alpha = 0.75f,
-        modifier = modifier.fillMaxWidth(0.72f).height(236.dp)
+        model = art, contentDescription = null, contentScale = ContentScale.Crop, alpha = 0.6f,
+        modifier = modifier.fillMaxWidth(0.8f).height(250.dp)
             .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
             .drawWithContent {
                 drawContent()
-                drawRect(Brush.horizontalGradient(0f to Color.Transparent, 0.55f to Color.Black), blendMode = BlendMode.DstIn)
-                drawRect(Brush.verticalGradient(0.35f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+                drawRect(Brush.horizontalGradient(0f to Color.Transparent, 0.4f to Color.Black, 0.62f to Color.Black, 1f to Color.Black.copy(alpha = 0.35f)), blendMode = BlendMode.DstIn)
+                drawRect(Brush.verticalGradient(0.1f to Color.Black, 0.75f to Color.Transparent), blendMode = BlendMode.DstIn)
             },
     )
 }

@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, 8]
+        part: [1, 2]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -30,7 +30,7 @@ jobs:
         run: |
           chmod +x gradlew
           # The part's share of the audit's classes.
-          classes=$(grep -hoE '^class \w+ : AuditBase' app/src/test/java/app/falak/player/audit/*.kt | awk '{print $2}' | awk -v p=${{ matrix.part }} 'NR % 8 == p % 8')
+          classes=$(grep -hoE '^class \w+ : AuditBase' app/src/test/java/app/falak/player/audit/*.kt | awk '{print $2}' | awk -v p=${{ matrix.part }} 'NR % 2 == p % 2')
           picks=(); for c in $classes; do picks+=(--tests "*.$c"); done
           ./gradlew testPlayDebugUnitTest "${picks[@]}" --no-daemon --stacktrace 2>&1 | tee audit.log | tail -40
       - name: Keep the log
@@ -51,6 +51,6 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { path: /tmp/res, merge-multiple: true }
       - run: |
-          cd /tmp/res && git init -q && git checkout -q -b look-proto-pictures && git add -A
+          cd /tmp/res && git init -q && git checkout -q -b look-proto-pictures2 && git add -A
           git -c user.name="CI" -c user.email="ci@users.noreply.github.com" commit -q -m "Audit, run ${{ github.run_number }} (${{ github.sha }})"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" look-proto-pictures
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" look-proto-pictures2
