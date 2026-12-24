@@ -799,7 +799,13 @@ def _():
     else:
         touch("Get started")
     step("next")
-    if True:
+    if TV:
+        # (By touch: a remote's arrows sent this way don't leave a box.)
+        box(1)
+        typed(S + "/get.php?username=u&password=p&type=m3u_plus&output=ts")
+        step("filled")
+        touch(re.compile("^Add$"), wait=12)
+    else:
         step("window")
         touch("Xtream", wait=1.5, exact=True)
         step("xtream")
@@ -822,7 +828,7 @@ def _():
             tap(re.compile("^Add$"), wait=12)
     time.sleep(8)
     step("opened")
-    if PKG not in sh("dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'"):
+    if True:
         sh("am start -W -n " + MAIN)
         time.sleep(15)
         step("opened-again")
