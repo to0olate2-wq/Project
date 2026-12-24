@@ -189,7 +189,9 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         private set
 
     /** The number of the page on show: what its state (scrolls, chips) is kept under. */
-    var placeUid by mutableStateOf(LISTS_UID)
+    // (The first page is Playlists, not the lists: with their number, a first playlist's lists came up while the page that
+    // added it was still sliding away under the same number, and the app closed.)
+    var placeUid by mutableStateOf(1L)
         private set
     private var lastUid = System.currentTimeMillis()
 
