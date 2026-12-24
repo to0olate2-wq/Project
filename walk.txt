@@ -1,0 +1,53 @@
+[   0] form phone, look cinema, screen 1080x2400
+[  14] ['Success']
+[  16] restarting adbd as root
+[  23] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 2802 WaitTime: 2826 Complete
+[  65]    start                      on: None | Me / Test server /  ▾ / Search / TV guide / What's new / NEW SERIES / The Office / ★ 6.2  ·  2019  ·  Drama
+[  65] !! in no part: ['vlc-zoom']
+[  65] scenarios: ['record', 'replay', 'favorite', 'rename-and-list', 'search', 'sort-and-view']
+[  65] 
+[  65] ## record
+[ 115]    record-window              on: None | Record Entertainment 19 / “Programme 12” now / Next: “Barbie” / For 30 min / For 1 hour / For 2 hours / Close
+[ 138] PASS Record from a channel's long press starts · [('RECORDING', 86584740, None)]
+[ 163]    recordings                 on: None | Back / Recordings / This device · 3.9 GB free / Search / All / Recording now  1 / Recording settings / ● REC / RECORDING NOW
+[ 166] PASS Recordings shows what is recording 
+[ 177] PASS Stop keeps what was recorded · [('DONE', 614491564, None)]
+[ 179]    recording-saved            on: None | Back / Recordings / This device · 3.6 GB free  ·  1 saved use 586 MB / Search / All / Saved  1 / Recording settings / Delete all saved / SAVED
+[ 192] PASS the recording plays · ((3, 4908), (3, 7948))
+[ 192] 
+[ 192] ## replay
+[ 225]    guide-earlier              on: None | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated 2 min ago / Today / Tomorrow / All · 721 / ##### UK #####
+[ 227]     Entertainment 3 -> Programme 25
+[ 231]    programme-over             on: None | Programme 25 / Entertainment 3 · 11:00 PM–11:15 PM / What is on: a made-up programme for the device check. / Save replay / Watch replay / Watch live / Close
+[ 235] PASS a programme that is over can be watched again · ['Programme 25', 'Entertainment 3 · 11:00 PM–11:15 PM', 'What is on: a made-up programme for the device check.', 'Save replay', 'Watch replay', 'Watch live', 'Close']
+[ 246] PASS the replay plays · ((3, 4250), ['00:02:53 "GET /timeshift/u/p/15/2026-12-23:23-00/7.ts HTTP/1.1" 200 -'])
+[ 246] 
+[ 246] ## favorite
+[ 288]    sheet                      on: None | Entertainment 18 / SAVE TO / Favorites / ＋  New list / ORDER IN “UK | ENTERTAINMENT” · 18 OF 48 / To top / Up / Down / Arrange…
+[ 290] PASS a channel's long press opens its sheet · Entertainment 18
+[ 299] PASS Favorites from the long press is kept · {'bench': ['l22']}
+[ 338] PASS the player's star changes Favorites · Remove from Favorites
+[ 343] 
+[ 343] ## rename-and-list
+[ 349]    (it opened on the last channel)
+[ 423]    new-list                   on: None | Entertainment 16 / SAVE TO / Favorites / Mine / ＋  New list / ORDER IN “UK | ENTERTAINMENT” · 15 OF 48 / To top / Up / Down
+[ 426] PASS a list of your own is made with the channel in it 
+[ 438]    rename                     on: None | Rename or change logo / NAME / Entertainment 16 / Your provider calls it “Entertainment 16” / LOGO / Leave it empty for your provider's logo. Your names and logos show in
+[ 459]    renamed                    on: None | 19 · Entertainment 18 / 23m left / Programme 12 / 12:00 AM – 12:30 AM  ·  Next 12:30 AM Oppenheimer / All channels /   1,009 /   ▾ / TV guide / Search
+[ 464] PASS a channel's new name shows in the list 
+[ 464] 
+[ 464] ## search
+[ 470]    (it opened on the last channel)
+[ 514]    search-channels            on: sport | Me / Test server /  ▾ / sport / Clear search / TV guide / What's new / Top matches / LIVE
+[ 518] PASS search finds channels · ['Me', 'Test server', ' ▾', 'sport', 'Clear search', 'TV guide', "What's new", 'Top matches', 'LIVE', 'Sky Sports 1', 'LIVE', 'Sky Sports 2', 'Channels  ·  180', 'See all  →', 'Sky Sports 1']
+[ 533]    search-programmes          on: programme | Me / Test server /  ▾ / programme / Clear search / TV guide / What's new / On TV now  ·  30 / ##### UK #####
+[ 537] PASS search finds what's on · ['Me', 'Test server', ' ▾', 'programme', 'Clear search', 'TV guide', "What's new", 'On TV now  ·  30', '##### UK #####', 'Entertainment 1', 'Home', 'Live', 'Films', 'Series', 'More']
+[ 537] 
+[ 537] ## sort-and-view
+[ 543]    (it opened on the last channel)
+[ 583]    films-group                on: None | All films / 90 films / Sort / Default /   ▾ / Show as grid / Show as list / All / 1,080
+[ 587] PASS films can be sorted · ['All films', '90 films', 'Sort', 'Default', '  ▾', 'Show as grid', 'Show as list', 'All', '1,080', 'Recently added', '90', 'Action', '90', 'Comedy', 'EN - Whiplash (1991)', 'Se7en (1998) 4K', 'Fight 
+[ 591]    sort-list                  on: None | Default / Newest / A–Z / Top rated
+[ 598]    sorted                     on: None | All films / 90 films / Sort / Top rated /   ▾ / Show as grid / Show as list / All / 1,080
+[ 598] PASS the order changes 
+[ 599] not finished: [] crashes: 0
