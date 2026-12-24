@@ -57,7 +57,7 @@ struct NLHome: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
-                    hero
+                    ZStack(alignment: .top) { hero; topBar }
                     rows
                 }
                 .padding(.bottom, 30)
@@ -65,7 +65,6 @@ struct NLHome: View {
             .ignoresSafeArea(edges: .top)
             .background(Color.black)
             .toolbar(.hidden, for: .navigationBar)
-            .overlay(alignment: .top) { topBar }
             .navigationDestination(for: Channel.self) { s in SeriesView(series: s, playing: $playing) }
             .navigationDestination(for: FilmLink.self) { f in NLFilm(film: f.film, playing: $playing) }
         }
@@ -453,14 +452,16 @@ struct NLVod: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 30) {
-                    if noHero { Color.clear.frame(height: 110) } else { hero }
+                    ZStack(alignment: .top) {
+                        if noHero { Color.clear.frame(height: 110) } else { hero }
+                        topBar
+                    }
                     sections
                 }
                 .padding(.bottom, 30)
             }
             .ignoresSafeArea(edges: .top)
             .background(Color.black)
-            .overlay(alignment: .top) { topBar }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: FilmLink.self) { f in
                 NLFilm(film: f.film, playing: $playing).modifier(ZoomInto(id: f.film.id, ns: zoom))
