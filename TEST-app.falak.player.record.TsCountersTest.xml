@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.record.TsCountersTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-24T18:14:51" hostname="runnervmdxvd2" time="0.02">
+  <properties/>
+  <testcase name="runsOnFromOnePartToTheNextPerTrack" classname="app.falak.player.record.TsCountersTest" time="0.018"/>
+  <testcase name="packetsWithoutDataDontCountAndNothingElseChanges" classname="app.falak.player.record.TsCountersTest" time="0.001"/>
+  <testcase name="otherFilesAreLeftAsTheyAre" classname="app.falak.player.record.TsCountersTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

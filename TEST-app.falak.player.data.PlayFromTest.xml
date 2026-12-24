@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.data.PlayFromTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-24T18:14:06" hostname="runnervmdxvd2" time="0.043">
+  <properties/>
+  <testcase name="recentlyWatchedAndYourOwnLists" classname="app.falak.player.data.PlayFromTest" time="0.038"/>
+  <testcase name="aFewChannelsOfABigGroupAreNotThatGroup" classname="app.falak.player.data.PlayFromTest" time="0.001"/>
+  <testcase name="recentlyWatchedAfterPlayingReordersIt" classname="app.falak.player.data.PlayFromTest" time="0.001"/>
+  <testcase name="sameChannelPlayedFromItsGroupStaysInTheGroup" classname="app.falak.player.data.PlayFromTest" time="0.0"/>
+  <testcase name="favoriteChannelPlayedFromFavoritesStaysInFavorites" classname="app.falak.player.data.PlayFromTest" time="0.001"/>
+  <testcase name="hiddenGroupsAreNoChoice" classname="app.falak.player.data.PlayFromTest" time="0.0"/>
+  <testcase name="aGroupWithAHiddenChannelIsStillThatGroup" classname="app.falak.player.data.PlayFromTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

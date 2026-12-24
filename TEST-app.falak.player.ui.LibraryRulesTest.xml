@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.ui.LibraryRulesTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-24T18:53:09" hostname="runnervmdxvd2" time="0.032">
+  <properties/>
+  <testcase name="whatsNewKeepsLockedAndHiddenGroupsOut" classname="app.falak.player.ui.LibraryRulesTest" time="0.031"/>
+  <testcase name="aReminderIsOfItsOwnPlaylist" classname="app.falak.player.ui.LibraryRulesTest" time="0.0"/>
+  <testcase name="whatAChangeOnAnotherDeviceAsksFor" classname="app.falak.player.ui.LibraryRulesTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
