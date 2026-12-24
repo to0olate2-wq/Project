@@ -1243,8 +1243,8 @@ def _():
 
 def at(what, wait=2):
     """One of the player's buttons by its place: with a film paused the screen can't be read in time (its controls go)."""
-    places = dict(speed=(0.924, 0.968), episodes=(0.297, 0.968), next=(0.408, 0.968), more=(0.918, 0.112)) if not TV else \
-        dict(speed=(0.753, 0.936), episodes=(0.334, 0.936), next=(0.407, 0.936), more=(0.929, 0.936))
+    places = dict(speed=(0.924, 0.968), episodes=(0.297, 0.968), next=(0.408, 0.968), more=(0.918, 0.088)) if not TV else \
+        dict(speed=(0.753, 0.936), episodes=(0.334, 0.936), next=(0.378, 0.936), more=(0.929, 0.936))
     w, h = wh()
     from PIL import Image
     for _i in range(3):
@@ -1270,19 +1270,33 @@ def _():
     time.sleep(6)
     at("speed")
     shot("speed")
-    got = find(re.compile("^(1.5×|1\\.5)"))
-    if check("the speed's list", got, words()[:12]):
-        sh("input tap %d %d" % got[0].mid)
-        time.sleep(3)
-        p1 = playing()[1] or 0
-        t1 = time.time()
-        time.sleep(12)
-        p2 = playing()[1] or 0
-        r = (p2 - p1) / 1000.0 / (time.time() - t1)
-        check("1.5× runs faster", 1.25 < r < 1.75, "%.2f" % r)
+    if TV:
+        key(DOWN, DOWN, OK, wait=3)  # (The list opens on Normal: 1.25×, 1.5×.)
+    else:
+        got = find(re.compile("^(1.5×|1\\.5)"))
+        if check("the speed's list", got, words()[:12]):
+            sh("input tap %d %d" % got[0].mid)
+            time.sleep(3)
+    p1 = playing()[1] or 0
+    t1 = time.time()
+    time.sleep(12)
+    p2 = playing()[1] or 0
+    r = (p2 - p1) / 1000.0 / (time.time() - t1)
+    check("1.5× runs faster", 1.25 < r < 1.75, "%.2f" % r)
+    before = playing()[1] or 0
     at("more")
     shot("more")
-    log("   the panel:", words()[:30])
+    if TV:
+        key(DOWN, DOWN, OK, wait=12)
+    else:
+        got = find(re.compile("^VLC"))
+        if got:
+            sh("input tap %d %d" % got[0].mid)
+            time.sleep(12)
+    shot("film-vlc")
+    z = playing()
+    d = sh("logcat -d -s FalakStep:I | grep 'play movie' | tail -1").strip()
+    check("the film goes on with VLC from the same place", z[0] == 3 and (z[1] or 0) > before - 5000 and "vlc" in d.lower(), (before, z, d[-60:]))
     leave_player()
 
 

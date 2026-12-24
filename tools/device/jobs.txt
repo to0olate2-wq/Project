@@ -1,5 +1,4 @@
-tv grid 0/1 film-buttons,episode-buttons buttons
 tv classic 0/1 film-buttons,episode-buttons buttons
-tv cinema 0/1 film-buttons,episode-buttons buttons
-phone cinema 0/1 film-buttons,episode-buttons,continue buttons
-phone classic 0/1 film-buttons,episode-buttons,continue buttons
+tv grid 0/1 film-buttons,episode-buttons buttons
+phone classic 0/1 film-buttons buttons
+phone cinema 0/1 film-buttons buttons
