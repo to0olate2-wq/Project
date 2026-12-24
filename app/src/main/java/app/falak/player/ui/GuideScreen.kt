@@ -661,7 +661,7 @@ private fun GuideRow(
 }
 
 /**
- * (11.5) A short programme's name with no word broken in two ("Champi / onship"): the words that fit whole, then dots. Null:
+ * (11.4) A short programme's name with no word broken in two ("Champi / onship"): the words that fit whole, then dots. Null:
  * not even the first one does. Only narrow cells are measured.
  */
 @Composable

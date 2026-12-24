@@ -214,7 +214,7 @@ function esc(s) { return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&l
 function render(list) {
   const el = ${'$'}('list');
   fillGroupPlaylists(list);
-  // (11.5) Nothing added yet: the page is only the lines to add one.
+  // (11.4) Nothing added yet: the page is only the lines to add one.
   ${'$'}('gtitle').classList.toggle('hidden', !list.length); ${'$'}('groups').classList.toggle('hidden', !list.length);
   if (!list.length) { el.innerHTML = '<div class="empty">No playlists yet. Add one below.</div>'; return; }
   el.innerHTML = list.map(p => '<div class="row"><div class="t"><div class="name">' + esc(p.name) + '</div><div class="meta">' +

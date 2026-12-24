@@ -521,7 +521,7 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Android 13+: may notifications be shown? Asked once, with the first reminder or alert word (11.5; until then the
+     * Android 13+: may notifications be shown? Asked once, with the first reminder or alert word (11.4; until then the
      * question came over the welcome page, before there was anything to be told about). Settings' "Tell me what's new" asks too.
      */
     private val notifyPermission = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { }
@@ -819,7 +819,7 @@ private fun UpdateDialogs(vm: LibraryViewModel) {
 private fun PlaylistsScreen(vm: LibraryViewModel, state: AppState) {
     val addonLinks = if (Addons.enabled) state.settings.addons else emptyList()
     var adding by remember { mutableStateOf(state.playlists.isEmpty() && addonLinks.isEmpty()) }
-    // (11.5) A TV adds from the phone (AddFromPhonePage); this window is what its "Type it with the remote" opens.
+    // (11.4) A TV adds from the phone (AddFromPhonePage); this window is what its "Type it with the remote" opens.
     var typing by remember { mutableStateOf(false) }
     LaunchedEffect(addAddonForTest, addPortalForTest, typePlaylistForTest) {
         if (addAddonForTest || addPortalForTest || typePlaylistForTest) {
@@ -1120,7 +1120,7 @@ private fun AddPlaylistDialog(
     /** true: added, or saved. */
     onClose: (Boolean) -> Unit,
 ) {
-    // (11.5) In the words a provider's message uses; what most send, a username and password, is there first.
+    // (11.4) In the words a provider's message uses; what most send, a username and password, is there first.
     var type by remember { mutableStateOf(existing?.type ?: SourceType.XTREAM) }
     // The MAC portal choice (8.33): stored as an M3U link playlist with a MAC address.
     var portal by remember { mutableStateOf(existing?.isPortal ?: startWithPortal) }
@@ -1279,7 +1279,7 @@ private fun MoreOptions(onOpen: () -> Unit) {
 }
 
 /**
- * The Add window's choices, in plain words (11.5): a username and password (Xtream), a link (M3U), a file (M3U), a MAC
+ * The Add window's choices, in plain words (11.4): a username and password (Xtream), a link (M3U), a file (M3U), a MAC
  * address (a portal: an M3U link playlist with a MAC,
  * `onPick(M3U_URL, true)`) and (GitHub version) Add-on, which is null.
  */

@@ -83,7 +83,7 @@ fun CinemaPanel(
     /** The remote is on the panel's buttons. */
     onFocus: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
-    /** Live TV's front page (11.5): less tall, so the first row of channels is whole under it, with its names and programmes. */
+    /** Live TV's front page (11.4): less tall, so the first row of channels is whole under it, with its names and programmes. */
     short: Boolean = false,
 ) {
     val epg by vm.epg.collectAsStateWithLifecycle()

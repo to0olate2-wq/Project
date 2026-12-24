@@ -123,7 +123,7 @@ object Guide {
     }
 
     /**
-     * The guide for a first start: three cards (11.5; it was ten, one for each button, whose names say it already),
+     * The guide for a first start: three cards (11.4; it was ten, one for each button, whose names say it already),
      * for what isn't seen by looking at the screen.
      */
     val TOUR = listOf(
@@ -290,7 +290,7 @@ fun WelcomeScreen(onStart: () -> Unit) {
         delay(120)
         runCatching { start.requestFocus() }
     }
-    // (11.5) A TV: in two halves, all of it in view (in one column it was taller than the screen: going to the button at its
+    // (11.4) A TV: in two halves, all of it in view (in one column it was taller than the screen: going to the button at its
     // foot pushed the logo out at the top).
     if (tv) {
         Row(

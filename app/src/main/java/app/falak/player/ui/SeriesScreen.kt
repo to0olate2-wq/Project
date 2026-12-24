@@ -166,7 +166,7 @@ fun SeriesScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, 
                         Text(next.name, style = MaterialTheme.typography.bodySmall, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
                     }
                     // 8.34: the same series listed again (another language or quality).
-                    // (11.5) A TV: under the episodes, with the cast. The remote went through both to reach the first episode.
+                    // (11.4) A TV: under the episodes, with the cast. The remote went through both to reach the first episode.
                     if (!stage.tv) VersionChips(vm, show, excluded) { other -> vm.openSeries(other, instead = true) }
                 }
             }

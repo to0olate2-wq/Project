@@ -428,8 +428,12 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         dropCards(s.name + "|")
     }
 
-    /** A group picked: its list from the top. */
-    fun openGroup(s: Section, g: String?) {
+    /** (11.4) TV: the list ([listKey]) whose first title or channel the remote goes to as soon as it is there. */
+    var firstOf by mutableStateOf<String?>(null)
+
+    /** A group picked: its list from the top. [toFirst]: the remote goes to the first thing in it (TV). */
+    fun openGroup(s: Section, g: String?, toFirst: Boolean = false) {
+        firstOf = if (toFirst) listKey(s, g) else null
         if (g != group || s != section) fresh(s, g)
         if (s != section) groupAt[section] = group
         section = s
@@ -1723,7 +1727,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         type: SourceType, name: String, url: String, user: String, pass: String,
         epgUrl: String, userAgent: String, file: Uri?, portal: Boolean = false, mac: String = "",
     ): String? = if (type == SourceType.XTREAM && user.isBlank() && pass.isBlank() && XtreamApi.fromM3uLink(url.trim()) != null) {
-        // (11.5) The provider's whole link pasted as the server (the window opens on a username and password): it has both in it.
+        // (11.4) The provider's whole link pasted as the server (the window opens on a username and password): it has both in it.
         addPlaylist(SourceType.M3U_URL, name, url, "", "", epgUrl, userAgent, null)
     } else try {
         val id = UUID.randomUUID().toString()
@@ -1767,7 +1771,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         app.falak.player.data.hideAddresses(e.message ?: "Something went wrong", url)
     }
 
-    /** (11.5) Playlists sent from a phone to a TV's "Add your playlist" page: the one that came opens by itself, as one added here. */
+    /** (11.4) Playlists sent from a phone to a TV's "Add your playlist" page: the one that came opens by itself, as one added here. */
     fun openArrived(came: List<Playlist>) {
         val p = came.firstOrNull { it.id == state.value.lastPlaylistId } ?: came.firstOrNull() ?: return
         // (A backup with several brings what was hidden with it.)

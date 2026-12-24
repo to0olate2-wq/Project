@@ -2195,7 +2195,7 @@ private fun HubRow(
 ) {
     if (isTv()) {
         // TV (8.49, the owner: the list looked awkward): one line per page, all eight in view without
-        // scrolling; the page shown is lit glass (11.5), nothing moves when it changes, and
+        // scrolling; the page shown is lit glass (11.4), nothing moves when it changes, and
         // there is no arrow (the page is already beside it). What's set shows on the page itself.
         val shape = RoundedCornerShape(12.dp)
         Row(

@@ -464,7 +464,7 @@ class SyncServer(
                 val server = o.str("url").trim()
                 val user = o.str("username").trim()
                 val pass = o.str("password").trim()
-                // (11.5) The whole link in the server's line has the username and password in it.
+                // (11.4) The whole link in the server's line has the username and password in it.
                 val whole = user.isEmpty() && pass.isEmpty() && XtreamApi.fromM3uLink(server) != null
                 if (!whole && (server.isEmpty() || user.isEmpty() || pass.isEmpty())) return error(out, 400, "Fill in server, username and password")
                 if (whole) {

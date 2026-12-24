@@ -104,7 +104,7 @@ internal fun TitleStage(
             )
         }
         // (Over the page, so it is there however far the page has scrolled.)
-        // (11.5) The page's name slid along under the arrow. A TV has them at the top of the page only (its remote has a
+        // (11.4) The page's name slid along under the arrow. A TV has them at the top of the page only (its remote has a
         // Back key); a phone has the arrow on a round of its own once the page has moved.
         val atTop by remember(list) { derivedStateOf { list.firstVisibleItemIndex == 0 && list.firstVisibleItemScrollOffset < 24 } }
         if (!tv || atTop) IconButton(onClick = onBack, modifier = Modifier.padding(start = pageMargin() - 12.dp, top = 6.dp).then(if (!tv && (disc || !atTop)) Modifier.background(Ink.copy(alpha = 0.6f), CircleShape) else Modifier)) {

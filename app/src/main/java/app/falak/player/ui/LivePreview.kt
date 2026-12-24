@@ -204,7 +204,7 @@ fun LivePreviewPane(
     }
 }
 
-/** (11.5) A channel's picture on a page of rows: its logo, then the channel playing small after a moment on it ([active]). */
+/** (11.4) A channel's picture on a page of rows: its logo, then the channel playing small after a moment on it ([active]). */
 @Composable
 internal fun CornerPicture(vm: LibraryViewModel, ch: Channel, active: Boolean, livePreview: Boolean, onOpen: () -> Unit, modifier: Modifier) {
     var playing by remember { mutableStateOf<Channel?>(null) }

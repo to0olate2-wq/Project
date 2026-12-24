@@ -74,7 +74,7 @@ fun ItemSheet(vm: LibraryViewModel, state: AppState, ch: Channel, orderInList: S
         title = { Text(ch.name, fontFamily = Serif, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         text = {
             Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState())) {
-                // (11.5) Recording before the lists and the order: it is what a channel is held for with something on.
+                // (11.4) Recording before the lists and the order: it is what a channel is held for with something on.
                 if (ch.kind == Kind.LIVE && !vm.kidsActive) {
                     SheetLine("Record…") {
                         onDismiss()
