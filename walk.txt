@@ -1,0 +1,55 @@
+[   0] form phone, look cinema, screen 1080x2400
+[  12] ['Success']
+[  14] restarting adbd as root
+[  22] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 3453 WaitTime: 3503 Complete
+[  65]    start                      on: None | Me / Test server /  ▾ / Search / TV guide / What's new / NEW SERIES / The Office / ★ 6.2  ·  2019  ·  Drama
+[  65] !! in no part: ['vlc-zoom']
+[  65] scenarios: ['pin-and-locks', 'profiles', 'kids', 'backup']
+[  65] 
+[  65] ## pin-and-locks
+[ 118] PASS a PIN is set 
+[ 128]    locks                      on: None | Back / Locked groups / Test server / Ticked groups need the PIN before they open. Adult groups are locked anyway. / Lock adult groups automatically / Groups named XXX, Ad
+[ 142]    locked                     on: News | Back / Locked groups / Test server / Ticked groups need the PIN before they open. Adult groups are locked anyway. / Lock adult groups automatically / Groups named XXX, Ad
+[ 145] PASS a group is locked · {"bench": ["UK | News"]}
+[ 179]    search-locked              on: News 1 | Me / Test server /  ▾ / News 1 / Clear search / TV guide / What's new / Top matches / LIVE
+[ 181]    found: ['News 1', 'News 1', 'News 1', 'News 10', 'News 1', 'News 1']
+[ 217]    asks-pin                   on: None | Enter PIN to open “UK | News” / PIN / Cancel / OK
+[ 221] PASS a locked group asks for the PIN · ['Enter PIN to open “UK | News”', 'PIN', 'Cancel', 'OK']
+[ 235] PASS a wrong PIN is refused · ['Enter PIN to open “UK | News”', 'PIN', 'Wrong PIN', 'Cancel', 'OK']
+[ 258]    opened-with-pin            on: None | Me / Test server /  ▾ / Search / TV guide / What's new / 1 · News 1 / 26m left / Programme 12
+[ 278] PASS the right PIN opens it · ['Me', 'Test server', ' ▾', 'Search', 'TV guide', "What's new", '1 · News 1', '26m left', 'Programme 12', '12:00 AM – 12:30 AM  ·  Next 12:30 AM Toy Story 2', 'UK · News', '  48', '  ▾', 'TV guide', '
+[ 278] 
+[ 278] ## profiles
+[ 330]    profiles-on                on: None | Back / Profiles / Search / Each person gets their own favorites, lists, recently watched and Continue watching. The app asks who's watching when it opens. Playlists, hidd
+[ 348]    profile-added              on: None | Back / Profiles / Search / Each person gets their own favorites, lists, recently watched and Continue watching. The app asks who's watching when it opens. Playlists, hidd
+[ 351] PASS a profile is added 
+[ 366]    whos-watching              on: None | The Player / Who's watching? / Me / Sara
+[ 368] PASS the app asks who's watching 
+[ 378]    as-sara                    on: None | Sara / Test server /  ▾ / Search / TV guide / What's new / NEW FILM / EN - The Matrix (1975) / ★ 5.1  ·  2014  ·  Drama  ·  02:49:00
+[ 382] PASS Sara's own page opens · pf7bd8261
+[ 386] PASS a way to another profile · ['Sara', 'Test server', ' ▾', 'Search', 'TV guide', "What's new", 'NEW FILM', 'Inception (1989) (MULTI-SUB)', '★ 5.3  ·  2014  ·  Drama  ·  02:49:00', 'A made-up film for the device check: two people,
+[ 387]    profiles: [{"id": "pf7bd8261", "name": "Sara", "avatar": "dragon"}]
+[ 387] 
+[ 387] ## kids
+[ 471]    kids-on                    on: None | Back / Profiles & parental control / Profiles / On · Me, Sara / PARENTAL CONTROL / Change or remove PIN / PIN is on / Locked groups / Adult groups and 1 group need the PI
+[ 474] PASS Kids mode is on 
+[ 491] PASS the app asks who's watching, Kids there · ['The Player', "Who's watching?", 'Me', 'Me', 'Needs the PIN', 'Sara', 'Sara', 'Needs the PIN', 'Kids', 'Kids']
+[ 501]    as-kids                    on: None | Kids / Search / TV guide / NEW SERIES / Lupin 16 / ★ 6.7  ·  2019  ·  Drama / Season after season of a made-up story, told for the device check. / Episodes / My list
+[ 503] PASS the Kids profile shows only its groups · ['Kids', 'Search', 'TV guide', 'NEW SERIES', 'Breaking Bad 17', '★ 6.8  ·  2019  ·  Drama', 'Season after season of a made-up story, told for the device check.', 'Episodes', 'My list', 'Top 10 on your
+[ 505]    kids-menu                  on: None | Kids / Search / TV guide / NEW SERIES / Breaking Bad 17 / ★ 6.8  ·  2019  ·  Drama / Season after season of a made-up story, told for the device check. / Episodes / My li
+[ 510] PASS the Kids profile has a way out · ['Kids', 'Search', 'TV guide', 'NEW SERIES', 'Lupin 16', '★ 6.7  ·  2019  ·  Drama', 'Season after season of a made-up story, told for the device check.', 'Episodes', 'My list', 'Top 10 on your playli
+[ 515]    kids-out                   on: None | The Player / Who's watching? / Me / Needs the PIN / Sara / Kids
+[ 525] PASS leaving Kids asks for the PIN · ['Enter the PIN', 'PIN', 'Cancel', 'OK']
+[ 543]    kids-left                  on: None | Me / Test server /  ▾ / Search / TV guide / What's new / NEW FILM / EN - The Matrix (1975) / ★ 5.1  ·  2014  ·  Drama  ·  02:49:00
+[ 543] 
+[ 543] ## backup
+[ 597]    backup-picker              on: None | Lock the file with a password? / The file holds your playlists' logins. With a password, nobody can read it without the password, and you'll need it to restore the file. 
+[ 607]    backup-picker-2            on: None | Downloads / Files in Downloads / List view / Show roots / New folder / More options / No items / ThePlayer-backup-2026-12-24.json / SAVE
+[ 611] PASS Android asks where to save the backup · ['Downloads', 'Files in Downloads', 'List view', 'Show roots', 'Downloads', 'New folder', 'More options', 'No items', 'ThePlayer-backup-2026-12-24.json', 'SAVE']
+[ 619]    backup-saved               on: None | Back / Devices & backup / Save a backup file / Playlists, favorites and settings, in one file you keep / More / Restore from a backup file / Brings back what the file has
+[ 619] PASS the backup file is there · /sdcard/Documents: total 0  /sdcard/Download: total 12 -rw-rw---- 1 u0_a177 media_rw 6301 2026-12-24 00:09 ThePlayer-backup-2026-12-24.json
+[ 672]    restore-picker             on: None | Downloads / Images / Audio / Videos / Documents / Files in Downloads / List view / Show roots / Search
+[ 682]    restored                   on: None | Restore this backup? / 1 playlist, 2 add-ons, saved on Dec 24, 2026 on sdk_gphone64_x86_64. / Cancel / Restore
+[ 684]    after restoring: ['Restore this backup?', '1 playlist, 2 add-ons, saved on Dec 24, 2026 on sdk_gphone64_x86_64.', 'Cancel', 'Restore']
+[ 690] PASS the file is read and says what it brings back · ['Restore this backup?', '1 playlist, 2 add-ons, saved on Dec 24, 2026 on sdk_gphone64_x86_64.', 'Cancel', 'Restore']
+[ 690] not finished: [] crashes: 0

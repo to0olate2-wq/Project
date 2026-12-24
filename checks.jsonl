@@ -1,0 +1,17 @@
+{"form": "phone", "look": "cinema", "what": "a PIN is set", "ok": true, "note": ""}
+{"form": "phone", "look": "cinema", "what": "a group is locked", "ok": true, "note": "{\"bench\": [\"UK | News\"]}"}
+{"form": "phone", "look": "cinema", "what": "a locked group asks for the PIN", "ok": true, "note": "['Enter PIN to open “UK | News”', 'PIN', 'Cancel', 'OK']"}
+{"form": "phone", "look": "cinema", "what": "a wrong PIN is refused", "ok": true, "note": "['Enter PIN to open “UK | News”', 'PIN', 'Wrong PIN', 'Cancel', 'OK']"}
+{"form": "phone", "look": "cinema", "what": "the right PIN opens it", "ok": true, "note": "['Me', 'Test server', ' ▾', 'Search', 'TV guide', \"What's new\", '1 · News 1', '26m left', 'Programme 12', '12:00 AM – 12:30 AM  ·  Next 12:30 AM Toy Story 2', 'UK · News', '  48', '  ▾', 'TV guide', 'Search']"}
+{"form": "phone", "look": "cinema", "what": "a profile is added", "ok": true, "note": ""}
+{"form": "phone", "look": "cinema", "what": "the app asks who's watching", "ok": true, "note": ""}
+{"form": "phone", "look": "cinema", "what": "Sara's own page opens", "ok": true, "note": "pf7bd8261"}
+{"form": "phone", "look": "cinema", "what": "a way to another profile", "ok": true, "note": "['Sara', 'Test server', ' ▾', 'Search', 'TV guide', \"What's new\", 'NEW FILM', 'Inception (1989) (MULTI-SUB)', '★ 5.3  ·  2014  ·  Drama  ·  02:49:00', 'A made-up film for the device check: two people, a city, one long night.', 'Play', 'More info']"}
+{"form": "phone", "look": "cinema", "what": "Kids mode is on", "ok": true, "note": ""}
+{"form": "phone", "look": "cinema", "what": "the app asks who's watching, Kids there", "ok": true, "note": "['The Player', \"Who's watching?\", 'Me', 'Me', 'Needs the PIN', 'Sara', 'Sara', 'Needs the PIN', 'Kids', 'Kids']"}
+{"form": "phone", "look": "cinema", "what": "the Kids profile shows only its groups", "ok": true, "note": "['Kids', 'Search', 'TV guide', 'NEW SERIES', 'Breaking Bad 17', '★ 6.8  ·  2019  ·  Drama', 'Season after season of a made-up story, told for the device check.', 'Episodes', 'My list', 'Top 10 on your playlist', '1', 'EN - Toy Story 2 (2025)', '2', 'EN - Toy Story 3 (2025) (MULTI-SUB)', '3', 'Sherlo"}
+{"form": "phone", "look": "cinema", "what": "the Kids profile has a way out", "ok": true, "note": "['Kids', 'Search', 'TV guide', 'NEW SERIES', 'Lupin 16', '★ 6.7  ·  2019  ·  Drama', 'Season after season of a made-up story, told for the device check.', 'Episodes', 'My list', 'Top 10 on your playlist', '1', 'EN - Toy Story 2 (2025)', '2', 'EN - Toy Story 3 (2025) (MULTI-SUB)', '3', 'Sherlock', 'H"}
+{"form": "phone", "look": "cinema", "what": "leaving Kids asks for the PIN", "ok": true, "note": "['Enter the PIN', 'PIN', 'Cancel', 'OK']"}
+{"form": "phone", "look": "cinema", "what": "Android asks where to save the backup", "ok": true, "note": "['Downloads', 'Files in Downloads', 'List view', 'Show roots', 'Downloads', 'New folder', 'More options', 'No items', 'ThePlayer-backup-2026-12-24.json', 'SAVE']"}
+{"form": "phone", "look": "cinema", "what": "the backup file is there", "ok": true, "note": "/sdcard/Documents: total 0  /sdcard/Download: total 12 -rw-rw---- 1 u0_a177 media_rw 6301 2026-12-24 00:09 ThePlayer-backup-2026-12-24.json"}
+{"form": "phone", "look": "cinema", "what": "the file is read and says what it brings back", "ok": true, "note": "['Restore this backup?', '1 playlist, 2 add-ons, saved on Dec 24, 2026 on sdk_gphone64_x86_64.', 'Cancel', 'Restore']"}
