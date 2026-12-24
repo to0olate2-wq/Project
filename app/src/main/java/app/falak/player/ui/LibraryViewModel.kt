@@ -189,9 +189,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         private set
 
     /** The number of the page on show: what its state (scrolls, chips) is kept under. */
-    // (11.4) The first page is Playlists, not the lists: with their number, a first playlist's lists came up while the
-    // page that added it was still sliding away under the same number, and the app closed on every new install.
-    var placeUid by mutableStateOf(1L)
+    var placeUid by mutableStateOf(LISTS_UID)
         private set
     private var lastUid = System.currentTimeMillis()
 
