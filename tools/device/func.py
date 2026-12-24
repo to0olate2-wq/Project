@@ -1246,10 +1246,14 @@ def at(what, wait=2):
     places = dict(speed=(0.924, 0.968), episodes=(0.297, 0.968), next=(0.408, 0.968), more=(0.918, 0.112)) if not TV else \
         dict(speed=(0.753, 0.936), episodes=(0.334, 0.936), next=(0.407, 0.936), more=(0.929, 0.936))
     w, h = wh()
-    if TV:
-        sh("input keyevent 20; sleep 1; input tap %d %d" % (w * places[what][0], h * places[what][1]))
-    else:
-        sh("input tap %d %d; sleep 1.2; input tap %d %d" % (w * 0.5, h * 0.72, w * places[what][0], h * places[what][1]))
+    from PIL import Image
+    for _i in range(3):
+        sh("input keyevent 20" if TV else "input tap %d %d" % (w * 0.5, h * 0.72))
+        time.sleep(1)
+        im = Image.open(shot("controls") + ".png").convert("RGB")
+        if max(im.getpixel((im.width // 12, im.height // 2 - 40))) < 200:  # (The picture is darker under the controls.)
+            break
+    sh("input tap %d %d" % (w * places[what][0], h * places[what][1]))
     time.sleep(wait)
 
 
