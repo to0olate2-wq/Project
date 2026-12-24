@@ -1,0 +1,199 @@
+app running at the end: yes
+crashes: 0
+[15:22:00] ready after 61068 ms (wall clock): playlist ready: downloaded in 48905 ms, lists made in 11362 ms, 238276 items, heap 88 of 576 MB
+[15:22:20] stalls in the first 20 s: 4 stalls, 246 frames skipped in all, biggest 118 frames (~1970 ms)
+[15:22:20] garbage collection (first open): 96 collections, 77206 ms in all, 0 waits for a blocking GC
+[15:22:22]   hot: == first-open: main thread busy (>100 ms at a time) for about 10740 ms, 537 samples
+[15:22:22]   hot:   417 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+[15:22:22]   hot:   45 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+[15:22:22]   hot:   22 × BinderProxy.transactNative:-2  <-  (not the app's code)
+[15:22:22]   hot:   9 × DisplayEventReceiver.nativeGetLatestVsyncEventData:-2  <-  (not the app's code)
+[15:22:22]   hot:   3 × BinderProxy.transactNative:-2  <-  LibraryViewModel$checkAccount$1.invokeSuspend:139
+[15:22:22]   hot:   2 × LineBreaker.nComputeLineBreaks:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+[15:22:22]   hot:   2 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+[15:22:22]   hot:   2 × Object.wait:-2  <-  LibraryViewModel.<init>:377
+[15:22:22]   hot:   1 × RealNetworkObserver.getCanvas:1  <-  (not the app's code)
+[15:22:22]   hot:   1 × Object.wait:-2  <-  (not the app's code)
+[15:22:22]   hot:   1 × BinderProxy.transactNative:-2  <-  MainActivity.onCreate:33
+[15:22:22]   hot:   1 × BinderProxy.transactNative:-2  <-  ExitReasons$$ExternalSyntheticApiModelOutline2.m:6
+[15:22:22]   hot:   1 × GroupComponent.draw:1  <-  ThemeKt$$ExternalSyntheticLambda7.invoke:343
+[15:22:22]   hot:   1 × ColorStyle.getBrush:0  <-  (not the app's code)
+[15:22:22]   hot:   1 × MutableObjectList.add:1  <-  LibraryScreenKt.LibraryScreen:497
+[15:22:34] stalls opening Films: 0 stalls, 0 frames skipped in all, biggest 0 frames (~0 ms)
+[15:22:41] stalls opening Live TV: 0 stalls, 0 frames skipped in all, biggest 0 frames (~0 ms)
+[15:22:50] ready after 6362 ms (wall clock): playlist ready: saved copy read in 1034 ms, lists made in 4177 ms, 238276 items, heap 110 of 576 MB
+[15:23:05] stalls in the first 15 s (opening 1): 1 stalls, 54 frames skipped in all, biggest 54 frames (~901 ms)
+[15:23:05] garbage collection (opening 1): 7 collections, 4810 ms in all, 0 waits for a blocking GC
+[15:23:06]   hot: == opening-1: main thread busy (>100 ms at a time) for about 2540 ms, 127 samples
+[15:23:06]   hot:   75 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+[15:23:06]   hot:   37 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+[15:23:06]   hot:   3 × BinderProxy.transactNative:-2  <-  (not the app's code)
+[15:23:06]   hot:   1 × String.fastSubstring:-2  <-  SunTimes.table$lambda$4$lambda$2$lambda$1:15
+[15:23:06]   hot:   1 × MutablePropertyReference1Impl.<init>:1  <-  (not the app's code)
+[15:23:06]   hot:   1 × AssetManager.nativeAssetRead:-2  <-  GridKt$$ExternalSyntheticLambda1.invoke:2628
+[15:23:06]   hot:   1 × LayoutNode.invalidateLayer$ui_release:20  <-  ArrangeUiKt$$ExternalSyntheticLambda3.invoke:518
+[15:23:06]   hot:   1 × Log.println_native:-2  <-  (not the app's code)
+[15:23:06]   hot:   1 × Thread.nativeGetStatus:-2  <-  FalakAppKt$$ExternalSyntheticLambda1.newThread:52
+[15:23:06]   hot:   1 × BinderProxy.transactNative:-2  <-  AutoSync.<init>:21
+[15:23:06]   hot:   1 × LineBreaker.nComputeLineBreaks:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+[15:23:06]   hot:   1 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+[15:23:06]   hot:   1 × Object.wait:-2  <-  ExitReasons.read:118
+[15:23:06]   hot:   1 × AtomicReference.add:1  <-  Hls$Key.add:54
+[15:23:06]   hot:   1 × AssetManager.nativeAssetRead:-2  <-  SunTimes.table:87
+[15:23:14] ready after 5599 ms (wall clock): playlist ready: saved copy read in 1169 ms, lists made in 3960 ms, 238276 items, heap 95 of 576 MB
+[15:23:29] stalls in the first 15 s (opening 2): 2 stalls, 119 frames skipped in all, biggest 61 frames (~1018 ms)
+[15:23:29] garbage collection (opening 2): 6 collections, 3809 ms in all, 0 waits for a blocking GC
+[15:23:30]   hot: == opening-2: main thread busy (>100 ms at a time) for about 3520 ms, 176 samples
+[15:23:30]   hot:   124 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+[15:23:30]   hot:   31 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+[15:23:30]   hot:   5 × BinderProxy.transactNative:-2  <-  (not the app's code)
+[15:23:30]   hot:   2 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+[15:23:30]   hot:   2 × HardwareRenderer.nCreateProxy:-2  <-  (not the app's code)
+[15:23:30]   hot:   1 × HardwareRenderer.nNotifyFramePending:-2  <-  (not the app's code)
+[15:23:30]   hot:   1 × Object.wait:-2  <-  (not the app's code)
+[15:23:30]   hot:   1 × AnimationUtils.unlockAnimationClock:102  <-  (not the app's code)
+[15:23:30]   hot:   1 × AssetManager.nativeOpenAsset:-2  <-  SunTimes.table:21
+[15:23:30]   hot:   1 × AssetManager.nativeOpenNonAssetFd:-2  <-  GridKt$$ExternalSyntheticLambda1.invoke:2628
+[15:23:30]   hot:   1 × LockFreeLinkedListNode.<init>:1  <-  (not the app's code)
+[15:23:30]   hot:   1 × DisplayEventReceiver.nativeGetLatestVsyncEventData:-2  <-  (not the app's code)
+[15:23:30]   hot:   1 × Log.println_native:-2  <-  LibraryViewModel.access$reportSlowOpening:434
+[15:23:30]   hot:   1 × LineBreaker.nComputeLineBreaks:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+[15:23:30]   hot:   1 × Message.recycleUnchecked:327  <-  (not the app's code)
+[15:23:39] ready after 6698 ms (wall clock): playlist ready: saved copy read in 2319 ms, lists made in 3818 ms, 238276 items, heap 75 of 576 MB
+[15:23:54] stalls in the first 15 s (opening 3): 2 stalls, 116 frames skipped in all, biggest 66 frames (~1102 ms)
+[15:23:54] garbage collection (opening 3): 7 collections, 4744 ms in all, 0 waits for a blocking GC
+[15:23:55]   hot: == opening-3: main thread busy (>100 ms at a time) for about 3100 ms, 155 samples
+[15:23:55]   hot:   100 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+[15:23:55]   hot:   45 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+[15:23:55]   hot:   1 × Looper.myLooper:318  <-  BrandKt$$ExternalSyntheticLambda3.invoke:1211
+[15:23:55]   hot:   1 × Object.wait:-2  <-  (not the app's code)
+[15:23:55]   hot:   1 × MutableVector.<init>:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+[15:23:55]   hot:   1 × AssetManager.nativeAssetRead:-2  <-  GridKt$$ExternalSyntheticLambda1.invoke:2628
+[15:23:55]   hot:   1 × ContinuationImpl.intercepted:1  <-  (not the app's code)
+[15:23:55]   hot:   1 × Cleaner.add:2  <-  (not the app's code)
+[15:23:55]   hot:   1 × SlotTableKt.access$groupSize:1  <-  SpotlightKt$$ExternalSyntheticLambda10.invoke:268
+[15:23:55]   hot:   1 × Intrinsics.checkNotNullParameter:1  <-  MainActivity$onCreate$3$1$1$1.invokeSuspend:44
+[15:23:55]   hot:   1 × Density.roundToPx-0680j_4:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+[15:23:55]   hot:   1 × DisplayEventReceiver.nativeGetLatestVsyncEventData:-2  <-  (not the app's code)
+lists: names kept read 93 ms, unique ids 633 ms, tidy names 489 ms, tidy merge 8234 ms, tidy 8724 ms, groups 582 ms, copies 0 ms, lists 1222 ms, top 10 0 ms, back on the main thread 20 ms
+playlist ready: downloaded in 48905 ms, lists made in 11362 ms, 238276 items, heap 88 of 576 MB
+copies and Top 10 (worked out) in 15984 ms
+search list ready in 1755 ms
+lists: names kept read 449 ms, unique ids 518 ms, tidy names 340 ms, tidy merge 2482 ms, tidy 2823 ms, groups 83 ms, copies 0 ms, lists 234 ms, top 10 0 ms, back on the main thread 67 ms
+playlist ready: saved copy read in 1034 ms, lists made in 4177 ms, 238276 items, heap 110 of 576 MB
+copies and Top 10 (kept) in 2112 ms
+search list ready in 684 ms
+lists: names kept read 98 ms, unique ids 225 ms, tidy names 187 ms, tidy merge 2498 ms, tidy 2685 ms, groups 158 ms, copies 0 ms, lists 592 ms, top 10 0 ms, back on the main thread 185 ms
+playlist ready: saved copy read in 1169 ms, lists made in 3960 ms, 238276 items, heap 95 of 576 MB
+copies and Top 10 (kept) in 2270 ms
+search list ready in 476 ms
+lists: names kept read 89 ms, unique ids 456 ms, tidy names 207 ms, tidy merge 2001 ms, tidy 2209 ms, groups 83 ms, copies 0 ms, lists 815 ms, top 10 0 ms, back on the main thread 136 ms
+playlist ready: saved copy read in 2319 ms, lists made in 3818 ms, 238276 items, heap 75 of 576 MB
+copies and Top 10 (kept) in 2083 ms
+search list ready in 415 ms
+  Native Heap   126579   126548        0        0   129704   240416    65982   170741
+           Java Heap:   112276                         146796
+         Native Heap:   126548                         129704
+           TOTAL PSS:   289289            TOTAL RSS:   422840      TOTAL SWAP (KB):        0
+heap:
+Heap dump: 165.1 MB in 4184816 objects
+
+Biggest kinds of object (the objects themselves):
+      39.8 MB    1382909  byte[]
+      37.9 MB    1352880  String
+      23.3 MB     242356  Channel
+      16.1 MB      53949  obj[]
+      13.1 MB     327135  Program
+       8.1 MB     184989  Cleaner
+       6.0 MB      53038  int[]
+       5.2 MB     184978  NativeAllocationRegistry$CleanerThunk
+       2.6 MB      80564  HashMap$Node
+       2.2 MB      39244  Matcher
+       1.8 MB      21229  long[]
+       1.6 MB       4328  char[]
+       1.1 MB      39244  MatcherNative
+       0.8 MB      39396  NativeAllocationRegistry$CleanerRunner
+       0.6 MB      20617  ArrayList
+       0.5 MB      14412  ConcurrentHashMap$Node
+       0.4 MB      18715  Pair
+       0.2 MB       5886  LinkedHashMap$LinkedHashMapEntry
+       0.1 MB       5759  StringBuilder
+       0.1 MB       4328  SparseArray
+       0.1 MB       5886  Integer
+       0.1 MB       3270  ICUResourceBundleReader$ResourceCache$Level
+       0.1 MB       3717  TypefaceEmojiRasterizer
+       0.1 MB       4235  MetadataRepo$Node
+       0.1 MB       1638  HashMap
+       0.1 MB       2605  CaseInsensitiveString
+       0.1 MB       2139  GuideChannel
+       0.1 MB        392  LayoutModifierNodeCoordinator
+       0.1 MB       2029  ICUResourceBundleReader$Table16
+       0.1 MB       1885  Hashtable$HashtableEntry
+
+Text and arrays by who holds them (String = object + characters):
+      14.3 MB     237235  Channel.name
+      13.0 MB     214081  [] in SearchIndex.names
+      10.9 MB     238276  Channel.logoTail
+      10.8 MB     217876  Channel.urlTail
+      10.7 MB     228706  Channel.id
+       6.1 MB      20185  ArrayList.elementData
+       2.4 MB      53537  HashMap$Node.key
+       2.1 MB          3  TitleKeys.ids
+       2.1 MB          3  TitleKeys.keyOf
+       2.1 MB          2  ChannelById.table
+       1.0 MB      21315  Channel.tvgId
+       0.9 MB      39244  Matcher.groups
+       0.9 MB      20400  Channel.seriesId
+       0.9 MB      20106  [] in ?
+       0.9 MB        366  TransliteratorRegistry$ResourceEntry.resource
+       0.9 MB          1  SearchIndex.names
+       0.9 MB          1  SearchIndex.cores
+       0.9 MB          1  SearchIndex.sounds
+       0.8 MB          3  TitleKeys.order
+       0.8 MB          5  DirectByteBuffer.hb
+       0.8 MB       3270  ICUResourceBundleReader$ResourceCache$Level.keys
+       0.8 MB       3270  ICUResourceBundleReader$ResourceCache$Level.values
+       0.8 MB      13178  ConcurrentHashMap$Node.key
+       0.7 MB       1246  HashMap.table
+       0.6 MB      12961  Channel.guideKey
+       0.5 MB      10468  ConcurrentHashMap$Node.val
+       0.5 MB          1  Trie2_32.data32
+       0.3 MB       3471  [] in DexCache.runtimeInternalObjects
+       0.3 MB       6005  [] in ICUResourceBundleReader$ResourceCache$Level.values
+       0.3 MB          1  UCharacterName.m_groupstring_
+       0.2 MB       5759  StringBuilder.value
+       0.2 MB       1689  GuideChannel.icon
+       0.2 MB       3052  [] in TitleKeys.texts
+       0.2 MB       3747  HashMap$Node.value
+       0.2 MB          4  Trie2_16.index
+       0.2 MB       2341  LinkedHashMap$LinkedHashMapEntry.key
+       0.1 MB       2139  GuideChannel.id
+       0.1 MB       2139  GuideChannel.name
+       0.1 MB         45  ConcurrentHashMap.table
+       0.1 MB       2139  GuideChannel.source
+       0.1 MB         62  UnicodeSet.list
+       0.1 MB       2162  CaseInsensitiveString.string
+       0.1 MB       4275  SparseArray.mKeys
+       0.1 MB       4275  SparseArray.mValues
+       0.1 MB       1290  MutableVector.content
+slow-opening report (bench sends it after 1 s):
+  The Player 11.3 · Android 14 (SDK 34) · Google sdk_gphone64_x86_64
+  
+  Slow to open a playlist: 5 s from its saved copy
+  playlist ready: saved copy read in 1034 ms, lists made in 4177 ms, 238276 items, heap 110 of 576 MB
+  Making the lists: names kept read 449 ms, unique ids 518 ms, tidy names 340 ms, tidy merge 2482 ms, tidy 2823 ms, groups 83 ms, copies 0 ms, lists 234 ms, top 10 0 ms, back on the main thread 67 ms
+  Playlist: XTREAM · 10081 channels, 183600 films, 20400 series · groups 211/120/60
+  Tidy names true, merge true, own order false, own names 0
+  Device: 2 cores, x86_64, 64-bit app
+  
+  The Player 11.3 · Android 14 (SDK 34) · Google sdk_gphone64_x86_64
+  
+  Slow to open a playlist: 5 s from its saved copy
+  playlist ready: saved copy read in 1169 ms, lists made in 3960 ms, 238276 items, heap 95 of 576 MB
+  Making the lists: names kept read 98 ms, unique ids 225 ms, tidy names 187 ms, tidy merge 2498 ms, tidy 2685 ms, groups 158 ms, copies 0 ms, lists 592 ms, top 10 0 ms, back on the main thread 185 ms
+  Playlist: XTREAM · 10081 channels, 183600 films, 20400 series · groups 211/120/60
+  Tidy names true, merge true, own order false, own names 0
+  Device: 2 cores, x86_64, 64-bit app
+  
+  The Player 11.3 · Android 14 (SDK 34) · Google sdk_gphone64_x86_64
+  

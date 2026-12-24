@@ -1,0 +1,142 @@
+Heap dump: 165.1 MB in 4184816 objects
+
+Biggest kinds of object (the objects themselves):
+      39.8 MB    1382909  byte[]
+      37.9 MB    1352880  String
+      23.3 MB     242356  Channel
+      16.1 MB      53949  obj[]
+      13.1 MB     327135  Program
+       8.1 MB     184989  Cleaner
+       6.0 MB      53038  int[]
+       5.2 MB     184978  NativeAllocationRegistry$CleanerThunk
+       2.6 MB      80564  HashMap$Node
+       2.2 MB      39244  Matcher
+       1.8 MB      21229  long[]
+       1.6 MB       4328  char[]
+       1.1 MB      39244  MatcherNative
+       0.8 MB      39396  NativeAllocationRegistry$CleanerRunner
+       0.6 MB      20617  ArrayList
+       0.5 MB      14412  ConcurrentHashMap$Node
+       0.4 MB      18715  Pair
+       0.2 MB       5886  LinkedHashMap$LinkedHashMapEntry
+       0.1 MB       5759  StringBuilder
+       0.1 MB       4328  SparseArray
+       0.1 MB       5886  Integer
+       0.1 MB       3270  ICUResourceBundleReader$ResourceCache$Level
+       0.1 MB       3717  TypefaceEmojiRasterizer
+       0.1 MB       4235  MetadataRepo$Node
+       0.1 MB       1638  HashMap
+       0.1 MB       2605  CaseInsensitiveString
+       0.1 MB       2139  GuideChannel
+       0.1 MB        392  LayoutModifierNodeCoordinator
+       0.1 MB       2029  ICUResourceBundleReader$Table16
+       0.1 MB       1885  Hashtable$HashtableEntry
+
+Text and arrays by who holds them (String = object + characters):
+      14.3 MB     237235  Channel.name
+      13.0 MB     214081  [] in SearchIndex.names
+      10.9 MB     238276  Channel.logoTail
+      10.8 MB     217876  Channel.urlTail
+      10.7 MB     228706  Channel.id
+       6.1 MB      20185  ArrayList.elementData
+       2.4 MB      53537  HashMap$Node.key
+       2.1 MB          3  TitleKeys.ids
+       2.1 MB          3  TitleKeys.keyOf
+       2.1 MB          2  ChannelById.table
+       1.0 MB      21315  Channel.tvgId
+       0.9 MB      39244  Matcher.groups
+       0.9 MB      20400  Channel.seriesId
+       0.9 MB      20106  [] in ?
+       0.9 MB        366  TransliteratorRegistry$ResourceEntry.resource
+       0.9 MB          1  SearchIndex.names
+       0.9 MB          1  SearchIndex.cores
+       0.9 MB          1  SearchIndex.sounds
+       0.8 MB          3  TitleKeys.order
+       0.8 MB          5  DirectByteBuffer.hb
+       0.8 MB       3270  ICUResourceBundleReader$ResourceCache$Level.keys
+       0.8 MB       3270  ICUResourceBundleReader$ResourceCache$Level.values
+       0.8 MB      13178  ConcurrentHashMap$Node.key
+       0.7 MB       1246  HashMap.table
+       0.6 MB      12961  Channel.guideKey
+       0.5 MB      10468  ConcurrentHashMap$Node.val
+       0.5 MB          1  Trie2_32.data32
+       0.3 MB       3471  [] in DexCache.runtimeInternalObjects
+       0.3 MB       6005  [] in ICUResourceBundleReader$ResourceCache$Level.values
+       0.3 MB          1  UCharacterName.m_groupstring_
+       0.2 MB       5759  StringBuilder.value
+       0.2 MB       1689  GuideChannel.icon
+       0.2 MB       3052  [] in TitleKeys.texts
+       0.2 MB       3747  HashMap$Node.value
+       0.2 MB          4  Trie2_16.index
+       0.2 MB       2341  LinkedHashMap$LinkedHashMapEntry.key
+       0.1 MB       2139  GuideChannel.id
+       0.1 MB       2139  GuideChannel.name
+       0.1 MB         45  ConcurrentHashMap.table
+       0.1 MB       2139  GuideChannel.source
+       0.1 MB         62  UnicodeSet.list
+       0.1 MB       2162  CaseInsensitiveString.string
+       0.1 MB       4275  SparseArray.mKeys
+       0.1 MB       4275  SparseArray.mValues
+       0.1 MB       1290  MutableVector.content
+
+Memory by who keeps it (each object once, under the first path from the roots):
+      55.8 MB    1537423  FalakApp.repo > Repository.currentIndex > LibraryIndex.all
+      17.8 MB     496059  (not reached)
+      15.6 MB     428167  FalakApp.repo > Repository.currentIndex > LibraryIndex.searchHolder
+      15.3 MB     363143  FalakApp.repo > Repository.rawGuide
+      14.7 MB     414115  FalakApp.repo > Repository.currentIndex > LibraryIndex.titleKeys
+      10.0 MB     260389  FalakApp.repo > Repository.currentIndex > LibraryIndex.byId
+       6.1 MB     177322  root String
+       4.0 MB     105450  root Thread
+       2.0 MB      59026  static Cleaner
+       1.8 MB      23619  root obj[]
+       1.8 MB       7464  root int[]
+       1.6 MB      16845  root long[]
+       1.6 MB      12242  FalakApp.repo > Repository.currentIndex > LibraryIndex.raw
+       1.6 MB      50407  Tidy.keys
+       1.1 MB      33742  root HashMap$Node
+       1.0 MB          9  FalakApp.repo > Repository.currentIndex > LibraryIndex.plainLists
+       0.9 MB      30245  FalakApp.repo > Repository.currentIndex > LibraryIndex.versions
+       0.9 MB      30246  FalakApp.repo > Repository.guideMemo > Repository$GuideMemo.scope
+       0.9 MB        368  FalakApp.repo > Repository.currentIndex > LibraryIndex.movieGroups
+       0.8 MB         75  root DirectByteBuffer
+       0.5 MB        616  root byte[]
+       0.4 MB       8236  BrandKt$$ExternalSyntheticLambda3.f$0
+       0.4 MB       3508  root char[]
+       0.2 MB       7494  Tidy.memo
+       0.2 MB       3378  FalakApp.repo > Repository.guideChannels > GuideChannel.icon
+       0.2 MB       4227  root LinkedHashMap$LinkedHashMapEntry
+       0.2 MB       5146  static MediaCodecList
+       0.1 MB       4278  FalakApp.repo > Repository.guideChannels > GuideChannel.id
+       0.1 MB       3270  root ICUResourceBundleReader$ResourceCache$Level
+       0.1 MB       4278  FalakApp.repo > Repository.guideChannels > GuideChannel.name
+       0.1 MB        188  FalakApp.repo > Repository.currentIndex > LibraryIndex.seriesGroups
+       0.1 MB       4278  FalakApp.repo > Repository.guideChannels > GuideChannel.source
+       0.1 MB       3698  Tidy.memo > Tidy$Clean.display
+       0.1 MB       3254  SunTimes.table
+       0.1 MB        120  MainActivity.vm$delegate > LibraryViewModel.keptValues > Sports$Match.channels
+       0.1 MB       2434  root ConcurrentHashMap$Node
+       0.1 MB       3976  root Integer
+       0.1 MB       2141  FalakApp.repo > Repository.guideChannels
+       0.1 MB       2605  root CaseInsensitiveString
+       0.1 MB          2  root BootClassLoader
+       0.1 MB       2027  root ICUResourceBundleReader$Table16
+       0.1 MB        640  FalakApp.repo > Repository.currentIndex > LibraryIndex.liveGroups
+       0.1 MB       1872  root Hashtable$HashtableEntry
+       0.1 MB       1627  root LSR
+       0.1 MB          2  FalakApp.repo > Repository.currentIndex > LibraryIndex.live
+       0.1 MB       1846  root ArrayList
+       0.0 MB       1065  root HashMap
+       0.0 MB         78  root DexCache
+       0.0 MB        835  root ActivityThread
+       0.0 MB       1317  root ICUResourceBundleReader$Table1632
+       0.0 MB       1222  root ULocale
+       0.0 MB        917  root WeakReference
+       0.0 MB        577  static AccessibilityNodeIdManager
+       0.0 MB        606  GuideLogos.state
+       0.0 MB        598  CastSent.id
+       0.0 MB       1053  root KeyTypeData$Type
+       0.0 MB        661  root TreeMap$TreeMapEntry
+       0.0 MB         72  root short[]
+       0.0 MB        335  root ClassExt
+       0.0 MB        742  root Provider$ServiceKey
