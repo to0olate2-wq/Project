@@ -241,7 +241,7 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   everything) dims the screen with a ring round the button and a card placed beside / under / over it (a `Layout`
   measures the card first). Tap or Next goes on, Skip or Back ends; on a TV Left/Right move between Skip and Next.
   A new install (no playlist, `Settings.seenVersion` "") shows `WelcomeScreen`; "Get started" sets `seenVersion`
-  and `tourDue`, and `Guide.TOUR` runs when the lists are next on screen. After an update, `AppChanges.since(
+  and `tourDue`, and `Guide.tour` runs when the lists are next on screen. After an update, `AppChanges.since(
   seenVersion or FIRST_NOTED, VERSION_NAME)` runs as a guide ("What's new in …" then each change, pointing at its
   button), then `seenVersion` = this version. **Add an `AppChanges.BIG` entry with a release only when a core
   feature changes how it works or where it is.** Settings → "Help and about": "Show the guide again" and "What
@@ -1540,7 +1540,7 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
     is sent opens by itself (`openArrived`). "Type it with the remote" opens the window phones have, in a provider's own words
     ("Username & password" first, "A link", "A file", "A MAC address", "A Stremio add-on"), the rest under "More options". A whole
     `get.php` link typed as the server is taken as a link. The welcome page on a TV is in two halves; the guide is three cards
-    (`Guide.TOUR`); Android's question about notifications comes with the first reminder, never at the start.
+    (`Guide.tour`); Android's question about notifications comes with the first reminder, never at the start.
   - **Colour.** The accent is for what is live, recording or new, the "now" line, switches, the small words over a title, and
     the one progress line at the top of a page; in the lists progress is quiet (`Along`, `thinProgress`'s default). "This is the one picked" has one form: lit glass with a
     bright edge (`pickedChip`, `pickedLine`, `TagChip`); no Material `FilterChip` any more. By day every accent, the faint grey and

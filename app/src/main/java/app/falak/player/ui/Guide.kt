@@ -123,7 +123,7 @@ object Guide {
      * The guide for a first start: three cards (11.4; it was ten, one for each button, whose names say it already),
      * for what isn't seen by looking at the screen.
      */
-    val TOUR = listOf(
+    fun tour(tv: Boolean) = listOf(
         GuideStep(
             listOf("Search"),
             "Find anything",
@@ -132,18 +132,19 @@ object Guide {
         GuideStep(
             listOf("Live", "Live TV"),
             "Hold for more",
-            "Hold a channel, a film or a series to save it, put it in a list, or record it. On a remote: keep OK pressed.",
+            (if (tv) "Keep OK pressed on" else "Press and hold") + " a channel, a film or a series to save it, put it in a list, or record it.",
         ),
         GuideStep(
             emptyList(),
             "While you watch",
-            "On a phone, the house at the top of the player takes you straight back to Home. \"Skip intro\" shows while an intro plays: press it to skip, or let it play. " +
+            (if (tv) "Up and Down change the channel, OK shows the buttons. " else "The house at the top of the player takes you straight back to Home. ") +
+                "\"Skip intro\" shows while an intro plays: press it to skip, or let it play. " +
                 "You can see this guide again in Settings → Help and about.",
         ),
     )
 }
 
-/** Tells the guide where this button is (by [key]: its name, as in Guide.TOUR). */
+/** Tells the guide where this button is (by [key]: its name, as in Guide.tour). */
 fun Modifier.guideAnchor(key: String): Modifier = composed {
     DisposableEffect(key) { onDispose { Guide.anchors.remove(key) } }
     onGloballyPositioned { c ->

@@ -342,6 +342,7 @@ class MainActivity : ComponentActivity() {
                     }
                     val listsShown = vm.screen == Screen.LIBRARY && vm.playlist != null && !vm.startingUp && !vm.kidsActive &&
                         !(vm.choosingProfile && vm.profilesWanted(state)) && vm.offerGroupsFor == null && !vm.groupsFirstTime
+                    val onTv = isTv()
                     LaunchedEffect(listsShown, state.settings.tourDue, state.settings.seenVersion, vm.changesAgain) {
                         if (!Guide.auto || !listsShown || Guide.steps != null) return@LaunchedEffect
                         val current = BuildConfig.VERSION_NAME
@@ -351,7 +352,7 @@ class MainActivity : ComponentActivity() {
                         kotlinx.coroutines.delay(1_200)
                         val now = vm.state.value.settings
                         when {
-                            now.tourDue -> Guide.start(Guide.TOUR) {
+                            now.tourDue -> Guide.start(Guide.tour(onTv)) {
                                 vm.updateSettings { it.copy(tourDue = false, seenVersion = current) }
                             }
                             vm.changesAgain || now.seenVersion != current -> {
@@ -1184,8 +1185,12 @@ private fun AddPlaylistDialog(
     }
     // The keyboard's own key goes to the next line, and adds from the last one (a TV's keyboard covers the lines below).
     val last = if (more) null else submit
+    val wide = isTv()
     AlertDialog(
         onDismissRequest = { if (!busy) onClose(false) },
+        // (11.4) A TV's own width for a window (440 dp) put the choices in two rows and the window from edge to edge.
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = !wide),
+        modifier = if (wide) Modifier.width(560.dp).padding(vertical = 16.dp) else Modifier,
         title = { Text(if (existing == null) "Add playlist" else "Edit ${existing.name}") },
         text = {
             Column(
