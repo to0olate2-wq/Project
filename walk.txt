@@ -1,0 +1,51 @@
+[   0] form tv, look grid, screen 1920x1080
+[  14] ['Success']
+[  15] adbd cannot run as root in production builds
+[  20] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 1237 WaitTime: 1239 Complete
+[  62]    start                      on: 2 | Entertainment 1 | Programme 25 | Programme 26 | 2 · Entertainment 1 · All channels / Programme 25 / 12:00 AM – 12:15 AM / ● 4m left / What is on: a made-up programme for the device check. / Next · 12:15 AM Programme 26
+[  62] !! in no part: ['vlc-zoom']
+[  62] scenarios: ['group-menu', 'group-lines', 'looks', 'settings-tools', 'add-m3u']
+[  62] 
+[  62] ## group-menu
+[ 125]    group-menu                 on: To top | Music / ORDER · 20 OF 22 / Up / Down / To top / Arrange groups… / Arrange channels… / Hidden groups disappear from lists, Home, the guide and the player. You can bring th
+[ 127] PASS a group's long press opens its menu · Music | 48
+[ 135]    group-hidden               on: None | Groups / ⟲ Replay / 138 / ##### UK ##### / 1 / UK / 5 / AR / FR
+[ 161] PASS Hide group hides it · {"bench": ["Music"]}
+[ 161] 
+[ 161] ## group-lines
+[ 220]    (it opened on the last channel)
+[ 258]    groups-top                 on: Find a group | Groups / All channels / 961 / ✦ Recently watched / 1 / ✦ Sports today / 60 / ✦ Films on now / ⟲ Replay
+[ 260] PASS Recently watched in this look's groups 
+[ 260] PASS Sports today in this look's groups 
+[ 260] PASS Films on now in this look's groups 
+[ 260] PASS Find a group in this look's groups 
+[ 264] 
+[ 264] ## looks
+[ 270]    (it opened on the last channel)
+[ 322]    look-page                  on: None | Back / Settings  ›  Look & start / Theme / Light from sunrise (6:41 AM) and dark from sunset (5:17 PM) for your time zone (GMT). Follows the sun every day. / Aa / Automat
+[ 329] PASS Settings has the Cinema look · ['Aa', 'Aa', 'Automatic', 'Aa', 'Light', 'Aa', 'Dark', 'Colour', "Orange · for what's live, progress and what's selected", 'Orange, chosen', '✓', 'Red', 'Pink', 'Purple', 'Blue', 'Teal', 'Green', 'Loo
+[ 335]    look-cinema                on: None | Aa / Automatic / Light / Dark / Colour / Orange · for what's live, progress and what's selected / Orange, chosen / ✓ / Red
+[ 339] FAIL Cinema is on 
+[ 342] PASS Settings has the Classic look · ['Aa', 'Aa', 'Automatic', 'Aa', 'Light', 'Aa', 'Dark', 'Colour', "Orange · for what's live, progress and what's selected", 'Orange, chosen', '✓', 'Red', 'Pink', 'Purple', 'Blue', 'Teal', 'Green', 'Loo
+[ 347]    look-classic               on: None | Aa / Automatic / Light / Dark / Colour / Orange · for what's live, progress and what's selected / Orange, chosen / ✓ / Red
+[ 351] PASS Classic is on · classic
+[ 352] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) }
+Status
+[ 361]    own-look-again             on: None | 2 · Entertainment 1 · All channels / Programme 26 / 12:15 AM – 12:30 AM / ● 14m left / What is on: a made-up programme for the device check. / Next · 12:30 AM Programme 2
+[ 361] 
+[ 361] ## settings-tools
+[ 367]    (it opened on the last channel)
+[ 439] !! settings-tools: the app didn't open
+[ 441]    lost-settings-tools        on: None | 2 · Entertainment 1 · All channels / Programme 26 / 12:15 AM – 12:30 AM / ● 13m left / What is on: a made-up programme for the device check. / Next · 12:30 AM Programme 2
+[ 446]    (it opened on the last channel)
+[ 517] !! settings-tools: the app didn't open
+[ 519]    lost-settings-tools        on: None | 2 · Entertainment 1 · All channels / Programme 26 / 12:15 AM – 12:30 AM / ● 11m left / What is on: a made-up programme for the device check. / Next · 12:30 AM Programme 2
+[ 519] 
+[ 519] ## add-m3u
+[ 525]    (it opened on the last channel)
+[ 596] !! add-m3u: the app didn't open
+[ 598]    lost-add-m3u               on: None | 2 · Entertainment 1 · All channels / Programme 26 / 12:15 AM – 12:30 AM / ● 10m left / What is on: a made-up programme for the device check. / Next · 12:30 AM Programme 2
+[ 603]    (it opened on the last channel)
+[ 675] !! add-m3u: the app didn't open
+[ 677]    lost-add-m3u               on: None | 2 · Entertainment 1 · All channels / Programme 26 / 12:15 AM – 12:30 AM / ● 9m left / What is on: a made-up programme for the device check. / Next · 12:30 AM Programme 27
+[ 678] not finished: ['settings-tools', 'add-m3u'] crashes: 0
