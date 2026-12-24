@@ -799,58 +799,11 @@ def _():
     else:
         touch("Get started")
     step("next")
-    if TV:
-        # The way of the remote through the window, as it is.
-        way = []
-        for c, n in ((DOWN, 9),):
-            for _i in range(n):
-                f, _n = focus()
-                way.append((f.label if f else "nothing")[:40])
-                key(c, wait=0.5)
-        log("      down through the window:", " > ".join(way))
-        snap("way-end")
-        for _i in range(9):
-            key(UP, wait=0.4)
-        f, _n = focus()
-        log("      back up on:", f.label if f else None)
-        hide_keyboard()
-        try:
-            go("^M3U link", UP, 6)
-        except Lost as e:
-            log("  ", e)
-        go("^Xtream", RIGHT, 4)
-        press(OK, wait=1.5)
-        step("xtream")
-        for want, text in (("^Name", ""), ("^Server", "http://10.0.2.2:9"), ("^Username", "u"), ("^Password", "p")):
-            go(want, DOWN, 5)
-            if text:
-                press(OK, wait=2)
-                step("typing-" + want.strip("^").lower())
-                typed(text)
-                hide_keyboard()
-        go("^(Add|Cancel)$", DOWN, 6)
-        go("^Add$", RIGHT, 2)
-        press(OK, wait=12)
-        step("wrong-server")
-        # The right address.
-        box(1)
-        for _i in range(20):
-            sh("input keyevent 67")
-        typed("0.0.2.2:8080") if False else None
-        nodes = dump()[1]
-        e = [x for x in nodes if x.cls.endswith("EditText")]
-        log("      boxes:", [x.text for x in e])
-        sh("input keyevent 123")
-        sh("input keyevent " + " ".join(["67"] * 24))
-        typed(S)
-        hide_keyboard()
-        snap("right-server")
-        tap(re.compile("^Add$"), wait=12)
-    else:
+    if True:
         step("window")
         touch("Xtream", wait=1.5, exact=True)
         step("xtream")
-        for i, text in ((1, "http://10.0.2.2:9"), (2, "u"), (3, "p")):
+        for i, text in ((1, S if JOB.endswith("2") else "http://10.0.2.2:9"), (2, "u"), (3, "p")):
             box(i)
             globals()["COUNT"] += 1
             if i == 1:
@@ -860,14 +813,19 @@ def _():
         step("filled")
         touch(re.compile("^Add$"), wait=12)
         step("wrong-server")
-        box(1)
-        sh("input keyevent 123")
-        sh("input keyevent " + " ".join(["67"] * 24))
-        typed(S)
-        hide_keyboard()
-        tap(re.compile("^Add$"), wait=12)
+        if not JOB.endswith("2"):
+            box(1)
+            sh("input keyevent 123")
+            sh("input keyevent " + " ".join(["67"] * 24))
+            typed(S)
+            hide_keyboard()
+            tap(re.compile("^Add$"), wait=12)
     time.sleep(8)
     step("opened")
+    if PKG not in sh("dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'"):
+        sh("am start -W -n " + MAIN)
+        time.sleep(15)
+        step("opened-again")
     for i in range(12):
         n = find(re.compile("^(Next|Done|Got it|Finish|Start watching|Close|OK)$"))
         if not n:
@@ -1262,7 +1220,7 @@ def _():
 log("form %s, look %s, screen %dx%d" % (FORM, LOOK, W, H))
 log(adb("install", "-r", "-g", APK, t=300).strip().splitlines()[-1:])
 sh("pm grant %s android.permission.POST_NOTIFICATIONS" % PKG)
-sh("settings put secure immersive_mode_confirmations confirmed; settings put global hide_error_dialogs 1; settings put system accelerometer_rotation 0; settings put secure show_ime_with_hard_keyboard 1")
+sh("settings put secure immersive_mode_confirmations confirmed; settings put global hide_error_dialogs 1; settings put system accelerometer_rotation 0; settings put secure show_ime_with_hard_keyboard %d" % (0 if TV else 1) + "")
 adb("logcat", "-c")
 time.sleep(4)
 SEEDED = False

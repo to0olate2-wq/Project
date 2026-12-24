@@ -1,2 +1,3 @@
-phone classic x again
-phone cinema x again
+phone cinema x crash
+tv classic x crash
+tv cinema x crash
