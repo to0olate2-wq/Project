@@ -198,6 +198,8 @@ struct ProgramSheet: View {
     @Binding var playing: Channel?
     @Environment(Library.self) private var library
     @Environment(\.dismiss) private var dismiss
+    @State private var reminded = false
+    @State private var noNotifications = false
 
     var body: some View {
         let now = nowMs()
@@ -224,7 +226,32 @@ struct ProgramSheet: View {
                             .foregroundStyle(.secondary)
                     }
                 }
+                if program.start > now + 60_000 {
+                    Section {
+                        Button {
+                            Task {
+                                if reminded {
+                                    ProgramReminders.cancel(channel, program)
+                                    reminded = false
+                                } else {
+                                    reminded = await ProgramReminders.set(channel, program)
+                                    if !reminded { noNotifications = true }
+                                }
+                            }
+                        } label: {
+                            Label(reminded ? "Remove Reminder" : "Remind Me", systemImage: reminded ? "bell.slash" : "bell")
+                        }
+                    } footer: {
+                        if reminded { Text("You'll get a notification when it starts. Touch it to watch.") }
+                    }
+                }
                 if RecordCenter.canRecord(channel) { recordSection(now) }
+            }
+            .task { reminded = await ProgramReminders.pending().contains(ProgramReminders.id(channel, program)) }
+            .alert("Notifications are off", isPresented: $noNotifications) {
+                Button("OK") {}
+            } message: {
+                Text("Turn on notifications for The Player in the iPhone's Settings to get reminders.")
             }
             .navigationTitle(channel.name)
             .navigationBarTitleDisplayMode(.inline)

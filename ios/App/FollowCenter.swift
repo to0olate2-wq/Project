@@ -82,6 +82,10 @@ final class NotificationTaps: NSObject, UNUserNotificationCenterDelegate {
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         let info = response.notification.request.content.userInfo
+        if let channel = info["channel"] as? String {
+            await MainActor.run { Library.shared.play(id: channel) }
+            return
+        }
         guard let id = info["series"] as? String else { return }
         let playlist = info["playlist"] as? String
         await MainActor.run {
