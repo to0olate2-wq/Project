@@ -1,0 +1,16 @@
+[   0] form tv, look cinema, screen 1920x1080
+[  22] ['Success']
+[  23] adbd cannot run as root in production builds
+[  28] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 1845 WaitTime: 1853 Complete
+[  71]    start                      on: Home | NEW SERIES / The Office / ★ 6.2   ·   2019   ·   Drama / Season after season of a made-up story, told for the device check. / Episodes / My list / New films / See all  → 
+[  71] !! in no part: ['vlc-zoom']
+[  71] scenarios: ['guide-ahead']
+[  71] 
+[  71] ## guide-ahead
+[  99]    guide                      on: Back | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated just now / Today / Tomorrow / All · 721 / ##### UK #####
+[ 155]    programme                  on: None | Programme 27 / Entertainment 2 · 12:30 AM–12:45 AM / What is on: a made-up programme for the device check. / ⏺ Record / Record series / Close / 🔔 Remind me / Watch live
+[ 160] PASS a programme ahead opens its window with Remind me and Record · ['Programme 27', 'Entertainment 2 · 12:30 AM–12:45 AM', 'What is on: a made-up programme for the device check.', '⏺ Record', 'Record series', 'Close', '🔔 Remind me', 'Watch live']
+[ 170] PASS Remind me is kept · [{'playlistId': 'bench', 'channelId': 'l6', 'channelName': 'Entertainment 2', 'title': 'Programme 27', 'start': 1798072200000, 'stop': 1798073100000}]
+[ 176] PASS Record on it plans the recording · [('Programme 27', 'SCHEDULED')]
+[ 176]    it starts in 1276 s (the recording in 1156 s)
+[ 177] not finished: [] crashes: 0
