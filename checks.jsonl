@@ -1,0 +1,18 @@
+{"form": "tv", "look": "cinema", "what": "a film downloads", "ok": true, "note": "['SCI-FI', 'Memento (2001) (MULTI-SUB)', '2014  ·  2h 49m  ·  IMDb 8.4', 'Drama', 'A made-up film for the device check: two people, a city, one long night.', 'Play', 'My list', 'Downloaded', 'Delete download', 'Cast', 'Actor One', 'Actor Two', 'Director', 'A Director', 'Back', 'Search']"}
+{"form": "tv", "look": "cinema", "what": "Downloads lists it", "ok": true, "note": ""}
+{"form": "tv", "look": "cinema", "what": "it plays with no internet", "ok": true, "note": "((3, 5620), (3, 9091))"}
+{"form": "tv", "look": "cinema", "what": "Delete takes it away", "ok": true, "note": ""}
+{"form": "tv", "look": "cinema", "what": "moving ahead in a film", "ok": true, "note": "(3, 101655)"}
+{"form": "tv", "look": "cinema", "what": "the film's page offers to go on", "ok": true, "note": "['SCI-FI', 'Memento (2001) (MULTI-SUB)', '2014  ·  2h 49m  ·  IMDb 8.4', 'Drama', 'A made-up film for the device check: two people, a city, one long night.', 'Resume 1:44', 'Start over', 'My list', 'Download', 'Cast', 'Actor One', 'Actor Two']"}
+{"form": "tv", "look": "cinema", "what": "how far it got is kept", "ok": true, "note": "[('bench|m908', {'pos': 104438, 'dur': 600000, 'title': 'Memento (2001) (MULTI-SUB)', 'image': 'http://10.0.2.2:8080/img/poster/8.png', 'url': 'http://10.0.2.2:8080/movie/u/p/908.mp4', 'at': 1798073031421})]"}
+{"form": "tv", "look": "cinema", "what": "Continue watching on this look's Home", "ok": true, "note": ""}
+{"form": "tv", "look": "cinema", "what": "a long press there offers to take it out", "ok": true, "note": "['Remove from Up next?', '“Memento (2001) (MULTI-SUB)” leaves this row and counts as watched.', 'Cancel', 'Remove']"}
+{"form": "tv", "look": "cinema", "what": "it is taken out", "ok": true, "note": ""}
+{"form": "tv", "look": "cinema", "what": "a film plays", "ok": true, "note": "(3, 8501)"}
+{"form": "tv", "look": "cinema", "what": "Pause", "ok": true, "note": "(2, 8630)"}
+{"form": "tv", "look": "cinema", "what": "Play again", "ok": true, "note": "(3, 12189)"}
+{"form": "tv", "look": "cinema", "what": "a film plays", "ok": true, "note": "(3, 8886)"}
+{"form": "tv", "look": "cinema", "what": "Pause", "ok": true, "note": "(2, 9049)"}
+{"form": "tv", "look": "cinema", "what": "Play again", "ok": true, "note": "(3, 12616)"}
+{"form": "tv", "look": "cinema", "what": "an episode plays", "ok": true, "note": "(3, 8185)"}
+{"form": "tv", "look": "cinema", "what": "an episode plays", "ok": true, "note": "(3, 8838)"}

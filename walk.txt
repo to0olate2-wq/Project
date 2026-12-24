@@ -1,0 +1,52 @@
+[   0] form tv, look cinema, screen 1920x1080
+[  13] ['Success']
+[  14] adbd cannot run as root in production builds
+[  19] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 1209 WaitTime: 1210 Complete
+[  61]    start                      on: Home | NEW SERIES / The Office / ★ 6.2   ·   2019   ·   Drama / Season after season of a made-up story, told for the device check. / Episodes / My list / New films / See all  → 
+[  61] scenarios: ['download', 'continue', 'player-film', 'episodes']
+[  61] 
+[  61] ## download
+[ 101]    film                       on: Play | SCI-FI / Memento (2001) (MULTI-SUB) / 2014  ·  2h 49m  ·  IMDb 8.4 / Drama / A made-up film for the device check: two people, a city, one long night. / Play / My list / D
+[ 111]    downloaded                 on: None | SCI-FI / Memento (2001) (MULTI-SUB) / 2014  ·  2h 49m  ·  IMDb 8.4 / Drama / A made-up film for the device check: two people, a city, one long night. / Play / My list / D
+[ 114] PASS a film downloads · ['SCI-FI', 'Memento (2001) (MULTI-SUB)', '2014  ·  2h 49m  ·  IMDb 8.4', 'Drama', 'A made-up film for the device check: two people, a city, one long night.', 'Play', 'My list', 'Downloaded', 'Delete d
+[ 137]    downloads                  on: Downloads | Back / Downloads / ✓ Wi-Fi only / Delete when watched / Delete all / 1 downloaded · 95 MB  ·  5.0 GB free  ·  Downloads use Wi-Fi only / Memento (2001) (MULTI-SUB) / Down
+[ 138] PASS Downloads lists it 
+[ 153] PASS it plays with no internet · ((3, 5620), (3, 9091))
+[ 172]    download-deleted           on: None | Back / Downloads / ✓ Wi-Fi only / Delete when watched / 5.1 GB free  ·  Downloads use Wi-Fi only / Nothing downloaded yet / On a film's page, or beside an episode, tap Do
+[ 174] PASS Delete takes it away 
+[ 174] 
+[ 174] ## continue
+[ 212]    film                       on: Play | SCI-FI / Memento (2001) (MULTI-SUB) / 2014  ·  2h 49m  ·  IMDb 8.4 / Drama / A made-up film for the device check: two people, a city, one long night. / Play / My list / D
+[ 241] PASS moving ahead in a film · (3, 101655)
+[ 247]    film-resume                on: Resume 1:44 | SCI-FI / Memento (2001) (MULTI-SUB) / 2014  ·  2h 49m  ·  IMDb 8.4 / Drama / A made-up film for the device check: two people, a city, one long night. / Resume 1:44 / Star
+[ 250] PASS the film's page offers to go on · ['SCI-FI', 'Memento (2001) (MULTI-SUB)', '2014  ·  2h 49m  ·  IMDb 8.4', 'Drama', 'A made-up film for the device check: two people, a city, one long night.', 'Resume 1:44', 'Start over', 'My list', 'D
+[ 253] PASS how far it got is kept · [('bench|m908', {'pos': 104438, 'dur': 600000, 'title': 'Memento (2001) (MULTI-SUB)', 'image': 'http://10.0.2.2:8080/img/poster/8.png', 'url': 'http://10.0.2.2:8080/movie/u/p/908.mp4', 'at': 179807303
+[ 277]    home-continue              on: Home | NEW FILM / Inception (1989) (MULTI-SUB) / ★ 5.3   ·   2014   ·   Drama   ·   02:49:00 / A made-up film for the device check: two people, a city, one long night. / Play / 
+[ 277] PASS Continue watching on this look's Home 
+[ 289]    continue-held              on: Cancel | Remove from Up next? / “Memento (2001) (MULTI-SUB)” leaves this row and counts as watched. / Cancel / Remove
+[ 292] PASS a long press there offers to take it out · ['Remove from Up next?', '“Memento (2001) (MULTI-SUB)” leaves this row and counts as watched.', 'Cancel', 'Remove']
+[ 302]    continue-removed           on: None | FILM / Memento (2001) (MULTI-SUB) / ★ 5.8   ·   2014   ·   Drama   ·   02:49:00 / A made-up film for the device check: two people, a city, one long night. / Play / More i
+[ 302] PASS it is taken out 
+[ 302] 
+[ 302] ## player-film
+[ 349] PASS a film plays · (3, 8501)
+[ 351] PASS Pause · (2, 8630)
+[ 382] PASS Play again · (3, 12189)
+[ 941] !! player-film: the player has no button ^(Speed|1×|Normal) (seen: [])
+[ 943]    lost-player-film           on: Show player controls | Show player controls
+[ 990] PASS a film plays · (3, 8886)
+[ 993] PASS Pause · (2, 9049)
+[1024] PASS Play again · (3, 12616)
+[1585] !! player-film: the player has no button ^(Speed|1×|Normal) (seen: [])
+[1587]    lost-player-film           on: Show player controls | Show player controls
+[1587] 
+[1587] ## episodes
+[1622]    series                     on: Play | DRAMA SERIES / The Office / 2019  ·  IMDb 5.7  ·  2 seasons / Drama / Season after season of a made-up story, told for the device check. / Play / Follow / My list / VERSI
+[1632] PASS an episode plays · (3, 8185)
+[2191] !! episodes: the player has no button ^Next episode (seen: [])
+[2193]    lost-episodes              on: Show player controls | Show player controls
+[2228]    series                     on: Play | COMEDY SERIES / Friends / 2019  ·  ★ 9.4  ·  2 seasons / Drama / Season after season of a made-up story, told for the device check. / Play / Follow / My list / VERSIONS
+[2238] PASS an episode plays · (3, 8838)
+[2796] !! episodes: the player has no button ^Next episode (seen: [])
+[2798]    lost-episodes              on: Show player controls | Show player controls
+[2799] not finished: ['player-film', 'episodes'] crashes: 0
