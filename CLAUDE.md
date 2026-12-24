@@ -1516,6 +1516,9 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   - Player: `onScreen` (nothing starts otherwise), `pausedAway`, `playlistHere`/`seriesHere` + `PlayedItem.save` (whose progress it is),
     `castSent`/`castPlace` (what the Chromecast has and how far), `liveEnded` (a live stream the provider closed is opened again, 3 times
     in 3 minutes), `StreamEnd` + `VlcPlayer.lastMs` (VLC says "end" for a cut too), `SoundFocus` (VLC gives way to calls).
+  - VLC's own Zoom divides by the picture's size, 0x0 on live TS drawn by GL (deinterlacing, software decoding): `VlcPlayer.shapeAgain`
+    shows the whole picture until the size is known. A wide card's growth is capped at 8 dp (`cardFocus`): more is cut at its row's edge.
+    The guide's quarter-hour cells have their name (`GuideScreen`, less padding under 74 dp).
   - Recordings: one that can't start is tried until its end (`waits`), a drive that is out is "Drive not connected", planned ones take
     the channel's address again as the guide loads (`RecordRules.refreshed`, `moveWithGuide`).
   - Alarms for reminders, Suhoor and the subscription go through `wakeAt` and are set again after a restart (`remindersAfterRestart`).
