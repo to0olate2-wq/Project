@@ -1,0 +1,97 @@
+### classic-phone-scroll
+  Total frames rendered: 62
+  Janky frames: 61 (98.39%)
+  50th percentile: 150ms
+  90th percentile: 250ms
+  99th percentile: 550ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == classic-phone-scroll: main thread busy (>100 ms at a time) for about 6040 ms, 302 samples
+    217 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    56 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+    6 × Object.wait:-2  <-  (not the app's code)
+    3 × DisplayEventReceiver.nativeGetLatestVsyncEventData:-2  <-  (not the app's code)
+    2 × Thread.nativeCreate:-2  <-  Stats$beat$1.run:24
+    2 × HardwareRenderer.nDumpGlobalProfileInfo:-2  <-  (not the app's code)
+    1 × HardwareRenderer.nSetSurface:-2  <-  (not the app's code)
+    1 × FocusTargetNode.getFocusState:1  <-  (not the app's code)
+    1 × ExoPlayerImpl$$ExternalSyntheticLambda17.invoke:1  <-  (not the app's code)
+    1 × MessageQueue.enqueueMessage:583  <-  (not the app's code)
+    1 × SlotWriter.dataIndex:1  <-  ProfilesKt.AvatarImage:582
+    1 × PatternNative.compileImpl:-2  <-  GroupFolders.<clinit>:21
+    1 × LineBreaker.nComputeLineBreaks:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+    1 × Intrinsics.checkNotNullExpressionValue:1  <-  Epg$$ExternalSyntheticLambda0.invoke:65
+    1 × Intrinsics.checkNotNull:0  <-  ClassicVodKt$$ExternalSyntheticLambda0.invoke:103
+### classic-search
+  Total frames rendered: 93
+  Janky frames: 93 (100.00%)
+  50th percentile: 85ms
+  90th percentile: 150ms
+  99th percentile: 350ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  search: 3 letters, 1440 found in 218 ms
+  search: 4 letters, 1440 found in 659 ms
+  search: 3 letters, 1800 found in 266 ms
+  search: 5 letters, 1800 found in 281 ms
+  search list ready in 1 ms
+  search list ready in 0 ms
+  == classic-search: main thread busy (>100 ms at a time) for about 1320 ms, 66 samples
+    49 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    8 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+    1 × PlaylistTimeline.getPeriodByUid:1  <-  (not the app's code)
+    1 × NodeCoordinator.getLayoutNode:1  <-  (not the app's code)
+    1 × TypeIntrinsics.beforeCheckcastToFunctionOfArity:1  <-  ClassicHomeKt$ClassicPanel$1$1.invoke:39
+    1 × LayoutNodeKt.requireOwner:1  <-  ThemeKt$$ExternalSyntheticLambda7.invoke:343
+    1 × MutableObjectList$ObjectListMutableList.isEmpty:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+    1 × LibraryViewModel.writeTvRow:5  <-  LibraryViewModel.writeTvRow:5
+    1 × HardwareRenderer.nDumpGlobalProfileInfo:-2  <-  (not the app's code)
+    1 × TrieNodeBaseIterator.reset:1  <-  CardsKt$Shelf$1$1.invoke:2969
+    1 × Unsafe.unpark:-2  <-  LibraryScreenKt$LibraryScreen$result$3$1.invokeSuspend:69
+### cinema-phone-scroll
+  Total frames rendered: 49
+  Janky frames: 49 (100.00%)
+  50th percentile: 150ms
+  90th percentile: 250ms
+  99th percentile: 550ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == cinema-phone-scroll: main thread busy (>100 ms at a time) for about 4700 ms, 235 samples
+    155 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    30 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+    15 × LineBreaker.nComputeLineBreaks:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+    6 × AssetManager.nativeOpenAsset:-2  <-  SunTimes.table:21
+    3 × AssetManager.nativeOpenXmlAsset:-2  <-  (not the app's code)
+    2 × Object.wait:-2  <-  (not the app's code)
+    2 × AssetManager.nativeOpenXmlAsset:-2  <-  AddonsUiKt$$ExternalSyntheticOutline2.m:6
+    1 × SurfaceControl.addToRegistry:4344  <-  (not the app's code)
+    1 × AndroidUiFrameClock.withFrameNanos:1  <-  (not the app's code)
+    1 × AssetManager.nativeOpenNonAssetFd:-2  <-  GridKt$$ExternalSyntheticLambda1.invoke:2628
+    1 × Paint.nGetRunCharacterAdvance:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+    1 × Bitmap.nativePrepareToDraw:-2  <-  (not the app's code)
+    1 × SlotWriter.groupIndexToAddress:1  <-  BrandKt.BusyLine:68
+    1 × BufferedChannel$BufferedChannelIterator.hasNext:1  <-  (not the app's code)
+    1 × BLASTBufferQueue.nativeUpdate:-2  <-  (not the app's code)
+### cinema-search
+  Total frames rendered: 86
+  Janky frames: 85 (98.84%)
+  50th percentile: 101ms
+  90th percentile: 200ms
+  99th percentile: 350ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  search: 2 letters, 1440 found in 208 ms
+  search: 4 letters, 1440 found in 544 ms
+  search: 3 letters, 1440 found in 138 ms
+  search: 2 letters, 1440 found in 83 ms
+  search: 1 letters, 1660 found in 256 ms
+  search: 3 letters, 1800 found in 248 ms
+  search: 5 letters, 1800 found in 281 ms
+  == cinema-search: main thread busy (>100 ms at a time) for about 940 ms, 47 samples
+    33 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    4 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+    2 × Unsafe.park:-2  <-  SidebarKt$SidebarTopBar$6$6$1.invokeSuspend:48
+    1 × IntStack.push:1  <-  MarqueeBrowseKt.MarqueePage:1230
+    1 × Looper.myLooper:318  <-  BrandKt$$ExternalSyntheticLambda3.invoke:1211
+    1 × MutableObjectList.isNotEmpty:1  <-  ClassicVodKt$$ExternalSyntheticLambda0.invoke:260
+    1 × MutableIntObjectMap.findAbsoluteInsertIndex:1  <-  CardsKt$Shelf$1$1.invoke:2969
+    1 × RememberEventDispatcher.clear:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1157
+    1 × DisplayEventReceiver.nativeGetLatestVsyncEventData:-2  <-  (not the app's code)
+    1 × Object.hashCode:122  <-  CardsKt$Shelf$1$1.invoke:2969
+    1 × Message.recycleUnchecked:327  <-  (not the app's code)

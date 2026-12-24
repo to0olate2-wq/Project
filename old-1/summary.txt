@@ -1,0 +1,97 @@
+### classic-phone-scroll
+  Total frames rendered: 62
+  Janky frames: 62 (100.00%)
+  50th percentile: 150ms
+  90th percentile: 250ms
+  99th percentile: 600ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == classic-phone-scroll: main thread busy (>100 ms at a time) for about 8020 ms, 401 samples
+    296 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    47 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+    11 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    7 × DisplayEventReceiver.nativeGetLatestVsyncEventData:-2  <-  (not the app's code)
+    4 × Object.wait:-2  <-  LibraryViewModel$checkForUpdates$1.invokeSuspend:73
+    3 × Thread.nativeCreate:-2  <-  LibraryScreenKt$LibraryScreen$result$3$1.invokeSuspend:148
+    3 × BinderProxy.transactNative:-2  <-  LibraryViewModel$checkAccount$1.invokeSuspend:139
+    2 × Thread.nativeCreate:-2  <-  ThemeKt$rememberDarkTheme$dark$2$1.invokeSuspend:68
+    2 × BinderProxy.transactNative:-2  <-  SuhoorAlarm.plan:287
+    1 × TextLine.drawRun:645  <-  ThemeKt$$ExternalSyntheticLambda7.invoke:343
+    1 × LineBreaker.nComputeLineBreaks:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+    1 × Pair.<init>:1  <-  RemoteServer.<clinit>:115
+    1 × AndroidGraphicsContext.createGraphicsLayer:17  <-  (not the app's code)
+    1 × JobSupport.getKey:1  <-  (not the app's code)
+    1 × Modifier.then:1  <-  ThemeKt.cardFocus:112
+### classic-search
+  Total frames rendered: 88
+  Janky frames: 87 (98.86%)
+  50th percentile: 97ms
+  90th percentile: 250ms
+  99th percentile: 950ms
+  stalls: 4, 191 frames skipped, biggest 95 (~1586 ms)
+  search: 4 letters, 1440 found in 421 ms
+  search: 2 letters, 1440 found in 413 ms
+  search: 5 letters, 1800 found in 841 ms
+  == classic-search: main thread busy (>100 ms at a time) for about 1260 ms, 63 samples
+    21 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    3 × DisplayEventReceiver.nativeGetLatestVsyncEventData:-2  <-  (not the app's code)
+    2 × AndroidUiDispatcher.dispatch:3  <-  RamadanNow$$ExternalSyntheticLambda0.invoke:2670
+    2 × LineBreaker.nComputeLineBreaks:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+    2 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    1 × Object.wait:-2  <-  (not the app's code)
+    1 × Long.valueOf:1248  <-  MainActivity$onCreate$3$1.invoke:63
+    1 × PersistentHashMapBaseIterator.hasNext:1  <-  VoiceSearchKt.VoiceButtons:441
+    1 × LayoutNode.onZSortedChildrenInvalidated$ui_release:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1157
+    1 × Unsafe.unpark:-2  <-  LibraryScreenKt$LibraryScreen$result$3$1.invokeSuspend:148
+    1 × CanvasZHelper$$ExternalSyntheticApiModelOutline0.m:3  <-  ThemeKt$$ExternalSyntheticLambda7.invoke:343
+    1 × OfflineWorker$$ExternalSyntheticLambda0.invoke:1  <-  OfflineWorker$$ExternalSyntheticLambda0.invoke:1
+    1 × AccessibilityAction.<init>:1  <-  OfflineWorker$$ExternalSyntheticLambda0.invoke:467
+    1 × Modifier$Node.markAsAttached$ui_release:1  <-  ClassicVodKt$$ExternalSyntheticLambda0.invoke:260
+    1 × Matrix.nGetValues:-2  <-  KidsScreenKt$$ExternalSyntheticLambda4.invoke:259
+### cinema-phone-scroll
+  Total frames rendered: 51
+  Janky frames: 51 (100.00%)
+  50th percentile: 200ms
+  90th percentile: 300ms
+  99th percentile: 700ms
+  stalls: 1, 36 frames skipped, biggest 36 (~601 ms)
+  == cinema-phone-scroll: main thread busy (>100 ms at a time) for about 5380 ms, 269 samples
+    188 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    35 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+    4 × AssetManager.nativeAssetRead:-2  <-  SunTimes.table:87
+    3 × AssetManager.nativeOpenAsset:-2  <-  SunTimes.table:21
+    3 × DisplayEventReceiver.nativeGetLatestVsyncEventData:-2  <-  (not the app's code)
+    2 × Object.wait:-2  <-  (not the app's code)
+    2 × HardwareRenderer.nSetSurface:-2  <-  (not the app's code)
+    2 × AssetManager.nativeAssetRead:-2  <-  GridKt$$ExternalSyntheticLambda1.invoke:2628
+    2 × AssetManager.nativeOpenNonAsset:-2  <-  BrandKt.Backdrop:92
+    2 × BinderProxy.transactNative:-2  <-  MainActivity$$ExternalSyntheticLambda0.invoke:241
+    1 × LookaheadAlignmentLines.getQueried$ui_release:1  <-  TabBarKt$$ExternalSyntheticLambda1.invoke:339
+    1 × Paint.nGetRunCharacterAdvance:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+    1 × BinderProxy.transactNative:-2  <-  ThemeKt.detectTv:36
+    1 × SlotWriter.groupIndexToAddress:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1157
+    1 × JsonConfiguration.<init>:1  <-  AutoSync.<init>:15
+### cinema-search
+  Total frames rendered: 84
+  Janky frames: 84 (100.00%)
+  50th percentile: 113ms
+  90th percentile: 250ms
+  99th percentile: 400ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  search: 4 letters, 1440 found in 633 ms
+  search: 5 letters, 1800 found in 593 ms
+  == cinema-search: main thread busy (>100 ms at a time) for about 1760 ms, 88 samples
+    56 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    7 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+    4 × HardwareRenderer.nDumpGlobalProfileInfo:-2  <-  (not the app's code)
+    3 × DisplayEventReceiver.nativeGetLatestVsyncEventData:-2  <-  (not the app's code)
+    2 × Unsafe.park:-2  <-  SidebarKt$SidebarTopBar$5$1.invokeSuspend:79
+    2 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+    1 × DisplayEventReceiver.nativeScheduleVsync:-2  <-  ClassicVodKt$$ExternalSyntheticLambda0.invoke:260
+    1 × SnapshotKt.current:10  <-  ClassicVodKt$$ExternalSyntheticLambda0.invoke:638
+    1 × DisplayEventReceiver.nativeScheduleVsync:-2  <-  ThemeKt$$ExternalSyntheticLambda8.invoke:116
+    1 × TransparentObserverMutableSnapshot.recordModified$runtime:1  <-  ClassicVodKt$$ExternalSyntheticLambda0.invoke:260
+    1 × SemanticsConfiguration.<init>:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+    1 × BinderProxy.transactNative:-2  <-  MainActivity$onCreate$3$1$1$1.invokeSuspend:44
+    1 × LayoutNode.get_children$ui_release:1  <-  (not the app's code)
+    1 × MutableObjectIntMap.<init>:1  <-  ThemeKt$$ExternalSyntheticLambda7.invoke:343
+    1 × LayoutNode.applyModifier:77  <-  ClassicVodKt$$ExternalSyntheticLambda0.invoke:260
