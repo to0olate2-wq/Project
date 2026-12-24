@@ -135,7 +135,7 @@ fun Channel.isNew(): Boolean = added > 0 && System.currentTimeMillis() / 1000 - 
 @Composable
 private fun EdgeProgress(fraction: Float, modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth().height(3.dp).background(Color(0x66000000))) {
-        Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).height(3.dp).background(Signal))
+        Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).height(3.dp).background(Along))
     }
 }
 

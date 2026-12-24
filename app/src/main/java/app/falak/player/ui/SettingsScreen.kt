@@ -2195,7 +2195,7 @@ private fun HubRow(
 ) {
     if (isTv()) {
         // TV (8.49, the owner: the list looked awkward): one line per page, all eight in view without
-        // scrolling; the page shown has a fill and an accent mark, nothing moves when it changes, and
+        // scrolling; the page shown is lit glass (11.5), nothing moves when it changes, and
         // there is no arrow (the page is already beside it). What's set shows on the page itself.
         val shape = RoundedCornerShape(12.dp)
         Row(
@@ -2204,16 +2204,12 @@ private fun HubRow(
                 .height(40.dp)
                 .focusRing(shape)
                 .clip(shape)
-                .background(if (selected) Ink3 else androidx.compose.ui.graphics.Color.Transparent)
+                .pickedLine(selected, shape)
                 .clickable(onClick = onClick)
                 .padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
-                Modifier.width(3.dp).height(20.dp).clip(RoundedCornerShape(2.dp))
-                    .background(if (selected) Signal else androidx.compose.ui.graphics.Color.Transparent),
-            )
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(8.dp))
             Box(Modifier.size(22.dp), contentAlignment = Alignment.Center) { icon() }
             Spacer(Modifier.width(12.dp))
             Text(
@@ -2234,7 +2230,7 @@ private fun HubRow(
             .fillMaxWidth()
             .focusRing(shape)
             .clip(shape)
-            .background(if (selected) Ink3.copy(alpha = 0.7f) else androidx.compose.ui.graphics.Color.Transparent)
+            .pickedLine(selected, shape)
             .clickable(onClick = onClick)
             .padding(vertical = 11.dp, horizontal = if (selected) 8.dp else 4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -2327,7 +2323,7 @@ private fun ThemeOption(label: String, selected: Boolean, palettes: List<Palette
         modifier
             .focusRing(shape)
             .clip(shape)
-            .border(if (selected) 2.dp else 1.dp, if (selected) Signal else Hairline, shape)
+            .border(if (selected) 2.dp else 1.dp, if (selected) Paper else Hairline, shape)
             .clickable(onClick = onClick)
             .padding(8.dp),
     ) {

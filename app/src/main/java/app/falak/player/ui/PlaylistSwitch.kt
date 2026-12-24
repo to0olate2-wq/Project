@@ -158,8 +158,8 @@ private fun PlaylistLine(p: Playlist, place: Int, tag: String?, current: Boolean
             .fillMaxWidth()
             .focusRing(shape)
             .clip(shape)
-            .background(if (current) Paper.copy(alpha = 0.08f) else Ink2)
-            .border(1.dp, Hairline, shape)
+            .background(Ink2)
+            .then(if (current) Modifier.pickedLine(true, shape) else Modifier.border(1.dp, Hairline, shape))
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,

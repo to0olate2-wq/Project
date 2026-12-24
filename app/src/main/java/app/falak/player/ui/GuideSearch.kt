@@ -196,7 +196,7 @@ fun GuideSearch(
                         if (live) {
                             val done = ((now - p.start).toFloat() / (p.stop - p.start).coerceAtLeast(1)).coerceIn(0f, 1f)
                             Box(Modifier.padding(top = 5.dp).fillMaxWidth(0.5f).height(3.dp).background(Hairline)) {
-                                Box(Modifier.fillMaxWidth(done).height(3.dp).background(Signal))
+                                Box(Modifier.fillMaxWidth(done).height(3.dp).background(Along))
                             }
                         }
                     }

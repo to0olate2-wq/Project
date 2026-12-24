@@ -535,12 +535,36 @@ fun Modifier.glass(shape: Shape): Modifier {
 }
 
 /**
- * (11.1) How far something is (a programme, a film), as one thin line: the accent over a quiet track. The same in every
+ * (11.5) The one way "this is the one picked" is drawn, in lists as on the chips ([TagChip]): lit glass with a bright edge.
+ * (It was five: white, orange, grey, an orange bar beside grey, an orange outline.) Not picked: nothing.
+ */
+@Composable
+internal fun Modifier.pickedLine(selected: Boolean, shape: androidx.compose.ui.graphics.Shape): Modifier {
+    if (!selected) return this
+    val paper = Paper
+    return this.background(paper.copy(alpha = GLASS_LIT_FILL * 0.7f), shape).border(1.dp, paper.copy(alpha = 0.55f), shape)
+}
+
+/** (11.5) The same for a chip: glass, lit when it is the one picked. */
+@Composable
+internal fun Modifier.pickedChip(selected: Boolean, shape: androidx.compose.ui.graphics.Shape): Modifier {
+    val paper = Paper
+    return this.background(paper.copy(alpha = if (selected) GLASS_LIT_FILL else GLASS_FILL), shape)
+        .border(if (selected) 1.5.dp else 1.dp, paper.copy(alpha = if (selected) 0.8f else GLASS_EDGE), shape)
+}
+
+/** (11.5) How far a programme or a film is, in the lists: quiet, not the accent (see [thinProgress]). */
+val Along: Color @Composable get() = Paper.copy(alpha = 0.55f)
+
+/**
+ * (11.1) How far something is (a programme, a film), as one thin line over a quiet track. The same in every
  * look and on every page: some lists had it in the ratings' amber, and by day the track (white) didn't show at all.
+ * (11.5) Quiet in the lists: with the accent on ten rows at once nothing stood out. The accent is for the channel or title
+ * at the top of a page (the one the remote is on), the "now" line, what is live and what is recording.
  * Drawn as one element, not two boxes (rows of it scroll past). Under the remote, on a white row: [fill] and [track].
  */
 @Composable
-fun Modifier.thinProgress(done: Float, fill: Color = Signal, track: Color = Paper.copy(alpha = 0.16f)): Modifier =
+fun Modifier.thinProgress(done: Float, fill: Color = Along, track: Color = Paper.copy(alpha = 0.16f)): Modifier =
     this.drawBehind {
         val r = androidx.compose.ui.geometry.CornerRadius(size.height / 2)
         drawRoundRect(track, cornerRadius = r)

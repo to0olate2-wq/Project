@@ -126,8 +126,6 @@ internal fun ClassicHome(
         ClassicNowPlaying(vm, lead, watchedLast != null, epg, now, playLast, { vm.screen = Screen.GUIDE }, allChannels, tv, state.settings.livePreview, m)
     }
     // (11.1) Both lists make only the lines in view: with 150 favourites every line was made each time Home opened.
-    val channelsNote = if (channels.isEmpty()) (if (tv) "Hold OK on a channel to keep it here" else "Long-press a channel to keep it here") else "On now"
-    val continueNote = if (continueWatching.isEmpty()) "Films and episodes you stop show here" else null
     val channelLine: @Composable (Int) -> Unit = { i ->
         channels.getOrNull(i)?.let { ch -> ClassicChannelLine(i + 1, ch, epg, now, { vm.listSheetFor = ch }) { onPlay(channels, ch) } }
     }
@@ -166,12 +164,17 @@ internal fun ClassicHome(
                 item(key = "first") {
                     // (8.91) The top block as tall as Cinema's panel and starting where it does, with its buttons on
                     // the same line; the page's left edge where theirs is.
-                    Column(Modifier.fillParentMaxSize().pinToTop().padding(start = 4.dp, bottom = 16.dp)) {
+                    // (11.5) Nothing watched and no favorites yet: no empty boxes, the rows (Top 10, new films…) come up instead.
+                    // With only one of the two, it has the whole width.
+                    val none = channels.isEmpty() && continueWatching.isEmpty()
+                    Column((if (none) Modifier.fillMaxWidth() else Modifier.fillParentMaxSize()).pinToTop().padding(start = 4.dp, bottom = 16.dp)) {
                         head(Modifier.fillMaxWidth().height(HOME_HEAD.withText()))
-                        Spacer(Modifier.height(18.dp))
-                        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                            ClassicPanel(channelsTitle, channelsNote, channels.size, channelsAt, Modifier.weight(1.1f).fillMaxHeight(), channelLine)
-                            ClassicPanel("Continue watching", continueNote, continueLines, continueAt, Modifier.weight(1f).fillMaxHeight(), continueLine)
+                        if (!none) {
+                            Spacer(Modifier.height(18.dp))
+                            Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                                if (channels.isNotEmpty()) ClassicPanel(channelsTitle, "On now", channels.size, channelsAt, Modifier.weight(1.1f).fillMaxHeight(), channelLine)
+                                if (continueWatching.isNotEmpty()) ClassicPanel("Continue watching", null, continueLines, continueAt, Modifier.weight(1f).fillMaxHeight(), continueLine)
+                            }
                         }
                     }
                 }
@@ -182,8 +185,8 @@ internal fun ClassicHome(
             LazyColumn(Modifier.fillMaxSize(), state = page, // (11.1) From edge to edge of the page, as every other page (it was set in twice).
             contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 8.dp, bottom = BAR_HEIGHT + 24.dp)) {
                 item(key = "now") { head(Modifier.fillMaxWidth()) }
-                panelLines("channels", channelsTitle, channelsNote, channels.size, channelLine)
-                panelLines("continue", "Continue watching", continueNote, continueLines, continueLine)
+                if (channels.isNotEmpty()) panelLines("channels", channelsTitle, "On now", channels.size, channelLine)
+                if (continueWatching.isNotEmpty()) panelLines("continue", "Continue watching", null, continueLines, continueLine)
                 homeRows(home, skip = here)
             }
         }
@@ -278,7 +281,7 @@ private fun ClassicNowPlaying(
                 }
                 if (current.stop > current.start) {
                     val done = ((now - current.start).toFloat() / (current.stop - current.start)).coerceIn(0f, 1f)
-                    Box(Modifier.padding(top = if (tv) 8.dp else 10.dp).fillMaxWidth().height(4.dp).thinProgress(done))
+                    Box(Modifier.padding(top = if (tv) 8.dp else 10.dp).fillMaxWidth().height(4.dp).thinProgress(done, Signal))
                 }
                 if (tv && current.desc.isNotBlank()) {
                     Text(current.desc, fontFamily = Sans, fontSize = 15.sp, lineHeight = 21.sp, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))

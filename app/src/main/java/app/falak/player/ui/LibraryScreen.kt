@@ -189,12 +189,22 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     val sort = if (isVod) vm.sort else Sort.DEFAULT
     // Films, Series and Live TV: no group is their front page (rows); "All" is every title as a
     // grid, every channel as the list.
+    // (11.5) TV: the remote goes to the first film, series or channel of a group just picked (it went up to the menu).
+    // Grid's panel and Classic's Live TV do it themselves. The group's list, until it is there ([Listed.key]'s start).
+    var firstOf by remember { mutableStateOf<String?>(null) }
+    val toFirst: (String?) -> Unit = { g ->
+        if (tvForm && !gridTv && (isVod || section == Section.LIVE && !classic)) firstOf = vm.listKey(section, g)
+    }
     val selectGroup: (String?) -> Unit = { g ->
         when (g) {
             // (11.3) Not a list: the day's matches, over the page.
             SPORTS_GROUP -> vm.sportsAsked = true
             in locked -> pinForGroup = g
-            else -> vm.openGroup(section, g ?: if (isVod || section == Section.LIVE) ALL_FILTER else null)
+            else -> {
+                val picked = g ?: if (isVod || section == Section.LIVE) ALL_FILTER else null
+                vm.openGroup(section, picked)
+                toFirst(picked)
+            }
         }
     }
     // Hold OK / a long press on a group: its menu (never on the app's own groups; "Replay" can be hidden: 11.3).
@@ -398,6 +408,15 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     // Back on the lists: the remote goes back to the card it came from (TV; see ReturnFocus).
     LaunchedEffect(vm.listsShownAgain) { vm.onLibraryShown(placeKey) }
     val posters = isVod && (gridTv || gridView && !(classic && isTv()))
+    LaunchedEffect(firstOf, result) {
+        val wanted = firstOf ?: return@LaunchedEffect
+        val r = result?.takeIf { it.key == placeKey } ?: return@LaunchedEffect
+        // (Gone elsewhere meanwhile, or back from the player: the remote's place is known.)
+        if (r.key.startsWith(wanted) && vm.focusId == null) {
+            vm.focusId = (r.list.firstOrNull { it.kind != Kind.LIVE || !isDividerName(it.name) } ?: r.list.firstOrNull())?.id
+        }
+        firstOf = null
+    }
     LaunchedEffect(focusId, visible) {
         val id = focusId ?: return@LaunchedEffect
         // Home, the search's page and the Films, Series and Live TV front pages put the remote back themselves.
@@ -985,7 +1004,9 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                                     }
                                                 }
                                             }
-                                        } else Column(cm) {
+                                        } else Box(cm) {
+                                            if (headCh != null) GridArt(vm, headCh, Modifier.align(Alignment.TopEnd))
+                                            Column(Modifier.fillMaxSize()) {
                                             if (headCh == null) {
                                                 WithClock {
                                                     SectionHead(
@@ -1018,8 +1039,9 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                                 PosterGrid(
                                                     list, gridAt, state.progress, me, focusId, openItem,
                                                     { ch -> vm.listSheetFor = ch }, Modifier.weight(1f).fillMaxWidth(),
-                                                    minCell = 100.dp,
+                                                    minCell = 124.dp,
                                                 )
+                                            }
                                             }
                                         }
                                     }
@@ -1070,8 +1092,17 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                             FAV_FILTER -> "Favorites"
                                             else -> liveTree.title(pickedGroup)
                                         }
-                                        shown == Section.MOVIES -> group?.takeIf { it.startsWith(COLLECTION_FILTER) }?.let { it.removePrefix(COLLECTION_FILTER) + " collection" } ?: "All films"
-                                        shown == Section.SERIES -> "All series"
+                                        // (11.5) The category's name when one is picked, as on a TV's Classic (it said "All films").
+                                        shown == Section.MOVIES -> when (pickedGroup) {
+                                            null -> "All films"
+                                            FAV_FILTER -> "Favorites"
+                                            else -> if (pickedGroup.startsWith(COLLECTION_FILTER)) pickedGroup.removePrefix(COLLECTION_FILTER) + " collection" else pickedGroup
+                                        }
+                                        shown == Section.SERIES -> when (pickedGroup) {
+                                            null -> "All series"
+                                            FAV_FILTER -> "Favorites"
+                                            else -> pickedGroup
+                                        }
                                         shown == Section.RECENT -> "Recently watched"
                                         else -> shown.label
                                     },
@@ -1224,6 +1255,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                 val ok = vm.tryUnlock(pin)
                 if (ok) {
                     vm.openGroup(section, g)
+                    toFirst(g)
                     pinForGroup = null
                 }
                 ok
@@ -1326,7 +1358,7 @@ private fun PosterGrid(
     onOpen: (Channel) -> Unit,
     onLongPress: (Channel) -> Unit,
     modifier: Modifier,
-    /** (10.5) The Grid look's films and series: smaller posters, five in a row. */
+    /** The Grid look's films and series: four in a row beside the categories (11.5; 10.5 had five smaller ones). */
     minCell: androidx.compose.ui.unit.Dp? = null,
 ) {
     if (list.isEmpty()) {
@@ -1543,7 +1575,7 @@ private fun ChannelRow(
                     )
                     val length = (current.stop - current.start).coerceAtLeast(1L).toFloat()
                     Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Hairline)) {
-                        Box(Modifier.fillMaxWidth(((now - current.start) / length).coerceIn(0f, 1f)).height(3.dp).clip(RoundedCornerShape(2.dp)).background(Signal))
+                        Box(Modifier.fillMaxWidth(((now - current.start) / length).coerceIn(0f, 1f)).height(3.dp).clip(RoundedCornerShape(2.dp)).background(Along))
                     }
                 }
                 !isLive -> {
@@ -1557,7 +1589,7 @@ private fun ChannelRow(
                     )
                     if (watched != null && watched.dur > 0) {
                         Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(2.dp).background(Hairline)) {
-                            Box(Modifier.fillMaxWidth((watched.pos.toFloat() / watched.dur).coerceIn(0f, 1f)).height(2.dp).background(Signal))
+                            Box(Modifier.fillMaxWidth((watched.pos.toFloat() / watched.dur).coerceIn(0f, 1f)).height(2.dp).background(Along))
                         }
                     }
                 }

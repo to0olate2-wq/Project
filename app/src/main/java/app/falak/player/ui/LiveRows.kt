@@ -33,7 +33,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -105,17 +108,33 @@ internal fun LiveRows(
     val films = if (vm.kidsActive) emptyList() else rememberFilmsOnNow(vm, epg, now, notShown)
     // (A phone held upright shows three channels of a row and the edge of the fourth.)
     val width = if (tv) 168.dp else 118.dp
+    // (Opened full screen from here: see [beside].)
+    var opened by remember { mutableStateOf<String?>(null) }
     val card: @Composable (Channel, List<Channel>) -> Unit = { ch, row ->
         ChannelCard(
             ch, Epg.current(epg[ch.epgKey], now), now,
             // (Zapping from it skips the ones that don't work, too.)
-            onClick = { onPlay(if (dead.isEmpty()) row else row.filter { it.id !in dead || it.id == ch.id }, ch) },
+            onClick = { opened = ch.id; onPlay(if (dead.isEmpty()) row else row.filter { it.id !in dead || it.id == ch.id }, ch) },
             width = width,
             onLongClick = { onLongPress(ch) },
             plain = true,
         )
     }
-    MarqueePage(vm, Section.LIVE, featured, onPlay, hero = false) {
+    // (11.5) Beside the words at the top: the channel's picture, playing small once the remote rests on it (Settings → Live
+    // preview), as on the list of a group. Not again after it was opened full screen, until the remote moves on.
+    val open: (List<Channel>, Channel) -> Unit = { row, ch ->
+        opened = ch.id
+        onPlay(row, ch)
+    }
+    val beside: @Composable (Channel, Boolean, Modifier) -> Unit = { ch, here, m ->
+        LaunchedEffect(ch.id) { if (opened != ch.id) opened = null }
+        CornerPicture(
+            vm, ch, active = here && opened != ch.id, livePreview = appState.settings.livePreview,
+            onOpen = { open(groups[ch.group]?.takeIf { l -> l.any { it.id == ch.id } } ?: listOf(ch), ch) },
+            modifier = m.height(LIVE_PANEL - 8.dp).aspectRatio(16f / 9f),
+        )
+    }
+    MarqueePage(vm, Section.LIVE, featured, open, hero = false, beside = beside.takeIf { tv }) {
         // 8.57 (the owner: Live TV on the phone "is old, make it the new way"): what's on now, large, at the top.
         val lead = featured.firstOrNull()
         if (!tv && folder == null && lead != null) {
@@ -146,11 +165,11 @@ internal fun LiveRows(
         }
         // 8.34: the sports hub's matches, from the guide.
         if (folder == null && sports.isNotEmpty()) {
-            item(key = "sports") { SportsShelf(vm, appState, sports, now, onPlay) }
+            item(key = "sports") { SportsShelf(vm, appState, sports, now, open) }
         }
         // 8.44: films on now, from the guide's types or the film channels.
         if (folder == null && films.isNotEmpty()) {
-            item(key = "films-now") { FilmsShelf(films, now, onPlay) }
+            item(key = "films-now") { FilmsShelf(films, now, open) }
         }
         if (folder == null && often.isNotEmpty()) {
             item(key = "often") {

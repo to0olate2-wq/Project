@@ -34,10 +34,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.key.Key
@@ -270,7 +277,7 @@ internal fun GridTitleHead(
             if (meta.isNotEmpty()) Text(meta, fontFamily = Sans, fontSize = 14.sp, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
             val plot = info?.plot.orEmpty()
             if (plot.isNotBlank()) {
-                Text(plot, fontFamily = Sans, fontSize = 13.sp, lineHeight = 18.sp, color = Faint, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+                Text(plot, fontFamily = Sans, fontSize = 14.sp, lineHeight = 19.sp, color = Muted, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
             }
         }
         // (11.3) The time, as on every other page: Grid's have no menu along the top to show it.
@@ -282,6 +289,30 @@ internal fun GridTitleHead(
             under()
         }
     }
+}
+
+/**
+ * (11.5) Behind Grid's title and the first posters: the picture of the title the remote is on, fading out to the left and
+ * down. (The page was grey boxes on grey; the other looks have a picture there.)
+ */
+@Composable
+internal fun GridArt(vm: LibraryViewModel, ch: Channel, modifier: Modifier) {
+    val rested = rememberRested(ch, PANEL_REST_MS) ?: ch
+    val art = vm.heroArt[rested.id]?.takeIf { it.isNotBlank() } ?: rested.shownLogo
+    if (art.isBlank()) return
+    AsyncImage(
+        model = art,
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        alpha = if (LocalPalette.current.dark) 0.6f else 0.4f,
+        modifier = modifier.fillMaxWidth(0.72f).height(236.dp)
+            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+            .drawWithContent {
+                drawContent()
+                drawRect(Brush.horizontalGradient(0f to Color.Transparent, 0.55f to Color.Black), blendMode = BlendMode.DstIn)
+                drawRect(Brush.verticalGradient(0.35f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+            },
+    )
 }
 
 /** (10.5) The height of [GridTitleHead]: the same whatever the title, so the posters never move. */

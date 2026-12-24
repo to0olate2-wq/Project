@@ -485,7 +485,7 @@ private fun ClassicHead(
     val timeFormat = rememberTimeFormat()
     val picture: @Composable () -> Unit = {
         // (11.1) As tall as the row at the ordinary text size; with larger text only the words get more room.
-        Box(Modifier.height(232.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp)).background(Color.Black)) {
+        Box(Modifier.height(if (grid) 232.dp else CLASSIC_HEAD).aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp)).background(Color.Black)) {
             val shown = playing
             if (ch != null && shown != null && shown.id == ch.id) {
                 PreviewPicture(
@@ -518,7 +518,7 @@ private fun ClassicHead(
             }
         }
     }
-    Row(Modifier.fillMaxWidth().height((if (grid) 240.dp else 232.dp).withText())) {
+    Row(Modifier.fillMaxWidth().height((if (grid) 240.dp else CLASSIC_HEAD).withText())) {
         if (!grid) {
             picture()
             Spacer(Modifier.width(26.dp))
@@ -547,19 +547,19 @@ private fun ClassicHead(
                 // (The clock is in the top bar beside the search box; the Grid look has none: here.)
                 if (grid) Clock()
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(if (grid) 10.dp else 4.dp))
             Text(
                 current?.shownTitle ?: ch.name,
                 fontFamily = Serif,
                 fontWeight = FontWeight.Bold,
-                fontSize = 28.sp,
-                lineHeight = 33.sp,
+                fontSize = if (grid) 28.sp else 23.sp,
+                lineHeight = if (grid) 33.sp else 28.sp,
                 color = Paper,
-                maxLines = 2,
+                maxLines = if (grid) 2 else 1,
                 overflow = TextOverflow.Ellipsis,
             )
             if (current != null) {
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(if (grid) 8.dp else 3.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         "${timeFormat.format(Date(current.start))} – ${timeFormat.format(Date(current.stop))}",
@@ -571,9 +571,10 @@ private fun ClassicHead(
                 }
                 if (current.stop > current.start) {
                     val done = ((now - current.start).toFloat() / (current.stop - current.start)).coerceIn(0f, 1f)
-                    Box(Modifier.padding(top = 8.dp).widthIn(max = 340.dp).fillMaxWidth().height(4.dp).thinProgress(done))
+                    Box(Modifier.padding(top = 8.dp).widthIn(max = 340.dp).fillMaxWidth().height(4.dp).thinProgress(done, Signal))
                 }
-                current.desc?.takeIf { it.isNotBlank() }?.let { desc ->
+                // (11.5) Classic: the programme's story is one press away (hold OK); the rows get its room.
+                current.desc?.takeIf { grid && it.isNotBlank() }?.let { desc ->
                     Spacer(Modifier.height(10.dp))
                     Text(desc, fontFamily = Sans, fontSize = 14.sp, lineHeight = 20.sp, color = Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
@@ -599,6 +600,9 @@ private fun ClassicHead(
         }
     }
 }
+
+/** (11.5, the owner's pick) Classic's picture and what's on: 138 dp, so that five channels are in view under it (three with 232). */
+private val CLASSIC_HEAD = 138.dp
 
 /** One channel and its programmes over the window; the one the remote is on (or shown above) is lit glass. */
 @Composable

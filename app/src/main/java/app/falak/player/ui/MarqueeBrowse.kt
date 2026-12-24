@@ -574,6 +574,8 @@ fun MarqueePage(
     onPlay: (List<Channel>, Channel) -> Unit,
     /** Off for Live TV: no picture and no featured title on the page (a TV still names it at the top). */
     hero: Boolean = true,
+    /** TV, Live TV (11.5): what is at the top right, beside the words about the channel: its picture. (Channel, the remote is on the page.) */
+    beside: (@Composable (Channel, Boolean, Modifier) -> Unit)? = null,
     rows: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
 ) {
     val tv = isTv()
@@ -610,7 +612,9 @@ fun MarqueePage(
         }) else null
     }
 
-    Box(Modifier.fillMaxSize().onGloballyPositioned { myTop = it.positionInRoot().y }) {
+    // The remote is on this page (not in the menu along the top).
+    var here by remember { mutableStateOf(false) }
+    Box(Modifier.fillMaxSize().onFocusChanged { here = it.hasFocus }.onGloballyPositioned { myTop = it.positionInRoot().y }) {
         val wide = stage?.wide == true
         val current = marqueeSlot(vm, section, featured)
         val item = featured.getOrNull(current)
@@ -660,7 +664,11 @@ fun MarqueePage(
                 val rested = rememberRested(spot, PANEL_REST_MS)
                 val panelSpot = if (heroFocused) spot else rested
                 Column(Modifier.fillMaxSize()) {
-                    CinemaPanel(vm, panelSpot ?: item, onPrimary, onFocus = { heroFocused = it })
+                    Box(Modifier.fillMaxWidth()) {
+                        val about = panelSpot ?: item
+                        if (beside != null && about != null) beside(about, spot != null && here, Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 4.dp))
+                        CinemaPanel(vm, about, onPrimary, onFocus = { heroFocused = it }, short = !hero)
+                    }
                     LazyColumn(
                         Modifier.weight(1f).fillMaxWidth().onPlaced { scroller?.viewport = it },
                         state = listState,

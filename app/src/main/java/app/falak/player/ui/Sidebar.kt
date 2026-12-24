@@ -381,7 +381,7 @@ private fun RailIcon(
     // (Where the guide points at it: the icon's square at the rail's edge.)
     Box(Modifier.fillMaxWidth()) {
         Box(Modifier.padding(start = side).size(box).guideAnchor(label))
-        // The section you're in: a short orange mark on the rail's edge.
+        // The section you're in: a short mark on the rail's edge.
         if (selected) {
             Box(
                 Modifier
@@ -389,7 +389,7 @@ private fun RailIcon(
                     .width(3.dp)
                     .height(22.dp)
                     .clip(RoundedCornerShape(topEnd = 3.dp, bottomEnd = 3.dp))
-                    .background(Signal),
+                    .background(Paper),
             )
         }
         Row(
@@ -466,19 +466,18 @@ internal fun NavItem(
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(8.dp)
-    val bg by animateColorAsState(if (selected) Ink3 else Color.Transparent, tween(180), label = "navBg")
     Row(
         modifier
             .fillMaxWidth()
             .padding(vertical = 2.dp)
             .focusRing(shape)
             .clip(shape)
-            .background(bg)
+            .pickedLine(selected, shape)
             .clickable(onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, tint = if (selected) Signal else Muted, modifier = Modifier.size(20.dp))
+        Icon(icon, contentDescription = null, tint = if (selected) Paper else Muted, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(12.dp))
         Text(
             label,
@@ -795,7 +794,7 @@ private fun ViewToggle(grid: Boolean, onGrid: (Boolean) -> Unit) {
                     .size(34.dp, 30.dp)
                     .focusRing(inner)
                     .clip(inner)
-                    .background(if (sel) Ink3 else Color.Transparent)
+                    .pickedLine(sel, inner)
                     .clickable { onGrid(g) },
                 contentAlignment = Alignment.Center,
             ) {
@@ -847,14 +846,13 @@ fun FilterChips(
 @Composable
 @OptIn(ExperimentalFoundationApi::class)
 internal fun CountChip(label: String, count: Int?, selected: Boolean, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(10.dp)
-    val bg by animateColorAsState(if (selected) Paper else Ink3, tween(200), label = "countChipBg")
-    val fg = if (selected) Ink else Paper
+    val shape = RoundedCornerShape(50)
+    val fg = Paper
     Row(
         Modifier
             .focusRing(shape)
             .clip(shape)
-            .background(bg)
+            .pickedChip(selected, shape)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = 13.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -862,7 +860,7 @@ internal fun CountChip(label: String, count: Int?, selected: Boolean, onLongClic
         Text(
             label,
             fontFamily = Sans,
-            fontWeight = FontWeight.Medium,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
             fontSize = 13.sp,
             color = fg,
             maxLines = 1,
@@ -871,7 +869,7 @@ internal fun CountChip(label: String, count: Int?, selected: Boolean, onLongClic
         )
         if (count != null) {
             Spacer(Modifier.width(7.dp))
-            Text(countLabel(count), style = Tabular.copy(fontSize = 11.sp), color = fg.copy(alpha = 0.55f), maxLines = 1)
+            Text(countLabel(count), style = Tabular.copy(fontSize = 11.sp), color = Faint, maxLines = 1)
         }
     }
 }
@@ -1097,7 +1095,7 @@ private fun ContinueCard(ch: Channel, backdrop: String?, watched: Watch?, width:
         if (watched != null && watched.dur > 0) {
             val done = (watched.pos.toFloat() / watched.dur).coerceIn(0f, 1f)
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(3.dp).background(Color(0x55FFFFFF))) {
-                Box(Modifier.fillMaxWidth(done).height(3.dp).background(Signal))
+                Box(Modifier.fillMaxWidth(done).height(3.dp).background(Color.White.copy(alpha = 0.8f)))
             }
         }
     }

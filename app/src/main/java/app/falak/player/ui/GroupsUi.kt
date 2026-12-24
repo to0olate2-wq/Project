@@ -109,18 +109,12 @@ internal fun GroupLine(
             .fillMaxWidth()
             .focusRing(shape)
             .clip(shape)
-            .background(if (selected) Ink3 else Color.Transparent)
+            .pickedLine(selected, shape)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(vertical = if (sub == null) 10.dp else 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            Modifier
-                .padding(start = indent, end = 10.dp)
-                .width(3.dp)
-                .height(18.dp)
-                .background(if (selected) Signal else Color.Transparent, RoundedCornerShape(2.dp)),
-        )
+        Spacer(Modifier.width(indent + 13.dp))
         Column(Modifier.weight(1f)) {
             Text(
                 name,
@@ -604,7 +598,7 @@ private fun ChannelTile(
         Text(current?.title.orEmpty(), fontFamily = Sans, fontSize = 11.sp, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         val length = if (current != null) (current.stop - current.start).coerceAtLeast(1L).toFloat() else 1f
         Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(2.dp).background(if (current != null) Hairline else Color.Transparent)) {
-            if (current != null) Box(Modifier.fillMaxWidth(((now - current.start) / length).coerceIn(0f, 1f)).height(2.dp).background(Signal))
+            if (current != null) Box(Modifier.fillMaxWidth(((now - current.start) / length).coerceIn(0f, 1f)).height(2.dp).background(Along))
         }
     }
 }

@@ -248,8 +248,7 @@ private fun StyleChip(
             .border(2.dp, if (focused) Paper else Color.Transparent, shape)
             .padding(if (compact) 2.dp else 3.dp)
             .clip(shape)
-            .background(if (selected) Paper else Color.Transparent)
-            .border(1.dp, if (selected) Color.Transparent else Paper.copy(alpha = 0.28f), shape)
+            .pickedChip(selected, shape)
             .clickable(onClick = onClick)
             .padding(
                 horizontal = if (small || compact) 12.dp else 14.dp,
@@ -258,7 +257,7 @@ private fun StyleChip(
     ) {
         Text(
             text,
-            color = if (selected) Ink else Paper,
+            color = Paper,
             fontFamily = Sans,
             fontWeight = FontWeight.Medium,
             fontSize = 13.sp,

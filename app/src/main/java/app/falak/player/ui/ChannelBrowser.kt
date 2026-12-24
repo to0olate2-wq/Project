@@ -228,7 +228,7 @@ fun ChannelBrowser(
                                             .padding(horizontal = 8.dp)
                                             .focusRequester(if (sel) groupFocus else own)
                                             .onFocusChanged { if (it.isFocused) group = g }
-                                            .rowFocus(shape, if (sel) Ink3 else Color.Transparent)
+                                            .rowFocus(shape, if (sel) Paper.copy(alpha = GLASS_LIT_FILL * 0.7f) else Color.Transparent)
                                             .clickable {
                                                 group = g
                                                 shown = g
@@ -411,7 +411,7 @@ fun ChannelBrowser(
                                             val length = (prog.stop - prog.start).coerceAtLeast(1L).toFloat()
                                             Spacer(Modifier.width(8.dp))
                                             Box(Modifier.width(44.dp).height(3.dp).clip(RoundedCornerShape(2.dp)).background(Hairline)) {
-                                                Box(Modifier.fillMaxWidth(((now - prog.start) / length).coerceIn(0f, 1f)).height(3.dp).background(Signal))
+                                                Box(Modifier.fillMaxWidth(((now - prog.start) / length).coerceIn(0f, 1f)).height(3.dp).background(Along))
                                             }
                                         }
                                     }

@@ -364,7 +364,7 @@ internal fun LookOption(label: String, about: String, selected: Boolean, look: S
         modifier
             .focusRing(shape)
             .clip(shape)
-            .border(if (selected) 2.dp else 1.dp, if (selected) Signal else Hairline, shape)
+            .border(if (selected) 2.dp else 1.dp, if (selected) Paper else Hairline, shape)
             .clickable(onClick = onClick)
             .padding(8.dp),
     ) {

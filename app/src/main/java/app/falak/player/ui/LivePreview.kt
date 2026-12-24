@@ -204,6 +204,45 @@ fun LivePreviewPane(
     }
 }
 
+/** (11.5) A channel's picture on a page of rows: its logo, then the channel playing small after a moment on it ([active]). */
+@Composable
+internal fun CornerPicture(vm: LibraryViewModel, ch: Channel, active: Boolean, livePreview: Boolean, onOpen: () -> Unit, modifier: Modifier) {
+    var playing by remember { mutableStateOf<Channel?>(null) }
+    LaunchedEffect(ch.id, active, livePreview) {
+        if (!active || !livePreview) {
+            playing = null
+            return@LaunchedEffect
+        }
+        if (playing?.id == ch.id) return@LaunchedEffect
+        playing = null
+        delay(PREVIEW_DWELL_MS)
+        playing = ch
+    }
+    // One small picture at a time.
+    LaunchedEffect(playing) { if (playing != null) MiniPlayerState.close() }
+    Box(modifier.clip(RoundedCornerShape(12.dp)).background(Ink3), contentAlignment = Alignment.Center) {
+        val shown = playing
+        if (shown != null && shown.id == ch.id) {
+            PreviewPicture(
+                shown,
+                shown.userAgent.ifBlank { vm.playlist?.userAgent.orEmpty() },
+                onOpen = {
+                    playing = null
+                    onOpen()
+                },
+                modifier = Modifier.fillMaxSize().background(Color.Black),
+            )
+        } else {
+            LogoOr(
+                url = ch.shownLogo,
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxWidth(0.4f).fillMaxHeight(0.46f),
+            ) { Initials(ch.name, 28.sp) }
+        }
+    }
+}
+
 /**
  * TV, Live TV as a list (8.43; the owner sent a picture, "Peek before you jump in"): above the list,
  * on the left what's on the channel the remote is on (its number and name, the programme, its time
