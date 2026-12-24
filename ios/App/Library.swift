@@ -205,6 +205,18 @@ final class Library {
                 }
             }
             _ = self.titleKeys()
+            // What Films and Series show at the top, so their first opening doesn't stop.
+            for kind in [Kind.movie, .series] {
+                await Task.yield()
+                if Task.isCancelled { return }
+                _ = self.newest(kind)
+                await Task.yield()
+                if Task.isCancelled { return }
+                _ = self.topTen(kind)
+            }
+            await Task.yield()
+            if Task.isCancelled { return }
+            _ = self.collections()
         }
     }
 
