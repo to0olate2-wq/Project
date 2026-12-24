@@ -46,6 +46,13 @@ enum DemoData {
                 n += 1
             }
         }
+        // "-demoArt YES": free stock photos (picsum.photos) as the films' and series' pictures, for screenshots.
+        if UserDefaults.standard.bool(forKey: "demoArt") {
+            for i in out.indices where out[i].kind != .live {
+                let seed = out[i].name.lowercased().filter { $0.isASCII && ($0.isLetter || $0.isNumber) }
+                out[i].logo = "https://picsum.photos/seed/\(seed.isEmpty ? out[i].id : seed)/600/900"
+            }
+        }
         // "-demoBig 120000": a provider's size of list (live, films with sequels and copies, series) to time the app with.
         let big = UserDefaults.standard.integer(forKey: "demoBig")
         if big > 0 {

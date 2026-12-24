@@ -78,6 +78,9 @@ jobs:
 
       - name: Take pictures of the screens on the iPhone and iPad simulators
         working-directory: ios
+        env:
+          # A commit marked [looks] takes only the pictures that compare the looks (50-69), to be quicker.
+          ONLY: ${{ contains(github.event.head_commit.message, '[looks]') && '^[56][0-9]-' || '' }}
         run: |
           DEV=$(xcrun simctl list devices available -j | python3 -c '
           import json, sys
@@ -96,8 +99,9 @@ jobs:
           mkdir -p screens
           shot() { # name, then launch arguments
             local name=$1; shift
+            if [ -n "$ONLY" ] && ! [[ "$name" =~ $ONLY ]]; then return 0; fi
             limit 120 xcrun simctl launch --terminate-running-process "$DEV" app.falak.player "$@" >/dev/null || echo "$name: the app didn't open in time"
-            sleep 5
+            sleep "${WAIT:-5}"
             limit 60 xcrun simctl io "$DEV" screenshot "screens/$name.png" >/dev/null || echo "$name: no picture"
           }
           # The first start after installing is slow on the simulator (it shows a spinner), so start it once first.
@@ -105,12 +109,19 @@ jobs:
           sleep 25
           shot 1-welcome
           # The proposed new look (after UHF and iMPlayer), for the owner to judge before every screen changes.
-          shot 60-new-home -demo YES -newLook YES
-          shot 61-new-live -demo YES -newLook YES -tab 0
-          shot 62-new-film -demo YES -newLook YES -tab 1 -openFilm YES
-          shot 63-new-guide -demo YES -newLook YES -tab 0 -openShelf guide
-          shot 64-new-films -demo YES -newLook YES -tab 1
-          shot 65-new-series -demo YES -newLook YES -tab 2
+          # With pictures for the films and series (free stock photos), as a real playlist has posters.
+          WAIT=12 shot 50-now-home -demo YES -demoArt YES
+          WAIT=12 shot 52-now-film -demo YES -demoArt YES -tab 1 -openFilm YES
+          WAIT=12 shot 54-now-films -demo YES -demoArt YES -tab 1
+          WAIT=12 shot 55-now-series -demo YES -demoArt YES -tab 2
+          WAIT=12 shot 60-new-home -demo YES -demoArt YES -newLook YES
+          WAIT=8 shot 61-new-live -demo YES -newLook YES -tab 0
+          WAIT=12 shot 62-new-film -demo YES -demoArt YES -newLook YES -tab 1 -openFilm YES
+          WAIT=8 shot 63-new-guide -demo YES -newLook YES -tab 0 -openShelf guide
+          WAIT=12 shot 64-new-films -demo YES -demoArt YES -newLook YES -tab 1
+          WAIT=12 shot 65-new-series -demo YES -demoArt YES -newLook YES -tab 2
+          WAIT=12 shot 66-new-films-more -demo YES -demoArt YES -newLook YES -tab 1 -nlNoHero YES
+          WAIT=12 shot 67-new-group -demo YES -demoArt YES -newLook YES -tab 1 -openGroup Action
           shot 1b-add-ways -addStep ways
           shot 1c-add-xtream -addStep xtream
           shot 2-live-groups -demo YES -tab 0

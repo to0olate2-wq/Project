@@ -144,7 +144,7 @@ struct NLHome: View {
             }
         }
         .tabViewStyle(.page(indexDisplayMode: .always))
-        .frame(height: 560)
+        .frame(height: 500)
     }
 
     private func playLabel(_ t: String) -> some View {
@@ -453,7 +453,7 @@ struct NLVod: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 30) {
-                    hero
+                    if noHero { Color.clear.frame(height: 110) } else { hero }
                     sections
                 }
                 .padding(.bottom, 30)
@@ -481,6 +481,13 @@ struct NLVod: View {
     }
 
     private var title: String { kind == .series ? "Series" : "Films" }
+    private var noHero: Bool {
+        #if DEBUG
+        UserDefaults.standard.bool(forKey: "nlNoHero")
+        #else
+        false
+        #endif
+    }
 
     private var topBar: some View {
         HStack {
@@ -525,7 +532,7 @@ struct NLVod: View {
             }
         }
         .tabViewStyle(.page(indexDisplayMode: .always))
-        .frame(height: 520)
+        .frame(height: 470)
     }
 
 
