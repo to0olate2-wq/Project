@@ -1,0 +1,547 @@
+--------- beginning of system
+12-24 15:23:27.453   522  2193 W ActivityTaskManager: callingPackage for (uid=2000, pid=6427) has no WPC
+12-24 15:23:27.453   522  2193 D CompatibilityChangeReporter: Compat change id reported: 265464455; UID 10192; state: DISABLED
+12-24 15:23:27.453   522  2193 D CompatibilityChangeReporter: Compat change id reported: 265452344; UID 10192; state: DISABLED
+12-24 15:23:27.453   522  2193 D CompatibilityChangeReporter: Compat change id reported: 266124927; UID 10192; state: DISABLED
+12-24 15:23:27.453   522  2193 D CompatibilityChangeReporter: Compat change id reported: 265451093; UID 10192; state: DISABLED
+12-24 15:23:27.453   522  2193 D CompatibilityChangeReporter: Compat change id reported: 265456536; UID 10192; state: DISABLED
+12-24 15:23:27.453   522  2193 D CompatibilityChangeReporter: Compat change id reported: 255940284; UID 10192; state: DISABLED
+12-24 15:23:27.453   522  2193 D CompatibilityChangeReporter: Compat change id reported: 236283604; UID 10192; state: DISABLED
+12-24 15:23:27.453   522  2193 D CompatibilityChangeReporter: Compat change id reported: 263959004; UID 10192; state: DISABLED
+12-24 15:23:27.453   522  2193 D CompatibilityChangeReporter: Compat change id reported: 264304459; UID 10192; state: DISABLED
+12-24 15:23:27.453   522  2193 D CompatibilityChangeReporter: Compat change id reported: 264301586; UID 10192; state: DISABLED
+12-24 15:23:27.453   522  2193 D CompatibilityChangeReporter: Compat change id reported: 254631730; UID 10192; state: DISABLED
+12-24 15:23:27.453   522  2193 D CompatibilityChangeReporter: Compat change id reported: 273509367; UID 10192; state: DISABLED
+12-24 15:23:27.453   522  2193 D CompatibilityChangeReporter: Compat change id reported: 263259275; UID 10192; state: DISABLED
+12-24 15:23:27.453   522  2193 D CompatibilityChangeReporter: Compat change id reported: 174042980; UID 10192; state: DISABLED
+12-24 15:23:27.453   522  2193 D CompatibilityChangeReporter: Compat change id reported: 174042936; UID 10192; state: DISABLED
+12-24 15:23:27.453   522  2193 D CompatibilityChangeReporter: Compat change id reported: 181136395; UID 10192; state: DISABLED
+12-24 15:23:27.453   522  2193 D CompatibilityChangeReporter: Compat change id reported: 194480991; UID 10192; state: ENABLED
+12-24 15:23:27.455   522  2193 D CompatibilityChangeReporter: Compat change id reported: 184838306; UID 10192; state: DISABLED
+12-24 15:23:27.455   522  2193 D CompatibilityChangeReporter: Compat change id reported: 185004937; UID 10192; state: DISABLED
+12-24 15:23:27.456   522  2193 D CompatibilityChangeReporter: Compat change id reported: 205907456; UID 10192; state: ENABLED
+12-24 15:23:27.457   522  2193 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=app.falak.player/.ui.MainActivity} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-24 15:23:27.458   522   544 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10192; state: DISABLED
+12-24 15:23:27.458   522   553 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10192; state: ENABLED
+--------- beginning of main
+12-24 15:23:27.469   844   891 D SplashScreenView: Build android.window.SplashScreenView{44cc94 V.E...... ......ID 0,0-0,0}
+12-24 15:23:27.469   844   891 D SplashScreenView: Icon: view: android.widget.ImageView{218633d V.ED..... ......I. 0,0-0,0 #10204f0 android:id/splashscreen_icon_view} drawable: com.android.wm.shell.startingsurface.SplashscreenIconDrawableFactory$ImmobileIconDrawable@cd0732 size: 420
+12-24 15:23:27.469   844   891 D SplashScreenView: Branding: view: android.view.View{2297c83 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-24 15:23:27.487   340   340 D Zygote  : Forked child process 6430
+12-24 15:23:27.487   844   875 V WindowManagerShell: Transition requested: android.os.BinderProxy@fec1e00 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=app.falak.player/.ui.MainActivity } baseActivity=ComponentInfo{app.falak.player/app.falak.player.ui.MainActivity} topActivity=ComponentInfo{app.falak.player/app.falak.player.ui.MainActivity} origActivity=null realActivity=ComponentInfo{app.falak.player/app.falak.player.ui.MainActivity} numActivities=1 lastActiveTime=156367 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@cacf639} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{1c0647e app.falak.player.ui.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-24 15:23:27.488   522   553 I ActivityManager: Start proc 6430:app.falak.player/u0a192 for next-top-activity {app.falak.player/app.falak.player.ui.MainActivity}
+12-24 15:23:27.503   522   833 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10192; state: DISABLED
+12-24 15:23:27.503   522   833 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 10192; state: DISABLED
+12-24 15:23:27.545   404   404 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-24 15:23:27.551   522   833 D CoreBackPreview: Window{1120036 u0 Splash Screen app.falak.player}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@b43f60d, mPriority=0, mIsAnimationCallback=false}
+12-24 15:23:27.587  6430  6430 I pp.falak.player: Using CollectorTypeCC GC.
+12-24 15:23:27.590  6430  6430 W pp.falak.player: Unexpected CPU variant for x86: x86_64.
+12-24 15:23:27.590  6430  6430 W pp.falak.player: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+--------- beginning of kernel
+12-24 15:23:27.789     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6431 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-24 15:23:27.597  5986  6058 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+12-24 15:23:27.636  1737  1737 I BgTaskExecutorImpl: Starting EXCLUSIVE background task UPLOAD_ASSISTANT_DEVICE_SETTINGS.
+12-24 15:23:27.640  1737  5324 I NetworkRecognitionRnr: Using pair HTTP connection
+12-24 15:23:27.644  1737  2346 W LocationOracle: getBestLocation(): no location is available
+12-24 15:23:27.647  1737  2938 I A       : [Upload] Connected
+12-24 15:23:27.648   522  2193 W ActivityTaskManager: takeTaskSnapshot: taskId=9 not found or not visible
+12-24 15:23:27.653  1737  2265 W CronetNetworkRqstWrppr: Upload request without a content type.
+12-24 15:23:27.655  6430  6430 E pp.falak.player: Not starting debugger since process cannot load the jdwp agent.
+12-24 15:23:27.659   522   541 V WindowManager: Sent Transition #9 createdAt=12-24 15:23:27.454 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=app.falak.player/.ui.MainActivity } baseActivity=ComponentInfo{app.falak.player/app.falak.player.ui.MainActivity} topActivity=ComponentInfo{app.falak.player/app.falak.player.ui.MainActivity} origActivity=null realActivity=ComponentInfo{app.falak.player/app.falak.player.ui.MainActivity} numActivities=1 lastActiveTime=156367 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{a03da2f Task{dcdf155 #9 type=standard A=10192:app.falak.player}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{f78683c app.falak.player.ui.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-24 15:23:27.659   522   541 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-24 15:23:27.659   522   541 V WindowManager:     info={id=9 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{a03da2f Task{dcdf155 #9 type=standard A=10192:app.falak.player}}} m=OPEN f=NONE leash=Surface(name=Task=9)/@0x746e609 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{109ecbf Task{4817741 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xba35545 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-24 15:23:27.662   844   875 V WindowManagerShell: onTransitionReady android.os.BinderProxy@fec1e00: {id=9 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@a4d95ad} m=OPEN f=NONE leash=Surface(name=Task=9)/@0x13a8556 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@771a0e2} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x10f29d7 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-24 15:23:27.662   844   875 V WindowManagerShell: Playing animation for (#9)android.os.BinderProxy@fec1e00@0
+12-24 15:23:27.662   844   875 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@d1909d0
+12-24 15:23:27.662   844   875 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@b86bdc9
+12-24 15:23:27.662   844   875 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@8a83cce
+12-24 15:23:27.662   844   875 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@77cd7ef
+12-24 15:23:27.662   844   875 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+12-24 15:23:27.662   844   875 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@bccf2fc
+12-24 15:23:27.663   844   875 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@3346d85
+12-24 15:23:27.663   844   875 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@8f57da
+12-24 15:23:27.663   844   875 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=9 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@a4d95ad} m=OPEN f=NONE leash=Surface(name=Task=9)/@0x13a8556 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@771a0e2} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x10f29d7 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-24 15:23:27.663   844   875 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@18063f7, appThread = android.app.IApplicationThread$Stub$Proxy@a2a0264, debugName = LauncherToDream }}
+12-24 15:23:27.663   844   875 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@df5accd, appThread = android.app.IApplicationThread$Stub$Proxy@fcf3982, debugName = QuickstepLaunchHome }}
+12-24 15:23:27.663   844   875 V WindowManagerShell:  Delegate animation for #9 to null
+12-24 15:23:27.663   844   875 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@ea1d5e7
+12-24 15:23:27.663   844   875 V WindowManagerShell: start default transition animation, info = {id=9 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@a4d95ad} m=OPEN f=NONE leash=Surface(name=Task=9)/@0x13a8556 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@771a0e2} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x10f29d7 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-24 15:23:27.664   844   875 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@f430730 animAttr=0x13 type=OPEN isEntrance=false
+12-24 15:23:27.680  1737  2265 W LocationOracle: No location returned by GMS core getLastLocation()
+12-24 15:23:27.683   844   875 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@589665c animAttr=0x12 type=OPEN isEntrance=true
+12-24 15:23:27.683   844   875 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@ea1d5e7
+12-24 15:23:27.699  5986  6058 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-24 15:23:27.705  5986  6058 I GmsDebugLogger: [73] 1801
+12-24 15:23:27.708  5986  6058 W ZappDownloader: No successful module downloads for requested features [vision.ocr].
+12-24 15:23:27.708  5986  6058 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+12-24 15:23:27.713  5986  6058 W ChimeraConfigService: Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-24 15:23:27.713  5986  6058 I GmsDebugLogger: [83] 1 [vision.ocr]
+12-24 15:23:27.715   844   886 W Looper  : Slow delivery took 31ms wmshell.anim h=android.os.Handler c=com.android.wm.shell.transition.DefaultTransitionHandler$$ExternalSyntheticLambda1@f026a3a m=0
+12-24 15:23:27.719  5986  6074 W Vision  : Request for optional module download of ocr failed. Request again.
+12-24 15:23:27.720  5986  6074 W Vision  : Would have logged:
+12-24 15:23:27.720  5986  6074 W Vision  : # dsae@37884fe7
+12-24 15:23:27.720  5986  6074 I Vision  : Schedule retrying download ocr at 156630 with backoff 20 seconds
+12-24 15:23:27.722  1737  2938 I NetworkRecognitionRnr: Using pair HTTP connection
+12-24 15:23:27.736  1737  1737 E A       : onError
+12-24 15:23:27.736  1737  1737 E A       : com.google.android.apps.gsa.shared.speech.a.m: errorCode: 65561, engine: 2
+12-24 15:23:27.736  1737  1737 E A       : 	at com.google.android.apps.gsa.staticplugins.dc.a.e.a(PG:3)
+12-24 15:23:27.736  1737  1737 E A       : 	at com.google.android.apps.gsa.s3.n.hh(PG:1)
+12-24 15:23:27.736  1737  1737 E A       : 	at com.google.cd.g.a.f.e(PG:2)
+12-24 15:23:27.736  1737  1737 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:22)
+12-24 15:23:27.736  1737  1737 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.ks(PG:6)
+12-24 15:23:27.736  1737  1737 E A       : 	at com.google.android.apps.gsa.s3.o.e(PG:14)
+12-24 15:23:27.736  1737  1737 E A       : 	at com.google.android.apps.gsa.s3.p.run(PG:1)
+12-24 15:23:27.736  1737  1737 E A       : 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-24 15:23:27.736  1737  1737 E A       : 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-24 15:23:27.736  1737  1737 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
+12-24 15:23:27.736  1737  1737 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-24 15:23:27.736  1737  1737 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-24 15:23:27.736  1737  1737 E A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 15:23:27.736  1737  1737 E A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 15:23:27.736  1737  1737 E A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-24 15:23:27.736  1737  1737 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
+12-24 15:23:27.736  1737  1737 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.o: errorCode: 65586, engine: 2
+12-24 15:23:27.736  1737  1737 E A       : 	... 15 more
+12-24 15:23:27.736  1737  1737 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.k: errorCode: 401, engine: 2
+12-24 15:23:27.736  1737  1737 E A       : 	at com.google.android.apps.gsa.assistant.shared.n.h.a(PG:5)
+12-24 15:23:27.736  1737  1737 E A       : 	at com.google.android.apps.gsa.s3.producers.j.hE(PG:2)
+12-24 15:23:27.736  1737  1737 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:16)
+12-24 15:23:27.736  1737  1737 E A       : 	... 12 more
+12-24 15:23:27.740  1737  6455 I A       : [Upload] Connected
+12-24 15:23:27.740  1737  1737 W A       : Failed to sync device settings.
+12-24 15:23:27.740  1737  1737 I A       : Retrying to sync device settings.
+12-24 15:23:27.746   844   886 W Looper  : Drained
+12-24 15:23:27.750   522  2443 W JobScheduler: Job didn't exist in JobStore: 23f52ba #u0a132/-353 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+12-24 15:23:27.752  6430  6430 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10192; state: ENABLED
+12-24 15:23:27.752  6430  6430 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10192; state: ENABLED
+12-24 15:23:27.753   522   833 D CompatibilityChangeReporter: Compat change id reported: 170503758; UID 10192; state: ENABLED
+12-24 15:23:27.838   522   611 D ActivityManager: freezing 3996 com.google.android.rkpdapp
+12-24 15:23:27.962   844   886 W Looper  : Slow delivery took 65ms wmshell.anim h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@3c705fb m=0
+12-24 15:23:27.978   844   886 W Looper  : Drained
+12-24 15:23:28.011   844   875 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#9)android.os.BinderProxy@fec1e00@0
+12-24 15:23:28.012   522   541 V WindowManager: Finish Transition #9: created at 12-24 15:23:27.454 collect-started=0.013ms request-sent=2.882ms started=34.02ms ready=201.651ms sent=204.446ms finished=558.51ms
+12-24 15:23:28.014   844   875 V WindowManagerShell: Track 0 became idle
+12-24 15:23:28.014   844   875 V WindowManagerShell: All active transition animations finished
+12-24 15:23:28.201  5986  6433 D SharedPreferencesImpl: Time required to fsync /data/user_de/0/com.google.android.gms/shared_prefs/ChimeraConfigService.xml: [<1: 22, <2: 53, <4: 9, <8: 5, <16: 1, <32: 0, <64: 2, <128: 0, <256: 0, <512: 1, <1024: 0, <2048: 0, <4096: 0, <8192: 0, <16384: 0, >=16384: 0]
+12-24 15:23:28.205  1737  5324 W earchbox:search: Long monitor contention with owner Blocking Thread #78 (5335) at void com.google.android.apps.gsa.j.d.d(com.google.android.apps.gsa.j.c)(PG:16) waiters=0 in void com.google.android.apps.gsa.j.d.d(com.google.android.apps.gsa.j.c) for 455ms
+12-24 15:23:28.220  6430  6430 D nativeloader: Configuring clns-6 for other apk /data/app/~~_oBchOEWEtuWlu9C3O4btg==/app.falak.player-pQhvzBKxobUQqgy6b8CRuA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~_oBchOEWEtuWlu9C3O4btg==/app.falak.player-pQhvzBKxobUQqgy6b8CRuA==/lib/x86_64:/data/app/~~_oBchOEWEtuWlu9C3O4btg==/app.falak.player-pQhvzBKxobUQqgy6b8CRuA==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/app.falak.player
+12-24 15:23:28.225  6430  6430 V GraphicsEnvironment: Currently set values for:
+12-24 15:23:28.225  6430  6430 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-24 15:23:28.225  6430  6430 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-24 15:23:28.226  6430  6430 V GraphicsEnvironment: ANGLE GameManagerService for app.falak.player: false
+12-24 15:23:28.226  6430  6430 V GraphicsEnvironment: app.falak.player is not listed in per-application setting
+12-24 15:23:28.226  6430  6430 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-24 15:23:28.426     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6457 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-24 15:23:28.232  6430  6430 D WM-WrkMgrInitializer: Initializing WorkManager with default configuration.
+12-24 15:23:28.234  6430  6430 D WM-PackageManagerHelper: Skipping component enablement for androidx.work.impl.background.systemjob.SystemJobService
+12-24 15:23:28.234  6430  6430 D WM-Schedulers: Created SystemJobScheduler and enabled SystemJobService
+12-24 15:23:28.238  6430  6462 D WM-ForceStopRunnable: The default process name was not specified.
+12-24 15:23:28.238  6430  6462 D WM-ForceStopRunnable: Performing cleanup operations.
+12-24 15:23:28.259  6430  6430 D CompatibilityChangeReporter: Compat change id reported: 160794467; UID 10192; state: ENABLED
+12-24 15:23:28.261   522  2443 D CompatibilityChangeReporter: Compat change id reported: 161145287; UID 10192; state: ENABLED
+12-24 15:23:28.265  6430  6462 D WM-ForceStopRunnable: Application was force-stopped, rescheduling.
+12-24 15:23:28.269  6430  6430 I FalakStep: app started
+12-24 15:23:28.270   522  2443 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 6430
+12-24 15:23:28.271  6430  6467 D WM-PackageManagerHelper: Skipping component enablement for androidx.work.impl.background.systemalarm.RescheduleReceiver
+12-24 15:23:28.275  6430  6481 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-24 15:23:28.276  6430  6481 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-24 15:23:28.278  6430  6481 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-24 15:23:28.297   522  2443 W JobScheduler: Job didn't exist in JobStore: 6fc1c5d #u0a153/7 com.google.android.contacts/com.google.android.apps.contacts.shortcut.ShortcutJobService
+12-24 15:23:28.298  6430  6430 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-24 15:23:28.298  6430  6430 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-24 15:23:28.298  6430  6430 I FalakStep: app in front
+12-24 15:23:28.300  6430  6430 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10192; state: DISABLED
+12-24 15:23:28.300  6430  6430 W OpenGLRenderer: Unknown dataspace 0
+12-24 15:23:28.343   522  2443 D CoreBackPreview: Window{1e8027a u0 app.falak.player/app.falak.player.ui.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@f5f7e07, mPriority=0, mIsAnimationCallback=false}
+12-24 15:23:28.346   159  5917 I keystore2: system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-24 15:23:28.391  6430  6479 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-24 15:23:28.425   138   138 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-24 15:23:28.425  6430  6479 I Gralloc4: mapper 4.x is not supported
+12-24 15:23:28.623     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-24 15:23:28.964     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6492 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-24 15:23:29.008   522  2443 D OomAdjuster: Not killing cached processes
+12-24 15:23:29.036   522   541 I ActivityTaskManager: Displayed app.falak.player/.ui.MainActivity for user 0: +1s582ms
+12-24 15:23:29.038  6430  6430 I FalakStep: screen library · home · phone
+12-24 15:23:29.039  6430  6430 I Choreographer: Skipped 43 frames!  The application may be doing too much work on its main thread.
+12-24 15:23:29.044  5957  6026 I FontLog : Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-24 15:23:29.044  5957  6026 I FontLog : Query [emojicompat-emoji-font] resolved to {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-24 15:23:29.046  5957  6026 I FontLog : Fetch {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-24 15:23:29.048  5957  6026 I FontLog : Pulling font file for id = 3, cache size = 3 [CONTEXT service_id=132 ]
+12-24 15:23:29.049  5957  6026 I FontLog : Pulling font file for id = 3, cache size = 3 [CONTEXT service_id=132 ]
+12-24 15:23:29.051  6430  6452 I OpenGLRenderer: Davey! duration=799ms; Flags=1, FrameTimelineVsyncId=18258, IntendedVsync=157155062182, Vsync=157205062180, InputEventId=0, HandleInputStart=157213230772, AnimationStart=157213230982, PerformTraversalsStart=157213241367, DrawStart=157368044675, FrameDeadline=157171728848, FrameInterval=157213223491, FrameStartTime=16666666, SyncQueued=157375222865, SyncStart=157375883149, IssueDrawCommandsStart=157376211237, SwapBuffers=157872859982, FrameCompleted=157955162669, DequeueBufferDuration=2894, QueueBufferDuration=157505, GpuCompleted=157955162669, SwapBuffersCompleted=157937411243, DisplayPresentTime=10179072493889, CommandSubmissionCompleted=157872859982, 
+12-24 15:23:29.076  1105  1143 I ImeTracker: com.google.android.apps.nexuslauncher:80f0d7a5: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-24 15:23:29.076  1105  1143 I ImeTracker: com.google.android.apps.nexuslauncher:80f0d7a5: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-24 15:23:29.100  1737  6455 I PBSessionCacheImpl: Deleted sessionId[7641204915471664] from persistence.
+12-24 15:23:29.101  1105  2120 D OneSearchSuggestProvider: Shut down the binder channel
+12-24 15:23:29.153  1105  1126 I IPCThreadState: oneway function results for code 2 on binder at 0x73d33a5fe710 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-24 15:23:29.177  1737  2331 W SearchServiceCore: Abort, client detached.
+12-24 15:23:29.177  1737  2331 W SearchServiceCore: Abort, client detached.
+12-24 15:23:29.178  1737  2331 W SearchServiceCore: Abort, client detached.
+12-24 15:23:29.216  1737  2331 W SearchServiceCore: Abort, client detached.
+12-24 15:23:29.216  1737  2331 W SearchServiceCore: Abort, client detached.
+12-24 15:23:29.338  5957  5957 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.clearcut.bootcount.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentBoundBrokerService }
+12-24 15:23:29.551     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6499 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-24 15:23:29.472   844   844 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-24 15:23:29.491  5986  5986 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-24 15:23:29.514  5957  5957 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.icing.LIGHTWEIGHT_INDEX_SERVICE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-24 15:23:29.600   522   918 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-24 15:23:29.600   522   918 D PackageManager: Clear ephemeral installer activity
+12-24 15:23:29.604  5986  5986 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.chimera.container.moduleinstall.ModuleInstallService.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-24 15:23:29.655  5986  5986 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.mobstore.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-24 15:23:29.665   522   923 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-24 15:23:29.665   522   923 D PackageManager: Clear ephemeral installer activity
+12-24 15:23:29.672   844   889 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@f5dbcf5
+12-24 15:23:29.672   522   923 D CoreBackPreview: Window{1120036 u0 Splash Screen app.falak.player EXITING}: Setting back callback null
+12-24 15:23:29.672   522   918 W InputManager-JNI: Input channel object '1120036 Splash Screen app.falak.player (client)' was disposed without first being removed with the input manager!
+12-24 15:23:29.843   522  2193 D CompatibilityChangeReporter: Compat change id reported: 266524688; UID 10132; state: DISABLED
+12-24 15:23:29.843   522  2193 D ConnectivityService: requestNetwork for uid/pid:10132/1737 activeRequest: null callbackRequest: 144 [NetworkRequest [ REQUEST id=144, [ Transports: CELLULAR Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&NOT_VCN_MANAGED Uid: 10132 RequestorUid: 10132 RequestorPkg: com.google.android.googlequicksearchbox UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-24 15:23:29.852   339   339 I netd    : networkSetPermissionForNetwork(100, 0) <4.91ms>
+12-24 15:23:29.862   522   770 D ConnectivityService: NetReassign [144 : null → 100] [c 1] [a 14] [i 4]
+12-24 15:23:29.865   522   770 D ConnectivityService: reportNetworkConnectivity(101, false) by 10132
+12-24 15:23:29.865  1011  2716 D NetworkMonitor/101: Forcing reevaluation for UID 10132. Dns signal count: 0
+12-24 15:23:29.869  1011  6505 D TrafficStats: tagSocket(6) with statsTag=0xffffff81, statsUid=-1
+12-24 15:23:29.869  1011  6506 D TrafficStats: tagSocket(108) with statsTag=0xffffff81, statsUid=-1
+12-24 15:23:29.870  1011  6506 D TrafficStats: tagSocket(108) with statsTag=0xffffff81, statsUid=-1
+12-24 15:23:29.870  1011  6505 D TrafficStats: tagSocket(6) with statsTag=0xffffff81, statsUid=-1
+12-24 15:23:29.876   339  6507 I resolv  : ResNSendHandler::run: 0 / {101 983141 101 983141 1073 1}
+12-24 15:23:29.876   339  6507 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x76f3a0e28070
+12-24 15:23:29.883   339  6508 I resolv  : ResNSendHandler::run: 0 / {101 983141 101 983141 1073 1}
+12-24 15:23:29.883   339  6508 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x76f540e31950
+12-24 15:23:29.883   339  6510 I resolv  : ResNSendHandler::run: 0 / {101 983141 101 983141 1073 1}
+12-24 15:23:29.942   339  6510 I resolv  : res_nsend: used send_dg 160 terrno: 0
+12-24 15:23:29.949  1011  1011 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 15:23:29.949  1011  1011 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 15:23:29.950  1011  1011 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 15:23:29.951  1011  1011 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 15:23:29.952  1011  1011 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 15:23:29.952  1011  1011 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 15:23:29.952  1011  1011 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 15:23:29.952  1011  1011 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 15:23:29.953  1011  1011 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 15:23:29.955  1011  1011 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 15:23:29.956  1011  1011 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 15:23:29.960  1011  1011 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 15:23:29.961  1011  1011 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 15:23:29.961  1011  1011 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 15:23:29.962  1011  1011 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 15:23:29.963  1011  1011 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 15:23:29.964  1011  6505 D NetworkMonitor/101: PROBE_DNS www.google.com 94ms OK 142.251.152.119,142.251.155.119,142.251.151.119,142.251.156.119,142.251.150.119,142.251.154.119,142.251.157.119,142.251.153.119,2001:4860:482c:7700::,2001:4860:4826:7700::,2001:4860:482d:7700::,2001:4860:482b:7700::,2001:4860:4827:7700::,2001:4860:4829:7700::,2001:4860:482a:7700::,2001:4860:4828:7700::
+12-24 15:23:29.964   339  6509 I resolv  : ResNSendHandler::run: 0 / {101 983141 101 983141 1073 1}
+12-24 15:23:29.964   339  6509 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x76f3a0e27eb0
+12-24 15:23:29.964  1011  1011 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 15:23:29.965  1011  1011 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 15:23:29.965  1011  6506 D NetworkMonitor/101: PROBE_DNS connectivitycheck.gstatic.com 95ms OK 142.251.150.120,2001:4860:4826:7800::
+12-24 15:23:29.974   339  6513 I resolv  : GetAddrInfoHandler::run: {101 983141 101 983141 1073 1}
+12-24 15:23:29.975   339  6512 I resolv  : GetAddrInfoHandler::run: {101 983141 101 983141 1073 1}
+12-24 15:23:29.977   339  6515 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-24 15:23:29.977   339  6515 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x76f380e30ad0
+12-24 15:23:29.977   339  6515 I resolv  : doQuery: rcode=0, ancount=8, return value=160
+12-24 15:23:29.977   339  6517 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-24 15:23:29.977   339  6517 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x76f3a0e27eb0
+12-24 15:23:29.977   339  6517 I resolv  : doQuery: rcode=0, ancount=1, return value=63
+12-24 15:23:29.984   339  6514 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-24 15:23:29.984   339  6516 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-24 15:23:29.984   339  6516 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x76f3a0e28070
+12-24 15:23:29.984   339  6516 I resolv  : doQuery: rcode=0, ancount=1, return value=75
+12-24 15:23:29.984   339  6514 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x76f540e31950
+12-24 15:23:29.984   339  6514 I resolv  : doQuery: rcode=0, ancount=8, return value=256
+12-24 15:23:29.985  1011  6506 D TrafficStats: tagSocket(68) with statsTag=0xffffff81, statsUid=-1
+12-24 15:23:29.986  1011  6505 D TrafficStats: tagSocket(6) with statsTag=0xffffff81, statsUid=-1
+12-24 15:23:30.083   522  3299 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-24 15:23:30.278     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6511 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-24 15:23:30.157  6430  6479 D EGL_emulation: app_time_stats: avg=123.83ms min=45.46ms max=257.64ms count=8
+12-24 15:23:30.160  1011  6506 D NetworkMonitor/101: PROBE_HTTP http://connectivitycheck.gstatic.com/generate_204 time=194ms ret=204 request={Connection=[close], User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Connection=[close], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Thu, 24 Dec 2026 15:23:30 GMT], X-Android-Received-Millis=[1798125810159], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1798125810074]}
+12-24 15:23:30.181  1011  6505 D NetworkMonitor/101: PROBE_HTTPS https://www.google.com/generate_204 time=215ms ret=204 request={Connection=[close], User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Alt-Svc=[h3=":443"; ma=2592000,h3-29=":443"; ma=2592000], Connection=[close], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Thu, 24 Dec 2026 15:23:30 GMT], X-Android-Received-Millis=[1798125810180], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1798125810165]}
+12-24 15:23:30.186  1011  6504 D NetworkMonitor/101: isCaptivePortal: isSuccessful()=true isPortal()=false RedirectUrl=null isPartialConnectivity()=false Time=320ms
+12-24 15:23:30.193   522   770 D ConnectivityService: [101 WIFI] validation passed
+12-24 15:23:30.609  1039  1039 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-24 15:23:30.609  1039  1039 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-24 15:23:30.619   522   551 E system_server: No package ID 7f found for resource ID 0x7f080107.
+12-24 15:23:30.619   522   551 E system_server: No package ID 7f found for resource ID 0x7f150560.
+12-24 15:23:30.628   522   626 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-24 15:23:30.636   844   900 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-24 15:23:30.643   844   900 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-24 15:23:30.643   844   900 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-24 15:23:30.643   844   900 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-24 15:23:30.643   844   900 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-24 15:23:30.643   844   900 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-24 15:23:30.644   844   900 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-24 15:23:30.646   844   900 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-24 15:23:30.649  1063  1063 D CarrierSvcBindHelper: onPackageModified: com.google.android.contacts
+12-24 15:23:30.681  1602  1602 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.contacts.
+12-24 15:23:30.683  1602  3175 I AiAiEcho: AppIndexer Package:[com.google.android.contacts] UserProfile:[0] Enabled:[true].
+12-24 15:23:30.683  1602  3175 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.contacts], userId:[0], reason:[package is updated.].
+12-24 15:23:30.685  1063  1063 D CarrierSvcBindHelper: No carrier app for: 0
+12-24 15:23:30.690   845   872 I PermissionControllerServiceImpl: Updating user sensitive for uid 10153
+12-24 15:23:30.690   844   844 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-24 15:23:30.691   844   900 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-24 15:23:30.694   844   900 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-24 15:23:30.694   844   900 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-24 15:23:30.904     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6520 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-24 15:23:30.713  1063  1356 D ImsResolver: maybeAddedImsService, packageName: com.google.android.contacts
+12-24 15:23:31.111  4354  4459 I Bugle   : BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of bdxy@cdb6053
+12-24 15:23:31.220  6430  6479 D EGL_emulation: app_time_stats: avg=69.82ms min=45.43ms max=101.29ms count=14
+12-24 15:23:31.280  5957  6132 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-24 15:23:31.484     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6524 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-24 15:23:31.315  1737  2346 W A       : [Download] response code: 400
+12-24 15:23:31.328  5957  5995 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-24 15:23:31.329  5957  5995 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-24 15:23:31.384  5957  6132 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-24 15:23:31.396  5986  6094 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=AppsCorpus serviceId=36
+12-24 15:23:31.615  5957  5957 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.auth.account.workaccount.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-24 15:23:31.623   522   923 D CompatibilityChangeReporter: Compat change id reported: 161252188; UID 10192; state: DISABLED
+12-24 15:23:31.649  5986  6046 I Icing   : Usage reports ok 1, Failed Usage reports 0, indexed 0, rejected 0
+12-24 15:23:31.651  5986  6046 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-24 15:23:31.663  5986  6084 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=30
+12-24 15:23:31.668  5986  6046 I Icing   : Indexing done com.google.android.gms-apps
+12-24 15:23:31.698  5986  6046 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-24 15:23:31.704  5957  5957 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.auth.proximity.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentBoundBrokerService }
+12-24 15:23:32.064     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6532 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-24 15:23:31.874  5986  5986 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.checkin.START pkg=com.google.android.gms }
+12-24 15:23:31.894  5986  5986 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.auth.cryptauth.cryptauthservice.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-24 15:23:32.030  5957  5957 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.auth.proximity.devicesyncservice.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentBoundBrokerService }
+12-24 15:23:32.200  5957  5957 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.pseudonymous.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-24 15:23:32.272  6430  6479 D EGL_emulation: app_time_stats: avg=67.94ms min=43.59ms max=92.40ms count=14
+12-24 15:23:32.398   522   611 D ActivityManager: freezing 6195 com.google.android.gms.ui
+12-24 15:23:32.442  5986  5986 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.mdd.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-24 15:23:32.804     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6535 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-24 15:23:32.691  5957  5957 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.presencemanager.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-24 15:23:32.693  5957  5957 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.presencemanager.service.INTERNAL_IDENTITY dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-24 15:23:32.837  6430  6441 I pp.falak.player: Background concurrent copying GC freed 723486(36MB) AllocSpace objects, 13(436KB) LOS objects, 18% free, 105MB/129MB, paused 73us,12us total 3.237s
+12-24 15:23:33.203  5986  5986 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.pay.service.BIND dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-24 15:23:33.415     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6538 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-24 15:23:33.234  5957  5957 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.tapandpay.service.BIND dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-24 15:23:33.275  6430  6479 D EGL_emulation: app_time_stats: avg=71.25ms min=38.76ms max=112.27ms count=13
+12-24 15:23:33.435  6430  6430 I FalakTiming: lists: names kept read 358 ms, unique ids 304 ms, tidy names 485 ms, tidy merge 2766 ms, tidy 3252 ms, groups 100 ms, copies 0 ms, lists 314 ms, top 10 0 ms, back on the main thread 62 ms
+12-24 15:23:33.436  6430  6430 I FalakStep: playlist ready: saved copy read in 750 ms, lists made in 4395 ms, 238276 items, heap 116 of 576 MB
+12-24 15:23:33.436  6430  6430 I FalakTiming: playlist ready: saved copy read in 750 ms, lists made in 4395 ms, 238276 items, heap 116 of 576 MB
+12-24 15:23:33.436  6430  6430 I FalakSlow: The Player 11.4 · Android 14 (SDK 34) · Google sdk_gphone64_x86_64
+12-24 15:23:33.436  6430  6430 I FalakSlow: 
+12-24 15:23:33.436  6430  6430 I FalakSlow: Slow to open a playlist: 5 s from its saved copy
+12-24 15:23:33.436  6430  6430 I FalakSlow: playlist ready: saved copy read in 750 ms, lists made in 4395 ms, 238276 items, heap 116 of 576 MB
+12-24 15:23:33.436  6430  6430 I FalakSlow: Making the lists: names kept read 358 ms, unique ids 304 ms, tidy names 485 ms, tidy merge 2766 ms, tidy 3252 ms, groups 100 ms, copies 0 ms, lists 314 ms, top 10 0 ms, back on the main thread 62 ms
+12-24 15:23:33.436  6430  6430 I FalakSlow: Playlist: XTREAM · 10081 channels, 183600 films, 20400 series · groups 211/120/60
+12-24 15:23:33.436  6430  6430 I FalakSlow: Tidy names true, merge true, own order false, own names 0
+12-24 15:23:33.436  6430  6430 I FalakSlow: Device: 2 cores, x86_64, 64-bit app
+12-24 15:23:33.436  6430  6430 I FalakSlow: 
+12-24 15:23:33.495  6430  6542 I FalakCrash: The Player 11.4 · Android 14 (SDK 34) · Google sdk_gphone64_x86_64
+12-24 15:23:33.495  6430  6542 I FalakCrash: 
+12-24 15:23:33.496  6430  6542 I FalakCrash: Slow to open a playlist: 5 s from its saved copy
+12-24 15:23:33.496  6430  6542 I FalakCrash: playlist ready: saved copy read in 750 ms, lists made in 4395 ms, 238276 items, heap 116 of 576 MB
+12-24 15:23:33.502  6430  6542 I FalakCrash: Making the lists: names kept read 358 ms, unique ids 304 ms, tidy names 485 ms, tidy merge 2766 ms, tidy 3252 ms, groups 100 ms, copies 0 ms, lists 314 ms, top 10 0 ms, back on the main thread 62 ms
+12-24 15:23:33.502  6430  6542 I FalakCrash: Playlist: XTREAM · 10081 channels, 183600 films, 20400 series · groups 211/120/60
+12-24 15:23:33.502  6430  6542 I FalakCrash: Tidy names true, merge true, own order false, own names 0
+12-24 15:23:33.502  6430  6542 I FalakCrash: Device: 2 cores, x86_64, 64-bit app
+12-24 15:23:33.502  6430  6542 I FalakCrash: 
+12-24 15:23:33.527   522   770 D ConnectivityService: NetReassign [no changes] [c 0] [a 0] [i 1]
+12-24 15:23:33.596  6430  6547 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-24 15:23:33.950     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6548 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-24 15:23:33.917  6430  6441 I pp.falak.player: Background young concurrent copying GC freed 1526194(49MB) AllocSpace objects, 11(284KB) LOS objects, 21% free, 89MB/113MB, paused 35us,18us total 196.311ms
+12-24 15:23:34.302   522   551 D OomAdjuster: Not killing cached processes
+12-24 15:23:34.314  6430  6441 I pp.falak.player: Background young concurrent copying GC freed 434345(16MB) AllocSpace objects, 0(0B) LOS objects, 12% free, 99MB/113MB, paused 62us,21us total 139.119ms
+12-24 15:23:34.335  6430  6479 D EGL_emulation: app_time_stats: avg=261.60ms min=40.43ms max=783.85ms count=4
+12-24 15:23:34.336  6430  6430 I Choreographer: Skipped 40 frames!  The application may be doing too much work on its main thread.
+12-24 15:23:34.371  6430  6551 D ProfileInstaller: Skipping profile installation for app.falak.player
+12-24 15:23:34.434  6430  6503 I OpenGLRenderer: Davey! duration=950ms; Flags=0, FrameTimelineVsyncId=19076, IntendedVsync=162305061976, Vsync=162338395308, InputEventId=0, HandleInputStart=162351076388, AnimationStart=162351076859, PerformTraversalsStart=162389308735, DrawStart=162389340202, FrameDeadline=162488395302, FrameInterval=162351026484, FrameStartTime=16666666, SyncQueued=162505941538, SyncStart=162505957441, IssueDrawCommandsStart=162506040445, SwapBuffers=163068184026, FrameCompleted=163255284582, DequeueBufferDuration=3745, QueueBufferDuration=118106, GpuCompleted=163255284582, SwapBuffersCompleted=163245552229, DisplayPresentTime=0, CommandSubmissionCompleted=163068184026, 
+12-24 15:23:34.774  6430  6503 I OpenGLRenderer: Davey! duration=733ms; Flags=0, FrameTimelineVsyncId=19099, IntendedVsync=162571728632, Vsync=163238395272, InputEventId=0, HandleInputStart=163247148386, AnimationStart=163247148626, PerformTraversalsStart=163247408834, DrawStart=163247439369, FrameDeadline=163388395266, FrameInterval=163246869801, FrameStartTime=16666666, SyncQueued=163247556754, SyncStart=163347462798, IssueDrawCommandsStart=163347525121, SwapBuffers=163349185163, FrameCompleted=163405263316, DequeueBufferDuration=2849684, QueueBufferDuration=286066, GpuCompleted=163405263316, SwapBuffersCompleted=163405193552, DisplayPresentTime=0, CommandSubmissionCompleted=163349185163, 
+12-24 15:23:35.168  6430  6441 I pp.falak.player: Background concurrent copying GC freed 2169340(51MB) AllocSpace objects, 2(820KB) LOS objects, 19% free, 98MB/122MB, paused 23us,10us total 148.533ms
+12-24 15:23:35.181  1039  1354 D BtGatt.ScanManager: uid 10131 isForeground true scanMode -1
+12-24 15:23:35.181  1039  1354 D BtGatt.ScanManager: uid 10131 isForeground true scanMode 1
+12-24 15:23:35.181  1039  1354 D BtGatt.ScanManager: uid 10131 isForeground true scanMode -1
+12-24 15:23:35.385  6430  6430 I FalakTiming: copies and Top 10 (kept) in 1950 ms
+12-24 15:23:35.414   522   611 D ActivityManager: freezing 1064 com.android.settings
+12-24 15:23:35.518  6430  6441 I pp.falak.player: Background young concurrent copying GC freed 543848(15MB) AllocSpace objects, 3(60KB) LOS objects, 4% free, 117MB/122MB, paused 53us,16us total 107.323ms
+12-24 15:23:35.525   522   923 W ProcessStats: Tracking association SourceState{f82c915 android.process.acore/10084 BFgs #10971} whose proc state 4 is better than process ProcessState{fc3a42f com.google.android.contacts/10153 pkg=com.google.android.contacts} proc state 14 (2187 skipped)
+12-24 15:23:35.662  6430  6479 D EGL_emulation: app_time_stats: avg=329.45ms min=54.87ms max=826.49ms count=4
+12-24 15:23:35.730  6430  6430 I FalakTiming: search list ready in 345 ms
+12-24 15:23:36.383  6430  6553 D CompatibilityChangeReporter: Compat change id reported: 247079863; UID 10192; state: ENABLED
+12-24 15:23:36.557  6430  6441 I pp.falak.player: Background concurrent copying GC freed 1077055(34MB) AllocSpace objects, 2(40KB) LOS objects, 20% free, 95MB/119MB, paused 23us,8us total 113.363ms
+12-24 15:23:36.938  6430  6441 I pp.falak.player: NativeAlloc concurrent copying GC freed 681178(19MB) AllocSpace objects, 0(0B) LOS objects, 18% free, 103MB/127MB, paused 21us,14us total 146.293ms
+12-24 15:23:37.193  6430  6479 D EGL_emulation: app_time_stats: avg=506.42ms min=56.38ms max=1345.13ms count=3
+12-24 15:23:38.710   522   611 D ActivityManager: freezing 3407 com.google.android.gms.unstable
+12-24 15:23:38.843  1737  2299 W NamedFutures: Timeout future task has been cancelled: 60000 milliseconds
+12-24 15:23:38.843  1737  1737 E A       : Task 255 failed or timed out. Client 7641204915471556 disconnecting from SearchService!
+12-24 15:23:38.843  1737  1737 E A       : java.util.concurrent.CancellationException: Task was cancelled.
+12-24 15:23:38.843  1737  1737 E A       : 	at com.google.common.util.concurrent.d.s(PG:3)
+12-24 15:23:38.843  1737  1737 E A       : 	at com.google.common.util.concurrent.d.get(PG:4)
+12-24 15:23:38.843  1737  1737 E A       : 	at com.google.common.util.concurrent.eb.a(PG:1)
+12-24 15:23:38.843  1737  1737 E A       : 	at com.google.common.util.concurrent.ci.r(PG:2)
+12-24 15:23:38.843  1737  1737 E A       : 	at com.google.common.util.concurrent.cb.run(PG:4)
+12-24 15:23:38.843  1737  1737 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.ba.run(PG:1)
+12-24 15:23:38.843  1737  1737 E A       : 	at android.os.Handler.handleCallback(Handler.java:958)
+12-24 15:23:38.843  1737  1737 E A       : 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-24 15:23:38.843  1737  1737 E A       : 	at android.os.Looper.loopOnce(Looper.java:205)
+12-24 15:23:38.843  1737  1737 E A       : 	at android.os.Looper.loop(Looper.java:294)
+12-24 15:23:38.843  1737  1737 E A       : 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-24 15:23:38.843  1737  1737 E A       : 	at java.lang.reflect.Method.invoke(Native Method)
+12-24 15:23:38.843  1737  1737 E A       : 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-24 15:23:38.843  1737  1737 E A       : 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-24 15:23:38.844  1737  5335 I BgTaskExecutorImpl: Starting NONEXCLUSIVE background task MDD_CELLULAR_CHARGING_TASK.
+12-24 15:23:38.844  1737  2331 W SearchServiceCore: Abort, client detached.
+12-24 15:23:38.846  1737  5324 E BgTaskExecutorImpl: PERIODIC background task MDD_CELLULAR_CHARGING_TASK was cancelled.
+12-24 15:23:38.846  1737  5324 E BgTaskExecutorImpl: java.util.concurrent.CancellationException: Task was cancelled.
+12-24 15:23:38.846  1737  5324 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.d.s(PG:3)
+12-24 15:23:38.846  1737  5324 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.d.get(PG:4)
+12-24 15:23:38.846  1737  5324 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.eb.a(PG:1)
+12-24 15:23:38.846  1737  5324 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.ci.r(PG:2)
+12-24 15:23:38.846  1737  5324 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.cb.run(PG:4)
+12-24 15:23:38.846  1737  5324 E BgTaskExecutorImpl: 	at com.google.android.apps.gsa.shared.util.c.a.cf.b(PG:1)
+12-24 15:23:38.846  1737  5324 E BgTaskExecutorImpl: 	at com.google.android.apps.gsa.shared.util.c.a.ci.run(PG:1)
+12-24 15:23:38.846  1737  5324 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.ae.run(PG:1)
+12-24 15:23:38.846  1737  5324 E BgTaskExecutorImpl: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 15:23:38.846  1737  5324 E BgTaskExecutorImpl: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 15:23:38.846  1737  5324 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.i.run(PG:2)
+12-24 15:23:38.846  1737  5324 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.p.run(PG:4)
+12-24 15:23:38.846  1737  5324 E BgTaskExecutorImpl: 	at java.lang.Thread.run(Thread.java:1012)
+12-24 15:23:38.848  1737  2239 I A       : Starting batch sync for corpora: [1004]
+12-24 15:23:38.859  1737  2239 I A       : Setting isLegacySQLite mode to false.
+12-24 15:23:38.870  1737  5324 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-24 15:23:38.875  1737  5324 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_BISTO to true.
+12-24 15:23:38.875  1737  2299 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_BISTO.
+12-24 15:23:38.875  1737  2299 I A       : There are 0 elements to delete from the server for corpus GDD_APA_BISTO.
+12-24 15:23:38.876  1737  5324 I A       : No previous syncToken for corpus GDD_APA_BISTO found.
+12-24 15:23:38.877   339  6556 I resolv  : GetAddrInfoHandler::run: {101 262245 101 983141 10132 0}
+12-24 15:23:38.877   339  6557 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-24 15:23:38.877   339  6558 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-24 15:23:38.894   339  6557 I resolv  : res_nsend: used send_dg 266 terrno: 0
+12-24 15:23:38.895   339  6557 I resolv  : doQuery: rcode=0, ancount=8, return value=266
+12-24 15:23:38.895   339  6558 I resolv  : res_nsend: used send_dg 170 terrno: 0
+12-24 15:23:38.895   339  6558 I resolv  : doQuery: rcode=0, ancount=8, return value=170
+12-24 15:23:38.899  1737  5324 D TrafficStats: tagSocket(191) with statsTag=0x0, statsUid=-1
+12-24 15:23:39.293   844   844 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-24 15:23:39.311  1737  5324 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_BISTO
+12-24 15:23:39.312  1737  5324 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_BISTO
+12-24 15:23:39.313  1737  2299 W A       : onTaskDone() callback not found; batchId=1
+12-24 15:23:39.313  1737  2331 W SearchServiceCore: Abort, client detached.
+12-24 15:23:39.313  1737  5330 I BgTaskExecutorImpl: Starting NONEXCLUSIVE background task MDD_CELLULAR_CHARGING_TASK.
+12-24 15:23:39.315  1737  2260 I A       : Scheduling a pending sync for corpus: GDD_APA_BISTO
+12-24 15:23:39.315  1737  2291 I A       : Starting batch sync for corpora: [1004]
+12-24 15:23:39.322  1737  5335 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-24 15:23:39.324  1737  5335 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_BISTO to true.
+12-24 15:23:39.325  1737  2299 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_BISTO.
+12-24 15:23:39.325  1737  2299 I A       : There are 0 elements to delete from the server for corpus GDD_APA_BISTO.
+12-24 15:23:39.325  1737  5335 I A       : The syncToken for corpus GDD_APA_BISTO is Ei4Ino7u1azsmAPiPiIKIDZjNWQ2YjJjODVjZWJmOTFiZGRjMTViN2MzYTY1Njc5.
+12-24 15:23:39.326  1737  5335 D TrafficStats: tagSocket(191) with statsTag=0x0, statsUid=-1
+12-24 15:23:39.526  1737  5335 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_BISTO
+12-24 15:23:39.526  1737  5335 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_BISTO
+12-24 15:23:39.526  1737  2291 W A       : onTaskDone() callback not found; batchId=2
+12-24 15:23:39.527  1737  5324 I BgTaskExecutorImpl: Starting NONEXCLUSIVE background task MDD_CELLULAR_CHARGING_TASK.
+12-24 15:23:39.527  1737  2331 W SearchServiceCore: Abort, client detached.
+12-24 15:23:39.529  1737  2260 I A       : Scheduling a pending sync for corpus: GDD_APA_BISTO
+12-24 15:23:39.529  1737  2266 W A       : Corpus: GDD_APA_LIGHTWEIGHT_TOKENS is disabled
+12-24 15:23:39.529  1737  2265 I A       : Starting batch sync for corpora: [1015]
+12-24 15:23:39.530  1737  2299 I A       : Starting batch sync for corpora: [1004]
+12-24 15:23:39.531  1737  2239 I A       : Starting batch sync for corpora: [1014]
+12-24 15:23:39.547  1737  5337 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-24 15:23:39.547  1737  5324 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-24 15:23:39.549  1737  5335 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-24 15:23:39.552  1737  5337 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_BISTO to true.
+12-24 15:23:39.553  1737  2299 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_BISTO.
+12-24 15:23:39.553  1737  2299 I A       : There are 0 elements to delete from the server for corpus GDD_APA_BISTO.
+12-24 15:23:39.553  1737  5335 I A       : The syncToken for corpus GDD_APA_BISTO is Ei4Ino7u1azsmAPiPiIKIDZjNWQ2YjJjODVjZWJmOTFiZGRjMTViN2MzYTY1Njc5.
+12-24 15:23:39.554  1737  5337 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_HEAD_SUGGEST to true.
+12-24 15:23:39.554  1737  2291 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_HEAD_SUGGEST.
+12-24 15:23:39.554  1737  2291 I A       : There are 0 elements to delete from the server for corpus GDD_APA_HEAD_SUGGEST.
+12-24 15:23:39.555  1737  5335 D TrafficStats: tagSocket(191) with statsTag=0x0, statsUid=-1
+12-24 15:23:39.556  1737  5324 I A       : No previous syncToken for corpus GDD_APA_HEAD_SUGGEST found.
+12-24 15:23:39.556  1737  5337 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_SMART_ACTION_MODELS to true.
+12-24 15:23:39.557  1737  2299 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_SMART_ACTION_MODELS.
+12-24 15:23:39.557  1737  2299 I A       : There are 0 elements to delete from the server for corpus GDD_APA_SMART_ACTION_MODELS.
+12-24 15:23:39.557  1737  5324 D TrafficStats: tagSocket(192) with statsTag=0x0, statsUid=-1
+12-24 15:23:39.557  1737  2830 I A       : No previous syncToken for corpus GDD_APA_SMART_ACTION_MODELS found.
+12-24 15:23:39.558  1737  5337 D TrafficStats: tagSocket(212) with statsTag=0x0, statsUid=-1
+12-24 15:23:39.611  1737  5324 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_BISTO
+12-24 15:23:39.612  1737  5324 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_BISTO
+12-24 15:23:39.620  1737  5324 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_SMART_ACTION_MODELS
+12-24 15:23:39.620  1737  5324 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_SMART_ACTION_MODELS
+12-24 15:23:39.623  1737  5337 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_HEAD_SUGGEST
+12-24 15:23:39.623  1737  5337 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_HEAD_SUGGEST
+12-24 15:23:39.624  1737  2291 I A       : Batch succeeded; batchId=3 taskId=-1000009
+12-24 15:23:39.624  1737  2331 W SearchServiceCore: Abort, client detached.
+12-24 15:23:39.629   522  2443 D OomAdjuster: Not killing cached processes
+12-24 15:23:39.629   522  2443 W JobScheduler: Job didn't exist in JobStore: c926666 #u0a132/-1000009 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+12-24 15:23:39.630  1737  5324 D t       : Starting download: https://dl.google.com/mdi-serving/agsa-apa-bisto-hotword-models/24595/ed0f96777a389bea5994e7465ec7caca366d904a
+12-24 15:23:39.631  1737  5324 V t       : Is http uri, downloading (uri: https://dl.google.com/mdi-serving/agsa-apa-bisto-hotword-models/24595/ed0f96777a389bea5994e7465ec7caca366d904a)
+12-24 15:23:39.631  1737  5330 D t       : Starting download: https://dl.google.com/mdi-serving/agsa-apa-bisto-hotword-models/24595/0fad69316d6cfdbe6a541a278d2f18c3560eb959
+12-24 15:23:39.631  1737  5330 V t       : Is http uri, downloading (uri: https://dl.google.com/mdi-serving/agsa-apa-bisto-hotword-models/24595/0fad69316d6cfdbe6a541a278d2f18c3560eb959)
+12-24 15:23:39.668  1737  5324 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798125761246
+12-24 15:23:39.669  1737  5335 D t       : Starting download: https://dl.google.com/mdi-serving/agsa-apa-head-suggest/13542/dfb5745be590c6efdf8b1e940029c546de380954
+12-24 15:23:39.669  1737  5335 V t       : Is http uri, downloading (uri: https://dl.google.com/mdi-serving/agsa-apa-head-suggest/13542/dfb5745be590c6efdf8b1e940029c546de380954)
+12-24 15:23:39.698  1737  5330 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798125761247
+12-24 15:23:39.707  1737  5335 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798125761252
+12-24 15:23:39.833  1737  2291 I A       : NGA Sync: MDD Task: MDD.CELLULAR.CHARGING.PERIODIC.TASK done.
+12-24 15:23:39.833  1737  2291 I A       : NGA Sync: isNgaSyncEnabled: false; enableFileGroupPopulator: false; requiresMddAssets: false
+12-24 15:23:39.833  1737  2265 I A       : Refresh account policy.
+12-24 15:23:39.839  1737  1795 I earchbox:search: Background concurrent copying GC freed 221160(9463KB) AllocSpace objects, 69(4372KB) LOS objects, 49% free, 19MB/39MB, paused 106us,17us total 139.546ms
+12-24 15:23:40.711   339   339 I netd    : tetherGetStats() -> {[]} <0.32ms>
+12-24 15:23:40.730   339   339 I netd    : bandwidthSetGlobalAlert(2097152) <0.09ms>
+12-24 15:23:40.731   339   339 I netd    : bandwidthRemoveInterfaceQuota(eth0) <0.45ms>
+12-24 15:23:40.732   339   339 I netd    : bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <0.21ms>
+12-24 15:23:40.734   522   843 D NetworkStatsObservers: Unregistering RequestInfo from pid/uid:522/1000(android) for DataUsageRequest [ requestId=8, networkTemplate=NetworkTemplate: matchRule=MOBILE, matchSubscriberIds=[310260...], matchWifiNetworkKeys=[], metered=YES, defaultNetwork=NO, thresholdInBytes=3442815 ] accessLevel:3
+12-24 15:23:40.741   522   761 D NetworkStatsObservers: Registering observer for RequestInfo from pid/uid:522/1000(android) for DataUsageRequest [ requestId=9, networkTemplate=NetworkTemplate: matchRule=MOBILE, matchSubscriberIds=[310260...], matchWifiNetworkKeys=[], metered=YES, defaultNetwork=NO, thresholdInBytes=3439582 ] accessLevel:3
+12-24 15:23:40.757  6430  6479 D EGL_emulation: app_time_stats: avg=3563.89ms min=3563.89ms max=3563.89ms count=1
+12-24 15:23:40.768   339   339 I netd    : tetherGetStats() -> {[]} <0.26ms>
+12-24 15:23:40.851  5957  5957 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.contextmanager.service.ContextManagerService.START pkg=com.google.android.gms }
+12-24 15:23:41.222  5957  5957 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.auth.account.data.service.START pkg=com.google.android.gms }
+12-24 15:23:41.260  5957  5957 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.phenotype.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-24 15:23:42.321  5957  5957 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.scheduler.ACTION_PROXY_SCHEDULE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-24 15:23:43.716  1737  2291 W NamedFutures: Timeout future task has been cancelled: 60000 milliseconds
+12-24 15:23:43.716  1737  1737 E A       : Task 255 failed or timed out. Client 7641204915471592 disconnecting from SearchService!
+12-24 15:23:43.716  1737  1737 E A       : java.util.concurrent.CancellationException: Task was cancelled.
+12-24 15:23:43.716  1737  1737 E A       : 	at com.google.common.util.concurrent.d.s(PG:3)
+12-24 15:23:43.716  1737  1737 E A       : 	at com.google.common.util.concurrent.d.get(PG:4)
+12-24 15:23:43.716  1737  1737 E A       : 	at com.google.common.util.concurrent.eb.a(PG:1)
+12-24 15:23:43.716  1737  1737 E A       : 	at com.google.common.util.concurrent.ci.r(PG:2)
+12-24 15:23:43.716  1737  1737 E A       : 	at com.google.common.util.concurrent.cb.run(PG:4)
+12-24 15:23:43.716  1737  1737 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.ba.run(PG:1)
+12-24 15:23:43.716  1737  1737 E A       : 	at android.os.Handler.handleCallback(Handler.java:958)
+12-24 15:23:43.716  1737  1737 E A       : 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-24 15:23:43.716  1737  1737 E A       : 	at android.os.Looper.loopOnce(Looper.java:205)
+12-24 15:23:43.716  1737  1737 E A       : 	at android.os.Looper.loop(Looper.java:294)
+12-24 15:23:43.716  1737  1737 E A       : 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-24 15:23:43.716  1737  1737 E A       : 	at java.lang.reflect.Method.invoke(Native Method)
+12-24 15:23:43.716  1737  1737 E A       : 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-24 15:23:43.716  1737  1737 E A       : 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-24 15:23:43.719  1737  5337 E BgTaskExecutorImpl: PERIODIC background task MDD_WIFI_CHARGING_TASK was cancelled.
+12-24 15:23:43.719  1737  5337 E BgTaskExecutorImpl: java.util.concurrent.CancellationException: Task was cancelled.
+12-24 15:23:43.719  1737  5337 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.d.s(PG:3)
+12-24 15:23:43.719  1737  5337 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.d.get(PG:4)
+12-24 15:23:43.719  1737  5337 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.eb.a(PG:1)
+12-24 15:23:43.719  1737  5337 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.ci.r(PG:2)
+12-24 15:23:43.719  1737  5337 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.cb.run(PG:4)
+12-24 15:23:43.719  1737  5337 E BgTaskExecutorImpl: 	at com.google.android.apps.gsa.shared.util.c.a.cf.b(PG:1)
+12-24 15:23:43.719  1737  5337 E BgTaskExecutorImpl: 	at com.google.android.apps.gsa.shared.util.c.a.ci.run(PG:1)
+12-24 15:23:43.719  1737  5337 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.ae.run(PG:1)
+12-24 15:23:43.719  1737  5337 E BgTaskExecutorImpl: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 15:23:43.719  1737  5337 E BgTaskExecutorImpl: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 15:23:43.719  1737  5337 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.i.run(PG:2)
+12-24 15:23:43.719  1737  5337 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.p.run(PG:4)
+12-24 15:23:43.719  1737  5337 E BgTaskExecutorImpl: 	at java.lang.Thread.run(Thread.java:1012)
+12-24 15:23:44.262  5986  5986 I NearbySharing: SharingTileService destroyed [CONTEXT service_id=194 ]
+12-24 15:23:44.314   522   611 D ActivityManager: freezing 1585 com.google.android.apps.wellbeing
+12-24 15:23:44.315   522   611 D ActivityManager: freezing 3856 com.google.android.configupdater
+12-24 15:23:44.478  1602  1633 I IPCThreadState: oneway function results for code 2 on binder at 0x73d33a657390 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-24 15:23:44.480   522   604 D CompatibilityChangeReporter: Compat change id reported: 265195908; UID 10122; state: ENABLED
+12-24 15:23:45.447   522   538 D OomAdjuster: Not killing cached processes
+12-24 15:23:46.664  5957  5957 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.gmscompliance.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentBoundBrokerService }
+12-24 15:23:46.664  5957  5957 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.clearcut.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentDirectBootAwareApiService }
+12-24 15:23:47.227   522   611 D ActivityManager: freezing 2479 com.google.android.contacts
+12-24 15:23:47.659  5986  6059 D TrafficStats: tagSocket(6) with statsTag=0x30001803, statsUid=-1
+12-24 15:23:47.765  6430  6479 D EGL_emulation: app_time_stats: avg=1165.05ms min=55.12ms max=6293.97ms count=6
+12-24 15:23:48.972     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6564 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-24 15:23:48.988     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6567 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-24 15:23:49.001     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6570 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-24 15:23:48.821   522   538 I ActivityManager: Broadcasting: Intent { act=app.falak.player.BENCH_HOT flg=0x400000 (has extras) }
+12-24 15:23:48.822   522   538 I ActivityManager: Enqueued broadcast Intent { act=app.falak.player.BENCH_HOT flg=0x400000 (has extras) }: 0
+12-24 15:23:48.823  6430  6430 I FalakHot: == opening-1: main thread busy (>100 ms at a time) for about 2620 ms, 131 samples
+12-24 15:23:48.823  6430  6430 I FalakHot:   93 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-24 15:23:48.823  6430  6430 I FalakHot:   32 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+12-24 15:23:48.823  6430  6430 I FalakHot:   1 × CoroutineDispatcher.isDispatchNeeded:0  <-  ClassicVodKt$$ExternalSyntheticLambda0.invoke:76
+12-24 15:23:48.823  6430  6430 I FalakHot:   1 × InnerNodeCoordinator.getTail:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+12-24 15:23:48.823  6430  6430 I FalakHot:   1 × DisplayEventReceiver.nativeGetLatestVsyncEventData:-2  <-  (not the app's code)
+12-24 15:23:48.823  6430  6430 I FalakHot:   1 × SuspendLambda.<init>:1  <-  (not the app's code)
+12-24 15:23:48.823  6430  6430 I FalakHot:   1 × VMRuntime.newNonMovableArray:-2  <-  GridKt$$ExternalSyntheticLambda5.invoke:2629
+12-24 15:23:48.823  6430  6430 I FalakHot:   1 × Layout.getLineForOffset:1792  <-  (not the app's code)
+12-24 15:23:48.823   522   541 I ActivityManager: Broadcast completed: result=0
+12-24 15:23:49.294   844   844 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-24 15:23:50.037     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6578 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
