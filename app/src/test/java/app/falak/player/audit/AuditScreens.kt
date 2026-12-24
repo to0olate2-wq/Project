@@ -1,5 +1,10 @@
 package app.falak.player.audit
 
+import app.falak.player.data.Kind
+import app.falak.player.ui.Guide
+import app.falak.player.ui.Section
+import app.falak.player.ui.phoneAddressForTest
+import app.falak.player.ui.typePlaylistForTest
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -144,30 +149,30 @@ class LookFirstTv : AuditBase() {
     @Test @Config(qualifiers = "w960dp-h540dp-land-xhdpi") fun look() = mainScreens("tv", watching = false) { vm, take ->
         try {
             vm.updateSettings { it.copy(appLook = "classic", cleanNames = true, mergeDuplicates = true) }
-            vm.section = app.falak.player.ui.Section.HOME
+            vm.section = Section.HOME
             take("n-tv-classic-new"); take("n-tv-classic-new")
             vm.updateSettings { it.copy(appLook = "cinema") }
-            vm.section = app.falak.player.ui.Section.LIVE
+            vm.section = Section.LIVE
             vm.group = null
-            vm.spotlight[app.falak.player.ui.Section.LIVE] = vm.index.live[2]
+            vm.spotlight[Section.LIVE] = vm.index.live[2]
             take("n-tv-cinema-live"); take("n-tv-cinema-live")
-            app.falak.player.ui.phoneAddressForTest = "192.168.1.20:8765"
+            phoneAddressForTest = "192.168.1.20:8765"
             for (t in listOf("dark", "light")) {
                 vm.updateSettings { it.copy(themeMode = t) }
                 vm.askAddPlaylist()
                 take("n-tv-add-$t"); take("n-tv-add-$t")
             }
             vm.updateSettings { it.copy(themeMode = "dark") }
-            app.falak.player.ui.typePlaylistForTest = true
+            typePlaylistForTest = true
             take("n-tv-type")
-            app.falak.player.ui.typePlaylistForTest = false
-            app.falak.player.ui.Guide.auto = true
+            typePlaylistForTest = false
+            Guide.auto = true
             app.repo.update(stamp = false) { it.copy(playlists = emptyList(), settings = it.settings.copy(seenVersion = "")) }
             take("n-tv-welcome"); take("n-tv-welcome")
         } finally {
-            app.falak.player.ui.phoneAddressForTest = null
-            app.falak.player.ui.typePlaylistForTest = false
-            app.falak.player.ui.Guide.auto = false
+            phoneAddressForTest = null
+            typePlaylistForTest = false
+            Guide.auto = false
         }
     }
 }
@@ -177,10 +182,10 @@ class LookFirstTv : AuditBase() {
 class LookFirstPhone : AuditBase() {
     @Test @Config(qualifiers = "w411dp-h891dp-port-xxhdpi") fun look() = mainScreens("phone", watching = false) { vm, take ->
         vm.updateSettings { it.copy(appLook = "classic") }
-        vm.section = app.falak.player.ui.Section.HOME
+        vm.section = Section.HOME
         take("n-phone-classic-new"); take("n-phone-classic-new")
-        vm.section = app.falak.player.ui.Section.MOVIES
-        vm.group = vm.index.groupsOf(app.falak.player.data.Kind.MOVIE).keys.first()
+        vm.section = Section.MOVIES
+        vm.group = vm.index.groupsOf(Kind.MOVIE).keys.first()
         take("n-phone-category"); take("n-phone-category")
         vm.askAddPlaylist()
         take("n-phone-add")
