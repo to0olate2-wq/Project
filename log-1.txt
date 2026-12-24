@@ -1,0 +1,3 @@
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+LookTvNew > look STARTED
+LookTvNew > look PASSED
