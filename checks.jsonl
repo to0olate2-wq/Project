@@ -1,0 +1,7 @@
+{"form": "tv", "look": "grid", "what": "a username and password first", "ok": true, "note": "['Add playlist', 'What did your provider give you?', 'A link', 'A file', 'A MAC address', 'A Stremio add-on', 'Username & password', 'Server address (http://…)', 'Username', 'Password']"}
+{"form": "tv", "look": "grid", "what": "the keyboard is up for line 0", "ok": true, "note": "q | Server address (http://…)"}
+{"form": "tv", "look": "grid", "what": "the keyboard is up for line 1", "ok": true, "note": "qhttp://10.0.2.2:8080 | Server address (http://…)"}
+{"form": "tv", "look": "grid", "what": "the keyboard is up for line 2", "ok": true, "note": "qhttp://10.0.2.2:808u0 | Server address (http://…)"}
+{"form": "tv", "look": "grid", "what": "Done on the password adds the playlist", "ok": false, "note": "['Add playlist', 'Username & password', 'A link', 'A file', 'A MAC address', 'A Stremio add-on', 'qhttp://10.0.2.2:808u0p ', 'Server address (http://…)']"}
+{"form": "tv", "look": "grid", "what": "no crash after the first playlist", "ok": true, "note": ""}
+{"form": "tv", "look": "grid", "what": "the lists are open", "ok": false, "note": "['Add playlist', 'Username & password', 'A link', 'A file', 'A MAC address', 'A Stremio add-on', 'qhttp://10.0.2.2:808u0p ', 'Server address (http://…)']"}

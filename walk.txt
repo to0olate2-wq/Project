@@ -1,0 +1,42 @@
+[   0] form tv, look grid, screen 1920x1080
+[  21] ['Success']
+[  25] 
+[  25] ## n2-type
+[  54]    n2-type-window             on: Username & password | Add playlist / What did your provider give you? / A link / A file / A MAC address / A Stremio add-on / Username & password / Server address (http://…) / Username
+[  54]    # n2-type window: 2 presses so far, keyboard False 
+[  54] PASS a username and password first · ['Add playlist', 'What did your provider give you?', 'A link', 'A file', 'A MAC address', 'A Stremio add-on', 'Username & password', 'Server address (http://…)', 'Username', 'Password']
+[  64]    n2-type-first-line         on: Server address (http://…) | Add playlist / Username & password / A link / A file / A MAC address / A Stremio add-on / Server address (http://…) / Username / Password
+[  64]    # n2-type first-line: 2 presses so far, keyboard True 
+[  68]    n2-type-line-0             on: q | Server address (http://…) | Add playlist / Username & password / A link / A file / A MAC address / A Stremio add-on / q / Server address (http://…) / Username
+[  69]    # n2-type line-0: 2 presses so far, keyboard True 
+[  69] PASS the keyboard is up for line 0 · q | Server address (http://…)
+[  85]    n2-type-next-key-0         on: qhttp://10.0.2.2:8080 | Server address (http://…) | Add playlist / Username & password / A link / A file / A MAC address / A Stremio add-on / qhttp://10.0.2.2:8080 / Server address (http://…) / Username
+[  85]    # n2-type next-key-0: 2 presses so far, keyboard True 
+[  90]    n2-type-line-1             on: qhttp://10.0.2.2:8080 | Server address (http://…) | Add playlist / Username & password / A link / A file / A MAC address / A Stremio add-on / qhttp://10.0.2.2:8080 / Server address (http://…) / Username
+[  90]    # n2-type line-1: 2 presses so far, keyboard True 
+[  90] PASS the keyboard is up for line 1 · qhttp://10.0.2.2:8080 | Server address (http://…)
+[ 103]    n2-type-next-key-1         on: qhttp://10.0.2.2:808u0 | Server address (http://…) | Add playlist / Username & password / A link / A file / A MAC address / A Stremio add-on / qhttp://10.0.2.2:808u0 / Server address (http://…) / Username
+[ 103]    # n2-type next-key-1: 2 presses so far, keyboard True 
+[ 108]    n2-type-line-2             on: qhttp://10.0.2.2:808u0 | Server address (http://…) | Add playlist / Username & password / A link / A file / A MAC address / A Stremio add-on / qhttp://10.0.2.2:808u0 / Server address (http://…) / Username
+[ 108]    # n2-type line-2: 2 presses so far, keyboard True 
+[ 108] PASS the keyboard is up for line 2 · qhttp://10.0.2.2:808u0 | Server address (http://…)
+[ 121]    n2-type-next-key-2         on: qhttp://10.0.2.2:808u0p | Server address (http://…) | Add playlist / Username & password / A link / A file / A MAC address / A Stremio add-on / qhttp://10.0.2.2:808u0p / Server address (http://…) / Username
+[ 122]    # n2-type next-key-2: 2 presses so far, keyboard True 
+[ 138]    n2-type-opened             on: qhttp://10.0.2.2:808u0p  | Server address (http://…) | Add playlist / Username & password / A link / A file / A MAC address / A Stremio add-on / qhttp://10.0.2.2:808u0p  / Server address (http://…) / Username
+[ 139]    # n2-type opened: 2 presses so far, keyboard True 
+[ 139] FAIL Done on the password adds the playlist · ['Add playlist', 'Username & password', 'A link', 'A file', 'A MAC address', 'A Stremio add-on', 'qhttp://10.0.2.2:808u0p ', 'Server address (http://…)']
+[ 142]    n2-type-ready              on: qhttp://10.0.2.2:808u0p  | Server address (http://…) | Add playlist / Username & password / A link / A file / A MAC address / A Stremio add-on / qhttp://10.0.2.2:808u0p  / Server address (http://…) / Username
+[ 142]    # n2-type ready: 2 presses so far, keyboard True 
+[ 142] PASS no crash after the first playlist 
+[ 144] FAIL the lists are open · ['Add playlist', 'Username & password', 'A link', 'A file', 'A MAC address', 'A Stremio add-on', 'qhttp://10.0.2.2:808u0p ', 'Server address (http://…)']
+[ 144] 
+[ 144] ## n6-looks
+[ 217]    n6-looks-films             on: All films | 1080 | FILMS · 1,080 / ✦ Recently added / 40 / ✦ Top 10 / 10 / ✦ Popular now / 7 / ✦ Collections / 9
+[ 217]    # n6-looks films: 0 presses so far, keyboard False 
+[ 224]    n6-looks-films-moved       on: None | FILMS · 1,080 / All films / 1080 / ✦ Recently added / 40 / ✦ Top 10 / 10 / ✦ Popular now / 7
+[ 224]    # n6-looks films-moved: 0 presses so far, keyboard False 
+[ 251]    n6-looks-settings          on: Look & start | Automatic theme · Grid look | Settings / Player / Automatic player · Picture: Fit · Auto next episode / Sound & subtitles / Night sound automatic · Audio: This device's language · Subtitles when you c
+[ 251]    # n6-looks settings: 0 presses so far, keyboard False 
+[ 270]    n6-looks-guide             on: Back | Back / TV Guide / Search programmes / Reload guide / Guide for 721 of 1009 channels · updated just now / Today / Tomorrow / All · 721 / ##### UK #####
+[ 270]    # n6-looks guide: 0 presses so far, keyboard False 
+[ 270] crashes: 0
