@@ -273,6 +273,9 @@ def grid_menu(name):
 
 def fresh(wait=10):
     sh("am force-stop " + PKG)
+    if TV:
+        # (A touch of this walk leaves Android in touch mode, where nothing takes the remote; Back doesn't end it, an arrow does.)
+        sh("input keyevent 3; sleep 1; input keyevent 20 19")
     sh("cmd uimode night no; settings put system user_rotation 0")
     sh("am start -W -n " + MAIN + " -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10200000")
     end = time.time() + 75

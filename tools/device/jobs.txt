@@ -1,5 +1,4 @@
-phone classic 0/1 small-picture small
-phone cinema 0/1 small-picture small
-phone classic 0/1 screen-off off
-phone cinema 0/1 screen-off off
-phone classic 0/1 add-m3u m3u
+tv cinema 0/1 continue,player-film,episodes,download cinema-films
+tv grid 0/1 rename-and-list,search,sort-and-view grid-lists
+tv grid 0/1 small-picture,two-screens grid-small
+tv grid 0/1 settings-tools,add-m3u grid-tools
