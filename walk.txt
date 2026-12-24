@@ -1,0 +1,41 @@
+[   0] form phone, look classic, screen 1080x2400
+[  17] ['Success']
+[  19] restarting adbd as root
+[  26] Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) } Status: ok LaunchState: COLD Activity: app.falak.player/.ui.MainActivity TotalTime: 2588 WaitTime: 2594 Complete
+[  70]    start                      on: None | Me / Test server /  ▾ / Search / TV guide / What's new / LIVE / Entertainment 1 / Programme 26
+[  70] scenarios: ['screen-off']
+[  70] 
+[  70] ## screen-off
+[ 118]    film-first, 1.1 s: its own shape
+[ 121]    film-first, 3.9 s: its own shape
+[ 124]    film-first, 6.8 s: its own shape
+[ 127]    film-first, 9.8 s: its own shape
+[ 130]    film-first, 12.6 s: its own shape
+[ 132]    film-first, 15.4 s: its own shape
+[ 134] PASS film-first: its own shape · (0, 0, 0)
+[ 146]    film-again, 1.2 s: its own shape
+[ 149]    film-again, 4.6 s: its own shape
+[ 152]    film-again, 7.4 s: its own shape
+[ 155]    film-again, 10.4 s: its own shape
+[ 158]    film-again, 13.0 s: its own shape
+[ 161]    film-again, 16.4 s: its own shape
+[ 163] PASS film-again: its own shape · (0, 0, 0)
+[ 181] !! screen-off: no tab Live
+[ 183]    lost-screen-off            on: None | RECENTLY ADDED / Heat (1982) 4K / 2014  ·  2h 49m  ·  ★ 5.2 / Drama / Resume 0:40 / Start over / My list / Download / A made-up film for the device check: two people, a c
+[ 226]    film-first, 1.4 s: its own shape
+[ 229]    film-first, 4.4 s: its own shape
+[ 232]    film-first, 7.4 s: its own shape
+[ 235]    film-first, 10.5 s: its own shape
+[ 238]    film-first, 13.4 s: its own shape
+[ 241]    film-first, 16.3 s: its own shape
+[ 243] PASS film-first: its own shape · (0, 0, 0)
+[ 255]    film-again, 1.6 s: its own shape
+[ 258]    film-again, 4.8 s: its own shape
+[ 261]    film-again, 7.6 s: its own shape
+[ 264]    film-again, 10.8 s: its own shape
+[ 267]    film-again, 13.7 s: its own shape
+[ 270]    film-again, 17.0 s: its own shape
+[ 272] PASS film-again: its own shape · (0, 0, 0)
+[ 289] !! screen-off: no tab Live
+[ 291]    lost-screen-off            on: None | ACTION / Inception (2011) (MULTI-SUB) / 2014  ·  2h 49m  ·  IMDb 8.8 / Drama / Play / My list / Download / A made-up film for the device check: two people, a city, one lo
+[ 292] not finished: ['screen-off'] crashes: 0
