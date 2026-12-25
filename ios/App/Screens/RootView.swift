@@ -129,9 +129,11 @@ struct RootView: View {
             lines.append("\(label): longest stall \(Int(most * 1000)) ms")
         }
         await watch("start", seconds: 4)
+        lines.append(contentsOf: Slow.lines.map { "   " + $0 }); Slow.lines = []
         for (t, name) in [(1, "Films"), (2, "Series"), (0, "Live TV"), (4, "Search"), (5, "Home"), (1, "Films again")] {
             tab = t
             await watch(name, seconds: 2)
+            lines.append(contentsOf: Slow.lines.map { "   " + $0 }); Slow.lines = []
         }
         lines.insert("\(library.channels.count) items", at: 0)
         let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("stalls.txt")

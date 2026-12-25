@@ -73,7 +73,7 @@ final class Library {
     func items(_ kind: Kind) -> [Channel] {
         let stamp = shownStamp
         if let m = itemsMade[kind], m.0 == stamp { return m.1 }
-        let list = makeItems(kind)
+        let list = Slow.measure("items \(kind)") { makeItems(kind) }
         itemsMade[kind] = (stamp, list)
         return list
     }
@@ -105,7 +105,7 @@ final class Library {
     func groups(_ kind: Kind, hidden: Bool = false) -> [String] {
         let stamp = shownStamp, key = "\(kind.rawValue)|\(hidden)"
         if let m = groupsMade[key], m.0 == stamp { return m.1 }
-        let list = makeGroups(kind, hidden: hidden)
+        let list = Slow.measure("groups \(kind)") { makeGroups(kind, hidden: hidden) }
         groupsMade[key] = (stamp, list)
         return list
     }
@@ -261,8 +261,11 @@ final class Library {
     private func byGroup() -> [String: [Channel]] {
         let v = listVersion
         if let m = byGroupMade, m.0 == v { return m.1 }
-        var by: [String: [Channel]] = [:]
-        for ch in channels { by["\(ch.kind.rawValue)|\(ch.group)", default: []].append(ch) }
+        let by = Slow.measure("byGroup") {
+            var by: [String: [Channel]] = [:]
+            for ch in channels { by["\(ch.kind.rawValue)|\(ch.group)", default: []].append(ch) }
+            return by
+        }
         byGroupMade = (v, by)
         return by
     }
@@ -394,7 +397,7 @@ final class Library {
 
     func continueWatching(_ kind: Kind? = nil) -> [(Channel, Watch)] {
         guard let id = scope else { return [] }
-        return watching.continueWatching(id, byId: byId, limit: 60).filter { (kind == nil || $0.0.kind == kind) && isShown($0.0) }
+        return Slow.measure("continueWatching") { watching.continueWatching(id, byId: byId, limit: 60) }.filter { (kind == nil || $0.0.kind == kind) && isShown($0.0) }
     }
 
     func started(_ ch: Channel) {
@@ -837,9 +840,17 @@ final class Library {
             keysMaking = stamp
             let vod = channels.filter { $0.kind == .movie || $0.kind == .series }
             Task { [weak self] in
-                let keys = await Task.detached(priority: .userInitiated) { Versions.keys(vod) }.value
+                // The copies of each title too, so the first Films page (whose posters ask for them) doesn't
+                // work them out over every title while the screen waits.
+                let (keys, by) = await Task.detached(priority: .userInitiated) { () -> ([String: String], [String: [String]]) in
+                    let keys = Versions.keys(vod)
+                    var by: [String: [String]] = [:]
+                    for c in vod { if let key = keys[c.id] { by[key, default: []].append(c.id) } }
+                    return (keys, by)
+                }.value
                 guard let self, self.listStamp == stamp else { return }
                 self.keysMade = (stamp, keys)
+                self.copiesMade = (stamp, by)
                 self.madeVersion &+= 1
             }
         }
@@ -854,6 +865,7 @@ final class Library {
         guard ch.kind == .movie, let k = titleKeys()[ch.id] else { return [] }
         let stamp = listStamp
         if copiesMade?.0 != stamp {
+            Slow.note("copies made while the screen waited")
             let keys = titleKeys()
             var by: [String: [String]] = [:]
             for c in channels { if let key = keys[c.id] { by[key, default: []].append(c.id) } }
@@ -1111,5 +1123,27 @@ final class Library {
     private func readCache(_ p: Playlist) -> LoadedPlaylist? {
         guard let data = try? Data(contentsOf: cacheFile(p)), let c = try? JSONDecoder().decode(Cache.self, from: data) else { return nil }
         return LoadedPlaylist(channels: c.channels, epgUrl: c.epgUrl, serverTz: c.serverTz, savedAt: c.savedAt, extras: c.extras ?? [:])
+    }
+}
+
+
+/// In the checks on GitHub ("-stallCheck YES"): what took long while the screen waited, written under the stalls.
+enum Slow {
+    @MainActor static var lines: [String] = []
+    @MainActor static func measure<T>(_ label: String, _ work: () -> T) -> T {
+        #if DEBUG
+        let t0 = CFAbsoluteTimeGetCurrent()
+        let out = work()
+        let ms = Int((CFAbsoluteTimeGetCurrent() - t0) * 1000)
+        if ms >= 20 { lines.append("\(label): \(ms) ms") }
+        return out
+        #else
+        return work()
+        #endif
+    }
+    @MainActor static func note(_ s: String) {
+        #if DEBUG
+        lines.append(s)
+        #endif
     }
 }
