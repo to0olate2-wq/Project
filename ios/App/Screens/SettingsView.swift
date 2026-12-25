@@ -17,6 +17,8 @@ struct SettingsView: View {
     @State private var settingPin = false
     @State private var deletingDownloads = false
     @State private var showDevices = UserDefaults.standard.bool(forKey: "showDevices")
+    /// Screenshots: "-tvRemote YES" opens the TV remote's pairing page.
+    @State private var showRemote = UserDefaults.standard.bool(forKey: "tvRemote")
     /// The screenshots open Prayer times with "-openPrayer YES".
     @State private var showPrayer = UserDefaults.standard.bool(forKey: "openPrayer")
     /// And the tab bar with "-tabBar YES".
@@ -171,9 +173,11 @@ struct SettingsView: View {
                 }
                 Section {
                     row("Copy to or from Another Device", "arrow.left.arrow.right", .cyan) { DevicesView() }
+                    row("TV Remote", "appletvremote.gen4.fill", .indigo,
+                        value: TVRemoteLink.shared.paired ? "Paired" : nil) { TVRemoteView() }
                     row("Backup", "externaldrive.fill", .gray) { BackupView() }
                 } footer: {
-                    Text("Copy over Wi-Fi with The Player on an Android phone or TV, or keep everything in a backup file.")
+                    Text("Copy over Wi-Fi with The Player on an Android phone or TV, use this iPhone as the TV's remote, or keep everything in a backup file.")
                 }
                 Section {
                     Button {
@@ -210,6 +214,7 @@ struct SettingsView: View {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { prefs.settingsOpen = false } }
             }
             .navigationDestination(isPresented: $showDevices) { DevicesView() }
+            .navigationDestination(isPresented: $showRemote) { TVRemoteView() }
             .navigationDestination(isPresented: $showPrayer) { PrayerSettingsView() }
             .navigationDestination(isPresented: $showTabBar) { TabBarSettings() }
             .navigationDestination(isPresented: $showProfiles) { ProfilesView() }

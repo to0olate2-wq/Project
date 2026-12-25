@@ -63,6 +63,81 @@ struct SubtitleOverlay: View {
     }
 }
 
+/// Live captions over the picture, in the subtitles' look; and why they couldn't start, for a few seconds.
+struct LiveCaptionOverlay: View {
+    @State private var captions = LiveCaptions.shared
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Spacer()
+            if let p = captions.problem {
+                Text(p).font(.footnote.weight(.medium)).foregroundStyle(.white).multilineTextAlignment(.center)
+                    .padding(.horizontal, 14).padding(.vertical, 8)
+                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+                    .task(id: p) {
+                        try? await Task.sleep(for: .seconds(6))
+                        if captions.problem == p { captions.problem = nil }
+                    }
+            }
+            if captions.on && !captions.text.isEmpty {
+                SubtitleLine(text: captions.text)
+            }
+        }
+        .padding(.horizontal, 24)
+        .padding(.bottom, 64)
+        .allowsHitTesting(false)
+        .animation(.easeOut(duration: 0.2), value: captions.text)
+    }
+}
+
+/// One subtitle in the look picked in Settings.
+struct SubtitleLine: View {
+    let text: String
+    private var prefs: AppSettings { Prefs.shared.settings }
+
+    var body: some View {
+        let size: CGFloat = [16, 20, 25, 31][min(max(prefs.subSize, 0), 3)]
+        let colour: Color = prefs.subColor == "yellow" ? Color(red: 1, green: 0.9, blue: 0.25) : .white
+        let box = prefs.subEdge == "box"
+        Text(text)
+            .font(.system(size: size, weight: .semibold))
+            .multilineTextAlignment(.center)
+            .foregroundStyle(colour)
+            .shadow(color: box ? .clear : .black, radius: 0, x: 1, y: 1)
+            .shadow(color: box ? .clear : .black, radius: 2)
+            .padding(.horizontal, box ? 10 : 0)
+            .padding(.vertical, box ? 4 : 0)
+            .background(box ? Color.black.opacity(0.7) : .clear, in: RoundedRectangle(cornerRadius: 6))
+    }
+}
+
+/// On a live channel: live captions only (a channel has no subtitle files).
+struct LiveCaptionsMenu: View {
+    @State private var captions = LiveCaptions.shared
+
+    var body: some View {
+        Menu {
+            Section("Live captions, made on this iPhone") {
+                ForEach(LiveCaptions.languages, id: \.0) { code, name in
+                    Button {
+                        Task { await captions.start(code) }
+                    } label: {
+                        if captions.language == code { Label(name, systemImage: "checkmark") } else { Text(name) }
+                    }
+                }
+                if captions.on {
+                    Button(role: .destructive) { captions.stop() } label: { Label("Turn live captions off", systemImage: "xmark") }
+                }
+            }
+        } label: {
+            Image(systemName: captions.on ? "captions.bubble.fill" : "captions.bubble")
+                .font(.headline).foregroundStyle(.white).padding(12)
+                .background(.ultraThinMaterial, in: Circle())
+        }
+        .accessibilityLabel("Live captions")
+    }
+}
+
 /// The menu on the player: find subtitles, earlier or later, and off.
 struct SubtitleMenu: View {
     let subs: SubtitleState
@@ -82,6 +157,18 @@ struct SubtitleMenu: View {
                 }
             }
             Button { find() } label: { Label("Find subtitles online", systemImage: "magnifyingglass") }
+            Section("Live captions, made on this iPhone") {
+                ForEach(LiveCaptions.languages, id: \.0) { code, name in
+                    Button {
+                        Task { await LiveCaptions.shared.start(code) }
+                    } label: {
+                        if LiveCaptions.shared.language == code { Label(name, systemImage: "checkmark") } else { Text(name) }
+                    }
+                }
+                if LiveCaptions.shared.on {
+                    Button(role: .destructive) { LiveCaptions.shared.stop() } label: { Label("Turn live captions off", systemImage: "xmark") }
+                }
+            }
             if subs.on {
                 Section(subs.label) {
                     Button { subs.delayMs -= 500 } label: { Label("Half a second earlier", systemImage: "backward") }
@@ -93,7 +180,7 @@ struct SubtitleMenu: View {
                 }
             }
         } label: {
-            Image(systemName: subs.on ? "captions.bubble.fill" : "captions.bubble")
+            Image(systemName: subs.on || LiveCaptions.shared.on ? "captions.bubble.fill" : "captions.bubble")
                 .font(.headline)
                 .foregroundStyle(.white)
                 .padding(12)

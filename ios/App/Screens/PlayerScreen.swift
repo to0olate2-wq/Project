@@ -111,6 +111,13 @@ struct PlayerScreen: View {
                     .transition(.opacity)
                 }
             }
+            if multi == nil && resolved != nil { LiveCaptionOverlay() }
+            if multi == nil && current.kind == .live && resolved != nil && chrome {
+                LiveCaptionsMenu()
+                    .padding(.trailing, 16).padding(.top, 70)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                    .transition(.opacity)
+            }
             if multi == nil, let device = cast.device, resolved != nil, cast.sentId == resolved?.id {
                 CastingCard(device: device, title: title) { cast.stop() }
             }
@@ -182,7 +189,7 @@ struct PlayerScreen: View {
             Text("It stops in a minute if nobody answers.")
         }
         .onAppear { library.started(current); LivePreviewGate.shared.playersOpen += 1 }
-        .onDisappear { LivePreviewGate.shared.playersOpen = max(0, LivePreviewGate.shared.playersOpen - 1) }
+        .onDisappear { LiveCaptions.shared.stop(); LivePreviewGate.shared.playersOpen = max(0, LivePreviewGate.shared.playersOpen - 1) }
         .onChange(of: current.id, initial: true) { ShortGuide.shared.want(current) }
         // Downloads wait while the provider streams (many allow one stream at once).
         .onChange(of: current.url, initial: true) { _, url in DownloadCenter.shared.streaming(!url.hasPrefix("file:")) }
@@ -203,6 +210,11 @@ struct PlayerScreen: View {
         .task { await watchPrayers() }
         .task(id: touches) {
             if pausePage { withAnimation(.easeOut(duration: 0.2)) { pausePage = false } }
+            // Screenshots: "-pausePage YES" shows the page at once.
+            if UserDefaults.standard.bool(forKey: "pausePage") {
+                withAnimation { pausePage = true }
+                return
+            }
             try? await Task.sleep(for: .seconds(5))
             while !Task.isCancelled {
                 let paused = multi == nil && !PlayState.playing() && PlayState.position() != nil && !findingSubs && !showList

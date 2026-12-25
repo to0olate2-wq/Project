@@ -178,6 +178,9 @@ jobs:
           shot 31-tab-bar -demo YES -tab 3 -tabBar YES
           shot 32-avatars -demo YES -demoProfiles YES -tab 3 -openProfiles YES -pickAvatar YES
           shot 33-player-cast -demo YES -tab 0 -playLive YES
+          shot 84-player-captions -demo YES -tab 0 -playLive YES
+          shot 85-pause-page -demo YES -tab 0 -playLive YES -pausePage YES
+          shot 86-tv-remote -demo YES -tab 3 -tvRemote YES
           # A provider's size of list (120,000): go through the tabs and print how long the screen stood still on each.
           limit 120 xcrun simctl launch --terminate-running-process "$DEV" app.falak.player -demo YES -demoBig 120000 -stallCheck YES >/dev/null || echo "big list: the app didn't open in time"
           sleep 45

@@ -72,6 +72,8 @@ targets:
           - UIInterfaceOrientationLandscapeRight
         ITSAppUsesNonExemptEncryption: false
         # Finding The Player on an Android phone or TV on the same Wi-Fi, to copy playlists between them.
+        NSCameraUsageDescription: The Player uses the camera only to scan the QR code your TV shows, to use this iPhone as its remote.
+        NSSpeechRecognitionUsageDescription: For live captions, The Player turns what's said on a channel into words on this iPhone. The sound stays on the iPhone.
         NSFaceIDUsageDescription: The Player can open locked groups, Settings and grown-up profiles with Face ID instead of the PIN.
         NSLocalNetworkUsageDescription: The Player looks for your other devices with The Player and for Chromecasts on this Wi-Fi, to copy playlists between them and to play on your TV.
         # Chromecasts, with Google's standard receiver (CC1AD845).
