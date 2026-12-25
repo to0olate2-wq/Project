@@ -110,6 +110,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var liveBufferMinutes = 30
     /// Groups shown as rows on Home, as Android's "Pin to Home": "playlistId|KIND|group", in the order pinned.
     public var homePins: [String] = []
+    /// Words to watch the TV guide for ("Real Madrid", "الهلال"): a notification when a programme with one starts.
+    public var alertWords: [String] = []
 
     public init() {}
 
@@ -139,7 +141,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case kidsMode, kidsGroups, kidsDailyMinutes, kidsBedtime, kidsWakeUp, unlockWithFaceID, intros
         case osApiKey, osUser, subSize, subColor, subEdge, followed, arranged, channelEdits, hideDead, dead, prayerMode, prayerMethod, prayerAsr
         case ramadanMode, ramadanDates, suhoorReminder
-        case addons, addonPick, addonSaved, addonWatch, startOn, phoneTabs, mainAvatar, kidsAvatar, appLook, homePins, liveBuffer, liveBufferMinutes, nightSound
+        case addons, addonPick, addonSaved, addonWatch, startOn, phoneTabs, mainAvatar, kidsAvatar, appLook, homePins, liveBuffer, liveBufferMinutes, nightSound, alertWords
     }
 
     /// Missing or unreadable fields keep their defaults, so an older or newer copy always reads.
@@ -214,6 +216,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         liveBuffer = v(.liveBuffer, d.liveBuffer) == "off" ? "off" : "on"
         nightSound = v(.nightSound, d.nightSound)
         if !["auto", "on", "off"].contains(nightSound) { nightSound = "auto" }
+        alertWords = v(.alertWords, d.alertWords)
         liveBufferMinutes = min(max(v(.liveBufferMinutes, d.liveBufferMinutes), 5), 240)
         if !["cinema", "classic", "aura"].contains(appLook) { appLook = "cinema" }
     }

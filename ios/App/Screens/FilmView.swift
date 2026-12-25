@@ -144,6 +144,7 @@ struct FilmView: View {
                 Menu {
                     DownloadMenuItem(channel: film)
                     VersionsMenu(channel: film, playing: $playing)
+                    OtherAppsMenu(channel: film)
                 } label: {
                     Label("Download and versions", systemImage: "arrow.down.circle")
                         .font(.subheadline.weight(.semibold)).foregroundStyle(.primary)

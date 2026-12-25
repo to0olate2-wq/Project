@@ -88,17 +88,21 @@ struct NLHero: View {
     var label: (Channel) -> String = { $0.kind == .series ? "NEW SERIES" : "NEW FILM" }
     @Environment(Library.self) private var library
     @Environment(\.horizontalSizeClass) private var size
+    @Environment(\.verticalSizeClass) private var vsize
     @State private var page = 0
 
+    /// A phone on its side: short, with the poster beside the words.
+    private var flat: Bool { vsize == .compact }
+
     var body: some View {
-        let regular = size == .regular
+        let regular = size == .regular || flat
         TabView(selection: $page) {
             ForEach(Array(items.enumerated()), id: \.element.id) { i, ch in
                 slide(ch, regular: regular).tag(i)
             }
         }
         .tabViewStyle(.page(indexDisplayMode: items.count > 1 ? .always : .never))
-        .frame(height: NewLook.heroHeight(regular))
+        .frame(height: flat ? 330 : NewLook.heroHeight(size == .regular))
         .background(Color.black)
         .environment(\.colorScheme, .dark)
     }
@@ -119,7 +123,7 @@ struct NLHero: View {
                            startPoint: .top, endPoint: .bottom)
             if regular {
                 HStack(alignment: .center, spacing: 28) {
-                    Color.clear.frame(width: 220, height: 330)
+                    Color.clear.frame(width: flat ? 150 : 220, height: flat ? 225 : 330)
                         .overlay { RemoteImage(url: ch.logo, points: 330) { DrawnPoster(name: ch.name) } }
                         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                         .shadow(color: .black.opacity(0.5), radius: 18, y: 8)
@@ -127,7 +131,7 @@ struct NLHero: View {
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, 40)
-                .padding(.top, 150)
+                .padding(.top, flat ? 70 : 150)
             } else {
                 words(ch, align: .center)
                     .padding(.horizontal, 24)

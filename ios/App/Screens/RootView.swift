@@ -35,6 +35,10 @@ struct RootView: View {
             #if DEBUG
             .task { await stallCheck() }
             #endif
+            // Alerts for words: set again each time a guide comes in.
+            .task(id: "\(library.currentId ?? "")|\(library.guide.count)") {
+                if !prefs.settings.alertWords.isEmpty { await ProgramAlerts.schedule(library, words: prefs.settings.alertWords) }
+            }
             .fullScreenCover(item: $library.requested) { ch in PlayerScreen(channel: ch) }
             .sheet(isPresented: Binding(get: { library.openedFile != nil }, set: { if !$0 { library.openedFile = nil } })) {
                 NavigationStack { AddPlaylistView(initialFile: library.openedFile) }

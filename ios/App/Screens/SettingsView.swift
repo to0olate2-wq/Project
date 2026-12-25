@@ -321,6 +321,11 @@ struct SettingsView: View {
                 Text("Off").tag("off")
             }
             NavigationLink("Check the Connection") { ConnectionView() }
+            NavigationLink {
+                AlertWordsView()
+            } label: {
+                LabeledContent("Alerts for words", value: prefs.settings.alertWords.isEmpty ? "Off" : "\(prefs.settings.alertWords.count)")
+            }
             Toggle("Bigger buffer", isOn: settings.bigBuffer)
             Toggle("Next episode by itself", isOn: settings.autoNextEpisode)
             Picker("Still watching?", selection: settings.stillWatchingHours) {

@@ -184,6 +184,7 @@ struct HomeView: View {
                 .foregroundStyle(.orange)
                 .padding(.horizontal)
         }
+        if !kids { SubscriptionNote() }
         if ramadan != nil {
             RamadanCard()
                 .padding(.horizontal, 16)
@@ -324,6 +325,7 @@ struct TileButton<Face: View>: View {
             } else {
                 DownloadMenuItem(channel: channel)
                 VersionsMenu(channel: channel, playing: $playing)
+                OtherAppsMenu(channel: channel)
             }
         }
     }

@@ -39,6 +39,8 @@ struct PlayerScreen: View {
     @State private var findingSubs = false
     @State private var touches = 0
     @State private var chrome = true
+    /// A swipe setting the brightness or the sound, and its level.
+    @State private var swipeLevel: (PlayerSwipes.Kind, Double)?
     /// Chromecast: connected, and what was sent to it.
     @State private var cast = CastCenter.shared
 
@@ -145,6 +147,19 @@ struct PlayerScreen: View {
                 touches += 1
             }
             .frame(width: 0, height: 0)
+            if multi == nil {
+                PlayerSwipes { kind, level in
+                    withAnimation(.easeOut(duration: 0.15)) { swipeLevel = level.map { (kind, $0) } }
+                }
+                .frame(width: 0, height: 0)
+            }
+            if let swipe = swipeLevel {
+                SwipeLevelBadge(kind: swipe.0, level: swipe.1)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    .padding(.top, 60)
+                    .allowsHitTesting(false)
+                    .transition(.opacity)
+            }
         }
         .statusBarHidden()
         // Swipe in from the left edge to close the player, as a page goes back.
