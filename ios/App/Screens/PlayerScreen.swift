@@ -638,27 +638,38 @@ struct PlayerScreen: View {
     }
 
     private var notPlaying: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "antenna.radiowaves.left.and.right.slash").font(.largeTitle)
-            Text("This channel isn't playing right now").font(.headline)
-            Text("Both players tried it. The provider may be down, or the channel may be off for now.")
+        // With no internet the channel isn't at fault: say so, and try again by itself once it's back.
+        let offline = !Net.shared.online
+        return VStack(spacing: 12) {
+            Image(systemName: offline ? "wifi.slash" : "antenna.radiowaves.left.and.right.slash").font(.largeTitle)
+            Text(offline ? "No internet connection" : "This channel isn't playing right now").font(.headline)
+            Text(offline ? "It plays again by itself as soon as the iPhone is back online."
+                         : "Both players tried it. The provider may be down, or the channel may be off for now.")
                 .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            Button("Try Again") {
-                guard let ch = resolved else { return }
-                tried = []
-                gaveUp = false
-                resolved = nil
-                Task { @MainActor in
-                    useVLC = Sources.vlcAvailable && Sources.prefersVLC(ch)
-                    resolved = ch
-                }
-            }
-            .buttonStyle(.borderedProminent)
+            Button("Try Again") { retryChannel() }
+                .buttonStyle(.borderedProminent)
         }
         .foregroundStyle(.white)
         .padding(30)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black)
+        .task {
+            guard offline else { return }
+            while !Task.isCancelled && !Net.shared.online { try? await Task.sleep(for: .seconds(2)) }
+            if !Task.isCancelled { retryChannel() }
+        }
+    }
+
+    /// Both players start again on the same channel.
+    private func retryChannel() {
+        guard let ch = resolved else { return }
+        tried = []
+        gaveUp = false
+        resolved = nil
+        Task { @MainActor in
+            useVLC = Sources.vlcAvailable && Sources.prefersVLC(ch)
+            resolved = ch
+        }
     }
 
     private func system(_ ch: Channel) -> some View {
