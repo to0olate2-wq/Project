@@ -16,12 +16,15 @@ enum AppTips {
         if d.bool(forKey: "demo") && !d.bool(forKey: "tour") && !d.bool(forKey: "tipsOn") { return }
         if d.bool(forKey: "tour") { try? Tips.resetDatastore() }
         #endif
-        if d.bool(forKey: "resetTips") {
-            d.removeObject(forKey: "resetTips")
-            try? Tips.resetDatastore()
+        let reset = d.bool(forKey: "resetTips")
+        if reset { d.removeObject(forKey: "resetTips") }
+        // Opening the tips' store can hold the screen for seconds the first time (measured on the simulator with
+        // 120,000 items: 5 to 10 s at start), so it's done off the main thread; the tips show once it's open.
+        Task.detached(priority: .utility) {
+            if reset { try? Tips.resetDatastore() }
+            try? Tips.configure([.displayFrequency(.immediate)])
+            await MainActor.run { active = true }
         }
-        try? Tips.configure([.displayFrequency(.immediate)])
-        MainActor.assumeIsolated { active = true }
     }
 
     /// Asked from Settings: the tips come back the next time the app opens.
