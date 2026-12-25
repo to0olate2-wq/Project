@@ -79,6 +79,13 @@ final class Prefs {
         } else {
             settings = AppSettings()
         }
+        // Tidy names and one entry per channel are on, as on Android (on since 9.3 there): turned on once for a
+        // phone that saved them off before they were the default; a later switch-off stays.
+        if !UserDefaults.standard.bool(forKey: "tidyOnOnce") {
+            UserDefaults.standard.set(true, forKey: "tidyOnOnce")
+            settings.cleanNames = true
+            settings.mergeDuplicates = true
+        }
         let known = settings.profiles.contains { $0.id == activeProfile } || (settings.kidsMode && activeProfile == KIDS_PROFILE)
         if !known { activeProfile = "" }
         askWho = settings.kidsMode || (settings.profilesOn && !settings.profiles.isEmpty)

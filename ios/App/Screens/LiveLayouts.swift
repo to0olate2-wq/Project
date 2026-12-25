@@ -1,8 +1,9 @@
 import PlayerCore
 import SwiftUI
 
-// Three ways to lay out Live TV, drawn for the owner to choose from (Dec 25). Shown with "-liveLayout rails",
-// "guide" or "grid" until he picks one.
+// Three ways to lay out Live TV, drawn for the owner to choose from (Dec 25), on a list shaped like his: ~900
+// groups with marks in their names, provider headings ("#### SKY CINEMA ####") among the channels, one logo for a
+// whole group and little or no guide. Shown with "-liveLayout rails", "guide" or "grid" until he picks one.
 
 enum LiveLayout {
     static var picked: String {
@@ -14,18 +15,98 @@ enum LiveLayout {
     }
 }
 
+/// What every layout shows: the group picked, its channels in order (headings included), and how to change group.
+struct LiveContext {
+    let chosen: String
+    let title: String
+    let list: [Channel]
+    let pick: (String) -> Void
+    let openPicker: () -> Void
+
+    /// The channels under each provider heading (nil before the first heading).
+    var sections: [(String?, [Channel])] {
+        var out: [(String?, [Channel])] = []
+        var head: String?
+        var run: [Channel] = []
+        for ch in list {
+            if ch.isSeparator {
+                if !run.isEmpty || head != nil { out.append((head, run)) }
+                head = ch.separatorTitle
+                run = []
+            } else {
+                run.append(ch)
+            }
+        }
+        if !run.isEmpty || head != nil { out.append((head, run)) }
+        return out.filter { !$0.1.isEmpty }
+    }
+
+    var playable: [Channel] { list.filter { !$0.isSeparator } }
+}
+
 /// How far into what's on now, 0…1.
 func liveProgress(_ p: Program) -> Double {
     let len = Double(p.stop - p.start)
     return len > 0 ? min(max(Double(nowMs() - p.start) / len, 0), 1) : 0
 }
 
-/// A live channel as a wide card of what's on now: its colour, its logo large and faint, LIVE, the programme,
-/// the channel and how far in (Apple TV app's live rows).
+/// The group switcher and the groups used lately as chips, at the top of every layout.
+struct LiveHeader: View {
+    let ctx: LiveContext
+    @Environment(Library.self) private var library
+
+    var body: some View {
+        let favs = library.favorites(.live).count
+        let recent = LiveGroups.recent.filter { $0 != ctx.chosen }.prefix(8)
+        VStack(alignment: .leading, spacing: 10) {
+            GroupSwitchButton(title: ctx.title, count: ctx.playable.count, action: ctx.openPicker)
+                .padding(.horizontal, 16)
+            if favs > 0 || !recent.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        if favs > 0 && ctx.chosen != "★" {
+                            Button { ctx.pick("★") } label: { GroupChip(title: "★ Favourites", on: false) }.buttonStyle(.plain)
+                        }
+                        ForEach(Array(recent), id: \.self) { g in
+                            Button { ctx.pick(g) } label: { GroupChip(title: g, on: false) }.buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                }
+            }
+        }
+    }
+}
+
+/// HD, 4K… as a small badge.
+struct QualityBadge: View {
+    let channel: Channel
+    var body: some View {
+        if let q = channel.tidyQuality {
+            Text(q).font(.caption2.weight(.heavy))
+                .padding(.horizontal, 5).padding(.vertical, 2)
+                .background(.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+                .foregroundStyle(.white)
+        }
+    }
+}
+
+/// A provider heading among the channels.
+struct LiveHeading: View {
+    let title: String
+    var body: some View {
+        Text(title).font(.headline).lineLimit(1)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16).padding(.top, 6)
+    }
+}
+
+/// A live channel as a wide card: its colour and logo large, LIVE, what's on (or its name alone when there is no
+/// guide) and how far in (Apple TV app's live rows).
 struct LiveNowCard: View {
     let channel: Channel
     @Binding var playing: Channel?
-    var width: CGFloat = 250
+    var width: CGFloat = 220
     @Environment(Library.self) private var library
 
     var body: some View {
@@ -33,95 +114,80 @@ struct LiveNowCard: View {
         let logo = channel.logo.isEmpty ? (library.guideLogos[channel.epgKey] ?? "") : channel.logo
         let (a, b) = Artwork.hue(channel.name)
         Button { playing = DownloadCenter.shared.playable(channel) } label: {
-            VStack(alignment: .leading, spacing: 7) {
+            VStack(alignment: .leading, spacing: 6) {
                 ZStack(alignment: .bottomLeading) {
                     LinearGradient(colors: [a, b], startPoint: .topLeading, endPoint: .bottomTrailing)
                     RemoteImage(url: logo, points: 160, fit: true) {
                         Text(Artwork.initials(channel.name))
-                            .font(.system(size: 54, weight: .black, design: .rounded))
-                            .foregroundStyle(.white.opacity(0.35))
+                            .font(.system(size: 46, weight: .black, design: .rounded))
+                            .foregroundStyle(.white.opacity(0.4))
                     }
-                    .padding(26)
+                    .padding(.horizontal, 40).padding(.vertical, 22)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    LinearGradient(colors: [.clear, .black.opacity(0.55)], startPoint: .center, endPoint: .bottom)
                     HStack(spacing: 5) {
                         Text("LIVE").font(.caption2.weight(.heavy)).padding(.horizontal, 5).padding(.vertical, 2)
                             .background(.red, in: RoundedRectangle(cornerRadius: 4))
-                        if let now {
-                            Text(Self.left(now)).font(.caption2.weight(.semibold))
-                        }
+                            .foregroundStyle(.white)
+                        QualityBadge(channel: channel)
                     }
-                    .foregroundStyle(.white)
-                    .padding(10)
+                    .padding(9)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     if let now {
                         ProgressView(value: liveProgress(now)).tint(.white)
-                            .padding(.horizontal, 10).padding(.bottom, 2)
-                            .frame(maxHeight: .infinity, alignment: .bottom)
+                            .padding(.horizontal, 10).padding(.bottom, 8)
                     }
                 }
                 .frame(width: width, height: width * 9 / 16)
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                Text(now?.title ?? channel.name).font(.subheadline.weight(.semibold)).lineLimit(1)
-                Text(now == nil ? "No guide for this channel" : channel.name)
-                    .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Text(channel.name).font(.subheadline.weight(.semibold)).lineLimit(1)
+                if let now {
+                    Text(now.title).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                }
             }
             .frame(width: width, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-    }
-
-    static func left(_ p: Program) -> String {
-        let mins = max(Int((p.stop - nowMs()) / 60_000), 0)
-        return mins >= 60 ? "\(mins / 60) h \(mins % 60) min left" : "\(mins) min left"
+        .accessibilityLabel(channel.name + (now.map { ", now \($0.title)" } ?? ""))
     }
 }
 
-// MARK: 1. Rows of what's on (Apple TV app, UHF)
+// MARK: 1. Rows (Apple TV app, UHF)
 
-/// Live TV as rows: Favourites first, then a row for each group, each channel a wide card of what's on.
+/// Live TV as rows: Favourites and Recently watched first, then the group's channels in a row under each of
+/// the provider's headings (or one row of everything when it has none).
 struct LiveRails: View {
+    let ctx: LiveContext
     @Binding var playing: Channel?
-    let open: (String) -> Void
     @Environment(Library.self) private var library
-    @Environment(Prefs.self) private var prefs
 
     var body: some View {
         let favs = library.favorites(.live)
-        let groups = library.groups(.live).filter { !(library.isLocked($0) && !prefs.unlocked) }
-        let last = library.recents(.live).first
+        let recent = library.recents(.live)
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 26) {
-                if let last {
-                    NLOnNow(channel: last, playing: $playing).padding(.horizontal, 16)
-                }
-                if !favs.isEmpty { rail("Favourites", favs, group: nil) }
-                ForEach(groups, id: \.self) { g in
-                    let items = library.groupItems(.live, g)
-                    if !items.isEmpty { rail(g, items, group: g) }
+            LazyVStack(alignment: .leading, spacing: 24) {
+                LiveHeader(ctx: ctx)
+                if ctx.chosen != "★" && !favs.isEmpty { rail("Favourites", favs) }
+                if !recent.isEmpty { rail("Recently watched", recent) }
+                ForEach(Array(ctx.sections.enumerated()), id: \.offset) { _, part in
+                    rail(part.0 ?? ctx.title, part.1)
                 }
             }
             .padding(.vertical, 8)
         }
     }
 
-    private func rail(_ title: String, _ items: [Channel], group: String?) -> some View {
+    private func rail(_ title: String, _ items: [Channel]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Button { if let group { open(group) } } label: {
-                HStack(spacing: 4) {
-                    Text(title).font(.title3.bold()).lineLimit(1)
-                    if group != nil {
-                        Image(systemName: "chevron.right").font(.subheadline.weight(.bold)).foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    Text("\(items.count)").font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
-                }
+            HStack {
+                Text(title).font(.title3.bold()).lineLimit(1)
+                Spacer()
+                Text("\(items.count)").font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
             }
-            .buttonStyle(.plain)
             .padding(.horizontal, 16)
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(alignment: .top, spacing: 12) {
-                    ForEach(items.prefix(30)) { ch in LiveNowCard(channel: ch, playing: $playing) }
+                    ForEach(items) { ch in LiveNowCard(channel: ch, playing: $playing) }
                 }
                 .padding(.horizontal, 16)
             }
@@ -129,65 +195,64 @@ struct LiveRails: View {
     }
 }
 
-// MARK: 2. Preview on top, guide under it (TiviMate, Pluto TV, iMPlayer)
+// MARK: 2. Picture on top, list under it (TiviMate, Pluto TV, iMPlayer)
 
-/// Live TV as a guide: the picked channel large at the top, the groups as chips, then every channel with what's
-/// on now and next side by side. Touch a channel to pick it; touch it again, or the top, to watch.
-struct LivePreviewGuide: View {
+/// Live TV with the picked channel large at the top and a compact list under it: logo, name, quality, and what's
+/// on now and next when the guide has it. Touch a channel to bring it up top; touch it again to watch.
+struct LivePreviewList: View {
+    let ctx: LiveContext
     @Binding var playing: Channel?
     @Environment(Library.self) private var library
-    @Environment(Prefs.self) private var prefs
-    @AppStorage("liveGroup") private var liveGroup = ""
     @State private var picked: Channel?
 
     var body: some View {
-        let groups = library.groups(.live).filter { !(library.isLocked($0) && !prefs.unlocked) }
-        let favs = library.favorites(.live)
-        let chosen = liveGroup == "★" && !favs.isEmpty ? "★" : (groups.contains(liveGroup) ? liveGroup : (favs.isEmpty ? groups.first ?? "" : "★"))
-        let list = chosen == "★" ? favs : library.groupItems(.live, chosen)
-        let top = picked ?? library.recents(.live).first ?? list.first
-        VStack(spacing: 0) {
+        let top = picked ?? library.recents(.live).first ?? ctx.playable.first
+        VStack(spacing: 10) {
             if let top { preview(top) }
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    if !favs.isEmpty {
-                        Button { liveGroup = "★" } label: { GroupChip(title: "Favourites", on: chosen == "★") }.buttonStyle(.plain)
-                    }
-                    ForEach(groups, id: \.self) { g in
-                        Button { liveGroup = g } label: { GroupChip(title: g, on: chosen == g) }.buttonStyle(.plain)
-                    }
-                }
-                .padding(.horizontal, 16).padding(.vertical, 10)
-            }
-            ScrollView {
-                LazyVStack(spacing: 0) {
-                    ForEach(list) { ch in
-                        row(ch, on: ch.id == top?.id)
-                        Divider().padding(.leading, 82)
+            LiveHeader(ctx: ctx)
+            List {
+                ForEach(Array(ctx.sections.enumerated()), id: \.offset) { _, part in
+                    Section {
+                        ForEach(part.1) { ch in row(ch, on: ch.id == top?.id) }
+                    } header: {
+                        if let h = part.0 { Text(h).font(.subheadline.weight(.semibold)).textCase(nil) }
                     }
                 }
             }
+            .listStyle(.plain)
         }
     }
 
     private func preview(_ ch: Channel) -> some View {
         let now = library.nowPlaying(ch)
+        let logo = ch.logo.isEmpty ? (library.guideLogos[ch.epgKey] ?? "") : ch.logo
         let (a, b) = Artwork.hue(ch.name)
         return Button { playing = DownloadCenter.shared.playable(ch) } label: {
             ZStack(alignment: .bottomLeading) {
                 LinearGradient(colors: [a, b, .black], startPoint: .topTrailing, endPoint: .bottomLeading)
-                Image(systemName: "play.circle.fill").font(.system(size: 52)).foregroundStyle(.white.opacity(0.9))
+                RemoteImage(url: logo, points: 120, fit: true) { EmptyView() }
+                    .frame(width: 96, height: 60)
+                    .padding(14)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                Image(systemName: "play.circle.fill").font(.system(size: 50)).foregroundStyle(.white.opacity(0.95))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(ch.name).font(.caption.weight(.semibold)).opacity(0.8).lineLimit(1)
-                    Text(now?.title ?? ch.name).font(.headline).lineLimit(1)
-                    if let now { ProgressView(value: liveProgress(now)).tint(.white) }
+                    HStack(spacing: 6) {
+                        Text("LIVE").font(.caption2.weight(.heavy)).padding(.horizontal, 5).padding(.vertical, 2)
+                            .background(.red, in: RoundedRectangle(cornerRadius: 4))
+                        QualityBadge(channel: ch)
+                    }
+                    Text(ch.name).font(.title3.bold()).lineLimit(1)
+                    if let now {
+                        Text(now.title).font(.subheadline).opacity(0.85).lineLimit(1)
+                        ProgressView(value: liveProgress(now)).tint(.white)
+                    }
                 }
                 .foregroundStyle(.white)
                 .padding(14)
             }
-            .aspectRatio(16 / 9, contentMode: .fit)
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .frame(height: 190)
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .padding(.horizontal, 16)
         }
         .buttonStyle(.plain)
@@ -200,77 +265,54 @@ struct LivePreviewGuide: View {
         return Button {
             if on { playing = DownloadCenter.shared.playable(ch) } else { withAnimation(.snappy) { picked = ch } }
         } label: {
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 Logo(url: ch.logo.isEmpty ? (library.guideLogos[ch.epgKey] ?? "") : ch.logo, name: ch.name)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(ch.name).font(.caption.weight(.semibold)).foregroundStyle(.secondary).lineLimit(1)
+                    .scaleEffect(0.8)
+                    .frame(width: 46, height: 46)
+                VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
-                        block(now?.title ?? "No guide", sub: now.map { "Now · " + LiveNowCard.left($0) } ?? "", on: true,
-                              progress: now.map(liveProgress))
-                        if let next {
-                            block(next.title, sub: next.startText, on: false, progress: nil)
+                        Text(ch.name).font(.subheadline.weight(.semibold)).lineLimit(1)
+                        if let q = ch.tidyQuality {
+                            Text(q).font(.caption2.weight(.bold)).foregroundStyle(.secondary)
+                                .padding(.horizontal, 4).overlay(RoundedRectangle(cornerRadius: 3).stroke(.secondary.opacity(0.5)))
                         }
                     }
+                    if let now {
+                        Text("Now  \(now.title)" + (next.map { "   ·   Next  \($0.title)" } ?? ""))
+                            .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    }
                 }
+                Spacer(minLength: 0)
+                if on { Image(systemName: "play.fill").foregroundStyle(Theme.accent) }
             }
-            .padding(.horizontal, 16).padding(.vertical, 8)
-            .background(on ? Theme.accent.opacity(0.14) : Color.clear)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-    }
-
-    private func block(_ title: String, sub: String, on: Bool, progress: Double?) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(.subheadline.weight(on ? .semibold : .regular)).lineLimit(1)
-            if !sub.isEmpty { Text(sub).font(.caption2).foregroundStyle(.secondary).lineLimit(1) }
-            if let progress { ProgressView(value: progress).tint(Theme.accent) }
-        }
-        .padding(8)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(on ? NewLook.card : NewLook.card.opacity(0.5), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .listRowBackground(on ? Theme.accent.opacity(0.12) : Color.clear)
+        .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
     }
 }
 
-extension Program {
-    /// "At 10:45 PM".
-    var startText: String {
-        "At " + Date(timeIntervalSince1970: Double(start) / 1000).formatted(date: .omitted, time: .shortened)
-    }
-}
+// MARK: 3. A wall of channels (UHF's channel tiles)
 
-// MARK: 3. A wall of channels (UHF's channel tiles, the TV app's channel icons)
-
-/// Live TV as a wall: the groups as chips, then the channels as tiles three across (more on an iPad), each its
-/// colour, logo and name with what's on under it.
+/// Live TV as a wall: the group's channels as tiles three across (more on an iPad) under the provider's headings,
+/// each its colour, logo, name and quality, with what's on under it when the guide has it.
 struct LiveWall: View {
+    let ctx: LiveContext
     @Binding var playing: Channel?
     @Environment(Library.self) private var library
-    @Environment(Prefs.self) private var prefs
-    @AppStorage("liveGroup") private var liveGroup = ""
 
     var body: some View {
-        let groups = library.groups(.live).filter { !(library.isLocked($0) && !prefs.unlocked) }
-        let favs = library.favorites(.live)
-        let chosen = liveGroup == "★" && !favs.isEmpty ? "★" : (groups.contains(liveGroup) ? liveGroup : (favs.isEmpty ? groups.first ?? "" : "★"))
-        let list = chosen == "★" ? favs : library.groupItems(.live, chosen)
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        if !favs.isEmpty {
-                            Button { liveGroup = "★" } label: { GroupChip(title: "Favourites", on: chosen == "★") }.buttonStyle(.plain)
-                        }
-                        ForEach(groups, id: \.self) { g in
-                            Button { liveGroup = g } label: { GroupChip(title: g, on: chosen == g) }.buttonStyle(.plain)
-                        }
+            LazyVStack(alignment: .leading, spacing: 14) {
+                LiveHeader(ctx: ctx)
+                ForEach(Array(ctx.sections.enumerated()), id: \.offset) { _, part in
+                    if let h = part.0 { LiveHeading(title: h) }
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 104, maximum: 160), spacing: 12, alignment: .top)], spacing: 16) {
+                        ForEach(part.1) { ch in tile(ch) }
                     }
                     .padding(.horizontal, 16)
                 }
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 104, maximum: 160), spacing: 12, alignment: .top)], spacing: 16) {
-                    ForEach(list) { ch in tile(ch) }
-                }
-                .padding(.horizontal, 16)
             }
             .padding(.vertical, 8)
         }
@@ -282,17 +324,20 @@ struct LiveWall: View {
         let (a, b) = Artwork.hue(ch.name)
         return TileButton(channel: ch, playing: $playing) {
             VStack(alignment: .leading, spacing: 5) {
-                ZStack(alignment: .topTrailing) {
+                ZStack(alignment: .topLeading) {
                     LinearGradient(colors: [a, b], startPoint: .topLeading, endPoint: .bottomTrailing)
                     RemoteImage(url: logo, points: 120, fit: true) {
                         Text(Artwork.initials(ch.name)).font(.system(size: 30, weight: .heavy, design: .rounded))
                             .foregroundStyle(.white)
                     }
-                    .padding(18)
+                    .padding(20)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    if library.isFavorite(ch) {
-                        Image(systemName: "star.fill").font(.caption2).foregroundStyle(.yellow).padding(7)
+                    HStack {
+                        QualityBadge(channel: ch)
+                        Spacer()
+                        if library.isFavorite(ch) { Image(systemName: "star.fill").font(.caption2).foregroundStyle(.yellow) }
                     }
+                    .padding(7)
                 }
                 .aspectRatio(1, contentMode: .fit)
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
@@ -302,7 +347,7 @@ struct LiveWall: View {
                     }
                 }
                 Text(ch.name).font(.caption.weight(.semibold)).lineLimit(2)
-                Text(now?.title ?? "No guide").font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                if let now { Text(now.title).font(.caption2).foregroundStyle(.secondary).lineLimit(1) }
             }
         }
     }

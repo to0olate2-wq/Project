@@ -26,6 +26,8 @@ struct BrowseView: View {
     @AppStorage("liveGroup") private var liveGroup = ""
     /// Channels that didn't work are shown too.
     @State private var showDead = false
+    /// Every Live TV group is open to pick from.
+    @State private var pickingGroup = false
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -71,7 +73,8 @@ struct BrowseView: View {
                         .navigationTitle("All groups")
                         .navigationBarTitleDisplayMode(.inline)
                 }
-                .searchable(text: $search, prompt: kind == .live ? "Search channels" : "Search \(title.lowercased())")
+                .searchable(text: $search, placement: kind == .live ? .navigationBarDrawer(displayMode: .always) : .automatic,
+                            prompt: kind == .live ? "Search channels" : "Search \(title.lowercased())")
                 .refreshable {
                     if let p = library.current { library.open(p, refresh: true) }
                 }
@@ -89,6 +92,7 @@ struct BrowseView: View {
             PlayerScreen(channel: ch)
         }
         .sheet(item: $arranging) { ask in ArrangeView(kind: kind, group: ask.group) }
+        .sheet(isPresented: $pickingGroup) { GroupPicker(current: chosenLive) { chooseLive($0) } }
         .sheet(item: Binding(get: { askingPin.map { PinAsk(group: $0) } }, set: { askingPin = $0?.group })) { ask in
             PinEntry(title: "Enter the PIN", message: "\(ask.group) is locked.") {
                 prefs.unlocked = true
@@ -126,6 +130,9 @@ struct BrowseView: View {
             if !openedAtStart, kind == .movie, UserDefaults.standard.bool(forKey: "openDownloads") {
                 path.append(DownloadsLink())
             }
+            if !openedAtStart, kind == .live, UserDefaults.standard.bool(forKey: "openGroupPicker") {
+                pickingGroup = true
+            }
             if !openedAtStart, kind == .live, UserDefaults.standard.bool(forKey: "openArrange") {
                 arranging = ArrangeAsk(group: nil)
             }
@@ -154,9 +161,9 @@ struct BrowseView: View {
     @ViewBuilder private var page: some View {
         if NewLook.on && kind == .live && search.isBlank {
             switch LiveLayout.picked {
-            case "rails": LiveRails(playing: $playing) { g in path.append(g) }
-            case "guide": LivePreviewGuide(playing: $playing)
-            case "grid": LiveWall(playing: $playing)
+            case "rails": LiveRails(ctx: liveContext, playing: $playing)
+            case "guide": LivePreviewList(ctx: liveContext, playing: $playing)
+            case "grid": LiveWall(ctx: liveContext, playing: $playing)
             default: liveCards
             }
         } else if NewLook.on && kind != .live {
@@ -379,6 +386,32 @@ struct BrowseView: View {
         }
         .buttonStyle(.plain)
         .contextMenu { if !prefs.kidsActive { groupMenu(g) } }
+    }
+
+    /// The Live TV group picked ("★" for Favourites): the last one picked while it is still there and open.
+    private var chosenLive: String {
+        let favs = library.favorites(.live)
+        if liveGroup == "★" && !favs.isEmpty { return "★" }
+        let groups = library.groups(.live)
+        if groups.contains(liveGroup) && !(library.isLocked(liveGroup) && !prefs.unlocked) { return liveGroup }
+        if !favs.isEmpty { return "★" }
+        return groups.first { !(library.isLocked($0) && !prefs.unlocked) } ?? ""
+    }
+
+    private var liveContext: LiveContext {
+        let chosen = chosenLive
+        let all = chosen == "★" ? library.favorites(.live) : library.groupItems(.live, chosen)
+        let dead = showDead ? [] : library.deadNow()
+        let list = dead.isEmpty ? all : all.filter { !dead.contains($0.id) }
+        return LiveContext(chosen: chosen, title: chosen == "★" ? "Favourites" : chosen, list: list,
+                           pick: { chooseLive($0) }, openPicker: { pickingGroup = true })
+    }
+
+    /// A group picked: a locked one asks for the PIN first; it joins the ones used lately.
+    private func chooseLive(_ g: String) {
+        if g != "★" && library.isLocked(g) && !prefs.unlocked { askingPin = g; return }
+        liveGroup = g
+        LiveGroups.used(g)
     }
 
     /// Live TV: the groups as chips, the channel last watched in a big card, quick links, then the channels as

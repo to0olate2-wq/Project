@@ -47,6 +47,41 @@ enum DemoData {
                 n += 1
             }
         }
+        // "-demoProvider YES": a provider's Live TV shaped like the owner's (Dec 25): ~920 groups with marks in their
+        // names, headings listed as channels, "UK:" in front of every name, the quality in the name, no guide.
+        if UserDefaults.standard.bool(forKey: "demoProvider") {
+            var k = 0
+            func add(_ name: String, _ group: String) {
+                out.append(Channel(id: "p\(k)", name: name, group: group, url: "http://demo.example/live/p/p/\(k).ts"))
+                k += 1
+            }
+            let sky = "UK| SKY CINEMA"
+            add("#### SKY CINEMA HD/4K ####", sky)
+            for t in ["ACTION", "COMEDY", "DRAMA", "FAMILY", "GREATS", "HITS", "PREMIERE", "THRILLER", "ANIMATION", "SCI-FI & HORROR"] {
+                add("UK: SKY CINEMA \(t) HD", sky)
+                add("UK: SKY CINEMA \(t) 4K", sky)
+            }
+            add("#### SKY CINEMA SD ####", sky)
+            for t in ["ACTION", "COMEDY", "DRAMA", "FAMILY"] { add("UK: SKY CINEMA \(t) SD", sky) }
+            let arabic = ["AR| مصر", "AR| قنوات الدراما المصرية والخليجية", "AR| MBC", "AR| OSN", "AR| BEIN SPORTS"]
+            for g in arabic {
+                for i in 1...6 { add(g.hasPrefix("AR| BEIN") ? "AR: BEIN SPORTS \(i) HD" : "AR: \(g.dropFirst(4)) \(i) FHD", g) }
+            }
+            let heads = ["4K", "8K", "UK", "US", "CA", "FR", "DE", "IT", "ES", "PT", "NL", "TR", "IN", "PK", "AF", "EX-YU", "AL", "GR", "PL", "RO"]
+            let kinds = ["UHD 3840P", "RELAX UHD 3840P", "SPORT", "NEWS", "ENTERTAINMENT", "MOVIES", "KIDS", "DOCUMENTARY", "MUSIC",
+                         "LOCAL", "REGIONAL", "PPV EVENTS", "RADIO", "RELIGIOUS", "LIFESTYLE"]
+            var made = 1 + arabic.count
+            outer: for h in heads {
+                for (i, kd) in kinds.enumerated() {
+                    for n in 0..<3 {
+                        let g = "\(h)| \(kd)" + (n == 0 ? "" : " \(n + 1)")
+                        for c in 1...4 { add("\(h): \(kd.split(separator: " ").first ?? "") \(i * 3 + n + 1)-\(c) \(c % 2 == 0 ? "4K" : "HD")", g) }
+                        made += 1
+                        if made >= 923 { break outer }
+                    }
+                }
+            }
+        }
         // "-demoArt YES": free stock photos (picsum.photos) as the films' and series' pictures, for screenshots.
         if UserDefaults.standard.bool(forKey: "demoArt") {
             for i in out.indices where out[i].kind != .live {

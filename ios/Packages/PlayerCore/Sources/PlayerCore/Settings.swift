@@ -18,9 +18,9 @@ public struct AppSettings: Codable, Equatable, Sendable {
     /// Refresh the playlist when the saved copy is older than this; 0 = never by itself.
     public var autoRefreshHours = 6
     /// Tidy channel list: names without provider labels and quality tags ("AR: MBC 1 FHD" → "MBC 1").
-    public var cleanNames = false
+    public var cleanNames = true
     /// Tidy channel list: one entry for a channel a group lists in several qualities.
-    public var mergeDuplicates = false
+    public var mergeDuplicates = true
     /// playlistId -> group names the user doesn't want to see.
     public var hiddenGroups: [String: [String]] = [:]
     /// The PIN that opens locked groups; "" = none set.

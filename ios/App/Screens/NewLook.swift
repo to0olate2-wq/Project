@@ -334,9 +334,10 @@ struct NLOnNow: View {
                     HStack(spacing: 6) {
                         Circle().fill(.red).frame(width: 8, height: 8)
                         Text("LIVE").font(.caption.weight(.heavy)).tracking(0.8)
-                        Text(channel.name).font(.caption.weight(.semibold)).lineLimit(1).opacity(0.85)
+                        Text(now == nil ? "Last watched" : channel.name).font(.caption.weight(.semibold)).lineLimit(1).opacity(0.85)
                     }
-                    Text(now?.title ?? "Watch again").font(.title2.bold()).lineLimit(2)
+                    // With no guide, the channel's own name is the title.
+                    Text(now?.title ?? channel.name).font(.title2.bold()).lineLimit(2).minimumScaleFactor(0.7)
                     if let now {
                         let len = Double(now.stop - now.start)
                         ProgressView(value: len > 0 ? min(max(Double(nowMs() - now.start) / len, 0), 1) : 0)
