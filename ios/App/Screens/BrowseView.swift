@@ -246,7 +246,7 @@ struct BrowseView: View {
                     if let error = library.error {
                         Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.orange).padding(.horizontal)
                     }
-                    TipView(PosterTip()).padding(.horizontal)
+                    TipSlot(tip: PosterTip()).padding(.horizontal)
                     if !going.isEmpty {
                         NLShelf(title: "Continue watching", all: going.count > 3 ? Shelf.continuing : nil) {
                             ForEach(going.prefix(20), id: \.0.id) { ch, w in UpNextCard(channel: ch, watch: w, playing: $playing) }
@@ -458,7 +458,7 @@ struct BrowseView: View {
             if let error = library.error {
                 Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.orange).plainRow()
             }
-            TipView(LiveTip()).plainRow()
+            TipSlot(tip: LiveTip()).plainRow()
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: 8) {
                     if !favs.isEmpty {
@@ -569,9 +569,9 @@ struct BrowseView: View {
                     Section { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
                 }
                 if kind == .live {
-                    TipView(LiveTip()).listRowBackground(Color.clear).listRowInsets(EdgeInsets())
+                    TipSlot(tip: LiveTip()).listRowBackground(Color.clear).listRowInsets(EdgeInsets())
                 } else {
-                    TipView(PosterTip()).listRowBackground(Color.clear).listRowInsets(EdgeInsets())
+                    TipSlot(tip: PosterTip()).listRowBackground(Color.clear).listRowInsets(EdgeInsets())
                 }
                 if !ramadanTitles.isEmpty {
                     Section {

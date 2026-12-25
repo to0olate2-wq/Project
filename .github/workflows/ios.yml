@@ -180,6 +180,15 @@ jobs:
           echo "=== Big list: longest stall on each tab (under 300 ms is smooth enough) ==="
           cat "$(xcrun simctl get_app_container "$DEV" app.falak.player data)/Documents/stalls.txt" || echo "big list: no report (the app may have frozen or closed)"
           echo
+          # The same with the tips started as for a real user, then with no picture at the top of Films: what the
+          # first opening of a tab waits on.
+          for variant in "-tipsOn" "-nlNoHero"; do
+            limit 120 xcrun simctl launch --terminate-running-process "$DEV" app.falak.player -demo YES -demoBig 120000 -stallCheck YES $variant YES >/dev/null || true
+            sleep 45
+            echo "=== Big list ($variant) ==="
+            cat "$(xcrun simctl get_app_container "$DEV" app.falak.player data)/Documents/stalls.txt" || echo "no report"
+            echo
+          done
           shot 34-big-films -demo YES -demoBig 120000 -tab 1
           limit 120 xcrun simctl shutdown "$DEV" || true
           # The same app on an iPad.

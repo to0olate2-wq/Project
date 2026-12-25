@@ -5,11 +5,15 @@ import TipKit
 // goes once you've used the button or closed the tip. "Show Tips Again" in Settings brings them all back.
 
 enum AppTips {
+    /// The tips were started (the screenshots run without them).
+    @MainActor static var active = false
+
     /// Starts the tips (once, at launch). A reset asked for in Settings is done first, as iOS requires.
     static func setUp() {
         let d = UserDefaults.standard
         #if DEBUG
-        if d.bool(forKey: "demo") && !d.bool(forKey: "tour") { return } // screenshots: no tips unless asked
+        // Screenshots: no tips unless asked ("-tipsOn YES" starts them as for a real user, to time them).
+        if d.bool(forKey: "demo") && !d.bool(forKey: "tour") && !d.bool(forKey: "tipsOn") { return }
         if d.bool(forKey: "tour") { try? Tips.resetDatastore() }
         #endif
         if d.bool(forKey: "resetTips") {
@@ -17,10 +21,19 @@ enum AppTips {
             try? Tips.resetDatastore()
         }
         try? Tips.configure([.displayFrequency(.immediate)])
+        MainActor.assumeIsolated { active = true }
     }
 
     /// Asked from Settings: the tips come back the next time the app opens.
     static func showAgain() { UserDefaults.standard.set(true, forKey: "resetTips") }
+}
+
+/// A tip's place: nothing at all when the tips weren't started.
+struct TipSlot<T: Tip>: View {
+    let tip: T
+    var body: some View {
+        if AppTips.active { TipView(tip) }
+    }
 }
 
 struct SettingsTip: Tip {
