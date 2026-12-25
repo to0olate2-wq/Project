@@ -668,6 +668,10 @@ private struct StageRow: View {
     @Environment(Library.self) private var library
     @Environment(\.openGuide) private var openGuide
     @Environment(\.colorScheme) private var scheme
+    /// Larger text in the iPhone's settings makes the rows' words and height grow (up to a third more).
+    @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
+    private var k: CGFloat { min(max(textScale, 0.9), 1.35) }
+    private var rowHeight: CGFloat { (61 * k).rounded() }
 
     var body: some View {
         let logo = channel.logo.isEmpty ? (library.guideLogos[channel.epgKey] ?? "") : channel.logo
@@ -685,7 +689,7 @@ private struct StageRow: View {
                     namePart
                 }
             }
-            .frame(height: 61)
+            .frame(height: rowHeight)
             .background(StageColor.mix(base, dark ? 0.34 : 0.17, dark: dark))
             .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
             .padding(on ? 4 : 0)
@@ -753,19 +757,19 @@ private struct StageRow: View {
 
     private var namePart: some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text(channel.name.capitalizedIfShouting).font(.system(size: 16, weight: .semibold)).tracking(-0.2).lineLimit(1)
+            Text(channel.name.capitalizedIfShouting).font(.system(size: 16 * k, weight: .semibold)).tracking(-0.2).lineLimit(1)
                 .truncationMode(look.shared.isEmpty ? .tail : .head)
             if on {
                 HStack(spacing: 5) {
                     PlayingBars()
-                    Text("Playing above").font(.system(size: 12)).foregroundStyle(.secondary)
+                    Text("Playing above").font(.system(size: 12 * k)).foregroundStyle(.secondary)
                 }
             } else {
                 let qualities = self.qualities
                 if !qualities.isEmpty {
                     HStack(spacing: 5) {
                         ForEach(qualities, id: \.self) { q in
-                            Text(q).font(.system(size: 9.5, weight: .bold))
+                            Text(q).font(.system(size: 9.5 * k, weight: .bold))
                                 .padding(.horizontal, 4).padding(.vertical, 1.5)
                                 .overlay(RoundedRectangle(cornerRadius: 4).stroke(lineWidth: 1))
                         }
@@ -800,18 +804,18 @@ private struct StageRow: View {
                 let isNow = p.start <= nowMs() && p.stop > nowMs()
                 let w = x1 - x0 - 2
                 VStack(alignment: .leading, spacing: 3) {
-                    if w >= 60 { Text(StageTimeline.time(p.start)).font(.system(size: 11)).opacity(0.72) }
-                    if w >= 46 { Text(p.title).font(.system(size: 14.5, weight: .semibold)).lineLimit(1) }
+                    if w >= 76 { Text(StageTimeline.time(p.start)).font(.system(size: 11 * k)).opacity(0.72).lineLimit(1) }
+                    if w >= 46 { Text(p.title).font(.system(size: 14.5 * k, weight: .semibold)).lineLimit(1) }
                 }
                 .padding(.horizontal, 11)
-                .frame(width: max(0, x1 - x0 - 2), height: 61, alignment: .leading)
+                .frame(width: max(0, x1 - x0 - 2), height: rowHeight, alignment: .leading)
                 .background(StageColor.mix(base, isNow ? (dark ? 0.52 : 0.3) : (dark ? 0.26 : 0.14), dark: dark))
                 .clipped()
                 .offset(x: x0)
             }
             Rectangle().fill(Color(red: 1, green: 0.32, blue: 0.28).opacity(0.5)).frame(width: 2).offset(x: nowX)
         }
-        .frame(width: width, height: 61, alignment: .leading)
+        .frame(width: width, height: rowHeight, alignment: .leading)
         .clipped()
         .padding(.leading, 2)
     }
