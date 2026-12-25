@@ -81,7 +81,9 @@ jobs:
         env:
           # A commit marked [looks] takes only the pictures that compare the looks (50-69), to be quicker.
           # [live] takes only the Live TV layouts (80-99).
-          ONLY: ${{ contains(github.event.head_commit.message, '[live]') && '^[89][0-9]-' || (contains(github.event.head_commit.message, '[looks]') && '^[5-9][0-9]-' || '') }}
+          # [play] plays the test provider's channel and film (p1-p9), and leaves the iPad and the long checks out.
+          ONLY: ${{ contains(github.event.head_commit.message, '[play]') && '^p[0-9]-' || (contains(github.event.head_commit.message, '[live]') && '^([89][0-9]|p[0-9])-' || (contains(github.event.head_commit.message, '[looks]') && '^[5-9][0-9]-' || '')) }}
+          QUICK: ${{ contains(github.event.head_commit.message, '[play]') && '1' || '' }}
         run: |
           DEV=$(xcrun simctl list devices available -j | python3 -c '
           import json, sys
@@ -109,6 +111,35 @@ jobs:
           limit 120 xcrun simctl launch "$DEV" app.falak.player >/dev/null || true
           sleep 25
           shot 1-welcome
+          # Real streams, from a small made-up provider on this machine that allows one connection at a time.
+          python3 scripts/test-provider.py 8090 > provider.log 2>&1 &
+          PROVIDER=$!
+          sleep 1
+          played() { # name, then launch arguments: a picture, and what the app says happened
+            local name=$1; shift
+            if [ -n "$ONLY" ] && ! [[ "$name" =~ $ONLY ]]; then return 0; fi
+            local notes; notes="$(xcrun simctl get_app_container "$DEV" app.falak.player data)/Documents/play.txt"
+            rm -f "$notes"
+            WAIT=24 shot "$name" -demo YES "$@"
+            echo "=== Played: $name ==="
+            cat "$notes" 2>/dev/null || echo "no report: it didn't start"
+            echo
+          }
+          played p1-live -playURL http://127.0.0.1:8090/live/u/p/1.ts
+          played p2-live-again -playURL http://127.0.0.1:8090/live/u/p/2.ts
+          played p3-live-options -playURL http://127.0.0.1:8090/live/u/p/3.ts -openOptions YES
+          played p4-film-english -playURL http://127.0.0.1:8090/movie/u/p/1.mkv -playKind film -pickSubtitle 1
+          played p5-film-arabic -playURL http://127.0.0.1:8090/movie/u/p/1.mkv -playKind film -pickSubtitle 2
+          played p7-film-plain -playURL http://127.0.0.1:8090/movie/u/p/1.mkv -playKind film -pickSubtitle 1 -vlcPlain YES
+          rm -f "$(xcrun simctl get_app_container "$DEV" app.falak.player data)/Documents/vlc.log"
+          played p8-film-log -playURL http://127.0.0.1:8090/movie/u/p/1.mkv -playKind film -pickSubtitle 1 -vlcLog YES
+          echo "=== VLC on the text ==="
+          grep -i 'freetype\|text\|spu\|font\|subs\|glyph\|blend' "$(xcrun simctl get_app_container "$DEV" app.falak.player data)/Documents/vlc.log" | cut -c1-220 | sort | uniq -c | sort -rn | head -60 || true
+          played p6-film-options -playURL http://127.0.0.1:8090/movie/u/p/1.mkv -playKind film -pickSubtitle 2 -openOptions YES
+          kill $PROVIDER || true
+          echo "=== What the provider was asked for ==="
+          cat provider.log
+          echo
           # The proposed new look (after UHF and iMPlayer), for the owner to judge before every screen changes.
           # The final screens, with pictures for the films and series (free stock photos), as a real playlist has posters.
           WAIT=12 shot 60-new-home -demo YES -demoArt YES
@@ -190,6 +221,7 @@ jobs:
           # The same with the tips started as for a real user, then with no picture at the top of Films: what the
           # first opening of a tab waits on.
           for variant in "-tipsOn" "-nlNoHero"; do
+            if [ -n "$QUICK" ]; then break; fi
             limit 120 xcrun simctl launch --terminate-running-process "$DEV" app.falak.player -demo YES -demoBig 120000 -stallCheck YES $variant YES >/dev/null || true
             sleep 45
             echo "=== Big list ($variant) ==="
@@ -205,7 +237,7 @@ jobs:
           pads = [d for d in devs if d["name"].startswith("iPad")]
           air = [d for d in pads if "Air" in d["name"] and "13" not in d["name"]]
           print((air or pads)[-1]["udid"] if pads else "")')
-          if [ -n "$PAD" ]; then
+          if [ -n "$PAD" ] && [ -z "$QUICK" ]; then
             xcrun simctl list devices available | grep "$PAD"
             DEV=$PAD
             xcrun simctl boot "$DEV"
@@ -225,7 +257,7 @@ jobs:
             WAIT=12 shot 76-ipad-films -demo YES -demoArt YES -tab 1
             WAIT=8 shot 77-ipad-live -demo YES -tab 0
           else
-            echo "No iPad simulator on this machine"
+            echo "No iPad pictures this time"
           fi
           ls -la screens
 
@@ -252,117 +284,3 @@ jobs:
           path: ios/screens
           if-no-files-found: ignore
 
-  # An unsigned copy of the app for a real iPhone (ThePlayer.ipa), to install with a sideloading tool such as
-  # Sideloadly, which signs it with the person's own Apple account. Not for the App Store; nothing is signed here.
-  ipa:
-    runs-on: macos-15
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Use the newest Xcode on the machine
-        run: |
-          X=$(ls -d /Applications/Xcode_*.app | python3 -c '
-          import re, sys
-          paths = [p.strip() for p in sys.stdin if re.fullmatch(r"/Applications/Xcode_\d+(\.\d+)*\.app", p.strip())]
-          paths.sort(key=lambda p: tuple(int(x) for x in re.findall(r"\d+", p)))
-          print(paths[-1] if paths else "/Applications/Xcode.app")')
-          sudo xcode-select -s "$X"
-          xcodebuild -version
-
-      - uses: actions/cache@v4
-        with:
-          path: ios/Vendor
-          key: vlckit-3.7.5
-
-      - name: Get the VLC player (VideoLAN's MobileVLCKit)
-        working-directory: ios
-        run: scripts/fetch-vlckit.sh
-
-      - name: Make the Xcode project
-        working-directory: ios
-        run: |
-          brew install xcodegen
-          xcodegen generate
-
-      - name: Build for a real iPhone (unsigned)
-        working-directory: ios
-        run: |
-          command -v xcbeautify >/dev/null || brew install xcbeautify
-          set -o pipefail
-          xcodebuild -project ThePlayer.xcodeproj -scheme ThePlayer \
-            -destination 'generic/platform=iOS' -configuration Release \
-            -derivedDataPath build-device \
-            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | xcbeautify --renderer github-actions
-
-      - name: Pack ThePlayer.ipa
-        working-directory: ios
-        run: |
-          APP=build-device/Build/Products/Release-iphoneos/ThePlayer.app
-          [ -d "$APP" ] || { echo "No app was built"; exit 1; }
-          lipo -info "$APP/ThePlayer"
-          ls "$APP/Frameworks" || true
-          rm -rf ipa && mkdir -p ipa/Payload
-          cp -R "$APP" ipa/Payload/
-          # VideoLAN's framework still carries old 32-bit parts (armv7, armv7s) that no iPhone running iOS 17 uses,
-          # and that installers and sideloading tools can refuse: keep only arm64, in every framework.
-          for FW in ipa/Payload/ThePlayer.app/Frameworks/*.framework; do
-            FWBIN="$FW/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$FW/Info.plist")"
-            if [ -f "$FWBIN" ] && lipo -info "$FWBIN" | grep -q armv7; then
-              lipo "$FWBIN" -thin arm64 -output "$FWBIN.arm64" && mv "$FWBIN.arm64" "$FWBIN"
-            fi
-          done
-          # Sign it for no one in particular ("ad hoc"): each program then already carries a signature, which
-          # sideloading tools (Sideloadly, Feather and the like) replace with the person's own. Some of them stall
-          # on programs that were never signed at all.
-          for FW in ipa/Payload/ThePlayer.app/Frameworks/*.framework; do codesign -f -s - "$FW"; done
-          codesign -f -s - ipa/Payload/ThePlayer.app
-          codesign --verify --deep --strict ipa/Payload/ThePlayer.app
-          plutil -p ipa/Payload/ThePlayer.app/Info.plist
-          (cd ipa && zip -qry ThePlayer.ipa Payload)
-          # What a sideloading tool reads: the app's and each framework's own details.
-          for P in ipa/Payload/ThePlayer.app/Info.plist ipa/Payload/ThePlayer.app/Frameworks/*.framework/Info.plist; do
-            echo "== $P"
-            for K in CFBundleIdentifier CFBundleExecutable CFBundleShortVersionString CFBundleVersion MinimumOSVersion; do
-              echo "$K: $(/usr/libexec/PlistBuddy -c "Print :$K" "$P" 2>/dev/null || echo MISSING)"
-            done
-            B="$(dirname "$P")/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$P")"
-            lipo -info "$B" || true
-          done
-          unzip -l ipa/ThePlayer.ipa | head -8
-          ls -la ipa/ThePlayer.ipa
-          shasum -a 256 ipa/ThePlayer.ipa
-
-      - name: Check the app the way an installer would
-        working-directory: ios
-        continue-on-error: true
-        run: |
-          APP=ipa/Payload/ThePlayer.app
-          echo "== Links inside the app (installers can refuse these)"
-          find "$APP" -type l -exec ls -l {} \;
-          echo "== Folders"
-          find "$APP" -maxdepth 3 -type d | sort
-          echo "== Each program inside"
-          for B in "$APP/ThePlayer" "$APP"/Frameworks/*.framework/*; do
-            [ -f "$B" ] || continue
-            file "$B" | grep -q "Mach-O\|ar archive" || continue
-            echo "-- $B"
-            file "$B"
-            otool -hv "$B" | tail -1
-            otool -l "$B" | grep -A4 "LC_BUILD_VERSION\|LC_VERSION_MIN_IPHONEOS\|LC_ENCRYPTION_INFO" | grep "cmd\|platform\|minos\|cryptid" || true
-            otool -L "$B" | head -4
-          done
-          echo "== Where the app looks for its frameworks"
-          otool -l "$APP/ThePlayer" | grep -A2 LC_RPATH | grep path || true
-          echo "== Sign a copy for this Mac only, as a signing tool would, and verify it"
-          rm -rf check && mkdir check && cp -R "$APP" check/
-          for F in check/ThePlayer.app/Frameworks/*.framework; do codesign -f -s - "$F" || echo "COULD NOT SIGN $F"; done
-          codesign -f -s - check/ThePlayer.app || echo "COULD NOT SIGN the app"
-          codesign --verify --deep --strict --verbose=2 check/ThePlayer.app || echo "VERIFY FAILED"
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ThePlayer-iPhone-ipa
-          path: ios/ipa/ThePlayer.ipa
-          retention-days: 30

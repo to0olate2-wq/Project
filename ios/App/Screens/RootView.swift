@@ -70,6 +70,7 @@ struct RootView: View {
                 if d.object(forKey: "tab") != nil && d.integer(forKey: "tab") == 3 { prefs.settingsOpen = true }
                 #if DEBUG
                 if d.bool(forKey: "addons") { prefs.addonsOpen = true }
+                PlayCheck.open(library)
                 #endif
             }
             // Kids screen time is up, or it's bedtime: a friendly page over everything.
