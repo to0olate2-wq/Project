@@ -11,6 +11,8 @@ import MobileVLCKit
 struct MultiView: View {
     static let maxScreens = 4
     @Binding var channels: [Channel]
+    /// The parts of the screen the camera and the home bar need.
+    var safe = EdgeInsets()
     /// Back to one screen, with the channel to keep watching.
     let end: (Channel) -> Void
     @Environment(Library.self) private var library
@@ -54,7 +56,7 @@ struct MultiView: View {
                     .background(.ultraThinMaterial, in: Circle())
             }
             .accessibilityLabel("Close")
-            .padding()
+            .padding(.top, max(safe.top, 12)).padding(.leading, max(safe.leading, 14))
         }
         .overlay(alignment: .top) {
             if hint {
@@ -66,7 +68,7 @@ struct MultiView: View {
                     .foregroundStyle(.white)
                     .padding(.horizontal, 16).padding(.vertical, 9)
                     .background(.ultraThinMaterial, in: Capsule())
-                    .padding(.top, 14).padding(.horizontal, 64)
+                    .padding(.top, max(safe.top, 12)).padding(.horizontal, 74)
                     .allowsHitTesting(false)
                     .transition(.opacity)
             }
@@ -164,16 +166,19 @@ struct MultiView: View {
             }
             pill("One screen", "xmark") { end(channels[safe: heard] ?? channels[0]) }
         }
-        .padding(.bottom, 14)
+        .padding(.bottom, max(safe.bottom, 12))
+        .padding(.horizontal, 12)
     }
 
     private func pill(_ title: String, _ icon: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Label(title, systemImage: icon)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.white)
-                .padding(.horizontal, 14).padding(.vertical, 10)
-                .background(.ultraThinMaterial, in: Capsule())
+            VStack(spacing: 4) {
+                Image(systemName: icon).font(.system(size: 18, weight: .semibold)).frame(height: 22)
+                Text(title).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .foregroundStyle(.white)
+            .frame(maxWidth: 86).frame(height: 54)
+            .background(.black.opacity(0.62), in: RoundedRectangle(cornerRadius: 15, style: .continuous))
         }
     }
 

@@ -135,27 +135,6 @@ struct SettingsView: View {
                     }
                 }
                 Section {
-                    if AddonStore.enabled {
-                        row("Add-ons", "puzzlepiece.extension.fill", .purple,
-                            value: prefs.settings.addons.isEmpty ? nil : "\(prefs.settings.addons.count)") {
-                            AddonsManageView(inSettings: true)
-                        }
-                        if !prefs.settings.addons.isEmpty {
-                            Button {
-                                prefs.settingsOpen = false
-                                // (Once Settings has slid away: one screen at a time.)
-                                Task {
-                                    try? await Task.sleep(for: .milliseconds(600))
-                                    prefs.addonsOpen = true
-                                }
-                            } label: {
-                                HStack(spacing: 12) {
-                                    IconTile(symbol: "play.square.stack.fill", color: .purple)
-                                    Text("Open Add-ons").foregroundStyle(.primary)
-                                }
-                            }
-                        }
-                    }
                     row("Downloads and Recordings", "arrow.down.circle.fill", .blue,
                         value: DownloadCenter.shared.usedSpace > 0 ? Offline.sizeText(DownloadCenter.shared.usedSpace) : nil) {
                         page("Downloads and Recordings") { downloadsSection }
@@ -475,14 +454,13 @@ struct SettingsView: View {
         ("Copy to or from Another Device", "copy sync device android tv wifi pair link"),
         ("Update", "update version new newest feather install what's new"),
         ("Backup", "backup restore file save"),
-        ("Add-ons", "addons add-ons stremio sources"),
     ]
 
     private var matches: [String] {
         let words = query.lowercased().split(separator: " ")
         return Self.index.filter { title, keys in
             words.allSatisfy { w in title.lowercased().contains(w) || keys.contains(w) }
-        }.map(\.0).filter { $0 != "Add-ons" || AddonStore.enabled }
+        }.map(\.0)
     }
 
     private var searchHits: Bool { !matches.isEmpty }
@@ -498,8 +476,7 @@ struct SettingsView: View {
             case "Prayer Times": row(title, "moon.stars.fill", .teal) { PrayerSettingsView() }
             case "Copy to or from Another Device": row(title, "arrow.left.arrow.right", .cyan) { DevicesView() }
             case "Update": row(title, "arrow.down.app.fill", .green) { UpdateView() }
-            case "Backup": row(title, "externaldrive.fill", .gray) { BackupView() }
-            default: row(title, "puzzlepiece.extension.fill", .purple) { AddonsManageView(inSettings: true) }
+            default: row(title, "externaldrive.fill", .gray) { BackupView() }
             }
         }
     }

@@ -34,6 +34,12 @@ Signing, TestFlight and the App Store need the owner's Apple Developer account a
   episodes) under it. The picture's view keeps its place in the page when the iPhone turns: turning must never open the
   channel again (the test provider's log shows it). No blur over the moving picture. `MultiSets` keeps channels watched
   together. Small window and AirPlay only with Apple's player.
+- Live TV's small picture and the full screen are one player (`LiveCarry`): tapped, the open channel (its VLC, its buffer,
+  its view) moves to `PlayerScreen` and back when that closes (`close()`); nothing is opened twice. The small one is muted
+  by VLC's own mute, which lets the sound in at once. `PictureFrame` is where a player's view is shown; the last one asked
+  has it. Check: pictures p18-p20 and one "LIVE 200" each in the provider's log.
+- No add-ons, Stremio or torrents on the iPhone (Ahmed, Dec 26: "from the roots"). Android keeps its own.
+- The sound is never changed by a swipe (Ahmed, Dec 26: it happened by mistake). Brightness is, on the left half.
 - Settings → Update (`AppUpdate`): reads `source.json` of the pre-release tag `ios` on the releases page and hands the
   file to Feather (`feather://install/<url>`). The workflow puts a file there only for a commit marked `[publish]`, and
   only with Ahmed's yes. Versions are `0.<run number>`; what's new is `WHATS_NEW.txt` (plain words, for him).

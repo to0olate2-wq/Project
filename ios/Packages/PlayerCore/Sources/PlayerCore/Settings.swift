@@ -84,14 +84,6 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var subEdge = "box"
     /// playlistId -> show ("s:<series id>" or "n:<name>") -> its learned intro (and "<show>|outro").
     public var intros: [String: [String: Intro]] = [:]
-    /// Stremio-style add-ons: their base links, in the order added (Addons.normalize).
-    public var addons: [String] = []
-    /// The kind of link picked last ("Torrentio|1080p|h"): one-tap Play picks one like it (Addons.pickLink).
-    public var addonPick = ""
-    /// Add-ons: My list, as each title was when it was saved.
-    public var addonSaved: [AddonItem] = []
-    /// Add-ons: Continue watching, newest first (Addons.noteStart).
-    public var addonWatch: [AddonWatch] = []
     /// The tab The Player opens on: "home" or "live" (Android's name for it).
     public var startOn = "home"
     /// The iPhone's tab bar, in order (PhoneTabs); empty is the bar as it comes.
@@ -141,7 +133,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case kidsMode, kidsGroups, kidsDailyMinutes, kidsBedtime, kidsWakeUp, unlockWithFaceID, intros
         case osApiKey, osUser, subSize, subColor, subEdge, followed, arranged, channelEdits, hideDead, dead, prayerMode, prayerMethod, prayerAsr
         case ramadanMode, ramadanDates, suhoorReminder
-        case addons, addonPick, addonSaved, addonWatch, startOn, phoneTabs, mainAvatar, kidsAvatar, appLook, homePins, liveBuffer, liveBufferMinutes, nightSound, alertWords
+        case startOn, phoneTabs, mainAvatar, kidsAvatar, appLook, homePins, liveBuffer, liveBufferMinutes, nightSound, alertWords
     }
 
     /// Missing or unreadable fields keep their defaults, so an older or newer copy always reads.
@@ -203,10 +195,6 @@ public struct AppSettings: Codable, Equatable, Sendable {
         if !["white", "yellow"].contains(subColor) { subColor = "white" }
         subEdge = v(.subEdge, d.subEdge)
         if !["box", "outline"].contains(subEdge) { subEdge = "box" }
-        addons = v(.addons, d.addons)
-        addonPick = v(.addonPick, d.addonPick)
-        addonSaved = v(.addonSaved, d.addonSaved)
-        addonWatch = v(.addonWatch, d.addonWatch)
         startOn = v(.startOn, d.startOn) == "live" ? "live" : "home"
         phoneTabs = v(.phoneTabs, d.phoneTabs)
         mainAvatar = v(.mainAvatar, d.mainAvatar)

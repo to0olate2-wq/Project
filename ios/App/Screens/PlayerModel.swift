@@ -48,10 +48,30 @@ class PlayerModel: NSObject, ObservableObject {
     /// What the lock screen and Control Center show while it plays.
     var title = ""
     var live = false
+    /// Called once if it can't open the link (Apple's player).
+    var gaveUp: () -> Void = {}
+    /// A live channel that keeps stopping: asked once for more to be read ahead (VLC).
+    var needsMore: () -> Void = {}
 
-    /// The view the picture is drawn in; it starts playing.
+    /// The view the picture is drawn in, made once; it starts playing then, and can move from page to page.
+    var view: UIView {
+        if let made { return made }
+        let v = surface()
+        made = v
+        return v
+    }
+    private var made: UIView?
     func surface() -> UIView { UIView() }
     func stop() {}
+    /// On the full screen: the lock screen, the headphones and the page's clocks follow this one.
+    func takeOver() {}
+    /// Goes on somewhere small, without them.
+    func letGo() {
+        PlayState.clear(self)
+        dropCommands()
+    }
+    func setMuted(_ m: Bool) {}
+    var positionMs: Int64 { 0 }
     func pause() {}
     func resume() {}
     func seek(ms: Int64) {}
@@ -141,6 +161,8 @@ class PlayerModel: NSObject, ObservableObject {
 @MainActor
 final class PlayerHolder {
     var model = PlayerModel()
+    /// Went back to the small picture while playing: its view here goes away without stopping it.
+    @ObservationIgnored weak var handedBack: PlayerModel?
 
     func drop(_ m: PlayerModel) {
         if model === m { model = PlayerModel() }
@@ -151,11 +173,13 @@ final class PlayerHolder {
 struct EngineView: View {
     let holder: PlayerHolder
     let ended: () -> Void
+    let appeared: () -> Void
     @StateObject private var model: PlayerModel
 
-    init(holder: PlayerHolder, ended: @escaping () -> Void, make: @escaping () -> PlayerModel) {
+    init(holder: PlayerHolder, ended: @escaping () -> Void, appeared: @escaping () -> Void, make: @escaping () -> PlayerModel) {
         self.holder = holder
         self.ended = ended
+        self.appeared = appeared
         _model = StateObject(wrappedValue: make())
     }
 
@@ -163,10 +187,17 @@ struct EngineView: View {
         PlayerSurface(model: model)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
-            .onAppear { holder.model = model }
+            .onAppear {
+                holder.model = model
+                model.takeOver()
+                // VLC says so itself only when it starts or stops; this one may be playing already.
+                if !model.isApple && model.playing { UIApplication.shared.isIdleTimerDisabled = true }
+                appeared()
+            }
             .onDisappear {
-                model.stop()
+                if holder.handedBack !== model { model.stop() }
                 holder.drop(model)
+                UIApplication.shared.isIdleTimerDisabled = false
             }
             .onChange(of: model.ended) { _, e in if e { ended() } }
     }
@@ -174,8 +205,12 @@ struct EngineView: View {
 
 private struct PlayerSurface: UIViewRepresentable {
     let model: PlayerModel
-    func makeUIView(context: Context) -> UIView { model.surface() }
-    func updateUIView(_ uiView: UIView, context: Context) {}
+    func makeUIView(context: Context) -> PictureFrame {
+        let v = PictureFrame()
+        v.show(model.view)
+        return v
+    }
+    func updateUIView(_ uiView: PictureFrame, context: Context) {}
 }
 
 /// Draws its content again when the player says something changed.
@@ -198,8 +233,6 @@ final class AppleModel: PlayerModel {
     private let startAt: Int64
     /// Where it was when it closed, its length (ms) and whether it played to the end.
     var stopped: (Int64, Int64, Bool) -> Void = { _, _, _ in }
-    /// Called once if it can't open the link.
-    var gaveUp: () -> Void = {}
     private var watches: [NSKeyValueObservation] = []
     private var observers: [NSObjectProtocol] = []
     private var tick: Any?
@@ -252,10 +285,6 @@ final class AppleModel: PlayerModel {
         layerView.backgroundColor = .black
         layerView.playerLayer.player = player
         fitPicture()
-        if AVPictureInPictureController.isPictureInPictureSupported() {
-            pip = AVPictureInPictureController(playerLayer: layerView.playerLayer)
-            pip?.canStartPictureInPictureAutomaticallyFromInline = true
-        }
         watches = [
             item.observe(\.status) { [weak self] _, _ in Task { @MainActor in self?.statusChanged() } },
             player.observe(\.timeControlStatus) { [weak self] _, _ in Task { @MainActor in self?.refresh() } },
@@ -285,8 +314,18 @@ final class AppleModel: PlayerModel {
         tick = player.addPeriodicTimeObserver(forInterval: CMTime(value: 1, timescale: 2), queue: .main) { [weak self] t in
             MainActor.assumeIsolated { self?.ticked(t) }
         }
-        takeCommands()
         player.play()
+        return layerView
+    }
+
+    override func takeOver() {
+        // Only on the full screen: leaving the app must not float Live TV's small picture.
+        if AVPictureInPictureController.isPictureInPictureSupported() {
+            pip = AVPictureInPictureController(playerLayer: layerView.playerLayer)
+            pip?.canStartPictureInPictureAutomaticallyFromInline = true
+        }
+        objectWillChange.send()
+        takeCommands()
         PlayState.set(self, playing: { [weak self] in self?.player.timeControlStatus == .playing }, left: { [weak self] in
             guard let c = self?.clock, c.length > 0 else { return nil }
             return max(c.length - c.ms, 0)
@@ -296,7 +335,18 @@ final class AppleModel: PlayerModel {
         }, seek: { [weak self] ms in self?.seek(ms: ms) }, pause: { [weak self] in self?.pause() },
                       resume: { [weak self] in self?.resume() })
         PlayState.info = { [weak self] in self?.streamInfo ?? [] }
-        return layerView
+        showNowPlaying()
+    }
+
+    override func letGo() {
+        super.letGo()
+        if pip?.isPictureInPictureActive != true { pip = nil }
+    }
+
+    override func setMuted(_ m: Bool) { player.isMuted = m }
+    override var positionMs: Int64 {
+        let t = player.currentTime().seconds
+        return t.isFinite ? Int64(t * 1000) : 0
     }
 
     private func statusChanged() {
@@ -425,8 +475,7 @@ final class AppleModel: PlayerModel {
     }
 
     override func stop() {
-        PlayState.clear(self)
-        dropCommands()
+        letGo()
         watches = []
         for o in observers { NotificationCenter.default.removeObserver(o) }
         observers = []

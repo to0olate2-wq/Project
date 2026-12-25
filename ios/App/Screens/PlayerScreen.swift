@@ -36,6 +36,9 @@ struct PlayerScreen: View {
     /// When what's on was asked for, to know how long it took; nil once it has started.
     @State private var askedAt: Date? = Date()
 
+    /// Came from Live TV's small picture, already playing: used once, for the first picture here.
+    @State private var carried: LiveCarry?
+
     /// The list that is open beside or under the picture.
     @State var panel: PlayerPanel?
     /// The channels along the bottom, after a swipe up.
@@ -90,8 +93,19 @@ struct PlayerScreen: View {
         _current = State(initialValue: channel)
         _source = State(initialValue: .group(channel.group))
         _startGroup = State(initialValue: channel.group)
-        _resolved = State(initialValue: Portal.parseLink(channel.url) == nil ? channel : nil)
-        _useVLC = State(initialValue: Sources.vlcAvailable && Sources.prefersVLC(channel))
+        let c = LiveCarry.forPlayer(channel)
+        let vlc = c.map { $0.way != .apple } ?? (Sources.vlcAvailable && Sources.prefersVLC(channel))
+        let opens = c?.resolved ?? (Portal.parseLink(channel.url) == nil ? channel : nil)
+        _resolved = State(initialValue: opens)
+        _useVLC = State(initialValue: vlc)
+        if let c {
+            _carried = State(initialValue: c)
+            _shift = State(initialValue: c.shift)
+            _shiftURL = State(initialValue: c.shiftURL)
+            _routed = State(initialValue: Self.route(c.resolved, vlc))
+            _askedAt = State(initialValue: c.shows ? nil : c.askedAt)
+            _tried = State(initialValue: c.way == .buffer ? [] : (c.way == .vlc ? ["buffer"] : (Sources.prefersVLC(c.resolved) ? ["buffer", "vlc"] : [])))
+        }
         let demo = UserDefaults.standard.integer(forKey: "demoMulti")
         if demo > 1, UserDefaults.standard.bool(forKey: "demo") {
             let group = Library.shared.groupItems(.live, channel.group)
@@ -148,7 +162,7 @@ struct PlayerScreen: View {
         .persistentSystemOverlays(upright ? .automatic : .hidden)
         .defersSystemGestures(on: upright ? [] : .bottom)
         // Swipe in from the left edge to close the player, as a page goes back.
-        .modifier(EdgeSwipeToClose(on: !locked) { dismiss() })
+        .modifier(EdgeSwipeToClose(on: !locked) { close() })
     }
 
     /// Everything on the screen. [full] is the whole screen, [ins] the parts the camera and the home bar need.
@@ -162,7 +176,7 @@ struct PlayerScreen: View {
         ZStack(alignment: .topLeading) {
             Color.black
             if multi != nil {
-                MultiView(channels: Binding(get: { multi ?? [] }, set: { multi = $0 })) { keep in
+                MultiView(channels: Binding(get: { multi ?? [] }, set: { multi = $0 }), safe: ins) { keep in
                     multi = nil
                     if keep.id != current.id { switchTo(keep) }
                 }
@@ -370,8 +384,22 @@ struct PlayerScreen: View {
             turned = false
             ScreenTurn.to(.portrait)
         } else {
-            dismiss()
+            close()
         }
+    }
+
+    /// Closing: Live TV's page takes the picture back, small and still playing, when it was opened from there.
+    func close() {
+        let m = holder.model
+        if LiveCarry.stageWaits, LivePreviewGate.shared.wanted, multi == nil, current.kind == .live, let r = resolved, started,
+           cast.device == nil, !(Prefs.shared.kidsActive && KidsClock.shared.state(Prefs.shared.settings).block != nil) {
+            let way: LiveCarry.Way = !useVLC ? .apple : (shift == nil ? .vlc : .buffer)
+            LiveCarry.toStage = LiveCarry(channel: current, resolved: r, way: way, model: m, shift: shift, shiftURL: shiftURL)
+            holder.handedBack = m
+            m.letGo()
+            shift = nil
+        }
+        dismiss()
     }
 
     func fullScreen() {
@@ -399,6 +427,13 @@ struct PlayerScreen: View {
                 library.started(current)
                 LivePreviewGate.shared.playersOpen += 1
                 #if DEBUG
+                if UserDefaults.standard.bool(forKey: "stageBack") {
+                    Task {
+                        try? await Task.sleep(for: .seconds(7))
+                        PlayCheck.small("full screen: \(type(of: holder.model)) at \(holder.model.positionMs) ms, closing")
+                        close()
+                    }
+                }
                 if UserDefaults.standard.bool(forKey: "turn") {
                     Task {
                         try? await Task.sleep(for: .seconds(1))
@@ -454,7 +489,6 @@ struct PlayerScreen: View {
             .task(id: current.id) { await resolve() }
             .task(id: current.id) { await intro.watch(current, in: library.currentId) }
             .task(id: current.id) { await watchHealth(current) }
-            .task(id: current.id) { await AddonSubtitles.auto(for: current, in: subs) }
             .task(id: current.id) {
                 film = nil
                 if current.kind == .movie { film = await library.filmInfo(current) }
@@ -647,7 +681,8 @@ struct PlayerScreen: View {
         }
     }
 
-    private func route(_ ch: Channel) -> String { "\(ch.id)|\(ch.url)|\(useVLC)" }
+    private func route(_ ch: Channel) -> String { Self.route(ch, useVLC) }
+    private static func route(_ ch: Channel, _ vlc: Bool) -> String { "\(ch.id)|\(ch.url)|\(vlc)" }
 
     /// How much VLC reads ahead: a live channel starts after a second's worth (VLC's own measure); more when it keeps
     /// stopping, or with the big buffer picked in Settings.
@@ -699,7 +734,17 @@ struct PlayerScreen: View {
         let item = current
         let at = library.resumeAt(item)
         let done = stopped(for: item)
-        return EngineView(holder: holder, ended: { if item.kind != .live { finished() } }) {
+        return EngineView(holder: holder, ended: { if item.kind != .live { finished() } }, appeared: {
+            // The next pictures are this page's own.
+            carried = nil
+            if LiveCarry.toPlayer?.channel.id == item.id { LiveCarry.toPlayer = nil }
+        }) {
+            if let c = carried, c.channel.id == item.id {
+                c.model.needsMore = { steadier() }
+                c.model.gaveUp = { otherPlayer() }
+                c.model.title = title
+                return c.model
+            }
             #if canImport(MobileVLCKit)
             if useVLC {
                 var source = ch

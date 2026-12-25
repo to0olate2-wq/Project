@@ -29,99 +29,15 @@ final class LivePreviewGate {
         monitor.start(queue: DispatchQueue(label: "live-preview-path", qos: .utility))
     }
 
-    var allowed: Bool {
+    var allowed: Bool { wanted && playersOpen == 0 }
+
+    /// Switched on, and on a connection it may use.
+    var wanted: Bool {
         let d = UserDefaults.standard
         let on = d.object(forKey: "livePreview") as? Bool ?? true
         let mobile = d.object(forKey: "livePreviewMobile") as? Bool ?? false
-        return on && playersOpen == 0 && (mobile || !onMobileData)
+        return on && (mobile || !onMobileData)
     }
-}
-
-/// The muted live picture: asked for only after you stay on a channel for a moment, one at a time, stopped the
-/// moment you leave, open the player, or the app goes to the background.
-@MainActor @Observable
-final class LivePreview {
-    let player = AVPlayer()
-    /// The picture is moving (the still card fades out under it).
-    private(set) var live = false
-    /// It starts without sound; the sound button turns it on for as long as the page is open.
-    private(set) var muted = true
-
-    func toggleMute() {
-        muted.toggle()
-        player.isMuted = muted
-    }
-    @ObservationIgnored private var current: String?
-    @ObservationIgnored private var dwell: Task<Void, Never>?
-    @ObservationIgnored private var itemWatch: NSKeyValueObservation?
-    @ObservationIgnored private var playWatch: NSKeyValueObservation?
-
-    init() {
-        player.isMuted = true
-        player.preventsDisplaySleepDuringVideoPlayback = false
-        playWatch = player.observe(\.timeControlStatus) { [weak self] p, _ in
-            let playing = p.timeControlStatus == .playing
-            Task { @MainActor in self?.live = playing && self?.player.currentItem != nil }
-        }
-    }
-
-    /// The channel stopped on (nil: none). Waits 1.5 seconds before it asks the provider for anything.
-    func focus(_ ch: Channel?) {
-        guard ch?.id != current else { return }
-        stop()
-        current = ch?.id
-        guard let ch, ch.kind == .live, !ch.url.isEmpty else { return }
-        dwell = Task { [weak self] in
-            try? await Task.sleep(for: .milliseconds(1500))
-            guard let self, !Task.isCancelled, self.current == ch.id, LivePreviewGate.shared.allowed else { return }
-            let item = AVPlayerItem(asset: Sources.asset(for: ch))
-            item.preferredForwardBufferDuration = 2
-            item.preferredPeakBitRate = 1_500_000
-            self.itemWatch = item.observe(\.status) { [weak self] it, _ in
-                guard it.status == .failed else { return }
-                // Apple's player can't open this one: the still card stays, nothing is tried again.
-                Task { @MainActor in self?.halt() }
-            }
-            self.player.replaceCurrentItem(with: item)
-            self.player.play()
-        }
-    }
-
-    /// Stops and lets go of the stream, keeping which channel it was (so it isn't asked for again).
-    func halt() {
-        dwell?.cancel()
-        dwell = nil
-        itemWatch = nil
-        player.pause()
-        player.replaceCurrentItem(with: nil)
-        live = false
-    }
-
-    /// Stops and forgets the channel.
-    func stop() {
-        halt()
-        current = nil
-    }
-}
-
-/// Shows the preview's picture, filling its frame.
-private struct PreviewSurface: UIViewRepresentable {
-    let player: AVPlayer
-
-    final class Surface: UIView {
-        override class var layerClass: AnyClass { AVPlayerLayer.self }
-        var playerLayer: AVPlayerLayer { layer as! AVPlayerLayer }
-    }
-
-    func makeUIView(context: Context) -> Surface {
-        let v = Surface()
-        v.playerLayer.player = player
-        v.playerLayer.videoGravity = .resizeAspectFill
-        v.isUserInteractionEnabled = false
-        return v
-    }
-
-    func updateUIView(_ uiView: Surface, context: Context) {}
 }
 
 // MARK: A logo's own colour
@@ -341,14 +257,37 @@ struct LiveStage: View {
             .ignoresSafeArea(edges: .top)
         }
         .toolbar(.hidden, for: .navigationBar)
-        .onChange(of: top?.id, initial: true) { preview.focus(top) }
+        .onChange(of: top?.id, initial: true) { if playing == nil { preview.focus(top) } }
         .onChange(of: ctx.chosen) { focused = nil }
-        .onChange(of: playing?.id) { _, id in if id != nil { preview.stop() } else { preview.focus(top) } }
-        .onChange(of: phase) { _, p in if p != .active { preview.stop() } else { preview.focus(top) } }
+        .onChange(of: playing?.id) { _, id in
+            if id != nil { preview.stop(); return }
+            LiveCarry.stageWaits = false
+            LiveCarry.toPlayer = nil
+            if let back = LiveCarry.toStage {
+                // The full screen closed: the same picture goes on here, small, on the channel it was left on.
+                LiveCarry.toStage = nil
+                focused = library.channel(id: back.channel.id) ?? back.channel
+                preview.adopt(back)
+            } else {
+                preview.stop()
+                preview.focus(top)
+            }
+        }
+        // Pulling down the notifications is not leaving.
+        .onChange(of: phase) { _, p in
+            if p == .background { preview.stop() } else if p == .active, playing == nil { preview.focus(top) }
+        }
         .onDisappear { preview.stop() }
         .onAppear {
             #if DEBUG
             if UserDefaults.standard.bool(forKey: "stageCollapsed") { collapsed = true }
+            // "-stageOpen YES": the picture at the top is tapped once it has been playing for a while.
+            if UserDefaults.standard.bool(forKey: "stageOpen") {
+                Task {
+                    try? await Task.sleep(for: .seconds(7))
+                    play(focused ?? lastWatchedHere(page.ids) ?? sections.first?.1.first)
+                }
+            }
             #endif
         }
     }
@@ -376,14 +315,17 @@ struct LiveStage: View {
         return f.isEmpty ? ch.group.capitalizedIfShouting : "\(GroupFolder.name(f)) · \(short)"
     }
 
-    /// The preview lets go of its stream first, so the player never shares the subscription with it.
+    /// The small picture itself goes full screen, still playing. Only a channel that isn't open yet is opened there.
     private func play(_ ch: Channel?) {
-        guard let ch else { return }
-        preview.stop()
-        Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(250))
-            playing = DownloadCenter.shared.playable(ch)
+        guard let ch, playing == nil else { return }
+        LiveCarry.stageWaits = true
+        if let c = preview.hand(ch) {
+            LiveCarry.toPlayer = c
+            playing = c.channel
+            return
         }
+        preview.stop()
+        playing = DownloadCenter.shared.playable(ch)
     }
 }
 
@@ -463,7 +405,7 @@ private struct StageHero: View {
             } else {
                 Color.black
             }
-            PreviewSurface(player: preview.player)
+            PreviewSurface(carry: preview.carry)
                 .opacity(preview.live ? 1 : 0)
                 .animation(.easeInOut(duration: 0.35), value: preview.live)
             LinearGradient(stops: [.init(color: .black.opacity(0.45), location: 0), .init(color: .clear, location: 0.26),
@@ -550,7 +492,7 @@ private struct StageMini: View {
                         ChannelFace(channel: channel, logo: logo, look: SectionLook(), size: 14, points: 120)
                     }
                 }
-                PreviewSurface(player: preview.player).opacity(preview.live ? 1 : 0)
+                PreviewSurface(carry: preview.carry).opacity(preview.live ? 1 : 0)
             }
             .frame(width: 112, height: 66)
             .clipped()

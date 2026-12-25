@@ -18,6 +18,16 @@ enum PlayCheck {
         try? lines.joined(separator: "\n").write(to: url, atomically: true, encoding: .utf8)
     }
 
+    static func small(_ s: String) { note(s) }
+
+    /// "-stageURL http://…": Live TV's small picture opens this for whatever channel is at the top.
+    static func stream(_ ch: Channel) -> Channel {
+        guard let url = UserDefaults.standard.string(forKey: "stageURL") else { return ch }
+        var c = ch
+        c.url = url
+        return c
+    }
+
     static func open(_ library: Library) {
         guard let url = UserDefaults.standard.string(forKey: "playURL") else { return }
         // A channel (or film) of the sample list with the stream's own link, so the lists around the player are there too.

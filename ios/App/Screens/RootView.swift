@@ -60,16 +60,12 @@ struct RootView: View {
                     if prefs.kidsActive && !prefs.kidsSettingsOpen { KidsLockView() } else { SettingsView() }
                 }
             }
-            .fullScreenCover(isPresented: Binding(get: { prefs.addonsOpen && !prefs.kidsActive }, set: { prefs.addonsOpen = $0 })) {
-                AddonsPortal()
-            }
             .task {
                 guard !startedSettings else { return }
                 startedSettings = true
                 let d = UserDefaults.standard
                 if d.object(forKey: "tab") != nil && d.integer(forKey: "tab") == 3 { prefs.settingsOpen = true }
                 #if DEBUG
-                if d.bool(forKey: "addons") { prefs.addonsOpen = true }
                 PlayCheck.open(library)
                 #endif
             }

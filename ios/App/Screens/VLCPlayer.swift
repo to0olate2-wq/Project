@@ -54,8 +54,6 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
     /// Made a moment after the app opens, so the first channel doesn't wait for it.
     static func warm() { _ = library() }
 
-    /// A live channel that keeps stopping: asked once for more to be read ahead.
-    var needsMore: () -> Void = {}
     /// Picked by hand since this opened: nothing changes it by itself after that.
     private var pickedAudio = false
     private var pickedSubtitle = false
@@ -123,6 +121,9 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
         player.drawable = view
         player.play()
         watcher = Task { [weak self] in await self?.watch() }
+    }
+
+    override func takeOver() {
         PlayState.set(self, playing: { [weak self] in self?.player.isPlaying ?? false }, left: { [weak self] in
             guard let p = self?.player, let length = p.media?.length.intValue, length > 0 else { return nil }
             return Int64(max(length - p.time.intValue, 0))
@@ -135,7 +136,17 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
                       resume: { [weak self] in self?.resume() })
         PlayState.info = { [weak self] in self?.streamInfo ?? [] }
         takeCommands()
+        showNowPlaying()
     }
+
+    override var positionMs: Int64 { Int64(player.time.intValue) }
+
+    /// Without sound (the small picture). VLC keeps it through the start and lets the sound in at once when asked.
+    override func setMuted(_ m: Bool) {
+        quiet = m
+        player.audio?.isMuted = m
+    }
+    private var quiet = false
 
     override func pause() { wantsPlay = false; player.pause() }
     override func resume() { wantsPlay = true; player.play() }
@@ -172,7 +183,6 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
         let pos = Int64(player.time.intValue)
         let dur = Int64(player.media?.length.intValue ?? 0)
         if dur > 0 { stopped(pos, dur, ended) }
-        PlayState.clear(self)
         player.delegate = nil
         player.stop()
         player.drawable = nil
@@ -180,7 +190,7 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
         // the last hold on it is dropped away from the screen, once it has stopped.
         let old = player
         DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 6) { _ = old.state }
-        dropCommands()
+        letGo()
     }
 
     override func toggle() {
@@ -294,6 +304,7 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
         let seeks = player.isSeekable
         if seekable != seeks { seekable = seeks }
         if s != .buffering { showNowPlaying() }
+        if playing, let a = player.audio, a.isMuted != quiet { a.isMuted = quiet }
         if playing && !settled {
             settled = true
             settle()

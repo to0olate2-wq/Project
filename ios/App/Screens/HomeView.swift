@@ -92,12 +92,6 @@ struct HomeView: View {
                             NLTopBar(top: g.safeAreaInsets.top, overPicture: !hero.isEmpty) {
                                 homeTitle(hero.isEmpty ? Color.primary : Color.white)
                             } trailing: {
-                                if AddonStore.enabled && !prefs.kidsActive && !prefs.settings.addons.isEmpty {
-                                    Button { prefs.addonsOpen = true } label: {
-                                        GlassCircle { Image(systemName: "puzzlepiece.extension") }
-                                    }
-                                    .accessibilityLabel("Add-ons")
-                                }
                                 GlassCircle { AccountButton() }
                             }
                         }
@@ -117,12 +111,6 @@ struct HomeView: View {
             }
             .navigationTitle(greeting ?? "Home")
             .toolbar {
-                if AddonStore.enabled && !prefs.kidsActive && !prefs.settings.addons.isEmpty {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Button { prefs.addonsOpen = true } label: { Image(systemName: "puzzlepiece.extension") }
-                            .accessibilityLabel("Add-ons")
-                    }
-                }
                 ToolbarItem(placement: .topBarTrailing) { AccountButton() }
             }
         }

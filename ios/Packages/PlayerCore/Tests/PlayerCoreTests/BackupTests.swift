@@ -57,21 +57,6 @@ final class BackupTests: XCTestCase {
         XCTAssertNotNil(parts["fav|a"])
     }
 
-    func testAddonLinksTravel() throws {
-        let p = Playlist(id: "a", name: "Home", type: .xtream, url: "http://h", username: "u", password: "pw")
-        var s = AppSettings()
-        s.addons = ["https://v3-cinemeta.strem.io", "https://addon.example.com/abc"]
-        let b = try Backup.read(try Backup.make(playlists: [p], watching: Watching(), settings: s, device: "iPhone", version: "0.1", now: 5))
-        XCTAssertEqual(Backup.addons(b), s.addons)
-        // As Android may write them: pasted links, once each.
-        var android = b
-        android.snapshot.parts["set|addons"] = SyncPart(at: 5, json: .array([.string("stremio://x.example.com/manifest.json"), .string("https://x.example.com/"), .int(3)]))
-        XCTAssertEqual(Backup.addons(android), ["https://x.example.com"])
-        // None added: no part at all.
-        let none = try Backup.read(try Backup.make(playlists: [p], watching: Watching(), settings: AppSettings(), device: "iPhone", version: "0.1", now: 5))
-        XCTAssertNil(none.snapshot.parts["set|addons"])
-    }
-
     func testProfilesTravel() throws {
         let p = Playlist(id: "a", name: "Home", type: .xtream, url: "http://h", username: "u", password: "pw")
         var w = Watching()

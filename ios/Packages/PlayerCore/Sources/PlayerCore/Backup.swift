@@ -194,8 +194,6 @@ public enum Backup {
         // The OpenSubtitles key and username, as Android shares them (the password stays in this iPhone's Keychain).
         if !settings.osApiKey.isEmpty { parts["set|osApiKey"] = SyncPart(at: now, json: .string(settings.osApiKey)) }
         if !settings.osUser.isEmpty { parts["set|osUser"] = SyncPart(at: now, json: .string(settings.osUser)) }
-        // Add-ons' links, as Android keeps them ("set|addons": a list of links).
-        if !settings.addons.isEmpty { parts["set|addons"] = SyncPart(at: now, json: .array(settings.addons.map { .string($0) })) }
         // Other profiles' lists, where they have some ("<playlist id>@<profile>").
         for (k, v) in watching.favorites where k.contains("@") && ours(k) && !v.isEmpty { parts["fav|\(k)"] = SyncPart(at: now, ids: v) }
         for (k, v) in watching.recents where k.contains("@") && ours(k) && !v.isEmpty { parts["recents|\(k)"] = SyncPart(at: now, ids: v) }
@@ -276,8 +274,6 @@ public enum Backup {
         let favs = b.snapshot.parts.filter { $0.key.hasPrefix("fav|") }.values.reduce(0) { $0 + ($1.ids?.count ?? 0) }
         var parts = ["\(n) playlist" + (n == 1 ? "" : "s")]
         if favs > 0 { parts.append("\(favs) favourite" + (favs == 1 ? "" : "s")) }
-        let links = Self.addons(b).count
-        if links > 0 { parts.append("\(links) add-on" + (links == 1 ? "" : "s")) }
         return parts.joined(separator: ", ")
     }
 
@@ -363,16 +359,6 @@ public enum Backup {
         case .double(let d)? where d.isFinite: return Int(d)
         default: return nil
         }
-    }
-
-    /// The add-ons' links in a backup (Android's "set|addons"), each as Addons.normalize reads it.
-    public static func addons(_ b: BackupFile) -> [String] {
-        guard case .array(let list)? = setting(b, "addons") else { return [] }
-        var out: [String] = []
-        for case .string(let link) in list {
-            if let base = Addons.normalize(link), !out.contains(base) { out.append(base) }
-        }
-        return out
     }
 
     /// A shared setting's value as Android keeps it ("set|<name>").

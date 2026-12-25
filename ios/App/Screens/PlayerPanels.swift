@@ -106,6 +106,7 @@ extension PlayerScreen {
                     squareLabel(recording ? "Recording" : "Record", recording ? "record.circle.fill" : "record.circle", recording ? .red : Theme.accent)
                 }
             }
+            if canMulti { square("Multiview", "rectangle.split.2x1") { pickingSecond = true } }
             square("More", "ellipsis") { panel = .more }
         }
     }
@@ -181,9 +182,6 @@ extension PlayerScreen {
 
     @ViewBuilder private func moreOptions(_ m: PlayerModel, tall: Bool) -> some View {
         if current.kind == .live {
-            if tall && canMulti {
-                OptionRow("Watch two to four at once", "rectangle.split.2x2") { pickingSecond = true }
-            }
             if !tall {
                 let fav = library.isFavorite(current)
                 OptionRow(fav ? "Remove from Favourites" : "Add to Favourites", fav ? "star.fill" : "star") { library.toggleFavorite(current) }
@@ -245,12 +243,6 @@ struct SubtitleOptions: View {
         }
         if channel.kind != .live {
             if subs.on { OptionChoice(subs.label, note: "Online", on: true) {} }
-            ForEach(Array((AddonStore.shared.subtitles[channel.id] ?? []).prefix(12).enumerated()), id: \.offset) { _, sub in
-                OptionChoice(Addons.langName(sub.lang), note: sub.addonName, on: false) {
-                    model.pickSubtitle(-1)
-                    Task { await AddonSubtitles.use(sub, in: subs) }
-                }
-            }
             Button(action: findOnline) {
                 Label("Find more online", systemImage: "magnifyingglass").foregroundStyle(Theme.accent)
                     .frame(maxWidth: .infinity, minHeight: 46, alignment: .leading).contentShape(Rectangle())

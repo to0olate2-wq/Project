@@ -81,6 +81,17 @@ extension PlayerScreen {
             if m.canSmallWindow { icon("pip.enter", "Small window") { m.smallWindow() } }
             if m.isApple { AirPlayButton().frame(width: 40, height: 44) }
             CastButton().frame(width: 44, height: 44)
+            if !tall {
+                if current.kind == .live {
+                    let fav = library.isFavorite(current)
+                    icon(fav ? "star.fill" : "star", fav ? "Remove from Favourites" : "Add to Favourites") { library.toggleFavorite(current) }
+                }
+                Menu { SleepMenu(sleep: sleep) } label: {
+                    Image(systemName: sleep.endsAt == nil ? "moon.zzz" : "moon.zzz.fill").font(.system(size: 18, weight: .semibold))
+                        .frame(width: 44, height: 44).contentShape(Rectangle())
+                }
+                .accessibilityLabel("Sleep timer")
+            }
             if tall {
                 icon("arrow.up.left.and.arrow.down.right", "Full screen") { fullScreen() }
             } else {
@@ -112,12 +123,12 @@ extension PlayerScreen {
     }
 
     private func middle(_ m: PlayerModel, tall: Bool, waiting: Bool) -> some View {
-        HStack(spacing: tall ? 44 : 64) {
-            if current.kind == .live {
-                if siblings.count > 1 { big("backward.end.fill", "Previous channel") { step(-1) } }
-            } else if m.seekable {
-                big("gobackward.10", "Back 10 seconds") { m.jump(-10) }
-            }
+        // A channel read into the buffer goes back and ahead like a film.
+        let steps = current.kind == .live ? shift != nil : m.seekable
+        let arrows = current.kind == .live && siblings.count > 1
+        return HStack(spacing: arrows && steps ? (tall ? 4 : 26) : (tall ? 40 : 60)) {
+            if arrows { big("backward.end.fill", "Previous channel") { step(-1) } }
+            if steps { big("gobackward.10", "Back 10 seconds") { jump(-10) } }
             Button { m.toggle() } label: {
                 ZStack {
                     if !tall { Circle().fill(.white) }
@@ -135,11 +146,8 @@ extension PlayerScreen {
                 .contentShape(Rectangle())
             }
             .accessibilityLabel(m.playing ? "Pause" : "Play")
-            if current.kind == .live {
-                if siblings.count > 1 { big("forward.end.fill", "Next channel") { step(1) } }
-            } else if m.seekable {
-                big("goforward.10", "Forward 10 seconds") { m.jump(10) }
-            }
+            if steps { big("goforward.10", "Forward 10 seconds") { jump(10) } }
+            if arrows { big("forward.end.fill", "Next channel") { step(1) } }
         }
     }
 
