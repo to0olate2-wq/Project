@@ -1,4 +1,5 @@
 #if canImport(MobileVLCKit)
+import AVFoundation
 import Combine
 import MediaPlayer
 import MobileVLCKit
@@ -450,6 +451,30 @@ enum TrackMemory {
         let all = UserDefaults.standard.dictionary(forKey: store) as? [String: [String]] ?? [:]
         guard let v = all[key], v.count >= 2 else { return (nil, nil) }
         return (v[0].isEmpty ? nil : v[0], v[1].isEmpty ? nil : v[1])
+    }
+
+    /// A language kept from Apple's player ("lang:ar"), as a language code; nil for a VLC track's name.
+    static func language(_ kept: String) -> String? {
+        kept.hasPrefix("lang:") ? String(kept.dropFirst(5)) : nil
+    }
+
+    /// Apple's player: what was picked in its sound and subtitle menu, kept by language for next time.
+    @MainActor static func remember(_ item: AVPlayerItem, key: String) async {
+        let asset = item.asset
+        let selection = item.currentMediaSelection
+        var audio: String?, subtitle: String?
+        if let g = try? await asset.loadMediaSelectionGroup(for: .audible),
+           let o = selection.selectedMediaOption(in: g), let lang = o.extendedLanguageTag ?? o.locale?.identifier {
+            audio = "lang:" + lang
+        }
+        if let g = try? await asset.loadMediaSelectionGroup(for: .legible) {
+            if let o = selection.selectedMediaOption(in: g) {
+                if let lang = o.extendedLanguageTag ?? o.locale?.identifier { subtitle = "lang:" + lang }
+            } else {
+                subtitle = "-"
+            }
+        }
+        if audio != nil || subtitle != nil { save(key, audio: audio, subtitle: subtitle) }
     }
 
     static func save(_ key: String, audio: String?, subtitle: String?) {

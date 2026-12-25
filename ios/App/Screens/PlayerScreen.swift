@@ -840,6 +840,7 @@ struct SystemPlayer: UIViewControllerRepresentable {
         var stopped: (Int64, Int64, Bool) -> Void = { _, _, _ in }
         var ended = false
         var endWatch: NSObjectProtocol?
+        var selectionWatch: NSObjectProtocol?
         var tick: Any?
         var lastWall: Int64 = 0
         var wasPlaying = false
@@ -872,20 +873,31 @@ struct SystemPlayer: UIViewControllerRepresentable {
         }
         let player = AVPlayer(playerItem: item)
         player.allowsExternalPlayback = true
-        if !prefs.audioLang.isEmpty {
+        // The sound and subtitles last chosen for this series or channel come first (as with VLC), then Settings.
+        let memoryKey = TrackMemory.key(channel)
+        let kept = TrackMemory.get(memoryKey)
+        let audioLang = kept.audio.flatMap(TrackMemory.language) ?? prefs.audioLang
+        let subtitleLang: String? = kept.subtitle == "-" ? nil
+            : (kept.subtitle.flatMap(TrackMemory.language) ?? (prefs.subtitlesOn ? prefs.subtitleLang : nil))
+        if !audioLang.isEmpty {
             player.setMediaSelectionCriteria(
-                AVPlayerMediaSelectionCriteria(preferredLanguages: [prefs.audioLang], preferredMediaCharacteristics: nil),
+                AVPlayerMediaSelectionCriteria(preferredLanguages: [audioLang], preferredMediaCharacteristics: nil),
                 forMediaCharacteristic: .audible)
         }
-        if prefs.subtitlesOn {
+        if let subtitleLang, !subtitleLang.isEmpty {
             player.setMediaSelectionCriteria(
-                AVPlayerMediaSelectionCriteria(preferredLanguages: [prefs.subtitleLang], preferredMediaCharacteristics: nil),
+                AVPlayerMediaSelectionCriteria(preferredLanguages: [subtitleLang], preferredMediaCharacteristics: nil),
                 forMediaCharacteristic: .legible)
         }
         vc.player = player
         let c = context.coordinator
         c.stopped = stopped
         let finished = self.finished
+        c.selectionWatch = NotificationCenter.default.addObserver(forName: AVPlayerItem.mediaSelectionDidChangeNotification,
+                                                                  object: item, queue: .main) { [weak item] _ in
+            guard let item, c.settled else { return }
+            Task { @MainActor in await TrackMemory.remember(item, key: memoryKey) }
+        }
         c.endWatch = NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: item, queue: .main) { _ in
             c.ended = true
             finished()
@@ -948,6 +960,7 @@ struct SystemPlayer: UIViewControllerRepresentable {
         PlayState.clear(coordinator)
         coordinator.watch = nil
         if let o = coordinator.endWatch { NotificationCenter.default.removeObserver(o) }
+        if let o = coordinator.selectionWatch { NotificationCenter.default.removeObserver(o) }
         if let t = coordinator.tick { vc.player?.removeTimeObserver(t) }
         if let p = vc.player, let item = p.currentItem {
             let pos = p.currentTime().seconds
