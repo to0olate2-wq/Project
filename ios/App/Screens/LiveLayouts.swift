@@ -44,6 +44,52 @@ struct LiveContext {
     var playable: [Channel] { list.filter { !$0.isSeparator } }
 }
 
+/// How a run of channels under one heading is drawn: the words they all share, and the logos most of them repeat.
+struct SectionLook {
+    var shared: [String] = []
+    var repeated: Set<String> = []
+
+    @MainActor init(_ list: [Channel], library: Library) {
+        shared = Artwork.sharedWords(list.map(\.name))
+        repeated = Artwork.repeatedLogos(list.map { $0.logo.isEmpty ? (library.guideLogos[$0.epgKey] ?? "") : $0.logo })
+    }
+
+    init() {}
+}
+
+/// A channel's square: its logo, or (no logo, or the same logo as its neighbours) the words that tell it apart,
+/// with the shared logo small in the corner.
+struct ChannelFace: View {
+    let channel: Channel
+    let logo: String
+    let look: SectionLook
+    var size: CGFloat = 22
+    var points: CGFloat = 120
+
+    var body: some View {
+        let dup = look.repeated.contains(logo)
+        ZStack(alignment: .bottomTrailing) {
+            if dup || logo.isEmpty {
+                NameMark(name: channel.name, shared: look.shared, size: size)
+                    .padding(12)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                RemoteImage(url: logo, points: points, fit: true) {
+                    NameMark(name: channel.name, shared: look.shared, size: size)
+                }
+                .padding(20)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            if dup {
+                RemoteImage(url: logo, points: 60, fit: true) { EmptyView() }
+                    .frame(width: 30, height: 20)
+                    .padding(.trailing, 8).padding(.bottom, 18)
+                    .opacity(0.9)
+            }
+        }
+    }
+}
+
 /// A channel with no logo, drawn as the words that tell it apart from its neighbours, large and in its colour.
 struct NameMark: View {
     let name: String
@@ -123,7 +169,7 @@ struct LiveNowCard: View {
     let channel: Channel
     @Binding var playing: Channel?
     var width: CGFloat = 220
-    var shared: [String] = []
+    var look = SectionLook()
     @Environment(Library.self) private var library
 
     var body: some View {
@@ -134,10 +180,8 @@ struct LiveNowCard: View {
             VStack(alignment: .leading, spacing: 6) {
                 ZStack(alignment: .bottomLeading) {
                     LinearGradient(colors: [a, b], startPoint: .topLeading, endPoint: .bottomTrailing)
-                    RemoteImage(url: logo, points: 160, fit: true) {
-                        NameMark(name: channel.name, shared: shared, size: 28)
-                    }
-                    .padding(.horizontal, 30).padding(.vertical, 26)
+                    ChannelFace(channel: channel, logo: logo, look: look, size: 28, points: 160)
+                        .padding(.horizontal, 14).padding(.vertical, 10)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     HStack(spacing: 5) {
                         Text("LIVE").font(.caption2.weight(.heavy)).padding(.horizontal, 5).padding(.vertical, 2)
@@ -155,6 +199,7 @@ struct LiveNowCard: View {
                 .frame(width: width, height: width * 9 / 16)
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 Text(channel.name).font(.subheadline.weight(.semibold)).lineLimit(1)
+                    .truncationMode(look.shared.isEmpty ? .tail : .head)
                 if let now {
                     Text(now.title).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
@@ -186,14 +231,14 @@ struct LiveRails: View {
                 if ctx.chosen != "★" && !favs.isEmpty { rail("Favourites", favs) }
                 if !recent.isEmpty { rail("Recently watched", recent) }
                 ForEach(Array(ctx.sections.enumerated()), id: \.offset) { _, part in
-                    rail(part.0 ?? ctx.title, part.1, shared: Artwork.sharedWords(part.1.map(\.name)))
+                    rail(part.0 ?? ctx.title, part.1, look: SectionLook(part.1, library: library))
                 }
             }
             .padding(.vertical, 8)
         }
     }
 
-    private func rail(_ title: String, _ items: [Channel], shared: [String] = []) -> some View {
+    private func rail(_ title: String, _ items: [Channel], look: SectionLook = SectionLook()) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text(title).font(.title3.bold()).lineLimit(1)
@@ -203,7 +248,7 @@ struct LiveRails: View {
             .padding(.horizontal, 16)
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(alignment: .top, spacing: 12) {
-                    ForEach(items) { ch in LiveNowCard(channel: ch, playing: $playing, shared: shared) }
+                    ForEach(items) { ch in LiveNowCard(channel: ch, playing: $playing, look: look) }
                 }
                 .padding(.horizontal, 16)
             }
@@ -229,8 +274,8 @@ struct LivePreviewList: View {
             List {
                 ForEach(Array(ctx.sections.enumerated()), id: \.offset) { _, part in
                     Section {
-                        let shared = Artwork.sharedWords(part.1.map(\.name))
-                        ForEach(part.1) { ch in row(ch, on: ch.id == top?.id, shared: shared) }
+                        let look = SectionLook(part.1, library: library)
+                        ForEach(part.1) { ch in row(ch, on: ch.id == top?.id, look: look) }
                     } header: {
                         if let h = part.0 { Text(h).font(.subheadline.weight(.semibold)).textCase(nil) }
                     }
@@ -278,19 +323,21 @@ struct LivePreviewList: View {
         .accessibilityLabel("Watch \(ch.name)")
     }
 
-    private func row(_ ch: Channel, on: Bool, shared: [String] = []) -> some View {
+    private func row(_ ch: Channel, on: Bool, look: SectionLook = SectionLook()) -> some View {
+        let logo = ch.logo.isEmpty ? (library.guideLogos[ch.epgKey] ?? "") : ch.logo
         let now = library.nowPlaying(ch)
         let next = now.flatMap { n in library.schedule(ch).first(where: { $0.start >= n.stop }) }
         return Button {
             if on { playing = DownloadCenter.shared.playable(ch) } else { withAnimation(.snappy) { picked = ch } }
         } label: {
             HStack(spacing: 12) {
-                Logo(url: ch.logo.isEmpty ? (library.guideLogos[ch.epgKey] ?? "") : ch.logo, name: Artwork.mark(ch.name, shared: shared))
+                Logo(url: look.repeated.contains(logo) ? "" : logo, name: Artwork.mark(ch.name, shared: look.shared))
                     .scaleEffect(0.8)
                     .frame(width: 46, height: 46)
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
                         Text(ch.name).font(.subheadline.weight(.semibold)).lineLimit(1)
+                            .truncationMode(look.shared.isEmpty ? .tail : .head)
                         if let q = ch.tidyQuality {
                             Text(q).font(.caption2.weight(.bold)).foregroundStyle(.secondary)
                                 .padding(.horizontal, 4).overlay(RoundedRectangle(cornerRadius: 3).stroke(.secondary.opacity(0.5)))
@@ -328,9 +375,9 @@ struct LiveWall: View {
                 LiveHeader(ctx: ctx)
                 ForEach(Array(ctx.sections.enumerated()), id: \.offset) { _, part in
                     if let h = part.0 { LiveHeading(title: h) }
-                    let shared = Artwork.sharedWords(part.1.map(\.name))
+                    let look = SectionLook(part.1, library: library)
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 104, maximum: 160), spacing: 12, alignment: .top)], spacing: 16) {
-                        ForEach(part.1) { ch in tile(ch, shared: shared) }
+                        ForEach(part.1) { ch in tile(ch, look: look) }
                     }
                     .padding(.horizontal, 16)
                 }
@@ -339,7 +386,7 @@ struct LiveWall: View {
         }
     }
 
-    private func tile(_ ch: Channel, shared: [String]) -> some View {
+    private func tile(_ ch: Channel, look: SectionLook) -> some View {
         let now = library.nowPlaying(ch)
         let logo = ch.logo.isEmpty ? (library.guideLogos[ch.epgKey] ?? "") : ch.logo
         let (a, b) = Artwork.hue(ch.name)
@@ -347,11 +394,7 @@ struct LiveWall: View {
             VStack(alignment: .leading, spacing: 5) {
                 ZStack(alignment: .topLeading) {
                     LinearGradient(colors: [a, b], startPoint: .topLeading, endPoint: .bottomTrailing)
-                    RemoteImage(url: logo, points: 120, fit: true) {
-                        NameMark(name: ch.name, shared: shared, size: 22)
-                    }
-                    .padding(logo.isEmpty ? 12 : 20)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    ChannelFace(channel: ch, logo: logo, look: look)
                     HStack {
                         QualityBadge(channel: ch)
                         Spacer()
@@ -366,7 +409,9 @@ struct LiveWall: View {
                         ProgressView(value: liveProgress(now)).tint(.white).padding(.horizontal, 10).padding(.bottom, 8)
                     }
                 }
+                // A long name keeps its end ("…CINEMA ACTION") when the start is what its neighbours share.
                 Text(ch.name).font(.caption.weight(.semibold)).lineLimit(2)
+                    .truncationMode(look.shared.isEmpty ? .tail : .head)
                 if let now { Text(now.title).font(.caption2).foregroundStyle(.secondary).lineLimit(1) }
             }
         }

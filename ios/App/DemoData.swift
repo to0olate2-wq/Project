@@ -51,8 +51,11 @@ enum DemoData {
         // names, headings listed as channels, "UK:" in front of every name, the quality in the name, no guide.
         if UserDefaults.standard.bool(forKey: "demoProvider") {
             var k = 0
+            // One logo for every Sky Cinema channel, as his provider sends.
+            let skyLogo = "https://picsum.photos/id/1067/200/120"
             func add(_ name: String, _ group: String) {
-                out.append(Channel(id: "p\(k)", name: name, group: group, url: "http://demo.example/live/p/p/\(k).ts"))
+                out.append(Channel(id: "p\(k)", name: name, group: group, url: "http://demo.example/live/p/p/\(k).ts",
+                                   logo: group.contains("SKY") && !name.hasPrefix("#") ? skyLogo : ""))
                 k += 1
             }
             let sky = "UK| SKY CINEMA"

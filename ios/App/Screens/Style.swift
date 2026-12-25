@@ -55,6 +55,15 @@ enum Artwork {
         return common
     }
 
+    /// Logos a list gives to many of its channels at once (a provider's one Sky Cinema logo for all of them):
+    /// three times or more and on a third of the list. Those channels are drawn by their words instead.
+    static func repeatedLogos(_ logos: [String]) -> Set<String> {
+        var count: [String: Int] = [:]
+        for l in logos where !l.isEmpty { count[l, default: 0] += 1 }
+        let least = max(3, logos.count / 3)
+        return Set(count.filter { $0.value >= least }.keys)
+    }
+
     static func initials(_ name: String) -> String {
         let words = name.split { !$0.isLetter && !$0.isNumber }
         return String(words.prefix(2).compactMap(\.first)).uppercased()
