@@ -30,5 +30,6 @@ Signing, TestFlight and the App Store need the owner's Apple Developer account a
 - A playlist's saved copy is `<id>.tplist` (`ChannelPack`, PlayerCore), with what tidying decided. It is read, and the
   lists are made (`PreparedList`), away from the screen; the app must never read a playlist on the main thread.
 - Checks with real streams: `scripts/test-provider.py` is a made-up provider that allows one connection. A commit
-  marked `[play]` runs only those (pictures p1-p6; "Played" and "What the provider was asked for" in the log).
+  marked `[play]` runs only those (pictures p1-p8; "Played" and "What the provider was asked for" in the log).
+  Dec 25: build 87 started a channel there in 16.5-16.9 s, build 89 in 2.2-3.9 s (simulator).
 - No iCloud and no Google sign-in: linking with Android is Wi-Fi only, as on Android.

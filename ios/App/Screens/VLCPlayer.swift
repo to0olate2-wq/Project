@@ -191,6 +191,7 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
             try? await Task.sleep(for: .milliseconds(500))
             if Task.isCancelled { return }
             readTracks()
+            if settled, let v = surface { fitSubtitles(in: v.bounds.size) } // the iPhone was turned
             guard live, settled, wantsPlay, UIApplication.shared.applicationState == .active else { still = 0; continue }
             let now = player.time.intValue
             if now == last {
@@ -260,6 +261,23 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
         if a != audioTrack { audioTrack = a }
         if t != subtitleTrack { subtitleTrack = t }
     }
+
+    /// Subtitles at the size picked in Settings, in points, however the iPhone is held. VLC measures them against the
+    /// picture's height: with one measure for both, a film held upright had letters too small to read.
+    func fitSubtitles(in box: CGSize) {
+        let v = player.videoSize
+        guard box.width > 0, box.height > 0 else { return }
+        let shape = v.width > 0 && v.height > 0 ? v.height / v.width : 9.0 / 16
+        let shown = min(box.height, box.width * shape)
+        let points: CGFloat = [16, 20, 25, 31][min(max(prefs.subSize, 0), 3)]
+        let rel = min(max(Int((shown / points).rounded()), 4), 40)
+        guard rel != fitted else { return }
+        fitted = rel
+        // Not in VLC's Swift interface, though VLC's own iPhone app sets it this way.
+        let set = NSSelectorFromString("setTextRendererFontSize:")
+        if player.responds(to: set) { player.perform(set, with: NSNumber(value: rel)) }
+    }
+    private var fitted = 0
 
     private func setAudio(_ i: Int32) { player.currentAudioTrackIndex = i; audioTrack = i }
     private func setSubtitle(_ i: Int32) { player.currentVideoSubTitleIndex = i; subtitleTrack = i }
@@ -332,6 +350,7 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
         }
         readTracks()
         choose()
+        if let v = surface { fitSubtitles(in: v.bounds.size) }
         #if DEBUG
         PlayCheck.settled(self)
         #endif
