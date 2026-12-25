@@ -39,6 +39,8 @@ struct PlayerScreen: View {
     @State private var findingSubs = false
     @State private var touches = 0
     @State private var chrome = true
+    /// Paused for five seconds with no touch: a page about what's paused (Android 8.71, NuvioTV).
+    @State private var pausePage = false
     /// A swipe setting the brightness or the sound, and its level.
     @State private var swipeLevel: (PlayerSwipes.Kind, Double)?
     /// Chromecast: connected, and what was sent to it.
@@ -153,6 +155,13 @@ struct PlayerScreen: View {
                 }
                 .frame(width: 0, height: 0)
             }
+            if pausePage {
+                PausePage(channel: current) {
+                    PlayState.resume()
+                    touches += 1
+                }
+                .transition(.opacity)
+            }
             if let swipe = swipeLevel {
                 SwipeLevelBadge(kind: swipe.0, level: swipe.1)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -192,6 +201,15 @@ struct PlayerScreen: View {
         .task(id: current.id) { await watchHealth(current) }
         .task(id: current.id) { await AddonSubtitles.auto(for: current, in: subs) }
         .task { await watchPrayers() }
+        .task(id: touches) {
+            if pausePage { withAnimation(.easeOut(duration: 0.2)) { pausePage = false } }
+            try? await Task.sleep(for: .seconds(5))
+            while !Task.isCancelled {
+                let paused = multi == nil && !PlayState.playing() && PlayState.position() != nil && !findingSubs && !showList
+                if paused != pausePage { withAnimation(.easeInOut(duration: 0.35)) { pausePage = paused } }
+                try? await Task.sleep(for: .seconds(1))
+            }
+        }
         .task(id: touches) {
             withAnimation { chrome = true }
             try? await Task.sleep(nanoseconds: 4_000_000_000)
@@ -950,7 +968,7 @@ struct SystemPlayer: UIViewControllerRepresentable {
             return Int64(t * 1000)
         }, seek: { [weak player] ms in
             player?.seek(to: CMTime(value: ms, timescale: 1000), toleranceBefore: .zero, toleranceAfter: .zero)
-        }, pause: { [weak player] in player?.pause() })
+        }, pause: { [weak player] in player?.pause() }, resume: { [weak player] in player?.play() })
         PlayState.info = { [weak player] in
             guard let item = player?.currentItem else { return [] }
             var out: [(String, String)] = [("Player", "Apple's player")]
@@ -1108,4 +1126,58 @@ struct TouchWatcher: UIViewRepresentable {
     func updateUIView(_ v: Spy, context: Context) { v.touched = touched }
 
     static func dismantleUIView(_ v: Spy, coordinator: ()) { v.removeFromSuperview() }
+}
+
+
+/// The page shown while paused: what it is (its picture, name, story), and when it would end if it carried on now.
+private struct PausePage: View {
+    let channel: Channel
+    let resume: () -> Void
+    @Environment(Library.self) private var library
+    @State private var info: VodInfo?
+
+    var body: some View {
+        let now = channel.kind == .live ? library.nowPlaying(channel) : nil
+        let picture = info.map { !$0.backdrop.isEmpty ? $0.backdrop : $0.poster } ?? channel.logo
+        let story = info?.plot.isEmpty == false ? info!.plot : (now?.desc ?? "")
+        let left = PlayState.left()
+        ZStack(alignment: .bottomLeading) {
+            Color.black.opacity(0.55)
+            if !picture.isEmpty {
+                RemoteImage(url: picture, points: 600) { EmptyView() }
+                    .blur(radius: 18).opacity(0.45).clipped()
+            }
+            LinearGradient(colors: [.clear, .black.opacity(0.85)], startPoint: .top, endPoint: .bottom)
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Paused").font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.75))
+                Text(now?.title ?? channel.name).font(.largeTitle.bold()).lineLimit(2).minimumScaleFactor(0.6)
+                let meta = [info?.year ?? "", info?.genre ?? "", info.map { $0.rating.isEmpty ? "" : "★ \($0.rating)" } ?? ""]
+                    .filter { !$0.isEmpty }.joined(separator: "  ·  ")
+                if !meta.isEmpty { Text(meta).font(.subheadline).foregroundStyle(.white.opacity(0.8)) }
+                if !story.isEmpty {
+                    Text(story).font(.body).foregroundStyle(.white.opacity(0.85)).lineLimit(3).frame(maxWidth: 560, alignment: .leading)
+                }
+                if let left, left > 0 {
+                    let end = Date().addingTimeInterval(Double(left) / 1000)
+                    Text("Ends at \(end.formatted(date: .omitted, time: .shortened)) if you carry on now")
+                        .font(.footnote.weight(.medium)).foregroundStyle(.white.opacity(0.75))
+                }
+                Button(action: resume) {
+                    Label("Resume", systemImage: "play.fill").font(.headline)
+                        .padding(.horizontal, 22).padding(.vertical, 12)
+                        .background(.white, in: Capsule()).foregroundStyle(.black)
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 6)
+            }
+            .foregroundStyle(.white)
+            .padding(28)
+        }
+        .ignoresSafeArea()
+        .task(id: channel.id) {
+            if channel.kind == .movie { info = await library.filmInfo(channel) }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Paused, \(channel.name)")
+    }
 }

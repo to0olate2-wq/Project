@@ -110,6 +110,8 @@ enum PlayState {
     static var failed: () -> Bool = { false }
     /// Pauses what's playing (a prayer time).
     static var pause: () -> Void = {}
+    /// Carries on after a pause (the pause page's Resume).
+    static var resume: () -> Void = {}
     /// Stream info: the picture's size, its kind, the rate and the player in use (lines of label and value).
     static var info: () -> [(String, String)] = { [] }
     /// The player that set these, so one closing after the next one opened leaves them be.
@@ -117,10 +119,12 @@ enum PlayState {
 
     static func set(_ by: AnyObject, playing: @escaping () -> Bool, left: @escaping () -> Int64?,
                     position: @escaping () -> Int64? = { nil }, seek: @escaping (Int64) -> Void = { _ in },
-                    failed: @escaping () -> Bool = { false }, pause: @escaping () -> Void = {}) {
+                    failed: @escaping () -> Bool = { false }, pause: @escaping () -> Void = {},
+                    resume: @escaping () -> Void = {}) {
         owner = ObjectIdentifier(by)
         Self.failed = failed
         Self.pause = pause
+        Self.resume = resume
         Self.playing = playing
         Self.left = left
         Self.position = position
@@ -137,6 +141,7 @@ enum PlayState {
         seek = { _ in }
         failed = { false }
         pause = {}
+        resume = {}
         info = { [] }
     }
 }
