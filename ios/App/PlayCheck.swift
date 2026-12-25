@@ -20,12 +20,33 @@ enum PlayCheck {
 
     static func open(_ library: Library) {
         guard let url = UserDefaults.standard.string(forKey: "playURL") else { return }
-        let live = UserDefaults.standard.string(forKey: "playKind") != "film"
-        library.requested = Channel(id: "check1", name: live ? "Test channel" : "Test film", group: "Checks", url: url, kind: live ? .live : .movie)
+        // A channel (or film) of the sample list with the stream's own link, so the lists around the player are there too.
+        let kind: Kind = UserDefaults.standard.string(forKey: "playKind") != "film" ? .live : .movie
+        var ch = library.items(kind).first { kind == .movie || library.nowPlaying($0) != nil }
+            ?? Channel(id: "check1", name: "Test", group: "Checks", url: url, kind: kind)
+        ch.url = url
+        library.requested = ch
     }
 
-    static func started(_ ch: Channel, _ with: String) {
+    static func started(_ ch: Channel, _ with: String, _ holder: PlayerHolder) {
         note("started in \(PlayState.startedIn ?? -1) ms with \(with)")
+        guard UserDefaults.standard.string(forKey: "playURL") != nil else { return }
+        Task {
+            try? await Task.sleep(for: .seconds(3))
+            let m = holder.model
+            note("the page has \(type(of: m)): playing \(m.playing), \(m.quality), at \(m.clock.ms) of \(m.clock.length) ms")
+        }
+    }
+
+    /// "-tryRewind YES": a live channel, ten seconds back a while after it started, and then live again.
+    static func rewind(_ screen: PlayerScreen) async {
+        guard UserDefaults.standard.bool(forKey: "tryRewind") else { return }
+        try? await Task.sleep(for: .seconds(16))
+        func behind() -> Int64 { screen.shift.map { $0.behind(PlayState.position() ?? 0) } ?? -1 }
+        note("before going back: \(behind()) ms behind live")
+        screen.jump(-10)
+        try? await Task.sleep(for: .seconds(4))
+        note("after ten seconds back: \(behind()) ms behind live, playing \(PlayState.playing())")
     }
 
     #if canImport(MobileVLCKit)

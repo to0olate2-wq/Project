@@ -158,6 +158,10 @@ struct MultiView: View {
             if channels.count < Self.maxScreens {
                 pill("Add", "plus.rectangle.on.rectangle") { picking = .add }
             }
+            if channels.count > 1 {
+                let kept = MultiSets.shared.has(channels)
+                pill(kept ? "Saved" : "Save", kept ? "bookmark.fill" : "bookmark") { MultiSets.shared.toggle(channels) }
+            }
             pill("One screen", "xmark") { end(channels[safe: heard] ?? channels[0]) }
         }
         .padding(.bottom, 14)
@@ -365,6 +369,8 @@ extension PaneVideo.Coordinator: VLCMediaPlayerDelegate {
 struct MultiPicker: View {
     let startGroup: String
     let taken: Set<String>
+    /// Opens channels saved together, where that makes sense (when the first two are being picked).
+    var saved: (([Channel]) -> Void)?
     let pick: (Channel) -> Void
     @Environment(Library.self) private var library
     @Environment(\.dismiss) private var dismiss
@@ -379,7 +385,29 @@ struct MultiPicker: View {
 
     var body: some View {
         NavigationStack {
-            List(shown) { ch in
+            List {
+                if let saved, query.isEmpty {
+                    let sets = MultiSets.shared.sets(library)
+                    if !sets.isEmpty {
+                        Section("Saved together") {
+                            ForEach(sets, id: \.id) { set in
+                                Button {
+                                    saved(set.channels)
+                                    dismiss()
+                                } label: {
+                                    Label(set.channels.map(\.name).joined(separator: " + "), systemImage: "rectangle.split.2x2")
+                                        .lineLimit(2)
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .swipeActions {
+                                    Button("Remove", role: .destructive) { MultiSets.shared.toggle(set.channels) }
+                                }
+                            }
+                        }
+                    }
+                }
+                ForEach(shown) { ch in
                 Button {
                     pick(ch)
                     dismiss()
@@ -401,6 +429,7 @@ struct MultiPicker: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(taken.contains(ch.id))
+                }
             }
             .listStyle(.plain)
             .overlay {
@@ -413,6 +442,43 @@ struct MultiPicker: View {
             .navigationTitle(query.isEmpty && !startGroup.isEmpty ? startGroup : "Live channels")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+        }
+    }
+}
+
+/// Channels watched together that were saved, to open them again in one tap. Kept on this iPhone, for each playlist.
+@Observable
+@MainActor
+final class MultiSets {
+    static let shared = MultiSets()
+    private static let key = "multiSets"
+
+    /// Channel ids, one line for each set, by playlist.
+    private var all: [String: [[String]]]
+
+    private init() {
+        all = UserDefaults.standard.dictionary(forKey: Self.key) as? [String: [[String]]] ?? [:]
+    }
+
+    private var playlist: String { Library.shared.currentId ?? "" }
+
+    func has(_ channels: [Channel]) -> Bool {
+        (all[playlist] ?? []).contains { Set($0) == Set(channels.map(\.id)) }
+    }
+
+    func toggle(_ channels: [Channel]) {
+        let ids = channels.map(\.id)
+        var mine = all[playlist] ?? []
+        if has(channels) { mine.removeAll { Set($0) == Set(ids) } } else { mine.insert(ids, at: 0) }
+        all[playlist] = Array(mine.prefix(12))
+        UserDefaults.standard.set(all, forKey: Self.key)
+    }
+
+    /// The sets whose channels are still in the playlist (and shown).
+    func sets(_ library: Library) -> [(id: String, channels: [Channel])] {
+        (all[playlist] ?? []).compactMap { ids in
+            let found = ids.compactMap { library.channel(id: $0) }.filter { library.isShown($0) }
+            return found.count == ids.count && found.count > 1 ? (ids.joined(separator: "|"), found) : nil
         }
     }
 }

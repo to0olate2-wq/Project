@@ -29,6 +29,8 @@ final class SubtitleState {
 /// The subtitle lines, in the look picked in Settings.
 struct SubtitleOverlay: View {
     let subs: SubtitleState
+    /// Above the picture's foot.
+    var bottom: CGFloat = 64
     private var prefs: AppSettings { Prefs.shared.settings }
 
     var body: some View {
@@ -41,7 +43,7 @@ struct SubtitleOverlay: View {
                 }
             }
             .padding(.horizontal, 24)
-            .padding(.bottom, 64)
+            .padding(.bottom, bottom)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
@@ -65,6 +67,7 @@ struct SubtitleOverlay: View {
 
 /// Live captions over the picture, in the subtitles' look; and why they couldn't start, for a few seconds.
 struct LiveCaptionOverlay: View {
+    var bottom: CGFloat = 64
     @State private var captions = LiveCaptions.shared
 
     var body: some View {
@@ -84,7 +87,7 @@ struct LiveCaptionOverlay: View {
             }
         }
         .padding(.horizontal, 24)
-        .padding(.bottom, 64)
+        .padding(.bottom, bottom)
         .allowsHitTesting(false)
         .animation(.easeOut(duration: 0.2), value: captions.text)
     }
@@ -108,85 +111,6 @@ struct SubtitleLine: View {
             .padding(.horizontal, box ? 10 : 0)
             .padding(.vertical, box ? 4 : 0)
             .background(box ? Color.black.opacity(0.7) : .clear, in: RoundedRectangle(cornerRadius: 6))
-    }
-}
-
-/// On a live channel: live captions only (a channel has no subtitle files).
-struct LiveCaptionsMenu: View {
-    @State private var captions = LiveCaptions.shared
-
-    var body: some View {
-        Menu {
-            Section("Live captions, made on this iPhone") {
-                ForEach(LiveCaptions.languages, id: \.0) { code, name in
-                    Button {
-                        Task { await captions.start(code) }
-                    } label: {
-                        if captions.language == code { Label(name, systemImage: "checkmark") } else { Text(name) }
-                    }
-                }
-                if captions.on {
-                    Button(role: .destructive) { captions.stop() } label: { Label("Turn live captions off", systemImage: "xmark") }
-                }
-            }
-        } label: {
-            Image(systemName: captions.on ? "captions.bubble.fill" : "captions.bubble")
-                .font(.headline).foregroundStyle(.white).padding(12)
-                .background(.ultraThinMaterial, in: Circle())
-        }
-        .accessibilityLabel("Live captions")
-    }
-}
-
-/// The menu on the player: find subtitles, earlier or later, and off.
-struct SubtitleMenu: View {
-    let subs: SubtitleState
-    /// Subtitles the add-ons have for a film or episode of theirs.
-    var addonSubs: [AddonSub] = []
-    let find: () -> Void
-
-    var body: some View {
-        Menu {
-            if !addonSubs.isEmpty {
-                Section("From your add-ons") {
-                    ForEach(Array(addonSubs.prefix(12).enumerated()), id: \.offset) { _, sub in
-                        Button("\(Addons.langName(sub.lang)) · \(sub.addonName)") {
-                            Task { await AddonSubtitles.use(sub, in: subs) }
-                        }
-                    }
-                }
-            }
-            Button { find() } label: { Label("Find subtitles online", systemImage: "magnifyingglass") }
-            Section("Live captions, made on this iPhone") {
-                ForEach(LiveCaptions.languages, id: \.0) { code, name in
-                    Button {
-                        Task { await LiveCaptions.shared.start(code) }
-                    } label: {
-                        if LiveCaptions.shared.language == code { Label(name, systemImage: "checkmark") } else { Text(name) }
-                    }
-                }
-                if LiveCaptions.shared.on {
-                    Button(role: .destructive) { LiveCaptions.shared.stop() } label: { Label("Turn live captions off", systemImage: "xmark") }
-                }
-            }
-            if subs.on {
-                Section(subs.label) {
-                    Button { subs.delayMs -= 500 } label: { Label("Half a second earlier", systemImage: "backward") }
-                    Button { subs.delayMs += 500 } label: { Label("Half a second later", systemImage: "forward") }
-                    if subs.delayMs != 0 {
-                        Button { subs.delayMs = 0 } label: { Label("Back in time as sent", systemImage: "arrow.uturn.backward") }
-                    }
-                    Button(role: .destructive) { subs.off() } label: { Label("Turn these subtitles off", systemImage: "xmark") }
-                }
-            }
-        } label: {
-            Image(systemName: subs.on || LiveCaptions.shared.on ? "captions.bubble.fill" : "captions.bubble")
-                .font(.headline)
-                .foregroundStyle(.white)
-                .padding(12)
-                .background(.ultraThinMaterial, in: Circle())
-        }
-        .accessibilityLabel("Subtitles")
     }
 }
 

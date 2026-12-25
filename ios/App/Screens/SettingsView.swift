@@ -23,6 +23,8 @@ struct SettingsView: View {
     @State private var showPrayer = UserDefaults.standard.bool(forKey: "openPrayer")
     /// And the tab bar with "-tabBar YES".
     @State private var showTabBar = UserDefaults.standard.bool(forKey: "tabBar")
+    /// And Update with "-openUpdate YES".
+    @State private var showUpdate = UserDefaults.standard.bool(forKey: "openUpdate")
     /// And Profiles with "-openProfiles YES".
     @State private var showProfiles = UserDefaults.standard.bool(forKey: "openProfiles")
 
@@ -194,13 +196,12 @@ struct SettingsView: View {
                     } message: {
                         Text("They show again the next time you open The Player.")
                     }
-                    HStack(spacing: 12) {
-                        IconTile(symbol: "info", color: .gray)
-                        LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
-                    }
+                    row("Update", "arrow.down.app.fill", .green,
+                        value: AppUpdate.shared.waiting.map { "New: \($0.version)" } ?? "Version \(AppUpdate.shared.installed)") { UpdateView() }
                 }
             }
             .navigationTitle("Settings")
+            .task { await AppUpdate.shared.check() }
             .searchable(text: $query, prompt: "Search settings")
             .overlay {
                 if !query.isBlank {
@@ -217,6 +218,7 @@ struct SettingsView: View {
             .navigationDestination(isPresented: $showRemote) { TVRemoteView() }
             .navigationDestination(isPresented: $showPrayer) { PrayerSettingsView() }
             .navigationDestination(isPresented: $showTabBar) { TabBarSettings() }
+            .navigationDestination(isPresented: $showUpdate) { UpdateView() }
             .navigationDestination(isPresented: $showProfiles) { ProfilesView() }
             .sheet(isPresented: $adding) {
                 NavigationStack { AddPlaylistView() }
@@ -471,6 +473,7 @@ struct SettingsView: View {
         ("Channel Lists", "channel lists tidy names clean hidden groups hide dead channels duplicates one entry"),
         ("Prayer Times", "prayer times adhan ramadan suhoor"),
         ("Copy to or from Another Device", "copy sync device android tv wifi pair link"),
+        ("Update", "update version new newest feather install what's new"),
         ("Backup", "backup restore file save"),
         ("Add-ons", "addons add-ons stremio sources"),
     ]
@@ -494,6 +497,7 @@ struct SettingsView: View {
             case "Channel Lists": row(title, "list.bullet.rectangle.fill", .green) { page(title) { listsSection } }
             case "Prayer Times": row(title, "moon.stars.fill", .teal) { PrayerSettingsView() }
             case "Copy to or from Another Device": row(title, "arrow.left.arrow.right", .cyan) { DevicesView() }
+            case "Update": row(title, "arrow.down.app.fill", .green) { UpdateView() }
             case "Backup": row(title, "externaldrive.fill", .gray) { BackupView() }
             default: row(title, "puzzlepiece.extension.fill", .purple) { AddonsManageView(inSettings: true) }
             }

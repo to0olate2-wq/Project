@@ -1,25 +1,30 @@
 import AVKit
 import PlayerCore
 import SwiftUI
-import TipKit
 
-/// Full-screen playback. Apple's player (picture in picture, AirPlay, its own controls) for what it can open;
-/// VLC for the rest (.ts links, .mkv films, rtmp/udp), and also when Apple's player gives up on a link.
-/// Live channels switch up and down within their group, or from the channel list.
+/// Full-screen playback, in the look Ahmed picked on Dec 26: held sideways the picture fills the screen with named
+/// buttons under it, and the subtitles, sound and channel lists open beside the picture; held upright the picture is at
+/// the top and the channels (or the episodes) under it. The buttons are the app's own over both players: Apple's for
+/// what it can open, VLC for the rest (.ts links, .mkv films, rtmp/udp), and also when Apple's gives up on a link.
+///
+/// This file is what the page knows and does; PlayerControls.swift draws the buttons over the picture and
+/// PlayerPanels.swift the lists.
 struct PlayerScreen: View {
-    @Environment(\.dismiss) private var dismiss
-    @Environment(Library.self) private var library
-    @State private var current: Channel
+    @Environment(\.dismiss) var dismiss
+    @Environment(Library.self) var library
+    @State var current: Channel
     /// [current] as the player opens it (a MAC portal's link is asked for first).
-    @State private var resolved: Channel?
-    @State private var problem: String?
-    @State private var useVLC: Bool
+    @State var resolved: Channel?
+    @State var problem: String?
+    @State var useVLC: Bool
+    /// The player that is on.
+    @State var holder = PlayerHolder()
     /// Both players were tried and neither started it.
-    @State private var gaveUp = false
+    @State var gaveUp = false
     /// The players already tried on this channel ("vlc", "apple", "buffer"), so each is tried once.
     @State private var tried: Set<String> = []
     /// Pause and rewind live TV: the channel read into a buffer on this iPhone, and the address VLC plays it from.
-    @State private var shift: Timeshift?
+    @State var shift: Timeshift?
     @State private var shiftURL: String?
     @State private var shiftEpoch = 0
     /// What VLC may open now: through the buffer or straight, decided before VLC is made. (It used to open the channel
@@ -28,39 +33,63 @@ struct PlayerScreen: View {
     @State private var routed = ""
     /// The connection is weak: live channels read more ahead before they start, for as long as the player is open.
     @State private var steady = false
-    /// The sound and subtitles list is open.
-    @State private var options = false
     /// When what's on was asked for, to know how long it took; nil once it has started.
     @State private var askedAt: Date? = Date()
-    @State private var showList = false
-    @State private var sleep = SleepTimer()
+
+    /// The list that is open beside or under the picture.
+    @State var panel: PlayerPanel?
+    /// The channels along the bottom, after a swipe up.
+    @State var strip = false
+    /// Which channels the lists show, and the group the player was opened in (its button stays first).
+    @State var source: ChannelSource
+    @State var startGroup: String
+    /// The list the last channel was picked from: the next and previous ones follow it.
+    @State private var queue: [Channel] = []
+    /// Nothing on the screen answers but the lock itself.
+    @State var locked = false
+    @State var lockShown = false
+    /// The iPhone is held upright.
+    @State var upright = true
+    /// Turned sideways by the full screen button, not by the hand: closing turns it back first.
+    @State var turned = false
+    /// An iPad held upright, with the picture on the whole screen.
+    @State var filled = false
+    @State private var lastTap: (side: Int, at: Date, chrome: Bool) = (0, .distantPast, true)
+    @State private var jumped: Int?
+
+    @State var sleep = SleepTimer()
     @State private var still = StillWatching()
     /// Series: the episode that starts by itself in a few seconds.
     @State private var coming: Channel?
-    /// Kids profile: a short note ("10 minutes of watching left today") for a few seconds.
-    @State private var kidsNote: String?
+    /// A short note ("10 minutes of watching left today") for a few seconds.
+    @State private var note: String?
     /// Two to four channels at once, while on.
-    @State private var multi: [Channel]?
-    @State private var pickingSecond = false
+    @State var multi: [Channel]?
+    @State var pickingSecond = false
     /// Skip intro: what the show learned, and the button while it's up.
     @State private var intro = IntroWatch()
-    /// Subtitles found online, drawn over the picture; their button shows for a few seconds after a touch.
-    @State private var subs = SubtitleState()
-    @State private var findingSubs = false
+    /// Subtitles found online, drawn over the picture.
+    @State var subs = SubtitleState()
+    @State var findingSubs = false
     @State private var touches = 0
-    @State private var chrome = true
+    @State var chrome = true
     /// Paused for five seconds with no touch: a page about what's paused (Android 8.71, NuvioTV).
     @State private var pausePage = false
     /// A swipe setting the brightness or the sound, and its level.
     @State private var swipeLevel: (PlayerSwipes.Kind, Double)?
     /// Chromecast: connected, and what was sent to it.
     @State private var cast = CastCenter.shared
+    /// The film's year, length and story.
+    @State var film: VodInfo?
 
     init(channel: Channel) {
         #if DEBUG
-        _options = State(initialValue: UserDefaults.standard.bool(forKey: "openOptions"))
+        _panel = State(initialValue: UserDefaults.standard.string(forKey: "openPanel").flatMap(PlayerPanel.init(rawValue:)))
+        _strip = State(initialValue: UserDefaults.standard.bool(forKey: "openStrip"))
         #endif
         _current = State(initialValue: channel)
+        _source = State(initialValue: .group(channel.group))
+        _startGroup = State(initialValue: channel.group)
         _resolved = State(initialValue: Portal.parseLink(channel.url) == nil ? channel : nil)
         _useVLC = State(initialValue: Sources.vlcAvailable && Sources.prefersVLC(channel))
         let demo = UserDefaults.standard.integer(forKey: "demoMulti")
@@ -70,105 +99,89 @@ struct PlayerScreen: View {
         }
     }
 
-    /// The channels to switch through: the live channel's group.
-    private var siblings: [Channel] {
+    /// Pictures of the screens keep the buttons up.
+    private var hold: Bool {
+        UserDefaults.standard.bool(forKey: "keepButtons") || UserDefaults.standard.bool(forKey: "playLive")
+    }
+
+    /// The channels to switch through: the list this one was picked from, or its group.
+    var siblings: [Channel] {
         guard current.kind == .live else { return [] }
+        if queue.contains(where: { $0.id == current.id }) { return queue }
         return library.groupItems(.live, current.group)
     }
 
+    // MARK: The page
+
     var body: some View {
-        ZStack {
-            Color.black.ignoresSafeArea()
+        watching(changing(opening(frame)))
+            .alert("Still watching?", isPresented: Binding(get: { still.asking }, set: { if !$0 { still.touched() } })) {
+                Button("Keep watching") { still.touched() }
+                Button("Stop", role: .cancel) { dismiss() }
+            } message: {
+                Text("It stops in a minute if nobody answers.")
+            }
+            .sheet(isPresented: $findingSubs) {
+                SubtitleSearchView(channel: current, subs: subs)
+                    .presentationDetents([.medium, .large])
+            }
+            .sheet(isPresented: $pickingSecond) {
+                MultiPicker(startGroup: current.group, taken: [current.id], saved: { multi = $0 }) { ch in
+                    library.started(ch)
+                    multi = [current, ch]
+                }
+                .presentationDetents([.medium, .large])
+            }
+    }
+
+    private var frame: some View {
+        GeometryReader { geo in
+            let ins = geo.safeAreaInsets
+            let full = CGSize(width: geo.size.width + ins.leading + ins.trailing, height: geo.size.height + ins.top + ins.bottom)
+            page(full, ins)
+                .ignoresSafeArea()
+                .onChange(of: full, initial: true) { _, s in upright = s.height > s.width }
+        }
+        .background(Color.black.ignoresSafeArea())
+        .environment(\.colorScheme, .dark)
+        .statusBarHidden(!upright || filled)
+        .persistentSystemOverlays(upright ? .automatic : .hidden)
+        .defersSystemGestures(on: upright ? [] : .bottom)
+        // Swipe in from the left edge to close the player, as a page goes back.
+        .modifier(EdgeSwipeToClose(on: !locked) { dismiss() })
+    }
+
+    /// Everything on the screen. [full] is the whole screen, [ins] the parts the camera and the home bar need.
+    @ViewBuilder private func page(_ full: CGSize, _ ins: EdgeInsets) -> some View {
+        let tall = full.height > full.width && !filled
+        let side: CGFloat = !tall && panel != nil ? min(full.width * 0.44, 340) + ins.trailing : 0
+        let pic = tall ? CGSize(width: full.width, height: min(full.width * 9 / 16, full.height * 0.45).rounded())
+            : CGSize(width: full.width - side, height: full.height)
+        ZStack(alignment: .topLeading) {
+            Color.black
             if multi != nil {
                 MultiView(channels: Binding(get: { multi ?? [] }, set: { multi = $0 })) { keep in
                     multi = nil
                     if keep.id != current.id { switchTo(keep) }
                 }
-            } else if let resolved {
-                Group {
-                    if useVLC && routed != route(resolved) {
-                        ProgressView().controlSize(.large).tint(.white)
-                    } else if useVLC {
-                        vlc(resolved)
-                    } else {
-                        system(resolved)
-                    }
-                }
-                .id(current.id + (useVLC ? "~vlc\(shiftEpoch)" : ""))
-                .task(id: current.id + (useVLC ? "~vlc\(shiftEpoch)" : "~apple")) { await watchStart(resolved) }
-                if gaveUp { notPlaying }
             } else {
-                VStack(spacing: 12) {
-                    if let problem {
-                        Image(systemName: "exclamationmark.triangle").font(.largeTitle)
-                        Text(problem).multilineTextAlignment(.center)
-                    } else {
-                        ProgressView().controlSize(.large).tint(.white)
-                        Text("Asking the portal for the stream…").foregroundStyle(.secondary)
-                    }
+                // Always in this place, so turning the iPhone never opens the channel again.
+                picture(tall, ins)
+                    .frame(width: pic.width, height: pic.height)
+                    .clipped()
+                    .padding(.top, tall ? ins.top : 0)
+                if tall {
+                    underPicture(ins)
+                        .frame(width: full.width, height: max(full.height - ins.top - pic.height, 0))
+                        .padding(.top, ins.top + pic.height)
+                } else if let panel {
+                    openPanel(panel, tall: false)
+                        .padding(.top, max(ins.top, 12))
+                        .padding(.trailing, ins.trailing)
+                        .frame(width: side, height: full.height)
+                        .background(PlayerStyle.sheet)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
                 }
-                .foregroundStyle(.white)
-                .padding(30)
-                closeButton.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            }
-            if multi == nil && current.kind != .live && resolved != nil {
-                if subs.on { SubtitleOverlay(subs: subs) }
-                if chrome {
-                    VStack(alignment: .trailing, spacing: 14) {
-                        // With VLC there is one button for all of it, at the top.
-                        if !useVLC {
-                            SubtitleMenu(subs: subs, addonSubs: AddonStore.shared.subtitles[current.id] ?? []) { findingSubs = true }
-                        }
-                        CastButton()
-                            .frame(width: 26, height: 26)
-                            .padding(9)
-                            .background(.ultraThinMaterial, in: Circle())
-                    }
-                    .padding(.trailing, 16).padding(.top, 70)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                    .transition(.opacity)
-                }
-            }
-            if multi == nil && resolved != nil { LiveCaptionOverlay() }
-            // With VLC, live captions are in its audio and subtitles menu at the top.
-            if multi == nil && current.kind == .live && resolved != nil && chrome && !useVLC {
-                LiveCaptionsMenu()
-                    .padding(.trailing, 16).padding(.top, 70)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                    .transition(.opacity)
-            }
-            if multi == nil, let device = cast.device, resolved != nil, cast.sentId == resolved?.id {
-                CastingCard(device: device, title: title) { cast.stop() }
-            }
-            if multi == nil && current.kind == .live { zapper }
-            if NewLook.on && multi == nil && current.kind == .live && (chrome || UserDefaults.standard.bool(forKey: "playLive")) {
-                liveCard
-            }
-            if let coming { nextUp(coming) }
-            if multi == nil, coming == nil, let target = intro.offer {
-                Button {
-                    intro.skip(current, to: target)
-                } label: {
-                    Label("Skip intro", systemImage: "forward.end.fill")
-                        .font(.headline)
-                        .foregroundStyle(.black)
-                        .padding(.horizontal, 18).padding(.vertical, 12)
-                        .background(.white, in: Capsule())
-                }
-                .padding(.trailing, 24).padding(.bottom, 96)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                .transition(.opacity)
-            }
-            if let kidsNote {
-                Text(kidsNote)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 16).padding(.vertical, 10)
-                    .background(.ultraThinMaterial, in: Capsule())
-                    .padding(.top, 50)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                    .allowsHitTesting(false)
-                    .transition(.opacity)
             }
             TouchWatcher {
                 still.touched()
@@ -176,7 +189,10 @@ struct PlayerScreen: View {
             }
             .frame(width: 0, height: 0)
             if multi == nil {
-                PlayerSwipes { kind, level in
+                PlayerSwipes(area: CGRect(x: 0, y: tall ? ins.top : 0, width: pic.width, height: pic.height), tall: tall,
+                             on: !locked && !strip && !pausePage && !findingSubs && !pickingSecond,
+                             sideways: { by in if current.kind == .live && siblings.count > 1 { step(by) } },
+                             up: { if current.kind == .live { openStrip() } }) { kind, level in
                     withAnimation(.easeOut(duration: 0.15)) { swipeLevel = level.map { (kind, $0) } }
                 }
                 .frame(width: 0, height: 0)
@@ -188,101 +204,298 @@ struct PlayerScreen: View {
                 }
                 .transition(.opacity)
             }
+        }
+        .frame(width: full.width, height: full.height)
+    }
+
+    /// The picture with all that is drawn on it.
+    private func picture(_ tall: Bool, _ ins: EdgeInsets) -> some View {
+        ZStack {
+            Color.black
+            if let resolved {
+                ZStack {
+                    Color.black
+                    if !useVLC || routed == route(resolved) { engine(resolved) }
+                }
+                .id(current.id + (useVLC ? "~vlc\(shiftEpoch)" : ""))
+                .task(id: current.id + (useVLC ? "~vlc\(shiftEpoch)" : "~apple")) { await watchStart(resolved) }
+            }
+            if current.kind != .live && subs.on { SubtitleOverlay(subs: subs, bottom: linesUp(tall)) }
+            LiveCaptionOverlay(bottom: linesUp(tall))
+            GeometryReader { g in
+                Color.clear.contentShape(Rectangle())
+                    .gesture(SpatialTapGesture().onEnded { tapped($0.location.x, g.size.width) })
+                    .accessibilityElement()
+                    .accessibilityLabel(chrome ? "Hide the buttons" : "Show the buttons")
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityAction { withAnimation { chrome.toggle() } }
+            }
+            if let problem {
+                VStack(spacing: 8) {
+                    Image(systemName: "exclamationmark.triangle").font(.title)
+                    Text(problem).font(.subheadline).multilineTextAlignment(.center)
+                }
+                .foregroundStyle(.white)
+                .padding(30)
+                .allowsHitTesting(false)
+            }
+            if gaveUp { notPlaying(tall) }
+            if let device = cast.device, resolved != nil, cast.sentId == resolved?.id {
+                CastingCard(device: device, title: title) { cast.stop() }
+            }
+            WithPlayer(model: holder.model) { m in
+                let waiting = (m.buffering || m.failed || !m.playing && askedAt != nil) && !gaveUp && problem == nil
+                ZStack {
+                    if (chrome || gaveUp) && !locked {
+                        controls(m, tall: tall, ins: ins, waiting: waiting).transition(.opacity)
+                    } else if waiting {
+                        ProgressView().controlSize(.large).tint(.white)
+                    }
+                    if tall && !chrome { ThinProgress(channel: current, clock: m.clock) }
+                }
+            }
+            if locked { lockCover(ins) }
+            if let jumped {
+                Label(jumped > 0 ? "+10 s" : "\u{2212}10 s", systemImage: jumped > 0 ? "goforward.10" : "gobackward.10")
+                    .font(.headline).foregroundStyle(.white)
+                    .padding(.horizontal, 16).padding(.vertical, 10)
+                    .background(.black.opacity(0.6), in: Capsule())
+                    .frame(maxWidth: .infinity, alignment: jumped > 0 ? .trailing : .leading)
+                    .padding(.horizontal, tall ? 24 : 90)
+                    .allowsHitTesting(false)
+            }
             if let swipe = swipeLevel {
                 SwipeLevelBadge(kind: swipe.0, level: swipe.1)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                    .padding(.top, 60)
+                    .frame(maxHeight: .infinity, alignment: .top)
+                    .padding(.top, tall ? 14 : 60)
                     .allowsHitTesting(false)
                     .transition(.opacity)
             }
-        }
-        .statusBarHidden()
-        // Swipe in from the left edge to close the player, as a page goes back.
-        .modifier(EdgeSwipeToClose { dismiss() })
-        .onAppear { still.start(hours: Prefs.shared.settings.stillWatchingHours) }
-        .onChange(of: still.gaveUp) { _, gave in if gave { dismiss() } }
-        .alert("Still watching?", isPresented: Binding(get: { still.asking }, set: { if !$0 { still.touched() } })) {
-            Button("Keep watching") { still.touched() }
-            Button("Stop", role: .cancel) { dismiss() }
-        } message: {
-            Text("It stops in a minute if nobody answers.")
-        }
-        .onAppear { library.started(current); LivePreviewGate.shared.playersOpen += 1 }
-        .onDisappear { LiveCaptions.shared.stop(); LivePreviewGate.shared.playersOpen = max(0, LivePreviewGate.shared.playersOpen - 1) }
-        .onChange(of: current.id, initial: true) { ShortGuide.shared.want(current) }
-        // Downloads wait while the provider streams (many allow one stream at once).
-        .onChange(of: current.url, initial: true) { _, url in DownloadCenter.shared.streaming(!url.hasPrefix("file:")) }
-        .onDisappear { DownloadCenter.shared.streaming(false) }
-        .onDisappear { stopShift() }
-        .onChange(of: (resolved?.id ?? "") + (useVLC ? "~vlc" : ""), initial: true) { _, _ in
-            if let r = resolved, useVLC, multi == nil, shift?.capture.url != r.url.trimmingCharacters(in: .whitespacesAndNewlines) {
-                startShift(r)
-            } else if !useVLC || resolved == nil {
-                stopShift()
+            if let note {
+                Text(note)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 16).padding(.vertical, 10)
+                    .background(.black.opacity(0.7), in: Capsule())
+                    .padding(.top, tall ? 14 : 50).padding(.horizontal, 20)
+                    .frame(maxHeight: .infinity, alignment: .top)
+                    .allowsHitTesting(false)
+                    .transition(.opacity)
             }
-            if let r = resolved { routed = route(r) }
-        }
-        .onChange(of: multi == nil) { _, single in if !single { stopShift() } }
-        .task(id: current.id) { await resolve() }
-        .task(id: current.id) { await intro.watch(current, in: library.currentId) }
-        .task(id: current.id) { await watchHealth(current) }
-        .task(id: current.id) { await AddonSubtitles.auto(for: current, in: subs) }
-        .task { await watchPrayers() }
-        .task(id: touches) {
-            if pausePage { withAnimation(.easeOut(duration: 0.2)) { pausePage = false } }
-            // Screenshots: "-pausePage YES" shows the page at once.
-            if UserDefaults.standard.bool(forKey: "pausePage") {
-                withAnimation { pausePage = true; chrome = false }
-                return
+            if let coming { nextUp(coming, tall) }
+            if coming == nil, !locked, let target = intro.offer {
+                Button {
+                    intro.skip(current, to: target)
+                } label: {
+                    Label("Skip intro", systemImage: "forward.end.fill")
+                        .font(.headline)
+                        .foregroundStyle(.black)
+                        .padding(.horizontal, 18).padding(.vertical, 12)
+                        .background(.white, in: Capsule())
+                }
+                .padding(.trailing, tall ? 14 : max(ins.trailing, 24)).padding(.bottom, tall ? 44 : 120)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                .transition(.opacity)
             }
-            try? await Task.sleep(for: .seconds(5))
-            while !Task.isCancelled {
-                let paused = multi == nil && !PlayState.playing() && PlayState.position() != nil && !findingSubs && !showList && !options
-                if paused != pausePage {
-                    withAnimation(.easeInOut(duration: 0.35)) {
-                        pausePage = paused
-                        if paused { chrome = false }
+        }
+    }
+
+    /// How far above the picture's foot the app's own subtitle lines stand: over the buttons while they're up.
+    private func linesUp(_ tall: Bool) -> CGFloat {
+        if tall { return chrome ? 44 : 14 }
+        return strip ? 190 : (chrome && !locked ? 122 : 34)
+    }
+
+    // MARK: Touches
+
+    /// One tap shows or hides the buttons, at once. A second one on the same side goes ten seconds back or ahead.
+    private func tapped(_ x: CGFloat, _ width: CGFloat) {
+        if locked {
+            withAnimation(.easeOut(duration: 0.15)) { lockShown = true }
+            return
+        }
+        if strip {
+            withAnimation(.easeOut(duration: 0.2)) { strip = false; chrome = false }
+            return
+        }
+        let side = x < width * 0.33 ? -1 : (x > width * 0.67 ? 1 : 0)
+        let now = Date()
+        let canJump = current.kind == .live ? shift != nil : holder.model.seekable
+        if side != 0, side == lastTap.side, canJump, now.timeIntervalSince(lastTap.at) < 0.35 {
+            chrome = lastTap.chrome
+            lastTap.at = now
+            jump(side * 10)
+            jumped = side
+            Task {
+                try? await Task.sleep(for: .milliseconds(700))
+                if lastTap.at == now { jumped = nil }
+            }
+            return
+        }
+        lastTap = (side, now, chrome)
+        withAnimation(.easeOut(duration: 0.15)) { chrome.toggle() }
+    }
+
+    func openStrip() {
+        withAnimation(.easeOut(duration: 0.2)) {
+            panel = nil
+            strip = true
+            chrome = true
+        }
+    }
+
+    func jump(_ seconds: Int) {
+        if current.kind != .live { holder.model.jump(Int64(seconds)); return }
+        guard let shift else { return }
+        goTo(shift.openedAt + max(PlayState.position() ?? 0, 0) + Int64(seconds) * 1000)
+    }
+
+    func lock() {
+        withAnimation(.easeOut(duration: 0.2)) {
+            locked = true
+            lockShown = true
+            chrome = false
+            panel = nil
+            strip = false
+        }
+    }
+
+    /// The arrow at the top: the iPhone turns back first when the full screen button turned it.
+    func leave() {
+        if filled { filled = false; return }
+        if turned && !upright {
+            turned = false
+            ScreenTurn.to(.portrait)
+        } else {
+            dismiss()
+        }
+    }
+
+    func fullScreen() {
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            filled = true
+        } else {
+            turned = true
+            ScreenTurn.to(.landscapeRight)
+        }
+    }
+
+    /// Picked from a list: the arrows and swipes go on in that list.
+    func pick(_ ch: Channel, from list: [Channel]) {
+        queue = list
+        switchTo(ch)
+    }
+
+    // MARK: What goes on while it's open
+
+    /// What happens as it opens, closes and changes channel (in pieces: one long chain is too much for Swift to read).
+    private func opening(_ page: some View) -> some View {
+        page
+            .onAppear {
+                still.start(hours: Prefs.shared.settings.stillWatchingHours)
+                library.started(current)
+                LivePreviewGate.shared.playersOpen += 1
+                #if DEBUG
+                if UserDefaults.standard.bool(forKey: "turn") {
+                    Task {
+                        try? await Task.sleep(for: .seconds(1))
+                        fullScreen()
                     }
                 }
-                try? await Task.sleep(for: .seconds(1))
+                #endif
             }
-        }
-        .task(id: touches) {
-            // Over Apple's player every touch brings the buttons; over VLC a tap on the picture shows or hides them.
-            if !useVLC { withAnimation { chrome = true } }
-            try? await Task.sleep(nanoseconds: 4_500_000_000)
-            // Never while something is being chosen, nor before the picture is there.
-            while !Task.isCancelled && (options || showList || MenuWatch.open || (useVLC && !started && !gaveUp)) {
-                try? await Task.sleep(for: .milliseconds(700))
+            .onDisappear {
+                LiveCaptions.shared.stop()
+                LivePreviewGate.shared.playersOpen = max(0, LivePreviewGate.shared.playersOpen - 1)
+                DownloadCenter.shared.streaming(false)
+                stopShift()
+                if turned { ScreenTurn.to(.portrait) }
             }
-            if !Task.isCancelled { withAnimation { chrome = false } }
-        }
-        .onChange(of: current.id) { subs.off() }
-        .sheet(isPresented: $findingSubs) {
-            SubtitleSearchView(channel: current, subs: subs)
-                .presentationDetents([.medium, .large])
-        }
-        .sheet(isPresented: $pickingSecond) {
-            MultiPicker(startGroup: current.group, taken: [current.id]) { ch in
-                library.started(ch)
-                multi = [current, ch]
+            .onChange(of: current.id, initial: true) { ShortGuide.shared.want(current) }
+            // Downloads wait while the provider streams (many allow one stream at once).
+            .onChange(of: current.url, initial: true) { _, url in DownloadCenter.shared.streaming(!url.hasPrefix("file:")) }
+            .onChange(of: (resolved?.id ?? "") + (useVLC ? "~vlc" : ""), initial: true) { _, _ in
+                if let r = resolved, useVLC, multi == nil, shift?.capture.url != r.url.trimmingCharacters(in: .whitespacesAndNewlines) {
+                    startShift(r)
+                } else if !useVLC || resolved == nil {
+                    stopShift()
+                }
+                if let r = resolved { routed = route(r) }
             }
-            .presentationDetents([.medium, .large])
-        }
-        .sheet(isPresented: $showList) {
-            PlayerChannelList(channels: siblings, current: current) { switchTo($0) }
-                .presentationDetents([.medium, .large])
-        }
-        .onChange(of: sleep.fired) { _, fired in if fired { dismiss() } }
-        .task { await kidsClock() }
-        .task {
-            while !Task.isCancelled {
-                cast.refresh()
-                try? await Task.sleep(nanoseconds: 1_000_000_000)
+    }
+
+    private func changing(_ page: some View) -> some View {
+        page
+            .onChange(of: multi == nil) { _, single in if !single { stopShift() } }
+            .onChange(of: upright) { _, up in
+                guard up else { return }
+                turned = false
+                strip = false
+                // Upright the channels and episodes are on the page already.
+                if panel == .channels || panel == .episodes { panel = nil }
             }
+            .onChange(of: current.id) { subs.off() }
+            .onChange(of: still.gaveUp) { _, gave in if gave { dismiss() } }
+            .onChange(of: sleep.fired) { _, fired in if fired { dismiss() } }
+            .onChange(of: cast.device) { old, new in if old == nil && new != nil { castNow() } }
+            .onChange(of: resolved?.id) { _, _ in if cast.device != nil { castNow() } }
+    }
+
+    private func watching(_ page: some View) -> some View {
+        page
+            .task(id: current.id) { await resolve() }
+            .task(id: current.id) { await intro.watch(current, in: library.currentId) }
+            .task(id: current.id) { await watchHealth(current) }
+            .task(id: current.id) { await AddonSubtitles.auto(for: current, in: subs) }
+            .task(id: current.id) {
+                film = nil
+                if current.kind == .movie { film = await library.filmInfo(current) }
+            }
+            #if DEBUG
+            .task { await PlayCheck.rewind(self) }
+            #endif
+            .task { await watchPrayers() }
+            .task { await kidsClock() }
+            .task {
+                while !Task.isCancelled {
+                    cast.refresh()
+                    try? await Task.sleep(nanoseconds: 1_000_000_000)
+                }
+            }
+            .task(id: touches) { await waitForPause() }
+            .task(id: touches) { await hideButtons() }
+    }
+
+    /// Paused for five seconds and nothing touched: the page about what's paused. Held upright the channels are there.
+    private func waitForPause() async {
+        if pausePage { withAnimation(.easeOut(duration: 0.2)) { pausePage = false } }
+        // Screenshots: "-pausePage YES" shows the page at once.
+        if UserDefaults.standard.bool(forKey: "pausePage") {
+            withAnimation { pausePage = true; chrome = false }
+            return
         }
-        .onChange(of: cast.device) { old, new in if old == nil && new != nil { castNow() } }
-        .onChange(of: resolved?.id) { _, _ in if cast.device != nil { castNow() } }
+        try? await Task.sleep(for: .seconds(5))
+        while !Task.isCancelled {
+            let paused = multi == nil && !upright && !locked && panel == nil && !strip && !findingSubs
+                && !PlayState.playing() && PlayState.position() != nil && !holder.model.buffering
+            if paused != pausePage {
+                withAnimation(.easeInOut(duration: 0.35)) {
+                    pausePage = paused
+                    if paused { chrome = false }
+                }
+            }
+            try? await Task.sleep(for: .seconds(1))
+        }
+    }
+
+    /// The buttons go after a while without a touch: never while something is being chosen or a finger is on the
+    /// screen, nor before the picture is there.
+    private func hideButtons() async {
+        try? await Task.sleep(nanoseconds: 4_500_000_000)
+        while !Task.isCancelled && (hold || (panel != nil && !upright) || strip || MenuWatch.open || TouchWatcher.down || (!started && !gaveUp)) {
+            try? await Task.sleep(for: .milliseconds(700))
+        }
+        if !Task.isCancelled { withAnimation { chrome = false; lockShown = false } }
     }
 
     /// A Chromecast is connected: what's open goes to it (its own link) and this player pauses. A download or
@@ -337,11 +550,11 @@ struct PlayerScreen: View {
         }
     }
 
-    private func show(_ note: String) {
-        withAnimation { kidsNote = note }
+    func show(_ text: String) {
+        withAnimation { self.note = text }
         Task {
             try? await Task.sleep(nanoseconds: 5_000_000_000)
-            withAnimation { if kidsNote == note { kidsNote = nil } }
+            withAnimation { if note == text { note = nil } }
         }
     }
 
@@ -351,7 +564,7 @@ struct PlayerScreen: View {
         dismiss()
     }
 
-    private func switchTo(_ wanted: Channel) {
+    func switchTo(_ wanted: Channel) {
         guard wanted.id != current.id else { return }
         let ch = DownloadCenter.shared.playable(wanted)
         coming = nil
@@ -382,151 +595,14 @@ struct PlayerScreen: View {
         }
     }
 
-    @State private var streamInfo: [(String, String)]?
-
-    /// Stream info, as Android's Player → Stream info: the picture's size, the rate, the player in use.
-    private var infoButton: some View {
-        Button { streamInfo = PlayState.info() } label: {
-            Image(systemName: "info.circle")
-                .font(.headline)
-                .foregroundStyle(.white)
-                .padding(12)
-                .background(.ultraThinMaterial, in: Circle())
-        }
-        .accessibilityLabel("Stream info")
-        .padding(.top, 8)
-        .alert("Stream info", isPresented: Binding(get: { streamInfo != nil }, set: { if !$0 { streamInfo = nil } })) {
-            Button("OK") {}
-        } message: {
-            Text((streamInfo ?? []).isEmpty ? "Nothing yet: the stream hasn't started." :
-                    (streamInfo ?? []).map { "\($0.0): \($0.1)" }.joined(separator: "\n"))
-        }
-    }
-
-    private var closeButton: some View {
-        Button {
-            dismiss()
-        } label: {
-            Image(systemName: "xmark")
-                .font(.headline)
-                .padding(12)
-                .background(.ultraThinMaterial, in: Circle())
-        }
-        .accessibilityLabel("Close")
-        .padding()
-    }
-
-    private func step(_ by: Int) {
+    func step(_ by: Int) {
         let list = siblings
         guard let i = list.firstIndex(where: { $0.id == current.id }), !list.isEmpty else { return }
         switchTo(list[(i + by + list.count) % list.count])
     }
 
     /// Two to four live channels at once; not in the Kids profile.
-    private var canMulti: Bool { current.kind == .live && !Prefs.shared.kidsActive && !library.items(.live).isEmpty }
-
-    /// Up, list and down, on the right edge.
-    /// Live TV's buttons in one glass bar along the bottom, as the iPhone's own player keeps its controls: previous and
-    /// next channel at the ends, the channel list, two at once, record, Chromecast and the sleep timer between. They
-    /// fade with the other controls and come back with a touch.
-    /// The new look: what's on, on a card above the buttons — the channel's logo on its colour, its name, the
-    /// programme, how far in and what's next (iMPlayer's live screen).
-    private var liveCard: some View {
-        let now = library.nowPlaying(current)
-        return HStack(spacing: 12) {
-            Logo(url: current.logo.isEmpty ? (library.guideLogos[current.epgKey] ?? "") : current.logo, name: current.name)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(current.name).font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.75)).lineLimit(1)
-                Text(now?.title ?? current.name).font(.headline).foregroundStyle(.white).lineLimit(1)
-                if let now {
-                    let len = Double(now.stop - now.start)
-                    ProgressView(value: len > 0 ? min(max(Double(nowMs() - now.start) / len, 0), 1) : 0).tint(Theme.accent)
-                    if let next = library.schedule(current).first(where: { $0.start >= now.stop }) {
-                        Text("Next  \(next.title)").font(.caption).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
-                    }
-                }
-            }
-        }
-        .padding(12)
-        .frame(maxWidth: 420)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .environment(\.colorScheme, .dark)
-        .padding(.horizontal, 16)
-        .padding(.bottom, 176)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-        .allowsHitTesting(false)
-        .transition(.opacity)
-    }
-
-    @ViewBuilder private var zapper: some View {
-        if chrome || UserDefaults.standard.bool(forKey: "playLive") {
-            HStack(spacing: 22) {
-                if siblings.count > 1 {
-                    Button { step(-1) } label: { Image(systemName: "chevron.backward") }
-                        .accessibilityLabel("Previous channel")
-                    Button { showList = true } label: { Image(systemName: "list.bullet") }
-                        .accessibilityLabel("Channels")
-                        .popoverTip(ChannelsTip(), arrowEdge: .bottom)
-                }
-                if shift != nil {
-                    Button { rewind(30) } label: { Image(systemName: "gobackward.30") }
-                        .accessibilityLabel("Back 30 seconds")
-                    TimelineView(.periodic(from: .now, by: 1)) { _ in
-                        let behind = shift?.behind(PlayState.position() ?? 0) ?? 0
-                        if behind > 8_000 {
-                            Button { goLive() } label: {
-                                Text("Live · -\(Self.clock(behind))").font(.caption.weight(.semibold))
-                            }
-                            .accessibilityLabel("Back to live")
-                        }
-                    }
-                }
-                if canMulti {
-                    Button { pickingSecond = true } label: { Image(systemName: "rectangle.split.2x1") }
-                        .accessibilityLabel("Watch two at once")
-                }
-                if RecordCenter.canRecord(current) {
-                    Menu {
-                        RecordMenu(channel: current)
-                    } label: {
-                        Image(systemName: RecordCenter.shared.busyNow(current.id) == nil ? "record.circle" : "record.circle.fill")
-                            .foregroundStyle(RecordCenter.shared.busyNow(current.id) == nil ? Color.white : Color.red)
-                    }
-                    .accessibilityLabel(RecordCenter.shared.busyNow(current.id) == nil ? "Record" : "Recording")
-                }
-                CastButton()
-                    .frame(width: 24, height: 24)
-                Menu {
-                    SleepMenu(sleep: sleep)
-                    Section("Back in…") {
-                        ForEach([10, 15, 20, 30], id: \.self) { m in
-                            Button("\(m) minutes") {
-                                let ch = current
-                                Task {
-                                    if await ProgramReminders.backIn(ch, minutes: m) { dismiss() }
-                                }
-                            }
-                        }
-                    }
-                } label: {
-                    Image(systemName: sleep.endsAt == nil ? "moon.zzz" : "moon.zzz.fill")
-                }
-                .accessibilityLabel("Sleep timer and Back in")
-                if siblings.count > 1 {
-                    Button { step(1) } label: { Image(systemName: "chevron.forward") }
-                        .accessibilityLabel("Next channel")
-                }
-            }
-            .font(.title3)
-            .foregroundStyle(.white)
-            .padding(.vertical, 12)
-            .padding(.horizontal, 20)
-            .background(.ultraThinMaterial, in: Capsule())
-            .padding(.bottom, 110)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-            .transition(.opacity)
-        }
-    }
+    var canMulti: Bool { current.kind == .live && !Prefs.shared.kidsActive && !library.items(.live).isEmpty }
 
     /// Saves where [item] was left; made when its player opens, so a switch to the next episode keeps them apart.
     private func stopped(for item: Channel) -> (Int64, Int64, Bool) -> Void {
@@ -542,7 +618,7 @@ struct PlayerScreen: View {
         coming = next
     }
 
-    private func nextUp(_ next: Channel) -> some View {
+    private func nextUp(_ next: Channel, _ tall: Bool) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Next episode").font(.caption).foregroundStyle(.secondary)
             Text(next.name).font(.headline).lineLimit(2)
@@ -555,7 +631,7 @@ struct PlayerScreen: View {
         .padding(16)
         .frame(maxWidth: 320, alignment: .leading)
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
-        .padding(24)
+        .padding(tall ? 10 : 24)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
         .task(id: next.id) {
             try? await Task.sleep(nanoseconds: 8_000_000_000)
@@ -595,38 +671,46 @@ struct PlayerScreen: View {
         shiftURL = nil
     }
 
-    /// Back [seconds] in the buffer (as far as it keeps).
-    private func rewind(_ seconds: Int64) {
+    /// To [time] in the buffer (as far as it keeps), or back to live near its end.
+    func goTo(_ time: Int64) {
         guard let shift else { return }
-        let showing = shift.openedAt + max(PlayState.position() ?? 0, 0)
-        shiftURL = shift.at(max(showing - seconds * 1000, shift.oldest() ?? 0))
+        if time > nowMs() - 5_000 { goLive(); return }
+        shiftURL = shift.at(max(time, shift.oldest() ?? 0))
         shiftEpoch += 1
     }
 
     /// Back to live from the buffer.
-    private func goLive() {
+    func goLive() {
         guard let shift else { return }
         shiftURL = shift.live()
         shiftEpoch += 1
     }
 
-    @ViewBuilder private func vlc(_ ch: Channel) -> some View {
-        #if canImport(MobileVLCKit)
-        let source: Channel = {
-            guard let u = shiftURL, shift?.capture.url == ch.url.trimmingCharacters(in: .whitespacesAndNewlines) else { return ch }
-            var c = ch
-            c.url = u
-            return c
-        }()
-        VLCPlayerView(channel: source, title: title, startAt: library.resumeAt(current), caching: caching(ch),
-                      controls: $chrome, options: $options, subs: subs, findSubtitles: { findingSubs = true }, needsMore: { steadier() },
-                      stopped: stopped(for: current), finished: finished) { dismiss() }
-        #else
-        EmptyView()
-        #endif
+    /// The player for [ch]: made when its place on the page is, and stopped with it.
+    private func engine(_ ch: Channel) -> some View {
+        let item = current
+        let at = library.resumeAt(item)
+        let done = stopped(for: item)
+        return EngineView(holder: holder, ended: { if item.kind != .live { finished() } }) {
+            #if canImport(MobileVLCKit)
+            if useVLC {
+                var source = ch
+                if let u = shiftURL, shift?.capture.url == ch.url.trimmingCharacters(in: .whitespacesAndNewlines) { source.url = u }
+                let m = VLCModel(channel: source, startAt: at, caching: caching(ch))
+                m.needsMore = { steadier() }
+                m.stopped = done
+                m.title = title
+                return m
+            }
+            #endif
+            let m = AppleModel(channel: ch, title: item.name, subtitle: library.nowPlaying(item)?.title, startAt: at)
+            m.stopped = done
+            m.gaveUp = { otherPlayer() }
+            return m
+        }
     }
 
-    private var title: String {
+    var title: String {
         if current.kind == .live, let now = library.nowPlaying(current) { return "\(current.name) · \(now.title)" }
         return current.name
     }
@@ -691,7 +775,7 @@ struct PlayerScreen: View {
                     askedAt = nil
                 }
                 #if DEBUG
-                PlayCheck.started(ch, useVLC ? (shift == nil ? "VLC" : "VLC through the buffer") : "Apple's player")
+                PlayCheck.started(ch, useVLC ? (shift == nil ? "VLC" : "VLC through the buffer") : "Apple's player", holder)
                 #endif
                 return
             }
@@ -703,7 +787,7 @@ struct PlayerScreen: View {
 
     /// The picture is moving: Apple's player says it's playing; VLC also has its clock past zero (it can say
     /// "playing" while still waiting for the stream).
-    private var started: Bool {
+    var started: Bool {
         guard PlayState.playing() else { return false }
         return !useVLC || (PlayState.position() ?? 0) > 0
     }
@@ -736,25 +820,20 @@ struct PlayerScreen: View {
         }
     }
 
-    static func clock(_ ms: Int64) -> String {
-        let s = Int(ms / 1000)
-        return s >= 3600 ? String(format: "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60) : String(format: "%d:%02d", s / 60, s % 60)
-    }
-
-    private var notPlaying: some View {
+    private func notPlaying(_ tall: Bool) -> some View {
         // With no internet the channel isn't at fault: say so, and try again by itself once it's back.
         let offline = !Net.shared.online
-        return VStack(spacing: 12) {
-            Image(systemName: offline ? "wifi.slash" : "antenna.radiowaves.left.and.right.slash").font(.largeTitle)
+        return VStack(spacing: tall ? 7 : 12) {
+            if !tall { Image(systemName: offline ? "wifi.slash" : "antenna.radiowaves.left.and.right.slash").font(.largeTitle) }
             Text(offline ? "No internet connection" : "This channel isn't playing right now").font(.headline)
             Text(offline ? "It plays again by itself as soon as the iPhone is back online."
                          : "Both players tried it. The provider may be down, or the channel may be off for now.")
-                .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                .font(tall ? .footnote : .subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
             Button("Try Again") { retryChannel() }
                 .buttonStyle(.borderedProminent)
         }
         .foregroundStyle(.white)
-        .padding(30)
+        .padding(.horizontal, 30).padding(.top, tall ? 34 : 0)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black)
         .task {
@@ -777,64 +856,6 @@ struct PlayerScreen: View {
         }
     }
 
-    private func system(_ ch: Channel) -> some View {
-        ZStack(alignment: .topLeading) {
-            SystemPlayer(channel: ch, title: current.name, subtitle: library.nowPlaying(current)?.title,
-                         startAt: library.resumeAt(current), stopped: stopped(for: current), finished: finished) {
-                otherPlayer()
-            }
-            .ignoresSafeArea()
-            HStack(spacing: 10) {
-                closeButton
-                if chrome { infoButton }
-            }
-        }
-    }
-}
-
-/// The live channels of the group, with what's on, to jump to one.
-struct PlayerChannelList: View {
-    let channels: [Channel]
-    let current: Channel
-    let pick: (Channel) -> Void
-    @Environment(Library.self) private var library
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            ScrollViewReader { reader in
-                List(channels) { ch in
-                    Button {
-                        pick(ch)
-                        dismiss()
-                    } label: {
-                        HStack(spacing: 12) {
-                            Logo(url: ch.logo.isEmpty ? (library.guideLogos[ch.epgKey] ?? "") : ch.logo, name: ch.name)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(ch.name).lineLimit(1)
-                                if let now = library.nowPlaying(ch) {
-                                    Text(now.title).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
-                                }
-                            }
-                            Spacer()
-                            if ch.id == current.id {
-                                Image(systemName: "speaker.wave.2.fill").foregroundStyle(Theme.accent)
-                                    .accessibilityLabel("Playing")
-                            }
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .id(ch.id)
-                }
-                .listStyle(.plain)
-                .onAppear { reader.scrollTo(current.id, anchor: .center) }
-            }
-            .navigationTitle(current.group)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
-        }
-    }
 }
 
 /// Skip intro, as on Android: jumping ahead early in an episode (one drag, or several presses) teaches the
@@ -939,159 +960,6 @@ struct SleepMenu: View {
     }
 }
 
-struct SystemPlayer: UIViewControllerRepresentable {
-    let channel: Channel
-    let title: String
-    let subtitle: String?
-    /// Where to start, in ms (a film stopped part-way).
-    var startAt: Int64 = 0
-    /// Where it was when it closed, its length (ms) and whether it played to the end.
-    var stopped: (Int64, Int64, Bool) -> Void = { _, _, _ in }
-    /// Played to the end.
-    var finished: () -> Void = {}
-    /// Called once if Apple's player can't open the link.
-    var failed: () -> Void = {}
-
-    final class Coordinator {
-        var watch: NSKeyValueObservation?
-        var stopped: (Int64, Int64, Bool) -> Void = { _, _, _ in }
-        var ended = false
-        var endWatch: NSObjectProtocol?
-        var selectionWatch: NSObjectProtocol?
-        var tick: Any?
-        var lastWall: Int64 = 0
-        var wasPlaying = false
-        weak var player: AVPlayer?
-        /// Where it was at the last tick, to know where a jump started.
-        var lastMs: Int64 = -1
-        /// Jumps count only once it has started where it should (not the jump to where it was left).
-        var settled = false
-    }
-
-    func makeCoordinator() -> Coordinator { Coordinator() }
-
-    func makeUIViewController(context: Context) -> AVPlayerViewController {
-        let vc = AVPlayerViewController()
-        vc.allowsPictureInPicturePlayback = true
-        vc.canStartPictureInPictureAutomaticallyFromInline = true
-        vc.updatesNowPlayingInfoCenter = true
-        let prefs = Prefs.shared.settings
-        vc.videoGravity = [AVLayerVideoGravity.resizeAspect, .resize, .resizeAspectFill][prefs.aspect]
-        let item = AVPlayerItem(asset: Sources.asset(for: channel))
-        if prefs.bigBuffer { item.preferredForwardBufferDuration = channel.kind == .live ? 20 : 40 }
-        var meta: [AVMetadataItem] = [Sources.metadata(.commonIdentifierTitle, title)]
-        if let subtitle { meta.append(Sources.metadata(.iTunesMetadataTrackSubTitle, subtitle)) }
-        item.externalMetadata = meta
-        let failed = self.failed
-        context.coordinator.watch = item.observe(\.status) { item, _ in
-            if item.status == .failed {
-                DispatchQueue.main.async { failed() }
-            }
-        }
-        let player = AVPlayer(playerItem: item)
-        player.allowsExternalPlayback = true
-        // The sound and subtitles last chosen for this series or channel come first (as with VLC), then Settings.
-        let memoryKey = TrackMemory.key(channel)
-        let kept = TrackMemory.get(memoryKey)
-        let audioLang = kept.audio.flatMap(TrackMemory.language) ?? prefs.audioLang
-        let subtitleLang: String? = kept.subtitle == "-" ? nil
-            : (kept.subtitle.flatMap(TrackMemory.language) ?? (prefs.subtitlesOn ? prefs.subtitleLang : nil))
-        if !audioLang.isEmpty {
-            player.setMediaSelectionCriteria(
-                AVPlayerMediaSelectionCriteria(preferredLanguages: [audioLang], preferredMediaCharacteristics: nil),
-                forMediaCharacteristic: .audible)
-        }
-        if let subtitleLang, !subtitleLang.isEmpty {
-            player.setMediaSelectionCriteria(
-                AVPlayerMediaSelectionCriteria(preferredLanguages: [subtitleLang], preferredMediaCharacteristics: nil),
-                forMediaCharacteristic: .legible)
-        }
-        vc.player = player
-        let c = context.coordinator
-        c.stopped = stopped
-        let finished = self.finished
-        c.selectionWatch = NotificationCenter.default.addObserver(forName: AVPlayerItem.mediaSelectionDidChangeNotification,
-                                                                  object: item, queue: .main) { [weak item] _ in
-            guard let item, c.settled else { return }
-            Task { @MainActor in await TrackMemory.remember(item, key: memoryKey) }
-        }
-        c.endWatch = NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: item, queue: .main) { _ in
-            c.ended = true
-            finished()
-        }
-        c.player = player
-        if startAt > 0 {
-            player.seek(to: CMTime(value: startAt, timescale: 1000), toleranceBefore: .zero, toleranceAfter: .positiveInfinity) { _ in
-                DispatchQueue.main.async { c.settled = true }
-            }
-        } else {
-            c.settled = true
-        }
-        // A jump ahead or back by the person (the bar, or Apple's 10-second buttons): Skip intro learns
-        // from it. Seen as the time moving much more than the clock did since the last look.
-        c.tick = player.addPeriodicTimeObserver(forInterval: CMTime(value: 1, timescale: 2), queue: .main) { [weak c] t in
-            guard let c, c.settled, t.seconds.isFinite, let p = c.player else { return }
-            let ms = Int64(t.seconds * 1000)
-            let wall = Int64(ProcessInfo.processInfo.systemUptime * 1000)
-            if c.lastMs >= 0 {
-                let expected = c.lastMs + (c.wasPlaying ? wall - c.lastWall : 0)
-                if abs(ms - expected) > 3_000 {
-                    let from = c.lastMs
-                    MainActor.assumeIsolated { PlayState.jumped(from, ms) }
-                }
-            }
-            c.lastMs = ms
-            c.lastWall = wall
-            c.wasPlaying = p.timeControlStatus == .playing
-        }
-        player.play()
-        PlayState.set(c, playing: { [weak player] in player?.timeControlStatus == .playing }, left: { [weak player] in
-            guard let p = player, let item = p.currentItem else { return nil }
-            let dur = item.duration.seconds, pos = p.currentTime().seconds
-            guard dur.isFinite, pos.isFinite, dur > 0 else { return nil }
-            return Int64(max(dur - pos, 0) * 1000)
-        }, position: { [weak player] in
-            guard let t = player?.currentTime().seconds, t.isFinite else { return nil }
-            return Int64(t * 1000)
-        }, seek: { [weak player] ms in
-            player?.seek(to: CMTime(value: ms, timescale: 1000), toleranceBefore: .zero, toleranceAfter: .zero)
-        }, pause: { [weak player] in player?.pause() }, resume: { [weak player] in player?.play() })
-        PlayState.info = { [weak player] in
-            guard let item = player?.currentItem else { return [] }
-            var out: [(String, String)] = [("Player", "Apple's player")]
-            if let ms = PlayState.startedIn { out.append(("Started in", String(format: "%.1f s", Double(ms) / 1000))) }
-            let size = item.presentationSize
-            if size.width > 0 { out.append(("Picture", "\(Int(size.width)) × \(Int(size.height))")) }
-            if let e = item.accessLog()?.events.last {
-                if e.indicatedBitrate > 0 { out.append(("Stream rate", String(format: "%.1f Mb/s", e.indicatedBitrate / 1_000_000))) }
-                if e.observedBitrate > 0 { out.append(("Your connection", String(format: "%.1f Mb/s", e.observedBitrate / 1_000_000))) }
-                if e.numberOfDroppedVideoFrames > 0 { out.append(("Dropped frames", "\(e.numberOfDroppedVideoFrames)")) }
-            }
-            return out
-        }
-        return vc
-    }
-
-    func updateUIViewController(_ vc: AVPlayerViewController, context: Context) {}
-
-    static func dismantleUIViewController(_ vc: AVPlayerViewController, coordinator: Coordinator) {
-        PlayState.clear(coordinator)
-        coordinator.watch = nil
-        if let o = coordinator.endWatch { NotificationCenter.default.removeObserver(o) }
-        if let o = coordinator.selectionWatch { NotificationCenter.default.removeObserver(o) }
-        if let t = coordinator.tick { vc.player?.removeTimeObserver(t) }
-        if let p = vc.player, let item = p.currentItem {
-            let pos = p.currentTime().seconds
-            let dur = item.duration.seconds
-            if pos.isFinite, dur.isFinite, dur > 0 {
-                coordinator.stopped(Int64(pos * 1000), Int64(dur * 1000), coordinator.ended)
-            }
-        }
-        vc.player?.pause()
-        vc.player = nil
-    }
-}
-
 enum Sources {
     #if canImport(MobileVLCKit)
     static let vlcAvailable = true
@@ -1185,6 +1053,8 @@ enum MenuWatch {
 
 /// Tells of every touch on the screen (the players' own controls included), without taking any.
 struct TouchWatcher: UIViewRepresentable {
+    /// A finger is on the screen now.
+    @MainActor static var down = false
     let touched: () -> Void
 
     final class Spy: UIView, UIGestureRecognizerDelegate {
@@ -1206,6 +1076,7 @@ struct TouchWatcher: UIViewRepresentable {
         }
 
         @objc private func seen(_ r: UIGestureRecognizer) {
+            TouchWatcher.down = r.state == .began || r.state == .changed
             if r.state == .began { touched() }
         }
 
@@ -1223,7 +1094,10 @@ struct TouchWatcher: UIViewRepresentable {
 
     func updateUIView(_ v: Spy, context: Context) { v.touched = touched }
 
-    static func dismantleUIView(_ v: Spy, coordinator: ()) { v.removeFromSuperview() }
+    static func dismantleUIView(_ v: Spy, coordinator: ()) {
+        TouchWatcher.down = false
+        v.removeFromSuperview()
+    }
 }
 
 

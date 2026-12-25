@@ -23,6 +23,7 @@ extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
 /// A strip along the leading edge of a full-screen page (the player) that closes it with a swipe inward, as a
 /// pushed page goes back; the page follows the finger. Right-to-left layouts use the right edge.
 struct EdgeSwipeToClose: ViewModifier {
+    var on = true
     let close: () -> Void
     @GestureState private var drag: CGFloat = 0
     @Environment(\.layoutDirection) private var direction
@@ -36,6 +37,7 @@ struct EdgeSwipeToClose: ViewModifier {
                     .frame(width: 24)
                     .frame(maxHeight: .infinity)
                     .contentShape(Rectangle())
+                    .allowsHitTesting(on)
                     .gesture(
                         DragGesture(minimumDistance: 8, coordinateSpace: .global)
                             .updating($drag) { v, state, _ in state = max(0, v.translation.width * sign) }

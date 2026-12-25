@@ -6,7 +6,8 @@ import http.server, os, re, sys, threading, time
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "testmedia")
 LIVE = open(os.path.join(HERE, "live.ts"), "rb").read()
-FILM = open(os.path.join(HERE, "film.mkv"), "rb").read()
+FILMS = {".mkv": (open(os.path.join(HERE, "film.mkv"), "rb").read(), "video/x-matroska"),
+         ".mp4": (open(os.path.join(HERE, "film.mp4"), "rb").read(), "video/mp4")}
 SECONDS = 120.0
 T0 = time.time()
 lock = threading.Lock()
@@ -56,12 +57,13 @@ class H(http.server.BaseHTTPRequestHandler):
                     busy, free_at = False, time.time() + 1.0
                 log("LIVE closed", self.path)
         elif self.path.startswith("/movie/"):
+            FILM, kind = FILMS.get(os.path.splitext(self.path)[1], FILMS[".mkv"])
             m = re.match(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))
             a = int(m.group(1)) if m else 0
-            b = int(m.group(2)) + 1 if m and m.group(2) else len(FILM)
+            b = min(int(m.group(2)) + 1, len(FILM)) if m and m.group(2) else len(FILM)
             log("FILM", self.headers.get("Range", ""), agent)
             self.send_response(206 if m else 200)
-            self.send_header("Content-Type", "video/x-matroska")
+            self.send_header("Content-Type", kind)
             self.send_header("Accept-Ranges", "bytes")
             self.send_header("Content-Length", str(max(b - a, 0)))
             if m:

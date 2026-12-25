@@ -1,0 +1,5 @@
+A new player.
+Held sideways: buttons with names, and the subtitles, sound and channel lists open beside the picture.
+Held upright: the picture at the top and the channels under it.
+Swipe left or right for the next channel, and up for the channels.
+Lock the buttons, go back in live TV on the bar, and save channels you watch together.
