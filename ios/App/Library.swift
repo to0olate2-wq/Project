@@ -46,11 +46,10 @@ final class Library {
         if DemoData.on {
             playlists = [DemoData.playlist]
             currentId = DemoData.playlist.id
-            channels = DemoData.channels()
-            raw = channels
+            // Tidied as a real list is, so the pictures show what the owner sees.
+            show(DemoData.channels())
             guide = DemoData.guide(for: Array(channels.prefix(3_000)))
             savedAt = nowMs() - 20 * 60_000
-            byId = Dictionary(channels.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
             watching = DemoData.watching(channels)
             return
         }

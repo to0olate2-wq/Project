@@ -195,7 +195,7 @@ enum DemoData {
         let matches = ["LIVE: Harbour City v Riverside", "Football Tonight", "Northfield v Eastport", "Grand Prix Qualifying",
                        "Sports News", "Westbrook v Lakeside"]
         // One channel has no guide at all, as many do.
-        for (i, ch) in channels.enumerated() where ch.kind == .live && !ch.name.hasPrefix("روتانا") {
+        for (i, ch) in channels.enumerated() where ch.kind == .live && !ch.name.hasPrefix("روتانا") && !ch.id.hasPrefix("p") {
             let sports = Sports.isSportsChannel(ch)
             let k = sports && ch.name.hasPrefix("beIN") ? 0 : i
             var t = start - Int64(k % 4) * 15 * 60_000

@@ -44,6 +44,22 @@ struct LiveContext {
     var playable: [Channel] { list.filter { !$0.isSeparator } }
 }
 
+/// A channel with no logo, drawn as the words that tell it apart from its neighbours, large and in its colour.
+struct NameMark: View {
+    let name: String
+    var shared: [String] = []
+    var size: CGFloat = 24
+
+    var body: some View {
+        Text(Artwork.mark(name, shared: shared))
+            .font(.system(size: size, weight: .heavy, design: .rounded))
+            .foregroundStyle(.white)
+            .multilineTextAlignment(.center)
+            .lineLimit(3)
+            .minimumScaleFactor(0.45)
+    }
+}
+
 /// How far into what's on now, 0…1.
 func liveProgress(_ p: Program) -> Double {
     let len = Double(p.stop - p.start)
@@ -107,6 +123,7 @@ struct LiveNowCard: View {
     let channel: Channel
     @Binding var playing: Channel?
     var width: CGFloat = 220
+    var shared: [String] = []
     @Environment(Library.self) private var library
 
     var body: some View {
@@ -118,11 +135,9 @@ struct LiveNowCard: View {
                 ZStack(alignment: .bottomLeading) {
                     LinearGradient(colors: [a, b], startPoint: .topLeading, endPoint: .bottomTrailing)
                     RemoteImage(url: logo, points: 160, fit: true) {
-                        Text(Artwork.initials(channel.name))
-                            .font(.system(size: 46, weight: .black, design: .rounded))
-                            .foregroundStyle(.white.opacity(0.4))
+                        NameMark(name: channel.name, shared: shared, size: 28)
                     }
-                    .padding(.horizontal, 40).padding(.vertical, 22)
+                    .padding(.horizontal, 30).padding(.vertical, 26)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     HStack(spacing: 5) {
                         Text("LIVE").font(.caption2.weight(.heavy)).padding(.horizontal, 5).padding(.vertical, 2)
@@ -171,14 +186,14 @@ struct LiveRails: View {
                 if ctx.chosen != "★" && !favs.isEmpty { rail("Favourites", favs) }
                 if !recent.isEmpty { rail("Recently watched", recent) }
                 ForEach(Array(ctx.sections.enumerated()), id: \.offset) { _, part in
-                    rail(part.0 ?? ctx.title, part.1)
+                    rail(part.0 ?? ctx.title, part.1, shared: Artwork.sharedWords(part.1.map(\.name)))
                 }
             }
             .padding(.vertical, 8)
         }
     }
 
-    private func rail(_ title: String, _ items: [Channel]) -> some View {
+    private func rail(_ title: String, _ items: [Channel], shared: [String] = []) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text(title).font(.title3.bold()).lineLimit(1)
@@ -188,7 +203,7 @@ struct LiveRails: View {
             .padding(.horizontal, 16)
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(alignment: .top, spacing: 12) {
-                    ForEach(items) { ch in LiveNowCard(channel: ch, playing: $playing) }
+                    ForEach(items) { ch in LiveNowCard(channel: ch, playing: $playing, shared: shared) }
                 }
                 .padding(.horizontal, 16)
             }
@@ -214,7 +229,8 @@ struct LivePreviewList: View {
             List {
                 ForEach(Array(ctx.sections.enumerated()), id: \.offset) { _, part in
                     Section {
-                        ForEach(part.1) { ch in row(ch, on: ch.id == top?.id) }
+                        let shared = Artwork.sharedWords(part.1.map(\.name))
+                        ForEach(part.1) { ch in row(ch, on: ch.id == top?.id, shared: shared) }
                     } header: {
                         if let h = part.0 { Text(h).font(.subheadline.weight(.semibold)).textCase(nil) }
                     }
@@ -235,19 +251,21 @@ struct LivePreviewList: View {
                     .frame(width: 96, height: 60)
                     .padding(14)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                Image(systemName: "play.circle.fill").font(.system(size: 50)).foregroundStyle(.white.opacity(0.95))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                HStack(alignment: .bottom, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 6) {
                         Text("LIVE").font(.caption2.weight(.heavy)).padding(.horizontal, 5).padding(.vertical, 2)
                             .background(.red, in: RoundedRectangle(cornerRadius: 4))
                         QualityBadge(channel: ch)
                     }
-                    Text(ch.name).font(.title3.bold()).lineLimit(1)
+                    Text(ch.name).font(.title3.bold()).lineLimit(2).minimumScaleFactor(0.7)
                     if let now {
                         Text(now.title).font(.subheadline).opacity(0.85).lineLimit(1)
                         ProgressView(value: liveProgress(now)).tint(.white)
                     }
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "play.circle.fill").font(.system(size: 46)).foregroundStyle(.white.opacity(0.95))
                 }
                 .foregroundStyle(.white)
                 .padding(14)
@@ -260,14 +278,14 @@ struct LivePreviewList: View {
         .accessibilityLabel("Watch \(ch.name)")
     }
 
-    private func row(_ ch: Channel, on: Bool) -> some View {
+    private func row(_ ch: Channel, on: Bool, shared: [String] = []) -> some View {
         let now = library.nowPlaying(ch)
         let next = now.flatMap { n in library.schedule(ch).first(where: { $0.start >= n.stop }) }
         return Button {
             if on { playing = DownloadCenter.shared.playable(ch) } else { withAnimation(.snappy) { picked = ch } }
         } label: {
             HStack(spacing: 12) {
-                Logo(url: ch.logo.isEmpty ? (library.guideLogos[ch.epgKey] ?? "") : ch.logo, name: ch.name)
+                Logo(url: ch.logo.isEmpty ? (library.guideLogos[ch.epgKey] ?? "") : ch.logo, name: Artwork.mark(ch.name, shared: shared))
                     .scaleEffect(0.8)
                     .frame(width: 46, height: 46)
                 VStack(alignment: .leading, spacing: 2) {
@@ -310,8 +328,9 @@ struct LiveWall: View {
                 LiveHeader(ctx: ctx)
                 ForEach(Array(ctx.sections.enumerated()), id: \.offset) { _, part in
                     if let h = part.0 { LiveHeading(title: h) }
+                    let shared = Artwork.sharedWords(part.1.map(\.name))
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 104, maximum: 160), spacing: 12, alignment: .top)], spacing: 16) {
-                        ForEach(part.1) { ch in tile(ch) }
+                        ForEach(part.1) { ch in tile(ch, shared: shared) }
                     }
                     .padding(.horizontal, 16)
                 }
@@ -320,7 +339,7 @@ struct LiveWall: View {
         }
     }
 
-    private func tile(_ ch: Channel) -> some View {
+    private func tile(_ ch: Channel, shared: [String]) -> some View {
         let now = library.nowPlaying(ch)
         let logo = ch.logo.isEmpty ? (library.guideLogos[ch.epgKey] ?? "") : ch.logo
         let (a, b) = Artwork.hue(ch.name)
@@ -329,10 +348,9 @@ struct LiveWall: View {
                 ZStack(alignment: .topLeading) {
                     LinearGradient(colors: [a, b], startPoint: .topLeading, endPoint: .bottomTrailing)
                     RemoteImage(url: logo, points: 120, fit: true) {
-                        Text(Artwork.initials(ch.name)).font(.system(size: 30, weight: .heavy, design: .rounded))
-                            .foregroundStyle(.white)
+                        NameMark(name: ch.name, shared: shared, size: 22)
                     }
-                    .padding(20)
+                    .padding(logo.isEmpty ? 12 : 20)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     HStack {
                         QualityBadge(channel: ch)

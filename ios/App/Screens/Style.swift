@@ -32,6 +32,29 @@ enum Artwork {
         return (color(pair.0), color(pair.1))
     }
 
+    /// The words that tell a channel apart from the others it is listed with: "SKY CINEMA ACTION" among
+    /// "SKY CINEMA …" is "ACTION". The whole name when nothing is shared.
+    static func mark(_ name: String, shared: [String]) -> String {
+        guard !shared.isEmpty else { return name }
+        let words = name.split(whereSeparator: \.isWhitespace)
+        guard words.count > shared.count else { return name }
+        return words.dropFirst(shared.count).joined(separator: " ")
+    }
+
+    /// The first words every name in a list shares (three names or more), for [mark].
+    static func sharedWords(_ names: [String]) -> [String] {
+        guard names.count >= 3, let first = names.first else { return [] }
+        var common = first.split(whereSeparator: \.isWhitespace).map(String.init)
+        for name in names.dropFirst() {
+            let w = name.split(whereSeparator: \.isWhitespace)
+            var n = 0
+            while n < common.count, n < w.count, common[n].caseInsensitiveCompare(w[n]) == .orderedSame { n += 1 }
+            common.removeLast(common.count - n)
+            if common.isEmpty { break }
+        }
+        return common
+    }
+
     static func initials(_ name: String) -> String {
         let words = name.split { !$0.isLetter && !$0.isNumber }
         return String(words.prefix(2).compactMap(\.first)).uppercased()

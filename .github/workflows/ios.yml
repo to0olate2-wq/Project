@@ -80,7 +80,8 @@ jobs:
         working-directory: ios
         env:
           # A commit marked [looks] takes only the pictures that compare the looks (50-69), to be quicker.
-          ONLY: ${{ contains(github.event.head_commit.message, '[looks]') && '^[5-9][0-9]-' || '' }}
+          # [live] takes only the Live TV layouts (80-99).
+          ONLY: ${{ contains(github.event.head_commit.message, '[live]') && '^[89][0-9]-' || (contains(github.event.head_commit.message, '[looks]') && '^[5-9][0-9]-' || '') }}
         run: |
           DEV=$(xcrun simctl list devices available -j | python3 -c '
           import json, sys
