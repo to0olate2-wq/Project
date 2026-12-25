@@ -65,6 +65,21 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
         if startAt > 0 { media.addOption(":start-time=\(Double(startAt) / 1000)") }
         player.media = media
         player.delegate = self
+        memoryKey = TrackMemory.key(channel)
+    }
+
+    /// Where the tracks picked by hand are remembered (this channel, film or series).
+    private var memoryKey = ""
+
+    /// Picked by hand in the menu: used now and remembered for next time.
+    func pickAudio(_ i: Int32) {
+        setAudio(i)
+        TrackMemory.save(memoryKey, audio: name(of: i, in: audioTracks), subtitle: nil)
+    }
+
+    func pickSubtitle(_ i: Int32) {
+        setSubtitle(i)
+        TrackMemory.save(memoryKey, audio: nil, subtitle: i == -1 ? "-" : name(of: i, in: subtitleTracks))
     }
 
     func start(on view: UIView) {
@@ -217,11 +232,17 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
                 player.videoCropGeometry = strdup(ratio)
             }
         }
-        if !prefs.audioLang.isEmpty, !trackMatches(name(of: audioTrack, in: audioTracks), language: prefs.audioLang),
+        // Tracks picked by hand last time on this channel, film or series come back first (as Android's).
+        let kept = TrackMemory.get(memoryKey)
+        if let a = kept.audio, let t = audioTracks.first(where: { $0.1 == a }) {
+            setAudio(t.0)
+        } else if !prefs.audioLang.isEmpty, !trackMatches(name(of: audioTrack, in: audioTracks), language: prefs.audioLang),
            let t = audioTracks.first(where: { trackMatches($0.1, language: prefs.audioLang) }) {
             setAudio(t.0)
         }
-        if prefs.subtitlesOn {
+        if let sub = kept.subtitle {
+            if sub == "-" { setSubtitle(-1) } else if let t = subtitleTracks.first(where: { $0.1 == sub }) { setSubtitle(t.0) }
+        } else if prefs.subtitlesOn {
             if let t = subtitleTracks.first(where: { trackMatches($0.1, language: prefs.subtitleLang) }) { setSubtitle(t.0) }
         } else if subtitleTrack != -1 {
             setSubtitle(-1)
@@ -363,7 +384,7 @@ struct VLCPlayerView: View {
             if audio.count > 1 {
                 Section("Audio") {
                     ForEach(audio, id: \.0) { t in
-                        Button { model.setAudio(t.0) } label: {
+                        Button { model.pickAudio(t.0) } label: {
                             if t.0 == model.audioTrack { Label(t.1, systemImage: "checkmark") } else { Text(t.1) }
                         }
                     }
@@ -373,7 +394,7 @@ struct VLCPlayerView: View {
             if !subs.isEmpty {
                 Section("Subtitles") {
                     ForEach(subs, id: \.0) { t in
-                        Button { model.setSubtitle(t.0) } label: {
+                        Button { model.pickSubtitle(t.0) } label: {
                             if t.0 == model.subtitleTrack { Label(t.1, systemImage: "checkmark") } else { Text(t.1) }
                         }
                     }
@@ -415,3 +436,35 @@ struct VLCPlayerView: View {
     }
 }
 #endif
+
+/// The audio and subtitle tracks picked by hand, remembered for each channel, film or series (an episode's
+/// choice carries to the next ones), the 400 most recent, on this iPhone (Android's TrackMemory).
+enum TrackMemory {
+    private static let store = "trackMemory"
+
+    static func key(_ ch: Channel) -> String {
+        ch.kind == .series && !ch.seriesId.isEmpty ? "s:\(ch.seriesId)" : "c:\(ch.id)"
+    }
+
+    static func get(_ key: String) -> (audio: String?, subtitle: String?) {
+        let all = UserDefaults.standard.dictionary(forKey: store) as? [String: [String]] ?? [:]
+        guard let v = all[key], v.count >= 2 else { return (nil, nil) }
+        return (v[0].isEmpty ? nil : v[0], v[1].isEmpty ? nil : v[1])
+    }
+
+    static func save(_ key: String, audio: String?, subtitle: String?) {
+        guard !key.isEmpty else { return }
+        var all = UserDefaults.standard.dictionary(forKey: store) as? [String: [String]] ?? [:]
+        var v = all[key] ?? ["", "", ""]
+        if let audio { v[0] = audio }
+        if let subtitle { v[1] = subtitle }
+        if v.count < 3 { v.append("") }
+        v[2] = String(nowMs())
+        all[key] = v
+        if all.count > 400 {
+            let oldest = all.sorted { (Int64($0.value.last ?? "") ?? 0) < (Int64($1.value.last ?? "") ?? 0) }.prefix(all.count - 400)
+            for (k, _) in oldest { all[k] = nil }
+        }
+        UserDefaults.standard.set(all, forKey: store)
+    }
+}
