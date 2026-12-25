@@ -7,7 +7,7 @@ import UIKit
 // The fourth Live TV design (Dec 25, after the owner asked for better than the first three): the channel you stop on
 // fills the top (its live picture, muted, once you stay on it; IPTVX, iMPlayer, YouTube TV), a short path from
 // country to category under it, and the channels as coloured rows (UHF's guide) that read well with no guide at all.
-// Shown with "-liveLayout stage" until the owner picks it.
+// The owner approved it on Dec 25 ("iPhone live design" pictures); it is Live TV in the new look.
 
 // MARK: The live picture at the top, and when it may play
 
