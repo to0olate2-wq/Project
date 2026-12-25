@@ -280,10 +280,25 @@ struct BrowseView: View {
                     if !groups.isEmpty {
                         VStack(alignment: .leading, spacing: 12) {
                             Text("All groups").font(.title3.bold()).padding(.horizontal, 16)
-                            LazyVStack(spacing: 0) {
-                                ForEach(groups, id: \.self) { grp in
+                            // The first twelve here, every one on its own page: a provider's hundreds of groups
+                            // drawn on the page made its first opening wait (Dec 25, 120,000 titles).
+                            let firstFew = Array(groups.prefix(12))
+                            VStack(spacing: 0) {
+                                ForEach(firstFew, id: \.self) { grp in
                                     allGroupsLine(grp)
-                                    if grp != groups.last { Divider().padding(.leading, 16) }
+                                    if grp != firstFew.last || groups.count > firstFew.count { Divider().padding(.leading, 16) }
+                                }
+                                if groups.count > firstFew.count {
+                                    Button { path.append(AllGroupsLink()) } label: {
+                                        HStack {
+                                            Text("See all \(groups.count) groups").foregroundStyle(Theme.accent)
+                                            Spacer()
+                                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                                        }
+                                        .padding(.horizontal, 16).padding(.vertical, 13)
+                                        .contentShape(Rectangle())
+                                    }
+                                    .buttonStyle(.plain)
                                 }
                             }
                             .background(NewLook.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))

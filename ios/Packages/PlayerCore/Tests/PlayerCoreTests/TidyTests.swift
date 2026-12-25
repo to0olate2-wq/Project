@@ -26,6 +26,17 @@ final class TidyTests: XCTestCase {
         XCTAssertNil(Tidy.qualityLabel("Al Jazeera"))
     }
 
+    func testProviderHeadingsStayAsTheyAre() {
+        XCTAssertTrue(Tidy.isHeading("#### SKY CINEMA HD/4K ####"))
+        XCTAssertTrue(Tidy.isHeading("=========="))
+        XCTAssertFalse(Tidy.isHeading("UK: SKY CINEMA ACTION HD"))
+        XCTAssertFalse(Tidy.isHeading("★ MBC Drama ★"))
+        let list = [live("h1", "#### SKY CINEMA HD/4K ####"), live("a", "UK: SKY CINEMA ACTION HD"),
+                    live("h2", "#### SKY CINEMA SD ####"), live("b", "UK: SKY CINEMA ACTION SD")]
+        let t = Tidy.apply(list, clean: true, merge: true)
+        XCTAssertEqual(t.shown.map(\.name), ["#### SKY CINEMA HD/4K ####", "SKY CINEMA ACTION", "#### SKY CINEMA SD ####"])
+    }
+
     func testOffChangesNothing() {
         let list = [live("a", "AR: MBC 1 FHD"), live("b", "AR: MBC 1 HD")]
         let r = Tidy.apply(list, clean: false, merge: false)

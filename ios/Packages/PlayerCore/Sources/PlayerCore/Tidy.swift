@@ -22,7 +22,7 @@ public enum Tidy {
         if !merge { return Result(shown: tidied, all: tidied, versions: [:]) }
         var order: [String] = []
         var byKey: [String: [Int]] = [:]
-        for (i, ch) in list.enumerated() where ch.kind == .live && !ch.url.isEmpty {
+        for (i, ch) in list.enumerated() where ch.kind == .live && !ch.url.isEmpty && !isHeading(ch.name) {
             guard let key = mergeKey(ch) else { continue }
             if byKey[key] == nil { order.append(key) }
             byKey[key, default: []].append(i)
@@ -72,9 +72,18 @@ public enum Tidy {
         return c
     }
 
+    /// A provider's heading listed among the channels ("#### SKY CINEMA HD/4K ####", "======"): three marks or
+    /// more at both ends. Kept as it is (its words are the heading) and never merged with another heading.
+    public static func isHeading(_ name: String) -> Bool {
+        let marks: Set<Character> = ["#", "=", "*", "~", "_", "-", "•", "★", "◆", "|"]
+        let t = name.trimmingCharacters(in: .whitespaces)
+        guard t.count >= 4 else { return false }
+        return t.prefix(3).allSatisfy(marks.contains) && t.suffix(3).allSatisfy(marks.contains)
+    }
+
     private static func cleanAll(_ list: [Channel]) -> [Channel] {
         list.map { ch in
-            guard ch.kind == .live else { return ch }
+            guard ch.kind == .live, !isHeading(ch.name) else { return ch }
             let c = clean(ch.name)
             return c.display == ch.name ? ch : ch.tidied(c.display, quality: c.quality)
         }
