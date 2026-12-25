@@ -505,6 +505,8 @@ final class Timeshift {
     func behind(_ positionMs: Int64) -> Int64 { max(nowMs() - (openedAt + max(positionMs, 0)), 0) }
     func oldest() -> Int64? { capture.ring.oldestTime() }
     var failed: Bool { capture.state == .failed }
+    /// The channel is coming in.
+    var receiving: Bool { capture.state == .running && capture.ring.end > 0 }
 
     func close() {
         let c = capture

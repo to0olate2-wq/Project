@@ -677,8 +677,12 @@ struct PlayerScreen: View {
     /// started after a while (a live channel 12 s, a film 25 s), hands over to the other player, once each.
     private func watchStart(_ ch: Channel) async {
         if askedAt != nil { PlayState.startedIn = nil }
-        let limit = ch.kind == .live ? 120 : 250
-        for _ in 0..<limit {
+        var left = ch.kind == .live ? 120 : 250
+        var waitedMore = false
+        while left > 0 {
+            left -= 1
+            // The channel is coming in and only VLC is slow to begin: more time, not a second connection.
+            if left == 0, !waitedMore, useVLC, shift?.receiving == true { left = 100; waitedMore = true }
             try? await Task.sleep(for: .milliseconds(100))
             if Task.isCancelled || multi != nil || resolved?.id != ch.id { return }
             if started {
@@ -711,7 +715,15 @@ struct PlayerScreen: View {
         if useVLC, shift != nil {
             tried.insert("buffer")
             stopShift()
-            shiftEpoch += 1
+            // A moment for the provider to count the buffer's connection as closed.
+            routed = ""
+            let ch = current.id
+            Task {
+                try? await Task.sleep(for: .milliseconds(1200))
+                guard current.id == ch, let r = resolved, useVLC else { return }
+                routed = route(r)
+                shiftEpoch += 1
+            }
             return
         }
         tried.insert(useVLC ? "vlc" : "apple")

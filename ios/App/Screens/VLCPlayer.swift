@@ -32,6 +32,9 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
         let s = Prefs.shared.settings
         // VLC's own tap (made for DVD menus) sat over the picture and took the taps that bring the buttons back.
         var o: [String] = ["--no-mouse-events"]
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "vlcPlain") { return o }
+        #endif
         let size = [22, 18, 14, 11][min(max(s.subSize, 0), 3)] // VLC: the bigger the number, the smaller the text
         o.append("--freetype-rel-fontsize=\(size)")
         o.append("--freetype-color=\(s.subColor == "yellow" ? 16776960 : 16777215)")
@@ -57,6 +60,9 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
         if let l = libraries[key] { return l }
         let l = VLCLibrary(options: o)
         libraries[key] = l
+        #if DEBUG
+        PlayCheck.log(l)
+        #endif
         return l
     }
 

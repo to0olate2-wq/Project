@@ -1,6 +1,9 @@
 #if DEBUG
 import Foundation
 import PlayerCore
+#if canImport(MobileVLCKit)
+import MobileVLCKit
+#endif
 
 /// The checks on GitHub play real streams from a small made-up provider on the same machine
 /// (scripts/test-provider.py): "-playURL http://127.0.0.1:8090/live/u/p/1.ts", "-playKind live" or "film",
@@ -26,6 +29,14 @@ enum PlayCheck {
     }
 
     #if canImport(MobileVLCKit)
+    /// VLC's own log, for the checks ("-vlcLog YES": Documents/vlc.log).
+    static func log(_ library: VLCLibrary) {
+        guard UserDefaults.standard.bool(forKey: "vlcLog") else { return }
+        let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("vlc.log")
+        library.setDebugLoggingToFile(url.path)
+        library.debugLoggingLevel = 3
+    }
+
     static func settled(_ model: VLCModel) {
         guard UserDefaults.standard.string(forKey: "playURL") != nil else { return }
         Task {

@@ -130,6 +130,11 @@ jobs:
           played p3-live-options -playURL http://127.0.0.1:8090/live/u/p/3.ts -openOptions YES
           played p4-film-english -playURL http://127.0.0.1:8090/movie/u/p/1.mkv -playKind film -pickSubtitle 1
           played p5-film-arabic -playURL http://127.0.0.1:8090/movie/u/p/1.mkv -playKind film -pickSubtitle 2
+          played p7-film-plain -playURL http://127.0.0.1:8090/movie/u/p/1.mkv -playKind film -pickSubtitle 1 -vlcPlain YES
+          rm -f "$(xcrun simctl get_app_container "$DEV" app.falak.player data)/Documents/vlc.log"
+          played p8-film-log -playURL http://127.0.0.1:8090/movie/u/p/1.mkv -playKind film -pickSubtitle 1 -vlcLog YES
+          echo "=== VLC on the text ==="
+          grep -i 'freetype\|text\|spu\|font\|subs\|glyph\|blend' "$(xcrun simctl get_app_container "$DEV" app.falak.player data)/Documents/vlc.log" | cut -c1-220 | sort | uniq -c | sort -rn | head -60 || true
           played p6-film-options -playURL http://127.0.0.1:8090/movie/u/p/1.mkv -playKind film -pickSubtitle 2 -openOptions YES
           kill $PROVIDER || true
           echo "=== What the provider was asked for ==="
