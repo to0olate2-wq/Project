@@ -27,6 +27,16 @@ Signing, TestFlight and the App Store need the owner's Apple Developer account a
   `.ts` channels, `.mkv` films. Apple's (AVPlayer) plays HLS and MP4, and takes over when VLC gives up on a link.
 - One connection for each channel: live channels are read once, into a buffer (`Timeshift.swift`), and VLC plays the
   buffer. VLC is made only after that is decided (`PlayerScreen.routed`), never on the provider's link first.
+- The player's page (Ahmed picked it from pictures, Dec 26): `PlayerScreen` (state and logic), `PlayerControls` (buttons
+  over the picture, the bars), `PlayerPanels` (lists, channel rows, the strip), `PlayerModel` (what the page needs from
+  either player: `VLCModel`, `AppleModel`), `PlayerSwipes`. Sideways: named buttons, lists open beside the picture (it
+  gets narrower, nothing covers it), a strip of channels on a swipe up. Upright: picture on top, channels (or story,
+  episodes) under it. The picture's view keeps its place in the page when the iPhone turns: turning must never open the
+  channel again (the test provider's log shows it). No blur over the moving picture. `MultiSets` keeps channels watched
+  together. Small window and AirPlay only with Apple's player.
+- Settings → Update (`AppUpdate`): reads `source.json` of the pre-release tag `ios` on the releases page and hands the
+  file to Feather (`feather://install/<url>`). The workflow puts a file there only for a commit marked `[publish]`, and
+  only with Ahmed's yes. Versions are `0.<run number>`; what's new is `WHATS_NEW.txt` (plain words, for him).
 - A playlist's saved copy is `<id>.tplist` (`ChannelPack`, PlayerCore), with what tidying decided. It is read, and the
   lists are made (`PreparedList`), away from the screen; the app must never read a playlist on the main thread.
 - Checks with real streams: `scripts/test-provider.py` is a made-up provider that allows one connection. A commit

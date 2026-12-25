@@ -25,8 +25,13 @@ extension PlayerScreen {
     /// Upright: the arrows and pause, and only what belongs to the picture; the rest is under it.
     @ViewBuilder func controls(_ m: PlayerModel, tall: Bool, ins: EdgeInsets, waiting: Bool) -> some View {
         ZStack {
-            LinearGradient(colors: [.black.opacity(0.62), .black.opacity(0.12), .black.opacity(0.12), .black.opacity(0.72)],
+            LinearGradient(colors: [.black.opacity(0.62), .black.opacity(0.12), .black.opacity(0.12), .black.opacity(0.6)],
                            startPoint: .top, endPoint: .bottom)
+                .allowsHitTesting(false)
+            // Darker under the names and the bar, so a subtitle of the film's own doesn't show through them.
+            LinearGradient(colors: [.clear, .black.opacity(0.86), .black.opacity(0.92)], startPoint: .top, endPoint: .bottom)
+                .frame(height: tall ? 58 : (panel == nil && !strip ? 112 : 64))
+                .frame(maxHeight: .infinity, alignment: .bottom)
                 .allowsHitTesting(false)
             if !gaveUp && problem == nil && !strip { middle(m, tall: tall, waiting: waiting) }
             VStack(spacing: 0) {
@@ -39,7 +44,7 @@ extension PlayerScreen {
                     if !tall && panel == nil { actions(m).padding(.top, 6) }
                 }
             }
-            .padding(.leading, tall ? 8 : max(ins.leading, 20))
+            .padding(.leading, tall ? 8 : (panel == nil ? max(ins.leading, 20) : 14))
             .padding(.trailing, tall ? 8 : (panel == nil ? max(ins.trailing, 20) : 14))
             .padding(.top, tall ? 4 : max(ins.top, 12))
             .padding(.bottom, tall ? 6 : max(ins.bottom - 6, 12))
@@ -183,6 +188,7 @@ extension PlayerScreen {
             Spacer(minLength: 4)
             action("More", "ellipsis") { panel = .more }
         }
+        .frame(maxWidth: current.kind == .live ? 760 : 600)
     }
 
     private func action(_ name: String, _ symbol: String, _ act: @escaping () -> Void) -> some View {
@@ -236,7 +242,7 @@ extension PlayerScreen {
 // MARK: The bars
 
 /// "0:42", "1:05:09".
-func clockText(_ ms: Int64) -> String {
+func playedText(_ ms: Int64) -> String {
     let s = Int(max(ms, 0) / 1000)
     return s >= 3600 ? String(format: "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60) : String(format: "%d:%02d", s / 60, s % 60)
 }
@@ -251,16 +257,16 @@ struct FilmBar: View {
         let length = Double(max(clock.length, 1))
         let at = drag ?? min(Double(clock.ms) / length, 1)
         HStack(spacing: 12) {
-            Text(clockText(Int64(at * length))).monospacedDigit().frame(minWidth: 44, alignment: .leading)
+            Text(playedText(Int64(at * length))).monospacedDigit().frame(minWidth: 44, alignment: .leading)
             Track(filled: at, light: nil, knob: true) { drag = $0 } end: { f in
                 model.seek(ms: Int64(f * length))
                 drag = nil
             }
             .accessibilityElement()
             .accessibilityLabel("Place in the film")
-            .accessibilityValue(clockText(clock.ms))
+            .accessibilityValue(playedText(clock.ms))
             .accessibilityAdjustableAction { model.jump($0 == .increment ? 30 : -30) }
-            Text("-" + clockText(Int64((1 - at) * length))).monospacedDigit().frame(minWidth: 50, alignment: .trailing)
+            Text("-" + playedText(Int64((1 - at) * length))).monospacedDigit().frame(minWidth: 50, alignment: .trailing)
         }
         .font(.caption.weight(.semibold))
     }
@@ -291,7 +297,7 @@ struct LiveBar: View {
             let length = Double(max(to - from, 1))
             let place: (Int64) -> Double = { min(max(Double($0 - from) / length, 0), 1) }
             HStack(spacing: 12) {
-                Text(isLive ? time(from) : "-" + clockText(behind)).monospacedDigit().frame(minWidth: 40, alignment: .leading)
+                Text(isLive ? time(from) : "-" + playedText(behind)).monospacedDigit().frame(minWidth: 40, alignment: .leading)
                 Track(filled: place(at), light: shift == nil ? nil : place(oldest)...max(place(now), place(oldest)), knob: shift != nil) { f in
                     guard shift != nil else { return }
                     if held == nil { held = (from, to) }

@@ -232,7 +232,7 @@ struct SubtitleOptions: View {
             captions.stop()
         }
         ForEach(model.subtitleTracks) { t in
-            OptionChoice(t.name, note: channel.kind == .live ? "From the channel" : "In the file", on: t.id == model.subtitleTrack && !subs.on) {
+            OptionChoice(t.label, note: channel.kind == .live ? "From the channel" : "In the file", on: t.id == model.subtitleTrack && !subs.on) {
                 subs.off()
                 model.pickSubtitle(t.id)
             }
@@ -320,7 +320,7 @@ struct SoundOptions: View {
 
     var body: some View {
         ForEach(model.audioTracks) { t in
-            OptionChoice(t.name, on: t.id == model.audioTrack) { model.pickAudio(t.id) }
+            OptionChoice(t.label, on: t.id == model.audioTrack) { model.pickAudio(t.id) }
         }
         if model.audioTracks.isEmpty {
             Text("The sound's languages show here once it starts.").font(.subheadline).foregroundStyle(PlayerStyle.quiet).padding(.vertical, 8)

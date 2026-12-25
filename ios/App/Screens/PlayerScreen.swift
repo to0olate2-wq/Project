@@ -156,7 +156,9 @@ struct PlayerScreen: View {
         let tall = full.height > full.width && !filled
         let side: CGFloat = !tall && panel != nil ? min(full.width * 0.44, 340) + ins.trailing : 0
         let pic = tall ? CGSize(width: full.width, height: min(full.width * 9 / 16, full.height * 0.45).rounded())
-            : CGSize(width: full.width - side, height: full.height)
+            : CGSize(width: full.width - side - (panel == nil ? 0 : ins.leading), height: full.height)
+        // Beside an open list the picture stands clear of the camera.
+        let left = !tall && panel != nil ? ins.leading : 0
         ZStack(alignment: .topLeading) {
             Color.black
             if multi != nil {
@@ -170,6 +172,7 @@ struct PlayerScreen: View {
                     .frame(width: pic.width, height: pic.height)
                     .clipped()
                     .padding(.top, tall ? ins.top : 0)
+                    .padding(.leading, left)
                 if tall {
                     underPicture(ins)
                         .frame(width: full.width, height: max(full.height - ins.top - pic.height, 0))
@@ -189,7 +192,7 @@ struct PlayerScreen: View {
             }
             .frame(width: 0, height: 0)
             if multi == nil {
-                PlayerSwipes(area: CGRect(x: 0, y: tall ? ins.top : 0, width: pic.width, height: pic.height), tall: tall,
+                PlayerSwipes(area: CGRect(x: left, y: tall ? ins.top : 0, width: pic.width, height: pic.height), tall: tall,
                              on: !locked && !strip && !pausePage && !findingSubs && !pickingSecond,
                              sideways: { by in if current.kind == .live && siblings.count > 1 { step(by) } },
                              up: { if current.kind == .live { openStrip() } }) { kind, level in
@@ -429,10 +432,15 @@ struct PlayerScreen: View {
             .onChange(of: multi == nil) { _, single in if !single { stopShift() } }
             .onChange(of: upright) { _, up in
                 guard up else { return }
-                turned = false
-                strip = false
-                // Upright the channels and episodes are on the page already.
-                if panel == .channels || panel == .episodes { panel = nil }
+                Task {
+                    // While it turns, the size can say "upright" for a moment.
+                    try? await Task.sleep(for: .milliseconds(400))
+                    guard upright else { return }
+                    turned = false
+                    strip = false
+                    // Upright the channels and episodes are on the page already.
+                    if panel == .channels || panel == .episodes { panel = nil }
+                }
             }
             .onChange(of: current.id) { subs.off() }
             .onChange(of: still.gaveUp) { _, gave in if gave { dismiss() } }

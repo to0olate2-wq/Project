@@ -9,6 +9,15 @@ import SwiftUI
 struct PlayerTrack: Identifiable, Equatable {
     let id: Int32
     let name: String
+
+    /// The name to show: VLC's "Track 2 - [Arabic]" and "English - [English]" are "Arabic" and "English".
+    var label: String {
+        guard name.hasSuffix("]"), let open = name.range(of: " - [", options: .backwards) else { return name }
+        let own = String(name[..<open.lowerBound]), language = String(name[open.upperBound...].dropLast())
+        if language.isEmpty || language.caseInsensitiveCompare("und") == .orderedSame { return own }
+        if own.hasPrefix("Track ") || own.caseInsensitiveCompare(language) == .orderedSame { return language }
+        return "\(language) · \(own)"
+    }
 }
 
 /// Where the film is, apart from everything else: it moves four times a second, and the menus and buttons must not

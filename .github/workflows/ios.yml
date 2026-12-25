@@ -141,7 +141,9 @@ jobs:
           played p13-film-wide-buttons -playURL http://127.0.0.1:8090/movie/u/p/1.mkv -playKind film -pickSubtitle 1 -keepButtons YES -turn YES
           PLAYWAIT=24 played p14-live-back -playURL http://127.0.0.1:8090/live/u/p/1.ts -keepButtons YES -turn YES -tryRewind YES
           shot p15-update -demo YES -tab 3 -openUpdate YES -demoUpdate YES
-          shot p16-settings-foot -demo YES -tab 3
+          shot p17-multi -demo YES -tab 0 -demoMulti 3
+          # The larger text a person can set on the iPhone.
+          played p16-live-bigtext -playURL http://127.0.0.1:8090/live/u/p/1.ts -keepButtons YES -turn YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL
           kill $PROVIDER || true
           echo "=== What the provider was asked for ==="
           cat provider.log
@@ -253,6 +255,11 @@ jobs:
             limit 600 xcrun simctl install "$DEV" build/Build/Products/Debug-iphonesimulator/ThePlayer.app
             limit 120 xcrun simctl launch "$DEV" app.falak.player -demo YES >/dev/null || true
             sleep 25
+            python3 scripts/test-provider.py 8090 > provider2.log 2>&1 &
+            PROVIDER=$!
+            WAIT=14 shot 87-ipad-live -demo YES -playURL http://127.0.0.1:8090/live/u/p/1.ts -keepButtons YES
+            WAIT=14 shot 88-ipad-film-wide -demo YES -playURL http://127.0.0.1:8090/movie/u/p/1.mkv -playKind film -pickSubtitle 2 -keepButtons YES -turn YES -openPanel subtitles
+            kill $PROVIDER || true
             shot 40-ipad-home -demo YES
             shot 41-ipad-live -demo YES -tab 0 -openGroup "UK | General"
             shot 42-ipad-films -demo YES -tab 1

@@ -70,7 +70,7 @@ struct PlayerSwipes: UIViewRepresentable {
             let moved = p.translation(in: window), here = p.location(in: window), v = p.velocity(in: window)
             let at = CGPoint(x: here.x - moved.x, y: here.y - moved.y), a = now.area
             going = nil
-            guard at.x > 44, at.x < a.maxX - (now.tall ? 44 : 24), at.y > a.minY, at.y < a.maxY else { return false }
+            guard at.x > a.minX + 44, at.x < a.maxX - (now.tall ? 44 : 24), at.y > a.minY, at.y < a.maxY else { return false }
             let foot: CGFloat = now.tall ? 40 : 118
             let clear = at.y > a.minY + (now.tall ? 44 : 64) && at.y < a.maxY - foot
             if abs(v.y) > abs(v.x) * 1.5 {
