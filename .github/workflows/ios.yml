@@ -140,7 +140,7 @@ jobs:
           WAIT=8 shot 89-live-list-guide -demo YES -tab 0 -liveLayout guide -liveGroup Arabic
           WAIT=8 shot 90-live-grid-guide -demo YES -tab 0 -liveLayout grid -liveGroup Arabic
           WAIT=8 shot 91-guide-now-pill -demo YES -tab 0 -openShelf guide
-          WAIT=10 shot 92-live-grid-big -demo YES -demoBig 120000 -tab 0 -liveLayout grid -liveGroup "Live 7"
+          WAIT=10 shot 92-live-grid-big -demo YES -demoBig 120000 -tab 0 -liveLayout grid -liveGroup "Live 1"
           shot 1b-add-ways -addStep ways
           shot 1c-add-xtream -addStep xtream
           shot 2-live-groups -demo YES -tab 0
