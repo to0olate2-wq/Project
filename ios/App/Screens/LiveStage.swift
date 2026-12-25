@@ -191,8 +191,15 @@ enum StageColor {
 
     /// The rows' colours, in order down a group, so neighbours always differ (as in the approved pictures):
     /// red, amber, purple, teal, blue, pink, indigo, slate, green.
-    static let palette: [UIColor] = [0xC8412F, 0xC98A1E, 0x8E44AD, 0x23917A, 0x3466C4, 0xC23A79, 0x5B48C9, 0x55708A, 0x2E9447]
-        .map { UIColor(red: CGFloat($0 >> 16 & 255) / 255, green: CGFloat($0 >> 8 & 255) / 255, blue: CGFloat($0 & 255) / 255, alpha: 1) }
+    static let palette: [UIColor] = {
+        let hex: [Int] = [0xC8412F, 0xC98A1E, 0x8E44AD, 0x23917A, 0x3466C4, 0xC23A79, 0x5B48C9, 0x55708A, 0x2E9447]
+        return hex.map { (h: Int) -> UIColor in
+            let r = CGFloat((h >> 16) & 255) / 255
+            let g = CGFloat((h >> 8) & 255) / 255
+            let b = CGFloat(h & 255) / 255
+            return UIColor(red: r, green: g, blue: b, alpha: 1)
+        }
+    }()
 
     static func row(_ index: Int) -> UIColor { palette[((index % palette.count) + palette.count) % palette.count] }
 
