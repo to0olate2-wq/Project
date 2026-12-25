@@ -15,7 +15,8 @@ enum DemoData {
             ("UK | General", ["BBC One", "BBC Two", "ITV 1", "Channel 4", "Sky News", "BBC One +1"]),
             ("Sports", ["beIN Sports 1", "beIN Sports 2", "Sky Sports Main Event", "TNT Sports 1", "Eurosport 1"]),
             ("News", ["Al Jazeera English", "BBC World News", "CNN International", "France 24"]),
-            ("Arabic", ["MBC 1", "MBC 2", "Rotana Cinema", "Al Jazeera", "Nile Drama"]),
+            ("Arabic", ["MBC 1", "MBC 2", "Rotana Cinema", "Al Jazeera", "Nile Drama", "قناة النيل للدراما الأولى HD",
+                        "روتانا سينما مصر بلس"]),
             ("Kids", ["Cartoon Network", "Nickelodeon", "Spacetoon"]),
         ]
         var n = 1
@@ -158,7 +159,8 @@ enum DemoData {
         // Made-up matches for the sports channels (beIN Sports 1 and 2 show the same one now).
         let matches = ["LIVE: Harbour City v Riverside", "Football Tonight", "Northfield v Eastport", "Grand Prix Qualifying",
                        "Sports News", "Westbrook v Lakeside"]
-        for (i, ch) in channels.enumerated() where ch.kind == .live {
+        // One channel has no guide at all, as many do.
+        for (i, ch) in channels.enumerated() where ch.kind == .live && !ch.name.hasPrefix("روتانا") {
             let sports = Sports.isSportsChannel(ch)
             let k = sports && ch.name.hasPrefix("beIN") ? 0 : i
             var t = start - Int64(k % 4) * 15 * 60_000

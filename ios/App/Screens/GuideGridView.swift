@@ -51,8 +51,9 @@ struct GuideGridView: View {
                 }
             }
         }
-        .gesture(DragGesture(minimumDistance: 30).onEnded { v in
-            guard abs(v.translation.width) > abs(v.translation.height) else { return }
+        // Alongside the back swipe, not instead of it: one starting at the screen's edge is left to go back.
+        .simultaneousGesture(DragGesture(minimumDistance: 30, coordinateSpace: .global).onEnded { v in
+            guard abs(v.translation.width) > abs(v.translation.height), v.startLocation.x > 40 else { return }
             move(v.translation.width < 0 ? 1 : -1)
         })
         .navigationTitle(title)
@@ -98,15 +99,19 @@ struct GuideGridView: View {
             Color.clear.frame(height: 28)
             // The hours named ("10 PM", or "22" on a 24-hour clock), the half hours as a tick: six times in a row
             // ran into each other on a phone.
+            let nowAt = nowMs()
+            let nowShown = nowAt >= start && nowAt <= start + Self.span
             ForEach(0..<6, id: \.self) { i in
                 let t = start + Int64(i) * 1_800_000
-                if t % 3_600_000 == 0 {
+                // An hour right under the red now time is left out, so the two never overlap.
+                let underNow = nowShown && abs(x(t, width) - x(nowAt, width)) < 58
+                if t % 3_600_000 == 0 && !underNow {
                     Text(Date(timeIntervalSince1970: Double(t) / 1000).formatted(.dateTime.hour()))
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
                         .fixedSize()
                         .offset(x: Self.logoWidth + x(t, width) + 6, y: 6)
-                } else {
+                } else if !underNow {
                     Rectangle().fill(.tertiary).frame(width: 1, height: 8)
                         .offset(x: Self.logoWidth + x(t, width), y: 14)
                 }

@@ -147,6 +147,8 @@ struct PlayerScreen: View {
             .frame(width: 0, height: 0)
         }
         .statusBarHidden()
+        // Swipe in from the left edge to close the player, as a page goes back.
+        .modifier(EdgeSwipeToClose { dismiss() })
         .onAppear { still.start(hours: Prefs.shared.settings.stillWatchingHours) }
         .onChange(of: still.gaveUp) { _, gave in if gave { dismiss() } }
         .alert("Still watching?", isPresented: Binding(get: { still.asking }, set: { if !$0 { still.touched() } })) {

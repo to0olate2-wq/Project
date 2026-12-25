@@ -153,7 +153,12 @@ struct BrowseView: View {
 
     @ViewBuilder private var page: some View {
         if NewLook.on && kind == .live && search.isBlank {
-            liveCards
+            switch LiveLayout.picked {
+            case "rails": LiveRails(playing: $playing) { g in path.append(g) }
+            case "guide": LivePreviewGuide(playing: $playing)
+            case "grid": LiveWall(playing: $playing)
+            default: liveCards
+            }
         } else if NewLook.on && kind != .live {
             if searching {
                 VStack(spacing: 0) {
