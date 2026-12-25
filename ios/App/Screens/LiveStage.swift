@@ -288,11 +288,13 @@ struct LiveStage: View {
     @State private var preview = LivePreview()
     @State private var focused: Channel?
     @State private var collapsed = false
+    @State private var kept = StagePages()
 
     var body: some View {
-        let sections = ctx.sections
-        let top = focused ?? lastWatchedHere ?? sections.first?.1.first
-        let hasGuide = ctx.playable.prefix(12).contains { library.nowPlaying($0) != nil }
+        let page = kept.page(ctx, library)
+        let sections = page.sections
+        let top = focused ?? lastWatchedHere(page.ids) ?? sections.first?.1.first
+        let hasGuide = ctx.list.lazy.filter { !$0.isSeparator }.prefix(12).contains { library.nowPlaying($0) != nil }
         GeometryReader { g in
             VStack(spacing: 0) {
                 if collapsed {
@@ -310,7 +312,7 @@ struct LiveStage: View {
                     .frame(height: 0)
                     LazyVStack(alignment: .leading, spacing: 7) {
                         ForEach(Array(sections.enumerated()), id: \.offset) { i, part in
-                            let look = SectionLook(part.1, library: library)
+                            let look = page.looks[i]
                             if let h = part.0 {
                                 Text(h).font(.system(size: 17, weight: .bold)).lineLimit(1)
                                     .padding(.horizontal, 4).padding(.top, i == 0 ? 0 : 9).padding(.bottom, 3)
@@ -321,7 +323,9 @@ struct LiveStage: View {
                                 }
                             }
                         }
-                        if sections.isEmpty {
+                        if sections.isEmpty, let waiting = library.waiting {
+                            ProgressView(waiting).frame(maxWidth: .infinity).padding(.top, 60)
+                        } else if sections.isEmpty {
                             ContentUnavailableView("No channels here", systemImage: "tv",
                                                    description: Text("Pick another group from the line above."))
                         }
@@ -357,8 +361,7 @@ struct LiveStage: View {
     }
 
     /// The channel last watched, when it is in this group: what the top shows first.
-    private var lastWatchedHere: Channel? {
-        let ids = Set(ctx.list.map(\.id))
+    private func lastWatchedHere(_ ids: Set<String>) -> Channel? {
         return library.recents(.live).first { ids.contains($0.id) }
     }
 
@@ -381,6 +384,28 @@ struct LiveStage: View {
             try? await Task.sleep(for: .milliseconds(250))
             playing = DownloadCenter.shared.playable(ch)
         }
+    }
+}
+
+/// A group's page worked out once (its headings, the words and logos its channels share), not on every redraw: the
+/// page draws again for the picture at the top, a scroll that folds it, each answer about a programme.
+@MainActor
+private final class StagePages {
+    struct Page {
+        let sections: [(String?, [Channel])]
+        let looks: [SectionLook]
+        let ids: Set<String>
+    }
+    private var made: (String, Page)?
+
+    func page(_ ctx: LiveContext, _ library: Library) -> Page {
+        // The first and last ids and the count tell a changed Favourites list or a channel hidden as not working.
+        let stamp = "\(ctx.chosen)|\(library.listVersion)|\(ctx.list.count)|\(ctx.list.first?.id ?? "")|\(ctx.list.last?.id ?? "")|\(library.guideLogos.count)|\(library.currentId ?? "")"
+        if let m = made, m.0 == stamp, ctx.chosen != "★" { return m.1 }
+        let sections = ctx.sections
+        let p = Page(sections: sections, looks: sections.map { SectionLook($0.1, library: library) }, ids: Set(ctx.list.map(\.id)))
+        made = (stamp, p)
+        return p
     }
 }
 

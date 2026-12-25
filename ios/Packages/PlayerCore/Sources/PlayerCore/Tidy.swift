@@ -17,19 +17,57 @@ public enum Tidy {
         public var versions: [String: [Channel]]
     }
 
+    /// What tidying decided for a list, by places in it: small enough to save beside the list, so opening the app
+    /// doesn't read every name again (some dozen patterns a channel: seconds on a provider's list).
+    public struct Plan: Sendable, Equatable {
+        /// The names shown in place of the provider's, by place.
+        public var names: [Int32: Clean] = [:]
+        /// What the lists show, in order; nil: everything as it came.
+        public var shown: [Int32]?
+        /// A merged channel's versions, best first.
+        public var versions: [[Int32]] = []
+        public init() {}
+    }
+
     public static func apply(_ list: [Channel], clean: Bool, merge: Bool) -> Result {
-        let tidied = clean ? cleanAll(list) : list
-        if !merge { return Result(shown: tidied, all: tidied, versions: [:]) }
+        result(list, plan(list, clean: clean, merge: merge))
+    }
+
+    /// [plan] carried out on the list it was made for.
+    public static func result(_ list: [Channel], _ plan: Plan) -> Result {
+        var tidied = list
+        for (i, c) in plan.names where Int(i) < list.count { tidied[Int(i)] = list[Int(i)].tidied(c.display, quality: c.quality) }
+        var versions: [String: [Channel]] = [:]
+        for v in plan.versions {
+            let all = v.filter { Int($0) < list.count }.map { tidied[Int($0)] }
+            if let best = all.first { versions[best.id] = all }
+        }
+        let shown = plan.shown.map { $0.filter { Int($0) < list.count }.map { tidied[Int($0)] } } ?? tidied
+        return Result(shown: shown, all: tidied, versions: versions)
+    }
+
+    public static func plan(_ list: [Channel], clean: Bool, merge: Bool) -> Plan {
+        var plan = Plan()
+        guard clean || merge else { return plan }
+        // Each live channel's name and merge key: the slow part, shared among the phone's cores.
+        let live = list.indices.filter { list[$0].kind == .live && !isHeading(list[$0].name) }
+        let read = inParallel(live) { i -> (Clean?, String?) in
+            let ch = list[i]
+            return (clean ? Self.clean(ch.name) : nil, merge && !ch.url.isEmpty ? mergeKey(ch) : nil)
+        }
+        if clean {
+            for (n, i) in live.enumerated() { if let c = read[n].0, c.display != list[i].name { plan.names[Int32(i)] = c } }
+        }
+        guard merge else { return plan }
         var order: [String] = []
         var byKey: [String: [Int]] = [:]
-        for (i, ch) in list.enumerated() where ch.kind == .live && !ch.url.isEmpty && !isHeading(ch.name) {
-            guard let key = mergeKey(ch) else { continue }
+        for (n, i) in live.enumerated() {
+            guard let key = read[n].1 else { continue }
             if byKey[key] == nil { order.append(key) }
             byKey[key, default: []].append(i)
         }
         var hidden = Set<Int>()
         var shownAt: [Int: Int] = [:]
-        var versions: [String: [Channel]] = [:]
         for key in order {
             guard let at = byKey[key], at.count >= 2 else { continue }
             let ranks = Dictionary(uniqueKeysWithValues: at.map { ($0, qualityRank(list[$0])) })
@@ -37,18 +75,38 @@ public enum Tidy {
             // The best version takes the place of the first one the playlist lists.
             shownAt[at[0]] = best[0]
             for i in at.dropFirst() { hidden.insert(i) }
-            versions[tidied[best[0]].id] = best.map { tidied[$0] }
+            plan.versions.append(best.map(Int32.init))
         }
-        var shown: [Channel] = []
-        shown.reserveCapacity(list.count - hidden.count)
-        for i in tidied.indices where !hidden.contains(i) { shown.append(tidied[shownAt[i] ?? i]) }
-        return Result(shown: shown, all: tidied, versions: versions)
+        if !plan.versions.isEmpty {
+            plan.shown = list.indices.lazy.filter { !hidden.contains($0) }.map { Int32(shownAt[$0] ?? $0) }
+        }
+        return plan
+    }
+
+    private final class Pieces<B>: @unchecked Sendable {
+        let lock = NSLock()
+        var parts: [[B]]
+        init(_ n: Int) { parts = Array(repeating: [], count: n) }
+    }
+
+    /// [work] on every item, on all the cores, in the items' order.
+    static func inParallel<A: Sendable, B: Sendable>(_ items: [A], _ work: @Sendable @escaping (A) -> B) -> [B] {
+        let piece = 1_000
+        if items.count <= piece { return items.map(work) }
+        let pieces = (items.count + piece - 1) / piece
+        let out = Pieces<B>(pieces)
+        DispatchQueue.concurrentPerform(iterations: pieces) { k in
+            let part = items[(k * piece)..<min((k + 1) * piece, items.count)].map(work)
+            out.lock.lock(); out.parts[k] = part; out.lock.unlock()
+        }
+        return out.parts.flatMap { $0 }
     }
 
     /// A live channel's name as Tidy shows it, and its quality mark (only when the name changed).
     public struct Clean: Sendable, Equatable {
         public var display: String
         public var quality: String?
+        public init(display: String, quality: String?) { self.display = display; self.quality = quality }
     }
 
     /// Names already cleaned, by the provider's name: cleaning gives the same answer every time.
@@ -79,14 +137,6 @@ public enum Tidy {
         let t = name.trimmingCharacters(in: .whitespaces)
         guard t.count >= 4 else { return false }
         return t.prefix(3).allSatisfy(marks.contains) && t.suffix(3).allSatisfy(marks.contains)
-    }
-
-    private static func cleanAll(_ list: [Channel]) -> [Channel] {
-        list.map { ch in
-            guard ch.kind == .live, !isHeading(ch.name) else { return ch }
-            let c = clean(ch.name)
-            return c.display == ch.name ? ch : ch.tidied(c.display, quality: c.quality)
-        }
     }
 
     /// Same group, same channel (country and name without quality tags), same words in brackets.

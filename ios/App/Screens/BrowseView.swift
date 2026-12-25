@@ -80,9 +80,9 @@ struct BrowseView: View {
                 }
         }
         .environment(\.openGuide) { ch in path.append(GuideFor(channel: ch)) }
-        .onChange(of: library.wantedSeries, initial: true) { _, id in
-            // A "new episode" notification was tapped: open that series.
-            guard kind == .series, let id,
+        .onChange(of: "\(library.wantedSeries ?? "")|\(library.listVersion)", initial: true) { _, _ in
+            // A "new episode" notification was tapped: open that series (once the lists are in).
+            guard kind == .series, let id = library.wantedSeries,
                   let show = library.items(.series).first(where: { $0.seriesId == id }) else { return }
             library.wantedSeries = nil
             path = NavigationPath()
@@ -331,7 +331,7 @@ struct BrowseView: View {
             .ignoresSafeArea(edges: .top)
             .overlay {
                 if groups.isEmpty {
-                    if let loading = library.loading {
+                    if let loading = library.waiting {
                         ProgressView(loading)
                     } else {
                         ContentUnavailableView("Nothing here", systemImage: "tray",
@@ -589,7 +589,7 @@ struct BrowseView: View {
             }
             .overlay {
                 if groups.isEmpty {
-                    if let loading = library.loading {
+                    if let loading = library.waiting {
                         ProgressView(loading)
                     } else {
                         ContentUnavailableView("Nothing here", systemImage: "tray",

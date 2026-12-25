@@ -23,16 +23,19 @@ struct ChannelEntity: AppEntity {
 
 struct ChannelQuery: EntityStringQuery {
     func entities(for identifiers: [String]) async throws -> [ChannelEntity] {
-        await MainActor.run { identifiers.compactMap { Library.shared.channel(id: $0).map(ChannelEntity.init) } }
+        await Library.shared.ready()
+        return await MainActor.run { identifiers.compactMap { Library.shared.channel(id: $0).map(ChannelEntity.init) } }
     }
 
     func entities(matching string: String) async throws -> [ChannelEntity] {
-        await MainActor.run { Library.shared.findLive(string).map(ChannelEntity.init) }
+        await Library.shared.ready()
+        return await MainActor.run { Library.shared.findLive(string).map(ChannelEntity.init) }
     }
 
     /// Favourites first, then what was watched lately.
     func suggestedEntities() async throws -> [ChannelEntity] {
-        await MainActor.run {
+        await Library.shared.ready()
+        return await MainActor.run {
             var seen = Set<String>()
             let list = (Library.shared.favorites(.live) + Library.shared.recents(.live)).filter { seen.insert($0.id).inserted }
             return list.prefix(30).map(ChannelEntity.init)
@@ -51,6 +54,7 @@ struct PlayChannelIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
+        await Library.shared.ready()
         guard let ch = Library.shared.channel(id: channel.id) else {
             throw LoadError.empty("That channel isn't in the playlist that's open.")
         }
@@ -67,6 +71,7 @@ struct PlayLastChannelIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
+        await Library.shared.ready()
         guard let ch = Library.shared.recents(.live).first else {
             throw LoadError.empty("You haven't watched a channel yet.")
         }

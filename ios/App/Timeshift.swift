@@ -227,6 +227,8 @@ final class LiveCapture: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     private var everReceived: Int64 = 0
     private var attempts = 0
     private var stopped = false
+    /// The provider answered no: often it still counts the channel just left, for a moment.
+    private var refused = false
     private(set) var state = State.starting
     var keepMs: Int64 = 30 * 60_000
     var maxBytes: Int64 = 2 << 30
@@ -275,6 +277,7 @@ final class LiveCapture: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
                     completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
         let code = (response as? HTTPURLResponse)?.statusCode ?? 200
+        if code >= 400 { lock.lock(); refused = true; lock.unlock() }
         completionHandler(code < 400 ? .allow : .cancel)
     }
 
@@ -303,15 +306,17 @@ final class LiveCapture: NSObject, URLSessionDataDelegate, @unchecked Sendable {
         let done = stopped
         let tries = attempts
         let nothing = everReceived == 0
+        let no = refused
+        refused = false
         lock.unlock()
         if done { return }
         // A live stream that ended or dropped: connect again, a few times, then give up.
-        if (nothing && tries >= 2) || tries >= 6 {
+        if (nothing && tries >= (no ? 5 : 2)) || tries >= 6 {
             lock.lock(); state = .failed; lock.unlock()
             ring.close()
             return
         }
-        DispatchQueue.global().asyncAfter(deadline: .now() + 1) { [weak self] in self?.connect() }
+        DispatchQueue.global().asyncAfter(deadline: .now() + (nothing && no ? 0.4 : 1)) { [weak self] in self?.connect() }
     }
 }
 

@@ -30,6 +30,10 @@ struct ThePlayerApp: App {
                 .task {
                     _ = DownloadCenter.shared // picks up downloads iOS carried on while the app was closed
                     _ = RecordCenter.shared // starts recordings that are due
+                    #if canImport(MobileVLCKit)
+                    try? await Task.sleep(for: .seconds(2))
+                    VLCModel.warm()
+                    #endif
                 }
                 .onOpenURL { url in
                     // A playlist file opened with The Player from Files, Mail or Safari.
@@ -38,9 +42,14 @@ struct ThePlayerApp: App {
         }
         .onChange(of: phase) { _, now in
             if now == .active {
-                Task { await FollowCenter.check(library) }
-                PrayerCenter.plan()
-                RamadanNow.plan()
+                // What can wait does: coming back to the app shows the screen first.
+                Task {
+                    try? await Task.sleep(for: .seconds(4))
+                    guard UIApplication.shared.applicationState == .active else { return }
+                    PrayerCenter.plan()
+                    RamadanNow.plan()
+                    await FollowCenter.check(library)
+                }
             }
             if now == .background {
                 QuickActions.update()

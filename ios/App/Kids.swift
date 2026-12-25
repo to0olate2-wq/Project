@@ -114,6 +114,8 @@ enum PlayState {
     static var resume: () -> Void = {}
     /// Stream info: the picture's size, its kind, the rate and the player in use (lines of label and value).
     static var info: () -> [(String, String)] = { [] }
+    /// How long what's playing took to start, in ms (Stream info).
+    static var startedIn: Int?
     /// The player that set these, so one closing after the next one opened leaves them be.
     private static var owner: ObjectIdentifier?
 

@@ -22,8 +22,12 @@ final class Library {
     private(set) var channels: [Channel] = []
     private(set) var guide: [String: [Program]] = [:]
     private(set) var guideLogos: [String: String] = [:]
+    /// The open playlist's saved copy is being read (away from the screen): the lists come in a moment.
+    private(set) var opening = false
     /// Words for what's loading right now, or nil.
     private(set) var loading: String?
+    /// Why the lists may be empty for now: the saved copy is being read, or a download is under way.
+    var waiting: String? { loading ?? (opening ? "Opening your playlist…" : nil) }
     private(set) var error: String?
     private(set) var savedAt: Int64 = 0
     /// Favourites, recently watched and where films were left, for every playlist.
@@ -34,6 +38,10 @@ final class Library {
     /// Tidy channel list: a merged channel's versions, best first, by the shown one's id.
     @ObservationIgnored private(set) var versions: [String: [Channel]] = [:]
     @ObservationIgnored private var tidiedAs: (Bool, Bool) = (false, false)
+    /// What tidying decided for [raw], kept so the lists can be made again without reading every name.
+    @ObservationIgnored private var tidyPlan: Tidy.Plan?
+    /// The playlist the lists belong to (the open one's may still be on their way).
+    @ObservationIgnored private var listsOf: String?
 
     @ObservationIgnored private let dir: URL
     @ObservationIgnored private let loader = PlaylistLoader()
@@ -83,14 +91,17 @@ final class Library {
         let open = Prefs.shared.unlocked
         let kids = Prefs.shared.kidsActive
         guard let id = currentId, kids || s.hiddenGroups[id] != nil || (!s.pin.isEmpty && !open) else {
-            return channels.filter { $0.kind == kind }
+            return kindItems[kind] ?? []
         }
+        // Channels come group after group: a group's answer holds until the next one.
         var shown: [String: Bool] = [:]
-        return channels.filter { ch in
-            guard ch.kind == kind else { return false }
-            if let ok = shown[ch.group] { return ok }
-            let ok = groupShown(ch.group, in: id, s, open: open, kids: kids)
-            shown[ch.group] = ok
+        var last: (String, Bool)?
+        return (kindItems[kind] ?? []).filter { ch in
+            let g = ch.group
+            if let l = last, l.0 == g { return l.1 }
+            let ok = shown[g] ?? groupShown(g, in: id, s, open: open, kids: kids)
+            shown[g] = ok
+            last = (g, ok)
             return ok
         }
     }
@@ -111,24 +122,16 @@ final class Library {
     }
 
     private func makeGroups(_ kind: Kind, hidden: Bool) -> [String] {
-        var seen = Set<String>()
-        var out: [String] = []
         let s = Prefs.shared.settings
         let kids = Prefs.shared.kidsActive && !hidden
-        for ch in channels where ch.kind == kind && seen.insert(ch.group).inserted {
-            if let id = currentId {
-                if s.isHidden(ch.group, in: id) != hidden { continue }
-                if kids && !s.isKidsGroup(ch.group, in: id) { continue }
-            }
-            out.append(ch.group)
-        }
-        return out
+        guard let id = currentId else { return allGroups(kind) }
+        return allGroups(kind).filter { g in s.isHidden(g, in: id) == hidden && (!kids || s.isKidsGroup(g, in: id)) }
     }
 
     /// Every group of [kind], hidden or not (for choosing the Kids profile's groups).
     func allGroups(_ kind: Kind) -> [String] {
-        var seen = Set<String>()
-        return channels.compactMap { ch in ch.kind == kind && seen.insert(ch.group).inserted ? ch.group : nil }
+        _ = listVersion
+        return kindGroups[kind] ?? []
     }
 
     /// Groups whose names look made for children: a starting point the first time kids mode is set up.
@@ -163,21 +166,52 @@ final class Library {
         show(raw)
     }
 
-    private func show(_ list: [Channel]) {
+    /// What the lists are made with, to make them away from the screen.
+    private struct Making: Sendable {
+        var clean: Bool
+        var merge: Bool
+        var edits: [String: ChannelEdit]
+        var order: Arrangement
+    }
+
+    private func making(_ id: String?) -> Making {
         let s = Prefs.shared.settings
-        tidiedAs = (s.cleanNames, s.mergeDuplicates)
-        raw = list
-        let t = Tidy.apply(list, clean: s.cleanNames, merge: s.mergeDuplicates)
-        // Names and pictures changed by hand, then your own order.
-        let edits = s.channelEdits[currentId ?? ""] ?? [:]
-        let shown = edits.isEmpty ? t.shown : t.shown.map { Arrange.edited($0, edits[$0.id]) }
-        natural = shown
-        channels = Arrange.apply(shown, s.arranged[currentId ?? ""] ?? Arrangement())
+        return Making(clean: s.cleanNames, merge: s.mergeDuplicates, edits: s.channelEdits[id ?? ""] ?? [:],
+                      order: s.arranged[id ?? ""] ?? Arrangement())
+    }
+
+    /// The lists made now, while the screen waits: for changes by hand (your order, a name), quick because the
+    /// names were read before.
+    private func show(_ list: [Channel], same: Bool = false) {
+        let m = making(currentId)
+        let plan = same && tidiedAs == (m.clean, m.merge) ? tidyPlan : nil
+        put(PreparedList.make(list, plan: plan, clean: m.clean, merge: m.merge, edits: m.edits, order: m.order))
+    }
+
+    private func put(_ l: PreparedList) {
+        tidiedAs = (l.clean, l.merge)
+        tidyPlan = l.plan
+        raw = l.raw
+        natural = l.natural
+        kindItems = l.byKind
+        kindGroups = l.groups
+        kindNewest = l.newest
+        versions = l.versions
+        byId = l.byId
+        listsOf = currentId
+        channels = l.shown
         listVersion &+= 1
-        versions = t.versions
-        byId = Dictionary(t.all.map { Arrange.edited($0, edits[$0.id]) }.map { ($0.id, $0) },
-                          uniquingKeysWith: { a, _ in a })
+        byGroupMade = (listVersion, l.byGroup)
         prewarm()
+    }
+
+    @ObservationIgnored private var kindItems: [Kind: [Channel]] = [:]
+    @ObservationIgnored private var kindGroups: [Kind: [String]] = [:]
+    @ObservationIgnored private var kindNewest: [Kind: [Channel]] = [:]
+
+    /// Waits until the open playlist's lists are in (the app was just started by Siri, a notification or iOS).
+    func ready() async {
+        while opening && !Task.isCancelled { try? await Task.sleep(for: .milliseconds(40)) }
     }
 
     @ObservationIgnored private var warming: Task<Void, Never>?
@@ -189,7 +223,6 @@ final class Library {
         warming = Task { @MainActor [weak self] in
             try? await Task.sleep(for: .milliseconds(400))
             guard let self, !Task.isCancelled else { return }
-            _ = self.byGroup()
             for kind in [Kind.movie, .series, .live] {
                 await Task.yield()
                 if Task.isCancelled { return }
@@ -226,7 +259,7 @@ final class Library {
     @ObservationIgnored private var natural: [Channel] = []
 
     /// Your order or a name changed: the lists are made again.
-    private func reshow() { show(raw) }
+    private func reshow() { show(raw, same: true) }
 
     // MARK: Your own order, and names changed by hand
 
@@ -261,11 +294,7 @@ final class Library {
     private func byGroup() -> [String: [Channel]] {
         let v = listVersion
         if let m = byGroupMade, m.0 == v { return m.1 }
-        let by = Slow.measure("byGroup") {
-            var by: [String: [Channel]] = [:]
-            for ch in channels { by["\(ch.kind.rawValue)|\(ch.group)", default: []].append(ch) }
-            return by
-        }
+        let by = PreparedList.grouped(channels)
         byGroupMade = (v, by)
         return by
     }
@@ -411,6 +440,11 @@ final class Library {
 
     /// Plays a channel asked for from outside the app (the icon's menu, the iPhone's search).
     func play(id: String) {
+        if opening {
+            // The app was started for it: once the lists are in.
+            Task { await ready(); if !opening { play(id: id) } }
+            return
+        }
         guard let ch = byId[id], isShown(ch) else { return }
         Prefs.shared.askWho = false // asked for from outside: play it for the profile last watching
         requested = ch
@@ -499,11 +533,12 @@ final class Library {
         defer { loading = nil }
         let got = p.isCombined ? try await loadCombined(p, refresh: false) : try await loader.load(resolved(p))
         if got.channels.isEmpty { throw LoadError.empty("The playlist is empty.") }
+        openTask?.cancel()
+        opening = false
         playlists.append(p)
         savePlaylists()
         select(p.id)
-        apply(p, got)
-        writeCache(p, got)
+        await apply(p, got)
         let links = Combined.guideLinks(got.epgUrl, extra: p.extraEpg)
         if p.isPortal && links.isEmpty { loadPortalGuide(p) } else { loadGuide(p, urls: links) }
     }
@@ -533,7 +568,7 @@ final class Library {
         savePlaylists()
         if changed.sources != p.sources {
             // Other playlists in it: put together again from their saved copies.
-            try? FileManager.default.removeItem(at: cacheFile(p))
+            Saved(dir: dir, id: p.id).remove()
             if currentId == p.id { open(changed) }
         }
     }
@@ -548,7 +583,7 @@ final class Library {
         savePlaylists()
         let reached = old.type != changed.type || old.url != changed.url || old.username != changed.username
             || old.password != changed.password || old.mac != changed.mac || old.userAgent != changed.userAgent
-        if reached { try? FileManager.default.removeItem(at: cacheFile(old)) }
+        if reached { Saved(dir: dir, id: old.id).remove() }
         if currentId == changed.id { open(changed, refresh: reached) }
     }
 
@@ -557,28 +592,43 @@ final class Library {
         UserDefaults.standard.set(id, forKey: "currentPlaylist")
     }
 
-    /// Shows the saved copy at once, and downloads afresh when there is none or it is over 6 hours old.
+    /// Shows the saved copy (read away from the screen, a moment), and downloads afresh when there is none or it is
+    /// over 6 hours old.
     func open(_ p: Playlist, refresh: Bool = false) {
         select(p.id)
         openTask?.cancel()
         error = nil
-        let cached = readCache(p)
-        if let cached {
-            apply(p, cached)
-        } else {
-            show([])
+        loading = nil
+        if listsOf != p.id {
+            if !channels.isEmpty { put(PreparedList.make([], clean: false, merge: false)) }
             guide = [:]
         }
-        let hours = Int64(Prefs.shared.settings.autoRefreshHours)
-        let stale = cached.map { hours > 0 && nowMs() - $0.savedAt > hours * 3_600_000 } ?? true
+        // Asked to download again what's already on screen: it stays there until the new one is in.
+        let onScreen = refresh && listsOf == p.id && !channels.isEmpty
+        opening = !onScreen
+        let m = making(p.id), file = Saved(dir: dir, id: p.id)
         openTask = Task {
+            var kept: Saved.Opened?
+            if !onScreen {
+                kept = await Task.detached(priority: .userInitiated) { file.open(m.clean, m.merge, m.edits, m.order) }.value
+                if Task.isCancelled { return }
+                if let kept {
+                    put(kept.lists)
+                    took(p, savedAt: kept.savedAt, epgUrl: kept.epgUrl, serverTz: kept.serverTz, extras: kept.extras)
+                } else if !channels.isEmpty {
+                    put(PreparedList.make([], clean: false, merge: false))
+                }
+                opening = false
+            }
+            let hours = Int64(Prefs.shared.settings.autoRefreshHours)
+            let stale = kept.map { hours > 0 && nowMs() - $0.savedAt > hours * 3_600_000 } ?? true
             if refresh || stale {
                 loading = "Loading \(p.name)…"
                 do {
                     let got = p.isCombined ? try await loadCombined(p, refresh: refresh) : try await loader.load(resolved(p))
                     if Task.isCancelled { return }
-                    apply(p, got)
-                    writeCache(p, got)
+                    await apply(p, got)
+                    if Task.isCancelled { return }
                 } catch {
                     if Task.isCancelled { return }
                     // Keep showing the saved copy; say what went wrong.
@@ -599,7 +649,7 @@ final class Library {
     func remove(_ p: Playlist) {
         playlists.removeAll { $0.id == p.id }
         savePlaylists()
-        try? FileManager.default.removeItem(at: cacheFile(p))
+        Saved(dir: dir, id: p.id).remove()
         dropFile(p)
         watching.forget(p.id)
         saveWatching()
@@ -771,7 +821,7 @@ final class Library {
             if let i = playlists.firstIndex(where: { $0.id == p.id }) {
                 playlists[i] = p
                 // Its logins or link changed: the saved channels may be out of date.
-                try? FileManager.default.removeItem(at: cacheFile(p))
+                Saved(dir: dir, id: p.id).remove()
             } else {
                 playlists.append(p)
             }
@@ -788,13 +838,23 @@ final class Library {
         return (result, plan.idMap)
     }
 
-    private func apply(_ p: Playlist, _ got: LoadedPlaylist) {
+    /// A playlist just downloaded: its lists are made and saved away from the screen, then shown.
+    private func apply(_ p: Playlist, _ got: LoadedPlaylist) async {
+        let m = making(p.id), file = Saved(dir: dir, id: p.id)
+        let lists = await Task.detached(priority: .userInitiated) {
+            PreparedList.make(got.channels, clean: m.clean, merge: m.merge, edits: m.edits, order: m.order)
+        }.value
+        Task.detached(priority: .utility) { file.save(got, lists) }
         guard p.id == currentId else { return }
-        show(got.channels)
-        savedAt = got.savedAt
-        epgUrls[p.id] = got.epgUrl
-        serverTz = got.serverTz
-        extras = got.extras
+        put(lists)
+        took(p, savedAt: got.savedAt, epgUrl: got.epgUrl, serverTz: got.serverTz, extras: got.extras)
+    }
+
+    private func took(_ p: Playlist, savedAt at: Int64, epgUrl: String, serverTz tz: String, extras more: [String: PortalExtra]) {
+        savedAt = at
+        epgUrls[p.id] = epgUrl
+        serverTz = tz
+        extras = more
         ShortcutsDonation.update()
     }
 
@@ -838,7 +898,7 @@ final class Library {
         if let k = keysMade, k.0 == stamp { return k.1 }
         if keysMaking != stamp {
             keysMaking = stamp
-            let vod = channels.filter { $0.kind == .movie || $0.kind == .series }
+            let vod = (kindItems[.movie] ?? []) + (kindItems[.series] ?? [])
             Task { [weak self] in
                 // The copies of each title too, so the first Films page (whose posters ask for them) doesn't
                 // work them out over every title while the screen waits.
@@ -928,8 +988,13 @@ final class Library {
     private func newestAll(_ kind: Kind) -> [Channel] {
         let stamp = shownStamp
         if let m = addedMade[kind], m.0 == stamp { return m.1 }
-        let all = items(kind).filter { $0.added > 0 && (kind != .series || $0.isSeriesFolder) }
-        let top = Array(all.sorted { $0.added > $1.added }.prefix(300))
+        // Sorted when the lists were made; the hidden groups' are left out here.
+        let kept = kindNewest[kind] ?? []
+        var top = Array(kept.lazy.filter { self.isShown($0) }.prefix(300))
+        if top.count < 300 && kept.count >= PreparedList.newestKept {
+            let all = items(kind).filter { $0.added > 0 && (kind != .series || $0.isSeriesFolder) }
+            top = Array(all.sorted { $0.added > $1.added }.prefix(300))
+        }
         addedMade[kind] = (stamp, top)
         return top
     }
@@ -995,10 +1060,13 @@ final class Library {
     }
 
     /// A playlist's series as last read (the open one's as shown, any other's from its saved copy).
-    func savedSeries(_ p: Playlist) -> (shows: [Channel], extras: [String: PortalExtra])? {
-        if p.id == currentId, !channels.isEmpty { return (channels.filter { $0.kind == .series }, extras) }
-        guard let c = readCache(p) else { return nil }
-        return (c.channels.filter { $0.kind == .series }, c.extras)
+    func savedSeries(_ p: Playlist) async -> (shows: [Channel], extras: [String: PortalExtra])? {
+        if p.id == listsOf, !channels.isEmpty { return (kindItems[.series] ?? [], extras) }
+        let file = Saved(dir: dir, id: p.id)
+        return await Task.detached(priority: .utility) { () -> (shows: [Channel], extras: [String: PortalExtra])? in
+            guard let c = file.read() else { return nil }
+            return (c.channels.filter { $0.kind == .series }, c.extras)
+        }.value
     }
 
     private func seriesInfo(_ series: Channel, in p: Playlist, extra: PortalExtra?) async throws -> SeriesInfo {
@@ -1016,7 +1084,8 @@ final class Library {
         var parts: [(Playlist, String, LoadedPlaylist)] = []
         var failed: Error?
         for (src, t) in Combined.sourcesOf(p, playlists) {
-            let saved = readCache(src)
+            let file = Saved(dir: dir, id: src.id)
+            let saved = await Task.detached(priority: .userInitiated) { file.read() }.value
             let old = saved.map { hours > 0 && nowMs() - $0.savedAt > hours * 3_600_000 } ?? true
             if let saved, !refresh, !old {
                 parts.append((src, t, saved))
@@ -1024,7 +1093,7 @@ final class Library {
             }
             do {
                 let got = try await loader.load(resolved(src))
-                writeCache(src, got)
+                Task.detached(priority: .utility) { file.save(got, nil) }
                 parts.append((src, t, got))
             } catch {
                 if Task.isCancelled { throw error }
@@ -1053,7 +1122,8 @@ final class Library {
     /// The guide was read: "Record series" rules plan what's coming up.
     func planRecordings() {
         guard let p = current else { return }
-        let live = Dictionary(channels.filter { $0.kind == .live && RecordCenter.canRecord($0) }.map { ($0.id, $0) },
+        guard RecordCenter.shared.book.rules.contains(where: { $0.playlistId == p.id }) else { return }
+        let live = Dictionary((kindItems[.live] ?? []).filter { RecordCenter.canRecord($0) }.map { ($0.id, $0) },
                               uniquingKeysWith: { a, _ in a })
         let g = guide
         RecordCenter.shared.planRules(p, programsOf: { g[$0] }, channels: live)
@@ -1065,7 +1135,7 @@ final class Library {
             guard let api = try? loader.portal(for: p), let got = try? await api.guide(hours: 48), !got.isEmpty,
                   p.id == currentId else { return }
             var g: [String: [Program]] = [:]
-            for ch in channels where ch.kind == .live { if let list = got[ch.id] { g[ch.epgKey] = list } }
+            for ch in kindItems[.live] ?? [] { if let list = got[ch.id] { g[ch.epgKey] = list } }
             guide = g
             planRecordings()
         }
@@ -1074,9 +1144,10 @@ final class Library {
     /// Reads the guide links in turn (a combined playlist has one per provider, and any playlist can have extra
     /// ones): the first that has a channel's programmes gives them, the others fill the gaps.
     private func loadGuide(_ p: Playlist, urls: [String]) {
-        let live = channels.filter { $0.kind == .live }
+        let live = kindItems[.live] ?? []
         guard !urls.isEmpty, !live.isEmpty else { return }
-        Task {
+        // After what's on screen: reading a big guide must not slow a channel that is starting.
+        Task(priority: .utility) {
             var programs: [String: [Program]] = [:]
             var logos: [String: String] = [:]
             for url in urls {
@@ -1100,10 +1171,26 @@ final class Library {
             try? data.write(to: dir.appendingPathComponent("playlists.json"), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
         }
     }
+}
 
-    private func cacheFile(_ p: Playlist) -> URL { dir.appendingPathComponent("\(p.id).channels.json") }
+/// A playlist's saved copy on the phone. Everything here runs away from the screen.
+struct Saved: Sendable {
+    let dir: URL
+    let id: String
 
-    private struct Cache: Codable {
+    private var file: URL { dir.appendingPathComponent("\(id).tplist") }
+    /// The copy as kept until Dec 25, 2026 (JSON, slow to read); turned into the new one the first time.
+    private var old: URL { dir.appendingPathComponent("\(id).channels.json") }
+
+    struct Opened: Sendable {
+        var lists: PreparedList
+        var epgUrl: String
+        var serverTz: String
+        var savedAt: Int64
+        var extras: [String: PortalExtra]
+    }
+
+    private struct OldCopy: Codable {
         var channels: [Channel]
         var epgUrl: String
         var serverTz: String
@@ -1111,21 +1198,56 @@ final class Library {
         var extras: [String: PortalExtra]?
     }
 
-    private func writeCache(_ p: Playlist, _ got: LoadedPlaylist) {
-        let c = Cache(channels: got.channels, epgUrl: got.epgUrl, serverTz: got.serverTz, savedAt: got.savedAt,
-                      extras: got.extras.isEmpty ? nil : got.extras)
-        let file = cacheFile(p)
-        Task.detached(priority: .utility) {
-            if let data = try? JSONEncoder().encode(c) { try? data.write(to: file, options: .atomic) }
-        }
+    private func pack() -> ChannelPack? {
+        if let data = try? Data(contentsOf: file, options: .mappedIfSafe), let p = ChannelPack.decode(data) { return p }
+        guard let data = try? Data(contentsOf: old), let c = try? JSONDecoder().decode(OldCopy.self, from: data) else { return nil }
+        let extra = c.extras.flatMap { try? JSONEncoder().encode($0) } ?? Data()
+        return ChannelPack(channels: c.channels, epgUrl: c.epgUrl, serverTz: c.serverTz, savedAt: c.savedAt, extra: extra)
     }
 
-    private func readCache(_ p: Playlist) -> LoadedPlaylist? {
-        guard let data = try? Data(contentsOf: cacheFile(p)), let c = try? JSONDecoder().decode(Cache.self, from: data) else { return nil }
-        return LoadedPlaylist(channels: c.channels, epgUrl: c.epgUrl, serverTz: c.serverTz, savedAt: c.savedAt, extras: c.extras ?? [:])
+    private func extras(_ p: ChannelPack) -> [String: PortalExtra] {
+        p.extra.isEmpty ? [:] : (try? JSONDecoder().decode([String: PortalExtra].self, from: p.extra)) ?? [:]
+    }
+
+    /// The channels as saved.
+    func read() -> LoadedPlaylist? {
+        guard let p = pack() else { return nil }
+        return LoadedPlaylist(channels: p.channels, epgUrl: p.epgUrl, serverTz: p.serverTz, savedAt: p.savedAt, extras: extras(p))
+    }
+
+    /// The saved copy with its lists made. What tidying decided is kept with it, so names are read only the first time.
+    func open(_ clean: Bool, _ merge: Bool, _ edits: [String: ChannelEdit], _ order: Arrangement) -> Opened? {
+        guard var p = pack() else { return nil }
+        let plan = p.clean == clean && p.merge == merge ? p.plan : nil
+        let lists = PreparedList.make(p.channels, plan: plan, clean: clean, merge: merge, edits: edits, order: order)
+        if plan == nil {
+            p.channels = lists.raw
+            p.plan = lists.plan
+            p.clean = clean
+            p.merge = merge
+            write(p)
+        }
+        return Opened(lists: lists, epgUrl: p.epgUrl, serverTz: p.serverTz, savedAt: p.savedAt, extras: extras(p))
+    }
+
+    func save(_ got: LoadedPlaylist, _ lists: PreparedList?) {
+        let extra = got.extras.isEmpty ? Data() : (try? JSONEncoder().encode(got.extras)) ?? Data()
+        write(ChannelPack(channels: lists?.raw ?? got.channels, epgUrl: got.epgUrl, serverTz: got.serverTz, savedAt: got.savedAt,
+                          extra: extra, plan: lists?.plan, clean: lists?.clean ?? false, merge: lists?.merge ?? false))
+    }
+
+    private func write(_ p: ChannelPack) {
+        do {
+            try p.encoded().write(to: file, options: .atomic)
+            try? FileManager.default.removeItem(at: old)
+        } catch {} // no room: the next start reads the old copy, or downloads again
+    }
+
+    func remove() {
+        try? FileManager.default.removeItem(at: file)
+        try? FileManager.default.removeItem(at: old)
     }
 }
-
 
 /// In the checks on GitHub ("-stallCheck YES"): what took long while the screen waited, written under the stalls.
 enum Slow {

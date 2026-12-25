@@ -22,6 +22,16 @@ struct PlayerScreen: View {
     @State private var shift: Timeshift?
     @State private var shiftURL: String?
     @State private var shiftEpoch = 0
+    /// What VLC may open now: through the buffer or straight, decided before VLC is made. (It used to open the channel
+    /// itself first and again through the buffer: two connections for every channel, which a subscription of one
+    /// refuses, and twice the wait: Ahmed's "very slow", Dec 25.)
+    @State private var routed = ""
+    /// The connection is weak: live channels read more ahead before they start, for as long as the player is open.
+    @State private var steady = false
+    /// The sound and subtitles list is open.
+    @State private var options = false
+    /// When what's on was asked for, to know how long it took; nil once it has started.
+    @State private var askedAt: Date? = Date()
     @State private var showList = false
     @State private var sleep = SleepTimer()
     @State private var still = StillWatching()
@@ -47,6 +57,9 @@ struct PlayerScreen: View {
     @State private var cast = CastCenter.shared
 
     init(channel: Channel) {
+        #if DEBUG
+        _options = State(initialValue: UserDefaults.standard.bool(forKey: "openOptions"))
+        #endif
         _current = State(initialValue: channel)
         _resolved = State(initialValue: Portal.parseLink(channel.url) == nil ? channel : nil)
         _useVLC = State(initialValue: Sources.vlcAvailable && Sources.prefersVLC(channel))
@@ -73,7 +86,9 @@ struct PlayerScreen: View {
                 }
             } else if let resolved {
                 Group {
-                    if useVLC {
+                    if useVLC && routed != route(resolved) {
+                        ProgressView().controlSize(.large).tint(.white)
+                    } else if useVLC {
                         vlc(resolved)
                     } else {
                         system(resolved)
@@ -100,7 +115,10 @@ struct PlayerScreen: View {
                 if subs.on { SubtitleOverlay(subs: subs) }
                 if chrome {
                     VStack(alignment: .trailing, spacing: 14) {
-                        SubtitleMenu(subs: subs, addonSubs: AddonStore.shared.subtitles[current.id] ?? []) { findingSubs = true }
+                        // With VLC there is one button for all of it, at the top.
+                        if !useVLC {
+                            SubtitleMenu(subs: subs, addonSubs: AddonStore.shared.subtitles[current.id] ?? []) { findingSubs = true }
+                        }
                         CastButton()
                             .frame(width: 26, height: 26)
                             .padding(9)
@@ -202,6 +220,7 @@ struct PlayerScreen: View {
             } else if !useVLC || resolved == nil {
                 stopShift()
             }
+            if let r = resolved { routed = route(r) }
         }
         .onChange(of: multi == nil) { _, single in if !single { stopShift() } }
         .task(id: current.id) { await resolve() }
@@ -218,7 +237,7 @@ struct PlayerScreen: View {
             }
             try? await Task.sleep(for: .seconds(5))
             while !Task.isCancelled {
-                let paused = multi == nil && !PlayState.playing() && PlayState.position() != nil && !findingSubs && !showList
+                let paused = multi == nil && !PlayState.playing() && PlayState.position() != nil && !findingSubs && !showList && !options
                 if paused != pausePage {
                     withAnimation(.easeInOut(duration: 0.35)) {
                         pausePage = paused
@@ -229,8 +248,13 @@ struct PlayerScreen: View {
             }
         }
         .task(id: touches) {
-            withAnimation { chrome = true }
-            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            // Over Apple's player every touch brings the buttons; over VLC a tap on the picture shows or hides them.
+            if !useVLC { withAnimation { chrome = true } }
+            try? await Task.sleep(nanoseconds: 4_500_000_000)
+            // Never while something is being chosen, nor before the picture is there.
+            while !Task.isCancelled && (options || showList || MenuWatch.open || (useVLC && !started && !gaveUp)) {
+                try? await Task.sleep(for: .milliseconds(700))
+            }
             if !Task.isCancelled { withAnimation { chrome = false } }
         }
         .onChange(of: current.id) { subs.off() }
@@ -335,6 +359,9 @@ struct PlayerScreen: View {
         problem = nil
         tried = []
         gaveUp = false
+        askedAt = Date()
+        chrome = true
+        touches += 1
         if Portal.parseLink(ch.url) == nil {
             resolved = ch
             useVLC = Sources.vlcAvailable && Sources.prefersVLC(ch)
@@ -536,6 +563,24 @@ struct PlayerScreen: View {
         }
     }
 
+    private func route(_ ch: Channel) -> String { "\(ch.id)|\(ch.url)|\(useVLC)" }
+
+    /// How much VLC reads ahead: a live channel starts after a second's worth (VLC's own measure); more when it keeps
+    /// stopping, or with the big buffer picked in Settings.
+    private func caching(_ ch: Channel) -> Int {
+        let big = Prefs.shared.settings.bigBuffer
+        if ch.kind != .live { return big ? 5000 : 1500 }
+        return big ? 6000 : (steady ? 3000 : 1000)
+    }
+
+    /// The channel stood still twice: opened again a few seconds back in the buffer, with more read ahead.
+    private func steadier() {
+        guard !steady else { return }
+        steady = true
+        if let shift { shiftURL = shift.at(max(nowMs() - 4_000, shift.oldest() ?? 0)) }
+        shiftEpoch += 1
+    }
+
     private func startShift(_ ch: Channel) {
         stopShift()
         guard Sources.vlcAvailable, !tried.contains("buffer"), let ts = Timeshift.open(ch) else { return }
@@ -573,7 +618,8 @@ struct PlayerScreen: View {
             c.url = u
             return c
         }()
-        VLCPlayerView(channel: source, title: title, startAt: library.resumeAt(current),
+        VLCPlayerView(channel: source, title: title, startAt: library.resumeAt(current), caching: caching(ch),
+                      controls: $chrome, options: $options, subs: subs, findSubtitles: { findingSubs = true }, needsMore: { steadier() },
                       stopped: stopped(for: current), finished: finished) { dismiss() }
         #else
         EmptyView()
@@ -630,12 +676,22 @@ struct PlayerScreen: View {
     /// Waits for what was opened to start. A player that reports it can't open the link, or that hasn't
     /// started after a while (a live channel 12 s, a film 25 s), hands over to the other player, once each.
     private func watchStart(_ ch: Channel) async {
-        let limit = ch.kind == .live ? 24 : 50
+        if askedAt != nil { PlayState.startedIn = nil }
+        let limit = ch.kind == .live ? 120 : 250
         for _ in 0..<limit {
-            try? await Task.sleep(for: .milliseconds(500))
+            try? await Task.sleep(for: .milliseconds(100))
             if Task.isCancelled || multi != nil || resolved?.id != ch.id { return }
-            if started { return }
-            if useVLC && PlayState.failed() { break }
+            if started {
+                if let asked = askedAt {
+                    PlayState.startedIn = Int(Date().timeIntervalSince(asked) * 1000)
+                    askedAt = nil
+                }
+                #if DEBUG
+                PlayCheck.started(ch, useVLC ? (shift == nil ? "VLC" : "VLC through the buffer") : "Apple's player")
+                #endif
+                return
+            }
+            if useVLC && (PlayState.failed() || shift?.failed == true) { break }
         }
         if Task.isCancelled || started || resolved?.id != ch.id { return }
         otherPlayer()
@@ -701,6 +757,7 @@ struct PlayerScreen: View {
         guard let ch = resolved else { return }
         tried = []
         gaveUp = false
+        askedAt = Date()
         resolved = nil
         Task { @MainActor in
             useVLC = Sources.vlcAvailable && Sources.prefersVLC(ch)
@@ -990,6 +1047,7 @@ struct SystemPlayer: UIViewControllerRepresentable {
         PlayState.info = { [weak player] in
             guard let item = player?.currentItem else { return [] }
             var out: [(String, String)] = [("Player", "Apple's player")]
+            if let ms = PlayState.startedIn { out.append(("Started in", String(format: "%.1f s", Double(ms) / 1000))) }
             let size = item.presentationSize
             if size.width > 0 { out.append(("Picture", "\(Int(size.width)) × \(Int(size.height))")) }
             if let e = item.accessLog()?.events.last {
@@ -1099,6 +1157,16 @@ final class StillWatching {
             try? await Task.sleep(nanoseconds: 60 * 1_000_000_000)
             guard !Task.isCancelled else { return }
             self?.gaveUp = true
+        }
+    }
+}
+
+/// A menu from one of the player's buttons is open: its button must stay, or the menu goes with it.
+@MainActor
+enum MenuWatch {
+    static var open: Bool {
+        UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows).contains { w in
+            w.subviews.contains { String(describing: type(of: $0)).contains("ContextMenu") }
         }
     }
 }

@@ -8,7 +8,7 @@ extension Channel {
     /// A provider's heading listed as a channel ("#### SKY CINEMA HD/4K ####", "===== SPORTS ====="): shown as a
     /// heading over the channels after it, not as something to play.
     var isSeparator: Bool {
-        guard kind == .live else { return false }
+        guard kind == .live, let first = name.first(where: { !$0.isWhitespace }), "#=*~_-•★◆|".contains(first) else { return false }
         let r = NSRange(name.startIndex..., in: name)
         return Channel.separatorPattern.firstMatch(in: name, range: r) != nil
     }

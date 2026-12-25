@@ -23,7 +23,12 @@ Signing, TestFlight and the App Store need the owner's Apple Developer account a
 
 ## Notes
 
-- Apple's player (AVPlayer) reads HLS and MP4. Xtream live channels are asked for as `.m3u8`
-  (Android uses `.ts`); other formats (`.ts` links in M3U files, `.mkv` films) need the VLC player,
-  which comes in a later stage.
+- Two players. VLC (VideoLAN's MobileVLCKit, fetched by `scripts/fetch-vlckit.sh`) plays what Apple's can't: Xtream's
+  `.ts` channels, `.mkv` films. Apple's (AVPlayer) plays HLS and MP4, and takes over when VLC gives up on a link.
+- One connection for each channel: live channels are read once, into a buffer (`Timeshift.swift`), and VLC plays the
+  buffer. VLC is made only after that is decided (`PlayerScreen.routed`), never on the provider's link first.
+- A playlist's saved copy is `<id>.tplist` (`ChannelPack`, PlayerCore), with what tidying decided. It is read, and the
+  lists are made (`PreparedList`), away from the screen; the app must never read a playlist on the main thread.
+- Checks with real streams: `scripts/test-provider.py` is a made-up provider that allows one connection. A commit
+  marked `[play]` runs only those (pictures p1-p6; "Played" and "What the provider was asked for" in the log).
 - No iCloud and no Google sign-in: linking with Android is Wi-Fi only, as on Android.

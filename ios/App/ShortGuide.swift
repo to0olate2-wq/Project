@@ -34,11 +34,27 @@ final class ShortGuide {
             Task {
                 let got = await Self.fetch(ch)
                 running -= 1
-                if !got.isEmpty { programs[ch.id] = got }
+                if !got.isEmpty { came[ch.id] = got; showSoon() }
                 pump()
             }
         }
         if waiting.count > 40 { waiting.removeFirst(waiting.count - 40) } // scrolled past long ago
+    }
+
+    /// Answers wait a moment and go on screen together: each one alone made every row on the page draw again while
+    /// scrolling.
+    @ObservationIgnored private var came: [String: [Program]] = [:]
+    @ObservationIgnored private var showing: Task<Void, Never>?
+
+    private func showSoon() {
+        guard showing == nil else { return }
+        showing = Task {
+            try? await Task.sleep(for: .milliseconds(700))
+            showing = nil
+            let new = came
+            came = [:]
+            programs.merge(new) { _, b in b }
+        }
     }
 
     private static func fetch(_ ch: Channel) async -> [Program] {

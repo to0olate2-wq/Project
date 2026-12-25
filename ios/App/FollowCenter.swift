@@ -42,9 +42,10 @@ enum FollowCenter {
         #endif
         checking = true
         defer { checking = false }
+        await library.ready()
         for p in library.playlists {
             let due = Follow.due(Prefs.shared.settings.followed[p.id] ?? [], now: nowMs())
-            guard !due.isEmpty, let saved = library.savedSeries(p) else { continue }
+            guard !due.isEmpty, let saved = await library.savedSeries(p) else { continue }
             let shows = Dictionary(saved.shows.filter { !$0.seriesId.isEmpty }.map { ($0.seriesId, $0) },
                                    uniquingKeysWith: { a, _ in a })
             for f in due {

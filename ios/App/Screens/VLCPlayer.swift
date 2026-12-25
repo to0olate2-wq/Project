@@ -6,6 +6,21 @@ import MobileVLCKit
 import PlayerCore
 import SwiftUI
 
+/// A sound or subtitle track, as VLC names it.
+struct VLCTrack: Identifiable, Equatable {
+    let id: Int32
+    let name: String
+}
+
+/// Where the film is, apart from everything else: it moves four times a second, and the menus and buttons must not
+/// be drawn again each time (a list drawn again under the finger lost the tap: Ahmed, Dec 25).
+@MainActor
+final class VLCClock: ObservableObject {
+    @Published var position: Float = 0
+    @Published var timeText = ""
+    @Published var lengthText = ""
+}
+
 /// The second player, VideoLAN's VLC: it opens what Apple's player can't (.ts links, .mkv films, rtmp, udp).
 @MainActor
 final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
@@ -15,7 +30,8 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
     /// (a compressor: voices clearer, bangs softer) when it's on, or in the evening and at night on "auto".
     static func options() -> [String] {
         let s = Prefs.shared.settings
-        var o: [String] = []
+        // VLC's own tap (made for DVD menus) sat over the picture and took the taps that bring the buttons back.
+        var o: [String] = ["--no-mouse-events"]
         let size = [22, 18, 14, 11][min(max(s.subSize, 0), 3)] // VLC: the bigger the number, the smaller the text
         o.append("--freetype-rel-fontsize=\(size)")
         o.append("--freetype-color=\(s.subColor == "yellow" ? 16776960 : 16777215)")
@@ -31,14 +47,40 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
         }
         return o
     }
-    @Published var playing = false
-    @Published var buffering = true
-    @Published var failed = false
-    @Published var ended = false
-    @Published var position: Float = 0
-    @Published var timeText = ""
-    @Published var lengthText = ""
-    @Published var seekable = false
+
+    /// One copy of VLC for each set of options, kept: making one for every channel cost each start.
+    private static var libraries: [String: VLCLibrary] = [:]
+
+    private static func library() -> VLCLibrary {
+        let o = options()
+        let key = o.joined(separator: " ")
+        if let l = libraries[key] { return l }
+        let l = VLCLibrary(options: o)
+        libraries[key] = l
+        return l
+    }
+
+    /// Made a moment after the app opens, so the first channel doesn't wait for it.
+    static func warm() { _ = library() }
+
+    @Published private(set) var playing = false
+    @Published private(set) var buffering = true
+    @Published private(set) var failed = false
+    @Published private(set) var ended = false
+    @Published private(set) var seekable = false
+    @Published private(set) var audioTracks: [VLCTrack] = []
+    @Published private(set) var subtitleTracks: [VLCTrack] = []
+    @Published private(set) var audioTrack: Int32 = -1
+    @Published private(set) var subtitleTrack: Int32 = -1
+    let clock = VLCClock()
+
+    /// A live channel that keeps stopping: asked once for more to be read ahead.
+    var needsMore: () -> Void = {}
+    /// Picked by hand since this opened: nothing changes it by itself after that.
+    private var pickedAudio = false
+    private var pickedSubtitle = false
+    private var wantsPlay = true
+    private var watcher: Task<Void, Never>?
 
     /// Where it was when it closed, its length (ms) and whether it played to the end.
     var stopped: (Int64, Int64, Bool) -> Void = { _, _, _ in }
@@ -50,9 +92,10 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
     private let live: Bool
     private var commands: [Any] = []
 
-    init(channel: Channel, startAt: Int64) {
+    /// [caching]: how much is read ahead before it starts, in ms.
+    init(channel: Channel, startAt: Int64, caching: Int) {
         live = channel.kind == .live
-        player = VLCMediaPlayer(options: Self.options())
+        player = VLCMediaPlayer(library: Self.library())
         super.init()
         guard let url = URL(string: channel.url.trimmingCharacters(in: .whitespacesAndNewlines)) else {
             failed = true
@@ -61,7 +104,6 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
         let media = VLCMedia(url: url)
         media.addOption(":http-user-agent=\(channel.userAgent.isEmpty ? defaultUserAgent : channel.userAgent)")
         if !channel.referrer.isEmpty { media.addOption(":http-referrer=\(channel.referrer)") }
-        let caching = channel.kind == .live ? (prefs.bigBuffer ? 8000 : 3000) : (prefs.bigBuffer ? 5000 : 1500)
         media.addOption(":network-caching=\(caching)")
         if startAt > 0 { media.addOption(":start-time=\(Double(startAt) / 1000)") }
         player.media = media
@@ -72,13 +114,15 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
     /// Where the tracks picked by hand are remembered (this channel, film or series).
     private var memoryKey = ""
 
-    /// Picked by hand in the menu: used now and remembered for next time.
+    /// Picked by hand: used now and remembered for next time.
     func pickAudio(_ i: Int32) {
+        pickedAudio = true
         setAudio(i)
         TrackMemory.save(memoryKey, audio: name(of: i, in: audioTracks), subtitle: nil)
     }
 
     func pickSubtitle(_ i: Int32) {
+        pickedSubtitle = true
         setSubtitle(i)
         TrackMemory.save(memoryKey, audio: nil, subtitle: i == -1 ? "-" : name(of: i, in: subtitleTracks))
     }
@@ -87,6 +131,7 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
         surface = view
         player.drawable = view
         player.play()
+        watcher = Task { [weak self] in await self?.watch() }
         PlayState.set(self, playing: { [weak self] in self?.player.isPlaying ?? false }, left: { [weak self] in
             guard let p = self?.player, let length = p.media?.length.intValue, length > 0 else { return nil }
             return Int64(max(length - p.time.intValue, 0))
@@ -95,18 +140,18 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
             return Int64(p.time.intValue)
         }, seek: { [weak self] ms in
             self?.player.time = VLCTime(int: Int32(clamping: ms))
-        }, failed: { [weak self] in self?.failed ?? false }, pause: { [weak self] in self?.player.pause() },
-                      resume: { [weak self] in self?.player.play() })
+        }, failed: { [weak self] in self?.failed ?? false }, pause: { [weak self] in self?.pause() },
+                      resume: { [weak self] in self?.resume() })
         PlayState.info = { [weak self] in self?.streamInfo ?? [] }
         // Play and pause from the lock screen, Control Center and headphones.
         let c = MPRemoteCommandCenter.shared()
         commands = [
             c.playCommand.addTarget { [weak self] _ in
-                MainActor.assumeIsolated { self?.player.play() }
+                MainActor.assumeIsolated { self?.resume() }
                 return .success
             },
             c.pauseCommand.addTarget { [weak self] _ in
-                MainActor.assumeIsolated { self?.player.pause() }
+                MainActor.assumeIsolated { self?.pause() }
                 return .success
             },
             c.togglePlayPauseCommand.addTarget { [weak self] _ in
@@ -129,13 +174,48 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
     }
 
+    func pause() { wantsPlay = false; player.pause() }
+    func resume() { wantsPlay = true; player.play() }
+
+    /// Twice a second: the tracks (a channel's subtitles can come a while after its picture), and a live channel
+    /// that stands still again and again.
+    private func watch() async {
+        var last: Int32 = -1, still = 0, stops = 0, sinceStop = 0
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(500))
+            if Task.isCancelled { return }
+            readTracks()
+            guard live, settled, wantsPlay, UIApplication.shared.applicationState == .active else { still = 0; continue }
+            let now = player.time.intValue
+            if now == last {
+                still += 1
+                if still == 3 {
+                    stops += 1
+                    sinceStop = 0
+                    if stops == 2 { needsMore(); needsMore = {} }
+                }
+            } else {
+                still = 0
+                sinceStop += 1
+                if sinceStop > 180 { stops = 0 } // a minute and a half without one
+            }
+            last = now
+        }
+    }
+
     func stop() {
+        watcher?.cancel()
         let pos = Int64(player.time.intValue)
         let dur = Int64(player.media?.length.intValue ?? 0)
         if dur > 0 { stopped(pos, dur, ended) }
         PlayState.clear(self)
+        player.delegate = nil
         player.stop()
         player.drawable = nil
+        // Letting go of a VLC player waits for its connection to close, which a slow provider can hold for seconds:
+        // the last hold on it is dropped away from the screen, once it has stopped.
+        let old = player
+        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 6) { _ = old.state }
         let c = MPRemoteCommandCenter.shared()
         for t in commands {
             c.playCommand.removeTarget(t)
@@ -147,7 +227,7 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
     }
 
     func toggle() {
-        if player.isPlaying { player.pause() } else { player.play() }
+        if player.isPlaying { pause() } else { resume() }
     }
 
     func seek(to fraction: Float) {
@@ -162,13 +242,21 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
         PlayState.jumped(from, max(from + Int64(seconds) * 1000, 0))
     }
 
-    /// Audio and subtitle tracks as VLC names them, with the one in use.
-    var audioTracks: [(Int32, String)] { tracks(player.audioTrackIndexes, player.audioTrackNames) }
-    var subtitleTracks: [(Int32, String)] { tracks(player.videoSubTitlesIndexes, player.videoSubTitlesNames) }
-    var audioTrack: Int32 { player.currentAudioTrackIndex }
-    var subtitleTrack: Int32 { player.currentVideoSubTitleIndex }
-    func setAudio(_ i: Int32) { player.currentAudioTrackIndex = i; objectWillChange.send() }
-    func setSubtitle(_ i: Int32) { player.currentVideoSubTitleIndex = i; objectWillChange.send() }
+    /// Audio and subtitle tracks as VLC names them ("off", -1, is the menus' own), with the ones in use.
+    private func readTracks() {
+        let sound = tracks(player.audioTrackIndexes, player.audioTrackNames)
+        let text = tracks(player.videoSubTitlesIndexes, player.videoSubTitlesNames)
+        let more = sound != audioTracks || text != subtitleTracks
+        if sound != audioTracks { audioTracks = sound }
+        if text != subtitleTracks { subtitleTracks = text }
+        if settled && more { choose() }
+        let a = player.currentAudioTrackIndex, t = player.currentVideoSubTitleIndex
+        if a != audioTrack { audioTrack = a }
+        if t != subtitleTrack { subtitleTrack = t }
+    }
+
+    private func setAudio(_ i: Int32) { player.currentAudioTrackIndex = i; audioTrack = i }
+    private func setSubtitle(_ i: Int32) { player.currentVideoSubTitleIndex = i; subtitleTrack = i }
 
     /// Stream info: the picture's size and the kinds of picture and sound, as VLC reads them.
     var streamInfo: [(String, String)] {
@@ -195,10 +283,10 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
     var subtitleDelayMs: Int { player.currentVideoSubTitleDelay / 1000 }
     func moveSubtitle(_ ms: Int) { player.currentVideoSubTitleDelay += ms * 1000; objectWillChange.send() }
 
-    private func tracks(_ ids: [Any]?, _ names: [Any]?) -> [(Int32, String)] {
+    private func tracks(_ ids: [Any]?, _ names: [Any]?) -> [VLCTrack] {
         let i = (ids ?? []).compactMap { ($0 as? NSNumber)?.int32Value }
         let n = (names ?? []).map { "\($0)" }
-        return zip(i, n).map { ($0, $1) }
+        return zip(i, n).map { VLCTrack(id: $0, name: $1) }.filter { $0.id != -1 }
     }
 
     nonisolated func mediaPlayerStateChanged(_ aNotification: Notification) {
@@ -211,12 +299,14 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
 
     private func refresh() {
         let s = player.state
-        playing = player.isPlaying
-        buffering = s == .buffering || s == .opening
-        failed = s == .error
-        ended = s == .ended
-        seekable = player.isSeekable
-        if playing { buffering = false }
+        let plays = player.isPlaying
+        if playing != plays { playing = plays }
+        let waits = !plays && (s == .buffering || s == .opening)
+        if buffering != waits { buffering = waits }
+        if failed != (s == .error) { failed = s == .error }
+        if ended != (s == .ended) { ended = s == .ended }
+        let seeks = player.isSeekable
+        if seekable != seeks { seekable = seeks }
         if s != .buffering { showNowPlaying() }
         if playing && !settled {
             settled = true
@@ -234,33 +324,59 @@ final class VLCModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
                 player.videoCropGeometry = strdup(ratio)
             }
         }
-        // Tracks picked by hand last time on this channel, film or series come back first (as Android's).
+        readTracks()
+        choose()
+        #if DEBUG
+        PlayCheck.settled(self)
+        #endif
+    }
+
+    /// The tracks to use, asked again whenever more of them come in, until one is picked by hand. Tracks picked by
+    /// hand last time on this channel, film or series come back first (as Android's), then Settings' languages.
+    private func choose() {
         let kept = TrackMemory.get(memoryKey)
-        if let a = kept.audio, let t = audioTracks.first(where: { $0.1 == a }) {
-            setAudio(t.0)
-        } else if !prefs.audioLang.isEmpty, !trackMatches(name(of: audioTrack, in: audioTracks), language: prefs.audioLang),
-           let t = audioTracks.first(where: { trackMatches($0.1, language: prefs.audioLang) }) {
-            setAudio(t.0)
+        func find(_ kept: String, _ list: [VLCTrack]) -> VLCTrack? {
+            if let lang = TrackMemory.language(kept) { return list.first { trackMatches($0.name, language: lang) } }
+            return list.first { $0.name == kept }
         }
-        if let sub = kept.subtitle {
-            if sub == "-" { setSubtitle(-1) } else if let t = subtitleTracks.first(where: { $0.1 == sub }) { setSubtitle(t.0) }
-        } else if prefs.subtitlesOn {
-            if let t = subtitleTracks.first(where: { trackMatches($0.1, language: prefs.subtitleLang) }) { setSubtitle(t.0) }
-        } else if subtitleTrack != -1 {
-            setSubtitle(-1)
+        if !pickedAudio {
+            if let a = kept.audio, let t = find(a, audioTracks) {
+                if player.currentAudioTrackIndex != t.id { setAudio(t.id) }
+            } else if !prefs.audioLang.isEmpty,
+                      !trackMatches(name(of: player.currentAudioTrackIndex, in: audioTracks), language: prefs.audioLang),
+                      let t = audioTracks.first(where: { trackMatches($0.name, language: prefs.audioLang) }) {
+                setAudio(t.id)
+            }
+        }
+        if !pickedSubtitle {
+            if let sub = kept.subtitle {
+                if sub == "-" { setSubtitle(-1) } else if let t = find(sub, subtitleTracks) { setSubtitle(t.id) }
+            } else if prefs.subtitlesOn {
+                if let t = subtitleTracks.first(where: { trackMatches($0.name, language: prefs.subtitleLang) }) { setSubtitle(t.id) }
+            } else if player.currentVideoSubTitleIndex != -1 {
+                setSubtitle(-1)
+            }
         }
     }
 
-    private func name(of id: Int32, in list: [(Int32, String)]) -> String {
-        list.first { $0.0 == id }?.1 ?? ""
+    private func name(of id: Int32, in list: [VLCTrack]) -> String {
+        list.first { $0.id == id }?.name ?? ""
     }
 
     private func refreshTime() {
-        position = player.position
-        timeText = player.time.stringValue
-        lengthText = player.media?.length.stringValue ?? ""
-        if player.isPlaying { buffering = false; playing = true }
-        seekable = player.isSeekable
+        clock.position = player.position
+        clock.timeText = player.time.stringValue
+        clock.lengthText = player.media?.length.stringValue ?? ""
+        if player.isPlaying {
+            if buffering { buffering = false }
+            if !playing { playing = true }
+        }
+        let seeks = player.isSeekable
+        if seekable != seeks { seekable = seeks }
+        if playing && !settled {
+            settled = true
+            settle()
+        }
     }
 }
 
@@ -269,10 +385,16 @@ struct VLCSurface: UIViewRepresentable {
     let model: VLCModel
 
     func makeUIView(context: Context) -> UIView {
-        let v = UIView()
+        // VLC draws into the inner view. No touch goes to either: the page over them has the taps.
+        let frame = UIView(), v = UIView()
+        frame.backgroundColor = .black
+        frame.isUserInteractionEnabled = false
         v.backgroundColor = .black
+        v.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        v.frame = frame.bounds
+        frame.addSubview(v)
         model.start(on: v)
-        return v
+        return frame
     }
 
     func updateUIView(_ uiView: UIView, context: Context) {}
@@ -286,18 +408,30 @@ struct VLCPlayerView: View {
     let close: () -> Void
     var finished: () -> Void = {}
     @StateObject private var model: VLCModel
-    @State private var controls = true
-    @State private var scrub: Float?
+    /// The buttons are up; the player's page shows and hides them with its own.
+    @Binding var controls: Bool
+    /// The sound and subtitles list is open (the buttons stay under it).
+    @Binding var options: Bool
+    /// Subtitles found online, drawn by the app.
+    let subs: SubtitleState
+    let findSubtitles: () -> Void
+    @State private var wantsOnline = false
 
-    init(channel: Channel, title: String, startAt: Int64 = 0,
+    init(channel: Channel, title: String, startAt: Int64 = 0, caching: Int, controls: Binding<Bool>, options: Binding<Bool>,
+         subs: SubtitleState, findSubtitles: @escaping () -> Void, needsMore: @escaping () -> Void,
          stopped: @escaping (Int64, Int64, Bool) -> Void = { _, _, _ in }, finished: @escaping () -> Void = {},
          close: @escaping () -> Void) {
         self.channel = channel
         self.finished = finished
         self.title = title
         self.close = close
+        self.subs = subs
+        self.findSubtitles = findSubtitles
+        _controls = controls
+        _options = options
         _model = StateObject(wrappedValue: {
-            let model = VLCModel(channel: channel, startAt: startAt)
+            let model = VLCModel(channel: channel, startAt: startAt, caching: caching)
+            model.needsMore = needsMore
             model.stopped = stopped
             model.title = title
             return model
@@ -308,7 +442,10 @@ struct VLCPlayerView: View {
         ZStack {
             Color.black.ignoresSafeArea()
             VLCSurface(model: model).ignoresSafeArea()
+            Color.clear.contentShape(Rectangle()).ignoresSafeArea()
                 .onTapGesture { withAnimation(.easeOut(duration: 0.2)) { controls.toggle() } }
+                .accessibilityLabel(controls ? "Hide the buttons" : "Show the buttons")
+                .accessibilityAddTraits(.isButton)
             if model.buffering && !model.failed {
                 ProgressView().controlSize(.large).tint(.white)
             }
@@ -325,10 +462,10 @@ struct VLCPlayerView: View {
         }
         .onDisappear { model.stop() }
         .onChange(of: model.ended) { _, ended in if ended && channel.kind != .live { finished() } }
-        .task {
-            // Controls fade after a few seconds, as in Apple's player.
-            try? await Task.sleep(nanoseconds: 4_000_000_000)
-            withAnimation { controls = false }
+        .sheet(isPresented: $options, onDismiss: { if wantsOnline { wantsOnline = false; findSubtitles() } }) {
+            VLCOptions(model: model, channel: channel, subs: subs) { wantsOnline = true; options = false }
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
         }
     }
 
@@ -341,7 +478,11 @@ struct VLCPlayerView: View {
                 .accessibilityLabel("Close")
                 Text(title).font(.headline).lineLimit(1)
                 Spacer()
-                tracksMenu
+                Button { options = true } label: {
+                    Image(systemName: model.subtitleTrack != -1 || subs.on || LiveCaptions.shared.on ? "captions.bubble.fill" : "captions.bubble")
+                        .font(.headline).padding(12).background(.ultraThinMaterial, in: Circle())
+                }
+                .accessibilityLabel("Audio and subtitles")
             }
             Spacer()
             HStack(spacing: 40) {
@@ -360,93 +501,133 @@ struct VLCPlayerView: View {
             }
             .font(.title)
             Spacer()
-            if model.seekable && channel.kind != .live {
-                HStack {
-                    Text(model.timeText).monospacedDigit()
-                    Slider(value: Binding(
-                        get: { Double(scrub ?? model.position) },
-                        set: { scrub = Float($0) }
-                    ), in: 0...1) { editing in
-                        if !editing, let s = scrub { model.seek(to: s); scrub = nil }
-                    }
-                    Text(model.lengthText).monospacedDigit()
-                }
-                .font(.caption)
-            }
+            if model.seekable && channel.kind != .live { VLCSeekBar(model: model, clock: model.clock) }
         }
         .foregroundStyle(.white)
         .padding()
         .background(LinearGradient(colors: [.black.opacity(0.6), .clear, .clear, .black.opacity(0.6)],
                                    startPoint: .top, endPoint: .bottom).ignoresSafeArea().allowsHitTesting(false))
     }
+}
 
-    private var tracksMenu: some View {
-        Menu {
-            let audio = model.audioTracks
-            if audio.count > 1 {
-                Section("Audio") {
-                    ForEach(audio, id: \.0) { t in
-                        Button { model.pickAudio(t.0) } label: {
-                            if t.0 == model.audioTrack { Label(t.1, systemImage: "checkmark") } else { Text(t.1) }
-                        }
-                    }
-                }
+/// The film's bar: where it is, and a finger to move it.
+private struct VLCSeekBar: View {
+    let model: VLCModel
+    @ObservedObject var clock: VLCClock
+    @State private var scrub: Float?
+
+    var body: some View {
+        HStack {
+            Text(clock.timeText).monospacedDigit()
+            Slider(value: Binding(
+                get: { Double(scrub ?? clock.position) },
+                set: { scrub = Float($0) }
+            ), in: 0...1) { editing in
+                if !editing, let s = scrub { model.seek(to: s); scrub = nil }
             }
-            let subs = model.subtitleTracks
-            if !subs.isEmpty {
+            Text(clock.lengthText).monospacedDigit()
+        }
+        .font(.caption)
+    }
+}
+
+/// Subtitles, sound, their timing, speed and what the stream is, in one list that stays open until it's closed:
+/// the menu before it went away with the buttons after four seconds, in the middle of choosing (Ahmed, Dec 25).
+struct VLCOptions: View {
+    @ObservedObject var model: VLCModel
+    let channel: Channel
+    let subs: SubtitleState
+    let findOnline: () -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
                 Section("Subtitles") {
-                    ForEach(subs, id: \.0) { t in
-                        Button { model.pickSubtitle(t.0) } label: {
-                            if t.0 == model.subtitleTrack { Label(t.1, systemImage: "checkmark") } else { Text(t.1) }
+                    choice("Off", on: model.subtitleTrack == -1 && !subs.on && !LiveCaptions.shared.on) {
+                        model.pickSubtitle(-1)
+                        subs.off()
+                        LiveCaptions.shared.stop()
+                    }
+                    ForEach(model.subtitleTracks) { t in
+                        choice(t.name, on: t.id == model.subtitleTrack && !subs.on) {
+                            subs.off()
+                            model.pickSubtitle(t.id)
                         }
                     }
+                    if model.subtitleTracks.isEmpty {
+                        Text(channel.kind == .live ? "This channel sends no subtitles." : "This file has no subtitles inside it.")
+                            .font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    if channel.kind != .live {
+                        if subs.on { choice(subs.label, on: true) {} }
+                        ForEach(Array((AddonStore.shared.subtitles[channel.id] ?? []).prefix(12).enumerated()), id: \.offset) { _, sub in
+                            choice("\(Addons.langName(sub.lang)) · \(sub.addonName)", on: false) {
+                                model.pickSubtitle(-1)
+                                Task { await AddonSubtitles.use(sub, in: subs) }
+                            }
+                        }
+                        Button(action: findOnline) { Label("Find subtitles online", systemImage: "magnifyingglass") }
+                    }
                 }
-            }
-            if channel.kind == .live {
                 Section("Live captions, made on this iPhone") {
                     ForEach(LiveCaptions.languages, id: \.0) { code, name in
-                        Button { Task { await LiveCaptions.shared.start(code) } } label: {
-                            if LiveCaptions.shared.language == code { Label(name, systemImage: "checkmark") } else { Text(name) }
+                        choice(name, on: LiveCaptions.shared.language == code) {
+                            if LiveCaptions.shared.language == code { LiveCaptions.shared.stop() } else { Task { await LiveCaptions.shared.start(code) } }
                         }
                     }
-                    if LiveCaptions.shared.on {
-                        Button(role: .destructive) { LiveCaptions.shared.stop() } label: { Label("Turn live captions off", systemImage: "xmark") }
+                }
+                if model.audioTracks.count > 1 {
+                    Section("Sound") {
+                        ForEach(model.audioTracks) { t in
+                            choice(t.name, on: t.id == model.audioTrack) { model.pickAudio(t.id) }
+                        }
                     }
                 }
-            }
-            Section("Stream info") {
-                ForEach(model.streamInfo, id: \.0) { k, v in Text("\(k): \(v)") }
-            }
-            Section("Timing") {
-                Menu("Sound \(delayText(model.audioDelayMs))") {
-                    Button("Half a second earlier") { model.moveAudio(-500) }
-                    Button("Half a second later") { model.moveAudio(500) }
-                    if model.audioDelayMs != 0 { Button("As sent") { model.moveAudio(-model.audioDelayMs) } }
-                }
-                if !subs.isEmpty {
-                    Menu("Subtitles \(delayText(model.subtitleDelayMs))") {
-                        Button("Half a second earlier") { model.moveSubtitle(-500) }
-                        Button("Half a second later") { model.moveSubtitle(500) }
-                        if model.subtitleDelayMs != 0 { Button("As sent") { model.moveSubtitle(-model.subtitleDelayMs) } }
+                Section("Timing") {
+                    timing("Sound", model.audioDelayMs) { model.moveAudio($0) }
+                    if subs.on {
+                        timing("Subtitles", Int(subs.delayMs)) { subs.delayMs += Int64($0) }
+                    } else if model.subtitleTrack != -1 {
+                        timing("Subtitles", model.subtitleDelayMs) { model.moveSubtitle($0) }
                     }
                 }
-            }
-            if channel.kind != .live {
-                Picker("Speed", selection: Binding(get: { model.rate }, set: { model.setRate($0) })) {
-                    ForEach([Float(0.5), 0.75, 1, 1.25, 1.5, 2], id: \.self) { r in
-                        Text(r == 1 ? "Normal speed" : "\(r.formatted())×").tag(r)
+                if channel.kind != .live {
+                    Section {
+                        Picker("Speed", selection: Binding(get: { model.rate }, set: { model.setRate($0) })) {
+                            ForEach([Float(0.5), 0.75, 1, 1.25, 1.5, 2], id: \.self) { r in
+                                Text(r == 1 ? "Normal" : "\(r.formatted())×").tag(r)
+                            }
+                        }
                     }
                 }
-                .pickerStyle(.menu)
+                Section("Stream info") {
+                    if let ms = PlayState.startedIn { LabeledContent("Started in", value: String(format: "%.1f s", Double(ms) / 1000)) }
+                    ForEach(model.streamInfo, id: \.0) { k, v in LabeledContent(k, value: v) }
+                }
             }
-        } label: {
-            Image(systemName: "captions.bubble").font(.headline).padding(12).background(.ultraThinMaterial, in: Circle())
+            .navigationTitle("Audio & Subtitles")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
-        .accessibilityLabel("Audio and subtitles")
     }
 
-    private func delayText(_ ms: Int) -> String {
-        ms == 0 ? "" : String(format: "(%+.1f s)", Double(ms) / 1000)
+    private func choice(_ title: String, on: Bool, _ pick: @escaping () -> Void) -> some View {
+        Button(action: pick) {
+            HStack {
+                Text(title).foregroundStyle(Color.primary)
+                Spacer()
+                if on { Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(Theme.accent) }
+            }
+            .contentShape(Rectangle())
+        }
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    private func timing(_ title: String, _ ms: Int, _ move: @escaping (Int) -> Void) -> some View {
+        Stepper {
+            LabeledContent(title, value: ms == 0 ? "As sent" : String(format: "%+.1f s", Double(ms) / 1000))
+        } onIncrement: { move(500) } onDecrement: { move(-500) }
     }
 }
 #endif

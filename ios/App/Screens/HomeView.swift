@@ -250,7 +250,7 @@ struct HomeView: View {
         }
         if going.isEmpty && hour.isEmpty && favLive.isEmpty && recentLive.isEmpty && newFilms.isEmpty && newSeries.isEmpty
             && favVod.isEmpty && ramadan == nil {
-            if let loading = library.loading {
+            if let loading = library.waiting {
                 ProgressView(loading).frame(maxWidth: .infinity).padding(.top, 80)
             } else {
                 ContentUnavailableView("Your Home fills up as you watch",

@@ -75,42 +75,101 @@ public struct Playlist: Codable, Hashable, Identifiable, Sendable {
 }
 
 /// A channel, film, series or episode of a playlist. Same fields, names and defaults as Android's `Channel`.
+///
+/// The fields live in one shared box, copied only when a copy is changed. A provider's list can hold 300,000 of
+/// these and the app keeps it in several orders (by group, by kind, as shown): with the fields inside the struct
+/// each of those lists was a full copy (some 270 bytes and 15 reference counts an item), slow to make and heavy
+/// enough for iOS to close the app in the background. Now a copy is one pointer.
 public struct Channel: Codable, Hashable, Identifiable, Sendable {
-    public var id: String
-    public var name: String
-    public var group: String
-    public var url: String
-    public var logo: String
-    public var tvgId: String
-    public var kind: Kind
-    public var userAgent: String
-    public var referrer: String
+    private final class Box: @unchecked Sendable {
+        var id: String
+        var name: String
+        var group: String
+        var url: String
+        var logo: String
+        var tvgId: String
+        var kind: Kind
+        var userAgent: String
+        var referrer: String
+        var seriesId: String
+        var info: String
+        var added: Int64
+        var rating: String
+        var catchupDays: Int
+        var catchupType: String
+        var catchupSource: String
+        var guideKey: String?
+        var tidyQuality: String?
+
+        init(id: String, name: String, group: String, url: String, logo: String, tvgId: String, kind: Kind, userAgent: String, referrer: String, seriesId: String, info: String, added: Int64, rating: String, catchupDays: Int, catchupType: String, catchupSource: String, guideKey: String?, tidyQuality: String?) {
+            self.id = id; self.name = name; self.group = group; self.url = url; self.logo = logo; self.tvgId = tvgId
+            self.kind = kind; self.userAgent = userAgent; self.referrer = referrer; self.seriesId = seriesId; self.info = info; self.added = added
+            self.rating = rating; self.catchupDays = catchupDays; self.catchupType = catchupType; self.catchupSource = catchupSource; self.guideKey = guideKey; self.tidyQuality = tidyQuality
+        }
+
+        func copy() -> Box {
+            Box(id: id, name: name, group: group, url: url, logo: logo, tvgId: tvgId,
+                kind: kind, userAgent: userAgent, referrer: referrer, seriesId: seriesId, info: info, added: added,
+                rating: rating, catchupDays: catchupDays, catchupType: catchupType, catchupSource: catchupSource, guideKey: guideKey, tidyQuality: tidyQuality)
+        }
+    }
+
+    private var box: Box
+
+    private mutating func own() {
+        if !isKnownUniquelyReferenced(&box) { box = box.copy() }
+    }
+
+    public var id: String { get { box.id } set { own(); box.id = newValue } }
+    public var name: String { get { box.name } set { own(); box.name = newValue } }
+    public var group: String { get { box.group } set { own(); box.group = newValue } }
+    public var url: String { get { box.url } set { own(); box.url = newValue } }
+    public var logo: String { get { box.logo } set { own(); box.logo = newValue } }
+    public var tvgId: String { get { box.tvgId } set { own(); box.tvgId = newValue } }
+    public var kind: Kind { get { box.kind } set { own(); box.kind = newValue } }
+    public var userAgent: String { get { box.userAgent } set { own(); box.userAgent = newValue } }
+    public var referrer: String { get { box.referrer } set { own(); box.referrer = newValue } }
     /// Xtream series id: set on series entries, which open an episode list instead of playing.
-    public var seriesId: String
+    public var seriesId: String { get { box.seriesId } set { own(); box.seriesId = newValue } }
     /// Extra line shown under the name, e.g. "S1 · E3 · 45 min".
-    public var info: String
+    public var info: String { get { box.info } set { own(); box.info = newValue } }
     /// When the provider added it (epoch seconds, Xtream only).
-    public var added: Int64
-    public var rating: String
+    public var added: Int64 { get { box.added } set { own(); box.added = newValue } }
+    public var rating: String { get { box.rating } set { own(); box.rating = newValue } }
     /// Days of replay the provider keeps for this live channel; 0 = none.
-    public var catchupDays: Int
+    public var catchupDays: Int { get { box.catchupDays } set { own(); box.catchupDays = newValue } }
     /// "xc" (Xtream), "default", "append", "shift", "flussonic"…
-    public var catchupType: String
-    public var catchupSource: String
+    public var catchupType: String { get { box.catchupType } set { own(); box.catchupType = newValue } }
+    public var catchupSource: String { get { box.catchupSource } set { own(); box.catchupSource = newValue } }
     /// Tidy channel list: the guide key of the provider's own name, kept when the name shown is cleaned. Not saved.
-    public var guideKey: String?
+    public var guideKey: String? { get { box.guideKey } set { own(); box.guideKey = newValue } }
     /// Tidy channel list: the cleaned-away name's quality ("FHD"), shown as a small mark. Not saved.
-    public var tidyQuality: String?
+    public var tidyQuality: String? { get { box.tidyQuality } set { own(); box.tidyQuality = newValue } }
 
     public init(
         id: String, name: String, group: String, url: String, logo: String = "", tvgId: String = "",
         kind: Kind = .live, userAgent: String = "", referrer: String = "", seriesId: String = "", info: String = "",
         added: Int64 = 0, rating: String = "", catchupDays: Int = 0, catchupType: String = "", catchupSource: String = ""
     ) {
-        self.id = id; self.name = name; self.group = group; self.url = url; self.logo = logo; self.tvgId = tvgId
-        self.kind = kind; self.userAgent = userAgent; self.referrer = referrer; self.seriesId = seriesId
-        self.info = info; self.added = added; self.rating = rating; self.catchupDays = catchupDays
-        self.catchupType = catchupType; self.catchupSource = catchupSource
+        box = Box(id: id, name: name, group: group, url: url, logo: logo, tvgId: tvgId, kind: kind, userAgent: userAgent,
+                  referrer: referrer, seriesId: seriesId, info: info, added: added, rating: rating, catchupDays: catchupDays,
+                  catchupType: catchupType, catchupSource: catchupSource, guideKey: nil, tidyQuality: nil)
+    }
+
+    public static func == (a: Channel, b: Channel) -> Bool {
+        let x = a.box, y = b.box
+        if x === y { return true }
+        return x.id == y.id && x.name == y.name && x.group == y.group && x.url == y.url && x.logo == y.logo
+            && x.tvgId == y.tvgId && x.kind == y.kind && x.userAgent == y.userAgent && x.referrer == y.referrer
+            && x.seriesId == y.seriesId && x.info == y.info && x.added == y.added && x.rating == y.rating
+            && x.catchupDays == y.catchupDays && x.catchupType == y.catchupType && x.catchupSource == y.catchupSource
+            && x.guideKey == y.guideKey && x.tidyQuality == y.tidyQuality
+    }
+
+    /// The id says nearly everything; the rest is for [==] to tell apart.
+    public func hash(into h: inout Hasher) {
+        h.combine(box.id)
+        h.combine(box.kind)
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -120,22 +179,35 @@ public struct Channel: Codable, Hashable, Identifiable, Sendable {
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        id = try c.decode(String.self, forKey: .id)
-        name = try c.decode(String.self, forKey: .name)
-        group = try c.decode(String.self, forKey: .group)
-        url = try c.decode(String.self, forKey: .url)
-        logo = try c.decodeIfPresent(String.self, forKey: .logo) ?? ""
-        tvgId = try c.decodeIfPresent(String.self, forKey: .tvgId) ?? ""
-        kind = try c.decodeIfPresent(Kind.self, forKey: .kind) ?? .live
-        userAgent = try c.decodeIfPresent(String.self, forKey: .userAgent) ?? ""
-        referrer = try c.decodeIfPresent(String.self, forKey: .referrer) ?? ""
-        seriesId = try c.decodeIfPresent(String.self, forKey: .seriesId) ?? ""
-        info = try c.decodeIfPresent(String.self, forKey: .info) ?? ""
-        added = try c.decodeIfPresent(Int64.self, forKey: .added) ?? 0
-        rating = try c.decodeIfPresent(String.self, forKey: .rating) ?? ""
-        catchupDays = try c.decodeIfPresent(Int.self, forKey: .catchupDays) ?? 0
-        catchupType = try c.decodeIfPresent(String.self, forKey: .catchupType) ?? ""
-        catchupSource = try c.decodeIfPresent(String.self, forKey: .catchupSource) ?? ""
+        func text(_ k: CodingKeys) throws -> String { try c.decodeIfPresent(String.self, forKey: k) ?? "" }
+        self.init(
+            id: try c.decode(String.self, forKey: .id), name: try c.decode(String.self, forKey: .name),
+            group: try c.decode(String.self, forKey: .group), url: try c.decode(String.self, forKey: .url),
+            logo: try text(.logo), tvgId: try text(.tvgId), kind: try c.decodeIfPresent(Kind.self, forKey: .kind) ?? .live,
+            userAgent: try text(.userAgent), referrer: try text(.referrer), seriesId: try text(.seriesId),
+            info: try text(.info), added: try c.decodeIfPresent(Int64.self, forKey: .added) ?? 0, rating: try text(.rating),
+            catchupDays: try c.decodeIfPresent(Int.self, forKey: .catchupDays) ?? 0,
+            catchupType: try text(.catchupType), catchupSource: try text(.catchupSource))
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(name, forKey: .name)
+        try c.encode(group, forKey: .group)
+        try c.encode(url, forKey: .url)
+        try c.encode(logo, forKey: .logo)
+        try c.encode(tvgId, forKey: .tvgId)
+        try c.encode(kind, forKey: .kind)
+        try c.encode(userAgent, forKey: .userAgent)
+        try c.encode(referrer, forKey: .referrer)
+        try c.encode(seriesId, forKey: .seriesId)
+        try c.encode(info, forKey: .info)
+        try c.encode(added, forKey: .added)
+        try c.encode(rating, forKey: .rating)
+        try c.encode(catchupDays, forKey: .catchupDays)
+        try c.encode(catchupType, forKey: .catchupType)
+        try c.encode(catchupSource, forKey: .catchupSource)
     }
 
     /// Guide key: the tvg-id, or the cleaned-up name (with its country) when the playlist has no id.
