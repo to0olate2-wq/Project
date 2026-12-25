@@ -112,7 +112,8 @@ struct PlayerScreen: View {
                 }
             }
             if multi == nil && resolved != nil { LiveCaptionOverlay() }
-            if multi == nil && current.kind == .live && resolved != nil && chrome {
+            // With VLC, live captions are in its audio and subtitles menu at the top.
+            if multi == nil && current.kind == .live && resolved != nil && chrome && !useVLC {
                 LiveCaptionsMenu()
                     .padding(.trailing, 16).padding(.top, 70)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
@@ -212,13 +213,18 @@ struct PlayerScreen: View {
             if pausePage { withAnimation(.easeOut(duration: 0.2)) { pausePage = false } }
             // Screenshots: "-pausePage YES" shows the page at once.
             if UserDefaults.standard.bool(forKey: "pausePage") {
-                withAnimation { pausePage = true }
+                withAnimation { pausePage = true; chrome = false }
                 return
             }
             try? await Task.sleep(for: .seconds(5))
             while !Task.isCancelled {
                 let paused = multi == nil && !PlayState.playing() && PlayState.position() != nil && !findingSubs && !showList
-                if paused != pausePage { withAnimation(.easeInOut(duration: 0.35)) { pausePage = paused } }
+                if paused != pausePage {
+                    withAnimation(.easeInOut(duration: 0.35)) {
+                        pausePage = paused
+                        if paused { chrome = false }
+                    }
+                }
                 try? await Task.sleep(for: .seconds(1))
             }
         }
@@ -1154,7 +1160,7 @@ private struct PausePage: View {
         let story = info?.plot.isEmpty == false ? info!.plot : (now?.desc ?? "")
         let left = PlayState.left()
         ZStack(alignment: .bottomLeading) {
-            Color.black.opacity(0.55)
+            Color.black.opacity(0.88)
             if !picture.isEmpty {
                 RemoteImage(url: picture, points: 600) { EmptyView() }
                     .blur(radius: 18).opacity(0.45).clipped()

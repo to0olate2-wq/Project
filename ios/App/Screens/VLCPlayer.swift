@@ -402,6 +402,18 @@ struct VLCPlayerView: View {
                     }
                 }
             }
+            if channel.kind == .live {
+                Section("Live captions, made on this iPhone") {
+                    ForEach(LiveCaptions.languages, id: \.0) { code, name in
+                        Button { Task { await LiveCaptions.shared.start(code) } } label: {
+                            if LiveCaptions.shared.language == code { Label(name, systemImage: "checkmark") } else { Text(name) }
+                        }
+                    }
+                    if LiveCaptions.shared.on {
+                        Button(role: .destructive) { LiveCaptions.shared.stop() } label: { Label("Turn live captions off", systemImage: "xmark") }
+                    }
+                }
+            }
             Section("Stream info") {
                 ForEach(model.streamInfo, id: \.0) { k, v in Text("\(k): \(v)") }
             }

@@ -233,6 +233,17 @@ enum GroupFolder {
         }
     }
 
+    /// "AR| مصر" names a country in Arabic: its flag beside the group's name.
+    static func arabicCountryFlag(_ name: String) -> String? {
+        let countries: [String: String] = ["مصر": "EG", "السعودية": "SA", "الامارات": "AE", "الإمارات": "AE", "الكويت": "KW",
+                                           "قطر": "QA", "البحرين": "BH", "عمان": "OM", "عُمان": "OM", "الاردن": "JO", "الأردن": "JO",
+                                           "لبنان": "LB", "سوريا": "SY", "العراق": "IQ", "فلسطين": "PS", "اليمن": "YE",
+                                           "المغرب": "MA", "الجزائر": "DZ", "تونس": "TN", "ليبيا": "LY", "السودان": "SD"]
+        let n = name.trimmingCharacters(in: .whitespaces)
+        guard let code = countries.first(where: { n == $0.key || n.hasPrefix($0.key + " ") })?.value else { return nil }
+        return flag(code)
+    }
+
     /// The flag, for a code that is a country (AR is Arabic in IPTV lists, not Argentina: no flag).
     static func flag(_ code: String) -> String? {
         guard let r = region(code) else { return nil }
@@ -559,6 +570,8 @@ private struct StageBar: View {
                 HStack(spacing: 8) {
                     if fav {
                         Image(systemName: "star.fill").foregroundStyle(.yellow).font(.system(size: 19))
+                    } else if let flag = GroupFolder.arabicCountryFlag(Self.short(ctx.chosen, folder: folder)) {
+                        Text(flag).font(.system(size: 21))
                     } else {
                         FolderBadge(code: folder.isEmpty ? "Other" : folder)
                     }
