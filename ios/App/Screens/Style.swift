@@ -25,10 +25,14 @@ enum Artwork {
         Color(red: Double((v >> 16) & 0xFF) / 255, green: Double((v >> 8) & 0xFF) / 255, blue: Double(v & 0xFF) / 255)
     }
 
-    static func hue(_ name: String) -> (Color, Color) {
+    static func hueIndex(_ name: String) -> UInt32 {
         var h: UInt32 = 5381
         for u in name.unicodeScalars { h = (h &* 33) &+ u.value }
-        let pair = hues[Int(h % UInt32(hues.count))]
+        return h % UInt32(hues.count)
+    }
+
+    static func hue(_ name: String) -> (Color, Color) {
+        let pair = hues[Int(hueIndex(name))]
         return (color(pair.0), color(pair.1))
     }
 

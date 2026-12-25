@@ -129,13 +129,17 @@ jobs:
           # Three Live TV layouts for the owner to pick from, on a list shaped like his (Dec 25): light, ~900 groups,
           # headings among the channels, no guide; then with large text, and on a list with a guide.
           WAIT=8 shot 91-guide-now-pill -demo YES -tab 0 -openShelf guide
-          WAIT=8 shot 93-stage-noguide -demo YES -demoProvider YES -tab 0 -liveLayout stage -liveGroup "UK| SKY CINEMA" -themeMode light
-          WAIT=12 shot 94-stage-preview -demo YES -demoProvider YES -tab 0 -liveLayout stage -liveGroup "UK| SKY CINEMA" -demoArt YES
-          WAIT=8 shot 95-stage-egypt -demo YES -demoProvider YES -tab 0 -liveLayout stage -liveGroup "AR| مصر" -themeMode light
-          WAIT=12 shot 96-stage-mbc -demo YES -demoProvider YES -tab 0 -liveLayout stage -liveGroup "AR| MBC" -demoArt YES
-          WAIT=12 shot 97-stage-guide -demo YES -tab 0 -liveLayout stage -liveGroup Arabic -demoArt YES
-          WAIT=8 shot 98-stage-bigtext -demo YES -demoProvider YES -tab 0 -liveLayout stage -liveGroup "UK| SKY CINEMA" -themeMode light -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
-          WAIT=10 shot 99-stage-big -demo YES -demoBig 120000 -tab 0 -liveLayout stage -liveGroup "Live 1"
+          WAIT=12 shot 93-stage-noguide -demo YES -demoProvider YES -tab 0 -liveGroup "UK| SKY CINEMA" -demoArt YES
+          WAIT=12 shot 94-stage-guide -demo YES -tab 0 -liveGroup "UK | General" -demoArt YES
+          WAIT=12 shot 95-stage-scroll -demo YES -demoProvider YES -tab 0 -liveGroup "UK| SKY CINEMA" -demoArt YES -stageCollapsed YES
+          WAIT=12 shot 96-stage-groups -demo YES -demoProvider YES -tab 0 -liveGroup "UK| SKY CINEMA" -demoArt YES -openGroupPicker YES
+          WAIT=12 shot 97-stage-light -demo YES -demoProvider YES -tab 0 -liveGroup "UK| SKY CINEMA" -demoArt YES -themeMode light
+          WAIT=12 shot 98-stage-arabic -demo YES -demoProvider YES -tab 0 -liveGroup "AR| مصر" -demoArt YES
+          WAIT=12 shot 99-stage-mbc -demo YES -demoProvider YES -tab 0 -liveGroup "AR| MBC" -demoArt YES -themeMode light
+          WAIT=8 shot 80-stage-nopreview -demo YES -demoProvider YES -tab 0 -liveGroup "UK| SKY CINEMA" -themeMode light
+          WAIT=12 shot 81-stage-bigtext -demo YES -demoProvider YES -tab 0 -liveGroup "UK| SKY CINEMA" -demoArt YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+          WAIT=12 shot 82-stage-arabic-guide -demo YES -tab 0 -liveGroup Arabic -demoArt YES
+          WAIT=10 shot 83-stage-big -demo YES -demoBig 120000 -tab 0 -liveGroup "Live 1"
           shot 1b-add-ways -addStep ways
           shot 1c-add-xtream -addStep xtream
           shot 2-live-groups -demo YES -tab 0

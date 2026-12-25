@@ -44,6 +44,13 @@ final class LivePreview {
     let player = AVPlayer()
     /// The picture is moving (the still card fades out under it).
     private(set) var live = false
+    /// It starts without sound; the sound button turns it on for as long as the page is open.
+    private(set) var muted = true
+
+    func toggleMute() {
+        muted.toggle()
+        player.isMuted = muted
+    }
     @ObservationIgnored private var current: String?
     @ObservationIgnored private var dwell: Task<Void, Never>?
     @ObservationIgnored private var itemWatch: NSKeyValueObservation?
@@ -171,7 +178,80 @@ struct ChannelColor {
     }
 }
 
-// MARK: The page
+// MARK: The page (as the owner approved it on Dec 25, "iPhone live design" pictures)
+
+/// A channel's colour as a UIColor, to mix with the page's background.
+enum StageColor {
+    static func base(_ ch: Channel, logo: String, found: UIColor?) -> UIColor {
+        if let spec = DemoLogo.Spec(logo) { return UIColor(spec.color) }
+        if let found { return found }
+        let pair = Artwork.hues[Int(Artwork.hueIndex(ch.name))]
+        return UIColor(Artwork.color(pair.0))
+    }
+
+    /// [c] laid over the page's background at [k] (the rows: 34% on dark, 17% on light).
+    static func mix(_ c: UIColor, _ k: CGFloat, dark: Bool) -> Color {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        c.getRed(&r, green: &g, blue: &b, alpha: &a)
+        let base: CGFloat = dark ? 0.043 : 1
+        return Color(red: base + (r - base) * k, green: base + (g - base) * k, blue: base + (b - base) * k)
+    }
+
+    static func shade(_ c: UIColor, _ k: CGFloat) -> Color {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        c.getRed(&r, green: &g, blue: &b, alpha: &a)
+        if k >= 0 { return Color(red: r + (1 - r) * k, green: g + (1 - g) * k, blue: b + (1 - b) * k) }
+        return Color(red: r * (1 + k), green: g * (1 + k), blue: b * (1 + k))
+    }
+}
+
+/// A country or kind (the part before the mark in the groups' names): its flag or a short badge, and its name.
+enum GroupFolder {
+    static func name(_ code: String) -> String {
+        switch code.uppercased() {
+        case "AR", "ARAB", "ARABIC": return "Arabic"
+        case "UK", "GB": return "UK"
+        case "US", "USA": return "USA"
+        case "OTHER", "": return "Other"
+        default:
+            if let r = region(code), let n = Locale.current.localizedString(forRegionCode: r), n.count <= 14 { return n }
+            return code
+        }
+    }
+
+    /// The flag, for a code that is a country (AR is Arabic in IPTV lists, not Argentina: no flag).
+    static func flag(_ code: String) -> String? {
+        guard let r = region(code) else { return nil }
+        return r.unicodeScalars.compactMap { UnicodeScalar(127_397 + $0.value) }.map(String.init).joined()
+    }
+
+    private static func region(_ code: String) -> String? {
+        let c = code.uppercased()
+        if c == "UK" { return "GB" }
+        if c == "USA" { return "US" }
+        guard c.count == 2, c != "AR", c.allSatisfy({ $0.isLetter }),
+              Locale.Region.isoRegions.contains(where: { $0.identifier == c }) else { return nil }
+        return c
+    }
+}
+
+/// The flag, or the code in a small rounded square when it isn't a country.
+struct FolderBadge: View {
+    let code: String
+    var size: CGFloat = 21
+
+    var body: some View {
+        if let f = GroupFolder.flag(code) {
+            Text(f).font(.system(size: size))
+        } else {
+            Text(code == "Other" ? "•••" : code.uppercased())
+                .font(.system(size: size * 0.45, weight: .heavy, design: .rounded))
+                .lineLimit(1).minimumScaleFactor(0.5)
+                .frame(width: size * 1.35, height: size * 0.95)
+                .background(Color.secondary.opacity(0.25), in: RoundedRectangle(cornerRadius: size * 0.22))
+        }
+    }
+}
 
 struct LiveStage: View {
     let ctx: LiveContext
@@ -179,37 +259,40 @@ struct LiveStage: View {
     let openSearch: () -> Void
     @Environment(Library.self) private var library
     @Environment(\.scenePhase) private var phase
+    @Environment(\.colorScheme) private var scheme
     @State private var preview = LivePreview()
     @State private var focused: Channel?
-    @State private var folderPick: String?
+    @State private var collapsed = false
 
     var body: some View {
         let sections = ctx.sections
-        let first = sections.first?.1.first
-        let top = focused ?? lastWatchedHere ?? first
+        let top = focused ?? lastWatchedHere ?? sections.first?.1.first
+        let hasGuide = ctx.playable.prefix(12).contains { library.nowPlaying($0) != nil }
         GeometryReader { g in
             VStack(spacing: 0) {
-                StageScreen(channel: top, preview: preview, safeTop: g.safeAreaInsets.top, width: g.size.width,
-                            heading: top.flatMap(heading(of:)), openSearch: openSearch, openGroups: ctx.openPicker) {
-                    play(top)
+                if collapsed {
+                    StageMini(channel: top, preview: preview, safeTop: g.safeAreaInsets.top) { play(top) }
+                } else {
+                    StageHero(channel: top, preview: preview, safeTop: g.safeAreaInsets.top, width: g.size.width,
+                              subtitle: top.map(subtitle(for:)) ?? "") { play(top) }
                 }
-                StageBar(ctx: ctx, folderPick: $folderPick)
+                StageBar(ctx: ctx, openSearch: openSearch)
+                if hasGuide { StageRuler(width: g.size.width) }
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 8, pinnedViews: [.sectionHeaders]) {
-                        ForEach(Array(sections.enumerated()), id: \.offset) { _, part in
+                    GeometryReader { s in
+                        Color.clear.preference(key: StageScroll.self, value: s.frame(in: .named("stage")).minY)
+                    }
+                    .frame(height: 0)
+                    LazyVStack(alignment: .leading, spacing: 7) {
+                        ForEach(Array(sections.enumerated()), id: \.offset) { i, part in
                             let look = SectionLook(part.1, library: library)
-                            Section {
-                                ForEach(part.1) { ch in
-                                    StageRow(channel: ch, look: look, on: ch.id == top?.id) {
-                                        if ch.id == top?.id { play(ch) } else { withAnimation(.snappy) { focused = ch } }
-                                    }
-                                }
-                            } header: {
-                                if let h = part.0 {
-                                    Text(h).font(.subheadline.weight(.bold)).foregroundStyle(.secondary)
-                                        .frame(maxWidth: .infinity, alignment: .leading)
-                                        .padding(.horizontal, 16).padding(.vertical, 6)
-                                        .background(.bar)
+                            if let h = part.0 {
+                                Text(h).font(.system(size: 17, weight: .bold)).lineLimit(1)
+                                    .padding(.horizontal, 4).padding(.top, i == 0 ? 0 : 9).padding(.bottom, 3)
+                            }
+                            ForEach(part.1) { ch in
+                                StageRow(channel: ch, look: look, on: ch.id == top?.id, rowWidth: g.size.width - 28) {
+                                    if ch.id == top?.id { play(ch) } else { withAnimation(.snappy) { focused = ch } }
                                 }
                             }
                         }
@@ -218,7 +301,12 @@ struct LiveStage: View {
                                                    description: Text("Pick another group from the line above."))
                         }
                     }
-                    .padding(.top, 8).padding(.bottom, 90)
+                    .padding(.horizontal, 14).padding(.top, 2).padding(.bottom, 100)
+                }
+                .coordinateSpace(name: "stage")
+                .onPreferenceChange(StageScroll.self) { y in
+                    if !collapsed && y < -70 { withAnimation(.snappy) { collapsed = true } }
+                    else if collapsed && y > -4 { withAnimation(.snappy) { collapsed = false } }
                 }
             }
             .ignoresSafeArea(edges: .top)
@@ -229,6 +317,11 @@ struct LiveStage: View {
         .onChange(of: playing?.id) { _, id in if id != nil { preview.stop() } else { preview.focus(top) } }
         .onChange(of: phase) { _, p in if p != .active { preview.stop() } else { preview.focus(top) } }
         .onDisappear { preview.stop() }
+        .onAppear {
+            #if DEBUG
+            if UserDefaults.standard.bool(forKey: "stageCollapsed") { collapsed = true }
+            #endif
+        }
     }
 
     /// The channel last watched, when it is in this group: what the top shows first.
@@ -237,8 +330,15 @@ struct LiveStage: View {
         return library.recents(.live).first { ids.contains($0.id) }
     }
 
-    private func heading(of ch: Channel) -> String? {
-        ctx.sections.first { $0.1.contains { $0.id == ch.id } }?.0
+    /// "Evening Match · 38 min left" when the guide has it; else "UK · SKY CINEMA" (the country, then the group).
+    private func subtitle(for ch: Channel) -> String {
+        if let now = library.nowPlaying(ch) {
+            let left = max(1, Int((now.stop - nowMs()) / 60_000))
+            return "\(now.title) · \(left) min left"
+        }
+        let f = LiveGroups.folder(ch.group)
+        let short = StageBar.short(ch.group, folder: f)
+        return f.isEmpty ? ch.group : "\(GroupFolder.name(f)) · \(short)"
     }
 
     /// The preview lets go of its stream first, so the player never shares the subscription with it.
@@ -252,88 +352,102 @@ struct LiveStage: View {
     }
 }
 
-/// The top: the channel stopped on, large. Its live picture (muted) once it plays, its colour, logo and name
-/// before that or when there's none; the page's buttons over it.
-private struct StageScreen: View {
+private struct StageScroll: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
+}
+
+/// The still picture under the live one: the channel's colour with its logo or its words, large.
+private struct StageStill: View {
+    let channel: Channel
+    let logo: String
+    let color: UIColor
+    var markSize: CGFloat = 40
+
+    var body: some View {
+        ZStack {
+            LinearGradient(colors: [StageColor.shade(color, 0.12), Color(color), StageColor.shade(color, -0.75)],
+                           startPoint: .topTrailing, endPoint: .bottomLeading)
+            #if DEBUG
+            if UserDefaults.standard.bool(forKey: "demoArt") {
+                // The screenshots have no streams: a still photo stands where the live picture plays.
+                RemoteImage(url: "https://picsum.photos/seed/\(abs(channel.name.hashValue % 97))/800/450", points: 400) { EmptyView() }
+            }
+            #endif
+        }
+    }
+}
+
+/// The top: the channel stopped on, under the status bar, with its name, LIVE and quality on it and the sound and
+/// full screen buttons at the right; its muted live picture once it plays.
+private struct StageHero: View {
     let channel: Channel?
     let preview: LivePreview
     let safeTop: CGFloat
     let width: CGFloat
-    let heading: String?
-    let openSearch: () -> Void
-    let openGroups: () -> Void
+    let subtitle: String
     let watch: () -> Void
     @Environment(Library.self) private var library
     @State private var logoColor: UIColor?
 
     var body: some View {
-        let height = safeTop + min(width * 9 / 16, 300)
+        let height: CGFloat = 238 + safeTop
         let logo = channel.map { $0.logo.isEmpty ? (library.guideLogos[$0.epgKey] ?? "") : $0.logo } ?? ""
-        let (a, b) = channel.map { ChannelColor.pair($0, logo: logo, found: logoColor) } ?? (.gray, .black)
+        let color = channel.map { StageColor.base($0, logo: logo, found: logoColor) } ?? .darkGray
         let now = channel.flatMap { library.nowPlaying($0) }
         ZStack(alignment: .bottomLeading) {
-            LinearGradient(colors: [a, b, .black], startPoint: .topTrailing, endPoint: .bottomLeading)
-            #if DEBUG
-            if UserDefaults.standard.bool(forKey: "demoArt"), let channel {
-                // The screenshots have no streams: a still photo stands where the live picture plays.
-                RemoteImage(url: "https://picsum.photos/seed/\(abs(channel.id.hashValue % 97))/800/450", points: 400) { EmptyView() }
-                    .frame(width: width, height: height).clipped()
-            }
-            #endif
             if let channel {
-                ChannelFace(channel: channel, logo: logo, look: SectionLook(), size: 40, points: 240)
-                    .frame(width: width * 0.5, height: (height - safeTop) * 0.55)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .padding(.top, safeTop)
-                    .opacity(preview.live ? 0 : 1)
+                StageStill(channel: channel, logo: logo, color: color)
+                if !preview.live && !UserDefaults.standard.bool(forKey: "demoArt") {
+                    ChannelFace(channel: channel, logo: logo, look: SectionLook(), size: 42, points: 240)
+                        .frame(width: width * 0.55, height: 120)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .padding(.bottom, 60)
+                }
+            } else {
+                Color.black
             }
             PreviewSurface(player: preview.player)
                 .opacity(preview.live ? 1 : 0)
                 .animation(.easeInOut(duration: 0.35), value: preview.live)
-            LinearGradient(colors: [.black.opacity(0.55), .clear, .clear, .black.opacity(0.8)], startPoint: .top, endPoint: .bottom)
-            VStack(spacing: 0) {
-                HStack(spacing: 10) {
-                    Text("Live TV").font(.title2.bold()).foregroundStyle(.white).shadow(radius: 6)
-                    Spacer()
-                    Button(action: openSearch) { GlassCircle { Image(systemName: "magnifyingglass") } }
-                        .accessibilityLabel("Search channels")
-                    Button(action: openGroups) { GlassCircle { Image(systemName: "square.grid.2x2") } }
-                        .accessibilityLabel("All groups")
-                    GlassCircle { AccountButton() }
-                }
-                .padding(.horizontal, 16).padding(.top, safeTop + 4)
-                Spacer()
-                if let channel {
-                    HStack(alignment: .bottom, spacing: 12) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            HStack(spacing: 6) {
-                                Text("LIVE").font(.caption2.weight(.heavy)).padding(.horizontal, 5).padding(.vertical, 2)
-                                    .background(.red, in: RoundedRectangle(cornerRadius: 4))
-                                QualityBadge(channel: channel)
-                                if preview.live {
-                                    Image(systemName: "speaker.slash.fill").font(.caption2).accessibilityLabel("Muted")
-                                }
-                            }
-                            Text(channel.name).font(.title3.bold()).lineLimit(2).minimumScaleFactor(0.7)
-                            if let now {
-                                Text(now.title).font(.subheadline).opacity(0.9).lineLimit(1)
-                                ProgressView(value: liveProgress(now)).tint(.white).frame(maxWidth: 200)
-                            } else if let heading {
-                                Text(heading).font(.subheadline).opacity(0.8).lineLimit(1)
+            LinearGradient(stops: [.init(color: .black.opacity(0.45), location: 0), .init(color: .clear, location: 0.26),
+                                   .init(color: .clear, location: 0.45), .init(color: .black.opacity(0.78), location: 1)],
+                           startPoint: .top, endPoint: .bottom)
+            if let channel {
+                HStack(alignment: .bottom, spacing: 9) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        HStack(spacing: 6) {
+                            Text("LIVE").font(.system(size: 11, weight: .bold))
+                                .padding(.horizontal, 7).padding(.vertical, 4)
+                                .background(Color(red: 1, green: 0.23, blue: 0.19), in: RoundedRectangle(cornerRadius: 6))
+                            if let q = channel.tidyQuality {
+                                Text(q).font(.system(size: 10.5, weight: .bold))
+                                    .padding(.horizontal, 6).padding(.vertical, 2.5)
+                                    .overlay(RoundedRectangle(cornerRadius: 6).stroke(.white.opacity(0.75), lineWidth: 1.5))
                             }
                         }
-                        Spacer(minLength: 0)
-                        Button(action: watch) {
-                            Label("Watch", systemImage: "play.fill").font(.headline)
-                                .padding(.horizontal, 18).padding(.vertical, 11)
-                                .background(.white, in: Capsule()).foregroundStyle(.black)
+                        Text(channel.name).font(.system(size: 27, weight: .bold)).tracking(-0.6)
+                            .lineLimit(2).minimumScaleFactor(0.6).padding(.top, 8)
+                        if !subtitle.isEmpty {
+                            Text(subtitle).font(.system(size: 14)).opacity(0.86).lineLimit(1).padding(.top, 2)
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Watch \(channel.name)")
                     }
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 16).padding(.bottom, 14)
+                    Spacer(minLength: 0)
+                    StageRoundButton(symbol: preview.muted ? "speaker.slash" : "speaker.wave.2",
+                                     label: preview.muted ? "Sound on" : "Sound off") { preview.toggleMute() }
+                    StageRoundButton(symbol: "arrow.up.left.and.arrow.down.right", label: "Full screen", action: watch)
                 }
+                .foregroundStyle(.white)
+                .padding(.leading, 18).padding(.trailing, 16).padding(.bottom, 18)
+            }
+            if let now {
+                GeometryReader { g in
+                    ZStack(alignment: .leading) {
+                        Rectangle().fill(.white.opacity(0.28))
+                        Rectangle().fill(Color(red: 1, green: 0.23, blue: 0.19)).frame(width: g.size.width * liveProgress(now))
+                    }
+                }
+                .frame(height: 3)
             }
         }
         .frame(width: width, height: height)
@@ -341,145 +455,227 @@ private struct StageScreen: View {
         .contentShape(Rectangle())
         .onTapGesture(perform: watch)
         .task(id: logo) { logoColor = await LogoColors.shared.color(logo) }
-        .shortGuide(channel ?? Channel(id: "", name: "", group: "", url: ""))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(channel.map { "\($0.name), live. \(subtitle)" } ?? "")
     }
 }
 
-/// Under the top: the country or kind (the part before the mark in the groups' names), then that one's
-/// categories, two short lines in place of a box holding 900 groups.
+private struct StageRoundButton: View {
+    let symbol: String
+    let label: String
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.system(size: 17, weight: .medium))
+                .frame(width: 40, height: 40)
+                .background(Color(white: 0.08, opacity: 0.55), in: Circle())
+                .foregroundStyle(.white)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+}
+
+/// The top once you scroll: a small bar that stays, with the picture, the name and LIVE.
+private struct StageMini: View {
+    let channel: Channel?
+    let preview: LivePreview
+    let safeTop: CGFloat
+    let watch: () -> Void
+    @Environment(Library.self) private var library
+    @State private var logoColor: UIColor?
+
+    var body: some View {
+        let logo = channel.map { $0.logo.isEmpty ? (library.guideLogos[$0.epgKey] ?? "") : $0.logo } ?? ""
+        let color = channel.map { StageColor.base($0, logo: logo, found: logoColor) } ?? .darkGray
+        HStack(spacing: 11) {
+            ZStack {
+                if let channel {
+                    StageStill(channel: channel, logo: logo, color: color)
+                    if !preview.live && !UserDefaults.standard.bool(forKey: "demoArt") {
+                        ChannelFace(channel: channel, logo: logo, look: SectionLook(), size: 14, points: 120)
+                    }
+                }
+                PreviewSurface(player: preview.player).opacity(preview.live ? 1 : 0)
+            }
+            .frame(width: 112, height: 66)
+            .clipped()
+            VStack(alignment: .leading, spacing: 3) {
+                Text(channel?.name ?? "").font(.system(size: 14.5, weight: .bold)).lineLimit(1)
+                HStack(spacing: 4) {
+                    Circle().fill(Color(red: 1, green: 0.23, blue: 0.19)).frame(width: 7, height: 7)
+                    Text("LIVE").font(.system(size: 11)).foregroundStyle(.secondary)
+                }
+            }
+            Spacer(minLength: 0)
+            Button { preview.toggleMute() } label: {
+                Image(systemName: preview.muted ? "speaker.slash" : "speaker.wave.2").font(.system(size: 18)).frame(width: 38, height: 38)
+            }
+            .buttonStyle(.plain).accessibilityLabel(preview.muted ? "Sound on" : "Sound off")
+            Button(action: watch) {
+                Image(systemName: "arrow.up.left.and.arrow.down.right").font(.system(size: 18)).frame(width: 38, height: 38)
+            }
+            .buttonStyle(.plain).accessibilityLabel("Full screen")
+        }
+        .padding(.trailing, 8)
+        .frame(height: 66)
+        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .padding(.horizontal, 14).padding(.top, safeTop + 4).padding(.bottom, 2)
+        .contentShape(Rectangle())
+        .onTapGesture(perform: watch)
+        .task(id: logo) { logoColor = await LogoColors.shared.color(logo) }
+    }
+}
+
+/// The one line of controls: the group with its flag (opens countries and categories), Favourites, search.
 private struct StageBar: View {
     let ctx: LiveContext
-    @Binding var folderPick: String?
+    let openSearch: () -> Void
     @Environment(Library.self) private var library
 
     var body: some View {
-        let groups = library.groups(.live)
-        let folders = LiveGroups.folders(groups)
-        let favs = library.favorites(.live).count
-        let current = ctx.chosen == "★" ? "★" : (LiveGroups.folder(ctx.chosen).isEmpty ? "Other" : LiveGroups.folder(ctx.chosen))
-        let shown = folderPick ?? current
-        VStack(alignment: .leading, spacing: 8) {
-            ScrollViewReader { reader in
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        if favs > 0 {
-                            Button { folderPick = nil; ctx.pick("★") } label: { GroupChip(title: "★ Favourites", on: shown == "★") }
-                                .buttonStyle(.plain).id("★")
-                        }
-                        ForEach(folders, id: \.0) { name, list in
-                            Button {
-                                folderPick = name
-                                if list.count == 1, let only = list.first { ctx.pick(only) }
-                            } label: {
-                                GroupChip(title: folders.count > 1 ? name : "All", on: shown == name)
-                            }
-                            .buttonStyle(.plain).id(name)
-                        }
+        let fav = ctx.chosen == "★"
+        let folder = fav ? "" : LiveGroups.folder(ctx.chosen)
+        HStack(spacing: 6) {
+            Button(action: ctx.openPicker) {
+                HStack(spacing: 8) {
+                    if fav {
+                        Image(systemName: "star.fill").foregroundStyle(.yellow).font(.system(size: 19))
+                    } else {
+                        FolderBadge(code: folder.isEmpty ? "Other" : folder)
                     }
-                    .padding(.horizontal, 16)
-                }
-                .onAppear { reader.scrollTo(shown, anchor: .center) }
-            }
-            if shown != "★", let list = folders.first(where: { $0.0 == shown })?.1, list.count > 1 {
-                ScrollViewReader { reader in
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 6) {
-                            ForEach(list, id: \.self) { g in
-                                Button { ctx.pick(g) } label: {
-                                    Text(short(g, folder: shown))
-                                        .font(.footnote.weight(g == ctx.chosen ? .bold : .medium))
-                                        .foregroundStyle(g == ctx.chosen ? Theme.accent : .secondary)
-                                        .padding(.horizontal, 10).padding(.vertical, 6)
-                                        .background(g == ctx.chosen ? Theme.accent.opacity(0.14) : .clear, in: Capsule())
-                                }
-                                .buttonStyle(.plain).id(g)
-                            }
-                        }
-                        .padding(.horizontal, 12)
-                    }
-                    .onAppear { reader.scrollTo(ctx.chosen, anchor: .center) }
-                    .onChange(of: shown) { reader.scrollTo(ctx.chosen, anchor: .center) }
+                    Text(fav ? "Favourites" : Self.short(ctx.chosen, folder: folder).capitalizedIfShouting)
+                        .font(.system(size: 20, weight: .semibold)).tracking(-0.3).lineLimit(1)
+                    Image(systemName: "chevron.down").font(.system(size: 15, weight: .semibold)).foregroundStyle(.secondary)
                 }
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Group \(ctx.title). Change group")
+            Spacer(minLength: 4)
+            if library.favorites(.live).count > 0 {
+                Button { ctx.pick(fav ? (LiveGroups.recent.first ?? "") : "★") } label: {
+                    Image(systemName: fav ? "star.fill" : "star").font(.system(size: 21)).frame(width: 38, height: 38)
+                        .foregroundStyle(fav ? Color.yellow : Color.primary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(fav ? "Leave Favourites" : "Favourites")
+            }
+            Button(action: openSearch) {
+                Image(systemName: "magnifyingglass").font(.system(size: 21)).frame(width: 38, height: 38)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Search channels")
         }
-        .padding(.vertical, 10)
-        .background(.bar)
+        .padding(.leading, 18).padding(.trailing, 14)
+        .frame(minHeight: 58)
     }
 
     /// "UK| SKY CINEMA" under UK reads "SKY CINEMA".
-    private func short(_ g: String, folder: String) -> String {
-        guard folder != "Other", let r = g.range(of: folder) else { return g }
+    static func short(_ g: String, folder: String) -> String {
+        guard !folder.isEmpty, let r = g.range(of: folder) else { return g }
         let rest = g[r.upperBound...].trimmingCharacters(in: CharacterSet(charactersIn: "|:▎┃]• "))
         return rest.isEmpty ? g : rest
     }
 }
 
-/// A channel as a coloured row (UHF): its logo on its own colour, its name with the part that tells it apart in
-/// bold, its quality, and what's on now and next when the guide has them.
+extension String {
+    /// "SKY CINEMA" reads "Sky Cinema"; names already in mixed case, Arabic and short codes (HD, BBC) stay.
+    var capitalizedIfShouting: String {
+        let letters = filter(\.isLetter)
+        guard letters.count > 4, letters == letters.uppercased(), letters != letters.lowercased() else { return self }
+        return split(separator: " ").map { w in
+            // Short marks (HD, 4K, BBC, UK) stay in capitals.
+            w.count <= 3 ? String(w) : w.capitalized
+        }.joined(separator: " ")
+    }
+}
+
+/// Over the rows when the group has a guide: Now, then the half hours, where the programme blocks show them.
+private struct StageRuler: View {
+    let width: CGFloat
+
+    var body: some View {
+        let start = StageTimeline.windowStart(nowMs())
+        let scale = StageTimeline.scale
+        let origin: CGFloat = 14 + 104 + 2
+        ZStack(alignment: .leading) {
+            Text("Now").font(.system(size: 12, weight: .bold)).foregroundStyle(Color(red: 1, green: 0.32, blue: 0.28))
+                .position(x: origin + CGFloat(nowMs() - start) / 60_000 * scale, y: 11)
+            ForEach(StageTimeline.halfHours(after: nowMs(), count: 3), id: \.self) { t in
+                let x = origin + CGFloat(t - start) / 60_000 * scale
+                if x < width - 20 {
+                    Text(StageTimeline.time(t)).font(.system(size: 12)).foregroundStyle(.secondary).position(x: x, y: 11)
+                }
+            }
+        }
+        .frame(width: width, height: 22)
+        .clipped()
+    }
+}
+
+enum StageTimeline {
+    /// Points per minute: about an hour and a half across a phone's row.
+    static let scale: CGFloat = 2.9
+    /// The rows start 25 minutes before now, so the programme on now and what's next both show.
+    static func windowStart(_ now: Int64) -> Int64 { now - 25 * 60_000 }
+
+    static func halfHours(after now: Int64, count: Int) -> [Int64] {
+        let half: Int64 = 30 * 60_000
+        let first = (now / half + 1) * half
+        return (0..<count).map { first + Int64($0) * half }
+    }
+
+    private static let clock: DateFormatter = {
+        let f = DateFormatter()
+        f.setLocalizedDateFormatFromTemplate("j:mm")
+        return f
+    }()
+
+    static func time(_ ms: Int64) -> String {
+        clock.string(from: Date(timeIntervalSince1970: Double(ms) / 1000)).replacingOccurrences(of: " AM", with: "")
+            .replacingOccurrences(of: " PM", with: "")
+    }
+}
+
+/// A channel as one shape in its colour (UHF): the logo part at the left (its logo, or the words that tell it
+/// apart when the logo repeats or is missing), then its name and qualities, or its programmes when there is a guide.
 private struct StageRow: View {
     let channel: Channel
     let look: SectionLook
     let on: Bool
+    let rowWidth: CGFloat
     let tap: () -> Void
     @Environment(Library.self) private var library
     @Environment(\.openGuide) private var openGuide
+    @Environment(\.colorScheme) private var scheme
     @State private var logoColor: UIColor?
 
     var body: some View {
         let logo = channel.logo.isEmpty ? (library.guideLogos[channel.epgKey] ?? "") : channel.logo
-        let (a, _) = ChannelColor.pair(channel, logo: logo, found: logoColor)
+        let base = StageColor.base(channel, logo: logo, found: logoColor)
+        let dark = scheme == .dark
+        let programmes = library.schedule(channel)
         let now = library.nowPlaying(channel)
-        let next = library.upNext(channel)
         let fav = library.isFavorite(channel)
         Button(action: tap) {
-            HStack(spacing: 8) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous).fill(a.gradient)
-                    ChannelFace(channel: channel, logo: logo, look: look, size: 15, points: 120)
-                        .padding(-6)
+            HStack(spacing: 0) {
+                logoPart(logo: logo, base: base)
+                if now != nil {
+                    timeline(programmes, base: base, dark: dark)
+                } else {
+                    namePart
                 }
-                .frame(width: 84, height: 58)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                HStack(spacing: 6) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        nameLine
-                        if let now {
-                            Text(now.title).font(.subheadline.weight(.semibold)).lineLimit(1)
-                            Text(Self.time(now.start) + " – " + Self.time(now.stop))
-                                .font(.caption2).foregroundStyle(.secondary).monospacedDigit()
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    if let next, now != nil {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text("Next").font(.caption2.weight(.bold)).foregroundStyle(.secondary)
-                            Text(next.title).font(.caption.weight(.medium)).lineLimit(2)
-                        }
-                        .frame(width: 92, alignment: .leading)
-                        .padding(.leading, 6)
-                        .overlay(alignment: .leading) { Rectangle().fill(.secondary.opacity(0.3)).frame(width: 1) }
-                    } else if fav {
-                        Image(systemName: "star.fill").font(.caption).foregroundStyle(.yellow)
-                    }
-                }
-                .padding(.horizontal, 12)
-                .frame(maxHeight: .infinity)
-                .background(alignment: .leading) {
-                    GeometryReader { g in
-                        ZStack(alignment: .leading) {
-                            a.opacity(0.16)
-                            if let now { a.opacity(0.22).frame(width: g.size.width * liveProgress(now)) }
-                        }
-                    }
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
-            .frame(height: 58)
-            .padding(3)
+            .frame(height: 61)
+            .background(StageColor.mix(base, dark ? 0.34 : 0.17, dark: dark))
+            .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
+            .padding(on ? 4 : 0)
             .overlay {
-                if on { RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Theme.accent, lineWidth: 2) }
+                if on { RoundedRectangle(cornerRadius: 19, style: .continuous).stroke(Color(base), lineWidth: 2) }
             }
-            .padding(.horizontal, 13)
+            .padding(on ? -4 : 0)
+            .padding(.vertical, on ? 4 : 0)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -491,34 +687,252 @@ private struct StageRow: View {
         }
         .task(id: logo) { logoColor = await LogoColors.shared.color(logo) }
         .shortGuide(channel)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(channel.name + (now.map { ", now \($0.title)" } ?? "") + (on ? ", at the top" : ""))
-        .accessibilityHint(on ? "Plays it" : "Shows it at the top")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(channel.name + (now.map { ", now \($0.title)" } ?? "") + (on ? ", playing above" : ""))
+        .accessibilityHint(on ? "Opens it full screen" : "Shows it above")
+        .accessibilityAddTraits(.isButton)
     }
 
-    /// "SKY CINEMA ACTION": the shared start light, the rest bold; then the quality.
-    @ViewBuilder private var nameLine: some View {
+    /// The logo on the channel's colour; with no logo of its own, the name in two lines: the part its neighbours
+    /// share, small, and the part that is its own, large.
+    private func logoPart(logo: String, base: UIColor) -> some View {
+        let own = !logo.isEmpty && !look.repeated.contains(logo)
         let mark = Artwork.mark(channel.name, shared: look.shared)
-        let start = mark == channel.name ? "" : String(channel.name.dropLast(mark.count))
-        HStack(spacing: 5) {
-            (Text(start).foregroundStyle(.secondary) + Text(mark).fontWeight(.bold))
-                .font(library.nowPlaying(channel) == nil ? .body : .caption)
-                .lineLimit(1)
-                .truncationMode(.head)
-            if let q = channel.tidyQuality {
-                Text(q).font(.caption2.weight(.heavy)).foregroundStyle(.secondary)
-                    .padding(.horizontal, 4).overlay(RoundedRectangle(cornerRadius: 3).stroke(.secondary.opacity(0.5)))
+        let shared = look.shared.joined(separator: " ")
+        return ZStack {
+            LinearGradient(colors: [StageColor.shade(base, 0.12), Color(base), StageColor.shade(base, -0.18)],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
+            if own {
+                RemoteImage(url: logo, points: 100, fit: true) { words(shared: shared, mark: mark) }
+                    .padding(.horizontal, 12).padding(.vertical, 10)
+            } else {
+                words(shared: shared, mark: mark)
+            }
+        }
+        .frame(width: 104)
+    }
+
+    private func words(shared: String, mark: String) -> some View {
+        VStack(spacing: 2) {
+            if !shared.isEmpty {
+                Text(shared.uppercased()).font(.system(size: 8.5, weight: .semibold)).tracking(1.2).opacity(0.88).lineLimit(1)
+            }
+            Text(shared.isEmpty ? mark : mark.uppercased())
+                .font(.system(size: mark.count > 7 ? 12.5 : 15, weight: .heavy))
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.55)
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 6)
+    }
+
+    private var namePart: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(channel.name).font(.system(size: 16, weight: .semibold)).tracking(-0.2).lineLimit(1)
+                .truncationMode(look.shared.isEmpty ? .tail : .head)
+            if on {
+                HStack(spacing: 5) {
+                    PlayingBars()
+                    Text("Playing above").font(.system(size: 12)).foregroundStyle(.secondary)
+                }
+            } else {
+                let qualities = self.qualities
+                if !qualities.isEmpty {
+                    HStack(spacing: 5) {
+                        ForEach(qualities, id: \.self) { q in
+                            Text(q).font(.system(size: 9.5, weight: .bold))
+                                .padding(.horizontal, 4).padding(.vertical, 1.5)
+                                .overlay(RoundedRectangle(cornerRadius: 4).stroke(lineWidth: 1))
+                        }
+                    }
+                    .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .padding(.horizontal, 14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Every quality the channel comes in (its versions, best first): 4K HD.
+    private var qualities: [String] {
+        let all = (library.versions[channel.id] ?? [channel]).compactMap(\.tidyQuality)
+        var seen = Set<String>()
+        return all.filter { seen.insert($0).inserted }
+    }
+
+    /// The programmes as blocks along time, the one on now stronger, a red line at now.
+    private func timeline(_ list: [Program], base: UIColor, dark: Bool) -> some View {
+        let start = StageTimeline.windowStart(nowMs())
+        let scale = StageTimeline.scale
+        let width = rowWidth - 104 - 2
+        let end = start + Int64(width / scale * 60_000)
+        let shown = list.filter { $0.stop > start && $0.start < end }
+        let nowX = CGFloat(nowMs() - start) / 60_000 * scale
+        return ZStack(alignment: .leading) {
+            ForEach(Array(shown.enumerated()), id: \.offset) { _, p in
+                let x0 = max(0, CGFloat(p.start - start) / 60_000 * scale)
+                let x1 = min(width, CGFloat(p.stop - start) / 60_000 * scale)
+                let isNow = p.start <= nowMs() && p.stop > nowMs()
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(StageTimeline.time(p.start)).font(.system(size: 11)).opacity(0.72)
+                    Text(p.title).font(.system(size: 14.5, weight: .semibold)).lineLimit(1)
+                }
+                .padding(.horizontal, 11)
+                .frame(width: max(0, x1 - x0 - 2), height: 61, alignment: .leading)
+                .background(StageColor.mix(base, isNow ? (dark ? 0.52 : 0.3) : (dark ? 0.26 : 0.14), dark: dark))
+                .clipped()
+                .offset(x: x0)
+            }
+            Rectangle().fill(Color(red: 1, green: 0.32, blue: 0.28).opacity(0.5)).frame(width: 2).offset(x: nowX)
+        }
+        .frame(width: width, height: 61, alignment: .leading)
+        .clipped()
+        .padding(.leading, 2)
+    }
+}
+
+/// Three small bars that move, beside "Playing above".
+private struct PlayingBars: View {
+    var body: some View {
+        HStack(alignment: .bottom, spacing: 2) {
+            ForEach([6.0, 11.0, 8.0], id: \.self) { h in
+                RoundedRectangle(cornerRadius: 1).fill(Color(red: 1, green: 0.23, blue: 0.19)).frame(width: 3, height: h)
+            }
+        }
+        .frame(height: 11)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The 900 groups: countries (and kinds) with flags first, then that one's categories as coloured tiles, and a
+/// search over every group.
+/// A page reached from the groups sheet: the TV guide, Recently watched, Recordings.
+struct StageLink: Identifiable {
+    let title: String
+    let symbol: String
+    let color: Color
+    let open: () -> Void
+    var id: String { title }
+}
+
+struct StageGroups: View {
+    let current: String
+    var links: [StageLink] = []
+    let pick: (String) -> Void
+    @Environment(Library.self) private var library
+    @Environment(Prefs.self) private var prefs
+    @Environment(\.dismiss) private var dismiss
+    @State private var search = ""
+    @State private var country: String?
+
+    var body: some View {
+        let groups = library.groups(.live)
+        let folders = LiveGroups.folders(groups)
+        let shown = country ?? (current == "★" ? folders.first?.0 : (LiveGroups.folder(current).isEmpty ? "Other" : LiveGroups.folder(current)))
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: 9) {
+                        Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                        TextField("Search \(groups.count) groups", text: $search).autocorrectionDisabled()
+                    }
+                    .font(.system(size: 16))
+                    .padding(.horizontal, 14).frame(height: 46)
+                    .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+                    if !links.isEmpty && search.isBlank {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 10) {
+                                ForEach(links) { l in
+                                    Button { dismiss(); l.open() } label: { ListPill(title: l.title, symbol: l.symbol, color: l.color) }
+                                        .buttonStyle(.plain)
+                                }
+                            }
+                        }
+                        .padding(.top, 14)
+                    }
+                    if !search.isBlank {
+                        let words = search.lowercased().split(separator: " ")
+                        let found = groups.filter { g in words.allSatisfy { g.lowercased().contains($0) } }
+                        heading("\(found.count) groups")
+                        tiles(Array(found.prefix(200)), folder: "")
+                    } else {
+                        if library.favorites(.live).count > 0 || !LiveGroups.recent.isEmpty {
+                            heading("Lately")
+                            tiles((library.favorites(.live).isEmpty ? [] : ["★"]) + Array(LiveGroups.recent.filter { groups.contains($0) }.prefix(5)),
+                                  folder: "")
+                        }
+                        heading("Countries")
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 9), count: 4), spacing: 9) {
+                            ForEach(folders, id: \.0) { name, list in
+                                Button { withAnimation(.snappy) { country = name } } label: {
+                                    VStack(spacing: 3) {
+                                        FolderBadge(code: name, size: 27)
+                                        Text(GroupFolder.name(name)).font(.system(size: 13.5, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
+                                        Text("\(list.count)").font(.system(size: 11)).foregroundStyle(.secondary)
+                                    }
+                                    .frame(maxWidth: .infinity).frame(height: 92)
+                                    .background(Color(.secondarySystemFill), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                                    .overlay {
+                                        if name == shown {
+                                            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                                .stroke(Color(red: 1, green: 0.32, blue: 0.28), lineWidth: 2)
+                                        }
+                                    }
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel("\(GroupFolder.name(name)), \(list.count) groups")
+                            }
+                        }
+                        if let shown, let list = folders.first(where: { $0.0 == shown })?.1 {
+                            heading(GroupFolder.name(shown))
+                            tiles(list, folder: shown == "Other" ? "" : shown)
+                        }
+                    }
+                }
+                .padding(.horizontal, 18).padding(.bottom, 30)
+            }
+            .navigationTitle("Groups")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+        }
+        .presentationDragIndicator(.visible)
+    }
+
+    private func heading(_ t: String) -> some View {
+        Text(t).font(.system(size: 20, weight: .bold)).tracking(-0.3).padding(.top, 20).padding(.bottom, 11)
+    }
+
+    private func tiles(_ list: [String], folder: String) -> some View {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 9), GridItem(.flexible(), spacing: 9)], spacing: 9) {
+            ForEach(list, id: \.self) { g in
+                let locked = library.isLocked(g) && !prefs.unlocked
+                let name = g == "★" ? "Favourites" : StageBar.short(g, folder: folder.isEmpty ? LiveGroups.folder(g) : folder)
+                let count = g == "★" ? library.favorites(.live).count : library.groupCount(.live, g)
+                let pair = Artwork.hues[Int(Artwork.hueIndex(g))]
+                let c = UIColor(Artwork.color(pair.0))
+                Button { pick(g); dismiss() } label: {
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(alignment: .top) {
+                            Text(name.capitalizedIfShouting).font(.system(size: 16, weight: .bold)).lineLimit(2).minimumScaleFactor(0.7)
+                            Spacer(minLength: 4)
+                            if g == current { Image(systemName: "checkmark").font(.system(size: 14, weight: .bold)) }
+                            if locked { Image(systemName: "lock.fill").font(.system(size: 12)) }
+                        }
+                        Spacer(minLength: 0)
+                        Text("\(count) channels").font(.system(size: 12)).opacity(0.85)
+                    }
+                    .foregroundStyle(.white)
+                    .padding(15)
+                    .frame(maxWidth: .infinity, minHeight: 74, alignment: .leading)
+                    .background(LinearGradient(colors: [Color(c), StageColor.shade(c, -0.42)], startPoint: .topLeading, endPoint: .bottomTrailing),
+                                in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(name), \(count) channels" + (g == current ? ", chosen" : ""))
             }
         }
     }
-
-    private static let clock: DateFormatter = {
-        let f = DateFormatter()
-        f.timeStyle = .short
-        return f
-    }()
-
-    static func time(_ ms: Int64) -> String { clock.string(from: Date(timeIntervalSince1970: Double(ms) / 1000)) }
 }
 
 // MARK: Logos for the screenshots

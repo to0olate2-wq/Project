@@ -92,7 +92,7 @@ struct BrowseView: View {
             PlayerScreen(channel: ch)
         }
         .sheet(item: $arranging) { ask in ArrangeView(kind: kind, group: ask.group) }
-        .sheet(isPresented: $pickingGroup) { GroupPicker(current: chosenLive) { chooseLive($0) } }
+        .sheet(isPresented: $pickingGroup) { StageGroups(current: chosenLive, links: liveLinks) { chooseLive($0) } }
         .sheet(item: Binding(get: { askingPin.map { PinAsk(group: $0) } }, set: { askingPin = $0?.group })) { ask in
             PinEntry(title: "Enter the PIN", message: "\(ask.group) is locked.") {
                 prefs.unlocked = true
@@ -158,16 +158,27 @@ struct BrowseView: View {
 
     // MARK: The new look
 
+    /// The Live TV pages that open from the groups sheet.
+    private var liveLinks: [StageLink] {
+        var out: [StageLink] = []
+        let chosen = chosenLive
+        if !library.guide.isEmpty {
+            out.append(StageLink(title: "TV Guide", symbol: "calendar.day.timeline.left", color: .indigo) {
+                path.append(GuideGridLink(group: chosen == "★" ? "" : chosen))
+            })
+        }
+        if library.recents(.live).count > 1 {
+            out.append(StageLink(title: "Recently watched", symbol: "clock.fill", color: .blue) { path.append(Shelf.recent) })
+        }
+        if hasRecordings {
+            out.append(StageLink(title: "Recordings", symbol: "record.circle", color: .red) { path.append(RecordingsLink()) })
+        }
+        return out
+    }
+
     @ViewBuilder private var page: some View {
         if NewLook.on && kind == .live && search.isBlank {
-            switch LiveLayout.picked {
-            case "rails": LiveRails(ctx: liveContext, playing: $playing)
-            case "guide": LivePreviewList(ctx: liveContext, playing: $playing)
-            case "grid": LiveWall(ctx: liveContext, playing: $playing)
-            case "stage":
-                if searching { searchPage } else { LiveStage(ctx: liveContext, playing: $playing) { searching = true } }
-            default: liveCards
-            }
+            if searching { searchPage } else { LiveStage(ctx: liveContext, playing: $playing) { searching = true } }
         } else if NewLook.on && kind == .live && searching {
             searchPage
         } else if NewLook.on && kind != .live {
@@ -436,101 +447,6 @@ struct BrowseView: View {
         if g != "★" && library.isLocked(g) && !prefs.unlocked { askingPin = g; return }
         liveGroup = g
         LiveGroups.used(g)
-    }
-
-    /// Live TV: the groups as chips, the channel last watched in a big card, quick links, then the channels as
-    /// cards with what's on and what's next (iMPlayer).
-    private var liveCards: some View {
-        let groups = library.groups(.live)
-        let favs = library.favorites(.live)
-        let open = groups.filter { !(library.isLocked($0) && !prefs.unlocked) }
-        let chosen: String = {
-            if liveGroup == "★" && !favs.isEmpty { return "★" }
-            if open.contains(liveGroup) { return liveGroup }
-            return favs.isEmpty ? (open.first ?? "") : "★"
-        }()
-        let all = chosen == "★" ? favs : library.groupItems(.live, chosen)
-        let dead = showDead ? [] : library.deadNow()
-        let list = dead.isEmpty ? all : all.filter { !dead.contains($0.id) }
-        let hidden = all.count - list.count
-        let last = library.recents(.live).first
-        return List {
-            if let error = library.error {
-                Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.orange).plainRow()
-            }
-            TipSlot(tip: LiveTip()).plainRow()
-            ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(spacing: 8) {
-                    if !favs.isEmpty {
-                        Button { liveGroup = "★" } label: { GroupChip(title: "Favourites", on: chosen == "★") }.buttonStyle(.plain)
-                    }
-                    ForEach(groups, id: \.self) { g in
-                        let locked = library.isLocked(g) && !prefs.unlocked
-                        Button {
-                            if locked { askingPin = g } else { liveGroup = g }
-                        } label: { GroupChip(title: g, on: chosen == g, locked: locked) }
-                        .buttonStyle(.plain)
-                        .contextMenu { if !prefs.kidsActive { groupMenu(g) } }
-                    }
-                }
-                .padding(.horizontal, 16).padding(.vertical, 6)
-            }
-            .plainRow()
-            if let last {
-                NLOnNow(channel: last, playing: $playing).padding(.horizontal, 16).padding(.vertical, 4).plainRow()
-            }
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
-                    if !library.guide.isEmpty {
-                        Button { path.append(GuideGridLink(group: chosen == "★" ? "" : chosen)) } label: {
-                            ListPill(title: "TV Guide", symbol: "calendar.day.timeline.left", color: .indigo)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    if library.recents(.live).count > 1 {
-                        Button { path.append(Shelf.recent) } label: {
-                            ListPill(title: "Recently watched", symbol: "clock.fill", color: .blue)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    if hasRecordings {
-                        Button { path.append(RecordingsLink()) } label: {
-                            ListPill(title: "Recordings", symbol: "record.circle", color: .red)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    if groups.count > 1 {
-                        Button { path.append(AllGroupsLink()) } label: {
-                            ListPill(title: "All groups", symbol: "square.grid.2x2.fill", color: .gray, count: "\(groups.count)")
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .padding(.horizontal, 16).padding(.vertical, 4)
-            }
-            .plainRow()
-            ForEach(list) { ch in ChannelRow(channel: ch, playing: $playing, card: true) }
-            if hidden > 0 {
-                Button { showDead = true } label: {
-                    Text(hidden == 1 ? "1 channel that didn't work lately is hidden. Show it"
-                                     : "\(hidden) channels that didn't work lately are hidden. Show them")
-                        .font(.footnote)
-                }
-                .padding(.horizontal, 16).padding(.vertical, 8)
-                .plainRow()
-            }
-        }
-        .listStyle(.plain)
-        .scrollContentBackground(.hidden)
-        .overlay {
-            if groups.isEmpty {
-                if let loading = library.loading {
-                    ProgressView(loading)
-                } else {
-                    ContentUnavailableView("Nothing here", systemImage: "tray", description: Text("This playlist has no live channels."))
-                }
-            }
-        }
     }
 
     // MARK: The earlier look, and the search results of both
