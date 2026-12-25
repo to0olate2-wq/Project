@@ -172,7 +172,8 @@ struct PlayerScreen: View {
         } message: {
             Text("It stops in a minute if nobody answers.")
         }
-        .onAppear { library.started(current) }
+        .onAppear { library.started(current); LivePreviewGate.shared.playersOpen += 1 }
+        .onDisappear { LivePreviewGate.shared.playersOpen = max(0, LivePreviewGate.shared.playersOpen - 1) }
         .onChange(of: current.id, initial: true) { ShortGuide.shared.want(current) }
         // Downloads wait while the provider streams (many allow one stream at once).
         .onChange(of: current.url, initial: true) { _, url in DownloadCenter.shared.streaming(!url.hasPrefix("file:")) }

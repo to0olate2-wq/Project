@@ -164,10 +164,25 @@ struct BrowseView: View {
             case "rails": LiveRails(ctx: liveContext, playing: $playing)
             case "guide": LivePreviewList(ctx: liveContext, playing: $playing)
             case "grid": LiveWall(ctx: liveContext, playing: $playing)
+            case "stage":
+                if searching { searchPage } else { LiveStage(ctx: liveContext, playing: $playing) { searching = true } }
             default: liveCards
             }
+        } else if NewLook.on && kind == .live && searching {
+            searchPage
         } else if NewLook.on && kind != .live {
             if searching {
+                searchPage
+            } else {
+                vodPage
+            }
+        } else {
+            content
+        }
+    }
+
+    /// The new look's own search field and what it finds (its pages have no title bar to hold one).
+    private var searchPage: some View {
                 VStack(spacing: 0) {
                     HStack(spacing: 10) {
                         HStack(spacing: 6) {
@@ -191,12 +206,6 @@ struct BrowseView: View {
                 }
                 .toolbar(.hidden, for: .navigationBar)
                 .onAppear { searchFocused = true }
-            } else {
-                vodPage
-            }
-        } else {
-            content
-        }
     }
 
     /// Films or Series as a place to browse: a big picture of something new, what's left to finish, the Top 10,

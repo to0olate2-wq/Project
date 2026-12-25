@@ -181,7 +181,9 @@ struct RemoteImage<Placeholder: View>: View {
     var body: some View {
         let pixels = Int(points * max(scale, 2))
         Group {
-            if let image {
+            if let spec = DemoLogo.Spec(url) {
+                DemoLogo(spec: spec)
+            } else if let image {
                 Image(uiImage: image).resizable().aspectRatio(contentMode: fit ? .fit : .fill)
             } else {
                 placeholder()

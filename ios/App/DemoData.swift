@@ -51,11 +51,17 @@ enum DemoData {
         // names, headings listed as channels, "UK:" in front of every name, the quality in the name, no guide.
         if UserDefaults.standard.bool(forKey: "demoProvider") {
             var k = 0
-            // One logo for every Sky Cinema channel, as his provider sends.
-            let skyLogo = "https://picsum.photos/id/1067/200/120"
+            // One logo for every Sky Cinema channel, as his provider sends; made-up wordmarks for the Arabic ones
+            // (Egypt's have none, as many providers send none).
+            let skyLogo = "demologo:SKY CINEMA|0B2A63|0"
+            let arLogos = ["AR| MBC": "demologo:MBC|1D57A6|2", "AR| OSN": "demologo:OSN|1A1A1A|1",
+                           "AR| BEIN SPORTS": "demologo:beIN SPORTS|5A2A8C|0",
+                           "AR| قنوات الدراما المصرية والخليجية": "demologo:دراما|8C1D2B|0"]
             func add(_ name: String, _ group: String) {
+                var logo = name.hasPrefix("#") ? "" : (group.contains("SKY") ? skyLogo : (arLogos[group] ?? ""))
+                if group == "AR| MBC", let n = name.split(separator: " ").dropLast().last { logo = "demologo:MBC \(n)|1D57A6|2" }
                 out.append(Channel(id: "p\(k)", name: name, group: group, url: "http://demo.example/live/p/p/\(k).ts",
-                                   logo: group.contains("SKY") && !name.hasPrefix("#") ? skyLogo : ""))
+                                   logo: logo))
                 k += 1
             }
             let sky = "UK| SKY CINEMA"
@@ -68,6 +74,11 @@ enum DemoData {
             for t in ["ACTION", "COMEDY", "DRAMA", "FAMILY"] { add("UK: SKY CINEMA \(t) SD", sky) }
             let arabic = ["AR| مصر", "AR| قنوات الدراما المصرية والخليجية", "AR| MBC", "AR| OSN", "AR| BEIN SPORTS"]
             for g in arabic {
+                if g == "AR| مصر" {
+                    for n in ["AR: قناة النيل للدراما FHD", "AR: الحياة HD", "AR: صدى البلد FHD", "AR: ON E HD",
+                              "AR: DMC دراما FHD", "AR: القاهرة والناس HD"] { add(n, g) }
+                    continue
+                }
                 for i in 1...6 { add(g.hasPrefix("AR| BEIN") ? "AR: BEIN SPORTS \(i) HD" : "AR: \(g.dropFirst(4)) \(i) FHD", g) }
             }
             let heads = ["4K", "8K", "UK", "US", "CA", "FR", "DE", "IT", "ES", "PT", "NL", "TR", "IN", "PK", "AF", "EX-YU", "AL", "GR", "PL", "RO"]
