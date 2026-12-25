@@ -266,7 +266,8 @@ jobs:
         working-directory: ios
         run: |
           mkdir -p small
-          for f in screens/*.png; do
+          # The played streams and Live TV first: the job's hour can end before a full set is copied.
+          for f in screens/p*.png screens/[89]*.png screens/[1-7]*.png; do
             [ -e "$f" ] || continue
             n=$(basename "$f" .png)
             sips -Z 800 -s format jpeg -s formatOptions 50 "$f" --out "small/$n.jpg" >/dev/null
