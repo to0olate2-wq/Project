@@ -173,6 +173,7 @@ struct PlayerScreen: View {
             Text("It stops in a minute if nobody answers.")
         }
         .onAppear { library.started(current) }
+        .onChange(of: current.id, initial: true) { ShortGuide.shared.want(current) }
         // Downloads wait while the provider streams (many allow one stream at once).
         .onChange(of: current.url, initial: true) { _, url in DownloadCenter.shared.streaming(!url.hasPrefix("file:")) }
         .onDisappear { DownloadCenter.shared.streaming(false) }

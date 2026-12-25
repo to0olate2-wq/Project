@@ -345,9 +345,15 @@ final class Library {
         reshow()
     }
 
-    func nowPlaying(_ ch: Channel) -> Program? { Epg.current(guide[ch.epgKey], nowMs()) }
-    func upNext(_ ch: Channel) -> Program? { Epg.next(guide[ch.epgKey], nowMs()) }
-    func schedule(_ ch: Channel) -> [Program] { guide[ch.epgKey] ?? [] }
+    func nowPlaying(_ ch: Channel) -> Program? { Epg.current(programs(ch), nowMs()) }
+    func upNext(_ ch: Channel) -> Program? { Epg.next(programs(ch), nowMs()) }
+    func schedule(_ ch: Channel) -> [Program] { programs(ch) ?? [] }
+
+    /// The guide file's programmes for a channel, or else what the provider's short guide said for it.
+    private func programs(_ ch: Channel) -> [Program]? {
+        if let g = guide[ch.epgKey], !g.isEmpty { return g }
+        return ShortGuide.shared.programs[ch.id]
+    }
     func scheduleFor(key: String) -> [Program]? { guide[key] }
 
     // MARK: Favourites, recently watched, Continue watching

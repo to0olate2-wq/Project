@@ -148,6 +148,7 @@ struct LiveNowCard: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .shortGuide(channel)
         .accessibilityLabel(channel.name + (now.map { ", now \($0.title)" } ?? ""))
     }
 }
@@ -288,6 +289,7 @@ struct LivePreviewList: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .shortGuide(ch)
         .listRowBackground(on ? Theme.accent.opacity(0.12) : Color.clear)
         .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
     }
@@ -350,5 +352,6 @@ struct LiveWall: View {
                 if let now { Text(now.title).font(.caption2).foregroundStyle(.secondary).lineLimit(1) }
             }
         }
+        .shortGuide(ch)
     }
 }

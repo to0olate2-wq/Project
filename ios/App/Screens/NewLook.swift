@@ -358,6 +358,7 @@ struct NLOnNow: View {
             .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
         .buttonStyle(.plain)
+        .shortGuide(channel)
         .accessibilityLabel("Watch \(channel.name)")
     }
 }

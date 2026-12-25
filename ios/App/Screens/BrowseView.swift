@@ -974,6 +974,7 @@ struct ChannelRow: View {
             }
         }
         .sheet(isPresented: $editing) { EditChannelView(channel: channel) }
+        .shortGuide(channel)
     }
 
     private var fav: Bool { library.isFavorite(channel) }
