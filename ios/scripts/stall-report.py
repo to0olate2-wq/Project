@@ -5,10 +5,14 @@ from collections import defaultdict
 
 lines = open(sys.argv[1], errors="replace").read().split("\n")
 row = re.compile(r"^([ +!:|]*)(\d+) (.+?)(?:  \(in ([^)]+)\))?(?: \+ .*)?(?:  \[.*)?$")
-main, on = [], False
+main, on, seen = [], False, 0
 for l in lines:
     if re.match(r"^\s*\d+ Thread_", l):
-        on = "main-thread" in l or "com.apple.main-thread" in l
+        # The first thread listed is the main one.
+        seen += 1
+        on = seen == 1
+        if on:
+            print(l.strip()[:120])
         continue
     if l.startswith("Total number in stack"):
         break
@@ -35,3 +39,5 @@ for c, n in sorted(own, reverse=True)[:45]:
 print("-- the system's")
 for c, n, w in sorted(((c, n, w) for (n, w), c in inc.items() if "ThePlayer" not in w), reverse=True)[:70]:
     print(f"{c:6} {n[:130]} ({w})")
+if not main:
+    print("\n".join(l[:160] for l in lines[:60]))
