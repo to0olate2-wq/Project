@@ -211,6 +211,8 @@ struct TsScan {
 /// Reads one live channel from the provider into a ring, reconnecting after a drop.
 final class LiveCapture: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     enum State { case starting, running, failed }
+    /// The waits between tries while the provider still says no.
+    private static let again = [0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6]
 
     let id: String
     let url: String
@@ -315,12 +317,14 @@ final class LiveCapture: NSObject, URLSessionDataDelegate, @unchecked Sendable {
         lock.unlock()
         if done { return }
         // A live stream that ended or dropped: connect again, a few times, then give up.
-        if (nothing && tries >= (no ? 5 : 2)) || tries >= 6 {
+        if (nothing && tries >= (no ? Self.again.count + 1 : 2)) || (!nothing && tries >= 6) {
             lock.lock(); state = .failed; lock.unlock()
             ring.close()
             return
         }
-        DispatchQueue.global().asyncAfter(deadline: .now() + (nothing && no ? 0.4 : 1)) { [weak self] in self?.connect() }
+        // Refused because the channel just left still counts: it's let go within a moment, so the first tries come fast.
+        let wait = nothing && no ? Self.again[min(max(tries, 1), Self.again.count) - 1] : 1
+        DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + wait) { [weak self] in self?.connect() }
     }
 }
 

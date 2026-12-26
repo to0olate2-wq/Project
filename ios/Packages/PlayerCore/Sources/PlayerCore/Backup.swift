@@ -84,7 +84,7 @@ public struct SyncPart: Codable, Sendable {
     /// Whole-app parts (profiles, settings) as Android writes them.
     public var json: JSONValue?
 
-    public init(at: Int64, ids: [String]? = nil, json: JSONValue? = nil) { self.at = at; self.ids = ids; self.json = json }
+    public init(at: Int64 = 0, ids: [String]? = nil, json: JSONValue? = nil) { self.at = at; self.ids = ids; self.json = json }
 
     private enum CodingKeys: String, CodingKey { case at, ids, lists, map, json }
 

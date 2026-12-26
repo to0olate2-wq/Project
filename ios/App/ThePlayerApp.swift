@@ -17,6 +17,7 @@ struct ThePlayerApp: App {
         CastCenter.setUp()
         AppTips.setUp()
         Timeshift.clearLeftovers()
+        SecureDns.begin()
     }
 
     var body: some Scene {
@@ -50,6 +51,7 @@ struct ThePlayerApp: App {
         .onChange(of: phase) { _, now in
             if now == .active {
                 MiniPlayer.shared.appBack()
+                AutoSync.shared.start()
                 // What can wait does: coming back to the app shows the screen first.
                 Task {
                     try? await Task.sleep(for: .seconds(4))
@@ -62,6 +64,7 @@ struct ThePlayerApp: App {
             }
             if now == .background {
                 MiniPlayer.shared.appLeft()
+                AutoSync.shared.stop()
                 Disk.flush()
                 QuickActions.update()
                 Spotlight.update()

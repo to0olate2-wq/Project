@@ -675,7 +675,11 @@ struct PlayerScreen: View {
 
     private func resolve() async {
         guard resolved == nil else { return }
-        if afterMini { afterMini = false; try? await Task.sleep(for: .milliseconds(700)) }
+        // (Through the buffer a refusal is asked again at once, so only the other ways wait for the mini player's connection.)
+        if afterMini {
+            afterMini = false
+            if current.kind != .live || Prefs.shared.settings.liveBuffer == "off" { try? await Task.sleep(for: .milliseconds(700)) }
+        }
         do {
             let r = try await library.playable(current)
             useVLC = Sources.vlcAvailable && Sources.prefersVLC(r)
@@ -734,16 +738,21 @@ struct PlayerScreen: View {
 
     /// How much VLC reads ahead: a live channel starts after a second's worth (VLC's own measure); more when it keeps
     /// stopping, or with the big buffer picked in Settings.
+    private static var slowHosts: Set<String> = []
+
     private func caching(_ ch: Channel) -> Int {
         let big = Prefs.shared.settings.bigBuffer
         if ch.kind != .live { return big ? 5000 : 1500 }
-        return big ? 6000 : (steady ? 3000 : 1000)
+        // Shorter than VLC's usual second: what's read ahead is waited for at every change of channel. A provider whose
+        // channels stood still at that gets the second back.
+        return big ? 6000 : (steady ? 3000 : Self.slowHosts.contains(BlockedNames.host(ch.url) ?? "") ? 1200 : 600)
     }
 
     /// The channel stood still twice: opened again a few seconds back in the buffer, with more read ahead.
     private func steadier() {
         guard !steady else { return }
         steady = true
+        if current.kind == .live, let h = resolved.flatMap({ BlockedNames.host($0.url) }) { Self.slowHosts.insert(h) }
         if let shift { shiftURL = shift.at(max(nowMs() - 4_000, shift.oldest() ?? 0)) }
         shiftEpoch += 1
     }

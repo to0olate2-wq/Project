@@ -304,6 +304,13 @@ public enum SyncClient {
         return try await c.call("send", ["bundle": text])["message"] as? String ?? "Sent"
     }
 
+    /// Links with the device showing the code: the linked devices' shared key, and its id.
+    public static func link(_ c: Connection, id: String, name: String) async throws -> (key: String, device: String) {
+        let o = try await c.call("link", ["deviceId": id, "device": name])
+        guard let key = o["key"] as? String, !key.isEmpty else { throw SyncError("Unexpected answer") }
+        return (key, o["deviceId"] as? String ?? "")
+    }
+
     static func errorOf(_ data: Data) -> String? {
         (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["error"] as? String
     }

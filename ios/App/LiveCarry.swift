@@ -64,7 +64,7 @@ final class LiveCarry {
                 shift = ts
                 source.url = u
             }
-            let m = VLCModel(channel: source, startAt: 0, caching: Prefs.shared.settings.bigBuffer ? 6000 : 1000)
+            let m = VLCModel(channel: source, startAt: 0, caching: Prefs.shared.settings.bigBuffer ? 6000 : 600)
             return LiveCarry(channel: ch, resolved: r, way: way, model: m, shift: shift, shiftURL: shift == nil ? nil : source.url)
             #else
             return nil

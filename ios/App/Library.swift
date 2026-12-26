@@ -591,6 +591,7 @@ final class Library {
         loading = "Loading \(p.name)…"
         error = nil
         defer { loading = nil }
+        await SecureDns.check(p.url)
         let got = p.isCombined ? try await loadCombined(p, refresh: false) : try await loader.load(resolved(p))
         if got.channels.isEmpty { throw LoadError.empty("The playlist is empty.") }
         openTask?.cancel()
@@ -687,6 +688,7 @@ final class Library {
             let stale = kept.map { hours > 0 && nowMs() - $0.savedAt > hours * 3_600_000 } ?? true
             if refresh || stale {
                 loading = "Loading \(p.name)…"
+                await SecureDns.check(p.url)
                 do {
                     let got = p.isCombined ? try await loadCombined(p, refresh: refresh) : try await loader.load(resolved(p))
                     if Task.isCancelled { return }
@@ -699,6 +701,7 @@ final class Library {
                 }
                 loading = nil
             }
+            if !(refresh || stale) { await SecureDns.check(p.url) }
             Task { await FollowCenter.check(self) }
             let links = Combined.guideLinks(epgUrls[p.id] ?? "", extra: p.extraEpg)
             if !links.isEmpty {
@@ -707,6 +710,33 @@ final class Library {
                 loadPortalGuide(p)
             }
         }
+    }
+
+    /// What linked devices and this one made together.
+    func take(_ s: SyncState) {
+        let was = playlists
+        for p in was where !s.playlists.contains(where: { $0.id == p.id }) { remove(p) }
+        let openChanged = s.playlists.first { $0.id == currentId }.flatMap { p in was.first { $0.id == p.id && $0 != p } } != nil
+        for p in s.playlists {
+            guard let old = was.first(where: { $0.id == p.id }) else { continue }
+            if old.type != p.type || old.url != p.url || old.username != p.username || old.password != p.password || old.mac != p.mac {
+                Saved(dir: dir, id: p.id).remove()
+            }
+        }
+        if playlists != s.playlists {
+            playlists = s.playlists
+            savePlaylists()
+        }
+        if watching != s.watching {
+            watching = s.watching
+            saveWatching()
+        }
+        let old = Prefs.shared.settings
+        if old != s.settings {
+            Prefs.shared.settings = s.settings
+            if old.arranged != s.settings.arranged || old.channelEdits != s.settings.channelEdits { reshow() }
+        }
+        if let p = current, openChanged { open(p) } else if current == nil, let first = playlists.first { open(first) }
     }
 
     func remove(_ p: Playlist) {

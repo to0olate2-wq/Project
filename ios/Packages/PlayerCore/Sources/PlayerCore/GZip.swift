@@ -38,6 +38,21 @@ enum GZip {
         return i <= b.count ? i : nil
     }
 
+    #if canImport(Compression)
+    /// [data] packed as a gzip file.
+    static func compress(_ data: Data) throws -> Data {
+        var out = Data([0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 0x13])
+        out.append(data.isEmpty ? Data([3, 0]) : try (data as NSData).compressed(using: .zlib) as Data)
+        var crc: UInt32 = 0xFFFF_FFFF
+        for b in data {
+            crc ^= UInt32(b)
+            for _ in 0 ..< 8 { crc = (crc >> 1) ^ (crc & 1 == 1 ? 0xEDB8_8320 : 0) }
+        }
+        for v in [~crc, UInt32(truncatingIfNeeded: data.count)] { withUnsafeBytes(of: v.littleEndian) { out.append(contentsOf: $0) } }
+        return out
+    }
+    #endif
+
     static func decompress(_ data: Data) throws -> Data {
         var out = Data()
         try inflate(chunks: { first in first ? data : nil }) { out.append($0) }

@@ -9,8 +9,22 @@ struct DevicesView: View {
     @State private var finder = DeviceFinder()
     @State private var target: LinkTarget?
 
+    @State private var link = AutoSync.shared
+    @State private var unlinking = false
+
     var body: some View {
         List {
+            if link.linked {
+                Section {
+                    Label(link.status, systemImage: "arrow.triangle.2.circlepath")
+                    Button("Sync now") { link.now() }.disabled(link.nearby == 0)
+                    Button("Unlink this iPhone", role: .destructive) { unlinking = true }
+                } header: {
+                    Text("Kept in step")
+                } footer: {
+                    Text(link.nearby == 0 ? "No linked device is on this Wi-Fi with The Player open right now." : "Changes go across in a few seconds while both apps are open.")
+                }
+            }
             Section {
                 Text("On the other device, open The Player, go to **Your devices** and choose **Start sharing**. It shows a 6-digit code.")
                     .font(.callout)
@@ -45,6 +59,11 @@ struct DevicesView: View {
             }
         }
         .navigationTitle("Your devices")
+        .confirmationDialog("Unlink this iPhone?", isPresented: $unlinking, titleVisibility: .visible) {
+            Button("Unlink", role: .destructive) { link.unlink() }
+        } message: {
+            Text("Both devices keep everything they have; they only stop following each other.")
+        }
         .onAppear { finder.start() }
         .onDisappear { finder.stop() }
         .sheet(item: $target) { t in
@@ -93,6 +112,16 @@ struct LinkSheet: View {
                     .disabled(busy != nil || library.playlists.isEmpty)
                 } footer: {
                     Text("Playlists come with their logins. Nothing on either device is removed: what's new is added.")
+                }
+                Section {
+                    Button {
+                        Task { await link(connection) }
+                    } label: {
+                        Label("Keep the two in step", systemImage: "arrow.triangle.2.circlepath")
+                    }
+                    .disabled(busy != nil)
+                } footer: {
+                    Text("From now on favourites, Continue watching, playlists and profiles follow by themselves while both apps are open on this Wi-Fi.")
                 }
             } else {
                 Section {
@@ -162,6 +191,20 @@ struct LinkSheet: View {
                 : e.localizedDescription
         } catch {
             problem = error.localizedDescription
+        }
+    }
+
+    private func link(_ c: SyncClient.Connection) async {
+        problem = nil
+        done = nil
+        busy = "Linking…"
+        defer { busy = nil }
+        do {
+            let (key, id) = try await SyncClient.link(c, id: AutoSync.shared.deviceId, name: UIDevice.current.name)
+            AutoSync.shared.link(key: key, peer: id, name: c.device)
+            done = "Linked with \(c.device). Keep The Player open on both for a moment."
+        } catch {
+            problem = error.localizedDescription + " If it has been a few minutes, close this and connect again."
         }
     }
 

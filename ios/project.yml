@@ -79,6 +79,7 @@ targets:
         # Chromecasts, with Google's standard receiver (CC1AD845).
         NSBonjourServices:
           - _theplayer._tcp
+          - _theplayersync._tcp
           - _googlecast._tcp
           - _CC1AD845._googlecast._tcp
         # Most providers' playlists, guides and streams are plain http.

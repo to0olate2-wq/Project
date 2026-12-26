@@ -560,11 +560,6 @@ jobs:
             kill $P || true; sleep 1
           }
           zap "BURST=6 HOLD=0 DELAY=0.15"
-          zap "BURST=6 HOLD=0 DELAY=0.15" -zapCaching 300
-          zap "BURST=6 HOLD=0 DELAY=0.15" -zapOptions "demux=ts"
-          zap "BURST=6 HOLD=0 DELAY=0.15" -zapCaching 300 -zapOptions "demux=ts"
           zap "BURST=0.1 HOLD=0 DELAY=0.15"
-          zap "BURST=0.1 HOLD=0 DELAY=0.15" -zapCaching 300 -zapOptions "demux=ts"
+          zap "BURST=6 HOLD=0.4 DELAY=0.15"
           zap "BURST=6 HOLD=1 DELAY=0.15"
-          zap "BURST=6 HOLD=0 DELAY=0.15" -vlcLog YES
-          tail -c 60000 "$BOX/vlc.log" | grep -v "^$" | tail -250 | cut -c1-200 || true
