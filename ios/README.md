@@ -70,6 +70,12 @@ Signing, TestFlight and the App Store need the owner's Apple Developer account a
   nothing and Cloudflare or Google know the name, iOS's own private DNS is turned on for the whole app (VLC too).
 - **Popular now, Because you watched:** `ForYou` (core) and `ForYouRows` (app): Wikipedia's most read pages and Wikidata.
   Not Cinemeta (Android's source): Ahmed wanted nothing of Stremio's on the iPhone. Nothing is asked for Kids.
+- **Settings are tiles** (Ahmed picked them from pictures, Dec 26): `SettingsPage` (ten pages, the search's index of
+  every setting by name), `SettingsPages.swift` (what the pages are built from). A new setting goes on the page it belongs
+  to, one short line under it, and in `SettingsPage.index`. All ten tiles must fit one screen.
+- **GitHub's Macs:** the quick ones (`macos-15`) can be taken for hours; `[intel]` in the message uses the Intel ones,
+  where the simulator is 2-3 times slower (don't compare times). The iPhone's file is always built on Intel.
+  `[pics]` takes four pictures only (edit the pattern).
 - **Self test:** `-selfTest YES` (`SelfTest.swift`, DEBUG) goes through the app's functions against the full made-up
   provider and writes PASS / FAIL; run by every checked build, alone with `[self]` in the commit's message (~20 min).
 - **Opening a page never holds the screen** (Dec 26: Films' first opening was 0.5-0.7 s on the simulator with 120,000
