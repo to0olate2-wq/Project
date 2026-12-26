@@ -261,7 +261,7 @@ struct LiveStage: View {
                             }
                         }
                         if sections.isEmpty, let waiting = library.waiting {
-                            ProgressView(waiting).frame(maxWidth: .infinity).padding(.top, 60)
+                            WaitingView(text: waiting).padding(.top, 40)
                         } else if sections.isEmpty {
                             ContentUnavailableView("No channels here", systemImage: "tv",
                                                    description: Text("Pick another group from the line above."))

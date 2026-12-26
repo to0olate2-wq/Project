@@ -41,6 +41,8 @@ struct PlayerScreen: View {
 
     /// The list that is open beside or under the picture.
     @State var panel: PlayerPanel?
+    /// The small strip or menu over the picture's foot.
+    @State var tool: PlayerTool?
     /// The channels along the bottom, after a swipe up.
     @State var strip = false
     /// Which channels the lists show, and the group the player was opened in (its button stays first).
@@ -99,6 +101,7 @@ struct PlayerScreen: View {
         #if DEBUG
         _panel = State(initialValue: UserDefaults.standard.string(forKey: "openPanel").flatMap(PlayerPanel.init(rawValue:)))
         _strip = State(initialValue: UserDefaults.standard.bool(forKey: "openStrip"))
+        _tool = State(initialValue: UserDefaults.standard.string(forKey: "openTool").flatMap(PlayerTool.init(rawValue:)))
         #endif
         _current = State(initialValue: channel)
         _source = State(initialValue: .group(channel.group))
@@ -336,7 +339,8 @@ struct PlayerScreen: View {
 
     /// How far above the picture's foot the app's own subtitle lines stand: over the buttons while they're up.
     private func linesUp(_ tall: Bool) -> CGFloat {
-        if tall { return chrome ? 44 : 14 }
+        if tall { return tool != nil ? 66 : (chrome ? 44 : 14) }
+        if tool != nil && tool != .more && tool != .about { return 178 }
         return strip ? 190 : (chrome && !locked ? 122 : 34)
     }
 
@@ -350,6 +354,10 @@ struct PlayerScreen: View {
         }
         if strip {
             withAnimation(.easeOut(duration: 0.2)) { strip = false; chrome = false }
+            return
+        }
+        if tool != nil {
+            withAnimation(.easeOut(duration: 0.2)) { tool = nil }
             return
         }
         let side = x < width * 0.33 ? -1 : (x > width * 0.67 ? 1 : 0)
@@ -373,6 +381,7 @@ struct PlayerScreen: View {
     func openStrip() {
         withAnimation(.easeOut(duration: 0.2)) {
             panel = nil
+            tool = nil
             strip = true
             chrome = true
         }
@@ -390,6 +399,7 @@ struct PlayerScreen: View {
             lockShown = true
             chrome = false
             panel = nil
+            tool = nil
             strip = false
         }
     }
@@ -583,7 +593,7 @@ struct PlayerScreen: View {
         while !Task.isCancelled && (hold || (panel != nil && !upright) || strip || MenuWatch.open || TouchWatcher.down || (!started && !gaveUp)) {
             try? await Task.sleep(for: .milliseconds(700))
         }
-        if !Task.isCancelled { withAnimation { chrome = false; lockShown = false } }
+        if !Task.isCancelled { withAnimation { chrome = false; lockShown = false; tool = nil } }
     }
 
     /// A Chromecast is connected: what's open goes to it (its own link) and this player pauses. A download or

@@ -7,75 +7,35 @@ struct WelcomeView: View {
     @State private var copying = false
 
     var body: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(spacing: 30) {
-                    AppLogo(size: 92).padding(.top, 48)
-                    Text("Welcome to\nThe Player")
-                        .font(.largeTitle.bold())
-                        .multilineTextAlignment(.center)
-                    VStack(alignment: .leading, spacing: 26) {
-                        FeatureRow(symbol: "play.tv.fill", title: "Your TV, films and series",
-                                   text: "Live channels with the TV guide, and films and series from the playlist your provider gave you.")
-                        FeatureRow(symbol: "pip.fill", title: "Made for iPhone",
-                                   text: "Picture in Picture, AirPlay and Chromecast, Face ID for locked groups, and downloads to watch offline.")
-                        FeatureRow(symbol: "lock.shield.fill", title: "Stays on your iPhone",
-                                   text: "No account and no sign-up. Your playlist and what you watch stay on this iPhone.")
-                    }
-                }
-                .padding(.horizontal, 32)
-                .padding(.bottom, 24)
-                .frame(maxWidth: 560)
-                .frame(maxWidth: .infinity)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-            VStack(spacing: 6) {
-                if NewLook.on {
-                    Button {
-                        adding = true
-                    } label: {
-                        Text("Add your playlist").font(.headline).foregroundStyle(.white)
-                            .frame(maxWidth: .infinity).padding(.vertical, 16)
-                            .background(Theme.accent, in: Capsule())
+        GeometryReader { g in
+            ZStack(alignment: .bottom) {
+                Color(white: 0.043)
+                wall.frame(width: g.size.width, height: g.size.height, alignment: .top).clipped()
+                LinearGradient(stops: [.init(color: Color(white: 0.043).opacity(0.25), location: 0), .init(color: Color(white: 0.043).opacity(0.35), location: 0.26),
+                                       .init(color: Color(white: 0.043), location: 0.55)], startPoint: .top, endPoint: .bottom)
+                VStack(spacing: 0) {
+                    AppLogo(size: 84)
+                    Text("All your TV\nin one place").font(.system(size: 34, weight: .heavy)).multilineTextAlignment(.center).padding(.top, 24)
+                    Text("Live channels, films and series from the playlist your provider gave you.")
+                        .font(.body).foregroundStyle(.white.opacity(0.78)).multilineTextAlignment(.center)
+                        .frame(maxWidth: 310).padding(.top, 12)
+                    VStack(spacing: 12) {
+                        Button { adding = true } label: { WideButton(text: "Add your playlist") }
+                        Button { copying = true } label: { WideButton(text: "Copy from my Android phone or TV", quiet: true) }
                     }
                     .buttonStyle(.plain)
-                } else {
-                    Button {
-                        adding = true
-                    } label: {
-                        Text("Add your playlist").font(.headline).frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
+                    .padding(.top, 34)
+                    Label("No account. Everything stays on this iPhone.", systemImage: "lock")
+                        .font(.footnote).foregroundStyle(.white.opacity(0.66)).padding(.top, 18)
                 }
-                Button("Copy from another device") { copying = true }
-                    .font(.subheadline.weight(.medium))
-                    .padding(.vertical, 8)
+                .foregroundStyle(.white)
+                .padding(.horizontal, 24)
+                .padding(.bottom, max(g.safeAreaInsets.bottom, 20))
+                .frame(maxWidth: 520)
             }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 12)
-            .frame(maxWidth: 560)
+            .ignoresSafeArea()
         }
-        .background(alignment: .top) {
-            if NewLook.on {
-                // A soft glow of the app's colour behind the logo, and the channel colours faintly under it.
-                ZStack {
-                    RadialGradient(colors: [Theme.accent.opacity(0.45), .clear], center: .top, startRadius: 10, endRadius: 420)
-                    HStack(spacing: 10) {
-                        ForEach(["News", "Sports", "Films", "Kids", "Music"], id: \.self) { n in
-                            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                .fill(Artwork.hue(n).0.opacity(0.35))
-                                .frame(width: 84, height: 84)
-                                .rotationEffect(.degrees(-8))
-                        }
-                    }
-                    .offset(y: -150)
-                    .blur(radius: 2)
-                }
-                .frame(height: 520)
-                .ignoresSafeArea()
-            }
-        }
+        .environment(\.colorScheme, .dark)
         .toolbar(.hidden, for: .navigationBar)
         .navigationDestination(isPresented: $adding) { AddPlaylistView(firstRun: true) }
         .navigationDestination(isPresented: $copying) { DevicesView() }
@@ -84,5 +44,43 @@ struct WelcomeView: View {
             if UserDefaults.standard.string(forKey: "addStep") != nil { adding = true }
             #endif
         }
+    }
+
+    /// Rows of small pictures, leaning a little, fading under the words.
+    private var wall: some View {
+        let rows: [[SceneArt.Kind]] = [[.dune, .sea, .city, .wood, .night, .snow, .dune], [.snow, .night, .dune, .sea, .city, .wood, .sea],
+                                       [.wood, .city, .snow, .night, .sea, .dune, .city]]
+        return VStack(spacing: 12) {
+            ForEach(rows.indices, id: \.self) { i in
+                HStack(spacing: 12) {
+                    ForEach(rows[i].indices, id: \.self) { n in
+                        SceneArt(kind: rows[i][n]).frame(width: 104, height: 152).clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    }
+                }
+                .offset(x: i % 2 == 0 ? 0 : -52)
+            }
+        }
+        .fixedSize()
+        .rotationEffect(.degrees(-7))
+        .offset(y: -30)
+    }
+}
+
+/// The app's wide buttons: the main one in its colour, a second one quiet.
+struct WideButton: View {
+    let text: String
+    var quiet = false
+    var busy = false
+
+    var body: some View {
+        HStack(spacing: 10) {
+            if busy { ProgressView() }
+            Text(text).font(.headline).lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .foregroundStyle(quiet ? Color.primary : .white)
+        .padding(.horizontal, 16)
+        .frame(maxWidth: .infinity, minHeight: 56)
+        .background(quiet ? AnyShapeStyle(Color(.secondarySystemFill)) : AnyShapeStyle(Theme.accent), in: Capsule())
+        .contentShape(Capsule())
     }
 }

@@ -347,7 +347,7 @@ struct BrowseView: View {
             .overlay {
                 if groups.isEmpty {
                     if let loading = library.waiting {
-                        ProgressView(loading)
+                        WaitingView(text: loading)
                     } else {
                         ContentUnavailableView("Nothing here", systemImage: "tray",
                                                description: Text("This playlist has no \(title.lowercased())."))
@@ -594,7 +594,7 @@ struct BrowseView: View {
             .overlay {
                 if groups.isEmpty {
                     if let loading = library.waiting {
-                        ProgressView(loading)
+                        WaitingView(text: loading)
                     } else {
                         ContentUnavailableView("Nothing here", systemImage: "tray",
                                                description: Text("This playlist has no \(title.lowercased())."))

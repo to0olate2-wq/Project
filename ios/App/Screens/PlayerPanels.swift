@@ -60,16 +60,17 @@ extension PlayerScreen {
                         if current.kind == .live {
                             let fav = library.isFavorite(current)
                             Button { library.toggleFavorite(current) } label: {
-                                Image(systemName: fav ? "star.fill" : "star").font(.title2)
-                                    .foregroundStyle(fav ? Theme.accent : .white)
+                                Image(systemName: fav ? "star.fill" : "star").font(.system(size: 19, weight: .semibold))
+                                    .foregroundStyle(fav ? Color.yellow : .white)
                                     .frame(width: 44, height: 44)
+                                    .background(PlayerStyle.tile, in: Circle())
                             }
                             .accessibilityLabel(fav ? "Remove from Favourites" : "Add to Favourites")
                         }
                     }
                 }
                 .padding(.horizontal, 16)
-                fourButtons.padding(.horizontal, 16)
+                fourButtons.padding(.horizontal, 10)
                 if current.kind == .live {
                     ChannelRows(source: $source, startGroup: startGroup, current: current) { pick($0, from: $1) }
                 } else {
@@ -94,35 +95,34 @@ extension PlayerScreen {
     }
 
     private var fourButtons: some View {
-        HStack(spacing: 8) {
+        HStack(alignment: .top, spacing: 4) {
             WithPlayer(model: holder.model) { m in
-                square("Subtitles", subtitlesOn(m) ? "captions.bubble.fill" : "captions.bubble") { panel = .subtitles }
+                round("Subtitles", subtitlesOn(m) ? "captions.bubble.fill" : "captions.bubble", on: tool == .subtitles) { use(.subtitles) }
             }
-            square("Sound", "speaker.wave.2") { panel = .sound }
+            round("Sound", "speaker.wave.2", on: tool == .sound) { use(.sound) }
             if current.kind != .live {
-                square("Speed", "speedometer") { panel = .speed }
+                round("Speed", "speedometer", on: tool == .speed) { use(.speed) }
             } else if RecordCenter.canRecord(current) {
                 Menu { RecordMenu(channel: current) } label: {
-                    squareLabel(recording ? "Recording" : "Record", recording ? "record.circle.fill" : "record.circle", recording ? .red : Theme.accent)
+                    roundLabel(recording ? "Recording" : "Record", recording ? "record.circle.fill" : "record.circle", tint: recording ? .red : Theme.accent)
                 }
             }
-            if canMulti { square("Multiview", "rectangle.split.2x1") { pickingSecond = true } }
-            square("More", "ellipsis") { panel = .more }
+            if canMulti { round("Multiview", "rectangle.split.2x1") { pickingSecond = true } }
+            round("More", "ellipsis", on: tool == .more || tool == .about || tool == .picture) { use(.more) }
         }
     }
 
-    private func square(_ name: String, _ symbol: String, _ act: @escaping () -> Void) -> some View {
-        Button(action: act) { squareLabel(name, symbol) }
+    private func round(_ name: String, _ symbol: String, on: Bool = false, _ act: @escaping () -> Void) -> some View {
+        Button(action: act) { roundLabel(name, symbol, on: on) }.accessibilityAddTraits(on ? .isSelected : [])
     }
 
-    private func squareLabel(_ name: String, _ symbol: String, _ tint: Color = .white) -> some View {
+    private func roundLabel(_ name: String, _ symbol: String, on: Bool = false, tint: Color = .white) -> some View {
         VStack(spacing: 7) {
-            Image(systemName: symbol).font(.system(size: 20, weight: .medium)).foregroundStyle(tint).frame(height: 24)
-            Text(name).font(.footnote.weight(.semibold)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
+            Image(systemName: symbol).font(.system(size: 20, weight: .medium)).foregroundStyle(on ? .black : tint)
+                .frame(width: 50, height: 50).background(on ? Color.white : PlayerStyle.tile, in: Circle())
+            Text(name).font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.88)).lineLimit(1).minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity)
-        .frame(height: 66)
-        .background(PlayerStyle.tile, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
         .contentShape(Rectangle())
     }
 

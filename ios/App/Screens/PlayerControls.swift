@@ -28,19 +28,23 @@ extension PlayerScreen {
         ZStack {
             LinearGradient(colors: [.black.opacity(0.62), .black.opacity(0.12), .black.opacity(0.12), .black.opacity(0.6)],
                            startPoint: .top, endPoint: .bottom)
+                .opacity(tall && tool != nil ? 0 : 1)
                 .allowsHitTesting(false)
             // Darker under the names and the bar, so a subtitle of the film's own doesn't show through them.
             LinearGradient(colors: [.clear, .black.opacity(0.86), .black.opacity(0.92)], startPoint: .top, endPoint: .bottom)
+                .opacity(tall && tool != nil ? 0 : 1)
                 .frame(height: tall ? 58 : (panel == nil && !strip ? 112 : 64))
                 .frame(maxHeight: .infinity, alignment: .bottom)
                 .allowsHitTesting(false)
-            if !gaveUp && problem == nil && !strip { middle(m, tall: tall, waiting: waiting) }
+            if !gaveUp && problem == nil && !strip && !(tool != nil && (tall || tool == .more || tool == .about)) { middle(m, tall: tall, waiting: waiting) }
             VStack(spacing: 0) {
-                topBar(m, tall: tall)
+                // Upright the strip has the picture to itself.
+                if !(tall && tool != nil) { topBar(m, tall: tall) }
                 Spacer(minLength: 0)
+                if let tool, !strip { toolView(tool, m, tall: tall).padding(.bottom, tall ? 2 : 8) }
                 if strip && !tall {
                     ChannelStrip(source: $source, startGroup: startGroup, current: current) { pick($0, from: $1) }
-                } else if !gaveUp {
+                } else if !gaveUp && !(tall && tool != nil) {
                     bar(m, tall: tall)
                     if !tall && panel == nil { actions(m).padding(.top, 6) }
                 }
@@ -56,14 +60,19 @@ extension PlayerScreen {
 
     private func icon(_ symbol: String, _ label: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 19, weight: .semibold))
-                .frame(width: 44, height: 44).contentShape(Rectangle())
+            Image(systemName: symbol).font(.system(size: 18, weight: .semibold))
+                .frame(width: 44, height: 44)
+                .background(Self.glass, in: Circle())
+                .contentShape(Circle())
         }
         .accessibilityLabel(label)
     }
 
+    /// Behind the round buttons: dark enough to read over any picture (no blur, which costs power over video).
+    static let glass = Color(red: 0.08, green: 0.08, blue: 0.094).opacity(0.55)
+
     private func topBar(_ m: PlayerModel, tall: Bool) -> some View {
-        HStack(spacing: tall ? 2 : 8) {
+        HStack(spacing: tall ? 7 : 10) {
             icon("chevron.down", "Close") { leave() }
             if !tall {
                 if current.kind == .live {
@@ -82,16 +91,16 @@ extension PlayerScreen {
             if m.canSmallWindow || (shift != nil && !floating && AVPictureInPictureController.isPictureInPictureSupported()) {
                 icon("pip.enter", "Small window") { goSmall() }
             }
-            if m.isApple { AirPlayButton().frame(width: 40, height: 44) }
-            CastButton().frame(width: 44, height: 44)
+            if m.isApple { AirPlayButton().frame(width: 44, height: 44).background(Self.glass, in: Circle()) }
+            CastButton().frame(width: 44, height: 44).background(Self.glass, in: Circle())
             if !tall {
                 if current.kind == .live {
                     let fav = library.isFavorite(current)
                     icon(fav ? "star.fill" : "star", fav ? "Remove from Favourites" : "Add to Favourites") { library.toggleFavorite(current) }
                 }
                 Menu { SleepMenu(sleep: sleep) } label: {
-                    Image(systemName: sleep.endsAt == nil ? "moon.zzz" : "moon.zzz.fill").font(.system(size: 18, weight: .semibold))
-                        .frame(width: 44, height: 44).contentShape(Rectangle())
+                    Image(systemName: sleep.endsAt == nil ? "moon.zzz" : "moon.zzz.fill").font(.system(size: 17, weight: .semibold))
+                        .frame(width: 44, height: 44).background(Self.glass, in: Circle()).contentShape(Circle())
                 }
                 .accessibilityLabel("Sleep timer")
             }
@@ -171,56 +180,61 @@ extension PlayerScreen {
         }
     }
 
-    /// The named buttons under the picture, sideways.
+    /// The buttons under the picture, sideways: names where they fit, else only their pictures.
     private func actions(_ m: PlayerModel) -> some View {
+        ViewThatFits(in: .horizontal) {
+            actionRow(m, named: true)
+            actionRow(m, named: false)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func actionRow(_ m: PlayerModel, named: Bool) -> some View {
         HStack(spacing: 0) {
-            action("Subtitles", subtitlesOn(m) ? "captions.bubble.fill" : "captions.bubble") { panel = .subtitles }
-            Spacer(minLength: 4)
-            action("Sound", "speaker.wave.2") { panel = .sound }
+            action("Subtitles", subtitlesOn(m) ? "captions.bubble.fill" : "captions.bubble", named, on: tool == .subtitles) { use(.subtitles) }
+            Spacer(minLength: 6)
+            action("Sound", "speaker.wave.2", named, on: tool == .sound) { use(.sound) }
+            Spacer(minLength: 6)
+            action("Picture", "aspectratio", named, on: tool == .picture) { use(.picture) }
             if current.kind == .live {
-                Spacer(minLength: 4)
-                action("Channels", "list.bullet") { panel = .channels }
-                if canMulti {
-                    Spacer(minLength: 4)
-                    action("Multiview", "rectangle.split.2x1") { pickingSecond = true }
-                }
+                Spacer(minLength: 6)
+                action("Channels", "list.bullet", named) { tool = nil; panel = .channels }
                 if RecordCenter.canRecord(current) {
-                    Spacer(minLength: 4)
-                    Menu { RecordMenu(channel: current) } label: { recordLabel }
+                    Spacer(minLength: 6)
+                    Menu { RecordMenu(channel: current) } label: {
+                        actionLabel(recording ? "Recording" : "Record", recording ? "record.circle.fill" : "record.circle", named, tint: recording ? .red : Theme.accent)
+                    }
                 }
             } else {
-                Spacer(minLength: 4)
-                action("Speed", "speedometer") { panel = .speed }
+                Spacer(minLength: 6)
+                action("Speed", "speedometer", named, on: tool == .speed) { use(.speed) }
                 if hasEpisodes {
-                    Spacer(minLength: 4)
-                    action("Episodes", "list.bullet") { panel = .episodes }
+                    Spacer(minLength: 6)
+                    action("Episodes", "list.bullet", named) { tool = nil; panel = .episodes }
                 }
             }
-            Spacer(minLength: 4)
-            action("More", "ellipsis") { panel = .more }
+            Spacer(minLength: 6)
+            action("More", "ellipsis", named, on: tool == .more || tool == .about) { use(.more) }
         }
-        .frame(maxWidth: current.kind == .live ? 760 : 600)
     }
 
-    private func action(_ name: String, _ symbol: String, _ act: @escaping () -> Void) -> some View {
-        Button(action: act) { actionLabel(name, symbol) }
+    private func action(_ name: String, _ symbol: String, _ named: Bool, on: Bool = false, _ act: @escaping () -> Void) -> some View {
+        Button(action: act) { actionLabel(name, symbol, named, on: on) }.accessibilityLabel(name)
     }
 
-    private func actionLabel(_ name: String, _ symbol: String, _ tint: Color = .white) -> some View {
+    private func actionLabel(_ name: String, _ symbol: String, _ named: Bool, on: Bool = false, tint: Color? = nil) -> some View {
         HStack(spacing: 8) {
-            Image(systemName: symbol).font(.system(size: 17, weight: .medium)).foregroundStyle(tint).frame(width: 24)
-            Text(name).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75)
+            Image(systemName: symbol).font(.system(size: 16, weight: .semibold)).foregroundStyle(on ? .black : tint ?? .white).frame(width: 22)
+            if named { Text(name).font(.subheadline.weight(.bold)).lineLimit(1).fixedSize() }
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(on ? .black : .white)
+        .padding(.horizontal, named ? 15 : 14)
         .frame(height: 44)
-        .contentShape(Rectangle())
+        .background(on ? Color.white : Self.glass, in: Capsule())
+        .contentShape(Capsule())
     }
 
     var recording: Bool { RecordCenter.shared.busyNow(current.id) != nil }
-
-    private var recordLabel: some View {
-        actionLabel(recording ? "Recording" : "Record", recording ? "record.circle.fill" : "record.circle", recording ? .red : Theme.accent)
-    }
 
     func subtitlesOn(_ m: PlayerModel) -> Bool { m.subtitleTrack != -1 || subs.on || LiveCaptions.shared.on }
 

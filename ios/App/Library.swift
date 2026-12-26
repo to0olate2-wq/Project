@@ -695,9 +695,13 @@ final class Library {
             let stale = kept.map { hours > 0 && nowMs() - $0.savedAt > hours * 3_600_000 } ?? true
             if refresh || stale {
                 loading = "Loading \(p.name)…"
+                if kept == nil && !onScreen { story = LoadStory() }
+                defer { story = nil }
                 await SecureDns.check(p.url)
                 do {
-                    let got = p.isCombined ? try await loadCombined(p, refresh: refresh) : try await loader.load(resolved(p))
+                    let got = p.isCombined ? try await loadCombined(p, refresh: refresh) : try await loader.load(resolved(p), step: { s in
+                        Task { @MainActor in if self.currentId == p.id { self.story?.take(s) } }
+                    })
                     if Task.isCancelled { return }
                     await apply(p, got)
                     if Task.isCancelled { return }
