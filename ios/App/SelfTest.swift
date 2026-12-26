@@ -241,7 +241,7 @@ enum SelfTest {
         library.toggleFavorite(live[0])
         let key = Data((0 ..< 32).map { UInt8($0) }).base64EncodedString()
         AutoSync.shared.link(key: key, peer: "peer-1", name: "Test TV")
-        for _ in 0 ..< 40 where library.favorites(.live).count < 2 { await pause(0.5) }
+        for _ in 0 ..< 120 where library.favorites(.live).count < 2 { await pause(0.5) }
         say(AutoSync.shared.nearby == 1, "sync: the other device is found")
         say(library.favorites(.live).map(\.id).sorted() == [live[0].id, live[2].id].sorted(), "sync: its favourite came and mine stayed",
             library.favorites(.live).map(\.id).joined(separator: " "))
@@ -251,7 +251,7 @@ enum SelfTest {
         await pause(12)
         say(library.favorites(.live).count == 3, "sync: a later favourite stays", "\(library.favorites(.live).map(\.id)) after \(Int(Date().timeIntervalSince(from))) s")
         say(library.playlists.filter { $0.name == "Sync" }.count == 1, "sync: no playlist twice", "\(library.playlists.count)")
-        say(true, AutoSync.shared.status)
+        say(true, AutoSync.shared.status, AutoSync.shared.trouble)
         AutoSync.shared.unlink()
         say(true, "END")
     }

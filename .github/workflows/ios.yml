@@ -599,6 +599,9 @@ jobs:
           # The third channel's id in the app ("l" and the provider's number).
           venv/bin/python scripts/test-peer.py 8099 "$(curl -s '127.0.0.1:8090/player_api.php?username=u&password=p&action=get_live_streams' --retry 5 --retry-connrefused | python3 -c 'import json,sys; print("l%s" % json.load(sys.stdin)[2]["stream_id"])')" "$PWD/peer.log" > peer.err 2>&1 &
           sleep 4
+          IP=$(ipconfig getifaddr en0 || true); echo "this Mac: $IP"
+          curl -s -m 5 -o /dev/null -w "the linked device answers %{http_code}\n" -X POST -d x "http://$IP:8099/other" || echo "the linked device can't be reached at $IP"
+          (dns-sd -L tp-630dcd29-test _theplayersync._tcp local & P=$!; sleep 4; kill $P) 2>&1 | tail -4 || true
           xcrun simctl launch --terminate-running-process "$DEV" app.falak.player -syncTest YES >/dev/null
           for i in $(seq 1 90); do sleep 2; grep -q END "$BOX/selftest.txt" 2>/dev/null && break; done
           echo "=== sync ==="; cat "$BOX/selftest.txt" || true; echo; cut -c1-600 peer.log || true; cat peer.err || true

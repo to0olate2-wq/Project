@@ -24,6 +24,8 @@ final class AutoSync {
     @ObservationIgnored private var last: SyncState?
     @ObservationIgnored private var due = Date.distantPast
     @ObservationIgnored private var busy = false
+    /// Why the last swap didn't work, if it didn't.
+    private(set) var trouble = ""
     private static let file = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("ThePlayer/link.json")
 
@@ -139,7 +141,16 @@ final class AutoSync {
             SyncMerge.note(&meta, state, now: nowMs())
             let ours = SyncMerge.snapshot(meta, state, device: UIDevice.current.name)
             let joining = meta.first
-            guard let theirs = try? await Self.exchange(end, seal, ours) else { continue }
+            let theirs: SyncSnapshot
+            do {
+                theirs = try await Self.exchange(end, seal, ours)
+                trouble = ""
+            } catch {
+                trouble = error.localizedDescription
+                due = Date().addingTimeInterval(20)
+                say()
+                continue
+            }
             // What was changed while waiting is newer than the answer.
             let here = Library.shared.syncState
             if !joining { SyncMerge.note(&meta, here, now: nowMs()) }
@@ -155,7 +166,7 @@ final class AutoSync {
 
     private nonisolated static func exchange(_ end: NWEndpoint, _ seal: LinkSeal, _ ours: SyncSnapshot) async throws -> SyncSnapshot {
         guard let address = await DeviceFinder.address(of: end), let url = URL(string: "http://\(address)/sync") else {
-            throw SyncError("Couldn't reach it")
+            throw SyncError("it was found but couldn't be reached")
         }
         var r = URLRequest(url: url, timeoutInterval: 20)
         r.httpMethod = "POST"
@@ -163,7 +174,7 @@ final class AutoSync {
         r.setValue("application/octet-stream", forHTTPHeaderField: "Content-Type")
         r.httpBody = try seal.pack(ours)
         let (data, resp) = try await URLSession.shared.data(for: r)
-        guard (resp as? HTTPURLResponse)?.statusCode == 200 else { throw SyncError("It said no") }
+        guard (resp as? HTTPURLResponse)?.statusCode == 200 else { throw SyncError("it answered with an error") }
         return try seal.unpack(data)
     }
 
@@ -180,7 +191,7 @@ final class AutoSync {
         guard linked else { return }
         let p = meta.peers.values.max { $0.lastSync < $1.lastSync }
         guard let p, p.lastSync > 0 else {
-            status = nearby > 0 ? "Linked. Swapping for the first time…" : "Linked. Open The Player on the other device too."
+            status = nearby > 0 ? (trouble.isEmpty ? "Linked. Swapping for the first time…" : "Linked, but nothing went across yet: \(trouble)") : "Linked. Open The Player on the other device too."
             return
         }
         let when = Date(timeIntervalSince1970: Double(p.lastSync) / 1000)

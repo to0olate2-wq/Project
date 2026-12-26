@@ -199,8 +199,16 @@ public enum ForYou {
         guard !days.isEmpty else { return nil }
         let pages = worthAsking(together(days), names)
         guard !pages.isEmpty else { return [] }
-        guard let answer = await ask(pagesQuery(pages), get) else { return nil }
-        return popular(pages, answer)
+        // In pieces: an address much longer than this is turned away.
+        var out: [People.Title] = [], answered = false
+        for i in stride(from: 0, to: pages.count, by: 30) {
+            let some = Array(pages[i ..< min(i + 30, pages.count)])
+            guard let answer = await ask(pagesQuery(some), get) else { continue }
+            answered = true
+            out += popular(some, answer).filter { t in !out.contains { $0.imdb == t.imdb } }
+            if out.count >= 40 { break }
+        }
+        return answered ? out : nil
     }
 
     /// Films and series most like the one named. Nil: no answer; empty: it isn't known.
@@ -215,7 +223,7 @@ public enum ForYou {
         guard let made = await ask(worksQuery(src, people), get) else { return nil }
         let works = parseWorks(made)
         if works.isEmpty { return [] }
-        guard let named = await ask(titlesQuery(works), get) else { return nil }
+        guard let named = await ask(titlesQuery(Array(works.prefix(120))), get) else { return nil }
         return titles(named, order: works)
     }
 }
