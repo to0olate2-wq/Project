@@ -10,6 +10,8 @@ struct SearchView: View {
     @State private var path = NavigationPath()
     @State private var picked: GuideHit?
     @AppStorage("recentSearches") private var recentText = ""
+    /// The page comes in steps the first time: the search box, what's under it a frame later.
+    @State private var step = 0
 
     struct Found: Sendable {
         var live: [Channel] = []
@@ -21,7 +23,7 @@ struct SearchView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            content
+            Group { if step > 0 || !query.isBlank { content } else { Color(.systemBackground) } }
                 .navigationTitle("Search")
                 .toolbar { ToolbarItem(placement: .topBarTrailing) { AccountButton() } }
                 .navigationDestination(for: Channel.self) { series in SeriesView(series: series, playing: $playing) }
@@ -46,6 +48,7 @@ struct SearchView: View {
         }
         .task(id: query + "|" + (library.currentId ?? "") + "|\(library.channels.count)") { await look() }
         .task {
+            if step == 0 { try? await Task.sleep(for: .milliseconds(20)); step = 1 }
             // The names are made ready once the page stands, one list after the other.
             try? await Task.sleep(for: .milliseconds(400))
             for k in [Kind.live, .movie, .series] where !Task.isCancelled { _ = await library.nameIndex(k, ahead: true).value }

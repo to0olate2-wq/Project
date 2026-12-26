@@ -506,7 +506,7 @@ jobs:
           set -o pipefail
           xcodebuild -project ThePlayer.xcodeproj -scheme ThePlayer \
             -destination 'generic/platform=iOS Simulator' -configuration Debug -derivedDataPath build \
-            SWIFT_OPTIMIZATION_LEVEL=-O SWIFT_COMPILATION_MODE=wholemodule ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build | xcbeautify --renderer github-actions
+            SWIFT_OPTIMIZATION_LEVEL=-O SWIFT_COMPILATION_MODE=wholemodule ARCHS=$(uname -m) CODE_SIGNING_ALLOWED=NO build | xcbeautify --renderer github-actions
 
       - name: What the first opening of each tab waits on
         if: contains(github.event.head_commit.message, '[stall]')
