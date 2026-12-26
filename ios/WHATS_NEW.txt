@@ -4,3 +4,4 @@ Lists in the player close by themselves once you've chosen.
 What stops because of the internet or the provider comes back by itself, recordings too. Recording what you're watching no longer takes a second connection.
 The small window over other apps works for live channels too.
 The TV guide shows at once when the app opens, search answers as you type, and films can be put in order: newest, best rated or by name.
+Films, Series and Live TV open more than twice as fast the first time.

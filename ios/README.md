@@ -62,3 +62,8 @@ Signing, TestFlight and the App Store need the owner's Apple Developer account a
 - The saved TV guide is `<id>.tpguide` (`GuidePack`); searches use `NameIndex` (names folded once, off the main thread).
 - **Self test:** `-selfTest YES` (`SelfTest.swift`, DEBUG) goes through the app's functions against the full made-up
   provider and writes PASS / FAIL; run by every checked build, alone with `[self]` in the commit's message (~20 min).
+- **Opening a page never holds the screen** (Dec 26: Films' first opening was 0.5-0.7 s on the simulator with 120,000
+  titles, now about 0.2 s; Series and Live TV about 0.12-0.18 s). It was SwiftUI building the whole page at once, not
+  the lists: Home, Films, Series and Live TV come in steps (`step`, `rows`), a frame each, and nothing is built that
+  never shows (`OldBar`). A commit marked `[stall]` runs only that measurement (an optimised build, four rounds, and
+  what the main thread was busy with: `scripts/stall-report.py`).

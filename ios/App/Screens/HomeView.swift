@@ -60,6 +60,8 @@ struct HomeView: View {
     @Environment(Prefs.self) private var prefs
     @State private var playing: Channel?
     @State private var path = NavigationPath()
+    /// The page comes in steps as the app opens: the picture first, the shelves a frame later.
+    @State private var step = 0
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -87,7 +89,7 @@ struct HomeView: View {
                             if hero.isEmpty {
                                 Color.clear.frame(height: g.safeAreaInsets.top + 64)
                             } else {
-                                NLHero(items: hero, playing: $playing)
+                                NLHero(items: hero, playing: $playing, whole: step > 0)
                             }
                             NLTopBar(top: g.safeAreaInsets.top, overPicture: !hero.isEmpty) {
                                 homeTitle(hero.isEmpty ? Color.primary : Color.white)
@@ -95,11 +97,16 @@ struct HomeView: View {
                                 GlassCircle { AccountButton() }
                             }
                         }
-                        shelves
+                        if step > 0 { shelves }
                     }
                     .padding(.bottom, 12)
                 }
                 .ignoresSafeArea(edges: .top)
+                .task {
+                    guard step == 0 else { return }
+                    try? await Task.sleep(for: .milliseconds(20))
+                    step = 1
+                }
             }
             .toolbar(.hidden, for: .navigationBar)
         } else {
