@@ -43,7 +43,7 @@ final class Library {
     /// Words for what's loading right now, or nil.
     private(set) var loading: String?
     /// A playlist being added: what has come in of it so far.
-    private(set) var story: LoadStory?
+    var story: LoadStory?
     /// The first playlist is in: "What do you want to see?" comes once over the tabs.
     var choosing = false
     /// Why the lists may be empty for now: the saved copy is being read, or a download is under way.
