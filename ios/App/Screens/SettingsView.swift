@@ -125,11 +125,11 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 14) {
+                VStack(spacing: 10) {
                     if query.isBlank { front } else { results }
                 }
                 .padding(.horizontal, 16)
-                .padding(.vertical, 8)
+                .padding(.vertical, 4)
             }
             .background(Color(.systemGroupedBackground))
             .navigationTitle("Settings")
@@ -162,7 +162,7 @@ struct SettingsView: View {
 
     @ViewBuilder private var front: some View {
         me
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 10)], spacing: 10) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 9)], spacing: 9) {
             ForEach(SettingsPage.tiles) { p in
                 NavigationLink(value: p) { tile(p) }.buttonStyle(.plain)
             }
@@ -180,7 +180,7 @@ struct SettingsView: View {
                     words(prefs.activeName, prefs.settings.profilesOn ? "Profiles, pictures and Kids" : "Add profiles for your family")
                     Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
                 }
-                .frame(minHeight: 66)
+                .frame(minHeight: 60)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -209,7 +209,7 @@ struct SettingsView: View {
                     .accessibilityLabel("Reload \(p.name)")
                 }
             }
-            .frame(minHeight: 64)
+            .frame(minHeight: 58)
         }
         .padding(.horizontal, 14)
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
@@ -231,16 +231,17 @@ struct SettingsView: View {
     }
 
     private func tile(_ p: SettingsPage) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .center, spacing: 6) {
-                IconTile(symbol: p.symbol, color: p.color, size: 30)
+                IconTile(symbol: p.symbol, color: p.color, size: 26)
                 Spacer(minLength: 0)
                 Text(value(p)).font(.footnote).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
             }
             Text(p.title).font(.callout.weight(.bold)).lineLimit(1).minimumScaleFactor(0.75)
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, minHeight: 92, alignment: .leading)
+        .padding(.horizontal, 13)
+        .padding(.vertical, 11)
+        .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .accessibilityElement(children: .combine)
