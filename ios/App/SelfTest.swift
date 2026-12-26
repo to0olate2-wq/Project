@@ -41,6 +41,7 @@ enum SelfTest {
     static func run(_ library: Library) async {
         guard UserDefaults.standard.bool(forKey: "selfTest") else { return }
         // MARK: A playlist
+        say(true, "it began")
         let p = Playlist(id: "selftest", name: "Self test", type: .xtream, url: base, username: "u", password: "p")
         do { try await library.add(p) } catch { say(false, "add an Xtream playlist", error.localizedDescription); return }
         say(library.items(.live).count == 8 && library.items(.movie).count == 30 && library.items(.series).count == 3, "add an Xtream playlist",

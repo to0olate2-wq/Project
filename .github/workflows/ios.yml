@@ -143,7 +143,7 @@ jobs:
           shot p15-update -demo YES -tab 3 -openUpdate YES -demoUpdate YES
           shot p17-multi -demo YES -tab 0 -demoMulti 3
           # Everything the app does, by its own functions, against the made-up provider ("-selfTest").
-          xcrun simctl launch booted app.falak.player -selfTest YES >/dev/null
+          xcrun simctl launch --terminate-running-process booted app.falak.player -selfTest YES >/dev/null
           BOX=$(xcrun simctl get_app_container booted app.falak.player data)
           for n in $(seq 1 90); do sleep 5; grep -q "the whole test ran\|^FAIL  add an"  "$BOX/Documents/selftest.txt" 2>/dev/null && break; done
           echo "=== Self test ==="; cat "$BOX/Documents/selftest.txt" || echo "it never began"
