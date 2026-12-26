@@ -172,7 +172,7 @@ enum SelfTest {
         library.toggleFavorite(one)
         Disk.flush()
         say(library.favorites(.live).map(\.id) == [one.id], "favourites")
-        let found = Search.rank(library.items(.live), "test two", limit: 5) { $0.name }
+        let found = await library.find(.live, "test two", limit: 5)
         say(found.count == 1, "search", found.first?.name ?? "nothing")
         let group = library.groups(.live)[0], all = library.items(.live).count
         library.setHidden(group, true)

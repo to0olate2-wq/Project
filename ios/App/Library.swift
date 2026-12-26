@@ -315,13 +315,28 @@ final class Library {
         return by
     }
 
-    /// [kind]'s shown items with their names in lower case, for the search box at the top of each tab.
-    func lowerNames(_ kind: Kind) -> [(Channel, String)] {
+    /// [kind]'s shown items with their names ready to be searched, made once for each list, away from the screen.
+    @discardableResult
+    func nameIndex(_ kind: Kind) -> Task<([Channel], NameIndex), Never> {
         let stamp = shownStamp
-        if let m = lowerMade[kind], m.0 == stamp { return m.1 }
-        let list = items(kind).map { ($0, $0.name.lowercased()) }
-        lowerMade[kind] = (stamp, list)
-        return list
+        if let m = indexMade[kind], m.0 == stamp { return m.1 }
+        let list = items(kind)
+        let work = Task.detached(priority: .userInitiated) { (list, NameIndex(list.map(\.name))) }
+        indexMade[kind] = (stamp, work)
+        return work
+    }
+
+    /// [kind]'s items that have every word of [query] in their names, best first. A letter typed after it stops it.
+    func find(_ kind: Kind, _ query: String, limit: Int) async -> [Channel] {
+        let work = nameIndex(kind)
+        let (list, index) = await work.value
+        if Task.isCancelled { return [] }
+        let stop = StopFlag()
+        return await withTaskCancellationHandler {
+            await Task.detached(priority: .userInitiated) {
+                index.find(query, limit: limit, stop: { stop.on }).map { list[$0] }
+            }.value
+        } onCancel: { stop.set() }
     }
 
     // MARK: Made once, not on every redraw (a provider's lists can hold 100,000 titles)
@@ -331,12 +346,12 @@ final class Library {
     /// Goes up when something made in the background (one poster per title, collections) is ready.
     private(set) var madeVersion = 0
     /// What the shown lists depend on: the list, the settings, the PIN given, the profile.
-    private var shownStamp: String {
+    var shownStamp: String {
         "\(currentId ?? "")|\(listVersion)|\(Prefs.shared.settingsVersion)|\(Prefs.shared.unlocked)|\(Prefs.shared.kidsActive)"
     }
     @ObservationIgnored private var itemsMade: [Kind: (String, [Channel])] = [:]
     @ObservationIgnored private var groupsMade: [String: (String, [String])] = [:]
-    @ObservationIgnored private var lowerMade: [Kind: (String, [(Channel, String)])] = [:]
+    @ObservationIgnored private var indexMade: [Kind: (String, Task<([Channel], NameIndex), Never>)] = [:]
     @ObservationIgnored private var byGroupMade: (Int, [String: [Channel]])?
     @ObservationIgnored private var newestMade: [Kind: (String, [Channel])] = [:]
     @ObservationIgnored private var showsMade: (String, [String: Channel])?
@@ -761,10 +776,16 @@ final class Library {
     }
 
     /// A backup file of what this iPhone has (the same file Android makes and reads).
-    func makeBackup(device: String, password: String?) throws -> Data {
+    func makeBackup(device: String, password: String?) throws -> Data { try backupWork(device: device, password: password)() }
+
+    /// What a backup holds as things stand now; the work of writing and locking it can then be done on any thread.
+    func backupWork(device: String, password: String?) -> @Sendable () throws -> Data {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
-        return try Backup.make(playlists: playlists, watching: watching, settings: Prefs.shared.settings,
-                               device: device, version: version, now: nowMs(), password: password)
+        let playlists = playlists, watching = watching, settings = Prefs.shared.settings, now = nowMs()
+        return {
+            try Backup.make(playlists: playlists, watching: watching, settings: settings,
+                            device: device, version: version, now: now, password: password)
+        }
     }
 
     /// Brings back what a backup has, joined with what is here (nothing here is removed).
@@ -1393,4 +1414,12 @@ extension SeriesInfo {
             for e in seasons[s].episodes.indices where seasons[s].episodes[e].seriesId.isEmpty { seasons[s].episodes[e].seriesId = id }
         }
     }
+}
+
+/// Tells work on another thread that nobody is waiting for it any more.
+final class StopFlag: @unchecked Sendable {
+    private let lock = NSLock()
+    private var stopped = false
+    var on: Bool { lock.lock(); defer { lock.unlock() }; return stopped }
+    func set() { lock.lock(); stopped = true; lock.unlock() }
 }

@@ -381,11 +381,10 @@ struct MultiPicker: View {
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
 
+    @State private var found: [Channel] = []
+
     private var shown: [Channel] {
-        let all = library.items(.live)
-        let q = query.trimmingCharacters(in: .whitespaces)
-        if q.isEmpty { return all.filter { $0.group == startGroup } }
-        return Array(all.filter { $0.name.localizedCaseInsensitiveContains(q) }.prefix(300))
+        query.isBlank ? library.items(.live).filter { $0.group == startGroup && !$0.isSeparator } : found
     }
 
     var body: some View {
@@ -447,6 +446,11 @@ struct MultiPicker: View {
             .navigationTitle(query.isEmpty && !startGroup.isEmpty ? startGroup : "Live channels")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+            .task(id: query) {
+                guard !query.isBlank else { return }
+                let got = await library.find(.live, query, limit: 300).filter { !$0.isSeparator }
+                if !Task.isCancelled { found = got }
+            }
         }
     }
 }

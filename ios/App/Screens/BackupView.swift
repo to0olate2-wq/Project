@@ -16,6 +16,7 @@ struct BackupView: View {
     @State private var openPassword = ""
     @State private var message: String?
     @State private var problem: String?
+    @State private var busy = false
 
     var body: some View {
         Form {
@@ -31,7 +32,7 @@ struct BackupView: View {
                 } label: {
                     Label("Make a backup", systemImage: "square.and.arrow.down.on.square")
                 }
-                .disabled(library.playlists.isEmpty || !passwordOk)
+                .disabled(library.playlists.isEmpty || !passwordOk || busy)
             } header: {
                 Text("Make a backup")
             } footer: {
@@ -52,7 +53,7 @@ struct BackupView: View {
                 Section {
                     if Backup.isLocked(openedFile) {
                         SecureField("The backup's password", text: $openPassword)
-                        Button("Open") { unlock() }.disabled(openPassword.isEmpty)
+                        Button("Open") { unlock() }.disabled(openPassword.isEmpty || busy)
                     } else {
                         Text("From \(openedFile.device.isEmpty ? "another device" : openedFile.device), \(Date(timeIntervalSince1970: Double(openedFile.made) / 1000).formatted(date: .abbreviated, time: .shortened)): \(Backup.summary(openedFile)).")
                         Button("Restore") {
@@ -106,21 +107,32 @@ struct BackupView: View {
     private func make() {
         problem = nil
         message = nil
-        do {
-            made = BackupDocument(data: try library.makeBackup(device: UIDevice.current.name, password: password.isEmpty ? nil : password))
-            saving = true
-        } catch {
-            problem = error.localizedDescription
+        // A password is worked over 200,000 times on purpose: away from the screen.
+        let work = library.backupWork(device: UIDevice.current.name, password: password.isEmpty ? nil : password)
+        busy = true
+        Task {
+            defer { busy = false }
+            do {
+                made = BackupDocument(data: try await Task.detached(priority: .userInitiated) { try work() }.value)
+                saving = true
+            } catch {
+                problem = error.localizedDescription
+            }
         }
     }
 
     private func unlock() {
         guard let opened else { return }
         problem = nil
-        do {
-            openedFile = try Backup.read(opened, password: openPassword)
-        } catch {
-            problem = error.localizedDescription
+        let word = openPassword
+        busy = true
+        Task {
+            defer { busy = false }
+            do {
+                openedFile = try await Task.detached(priority: .userInitiated) { try Backup.read(opened, password: word) }.value
+            } catch {
+                problem = error.localizedDescription
+            }
         }
     }
 }

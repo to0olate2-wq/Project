@@ -44,6 +44,8 @@ struct PersonView: View {
     @State private var bio = ""
     @State private var films: [People.Title] = []
     @State private var series: [People.Title] = []
+    /// Their films and series that your playlist has.
+    @State private var yours: [(People.Title, Channel)] = []
     @State private var state = "loading" // loading, found, notFound, failed
 
     var body: some View {
@@ -73,8 +75,8 @@ struct PersonView: View {
                 Text("Wikidata doesn't know this name yet.").foregroundStyle(.secondary)
             case "failed":
                 Text("Couldn't reach Wikidata. Check the internet and try again.").foregroundStyle(.secondary)
+                Button("Try Again") { state = "loading"; Task { await load() } }
             default:
-                let yours = People.inLibrary(films + series, library.items(.movie) + library.items(.series))
                 if !yours.isEmpty {
                     Section("In your playlist") {
                         ScrollView(.horizontal, showsIndicators: false) {
@@ -150,6 +152,9 @@ struct PersonView: View {
             series = got.series
         }
         state = "found"
+        // Every name of the playlist is read closely for this: away from the screen.
+        let all2 = films + series, mine = library.items(.movie) + library.items(.series)
+        yours = await Task.detached(priority: .userInitiated) { People.inLibrary(all2, mine) }.value
         if let wiki = about?.wiki, let s = People.summaryUrl(wiki), let d = await get(s) {
             bio = People.parseSummary(d)
         }

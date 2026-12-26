@@ -11,7 +11,7 @@ struct ConnectionView: View {
     @State private var stream: Measure?
     @State private var running = false
 
-    struct Measure {
+    struct Measure: Sendable {
         var bytes: Int64 = 0
         var ms: Int64 = 0
         var firstByteMs: Int64 = 0
@@ -83,31 +83,74 @@ struct ConnectionView: View {
             provider = await Self.measure(p.url, maxBytes: 200_000, maxMs: 8_000, userAgent: p.userAgent)
             if provider?.failed?.hasPrefix("HTTP") == true { provider?.failed = nil } // it answered
         }
-        if let ch = library.items(.live).first(where: { $0.url.hasPrefix("http") }) {
+        // The channel watched last: one that is known to work.
+        if let ch = (library.recents(.live) + library.items(.live).prefix(50)).first(where: { $0.url.hasPrefix("http") && !$0.isSeparator }) {
             stream = await Self.measure(ch.url, maxBytes: 20_000_000, maxMs: 6_000, userAgent: ch.userAgent)
         }
         running = false
     }
 
     /// Reads [url] for at most [maxBytes] or [maxMs], timing it (the rate counts from the first byte).
-    static func measure(_ url: String, maxBytes: Int64, maxMs: Int64, userAgent: String = "") async -> Measure {
+    nonisolated static func measure(_ url: String, maxBytes: Int64, maxMs: Int64, userAgent: String = "") async -> Measure {
         guard let u = URL(string: url) else { return Measure(failed: "No address") }
         var req = URLRequest(url: u, timeoutInterval: 15)
         req.setValue(userAgent.isEmpty ? defaultUserAgent : userAgent, forHTTPHeaderField: "User-Agent")
-        let t0 = Date()
-        func since() -> Int64 { Int64(Date().timeIntervalSince(t0) * 1000) }
-        do {
-            let (bytes, resp) = try await URLSession.shared.bytes(for: req)
-            let code = (resp as? HTTPURLResponse)?.statusCode ?? 200
-            let first = since()
-            if code >= 400 { return Measure(ms: since(), firstByteMs: first, failed: "HTTP \(code)") }
-            var total: Int64 = 0
-            let start = Date()
-            var it = bytes.makeAsyncIterator()
-            while total < maxBytes, since() < maxMs, try await it.next() != nil { total += 1 }
-            return Measure(bytes: total, ms: max(Int64(Date().timeIntervalSince(start) * 1000), 1), firstByteMs: first)
-        } catch {
-            return Measure(ms: since(), firstByteMs: since(), failed: "No answer")
+        return await Reading(maxBytes: maxBytes, maxMs: maxMs).run(req)
+    }
+
+    /// One measured download, counted as its pieces come.
+    private final class Reading: NSObject, URLSessionDataDelegate, @unchecked Sendable {
+        private let maxBytes: Int64, maxMs: Int64
+        private let lock = NSLock()
+        private var began = Date(), first: Date?
+        private var total: Int64 = 0
+        private var code = 0
+        private var answer: CheckedContinuation<Measure, Never>?
+
+        init(maxBytes: Int64, maxMs: Int64) { self.maxBytes = maxBytes; self.maxMs = maxMs }
+
+        func run(_ req: URLRequest) async -> Measure {
+            let session = URLSession(configuration: .ephemeral, delegate: self, delegateQueue: nil)
+            defer { session.invalidateAndCancel() }
+            return await withCheckedContinuation { c in
+                lock.lock(); answer = c; began = Date(); lock.unlock()
+                session.dataTask(with: req).resume()
+                DispatchQueue.global().asyncAfter(deadline: .now() + .milliseconds(Int(maxMs))) { [weak self] in self?.finish(nil) }
+            }
         }
+
+        private func ms(_ a: Date, _ b: Date) -> Int64 { Int64(b.timeIntervalSince(a) * 1000) }
+
+        private func finish(_ error: Error?) {
+            lock.lock()
+            let c = answer
+            answer = nil
+            let now = Date()
+            var m = Measure(bytes: total, ms: max(ms(first ?? began, now), 1), firstByteMs: ms(began, first ?? now))
+            if code >= 400 { m.failed = "HTTP \(code)" } else if first == nil && code == 0 { m.failed = "No answer" }
+            lock.unlock()
+            c?.resume(returning: m)
+        }
+
+        func urlSession(_ s: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
+                        completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
+            lock.lock()
+            code = (response as? HTTPURLResponse)?.statusCode ?? 200
+            first = Date()
+            let bad = code >= 400
+            lock.unlock()
+            completionHandler(bad ? .cancel : .allow)
+            if bad { finish(nil) }
+        }
+
+        func urlSession(_ s: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
+            lock.lock()
+            total += Int64(data.count)
+            let enough = total >= maxBytes
+            lock.unlock()
+            if enough { dataTask.cancel(); finish(nil) }
+        }
+
+        func urlSession(_ s: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) { finish(error) }
     }
 }

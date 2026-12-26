@@ -45,6 +45,7 @@ struct SearchView: View {
                 .presentationDetents([.medium, .large])
         }
         .task(id: query + "|" + (library.currentId ?? "") + "|\(library.channels.count)") { await look() }
+        .onAppear { for k in [Kind.live, .movie, .series] { library.nameIndex(k) } }
     }
 
     @ViewBuilder private var content: some View {
@@ -154,39 +155,44 @@ struct SearchView: View {
     private func look() async {
         let q = query
         guard !q.isBlank else { found = Found(); return }
-        // Wait for a pause in the typing.
-        try? await Task.sleep(nanoseconds: 220_000_000)
-        if Task.isCancelled { return }
         looking = true
         defer { looking = false }
-        let live = library.items(.live), films = library.items(.movie), series = library.items(.series)
-        let guide = library.guide
-        let limit = self.limit
-        let got = await Task.detached(priority: .userInitiated) { () -> Found in
-            var f = Found()
-            f.live = Search.rank(live, q, limit: limit) { $0.name }
-            f.films = Search.rank(films, q, limit: limit) { $0.name }
-            f.series = Search.rank(series, q, limit: limit) { $0.name }
-            // Programmes from an hour ago on, soonest first, one per channel and title.
-            let w = Search.words(q)
-            let from = nowMs() - 3_600_000
-            var byKey: [String: Channel] = [:]
-            for ch in live where byKey[ch.epgKey] == nil { byKey[ch.epgKey] = ch }
-            var hits: [GuideHit] = []
-            var seen = Set<String>()
-            for (key, progs) in guide {
-                guard let ch = byKey[key] else { continue }
-                for p in progs where p.stop > from && Search.score(p.title, w) != nil {
-                    if seen.insert(key + "|" + p.title).inserted { hits.append(GuideHit(channel: ch, program: p)) }
-                    if hits.count > 2_000 { break }
-                }
-            }
-            hits.sort { $0.program.start < $1.program.start }
-            f.guide = Array(hits.prefix(60))
-            return f
-        }.value
+        async let live = library.find(.live, q, limit: limit)
+        async let films = library.find(.movie, q, limit: limit)
+        async let series = library.find(.series, q, limit: limit)
+        var got = Found(live: await live, films: await films, series: await series)
+        if Task.isCancelled { return }
+        // The names at once; the guide's programmes, which are many more, after a pause in the typing.
+        got.guide = found.guide.filter { Search.score($0.program.title, Search.words(q)) != nil }
+        found = got
+        try? await Task.sleep(nanoseconds: 220_000_000)
+        if Task.isCancelled { return }
+        let channels = library.items(.live), guide = library.guide
+        let stop = StopFlag()
+        got.guide = await withTaskCancellationHandler {
+            await Task.detached(priority: .userInitiated) { Self.programmes(q, channels, guide, stop) }.value
+        } onCancel: { stop.set() }
         if Task.isCancelled { return }
         found = got
+    }
+
+    /// Programmes from an hour ago on, soonest first, one for each channel and title.
+    nonisolated private static func programmes(_ q: String, _ live: [Channel], _ guide: [String: [Program]], _ stop: StopFlag) -> [GuideHit] {
+        let w = Search.byteWords(q)
+        var room: [UInt8] = []
+        let from = nowMs() - 3_600_000
+        var hits: [GuideHit] = []
+        var seen = Set<String>(), keys = Set<String>()
+        for ch in live where !ch.epgKey.isEmpty && keys.insert(ch.epgKey).inserted {
+            guard let progs = guide[ch.epgKey] else { continue }
+            if stop.on { return [] }
+            for p in progs where p.stop > from && Search.quickScore(p.title, w, &room) != nil {
+                if seen.insert(ch.epgKey + "|" + p.title).inserted { hits.append(GuideHit(channel: ch, program: p)) }
+            }
+            if hits.count > 2_000 { break }
+        }
+        hits.sort { $0.program.start < $1.program.start }
+        return Array(hits.prefix(60))
     }
 
     private var recents: [String] { recentText.split(separator: "\n").map(String.init) }

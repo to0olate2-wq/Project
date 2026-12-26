@@ -216,7 +216,7 @@ struct BrowseView: View {
                     }
                 }
                 .toolbar(.hidden, for: .navigationBar)
-                .onAppear { searchFocused = true }
+                .onAppear { searchFocused = true; library.nameIndex(kind) }
     }
 
     /// Films or Series as a place to browse: a big picture of something new, what's left to finish, the Top 10,
@@ -453,18 +453,7 @@ struct BrowseView: View {
 
     @ViewBuilder private var content: some View {
         if !search.isBlank {
-            let words = search.lowercased().split(separator: " ")
-            let found: [Channel] = Array(library.lowerNames(kind).lazy
-                .filter { pair in words.allSatisfy { pair.1.contains($0) } }
-                .prefix(300)
-                .map { $0.0 })
-            List(found) { ch in
-                ChannelRow(channel: ch, playing: $playing)
-            }
-            .listStyle(.plain)
-            .overlay {
-                if found.isEmpty { ContentUnavailableView.search(text: search) }
-            }
+            FoundList(kind: kind, query: search, playing: $playing)
         } else {
             let groups = library.groups(kind)
             let going = kind == .live ? [] : library.continueWatching(kind)
@@ -709,6 +698,27 @@ struct BrowseView: View {
     }
 }
 
+/// What a tab's search finds, looked for away from the screen so that typing never waits.
+private struct FoundList: View {
+    let kind: Kind
+    let query: String
+    @Binding var playing: Channel?
+    @Environment(Library.self) private var library
+    @State private var found: [Channel]?
+
+    var body: some View {
+        List(found ?? []) { ch in ChannelRow(channel: ch, playing: $playing) }
+            .listStyle(.plain)
+            .overlay {
+                if let found, found.isEmpty { ContentUnavailableView.search(text: query) }
+            }
+            .task(id: query + "|" + library.shownStamp) {
+                let got = await library.find(kind, query, limit: 300)
+                if !Task.isCancelled { found = got }
+            }
+    }
+}
+
 struct ChannelList: View {
     let kind: Kind
     let group: String
@@ -721,8 +731,11 @@ struct ChannelList: View {
     /// How films and series are put in order (one choice for every group).
     @AppStorage("vodOrder") private var order = VodOrder.playlist
 
+    /// The group in another order, made once (a group can hold twenty thousand films).
+    @State private var ordered: [Channel]?
+
     var body: some View {
-        let all = order.sorted(library.groupItems(kind, group), kind)
+        let all = (kind != .live && order != .playlist ? ordered : nil) ?? library.groupItems(kind, group)
         let dead = kind == .live && !showDead ? library.deadNow() : []
         let list = dead.isEmpty ? all : all.filter { !dead.contains($0.id) }
         let hidden = all.count - list.count
@@ -768,6 +781,12 @@ struct ChannelList: View {
             }
         }
         .sheet(item: $arranging) { ask in ArrangeView(kind: kind, group: ask.group) }
+        .task(id: order.rawValue + "|" + library.shownStamp) {
+            guard kind != .live, order != .playlist else { ordered = nil; return }
+            let list = library.groupItems(kind, group), order = order, kind = kind
+            let made = await Task.detached(priority: .userInitiated) { order.sorted(list, kind) }.value
+            if !Task.isCancelled { ordered = made }
+        }
     }
 
     private func channelList(_ list: [Channel], hidden: Int) -> some View {
