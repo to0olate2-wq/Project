@@ -471,7 +471,7 @@ jobs:
           gh release view ios
 
   smooth:
-    if: ${{ contains(github.event.head_commit.message, '[stall]') || contains(github.event.head_commit.message, '[zap]') }}
+    if: ${{ contains(github.event.head_commit.message, '[stall]') || contains(github.event.head_commit.message, '[zap]') || contains(github.event.head_commit.message, '[sync]') }}
     runs-on: ${{ contains(github.event.head_commit.message, '[intel]') && 'macos-15-intel' || 'macos-15' }}
     timeout-minutes: 110
     steps:
@@ -555,8 +555,8 @@ jobs:
 
       # How long each step of changing a live channel takes, with providers of different manners.
       - name: Changing channel, step by step
-        # (The Intel Macs are too slow for these times to say anything.)
-        if: contains(github.event.head_commit.message, '[zap]') && !contains(github.event.head_commit.message, '[intel]')
+        # (On the Intel Macs only compare the times with each other.)
+        if: contains(github.event.head_commit.message, '[zap]')
         working-directory: ios
         run: |
           DEV=$(xcrun simctl list devices available | grep -E 'iPhone .* Pro \(' | tail -1 | grep -oE '[0-9A-F-]{36}')
@@ -583,7 +583,7 @@ jobs:
           zap "BURST=0.1 HOLD=0 DELAY=0.15" -zapTest YES
 
       - name: A linked device, and the real services behind Popular now
-        if: contains(github.event.head_commit.message, '[zap]')
+        if: contains(github.event.head_commit.message, '[sync]')
         working-directory: ios
         run: |
           DEV=$(xcrun simctl list devices available | grep -E 'iPhone .* Pro \(' | tail -1 | grep -oE '[0-9A-F-]{36}')
