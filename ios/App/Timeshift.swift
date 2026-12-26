@@ -323,8 +323,12 @@ final class LiveCapture: NSObject, URLSessionDataDelegate, @unchecked Sendable {
             return
         }
         // Refused because the channel just left still counts: it's let go within a moment, so the first tries come fast.
-        let wait = nothing && no ? Self.again[min(max(tries, 1), Self.again.count) - 1] : 1
-        DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + wait) { [weak self] in self?.connect() }
+        var wait = nothing && no ? Self.again[min(max(tries, 1), Self.again.count) - 1] : 1
+        #if DEBUG
+        if nothing && no && UserDefaults.standard.bool(forKey: "zapSlow") { wait = 0.4 }
+        #endif
+        let pause = wait
+        DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + pause) { [weak self] in self?.connect() }
     }
 }
 
