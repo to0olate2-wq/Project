@@ -224,6 +224,8 @@ struct LiveStage: View {
     @State private var focused: Channel?
     @State private var collapsed = false
     @State private var kept = StagePages()
+    /// The channels come a frame after the picture at the top, the first time the page opens.
+    @State private var rows = false
 
     var body: some View {
         let page = kept.page(ctx, library)
@@ -246,7 +248,7 @@ struct LiveStage: View {
                     }
                     .frame(height: 0)
                     LazyVStack(alignment: .leading, spacing: 7) {
-                        ForEach(Array(sections.enumerated()), id: \.offset) { i, part in
+                        ForEach(Array((rows ? sections : []).enumerated()), id: \.offset) { i, part in
                             let look = page.looks[i]
                             if let h = part.0 {
                                 Text(h).font(.system(size: 17, weight: .bold)).lineLimit(1)
@@ -276,6 +278,11 @@ struct LiveStage: View {
             .ignoresSafeArea(edges: .top)
         }
         .toolbar(.hidden, for: .navigationBar)
+        .task {
+            guard !rows else { return }
+            try? await Task.sleep(for: .milliseconds(20))
+            rows = true
+        }
         .onChange(of: top?.id, initial: true) { if playing == nil { preview.focus(top) } }
         .onChange(of: ctx.chosen) { focused = nil }
         .onChange(of: playing?.id) { _, id in

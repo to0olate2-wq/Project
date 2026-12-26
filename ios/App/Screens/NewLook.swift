@@ -86,6 +86,8 @@ struct NLHero: View {
     let items: [Channel]
     @Binding var playing: Channel?
     var label: (Channel) -> String = { $0.kind == .series ? "NEW SERIES" : "NEW FILM" }
+    /// Only the first one for now (a page that is just opening): the ones to swipe to come a moment later.
+    var whole = true
     @Environment(Library.self) private var library
     @Environment(\.horizontalSizeClass) private var size
     @Environment(\.verticalSizeClass) private var vsize
@@ -96,12 +98,18 @@ struct NLHero: View {
 
     var body: some View {
         let regular = size == .regular || flat
-        TabView(selection: $page) {
-            ForEach(Array(items.enumerated()), id: \.element.id) { i, ch in
-                slide(ch, regular: regular).tag(i)
+        Group {
+            if whole {
+                TabView(selection: $page) {
+                    ForEach(Array(items.enumerated()), id: \.element.id) { i, ch in
+                        slide(ch, regular: regular).tag(i)
+                    }
+                }
+                .tabViewStyle(.page(indexDisplayMode: items.count > 1 ? .always : .never))
+            } else if let first = items.first {
+                slide(first, regular: regular)
             }
         }
-        .tabViewStyle(.page(indexDisplayMode: items.count > 1 ? .always : .never))
         .frame(height: flat ? 330 : NewLook.heroHeight(size == .regular))
         .background(Color.black)
         .environment(\.colorScheme, .dark)

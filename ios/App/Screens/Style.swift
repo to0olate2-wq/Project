@@ -187,7 +187,7 @@ struct RemoteImage<Placeholder: View>: View {
         Group {
             if let spec = DemoLogo.Spec(url) {
                 DemoLogo(spec: spec)
-            } else if let image {
+            } else if let image = image ?? ImageStore.shared.cached(url, pixels) {
                 Image(uiImage: image).resizable().aspectRatio(contentMode: fit ? .fit : .fill)
             } else {
                 placeholder()

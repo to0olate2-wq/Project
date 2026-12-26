@@ -28,26 +28,15 @@ struct BrowseView: View {
     @State private var showDead = false
     /// Every Live TV group is open to pick from.
     @State private var pickingGroup = false
+    /// Films and Series come in three steps the first time, each in a frame of its own: the picture at the top, the first
+    /// rows, the rest. Built at once, the whole page held the screen for a third of a second (Dec 26).
+    @State private var step = 0
 
     var body: some View {
         NavigationStack(path: $path) {
             page
                 .navigationTitle(title)
-                .toolbar {
-                    if kind != .live && !library.continueWatching(kind).isEmpty {
-                        ToolbarItem(placement: .topBarLeading) {
-                            Menu {
-                                Section("What can I finish in…") {
-                                    ForEach([20, 30, 45, 60, 90, 120], id: \.self) { m in
-                                        Button(m < 60 ? "\(m) minutes" : (m % 60 == 0 ? "\(m / 60) h" : "1 h 30 min")) { finishIn = m }
-                                    }
-                                }
-                            } label: { Image(systemName: "timer") }
-                            .accessibilityLabel("What can I finish?")
-                        }
-                    }
-                    ToolbarItem(placement: .topBarTrailing) { AccountButton() }
-                }
+                .modifier(OldBar(on: !NewLook.on, search: $search, live: kind == .live, title: title) { oldBar })
                 .sheet(item: Binding(get: { finishIn.map(FinishAsk.init) }, set: { finishIn = $0?.minutes })) { ask in
                     FinishView(kind: kind, minutes: ask.minutes, playing: $playing)
                 }
@@ -73,8 +62,6 @@ struct BrowseView: View {
                         .navigationTitle("All groups")
                         .navigationBarTitleDisplayMode(.inline)
                 }
-                .searchable(text: $search, placement: kind == .live ? .navigationBarDrawer(displayMode: .always) : .automatic,
-                            prompt: kind == .live ? "Search channels" : "Search \(title.lowercased())")
                 .refreshable {
                     if let p = library.current { library.open(p, refresh: true) }
                 }
@@ -156,6 +143,23 @@ struct BrowseView: View {
         }
     }
 
+    /// The earlier look's title bar.
+    @ToolbarContentBuilder private var oldBar: some ToolbarContent {
+        if kind != .live && !library.continueWatching(kind).isEmpty {
+            ToolbarItem(placement: .topBarLeading) {
+                Menu {
+                    Section("What can I finish in…") {
+                        ForEach([20, 30, 45, 60, 90, 120], id: \.self) { m in
+                            Button(m < 60 ? "\(m) minutes" : (m % 60 == 0 ? "\(m / 60) h" : "1 h 30 min")) { finishIn = m }
+                        }
+                    }
+                } label: { Image(systemName: "timer") }
+                .accessibilityLabel("What can I finish?")
+            }
+        }
+        ToolbarItem(placement: .topBarTrailing) { AccountButton() }
+    }
+
     // MARK: The new look
 
     /// The Live TV pages that open from the groups sheet.
@@ -234,7 +238,7 @@ struct BrowseView: View {
                         if hero.isEmpty {
                             Color.clear.frame(height: g.safeAreaInsets.top + 64)
                         } else {
-                            NLHero(items: hero, playing: $playing)
+                            NLHero(items: hero, playing: $playing, whole: step > 0)
                         }
                         NLTopBar(top: g.safeAreaInsets.top, overPicture: !hero.isEmpty) {
                             Text(title)
@@ -254,81 +258,92 @@ struct BrowseView: View {
                             GlassCircle { AccountButton() }
                         }
                     }
-                    if let error = library.error {
-                        Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.orange).padding(.horizontal)
-                    }
-                    TipSlot(tip: PosterTip()).padding(.horizontal)
-                    if !going.isEmpty {
-                        NLShelf(title: "Continue watching", all: going.count > 3 ? Shelf.continuing : nil) {
-                            ForEach(going.prefix(20), id: \.0.id) { ch, w in UpNextCard(channel: ch, watch: w, playing: $playing) }
+                    if step > 0 {
+                        if let error = library.error {
+                            Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.orange).padding(.horizontal)
                         }
-                    }
-                    if !top.isEmpty { TopTenRow(items: top, playing: $playing) }
-                    vodPills
-                    if groups.count > 1 {
-                        VStack(alignment: .leading, spacing: 12) {
-                            Text("Browse").font(.title3.bold()).padding(.horizontal, 16)
-                            ScrollView(.horizontal, showsIndicators: false) {
-                                LazyHGrid(rows: [GridItem(.fixed(96), spacing: 12), GridItem(.fixed(96))], spacing: 12) {
-                                    ForEach(groups.prefix(20), id: \.self) { grp in groupTile(grp) }
-                                }
-                                .padding(.horizontal, 16)
+                        TipSlot(tip: PosterTip()).padding(.horizontal)
+                        if !going.isEmpty {
+                            NLShelf(title: "Continue watching", all: going.count > 3 ? Shelf.continuing : nil) {
+                                ForEach(going.prefix(20), id: \.0.id) { ch, w in UpNextCard(channel: ch, watch: w, playing: $playing) }
                             }
                         }
+                        if !top.isEmpty { TopTenRow(items: top, playing: $playing) }
                     }
-                    ForEach(groups.filter { !(library.isLocked($0) && !prefs.unlocked) }.prefix(6), id: \.self) { grp in
-                        let items = Array(library.groupItems(kind, grp).prefix(15))
-                        if !items.isEmpty {
+                    if step > 1 {
+                        vodPills
+                        if groups.count > 1 {
                             VStack(alignment: .leading, spacing: 12) {
-                                Button { path.append(grp) } label: {
-                                    HStack(spacing: 4) {
-                                        Text(grp).font(.title3.bold()).lineLimit(1)
-                                        Image(systemName: "chevron.right").font(.subheadline.weight(.bold)).foregroundStyle(.secondary)
-                                    }
-                                }
-                                .buttonStyle(.plain)
-                                .padding(.horizontal, 16)
+                                Text("Browse").font(.title3.bold()).padding(.horizontal, 16)
                                 ScrollView(.horizontal, showsIndicators: false) {
-                                    LazyHStack(alignment: .top, spacing: 12) {
-                                        ForEach(items) { ch in PosterTile(channel: ch, playing: $playing) }
+                                    LazyHGrid(rows: [GridItem(.fixed(96), spacing: 12), GridItem(.fixed(96))], spacing: 12) {
+                                        ForEach(groups.prefix(20), id: \.self) { grp in groupTile(grp) }
                                     }
                                     .padding(.horizontal, 16)
                                 }
                             }
                         }
-                    }
-                    if !groups.isEmpty {
-                        VStack(alignment: .leading, spacing: 12) {
-                            Text("All groups").font(.title3.bold()).padding(.horizontal, 16)
-                            // The first twelve here, every one on its own page: a provider's hundreds of groups
-                            // drawn on the page made its first opening wait (Dec 25, 120,000 titles).
-                            let firstFew = Array(groups.prefix(12))
-                            VStack(spacing: 0) {
-                                ForEach(firstFew, id: \.self) { grp in
-                                    allGroupsLine(grp)
-                                    if grp != firstFew.last || groups.count > firstFew.count { Divider().padding(.leading, 16) }
-                                }
-                                if groups.count > firstFew.count {
-                                    Button { path.append(AllGroupsLink()) } label: {
-                                        HStack {
-                                            Text("See all \(groups.count) groups").foregroundStyle(Theme.accent)
-                                            Spacer()
-                                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                        ForEach(groups.filter { !(library.isLocked($0) && !prefs.unlocked) }.prefix(6), id: \.self) { grp in
+                            let items = Array(library.groupItems(kind, grp).prefix(15))
+                            if !items.isEmpty {
+                                VStack(alignment: .leading, spacing: 12) {
+                                    Button { path.append(grp) } label: {
+                                        HStack(spacing: 4) {
+                                            Text(grp).font(.title3.bold()).lineLimit(1)
+                                            Image(systemName: "chevron.right").font(.subheadline.weight(.bold)).foregroundStyle(.secondary)
                                         }
-                                        .padding(.horizontal, 16).padding(.vertical, 13)
-                                        .contentShape(Rectangle())
                                     }
                                     .buttonStyle(.plain)
+                                    .padding(.horizontal, 16)
+                                    ScrollView(.horizontal, showsIndicators: false) {
+                                        LazyHStack(alignment: .top, spacing: 12) {
+                                            ForEach(items) { ch in PosterTile(channel: ch, playing: $playing) }
+                                        }
+                                        .padding(.horizontal, 16)
+                                    }
                                 }
                             }
-                            .background(NewLook.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                            .padding(.horizontal, 16)
+                        }
+                        if !groups.isEmpty {
+                            VStack(alignment: .leading, spacing: 12) {
+                                Text("All groups").font(.title3.bold()).padding(.horizontal, 16)
+                                // The first twelve here, every one on its own page: a provider's hundreds of groups
+                                // drawn on the page made its first opening wait (Dec 25, 120,000 titles).
+                                let firstFew = Array(groups.prefix(12))
+                                VStack(spacing: 0) {
+                                    ForEach(firstFew, id: \.self) { grp in
+                                        allGroupsLine(grp)
+                                        if grp != firstFew.last || groups.count > firstFew.count { Divider().padding(.leading, 16) }
+                                    }
+                                    if groups.count > firstFew.count {
+                                        Button { path.append(AllGroupsLink()) } label: {
+                                            HStack {
+                                                Text("See all \(groups.count) groups").foregroundStyle(Theme.accent)
+                                                Spacer()
+                                                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                                            }
+                                            .padding(.horizontal, 16).padding(.vertical, 13)
+                                            .contentShape(Rectangle())
+                                        }
+                                        .buttonStyle(.plain)
+                                    }
+                                }
+                                .background(NewLook.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                .padding(.horizontal, 16)
+                            }
                         }
                     }
                 }
                 .padding(.bottom, 24)
             }
             .ignoresSafeArea(edges: .top)
+            .task {
+                while step < 2 {
+                    try? await Task.sleep(for: .milliseconds(20))
+                    if Task.isCancelled { return }
+                    step += 1
+                }
+            }
             .overlay {
                 if groups.isEmpty {
                     if let loading = library.waiting {
@@ -1174,5 +1189,26 @@ extension View {
     /// A list row with no background, separator or insets (chips, cards and pills in the new look's lists).
     func plainRow() -> some View {
         listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
+    }
+}
+
+/// The title bar and its search box, for the earlier look only: the new pages have their own, and iOS builds these even
+/// where they never show.
+private struct OldBar<Bar: ToolbarContent>: ViewModifier {
+    let on: Bool
+    @Binding var search: String
+    let live: Bool
+    let title: String
+    @ToolbarContentBuilder let bar: () -> Bar
+
+    func body(content: Content) -> some View {
+        if on {
+            content
+                .toolbar(content: bar)
+                .searchable(text: $search, placement: live ? .navigationBarDrawer(displayMode: .always) : .automatic,
+                            prompt: live ? "Search channels" : "Search \(title.lowercased())")
+        } else {
+            content
+        }
     }
 }
