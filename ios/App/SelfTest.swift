@@ -96,12 +96,13 @@ enum SelfTest {
         // MARK: The connection lost
         _ = await ask("/admin/cut?seconds=25")
         let before = screen?.holder.model.positionMs ?? 0
-        await pause(8)
-        t = await wait(75) { moving() && (screen?.holder.model.playing ?? false) && (screen?.holder.model.positionMs ?? 0) != before && screen?.gaveUp == false && screen?.shift?.receiving == true }
+        // Longer than the cut: what the buffer still held would look like coming back.
+        await pause(27)
+        t = await wait(60) { moving() && (screen?.holder.model.playing ?? false) && (screen?.holder.model.positionMs ?? 0) != before && screen?.gaveUp == false && screen?.shift?.receiving == true }
         let a = screen?.holder.model.positionMs ?? 0
         await pause(3)
         let b = screen?.holder.model.positionMs ?? 0
-        say(t != nil && b != a, "the provider cut the channel off for 25 s: it comes back by itself", "\((t ?? -8_001) + 8_000) ms, then moved \(b - a) ms in 3 s")
+        say(t != nil && b != a, "the provider cut the channel off for 25 s: it comes back by itself", "\((t ?? -27_001) + 27_000) ms, then moved \(b - a) ms in 3 s")
 
         if let r {
             RecordCenter.shared.stop(r.id)
