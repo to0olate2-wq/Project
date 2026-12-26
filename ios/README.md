@@ -60,6 +60,16 @@ Signing, TestFlight and the App Store need the owner's Apple Developer account a
 - **Small window for channels VLC plays:** `Timeshift.forApple` gives Apple's player the buffer as local HLS
   (`TsProbe`, only H.264/HEVC with sound Apple plays); back to VLC when it closes.
 - The saved TV guide is `<id>.tpguide` (`GuidePack`); searches use `NameIndex` (names folded once, off the main thread).
+- **Changing channel (Dec 26, Ahmed: slower than on Android):** measured with `[zap]` (`-zapTest YES`, `ZapTimes`). The new
+  channel was asked for before the provider had let go of the old one, refused, and only asked again 0.4 s later; now
+  after 0.1, 0.15, 0.2… s (`LiveCapture.again`). VLC read 1 s ahead; now 0.6 s, 1.2 s for a host that stood still.
+- **In step with linked devices:** `AutoSync` + `SyncMerge`/`LinkSeal` (Android's `sync/AutoSync.kt`). The iPhone only asks
+  (iOS lets nothing listen in the background): on opening, ~4 s after a change, once a minute. Linked from Your devices
+  after the code. iPhone to iPhone isn't covered. Test: `-syncTest YES` with `scripts/test-peer.py`.
+- **Blocked server names:** `SecureDns` (auto / on / off, `secureDns` in UserDefaults): the system first; when it finds
+  nothing and Cloudflare or Google know the name, iOS's own private DNS is turned on for the whole app (VLC too).
+- **Popular now, Because you watched:** `ForYou` (core) and `ForYouRows` (app): Wikipedia's most read pages and Wikidata.
+  Not Cinemeta (Android's source): Ahmed wanted nothing of Stremio's on the iPhone. Nothing is asked for Kids.
 - **Self test:** `-selfTest YES` (`SelfTest.swift`, DEBUG) goes through the app's functions against the full made-up
   provider and writes PASS / FAIL; run by every checked build, alone with `[self]` in the commit's message (~20 min).
 - **Opening a page never holds the screen** (Dec 26: Films' first opening was 0.5-0.7 s on the simulator with 120,000

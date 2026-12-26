@@ -40,6 +40,7 @@ enum SelfTest {
 
     static func run(_ library: Library) async {
         if UserDefaults.standard.bool(forKey: "zapTest") { await zaps(library); return }
+        if UserDefaults.standard.bool(forKey: "syncTest") { await syncs(library); return }
         guard UserDefaults.standard.bool(forKey: "selfTest") else { return }
         // MARK: A playlist
         say(true, "it began")
@@ -228,6 +229,31 @@ enum SelfTest {
         _ = await ask("/admin/full?off")
         lines.append("END")
         say(true, "the whole test ran")
+    }
+
+    /// "-syncTest YES": linked with scripts/test-peer.py; a favourite goes there and another comes back.
+    private static func syncs(_ library: Library) async {
+        let p = Playlist(id: "sync", name: "Sync", type: .xtream, url: base, username: "u", password: "p")
+        try? await library.add(p)
+        await pause(3)
+        let live = library.items(.live)
+        guard live.count > 3 else { say(false, "sync: the playlist"); say(true, "END"); return }
+        library.toggleFavorite(live[0])
+        let key = Data((0 ..< 32).map { UInt8($0) }).base64EncodedString()
+        AutoSync.shared.link(key: key, peer: "peer-1", name: "Test TV")
+        for _ in 0 ..< 40 where library.favorites(.live).count < 2 { await pause(0.5) }
+        say(AutoSync.shared.nearby == 1, "sync: the other device is found")
+        say(library.favorites(.live).map(\.id).sorted() == [live[0].id, live[2].id].sorted(), "sync: its favourite came and mine stayed",
+            library.favorites(.live).map(\.id).joined(separator: " "))
+        await pause(6)
+        library.toggleFavorite(live[1])
+        let from = Date()
+        await pause(12)
+        say(library.favorites(.live).count == 3, "sync: a later favourite stays", "\(library.favorites(.live).map(\.id)) after \(Int(Date().timeIntervalSince(from))) s")
+        say(library.playlists.filter { $0.name == "Sync" }.count == 1, "sync: no playlist twice", "\(library.playlists.count)")
+        say(true, AutoSync.shared.status)
+        AutoSync.shared.unlink()
+        say(true, "END")
     }
 
     /// "-zapTest YES": opens a channel and goes to the next eight times, and writes how long each step took.

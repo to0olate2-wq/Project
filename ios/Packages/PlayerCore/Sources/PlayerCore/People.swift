@@ -12,7 +12,7 @@ public enum People {
     }
 
     /// A film or series of theirs: [type] "movie" or "series"; [altName] its Arabic name, if any.
-    public struct Title: Hashable, Sendable, Identifiable {
+    public struct Title: Hashable, Sendable, Identifiable, Codable {
         public var type: String
         public var name: String
         public var year: Int?
@@ -172,7 +172,7 @@ public enum People {
         return (all.filter { $0.type == "movie" }, all.filter { $0.type == "series" })
     }
 
-    private static func titleOf(_ r: [String: Any]) -> Title? {
+    static func titleOf(_ r: [String: Any]) -> Title? {
         let imdb = value(r["imdb"])
         guard imdb.hasPrefix("tt"), imdb.count >= 7, imdb.dropFirst(2).allSatisfy(\.isNumber) else { return nil }
         let kinds = Set(value(r["kinds"]).split(separator: ",").map(String.init))
@@ -193,13 +193,13 @@ public enum People {
 
     // MARK: Answers
 
-    private static func rows(_ data: Data) -> [[String: Any]] {
+    static func rows(_ data: Data) -> [[String: Any]] {
         guard let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let res = o["results"] as? [String: Any], let b = res["bindings"] as? [[String: Any]] else { return [] }
         return b
     }
 
-    private static func value(_ e: Any?) -> String {
+    static func value(_ e: Any?) -> String {
         ((e as? [String: Any])?["value"] as? String ?? "").trimmingCharacters(in: .whitespaces)
     }
 
@@ -218,16 +218,29 @@ public enum People {
 
     // MARK: Your playlist
 
+    /// The playlist's films and series by their cleaned names: made once, asked many times.
+    public struct Names: Sendable {
+        var byName: [String: [(Channel, Int?)]] = [:]
+
+        public init(_ library: [Channel]) {
+            let year = TitleMatch.currentYear()
+            for ch in library where ch.kind == .movie || (ch.kind == .series && ch.isSeriesFolder) {
+                let (name, y) = TitleMatch.clean(ch.name, thisYear: year)
+                let key = TitleMatch.norm(name)
+                if !key.isEmpty { byName[key, default: []].append((ch, y)) }
+            }
+        }
+
+        public func has(_ name: String) -> Bool { byName[TitleMatch.norm(name)] != nil }
+    }
+
     /// Which of [titles] the playlist has: matched by cleaned name (or Arabic name), and by year (±1) where both are known.
     public static func inLibrary(_ titles: [Title], _ library: [Channel]) -> [(Title, Channel)] {
-        guard !titles.isEmpty, !library.isEmpty else { return [] }
-        let year = TitleMatch.currentYear()
-        var byName: [String: [(Channel, Int?)]] = [:]
-        for ch in library where ch.kind == .movie || (ch.kind == .series && ch.isSeriesFolder) {
-            let (name, y) = TitleMatch.clean(ch.name, thisYear: year)
-            let key = TitleMatch.norm(name)
-            if !key.isEmpty { byName[key, default: []].append((ch, y)) }
-        }
+        titles.isEmpty || library.isEmpty ? [] : inLibrary(titles, Names(library))
+    }
+
+    public static func inLibrary(_ titles: [Title], _ names: Names) -> [(Title, Channel)] {
+        let byName = names.byName
         var out: [(Title, Channel)] = []
         var used = Set<String>()
         for t in titles {

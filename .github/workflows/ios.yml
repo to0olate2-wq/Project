@@ -563,3 +563,22 @@ jobs:
           zap "BURST=0.1 HOLD=0 DELAY=0.15"
           zap "BURST=6 HOLD=0.4 DELAY=0.15"
           zap "BURST=6 HOLD=1 DELAY=0.15"
+
+      - name: A linked device, and the real services behind Popular now
+        if: contains(github.event.head_commit.message, '[zap]')
+        working-directory: ios
+        run: |
+          DEV=$(xcrun simctl list devices available | grep -E 'iPhone .* Pro \(' | tail -1 | grep -oE '[0-9A-F-]{36}')
+          BOX=$(xcrun simctl get_app_container "$DEV" app.falak.player data)/Documents
+          python3 -m venv venv && venv/bin/pip -q install cryptography
+          python3 scripts/test-provider.py 8090 > provider.log 2>&1 &
+          rm -f "$BOX/selftest.txt"
+          # The third channel's id in the app ("l" and the provider's number).
+          venv/bin/python scripts/test-peer.py 8099 "$(curl -s '127.0.0.1:8090/player_api.php?username=u&password=p&action=get_live_streams' --retry 5 --retry-connrefused | python3 -c 'import json,sys; print("l%s" % json.load(sys.stdin)[2]["stream_id"])')" "$PWD/peer.log" > peer.err 2>&1 &
+          sleep 4
+          xcrun simctl launch --terminate-running-process "$DEV" app.falak.player -syncTest YES >/dev/null
+          for i in $(seq 1 40); do sleep 2; grep -q END "$BOX/selftest.txt" 2>/dev/null && break; done
+          echo "=== sync ==="; cat "$BOX/selftest.txt" || true; echo; cut -c1-600 peer.log || true; cat peer.err || true
+          kill %1 %2 || true
+          echo "=== real services ==="
+          cd Packages/PlayerCore && LIVE_CHECKS=1 swift test --filter testTheRealOnes 2>&1 | grep -E "LIVE|error|Executed|passed|failed" | cut -c1-900 || true

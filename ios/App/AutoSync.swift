@@ -13,7 +13,7 @@ import UIKit
 final class AutoSync {
     static let shared = AutoSync()
 
-    private(set) var linked = !Keychain.get("linkKey").isEmpty
+    private(set) var linked = !AutoSync.key.isEmpty
     /// "Living room TV · just now", for the page.
     private(set) var status = ""
     private(set) var nearby = 0
@@ -27,6 +27,23 @@ final class AutoSync {
     private static let file = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("ThePlayer/link.json")
 
+    /// The linked devices' shared key: in the Keychain, or, where the app was signed in a way that has none, in a file
+    /// iOS keeps locked like the playlists' own.
+    private static var key: String {
+        get {
+            let k = Keychain.get("linkKey")
+            return k.isEmpty ? (try? String(contentsOf: keyFile, encoding: .utf8)) ?? "" : k
+        }
+        set {
+            Keychain.set("linkKey", newValue)
+            try? FileManager.default.removeItem(at: keyFile)
+            if !newValue.isEmpty, Keychain.get("linkKey") != newValue {
+                try? Data(newValue.utf8).write(to: keyFile, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            }
+        }
+    }
+    private static let keyFile = file.deletingLastPathComponent().appendingPathComponent("link.key")
+
     private init() {
         if let d = try? Data(contentsOf: Self.file), let m = try? JSONDecoder().decode(SyncMeta.self, from: d) { meta = m }
         if meta.deviceId.isEmpty { meta.deviceId = UUID().uuidString.lowercased() }
@@ -39,7 +56,7 @@ final class AutoSync {
     /// Linked just now, from the page with the code.
     func link(key: String, peer: String, name: String) {
         stop()
-        Keychain.set("linkKey", key)
+        Self.key = key
         meta = SyncMeta(deviceId: meta.deviceId)
         meta.peers[peer] = SyncMeta.Peer(name: name, lastSync: 0)
         linked = true
@@ -51,7 +68,7 @@ final class AutoSync {
     /// Everything stays on both sides; they only stop following each other.
     func unlink() {
         stop()
-        Keychain.set("linkKey", "")
+        Self.key = ""
         meta = SyncMeta(deviceId: meta.deviceId)
         linked = false
         status = ""
@@ -60,7 +77,7 @@ final class AutoSync {
 
     /// The app is on the screen.
     func start() {
-        guard linked, work == nil, let seal = LinkSeal(Keychain.get("linkKey")) else { return }
+        guard linked, work == nil, let seal = LinkSeal(Self.key) else { return }
         #if DEBUG
         if DemoData.on { return }
         #endif
