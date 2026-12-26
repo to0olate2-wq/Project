@@ -75,7 +75,7 @@ final class ForYouRows {
     #if DEBUG
     private func showDemo(_ library: Library) {
         guard popular.isEmpty else { return }
-        let films = library.items(.movie).filter { library.isShown($0) }, series = library.items(.series)
+        let films = library.items(.movie).prefix(60).filter { library.isShown($0) }, series = Array(library.items(.series).prefix(60))
         popular = Array(zip(films.reversed(), series.reversed()).flatMap { [$0, $1] }.prefix(10))
         if let w = lastWatched(library) ?? films.first { because = (w, Array(films.filter { $0.id != w.id }.shuffledSteadily.prefix(10))) }
     }
