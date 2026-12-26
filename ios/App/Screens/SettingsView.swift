@@ -41,7 +41,7 @@ enum SettingsPage: String, CaseIterable, Identifiable {
         }
     }
 
-    var color: Color {
+    @MainActor var color: Color {
         switch self {
         case .player: .blue
         case .subtitles: .teal
