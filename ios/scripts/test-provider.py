@@ -9,6 +9,9 @@ LIVE = open(os.path.join(HERE, "live.ts"), "rb").read()
 FILMS = {".mkv": (open(os.path.join(HERE, "film.mkv"), "rb").read(), "video/x-matroska"),
          ".mp4": (open(os.path.join(HERE, "film.mp4"), "rb").read(), "video/mp4")}
 SECONDS = 120.0
+# As real providers do, or not: seconds of the channel sent at once at the start, how long an answer takes, and how long
+# a closed connection still counts.
+BURST, DELAY, HOLD = (float(os.environ.get(k, d)) for k, d in (("BURST", 0.1), ("DELAY", 0.25), ("HOLD", 1.0)))
 T0 = time.time()
 lock = threading.Lock()
 busy = False
@@ -123,13 +126,13 @@ class H(http.server.BaseHTTPRequestHandler):
                 self.end_headers()
                 return
             try:
-                time.sleep(0.25)  # a provider far away
+                time.sleep(DELAY)  # a provider far away
                 self.send_response(200)
                 self.send_header("Content-Type", "video/mp2t")
                 self.end_headers()
                 began, at, rate = time.time(), 0, len(LIVE) / SECONDS
                 while at < len(LIVE) and time.time() >= cut_until:
-                    upto = min(int((time.time() - began + 0.1) * rate), len(LIVE))
+                    upto = min(int((time.time() - began + BURST) * rate), len(LIVE))
                     if upto > at:
                         self.wfile.write(LIVE[at:upto])
                         at = upto
@@ -138,7 +141,7 @@ class H(http.server.BaseHTTPRequestHandler):
                 pass
             finally:
                 with lock:
-                    busy, free_at = False, time.time() + 1.0
+                    busy, free_at = False, time.time() + HOLD
                 log("LIVE closed", self.path)
         elif self.path.startswith(("/movie/", "/series/")):
             FILM, kind = FILMS.get(os.path.splitext(self.path)[1], FILMS[".mkv"])

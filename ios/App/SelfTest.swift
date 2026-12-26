@@ -39,6 +39,7 @@ enum SelfTest {
     private static func moving() -> Bool { screen.map { $0.started && $0.holder.model.positionMs > 0 } ?? false }
 
     static func run(_ library: Library) async {
+        if UserDefaults.standard.bool(forKey: "zapTest") { await zaps(library); return }
         guard UserDefaults.standard.bool(forKey: "selfTest") else { return }
         // MARK: A playlist
         say(true, "it began")
@@ -227,6 +228,31 @@ enum SelfTest {
         _ = await ask("/admin/full?off")
         lines.append("END")
         say(true, "the whole test ran")
+    }
+
+    /// "-zapTest YES": opens a channel and goes to the next eight times, and writes how long each step took.
+    private static func zaps(_ library: Library) async {
+        let p = Playlist(id: "zap", name: "Zap", type: .xtream, url: base, username: "u", password: "p")
+        try? await library.add(p)
+        await pause(4)
+        guard let one = library.items(.live).first else { return }
+        var out: [String] = [], times: [Int] = []
+        for n in 0 ..< 9 {
+            ZapTimes.begin()
+            if n == 0 { library.request(one) } else { screen?.step(1) }
+            for _ in 0 ..< 1500 where ZapTimes.at("moves") == nil {
+                if let v = screen?.holder.model as? VLCModel, v.player.hasVideoOut { ZapTimes.mark("picture") }
+                try? await Task.sleep(for: .milliseconds(10))
+            }
+            await pause(0.3)
+            out.append((n == 0 ? "opened: " : "next:   ") + ZapTimes.line())
+            if n > 0, let t = ZapTimes.at("moves") { times.append(t) }
+            await pause(3)
+        }
+        out.append("changing channel, the middle one: \(times.sorted().dropFirst(times.count / 2).first ?? -1) ms")
+        out.append("END")
+        let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("zap.txt")
+        try? out.joined(separator: "\n").write(to: url, atomically: true, encoding: .utf8)
     }
 
     private static func fileSize(_ r: Recording?) -> Int64 {

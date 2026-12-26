@@ -21,7 +21,7 @@ defaults:
 
 jobs:
   build:
-    if: ${{ !contains(github.event.head_commit.message, '[stall]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[stall]') && !contains(github.event.head_commit.message, '[zap]') }}
     runs-on: macos-15
     timeout-minutes: 60
     steps:
@@ -318,7 +318,7 @@ jobs:
   # An unsigned copy of the app for a real iPhone (ThePlayer.ipa), to install with a sideloading tool such as
   # Sideloadly, which signs it with the person's own Apple account. Not for the App Store; nothing is signed here.
   ipa:
-    if: ${{ !contains(github.event.head_commit.message, '[stall]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[stall]') && !contains(github.event.head_commit.message, '[zap]') }}
     runs-on: macos-15
     permissions:
       contents: write
@@ -456,7 +456,7 @@ jobs:
           gh release view ios
 
   smooth:
-    if: ${{ contains(github.event.head_commit.message, '[stall]') }}
+    if: ${{ contains(github.event.head_commit.message, '[stall]') || contains(github.event.head_commit.message, '[zap]') }}
     runs-on: macos-15
     timeout-minutes: 60
     steps:
@@ -509,6 +509,7 @@ jobs:
             SWIFT_OPTIMIZATION_LEVEL=-O SWIFT_COMPILATION_MODE=wholemodule ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build | xcbeautify --renderer github-actions
 
       - name: What the first opening of each tab waits on
+        if: contains(github.event.head_commit.message, '[stall]')
         working-directory: ios
         run: |
           DEV=$(xcrun simctl list devices available | grep -E 'iPhone .* Pro \(' | tail -1 | grep -oE '[0-9A-F-]{36}')
@@ -536,3 +537,34 @@ jobs:
             for i in $(seq 1 30); do sleep 2; [ -e "$BOX/stalls.txt" ] && break; done
             echo "=== Round $n ==="; cat "$BOX/stalls.txt"; echo
           done
+
+      # How long each step of changing a live channel takes, with providers of different manners.
+      - name: Changing channel, step by step
+        if: contains(github.event.head_commit.message, '[zap]')
+        working-directory: ios
+        run: |
+          DEV=$(xcrun simctl list devices available | grep -E 'iPhone .* Pro \(' | tail -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b >/dev/null
+          xcrun simctl install "$DEV" build/Build/Products/Debug-iphonesimulator/ThePlayer.app
+          xcrun simctl launch "$DEV" app.falak.player >/dev/null || true
+          sleep 25
+          BOX=$(xcrun simctl get_app_container "$DEV" app.falak.player data)/Documents
+          zap() { # what the provider is like, then launch arguments
+            local like=$1; shift
+            env $like python3 scripts/test-provider.py 8090 > zap.log 2>&1 &
+            local P=$!; sleep 1; rm -f "$BOX/zap.txt" "$BOX/vlc.log"
+            xcrun simctl launch --terminate-running-process "$DEV" app.falak.player -zapTest YES "$@" >/dev/null
+            for i in $(seq 1 60); do sleep 2; grep -q END "$BOX/zap.txt" 2>/dev/null && break; done
+            echo "=== $like $* ==="; cat "$BOX/zap.txt" || echo "it never ended"; echo
+            xcrun simctl terminate "$DEV" app.falak.player || true
+            kill $P || true; sleep 1
+          }
+          zap "BURST=6 HOLD=0 DELAY=0.15"
+          zap "BURST=6 HOLD=0 DELAY=0.15" -zapCaching 300
+          zap "BURST=6 HOLD=0 DELAY=0.15" -zapOptions "demux=ts"
+          zap "BURST=6 HOLD=0 DELAY=0.15" -zapCaching 300 -zapOptions "demux=ts"
+          zap "BURST=0.1 HOLD=0 DELAY=0.15"
+          zap "BURST=0.1 HOLD=0 DELAY=0.15" -zapCaching 300 -zapOptions "demux=ts"
+          zap "BURST=6 HOLD=1 DELAY=0.15"
+          zap "BURST=6 HOLD=0 DELAY=0.15" -vlcLog YES
+          tail -c 60000 "$BOX/vlc.log" | grep -v "^$" | tail -250 | cut -c1-200 || true

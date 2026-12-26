@@ -77,6 +77,13 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
         let media = VLCMedia(url: url)
         media.addOption(":http-user-agent=\(channel.userAgent.isEmpty ? defaultUserAgent : channel.userAgent)")
         if !channel.referrer.isEmpty { media.addOption(":http-referrer=\(channel.referrer)") }
+        var caching = caching
+        #if DEBUG
+        if live, let n = UserDefaults.standard.object(forKey: "zapCaching") as? String, let n = Int(n) { caching = n }
+        if live, let more = UserDefaults.standard.string(forKey: "zapOptions") {
+            for o in more.split(separator: " ") { media.addOption(":" + o) }
+        }
+        #endif
         media.addOption(":network-caching=\(caching)")
         if startAt > 0 { media.addOption(":start-time=\(Double(startAt) / 1000)") }
         player.media = media
@@ -118,6 +125,7 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
     private func start(on view: UIView) {
         screen = view
         player.drawable = view
+        ZapTimes.mark("play")
         player.play()
         watcher = Task { [weak self] in await self?.watch() }
     }
@@ -295,6 +303,10 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
     private func refresh() {
         let s = player.state
         let plays = player.isPlaying
+        #if DEBUG
+        ZapTimes.mark("state \(s.rawValue)")
+        if player.hasVideoOut { ZapTimes.mark("picture") }
+        #endif
         if playing != plays { playing = plays }
         let waits = !plays && (s == .buffering || s == .opening)
         if buffering != waits { buffering = waits }
@@ -354,6 +366,7 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
     }
 
     private func refreshTime() {
+        if player.time.intValue > 0 { ZapTimes.mark("moves") }
         clock.ms = Int64(player.time.intValue)
         clock.length = Int64(max(player.media?.length.intValue ?? 0, 0))
         if player.isPlaying {

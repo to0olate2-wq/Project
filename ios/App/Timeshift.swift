@@ -262,6 +262,7 @@ final class LiveCapture: NSObject, URLSessionDataDelegate, @unchecked Sendable {
         attempts += 1
         task = session.dataTask(with: r)
         task?.resume()
+        ZapTimes.mark("asked")
     }
 
     func stop() {
@@ -277,6 +278,7 @@ final class LiveCapture: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
                     completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
         let code = (response as? HTTPURLResponse)?.statusCode ?? 200
+        ZapTimes.mark(code < 400 ? "answered" : "refused")
         if code >= 400 { lock.lock(); refused = true; lock.unlock() }
         completionHandler(code < 400 ? .allow : .cancel)
     }
@@ -287,6 +289,8 @@ final class LiveCapture: NSObject, URLSessionDataDelegate, @unchecked Sendable {
         let at = ring.end
         ring.append(data)
         scan.feed(data, at: at)
+        ZapTimes.mark("data")
+        if scan.lastKey >= 0 { ZapTimes.mark("key") }
         if now - lastMarkAt >= 1_000 && scan.lastKey > lastMarked {
             ring.mark(now, scan.lastKey); lastMarked = scan.lastKey; lastMarkAt = now
         } else if now - lastMarkAt >= 3_000 && scan.lastPacket > lastMarked {
@@ -503,6 +507,7 @@ final class LocalStream: @unchecked Sendable {
         }
         let status = skip > 0 ? "206 Partial Content" : "200 OK"
         guard sendText(c, "HTTP/1.1 \(status)\r\nContent-Type: video/mp2t\r\nTransfer-Encoding: chunked\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n") else { return }
+        ZapTimes.mark("vlc asks")
         if method == "HEAD" { _ = sendText(c, "0\r\n\r\n"); return }
         var pos = offset + skip
         var idle = 0
@@ -528,6 +533,7 @@ final class LocalStream: @unchecked Sendable {
             piece.append(got)
             piece.append(Data("\r\n".utf8))
             if !sendAll(c, piece) { return }
+            ZapTimes.mark("vlc fed")
             pos += Int64(got.count)
         }
     }
