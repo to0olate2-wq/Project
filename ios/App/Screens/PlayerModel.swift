@@ -77,6 +77,8 @@ class PlayerModel: NSObject, ObservableObject {
     }
     func setMuted(_ m: Bool) {}
     var positionMs: Int64 { 0 }
+    /// A picture is on the screen (the clock can say so a moment later).
+    var hasPicture: Bool { playing && positionMs > 0 }
     func pause() {}
     func resume() {}
     func seek(ms: Int64) {}
@@ -276,7 +278,8 @@ final class AppleModel: PlayerModel {
         let kept = TrackMemory.get(memoryKey)
         let audioLang = kept.audio.flatMap(TrackMemory.language) ?? prefs.audioLang
         let subtitleLang: String? = kept.subtitle == "-" ? nil
-            : (kept.subtitle.flatMap(TrackMemory.language) ?? (prefs.subtitlesOn ? prefs.subtitleLang : nil))
+            : (kept.subtitle.flatMap(TrackMemory.language) ?? (live ? TrackMemory.lately.flatMap { $0 == "any" ? nil : $0 } : nil)
+                ?? (prefs.subtitlesOn ? prefs.subtitleLang : nil))
         if !audioLang.isEmpty {
             player.setMediaSelectionCriteria(
                 AVPlayerMediaSelectionCriteria(preferredLanguages: [audioLang], preferredMediaCharacteristics: nil),
@@ -455,6 +458,7 @@ final class AppleModel: PlayerModel {
         guard let g = legible else { return }
         item.select(i < 0 ? nil : g.options[safe: Int(i)], in: g)
         subtitleTrack = i
+        if live { TrackMemory.lately = i < 0 ? nil : g.options[safe: Int(i)]?.extendedLanguageTag.map { String($0.prefix(2)) } ?? "any" }
     }
 
     // MARK: What the buttons do

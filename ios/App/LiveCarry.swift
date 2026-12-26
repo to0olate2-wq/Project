@@ -39,7 +39,7 @@ final class LiveCarry {
     static func forPlayer(_ ch: Channel) -> LiveCarry? { toPlayer?.channel.id == ch.id ? toPlayer : nil }
 
     /// The picture is moving.
-    var shows: Bool { model.playing && model.positionMs > 0 }
+    var shows: Bool { model.hasPicture }
     var failed: Bool { model.failed || shift?.failed == true }
 
     func close() {
@@ -127,6 +127,7 @@ final class LivePreview {
     /// As the person left the sound button; what comes back from the full screen keeps its sound all the same.
     @ObservationIgnored private var mutedByHand = true
     @ObservationIgnored private var current: String?
+    @ObservationIgnored private var focusedAt = Date.distantPast
     @ObservationIgnored private var work: Task<Void, Never>?
 
     func toggleMute() {
@@ -138,13 +139,19 @@ final class LivePreview {
     /// The channel stopped on (nil: none).
     func focus(_ ch: Channel?) {
         guard ch?.id != current else { return }
+        let quick = Date().timeIntervalSince(focusedAt) < 0.45
+        focusedAt = Date()
         stop()
         current = ch?.id
         muted = mutedByHand
         guard let ch, ch.kind == .live, !ch.url.isEmpty else { return }
         work = Task { [weak self] in
-            // A short stop, so going quickly down the list opens nothing.
-            try? await Task.sleep(for: .milliseconds(300))
+            // A channel tapped opens at once; several tapped in a row open only the last.
+            var wait = quick ? 220 : 0
+            #if DEBUG
+            if UserDefaults.standard.bool(forKey: "zapSlow") { wait = 300 }
+            #endif
+            if wait > 0 { try? await Task.sleep(for: .milliseconds(wait)) }
             // A player that is just closing lets go of the channel first.
             // While a download or a small window has the subscription's connection, it waits its turn.
             var waited = 0
@@ -169,10 +176,10 @@ final class LivePreview {
             guard let c = LiveCarry.open(ch, resolved: r, way: way) else { continue }
             c.model.setMuted(muted)
             carry = c
-            var left = 100
+            var left = 250
             while left > 0 {
                 left -= 1
-                try? await Task.sleep(for: .milliseconds(100))
+                try? await Task.sleep(for: .milliseconds(40))
                 // Taken by the player, or another channel: not this one's to close any more.
                 if Task.isCancelled || carry !== c { return }
                 if c.shows {

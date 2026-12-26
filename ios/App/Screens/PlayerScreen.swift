@@ -1042,7 +1042,7 @@ struct PlayerScreen: View {
     /// "playing" while still waiting for the stream).
     var started: Bool {
         guard PlayState.playing() else { return false }
-        return !useVLC || (PlayState.position() ?? 0) > 0
+        return !useVLC || (PlayState.position() ?? 0) > 0 || holder.model.hasPicture
     }
 
     /// The player in use couldn't start it: the other one tries (VLC with the original link, Apple's with

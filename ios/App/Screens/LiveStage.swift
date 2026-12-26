@@ -313,6 +313,7 @@ struct LiveStage: View {
             }
             #if DEBUG
             if UserDefaults.standard.bool(forKey: "stageCollapsed") { collapsed = true }
+            SelfTest.stage = (preview, { ch in withAnimation(.snappy) { focused = ch } })
             // "-stageOpen YES": the picture at the top is tapped once it has been playing for a while.
             if UserDefaults.standard.bool(forKey: "stageOpen") {
                 Task {
@@ -439,7 +440,7 @@ private struct StageHero: View {
             }
             PreviewSurface(carry: preview.carry)
                 .opacity(preview.live ? 1 : 0)
-                .animation(.easeInOut(duration: 0.35), value: preview.live)
+                .animation(preview.live ? .easeOut(duration: 0.15) : nil, value: preview.live)
             LinearGradient(stops: [.init(color: .black.opacity(0.45), location: 0), .init(color: .clear, location: 0.26),
                                    .init(color: .clear, location: 0.45), .init(color: .black.opacity(0.78), location: 1)],
                            startPoint: .top, endPoint: .bottom)

@@ -569,19 +569,18 @@ jobs:
             local like=$1; shift
             env $like python3 scripts/test-provider.py 8090 > zap.log 2>&1 &
             local P=$!; sleep 1; rm -f "$BOX/zap.txt" "$BOX/vlc.log"
-            xcrun simctl launch --terminate-running-process "$DEV" app.falak.player -zapTest YES "$@" >/dev/null
+            xcrun simctl launch --terminate-running-process "$DEV" app.falak.player "$@" >/dev/null
             for i in $(seq 1 60); do sleep 2; grep -q END "$BOX/zap.txt" 2>/dev/null && break; done
             echo "=== $like $* ==="; cat "$BOX/zap.txt" || echo "it never ended"; echo
             xcrun simctl terminate "$DEV" app.falak.player || true
             kill $P || true; sleep 1
           }
-          zap "BURST=6 HOLD=0 DELAY=0.15"
-          zap "BURST=0.1 HOLD=0 DELAY=0.15"
-          # As it was before, on the same Mac.
-          zap "BURST=6 HOLD=0 DELAY=0.15" -zapCaching 1000 -zapSlow YES
-          zap "BURST=0.1 HOLD=0 DELAY=0.15" -zapCaching 1000 -zapSlow YES
-          zap "BURST=6 HOLD=0.4 DELAY=0.15"
-          zap "BURST=6 HOLD=1 DELAY=0.15"
+          # The small picture on Live TV, then as it was before; the full screen; each with a provider that sends slowly.
+          zap "BURST=6 HOLD=0 DELAY=0.15" -stageTest YES -tab 0
+          zap "BURST=6 HOLD=0 DELAY=0.15" -stageTest YES -tab 0 -zapSlow YES -zapCaching 1000
+          zap "BURST=0.1 HOLD=0 DELAY=0.15" -stageTest YES -tab 0
+          zap "BURST=6 HOLD=0 DELAY=0.15" -zapTest YES
+          zap "BURST=0.1 HOLD=0 DELAY=0.15" -zapTest YES
 
       - name: A linked device, and the real services behind Popular now
         if: contains(github.event.head_commit.message, '[zap]')

@@ -1,0 +1,37 @@
+import XCTest
+@testable import PlayerCore
+
+final class SubtitleChoiceTests: XCTestCase {
+    let two = ["Track 1 - [Arabic]", "Track 2 - [English]"]
+
+    func testLanguages() {
+        XCTAssertEqual(trackLanguage("DVB subtitles - [Arabic]"), "ar")
+        XCTAssertEqual(trackLanguage("eng"), "en")
+        XCTAssertNil(trackLanguage("Track 1"))
+    }
+
+    func testPickedOnThisChannel() {
+        XCTAssertEqual(subtitleToShow(two, kept: "Track 2 - [English]", lately: "ar", wanted: "ar", live: true), 1)
+        // Renumbered since: the language counts.
+        XCTAssertEqual(subtitleToShow(["Track 5 - [English]", "Track 6 - [Arabic]"], kept: "Track 1 - [Arabic]", lately: nil, wanted: "", live: true), 1)
+        XCTAssertEqual(subtitleToShow(two, kept: "-", lately: "ar", wanted: "ar", live: true), -1)
+        XCTAssertEqual(subtitleToShow(["Track 9"], kept: "Track 3", lately: nil, wanted: "", live: true), 0)
+        XCTAssertEqual(subtitleToShow(two, kept: "lang:en-US", lately: nil, wanted: "", live: false), 1)
+    }
+
+    func testAnotherChannelFollowsTheLastPick() {
+        XCTAssertEqual(subtitleToShow(two, kept: nil, lately: "ar", wanted: "", live: true), 0)
+        XCTAssertEqual(subtitleToShow(["Track 1"], kept: nil, lately: "ar", wanted: "", live: true), 0)
+        XCTAssertEqual(subtitleToShow(["Track 1 - [French]"], kept: nil, lately: "ar", wanted: "", live: true), -1)
+        // Films don't follow the channels.
+        XCTAssertEqual(subtitleToShow(two, kept: nil, lately: "ar", wanted: "", live: false), -1)
+    }
+
+    func testSettings() {
+        XCTAssertEqual(subtitleToShow(two, kept: nil, lately: nil, wanted: "en", live: true), 1)
+        XCTAssertEqual(subtitleToShow(["Track 1"], kept: nil, lately: nil, wanted: "ar", live: true), 0)
+        XCTAssertNil(subtitleToShow(["Track 1"], kept: nil, lately: nil, wanted: "ar", live: false))
+        XCTAssertEqual(subtitleToShow(two, kept: nil, lately: nil, wanted: "", live: true), -1)
+        XCTAssertNil(subtitleToShow([], kept: "x", lately: "ar", wanted: "ar", live: true))
+    }
+}

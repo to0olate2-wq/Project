@@ -289,6 +289,43 @@ public func trackMatches(_ track: String, language code: String) -> Bool {
     return false
 }
 
+/// The language a track says it is in ("Track 2 - [Arabic]" → "ar"); nil when it says none the app knows.
+public func trackLanguage(_ track: String) -> String? {
+    // Only what's in the brackets where there are any: "Track 1 - [English]".
+    var said = track
+    if track.hasSuffix("]"), let open = track.range(of: "[", options: .backwards) { said = String(track[open.upperBound...]) }
+    return PLAYER_LANGUAGES.first { trackMatches(said, language: $0.code) }?.code
+}
+
+/// Which of a channel's or film's subtitle tracks to show by itself: nil = leave as it is, -1 = none.
+/// [kept]: the name picked by hand on this channel last time ("-" = turned off, "lang:ar" from Apple's player).
+/// [lately]: on live channels, the language picked by hand last on any of them ("any" = one that names no language).
+/// [wanted]: Settings' language, "" when subtitles aren't switched on there.
+public func subtitleToShow(_ names: [String], kept: String?, lately: String?, wanted: String, live: Bool) -> Int? {
+    guard !names.isEmpty else { return nil }
+    let langs = names.map(trackLanguage)
+    let unnamed = langs.firstIndex { $0 == nil }
+    if let kept {
+        if kept == "-" { return -1 }
+        if let i = names.firstIndex(of: kept) { return i }
+        // The same channel can name or number its tracks differently the next day.
+        let lang = kept.hasPrefix("lang:") ? String(kept.dropFirst(5).prefix(2)) : trackLanguage(kept)
+        if let lang, let i = langs.firstIndex(of: lang) { return i }
+        if lang == nil, let unnamed { return unnamed }
+        if live && names.count == 1 { return 0 }
+    }
+    if live, let lately {
+        if let i = langs.firstIndex(of: lately) { return i }
+        if let unnamed { return unnamed }
+    }
+    if !wanted.isEmpty {
+        if let i = names.firstIndex(where: { trackMatches($0, language: wanted) }) { return i }
+        // Many channels don't say which language theirs are.
+        if live, let unnamed { return unnamed }
+    }
+    return kept == nil && wanted.isEmpty ? -1 : nil
+}
+
 /// A person who watches on this iPhone besides the main profile: Android's `Profile`.
 public struct Profile: Codable, Hashable, Identifiable, Sendable {
     public var id: String

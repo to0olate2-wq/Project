@@ -54,6 +54,10 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
     /// Made a moment after the app opens, so the first channel doesn't wait for it.
     static func warm() { _ = library() }
 
+    /// The subtitles that should be showing (their name; "-" none; nil nothing decided). A live channel can take its
+    /// tracks away and send them again under other numbers (at a new programme): then they are switched on again.
+    private var wantedSubtitle: String?
+    private var switchedAgain = 0
     /// Picked by hand since this opened: nothing changes it by itself after that.
     private var pickedAudio = false
     private var pickedSubtitle = false
@@ -104,7 +108,10 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
     override func pickSubtitle(_ i: Int32) {
         pickedSubtitle = true
         setSubtitle(i)
-        TrackMemory.save(memoryKey, audio: nil, subtitle: i == -1 ? "-" : name(of: i, in: subtitleTracks))
+        let name = name(of: i, in: subtitleTracks)
+        wantedSubtitle = i == -1 ? "-" : name
+        TrackMemory.save(memoryKey, audio: nil, subtitle: i == -1 ? "-" : name)
+        if live { TrackMemory.lately = i == -1 ? nil : trackLanguage(name) ?? "any" }
     }
 
     override var canMove: Bool { true }
@@ -147,6 +154,16 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
     }
 
     override var positionMs: Int64 { Int64(player.time.intValue) }
+    /// VLC moves its clock four times a second; its picture is there up to a quarter of a second before.
+    override var hasPicture: Bool {
+        guard player.isPlaying else { return false }
+        if player.time.intValue > 0 { return true }
+        guard player.hasVideoOut else { pictureSince = nil; return false }
+        if let t = pictureSince { return Date().timeIntervalSince(t) > 0.08 }
+        pictureSince = Date()
+        return false
+    }
+    private var pictureSince: Date?
 
     /// Without sound (the small picture). VLC keeps it through the start and lets the sound in at once when asked.
     override func setMuted(_ m: Bool) {
@@ -222,6 +239,17 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
         let a = player.currentAudioTrackIndex, t = player.currentVideoSubTitleIndex
         if a != audioTrack { audioTrack = a }
         if t != subtitleTrack { subtitleTrack = t }
+        keepSubtitle()
+    }
+
+    private func keepSubtitle() {
+        guard settled, let want = wantedSubtitle, want != "-", switchedAgain < 40 else { return }
+        if name(of: subtitleTrack, in: subtitleTracks) == want { return }
+        let names = subtitleTracks.map(\.name)
+        guard let i = names.firstIndex(of: want) ?? subtitleToShow(names, kept: want, lately: nil, wanted: "", live: live),
+              i >= 0, subtitleTracks[i].id != subtitleTrack else { return }
+        switchedAgain += 1
+        setSubtitle(subtitleTracks[i].id)
     }
 
     /// Subtitles at the size picked in Settings, in points, however the iPhone is held. VLC measures them against the
@@ -351,12 +379,14 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
             }
         }
         if !pickedSubtitle {
-            if let sub = kept.subtitle {
-                if sub == "-" { setSubtitle(-1) } else if let t = find(sub, subtitleTracks) { setSubtitle(t.id) }
-            } else if prefs.subtitlesOn {
-                if let t = subtitleTracks.first(where: { trackMatches($0.name, language: prefs.subtitleLang) }) { setSubtitle(t.id) }
-            } else if player.currentVideoSubTitleIndex != -1 {
-                setSubtitle(-1)
+            let i = subtitleToShow(subtitleTracks.map(\.name), kept: kept.subtitle, lately: live ? TrackMemory.lately : nil,
+                                   wanted: prefs.subtitlesOn ? prefs.subtitleLang : "", live: live)
+            if let i, i >= 0 {
+                wantedSubtitle = subtitleTracks[i].name
+                if player.currentVideoSubTitleIndex != subtitleTracks[i].id { setSubtitle(subtitleTracks[i].id) }
+            } else if i == -1 {
+                wantedSubtitle = "-"
+                if player.currentVideoSubTitleIndex != -1 { setSubtitle(-1) }
             }
         }
     }
@@ -388,6 +418,13 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
 /// choice carries to the next ones), the 400 most recent, on this iPhone (Android's TrackMemory).
 enum TrackMemory {
     private static let store = "trackMemory"
+
+    /// The subtitles' language picked by hand last on a live channel: the other channels start with it too, until they
+    /// are turned off on one ("any" for a track that names none; nil: not wanted).
+    static var lately: String? {
+        get { UserDefaults.standard.string(forKey: "liveSubtitles") }
+        set { UserDefaults.standard.set(newValue, forKey: "liveSubtitles") }
+    }
 
     static func key(_ ch: Channel) -> String {
         ch.kind == .series && !ch.seriesId.isEmpty ? "s:\(ch.seriesId)" : "c:\(ch.id)"

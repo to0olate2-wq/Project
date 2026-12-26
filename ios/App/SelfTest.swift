@@ -40,6 +40,7 @@ enum SelfTest {
 
     static func run(_ library: Library) async {
         if UserDefaults.standard.bool(forKey: "zapTest") { await zaps(library); return }
+        if UserDefaults.standard.bool(forKey: "stageTest") { await stages(library); return }
         if UserDefaults.standard.bool(forKey: "syncTest") { await syncs(library); return }
         guard UserDefaults.standard.bool(forKey: "selfTest") else { return }
         // MARK: A playlist
@@ -122,6 +123,8 @@ enum SelfTest {
         library.play(id: third.id)
         t = await wait(25) { screen?.current.id == third.id && moving() }
         say(t != nil, "a reminder's channel opens in the player that is open")
+
+        await channelSubtitles(library)
 
         // MARK: Closed, it goes on in the bar
         let refusedThen = await ask("/admin/count?refused")
@@ -229,6 +232,68 @@ enum SelfTest {
         _ = await ask("/admin/full?off")
         lines.append("END")
         say(true, "the whole test ran")
+    }
+
+    /// Subtitles inside a live channel: listed, picked, there again on coming back, and by themselves on the next one.
+    private static func channelSubtitles(_ library: Library) async {
+        let live = library.items(.live)
+        func arabic() -> Bool { screen?.holder.model.subtitleTracks.first { $0.id == screen?.holder.model.subtitleTrack }.map { trackLanguage($0.name) == "ar" } ?? false }
+        func said() -> String { (screen?.holder.model.subtitleTracks.map(\.name).joined(separator: ", ") ?? "") + " · in use \(screen?.holder.model.subtitleTrack ?? -9)" }
+        TrackMemory.lately = nil
+        library.play(id: live[1].id)
+        _ = await wait(25) { screen?.current.id == live[1].id && moving() }
+        var t = await wait(10) { (screen?.holder.model.subtitleTracks.count ?? 0) >= 2 }
+        say(t != nil, "a channel's own subtitles are listed", said())
+        guard let m = screen?.holder.model, let ar = m.subtitleTracks.first(where: { trackLanguage($0.name) == "ar" }) else { return }
+        m.pickSubtitle(ar.id)
+        t = await wait(5) { arabic() }
+        await pause(4)
+        say(arabic(), "and stay on once picked", said())
+        library.play(id: live[2].id)
+        _ = await wait(25) { screen?.current.id == live[2].id && moving() }
+        library.play(id: live[1].id)
+        _ = await wait(25) { screen?.current.id == live[1].id && moving() }
+        t = await wait(8) { arabic() }
+        say(t != nil, "back on that channel they come by themselves", said())
+        library.play(id: live[3].id)
+        _ = await wait(25) { screen?.current.id == live[3].id && moving() }
+        t = await wait(8) { arabic() }
+        say(t != nil, "another channel starts with the same language", said())
+        screen?.holder.model.pickSubtitle(-1)
+        await pause(3)
+        say(screen?.holder.model.subtitleTrack == -1, "off stays off", said())
+        TrackMemory.lately = nil
+        library.play(id: live[2].id)
+        _ = await wait(25) { screen?.current.id == live[2].id && moving() }
+    }
+
+    /// Live TV's page, for the test below: stops on a channel as a tap on its row does.
+    static var stage: (preview: LivePreview, focus: (Channel) -> Void)?
+
+    /// "-stageTest YES": Live TV's small picture goes from channel to channel, and how long each takes to move.
+    private static func stages(_ library: Library) async {
+        let p = Playlist(id: "zap", name: "Zap", type: .xtream, url: base, username: "u", password: "p")
+        try? await library.add(p)
+        _ = await wait(30) { stage != nil }
+        await pause(5)
+        let live = library.items(.live)
+        var out: [String] = [], times: [Int] = []
+        guard let stage else { return }
+        for n in 0 ..< 9 {
+            ZapTimes.begin()
+            let from = Date(), ch = live[n % 6]
+            stage.focus(ch)
+            for _ in 0 ..< 1500 where !(stage.preview.live && stage.preview.carry?.channel.id == ch.id) { try? await Task.sleep(for: .milliseconds(10)) }
+            let ms = Int(Date().timeIntervalSince(from) * 1000)
+            if n > 0 { times.append(ms) }
+            await pause(0.3)
+            out.append("small: \(ms) | " + ZapTimes.line())
+            await pause(3)
+        }
+        out.append("small picture, the middle one: \(times.sorted().dropFirst(times.count / 2).first ?? -1) ms")
+        out.append("END")
+        let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("zap.txt")
+        try? out.joined(separator: "\n").write(to: url, atomically: true, encoding: .utf8)
     }
 
     /// "-syncTest YES": linked with scripts/test-peer.py; a favourite goes there and another comes back.
