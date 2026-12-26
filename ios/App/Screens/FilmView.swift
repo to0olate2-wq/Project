@@ -16,6 +16,10 @@ struct FilmView: View {
     @State private var info: VodInfo?
     @State private var loaded = false
     @State private var showPlot = false
+    /// Films that go with it: the rest of its collection, then the best of its group.
+    @State private var alike: [Channel] = []
+    @State private var downloads = DownloadCenter.shared
+    @Environment(\.openURL) private var openURL
 
     private var picture: String {
         if let b = info?.backdrop, !b.isEmpty { return b }
@@ -72,6 +76,11 @@ struct FilmView: View {
                 if !loaded {
                     ProgressView().frame(maxWidth: .infinity)
                 }
+                if !alike.isEmpty {
+                    NLShelf(title: "More like this", all: nil) {
+                        ForEach(alike) { f in PosterTile(channel: f, playing: $playing) }
+                    }
+                }
             }
             .padding(.bottom, 30)
         }
@@ -81,6 +90,7 @@ struct FilmView: View {
         .task(id: film.id) {
             info = await library.filmInfo(film)
             loaded = true
+            alike = await library.alike(film)
         }
     }
 
@@ -115,45 +125,70 @@ struct FilmView: View {
         .padding(.horizontal, 20)
     }
 
-    /// The new look: a wide Play (or Resume), then round Favourite and Download and a pill for the rest (UHF).
+    /// A wide Play (or Resume, with what's left), then a row of round buttons with their names (the picture Ahmed
+    /// approved on Dec 26).
     private var newButtons: some View {
         let w = library.watch(film)
         let resume = w.map { !$0.done && $0.pos > 0 } ?? false
+        let left = w.map { max(1, Int(($0.dur - $0.pos) / 60_000)) } ?? 0
         let fav = library.isFavorite(film)
-        return VStack(spacing: 12) {
+        let watched = w?.done == true
+        return VStack(spacing: 18) {
             Button {
                 playing = DownloadCenter.shared.playable(film)
             } label: {
-                Label(resume ? "Resume" : "Play", systemImage: "play.fill")
+                Label(resume ? "Resume · \(left) min left" : "Play", systemImage: "play.fill")
                     .font(.headline).foregroundStyle(.white)
                     .frame(maxWidth: .infinity).padding(.vertical, 15)
                     .background(Theme.accent, in: Capsule())
             }
             .buttonStyle(.plain)
-            if resume, let w {
-                ProgressView(value: w.fraction).tint(Theme.accent).padding(.horizontal, 8)
-            }
-            HStack(spacing: 12) {
-                Button { library.toggleFavorite(film) } label: {
-                    Image(systemName: fav ? "star.fill" : "star")
-                        .font(.headline).foregroundStyle(fav ? Color.yellow : Color.primary)
-                        .frame(width: 50, height: 50).background(NewLook.chip, in: Circle())
+            HStack(alignment: .top, spacing: 0) {
+                RoundAction(symbol: "play.rectangle", title: "Trailer") { openTrailer() }
+                RoundAction(symbol: fav ? "star.fill" : "star", title: "Favourite", on: fav, tint: .yellow) { library.toggleFavorite(film) }
+                if downloads.canDownload(film) { downloadButton }
+                RoundAction(symbol: watched ? "checkmark.circle.fill" : "checkmark", title: "Watched", on: watched, tint: Theme.accent) {
+                    library.setWatched(film, !watched)
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(fav ? "Remove from Favourites" : "Add to Favourites")
                 Menu {
                     WatchedMenuItem(channel: film)
                     DownloadMenuItem(channel: film)
                     VersionsMenu(channel: film, playing: $playing)
                     OtherAppsMenu(channel: film)
-                } label: {
-                    Label("Download and versions", systemImage: "arrow.down.circle")
-                        .font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
-                        .frame(maxWidth: .infinity).frame(height: 50)
-                        .background(NewLook.chip, in: Capsule())
-                }
+                } label: { RoundAction.face("ellipsis", "More") }
+                .buttonStyle(.plain)
             }
         }
+    }
+
+    /// Download, how far it has come, or (once it's here) delete it.
+    @ViewBuilder private var downloadButton: some View {
+        let d = downloads.item(film.id)
+        switch d?.state {
+        case .none:
+            RoundAction(symbol: "arrow.down.to.line", title: "Download") { downloads.download(film, playlist: library.current) }
+        case .done:
+            Menu {
+                Button(role: .destructive) { downloads.delete(film.id) } label: { Label("Delete download", systemImage: "trash") }
+            } label: { RoundAction.face("arrow.down.circle.fill", "Downloaded", on: true, tint: Theme.accent) }
+            .buttonStyle(.plain)
+        case .running, .queued:
+            RoundAction(symbol: "pause", title: d.map { $0.size > 0 ? "\(Int($0.fraction * 100))%" : "Waiting" } ?? "Waiting") { downloads.pause(film.id) }
+        case .paused, .failed:
+            RoundAction(symbol: "arrow.clockwise", title: "Carry on") { downloads.resume(film.id) }
+        }
+    }
+
+    /// The provider's trailer; with none sent, YouTube's own search for it.
+    private func openTrailer() {
+        let t = (info?.trailer ?? "").trimmed
+        var link = t.hasPrefix("http") ? t : (t.isEmpty ? "" : "https://www.youtube.com/watch?v=" + t)
+        if link.isEmpty {
+            let (name, year) = Versions.title(film.name)
+            let words = [name, info?.year.isEmpty == false ? info!.year : year.map(String.init) ?? "", "trailer"].filter { !$0.isEmpty }.joined(separator: " ")
+            link = "https://www.youtube.com/results?search_query=" + (words.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "")
+        }
+        if let url = URL(string: link) { openURL(url) }
     }
 
     private var buttons: some View {
@@ -191,5 +226,29 @@ struct FilmView: View {
         (Text(label + "  ").foregroundStyle(.secondary) + Text(value))
             .font(.subheadline)
             .lineLimit(3)
+    }
+}
+
+/// A round button with its name under it, as on a film's page.
+struct RoundAction: View {
+    let symbol: String
+    let title: String
+    var on = false
+    var tint: Color = .primary
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) { Self.face(symbol, title, on: on, tint: tint) }.buttonStyle(.plain)
+    }
+
+    static func face(_ symbol: String, _ title: String, on: Bool = false, tint: Color = .primary) -> some View {
+        VStack(spacing: 7) {
+            Image(systemName: symbol).font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(on ? tint : Color.primary)
+                .frame(width: 50, height: 50).background(NewLook.chip, in: Circle())
+            Text(title).font(.caption.weight(.semibold)).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
     }
 }

@@ -85,8 +85,11 @@ struct PlayerScreen: View {
     /// The channel goes on in the small window over other apps: Apple's player reads this iPhone's buffer of it.
     @State var floating = false
     @State private var appleURL: String?
+    @State private var afterMini = false
     /// Where a film goes on after its connection was lost.
     @State private var goOnAt: Int64?
+    /// It played before it stopped: tried again by itself.
+    @State private var comesBack = false
     /// What the provider says about it, when nothing plays.
     @State var why: String?
     /// The film's year, length and story.
@@ -100,9 +103,13 @@ struct PlayerScreen: View {
         _current = State(initialValue: channel)
         _source = State(initialValue: .group(channel.group))
         _startGroup = State(initialValue: channel.group)
+        // The same channel in the bar or the small window: the player is only made bigger.
+        let mini = MiniPlayer.shared
+        if mini.carry?.channel.id == channel.id { LiveCarry.toPlayer = mini.hand() }
         let c = LiveCarry.forPlayer(channel)
         let vlc = c.map { $0.way != .apple } ?? (Sources.vlcAvailable && Sources.prefersVLC(channel))
-        let opens = c?.resolved ?? (Portal.parseLink(channel.url) == nil ? channel : nil)
+        // Another channel there: its connection is let go of first.
+        let opens = c?.resolved ?? (Portal.parseLink(channel.url) == nil && !mini.on ? channel : nil)
         _resolved = State(initialValue: opens)
         _useVLC = State(initialValue: vlc)
         if let c {
@@ -410,13 +417,16 @@ struct PlayerScreen: View {
             dismiss()
             return
         }
-        if LiveCarry.stageWaits, LivePreviewGate.shared.wanted, multi == nil, current.kind == .live, let r = resolved, started,
-           cast.device == nil, !(Prefs.shared.kidsActive && KidsClock.shared.state(Prefs.shared.settings).block != nil) {
+        let toStage = LiveCarry.stageWaits && LivePreviewGate.shared.wanted
+        if toStage || (MiniPlayer.look != .off && !Prefs.shared.kidsActive), multi == nil, current.kind == .live, !current.id.hasPrefix("cu:"),
+           let r = resolved, started, !floating, cast.device == nil,
+           !(Prefs.shared.kidsActive && KidsClock.shared.state(Prefs.shared.settings).block != nil) {
             let way: LiveCarry.Way = !useVLC ? .apple : (shift == nil ? .vlc : .buffer)
-            LiveCarry.toStage = LiveCarry(channel: current, resolved: r, way: way, model: m, shift: shift, shiftURL: shiftURL)
+            let c = LiveCarry(channel: current, resolved: r, way: way, model: m, shift: shift, shiftURL: shiftURL)
             holder.handedBack = m
             m.letGo()
             shift = nil
+            if toStage { LiveCarry.toStage = c } else { MiniPlayer.shared.keep(c, sleepAt: sleep.endsAt) }
         }
         dismiss()
     }
@@ -445,6 +455,8 @@ struct PlayerScreen: View {
                 still.start(hours: Prefs.shared.settings.stillWatchingHours)
                 library.started(current)
                 SmallWindow.shared.end()
+                if let at = MiniPlayer.shared.takeSleep(), at > Date(), carried != nil { sleep.set(minutes: max(1, Int(at.timeIntervalSinceNow / 60))) }
+                if MiniPlayer.shared.on { afterMini = true; MiniPlayer.shared.close() }
                 LivePreviewGate.shared.playersOpen += 1
                 #if DEBUG
                 SelfTest.screen = self
@@ -466,7 +478,7 @@ struct PlayerScreen: View {
             .onDisappear {
                 LiveCaptions.shared.stop()
                 LivePreviewGate.shared.playersOpen = max(0, LivePreviewGate.shared.playersOpen - 1)
-                DownloadCenter.shared.streaming(false)
+                DownloadCenter.shared.streaming(MiniPlayer.shared.on)
                 stopShift()
                 if turned { ScreenTurn.to(.portrait) }
             }
@@ -663,6 +675,7 @@ struct PlayerScreen: View {
 
     private func resolve() async {
         guard resolved == nil else { return }
+        if afterMini { afterMini = false; try? await Task.sleep(for: .milliseconds(700)) }
         do {
             let r = try await library.playable(current)
             useVLC = Sources.vlcAvailable && Sources.prefersVLC(r)
@@ -776,9 +789,26 @@ struct PlayerScreen: View {
     private func keepAlive(_ ch: Channel) async {
         var last: Int64 = -1, still = 0, sinceKept = 0
         var tries: [Date] = []
+        // What played and then stopped for good is tried again by itself for a while: 8 s, 15 s, then every half minute.
+        var place: Int64 = 0, later = 0
+        comesBack = false
         while !Task.isCancelled {
             try? await Task.sleep(for: .seconds(1))
             guard !Task.isCancelled, current.id == ch.id else { return }
+            if gaveUp, comesBack, multi == nil, cast.device == nil, resolved != nil {
+                for _ in 0 ..< (later == 0 ? 8 : (later == 1 ? 15 : 30)) where gaveUp {
+                    try? await Task.sleep(for: .seconds(1))
+                    if Task.isCancelled || current.id != ch.id { return }
+                }
+                guard gaveUp, Net.shared.online else { continue }
+                later += 1
+                if later >= 20 { comesBack = false }
+                if ch.kind != .live { goOnAt = place }
+                last = -1
+                still = 0
+                retryChannel()
+                continue
+            }
             guard multi == nil, askedAt == nil, !gaveUp, problem == nil, coming == nil, cast.device == nil, resolved != nil,
                   UIApplication.shared.applicationState == .active || holder.model.isSmall else { still = 0; last = -1; continue }
             let m = holder.model
@@ -788,7 +818,7 @@ struct PlayerScreen: View {
             if !over {
                 if m.ended || !m.meansToPlay { still = 0; continue }
                 if at != last {
-                    if at > 0 { last = at }
+                    if at > 0 { last = at; place = at; comesBack = true; if later > 0 && !gaveUp { later = 0; tries = [] } }
                     still = 0
                     sinceKept += 1
                     if sinceKept >= 45 { sinceKept = 0; keepPlace() }
@@ -1044,6 +1074,9 @@ struct PlayerScreen: View {
             Text(offline ? "It plays again by itself as soon as the iPhone is back online."
                          : why ?? "Asking your provider why…")
                 .font(tall ? .footnote : .subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            if comesBack && !offline {
+                Text("It's tried again by itself in a moment.").font(.footnote).foregroundStyle(.secondary)
+            }
             Button("Try Again") { retryChannel() }
                 .buttonStyle(.borderedProminent)
         }

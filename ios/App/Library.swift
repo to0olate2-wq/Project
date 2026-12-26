@@ -1407,6 +1407,20 @@ extension Library {
     }
 }
 
+extension Library {
+    /// What goes with a film: the others of its collection, then the best rated of its group, one copy of each.
+    func alike(_ film: Channel) async -> [Channel] {
+        let set = collections().first { $0.films.contains { $0.id == film.id } }?.films ?? []
+        let group = groupItems(.movie, film.group)
+        return await Task.detached(priority: .userInitiated) { () -> [Channel] in
+            let rated = group.map { ($0, Double($0.rating.replacingOccurrences(of: ",", with: ".")) ?? 0) }
+                .sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0.added > $1.0.added }.prefix(80).map(\.0)
+            var seen: Set<String> = [TitleMatch.norm(Versions.title(film.name).0)]
+            return Array((set + rated).filter { !$0.isSeparator && $0.id != film.id && seen.insert(TitleMatch.norm(Versions.title($0.name).0)).inserted }.prefix(15))
+        }.value
+    }
+}
+
 extension SeriesInfo {
     /// Each episode knows its series (Continue watching, the show's learned intro, subtitles search).
     mutating func belong(to id: String) {

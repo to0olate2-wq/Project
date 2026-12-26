@@ -82,7 +82,7 @@ jobs:
           # A commit marked [looks] takes only the pictures that compare the looks (50-69), to be quicker.
           # [live] takes only the Live TV layouts (80-99).
           # [play] plays the test provider's channel and film (p1-p9), and leaves the iPad and the long checks out.
-          ONLY: ${{ contains(github.event.head_commit.message, '[self]') && '^p(18|19|20)-' || contains(github.event.head_commit.message, '[play]') && '^p[0-9]+-' || (contains(github.event.head_commit.message, '[live]') && '^([89][0-9]|p[0-9]+)-' || (contains(github.event.head_commit.message, '[looks]') && '^[5-9][0-9]-' || '')) }}
+          ONLY: ${{ contains(github.event.head_commit.message, '[self]') && '^p(18|19|2[0-5])-' || contains(github.event.head_commit.message, '[play]') && '^p[0-9]+-' || (contains(github.event.head_commit.message, '[live]') && '^([89][0-9]|p[0-9]+)-' || (contains(github.event.head_commit.message, '[looks]') && '^[5-9][0-9]-' || '')) }}
           QUICK: ${{ contains(github.event.head_commit.message, '[play]') && '1' || '' }}
         run: |
           DEV=$(xcrun simctl list devices available -j | python3 -c '
@@ -149,6 +149,10 @@ jobs:
           echo "=== Self test ==="; cat "$BOX/Documents/selftest.txt" || echo "it never began"
           xcrun simctl io booted screenshot screens/p21-selftest-end.png || true
           xcrun simctl terminate booted app.falak.player || true
+          PLAYWAIT=14 played p22-mini-bar -playURL http://127.0.0.1:8090/live/u/p/1.ts -stageBack YES
+          PLAYWAIT=14 played p23-mini-window -playURL http://127.0.0.1:8090/live/u/p/1.ts -stageBack YES -miniLook window
+          WAIT=12 shot p24-film -demo YES -demoArt YES -tab 1 -openFilm YES
+          WAIT=12 shot p25-series -demo YES -demoArt YES -tab 2 -openSeries "Cairo Nights"
           # Live TV's small picture, then the same one full screen, then small again: one connection all along.
           PLAYWAIT=9 played p18-small -tab 0 -liveGroup "UK | General" -stageURL http://127.0.0.1:8090/live/u/p/1.ts
           PLAYWAIT=14 played p19-small-made-big -tab 0 -liveGroup "UK | General" -stageURL http://127.0.0.1:8090/live/u/p/1.ts -stageOpen YES -keepButtons YES

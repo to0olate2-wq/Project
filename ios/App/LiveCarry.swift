@@ -124,11 +124,14 @@ final class LivePreview {
     private(set) var live = false
     /// It starts without sound; the sound button turns it on for as long as the page is open.
     private(set) var muted = true
+    /// As the person left the sound button; what comes back from the full screen keeps its sound all the same.
+    @ObservationIgnored private var mutedByHand = true
     @ObservationIgnored private var current: String?
     @ObservationIgnored private var work: Task<Void, Never>?
 
     func toggleMute() {
         muted.toggle()
+        mutedByHand = muted
         carry?.model.setMuted(muted)
     }
 
@@ -137,6 +140,7 @@ final class LivePreview {
         guard ch?.id != current else { return }
         stop()
         current = ch?.id
+        muted = mutedByHand
         guard let ch, ch.kind == .live, !ch.url.isEmpty else { return }
         work = Task { [weak self] in
             // A short stop, so going quickly down the list opens nothing.
@@ -207,6 +211,20 @@ final class LivePreview {
         return c
     }
 
+    /// The page is left: with its sound on, the channel goes on in the bar or the small window.
+    func leave() {
+        if live, !muted, let c = carry, MiniPlayer.look != .off, !Prefs.shared.kidsActive {
+            work?.cancel()
+            work = nil
+            carry = nil
+            live = false
+            current = nil
+            MiniPlayer.shared.keep(c)
+        } else {
+            stop()
+        }
+    }
+
     /// Back from the full screen, still playing.
     func adopt(_ c: LiveCarry) {
         stop()
@@ -215,6 +233,7 @@ final class LivePreview {
         // The page that listened to these is gone.
         c.model.needsMore = {}
         c.model.gaveUp = {}
+        if MiniPlayer.look != .off { muted = false }
         c.model.setMuted(muted)
         c.model.resume()
         live = true

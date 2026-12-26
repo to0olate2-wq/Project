@@ -8,6 +8,7 @@ struct SettingsView: View {
     @State private var tipsBack = false
     /// Live TV's muted picture of the channel you stop on (it uses the subscription's connection and data).
     @AppStorage("livePreview") private var livePreview = true
+    @AppStorage("miniLook") private var miniLook = "bar"
     @AppStorage("livePreviewMobile") private var livePreviewMobile = false
     /// Settings has a search of its own, as on Android and in the iPhone's Settings.
     @State private var query = ""
@@ -318,6 +319,11 @@ struct SettingsView: View {
             Toggle("Live picture at the top of Live TV", isOn: $livePreview)
             if livePreview {
                 Toggle("Live picture on mobile data too", isOn: $livePreviewMobile)
+            }
+            Picker("When you close a channel", selection: $miniLook) {
+                Text("It goes on in a bar").tag("bar")
+                Text("It goes on in a small window").tag("window")
+                Text("It stops").tag("off")
             }
             Toggle("Bigger buffer", isOn: settings.bigBuffer)
             Toggle("Next episode by itself", isOn: settings.autoNextEpisode)

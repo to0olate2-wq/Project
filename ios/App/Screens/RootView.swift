@@ -8,6 +8,7 @@ struct RootView: View {
     /// launch argument "-tab" (3 = Settings, which opens over Home).
     @State private var tab = RootView.startTab
     @State private var startedSettings = false
+    @AppStorage("miniLook") private var miniLook = "bar"
 
     private static var startTab: Int {
         let d = UserDefaults.standard
@@ -84,10 +85,15 @@ struct RootView: View {
             TabView(selection: $tab) {
                 ForEach(PhoneTabs.of(prefs.settings.phoneTabs), id: \.self) { t in
                     screen(t)
+                        .miniBar(tab == Self.tag(t) && miniLook != "window")
                         .tabItem { Label(PhoneTabs.label(t), systemImage: PhoneTabs.icon(t)) }
                         .tag(Self.tag(t))
                 }
             }
+            .overlay { if miniLook == "window" { MiniWindow() } }
+            .animation(.snappy, value: MiniPlayer.shared.on)
+            .onChange(of: library.currentId) { MiniPlayer.shared.close() }
+            .onChange(of: prefs.kidsActive) { MiniPlayer.shared.close() }
         }
     }
 

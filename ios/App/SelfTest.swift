@@ -119,8 +119,27 @@ enum SelfTest {
         library.play(id: third.id)
         t = await wait(25) { screen?.current.id == third.id && moving() }
         say(t != nil, "a reminder's channel opens in the player that is open")
-        screen?.dismiss()
+
+        // MARK: Closed, it goes on in the bar
+        let refusedThen = await ask("/admin/count?refused")
+        let same = screen?.holder.model
+        screen?.close()
         screen = nil
+        await pause(3)
+        let small = MiniPlayer.shared
+        let was = small.carry?.model.positionMs ?? 0
+        await pause(3)
+        let goesOn = (small.carry?.model.positionMs ?? 0) - was
+        say(small.on && small.carry?.model === same && goesOn > 1_500, "closed, the channel goes on in the bar with the same player", "moved \(goesOn) ms in 3 s")
+        small.open(library)
+        t = await wait(10) { screen != nil && screen?.holder.model === same && moving() }
+        let refusedNow = await ask("/admin/count?refused")
+        say(t != nil && !small.on && refusedNow == refusedThen, "the bar tapped: full screen again, never opened anew", "\(t ?? -1) ms, refusals \(refusedThen) then \(refusedNow)")
+        screen?.close()
+        screen = nil
+        await pause(2)
+        small.close()
+        say(!small.on, "the bar closed")
         await pause(3)
 
         // MARK: Films and series

@@ -359,7 +359,7 @@ protocol Recorder: AnyObject, Sendable {
 /// watched, and it goes on when the player leaves the channel. A programme already on starts from as far back as the
 /// buffer has it.
 final class SharedRecorder: Recorder, @unchecked Sendable {
-    private let capture: LiveCapture
+    private var capture: LiveCapture
     private let r: Recording
     private let agent: String
     private let file: URL
@@ -392,11 +392,26 @@ final class SharedRecorder: Recorder, @unchecked Sendable {
     private var done: Bool { lock.lock(); defer { lock.unlock() }; return stopped || nowMs() >= r.stop }
 
     func run(onGrow: @escaping @Sendable (Int64) -> Void) async -> String? {
-        let problem = await copy(onGrow)
+        FileManager.default.createFile(atPath: file.path, contents: nil)
+        var problem = await copy(onGrow)
+        // The provider or the internet dropped it: opened again until the recording's end, in the same file.
+        var gaps = 0, wait = 3
+        while problem == Self.dropped, !done {
+            let old = capture
+            await MainActor.run { LiveShare.close(old) }
+            for _ in 0 ..< wait * 4 where !done { try? await Task.sleep(for: .milliseconds(250)) }
+            if done { gaps += 1; break }
+            let url = r.url, agent = agent, referrer = r.referrer
+            capture = await MainActor.run { LiveShare.open(url, userAgent: agent, referrer: referrer) }
+            let before = bytes
+            problem = await copy(onGrow)
+            if bytes > before { gaps += 1; wait = 3 } else { wait = min(wait * 2, 30) }
+        }
         let c = capture
         await MainActor.run { LiveShare.close(c) }
-        guard problem == nil, bytes == 0, isList || capture.state == .failed, !done else {
+        guard problem == nil || problem == Self.dropped, bytes == 0, isList || capture.state == .failed, !done else {
             lock.lock(); defer { lock.unlock() }
+            if gaps > 0 { return note ?? "The connection dropped for a while: a part is missing." }
             return note ?? problem
         }
         let o = Capture(url: r.url, userAgent: agent, referrer: r.referrer, file: file, stopAt: r.stop, finite: false)
@@ -404,21 +419,23 @@ final class SharedRecorder: Recorder, @unchecked Sendable {
         return await o.run(onGrow: onGrow)
     }
 
+    private static let dropped = "The connection dropped."
+
     private func copy(_ onGrow: @Sendable (Int64) -> Void) async -> String? {
-        FileManager.default.createFile(atPath: file.path, contents: nil)
         guard let out = try? FileHandle(forWritingTo: file) else { return "Couldn't make the file." }
         defer { try? out.close() }
+        _ = try? out.seekToEnd()
         // The picture can start only at some points: from the last one, or from the programme's start when it's kept.
         while !done && capture.state != .failed && capture.ring.oldestTime() == nil { try? await Task.sleep(for: .milliseconds(100)) }
         let ring = capture.ring
-        var pos = r.progStart > 0 ? ring.offsetAt(max(r.progStart, ring.oldestTime() ?? 0)) : ring.nearLive(0)
+        var pos = r.progStart > 0 && written == 0 ? ring.offsetAt(max(r.progStart, ring.oldestTime() ?? 0)) : ring.nearLive(0)
         var reported: Int64 = 0
         while !done {
             let got: Data?
             do { got = try ring.read(pos, max: 256 * 1024, waitMs: 0) } catch { pos = ring.offsetAt(0); continue }
-            guard let got else { return bytes > 0 ? "The connection dropped." : nil }
+            guard let got else { return bytes > 0 ? Self.dropped : nil }
             if got.isEmpty {
-                if capture.state == .failed { return bytes > 0 ? "The connection dropped." : nil }
+                if capture.state == .failed { return bytes > 0 ? Self.dropped : nil }
                 try? await Task.sleep(for: .milliseconds(250))
                 continue
             }

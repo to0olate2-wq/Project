@@ -223,35 +223,7 @@ struct SeriesView: View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(episodes.enumerated()), id: \.element.id) { n, ep in
                 Button { playing = DownloadCenter.shared.playable(ep) } label: {
-                    HStack(alignment: .top, spacing: 14) {
-                        Text("\(n + 1)")
-                            .font(.title3.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                            .monospacedDigit()
-                            .frame(width: 30, alignment: .leading)
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(ep.name).font(.body.weight(.medium)).lineLimit(2)
-                            if !ep.info.isEmpty {
-                                Text(ep.info).font(.caption).foregroundStyle(.secondary)
-                            }
-                            if let w = library.watch(ep) {
-                                if w.done {
-                                    Label("Watched", systemImage: "checkmark.circle.fill").font(.caption).foregroundStyle(.secondary)
-                                } else {
-                                    ProgressView(value: w.fraction).tint(Theme.accent).frame(maxWidth: 160)
-                                }
-                            }
-                        }
-                        Spacer(minLength: 0)
-                        DownloadMark(id: ep.id)
-                        Image(systemName: "play.circle.fill")
-                            .font(.title2)
-                            .foregroundStyle(Theme.accent)
-                            .accessibilityHidden(true)
-                    }
-                    .padding(.vertical, 12)
-                    .padding(.horizontal)
-                    .contentShape(Rectangle())
+                    EpisodeRow(episode: ep, number: n + 1, cover: cover, watch: library.watch(ep))
                 }
                 .buttonStyle(.plain)
                 .contextMenu {
@@ -263,7 +235,6 @@ struct SeriesView: View {
                     }
                     DownloadMenuItem(channel: ep, show: series)
                 }
-                if n < episodes.count - 1 { Divider().padding(.leading, 60) }
             }
             let left = episodes.filter { DownloadCenter.shared.canDownload($0) && DownloadCenter.shared.item($0.id) == nil }
             if !left.isEmpty {
@@ -297,5 +268,64 @@ struct SeriesView: View {
         } catch {
             problem = error.localizedDescription
         }
+    }
+}
+
+/// An episode: its picture (the series' when the provider sends none) with how far it was watched, its number and
+/// name, and what's left of it (the picture Ahmed approved on Dec 26).
+private struct EpisodeRow: View {
+    let episode: Channel
+    let number: Int
+    let cover: String
+    let watch: Watch?
+
+    var body: some View {
+        let done = watch?.done == true
+        let going = watch.map { !$0.done && $0.pos > 0 } ?? false
+        HStack(spacing: 13) {
+            Color.clear.frame(width: 132, height: 75)
+                .overlay {
+                    RemoteImage(url: episode.logo.isEmpty ? cover : episode.logo, points: 140) { DrawnPoster(name: "") }
+                }
+                .overlay {
+                    if done {
+                        Color.black.opacity(0.45)
+                        Image(systemName: "checkmark.circle.fill").font(.system(size: 28)).symbolRenderingMode(.palette)
+                            .foregroundStyle(.black, .white)
+                    }
+                }
+                .overlay(alignment: .bottom) {
+                    if going, let watch { ProgressView(value: watch.fraction).tint(Theme.accent).padding(.horizontal, 8).padding(.bottom, 7) }
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+            VStack(alignment: .leading, spacing: 4) {
+                Text("\(number). \(name)").font(.callout.weight(.bold)).foregroundStyle(done ? .secondary : .primary).lineLimit(2)
+                if done {
+                    Text("Watched").font(.footnote).foregroundStyle(.secondary)
+                } else if going, let watch {
+                    Text("\(max(1, Int((watch.dur - watch.pos) / 60_000))) min left").font(.footnote).foregroundStyle(Theme.accent)
+                } else if !facts.isEmpty {
+                    Text(facts).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                }
+            }
+            Spacer(minLength: 0)
+            DownloadMark(id: episode.id)
+        }
+        .padding(.vertical, 6.5)
+        .padding(.horizontal, 20)
+        .contentShape(Rectangle())
+    }
+
+    /// Its length and date, without the season and number.
+    private var facts: String {
+        episode.info.components(separatedBy: " · ")
+            .filter { $0.range(of: "^[SE] ?[0-9]+$", options: .regularExpression) == nil }.joined(separator: " · ")
+    }
+
+    /// Without the number a provider puts in front of it.
+    private var name: String {
+        var t = episode.name
+        for front in ["\(number). ", "\(number) - ", "E\(number) ", "Episode \(number): "] where t.hasPrefix(front) { t = String(t.dropFirst(front.count)) }
+        return t
     }
 }

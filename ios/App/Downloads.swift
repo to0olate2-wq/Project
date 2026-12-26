@@ -22,6 +22,9 @@ final class DownloadCenter {
     @ObservationIgnored private let listFile: URL
     @ObservationIgnored private var session: URLSession!
     @ObservationIgnored private let watcher = SessionWatcher()
+    /// For what iOS's background downloader wouldn't take: downloaded while The Player is open.
+    @ObservationIgnored private lazy var plainSession = URLSession(configuration: .default, delegate: watcher, delegateQueue: nil)
+    @ObservationIgnored private var plain: Set<String> = []
     @ObservationIgnored private var tasks: [String: URLSessionDownloadTask] = [:]
     /// Ids paused on purpose (so their cancel isn't shown as a failure).
     @ObservationIgnored private var stopping: Set<String> = []
@@ -216,6 +219,7 @@ final class DownloadCenter {
         if Prefs.shared.settings.downloadWifiOnly && !onWifi { return }
         guard let next = Offline.next(items), let i = items.firstIndex(where: { $0.id == next.id }) else { return }
         let task: URLSessionDownloadTask
+        let session: URLSession = plain.contains(next.id) ? plainSession : self.session
         if let data = try? Data(contentsOf: resumeFile(next.id)) {
             task = session.downloadTask(withResumeData: data)
             try? FileManager.default.removeItem(at: resumeFile(next.id))
@@ -284,9 +288,19 @@ final class DownloadCenter {
         if stopping.remove(id) != nil { return } // paused on purpose (a new try may already be running)
         tasks[id] = nil
         guard let i = items.firstIndex(where: { $0.id == id }), items[i].state == .running else { return }
+        let code = (error as NSError).code
+        if (error as NSError).domain != NSURLErrorDomain || [-1, -995, -996, -997].contains(code), plain.insert(id).inserted {
+            try? FileManager.default.removeItem(at: resumeFile(id))
+            items[i].state = .queued
+            save(force: true)
+            return pump()
+        }
         if let resumeData { try? resumeData.write(to: resumeFile(id), options: .atomic) }
         items[i].state = .failed
         items[i].note = Self.words(error)
+        #if DEBUG
+        items[i].note += " [\((error as NSError).domain) \(code)]"
+        #endif
         save(force: true)
         pump()
     }

@@ -49,6 +49,7 @@ struct ThePlayerApp: App {
         }
         .onChange(of: phase) { _, now in
             if now == .active {
+                MiniPlayer.shared.appBack()
                 // What can wait does: coming back to the app shows the screen first.
                 Task {
                     try? await Task.sleep(for: .seconds(4))
@@ -60,6 +61,7 @@ struct ThePlayerApp: App {
                 }
             }
             if now == .background {
+                MiniPlayer.shared.appLeft()
                 Disk.flush()
                 QuickActions.update()
                 Spotlight.update()

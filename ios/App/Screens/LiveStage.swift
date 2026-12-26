@@ -33,7 +33,7 @@ final class LivePreviewGate {
     /// second connection.
     var allowed: Bool {
         guard wanted, playersOpen == 0 else { return false }
-        return severalAtOnce || !(SmallWindow.shared.on || downloading)
+        return severalAtOnce || !(SmallWindow.shared.on || MiniPlayer.shared.on || downloading)
     }
 
     private var downloading: Bool {
@@ -296,8 +296,14 @@ struct LiveStage: View {
         .onChange(of: phase) { _, p in
             if p == .background { preview.stop() } else if p == .active, playing == nil { preview.focus(top) }
         }
-        .onDisappear { preview.stop() }
+        .onDisappear { preview.leave() }
         .onAppear {
+            // The channel in the bar or the small window takes its place at the top again.
+            if playing == nil, MiniPlayer.shared.on, let back = MiniPlayer.shared.hand() {
+                DownloadCenter.shared.streaming(false)
+                focused = library.channel(id: back.channel.id) ?? back.channel
+                preview.adopt(back)
+            }
             #if DEBUG
             if UserDefaults.standard.bool(forKey: "stageCollapsed") { collapsed = true }
             // "-stageOpen YES": the picture at the top is tapped once it has been playing for a while.
