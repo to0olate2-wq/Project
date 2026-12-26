@@ -272,12 +272,13 @@ struct GroupTile: View {
 
 /// The Top 10 row: big numbers beside the posters.
 struct TopTenRow: View {
+    var title = "Top 10"
     let items: [Channel]
     @Binding var playing: Channel?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Top 10").font(.title3.bold()).padding(.horizontal, 16)
+            Text(title).font(.title3.bold()).padding(.horizontal, 16)
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(alignment: .bottom, spacing: 16) {
                     ForEach(Array(items.enumerated()), id: \.element.id) { i, ch in

@@ -1,212 +1,153 @@
 import PlayerCore
 import SwiftUI
 
+/// The pages Settings is made of. The front shows them as tiles (Ahmed picked tiles from the pictures, Dec 26), each with
+/// what it's set to; every page has only what goes together, a few words under each setting.
+enum SettingsPage: String, CaseIterable, Identifiable {
+    case player, subtitles, live, downloads, look, lock, alerts, devices, connection, help, playlists
+
+    var id: String { rawValue }
+    static let tiles: [SettingsPage] = allCases.filter { $0 != .playlists }
+
+    var title: String {
+        switch self {
+        case .player: "Player"
+        case .subtitles: "Subtitles, Sound"
+        case .live: "Live TV"
+        case .downloads: "Downloads"
+        case .look: "Look"
+        case .lock: "PIN and Kids"
+        case .alerts: "Alerts, Prayer"
+        case .devices: "Devices, Backup"
+        case .connection: "Connection"
+        case .help: "Help, Update"
+        case .playlists: "Playlists"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .player: "play.fill"
+        case .subtitles: "captions.bubble.fill"
+        case .live: "tv.fill"
+        case .downloads: "arrow.down"
+        case .look: "paintpalette.fill"
+        case .lock: "lock.fill"
+        case .alerts: "bell.fill"
+        case .devices: "arrow.left.arrow.right"
+        case .connection: "wifi"
+        case .help: "questionmark"
+        case .playlists: "list.bullet"
+        }
+    }
+
+    var color: Color {
+        switch self {
+        case .player: .blue
+        case .subtitles: .teal
+        case .live: .red
+        case .downloads: .indigo
+        case .look: .orange
+        case .lock: .pink
+        case .alerts: .cyan
+        case .devices: .mint
+        case .connection: .green
+        case .help: .gray
+        case .playlists: Theme.accent
+        }
+    }
+
+    /// Every setting by name, with other words it may be looked for by, and the page it's on.
+    static let index: [(name: String, words: String, page: SettingsPage)] = [
+        ("Plays with", "player vlc apple automatic", .player),
+        ("Picture", "zoom fit fill stretch aspect size", .player),
+        ("When you close a channel", "mini player bar window small", .player),
+        ("Next episode by itself", "autoplay series", .player),
+        ("Still watching?", "sleep stop asleep", .player),
+        ("Subtitles", "captions language arabic text", .subtitles),
+        ("How subtitles look", "size colour color yellow box outline font", .subtitles),
+        ("Online subtitles", "opensubtitles key", .subtitles),
+        ("Audio language", "sound dub track", .subtitles),
+        ("Night sound", "compressor quiet loud volume", .subtitles),
+        ("Live picture on top", "preview small picture mobile data", .live),
+        ("Pause and rewind live TV", "timeshift buffer", .live),
+        ("Tidy channel names", "clean", .live),
+        ("One entry per channel", "duplicates quality merge", .live),
+        ("Hide channels that don't work", "dead broken", .live),
+        ("Hidden groups", "show bring back", .live),
+        ("Forget what I usually watch", "habits hour", .live),
+        ("Recordings", "record", .downloads),
+        ("Downloads", "offline films", .downloads),
+        ("Download on Wi-Fi only", "mobile data", .downloads),
+        ("Light or Dark", "appearance theme mode", .look),
+        ("Colour", "color accent orange", .look),
+        ("Opens on", "start home live first", .look),
+        ("Tab bar", "tabs buttons bottom arrange order", .look),
+        ("PIN", "lock password code adult face id touch id", .lock),
+        ("Kids mode", "children time limit bedtime", .lock),
+        ("Prayer times", "adhan ramadan suhoor", .alerts),
+        ("Alerts for words", "notify notification match team", .alerts),
+        ("Your devices", "sync link android tv copy pair wifi step", .devices),
+        ("TV Remote", "control", .devices),
+        ("Backup", "restore file save", .devices),
+        ("Check the connection", "speed test slow internet", .connection),
+        ("Bigger buffer", "stops loading pauses freeze", .connection),
+        ("Blocked servers", "dns blocked provider name private", .connection),
+        ("Update", "version new", .help),
+        ("Show tips again", "guide tour", .help),
+        ("Playlists", "add edit remove combine xtream m3u portal reload refresh", .playlists),
+    ]
+
+    static func find(_ query: String) -> [(name: String, words: String, page: SettingsPage)] {
+        let words = query.lowercased().split(separator: " ")
+        return index.filter { e in
+            let all = (e.name + " " + e.words + " " + e.page.title).lowercased()
+            return words.allSatisfy { all.contains($0) }
+        }
+    }
+}
+
 struct SettingsView: View {
     @Environment(Library.self) private var library
     @Environment(Prefs.self) private var prefs
-    @State private var adding = false
-    @State private var tipsBack = false
-    /// Live TV's muted picture of the channel you stop on (it uses the subscription's connection and data).
-    @AppStorage("livePreview") private var livePreview = true
-    @AppStorage("miniLook") private var miniLook = "bar"
-    @AppStorage("livePreviewMobile") private var livePreviewMobile = false
     /// Settings has a search of its own, as on Android and in the iPhone's Settings.
     @State private var query = ""
-    @State private var combining: CombineAsk?
-    @State private var editingPlaylist: Playlist?
-    @State private var removing: Playlist?
-    @State private var settingPin = false
-    @State private var deletingDownloads = false
+    /// Screenshots open a page with "-settingsPage player", or one of these.
+    @State private var opened = UserDefaults.standard.string(forKey: "settingsPage").flatMap(SettingsPage.init)
     @State private var showDevices = UserDefaults.standard.bool(forKey: "showDevices")
-    /// Screenshots: "-tvRemote YES" opens the TV remote's pairing page.
     @State private var showRemote = UserDefaults.standard.bool(forKey: "tvRemote")
-    /// The screenshots open Prayer times with "-openPrayer YES".
     @State private var showPrayer = UserDefaults.standard.bool(forKey: "openPrayer")
-    /// And the tab bar with "-tabBar YES".
     @State private var showTabBar = UserDefaults.standard.bool(forKey: "tabBar")
-    /// And Update with "-openUpdate YES".
     @State private var showUpdate = UserDefaults.standard.bool(forKey: "openUpdate")
-    /// And Profiles with "-openProfiles YES".
     @State private var showProfiles = UserDefaults.standard.bool(forKey: "openProfiles")
+    @State private var editingPlaylist: Playlist?
 
     var body: some View {
         NavigationStack {
-            List {
-                Section {
-                    NavigationLink {
-                        ProfilesView()
-                    } label: {
-                        HStack(spacing: 14) {
-                            ProfileBadge(avatar: Avatars.all(prefs.settings)[prefs.activeProfile] ?? Avatars.of(prefs.activeProfile),
-                                         size: 58)
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(prefs.activeName).font(.title3.weight(.semibold))
-                                Text(prefs.settings.profilesOn ? "Profiles, pictures and Kids" : "Add profiles for your family")
-                                    .font(.subheadline).foregroundStyle(.secondary)
-                            }
-                        }
-                        .padding(.vertical, 4)
-                    }
+            ScrollView {
+                VStack(spacing: 14) {
+                    if query.isBlank { front } else { results }
                 }
-                Section("Playlists") {
-                    ForEach(library.playlists) { p in
-                        // As the iPhone's Wi-Fi list: tap a row to use it, the ⓘ for its page.
-                        HStack(spacing: 12) {
-                            Button {
-                                library.open(p)
-                            } label: {
-                                HStack(spacing: 12) {
-                                    IconTile(symbol: p.tileSymbol, color: p.tileColor)
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(p.name).foregroundStyle(.primary)
-                                        Text(p.isCombined ? combinedLine(p) : kindName(p) + " · " + maskHost(p.url))
-                                            .font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                                    }
-                                    Spacer(minLength: 0)
-                                    if p.id == library.currentId {
-                                        Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(Theme.accent)
-                                    }
-                                }
-                                .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            Button {
-                                editingPlaylist = p
-                            } label: {
-                                Image(systemName: "info.circle").font(.title3).foregroundStyle(Theme.accent)
-                            }
-                            .buttonStyle(.borderless)
-                            .accessibilityLabel("About \(p.name)")
-                        }
-                        .contextMenu {
-                            Button("Edit", systemImage: "pencil") { editingPlaylist = p }
-                            if p.isCombined {
-                                Button("Choose its playlists", systemImage: "square.stack.3d.up") {
-                                    combining = CombineAsk(editing: p)
-                                }
-                            }
-                            Button("Remove", systemImage: "trash", role: .destructive) { removing = p }
-                        }
-                        .swipeActions {
-                            Button("Remove", role: .destructive) { removing = p }
-                            Button("Edit") { editingPlaylist = p }.tint(.blue)
-                            if p.isCombined {
-                                Button("Playlists") { combining = CombineAsk(editing: p) }.tint(.indigo)
-                            }
-                        }
-                    }
-                    Button {
-                        adding = true
-                    } label: {
-                        Label("Add playlist", systemImage: "plus")
-                    }
-                    if library.playlists.filter({ !$0.isCombined }).count >= 2 {
-                        Button {
-                            combining = CombineAsk(editing: nil)
-                        } label: {
-                            Label("Combine my playlists", systemImage: "square.stack.3d.up")
-                        }
-                    }
-                }
-                if let p = library.current {
-                    Section {
-                        Button {
-                            library.open(p, refresh: true)
-                        } label: {
-                            HStack {
-                                Label("Reload \(p.name)", systemImage: "arrow.clockwise")
-                                Spacer()
-                                if library.loading != nil { ProgressView() }
-                            }
-                        }
-                        .disabled(library.loading != nil)
-                    } footer: {
-                        if library.savedAt > 0 {
-                            Text("Loaded \(Date(timeIntervalSince1970: Double(library.savedAt) / 1000).formatted(.relative(presentation: .named))).")
-                        }
-                    }
-                }
-                Section {
-                    row("Appearance", "paintpalette.fill", .orange, value: themeName) {
-                        page("Appearance") { lookSection }
-                    }
-                    row("PIN Lock and Kids", "lock.fill", .red,
-                        value: prefs.settings.pin.isEmpty ? (prefs.settings.kidsMode ? "Kids on" : "Off") : "On") {
-                        page("PIN Lock and Kids") { lockSection }
-                    }
-                }
-                Section {
-                    row("Downloads and Recordings", "arrow.down.circle.fill", .blue,
-                        value: DownloadCenter.shared.usedSpace > 0 ? Offline.sizeText(DownloadCenter.shared.usedSpace) : nil) {
-                        page("Downloads and Recordings") { downloadsSection }
-                    }
-                }
-                Section {
-                    row("Player and Subtitles", "play.rectangle.fill", .gray) {
-                        page("Player and Subtitles") { playerSection }
-                    }
-                    row("Channel Lists", "list.bullet.rectangle.fill", .green) {
-                        page("Channel Lists") { listsSection }
-                    }
-                    row("Prayer Times", "moon.stars.fill", .teal,
-                        value: ["remind": "Remind me", "pause": "Remind and pause"][prefs.settings.prayerMode] ?? "Off") {
-                        PrayerSettingsView()
-                    }
-                }
-                Section {
-                    row("Copy to or from Another Device", "arrow.left.arrow.right", .cyan) { DevicesView() }
-                    row("TV Remote", "appletvremote.gen4.fill", .indigo,
-                        value: TVRemoteLink.shared.paired ? "Paired" : nil) { TVRemoteView() }
-                    row("Backup", "externaldrive.fill", .gray) { BackupView() }
-                } footer: {
-                    Text("Copy over Wi-Fi with The Player on an Android phone or TV, use this iPhone as the TV's remote, or keep everything in a backup file.")
-                }
-                Section {
-                    Button {
-                        AppTips.showAgain()
-                        tipsBack = true
-                    } label: {
-                        HStack(spacing: 12) {
-                            IconTile(symbol: "lightbulb.fill", color: .yellow)
-                            Text("Show Tips Again").foregroundStyle(.primary)
-                        }
-                    }
-                    .alert("Tips come back next time", isPresented: $tipsBack) {
-                        Button("OK") {}
-                    } message: {
-                        Text("They show again the next time you open The Player.")
-                    }
-                    row("Update", "arrow.down.app.fill", .green,
-                        value: AppUpdate.shared.waiting.map { "New: \($0.version)" } ?? "Version \(AppUpdate.shared.installed)") { UpdateView() }
-                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
             }
+            .background(Color(.systemGroupedBackground))
             .navigationTitle("Settings")
             .task { await AppUpdate.shared.check() }
-            .searchable(text: $query, prompt: "Search settings")
-            .overlay {
-                if !query.isBlank {
-                    List { searchResults }
-                        .overlay {
-                            if !searchHits { ContentUnavailableView.search(text: query) }
-                        }
-                }
-            }
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search settings")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { prefs.settingsOpen = false } }
             }
+            .navigationDestination(for: SettingsPage.self) { SettingsPageView(page: $0) }
+            .navigationDestination(item: $opened) { SettingsPageView(page: $0) }
             .navigationDestination(isPresented: $showDevices) { DevicesView() }
             .navigationDestination(isPresented: $showRemote) { TVRemoteView() }
             .navigationDestination(isPresented: $showPrayer) { PrayerSettingsView() }
             .navigationDestination(isPresented: $showTabBar) { TabBarSettings() }
             .navigationDestination(isPresented: $showUpdate) { UpdateView() }
             .navigationDestination(isPresented: $showProfiles) { ProfilesView() }
-            .sheet(isPresented: $adding) {
-                NavigationStack { AddPlaylistView() }
-            }
-            .sheet(isPresented: $settingPin) { PinSetup() }
-            .sheet(item: $combining) { ask in CombineView(editing: ask.editing) }
-            .sheet(item: $editingPlaylist) { p in EditPlaylistView(p) }
             #if DEBUG
+            .sheet(item: $editingPlaylist) { p in EditPlaylistView(p) }
             .task {
                 if UserDefaults.standard.bool(forKey: "editPlaylist"), editingPlaylist == nil {
                     try? await Task.sleep(for: .milliseconds(600))
@@ -214,328 +155,138 @@ struct SettingsView: View {
                 }
             }
             #endif
-            .onChange(of: prefs.settings.cleanNames) { library.retidy() }
-            .onChange(of: prefs.settings.mergeDuplicates) { library.retidy() }
-            .confirmationDialog("Remove \(removing?.name ?? "")?", isPresented: Binding(
-                get: { removing != nil }, set: { if !$0 { removing = nil } }
-            ), titleVisibility: .visible) {
-                Button("Remove", role: .destructive) {
-                    if let p = removing { library.remove(p) }
-                    removing = nil
-                }
-            } message: {
-                Text("Its saved channels are deleted from this iPhone.")
+        }
+        .onChange(of: prefs.settings.cleanNames) { library.retidy() }
+        .onChange(of: prefs.settings.mergeDuplicates) { library.retidy() }
+    }
+
+    @ViewBuilder private var front: some View {
+        me
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 10)], spacing: 10) {
+            ForEach(SettingsPage.tiles) { p in
+                NavigationLink(value: p) { tile(p) }.buttonStyle(.plain)
             }
         }
     }
 
-    /// A row as the iPhone's Settings has them: a coloured picture, the name, what it's set to, and a page behind it.
-    private func row<D: View>(_ title: String, _ symbol: String, _ color: Color, value: String? = nil,
-                              @ViewBuilder _ destination: @escaping () -> D) -> some View {
-        NavigationLink {
-            destination()
-        } label: {
+    /// Who's watching, and the playlist open.
+    private var me: some View {
+        VStack(spacing: 0) {
+            NavigationLink {
+                ProfilesView()
+            } label: {
+                HStack(spacing: 12) {
+                    ProfileBadge(avatar: Avatars.all(prefs.settings)[prefs.activeProfile] ?? Avatars.of(prefs.activeProfile), size: 46)
+                    words(prefs.activeName, prefs.settings.profilesOn ? "Profiles, pictures and Kids" : "Add profiles for your family")
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                }
+                .frame(minHeight: 66)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            Divider()
             HStack(spacing: 12) {
-                IconTile(symbol: symbol, color: color)
-                Text(title).lineLimit(2)
-                Spacer(minLength: 4)
-                if let value { Text(value).foregroundStyle(.secondary).lineLimit(1) }
+                NavigationLink(value: SettingsPage.playlists) {
+                    HStack(spacing: 12) {
+                        IconTile(symbol: "list.bullet", color: Theme.accent, size: 34).frame(width: 46)
+                        words(library.current?.name ?? "Playlists", playlistLine)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                if let p = library.current {
+                    Button {
+                        library.open(p, refresh: true)
+                    } label: {
+                        Group {
+                            if library.loading != nil { ProgressView() } else { Image(systemName: "arrow.clockwise").fontWeight(.semibold) }
+                        }
+                        .frame(width: 44, height: 44)
+                        .background(Color(.tertiarySystemFill), in: Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(library.loading != nil)
+                    .accessibilityLabel("Reload \(p.name)")
+                }
             }
+            .frame(minHeight: 64)
         }
+        .padding(.horizontal, 14)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
-    /// One part of Settings on a page of its own.
-    private func page<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
-        Form { content() }
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
+    private var playlistLine: String {
+        let n = library.playlists.count
+        let many = n == 1 ? "1 playlist" : "\(n) playlists"
+        guard library.savedAt > 0 else { return many }
+        return "Loaded " + Date(timeIntervalSince1970: Double(library.savedAt) / 1000).formatted(.relative(presentation: .named)) + " · " + many
     }
 
-    private var settings: Binding<AppSettings> {
-        Binding(get: { prefs.settings }, set: { prefs.settings = $0 })
-    }
-
-    private var playerSection: some View {
-        Section {
-            Picker("Player", selection: settings.player) {
-                Text("Automatic").tag("auto")
-                Text("Apple's player").tag("apple")
-                Text("VLC").tag("vlc")
-            }
-            Picker("Picture", selection: settings.aspect) {
-                Text("Fit the screen").tag(0)
-                Text("Fill (stretched)").tag(1)
-                Text("Zoom (edges cut)").tag(2)
-            }
-            Picker("Audio language", selection: settings.audioLang) {
-                Text("As the stream sends it").tag("")
-                ForEach(PLAYER_LANGUAGES, id: \.code) { l in Text(l.name).tag(l.code) }
-            }
-            Toggle("Subtitles", isOn: settings.subtitlesOn)
-            if prefs.settings.subtitlesOn {
-                Picker("Subtitle language", selection: settings.subtitleLang) {
-                    ForEach(PLAYER_LANGUAGES, id: \.code) { l in Text(l.name).tag(l.code) }
-                }
-            }
-            NavigationLink {
-                OnlineSubtitlesView()
-            } label: {
-                HStack {
-                    Text("Online subtitles")
-                    Spacer()
-                    Text(prefs.settings.osApiKey.isEmpty ? "Off" : "On").foregroundStyle(.secondary)
-                }
-            }
-            NavigationLink {
-                PrayerSettingsView()
-            } label: {
-                HStack {
-                    Text("Prayer times")
-                    Spacer()
-                    Text(["remind": "Remind me", "pause": "Remind and pause"][prefs.settings.prayerMode] ?? "Off")
-                        .foregroundStyle(.secondary)
-                }
-            }
-            Picker("Pause and rewind live TV", selection: Binding(
-                get: { prefs.settings.liveBuffer == "off" ? 0 : prefs.settings.liveBufferMinutes },
-                set: { m in
-                    prefs.settings.liveBuffer = m == 0 ? "off" : "on"
-                    if m > 0 { prefs.settings.liveBufferMinutes = m }
-                })) {
-                Text("Off").tag(0)
-                ForEach([15, 30, 60, 120], id: \.self) { m in Text(m < 60 ? "\(m) minutes" : "\(m / 60) h").tag(m) }
-            }
-            Picker("Night sound", selection: settings.nightSound) {
-                Text("In the evening").tag("auto")
-                Text("Always").tag("on")
-                Text("Off").tag("off")
-            }
-            NavigationLink("Check the Connection") { ConnectionView() }
-            NavigationLink {
-                AlertWordsView()
-            } label: {
-                LabeledContent("Alerts for words", value: prefs.settings.alertWords.isEmpty ? "Off" : "\(prefs.settings.alertWords.count)")
-            }
-            Toggle("Live picture at the top of Live TV", isOn: $livePreview)
-            if livePreview {
-                Toggle("Live picture on mobile data too", isOn: $livePreviewMobile)
-            }
-            Picker("When you close a channel", selection: $miniLook) {
-                Text("It goes on in a bar").tag("bar")
-                Text("It goes on in a small window").tag("window")
-                Text("It stops").tag("off")
-            }
-            Toggle("Bigger buffer", isOn: settings.bigBuffer)
-            Toggle("Next episode by itself", isOn: settings.autoNextEpisode)
-            Picker("Still watching?", selection: settings.stillWatchingHours) {
-                Text("Never").tag(0)
-                ForEach([1, 2, 3, 4, 6], id: \.self) { h in Text(h == 1 ? "After 1 hour" : "After \(h) hours").tag(h) }
-            }
-        } header: {
-            Text("Player")
-        } footer: {
-            Text("Automatic plays with Apple's player (picture in picture, AirPlay) and switches to VLC for links Apple's can't open. A bigger buffer means fewer pauses on a slow line and a slower start. \"Still watching?\" asks after that long without a touch, and stops a minute later with no answer.")
+    private func words(_ title: String, _ line: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).font(.headline).lineLimit(1)
+            Text(line).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var listsSection: some View {
-        Section {
-            Toggle("Tidy channel names", isOn: settings.cleanNames)
-            Toggle("One entry per channel", isOn: settings.mergeDuplicates)
-            Toggle(isOn: settings.hideDead) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Hide channels that don't work")
-                    let now = library.deadNow().count
-                    Text(now > 0 ? "Left out of Live TV for a week · hidden now: \(now)" : "Left out of Live TV for a week")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
+    private func tile(_ p: SettingsPage) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .center, spacing: 6) {
+                IconTile(symbol: p.symbol, color: p.color, size: 30)
+                Spacer(minLength: 0)
+                Text(value(p)).font(.footnote).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
             }
-            if prefs.settings.hideDead && !library.deadNow().isEmpty {
-                Button("Show them all again") { library.forgetDead() }
-            }
-            if !HabitBook.seen.isEmpty {
-                Button("Forget the channels I usually watch") { HabitBook.forget() }
-            }
-            Picker("Reload the playlist", selection: settings.autoRefreshHours) {
-                Text("Only when I ask").tag(0)
-                ForEach([3, 6, 12, 24], id: \.self) { h in Text("Every \(h) hours").tag(h) }
-            }
+            Text(p.title).font(.callout.weight(.bold)).lineLimit(1).minimumScaleFactor(0.75)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, minHeight: 92, alignment: .leading)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+
+    /// What each page is set to, in a word.
+    private func value(_ p: SettingsPage) -> String {
+        let s = prefs.settings
+        switch p {
+        case .player: return ["apple": "Apple's", "vlc": "VLC"][s.player] ?? "Automatic"
+        case .subtitles: return s.subtitlesOn ? (PLAYER_LANGUAGES.first { $0.code == s.subtitleLang }?.name ?? "On") : "Off"
+        case .live:
             let hidden = Kind.allCases.reduce(0) { $0 + library.groups($1, hidden: true).count }
-            NavigationLink {
-                HiddenGroupsView()
-            } label: {
-                HStack {
-                    Text("Hidden groups")
-                    Spacer()
-                    Text(hidden == 0 ? "None" : "\(hidden)").foregroundStyle(.secondary)
-                }
-            }
-        } header: {
-            Text("Channel lists")
-        } footer: {
-            Text("Tidy names shows \"AR: MBC 1 FHD\" as \"MBC 1\" with a small FHD mark. One entry per channel shows a channel a group lists in several qualities once, and plays the best. To hide a group, swipe it to the left in the list; hold it to move it or arrange your groups. A channel that can't be opened leaves the lists once another one plays, and shows again a week later; Favourites and the search still have it.")
+            return hidden == 0 ? "" : "\(hidden) hidden"
+        case .downloads: return DownloadCenter.shared.usedSpace > 0 ? Offline.sizeText(DownloadCenter.shared.usedSpace) : ""
+        case .look: return ["light": "Light", "dark": "Dark"][s.themeMode] ?? "Automatic"
+        case .lock: return s.pin.isEmpty ? (s.kidsMode ? "Kids on" : "Off") : "On"
+        case .alerts: return s.prayerMode == "remind" || s.prayerMode == "pause" || !s.alertWords.isEmpty ? "On" : "Off"
+        case .devices: return AutoSync.shared.linked ? "In step" : (TVRemoteLink.shared.paired ? "Paired" : "")
+        case .connection: return Net.shared.online ? "" : "Offline"
+        case .help: return AppUpdate.shared.waiting.map { "New: \($0.version)" } ?? AppUpdate.shared.installed
+        case .playlists: return ""
         }
     }
 
-    private var downloadsSection: some View {
-        Section {
-            NavigationLink {
-                RecordingsView()
-            } label: {
-                Label("Recordings", systemImage: "record.circle")
-            }
-            NavigationLink {
-                DownloadsView()
-            } label: {
-                HStack {
-                    Label("Downloads", systemImage: "arrow.down.circle")
-                    Spacer()
-                    if DownloadCenter.shared.usedSpace > 0 {
-                        Text(Offline.sizeText(DownloadCenter.shared.usedSpace)).foregroundStyle(.secondary)
+    /// A search names the setting itself, and the page it's on.
+    @ViewBuilder private var results: some View {
+        let hits = SettingsPage.find(query)
+        if hits.isEmpty {
+            ContentUnavailableView.search(text: query).padding(.top, 40)
+        } else {
+            SettingBox {
+                ForEach(Array(hits.enumerated()), id: \.element.name) { i, h in
+                    if i > 0 { Divider() }
+                    NavigationLink(value: h.page) {
+                        HStack(spacing: 12) {
+                            IconTile(symbol: h.page.symbol, color: h.page.color)
+                            words(h.name, h.page.title)
+                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                        }
+                        .frame(minHeight: 48)
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
                 }
             }
-            Toggle("Download on Wi-Fi only", isOn: Binding(get: { prefs.settings.downloadWifiOnly }, set: {
-                prefs.settings.downloadWifiOnly = $0
-                DownloadCenter.shared.networkRuleChanged()
-            }))
-            if !DownloadCenter.shared.items.isEmpty {
-                Button("Delete all downloads", role: .destructive) { deletingDownloads = true }
-            }
-        } footer: {
-            Text("Recordings and downloads play without internet. Downloads wait while you watch, so your provider sees one stream at a time.")
-        }
-        .confirmationDialog("Delete all downloads?", isPresented: $deletingDownloads, titleVisibility: .visible) {
-            Button("Delete all", role: .destructive) { DownloadCenter.shared.deleteAll() }
-        }
-    }
-
-    private var lockSection: some View {
-        Section {
-            Button(prefs.settings.pin.isEmpty ? "Set a PIN" : "Change or remove the PIN") { settingPin = true }
-            if !prefs.settings.pin.isEmpty {
-                Toggle("Lock adult groups", isOn: settings.lockAdult)
-                if let face = Biometrics.name {
-                    Toggle("Open with \(face)", isOn: settings.unlockWithFaceID)
-                }
-                if prefs.unlocked {
-                    Button("Lock the groups again") { prefs.unlocked = false }
-                }
-            }
-            NavigationLink {
-                KidsSettingsView()
-            } label: {
-                HStack {
-                    Text("Kids mode")
-                    Spacer()
-                    Text(prefs.settings.kidsMode ? "On" : "Off").foregroundStyle(.secondary)
-                }
-            }
-        } header: {
-            Text("PIN lock and kids")
-        } footer: {
-            Text(lockNote)
-        }
-    }
-
-    private var lockNote: String {
-        if prefs.settings.pin.isEmpty {
-            return "With a PIN, adult groups and any group you lock open only after it. To lock a group, touch and hold it in the list."
-        }
-        var note = "To lock a group, touch and hold it in the list. Locked groups stay open until the app is closed. After five wrong PINs, each try waits 30 seconds."
-        if prefs.settings.unlockWithFaceID, let face = Biometrics.name {
-            note += " Anyone whose \(face == "Touch ID" ? "finger" : "face") opens this iPhone can open them too."
-        }
-        return note
-    }
-
-    /// What a search finds: each page and the words that lead to it.
-    private static let index: [(String, String)] = [
-        ("Appearance", "appearance light dark mode theme colour color tab bar opens on start home live"),
-        ("PIN Lock and Kids", "pin lock password kids children adult face id touch id groups bedtime time limit"),
-        ("Player and Subtitles", "player vlc apple subtitles subtitle audio language sound picture zoom fill buffer pause rewind live timeshift connection speed internet test night sound compressor still watching next episode speed opensubtitles prayer"),
-        ("Downloads and Recordings", "downloads download recordings record offline wifi space storage"),
-        ("Channel Lists", "channel lists tidy names clean hidden groups hide dead channels duplicates one entry"),
-        ("Prayer Times", "prayer times adhan ramadan suhoor"),
-        ("Copy to or from Another Device", "copy sync device android tv wifi pair link"),
-        ("Update", "update version new newest feather install what's new"),
-        ("Backup", "backup restore file save"),
-    ]
-
-    private var matches: [String] {
-        let words = query.lowercased().split(separator: " ")
-        return Self.index.filter { title, keys in
-            words.allSatisfy { w in title.lowercased().contains(w) || keys.contains(w) }
-        }.map(\.0)
-    }
-
-    private var searchHits: Bool { !matches.isEmpty }
-
-    @ViewBuilder private var searchResults: some View {
-        ForEach(matches, id: \.self) { title in
-            switch title {
-            case "Appearance": row(title, "paintpalette.fill", .orange) { page(title) { lookSection } }
-            case "PIN Lock and Kids": row(title, "lock.fill", .red) { page(title) { lockSection } }
-            case "Player and Subtitles": row(title, "play.rectangle.fill", .gray) { page(title) { playerSection } }
-            case "Downloads and Recordings": row(title, "arrow.down.circle.fill", .blue) { page(title) { downloadsSection } }
-            case "Channel Lists": row(title, "list.bullet.rectangle.fill", .green) { page(title) { listsSection } }
-            case "Prayer Times": row(title, "moon.stars.fill", .teal) { PrayerSettingsView() }
-            case "Copy to or from Another Device": row(title, "arrow.left.arrow.right", .cyan) { DevicesView() }
-            case "Update": row(title, "arrow.down.app.fill", .green) { UpdateView() }
-            default: row(title, "externaldrive.fill", .gray) { BackupView() }
-            }
-        }
-    }
-
-    private var themeName: String {
-        switch prefs.settings.themeMode {
-        case "light": "Light"
-        case "dark": "Dark"
-        default: "As the iPhone"
-        }
-    }
-
-    private var lookSection: some View {
-        Section {
-            Picker("Light or Dark", selection: settings.themeMode) {
-                Text("As the iPhone").tag("auto")
-                Text("Light").tag("light")
-                Text("Dark").tag("dark")
-            }
-            Picker("Colour", selection: settings.accent) {
-                ForEach(Accents.all, id: \.key) { a in
-                    Label {
-                        Text(a.name)
-                    } icon: {
-                        Image(systemName: "circle.fill").foregroundStyle(Accents.color(a.key))
-                    }
-                    .tag(a.key)
-                }
-            }
-            .pickerStyle(.navigationLink)
-            Picker("Opens on", selection: settings.startOn) {
-                Text("Home").tag("home")
-                Text("Live TV").tag("live")
-            }
-            NavigationLink {
-                TabBarSettings()
-            } label: {
-                Text("Tab bar")
-            }
-        }
-    }
-
-    private func combinedLine(_ p: Playlist) -> String {
-        let names = Combined.sourcesOf(p, library.playlists).map(\.0.name)
-        return names.isEmpty ? "Combined · none of its playlists are here" : "Combined · " + names.joined(separator: " + ")
-    }
-
-    private func kindName(_ p: Playlist) -> String {
-        if p.isPortal { return "MAC portal" }
-        switch p.type {
-        case .xtream: return "Xtream"
-        case .m3uURL: return "M3U link"
-        case .m3uFile: return "M3U file"
         }
     }
 }

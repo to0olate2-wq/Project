@@ -139,7 +139,7 @@ struct SubtitleSearchView: View {
                     ContentUnavailableView {
                         Label("Add your OpenSubtitles key", systemImage: "key")
                     } description: {
-                        Text("Subtitles come from OpenSubtitles.com, with your own free key. Add it in Settings, under Player, then Online subtitles.")
+                        Text("Subtitles come from OpenSubtitles.com, with your own free key. Add it in Settings, under Subtitles, Sound, then Online subtitles.")
                     } actions: {
                         NavigationLink("Add it now") { OnlineSubtitlesView() }
                     }

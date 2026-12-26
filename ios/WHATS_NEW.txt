@@ -1,3 +1,5 @@
+Settings are new: ten short pages behind tiles, and a search that finds each setting by name. How subtitles look (size, colour, box) is there too.
+Home has two more rows: Because you watched, and Popular now, from the films and series in your playlist.
 Changing channel is quicker.
 Favourites, Continue watching, playlists and profiles can follow by themselves between this iPhone and The Player on an Android phone or TV: Settings, Your devices.
 Servers whose name your internet company blocks are reached anyway.

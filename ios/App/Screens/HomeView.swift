@@ -62,6 +62,7 @@ struct HomeView: View {
     @State private var path = NavigationPath()
     /// The page comes in steps as the app opens: the picture first, the shelves a frame later.
     @State private var step = 0
+    @State private var rows = ForYouRows.shared
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -76,6 +77,7 @@ struct HomeView: View {
             }
         }
         .environment(\.openGuide) { ch in path.append(GuideFor(channel: ch)) }
+        .task(id: "\(library.currentId ?? "")|\(library.channels.count)|\(playing == nil)|\(prefs.activeProfile)") { await rows.update(library) }
         .fullScreenCover(item: $playing) { ch in PlayerScreen(channel: ch) }
     }
 
@@ -127,6 +129,10 @@ struct HomeView: View {
 
     /// What's new, films and series in turn, for the picture at the top.
     private var heroItems: [Channel] {
+        #if DEBUG
+        // Screenshots of the rows below: "-noHero YES".
+        if UserDefaults.standard.bool(forKey: "noHero") { return [] }
+        #endif
         let films = Array(library.newest(.movie).prefix(3))
         let series = Array(library.newest(.series).prefix(3))
         var out: [Channel] = []
@@ -198,6 +204,12 @@ struct HomeView: View {
                 ForEach(going.prefix(20), id: \.0.id) { ch, w in UpNextCard(channel: ch, watch: w, playing: $playing) }
             }
         }
+        if !kids, let b = rows.because {
+            BecauseRow(watched: b.watched, titles: b.titles, playing: $playing)
+        }
+        if !kids, rows.popular.count >= 5 {
+            TopTenRow(title: "Popular now", items: Array(rows.popular.prefix(10)), playing: $playing)
+        }
         if !hour.isEmpty {
             HomeShelf(title: "For this hour") {
                 ForEach(hour) { ch in LiveTile(channel: ch, playing: $playing) }
@@ -252,6 +264,36 @@ struct HomeView: View {
                                        systemImage: "house",
                                        description: Text("Favourites, what you were watching, the channels you usually watch at this hour and new films and series show here."))
                     .padding(.top, 40)
+            }
+        }
+    }
+}
+
+/// "Because you watched …": the poster of what was watched, and what the playlist has that is most like it.
+struct BecauseRow: View {
+    let watched: Channel
+    let titles: [Channel]
+    @Binding var playing: Channel?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 11) {
+                Color.clear.frame(width: 34, height: 50)
+                    .overlay { RemoteImage(url: watched.logo, points: 50) { DrawnPoster(name: watched.name) } }
+                    .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Because you watched").font(.footnote).foregroundStyle(.secondary)
+                    Text(Versions.title(watched.name).0).font(.title3.bold()).lineLimit(1)
+                }
+            }
+            .padding(.horizontal, 16)
+            .accessibilityElement(children: .combine)
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(alignment: .top, spacing: 12) {
+                    ForEach(titles) { ch in PosterTile(channel: ch, playing: $playing) }
+                }
+                .padding(.horizontal, 16)
             }
         }
     }
