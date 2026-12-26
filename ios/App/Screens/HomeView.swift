@@ -311,10 +311,27 @@ struct TileButton<Face: View>: View {
             if channel.kind == .live {
                 Button { openGuide(channel) } label: { Label("TV guide", systemImage: "list.bullet.rectangle") }
             } else {
+                if !channel.isSeriesFolder { WatchedMenuItem(channel: channel) }
                 DownloadMenuItem(channel: channel)
                 VersionsMenu(channel: channel, playing: $playing)
                 OtherAppsMenu(channel: channel)
             }
+        }
+    }
+}
+
+/// Watched or not, set by hand; something part-watched can also leave Continue watching without being called watched.
+struct WatchedMenuItem: View {
+    let channel: Channel
+    @Environment(Library.self) private var library
+
+    var body: some View {
+        let w = library.watch(channel)
+        if let w, !w.done {
+            Button { library.setWatched(channel, false) } label: { Label("Remove from Continue Watching", systemImage: "xmark.circle") }
+        }
+        Button { library.setWatched(channel, w?.done != true) } label: {
+            Label(w?.done == true ? "Mark as not watched" : "Mark as watched", systemImage: w?.done == true ? "circle" : "checkmark.circle")
         }
     }
 }

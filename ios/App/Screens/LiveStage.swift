@@ -29,7 +29,11 @@ final class LivePreviewGate {
         monitor.start(queue: DispatchQueue(label: "live-preview-path", qos: .utility))
     }
 
-    var allowed: Bool { wanted && playersOpen == 0 }
+    /// Nothing else is reading from the provider either: a download, a recording or a small window would be cut off by a
+    /// second connection.
+    var allowed: Bool {
+        wanted && playersOpen == 0 && !SmallWindow.shared.on && !DownloadCenter.shared.items.contains { $0.state == .running }
+    }
 
     /// Switched on, and on a connection it may use.
     var wanted: Bool {
@@ -654,6 +658,7 @@ private struct StageRow: View {
     let tap: () -> Void
     @Environment(Library.self) private var library
     @Environment(\.openGuide) private var openGuide
+    @State private var editing = false
     @Environment(\.colorScheme) private var scheme
     /// Larger text in the iPhone's settings makes the rows' words and height grow (up to a third more).
     @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
@@ -693,7 +698,13 @@ private struct StageRow: View {
                 Label(fav ? "Remove from Favourites" : "Add to Favourites", systemImage: fav ? "star.slash" : "star")
             }
             Button { openGuide(channel) } label: { Label("TV guide", systemImage: "list.bullet.rectangle") }
+            if RecordCenter.canRecord(channel) { Menu { RecordMenu(channel: channel) } label: { Label("Record", systemImage: "record.circle") } }
+            if !Prefs.shared.kidsActive && library.channel(id: channel.id) != nil {
+                Button { library.channelToTop(channel) } label: { Label("Move to top", systemImage: "arrow.up.to.line") }
+                Button { editing = true } label: { Label("Rename or change picture", systemImage: "pencil") }
+            }
         }
+        .sheet(isPresented: $editing) { EditChannelView(channel: channel) }
         .shortGuide(channel)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(channel.name + (now.map { ", now \($0.title)" } ?? "") + (on ? ", playing above" : ""))

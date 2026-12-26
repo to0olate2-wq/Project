@@ -11,6 +11,22 @@ final class Library {
 
     /// Something to play that came from outside the lists: a Siri shortcut, the Shortcuts app.
     var requested: Channel?
+    /// The same, while a player is open already: that player changes to it.
+    var forOpenPlayer: Channel?
+    /// The minute it is, for what's on now: goes up while the app is on the screen, so names and bars move on.
+    private(set) var minute = nowMs() / 60_000
+
+    /// Plays [ch] for something outside the app's pages (a reminder, Siri, the iPhone's search).
+    func request(_ ch: Channel) {
+        if LivePreviewGate.shared.playersOpen > 0 { forOpenPlayer = ch; return }
+        Prefs.shared.settingsOpen = false
+        requested = ch
+    }
+
+    func tick() {
+        let now = nowMs() / 60_000
+        if now != minute { minute = now }
+    }
     /// A tab asked for from outside (the icon's menu).
     var wantedTab: Int?
     /// A series asked for from outside (a "new episode" notification), by its series id.
@@ -376,7 +392,7 @@ final class Library {
         reshow()
     }
 
-    func nowPlaying(_ ch: Channel) -> Program? { Epg.current(programs(ch), nowMs()) }
+    func nowPlaying(_ ch: Channel) -> Program? { _ = minute; return Epg.current(programs(ch), nowMs()) }
     func upNext(_ ch: Channel) -> Program? { Epg.next(programs(ch), nowMs()) }
     func schedule(_ ch: Channel) -> [Program] { programs(ch) ?? [] }
 
@@ -447,7 +463,7 @@ final class Library {
         }
         guard let ch = byId[id], isShown(ch) else { return }
         Prefs.shared.askWho = false // asked for from outside: play it for the profile last watching
-        requested = ch
+        request(ch)
     }
 
     /// The episodes of the series last opened, every season in order (for the next episode).
@@ -516,10 +532,41 @@ final class Library {
         #if DEBUG
         if DemoData.on { return }
         #endif
-        if let data = try? JSONEncoder().encode(watching) {
-            try? data.write(to: dir.appendingPathComponent("watching.json"), options: .atomic)
+        let now = watching, file = dir.appendingPathComponent("watching.json")
+        Disk.write("watching") {
+            if let data = try? JSONEncoder().encode(now) { try? data.write(to: file, options: .atomic) }
         }
     }
+
+    /// Finished (or not seen) by hand: out of Continue watching either way.
+    func setWatched(_ ch: Channel, _ watched: Bool) {
+        guard let id = scope, ch.kind != .live else { return }
+        watching.setWatched(progressKey(id, ch.id), watched, item: ch)
+        saveWatching()
+    }
+
+    /// Where a film is now, kept every so often while it plays: the app can be closed (by iOS, or the battery) without a
+    /// word, and the place was lost then.
+    func keepPlace(_ ch: Channel, at pos: Int64, of dur: Int64) {
+        guard pos > 30_000, dur > 0, pos < dur - 120_000 else { return }
+        stopped(ch, at: pos, of: dur, ended: false)
+    }
+
+    /// The episodes of [ch]'s series, read when it was opened from Home or Continue watching: the next episode and the
+    /// player's list need them.
+    func loadEpisodes(for ch: Channel) async {
+        guard ch.kind == .series, !episodes.contains(where: { $0.id == ch.id }) else { return }
+        let sid = ch.seriesId.isEmpty ? (watch(ch)?.seriesId ?? "") : ch.seriesId
+        guard !sid.isEmpty, let show = items(.series).first(where: { $0.seriesId == sid && $0.isSeriesFolder })
+            ?? items(.series).first(where: { $0.seriesId == sid }), var got = try? await seriesInfo(show) else { return }
+        got.belong(to: sid)
+        let all = got.seasons.flatMap(\.episodes)
+        guard all.contains(where: { $0.id == ch.id }) else { return }
+        episodes = all
+        currentShow = show
+        episodesVersion &+= 1
+    }
+    private(set) var episodesVersion = 0
 
     // MARK: Adding and opening
 
@@ -599,6 +646,7 @@ final class Library {
         if listsOf != p.id {
             if !channels.isEmpty { put(PreparedList.make([], clean: false, merge: false)) }
             guide = [:]
+            guideRead = nil
         }
         // Asked to download again what's already on screen: it stays there until the new one is in.
         let onScreen = refresh && listsOf == p.id && !channels.isEmpty
@@ -612,6 +660,8 @@ final class Library {
                 if let kept {
                     put(kept.lists)
                     took(p, savedAt: kept.savedAt, epgUrl: kept.epgUrl, serverTz: kept.serverTz, extras: kept.extras)
+                    await showSavedGuide(p)
+                    if Task.isCancelled { return }
                 } else if !channels.isEmpty {
                     put(PreparedList.make([], clean: false, merge: false))
                 }
@@ -636,7 +686,7 @@ final class Library {
             Task { await FollowCenter.check(self) }
             let links = Combined.guideLinks(epgUrls[p.id] ?? "", extra: p.extraEpg)
             if !links.isEmpty {
-                loadGuide(p, urls: links)
+                loadGuide(p, urls: links, again: refresh)
             } else if p.isPortal {
                 loadPortalGuide(p)
             }
@@ -647,6 +697,7 @@ final class Library {
         playlists.removeAll { $0.id == p.id }
         savePlaylists()
         Saved(dir: dir, id: p.id).remove()
+        try? FileManager.default.removeItem(at: guideFile(p.id))
         dropFile(p)
         watching.forget(p.id)
         saveWatching()
@@ -1132,30 +1183,85 @@ final class Library {
             var g: [String: [Program]] = [:]
             for ch in kindItems[.live] ?? [] { if let list = got[ch.id] { g[ch.epgKey] = list } }
             guide = g
+            guideRead = (p.id, nowMs(), "portal")
             planRecordings()
         }
     }
 
+    /// The guide kept from last time, on the screen with the lists.
+    private func showSavedGuide(_ p: Playlist) async {
+        guard guide.isEmpty else { return }
+        let file = guideFile(p.id)
+        let kept = await Task.detached(priority: .userInitiated) {
+            (try? Data(contentsOf: file, options: .mappedIfSafe)).flatMap(GuidePack.decode)
+        }.value
+        guard let kept, p.id == currentId, guide.isEmpty else { return }
+        guide = kept.programs
+        guideLogos = kept.logos
+        guideRead = (p.id, kept.savedAt, kept.from)
+    }
+
+    private func guideFile(_ id: String) -> URL { dir.appendingPathComponent("\(id).tpguide") }
+    /// Whose guide is on the screen, when it was read and from which links.
+    @ObservationIgnored private var guideRead: (id: String, at: Int64, from: String)?
+    @ObservationIgnored private var guideLoading: String?
+    /// The provider's guide is read again after this long.
+    static let guideFresh: Int64 = 6 * 3_600_000
+
+    /// Back on the screen: a list or a guide that got old meanwhile (iOS keeps an app for days) is read again, quietly.
+    func freshen() {
+        tick()
+        guard !opening, loading == nil, let p = current, listsOf == p.id else { return }
+        let hours = Int64(Prefs.shared.settings.autoRefreshHours)
+        if hours > 0 && savedAt > 0 && nowMs() - savedAt > hours * 3_600_000 {
+            open(p, refresh: true)
+            return
+        }
+        let links = Combined.guideLinks(epgUrls[p.id] ?? "", extra: p.extraEpg)
+        if !links.isEmpty { loadGuide(p, urls: links) } else if p.isPortal, guideRead.map({ nowMs() - $0.at > Self.guideFresh }) ?? true { loadPortalGuide(p) }
+    }
+
     /// Reads the guide links in turn (a combined playlist has one per provider, and any playlist can have extra
-    /// ones): the first that has a channel's programmes gives them, the others fill the gaps.
-    private func loadGuide(_ p: Playlist, urls: [String]) {
+    /// ones): the first that has a channel's programmes gives them, the others fill the gaps. Kept for the next start;
+    /// read again only when it's hours old, comes from other links, or [again].
+    private func loadGuide(_ p: Playlist, urls: [String], again: Bool = false) {
         let live = kindItems[.live] ?? []
         guard !urls.isEmpty, !live.isEmpty else { return }
+        let from = urls.map { "\($0)|\(p.epgShiftMinutes + (p.epgSourceShift[$0] ?? 0))" }.joined(separator: "\n")
+        if !again, let g = guideRead, g.id == p.id, g.from == from, nowMs() - g.at < Self.guideFresh { planRecordings(); return }
+        guard guideLoading != p.id + from else { return }
+        guideLoading = p.id + from
+        let file = guideFile(p.id)
         // After what's on screen: reading a big guide must not slow a channel that is starting.
         Task(priority: .utility) {
+            defer { if guideLoading == p.id + from { guideLoading = nil } }
             var programs: [String: [Program]] = [:]
             var logos: [String: String] = [:]
+            var whole = true
             for url in urls {
                 guard let g = try? await loader.guide(url: url, channels: live, shiftMinutes: p.epgShiftMinutes + (p.epgSourceShift[url] ?? 0),
                                                       userAgent: p.userAgent),
-                      p.id == currentId else { continue }
+                      p.id == currentId else { whole = false; continue }
                 // The guide is extra: channels play without it, so a link that fails is passed over.
                 programs.merge(g.programs) { mine, _ in mine }
                 logos.merge(g.logos) { mine, _ in mine }
+                // What's there from last time stays until all of the new one is in.
+                if guideRead?.id != p.id {
+                    guide = programs
+                    guideLogos = logos
+                }
+            }
+            guard p.id == currentId, !programs.isEmpty else { return }
+            if whole || guideRead?.id != p.id {
                 guide = programs
                 guideLogos = logos
+                let at = nowMs()
+                // A link that failed is tried again at the next start.
+                guideRead = (p.id, whole ? at : 0, from)
+                let pack = GuidePack(programs: programs, logos: logos, savedAt: whole ? at : 0, from: from)
+                Task.detached(priority: .utility) { try? pack.encoded().write(to: file, options: .atomic) }
             }
-            if p.id == currentId && !programs.isEmpty { planRecordings() }
+            planRecordings()
         }
     }
 
@@ -1262,5 +1368,29 @@ enum Slow {
         #if DEBUG
         lines.append(s)
         #endif
+    }
+}
+
+extension Library {
+    /// The film a programme's name is, when the playlist has it.
+    func film(called title: String) async -> Channel? {
+        let films = items(.movie)
+        return await Task.detached(priority: .userInitiated) { () -> Channel? in
+            let wanted = TitleMatch.norm(title)
+            guard wanted.count >= 3 else { return nil }
+            // Reading every name closely takes long: only those with the same words in them.
+            return films.first { ch in
+                TitleMatch.norm(ch.name).contains(wanted) && TitleMatch.norm(Versions.title(ch.name).0) == wanted
+            }
+        }.value
+    }
+}
+
+extension SeriesInfo {
+    /// Each episode knows its series (Continue watching, the show's learned intro, subtitles search).
+    mutating func belong(to id: String) {
+        for s in seasons.indices {
+            for e in seasons[s].episodes.indices where seasons[s].episodes[e].seriesId.isEmpty { seasons[s].episodes[e].seriesId = id }
+        }
     }
 }

@@ -21,7 +21,11 @@ struct SeriesView: View {
                     if info.seasons.count > 1 { seasonPicker(info) }
                     episodeList(info.seasons[index].episodes)
                 } else if let problem {
-                    Label(problem, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red).padding(.horizontal)
+                    VStack(alignment: .leading, spacing: 12) {
+                        Label(problem, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red)
+                        Button("Try Again") { self.problem = nil; Task { await load() } }.buttonStyle(.bordered)
+                    }
+                    .padding(.horizontal)
                 } else if info != nil {
                     Text("The provider lists no episodes for this series.").foregroundStyle(.secondary).padding(.horizontal)
                 } else {
@@ -250,7 +254,15 @@ struct SeriesView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .contextMenu { DownloadMenuItem(channel: ep, show: series) }
+                .contextMenu {
+                    WatchedMenuItem(channel: ep)
+                    if n > 0 {
+                        Button { for e in episodes.prefix(n + 1) { library.setWatched(e, true) } } label: {
+                            Label("Mark all up to here as watched", systemImage: "checkmark.circle.badge.plus")
+                        }
+                    }
+                    DownloadMenuItem(channel: ep, show: series)
+                }
                 if n < episodes.count - 1 { Divider().padding(.leading, 60) }
             }
             let left = episodes.filter { DownloadCenter.shared.canDownload($0) && DownloadCenter.shared.item($0.id) == nil }
@@ -271,13 +283,11 @@ struct SeriesView: View {
     private func load() async {
         do {
             var got = try await library.seriesInfo(series)
-            // Each episode knows its series (Continue watching, the show's learned intro, subtitles search).
-            for s in got.seasons.indices {
-                for e in got.seasons[s].episodes.indices where got.seasons[s].episodes[e].seriesId.isEmpty {
-                    got.seasons[s].episodes[e].seriesId = series.seriesId
-                }
-            }
+            got.belong(to: series.seriesId)
             info = got
+            problem = nil
+            // The season you're in, not always the first one.
+            if let next = nextUp?.0, let i = got.seasons.firstIndex(where: { $0.episodes.contains { $0.id == next.id } }) { season = i }
             library.episodes = got.seasons.flatMap(\.episodes)
             library.currentShow = series
             // A followed series that's opened: what's here now has been seen.

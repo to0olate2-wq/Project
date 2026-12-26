@@ -58,7 +58,7 @@ struct PlayChannelIntent: AppIntent {
         guard let ch = Library.shared.channel(id: channel.id) else {
             throw LoadError.empty("That channel isn't in the playlist that's open.")
         }
-        Library.shared.requested = ch
+        Library.shared.request(ch)
         return .result()
     }
 }
@@ -75,7 +75,7 @@ struct PlayLastChannelIntent: AppIntent {
         guard let ch = Library.shared.recents(.live).first else {
             throw LoadError.empty("You haven't watched a channel yet.")
         }
-        Library.shared.requested = ch
+        Library.shared.request(ch)
         return .result()
     }
 }

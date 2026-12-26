@@ -114,6 +114,12 @@ public struct Watching: Codable, Equatable, Sendable {
         return out
     }
 
+    /// Finished by hand ([watched]), or not seen at all: out of Continue watching either way.
+    public mutating func setWatched(_ key: String, _ watched: Bool, item: Channel, now: Int64 = nowMs()) {
+        let dur = max(progress[key]?.dur ?? 0, 1)
+        saveProgress(key, pos: watched ? dur : 0, dur: dur, item: item, seriesId: item.seriesId, now: now)
+    }
+
     /// Forgets everything kept for a playlist that was removed.
     /// A playlist's lists, every profile's ("<id>", "<id>@<profile>"); or one profile's when given its scope.
     public mutating func forget(_ playlistId: String) {

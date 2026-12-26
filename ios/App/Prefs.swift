@@ -13,12 +13,13 @@ final class Prefs {
     var settings: AppSettings {
         didSet {
             if settings != oldValue {
-                settingsVersion &+= 1
+                if settings.listsDiffer(oldValue) { settingsVersion &+= 1 }
                 save()
             }
         }
     }
-    /// Goes up with each change to the settings: lists made from them are made again.
+    /// Goes up with each change that shows or hides groups: the lists are made again then. (Any change did it before:
+    /// a subtitle size or a learned intro made every list of 100,000 titles again while the screen waited.)
     private(set) var settingsVersion = 0
     /// Locked groups opened with the PIN since the app was last opened.
     var unlocked = false
@@ -120,8 +121,11 @@ final class Prefs {
         #if DEBUG
         if DemoData.on { return }
         #endif
-        if let data = try? JSONEncoder().encode(settings) {
-            try? data.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        let now = settings, file = self.file
+        Disk.write("settings") {
+            if let data = try? JSONEncoder().encode(now) {
+                try? data.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            }
         }
     }
 
@@ -154,5 +158,45 @@ enum Accents {
     private static func rgb(_ v: UInt32) -> UIColor {
         UIColor(red: CGFloat((v >> 16) & 0xFF) / 255, green: CGFloat((v >> 8) & 0xFF) / 255,
                 blue: CGFloat(v & 0xFF) / 255, alpha: 1)
+    }
+}
+
+extension AppSettings {
+    /// Whether the lists show other groups than with [old].
+    func listsDiffer(_ old: AppSettings) -> Bool {
+        hiddenGroups != old.hiddenGroups || lockedGroups != old.lockedGroups || pin != old.pin || lockAdult != old.lockAdult
+            || kidsGroups != old.kidsGroups || kidsMode != old.kidsMode
+    }
+}
+
+/// Small files written one after another away from the screen; of several waiting for the same file only the last is
+/// written. The app leaving the screen waits for them ([flush]).
+enum Disk {
+    private static let queue = DispatchQueue(label: "app.falak.player.disk", qos: .utility)
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var waiting: [String: @Sendable () -> Void] = [:]
+
+    static func write(_ name: String, _ work: @escaping @Sendable () -> Void) {
+        lock.lock()
+        let first = waiting[name] == nil
+        waiting[name] = work
+        lock.unlock()
+        guard first else { return }
+        queue.asyncAfter(deadline: .now() + 0.25) { run(name) }
+    }
+
+    private static func run(_ name: String) {
+        lock.lock()
+        let work = waiting.removeValue(forKey: name)
+        lock.unlock()
+        work?()
+    }
+
+    /// Everything waiting is written now.
+    static func flush() {
+        lock.lock()
+        let names = Array(waiting.keys)
+        lock.unlock()
+        queue.sync { for n in names { run(n) } }
     }
 }

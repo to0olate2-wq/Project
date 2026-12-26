@@ -2,7 +2,7 @@
 """A small made-up provider for the checks on GitHub: one live channel sent at the speed it plays, with no head
 start, for ONE connection at a time (the next is refused until a second after the last one closed, as a subscription
 of one connection does), and a film with subtitles inside it. Every request is written to provider.log."""
-import http.server, os, re, sys, threading, time
+import datetime, http.server, json, os, re, sys, threading, time
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "testmedia")
 LIVE = open(os.path.join(HERE, "live.ts"), "rb").read()
@@ -15,6 +15,64 @@ busy = False
 free_at = 0.0
 
 
+count = {"guide": 0, "refused": 0}
+cut_until = 0.0
+full = False
+
+
+def day(t):
+    return datetime.datetime.fromtimestamp(t, datetime.timezone.utc).strftime("%Y%m%d%H%M%S +0000")
+
+
+def guide():
+    """Hour-long programmes from six hours ago to a day ahead."""
+    now = int(time.time()) // 3600 * 3600
+    out = ['<?xml version="1.0" encoding="UTF-8"?><tv>']
+    for c in range(1, 9):
+        out.append(f'<channel id="t{c}.test"><display-name>Test {c}</display-name></channel>')
+    for c in range(1, 9):
+        for h in range(-6, 24):
+            a = now + h * 3600
+            out.append(f'<programme start="{day(a)}" stop="{day(a + 3600)}" channel="t{c}.test"><title>Programme {c}-{h}</title><desc>About it.</desc></programme>')
+    out.append("</tv>")
+    return "".join(out).encode()
+
+
+NAMES = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"]
+
+
+def api(q):
+    """What an Xtream provider's player_api.php answers."""
+    a = re.search(r"action=(\w+)", q)
+    a = a.group(1) if a else ""
+    if a == "get_live_categories":
+        return [{"category_id": "1", "category_name": "UK | Tests"}, {"category_id": "2", "category_name": "UK | More"}]
+    if a == "get_live_streams":
+        return [{"num": i, "name": f"Test {n}", "stream_id": i, "stream_icon": "", "epg_channel_id": f"t{i}.test",
+                 "category_id": "1" if i < 5 else "2", "tv_archive": 0} for i, n in enumerate(NAMES, 1)]
+    if a == "get_vod_categories":
+        return [{"category_id": "11", "category_name": "Films"}]
+    if a == "get_vod_streams":
+        return [{"num": i, "name": f"Film {i} (2024)", "stream_id": 100 + i, "stream_icon": "", "rating": f"{5 + i % 5}.{i % 10}",
+                 "added": str(1_760_000_000 + i * 86400), "category_id": "11", "container_extension": "mkv"} for i in range(1, 31)]
+    if a == "get_series_categories":
+        return [{"category_id": "21", "category_name": "Series"}]
+    if a == "get_series":
+        return [{"num": i, "name": f"Show {i}", "series_id": 200 + i, "cover": "", "category_id": "21", "last_modified": "1760000000"} for i in range(1, 4)]
+    if a == "get_series_info":
+        return {"info": {"name": "Show", "plot": "A story."}, "seasons": [],
+                "episodes": {str(n): [{"id": str(1000 + n * 10 + e), "episode_num": e, "title": f"Show S0{n}E0{e}", "container_extension": "mkv", "season": n, "info": {}}
+                                      for e in range(1, 4)] for n in (1, 2)}}
+    if a == "get_vod_info":
+        return {"info": {"plot": "Two strangers.", "cast": "Someone", "releasedate": "2024-01-01"}, "movie_data": {}}
+    if a == "get_short_epg":
+        return {"epg_listings": []}
+    if a:
+        return []
+    return {"user_info": {"auth": 1, "status": "Active", "exp_date": str(int(time.time()) + 90 * 86400), "active_cons": "1" if full else "0",
+                          "max_connections": "1"}, "server_info": {"timezone": "UTC", "url": "127.0.0.1", "port": "8090"}}
+
+
 def log(*a):
     print(f"{time.time() - T0:8.2f}", *a, flush=True)
 
@@ -25,16 +83,42 @@ class H(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
+    def answer(self, data, kind="application/json"):
+        self.send_response(200)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
     def do_GET(self):
-        global busy, free_at
+        global busy, free_at, cut_until, full
+        if self.path.startswith("/admin/"):
+            what, _, arg = self.path[7:].partition("?")
+            log("ADMIN", what, arg)
+            if what == "cut":
+                cut_until = time.time() + float(arg.split("=")[-1])
+            elif what == "full":
+                full = arg == "on"
+            self.answer(str(count.get(arg, "")).encode(), "text/plain")
+            return
+        if self.path.startswith("/player_api.php"):
+            log("API", self.path.partition("password=")[2][:60])
+            self.answer(json.dumps(api(self.path)).encode())
+            return
+        if self.path.startswith("/xmltv.php"):
+            count["guide"] += 1
+            log("GUIDE")
+            self.answer(guide(), "application/xml")
+            return
         agent = self.headers.get("User-Agent", "")[:40]
-        if self.path.startswith("/live/") and self.path.endswith(".ts"):
+        if (self.path.startswith("/live/") and self.path.endswith(".ts")) or re.fullmatch(r"/u/p/\d+", self.path):
             with lock:
-                ok = not busy and time.time() >= free_at
+                ok = not busy and time.time() >= free_at and time.time() >= cut_until and not full
                 if ok:
                     busy = True
             log("LIVE", "200" if ok else "403 (one connection only)", self.path, agent)
             if not ok:
+                count["refused"] += 1
                 self.send_response(403)
                 self.end_headers()
                 return
@@ -44,7 +128,7 @@ class H(http.server.BaseHTTPRequestHandler):
                 self.send_header("Content-Type", "video/mp2t")
                 self.end_headers()
                 began, at, rate = time.time(), 0, len(LIVE) / SECONDS
-                while at < len(LIVE):
+                while at < len(LIVE) and time.time() >= cut_until:
                     upto = min(int((time.time() - began + 0.1) * rate), len(LIVE))
                     if upto > at:
                         self.wfile.write(LIVE[at:upto])
@@ -56,7 +140,7 @@ class H(http.server.BaseHTTPRequestHandler):
                 with lock:
                     busy, free_at = False, time.time() + 1.0
                 log("LIVE closed", self.path)
-        elif self.path.startswith("/movie/"):
+        elif self.path.startswith(("/movie/", "/series/")):
             FILM, kind = FILMS.get(os.path.splitext(self.path)[1], FILMS[".mkv"])
             m = re.match(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))
             a = int(m.group(1)) if m else 0

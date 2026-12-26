@@ -25,7 +25,7 @@ public struct ChannelPack: Sendable {
 
     // MARK: Writing
 
-    private struct Writer {
+    struct Writer {
         var out: [UInt8] = []
 
         mutating func number(_ v: UInt64) {
@@ -122,9 +122,9 @@ public struct ChannelPack: Sendable {
 
     // MARK: Reading
 
-    private struct Damaged: Error {}
+    struct Damaged: Error {}
 
-    private struct Reader {
+    struct Reader {
         let b: UnsafeBufferPointer<UInt8>
         var at = 0
 

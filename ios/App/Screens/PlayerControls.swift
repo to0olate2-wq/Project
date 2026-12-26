@@ -1,3 +1,4 @@
+import AVKit
 import PlayerCore
 import SwiftUI
 
@@ -78,7 +79,9 @@ extension PlayerScreen {
                 .accessibilityElement(children: .combine)
             }
             Spacer(minLength: 8)
-            if m.canSmallWindow { icon("pip.enter", "Small window") { m.smallWindow() } }
+            if m.canSmallWindow || (shift != nil && !floating && AVPictureInPictureController.isPictureInPictureSupported()) {
+                icon("pip.enter", "Small window") { goSmall() }
+            }
             if m.isApple { AirPlayButton().frame(width: 40, height: 44) }
             CastButton().frame(width: 44, height: 44)
             if !tall {
@@ -221,7 +224,7 @@ extension PlayerScreen {
 
     func subtitlesOn(_ m: PlayerModel) -> Bool { m.subtitleTrack != -1 || subs.on || LiveCaptions.shared.on }
 
-    var hasEpisodes: Bool { current.kind == .series && library.episodes.count > 1 && library.episodes.contains { $0.id == current.id } }
+    var hasEpisodes: Bool { library.episodesVersion >= 0 && current.kind == .series && library.episodes.count > 1 && library.episodes.contains { $0.id == current.id } }
 
     /// Locked: a tap shows only the lock, and one on it opens everything again.
     func lockCover(_ ins: EdgeInsets) -> some View {

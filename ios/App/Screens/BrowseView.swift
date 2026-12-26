@@ -718,9 +718,11 @@ struct ChannelList: View {
     @State private var arranging: ArrangeAsk?
     /// Channels that didn't work are shown too.
     @State private var showDead = false
+    /// How films and series are put in order (one choice for every group).
+    @AppStorage("vodOrder") private var order = VodOrder.playlist
 
     var body: some View {
-        let all = library.groupItems(kind, group)
+        let all = order.sorted(library.groupItems(kind, group), kind)
         let dead = kind == .live && !showDead ? library.deadNow() : []
         let list = dead.isEmpty ? all : all.filter { !dead.contains($0.id) }
         let hidden = all.count - list.count
@@ -748,7 +750,16 @@ struct ChannelList: View {
                     }
                 }
             }
-            if !prefs.kidsActive && list.count > 1 {
+            if kind != .live && list.count > 1 {
+                ToolbarItem(placement: .primaryAction) {
+                    Menu {
+                        Picker("Order", selection: $order) {
+                            ForEach(VodOrder.allCases, id: \.self) { o in Text(o.label).tag(o) }
+                        }
+                    } label: { Label("Order", systemImage: "line.3.horizontal.decrease") }
+                }
+            }
+            if !prefs.kidsActive && list.count > 1 && (kind == .live || order == .playlist) {
                 ToolbarItem(placement: .primaryAction) {
                     Button { arranging = ArrangeAsk(group: group) } label: {
                         Label("Arrange", systemImage: "arrow.up.arrow.down")
@@ -775,6 +786,31 @@ struct ChannelList: View {
             }
         }
         .listStyle(.plain)
+    }
+}
+
+/// The order of a group's films or series.
+enum VodOrder: String, CaseIterable {
+    case playlist, newest, rating, name
+
+    var label: String {
+        switch self {
+        case .playlist: "As the playlist has them"
+        case .newest: "Newest first"
+        case .rating: "Best rated first"
+        case .name: "By name"
+        }
+    }
+
+    func sorted(_ list: [Channel], _ kind: Kind) -> [Channel] {
+        guard kind != .live else { return list }
+        switch self {
+        case .playlist: return list
+        case .newest: return list.sorted { $0.added > $1.added }
+        case .rating:
+            return list.map { ($0, Double($0.rating.replacingOccurrences(of: ",", with: ".")) ?? 0) }.sorted { $0.1 > $1.1 }.map(\.0)
+        case .name: return list.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        }
     }
 }
 
@@ -900,6 +936,7 @@ struct ChannelRow: View {
             if channel.kind == .live {
                 Button { openGuide(channel) } label: { Label("TV guide", systemImage: "list.bullet.rectangle") }
             } else {
+                if !channel.isSeriesFolder { WatchedMenuItem(channel: channel) }
                 DownloadMenuItem(channel: channel)
                 VersionsMenu(channel: channel, playing: $playing)
             }

@@ -101,6 +101,12 @@ struct RecordingsView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .contextMenu {
+            if r.state == .done, let ch = center.playable(r), let file = URL(string: ch.url) {
+                ShareLink(item: file) { Label("Share or save to Files", systemImage: "square.and.arrow.up") }
+            }
+            Button(role: .destructive) { deleting = r } label: { Label(r.state == .scheduled ? "Cancel" : "Delete", systemImage: "trash") }
+        }
         .swipeActions {
             Button(r.state == .scheduled ? "Cancel" : "Delete", role: .destructive) { deleting = r }
         }

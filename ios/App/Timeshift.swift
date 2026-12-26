@@ -330,12 +330,92 @@ final class LocalStream: @unchecked Sendable {
     private var captures: [String: LiveCapture] = [:]
 
     func register(_ c: LiveCapture) { lock.lock(); captures[c.id] = c; lock.unlock() }
-    func unregister(_ c: LiveCapture) { lock.lock(); if captures[c.id] === c { captures[c.id] = nil }; lock.unlock() }
+    func unregister(_ c: LiveCapture) {
+        lock.lock()
+        if captures[c.id] === c { captures[c.id] = nil }
+        windows = windows.filter { !$0.key.hasPrefix(c.id + "-") }
+        lock.unlock()
+    }
 
     func url(_ c: LiveCapture, offset: Int64) -> String? {
         register(c)
         guard let p = listening() else { return nil }
         return "http://127.0.0.1:\(p)/b/\(token)/\(c.id)/\(offset)"
+    }
+
+    /// Channels handed to Apple's player: their parts so far.
+    private var windows: [String: (tables: TsProbe.Tables, window: HlsWindow, scanned: Int64)] = [:]
+
+    /// [c]'s buffer from [from] as an HLS address.
+    func hls(_ c: LiveCapture, tables: TsProbe.Tables, from: Int64) -> String? {
+        register(c)
+        guard let p = listening() else { return nil }
+        let name = "\(c.id)-\(from)"
+        lock.lock()
+        windows[name] = (tables, HlsWindow(), from)
+        lock.unlock()
+        return "http://127.0.0.1:\(p)/h/\(token)/\(name)/live.m3u8"
+    }
+
+    /// The playlist of parts, brought up to date with what came in.
+    private func playlist(_ name: String) -> String? {
+        lock.lock()
+        let w = windows[name], c = captures[String(name.split(separator: "-").first ?? "")]
+        lock.unlock()
+        guard var (tables, window, at) = w, let ring = c?.ring else { return nil }
+        // Every picture a player can start at, from where the last look ended.
+        while let data = try? ring.read(at, max: 700 * TsProbe.packet, waitMs: 0), data.count >= TsProbe.packet {
+            let bytes = Data(data)
+            var i = 0
+            while i + TsProbe.packet <= bytes.count {
+                if bytes[i] != 0x47 {
+                    // (A new connection's first packet can begin anywhere.)
+                    i += 1
+                    continue
+                }
+                if bytes[i + 1] & 0x40 != 0, Int(bytes[i + 1] & 0x1F) << 8 | Int(bytes[i + 2]) == tables.videoPid,
+                   let p = TsProbe.picture(bytes[i..<(i + TsProbe.packet)]), p.key {
+                    window.add(offset: at + Int64(i), pts: p.pts)
+                }
+                i += TsProbe.packet
+            }
+            at += Int64(i)
+        }
+        lock.lock()
+        windows[name] = (tables, window, at)
+        lock.unlock()
+        return window.playlist { "\($0.from)-\($0.to).ts" }
+    }
+
+    private func serveHls(_ c: Int32, _ parts: [String]) {
+        let none = "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+        guard parts.count >= 4, parts[1] == token else { _ = sendText(c, none); return }
+        let name = parts[2]
+        if parts[3].hasPrefix("live.m3u8") {
+            // The first ask waits until there are two parts to play.
+            var text = playlist(name)
+            for _ in 0..<40 where text != nil && !(text!.components(separatedBy: "#EXTINF").count > 2) {
+                Thread.sleep(forTimeInterval: 0.25)
+                text = playlist(name)
+            }
+            guard let text else { _ = sendText(c, none); return }
+            _ = sendText(c, "HTTP/1.1 200 OK\r\nContent-Type: application/vnd.apple.mpegurl\r\nContent-Length: \(text.utf8.count)\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n" + text)
+            return
+        }
+        let ends = parts[3].replacingOccurrences(of: ".ts", with: "").split(separator: "-").compactMap { Int64($0) }
+        lock.lock()
+        let tables = windows[name]?.tables, ring = captures[String(name.split(separator: "-").first ?? "")]?.ring
+        lock.unlock()
+        guard ends.count == 2, ends[1] > ends[0], let tables, let ring else { _ = sendText(c, none); return }
+        var pos = ends[0]
+        guard let first = try? ring.read(pos, max: Int(min(ends[1] - pos, 65_536)), waitMs: 0), !first.isEmpty else { _ = sendText(c, none); return }
+        guard sendText(c, "HTTP/1.1 200 OK\r\nContent-Type: video/mp2t\r\nContent-Length: \(Int64(tables.packets.count) + ends[1] - ends[0])\r\nConnection: close\r\n\r\n"),
+              sendAll(c, tables.packets), sendAll(c, first) else { return }
+        pos += Int64(first.count)
+        while pos < ends[1] {
+            guard let more = try? ring.read(pos, max: Int(min(ends[1] - pos, 65_536)), waitMs: 0), !more.isEmpty, sendAll(c, more) else { return }
+            pos += Int64(more.count)
+        }
     }
 
     private func listening() -> UInt16? {
@@ -408,6 +488,7 @@ final class LocalStream: @unchecked Sendable {
         guard first.count >= 2 else { return }
         let method = String(first[0])
         let parts = first[1].split(separator: "/").map(String.init)
+        if parts.first == "h" { serveHls(c, parts); return }
         var skip: Int64 = 0
         for l in lines.dropFirst() where l.lowercased().hasPrefix("range:") {
             let v = l.dropFirst(6).trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "bytes=", with: "")
@@ -461,22 +542,13 @@ final class Timeshift {
 
     private init(capture: LiveCapture) { self.capture = capture }
 
-    /// Starts reading [ch] into a buffer (Settings: pause and rewind on, a direct web stream that isn't HLS).
+    /// Starts reading [ch] into a buffer (Settings: pause and rewind on, a direct web stream that isn't HLS). A channel
+    /// being recorded is watched from the recording's own connection, whatever the setting.
     static func open(_ ch: Channel) -> Timeshift? {
         let s = Prefs.shared.settings
-        guard s.liveBuffer == "on", ch.kind == .live else { return nil }
-        let raw = ch.url.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let u = URL(string: raw), ["http", "https"].contains(u.scheme?.lowercased() ?? ""),
-              !["m3u8", "m3u", "mpd"].contains(u.pathExtension.lowercased()) else { return nil }
-        let root = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("timeshift")
-        let id = "c\(UInt32.random(in: 1...UInt32.max))"
-        let c = LiveCapture(id: id, url: raw, userAgent: ch.userAgent.isEmpty ? defaultUserAgent : ch.userAgent,
-                            referrer: ch.referrer, dir: root.appendingPathComponent(id))
-        c.keepMs = Int64(s.liveBufferMinutes) * 60_000
-        let free = (try? root.deletingLastPathComponent().resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?
-            .volumeAvailableCapacityForImportantUsage ?? 0
-        c.maxBytes = min(max((free - (300 << 20)) / 2, 64 << 20), 4 << 30)
-        c.start()
+        guard ch.kind == .live, LiveShare.takes(ch.url), s.liveBuffer == "on" || LiveShare.has(ch.url) else { return nil }
+        let c = LiveShare.open(ch.url, userAgent: ch.userAgent, referrer: ch.referrer)
+        c.keepMs = Int64(max(s.liveBufferMinutes, 1)) * 60_000
         return Timeshift(capture: c)
     }
 
@@ -508,8 +580,66 @@ final class Timeshift {
     /// The channel is coming in.
     var receiving: Bool { capture.state == .running && capture.ring.end > 0 }
 
-    func close() {
-        let c = capture
+    func close() { LiveShare.close(capture) }
+
+    /// The buffer as Apple's player takes it, from a little before now: for the small window. nil when the channel's
+    /// picture or sound isn't a kind Apple's player knows.
+    func forApple(_ positionMs: Int64) async -> String? {
+        let c = capture, ring = c.ring
+        let from = ring.offsetAt(openedAt + max(positionMs, 0) - 8_000)
+        let url = await Task.detached(priority: .userInitiated) { () -> String? in
+            guard let head = try? ring.read(from, max: 400 * TsProbe.packet, waitMs: 0), let t = TsProbe.tables(head), t.forApple else { return nil }
+            return LocalStream.shared.hls(c, tables: t, from: from)
+        }.value
+        if url != nil { openedAt = ring.timeAt(from) ?? openedAt }
+        return url
+    }
+}
+
+/// Channels being read from the provider, one connection each, shared by whoever needs them: the player, the small
+/// picture and a recording. A subscription often allows one connection only: recording what you watch opened a second
+/// one, which the provider refused.
+@MainActor
+enum LiveShare {
+    private static var reading: [String: (capture: LiveCapture, users: Int)] = [:]
+
+    private static func key(_ url: String) -> String { url.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    /// A plain web stream (not a playlist of parts).
+    static func takes(_ url: String) -> Bool {
+        guard Sources.vlcAvailable, let u = URL(string: key(url)), ["http", "https"].contains(u.scheme?.lowercased() ?? "") else { return false }
+        return !["m3u8", "m3u", "mpd"].contains(u.pathExtension.lowercased())
+    }
+
+    static func has(_ url: String) -> Bool { reading[key(url)].map { $0.capture.state != .failed } ?? false }
+
+    /// Anything is being read for a recording now, other than [url].
+    static func busyBeside(_ url: String) -> Bool { reading.contains { $0.key != key(url) && $0.value.capture.state != .failed } }
+
+    static func open(_ url: String, userAgent: String, referrer: String) -> LiveCapture {
+        let k = key(url)
+        if let o = reading[k], o.capture.state != .failed {
+            reading[k] = (o.capture, o.users + 1)
+            return o.capture
+        }
+        let root = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("timeshift")
+        let id = "c\(UInt32.random(in: 1...UInt32.max))"
+        let c = LiveCapture(id: id, url: k, userAgent: userAgent.isEmpty ? defaultUserAgent : userAgent,
+                            referrer: referrer, dir: root.appendingPathComponent(id))
+        let free = (try? root.deletingLastPathComponent().resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?
+            .volumeAvailableCapacityForImportantUsage ?? 0
+        c.maxBytes = min(max((free - (300 << 20)) / 2, 64 << 20), 4 << 30)
+        reading[k] = (c, 1)
+        c.start()
+        return c
+    }
+
+    static func close(_ c: LiveCapture) {
+        let k = key(c.url)
+        if let o = reading[k], o.capture === c {
+            if o.users > 1 { reading[k] = (c, o.users - 1); return }
+            reading[k] = nil
+        }
         c.stop()
         LocalStream.shared.unregister(c)
         DispatchQueue.global().asyncAfter(deadline: .now() + 1.5) { c.ring.delete() }

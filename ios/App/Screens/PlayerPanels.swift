@@ -162,10 +162,10 @@ extension PlayerScreen {
                     WithPlayer(model: holder.model) { m in
                         VStack(alignment: .leading, spacing: 0) {
                             switch which {
-                            case .subtitles: SubtitleOptions(model: m, channel: current, subs: subs) { findingSubs = true }
-                            case .sound: SoundOptions(model: m, live: current.kind == .live)
-                            case .speed: SpeedOptions(model: m)
-                            case .episodes: EpisodeRows(current: current) { switchTo($0) }
+                            case .subtitles: SubtitleOptions(model: m, channel: current, subs: subs, done: picked) { findingSubs = true }
+                            case .sound: SoundOptions(model: m, live: current.kind == .live, done: picked)
+                            case .speed: SpeedOptions(model: m, done: picked)
+                            case .episodes: EpisodeRows(current: current) { switchTo($0); picked() }
                             default: moreOptions(m, tall: tall)
                             }
                         }
@@ -178,6 +178,20 @@ extension PlayerScreen {
         .foregroundStyle(.white)
         .buttonStyle(.plain)
         .frame(maxHeight: .infinity, alignment: .top)
+    }
+
+    /// Something was chosen: the list closes by itself a moment later, once its tick was seen, and the buttons stay
+    /// up to open it again. (Timing, size and the switches keep it open: they are tried a few times.)
+    private func picked() {
+        let open = panel
+        Task {
+            try? await Task.sleep(for: .milliseconds(350))
+            guard panel == open else { return }
+            withAnimation(.easeOut(duration: 0.2)) {
+                panel = nil
+                chrome = true
+            }
+        }
     }
 
     @ViewBuilder private func moreOptions(_ m: PlayerModel, tall: Bool) -> some View {
@@ -219,6 +233,8 @@ struct SubtitleOptions: View {
     @ObservedObject var model: PlayerModel
     let channel: Channel
     let subs: SubtitleState
+    /// A track was chosen.
+    let done: () -> Void
     let findOnline: () -> Void
     @State private var captions = LiveCaptions.shared
     @State private var prefs = Prefs.shared
@@ -228,11 +244,13 @@ struct SubtitleOptions: View {
             model.pickSubtitle(-1)
             subs.off()
             captions.stop()
+            done()
         }
         ForEach(model.subtitleTracks) { t in
             OptionChoice(t.label, note: channel.kind == .live ? "From the channel" : "In the file", on: t.id == model.subtitleTrack && !subs.on) {
                 subs.off()
                 model.pickSubtitle(t.id)
+                done()
             }
         }
         if model.subtitleTracks.isEmpty {
@@ -309,10 +327,11 @@ struct SubtitleOptions: View {
 struct SoundOptions: View {
     @ObservedObject var model: PlayerModel
     let live: Bool
+    let done: () -> Void
 
     var body: some View {
         ForEach(model.audioTracks) { t in
-            OptionChoice(t.label, on: t.id == model.audioTrack) { model.pickAudio(t.id) }
+            OptionChoice(t.label, on: t.id == model.audioTrack) { model.pickAudio(t.id); done() }
         }
         if model.audioTracks.isEmpty {
             Text("The sound's languages show here once it starts.").font(.subheadline).foregroundStyle(PlayerStyle.quiet).padding(.vertical, 8)
@@ -327,10 +346,11 @@ struct SoundOptions: View {
 
 struct SpeedOptions: View {
     @ObservedObject var model: PlayerModel
+    let done: () -> Void
 
     var body: some View {
         ForEach([Float(0.5), 0.75, 1, 1.25, 1.5, 2], id: \.self) { r in
-            OptionChoice(r == 1 ? "Normal" : "\(r.formatted())×", on: abs(model.rate - r) < 0.01) { model.setRate(r) }
+            OptionChoice(r == 1 ? "Normal" : "\(r.formatted())×", on: abs(model.rate - r) < 0.01) { model.setRate(r); done() }
         }
     }
 }

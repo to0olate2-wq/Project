@@ -35,6 +35,13 @@ struct ThePlayerApp: App {
                     VLCModel.warm()
                     #endif
                 }
+                .task {
+                    // What's on now moves on by itself while a page stays open.
+                    while !Task.isCancelled {
+                        try? await Task.sleep(for: .seconds(10))
+                        if UIApplication.shared.applicationState == .active { library.tick() }
+                    }
+                }
                 .onOpenURL { url in
                     // A playlist file opened with The Player from Files, Mail or Safari.
                     if url.isFileURL { library.openedFile = url }
@@ -48,10 +55,12 @@ struct ThePlayerApp: App {
                     guard UIApplication.shared.applicationState == .active else { return }
                     PrayerCenter.plan()
                     RamadanNow.plan()
+                    library.freshen()
                     await FollowCenter.check(library)
                 }
             }
             if now == .background {
+                Disk.flush()
                 QuickActions.update()
                 Spotlight.update()
                 BackgroundRefresh.ask()

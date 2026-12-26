@@ -17,7 +17,7 @@ final class RecordCenter {
     @ObservationIgnored let folder: URL
     @ObservationIgnored private let bookFile: URL
     @ObservationIgnored private var running: [String: Task<Void, Never>] = [:]
-    @ObservationIgnored private var captures: [String: Capture] = [:]
+    @ObservationIgnored private var captures: [String: any Recorder] = [:]
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var background: UIBackgroundTaskIdentifier = .invalid
 
@@ -182,7 +182,7 @@ final class RecordCenter {
     func stop(_ id: String) {
         guard let r = recording(id) else { return }
         if r.state == .scheduled { return cancel(id) }
-        captures[id]?.stop()
+        captures[id]?.stop(note: nil)
     }
 
     /// A planned recording is called off (a series rule won't plan it again).
@@ -197,7 +197,7 @@ final class RecordCenter {
     /// Removes a recording and its file (stopping it first if it's being made).
     func delete(_ id: String) {
         guard let r = recording(id) else { return }
-        captures[id]?.stop()
+        captures[id]?.stop(note: nil)
         running[id]?.cancel()
         running[id] = nil
         captures[id] = nil
@@ -239,8 +239,12 @@ final class RecordCenter {
         book.recordings[i].state = .recording
         book.recordings[i].startedAt = now
         book.recordings[i].file = name
-        let capture = Capture(url: r.url, userAgent: r.userAgent.isEmpty ? defaultUserAgent : r.userAgent, referrer: r.referrer,
-                              file: folder.appendingPathComponent(name), stopAt: r.stop, finite: r.replay)
+        let agent = r.userAgent.isEmpty ? defaultUserAgent : r.userAgent
+        let file = folder.appendingPathComponent(name)
+        // The channel's one connection, shared with the player when it's being watched; a playlist of parts has its own.
+        let capture: any Recorder = !r.replay && LiveShare.takes(r.url)
+            ? SharedRecorder(LiveShare.open(r.url, userAgent: agent, referrer: r.referrer), recording: r, userAgent: agent, file: file)
+            : Capture(url: r.url, userAgent: agent, referrer: r.referrer, file: file, stopAt: r.stop, finite: r.replay)
         captures[r.id] = capture
         let id = r.id
         running[id] = Task.detached(priority: .utility) {
@@ -344,10 +348,94 @@ final class RecordCenter {
     }
 }
 
+/// Writes a recording's file, however its bytes come.
+protocol Recorder: AnyObject, Sendable {
+    var bytes: Int64 { get }
+    func stop(note: String?)
+    func run(onGrow: @escaping @Sendable (Int64) -> Void) async -> String?
+}
+
+/// A recording taken from the channel's shared connection ([LiveShare]): no second one is opened when it's being
+/// watched, and it goes on when the player leaves the channel. A programme already on starts from as far back as the
+/// buffer has it.
+final class SharedRecorder: Recorder, @unchecked Sendable {
+    private let capture: LiveCapture
+    private let r: Recording
+    private let agent: String
+    private let file: URL
+    private let lock = NSLock()
+    private var stopped = false
+    private var note: String?
+    private var written: Int64 = 0
+    /// What it turned to when the link is a playlist of parts after all.
+    private var other: Capture?
+    private var isList = false
+
+    init(_ capture: LiveCapture, recording: Recording, userAgent: String, file: URL) {
+        self.capture = capture
+        r = recording
+        agent = userAgent
+        self.file = file
+    }
+
+    var bytes: Int64 { lock.lock(); defer { lock.unlock() }; return other?.bytes ?? written }
+
+    func stop(note: String?) {
+        lock.lock()
+        stopped = true
+        if self.note == nil { self.note = note }
+        let o = other
+        lock.unlock()
+        o?.stop(note: note)
+    }
+
+    private var done: Bool { lock.lock(); defer { lock.unlock() }; return stopped || nowMs() >= r.stop }
+
+    func run(onGrow: @escaping @Sendable (Int64) -> Void) async -> String? {
+        let problem = await copy(onGrow)
+        let c = capture
+        await MainActor.run { LiveShare.close(c) }
+        guard problem == nil, bytes == 0, isList || capture.state == .failed, !done else {
+            lock.lock(); defer { lock.unlock() }
+            return note ?? problem
+        }
+        let o = Capture(url: r.url, userAgent: agent, referrer: r.referrer, file: file, stopAt: r.stop, finite: false)
+        lock.lock(); other = o; lock.unlock()
+        return await o.run(onGrow: onGrow)
+    }
+
+    private func copy(_ onGrow: @Sendable (Int64) -> Void) async -> String? {
+        FileManager.default.createFile(atPath: file.path, contents: nil)
+        guard let out = try? FileHandle(forWritingTo: file) else { return "Couldn't make the file." }
+        defer { try? out.close() }
+        // The picture can start only at some points: from the last one, or from the programme's start when it's kept.
+        while !done && capture.state != .failed && capture.ring.oldestTime() == nil { try? await Task.sleep(for: .milliseconds(100)) }
+        let ring = capture.ring
+        var pos = r.progStart > 0 ? ring.offsetAt(max(r.progStart, ring.oldestTime() ?? 0)) : ring.nearLive(0)
+        var reported: Int64 = 0
+        while !done {
+            let got: Data?
+            do { got = try ring.read(pos, max: 256 * 1024, waitMs: 0) } catch { pos = ring.offsetAt(0); continue }
+            guard let got else { return bytes > 0 ? "The connection dropped." : nil }
+            if got.isEmpty {
+                if capture.state == .failed { return bytes > 0 ? "The connection dropped." : nil }
+                try? await Task.sleep(for: .milliseconds(250))
+                continue
+            }
+            if written == 0, Hls.isPlaylist(String(decoding: got.prefix(64), as: UTF8.self)) { isList = true; return nil }
+            do { try out.write(contentsOf: got) } catch { return "There's no room left on this iPhone." }
+            pos += Int64(got.count)
+            lock.lock(); written += Int64(got.count); let w = written; lock.unlock()
+            if w - reported >= 1_000_000 { reported = w; onGrow(w) }
+        }
+        return nil
+    }
+}
+
 /// One channel (or replay) read from the provider and written to a file: a plain stream (MPEG-TS) or HLS
 /// parts (MPEG-TS or fMP4, AES-128 too). A dropped connection is opened again until the stop time; a
 /// [finite] one (a replay) ends with what the provider sends. Android's Capture, without its pause buffer.
-final class Capture: NSObject, URLSessionDataDelegate, @unchecked Sendable {
+final class Capture: NSObject, URLSessionDataDelegate, Recorder, @unchecked Sendable {
     let url: String
     let userAgent: String
     let referrer: String

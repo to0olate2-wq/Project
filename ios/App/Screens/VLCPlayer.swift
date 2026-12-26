@@ -57,7 +57,6 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
     /// Picked by hand since this opened: nothing changes it by itself after that.
     private var pickedAudio = false
     private var pickedSubtitle = false
-    private var wantsPlay = true
     private var watcher: Task<Void, Never>?
 
     /// Where it was when it closed, its length (ms) and whether it played to the end.

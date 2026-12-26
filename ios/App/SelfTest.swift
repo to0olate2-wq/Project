@@ -1,0 +1,217 @@
+#if DEBUG
+import PlayerCore
+import SwiftUI
+
+/// "-selfTest YES", for the checks on GitHub: goes through what the app does, with the app's own functions and pages,
+/// against the made-up provider (scripts/test-provider.py, which allows one connection as many subscriptions do), and
+/// writes what worked and what didn't (Documents/selftest.txt).
+@MainActor
+enum SelfTest {
+    /// The player's page that is open.
+    static var screen: PlayerScreen?
+    private static var lines: [String] = []
+    private static let base = "http://127.0.0.1:8090"
+
+    private static func say(_ ok: Bool, _ what: String, _ more: String = "") {
+        lines.append((ok ? "PASS  " : "FAIL  ") + what + (more.isEmpty ? "" : "  (\(more))"))
+        let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("selftest.txt")
+        try? lines.joined(separator: "\n").write(to: url, atomically: true, encoding: .utf8)
+    }
+
+    /// Waits for [ok], [seconds] at most; how long it took, or nil.
+    private static func wait(_ seconds: Double, _ ok: () -> Bool) async -> Int? {
+        let t = Date()
+        while Date().timeIntervalSince(t) < seconds {
+            if ok() { return Int(Date().timeIntervalSince(t) * 1000) }
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+        return nil
+    }
+
+    private static func ask(_ path: String) async -> String {
+        guard let u = URL(string: base + path), let (d, _) = try? await URLSession.shared.data(from: u) else { return "" }
+        return String(decoding: d, as: UTF8.self)
+    }
+
+    private static func pause(_ s: Double) async { try? await Task.sleep(for: .seconds(s)) }
+
+    /// The picture is moving.
+    private static func moving() -> Bool { screen.map { $0.started && $0.holder.model.positionMs > 0 } ?? false }
+
+    static func run(_ library: Library) async {
+        guard UserDefaults.standard.bool(forKey: "selfTest") else { return }
+        // MARK: A playlist
+        let p = Playlist(id: "selftest", name: "Self test", type: .xtream, url: base, username: "u", password: "p")
+        do { try await library.add(p) } catch { say(false, "add an Xtream playlist", error.localizedDescription); return }
+        say(library.items(.live).count == 8 && library.items(.movie).count == 30 && library.items(.series).count == 3, "add an Xtream playlist",
+            "\(library.items(.live).count) channels, \(library.items(.movie).count) films, \(library.items(.series).count) series")
+        guard let one = library.items(.live).first, let film = library.items(.movie).first, let show = library.items(.series).first else {
+            say(false, "the lists have something"); return
+        }
+        var t = await wait(20) { library.nowPlaying(one) != nil }
+        say(t != nil, "TV guide from the provider", "\(t ?? -1) ms, on now: \(library.nowPlaying(one)?.title ?? "nothing")")
+        await pause(2)
+        let asked = await ask("/admin/count?guide")
+        library.open(p)
+        t = await wait(10) { !library.opening && library.nowPlaying(one) != nil && !library.channels.isEmpty }
+        await pause(2)
+        let askedAfter = await ask("/admin/count?guide")
+        say(t != nil && asked == askedAfter, "open again: lists and guide from this iPhone", "\(t ?? -1) ms, guide downloads \(asked) then \(askedAfter)")
+        library.open(p)
+        await library.ready()
+
+        // MARK: Live TV
+        library.request(one)
+        t = await wait(25) { moving() }
+        say(t != nil, "a live channel plays", "\(t ?? -1) ms to the picture, \(PlayState.startedIn ?? -1) by the app's own clock")
+        await pause(3)
+        let refusedBefore = await ask("/admin/count?refused")
+        let r = RecordCenter.shared.recordNow(p, one, nil, until: nowMs() + 10 * 60_000)
+        t = await wait(15) { RecordCenter.shared.recording(r?.id ?? "")?.size ?? 0 > 0 || fileSize(r) > 200_000 }
+        let refusedAfter = await ask("/admin/count?refused")
+        say(t != nil && refusedBefore == refusedAfter, "record the channel being watched, on its one connection",
+            "\(fileSize(r)) bytes, refusals \(refusedBefore) then \(refusedAfter)")
+        say(moving(), "the channel goes on playing while it records")
+
+        if let s = screen {
+            s.goSmall()
+            t = await wait(20) { s.holder.model is AppleModel && s.holder.model.positionMs > 0 && s.holder.model.playing }
+            let at = s.holder.model.positionMs
+            await pause(4)
+            let on = s.holder.model.positionMs
+            say(t != nil && s.holder.model is AppleModel && on - at > 2_000, "the channel in Apple's player, for the small window",
+                "\(t ?? -1) ms, moved \(on - at) ms in 4 s")
+            s.backFromSmall(nil)
+            t = await wait(15) { !(s.holder.model is AppleModel) && moving() }
+            say(t != nil, "and back in the big one", "\(t ?? -1) ms")
+            s.jump(-10)
+            t = await wait(10) { moving() && s.shift.map { $0.behind(s.holder.model.positionMs) > 7_000 } == true }
+            say(t != nil, "ten seconds back in live TV")
+            s.goLive()
+            t = await wait(10) { moving() && s.shift.map { $0.behind(s.holder.model.positionMs) < 6_000 } == true }
+            say(t != nil, "and live again")
+        }
+
+        // MARK: The connection lost
+        _ = await ask("/admin/cut?seconds=25")
+        let before = screen?.holder.model.positionMs ?? 0
+        await pause(8)
+        t = await wait(75) { moving() && (screen?.holder.model.playing ?? false) && (screen?.holder.model.positionMs ?? 0) != before && screen?.gaveUp == false && screen?.shift?.receiving == true }
+        let a = screen?.holder.model.positionMs ?? 0
+        await pause(3)
+        let b = screen?.holder.model.positionMs ?? 0
+        say(t != nil && b != a, "the provider cut the channel off for 25 s: it comes back by itself", "\((t ?? -8_001) + 8_000) ms, then moved \(b - a) ms in 3 s")
+
+        if let r {
+            RecordCenter.shared.stop(r.id)
+            t = await wait(10) { RecordCenter.shared.recording(r.id)?.state != .recording }
+            let done = RecordCenter.shared.recording(r.id)
+            say(done?.state == .done && RecordCenter.shared.playable(done!) != nil, "the recording is kept", "\(done?.size ?? 0) bytes. \(done?.note ?? "")")
+        }
+
+        // MARK: Changing channel
+        screen?.step(1)
+        await pause(1)
+        t = await wait(25) { screen?.current.id != one.id && moving() }
+        say(t != nil, "the next channel", "\((t ?? -1_001) + 1_000) ms")
+        let third = library.items(.live)[2]
+        library.play(id: third.id)
+        t = await wait(25) { screen?.current.id == third.id && moving() }
+        say(t != nil, "a reminder's channel opens in the player that is open")
+        screen?.dismiss()
+        screen = nil
+        await pause(3)
+
+        // MARK: Films and series
+        library.request(film)
+        t = await wait(25) { moving() }
+        say(t != nil, "a film plays", "\(t ?? -1) ms")
+        await pause(3)
+        if let m = screen?.holder.model {
+            say(m.subtitleTracks.count >= 2 && !m.audioTracks.isEmpty, "its subtitles and sound are listed", m.subtitleTracks.map(\.label).joined(separator: ", "))
+            m.seek(ms: 60_000)
+            t = await wait(10) { m.positionMs > 60_500 && m.positionMs < 75_000 }
+            say(t != nil, "jump to a minute in")
+            if let s2 = m.subtitleTracks.last {
+                m.pickSubtitle(s2.id)
+                t = await wait(5) { m.subtitleTrack == s2.id }
+                say(t != nil, "choose subtitles")
+            }
+            m.pause()
+            t = await wait(5) { !m.playing }
+            m.resume()
+            let t2 = await wait(5) { m.playing }
+            say(t != nil && t2 != nil, "pause and carry on")
+        }
+        screen?.dismiss()
+        screen = nil
+        await pause(2)
+        library.stopped(film, at: 600_000, of: 3_600_000, ended: false)
+        say(library.continueWatching(.movie).contains { $0.0.id == film.id } && library.resumeAt(film) == 600_000, "Continue watching keeps a film's place")
+        library.setWatched(film, true)
+        say(!library.continueWatching(.movie).contains { $0.0.id == film.id } && library.watch(film)?.done == true, "marked as watched, it leaves the row")
+
+        var info = try? await library.seriesInfo(show)
+        info?.belong(to: show.seriesId)
+        let eps = info?.seasons.flatMap(\.episodes) ?? []
+        say(eps.count == 6, "a series' episodes", "\(eps.count)")
+        if eps.count > 1 {
+            library.stopped(eps[0], at: 600_000, of: 3_600_000, ended: false)
+            library.episodes = []
+            if let (ep, _) = library.continueWatching(.series).first {
+                await library.loadEpisodes(for: ep)
+                say(library.nextEpisode(after: ep)?.id == eps[1].id, "the next episode, when opened from Continue watching")
+            } else {
+                say(false, "an episode in Continue watching")
+            }
+        }
+        let details = await library.filmInfo(film)
+        say(details?.plot.isEmpty == false, "a film's story and cast")
+
+        // MARK: Lists
+        library.toggleFavorite(one)
+        Disk.flush()
+        say(library.favorites(.live).map(\.id) == [one.id], "favourites")
+        let found = Search.rank(library.items(.live), "test two", limit: 5) { $0.name }
+        say(found.count == 1, "search", found.first?.name ?? "nothing")
+        let group = library.groups(.live)[0], all = library.items(.live).count
+        library.setHidden(group, true)
+        let fewer = library.items(.live).count
+        library.setHidden(group, false)
+        say(fewer < all && library.items(.live).count == all, "hide a group and show it again", "\(all), \(fewer)")
+        let v = Prefs.shared.settingsVersion
+        Prefs.shared.settings.subSize = Prefs.shared.settings.subSize == 1 ? 2 : 1
+        say(Prefs.shared.settingsVersion == v, "a subtitle size doesn't make the lists again")
+        library.setEdit(one, ChannelEdit(name: "Renamed", logo: ""))
+        say(library.channel(id: one.id)?.name == "Renamed", "rename a channel")
+        library.setEdit(one, ChannelEdit(name: "", logo: ""))
+        if let data = try? library.makeBackup(device: "Test", password: "secret"), let back = try? Backup.read(data, password: "secret") {
+            say(back.snapshot.playlists.count == 1, "a backup with a password, read back")
+        } else {
+            say(false, "a backup with a password, read back")
+        }
+
+        // MARK: Downloads
+        DownloadCenter.shared.streaming(false)
+        Prefs.shared.settings.downloadWifiOnly = false
+        DownloadCenter.shared.download(film, playlist: p)
+        t = await wait(60) { DownloadCenter.shared.fileFor(film.id) != nil }
+        say(t != nil, "a film saved on this iPhone", "\(t ?? -1) ms. \(DownloadCenter.shared.item(film.id)?.note ?? "")")
+
+        // MARK: What the provider refuses
+        _ = await ask("/admin/full?on")
+        library.request(one)
+        t = await wait(90) { screen?.gaveUp == true && screen?.why != nil }
+        say(t != nil && screen?.why?.contains("in use") == true, "a subscription in use elsewhere is said in plain words", "\(t ?? -1) ms: \(screen?.why ?? "nothing")")
+        _ = await ask("/admin/full?off")
+        lines.append("END")
+        say(true, "the whole test ran")
+    }
+
+    private static func fileSize(_ r: Recording?) -> Int64 {
+        guard let r, let now = RecordCenter.shared.recording(r.id), !now.file.isEmpty else { return 0 }
+        let path = RecordCenter.shared.folder.appendingPathComponent(now.file).path
+        return ((try? FileManager.default.attributesOfItem(atPath: path)[.size] as? NSNumber) ?? 0)?.int64Value ?? 0
+    }
+}
+#endif

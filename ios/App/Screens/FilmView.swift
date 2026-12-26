@@ -142,6 +142,7 @@ struct FilmView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(fav ? "Remove from Favourites" : "Add to Favourites")
                 Menu {
+                    WatchedMenuItem(channel: film)
                     DownloadMenuItem(channel: film)
                     VersionsMenu(channel: film, playing: $playing)
                     OtherAppsMenu(channel: film)

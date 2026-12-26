@@ -199,6 +199,8 @@ struct ProgramSheet: View {
     @Environment(Library.self) private var library
     @Environment(\.dismiss) private var dismiss
     @State private var reminded = false
+    /// The same film in your playlist: from its start, whenever you like.
+    @State private var film: Channel?
     @State private var noNotifications = false
 
     var body: some View {
@@ -221,7 +223,13 @@ struct ProgramSheet: View {
                         Button { play(r) } label: {
                             Label(program.stop <= now ? "Replay" : "Watch from the start", systemImage: "gobackward")
                         }
-                    } else if program.stop <= now {
+                    }
+                    if let film {
+                        Button { play(DownloadCenter.shared.playable(film)) } label: {
+                            Label("Play it from your films", systemImage: "film")
+                        }
+                    }
+                    if library.replay(channel, program) == nil, program.stop <= now {
                         Text(channel.hasCatchup ? "This is older than the channel's replay keeps." : "This channel has no replay.")
                             .foregroundStyle(.secondary)
                     }
@@ -247,6 +255,7 @@ struct ProgramSheet: View {
                 }
                 if RecordCenter.canRecord(channel) { recordSection(now) }
             }
+            .task { film = await library.film(called: program.title) }
             .task { reminded = await ProgramReminders.pending().contains(ProgramReminders.id(channel, program)) }
             .alert("Notifications are off", isPresented: $noNotifications) {
                 Button("OK") {}

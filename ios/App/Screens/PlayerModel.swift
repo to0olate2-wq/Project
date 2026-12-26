@@ -52,6 +52,11 @@ class PlayerModel: NSObject, ObservableObject {
     var gaveUp: () -> Void = {}
     /// A live channel that keeps stopping: asked once for more to be read ahead (VLC).
     var needsMore: () -> Void = {}
+    /// Not paused by the person: when it stands still all the same, something is wrong.
+    var wantsPlay = true
+    var meansToPlay: Bool { wantsPlay }
+    /// In the small window over other apps now.
+    var isSmall: Bool { false }
 
     /// The view the picture is drawn in, made once; it starts playing then, and can move from page to page.
     var view: UIView {
@@ -237,6 +242,12 @@ final class AppleModel: PlayerModel {
     private var observers: [NSObjectProtocol] = []
     private var tick: Any?
     private var pip: AVPictureInPictureController?
+    /// Goes to the small window by itself as soon as it can.
+    var smallWhenReady = false
+    /// The small window closed; true when the person asked for the full screen again.
+    var smallEnded: (Bool) -> Void = { _ in }
+    private var restoring = false
+    private var possible: NSKeyValueObservation?
     private var audible: AVMediaSelectionGroup?
     private var legible: AVMediaSelectionGroup?
     private var asked = false
@@ -323,6 +334,10 @@ final class AppleModel: PlayerModel {
         if AVPictureInPictureController.isPictureInPictureSupported() {
             pip = AVPictureInPictureController(playerLayer: layerView.playerLayer)
             pip?.canStartPictureInPictureAutomaticallyFromInline = true
+            pip?.delegate = self
+            possible = pip?.observe(\.isPictureInPicturePossible, options: [.initial, .new]) { [weak self] _, _ in
+                Task { @MainActor in self?.goSmall() }
+            }
         }
         objectWillChange.send()
         takeCommands()
@@ -340,7 +355,7 @@ final class AppleModel: PlayerModel {
 
     override func letGo() {
         super.letGo()
-        if pip?.isPictureInPictureActive != true { pip = nil }
+        if pip?.isPictureInPictureActive != true { possible = nil; pip = nil }
     }
 
     override func setMuted(_ m: Bool) { player.isMuted = m }
@@ -365,7 +380,17 @@ final class AppleModel: PlayerModel {
         }
     }
 
+    private func goSmall() {
+        guard smallWhenReady, let pip, pip.isPictureInPicturePossible, player.timeControlStatus == .playing else { return }
+        smallWhenReady = false
+        pip.startPictureInPicture()
+    }
+
+    override var meansToPlay: Bool { player.timeControlStatus != .paused }
+    override var isSmall: Bool { pip?.isPictureInPictureActive == true }
+
     private func refresh() {
+        goSmall()
         let plays = player.timeControlStatus == .playing
         if playing != plays { playing = plays }
         let waits = player.timeControlStatus == .waitingToPlayAtSpecifiedRate
@@ -484,10 +509,61 @@ final class AppleModel: PlayerModel {
         let pos = player.currentTime().seconds, dur = item.duration.seconds
         if pos.isFinite, dur.isFinite, dur > 0 { stopped(Int64(pos * 1000), Int64(dur * 1000), ended) }
         if pip?.isPictureInPictureActive == true { pip?.stopPictureInPicture() }
+        possible = nil
         pip = nil
         player.pause()
         layerView.playerLayer.player = nil
         player.replaceCurrentItem(with: nil)
+    }
+}
+
+extension AppleModel: AVPictureInPictureControllerDelegate {
+    nonisolated func pictureInPictureController(_ c: AVPictureInPictureController,
+                                                restoreUserInterfaceForPictureInPictureStopWithCompletionHandler done: @escaping (Bool) -> Void) {
+        MainActor.assumeIsolated { restoring = true }
+        done(true)
+    }
+
+    nonisolated func pictureInPictureControllerDidStopPictureInPicture(_ c: AVPictureInPictureController) {
+        MainActor.assumeIsolated {
+            let back = restoring
+            restoring = false
+            smallEnded(back)
+        }
+    }
+}
+
+/// A small window that goes on after the player's page was closed: you go through the app while it plays. Its buttons
+/// bring the page back, or stop it.
+@Observable
+@MainActor
+final class SmallWindow {
+    static let shared = SmallWindow()
+    private(set) var on = false
+    @ObservationIgnored private var model: AppleModel?
+    @ObservationIgnored private var shift: Timeshift?
+
+    func keep(_ m: AppleModel, _ s: Timeshift?, _ ch: Channel) {
+        end()
+        model = m
+        shift = s
+        on = true
+        m.smallEnded = { [weak self] back in
+            guard let self, self.model === m else { return }
+            self.end()
+            if back { Library.shared.request(ch) }
+        }
+    }
+
+    /// Something else is being opened, or the window was closed.
+    func end() {
+        let m = model, s = shift
+        model = nil
+        shift = nil
+        on = false
+        m?.smallEnded = { _ in }
+        m?.stop()
+        s?.close()
     }
 }
 

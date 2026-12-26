@@ -156,7 +156,7 @@ final class LivePreview {
         #if DEBUG
         let ch = PlayCheck.stream(ch)
         #endif
-        guard let r = try? await Library.shared.playable(ch), !Task.isCancelled else { return }
+        guard let r = try? await Library.shared.playable(ch), !Task.isCancelled, !LiveShare.busyBeside(r.url) else { return }
         let ways: [LiveCarry.Way] = Sources.vlcAvailable && Sources.prefersVLC(r) ? [.buffer, .vlc, .apple] : [.apple]
         for way in ways {
             guard let c = LiveCarry.open(ch, resolved: r, way: way) else { continue }

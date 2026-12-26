@@ -82,6 +82,13 @@ struct PlayerScreen: View {
     @State private var swipeLevel: (PlayerSwipes.Kind, Double)?
     /// Chromecast: connected, and what was sent to it.
     @State private var cast = CastCenter.shared
+    /// The channel goes on in the small window over other apps: Apple's player reads this iPhone's buffer of it.
+    @State var floating = false
+    @State private var appleURL: String?
+    /// Where a film goes on after its connection was lost.
+    @State private var goOnAt: Int64?
+    /// What the provider says about it, when nothing plays.
+    @State var why: String?
     /// The film's year, length and story.
     @State var film: VodInfo?
 
@@ -234,8 +241,8 @@ struct PlayerScreen: View {
                     Color.black
                     if !useVLC || routed == route(resolved) { engine(resolved) }
                 }
-                .id(current.id + (useVLC ? "~vlc\(shiftEpoch)" : ""))
-                .task(id: current.id + (useVLC ? "~vlc\(shiftEpoch)" : "~apple")) { await watchStart(resolved) }
+                .id(engineId)
+                .task(id: engineId) { await watchStart(resolved) }
             }
             if current.kind != .live && subs.on { SubtitleOverlay(subs: subs, bottom: linesUp(tall)) }
             LiveCaptionOverlay(bottom: linesUp(tall))
@@ -317,6 +324,9 @@ struct PlayerScreen: View {
         }
     }
 
+    /// Another one of these is another player.
+    private var engineId: String { current.id + (floating ? "~small" : (useVLC ? "~vlc" : "~apple")) + "\(shiftEpoch)" }
+
     /// How far above the picture's foot the app's own subtitle lines stand: over the buttons while they're up.
     private func linesUp(_ tall: Bool) -> CGFloat {
         if tall { return chrome ? 44 : 14 }
@@ -391,6 +401,15 @@ struct PlayerScreen: View {
     /// Closing: Live TV's page takes the picture back, small and still playing, when it was opened from there.
     func close() {
         let m = holder.model
+        // In the small window it goes on while you go through the app.
+        if m.isSmall, let a = m as? AppleModel {
+            holder.handedBack = m
+            m.letGo()
+            SmallWindow.shared.keep(a, shift, current)
+            shift = nil
+            dismiss()
+            return
+        }
         if LiveCarry.stageWaits, LivePreviewGate.shared.wanted, multi == nil, current.kind == .live, let r = resolved, started,
            cast.device == nil, !(Prefs.shared.kidsActive && KidsClock.shared.state(Prefs.shared.settings).block != nil) {
             let way: LiveCarry.Way = !useVLC ? .apple : (shift == nil ? .vlc : .buffer)
@@ -425,8 +444,10 @@ struct PlayerScreen: View {
             .onAppear {
                 still.start(hours: Prefs.shared.settings.stillWatchingHours)
                 library.started(current)
+                SmallWindow.shared.end()
                 LivePreviewGate.shared.playersOpen += 1
                 #if DEBUG
+                SelfTest.screen = self
                 if UserDefaults.standard.bool(forKey: "stageBack") {
                     Task {
                         try? await Task.sleep(for: .seconds(7))
@@ -455,7 +476,7 @@ struct PlayerScreen: View {
             .onChange(of: (resolved?.id ?? "") + (useVLC ? "~vlc" : ""), initial: true) { _, _ in
                 if let r = resolved, useVLC, multi == nil, shift?.capture.url != r.url.trimmingCharacters(in: .whitespacesAndNewlines) {
                     startShift(r)
-                } else if !useVLC || resolved == nil {
+                } else if (!useVLC && !floating) || resolved == nil {
                     stopShift()
                 }
                 if let r = resolved { routed = route(r) }
@@ -477,7 +498,18 @@ struct PlayerScreen: View {
                     if panel == .channels || panel == .episodes { panel = nil }
                 }
             }
-            .onChange(of: current.id) { subs.off() }
+            .onChange(of: current.id) { subs.off(); goOnAt = nil; why = nil }
+            // A reminder or Siri asked for something while this is open.
+            .onChange(of: library.forOpenPlayer, initial: true) { _, ch in
+                guard let ch else { return }
+                library.forOpenPlayer = nil
+                multi = nil
+                switchTo(ch)
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
+                keepPlace()
+                Disk.flush()
+            }
             .onChange(of: still.gaveUp) { _, gave in if gave { dismiss() } }
             .onChange(of: sleep.fired) { _, fired in if fired { dismiss() } }
             .onChange(of: cast.device) { old, new in if old == nil && new != nil { castNow() } }
@@ -489,6 +521,8 @@ struct PlayerScreen: View {
             .task(id: current.id) { await resolve() }
             .task(id: current.id) { await intro.watch(current, in: library.currentId) }
             .task(id: current.id) { await watchHealth(current) }
+            .task(id: current.id) { await keepAlive(current) }
+            .task(id: current.id) { await library.loadEpisodes(for: current) }
             .task(id: current.id) {
                 film = nil
                 if current.kind == .movie { film = await library.filmInfo(current) }
@@ -611,6 +645,7 @@ struct PlayerScreen: View {
         let ch = DownloadCenter.shared.playable(wanted)
         coming = nil
         current = ch
+        floating = false
         problem = nil
         tried = []
         gaveUp = false
@@ -700,6 +735,123 @@ struct PlayerScreen: View {
         shiftEpoch += 1
     }
 
+    /// The small window over other apps. Apple's player does it by itself; a channel VLC plays goes on in Apple's player,
+    /// read from the buffer on this iPhone (the provider sees the same one connection).
+    func goSmall() {
+        let m = holder.model
+        if m.canSmallWindow { m.smallWindow(); return }
+        guard let shift, !floating else { return }
+        Task {
+            guard let url = await shift.forApple(m.positionMs) else {
+                show("This channel's kind of picture or sound can't go in a small window.")
+                return
+            }
+            guard self.shift === shift, !floating else { return }
+            appleURL = url
+            askedAt = Date()
+            floating = true
+            useVLC = false
+        }
+    }
+
+    /// The small window closed, or couldn't open: VLC again, live.
+    func backFromSmall(_ words: String?) {
+        guard floating else { return }
+        floating = false
+        askedAt = Date()
+        useVLC = true
+        shiftURL = shift?.live()
+        shiftEpoch += 1
+        if let words { show(words) }
+    }
+
+    /// A film's place, kept while it plays.
+    private func keepPlace() {
+        let m = holder.model
+        if current.kind != .live { library.keepPlace(current, at: m.positionMs, of: m.clock.length) }
+    }
+
+    /// Once it plays: when the picture stands still though nobody paused it (the internet was lost, the provider cut it
+    /// off), it's opened again by itself, a film where it was. Three times in three minutes, then the page says so.
+    private func keepAlive(_ ch: Channel) async {
+        var last: Int64 = -1, still = 0, sinceKept = 0
+        var tries: [Date] = []
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled, current.id == ch.id else { return }
+            guard multi == nil, askedAt == nil, !gaveUp, problem == nil, coming == nil, cast.device == nil, resolved != nil,
+                  UIApplication.shared.applicationState == .active || holder.model.isSmall else { still = 0; last = -1; continue }
+            let m = holder.model
+            let live = ch.kind == .live
+            let at = m.positionMs
+            let over = m.failed || (live && m.ended)
+            if !over {
+                if m.ended || !m.meansToPlay { still = 0; continue }
+                if at != last {
+                    if at > 0 { last = at }
+                    still = 0
+                    sinceKept += 1
+                    if sinceKept >= 45 { sinceKept = 0; keepPlace() }
+                    continue
+                }
+                still += 1
+                // The buffer behind it is still coming in: VLC is only catching its breath.
+                if still < (live ? 12 : 20) { continue }
+            }
+            if !Net.shared.online {
+                show("No internet connection. It goes on by itself when it's back.")
+                while !Net.shared.online && !Task.isCancelled { try? await Task.sleep(for: .seconds(1)) }
+                try? await Task.sleep(for: .seconds(2))
+                if Task.isCancelled || current.id != ch.id { return }
+            }
+            tries = tries.filter { Date().timeIntervalSince($0) < 180 }
+            guard tries.count < 3 else { gaveUp = true; continue }
+            tries.append(Date())
+            show("Reconnecting…")
+            await openAgain(ch, at: last)
+            still = 0
+            last = -1
+        }
+    }
+
+    /// The same thing from the provider afresh; a film at [at].
+    private func openAgain(_ ch: Channel, at: Int64) async {
+        guard let r = resolved else { return }
+        askedAt = Date()
+        tried = []
+        if ch.kind != .live { goOnAt = max(at, 0) }
+        floating = false
+        routed = ""
+        stopShift()
+        shiftEpoch += 1
+        // The provider counts the lost connection for a moment still.
+        try? await Task.sleep(for: .milliseconds(1200))
+        guard !Task.isCancelled, current.id == ch.id else { return }
+        useVLC = Sources.vlcAvailable && Sources.prefersVLC(r)
+        if useVLC { startShift(r) }
+        routed = route(r)
+        shiftEpoch += 1
+    }
+
+    /// Why nothing plays, from what the provider says about the subscription.
+    private func findWhy() async {
+        why = nil
+        guard Net.shared.online, let p = library.current, !p.isCombined, !p.isPortal, p.type == .xtream else { return }
+        guard let a = await library.account(p) else {
+            why = "Your provider's server isn't answering. Nothing is wrong on this iPhone."
+            return
+        }
+        if let end = a.expires, end < nowMs() {
+            why = "Your subscription ended on \(Date(timeIntervalSince1970: Double(end) / 1000).formatted(date: .long, time: .omitted))."
+        } else if !a.isActive {
+            why = "Your provider says this subscription is: \(a.status)."
+        } else if let on = a.active, let most = a.max, most > 0, on >= most {
+            why = "Your subscription plays on \(most) \(most == 1 ? "device" : "devices") at once, and it's in use now. Stop it on the other one, then try again."
+        } else {
+            why = "Your subscription is fine: this channel is off at your provider for now."
+        }
+    }
+
     private func startShift(_ ch: Channel) {
         stopShift()
         guard Sources.vlcAvailable, !tried.contains("buffer"), let ts = Timeshift.open(ch) else { return }
@@ -732,7 +884,7 @@ struct PlayerScreen: View {
     /// The player for [ch]: made when its place on the page is, and stopped with it.
     private func engine(_ ch: Channel) -> some View {
         let item = current
-        let at = library.resumeAt(item)
+        let at = goOnAt ?? library.resumeAt(item)
         let done = stopped(for: item)
         return EngineView(holder: holder, ended: { if item.kind != .live { finished() } }, appeared: {
             // The next pictures are this page's own.
@@ -744,6 +896,15 @@ struct PlayerScreen: View {
                 c.model.gaveUp = { otherPlayer() }
                 c.model.title = title
                 return c.model
+            }
+            if floating, let appleURL {
+                var source = ch
+                source.url = appleURL
+                let m = AppleModel(channel: source, title: item.name, subtitle: library.nowPlaying(item)?.title, startAt: 0)
+                m.smallWhenReady = true
+                m.gaveUp = { backFromSmall("This channel can't go in a small window.") }
+                m.smallEnded = { _ in backFromSmall(nil) }
+                return m
             }
             #if canImport(MobileVLCKit)
             if useVLC {
@@ -848,6 +1009,7 @@ struct PlayerScreen: View {
     /// The player in use couldn't start it: the other one tries (VLC with the original link, Apple's with
     /// the HLS form), and when both have tried, a note says so.
     private func otherPlayer() {
+        if floating { backFromSmall("This channel can't go in a small window."); return }
         // Through the buffer first; when that didn't start, VLC plays the channel directly.
         if useVLC, shift != nil {
             tried.insert("buffer")
@@ -878,9 +1040,9 @@ struct PlayerScreen: View {
         let offline = !Net.shared.online
         return VStack(spacing: tall ? 7 : 12) {
             if !tall { Image(systemName: offline ? "wifi.slash" : "antenna.radiowaves.left.and.right.slash").font(.largeTitle) }
-            Text(offline ? "No internet connection" : "This channel isn't playing right now").font(.headline)
+            Text(offline ? "No internet connection" : (current.kind == .live ? "This channel isn't playing right now" : "This isn't playing right now")).font(.headline)
             Text(offline ? "It plays again by itself as soon as the iPhone is back online."
-                         : "Both players tried it. The provider may be down, or the channel may be off for now.")
+                         : why ?? "Asking your provider why…")
                 .font(tall ? .footnote : .subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
             Button("Try Again") { retryChannel() }
                 .buttonStyle(.borderedProminent)
@@ -890,7 +1052,11 @@ struct PlayerScreen: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black)
         .task {
-            guard offline else { return }
+            guard offline else {
+                await findWhy()
+                if why == nil { why = "Both players tried it. The provider may be down, or it may be off for now." }
+                return
+            }
             while !Task.isCancelled && !Net.shared.online { try? await Task.sleep(for: .seconds(2)) }
             if !Task.isCancelled { retryChannel() }
         }
