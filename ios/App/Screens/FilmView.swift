@@ -66,6 +66,11 @@ struct FilmView: View {
                         .onTapGesture { withAnimation { showPlot.toggle() } }
                         .padding(.horizontal)
                 }
+                if !alike.isEmpty {
+                    NLShelf(title: "More like this", all: nil) {
+                        ForEach(alike) { f in PosterTile(channel: f, playing: $playing) }
+                    }
+                }
                 if let info, !info.cast.isEmpty || !info.director.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
                         if !info.cast.isEmpty { CastRow(line: info.cast) }
@@ -75,11 +80,6 @@ struct FilmView: View {
                 }
                 if !loaded {
                     ProgressView().frame(maxWidth: .infinity)
-                }
-                if !alike.isEmpty {
-                    NLShelf(title: "More like this", all: nil) {
-                        ForEach(alike) { f in PosterTile(channel: f, playing: $playing) }
-                    }
                 }
             }
             .padding(.bottom, 30)
