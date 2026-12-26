@@ -1410,14 +1410,28 @@ extension Library {
 extension Library {
     /// What goes with a film: the others of its collection, then the best rated of its group, one copy of each.
     func alike(_ film: Channel) async -> [Channel] {
-        let set = collections().first { $0.films.contains { $0.id == film.id } }?.films ?? []
+        let set: [Channel] = collections().first { c in c.films.contains { $0.id == film.id } }?.films ?? []
         let group = groupItems(.movie, film.group)
-        return await Task.detached(priority: .userInitiated) { () -> [Channel] in
-            let rated = group.map { ($0, Double($0.rating.replacingOccurrences(of: ",", with: ".")) ?? 0) }
-                .sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0.added > $1.0.added }.prefix(80).map(\.0)
-            var seen: Set<String> = [TitleMatch.norm(Versions.title(film.name).0)]
-            return Array((set + rated).filter { !$0.isSeparator && $0.id != film.id && seen.insert(TitleMatch.norm(Versions.title($0.name).0)).inserted }.prefix(15))
-        }.value
+        return await Task.detached(priority: .userInitiated) { Library.goingWith(film, set: set, group: group) }.value
+    }
+
+    nonisolated private static func goingWith(_ film: Channel, set: [Channel], group: [Channel]) -> [Channel] {
+        var rated: [(Channel, Double)] = []
+        for ch in group where !ch.isSeparator {
+            let r: Double = Double(ch.rating.replacingOccurrences(of: ",", with: ".")) ?? 0
+            rated.append((ch, r))
+        }
+        rated.sort { (a: (Channel, Double), b: (Channel, Double)) -> Bool in
+            if a.1 != b.1 { return a.1 > b.1 }
+            return a.0.added > b.0.added
+        }
+        var seen: Set<String> = [TitleMatch.norm(Versions.title(film.name).0)]
+        var out: [Channel] = []
+        for ch in set + rated.prefix(80).map(\.0) where ch.id != film.id {
+            if seen.insert(TitleMatch.norm(Versions.title(ch.name).0)).inserted { out.append(ch) }
+            if out.count == 15 { break }
+        }
+        return out
     }
 }
 

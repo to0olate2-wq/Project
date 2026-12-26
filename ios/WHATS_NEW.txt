@@ -1,5 +1,6 @@
-A new player. Sideways: buttons with names, and the lists open beside the picture. Upright: the channels are under the picture.
-The small picture on Live TV starts sooner and grows to the full screen without loading again, and back.
-Swipe left or right for the next channel, and up for the channels. The volume only changes with the iPhone's own buttons.
-Lock the buttons, go back in live TV, and save channels you watch together.
-Add-ons are gone from the iPhone app.
+Close a channel and it goes on in a bar over the tabs while you look around. Settings can make it a small window you move about, or stop it.
+A film's page has its trailer, what's left to watch, and more like it. A series shows a picture for each episode, and what you've watched.
+Lists in the player close by themselves once you've chosen.
+What stops because of the internet or the provider comes back by itself, recordings too. Recording what you're watching no longer takes a second connection.
+The small window over other apps works for live channels too.
+The TV guide shows at once when the app opens, search answers as you type, and films can be put in order: newest, best rated or by name.

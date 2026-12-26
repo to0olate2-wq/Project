@@ -49,3 +49,16 @@ Signing, TestFlight and the App Store need the owner's Apple Developer account a
   marked `[play]` runs only those (pictures p1-p8; "Played" and "What the provider was asked for" in the log).
   Dec 25: build 87 started a channel there in 16.5-16.9 s, build 89 in 2.2-3.9 s (simulator).
 - No iCloud and no Google sign-in: linking with Android is Wi-Fi only, as on Android.
+- **Closed, a live channel goes on** (Ahmed, Dec 26: both ways, the bar by default): `MiniPlayer` holds the `LiveCarry`
+  of the player that closed; `MiniBar` (over the tabs) or `MiniWindow` (dragged about); Settings → Player → "When you
+  close a channel" (`miniLook`: bar / window / off). Opened again (or by Live TV's page) it is the same player. Live TV's
+  picture keeps its sound after the full screen, and goes to the bar when that page is left with its sound on. Not in Kids.
+- **It comes back by itself:** `PlayerScreen.keepAlive` (still for 12 s live, 20 s film: opened again, three times in three
+  minutes, then the "isn't playing" page, which tries again every half minute if it had played), `SharedRecorder` (the
+  same file goes on after a cut). `findWhy` says what the provider's account says.
+- **One connection while recording:** `LiveShare` counts who reads a channel's capture; `SharedRecorder` copies from it.
+- **Small window for channels VLC plays:** `Timeshift.forApple` gives Apple's player the buffer as local HLS
+  (`TsProbe`, only H.264/HEVC with sound Apple plays); back to VLC when it closes.
+- The saved TV guide is `<id>.tpguide` (`GuidePack`); searches use `NameIndex` (names folded once, off the main thread).
+- **Self test:** `-selfTest YES` (`SelfTest.swift`, DEBUG) goes through the app's functions against the full made-up
+  provider and writes PASS / FAIL; run by every checked build, alone with `[self]` in the commit's message (~20 min).
