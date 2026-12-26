@@ -34,6 +34,7 @@ struct RootView: View {
         content
             #if DEBUG
             .task { await stallCheck() }
+            .task { await SelfTest.run(library) }
             #endif
             // Alerts for words: set again each time a guide comes in.
             .task(id: "\(library.currentId ?? "")|\(library.guide.count)") {
@@ -67,7 +68,6 @@ struct RootView: View {
                 if d.object(forKey: "tab") != nil && d.integer(forKey: "tab") == 3 { prefs.settingsOpen = true }
                 #if DEBUG
                 PlayCheck.open(library)
-                await SelfTest.run(library)
                 #endif
             }
             // Kids screen time is up, or it's bedtime: a friendly page over everything.

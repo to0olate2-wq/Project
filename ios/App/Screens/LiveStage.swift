@@ -32,7 +32,22 @@ final class LivePreviewGate {
     /// Nothing else is reading from the provider either: a download, a recording or a small window would be cut off by a
     /// second connection.
     var allowed: Bool {
-        wanted && playersOpen == 0 && !SmallWindow.shared.on && !DownloadCenter.shared.items.contains { $0.state == .running }
+        guard wanted, playersOpen == 0 else { return false }
+        return severalAtOnce || !(SmallWindow.shared.on || downloading)
+    }
+
+    private var downloading: Bool {
+        #if DEBUG
+        if DemoData.on { return false }
+        #endif
+        return DownloadCenter.shared.items.contains { $0.state == .running }
+    }
+
+    /// The subscription plays on more than one device at once, as the provider said when it was last asked.
+    private var severalAtOnce: Bool {
+        guard let id = Library.shared.currentId, let data = UserDefaults.standard.data(forKey: "accountChecked.\(id)"),
+              let account = try? JSONDecoder().decode(Account.self, from: data) else { return false }
+        return (account.max ?? 1) > 1
     }
 
     /// Switched on, and on a connection it may use.

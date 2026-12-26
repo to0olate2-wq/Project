@@ -142,9 +142,12 @@ final class LivePreview {
             // A short stop, so going quickly down the list opens nothing.
             try? await Task.sleep(for: .milliseconds(300))
             // A player that is just closing lets go of the channel first.
-            for _ in 0..<20 where !LivePreviewGate.shared.allowed {
+            // While a download or a small window has the subscription's connection, it waits its turn.
+            var waited = 0
+            while !LivePreviewGate.shared.allowed {
                 if Task.isCancelled || !LivePreviewGate.shared.wanted { return }
-                try? await Task.sleep(for: .milliseconds(150))
+                waited += 1
+                try? await Task.sleep(for: .milliseconds(waited < 20 ? 150 : 1000))
             }
             guard !Task.isCancelled, LivePreviewGate.shared.allowed else { return }
             await self?.open(ch)
