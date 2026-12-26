@@ -30,12 +30,14 @@ public struct XtreamAPI: Sendable {
     }
 
     /// Checks the login; throws with words for the screen when it fails.
-    public func login() async throws {
+    @discardableResult
+    public func login() async throws -> Int64? {
         let r = try await root()
         guard let info = r["user_info"] as? [String: Any] else { throw LoadError.notXtream }
         if str(info["auth"]) != "1" { throw LoadError.loginFailed }
         let status = str(info["status"])
         if !status.isEmpty && status.caseInsensitiveCompare("Active") != .orderedSame { throw LoadError.accountStatus(status) }
+        return Account.parse({ str(info[$0]) }, now: nowMs()).expires
     }
 
     /// The account as the provider reports it: status, end date, connections.
@@ -54,25 +56,35 @@ public struct XtreamAPI: Sendable {
     // MARK: Lists
 
     /// Every live channel, film and series. Films and series are optional: some servers time out there.
-    public func loadAll(progress: (@Sendable (Int) -> Void)? = nil) async throws -> [Channel] {
+    public func loadAll(progress: (@Sendable (Int) -> Void)? = nil, step: (@Sendable (LoadStep) -> Void)? = nil) async throws -> [Channel] {
         var out: [Channel] = []
+        func say(_ k: Kind, from: Int) {
+            guard let step else { return }
+            let new = out[from...]
+            step(.done(k, count: new.count, groups: Set(new.map(\.group)).count))
+        }
         var ids = Set<String>()
 
         let liveCats = await categories("get_live_categories")
-        let live = try await list("get_live_streams")
+        let live = try await list("get_live_streams", counting: "\"stream_id\"") { step?(.coming(.live, $0)) }
         out += Self.liveChannels(live, categories: liveCats, prefix: prefix("live"), ids: &ids)
         progress?(out.count)
+        say(.live, from: 0)
+        var from = out.count
 
         let vodCats = await categories("get_vod_categories")
-        if let vod = try? await list("get_vod_streams") {
+        if let vod = try? await list("get_vod_streams", counting: "\"stream_id\"", { step?(.coming(.movie, $0)) }) {
             out += Self.films(vod, categories: vodCats, prefix: prefix("movie"), ids: &ids)
             progress?(out.count)
         }
+        say(.movie, from: from)
+        from = out.count
         let seriesCats = await categories("get_series_categories")
-        if let series = try? await list("get_series") {
+        if let series = try? await list("get_series", counting: "\"series_id\"", { step?(.coming(.series, $0)) }) {
             out += Self.series(series, categories: seriesCats, ids: &ids)
             progress?(out.count)
         }
+        say(.series, from: from)
         return out
     }
 
@@ -261,9 +273,9 @@ public struct XtreamAPI: Sendable {
     }
 
     /// A JSON array of flat objects; nested values are skipped, numbers and booleans become text.
-    func list(_ action: String) async throws -> [[String: String]] {
+    func list(_ action: String, counting mark: String = "\"stream_id\"", _ heard: @escaping @Sendable (Int) -> Void = { _ in }) async throws -> [[String: String]] {
         try await Downloads.withRetries {
-            let data = try await http.get(try request(action), userAgent: userAgent)
+            let data = try await http.get(try request(action), userAgent: userAgent, counting: mark, heard: heard)
             return Self.flatObjects(data)
         }
     }

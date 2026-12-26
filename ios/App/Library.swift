@@ -42,6 +42,8 @@ final class Library {
     private(set) var opening = false
     /// Words for what's loading right now, or nil.
     private(set) var loading: String?
+    /// A playlist being added: what has come in of it so far.
+    private(set) var story: LoadStory?
     /// Why the lists may be empty for now: the saved copy is being read, or a download is under way.
     var waiting: String? { loading ?? (opening ? "Opening your playlist…" : nil) }
     private(set) var error: String?
@@ -590,10 +592,15 @@ final class Library {
     func add(_ p: Playlist) async throws {
         loading = "Loading \(p.name)…"
         error = nil
-        defer { loading = nil }
+        story = LoadStory()
+        defer { loading = nil; story = nil }
         await SecureDns.check(p.url)
-        let got = p.isCombined ? try await loadCombined(p, refresh: false) : try await loader.load(resolved(p))
+        let got = p.isCombined ? try await loadCombined(p, refresh: false) : try await loader.load(resolved(p), step: { s in
+                Task { @MainActor in self.story?.take(s) }
+            })
         if got.channels.isEmpty { throw LoadError.empty("The playlist is empty.") }
+        try Task.checkCancellation()
+        story?.opening = true
         openTask?.cancel()
         opening = false
         playlists.append(p)

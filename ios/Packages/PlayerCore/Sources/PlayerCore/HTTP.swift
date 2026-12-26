@@ -31,9 +31,15 @@ public protocol HTTPClient: Sendable {
     func get(_ url: URL, userAgent: String) async throws -> Data
     /// Downloads to a file of its own (big playlists and guides never sit in memory whole).
     func download(_ url: URL, userAgent: String) async throws -> URL
+    /// [get], telling as it arrives how many times [mark] has passed by.
+    func get(_ url: URL, userAgent: String, counting mark: String, heard: @escaping @Sendable (Int) -> Void) async throws -> Data
 }
 
 extension HTTPClient {
+    public func get(_ url: URL, userAgent: String, counting mark: String, heard: @escaping @Sendable (Int) -> Void) async throws -> Data {
+        try await get(url, userAgent: userAgent)
+    }
+
     /// A request with headers of its own (MAC portals want several). The test stand-in answers it like [get].
     public func get(_ url: URL, headers: [String: String]) async throws -> Data {
         try await get(url, userAgent: headers["User-Agent"] ?? "")
@@ -78,6 +84,23 @@ public struct URLSessionHTTP: HTTPClient {
         return data
     }
 
+    public func get(_ url: URL, userAgent: String, counting mark: String, heard: @escaping @Sendable (Int) -> Void) async throws -> Data {
+        #if canImport(Darwin)
+        var req = URLRequest(url: url, timeoutInterval: 60)
+        req.setValue(userAgent.isEmpty ? defaultUserAgent : userAgent, forHTTPHeaderField: "User-Agent")
+        let task = session.dataTask(with: req)
+        let ear = Arriving(mark, heard)
+        task.delegate = ear
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { ear.begin($0, task) }
+        } onCancel: {
+            task.cancel()
+        }
+        #else
+        return try await get(url, userAgent: userAgent)
+        #endif
+    }
+
     public func download(_ url: URL, userAgent: String) async throws -> URL {
         var req = URLRequest(url: url, timeoutInterval: 120)
         req.setValue(userAgent.isEmpty ? defaultUserAgent : userAgent, forHTTPHeaderField: "User-Agent")
@@ -92,6 +115,49 @@ public struct URLSessionHTTP: HTTPClient {
         return file
     }
 }
+
+#if canImport(Darwin)
+/// Gathers an answer piece by piece and counts in it, a few times a second.
+private final class Arriving: NSObject, URLSessionDataDelegate, @unchecked Sendable {
+    private var counter: MarkCounter
+    private let heard: @Sendable (Int) -> Void
+    private var data = Data()
+    private var last = Date.distantPast
+    private var waiting: CheckedContinuation<Data, Error>?
+
+    init(_ mark: String, _ heard: @escaping @Sendable (Int) -> Void) {
+        counter = MarkCounter(mark)
+        self.heard = heard
+    }
+
+    func begin(_ c: CheckedContinuation<Data, Error>, _ task: URLSessionDataTask) {
+        waiting = c
+        task.resume()
+    }
+
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive piece: Data) {
+        data.append(piece)
+        counter.feed(piece)
+        if Date().timeIntervalSince(last) > 0.12 {
+            last = Date()
+            heard(counter.count)
+        }
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        let c = waiting
+        waiting = nil
+        if let error {
+            c?.resume(throwing: error)
+        } else if let http = task.response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
+            c?.resume(throwing: LoadError.status(http.statusCode))
+        } else {
+            heard(counter.count)
+            c?.resume(returning: data)
+        }
+    }
+}
+#endif
 
 enum Downloads {
     static let tries = 3

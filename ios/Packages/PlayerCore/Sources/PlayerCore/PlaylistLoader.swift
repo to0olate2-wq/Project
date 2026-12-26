@@ -78,10 +78,10 @@ public struct PlaylistLoader: Sendable {
         return out
     }
 
-    public func load(_ p: Playlist, progress: (@Sendable (Int) -> Void)? = nil) async throws -> LoadedPlaylist {
+    public func load(_ p: Playlist, progress: (@Sendable (Int) -> Void)? = nil, step: (@Sendable (LoadStep) -> Void)? = nil) async throws -> LoadedPlaylist {
         var out: LoadedPlaylist
         if let api = try portal(for: p) {
-            let (list, extras) = try await api.loadAll(progress: progress)
+            let (list, extras) = try await api.loadAll(progress: progress, step: step)
             if list.isEmpty { throw LoadError.empty("The portal accepted the MAC address but sent no channels.") }
             out = LoadedPlaylist(channels: list, epgUrl: "", serverTz: "", savedAt: nowMs(), extras: extras)
             if !p.epgUrl.trimmingCharacters(in: .whitespaces).isEmpty { out.epgUrl = p.epgUrl.trimmingCharacters(in: .whitespaces) }
@@ -90,27 +90,34 @@ public struct PlaylistLoader: Sendable {
         switch p.type {
         case .xtream:
             let api = xtream(for: p)!
-            try await api.login()
-            let list = try await api.loadAll(progress: progress)
+            step?(.connected(ends: try await api.login()))
+            let list = try await api.loadAll(progress: progress, step: step)
             out = LoadedPlaylist(channels: list, epgUrl: api.epgUrl, serverTz: await api.serverTimezone(), savedAt: nowMs())
         case .m3uURL:
-            if let viaApi = await xtreamStyleLink(p, progress: progress) {
+            if let viaApi = await xtreamStyleLink(p, progress: progress, step: step) {
                 out = viaApi
             } else {
-                out = try await downloadM3U(p, progress: progress)
+                out = try await downloadM3U(p, progress: { progress?($0); step?(.reading($0)) })
             }
         case .m3uFile:
-            let r = try M3UParser.parse(file: URL(fileURLWithPath: p.url), progress: progress)
+            let r = try M3UParser.parse(file: URL(fileURLWithPath: p.url), progress: { progress?($0); step?(.reading($0)) })
             out = LoadedPlaylist(channels: r.channels, epgUrl: r.epgUrl, serverTz: "", savedAt: nowMs())
         }
         out.channels = ensureUniqueIds(out.channels)
+        if let step, p.type != .xtream { for k in LoadStory.order { step(Self.summary(k, out.channels)) } }
         if !p.epgUrl.trimmingCharacters(in: .whitespaces).isEmpty { out.epgUrl = p.epgUrl.trimmingCharacters(in: .whitespaces) }
         return out
     }
 
-    func xtreamStyleLink(_ p: Playlist, progress: (@Sendable (Int) -> Void)?) async -> LoadedPlaylist? {
+    static func summary(_ k: Kind, _ list: [Channel]) -> LoadStep {
+        var n = 0, groups = Set<String>()
+        for ch in list where ch.kind == k { n += 1; groups.insert(ch.group) }
+        return .done(k, count: n, groups: groups.count)
+    }
+
+    func xtreamStyleLink(_ p: Playlist, progress: (@Sendable (Int) -> Void)?, step: (@Sendable (LoadStep) -> Void)? = nil) async -> LoadedPlaylist? {
         guard let api = xtream(for: p) else { return nil }
-        guard let list = try? await api.loadAll(progress: progress), !list.isEmpty else { return nil } // fall back to the M3U file
+        guard let list = try? await api.loadAll(progress: progress, step: step), !list.isEmpty else { return nil } // fall back to the M3U file
         return LoadedPlaylist(channels: list, epgUrl: api.epgUrl, serverTz: await api.serverTimezone(), savedAt: nowMs())
     }
 

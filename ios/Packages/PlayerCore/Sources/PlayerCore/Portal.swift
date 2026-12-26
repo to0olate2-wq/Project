@@ -443,7 +443,7 @@ public actor PortalAPI {
 
     /// Live channels, films and series, and what the list leaves out for films and series (by item id).
     /// Films and series are optional: a portal that fails there still gives its live TV.
-    public func loadAll(progress: (@Sendable (Int) -> Void)? = nil) async throws -> ([Channel], [String: PortalExtra]) {
+    public func loadAll(progress: (@Sendable (Int) -> Void)? = nil, step: (@Sendable (LoadStep) -> Void)? = nil) async throws -> ([Channel], [String: PortalExtra]) {
         var out: [Channel] = []
         var ids = Set<String>()
         var extras: [String: PortalExtra] = [:]
@@ -454,6 +454,7 @@ public actor PortalAPI {
         } catch {
             if (error as? LoadError) == .empty(Portal.refusedText) { throw error }
         }
+        step?(.connected(ends: nil))
         var live = Portal.page(try await call([("type", "itv"), ("action", "get_all_channels")])).items
         if live.isEmpty {
             live = try await allPages([("type", "itv"), ("action", "get_ordered_list"), ("genre", "*"), ("force_ch_link_check", ""),
@@ -474,6 +475,8 @@ public actor PortalAPI {
                 catchupDays: days, catchupType: days > 0 ? "stb" : ""))
         }
         progress?(out.count)
+        step?(PlaylistLoader.summary(.live, out))
+        let lives = out.count
 
         var budget = Portal.maxTitles
         for module in ["vod", "series"] {
@@ -492,12 +495,16 @@ public actor PortalAPI {
                     budget -= items.count
                     for o in items { addTitle(o, group: catName, module: module, root: root, out: &out, ids: &ids, extras: &extras) }
                     progress?(out.count)
+                    // (Portals keep films and series in either list: they count together until both are read.)
+                    step?(.coming(module == "vod" ? .movie : .series, out.count - lives))
                 }
             } catch {
                 if (error as? LoadError) == .empty(Portal.refusedText) && out.isEmpty { throw error }
                 // films and series are optional
             }
         }
+        step?(PlaylistLoader.summary(.movie, out))
+        step?(PlaylistLoader.summary(.series, out))
         return (out, extras)
     }
 
