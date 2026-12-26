@@ -125,7 +125,7 @@ struct RootView: View {
             try? await Task.sleep(for: .seconds(5))
             let go = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("go.txt")
             try? "go".write(to: go, atomically: true, encoding: .utf8)
-            try? await Task.sleep(for: .seconds(3))
+            try? await Task.sleep(for: .seconds(9))
             tab = UserDefaults.standard.integer(forKey: "stallTab")
             return
         }
