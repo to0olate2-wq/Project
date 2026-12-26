@@ -8,9 +8,9 @@ public struct NameIndex: Sendable {
     private let starts: [Int32]
     public var count: Int { starts.count - 1 }
 
-    public init(_ names: [String]) {
+    public init(_ names: [String], cores: Int = 4) {
         // Folding spreads over the cores: it's the slow part, once for each list.
-        let parts = max(1, min(ProcessInfo.processInfo.activeProcessorCount, names.count / 5_000 + 1, 4))
+        let parts = max(1, min(ProcessInfo.processInfo.activeProcessorCount, names.count / 5_000 + 1, cores))
         let size = (names.count + parts - 1) / parts
         let made = Made(parts)
         DispatchQueue.concurrentPerform(iterations: parts) { n in

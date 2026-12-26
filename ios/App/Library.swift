@@ -317,11 +317,12 @@ final class Library {
 
     /// [kind]'s shown items with their names ready to be searched, made once for each list, away from the screen.
     @discardableResult
-    func nameIndex(_ kind: Kind) -> Task<([Channel], NameIndex), Never> {
+    func nameIndex(_ kind: Kind, ahead: Bool = false) -> Task<([Channel], NameIndex), Never> {
         let stamp = shownStamp
         if let m = indexMade[kind], m.0 == stamp { return m.1 }
         let list = items(kind)
-        let work = Task.detached(priority: .userInitiated) { (list, NameIndex(list.map(\.name))) }
+        // Made ahead of a search it takes its time, on one core; a search that waits for it gives it its own hurry.
+        let work = Task.detached(priority: ahead ? .utility : .userInitiated) { (list, NameIndex(list.map(\.name), cores: ahead ? 1 : 4)) }
         indexMade[kind] = (stamp, work)
         return work
     }

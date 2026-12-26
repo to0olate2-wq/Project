@@ -45,7 +45,11 @@ struct SearchView: View {
                 .presentationDetents([.medium, .large])
         }
         .task(id: query + "|" + (library.currentId ?? "") + "|\(library.channels.count)") { await look() }
-        .onAppear { for k in [Kind.live, .movie, .series] { library.nameIndex(k) } }
+        .task {
+            // The names are made ready once the page stands, one list after the other.
+            try? await Task.sleep(for: .milliseconds(400))
+            for k in [Kind.live, .movie, .series] where !Task.isCancelled { _ = await library.nameIndex(k, ahead: true).value }
+        }
     }
 
     @ViewBuilder private var content: some View {

@@ -220,7 +220,7 @@ struct BrowseView: View {
                     }
                 }
                 .toolbar(.hidden, for: .navigationBar)
-                .onAppear { searchFocused = true; library.nameIndex(kind) }
+                .onAppear { searchFocused = true; library.nameIndex(kind, ahead: true) }
     }
 
     /// Films or Series as a place to browse: a big picture of something new, what's left to finish, the Top 10,
