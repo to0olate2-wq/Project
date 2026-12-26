@@ -62,6 +62,7 @@ enum SettingsPage: String, CaseIterable, Identifiable {
         ("Plays with", "player vlc apple automatic", .player),
         ("Picture", "zoom fit fill stretch aspect size", .player),
         ("When you close a channel", "mini player bar window small", .player),
+        ("Player buttons", "arrange order customize move more", .player),
         ("Next episode by itself", "autoplay series", .player),
         ("Still watching?", "sleep stop asleep", .player),
         ("Subtitles", "captions language arabic text", .subtitles),
@@ -74,7 +75,7 @@ enum SettingsPage: String, CaseIterable, Identifiable {
         ("Tidy channel names", "clean", .live),
         ("One entry per channel", "duplicates quality merge", .live),
         ("Hide channels that don't work", "dead broken", .live),
-        ("Hidden groups", "show bring back", .live),
+        ("Lists and groups", "hidden groups show hide bring back filter countries films series live", .live),
         ("Forget what I usually watch", "habits hour", .live),
         ("Recordings", "record", .downloads),
         ("Downloads", "offline films", .downloads),
@@ -114,6 +115,7 @@ struct SettingsView: View {
     @State private var query = ""
     /// Screenshots open a page with "-settingsPage player", or one of these.
     @State private var opened = UserDefaults.standard.string(forKey: "settingsPage").flatMap(SettingsPage.init)
+    @State private var showButtons = UserDefaults.standard.string(forKey: "settingsPage") == "buttons"
     @State private var showDevices = UserDefaults.standard.bool(forKey: "showDevices")
     @State private var showRemote = UserDefaults.standard.bool(forKey: "tvRemote")
     @State private var showPrayer = UserDefaults.standard.bool(forKey: "openPrayer")
@@ -140,6 +142,7 @@ struct SettingsView: View {
             }
             .navigationDestination(for: SettingsPage.self) { SettingsPageView(page: $0) }
             .navigationDestination(item: $opened) { SettingsPageView(page: $0) }
+            .navigationDestination(isPresented: $showButtons) { PlayerButtonsPage() }
             .navigationDestination(isPresented: $showDevices) { DevicesView() }
             .navigationDestination(isPresented: $showRemote) { TVRemoteView() }
             .navigationDestination(isPresented: $showPrayer) { PrayerSettingsView() }
@@ -289,39 +292,6 @@ struct SettingsView: View {
                 }
             }
         }
-    }
-}
-
-/// Groups hidden from the lists, to bring back.
-struct HiddenGroupsView: View {
-    @Environment(Library.self) private var library
-
-    var body: some View {
-        let parts: [(Kind, String)] = [(.live, "Live TV"), (.movie, "Films"), (.series, "Series")]
-        List {
-            ForEach(parts, id: \.0) { kind, title in
-                let groups = library.groups(kind, hidden: true)
-                if !groups.isEmpty {
-                    Section(title) {
-                        ForEach(groups, id: \.self) { g in
-                            HStack {
-                                Text(g)
-                                Spacer()
-                                Button("Show") { library.setHidden(g, false) }.buttonStyle(.borderless)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        .overlay {
-            if Kind.allCases.allSatisfy({ library.groups($0, hidden: true).isEmpty }) {
-                ContentUnavailableView("No hidden groups", systemImage: "eye",
-                                       description: Text("Swipe a group to the left in the list to hide it."))
-            }
-        }
-        .navigationTitle("Hidden groups")
-        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

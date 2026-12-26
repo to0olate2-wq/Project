@@ -98,11 +98,6 @@ extension PlayerScreen {
                     let fav = library.isFavorite(current)
                     icon(fav ? "star.fill" : "star", fav ? "Remove from Favourites" : "Add to Favourites") { library.toggleFavorite(current) }
                 }
-                Menu { SleepMenu(sleep: sleep) } label: {
-                    Image(systemName: sleep.endsAt == nil ? "moon.zzz" : "moon.zzz.fill").font(.system(size: 17, weight: .semibold))
-                        .frame(width: 44, height: 44).background(Self.glass, in: Circle()).contentShape(Circle())
-                }
-                .accessibilityLabel("Sleep timer")
             }
             if tall {
                 icon("arrow.up.left.and.arrow.down.right", "Full screen") { fullScreen() }
@@ -191,35 +186,12 @@ extension PlayerScreen {
 
     private func actionRow(_ m: PlayerModel, named: Bool) -> some View {
         HStack(spacing: 0) {
-            action("Subtitles", subtitlesOn(m) ? "captions.bubble.fill" : "captions.bubble", named, on: tool == .subtitles) { use(.subtitles) }
-            Spacer(minLength: 6)
-            action("Sound", "speaker.wave.2", named, on: tool == .sound) { use(.sound) }
-            Spacer(minLength: 6)
-            action("Picture", "aspectratio", named, on: tool == .picture) { use(.picture) }
-            if current.kind == .live {
+            ForEach(barButtons.filter(usable), id: \.self) { b in
+                pressing(b) { actionLabel(name(b), symbol(b, m), named, on: isOpen(b), tint: tint(b)) }
                 Spacer(minLength: 6)
-                action("Channels", "list.bullet", named) { tool = nil; panel = .channels }
-                if RecordCenter.canRecord(current) {
-                    Spacer(minLength: 6)
-                    Menu { RecordMenu(channel: current) } label: {
-                        actionLabel(recording ? "Recording" : "Record", recording ? "record.circle.fill" : "record.circle", named, tint: recording ? .red : Theme.accent)
-                    }
-                }
-            } else {
-                Spacer(minLength: 6)
-                action("Speed", "speedometer", named, on: tool == .speed) { use(.speed) }
-                if hasEpisodes {
-                    Spacer(minLength: 6)
-                    action("Episodes", "list.bullet", named) { tool = nil; panel = .episodes }
-                }
             }
-            Spacer(minLength: 6)
-            action("More", "ellipsis", named, on: tool == .more || tool == .about) { use(.more) }
+            Button { use(.more) } label: { actionLabel("More", "ellipsis", named, on: tool == .more || tool == .about) }.accessibilityLabel("More")
         }
-    }
-
-    private func action(_ name: String, _ symbol: String, _ named: Bool, on: Bool = false, _ act: @escaping () -> Void) -> some View {
-        Button(action: act) { actionLabel(name, symbol, named, on: on) }.accessibilityLabel(name)
     }
 
     private func actionLabel(_ name: String, _ symbol: String, _ named: Bool, on: Bool = false, tint: Color? = nil) -> some View {

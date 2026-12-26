@@ -29,8 +29,8 @@ Signing, TestFlight and the App Store need the owner's Apple Developer account a
   buffer. VLC is made only after that is decided (`PlayerScreen.routed`), never on the provider's link first.
 - The player's page (Ahmed picked it from pictures, Dec 26): `PlayerScreen` (state and logic), `PlayerControls` (buttons
   over the picture, the bars), `PlayerPanels` (lists, channel rows, the strip), `PlayerModel` (what the page needs from
-  either player: `VLCModel`, `AppleModel`), `PlayerSwipes`. Sideways: named buttons, lists open beside the picture (it
-  gets narrower, nothing covers it), a strip of channels on a swipe up. Upright: picture on top, channels (or story,
+  either player: `VLCModel`, `AppleModel`), `PlayerSwipes`. Sideways: named buttons, the channels and episodes open beside the picture
+  (it gets narrower, nothing covers it), a strip of channels on a swipe up. Upright: picture on top, channels (or story,
   episodes) under it. The picture's view keeps its place in the page when the iPhone turns: turning must never open the
   channel again (the test provider's log shows it). No blur over the moving picture. `MultiSets` keeps channels watched
   together. Small window and AirPlay only with Apple's player.
@@ -73,6 +73,21 @@ Signing, TestFlight and the App Store need the owner's Apple Developer account a
 - **Settings are tiles** (Ahmed picked them from pictures, Dec 26): `SettingsPage` (ten pages, the search's index of
   every setting by name), `SettingsPages.swift` (what the pages are built from). A new setting goes on the page it belongs
   to, one short line under it, and in `SettingsPage.index`. All ten tiles must fit one screen.
+- **Live TV's page** (Ahmed picked 4A and 8A from pictures, Dec 27): the whole picture under the status bar, never cropped,
+  nothing written on it but the programme's red line; its name and two buttons under it; it keeps its size while the list
+  scrolls (no small bar any more). `StageHero`, `StageRow` in `LiveStage.swift`.
+- **The player's tools are strips** (`PlayerTools.swift`): subtitles, sound, picture, speed as one row of chips over the
+  buttons, More a small menu; they close after a choice, on a tap, or with the buttons. Only "…" on Subtitles opens the full
+  page. Never a panel over the picture for these.
+- **The player's buttons** (`PlayerButton` in the core): what stands on the picture and what waits under More, for channels
+  and for films, arranged in Settings → Player → Player buttons (`playerButtonsLive` / `playerButtonsFilm` in
+  UserDefaults, this iPhone's). A new button goes in `PlayerButton.all`, so it shows under More for everyone.
+- **A channel's subtitles:** `subtitleToShow` (core) decides: this channel's own choice, else the language picked last on
+  any channel (`TrackMemory.lately`), else the languages in Settings. Switched on again when a channel sends its tracks
+  anew (`keepSubtitle`). Test channel: `live-subs.ts` (channels 2 and 4 of the made-up provider).
+- **Adding a playlist:** `LoadStep`s from the loaders → `Library.story` → `LoadingRows` (also while one opens). Then
+  `ChooseGroupsView` when it has five groups or more; the same page is Settings → Live TV → Lists and groups. Hidden, never
+  deleted; a kind with every group hidden leaves the tabs.
 - **GitHub's Macs:** the quick ones (`macos-15`) can be taken for hours; `[intel]` in the message uses the Intel ones,
   where the simulator is 2-3 times slower (don't compare times). The iPhone's file is always built on Intel.
   `[pics]` takes four pictures only (edit the pattern).

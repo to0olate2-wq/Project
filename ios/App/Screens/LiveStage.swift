@@ -222,7 +222,6 @@ struct LiveStage: View {
     @Environment(\.colorScheme) private var scheme
     @State private var preview = LivePreview()
     @State private var focused: Channel?
-    @State private var collapsed = false
     @State private var kept = StagePages()
     /// The channels come a frame after the picture at the top, the first time the page opens.
     @State private var rows = false
@@ -231,23 +230,13 @@ struct LiveStage: View {
         let page = kept.page(ctx, library)
         let sections = page.sections
         let top = focused ?? lastWatchedHere(page.ids) ?? sections.first?.1.first
-        let hasGuide = ctx.list.lazy.filter { !$0.isSeparator }.prefix(12).contains { library.nowPlaying($0) != nil }
         GeometryReader { g in
             VStack(spacing: 0) {
-                if collapsed {
-                    StageMini(channel: top, color: topColor(top, sections), preview: preview, safeTop: g.safeAreaInsets.top) { play(top) }
-                } else {
-                    StageHero(channel: top, color: topColor(top, sections), preview: preview, safeTop: g.safeAreaInsets.top, width: g.size.width,
-                              subtitle: top.map(subtitle(for:)) ?? "") { play(top) }
-                }
+                StageHero(channel: top, color: topColor(top, sections), preview: preview, safeTop: g.safeAreaInsets.top, size: g.size,
+                          subtitle: top.map(subtitle(for:)) ?? "") { play(top) }
                 StageBar(ctx: ctx, openSearch: openSearch)
-                if hasGuide { StageRuler(width: g.size.width) }
                 ScrollView {
-                    GeometryReader { s in
-                        Color.clear.preference(key: StageScroll.self, value: s.frame(in: .named("stage")).minY)
-                    }
-                    .frame(height: 0)
-                    LazyVStack(alignment: .leading, spacing: 7) {
+                    LazyVStack(alignment: .leading, spacing: 8) {
                         ForEach(Array((rows ? sections : []).enumerated()), id: \.offset) { i, part in
                             let look = page.looks[i]
                             if let h = part.0 {
@@ -255,7 +244,7 @@ struct LiveStage: View {
                                     .padding(.horizontal, 4).padding(.top, i == 0 ? 0 : 9).padding(.bottom, 3)
                             }
                             ForEach(Array(part.1.enumerated()), id: \.element.id) { n, ch in
-                                StageRow(channel: ch, look: look, color: StageColor.row(n), on: ch.id == top?.id, rowWidth: g.size.width - 28) {
+                                StageRow(channel: ch, look: look, color: StageColor.row(n), on: ch.id == top?.id) {
                                     if ch.id == top?.id { play(ch) } else { withAnimation(.snappy) { focused = ch } }
                                 }
                             }
@@ -267,12 +256,7 @@ struct LiveStage: View {
                                                    description: Text("Pick another group from the line above."))
                         }
                     }
-                    .padding(.horizontal, 14).padding(.top, 2).padding(.bottom, 100)
-                }
-                .coordinateSpace(name: "stage")
-                .onPreferenceChange(StageScroll.self) { y in
-                    if !collapsed && y < -70 { withAnimation(.snappy) { collapsed = true } }
-                    else if collapsed && y > -4 { withAnimation(.snappy) { collapsed = false } }
+                    .padding(.horizontal, 16).padding(.top, 2).padding(.bottom, 100)
                 }
             }
             .ignoresSafeArea(edges: .top)
@@ -312,7 +296,6 @@ struct LiveStage: View {
                 preview.adopt(back)
             }
             #if DEBUG
-            if UserDefaults.standard.bool(forKey: "stageCollapsed") { collapsed = true }
             SelfTest.stage = (preview, { ch in withAnimation(.snappy) { focused = ch } })
             // "-stageOpen YES": the picture at the top is tapped once it has been playing for a while.
             if UserDefaults.standard.bool(forKey: "stageOpen") {
@@ -384,11 +367,6 @@ private final class StagePages {
     }
 }
 
-private struct StageScroll: PreferenceKey {
-    static let defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
-}
-
 /// The still picture under the live one: the channel's colour with its logo or its words, large.
 private struct StageStill: View {
     let channel: Channel
@@ -410,149 +388,94 @@ private struct StageStill: View {
     }
 }
 
-/// The top: the channel stopped on, under the status bar, with its name, LIVE and quality on it and the sound and
-/// full screen buttons at the right; its muted live picture once it plays.
+/// The top (Ahmed picked it, Dec 27): the whole picture, nothing cut off and nothing written on it, as wide as the
+/// screen, and it stays there at that size while the list under it is gone through. Its name and buttons are below it.
 private struct StageHero: View {
     let channel: Channel?
     let color: UIColor
     let preview: LivePreview
     let safeTop: CGFloat
-    let width: CGFloat
+    let size: CGSize
     let subtitle: String
     let watch: () -> Void
     @Environment(Library.self) private var library
 
     var body: some View {
-        let height: CGFloat = 238 + safeTop
+        // The same place and size as the player's own picture held upright, so making it full screen moves nothing.
+        let height = min(size.width * 9 / 16, size.height * 0.45).rounded()
         let logo = channel.map { $0.logo.isEmpty ? (library.guideLogos[$0.epgKey] ?? "") : $0.logo } ?? ""
         let now = channel.flatMap { library.nowPlaying($0) }
-        ZStack(alignment: .bottomLeading) {
-            if let channel {
-                StageStill(channel: channel, logo: logo, color: color)
-                if !preview.live && !UserDefaults.standard.bool(forKey: "demoArt") {
-                    ChannelFace(channel: channel, logo: logo, look: SectionLook(), size: 42, points: 240)
-                        .frame(width: width * 0.55, height: 120)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .padding(.bottom, 60)
-                }
-            } else {
+        VStack(spacing: 0) {
+            ZStack(alignment: .bottomLeading) {
                 Color.black
+                if let channel, !preview.live {
+                    StageStill(channel: channel, logo: logo, color: color)
+                    if !UserDefaults.standard.bool(forKey: "demoArt") {
+                        ChannelFace(channel: channel, logo: logo, look: SectionLook(), size: 42, points: 240)
+                            .frame(width: size.width * 0.55, height: height * 0.5)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                    if preview.opening {
+                        ProgressView().tint(.white).padding(14).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                    }
+                }
+                PreviewSurface(carry: preview.carry, covers: false)
+                    .opacity(preview.live ? 1 : 0)
+                    .animation(preview.live ? .easeOut(duration: 0.15) : nil, value: preview.live)
+                if let now {
+                    GeometryReader { g in
+                        ZStack(alignment: .leading) {
+                            Rectangle().fill(.white.opacity(0.28))
+                            Rectangle().fill(Theme.accent).frame(width: g.size.width * liveProgress(now))
+                        }
+                    }
+                    .frame(height: 3)
+                }
             }
-            PreviewSurface(carry: preview.carry)
-                .opacity(preview.live ? 1 : 0)
-                .animation(preview.live ? .easeOut(duration: 0.15) : nil, value: preview.live)
-            LinearGradient(stops: [.init(color: .black.opacity(0.45), location: 0), .init(color: .clear, location: 0.26),
-                                   .init(color: .clear, location: 0.45), .init(color: .black.opacity(0.78), location: 1)],
-                           startPoint: .top, endPoint: .bottom)
+            .frame(width: size.width, height: height)
+            .clipped()
+            .contentShape(Rectangle())
+            .onTapGesture(perform: watch)
+            .accessibilityElement()
+            .accessibilityLabel(channel.map { "\($0.name), live. \(subtitle)" } ?? "")
+            .accessibilityHint("Opens it full screen")
+            .accessibilityAddTraits(.isButton)
+            .padding(.top, safeTop)
+            .background(Color.black)
             if let channel {
-                HStack(alignment: .bottom, spacing: 9) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        HStack(spacing: 6) {
-                            Text("LIVE").font(.system(size: 11, weight: .bold))
-                                .padding(.horizontal, 7).padding(.vertical, 4)
+                HStack(spacing: 8) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(spacing: 8) {
+                            Text(channel.name.capitalizedIfShouting).font(.system(size: 21, weight: .heavy)).tracking(-0.3).lineLimit(1).minimumScaleFactor(0.7)
+                            Text("LIVE").font(.system(size: 11, weight: .heavy)).foregroundStyle(.white).fixedSize()
+                                .padding(.horizontal, 7).padding(.vertical, 3)
                                 .background(Color(red: 1, green: 0.23, blue: 0.19), in: RoundedRectangle(cornerRadius: 6))
                             if let q = channel.tidyQuality {
-                                Text(q).font(.system(size: 10.5, weight: .bold))
-                                    .padding(.horizontal, 6).padding(.vertical, 2.5)
-                                    .overlay(RoundedRectangle(cornerRadius: 6).stroke(.white.opacity(0.75), lineWidth: 1.5))
+                                Text(q).font(.system(size: 11, weight: .bold)).foregroundStyle(.secondary).fixedSize()
                             }
                         }
-                        Text(channel.name.capitalizedIfShouting).font(.system(size: 27, weight: .bold)).tracking(-0.6)
-                            .lineLimit(2).minimumScaleFactor(0.6).padding(.top, 8)
-                        if !subtitle.isEmpty {
-                            Text(subtitle).font(.system(size: 14)).opacity(0.86).lineLimit(1).padding(.top, 2)
-                        }
+                        if !subtitle.isEmpty { Text(subtitle).font(.system(size: 14)).foregroundStyle(.secondary).lineLimit(1) }
                     }
-                    Spacer(minLength: 0)
-                    StageRoundButton(symbol: preview.muted ? "speaker.slash" : "speaker.wave.2",
-                                     label: preview.muted ? "Sound on" : "Sound off") { preview.toggleMute() }
-                    StageRoundButton(symbol: "arrow.up.left.and.arrow.down.right", label: "Full screen", action: watch)
+                    Spacer(minLength: 4)
+                    Button { preview.toggleMute() } label: { BarCircle(symbol: preview.muted ? "speaker.slash" : "speaker.wave.2") }
+                        .accessibilityLabel(preview.muted ? "Sound on" : "Sound off")
+                    Button(action: watch) { BarCircle(symbol: "arrow.up.left.and.arrow.down.right") }.accessibilityLabel("Full screen")
                 }
-                .foregroundStyle(.white)
-                .padding(.leading, 18).padding(.trailing, 16).padding(.bottom, 18)
-            }
-            if let now {
-                GeometryReader { g in
-                    ZStack(alignment: .leading) {
-                        Rectangle().fill(.white.opacity(0.28))
-                        Rectangle().fill(Color(red: 1, green: 0.23, blue: 0.19)).frame(width: g.size.width * liveProgress(now))
-                    }
-                }
-                .frame(height: 3)
+                .buttonStyle(.plain)
+                .padding(.horizontal, 16)
+                .frame(minHeight: 60)
             }
         }
-        .frame(width: width, height: height)
-        .clipped()
-        .contentShape(Rectangle())
-        .onTapGesture(perform: watch)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(channel.map { "\($0.name), live. \(subtitle)" } ?? "")
     }
 }
 
-private struct StageRoundButton: View {
+/// The bar's round buttons, all one size.
+private struct BarCircle: View {
     let symbol: String
-    let label: String
-    let action: () -> Void
+    var color = Color.primary
     var body: some View {
-        Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 17, weight: .medium))
-                .frame(width: 40, height: 40)
-                .background(Color(white: 0.08, opacity: 0.55), in: Circle())
-                .foregroundStyle(.white)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
-    }
-}
-
-/// The top once you scroll: a small bar that stays, with the picture, the name and LIVE.
-private struct StageMini: View {
-    let channel: Channel?
-    let color: UIColor
-    let preview: LivePreview
-    let safeTop: CGFloat
-    let watch: () -> Void
-    @Environment(Library.self) private var library
-
-    var body: some View {
-        let logo = channel.map { $0.logo.isEmpty ? (library.guideLogos[$0.epgKey] ?? "") : $0.logo } ?? ""
-        HStack(spacing: 11) {
-            ZStack {
-                if let channel {
-                    StageStill(channel: channel, logo: logo, color: color)
-                    if !preview.live && !UserDefaults.standard.bool(forKey: "demoArt") {
-                        ChannelFace(channel: channel, logo: logo, look: SectionLook(), size: 14, points: 120)
-                    }
-                }
-                PreviewSurface(carry: preview.carry).opacity(preview.live ? 1 : 0)
-            }
-            .frame(width: 112, height: 66)
-            .clipped()
-            VStack(alignment: .leading, spacing: 3) {
-                Text(channel?.name.capitalizedIfShouting ?? "").font(.system(size: 14.5, weight: .bold)).lineLimit(1)
-                HStack(spacing: 4) {
-                    Circle().fill(Color(red: 1, green: 0.23, blue: 0.19)).frame(width: 7, height: 7)
-                    Text("LIVE").font(.system(size: 11)).foregroundStyle(.secondary)
-                }
-            }
-            Spacer(minLength: 0)
-            Button { preview.toggleMute() } label: {
-                Image(systemName: preview.muted ? "speaker.slash" : "speaker.wave.2").font(.system(size: 18)).frame(width: 38, height: 38)
-            }
-            .buttonStyle(.plain).accessibilityLabel(preview.muted ? "Sound on" : "Sound off")
-            Button(action: watch) {
-                Image(systemName: "arrow.up.left.and.arrow.down.right").font(.system(size: 18)).frame(width: 38, height: 38)
-            }
-            .buttonStyle(.plain).accessibilityLabel("Full screen")
-        }
-        .padding(.trailing, 8)
-        .frame(height: 66)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .padding(.horizontal, 14).padding(.top, safeTop + 4).padding(.bottom, 2)
-        .contentShape(Rectangle())
-        .onTapGesture(perform: watch)
+        Image(systemName: symbol).font(.system(size: 18, weight: .semibold)).foregroundStyle(color)
+            .frame(width: 44, height: 44).background(Color(.tertiarySystemFill), in: Circle()).contentShape(Circle())
     }
 }
 
@@ -565,7 +488,7 @@ private struct StageBar: View {
     var body: some View {
         let fav = ctx.chosen == "★"
         let folder = fav ? "" : LiveGroups.folder(ctx.chosen)
-        HStack(spacing: 6) {
+        HStack(spacing: 8) {
             Button(action: ctx.openPicker) {
                 HStack(spacing: 8) {
                     if fav {
@@ -583,22 +506,25 @@ private struct StageBar: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Group \(ctx.title). Change group")
             Spacer(minLength: 4)
+            if let guide = ctx.openGuide {
+                Button(action: guide) { BarCircle(symbol: "calendar.day.timeline.left") }.buttonStyle(.plain).accessibilityLabel("TV guide")
+            }
             if library.favorites(.live).count > 0 {
                 Button { ctx.pick(fav ? (LiveGroups.recent.first ?? "") : "★") } label: {
-                    Image(systemName: fav ? "star.fill" : "star").font(.system(size: 21)).frame(width: 38, height: 38)
-                        .foregroundStyle(fav ? Color.yellow : Color.primary)
+                    BarCircle(symbol: fav ? "star.fill" : "star", color: fav ? .yellow : .primary)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(fav ? "Leave Favourites" : "Favourites")
             }
             Button(action: openSearch) {
-                Image(systemName: "magnifyingglass").font(.system(size: 21)).frame(width: 38, height: 38)
+                BarCircle(symbol: "magnifyingglass")
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Search channels")
         }
-        .padding(.leading, 18).padding(.trailing, 14)
-        .frame(minHeight: 58)
+        .padding(.horizontal, 16)
+        .frame(minHeight: 54)
+        .padding(.bottom, 4)
     }
 
     /// "UK| SKY CINEMA" under UK reads "SKY CINEMA".
@@ -628,62 +554,13 @@ extension String {
     }
 }
 
-/// Over the rows when the group has a guide: Now, then the half hours, where the programme blocks show them.
-private struct StageRuler: View {
-    let width: CGFloat
-
-    var body: some View {
-        let start = StageTimeline.windowStart(nowMs())
-        let scale = StageTimeline.scale
-        let origin: CGFloat = 14 + 104 + 2
-        ZStack(alignment: .leading) {
-            Text("Now").font(.system(size: 12, weight: .bold)).foregroundStyle(Color(red: 1, green: 0.32, blue: 0.28))
-                .position(x: origin + CGFloat(nowMs() - start) / 60_000 * scale, y: 11)
-            ForEach(StageTimeline.halfHours(after: nowMs(), count: 3), id: \.self) { t in
-                let x = origin + CGFloat(t - start) / 60_000 * scale
-                let nowX = origin + CGFloat(nowMs() - start) / 60_000 * scale
-                if x < width - 20 && abs(x - nowX) > 52 {
-                    Text(StageTimeline.time(t)).font(.system(size: 12)).foregroundStyle(.secondary).position(x: x, y: 11)
-                }
-            }
-        }
-        .frame(width: width, height: 22)
-        .clipped()
-    }
-}
-
-enum StageTimeline {
-    /// Points per minute: about an hour and a half across a phone's row.
-    static let scale: CGFloat = 2.9
-    /// The rows start 25 minutes before now, so the programme on now and what's next both show.
-    static func windowStart(_ now: Int64) -> Int64 { now - 25 * 60_000 }
-
-    static func halfHours(after now: Int64, count: Int) -> [Int64] {
-        let half: Int64 = 30 * 60_000
-        let first = (now / half + 1) * half
-        return (0..<count).map { first + Int64($0) * half }
-    }
-
-    private static let clock: DateFormatter = {
-        let f = DateFormatter()
-        f.setLocalizedDateFormatFromTemplate("j:mm")
-        return f
-    }()
-
-    static func time(_ ms: Int64) -> String {
-        clock.string(from: Date(timeIntervalSince1970: Double(ms) / 1000)).replacingOccurrences(of: " AM", with: "")
-            .replacingOccurrences(of: " PM", with: "")
-    }
-}
-
-/// A channel as one shape in its colour (UHF): the logo part at the left (its logo, or the words that tell it
-/// apart when the logo repeats or is missing), then its name and qualities, or its programmes when there is a guide.
+/// A channel (Ahmed picked the calm rows, Dec 27): its logo on its own colour, or the words that tell it apart when the
+/// logo repeats or is missing, then its name, what's on, the minutes left and how far in it is.
 private struct StageRow: View {
     let channel: Channel
     let look: SectionLook
     let color: UIColor
     let on: Bool
-    let rowWidth: CGFloat
     let tap: () -> Void
     @Environment(Library.self) private var library
     @Environment(\.openGuide) private var openGuide
@@ -692,33 +569,22 @@ private struct StageRow: View {
     /// Larger text in the iPhone's settings makes the rows' words and height grow (up to a third more).
     @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
     private var k: CGFloat { min(max(textScale, 0.9), 1.35) }
-    private var rowHeight: CGFloat { (61 * k).rounded() }
+    private var rowHeight: CGFloat { (64 * k).rounded() }
 
     var body: some View {
         let logo = channel.logo.isEmpty ? (library.guideLogos[channel.epgKey] ?? "") : channel.logo
-        let base = color
-        let dark = scheme == .dark
-        let programmes = library.schedule(channel)
         let now = library.nowPlaying(channel)
         let fav = library.isFavorite(channel)
         Button(action: tap) {
-            HStack(spacing: 0) {
-                logoPart(logo: logo, base: base)
-                if now != nil {
-                    timeline(programmes, base: base, dark: dark)
-                } else {
-                    namePart
-                }
+            HStack(spacing: 13) {
+                logoPart(logo: logo, base: color)
+                details(now)
             }
+            .padding(.leading, 9).padding(.trailing, 14)
             .frame(height: rowHeight)
-            .background(StageColor.mix(base, dark ? 0.34 : 0.17, dark: dark))
-            .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
-            .padding(on ? 4 : 0)
-            .overlay {
-                if on { RoundedRectangle(cornerRadius: 19, style: .continuous).stroke(Color(base), lineWidth: 2) }
-            }
-            .padding(on ? -4 : 0)
-            .padding(.vertical, on ? 4 : 0)
+            .background(on ? Color(.tertiarySystemFill) : Color(.secondarySystemGroupedBackground).opacity(scheme == .dark ? 0.72 : 1),
+                        in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay { if on { RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.accent.opacity(0.55), lineWidth: 1) } }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -752,28 +618,29 @@ private struct StageRow: View {
                            startPoint: .topLeading, endPoint: .bottomTrailing)
             if own {
                 RemoteImage(url: logo, points: 100, fit: true) { words(shared: shared, mark: mark) }
-                    .padding(.horizontal, 12).padding(.vertical, 10)
+                    .padding(.horizontal, 8).padding(.vertical, 6)
             } else {
                 words(shared: shared, mark: mark)
             }
         }
-        .frame(width: 104)
+        .frame(width: 72, height: rowHeight - 16)
+        .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
     }
 
     private func words(shared: String, mark: String) -> some View {
         VStack(spacing: 2) {
             if !shared.isEmpty {
-                Text(shared.uppercased()).font(.system(size: 8.5, weight: .semibold)).tracking(1.2).opacity(0.88).lineLimit(1)
+                Text(shared.uppercased()).font(.system(size: 7.5, weight: .bold)).tracking(0.6).minimumScaleFactor(0.7).opacity(0.88).lineLimit(1)
             }
             let alone = shared.isEmpty ? Self.withoutChannelWord(mark) : mark.uppercased()
             Text(alone)
-                .font(.system(size: shared.isEmpty ? (alone.count > 12 ? 15 : 17.5) : (mark.count > 7 ? 12.5 : 15), weight: .heavy))
+                .font(.system(size: shared.isEmpty ? (alone.count > 12 ? 11.5 : 14) : (mark.count > 7 ? 11 : 13.5), weight: .heavy))
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .minimumScaleFactor(0.55)
         }
         .foregroundStyle(.white)
-        .padding(.horizontal, 6)
+        .padding(.horizontal, 5)
     }
 
     /// "قناة النيل للدراما" shows "النيل للدراما" in the logo part: the word for channel says nothing there.
@@ -782,31 +649,51 @@ private struct StageRow: View {
         return s
     }
 
-    private var namePart: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Text(channel.name.capitalizedIfShouting).font(.system(size: 16 * k, weight: .semibold)).tracking(-0.2).lineLimit(1)
-                .truncationMode(look.shared.isEmpty ? .tail : .head)
-            if on {
-                HStack(spacing: 5) {
-                    PlayingBars()
-                    Text("Playing above").font(.system(size: 12 * k)).foregroundStyle(.secondary)
+    /// The name; what's on with the minutes left and how far in it is; with no guide, the qualities.
+    private func details(_ now: Program?) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 6) {
+                Text(channel.name.capitalizedIfShouting).font(.system(size: 16 * k, weight: .bold)).tracking(-0.2).lineLimit(1)
+                    .truncationMode(look.shared.isEmpty ? .tail : .head)
+                if library.isFavorite(channel) { Image(systemName: "star.fill").font(.system(size: 10 * k)).foregroundStyle(.yellow) }
+                Spacer(minLength: 0)
+                if now == nil && on { above }
+            }
+            if let now {
+                HStack(spacing: 8) {
+                    Text(now.title).lineLimit(1)
+                    Spacer(minLength: 0)
+                    if on { above } else { Text(Self.left(now)).monospacedDigit().fixedSize() }
                 }
-            } else {
-                let qualities = self.qualities
-                if !qualities.isEmpty {
-                    HStack(spacing: 5) {
-                        ForEach(qualities, id: \.self) { q in
-                            Text(q).font(.system(size: 9.5 * k, weight: .bold))
-                                .padding(.horizontal, 4).padding(.vertical, 1.5)
-                                .overlay(RoundedRectangle(cornerRadius: 4).stroke(lineWidth: 1))
-                        }
+                .font(.system(size: 13 * k)).foregroundStyle(.secondary)
+                GeometryReader { g in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Color(.systemFill))
+                        Capsule().fill(on ? Theme.accent : Color.secondary).frame(width: g.size.width * liveProgress(now))
                     }
-                    .foregroundStyle(.secondary)
                 }
+                .frame(height: 3)
+                .padding(.top, 3)
+            } else {
+                let q = qualities
+                if !q.isEmpty { Text(q.joined(separator: " · ")).font(.system(size: 13 * k)).foregroundStyle(.secondary).lineLimit(1) }
             }
         }
-        .padding(.horizontal, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var above: some View {
+        HStack(spacing: 5) {
+            PlayingBars()
+            Text("On top").font(.system(size: 13 * k, weight: .bold)).foregroundStyle(Theme.accent)
+        }
+        .fixedSize()
+    }
+
+    /// "38 min", "1 h 10".
+    static func left(_ p: Program) -> String {
+        let m = max(1, Int((p.stop - nowMs()) / 60_000))
+        return m < 60 ? "\(m) min" : (m % 60 == 0 ? "\(m / 60) h" : "\(m / 60) h \(m % 60)")
     }
 
     /// Every quality the channel comes in (its versions, best first): 4K HD.
@@ -815,37 +702,6 @@ private struct StageRow: View {
         var seen = Set<String>()
         return all.filter { seen.insert($0).inserted }
     }
-
-    /// The programmes as blocks along time, the one on now stronger, a red line at now.
-    private func timeline(_ list: [Program], base: UIColor, dark: Bool) -> some View {
-        let start = StageTimeline.windowStart(nowMs())
-        let scale = StageTimeline.scale
-        let width = rowWidth - 104 - 2
-        let end = start + Int64(width / scale * 60_000)
-        let shown = list.filter { $0.stop > start && $0.start < end }
-        let nowX = CGFloat(nowMs() - start) / 60_000 * scale
-        return ZStack(alignment: .leading) {
-            ForEach(Array(shown.enumerated()), id: \.offset) { _, p in
-                let x0 = max(0, CGFloat(p.start - start) / 60_000 * scale)
-                let x1 = min(width, CGFloat(p.stop - start) / 60_000 * scale)
-                let isNow = p.start <= nowMs() && p.stop > nowMs()
-                let w = x1 - x0 - 2
-                VStack(alignment: .leading, spacing: 3) {
-                    if w >= 76 { Text(StageTimeline.time(p.start)).font(.system(size: 11 * k)).opacity(0.72).lineLimit(1) }
-                    if w >= 46 { Text(p.title).font(.system(size: 14.5 * k, weight: .semibold)).lineLimit(1) }
-                }
-                .padding(.horizontal, 11)
-                .frame(width: max(0, x1 - x0 - 2), height: rowHeight, alignment: .leading)
-                .background(StageColor.mix(base, isNow ? (dark ? 0.52 : 0.3) : (dark ? 0.26 : 0.14), dark: dark))
-                .clipped()
-                .offset(x: x0)
-            }
-            Rectangle().fill(Color(red: 1, green: 0.32, blue: 0.28).opacity(0.5)).frame(width: 2).offset(x: nowX)
-        }
-        .frame(width: width, height: rowHeight, alignment: .leading)
-        .clipped()
-        .padding(.leading, 2)
-    }
 }
 
 /// Three small bars that move, beside "Playing above".
@@ -853,7 +709,7 @@ private struct PlayingBars: View {
     var body: some View {
         HStack(alignment: .bottom, spacing: 2) {
             ForEach([6.0, 11.0, 8.0], id: \.self) { h in
-                RoundedRectangle(cornerRadius: 1).fill(Color(red: 1, green: 0.23, blue: 0.19)).frame(width: 3, height: h)
+                RoundedRectangle(cornerRadius: 1).fill(Theme.accent).frame(width: 3, height: h)
             }
         }
         .frame(height: 11)

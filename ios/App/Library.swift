@@ -44,6 +44,8 @@ final class Library {
     private(set) var loading: String?
     /// A playlist being added: what has come in of it so far.
     private(set) var story: LoadStory?
+    /// The first playlist is in: "What do you want to see?" comes once over the tabs.
+    var choosing = false
     /// Why the lists may be empty for now: the saved copy is being read, or a download is under way.
     var waiting: String? { loading ?? (opening ? "Opening your playlist…" : nil) }
     private(set) var error: String?
@@ -143,7 +145,8 @@ final class Library {
         let s = Prefs.shared.settings
         let kids = Prefs.shared.kidsActive && !hidden
         guard let id = currentId else { return allGroups(kind) }
-        return allGroups(kind).filter { g in s.isHidden(g, in: id) == hidden && (!kids || s.isKidsGroup(g, in: id)) }
+        let off = Set(s.hiddenGroups[id] ?? [])
+        return allGroups(kind).filter { g in off.contains(g) == hidden && (!kids || s.isKidsGroup(g, in: id)) }
     }
 
     /// Every group of [kind], hidden or not (for choosing the Kids profile's groups).
@@ -170,6 +173,21 @@ final class Library {
     func setHidden(_ group: String, _ on: Bool) {
         guard let id = currentId else { return }
         Prefs.shared.settings.setHidden(group, in: id, on)
+    }
+
+    /// Exactly these groups hidden, all at once.
+    func setHidden(_ groups: Set<String>) {
+        guard let id = currentId else { return }
+        // In the playlist's order, so linked devices see the same list twice as the same.
+        let known = Kind.allCases.flatMap { allGroups($0) }
+        var seen = Set<String>()
+        let list = (known + groups.sorted()).filter { groups.contains($0) && seen.insert($0).inserted }
+        Prefs.shared.settings.hiddenGroups[id] = list.isEmpty ? nil : list
+    }
+
+    /// Every group of [kind] was switched off: its tab goes too.
+    func isOff(_ kind: Kind) -> Bool {
+        !Prefs.shared.kidsActive && !allGroups(kind).isEmpty && groups(kind).isEmpty
     }
 
     func setLocked(_ group: String, _ on: Bool) {

@@ -95,25 +95,14 @@ extension PlayerScreen {
     }
 
     private var fourButtons: some View {
-        HStack(alignment: .top, spacing: 4) {
-            WithPlayer(model: holder.model) { m in
-                round("Subtitles", subtitlesOn(m) ? "captions.bubble.fill" : "captions.bubble", on: tool == .subtitles) { use(.subtitles) }
-            }
-            round("Sound", "speaker.wave.2", on: tool == .sound) { use(.sound) }
-            if current.kind != .live {
-                round("Speed", "speedometer", on: tool == .speed) { use(.speed) }
-            } else if RecordCenter.canRecord(current) {
-                Menu { RecordMenu(channel: current) } label: {
-                    roundLabel(recording ? "Recording" : "Record", recording ? "record.circle.fill" : "record.circle", tint: recording ? .red : Theme.accent)
+        WithPlayer(model: holder.model) { m in
+            HStack(alignment: .top, spacing: 4) {
+                ForEach(PlayerButton.upright(barButtons, live: current.kind == .live, usable: usable), id: \.self) { b in
+                    pressing(b) { roundLabel(name(b), symbol(b, m), on: isOpen(b), tint: tint(b) ?? .white) }
                 }
+                Button { use(.more) } label: { roundLabel("More", "ellipsis", on: tool == .more || tool == .about) }
             }
-            if canMulti { round("Multiview", "rectangle.split.2x1") { pickingSecond = true } }
-            round("More", "ellipsis", on: tool == .more || tool == .about || tool == .picture) { use(.more) }
         }
-    }
-
-    private func round(_ name: String, _ symbol: String, on: Bool = false, _ act: @escaping () -> Void) -> some View {
-        Button(action: act) { roundLabel(name, symbol, on: on) }.accessibilityAddTraits(on ? .isSelected : [])
     }
 
     private func roundLabel(_ name: String, _ symbol: String, on: Bool = false, tint: Color = .white) -> some View {

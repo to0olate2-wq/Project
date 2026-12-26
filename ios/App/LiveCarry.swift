@@ -122,6 +122,8 @@ final class LivePreview {
     private(set) var carry: LiveCarry?
     /// The picture is moving (the still card fades out under it).
     private(set) var live = false
+    /// Asked for and not there yet.
+    var opening: Bool { carry != nil && !live }
     /// It starts without sound; the sound button turns it on for as long as the page is open.
     private(set) var muted = true
     /// As the person left the sound button; what comes back from the full screen keeps its sound all the same.
@@ -261,10 +263,12 @@ final class LivePreview {
 /// Shows the small picture, covering its frame.
 struct PreviewSurface: UIViewRepresentable {
     let carry: LiveCarry?
+    /// Fills its frame, cutting the edges; otherwise the whole picture shows.
+    var covers = true
 
     func makeUIView(context: Context) -> PictureFrame {
         let v = PictureFrame()
-        v.covers = true
+        v.covers = covers
         v.show(carry?.model.view, size: carry?.model.pictureSize ?? .zero)
         return v
     }

@@ -10,6 +10,8 @@ struct LiveContext {
     let list: [Channel]
     let pick: (String) -> Void
     let openPicker: () -> Void
+    /// The TV guide, when this playlist has one.
+    var openGuide: (() -> Void)? = nil
 
     /// The channels under each provider heading (nil before the first heading).
     var sections: [(String?, [Channel])] {

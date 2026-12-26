@@ -454,7 +454,8 @@ struct BrowseView: View {
         let dead = showDead ? [] : library.deadNow()
         let list = dead.isEmpty ? all : all.filter { !dead.contains($0.id) }
         return LiveContext(chosen: chosen, title: chosen == "★" ? "Favourites" : chosen, list: list,
-                           pick: { chooseLive($0) }, openPicker: { pickingGroup = true })
+                           pick: { chooseLive($0) }, openPicker: { pickingGroup = true },
+                           openGuide: library.guide.isEmpty ? nil : { path.append(GuideGridLink(group: chosen == "★" ? "" : chosen)) })
     }
 
     /// A group picked: a locked one asks for the PIN first; it joins the ones used lately.

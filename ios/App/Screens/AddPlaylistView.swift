@@ -50,17 +50,21 @@ struct AddPlaylistView: View {
     @State private var picking = false
     @State private var file: URL?
     @State private var work: Task<Void, Never>?
+    /// It is in: what to show of it.
+    @State private var chooses = false
 
     var body: some View {
         Group {
-            if work != nil {
+            if chooses {
+                ChooseGroupsView(firstTime: true) { dismiss() }
+            } else if work != nil {
                 LoadingPlaylistPage(name: title) { stop() }
             } else {
                 form
             }
         }
         .animation(.easeOut(duration: 0.2), value: work != nil)
-        .navigationBarBackButtonHidden(work != nil)
+        .navigationBarBackButtonHidden(work != nil || chooses)
         .interactiveDismissDisabled(work != nil)
         .onAppear {
             if let initialFile, file == nil {
@@ -69,7 +73,18 @@ struct AddPlaylistView: View {
                 if name.isBlank { name = initialFile.deletingPathExtension().lastPathComponent }
             }
             #if DEBUG
-            if let step = UserDefaults.standard.string(forKey: "addStep"), let w = Way(rawValue: step) { way = w }
+            if let step = UserDefaults.standard.string(forKey: "addStep") {
+                if let w = Way(rawValue: step) { way = w }
+                if step == "loading" {
+                    name = "Sample TV"
+                    var s = LoadStory()
+                    s.take(.connected(ends: 1_830_000_000_000))
+                    s.take(.done(.live, count: 34_812, groups: 612))
+                    s.take(.coming(.movie, 21_460))
+                    library.story = s
+                    work = Task { try? await Task.sleep(for: .seconds(60)) }
+                }
+            }
             #endif
         }
     }
@@ -273,8 +288,15 @@ struct AddPlaylistView: View {
         work = Task {
             do {
                 try await library.add(p)
+                let many = Kind.allCases.reduce(0) { $0 + library.allGroups($1).count } >= 5
+                if firstRun {
+                    library.choosing = many
+                } else if many {
+                    chooses = true
+                } else {
+                    dismiss()
+                }
                 work = nil
-                if !firstRun { dismiss() }
             } catch {
                 if p.type == .m3uFile { library.dropFile(p) }
                 if Task.isCancelled { return }

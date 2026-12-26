@@ -43,6 +43,9 @@ struct PlayerScreen: View {
     @State var panel: PlayerPanel?
     /// The small strip or menu over the picture's foot.
     @State var tool: PlayerTool?
+    /// Arranging the buttons, and how often they were changed (the row reads them again).
+    @State var arranging = false
+    @State var arranged = 0
     /// The channels along the bottom, after a swipe up.
     @State var strip = false
     /// Which channels the lists show, and the group the player was opened in (its button stays first).
@@ -155,6 +158,13 @@ struct PlayerScreen: View {
             .sheet(isPresented: $findingSubs) {
                 SubtitleSearchView(channel: current, subs: subs)
                     .presentationDetents([.medium, .large])
+            }
+            .sheet(isPresented: $arranging) {
+                NavigationStack {
+                    PlayerButtonsPage(live: current.kind == .live) { arranged += 1 }
+                        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { arranging = false } } }
+                }
+                .presentationDetents([.medium, .large])
             }
             .sheet(isPresented: $pickingSecond) {
                 MultiPicker(startGroup: current.group, taken: [current.id], saved: { multi = $0 }) { ch in

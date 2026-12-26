@@ -49,14 +49,17 @@ struct RootView: View {
                                                   set: { if !$0 { prefs.askWho = false } })) {
                 WhoView()
             }
+            .fullScreenCover(isPresented: Binding(get: { library.choosing && !library.playlists.isEmpty }, set: { library.choosing = $0 })) {
+                NavigationStack { ChooseGroupsView(firstTime: true) { library.choosing = false } }
+            }
+            .onChange(of: bar) { _, now in
+                let tags = now.map(Self.tag)
+                if !tags.contains(tab) { tab = tags.first ?? 5 }
+            }
             .onChange(of: library.wantedTab) { _, t in
                 if let t { tab = t; library.wantedTab = nil }
             }
             .onChange(of: prefs.kidsActive) { _, on in if on { prefs.settingsOpen = false } }
-            .onChange(of: prefs.settings.phoneTabs) { _, saved in
-                let tags = PhoneTabs.of(saved).map(Self.tag)
-                if !tags.contains(tab) { tab = tags.first ?? 5 }
-            }
             .sheet(isPresented: Binding(get: { prefs.settingsOpen && !library.playlists.isEmpty }, set: { prefs.settingsOpen = $0 })) {
                 Group {
                     if prefs.kidsActive && !prefs.kidsSettingsOpen { KidsLockView() } else { SettingsView() }
@@ -69,6 +72,7 @@ struct RootView: View {
                 if d.object(forKey: "tab") != nil && d.integer(forKey: "tab") == 3 { prefs.settingsOpen = true }
                 #if DEBUG
                 PlayCheck.open(library)
+                if d.bool(forKey: "demoChoose") { library.choosing = true }
                 #endif
             }
             // Kids screen time is up, or it's bedtime: a friendly page over everything.
@@ -78,12 +82,24 @@ struct RootView: View {
             }
     }
 
+    /// The tabs, without the kinds switched off in "What do you want to see?".
+    private var bar: [String] {
+        PhoneTabs.of(prefs.settings.phoneTabs).filter { t in
+            switch t {
+            case PhoneTabs.live: !library.isOff(.live)
+            case PhoneTabs.movies: !library.isOff(.movie)
+            case PhoneTabs.series: !library.isOff(.series)
+            default: true
+            }
+        }
+    }
+
     @ViewBuilder private var content: some View {
         if library.playlists.isEmpty {
             NavigationStack { WelcomeView() }
         } else {
             TabView(selection: $tab) {
-                ForEach(PhoneTabs.of(prefs.settings.phoneTabs), id: \.self) { t in
+                ForEach(bar, id: \.self) { t in
                     screen(t)
                         .miniBar(tab == Self.tag(t) && miniLook != "window")
                         .tabItem { Label(PhoneTabs.label(t), systemImage: PhoneTabs.icon(t)) }

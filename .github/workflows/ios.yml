@@ -83,7 +83,7 @@ jobs:
           # A commit marked [looks] takes only the pictures that compare the looks (50-69), to be quicker.
           # [live] takes only the Live TV layouts (80-99).
           # [play] plays the test provider's channel and film (p1-p9), and leaves the iPad and the long checks out.
-          ONLY: ${{ contains(github.event.head_commit.message, '[pics]') && '^p(30|32|43|44)-' || contains(github.event.head_commit.message, '[self]') && '^p(18|19|[234][0-9])-' || contains(github.event.head_commit.message, '[play]') && '^p[0-9]+-' || (contains(github.event.head_commit.message, '[live]') && '^([89][0-9]|p[0-9]+)-' || (contains(github.event.head_commit.message, '[looks]') && '^[5-9][0-9]-' || '')) }}
+          ONLY: ${{ contains(github.event.head_commit.message, '[pics]') && '^p(4[5-9]|[56][0-9])-' || contains(github.event.head_commit.message, '[self]') && '^p(18|19|[23456][0-9])-' || contains(github.event.head_commit.message, '[play]') && '^p[0-9]+-' || (contains(github.event.head_commit.message, '[live]') && '^([89][0-9]|p[0-9]+)-' || (contains(github.event.head_commit.message, '[looks]') && '^[5-9][0-9]-' || '')) }}
           QUICK: ${{ (contains(github.event.head_commit.message, '[pics]') || contains(github.event.head_commit.message, '[play]') || contains(github.event.head_commit.message, '[self]')) && '1' || '' }}
         run: |
           DEV=$(xcrun simctl list devices available -j | python3 -c '
@@ -112,6 +112,10 @@ jobs:
           limit 120 xcrun simctl launch "$DEV" app.falak.player >/dev/null || true
           sleep 25
           shot 1-welcome
+          # The first screens: welcome, adding a playlist, and one coming in.
+          WAIT=6 shot p45-welcome
+          WAIT=7 shot p46-add -addStep xtream
+          WAIT=7 shot p47-loading -addStep loading
           # Real streams, from a small made-up provider on this machine that allows one connection at a time.
           python3 scripts/test-provider.py 8090 > provider.log 2>&1 &
           PROVIDER=$!
@@ -172,6 +176,24 @@ jobs:
           WAIT=12 shot p43-home-rows -demo YES -demoArt YES -noHero YES
           WAIT=8 shot p44-search-empty -demo YES -demoArt YES -tab 4
           WAIT=12 shot p25-series -demo YES -demoArt YES -tab 2 -openSeries "Cairo Nights"
+          # What to see after adding, Live TV's page, and the player's small strips with its buttons.
+          WAIT=8 shot p48-choose -demo YES -demoProvider YES -demoChoose YES
+          WAIT=8 shot p49-choose-settings -demo YES -demoProvider YES -tab 3 -settingsPage live
+          WAIT=12 shot p50-live-noguide -demo YES -demoProvider YES -tab 0 -liveGroup "UK| SKY CINEMA" -demoArt YES
+          WAIT=12 shot p51-live-guide -demo YES -tab 0 -liveGroup "UK | General" -demoArt YES
+          WAIT=12 shot p52-live-light -demo YES -tab 0 -liveGroup "UK | General" -demoArt YES -themeMode light
+          played p53-strip-subtitles -playURL http://127.0.0.1:8090/live/u/p/2.ts -keepButtons YES -openTool subtitles
+          played p54-strip-wide -playURL http://127.0.0.1:8090/live/u/p/2.ts -keepButtons YES -turn YES -openTool subtitles
+          played p55-strip-picture -playURL http://127.0.0.1:8090/live/u/p/2.ts -keepButtons YES -openTool picture
+          played p56-more -playURL http://127.0.0.1:8090/live/u/p/2.ts -keepButtons YES -openTool more
+          played p57-more-wide -playURL http://127.0.0.1:8090/live/u/p/2.ts -keepButtons YES -turn YES -openTool more
+          played p58-film-wide -playURL http://127.0.0.1:8090/movie/u/p/1.mkv -playKind film -keepButtons YES -turn YES -openTool speed
+          WAIT=7 shot p59-buttons -demo YES -tab 3 -settingsPage buttons
+          WAIT=7 shot p60-downloads -demo YES -tab 1 -openDownloads YES
+          WAIT=7 shot p61-recordings -demo YES -tab 0 -openRecordings YES
+          WAIT=7 shot p62-guide -demo YES -tab 0 -openShelf guide
+          WAIT=7 shot p63-favourites -demo YES -tab 0 -openShelf favorites
+          WAIT=7 shot p64-groups -demo YES -demoProvider YES -tab 0 -liveGroup "UK| SKY CINEMA" -openGroupPicker YES
           # Live TV's small picture, then the same one full screen, then small again: one connection all along.
           PLAYWAIT=9 played p18-small -tab 0 -liveGroup "UK | General" -stageURL http://127.0.0.1:8090/live/u/p/1.ts
           PLAYWAIT=14 played p19-small-made-big -tab 0 -liveGroup "UK | General" -stageURL http://127.0.0.1:8090/live/u/p/1.ts -stageOpen YES -keepButtons YES
@@ -204,7 +226,7 @@ jobs:
           WAIT=8 shot 91-guide-now-pill -demo YES -tab 0 -openShelf guide
           WAIT=12 shot 93-stage-noguide -demo YES -demoProvider YES -tab 0 -liveGroup "UK| SKY CINEMA" -demoArt YES
           WAIT=12 shot 94-stage-guide -demo YES -tab 0 -liveGroup "UK | General" -demoArt YES
-          WAIT=12 shot 95-stage-scroll -demo YES -demoProvider YES -tab 0 -liveGroup "UK| SKY CINEMA" -demoArt YES -stageCollapsed YES
+          WAIT=12 shot 95-stage-scroll -demo YES -demoProvider YES -tab 0 -liveGroup "UK| SKY CINEMA" -demoArt YES
           WAIT=12 shot 96-stage-groups -demo YES -demoProvider YES -tab 0 -liveGroup "UK| SKY CINEMA" -demoArt YES -openGroupPicker YES
           WAIT=12 shot 97-stage-light -demo YES -demoProvider YES -tab 0 -liveGroup "UK| SKY CINEMA" -demoArt YES -themeMode light
           WAIT=12 shot 98-stage-arabic -demo YES -demoProvider YES -tab 0 -liveGroup "AR| مصر" -demoArt YES

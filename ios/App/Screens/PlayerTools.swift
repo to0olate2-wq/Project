@@ -29,10 +29,12 @@ extension PlayerScreen {
     @ViewBuilder func toolView(_ t: PlayerTool, _ m: PlayerModel, tall: Bool) -> some View {
         switch t {
         case .more, .about:
-            VStack(spacing: 0) {
-                if t == .more { moreRows(m, tall: tall) } else { aboutRows(m) }
+            ScrollView {
+                VStack(spacing: 0) { if t == .more { moreRows(m, tall: tall) } else { aboutRows(m) } }.padding(.vertical, 5)
             }
-            .padding(.vertical, 5)
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(maxHeight: tall ? 206 : 236)
+            .fixedSize(horizontal: false, vertical: true)
             .frame(width: t == .more ? 256 : 290)
             .background(Self.toolColor, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .frame(maxWidth: .infinity, alignment: .trailing)
@@ -148,26 +150,14 @@ extension PlayerScreen {
     // MARK: More
 
     @ViewBuilder private func moreRows(_ m: PlayerModel, tall: Bool) -> some View {
-        if tall { toolRow("Picture", "aspectratio", value: ["Fit", "Stretch", "Zoom"][min(max(Prefs.shared.settings.aspect, 0), 2)]) { use(.picture) } }
-        if canMulti && !tall {
-            toolRow("Multiview", "rectangle.split.2x1") { tool = nil; pickingSecond = true }
+        let live = current.kind == .live
+        let shown = tall ? PlayerButton.upright(barButtons, live: live, usable: usable) : barButtons
+        ForEach(PlayerButton.all(live: live).filter { !shown.contains($0) && usable($0) && !(tall && $0 == .channels) }, id: \.self) { b in
+            pressing(b) { toolLabel(name(b), symbol(b, m), value: value(b)) }
         }
-        if current.kind == .live {
-            Menu {
-                ForEach([10, 15, 20, 30], id: \.self) { n in
-                    Button("\(n) minutes") {
-                        let ch = current
-                        tool = nil
-                        Task { if await ProgramReminders.backIn(ch, minutes: n) { dismiss() } }
-                    }
-                }
-            } label: { toolLabel("Come back in…", "arrow.uturn.backward") }
+        if !Prefs.shared.kidsActive {
+            Button { tool = nil; arranging = true } label: { toolLabel("Arrange these buttons", "slider.horizontal.3") }
         }
-        Menu { SleepMenu(sleep: sleep) } label: {
-            toolLabel("Sleep timer", sleep.endsAt == nil ? "moon.zzz" : "moon.zzz.fill",
-                      value: sleep.endsAt.map { $0.formatted(date: .omitted, time: .shortened) } ?? "Off")
-        }
-        toolRow("About this stream", "info.circle") { use(.about) }
     }
 
     @ViewBuilder private func aboutRows(_ m: PlayerModel) -> some View {
@@ -185,10 +175,6 @@ extension PlayerScreen {
         .accessibilityElement(children: .combine)
     }
 
-    private func toolRow(_ title: String, _ symbol: String, value: String = "", _ act: @escaping () -> Void) -> some View {
-        Button(action: act) { toolLabel(title, symbol, value: value) }
-    }
-
     private func toolLabel(_ title: String, _ symbol: String, value: String = "") -> some View {
         HStack(spacing: 11) {
             Image(systemName: symbol).font(.system(size: 16, weight: .medium)).frame(width: 24).foregroundStyle(.white.opacity(0.8))
@@ -200,6 +186,199 @@ extension PlayerScreen {
         .padding(.horizontal, 14)
         .frame(height: 42)
         .contentShape(Rectangle())
+    }
+}
+
+// MARK: The buttons, wherever they stand
+
+extension PlayerScreen {
+    static let liveKey = "playerButtonsLive", filmKey = "playerButtonsFilm"
+
+    var barButtons: [PlayerButton] {
+        let live = current.kind == .live
+        _ = arranged
+        return PlayerButton.bar(UserDefaults.standard.stringArray(forKey: live ? Self.liveKey : Self.filmKey), live: live)
+    }
+
+    /// What this channel or film can use now.
+    func usable(_ b: PlayerButton) -> Bool {
+        switch b {
+        case .record: RecordCenter.canRecord(current)
+        case .multiview: canMulti
+        case .episodes: hasEpisodes
+        default: true
+        }
+    }
+
+    func isOpen(_ b: PlayerButton) -> Bool {
+        switch b {
+        case .subtitles: tool == .subtitles
+        case .sound: tool == .sound
+        case .picture: tool == .picture
+        case .speed: tool == .speed
+        case .about: tool == .about
+        default: false
+        }
+    }
+
+    func name(_ b: PlayerButton) -> String { b == .record && recording ? "Recording" : b.title }
+
+    func symbol(_ b: PlayerButton, _ m: PlayerModel) -> String {
+        switch b {
+        case .subtitles: subtitlesOn(m) ? "captions.bubble.fill" : b.symbol
+        case .record: recording ? "record.circle.fill" : b.symbol
+        case .sleep: sleep.endsAt == nil ? b.symbol : "moon.zzz.fill"
+        default: b.symbol
+        }
+    }
+
+    func tint(_ b: PlayerButton) -> Color? { b == .record ? (recording ? .red : Theme.accent) : nil }
+
+    private func value(_ b: PlayerButton) -> String {
+        switch b {
+        case .picture: ["Fit", "Stretch", "Zoom"][min(max(Prefs.shared.settings.aspect, 0), 2)]
+        case .sleep: sleep.endsAt.map { $0.formatted(date: .omitted, time: .shortened) } ?? "Off"
+        default: ""
+        }
+    }
+
+    /// The button with what it does: some open a short menu of the iPhone's own.
+    @ViewBuilder func pressing<L: View>(_ b: PlayerButton, @ViewBuilder _ label: () -> L) -> some View {
+        switch b {
+        case .record: Menu { RecordMenu(channel: current) } label: { label() }.accessibilityLabel(name(b))
+        case .sleep: Menu { SleepMenu(sleep: sleep) } label: { label() }.accessibilityLabel(name(b))
+        case .comeBack:
+            Menu {
+                ForEach([10, 15, 20, 30], id: \.self) { n in
+                    Button("\(n) minutes") {
+                        let ch = current
+                        tool = nil
+                        Task { if await ProgramReminders.backIn(ch, minutes: n) { dismiss() } }
+                    }
+                }
+            } label: { label() }.accessibilityLabel(name(b))
+        default: Button { press(b) } label: { label() }.accessibilityLabel(name(b)).accessibilityAddTraits(isOpen(b) ? .isSelected : [])
+        }
+    }
+
+    private func press(_ b: PlayerButton) {
+        switch b {
+        case .subtitles: use(.subtitles)
+        case .sound: use(.sound)
+        case .picture: use(.picture)
+        case .speed: use(.speed)
+        case .about: use(.about)
+        case .channels: tool = nil; panel = .channels
+        case .episodes: tool = nil; panel = .episodes
+        case .multiview: tool = nil; pickingSecond = true
+        default: break
+        }
+    }
+}
+
+extension PlayerButton {
+    var title: String {
+        switch self {
+        case .subtitles: "Subtitles"
+        case .channels: "Channels"
+        case .sound: "Sound"
+        case .picture: "Picture"
+        case .record: "Record"
+        case .multiview: "Multiview"
+        case .speed: "Speed"
+        case .episodes: "Episodes"
+        case .sleep: "Sleep timer"
+        case .comeBack: "Come back in…"
+        case .about: "About this stream"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .subtitles: "captions.bubble"
+        case .channels, .episodes: "list.bullet"
+        case .sound: "speaker.wave.2"
+        case .picture: "aspectratio"
+        case .record: "record.circle"
+        case .multiview: "rectangle.split.2x1"
+        case .speed: "speedometer"
+        case .sleep: "moon.zzz"
+        case .comeBack: "arrow.uturn.backward"
+        case .about: "info.circle"
+        }
+    }
+}
+
+/// Settings, and More in the player: which buttons stand on the picture, dragged into the order wanted.
+struct PlayerButtonsPage: View {
+    @State var live = true
+    /// In the player: its row is drawn again.
+    var changed: () -> Void = {}
+    @State private var bar: [PlayerButton] = []
+
+    var body: some View {
+        List {
+            Section {
+                Picker("For", selection: $live) { Text("Channels").tag(true); Text("Films and series").tag(false) }.pickerStyle(.segmented)
+            }
+            .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
+            Section {
+                ForEach(bar, id: \.self) { row($0, on: true) }
+                    .onMove { from, to in
+                        bar.move(fromOffsets: from, toOffset: to)
+                        save()
+                    }
+                if bar.isEmpty { Text("Only More").foregroundStyle(.secondary) }
+            } header: {
+                Text("On the picture")
+            } footer: {
+                Text("Drag to change the order. Up to \(PlayerButton.most) fit beside More. Held upright, the first four show and the channels are already listed below.")
+            }
+            Section("Under More") {
+                ForEach(PlayerButton.rest(bar, live: live), id: \.self) { row($0, on: false) }
+            }
+            if bar != PlayerButton.standard(live: live) {
+                Section {
+                    Button("Put them back as they came") {
+                        UserDefaults.standard.removeObject(forKey: key)
+                        withAnimation { read() }
+                        changed()
+                    }
+                }
+            }
+        }
+        .environment(\.editMode, .constant(.active))
+        .navigationTitle("Player buttons")
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear(perform: read)
+        .onChange(of: live) { withAnimation { read() } }
+    }
+
+    private var key: String { live ? PlayerScreen.liveKey : PlayerScreen.filmKey }
+
+    private func read() { bar = PlayerButton.bar(UserDefaults.standard.stringArray(forKey: key), live: live) }
+
+    private func save() {
+        UserDefaults.standard.set(bar.map(\.rawValue), forKey: key)
+        changed()
+    }
+
+    private func row(_ b: PlayerButton, on: Bool) -> some View {
+        let full = !on && bar.count >= PlayerButton.most
+        return HStack(spacing: 12) {
+            Button {
+                withAnimation { if on { bar.removeAll { $0 == b } } else { bar.append(b) } }
+                save()
+            } label: {
+                Image(systemName: on ? "minus.circle.fill" : "plus.circle.fill").font(.title3).foregroundStyle(on ? .red : .green)
+                    .frame(width: 34, height: 40).contentShape(Rectangle())
+            }
+            .buttonStyle(.borderless)
+            .disabled(full).opacity(full ? 0.35 : 1)
+            .accessibilityLabel(on ? "Move \(b.title) under More" : "Put \(b.title) on the picture")
+            Image(systemName: b.symbol).frame(width: 26).foregroundStyle(.secondary)
+            Text(b.title)
+        }
     }
 }
 

@@ -225,6 +225,9 @@ struct SettingsPageView: View {
             }
         }
         SettingBox {
+            SettingLink(title: "Player buttons", note: "Which show on the picture, and in what order.") { PlayerButtonsPage() }
+        }
+        SettingBox {
             SettingToggle(title: "Next episode by itself", note: "Starts when one ends.", on: settings.autoNextEpisode)
             Divider()
             SettingMenu(title: "Still watching?", note: "Asks after that long without a touch, then stops.", value: settings.stillWatchingHours,
@@ -319,7 +322,7 @@ struct SettingsPageView: View {
         }
         SettingBox {
             let hidden = Kind.allCases.reduce(0) { $0 + library.groups($1, hidden: true).count }
-            SettingLink(title: "Hidden groups", note: "To hide one, swipe it to the left in its list.", value: hidden == 0 ? "None" : "\(hidden)") { HiddenGroupsView() }
+            SettingLink(title: "Lists and groups", note: "Choose what you want to see: live, films, series, countries.", value: hidden == 0 ? "All" : "\(hidden) hidden") { ChooseGroupsView() }
             if !HabitBook.seen.isEmpty && !forgotten {
                 Divider()
                 Button("Forget what I usually watch") { HabitBook.forget(); forgotten = true }.frame(minHeight: 44)
@@ -546,6 +549,13 @@ struct PlaylistsPage: View {
                             Button("Playlists") { combining = CombineAsk(editing: p) }.tint(.indigo)
                         }
                     }
+                }
+            }
+            if library.current != nil {
+                Section {
+                    NavigationLink { ChooseGroupsView() } label: { Label("Choose what to see", systemImage: "eye") }
+                } footer: {
+                    Text("Hide the countries, lists or kinds you don't want.")
                 }
             }
             Section {
