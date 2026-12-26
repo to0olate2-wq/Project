@@ -19,6 +19,10 @@ public struct LoadStory: Sendable, Equatable {
         public var state = State.waiting
         public var count = 0
         public var groups = 0
+
+        public init(state: State = .waiting, count: Int = 0, groups: Int = 0) {
+            (self.state, self.count, self.groups) = (state, count, groups)
+        }
     }
 
     public var connected = false
