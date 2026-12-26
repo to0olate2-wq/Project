@@ -21,6 +21,7 @@ defaults:
 
 jobs:
   build:
+    if: ${{ !contains(github.event.head_commit.message, '[stall]') }}
     runs-on: macos-15
     timeout-minutes: 60
     steps:
@@ -314,6 +315,7 @@ jobs:
   # An unsigned copy of the app for a real iPhone (ThePlayer.ipa), to install with a sideloading tool such as
   # Sideloadly, which signs it with the person's own Apple account. Not for the App Store; nothing is signed here.
   ipa:
+    if: ${{ !contains(github.event.head_commit.message, '[stall]') }}
     runs-on: macos-15
     permissions:
       contents: write
@@ -449,3 +451,79 @@ jobs:
           gh release upload ios source.json --clobber
           for A in $OLD; do [ "$A" = "$FILE" ] || gh release delete-asset ios "$A" --yes; done
           gh release view ios
+
+  smooth:
+    if: ${{ contains(github.event.head_commit.message, '[stall]') }}
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use the newest Xcode on the machine
+        run: |
+          ls -d /Applications/Xcode*.app || true
+          X=$(python3 - <<'PY'
+          import glob, re
+          best = None
+          for p in glob.glob('/Applications/Xcode_*.app'):
+              m = re.fullmatch(r'/Applications/Xcode_(\d+(?:\.\d+)*)\.app', p)
+              if m:
+                  v = tuple(int(x) for x in m.group(1).split('.'))
+                  if best is None or v > best[0]:
+                      best = (v, p)
+          print(best[1] if best else '/Applications/Xcode.app')
+          PY
+          )
+          sudo xcode-select -s "$X"
+          xcodebuild -version
+          swift --version
+
+      - uses: actions/cache@v4
+        with:
+          path: ios/Vendor
+          key: vlckit-3.7.5
+
+      - name: Get the VLC player (VideoLAN's MobileVLCKit)
+        working-directory: ios
+        run: |
+          scripts/fetch-vlckit.sh
+          B=$(find Vendor/MobileVLCKit.xcframework -path '*simulator*' -name MobileVLCKit -type f | head -1)
+          file "$B"
+
+      - name: Make the Xcode project
+        working-directory: ios
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build for the simulator, as fast as the real one
+        working-directory: ios
+        run: |
+          command -v xcbeautify >/dev/null || brew install xcbeautify
+          set -o pipefail
+          xcodebuild -project ThePlayer.xcodeproj -scheme ThePlayer \
+            -destination 'generic/platform=iOS Simulator' -configuration Debug -derivedDataPath build \
+            SWIFT_OPTIMIZATION_LEVEL=-O SWIFT_COMPILATION_MODE=wholemodule ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build | xcbeautify --renderer github-actions
+
+      - name: What the first opening of each tab waits on
+        working-directory: ios
+        run: |
+          DEV=$(xcrun simctl list devices available | grep -E 'iPhone .* Pro \(' | tail -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b >/dev/null
+          xcrun simctl install "$DEV" build/Build/Products/Debug-iphonesimulator/ThePlayer.app
+          xcrun simctl launch "$DEV" app.falak.player >/dev/null || true
+          sleep 30
+          BOX=$(xcrun simctl get_app_container "$DEV" app.falak.player data)/Documents
+          for n in 1 2 3 4; do
+            rm -f "$BOX/stalls.txt"
+            xcrun simctl launch --terminate-running-process "$DEV" app.falak.player -demo YES -demoBig 120000 -tipsOn YES -stallCheck YES >/dev/null
+            for i in $(seq 1 30); do sleep 2; [ -e "$BOX/stalls.txt" ] && break; done
+            echo "=== Round $n ==="; cat "$BOX/stalls.txt"; echo
+          done
+          for t in 1 2 0; do
+            rm -f "$BOX/go.txt"
+            xcrun simctl launch --terminate-running-process "$DEV" app.falak.player -demo YES -demoBig 120000 -tipsOn YES -stallTab $t >/dev/null
+            for i in $(seq 1 60); do sleep 0.25; [ -e "$BOX/go.txt" ] && break; done
+            sample ThePlayer 6 1 -mayDie -file s$t.txt >/dev/null || true
+            echo "=== Tab $t opened for the first time ==="; python3 scripts/stall-report.py s$t.txt
+          done

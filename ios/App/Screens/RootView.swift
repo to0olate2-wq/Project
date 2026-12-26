@@ -120,6 +120,15 @@ struct RootView: View {
     /// "-stallCheck YES": goes through the tabs and writes the longest time the screen couldn't move on each
     /// (Documents/stalls.txt), for the checks on GitHub with a big list.
     private func stallCheck() async {
+        // "-stallTab 1": says it's about to (Documents/go.txt), waits for the sampler, then opens that tab once.
+        if UserDefaults.standard.object(forKey: "stallTab") != nil {
+            try? await Task.sleep(for: .seconds(5))
+            let go = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("go.txt")
+            try? "go".write(to: go, atomically: true, encoding: .utf8)
+            try? await Task.sleep(for: .seconds(3))
+            tab = UserDefaults.standard.integer(forKey: "stallTab")
+            return
+        }
         guard UserDefaults.standard.bool(forKey: "stallCheck") else { return }
         var lines: [String] = []
         func watch(_ label: String, seconds: Int) async {
