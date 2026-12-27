@@ -154,7 +154,7 @@ struct FilmView: View {
             RoundAction(symbol: "arrow.down.to.line", title: "Download") { downloads.download(film, playlist: library.current) }
         case .done:
             Menu {
-                Button(role: .destructive) { downloads.delete(film.id) } label: { Label("Delete download", systemImage: "trash") }
+                Button(role: .destructive) { AskDelete.download(film.id) } label: { Label("Delete download", systemImage: "trash") }
             } label: { RoundAction.face("arrow.down.circle.fill", "Downloaded", on: true, tint: Theme.accent) }
             .buttonStyle(.plain)
         case .running, .queued:

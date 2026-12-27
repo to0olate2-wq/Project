@@ -198,6 +198,19 @@ enum SelfTest {
             let t2 = await wait(5) { m.playing }
             say(t != nil && t2 != nil, "pause and carry on")
         }
+        if let m = screen?.holder.model {
+            m.resume()
+            _ = await wait(5) { m.playing }
+            screen?.hurry(true)
+            await pause(1)
+            let fast = m.rate, a = m.positionMs
+            await pause(4)
+            let moved = m.positionMs - a
+            screen?.hurry(false)
+            await pause(0.5)
+            say(fast == 2 && moved > 5_500 && m.rate == 1, "a finger held on a film: double speed, then as before", "\(moved) ms in 4 s, then \(m.rate)×")
+        }
+
         // MARK: Played to its end, and cut off in the middle
         if let m = screen?.holder.model, m.clock.length > 0 {
             let open = LivePreviewGate.shared.playersOpen
@@ -280,12 +293,34 @@ enum SelfTest {
             say(false, "a backup with a password, read back")
         }
 
+        // MARK: The other playlists
+        let second = Playlist(id: "selftest2", name: "Second", type: .xtream, url: base, username: "u", password: "p")
+        do {
+            try await library.add(second)
+            var elsewhere: [Elsewhere.Found] = []
+            let from = Date()
+            await Elsewhere.shared.find("test two", in: library) { elsewhere.append($0) }
+            let took = Int(Date().timeIntervalSince(from) * 1000)
+            say(library.currentId == second.id && elsewhere.count == 1 && elsewhere.first?.playlist.id == p.id && elsewhere.first?.items.count == 1,
+                "a search finds what another playlist has", "\(took) ms, \(elsewhere.first?.items.first?.name ?? "nothing")")
+            if let hit = elsewhere.first?.items.first {
+                let there = await library.go(to: p, for: hit)
+                say(there?.id == hit.id && library.currentId == p.id, "and opens it in its own playlist")
+            }
+            library.remove(second)
+            if library.currentId != p.id { library.open(p); await library.ready() }
+        } catch { say(false, "a second playlist", error.localizedDescription) }
+
         // MARK: Downloads
         DownloadCenter.shared.streaming(false)
         Prefs.shared.settings.downloadWifiOnly = false
         DownloadCenter.shared.download(film, playlist: p)
         t = await wait(60) { DownloadCenter.shared.fileFor(film.id) != nil }
         say(t != nil, "a film saved on this iPhone", "\(t ?? -1) ms. \(DownloadCenter.shared.item(film.id)?.note ?? "")")
+
+        AskDelete.download(film.id)
+        let asks = await AskDelete.answerForTest()
+        say(asks && DownloadCenter.shared.item(film.id) != nil, "deleting a download asks first")
 
         // MARK: What the provider refuses
         _ = await ask("/admin/full?on")

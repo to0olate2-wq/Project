@@ -538,6 +538,33 @@ final class Library {
         return groupShown(ch.group, in: id, Prefs.shared.settings, open: Prefs.shared.unlocked, kids: Prefs.shared.kidsActive)
     }
 
+    /// The same for a channel of a playlist that isn't open.
+    func isShown(_ ch: Channel, in p: Playlist) -> Bool {
+        groupShown(ch.group, in: p.id, Prefs.shared.settings, open: Prefs.shared.unlocked, kids: Prefs.shared.kidsActive)
+    }
+
+    /// The playlists a search looks in besides the open one: not the combined ones (their own playlists are here), nor
+    /// what the open one is made of. None for Kids, who stay in the playlist they are given.
+    var others: [Playlist] {
+        guard !Prefs.shared.kidsActive else { return [] }
+        let mine = current?.sources ?? []
+        return playlists.filter { $0.id != currentId && !$0.isCombined && !mine.contains($0.id) }
+    }
+
+    /// [p]'s saved copy: when it was written and how its lists are made, and what reads it (away from the screen).
+    func savedCopy(_ p: Playlist) -> (String, @Sendable () -> [Channel]?) {
+        let m = making(p.id), file = Saved(dir: dir, id: p.id)
+        return ("\(file.writtenAt)|\(m.clean)|\(m.merge)|\(m.edits.count)", { file.open(m.clean, m.merge, m.edits, m.order)?.lists.shown })
+    }
+
+    /// Opens [p] and answers with its own [ch], once its lists are here.
+    func go(to p: Playlist, for ch: Channel) async -> Channel? {
+        open(p)
+        await ready()
+        guard currentId == p.id, let found = byId[ch.id], isShown(found) else { return nil }
+        return found
+    }
+
     /// Live channels whose names have every word of [text] (for Siri and the Shortcuts app).
     func findLive(_ text: String, limit: Int = 30) -> [Channel] {
         let words = text.lowercased().split(separator: " ")
@@ -1411,6 +1438,10 @@ struct Saved: Sendable {
         var serverTz: String
         var savedAt: Int64
         var extras: [String: PortalExtra]?
+    }
+
+    var writtenAt: Double {
+        ((try? FileManager.default.attributesOfItem(atPath: file.path))?[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0
     }
 
     private func pack() -> ChannelPack? {

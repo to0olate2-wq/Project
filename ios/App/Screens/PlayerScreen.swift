@@ -85,6 +85,9 @@ struct PlayerScreen: View {
     /// Paused for five seconds with no touch: a page about what's paused (Android 8.71, NuvioTV).
     @State private var pausePage = false
     /// A swipe setting the brightness or the sound, and its level.
+    /// The speed it had before a finger rested on the picture (double speed while it does).
+    @State var hurried: Float?
+    @State private var hurryEnded = Date.distantPast
     @State private var swipeLevel: (PlayerSwipes.Kind, Double)?
     /// Chromecast: connected, and what was sent to it.
     @State private var cast = CastCenter.shared
@@ -240,7 +243,10 @@ struct PlayerScreen: View {
                              on: !locked && !strip && !pausePage && !findingSubs && !pickingSecond,
                              sideways: { by in if current.kind == .live && siblings.count > 1 { step(by) } },
                              up: { if current.kind == .live { openStrip() } },
-                             down: { close() }) { kind, level in
+                             down: { close() },
+                             holds: current.kind != .live && started && !away && tool == nil,
+                             buttons: chrome,
+                             held: { hurry($0) }) { kind, level in
                     withAnimation(.easeOut(duration: 0.15)) { swipeLevel = level.map { (kind, $0) } }
                 }
                 .frame(width: 0, height: 0)
@@ -310,6 +316,17 @@ struct PlayerScreen: View {
                     .padding(.horizontal, tall ? 24 : 90)
                     .allowsHitTesting(false)
             }
+            if hurried != nil {
+                Label("2×", systemImage: "forward.fill")
+                    .font(.subheadline.weight(.bold)).foregroundStyle(.white)
+                    .padding(.horizontal, 14).padding(.vertical, 8)
+                    .background(.black.opacity(0.6), in: Capsule())
+                    .frame(maxHeight: .infinity, alignment: .top)
+                    .padding(.top, tall ? 14 : 60)
+                    .allowsHitTesting(false)
+                    .transition(.opacity)
+                    .accessibilityLabel("Double speed")
+            }
             if let swipe = swipeLevel {
                 SwipeLevelBadge(kind: swipe.0, level: swipe.1)
                     .frame(maxHeight: .infinity, alignment: .top)
@@ -359,7 +376,27 @@ struct PlayerScreen: View {
     // MARK: Touches
 
     /// One tap shows or hides the buttons, at once. A second one on the same side goes ten seconds back or ahead.
+    /// Double speed for as long as a finger rests on the picture, then the speed it had.
+    func hurry(_ on: Bool) {
+        if on {
+            let m = holder.model
+            guard hurried == nil, current.kind != .live, m.meansToPlay else { return }
+            withAnimation(.easeOut(duration: 0.15)) {
+                hurried = m.rate
+                chrome = false
+            }
+            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            m.setRate(2)
+        } else if let was = hurried {
+            holder.model.setRate(was)
+            hurryEnded = Date()
+            withAnimation(.easeOut(duration: 0.15)) { hurried = nil }
+        }
+    }
+
     private func tapped(_ x: CGFloat, _ width: CGFloat) {
+        // The finger lifted after holding isn't a tap.
+        if hurried != nil || Date().timeIntervalSince(hurryEnded) < 0.3 { return }
         if locked {
             withAnimation(.easeOut(duration: 0.15)) { lockShown = true }
             return

@@ -18,6 +18,11 @@ struct PlayerSwipes: UIViewRepresentable {
     var up: () -> Void
     /// Down, held upright: the player closes (the channel goes on in the bar), as the iPhone's own players do.
     var down: () -> Void
+    /// A film may be held at double speed now; the buttons are on the picture (their middle isn't taken).
+    var holds = false
+    var buttons = false
+    /// A finger rests on the picture (true), and is lifted (false).
+    var held: (Bool) -> Void = { _ in }
     /// What changed and its new level, 0…1 (nil when the swipe ends).
     let changed: (Kind, Double?) -> Void
 
@@ -38,12 +43,15 @@ struct PlayerSwipes: UIViewRepresentable {
         private enum Going { case level(Kind), sideways, up, down }
         private var going: Going?
         private var pan: UIPanGestureRecognizer?
+        private var press: UILongPressGestureRecognizer?
+        private var holding = false
         private var startLevel: Double = 0
         private var brightnessAtStart: CGFloat?
 
         override func didMoveToWindow() {
             super.didMoveToWindow()
             if let p = pan { p.view?.removeGestureRecognizer(p); pan = nil }
+            letGo()
             guard let window else { return }
             let p = UIPanGestureRecognizer(target: self, action: #selector(moved(_:)))
             p.cancelsTouchesInView = false
@@ -53,6 +61,14 @@ struct PlayerSwipes: UIViewRepresentable {
             p.delegate = self
             window.addGestureRecognizer(p)
             pan = p
+            let l = UILongPressGestureRecognizer(target: self, action: #selector(pressed(_:)))
+            l.minimumPressDuration = 0.45
+            l.allowableMovement = 12
+            l.cancelsTouchesInView = false
+            l.delaysTouchesEnded = false
+            l.delegate = self
+            window.addGestureRecognizer(l)
+            press = l
             if brightnessAtStart == nil { brightnessAtStart = window.screen.brightness }
         }
 
@@ -60,11 +76,38 @@ struct PlayerSwipes: UIViewRepresentable {
             if let b = brightnessAtStart, let screen = window?.screen ?? UIApplication.shared.connectedScenes
                 .compactMap({ ($0 as? UIWindowScene)?.screen }).first { screen.brightness = b }
             if let p = pan { p.view?.removeGestureRecognizer(p); pan = nil }
+            letGo()
+        }
+
+        private func letGo() {
+            if let l = press { l.view?.removeGestureRecognizer(l); press = nil }
+            if holding { holding = false; now?.held(false) }
+        }
+
+        @objc private func pressed(_ l: UILongPressGestureRecognizer) {
+            switch l.state {
+            case .began:
+                holding = true
+                now?.held(true)
+            case .ended, .cancelled, .failed:
+                if holding { holding = false; now?.held(false) }
+            default: break
+            }
+        }
+
+        private func mayHold(_ l: UILongPressGestureRecognizer) -> Bool {
+            guard let window, let now, now.on, now.holds else { return false }
+            let at = l.location(in: window), a = now.area
+            let edge: CGFloat = now.buttons ? 64 : 16, foot: CGFloat = now.buttons ? (now.tall ? 56 : 118) : 16
+            guard at.x > a.minX + 24, at.x < a.maxX - 24, at.y > a.minY + edge, at.y < a.maxY - foot else { return false }
+            return !now.buttons || abs(at.x - a.midX) > 130 || abs(at.y - a.midY) > 44
         }
 
         func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
 
         override func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
+            if let l = g as? UILongPressGestureRecognizer { return mayHold(l) }
+            if holding { return false }
             guard let p = g as? UIPanGestureRecognizer, let window, let now, now.on else { return false }
             let moved = p.translation(in: window), here = p.location(in: window), v = p.velocity(in: window)
             let at = CGPoint(x: here.x - moved.x, y: here.y - moved.y), a = now.area

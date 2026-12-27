@@ -103,7 +103,9 @@ final class DownloadCenter {
 
     /// The channel to play: the saved file when there is one.
     func playable(_ ch: Channel) -> Channel {
-        guard ch.kind != .live, let file = fileFor(ch.id) else { return ch }
+        guard ch.kind != .live, let file = fileFor(ch.id), let d = item(ch.id) else { return ch }
+        // Two providers can give two films the same number: only this very film's file.
+        guard d.url == ch.url || d.name == ch.name || ch.url.hasPrefix("file:") else { return ch }
         var c = ch
         c.url = file.absoluteString
         return c

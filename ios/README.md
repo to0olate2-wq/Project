@@ -98,6 +98,10 @@ Signing, TestFlight and the App Store need the owner's Apple Developer account a
   - Chromecast: `away` closes the player here before the Chromecast opens the link (one connection), `backHere` goes on.
   - `Library.openItems` for a group shown on a page of its own: never `groupItems`, which has locked groups too.
   - Downloads wait for whoever holds the connection: `DownloadCenter.streaming(_:by:)`.
+- **Search in every playlist** (`Elsewhere.swift`): the ones not open are searched in their saved copies, read when typing
+  rests and let go when Search is left or memory runs low; combined ones are skipped (their parts are there). Hidden, locked:
+  that playlist's own rules. A tap opens the playlist, then the thing (`Library.go`). Not the other playlists' TV guides.
+- **Held at 2×** (`PlayerScreen.hurry`, the press is in `PlayerSwipes`), films only. **Deletes ask** (`AskDelete`).
 - **GitHub's Macs:** the quick ones (`macos-15`) can be taken for hours; `[intel]` in the message uses the Intel ones,
   where the simulator is 2-3 times slower (don't compare times). The iPhone's file is always built on Intel.
   `[pics]` takes four pictures only (edit the pattern).

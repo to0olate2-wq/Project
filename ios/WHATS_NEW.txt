@@ -1,3 +1,6 @@
+Search looks in all your playlists. What another one has comes under its name; tap it and that playlist opens on it.
+Touch and hold the picture of a film to watch it at double speed; lift your finger and it goes on as before.
+Deleting a download asks first, and says how much room it gives back.
 A full check of the app. Films, series or channels never vanish when your provider answers only half of a refresh.
 After the app was in the background, the first channel no longer waits for nothing.
 A film whose connection is cut goes on where it was, and isn't taken for watched. At its end the player closes; the next episode counts down.

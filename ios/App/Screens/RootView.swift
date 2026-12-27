@@ -72,6 +72,7 @@ struct RootView: View {
                 if d.object(forKey: "tab") != nil && d.integer(forKey: "tab") == 3 { prefs.settingsOpen = true }
                 #if DEBUG
                 PlayCheck.open(library)
+                if d.bool(forKey: "askDelete"), let one = DownloadCenter.shared.items.first(where: { $0.state == .done }) { AskDelete.download(one.id) }
                 if d.bool(forKey: "demoChoose") { library.choosing = true }
                 #endif
             }

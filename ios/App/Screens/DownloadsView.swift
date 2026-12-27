@@ -119,7 +119,7 @@ struct DownloadMenuItem: View {
     var body: some View {
         if downloads.canDownload(channel) {
             if let d = downloads.item(channel.id) {
-                Button(role: .destructive) { downloads.delete(d.id) } label: {
+                Button(role: .destructive) { AskDelete.download(d.id) } label: {
                     Label(d.state == .done ? "Delete download" : "Cancel download", systemImage: "trash")
                 }
             } else {

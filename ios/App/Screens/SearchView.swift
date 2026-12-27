@@ -1,11 +1,15 @@
 import PlayerCore
 import SwiftUI
 
-/// One search over everything in the playlist: live channels, films, series, and what's on the TV guide.
+/// One search over everything in the playlist: live channels, films, series, and what's on the TV guide; then the other
+/// playlists' channels, films and series.
 struct SearchView: View {
     @Environment(Library.self) private var library
     @State private var query = UserDefaults.standard.string(forKey: "searchFor") ?? ""
     @State private var found = Found()
+    @State private var elsewhere: [Elsewhere.Found] = []
+    /// Another playlist is being opened for what was picked in it.
+    @State private var going: String?
     @State private var playing: Channel?
     @State private var path = NavigationPath()
     @State private var picked: GuideHit?
@@ -36,10 +40,27 @@ struct SearchView: View {
                         .navigationTitle(more.title)
                         .navigationBarTitleDisplayMode(.inline)
                 }
+                .navigationDestination(for: ElsewhereMore.self) { more in
+                    List(more.items) { ch in ElsewhereRow(channel: ch) { go(more.playlist, ch) } }
+                        .listStyle(.plain)
+                        .navigationTitle(more.playlist.name)
+                        .navigationBarTitleDisplayMode(.inline)
+                }
+                .overlay {
+                    if let going {
+                        VStack(spacing: 12) {
+                            ProgressView().controlSize(.large)
+                            Text("Opening \(going)").font(.subheadline.weight(.semibold))
+                        }
+                        .padding(26)
+                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    }
+                }
                 .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
                             prompt: "Channels, films, series, programmes")
                 .onSubmit(of: .search) { remember(query) }
         }
+        .onDisappear { Elsewhere.shared.forget() }
         .environment(\.openGuide) { ch in path.append(GuideFor(channel: ch)) }
         .fullScreenCover(item: $playing) { ch in PlayerScreen(channel: ch) }
         .sheet(item: $picked) { hit in
@@ -91,10 +112,11 @@ struct SearchView: View {
                 }
                 part("Films", found.films, all: .movie)
                 part("Series", found.series, all: .series)
+                ForEach(elsewhere) { e in others(e) }
             }
             .listStyle(.insetGrouped)
             .overlay {
-                if found.isEmpty && !looking { ContentUnavailableView.search(text: query) }
+                if found.isEmpty && elsewhere.isEmpty && !looking { ContentUnavailableView.search(text: query) }
             }
         }
     }
@@ -127,6 +149,40 @@ struct SearchView: View {
                     NavigationLink("All \(items.count)\(items.count >= limit ? "+" : "")",
                                    value: SearchMore(title: title, items: items))
                 }
+            }
+        }
+    }
+
+    /// What another playlist has, after everything in the open one.
+    private func others(_ e: Elsewhere.Found) -> some View {
+        Section {
+            ForEach(e.items.prefix(6)) { ch in ElsewhereRow(channel: ch) { go(e.playlist, ch) } }
+            if e.items.count > 6 {
+                NavigationLink("All \(e.items.count)\(e.items.count >= Elsewhere.limit ? "+" : "")", value: ElsewhereMore(playlist: e.playlist, items: e.items))
+            }
+        } header: {
+            Text("In \(e.playlist.name)")
+        } footer: {
+            if e.id == elsewhere.last?.id { Text("Opening one of these changes to its playlist.") }
+        }
+    }
+
+    /// Its playlist opens, then it: a channel plays, a film or series shows its page.
+    private func go(_ p: Playlist, _ ch: Channel) {
+        guard going == nil else { return }
+        remember(query)
+        going = p.name
+        Task {
+            let there = await library.go(to: p, for: ch)
+            going = nil
+            guard let there else { return }
+            path = NavigationPath()
+            if there.kind == .movie {
+                path.append(FilmLink(film: there))
+            } else if there.isSeriesFolder {
+                path.append(there)
+            } else {
+                playing = there
             }
         }
     }
@@ -164,7 +220,7 @@ struct SearchView: View {
 
     private func look() async {
         let q = query
-        guard !q.isBlank else { found = Found(); return }
+        guard !q.isBlank else { found = Found(); elsewhere = []; Elsewhere.shared.forget(); return }
         looking = true
         defer { looking = false }
         async let live = library.find(.live, q, limit: limit)
@@ -175,6 +231,12 @@ struct SearchView: View {
         // The names at once; the guide's programmes, which are many more, after a pause in the typing.
         got.guide = found.guide.filter { Search.score($0.program.title, Search.words(q)) != nil }
         found = got
+        let words = Search.words(q)
+        elsewhere = library.others.compactMap { p in
+            guard let e = elsewhere.first(where: { $0.id == p.id }) else { return nil }
+            let left = e.items.filter { Search.score($0.name, words) != nil }
+            return left.isEmpty ? nil : Elsewhere.Found(playlist: p, items: left)
+        }
         try? await Task.sleep(nanoseconds: 220_000_000)
         if Task.isCancelled { return }
         let channels = library.items(.live), guide = library.guide
@@ -184,6 +246,15 @@ struct SearchView: View {
         } onCancel: { stop.set() }
         if Task.isCancelled { return }
         found = got
+        // Then the other playlists, once the typing rests.
+        try? await Task.sleep(for: .milliseconds(150))
+        if Task.isCancelled { return }
+        var all: [Elsewhere.Found] = []
+        await Elsewhere.shared.find(q, in: library) { e in
+            all.append(e)
+            elsewhere = elsewhere.filter { old in !all.contains { $0.id == old.id } } + all
+        }
+        if !Task.isCancelled { elsewhere = all }
     }
 
     /// Programmes from an hour ago on, soonest first, one for each channel and title.
