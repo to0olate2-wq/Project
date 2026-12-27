@@ -8,9 +8,11 @@ struct WelcomeView: View {
 
     var body: some View {
         GeometryReader { g in
+            // The whole screen, under the clock too.
+            let height = g.size.height + g.safeAreaInsets.top + g.safeAreaInsets.bottom
             ZStack(alignment: .bottom) {
                 Color(white: 0.043)
-                wall.frame(width: g.size.width, height: g.size.height, alignment: .top).clipped()
+                wall.frame(width: g.size.width, height: height, alignment: .top).clipped()
                 LinearGradient(stops: [.init(color: Color(white: 0.043).opacity(0.25), location: 0), .init(color: Color(white: 0.043).opacity(0.35), location: 0.26),
                                        .init(color: Color(white: 0.043), location: 0.55)], startPoint: .top, endPoint: .bottom)
                 VStack(spacing: 0) {
@@ -49,7 +51,7 @@ struct WelcomeView: View {
     /// Rows of small pictures, leaning a little, fading under the words.
     private var wall: some View {
         let rows: [[SceneArt.Kind]] = [[.dune, .sea, .city, .wood, .night, .snow, .dune], [.snow, .night, .dune, .sea, .city, .wood, .sea],
-                                       [.wood, .city, .snow, .night, .sea, .dune, .city]]
+                                       [.wood, .city, .snow, .night, .sea, .dune, .city], [.dune, .sea, .night, .wood, .city, .snow, .sea]]
         return VStack(spacing: 12) {
             ForEach(rows.indices, id: \.self) { i in
                 HStack(spacing: 12) {
@@ -62,7 +64,7 @@ struct WelcomeView: View {
         }
         .fixedSize()
         .rotationEffect(.degrees(-7))
-        .offset(y: -30)
+        .offset(y: -64)
     }
 }
 

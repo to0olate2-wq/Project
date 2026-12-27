@@ -109,7 +109,7 @@ struct SearchView: View {
                     LazyHStack(alignment: .top, spacing: 12) {
                         ForEach(items.prefix(20)) { ch in PosterTile(channel: ch, playing: $playing) }
                     }
-                    .padding(.vertical, 2)
+                    .padding(.top, 2).padding(.bottom, 16)
                 }
                 .scrollClipDisabled()
                 .listRowInsets(EdgeInsets())
