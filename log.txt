@@ -1,0 +1,6 @@
+----- last lines -----
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+PinGuardTest > theRightPinClearsTheCount STARTED
+PinGuardTest > theRightPinClearsTheCount PASSED
+PinGuardTest > fiveWrongPinsMakeTheNextTryWait STARTED
+PinGuardTest > fiveWrongPinsMakeTheNextTryWait PASSED
