@@ -47,6 +47,8 @@ final class KeepingTests: XCTestCase {
     func testCutShort() {
         XCTAssertTrue(Watching.cutShort(at: 30 * 60_000, of: 90 * 60_000))
         XCTAssertFalse(Watching.cutShort(at: 88 * 60_000, of: 90 * 60_000))
+        XCTAssertTrue(Watching.cutShort(at: 39_647, of: 120_000))
+        XCTAssertFalse(Watching.cutShort(at: 119_000, of: 120_000))
         XCTAssertFalse(Watching.cutShort(at: 0, of: 90 * 60_000))
         XCTAssertFalse(Watching.cutShort(at: 5_000, of: 0))
     }

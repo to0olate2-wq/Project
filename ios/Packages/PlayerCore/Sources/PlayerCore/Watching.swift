@@ -71,7 +71,7 @@ public struct Watching: Codable, Equatable, Sendable {
 
     /// It stopped long before its end: the connection was cut, it wasn't watched to the end.
     public static func cutShort(at pos: Int64, of dur: Int64) -> Bool {
-        dur > 0 && pos > 0 && pos < dur - max(90_000, dur / 20)
+        dur > 0 && pos > 0 && pos < dur - max(min(90_000, dur / 4), dur / 20)
     }
 
     /// What to keep when a film stops at [pos] of [dur] (ms): to the end (or within 2 minutes of it) counts
