@@ -1,0 +1,167 @@
+[09:54:30] form phone, screen 1080x2400
+Success
+Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: app.falak.player/.ui.MainActivity
+WaitTime: 1312
+Complete
+[09:55:24] shot 01-start
+[09:55:38] frames drawn in 8 s at rest: 12
+[09:55:46] shot 02-home-scrolled
+  [home] Total frames rendered: 87
+  [home] Janky frames: 87 (100.00%)
+  [home] Janky frames (legacy): 87 (100.00%)
+  [home] 50th percentile: 200ms
+  [home] 90th percentile: 350ms
+  [home] 95th percentile: 400ms
+  [home] 99th percentile: 1000ms
+  [home] Number Slow UI thread: 54
+  [home] Number Frame deadline missed: 87
+  [home] Number Frame deadline missed (legacy): 87
+  [home] 50th gpu percentile: 4950ms
+  [home] 90th gpu percentile: 4950ms
+  [home] 95th gpu percentile: 4950ms
+  [home] 99th gpu percentile: 4950ms
+[09:55:56] shot 03-home
+tapped Live at 345,2264
+[09:56:05] shot 04-live
+[09:56:15] shot 05-live-scrolled
+  [live] Total frames rendered: 65
+  [live] Janky frames: 65 (100.00%)
+  [live] Janky frames (legacy): 65 (100.00%)
+  [live] 50th percentile: 150ms
+  [live] 90th percentile: 250ms
+  [live] 95th percentile: 250ms
+  [live] 99th percentile: 300ms
+  [live] Number Slow UI thread: 41
+  [live] Number Frame deadline missed: 65
+  [live] Number Frame deadline missed (legacy): 65
+  [live] 50th gpu percentile: 4950ms
+  [live] 90th gpu percentile: 4950ms
+  [live] 95th gpu percentile: 4950ms
+  [live] 99th gpu percentile: 4950ms
+tapped Films at 540,2264
+[09:56:29] shot 06-films
+[09:56:38] shot 07-films-scrolled
+  [films] Total frames rendered: 69
+  [films] Janky frames: 69 (100.00%)
+  [films] Janky frames (legacy): 69 (100.00%)
+  [films] 50th percentile: 150ms
+  [films] 90th percentile: 250ms
+  [films] 95th percentile: 250ms
+  [films] 99th percentile: 350ms
+  [films] Number Slow UI thread: 35
+  [films] Number Frame deadline missed: 69
+  [films] Number Frame deadline missed (legacy): 69
+  [films] 50th gpu percentile: 4950ms
+  [films] 90th gpu percentile: 4950ms
+  [films] 95th gpu percentile: 4950ms
+  [films] 99th gpu percentile: 4950ms
+tapped Series at 735,2264
+[09:56:51] shot 08-series
+[09:57:00] shot 09-series-scrolled
+  [series] Total frames rendered: 56
+  [series] Janky frames: 56 (100.00%)
+  [series] Janky frames (legacy): 56 (100.00%)
+  [series] 50th percentile: 150ms
+  [series] 90th percentile: 250ms
+  [series] 95th percentile: 300ms
+  [series] 99th percentile: 350ms
+  [series] Number Slow UI thread: 34
+  [series] Number Frame deadline missed: 56
+  [series] Number Frame deadline missed (legacy): 56
+  [series] 50th gpu percentile: 4950ms
+  [series] 90th gpu percentile: 4950ms
+  [series] 95th gpu percentile: 4950ms
+  [series] 99th gpu percentile: 4950ms
+tapped Films at 540,2264
+tapped Search at 733,206
+tapped the text box at 422,209
+[09:57:26] shot 10-search-films
+tapped The Matrix at 568,349
+[09:57:36] shot 11-film-page
+tapped Play at 195,1366
+[09:57:52] shot 12-film-playing
+[09:57:58] shot 13-film-controls
+[09:58:07] shot 14-after-film
+tapped Live at 345,2264
+tapped All channels at 260,1000
+tapped Entertainment 1 at 483,1516
+tapped Entertainment 1 at 483,1516
+[09:58:51] shot 15-live-playing
+[09:58:56] shot 16-live-controls
+[09:59:09] shot 17-plain-next
+[09:59:21] shot 18-plain-back
+[09:59:28] shot 19-size-panel
+tapped Zoom at 603,587
+[09:59:38] shot 20-size-zoomed
+[09:59:52] shot 21-size-next-channel
+[10:00:05] shot 22-size-back
+[10:00:15] shot 23-after-live
+tapped Home at 150,2264
+tapped Search at 733,206
+tapped the text box at 422,209
+[10:00:49] shot 24-search
+tapped More at 930,2264
+[10:01:00] shot 25-more
+tapped Settings at 251,1652
+[10:01:08] shot 26-settings
+  [settings] Total frames rendered: 28
+  [settings] Janky frames: 27 (96.43%)
+  [settings] Janky frames (legacy): 28 (100.00%)
+  [settings] 50th percentile: 200ms
+  [settings] 90th percentile: 250ms
+  [settings] 95th percentile: 300ms
+  [settings] 99th percentile: 300ms
+  [settings] Number Slow UI thread: 18
+  [settings] Number Frame deadline missed: 27
+  [settings] Number Frame deadline missed (legacy): 28
+  [settings] 50th gpu percentile: 4950ms
+  [settings] 90th gpu percentile: 4950ms
+  [settings] 95th gpu percentile: 4950ms
+  [settings] 99th gpu percentile: 4950ms
+tapped Player at 261,630
+[10:01:20] shot 27-settings-player
+tapped Picture size at 176,886
+[10:01:29] shot 28-settings-sheet
+tapped Zoom at 521,2234
+[10:01:38] shot 29-settings-sheet-picked
+tapped Player buttons at 205,1496
+[10:01:46] shot 30-settings-player-buttons
+tapped the text box at 589,336
+[10:01:58] shot 31-settings-search
+tapped Bedtime at 139,480
+[10:02:10] shot 32-settings-found
+[10:02:19] shot 33-landscape
+tapped Home at 211,298
+[10:02:28] shot 34-landscape-home
+tapped Live at 211,449
+[10:02:37] shot 35-landscape-live
+tapped Films at 211,601
+[10:02:46] shot 36-landscape-films
+tapped More at 211,903
+[10:02:56] shot 37-landscape-more
+tapped Settings at 547,883
+tapped Look & start at 619,434
+[10:03:11] shot 38-landscape-settings
+tapped Look at 401,710
+[10:03:22] shot 39-landscape-sheet
+[10:03:30] shot 40-upright-again
+tapped Home at 893,2047
+[10:03:40] shot 41-home-again
+[10:03:53] frames drawn in 8 s at rest: 0
+  [home-again] Total frames rendered: 54
+  [home-again] Janky frames: 54 (100.00%)
+  [home-again] Janky frames (legacy): 54 (100.00%)
+  [home-again] 50th percentile: 250ms
+  [home-again] 90th percentile: 350ms
+  [home-again] 95th percentile: 400ms
+  [home-again] 99th percentile: 450ms
+  [home-again] Number Slow UI thread: 27
+  [home-again] Number Frame deadline missed: 54
+  [home-again] Number Frame deadline missed (legacy): 54
+  [home-again] 50th gpu percentile: 4950ms
+  [home-again] 90th gpu percentile: 4950ms
+  [home-again] 95th gpu percentile: 4950ms
+  [home-again] 99th gpu percentile: 4950ms
