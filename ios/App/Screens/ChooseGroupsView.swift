@@ -79,7 +79,7 @@ struct ChooseGroupsView: View {
                 .padding(.horizontal, 16).padding(.vertical, 10)
                 .frame(maxWidth: 620)
                 .frame(maxWidth: .infinity)
-                .background(Color(.systemGroupedBackground).opacity(0.94))
+                .background(Color(.systemGroupedBackground), ignoresSafeAreaEdges: .bottom)
             }
         }
         .onAppear(perform: read)
@@ -138,7 +138,7 @@ struct ChooseGroupsView: View {
         } label: {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Image(systemName: k.kind == .live ? "tv" : k.kind == .movie ? "film" : "rectangle.stack").font(.system(size: 18, weight: .semibold))
+                    Image(systemName: k.kind == .live ? "tv" : k.kind == .movie ? "film" : "rectangle.stack").font(.system(size: 18, weight: .semibold)).frame(height: 22)
                     Spacer()
                     Image(systemName: "checkmark").font(.system(size: 14, weight: .black)).opacity(on ? 1 : 0)
                 }

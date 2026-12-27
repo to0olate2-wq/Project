@@ -86,16 +86,16 @@ struct RecordingsView: View {
                 switch r.state {
                 case .recording:
                     Button { center.stop(r.id) } label: {
-                        Image(systemName: "stop.circle.fill").font(.title2).foregroundStyle(.red)
+                        Image(systemName: "stop.circle.fill").font(.system(size: 26)).foregroundStyle(.red).frame(width: 34, height: 44).contentShape(Rectangle())
                     }
                     .buttonStyle(.borderless)
                     .accessibilityLabel("Stop recording")
                 case .done:
-                    Image(systemName: "play.circle.fill").foregroundStyle(Theme.accent).accessibilityHidden(true)
+                    Image(systemName: "play.circle.fill").font(.system(size: 26)).frame(width: 34, height: 44).foregroundStyle(Theme.accent).accessibilityHidden(true)
                 case .scheduled:
-                    Image(systemName: "clock").foregroundStyle(.secondary).accessibilityHidden(true)
+                    Image(systemName: "clock.circle").font(.system(size: 26)).frame(width: 34, height: 44).foregroundStyle(.secondary).accessibilityHidden(true)
                 case .failed:
-                    Image(systemName: "exclamationmark.circle").foregroundStyle(.orange).accessibilityHidden(true)
+                    Image(systemName: "exclamationmark.circle").font(.system(size: 26)).frame(width: 34, height: 44).foregroundStyle(.orange).accessibilityHidden(true)
                 }
             }
             .contentShape(Rectangle())

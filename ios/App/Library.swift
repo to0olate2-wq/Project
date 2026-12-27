@@ -71,6 +71,7 @@ final class Library {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         dir = base.appendingPathComponent("ThePlayer", isDirectory: true)
         #if DEBUG
+        if UserDefaults.standard.bool(forKey: "noLists") { return }
         if DemoData.on {
             playlists = [DemoData.playlist]
             currentId = DemoData.playlist.id

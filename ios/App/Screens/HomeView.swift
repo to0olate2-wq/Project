@@ -551,7 +551,7 @@ struct AccountButton: View {
             } else if prefs.settings.profilesOn {
                 ProfileBadge(avatar: Avatars.all(prefs.settings)[prefs.activeProfile] ?? Avatars.of(prefs.activeProfile), size: 30)
             } else {
-                Image(systemName: "gearshape")
+                Image(systemName: "gearshape").foregroundStyle(Color.primary)
             }
         }
         .accessibilityLabel("Settings")

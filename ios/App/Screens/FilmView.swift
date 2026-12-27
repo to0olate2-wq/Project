@@ -55,7 +55,7 @@ struct FilmView: View {
                 }
                 if NewLook.on {
                     centredFacts
-                    newButtons.padding(.horizontal, 20)
+                    newButtons.padding(.horizontal, 16)
                 } else {
                     buttons.padding(.horizontal)
                 }
@@ -107,22 +107,7 @@ struct FilmView: View {
     /// The new look: the rating in a chip, the year and length, then the genre, centred under the name (UHF).
     private var centredFacts: some View {
         let r = (info?.rating).flatMap { $0.isEmpty ? nil : $0 } ?? film.rating
-        let line = [info?.year ?? "", info?.duration ?? ""].filter { !$0.isEmpty }.joined(separator: "  ·  ")
-        return VStack(spacing: 6) {
-            HStack(spacing: 10) {
-                if !r.isEmpty {
-                    Text("★ \(r)").font(.subheadline.weight(.bold))
-                        .padding(.horizontal, 8).padding(.vertical, 3)
-                        .background(NewLook.chip, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-                }
-                if !line.isEmpty { Text(line).font(.subheadline).foregroundStyle(.secondary) }
-            }
-            if let g = info?.genre, !g.isEmpty {
-                Text(g).font(.subheadline).foregroundStyle(.secondary).lineLimit(2).multilineTextAlignment(.center)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal, 20)
+        return TitleFacts(rating: r, line: [info?.year ?? "", info?.duration ?? ""], genre: info?.genre ?? "")
     }
 
     /// A wide Play (or Resume, with what's left), then a row of round buttons with their names (the picture Ahmed
@@ -130,14 +115,14 @@ struct FilmView: View {
     private var newButtons: some View {
         let w = library.watch(film)
         let resume = w.map { !$0.done && $0.pos > 0 } ?? false
-        let left = w.map { max(1, Int(($0.dur - $0.pos) / 60_000)) } ?? 0
+        let left = w.map { TimeLeft.words($0.dur - $0.pos) } ?? ""
         let fav = library.isFavorite(film)
         let watched = w?.done == true
         return VStack(spacing: 18) {
             Button {
                 playing = DownloadCenter.shared.playable(film)
             } label: {
-                Label(resume ? "Resume · \(left) min left" : "Play", systemImage: "play.fill")
+                Label(resume ? "Resume · \(left) left" : "Play", systemImage: "play.fill")
                     .font(.headline).foregroundStyle(.white)
                     .frame(maxWidth: .infinity).padding(.vertical, 15)
                     .background(Theme.accent, in: Capsule())

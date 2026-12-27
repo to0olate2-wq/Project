@@ -109,9 +109,12 @@ struct SearchView: View {
                     LazyHStack(alignment: .top, spacing: 12) {
                         ForEach(items.prefix(20)) { ch in PosterTile(channel: ch, playing: $playing) }
                     }
-                    .padding(.horizontal, 16).padding(.vertical, 6)
+                    .padding(.vertical, 2)
                 }
+                .scrollClipDisabled()
                 .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
                 if items.count > 20 {
                     NavigationLink("All \(items.count)\(items.count >= limit ? "+" : "")",
                                    value: SearchMore(title: title, items: items))

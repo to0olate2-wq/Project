@@ -68,9 +68,46 @@ enum Artwork {
         return Set(count.filter { $0.value >= least }.keys)
     }
 
+    /// "4K - Harbour Run" is HR: a word that starts with a digit counts only when there is nothing else.
     static func initials(_ name: String) -> String {
-        let words = name.split { !$0.isLetter && !$0.isNumber }
+        let all = name.split { !$0.isLetter && !$0.isNumber }
+        let lettered = all.filter { $0.first?.isLetter == true }
+        let words = lettered.count > 1 ? lettered : all
         return String(words.prefix(2).compactMap(\.first)).uppercased()
+    }
+}
+
+/// The time left, one way everywhere: "38 min", "1 h", "1 h 10 min".
+enum TimeLeft {
+    static func words(_ ms: Int64) -> String {
+        let m = max(1, Int(ms / 60_000))
+        return m < 60 ? "\(m) min" : m % 60 == 0 ? "\(m / 60) h" : "\(m / 60) h \(m % 60) min"
+    }
+}
+
+/// Under a film's or a series' name: the rating in a chip, year and length, then the genre.
+struct TitleFacts: View {
+    let rating: String
+    let line: [String]
+    let genre: String
+
+    var body: some View {
+        let words = line.filter { !$0.isEmpty }.joined(separator: "  ·  ")
+        VStack(spacing: 6) {
+            HStack(spacing: 10) {
+                if !rating.isEmpty {
+                    Text("★ \(rating)").font(.subheadline.weight(.bold))
+                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .background(NewLook.chip, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                }
+                if !words.isEmpty { Text(words).font(.subheadline).foregroundStyle(.secondary) }
+            }
+            if !genre.isEmpty {
+                Text(genre).font(.subheadline).foregroundStyle(.secondary).lineLimit(2).multilineTextAlignment(.center)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 16)
     }
 }
 

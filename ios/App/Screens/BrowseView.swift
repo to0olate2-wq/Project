@@ -1076,15 +1076,19 @@ struct Logo: View {
     /// The new look: the logo on a square of the channel's colour (UHF, iMPlayer).
     private var tile: some View {
         ZStack {
-            LinearGradient(colors: [Artwork.hue(name).0, Artwork.hue(name).1], startPoint: .topLeading, endPoint: .bottomTrailing)
-            RemoteImage(url: url, points: 64, fit: true) {
-                Text(initials).font(.headline.weight(.heavy)).foregroundStyle(.white)
-            }
-            .padding(8)
+            let color = StageColor.row(Int(Artwork.hueIndex(name)))
+            LinearGradient(colors: [StageColor.shade(color, 0.1), StageColor.shade(color, -0.14)], startPoint: .topLeading, endPoint: .bottomTrailing)
+            if url.isEmpty { words } else { RemoteImage(url: url, points: 64, fit: true) { words }.padding(7) }
         }
         .frame(width: 58, height: 58)
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .accessibilityHidden(true)
+    }
+
+    /// Its name, as on Live TV's rows.
+    private var words: some View {
+        Text(name.capitalizedIfShouting).font(.system(size: 12.5, weight: .heavy)).foregroundStyle(.white)
+            .multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.6).padding(.horizontal, 4)
     }
 
     @ViewBuilder private var plain: some View {
@@ -1106,7 +1110,7 @@ struct Logo: View {
     }
 
     private var initials: String {
-        String(name.split(separator: " ").prefix(2).compactMap(\.first)).uppercased()
+        Artwork.initials(name)
     }
 }
 
@@ -1165,7 +1169,7 @@ struct FinishView: View {
                         Logo(url: ch.logo, name: ch.name, wide: false)
                         VStack(alignment: .leading, spacing: 3) {
                             Text(ch.name).lineLimit(2)
-                            Text("\(max(Int((w.dur - w.pos) / 60_000), 1)) min left").font(.subheadline).foregroundStyle(.secondary)
+                            Text("\(TimeLeft.words(w.dur - w.pos)) left").font(.subheadline).foregroundStyle(.secondary)
                             ProgressView(value: w.fraction).tint(Theme.accent)
                         }
                     }

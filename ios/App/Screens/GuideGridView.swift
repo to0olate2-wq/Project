@@ -142,7 +142,7 @@ struct GuideGridView: View {
 
     /// What's on now stands out; in the new look each row takes its channel's colour (as UHF's guide).
     private func blockStyle(_ ch: Channel, _ onNow: Bool) -> AnyShapeStyle {
-        if NewLook.on { return AnyShapeStyle(Artwork.hue(ch.name).0.opacity(onNow ? 0.75 : 0.32)) }
+        if NewLook.on { return AnyShapeStyle(Color(StageColor.row(Int(Artwork.hueIndex(ch.name)))).opacity(onNow ? 0.55 : 0.22)) }
         return onNow ? AnyShapeStyle(.tint.opacity(0.18)) : AnyShapeStyle(.quaternary.opacity(0.5))
     }
 
@@ -172,13 +172,13 @@ struct GuideGridView: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             // Too narrow to read (a few minutes at the window's edge): only its colour.
-                            if b - a >= 56 {
+                            if b - a >= 44 {
                                 Text(p.title).font(.subheadline.weight(onNow ? .semibold : .regular)).lineLimit(1)
                                 Text(Date(timeIntervalSince1970: Double(p.start) / 1000).formatted(date: .omitted, time: .shortened))
-                                    .font(.caption2).foregroundStyle(.secondary)
+                                    .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                             }
                         }
-                        .padding(.horizontal, 8)
+                        .padding(.horizontal, b - a < 70 ? 5 : 8)
                         .frame(width: max(b - a - 2, 1), height: 56, alignment: .leading)
                         .background(blockStyle(ch, onNow), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                         .clipped()

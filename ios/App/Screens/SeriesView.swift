@@ -35,7 +35,7 @@ struct SeriesView: View {
             .padding(.bottom, 30)
         }
         .ignoresSafeArea(edges: .top)
-        .navigationTitle(series.name)
+        .navigationTitle(NewLook.on ? "" : series.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
         .task(id: series.id) { await load() }
@@ -60,12 +60,7 @@ struct SeriesView: View {
                     .lineLimit(3).minimumScaleFactor(0.6)
                     .padding(.horizontal, 24)
             }
-            let facts = [info?.year ?? "", info?.genre ?? "", info?.rating.isEmpty == false ? "★ " + info!.rating : ""]
-                .filter { !$0.isEmpty }
-            if !facts.isEmpty {
-                Text(facts.joined(separator: "  ·  ")).font(.subheadline).foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center).lineLimit(2).padding(.horizontal, 20)
-            }
+            TitleFacts(rating: info?.rating ?? "", line: [info?.year ?? ""], genre: info?.genre ?? "")
             HStack(spacing: 12) {
                 if let next = nextUp {
                     Button {
@@ -83,18 +78,17 @@ struct SeriesView: View {
                         .controlSize(.large)
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 16)
             if let plot = info?.plot, !plot.isEmpty {
                 Text(plot)
                     .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(showPlot ? nil : 3)
+                    .lineLimit(showPlot ? nil : 4)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .onTapGesture { withAnimation { showPlot.toggle() } }
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, 16)
             }
             if let cast = info?.cast, !cast.isEmpty {
-                CastRow(line: cast).padding(.horizontal, 20).frame(maxWidth: .infinity, alignment: .leading)
+                CastRow(line: cast).padding(.horizontal, 16).frame(maxWidth: .infinity, alignment: .leading)
             }
         }
     }
@@ -303,7 +297,7 @@ private struct EpisodeRow: View {
                 if done {
                     Text("Watched").font(.footnote).foregroundStyle(.secondary)
                 } else if going, let watch {
-                    Text("\(max(1, Int((watch.dur - watch.pos) / 60_000))) min left").font(.footnote).foregroundStyle(Theme.accent)
+                    Text("\(TimeLeft.words(watch.dur - watch.pos)) left").font(.footnote).foregroundStyle(Theme.accent)
                 } else if !facts.isEmpty {
                     Text(facts).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
                 }
@@ -312,7 +306,7 @@ private struct EpisodeRow: View {
             DownloadMark(id: episode.id)
         }
         .padding(.vertical, 6.5)
-        .padding(.horizontal, 20)
+        .padding(.horizontal, 16)
         .contentShape(Rectangle())
     }
 

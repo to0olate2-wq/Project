@@ -170,7 +170,7 @@ struct MiniBar: View {
     private func line(_ ch: Channel, _ now: Program?) -> String {
         if mini.trying { return "Reconnecting…" }
         guard let now else { return "Live" }
-        return "\(ch.name) · \(max(1, Int((now.stop - nowMs()) / 60_000))) min left"
+        return "\(ch.name) · \(TimeLeft.words(now.stop - nowMs())) left"
     }
 }
 

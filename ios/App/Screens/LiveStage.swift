@@ -323,8 +323,7 @@ struct LiveStage: View {
     /// "Evening Match · 38 min left" when the guide has it; else "UK · SKY CINEMA" (the country, then the group).
     private func subtitle(for ch: Channel) -> String {
         if let now = library.nowPlaying(ch) {
-            let left = max(1, Int((now.stop - nowMs()) / 60_000))
-            return "\(now.title) · \(left) min left"
+            return "\(now.title) · \(TimeLeft.words(now.stop - nowMs())) left"
         }
         let f = LiveGroups.folder(ch.group)
         let short = StageBar.short(ch.group, folder: f).capitalizedIfShouting
@@ -441,7 +440,8 @@ private struct StageHero: View {
             .accessibilityHint("Opens it full screen")
             .accessibilityAddTraits(.isButton)
             .padding(.top, safeTop)
-            .background(Color.black)
+            // (The strip under the clock is the page's own colour, so the clock can be read in the light look.)
+            .background(Color(.systemBackground))
             if let channel {
                 HStack(spacing: 8) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -663,7 +663,7 @@ private struct StageRow: View {
                 HStack(spacing: 8) {
                     Text(now.title).lineLimit(1)
                     Spacer(minLength: 0)
-                    if on { above } else { Text(Self.left(now)).monospacedDigit().fixedSize() }
+                    if on { above } else { Text(TimeLeft.words(now.stop - nowMs())).monospacedDigit().fixedSize() }
                 }
                 .font(.system(size: 13 * k)).foregroundStyle(.secondary)
                 GeometryReader { g in
@@ -688,12 +688,6 @@ private struct StageRow: View {
             Text("On top").font(.system(size: 13 * k, weight: .bold)).foregroundStyle(Theme.accent)
         }
         .fixedSize()
-    }
-
-    /// "38 min", "1 h 10".
-    static func left(_ p: Program) -> String {
-        let m = max(1, Int((p.stop - nowMs()) / 60_000))
-        return m < 60 ? "\(m) min" : (m % 60 == 0 ? "\(m / 60) h" : "\(m / 60) h \(m % 60)")
     }
 
     /// Every quality the channel comes in (its versions, best first): 4K HD.

@@ -81,7 +81,7 @@ struct DownloadsView: View {
                     }
                 }
                 Spacer(minLength: 0)
-                Image(systemName: icon(d.state)).foregroundStyle(d.state == .done ? Theme.accent : .secondary)
+                Image(systemName: icon(d.state)).font(.system(size: 26)).frame(width: 34, height: 44).foregroundStyle(d.state == .done ? Theme.accent : .secondary)
                     .accessibilityHidden(true)
             }
             .contentShape(Rectangle())
@@ -102,7 +102,7 @@ struct DownloadsView: View {
         switch s {
         case .done: "play.circle.fill"
         case .running: "pause.circle"
-        case .queued: "clock"
+        case .queued: "clock.circle"
         case .paused: "arrow.down.circle"
         case .failed: "arrow.clockwise.circle"
         }

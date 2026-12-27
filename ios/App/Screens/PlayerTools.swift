@@ -33,7 +33,7 @@ extension PlayerScreen {
                 VStack(spacing: 0) { if t == .more { moreRows(m, tall: tall) } else { aboutRows(m) } }.padding(.vertical, 5)
             }
             .scrollBounceBehavior(.basedOnSize)
-            .frame(maxHeight: tall ? 206 : 236)
+            .frame(maxHeight: tall ? 206 : 246)
             .fixedSize(horizontal: false, vertical: true)
             .frame(width: t == .more ? 256 : 290)
             .background(Self.toolColor, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
@@ -153,7 +153,7 @@ extension PlayerScreen {
         let live = current.kind == .live
         let shown = tall ? PlayerButton.upright(barButtons, live: live, usable: usable) : barButtons
         ForEach(PlayerButton.all(live: live).filter { !shown.contains($0) && usable($0) && !(tall && $0 == .channels) }, id: \.self) { b in
-            pressing(b) { toolLabel(name(b), symbol(b, m), value: value(b)) }
+            pressing(b) { toolLabel(name(b), symbol(b, m), value: value(b), tint: b == .record ? .red : nil) }
         }
         if !Prefs.shared.kidsActive {
             Button { tool = nil; arranging = true } label: { toolLabel("Arrange these buttons", "slider.horizontal.3") }
@@ -175,16 +175,16 @@ extension PlayerScreen {
         .accessibilityElement(children: .combine)
     }
 
-    private func toolLabel(_ title: String, _ symbol: String, value: String = "") -> some View {
+    private func toolLabel(_ title: String, _ symbol: String, value: String = "", tint: Color? = nil) -> some View {
         HStack(spacing: 11) {
-            Image(systemName: symbol).font(.system(size: 16, weight: .medium)).frame(width: 24).foregroundStyle(.white.opacity(0.8))
+            Image(systemName: symbol).font(.system(size: 16, weight: .medium)).frame(width: 24).foregroundStyle(tint ?? .white.opacity(0.8))
             Text(title).font(.subheadline.weight(.semibold))
             Spacer(minLength: 6)
             if !value.isEmpty { Text(value).font(.footnote).foregroundStyle(PlayerStyle.quiet) }
         }
         .foregroundStyle(.white)
         .padding(.horizontal, 14)
-        .frame(height: 42)
+        .frame(height: 39)
         .contentShape(Rectangle())
     }
 }

@@ -107,15 +107,18 @@ jobs:
             limit 120 xcrun simctl launch --terminate-running-process "$DEV" app.falak.player "$@" >/dev/null || echo "$name: the app didn't open in time"
             sleep "${WAIT:-5}"
             limit 60 xcrun simctl io "$DEV" screenshot "screens/$name.png" >/dev/null || echo "$name: no picture"
+            # Nothing drawn yet: what the app is busy with, then one more try.
+            if [ "$(stat -f %z "screens/$name.png" 2>/dev/null || echo 0)" -lt 80000 ]; then
+              echo "$name: blank after ${WAIT:-5} s"
+              sample ThePlayer 2 -mayDie 2>/dev/null | grep -A28 "Thread_.*main-thread" | cut -c1-170 || true
+              sleep 10
+              limit 60 xcrun simctl io "$DEV" screenshot "screens/$name.png" >/dev/null || true
+            fi
           }
           # The first start after installing is slow on the simulator (it shows a spinner), so start it once first.
           limit 120 xcrun simctl launch "$DEV" app.falak.player >/dev/null || true
           sleep 25
           shot 1-welcome
-          # The first screens: welcome, adding a playlist, and one coming in.
-          WAIT=6 shot p45-welcome
-          WAIT=7 shot p46-add -addStep xtream
-          WAIT=7 shot p47-loading -addStep loading
           # Real streams, from a small made-up provider on this machine that allows one connection at a time.
           python3 scripts/test-provider.py 8090 > provider.log 2>&1 &
           PROVIDER=$!
@@ -176,6 +179,10 @@ jobs:
           WAIT=12 shot p43-home-rows -demo YES -demoArt YES -noHero YES
           WAIT=8 shot p44-search-empty -demo YES -demoArt YES -tab 4
           WAIT=12 shot p25-series -demo YES -demoArt YES -tab 2 -openSeries "Cairo Nights"
+          # The first screens: welcome, adding a playlist, and one coming in.
+          WAIT=9 shot p45-welcome -noLists YES
+          WAIT=9 shot p46-add -noLists YES -addStep xtream
+          WAIT=9 shot p47-loading -noLists YES -addStep loading
           # What to see after adding, Live TV's page, and the player's small strips with its buttons.
           WAIT=8 shot p48-choose -demo YES -demoProvider YES -demoChoose YES
           WAIT=8 shot p49-choose-settings -demo YES -demoProvider YES -tab 3 -settingsPage live

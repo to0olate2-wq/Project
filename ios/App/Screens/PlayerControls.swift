@@ -119,11 +119,11 @@ extension PlayerScreen {
             let now = library.nowPlaying(current)
             if now != nil { parts.append(current.name) }
             parts.append(m.quality)
-            if let now { parts.append("\(max(Int((now.stop - nowMs()) / 60_000), 0)) min left") }
+            if let now { parts.append("\(TimeLeft.words(now.stop - nowMs())) left") }
         } else {
             if let year = film?.year { parts.append(String(year.prefix(4))) }
             let minutes = Int(m.clock.length / 60_000)
-            if minutes > 0 { parts.append(minutes < 60 ? "\(minutes) min" : "\(minutes / 60) h \(minutes % 60) min") }
+            if minutes > 0 { parts.append(TimeLeft.words(m.clock.length)) }
             parts.append(m.quality)
         }
         return parts.filter { !$0.isEmpty }.joined(separator: " · ")

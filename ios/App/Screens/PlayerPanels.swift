@@ -526,7 +526,7 @@ struct ChannelTile: View {
     }
 
     private var words: some View {
-        Text(Artwork.mark(channel.name, shared: look.shared).uppercased())
+        Text(Artwork.mark(channel.name, shared: look.shared).capitalizedIfShouting)
             .font(.system(size: 14, weight: .heavy)).foregroundStyle(.white)
             .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.5)
             .padding(.horizontal, 5)
@@ -613,11 +613,15 @@ struct ChannelRows: View {
                     Text(ch.name).font(small ? .subheadline.weight(.semibold) : .headline).lineLimit(1)
                     if let now {
                         Text(now.title).font(small ? .footnote : .subheadline).foregroundStyle(PlayerStyle.quiet).lineLimit(1)
-                        ProgressLine(from: now.start, to: now.stop)
+                        ProgressLine(from: now.start, to: now.stop, color: on ? Theme.accent : .white.opacity(0.6))
                     }
                 }
                 Spacer(minLength: 0)
-                if on { Text("On now").font(.footnote.weight(.semibold)).foregroundStyle(Theme.accent) }
+                if on {
+                    Text("On now").font(.footnote.weight(.semibold)).foregroundStyle(Theme.accent)
+                } else if let now, !small {
+                    Text(TimeLeft.words(now.stop - nowMs())).font(.footnote).monospacedDigit().foregroundStyle(PlayerStyle.quiet).fixedSize()
+                }
             }
             .padding(8)
             .background(on ? Color.white.opacity(0.14) : .clear, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -634,12 +638,13 @@ struct ChannelRows: View {
 
 private struct ProgressLine: View {
     let from: Int64, to: Int64
+    var color = Theme.accent
     var body: some View {
         let part = min(max(Double(nowMs() - from) / Double(max(to - from, 1)), 0), 1)
         GeometryReader { g in
             ZStack(alignment: .leading) {
                 Capsule().fill(.white.opacity(0.22))
-                Capsule().fill(Theme.accent).frame(width: g.size.width * part)
+                Capsule().fill(color).frame(width: g.size.width * part)
             }
         }
         .frame(height: 3)
