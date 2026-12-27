@@ -133,6 +133,9 @@ else
   # Live TV: a channel.
   tap "$live_tab"; sleep 3; tap "All channels"; sleep 3; tap "Entertainment 1"; sleep 9; shot live-playing
   adb shell input tap $((SW / 2)) $((SH / 2)); sleep 1.5; shot live-controls; dumpui live-controls
+  # (11.5) Zoom on this channel: the next one keeps the whole picture, and this one is zoomed again on coming back.
+  tap "Picture size"; sleep 1.5; shot size-panel; dumpui size-panel; tap Zoom; sleep 2; shot size-zoomed
+  key KEYCODE_CHANNEL_UP; sleep 7; shot size-next-channel; key KEYCODE_CHANNEL_DOWN; sleep 7; shot size-back
   key KEYCODE_BACK; sleep 3; shot after-live
   alive
   # Search, More, Settings.

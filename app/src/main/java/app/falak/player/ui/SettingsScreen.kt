@@ -740,7 +740,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
 
         item { SectionTitle("Picture") }
         item {
-            ChoiceBlock("Picture size", "How the video fills the screen", "The picture button in the player changes it while you watch.") {
+            ChoiceBlock("Picture size", "How the video fills the screen", "A size picked in the player stays with that channel, film or series. This one is for all the others.") {
                 ChipFlow {
                     listOf("Fit", "Fill", "Zoom").forEachIndexed { i, label ->
                         TagChip(label, s.aspect == i) { vm.updateSettings { it.copy(aspect = i) } }

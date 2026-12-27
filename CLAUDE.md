@@ -1562,6 +1562,16 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   - Clean channel names are on unless switched off (whoever never touched the setting gets them).
   - The guide breaks no word in two in a narrow cell (`cellTitle`); line icons, no emoji, on buttons (`TagChip(icon = …)`).
 
+- **11.5 (the owner picked "a picture size for each channel" of a list, and a failed test holding the release back, see
+  Release flow):** `player/PictureSizes.kt` (SharedPreferences "picture_sizes", this device's, 1,000 most recent): Fit / Fill /
+  Zoom picked in the player (panel, pinch, the remote's Menu key) is kept under `sizeKey` (a channel, its replays with it; a film;
+  a series with all its episodes), not in `Settings.aspect` as before (one zoom changed every channel). `Settings.aspect`
+  (Settings → Player → Picture size) is the usual size, for whatever has none of its own; a size equal to it is not kept.
+  `playCurrent` → `takeOwnAspect`. The panel's last row "Use … for everything" (`aspectForAll`) makes the size the usual one and
+  forgets the others. Tests: `PictureSizesTest`, `ElevenFiveScreens.kt`; the phone walk zooms a channel, goes on and back.
+  Offered with it and not wanted: Arabic menus, automatic backups, a warning for recordings at the same time, new episodes
+  downloaded by themselves, 11.3's "Not done" list.
+
 - **The GitHub page (README, Dec 2026; the owner: pictures in the light theme, every feature covered):** its pictures
   (`docs/images/`) are real screens from the screen tests, drawn on the branch `readme-light` (never merge it: the theme is
   forced to light; the channels' logos, programmes, playing pictures and posters come from `tools/readme/art.py`: made-up
