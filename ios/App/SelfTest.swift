@@ -255,6 +255,12 @@ enum SelfTest {
         let fewer = library.items(.live).count
         library.setHidden(group, false)
         say(fewer < all && library.items(.live).count == all, "hide a group and show it again", "\(all), \(fewer)")
+        Prefs.shared.settings.pin = "1234"
+        library.setLocked(group, true)
+        say(library.openItems(.live, group).isEmpty && ChannelSource.group(group).channels(library).isEmpty && !library.isShown(one) || library.groupItems(.live, group).first?.group != one.group,
+            "a locked group shows nowhere without the PIN")
+        library.setLocked(group, false)
+        Prefs.shared.settings.pin = ""
         let v = Prefs.shared.settingsVersion
         Prefs.shared.settings.subSize = Prefs.shared.settings.subSize == 1 ? 2 : 1
         say(Prefs.shared.settingsVersion == v, "a subtitle size doesn't make the lists again")

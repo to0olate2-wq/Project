@@ -344,7 +344,7 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
         if buffering != waits { buffering = waits }
         // A film whose connection is cut in the middle "ends" too: that isn't its end (it was marked as watched, and the
         // next episode came).
-        let cut = s == .ended && !live && Watching.cutShort(at: lastMs, of: clock.length)
+        let cut = s == .ended && !live && (lastMs == 0 || Watching.cutShort(at: lastMs, of: clock.length))
         let broke = s == .error || cut
         if failed != broke { failed = broke }
         let over = s == .ended && !cut

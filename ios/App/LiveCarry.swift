@@ -142,7 +142,11 @@ final class LivePreview {
         muted.toggle()
         mutedByHand = muted
         carry?.model.setMuted(muted)
+        holdLine()
     }
+
+    /// Watched with its sound, it keeps the provider's connection: downloads wait. (Without, they go first.)
+    private func holdLine() { DownloadCenter.shared.streaming(carry != nil && !muted, by: .preview) }
 
     /// The channel stopped on (nil: none).
     func focus(_ ch: Channel?) {
@@ -224,6 +228,7 @@ final class LivePreview {
         live = false
         current = nil
         c.model.setMuted(false)
+        holdLine()
         return c
     }
 
@@ -236,6 +241,7 @@ final class LivePreview {
             live = false
             current = nil
             MiniPlayer.shared.keep(c)
+            holdLine()
         } else {
             stop()
         }
@@ -254,6 +260,7 @@ final class LivePreview {
         c.model.setMuted(muted)
         c.model.resume()
         live = true
+        holdLine()
         work = Task { [weak self] in await self?.letSleep(c) }
     }
 
@@ -265,6 +272,7 @@ final class LivePreview {
         carry = nil
         live = false
         current = nil
+        holdLine()
     }
 }
 

@@ -320,6 +320,14 @@ final class Library {
         byGroup()["\(kind.rawValue)|\(group)"] ?? []
     }
 
+    /// The same for a page of its own (a row on Home, the guide): nothing while the group is hidden or locked, and none
+    /// of the provider's headings.
+    func openItems(_ kind: Kind, _ group: String) -> [Channel] {
+        let list = groupItems(kind, group)
+        guard let first = list.first, isShown(first) else { return [] }
+        return kind == .live ? list.filter { !$0.isSeparator } : list
+    }
+
     /// How many [group] of [kind] holds.
     func groupCount(_ kind: Kind, _ group: String) -> Int { groupItems(kind, group).count }
 

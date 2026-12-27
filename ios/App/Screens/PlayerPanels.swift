@@ -23,7 +23,7 @@ enum ChannelSource: Hashable {
 
     @MainActor func channels(_ library: Library) -> [Channel] {
         switch self {
-        case let .group(g): library.groupItems(.live, g)
+        case let .group(g): library.openItems(.live, g)
         case .favourites: library.favorites(.live)
         case .lately: library.recents(.live)
         }
@@ -540,7 +540,8 @@ struct SourceChips: View {
     @Environment(Library.self) private var library
 
     var body: some View {
-        let groups = library.groups(.live)
+        // (Groups behind the PIN aren't named here until it's given.)
+        let groups = library.groups(.live).filter { !library.isLocked($0) || Prefs.shared.unlocked }
         let first: [ChannelSource] = (startGroup.isEmpty ? [] : [.group(startGroup)])
             + (library.favorites(.live).isEmpty ? [] : [.favourites]) + (library.recents(.live).isEmpty ? [] : [.lately])
         let all = first + groups.filter { $0 != startGroup }.map { ChannelSource.group($0) }

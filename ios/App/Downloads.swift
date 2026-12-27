@@ -121,7 +121,7 @@ final class DownloadCenter {
     /// Why the waiting downloads aren't moving yet, for the pages ("" when they are).
     var waitingNote: String {
         guard items.contains(where: { $0.state == .queued }) else { return "" }
-        if watching { return holders.contains(.player) ? "Waiting while you watch" : "Waiting for the recording to end" }
+        if watching { return !holders.isDisjoint(with: [.player, .preview]) ? "Waiting while you watch" : "Waiting for the recording to end" }
         if Prefs.shared.settings.downloadWifiOnly && !onWifi { return "Waiting for Wi-Fi" }
         return ""
     }
@@ -187,7 +187,7 @@ final class DownloadCenter {
     }
 
     /// Who has the provider's connection now: the player (its page, the bar, the small window), a recording.
-    enum Holder { case player, recording }
+    enum Holder { case player, recording, preview }
     @ObservationIgnored private var holders: Set<Holder> = []
     /// Being stopped: what it has isn't written down yet, so it can't start again this moment (it would from nothing).
     @ObservationIgnored private var settling: Set<String> = []

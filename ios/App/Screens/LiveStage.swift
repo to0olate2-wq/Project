@@ -291,9 +291,9 @@ struct LiveStage: View {
         .onAppear {
             // The channel in the bar or the small window takes its place at the top again.
             if playing == nil, MiniPlayer.shared.on, let back = MiniPlayer.shared.hand() {
-                DownloadCenter.shared.streaming(false)
                 focused = library.channel(id: back.channel.id) ?? back.channel
                 preview.adopt(back)
+                DownloadCenter.shared.streaming(false)
             }
             #if DEBUG
             SelfTest.stage = (preview, { ch in withAnimation(.snappy) { focused = ch } })

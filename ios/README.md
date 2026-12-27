@@ -88,6 +88,16 @@ Signing, TestFlight and the App Store need the owner's Apple Developer account a
 - **Adding a playlist:** `LoadStep`s from the loaders → `Library.story` → `LoadingRows` (also while one opens). Then
   `ChooseGroupsView` when it has five groups or more; the same page is Settings → Live TV → Lists and groups. Hidden, never
   deleted; a kind with every group hidden leaves the tabs.
+- **The check of Dec 27** (rules that came out of it; each has a line in the self test):
+  - A refresh never loses a kind the provider didn't answer for: `LoadedPlaylist.missing` / `keeping`, `Library.whole`; an
+    empty list never replaces a saved one. `Disk.read` keeps a `.last` copy of playlists, settings and favourites.
+  - iOS takes the local server's socket away from a suspended app: `LocalStream.listening` calls itself first and opens again
+    on the same port (`wake()` on coming back).
+  - `Watching.cutShort`: VLC says "ended" when a film's connection is cut; that is a failure, opened again where it was.
+  - `SoundWatch`: calls, Siri, headphones. `PlayerModel.takeCommands`: lock screen (also for the bar).
+  - Chromecast: `away` closes the player here before the Chromecast opens the link (one connection), `backHere` goes on.
+  - `Library.openItems` for a group shown on a page of its own: never `groupItems`, which has locked groups too.
+  - Downloads wait for whoever holds the connection: `DownloadCenter.streaming(_:by:)`.
 - **GitHub's Macs:** the quick ones (`macos-15`) can be taken for hours; `[intel]` in the message uses the Intel ones,
   where the simulator is 2-3 times slower (don't compare times). The iPhone's file is always built on Intel.
   `[pics]` takes four pictures only (edit the pattern).

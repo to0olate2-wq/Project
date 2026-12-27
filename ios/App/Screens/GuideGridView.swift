@@ -20,10 +20,14 @@ struct GuideGridView: View {
     private static let logoWidth: CGFloat = 70
 
     private var channels: [Channel] {
-        if !group.isEmpty { return library.groupItems(.live, group) }
+        if !group.isEmpty { return library.openItems(.live, group) }
         let favs = library.favorites(.live)
         if !favs.isEmpty { return favs }
-        return library.groups(.live).first.map { library.groupItems(.live, $0) } ?? []
+        for g in library.groups(.live) {
+            let list = library.openItems(.live, g)
+            if !list.isEmpty { return list }
+        }
+        return []
     }
 
     private var title: String {

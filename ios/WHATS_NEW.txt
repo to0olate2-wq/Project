@@ -1,3 +1,11 @@
+A full check of the app. Films, series or channels never vanish when your provider answers only half of a refresh.
+After the app was in the background, the first channel no longer waits for nothing.
+A film whose connection is cut goes on where it was, and isn't taken for watched. At its end the player closes; the next episode counts down.
+A call pauses what's playing and it goes on afterwards. Pulling out the headphones pauses it.
+The lock screen and Control Center have the picture, 10 seconds back and ahead, and the next and previous channel.
+Chromecast: the iPhone lets go of the channel first, pause and move from here, and carry on here when you stop.
+Swipe down on the picture, held upright, to close the player. Brightness is a swipe on the left half held sideways.
+Locked groups no longer show in the player's channel list.
 A new first screen, and one page to add a playlist: paste the message your provider sent and it fills in by itself. While it loads you see how many channels, films and series have come.
 Choose what you want to see: live, films or series, whole countries, or single groups. After adding a playlist, or any time in Settings, Live TV.
 Live TV's picture shows whole, with nothing cut off, and stays while you go through the channels. The list is calmer: logo, name, what's on and how long is left.

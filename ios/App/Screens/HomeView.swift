@@ -220,7 +220,7 @@ struct HomeView: View {
         }
         if !kids, let pid = library.currentId {
             ForEach(prefs.settings.pinnedGroups(pid), id: \.1) { kind, group in
-                let items = library.groupItems(kind, group)
+                let items = library.openItems(kind, group)
                 if !items.isEmpty {
                     HomeShelf(title: group, all: items.count > 12 ? HomeAll(kind: kind, shelf: .group(group)) : nil) {
                         ForEach(items.prefix(12)) { ch in
