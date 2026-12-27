@@ -668,8 +668,33 @@ enum LiveShare {
     /// Anything is being read for a recording now, other than [url].
     static func busyBeside(_ url: String) -> Bool { reading.contains { $0.key != key(url) && $0.value.capture.state != .failed } }
 
+    /// The links MAC portals gave for their channels: each asking makes another one, so what is being read now (by the
+    /// player, or a recording) is found by the channel, and both use its one connection.
+    private static var links: [String: (channel: Channel, at: Date, used: Bool)] = [:]
+    private static var asking: [String: Task<Channel, Error>] = [:]
+
+    static func linked(_ ch: Channel, of playlist: String, ask: @escaping @Sendable () async throws -> Channel) async throws -> Channel {
+        let k = playlist + "|" + ch.url
+        // (Just given: the other one that asked at the same moment opens it too.)
+        if let l = links[k], has(l.channel.url) || (!l.used && Date().timeIntervalSince(l.at) < 3) {
+            var out = ch
+            out.url = l.channel.url
+            out.userAgent = l.channel.userAgent
+            return out
+        }
+        if let t = asking[k] { return try await t.value }
+        let t = Task { try await ask() }
+        asking[k] = t
+        defer { asking[k] = nil }
+        let got = try await t.value
+        links = links.filter { has($0.value.channel.url) }
+        links[k] = (got, Date(), false)
+        return got
+    }
+
     static func open(_ url: String, userAgent: String, referrer: String) -> LiveCapture {
         let k = key(url)
+        for (n, l) in links where key(l.channel.url) == k { links[n]?.used = true }
         if let o = reading[k], o.capture.state != .failed {
             reading[k] = (o.capture, o.users + 1)
             return o.capture

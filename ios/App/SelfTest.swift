@@ -322,6 +322,9 @@ enum SelfTest {
         let asks = await AskDelete.answerForTest()
         say(asks && DownloadCenter.shared.item(film.id) != nil, "deleting a download asks first")
 
+        await portals(library, back: p)
+        await shares(library, p)
+
         // MARK: What the provider refuses
         _ = await ask("/admin/full?on")
         library.request(one)
@@ -392,6 +395,105 @@ enum SelfTest {
         out.append("END")
         let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("zap.txt")
         try? out.joined(separator: "\n").write(to: url, atomically: true, encoding: .utf8)
+    }
+
+    /// A MAC portal, whose links open once: watched and recorded on one connection, and a film saved.
+    private static func portals(_ library: Library, back p: Playlist) async {
+        screen?.dismiss()
+        screen = nil
+        await pause(2)
+        let mac = Playlist(id: "selftest3", name: "Box", type: .m3uURL, url: base + "/c/", userAgent: Portal.magUA, mac: "00:1A:79:12:34:56")
+        do { try await library.add(mac) } catch { say(false, "add a MAC portal", error.localizedDescription); return }
+        guard let ch = library.items(.live).first, let film = library.items(.movie).first else {
+            say(false, "add a MAC portal", "\(library.items(.live).count) channels, \(library.items(.movie).count) films"); return
+        }
+        say(RecordCenter.canRecord(ch), "a MAC portal, its channels can be recorded", "\(library.items(.live).count) channels")
+        library.request(ch)
+        var t = await wait(30) { moving() }
+        say(t != nil, "a portal's channel plays", "\(t ?? -1) ms")
+        let before = await ask("/admin/count?refused")
+        let r = RecordCenter.shared.recordNow(library.current, ch, nil, until: nowMs() + 10 * 60_000)
+        t = await wait(15) { fileSize(r) > 200_000 }
+        let after = await ask("/admin/count?refused")
+        say(t != nil && before == after && moving(), "it records while it plays, on its one connection", "\(fileSize(r)) bytes, refusals \(before) then \(after)")
+        _ = await ask("/admin/cut?seconds=12")
+        await pause(14)
+        let had = fileSize(r)
+        t = await wait(75) { fileSize(r) > had + 300_000 && moving() && screen?.gaveUp == false }
+        say(t != nil, "cut off for 12 s: a new link is asked for, the recording and the picture go on", "\(t ?? -1) ms, \(had) then \(fileSize(r)) bytes")
+        screen?.dismiss()
+        screen = nil
+        await pause(3)
+        let left = fileSize(r)
+        await pause(5)
+        say(fileSize(r) > left, "the player is closed: it goes on recording", "\(left) then \(fileSize(r)) bytes")
+        if let r {
+            RecordCenter.shared.stop(r.id)
+            t = await wait(10) { RecordCenter.shared.recording(r.id)?.state != .recording }
+            let done = RecordCenter.shared.recording(r.id)
+            say(done?.state == .done && RecordCenter.shared.playable(done!) != nil, "the portal's recording is kept", "\(done?.size ?? 0) bytes. \(done?.note ?? "")")
+        }
+        DownloadCenter.shared.streaming(false)
+        DownloadCenter.shared.download(film, playlist: library.current)
+        t = await wait(60) { DownloadCenter.shared.fileFor(film.id) != nil }
+        say(t != nil, "a portal's film saved on this iPhone", "\(t ?? -1) ms. \(DownloadCenter.shared.item(film.id)?.note ?? "")")
+        library.remove(mac)
+        library.open(p)
+        await library.ready()
+        await pause(1)
+    }
+
+    /// Another iPhone, played by this one through its own Wi-Fi pages: the code, the copy, the link and a swap.
+    private static func shares(_ library: Library, _ p: Playlist) async {
+        let sharing = Sharing()
+        sharing.start()
+        let t = await wait(15) { sharing.port != nil }
+        guard let port = sharing.port else { say(false, "share from this iPhone", sharing.problem ?? "nothing"); return }
+        say(t != nil && sharing.code.count == 6, "share from this iPhone", "\(t ?? -1) ms")
+        do {
+            let c = try await SyncClient.connect("127.0.0.1:\(port)", code: sharing.code)
+            let b = try await SyncClient.fetch(c)
+            say(b.playlists.contains { $0.playlist.name == p.name }, "the other iPhone gets the playlists with the code", b.summary)
+            let wrong = sharing.code == "111111" ? "222222" : "111111"
+            var kept = false
+            do { _ = try await SyncClient.connect("127.0.0.1:\(port)", code: wrong) } catch { kept = true }
+            say(kept, "a wrong code gets nothing")
+            let l = try await SyncClient.link(c, id: "iphone-2", name: "Second iPhone")
+            _ = await wait(15) { AutoSync.shared.port != nil }
+            guard let at = AutoSync.shared.port, let seal = LinkSeal(l.key) else { say(false, "the two are linked"); return }
+            say(AutoSync.shared.linked, "the two are linked")
+            // The other one has the same playlist under another name of its own, and one favourite.
+            let live = library.items(.live)
+            var theirs = p
+            theirs.id = "theirs"
+            var meta = SyncMeta(deviceId: "iphone-2"), watching = Watching()
+            watching.favorites["theirs"] = [live[4].id]
+            library.toggleFavorite(live[5])
+            var state = SyncState(playlists: [theirs], watching: watching, settings: AppSettings())
+            SyncMerge.note(&meta, state, now: nowMs())
+            func swap(_ tag: String) async throws -> (Int, Data) {
+                var r = URLRequest(url: URL(string: "http://127.0.0.1:\(at)/sync")!, timeoutInterval: 20)
+                r.httpMethod = "POST"
+                r.setValue(tag, forHTTPHeaderField: "X-Group")
+                r.httpBody = try seal.pack(SyncMerge.snapshot(meta, state, device: "Second iPhone"))
+                let (d, a) = try await URLSession.shared.data(for: r)
+                return ((a as? HTTPURLResponse)?.statusCode ?? 0, d)
+            }
+            let stranger = try await swap("00000000")
+            say(stranger.0 == 403, "a device that isn't linked is turned away", "\(stranger.0)")
+            let got = try await swap(seal.tag)
+            state = SyncMerge.merge(&meta, state, try seal.unpack(got.1), now: nowMs())
+            let here = Set(library.favorites(.live).map(\.id)), there = Set(state.watching.favorites["theirs"] ?? [])
+            say(here.contains(live[4].id) && here.contains(live[5].id) && there.isSuperset(of: [live[4].id, live[5].id]),
+                "the two iPhones have each other's favourites", "\(here.sorted()) and \(there.sorted())")
+            say(library.playlists.count == 1 && state.playlists.count == 1, "and no playlist twice", "\(library.playlists.count), \(state.playlists.count)")
+            await pause(3)
+            say(AutoSync.shared.nearby == 0, "this iPhone doesn't take itself for another", AutoSync.shared.status)
+            library.toggleFavorite(live[4])
+            library.toggleFavorite(live[5])
+        } catch { say(false, "share from this iPhone", error.localizedDescription) }
+        AutoSync.shared.unlink()
+        sharing.stop()
     }
 
     /// "-syncTest YES": linked with scripts/test-peer.py; a favourite goes there and another comes back.

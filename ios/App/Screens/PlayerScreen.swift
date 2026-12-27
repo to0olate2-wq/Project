@@ -87,7 +87,7 @@ struct PlayerScreen: View {
     /// A swipe setting the brightness or the sound, and its level.
     /// The speed it had before a finger rested on the picture (double speed while it does).
     @State var hurried: Float?
-    @State private var hurryEnded = Date.distantPast
+    @State var hurryEnded = Date.distantPast
     @State private var swipeLevel: (PlayerSwipes.Kind, Double)?
     /// Chromecast: connected, and what was sent to it.
     @State private var cast = CastCenter.shared
@@ -386,6 +386,7 @@ struct PlayerScreen: View {
                 chrome = false
             }
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            UserDefaults.standard.set(9, forKey: "holdHints")
             m.setRate(2)
         } else if let was = hurried {
             holder.model.setRate(was)
@@ -394,9 +395,19 @@ struct PlayerScreen: View {
         }
     }
 
+    var resting: Bool { hurried != nil || Date().timeIntervalSince(hurryEnded) < 0.3 }
+
+    /// Said once the buttons have gone, on the first two films: nothing on the screen shows that it can be done.
+    private func hintHold() {
+        let d = UserDefaults.standard, told = d.integer(forKey: "holdHints")
+        guard told < 2, current.kind != .live, started, !away, note == nil, holder.model.seekable, holder.model.meansToPlay else { return }
+        d.set(told + 1, forKey: "holdHints")
+        show("Touch and hold the picture for 2× speed")
+    }
+
     private func tapped(_ x: CGFloat, _ width: CGFloat) {
         // The finger lifted after holding isn't a tap.
-        if hurried != nil || Date().timeIntervalSince(hurryEnded) < 0.3 { return }
+        if resting { return }
         if locked {
             withAnimation(.easeOut(duration: 0.15)) { lockShown = true }
             return
@@ -649,7 +660,10 @@ struct PlayerScreen: View {
         while !Task.isCancelled && (hold || (panel != nil && !upright) || strip || MenuWatch.open || TouchWatcher.down || (!started && !gaveUp)) {
             try? await Task.sleep(for: .milliseconds(700))
         }
-        if !Task.isCancelled { withAnimation { chrome = false; lockShown = false; tool = nil } }
+        if !Task.isCancelled {
+            withAnimation { chrome = false; lockShown = false; tool = nil }
+            hintHold()
+        }
     }
 
     /// A Chromecast is connected: what's open goes to it (its own link) and this player pauses. A download or
@@ -1235,6 +1249,9 @@ struct PlayerScreen: View {
         gaveUp = false
         askedAt = Date()
         resolved = nil
+        problem = nil
+        // A MAC portal's links last a short while: a new one is asked for.
+        if Portal.parseLink(current.url) != nil { Task { await resolve() }; return }
         Task { @MainActor in
             useVLC = Sources.vlcAvailable && Sources.prefersVLC(ch)
             resolved = ch

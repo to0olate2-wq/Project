@@ -1293,9 +1293,20 @@ final class Library {
     }
 
     /// What the player opens: a MAC portal's link is asked for now; others as they are.
-    func playable(_ ch: Channel) async throws -> Channel {
-        guard let p = current, p.isCombined else { return try await loader.playable(ch, in: current) }
-        return try await loader.playable(ch, in: Combined.sourceFor(p, id: ch.id, playlists))
+    func playable(_ ch: Channel) async throws -> Channel { try await playable(ch, in: current) }
+
+    /// The same for [ch] of [p] (a recording or a download of a playlist that may not be the open one).
+    func playable(_ ch: Channel, in p: Playlist?) async throws -> Channel {
+        guard Portal.parseLink(ch.url) != nil else { return ch }
+        guard let src = p.flatMap({ $0.isCombined ? Combined.sourceFor($0, id: ch.id, playlists) : $0 }) else {
+            throw LoadError.empty("This channel's portal isn't in your playlists any more.")
+        }
+        let loader = loader
+        let out = ch.kind == .live
+            ? try await LiveShare.linked(ch, of: src.id) { try await loader.playable(ch, in: src) }
+            : try await loader.playable(ch, in: src)
+        if let api = try? loader.portal(for: src) { PortalKeeper.shared.keep(api) }
+        return out
     }
 
     /// The replay of a past programme, ready to play, or nil when the channel keeps none for it.

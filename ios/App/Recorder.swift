@@ -54,9 +54,14 @@ final class RecordCenter {
 
     // MARK: What the screens ask
 
-    /// A live channel with a web address (a MAC portal's channels aren't recorded yet).
+    /// A live channel with a web address, or a MAC portal's (its link is asked for when the recording starts).
     static func canRecord(_ ch: Channel) -> Bool {
-        ch.kind == .live && (ch.url.hasPrefix("http://") || ch.url.hasPrefix("https://"))
+        ch.kind == .live && (ch.url.hasPrefix("http://") || ch.url.hasPrefix("https://") || Portal.parseLink(ch.url) != nil)
+    }
+
+    /// Another channel of a MAC portal than [ch] is being recorded.
+    func busyWith(portalOther ch: Channel) -> Bool {
+        book.recordings.contains { $0.state == .recording && $0.channelId != ch.id && Portal.parseLink($0.url) != nil }
     }
 
     func recording(_ id: String) -> Recording? { book.recordings.first { $0.id == id } }
@@ -241,10 +246,8 @@ final class RecordCenter {
         book.recordings[i].file = name
         let agent = r.userAgent.isEmpty ? defaultUserAgent : r.userAgent
         let file = folder.appendingPathComponent(name)
-        // The channel's one connection, shared with the player when it's being watched; a playlist of parts has its own.
-        let capture: any Recorder = !r.replay && LiveShare.takes(r.url)
-            ? SharedRecorder(LiveShare.open(r.url, userAgent: agent, referrer: r.referrer), recording: r, userAgent: agent, file: file)
-            : Capture(url: r.url, userAgent: agent, referrer: r.referrer, file: file, stopAt: r.stop, finite: r.replay)
+        let capture: any Recorder = Portal.parseLink(r.url) != nil ? PortalRecorder(r, file: file)
+            : Self.recorder(r, url: r.url, userAgent: agent, file: file)
         captures[r.id] = capture
         let id = r.id
         running[id] = Task.detached(priority: .utility) {
@@ -253,6 +256,20 @@ final class RecordCenter {
             }
             await MainActor.run { RecordCenter.shared.ended(id, problem: problem, bytes: capture.bytes) }
         }
+    }
+
+    /// The channel's one connection, shared with the player when it's being watched; a playlist of parts has its own.
+    static func recorder(_ r: Recording, url: String, userAgent agent: String, file: URL,
+                         renew: (@Sendable () async -> String?)? = nil) -> any Recorder {
+        !r.replay && LiveShare.takes(url)
+            ? SharedRecorder(LiveShare.open(url, userAgent: agent, referrer: r.referrer), recording: r, url: url, userAgent: agent, file: file, renew: renew)
+            : Capture(url: url, userAgent: agent, referrer: r.referrer, file: file, stopAt: r.stop, finite: r.replay)
+    }
+
+    /// The link a MAC portal gives now for what [r] records.
+    static func link(_ r: Recording) async throws -> Channel {
+        let ch = Channel(id: r.channelId, name: r.channelName, group: "", url: r.url, kind: r.replay ? .movie : .live)
+        return try await Library.shared.playable(ch, in: Library.shared.playlists.first { $0.id == r.playlistId })
     }
 
     private func grew(_ id: String, _ bytes: Int64) {
@@ -372,9 +389,14 @@ final class SharedRecorder: Recorder, @unchecked Sendable {
     /// What it turned to when the link is a playlist of parts after all.
     private var other: Capture?
     private var isList = false
+    private var url: String
+    /// Asks for a new link when the connection was lost (a MAC portal's last a short while).
+    private let renew: (@Sendable () async -> String?)?
 
-    init(_ capture: LiveCapture, recording: Recording, userAgent: String, file: URL) {
+    init(_ capture: LiveCapture, recording: Recording, url: String, userAgent: String, file: URL, renew: (@Sendable () async -> String?)? = nil) {
         self.capture = capture
+        self.url = url
+        self.renew = renew
         r = recording
         agent = userAgent
         self.file = file
@@ -403,7 +425,11 @@ final class SharedRecorder: Recorder, @unchecked Sendable {
             await MainActor.run { LiveShare.close(old) }
             for _ in 0 ..< wait * 4 where !done { try? await Task.sleep(for: .milliseconds(250)) }
             if done { gaps += 1; break }
-            let url = r.url, agent = agent, referrer = r.referrer
+            if let renew {
+                guard let new = await renew() else { wait = min(wait * 2, 30); continue }
+                self.url = new
+            }
+            let url = url, agent = agent, referrer = r.referrer
             capture = await MainActor.run { LiveShare.open(url, userAgent: agent, referrer: referrer) }
             let before = bytes
             problem = await copy(onGrow)
@@ -416,7 +442,7 @@ final class SharedRecorder: Recorder, @unchecked Sendable {
             if gaps > 0 { return note ?? "The connection dropped for a while: a part is missing." }
             return note ?? problem
         }
-        let o = Capture(url: r.url, userAgent: agent, referrer: r.referrer, file: file, stopAt: r.stop, finite: false)
+        let o = Capture(url: url, userAgent: agent, referrer: r.referrer, file: file, stopAt: r.stop, finite: false)
         lock.lock(); other = o; lock.unlock()
         return await o.run(onGrow: onGrow)
     }
@@ -448,6 +474,81 @@ final class SharedRecorder: Recorder, @unchecked Sendable {
             if w - reported >= 1_000_000 { reported = w; onGrow(w) }
         }
         return nil
+    }
+}
+
+/// A recording from a MAC portal: its link is asked for first, as the player does, and again whenever it's lost.
+final class PortalRecorder: Recorder, @unchecked Sendable {
+    private let r: Recording
+    private let file: URL
+    private let lock = NSLock()
+    private var inner: (any Recorder)?
+    private var stopped = false
+    private var note: String?
+
+    init(_ r: Recording, file: URL) { self.r = r; self.file = file }
+
+    var bytes: Int64 { lock.withLock { inner }?.bytes ?? 0 }
+
+    func stop(note: String?) {
+        let i = lock.withLock { () -> (any Recorder)? in
+            stopped = true
+            if self.note == nil { self.note = note }
+            return inner
+        }
+        i?.stop(note: note)
+    }
+
+    private var done: Bool { lock.withLock { stopped } || nowMs() >= r.stop }
+
+    func run(onGrow: @escaping @Sendable (Int64) -> Void) async -> String? {
+        var words: String?, tries = 0
+        while !done {
+            do {
+                let r = r, file = file
+                let made = try await MainActor.run { () -> Task<any Recorder, Error> in
+                    Task { @MainActor in
+                        let l = try await RecordCenter.link(r)
+                        return RecordCenter.recorder(r, url: l.url, userAgent: l.userAgent, file: file,
+                                                     renew: { (try? await RecordCenter.link(r))?.url })
+                    }
+                }.value
+                let late = lock.withLock { () -> Bool in inner = made; return stopped }
+                if late { made.stop(note: nil) }
+                return await made.run(onGrow: onGrow)
+            } catch {
+                words = error.localizedDescription
+                tries += 1
+                if r.replay && tries >= 3 { break }
+                for _ in 0 ..< 20 where !done { try? await Task.sleep(for: .milliseconds(250)) }
+            }
+        }
+        return lock.withLock { note } ?? words
+    }
+}
+
+/// "Still here": some MAC portals stop a stream after a few minutes without it (Android's PortalLinks).
+@MainActor
+final class PortalKeeper {
+    static let shared = PortalKeeper()
+    private var work: Task<Void, Never>?
+
+    func keep(_ api: PortalAPI) {
+        work?.cancel()
+        work = Task {
+            // Until nothing has played or recorded for a while.
+            var idle = 0
+            while !Task.isCancelled && idle < 3 {
+                try? await Task.sleep(for: .seconds(120))
+                if Task.isCancelled { return }
+                if DownloadCenter.shared.watching || LivePreview.now?.carry != nil {
+                    idle = 0
+                    await api.stillHere()
+                } else {
+                    idle += 1
+                }
+            }
+        }
     }
 }
 

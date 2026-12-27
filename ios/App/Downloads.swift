@@ -234,14 +234,18 @@ final class DownloadCenter {
             task = session.downloadTask(withResumeData: data)
             try? FileManager.default.removeItem(at: resumeFile(next.id))
         } else {
-            guard let url = URL(string: next.url) else {
+            // A MAC portal's link is asked for now: they last a short while.
+            if Portal.parseLink(next.url) != nil, links[next.id] == nil { return askLink(next, i) }
+            let given = links.removeValue(forKey: next.id)
+            guard let url = URL(string: given?.url ?? next.url) else {
                 items[i].state = .failed
                 items[i].note = "The address isn't a web address."
                 save(force: true)
                 return pump()
             }
             var req = URLRequest(url: url)
-            req.setValue(next.userAgent.isEmpty ? defaultUserAgent : next.userAgent, forHTTPHeaderField: "User-Agent")
+            let agent = given?.userAgent ?? next.userAgent
+            req.setValue(agent.isEmpty ? defaultUserAgent : agent, forHTTPHeaderField: "User-Agent")
             if !next.referrer.isEmpty { req.setValue(next.referrer, forHTTPHeaderField: "Referer") }
             req.allowsCellularAccess = !Prefs.shared.settings.downloadWifiOnly
             req.allowsExpensiveNetworkAccess = !Prefs.shared.settings.downloadWifiOnly
@@ -253,6 +257,32 @@ final class DownloadCenter {
         items[i].note = ""
         save(force: true)
         task.resume()
+    }
+
+    /// Links given by MAC portals, for the download that starts next.
+    @ObservationIgnored private var links: [String: Channel] = [:]
+    @ObservationIgnored private var askingLink: Set<String> = []
+
+    private func askLink(_ d: OfflineItem, _ i: Int) {
+        guard askingLink.insert(d.id).inserted else { return }
+        items[i].note = ""
+        Task {
+            let playlist = Library.shared.playlists.first { $0.id == d.playlistId }
+            do {
+                links[d.id] = try await Library.shared.playable(d.channel, in: playlist)
+                askingLink.remove(d.id)
+            } catch {
+                askingLink.remove(d.id)
+                if let i = items.firstIndex(where: { $0.id == d.id }), items[i].state == .queued {
+                    items[i].state = .failed
+                    items[i].note = error.localizedDescription
+                    save(force: true)
+                }
+            }
+            pump()
+            // (Something began to play meanwhile: the link would be old by then.)
+            links[d.id] = nil
+        }
     }
 
     /// Stops a running download, keeping what it has for later.

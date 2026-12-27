@@ -88,7 +88,7 @@ enum SettingsPage: String, CaseIterable, Identifiable {
         ("Kids mode", "children time limit bedtime", .lock),
         ("Prayer times", "adhan ramadan suhoor", .alerts),
         ("Alerts for words", "notify notification match team", .alerts),
-        ("Your devices", "sync link android tv copy pair wifi step", .devices),
+        ("Your devices", "sync link android tv iphone share copy pair wifi step code", .devices),
         ("TV Remote", "control", .devices),
         ("Backup", "restore file save", .devices),
         ("Check the connection", "speed test slow internet", .connection),
@@ -117,6 +117,7 @@ struct SettingsView: View {
     @State private var opened = UserDefaults.standard.string(forKey: "settingsPage").flatMap(SettingsPage.init)
     @State private var showButtons = UserDefaults.standard.string(forKey: "settingsPage") == "buttons"
     @State private var showDevices = UserDefaults.standard.bool(forKey: "showDevices")
+    @State private var showSharing = UserDefaults.standard.bool(forKey: "showSharing")
     @State private var showRemote = UserDefaults.standard.bool(forKey: "tvRemote")
     @State private var showPrayer = UserDefaults.standard.bool(forKey: "openPrayer")
     @State private var showTabBar = UserDefaults.standard.bool(forKey: "tabBar")
@@ -144,6 +145,7 @@ struct SettingsView: View {
             .navigationDestination(item: $opened) { SettingsPageView(page: $0) }
             .navigationDestination(isPresented: $showButtons) { PlayerButtonsPage() }
             .navigationDestination(isPresented: $showDevices) { DevicesView() }
+            .navigationDestination(isPresented: $showSharing) { SharingView() }
             .navigationDestination(isPresented: $showRemote) { TVRemoteView() }
             .navigationDestination(isPresented: $showPrayer) { PrayerSettingsView() }
             .navigationDestination(isPresented: $showTabBar) { TabBarSettings() }

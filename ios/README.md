@@ -65,7 +65,10 @@ Signing, TestFlight and the App Store need the owner's Apple Developer account a
   after 0.1, 0.15, 0.2… s (`LiveCapture.again`). VLC read 1 s ahead; now 0.6 s, 1.2 s for a host that stood still.
 - **In step with linked devices:** `AutoSync` + `SyncMerge`/`LinkSeal` (Android's `sync/AutoSync.kt`). The iPhone only asks
   (iOS lets nothing listen in the background): on opening, ~4 s after a change, once a minute. Linked from Your devices
-  after the code. iPhone to iPhone isn't covered. Test: `-syncTest YES` with `scripts/test-peer.py`.
+  after the code. Since Dec 28 iPhone to iPhone too: `Sharing.swift`
+  (`SharingView`: this iPhone shows the code; `SyncHost` in the core is Android's sealed answers, `WiFiServer` the web
+  server) and `AutoSync.answer` (`/sync` while the app is on the screen, announced as "tpi-…": Android looks for "tp-" and
+  would offer hand-off to an iPhone). Test: `-syncTest YES` with `scripts/test-peer.py`.
 - **Blocked server names:** `SecureDns` (auto / on / off, `secureDns` in UserDefaults): the system first; when it finds
   nothing and Cloudflare or Google know the name, iOS's own private DNS is turned on for the whole app (VLC too).
 - **Popular now, Because you watched:** `ForYou` (core) and `ForYouRows` (app): Wikipedia's most read pages and Wikidata.
@@ -101,7 +104,10 @@ Signing, TestFlight and the App Store need the owner's Apple Developer account a
 - **Search in every playlist** (`Elsewhere.swift`): the ones not open are searched in their saved copies, read when typing
   rests and let go when Search is left or memory runs low; combined ones are skipped (their parts are there). Hidden, locked:
   that playlist's own rules. A tap opens the playlist, then the thing (`Library.go`). Not the other playlists' TV guides.
-- **Held at 2×** (`PlayerScreen.hurry`, the press is in `PlayerSwipes`), films only. **Deletes ask** (`AskDelete`).
+- **MAC portals** give links that last a short while, often for one opening: `Library.playable(_:in:)` asks, `LiveShare.linked`
+  finds the one being read so a recording and the player share it, `PortalRecorder` / `SharedRecorder.renew` ask again after
+  a drop, downloads ask as they start, Try Again asks for a new one, `PortalKeeper` says "still here" every 2 min.
+- **Held at 2×** (`PlayerScreen.hurry`, the press is in `PlayerSwipes`; the middle buttons don't fire: `resting`), films only. **Deletes ask** (`AskDelete`).
 - **GitHub's Macs:** the quick ones (`macos-15`) can be taken for hours; `[intel]` in the message uses the Intel ones,
   where the simulator is 2-3 times slower (don't compare times). The iPhone's file is always built on Intel.
   `[pics]` takes four pictures only (edit the pattern).

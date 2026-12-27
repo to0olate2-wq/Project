@@ -18,7 +18,7 @@ struct PlayerSwipes: UIViewRepresentable {
     var up: () -> Void
     /// Down, held upright: the player closes (the channel goes on in the bar), as the iPhone's own players do.
     var down: () -> Void
-    /// A film may be held at double speed now; the buttons are on the picture (their middle isn't taken).
+    /// A film may be held at double speed now; the buttons are on the picture (not those along its top and foot).
     var holds = false
     var buttons = false
     /// A finger rests on the picture (true), and is lifted (false).
@@ -98,9 +98,9 @@ struct PlayerSwipes: UIViewRepresentable {
         private func mayHold(_ l: UILongPressGestureRecognizer) -> Bool {
             guard let window, let now, now.on, now.holds else { return false }
             let at = l.location(in: window), a = now.area
-            let edge: CGFloat = now.buttons ? 64 : 16, foot: CGFloat = now.buttons ? (now.tall ? 56 : 118) : 16
-            guard at.x > a.minX + 24, at.x < a.maxX - 24, at.y > a.minY + edge, at.y < a.maxY - foot else { return false }
-            return !now.buttons || abs(at.x - a.midX) > 130 || abs(at.y - a.midY) > 44
+            let edge: CGFloat = now.buttons ? (now.tall ? 48 : 64) : 16, foot: CGFloat = now.buttons ? (now.tall ? 40 : 118) : 16
+            // The ones in the middle don't mind: a finger resting on them isn't a press (`PlayerScreen.resting`).
+            return at.x > a.minX + 12 && at.x < a.maxX - 12 && at.y > a.minY + edge && at.y < a.maxY - foot
         }
 
         func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }

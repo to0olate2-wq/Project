@@ -25,6 +25,8 @@ cut_until = 0.0
 full = False
 no_films = False
 cut_film = False
+# Links given by the MAC portal: each opens one time.
+links = {}
 
 
 def day(t):
@@ -80,6 +82,33 @@ def api(q):
                           "max_connections": "1"}, "server_info": {"timezone": "UTC", "url": "127.0.0.1", "port": "8090"}}
 
 
+def portal(q):
+    """A MAC portal (Stalker): its answers under "js"."""
+    a = re.search(r"action=(\w+)", q)
+    a = a.group(1) if a else ""
+    kind = "vod" if "type=vod" in q else "series" if "type=series" in q else "itv"
+    if a == "handshake":
+        return {"token": "TOKEN"}
+    if a == "get_profile":
+        return {"id": "1"}
+    if a == "get_genres":
+        return [{"id": "*", "title": "All"}, {"id": "1", "title": "Box"}]
+    if a == "get_all_channels":
+        return {"data": [{"id": str(i), "name": f"Box {n}", "tv_genre_id": "1", "cmd": f"ffmpeg http://localhost/ch/{i}_", "logo": ""}
+                         for i, n in enumerate(NAMES[:3], 1)]}
+    if a == "get_categories":
+        return [{"id": "5", "title": "Box films"}] if kind == "vod" else []
+    if a == "get_ordered_list":
+        return {"total_items": 1, "max_page_items": 14, "data": [{"id": "30", "name": "A Box Film", "cmd": "ffmpeg http://localhost/media/30.mkv", "year": "2021"}] if kind == "vod" else []}
+    if a == "create_link":
+        if kind == "vod":
+            return {"cmd": "ffmpeg http://127.0.0.1:8090/movie/box/box/30.mkv"}
+        n = os.urandom(6).hex()
+        links[n] = True
+        return {"cmd": f"ffmpeg http://127.0.0.1:8090/live/box/{n}/1.ts"}
+    return {}
+
+
 def log(*a):
     print(f"{time.time() - T0:8.2f}", *a, flush=True)
 
@@ -120,6 +149,10 @@ class H(http.server.BaseHTTPRequestHandler):
                 return
             self.answer(json.dumps(api(self.path)).encode())
             return
+        if self.path.startswith("/portal.php"):
+            log("PORTAL", re.sub(r"&(ver|metrics|sn|device_id2?|signature|hw_version_2)=[^&]*", "", self.path)[12:120])
+            self.answer(json.dumps({"js": portal(self.path)}).encode())
+            return
         if self.path.startswith("/xmltv.php"):
             count["guide"] += 1
             log("GUIDE")
@@ -129,6 +162,9 @@ class H(http.server.BaseHTTPRequestHandler):
         if (self.path.startswith("/live/") and self.path.endswith(".ts")) or re.fullmatch(r"/u/p/\d+", self.path):
             with lock:
                 ok = not busy and time.time() >= free_at and time.time() >= cut_until and not full
+                box = re.match(r"/live/box/(\w+)/", self.path)
+                if box:
+                    ok = ok and links.pop(box.group(1), False)
                 if ok:
                     busy = True
             log("LIVE", "200" if ok else "403 (one connection only)", self.path, agent)

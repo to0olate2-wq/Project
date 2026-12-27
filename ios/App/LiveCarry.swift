@@ -183,6 +183,8 @@ final class LivePreview {
         #if DEBUG
         let ch = PlayCheck.stream(ch)
         #endif
+        // (Asking a portal for a link can end the one a recording is on.)
+        if Portal.parseLink(ch.url) != nil, RecordCenter.shared.busyWith(portalOther: ch) { return }
         guard let r = try? await Library.shared.playable(ch), !Task.isCancelled, !LiveShare.busyBeside(r.url) else { return }
         let ways: [LiveCarry.Way] = Sources.vlcAvailable && Sources.prefersVLC(r) ? [.buffer, .vlc, .apple] : [.apple]
         for way in ways {

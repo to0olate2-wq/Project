@@ -135,8 +135,8 @@ extension PlayerScreen {
         let arrows = current.kind == .live && siblings.count > 1
         return HStack(spacing: arrows && steps ? (tall ? 4 : 26) : (tall ? 40 : 60)) {
             if arrows { big("backward.end.fill", "Previous channel") { step(-1) } }
-            if steps { big("gobackward.10", "Back 10 seconds") { jump(-10) } }
-            Button { m.toggle() } label: {
+            if steps { big("gobackward.10", "Back 10 seconds") { if !resting { jump(-10) } } }
+            Button { if !resting { m.toggle() } } label: {
                 ZStack {
                     if !tall { Circle().fill(.white) }
                     if waiting {
@@ -153,7 +153,7 @@ extension PlayerScreen {
                 .contentShape(Rectangle())
             }
             .accessibilityLabel(m.playing ? "Pause" : "Play")
-            if steps { big("goforward.10", "Forward 10 seconds") { jump(10) } }
+            if steps { big("goforward.10", "Forward 10 seconds") { if !resting { jump(10) } } }
             if arrows { big("forward.end.fill", "Next channel") { step(1) } }
         }
     }

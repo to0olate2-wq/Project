@@ -3,8 +3,8 @@ import PlayerCore
 import SwiftUI
 import UIKit
 
-/// Copy playlists, favourites and hidden groups to or from The Player on another device (Android phone or TV)
-/// over the home Wi-Fi. The other device shows a 6-digit code; it never travels, and everything after it is sealed.
+/// Copy playlists, favourites and hidden groups to or from The Player on another device (iPhone, Android phone or TV)
+/// over the home Wi-Fi. One of the two shows a 6-digit code; it never travels, and everything after it is sealed.
 struct DevicesView: View {
     @State private var finder = DeviceFinder()
     @State private var target: LinkTarget?
@@ -26,7 +26,12 @@ struct DevicesView: View {
                 }
             }
             Section {
-                Text("On the other device, open The Player, go to **Your devices** and choose **Start sharing**. It shows a 6-digit code.")
+                NavigationLink { SharingView() } label: { Label("Share from this iPhone", systemImage: "iphone.radiowaves.left.and.right") }
+            } footer: {
+                Text("Shows a code to type on your other iPhone, Android phone or TV.")
+            }
+            Section {
+                Text("Or the other way round: on the other device open The Player, go to **Your devices** and start sharing there. It shows a 6-digit code.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
@@ -41,7 +46,7 @@ struct DevicesView: View {
                     Button {
                         target = LinkTarget(name: d.name, endpoint: d.endpoint)
                     } label: {
-                        Label(d.name, systemImage: "tv.and.mediabox")
+                        Label(d.name, systemImage: d.name.hasPrefix("iPhone") ? "iphone" : "tv.and.mediabox")
                     }
                     .tint(.primary)
                 }
@@ -55,7 +60,7 @@ struct DevicesView: View {
                     Label("Type the address instead", systemImage: "keyboard")
                 }
             } footer: {
-                Text("Works with The Player 9.0 or later on Android phones and TVs. Both need to be on the same Wi-Fi.")
+                Text("Works with The Player on another iPhone, and 9.0 or later on Android phones and TVs. Both need to be on the same Wi-Fi.")
             }
         }
         .navigationTitle("Your devices")
