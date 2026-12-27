@@ -16,7 +16,7 @@ The owner is not a developer: reply briefly, in plain words, answer first. This 
 
 ## Release flow
 Builds and tests run only in CI (`.github/workflows/build.yml`); there is no Android SDK locally.
-1. Work on `dev`. Bump `versionName` in `app/build.gradle.kts` (one step per release: 8.6 → 8.7).
+1. Work on a new branch from `main` (`dev`, named below, has been left behind since 13 Dec 2026). Bump `versionName` in `app/build.gradle.kts` (one step per release: 8.6 → 8.7).
    `versionCode` is CI's run number; releases are tagged `build-<run>`.
 2. `tools/kcheck.sh $(find app/src -name "*.kt")` (syntax only), commit, push `dev`.
 3. Wait for CI (background loop on `gh run list -R to0olate2-wq/Project --branch dev -L 1 --json status,conclusion,databaseId`).
@@ -1569,6 +1569,8 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   (Settings → Player → Picture size) is the usual size, for whatever has none of its own; a size equal to it is not kept.
   `playCurrent` → `takeOwnAspect`. The panel's last row "Use … for everything" (`aspectForAll`) makes the size the usual one and
   forgets the others. Tests: `PictureSizesTest`, `ElevenFiveScreens.kt`; the phone walk zooms a channel, goes on and back.
+  (On the phone emulator a 360p channel after a 720p one stands in a corner of the old picture: 11.4 does it too, without any
+  zoom; the emulator's decoder kept from one to the next, not seen on a real device.)
   Offered with it and not wanted: Arabic menus, automatic backups, a warning for recordings at the same time, new episodes
   downloaded by themselves, 11.3's "Not done" list.
 
