@@ -85,6 +85,11 @@ Signing, TestFlight and the App Store need the owner's Apple Developer account a
 - **The player's buttons** (`PlayerButton` in the core): what stands on the picture and what waits under More, for channels
   and for films, arranged in Settings → Player → Player buttons (`playerButtonsLive` / `playerButtonsFilm` in
   UserDefaults, this iPhone's). A new button goes in `PlayerButton.all`, so it shows under More for everyone.
+- **A channel's picture subtitles are drawn by the app** (`ChannelSubtitles` over VLC's picture, `DvbReader`/`DvbDecoder` in the
+  core, read from the channel's buffer). VLC (`vout_display_opengl_Prepare`) uploads the whole subtitle to the graphics chip
+  again for every frame: the picture stuttered while they were on (Ahmed, Dec 28). VLC's own track is off meanwhile
+  (`ownTrack`); teletext, channels without the buffer and ones that can't be read stay VLC's. The test channel is made by
+  `scripts/make-subs-ts.py` (each subtitle names its second, the picture has the time on it).
 - **A channel's subtitles:** `subtitleToShow` (core) decides: this channel's own choice, else the language picked last on
   any channel (`TrackMemory.lately`), else the languages in Settings. Switched on again when a channel sends its tracks
   anew (`keepSubtitle`). Test channel: `live-subs.ts` (channels 2 and 4 of the made-up provider).

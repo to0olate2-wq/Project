@@ -355,6 +355,15 @@ final class LocalStream: @unchecked Sendable {
         return "http://127.0.0.1:\(p)/b/\(token)/\(c.id)/\(offset)"
     }
 
+    /// The buffer one of this server's addresses reads, and from where.
+    func place(_ url: String) -> (LiveCapture, Int64)? {
+        guard let u = URL(string: url), u.host == "127.0.0.1" else { return nil }
+        let p = u.path.split(separator: "/").map(String.init)
+        guard p.count >= 4, p[0] == "b", p[1] == token, let at = Int64(p[3]) else { return nil }
+        lock.lock(); defer { lock.unlock() }
+        return captures[p[2]].map { ($0, at) }
+    }
+
     /// Channels handed to Apple's player: their parts so far.
     private var windows: [String: (tables: TsProbe.Tables, window: HlsWindow, scanned: Int64)] = [:]
 

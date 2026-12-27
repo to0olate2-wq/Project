@@ -83,7 +83,7 @@ jobs:
           # A commit marked [looks] takes only the pictures that compare the looks (50-69), to be quicker.
           # [live] takes only the Live TV layouts (80-99).
           # [play] plays the test provider's channel and film (p1-p9), and leaves the iPad and the long checks out.
-          ONLY: ${{ contains(github.event.head_commit.message, '[pics]') && '^p6[78]-' || contains(github.event.head_commit.message, '[self]') && '^p(18|19|[23456][0-9])-' || contains(github.event.head_commit.message, '[play]') && '^p[0-9]+-' || (contains(github.event.head_commit.message, '[live]') && '^([89][0-9]|p[0-9]+)-' || (contains(github.event.head_commit.message, '[looks]') && '^[5-9][0-9]-' || '')) }}
+          ONLY: ${{ contains(github.event.head_commit.message, '[pics]') && '^p(6[789]|70)-' || contains(github.event.head_commit.message, '[self]') && '^p(18|19|[23456][0-9])-' || contains(github.event.head_commit.message, '[play]') && '^p[0-9]+-' || (contains(github.event.head_commit.message, '[live]') && '^([89][0-9]|p[0-9]+)-' || (contains(github.event.head_commit.message, '[looks]') && '^[5-9][0-9]-' || '')) }}
           QUICK: ${{ (contains(github.event.head_commit.message, '[pics]') || contains(github.event.head_commit.message, '[play]') || contains(github.event.head_commit.message, '[self]')) && '1' || '' }}
         run: |
           DEV=$(xcrun simctl list devices available -j | python3 -c '
@@ -207,8 +207,10 @@ jobs:
           played p58-film-wide -playURL http://127.0.0.1:8090/movie/u/p/1.mkv -playKind film -keepButtons YES -turn YES -openTool speed
           WAIT=7 shot p59-buttons -demo YES -tab 3 -settingsPage buttons
           WAIT=9 shot p65-search-others -demo YES -demoArt YES -tab 4 -searchFor road -demoElsewhere YES
-          WAIT=9 shot p67-share -demo YES -showSharing YES
-          WAIT=9 shot p68-devices -demo YES -showDevices YES
+          PLAYWAIT=20 played p69-channel-subtitles -playURL http://127.0.0.1:8090/live/u/p/2.ts -pickSubtitle 1
+          PLAYWAIT=20 played p70-channel-subtitles-wide -playURL http://127.0.0.1:8090/live/u/p/2.ts -pickSubtitle 2 -turn YES
+          WAIT=9 shot p67-share -demo YES -tab 3 -showSharing YES
+          WAIT=9 shot p68-devices -demo YES -tab 3 -showDevices YES
           WAIT=9 shot p66-ask-delete -demo YES -tab 1 -openDownloads YES -askDelete YES
           WAIT=7 shot p60-downloads -demo YES -tab 1 -openDownloads YES
           WAIT=7 shot p61-recordings -demo YES -tab 0 -openRecordings YES

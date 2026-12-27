@@ -335,6 +335,25 @@ enum SelfTest {
         say(true, "the whole test ran")
     }
 
+    #if canImport(MobileVLCKit)
+    /// The pictures shown and lost in ten seconds, and how busy the processor was.
+    private static func pictures() async -> (lost: Int, words: String) {
+        func count(_ what: String) -> Int {
+            guard let m = (screen?.holder.model as? VLCModel)?.player.media, m.responds(to: NSSelectorFromString(what)) else { return -1 }
+            return (m.value(forKey: what) as? NSNumber)?.intValue ?? -1
+        }
+        func busy() -> Double {
+            var u = rusage()
+            getrusage(RUSAGE_SELF, &u)
+            return Double(u.ru_utime.tv_sec + u.ru_stime.tv_sec) + Double(u.ru_utime.tv_usec + u.ru_stime.tv_usec) / 1e6
+        }
+        let a = (count("numberOfDisplayedPictures"), count("numberOfLostPictures"), busy())
+        await pause(10)
+        let b = (count("numberOfDisplayedPictures"), count("numberOfLostPictures"), busy())
+        return (b.1 - a.1, "\(b.0 - a.0) shown, \(b.1 - a.1) lost, processor \(Int((b.2 - a.2) * 10)) %")
+    }
+    #endif
+
     /// Subtitles inside a live channel: listed, picked, there again on coming back, and by themselves on the next one.
     private static func channelSubtitles(_ library: Library) async {
         let live = library.items(.live)
@@ -350,6 +369,33 @@ enum SelfTest {
         t = await wait(5) { arabic() }
         await pause(4)
         say(arabic(), "and stay on once picked", said())
+        #if canImport(MobileVLCKit)
+        // Drawn by the app, each at its time; and what that spares the picture against VLC drawing them.
+        func now() -> VLCModel? { screen?.holder.model as? VLCModel }
+        t = await wait(8) { now()?.own?.shownForTest != nil }
+        var late: [Int64] = []
+        for _ in 0 ..< 20 {
+            await pause(0.4)
+            if let v = now(), let at = v.own?.shownForTest { late.append(Int64(v.player.time.intValue) - at) }
+        }
+        say(t != nil && now()?.player.currentVideoSubTitleIndex == -1 && late.count > 15 && late.allSatisfy { $0 > -400 && $0 < 2_400 },
+            "a channel's subtitles are drawn by the app, each at its time", "\(t ?? -1) ms; ms after each began: \(late.map(String.init).joined(separator: " "))")
+        let mine = await pictures()
+        ChannelSubtitles.off = true
+        library.play(id: live[2].id)
+        _ = await wait(25) { screen?.current.id == live[2].id && moving() }
+        library.play(id: live[1].id)
+        _ = await wait(25) { screen?.current.id == live[1].id && moving() }
+        _ = await wait(8) { arabic() && (now()?.player.currentVideoSubTitleIndex ?? -1) != -1 }
+        await pause(3)
+        let vlcs = await pictures()
+        ChannelSubtitles.off = false
+        now()?.pickSubtitle(-1)
+        await pause(2)
+        let none = await pictures()
+        now()?.pickSubtitle(ar.id)
+        say(mine.lost <= vlcs.lost + 3, "pictures lost in 10 s with subtitles", "drawn by the app: \(mine.words); by VLC: \(vlcs.words); none: \(none.words)")
+        #endif
         library.play(id: live[2].id)
         _ = await wait(25) { screen?.current.id == live[2].id && moving() }
         library.play(id: live[1].id)

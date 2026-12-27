@@ -93,6 +93,28 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
         player.media = media
         player.delegate = self
         memoryKey = TrackMemory.key(channel)
+        if live, let o = ChannelSubtitles(url: channel.url) {
+            own = o
+            o.time = { [weak self] in self?.subtitleTime ?? 0 }
+            o.gaveUp = { [weak self] in
+                guard let self, let t = self.ownTrack else { return }
+                self.ownTrack = nil
+                self.player.currentVideoSubTitleIndex = t
+            }
+        }
+    }
+
+    /// A channel's picture subtitles, drawn by the app and not by VLC; the track in use there.
+    private(set) var own: ChannelSubtitles?
+    private var ownTrack: Int32?
+    /// VLC moves its clock four times a second: what it says, and when it said it.
+    private var said: (ms: Int32, at: Date) = (0, Date())
+
+    private var subtitleTime: Int64 {
+        let t = player.time.intValue
+        if t != said.ms { said = (t, Date()) }
+        let since = player.isPlaying ? min(Date().timeIntervalSince(said.at), 0.5) : 0
+        return Int64(t) + Int64(since * 1000) - Int64(player.currentVideoSubTitleDelay / 1000)
     }
 
     /// Where the tracks picked by hand are remembered (this channel, film or series).
@@ -125,6 +147,11 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
         v.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         v.frame = frame.bounds
         frame.addSubview(v)
+        if let c = own?.canvas {
+            c.frame = frame.bounds
+            c.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            frame.addSubview(c)
+        }
         start(on: v)
         return frame
     }
@@ -204,6 +231,7 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
 
     override func stop() {
         watcher?.cancel()
+        own?.stop()
         let pos = failed || ended ? lastMs : Int64(player.time.intValue)
         let dur = max(Int64(player.media?.length.intValue ?? 0), wholeLength)
         if dur > 0 { stopped(pos, dur, ended) }
@@ -238,7 +266,9 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
         if sound != audioTracks { audioTracks = sound }
         if text != subtitleTracks { subtitleTracks = text }
         if settled && more { choose() }
-        let a = player.currentAudioTrackIndex, t = player.currentVideoSubTitleIndex
+        // (VLC can turn its own on again when a new programme brings new tracks.)
+        if ownTrack != nil, player.currentVideoSubTitleIndex != -1 { player.currentVideoSubTitleIndex = -1 }
+        let a = player.currentAudioTrackIndex, t = subtitleInUse
         if a != audioTrack { audioTrack = a }
         if t != subtitleTrack { subtitleTrack = t }
         keepSubtitle()
@@ -279,6 +309,8 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
     /// The iPhone was turned, or a panel opened beside the picture.
     private func turned(_ v: UIView) {
         fitSubtitles(in: v.bounds.size)
+        own?.canvas.fill = prefs.aspect
+        own?.canvas.picture = player.videoSize
         if prefs.aspect != 0, v.bounds.size != fittedBox { fitPicture() }
         let size = player.videoSize
         if size != pictureSize { pictureSize = size }
@@ -293,7 +325,23 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
     }
 
     private func setAudio(_ i: Int32) { player.currentAudioTrackIndex = i; audioTrack = i }
-    private func setSubtitle(_ i: Int32) { player.currentVideoSubTitleIndex = i; subtitleTrack = i }
+    private var subtitleInUse: Int32 { ownTrack ?? player.currentVideoSubTitleIndex }
+
+    private func setSubtitle(_ i: Int32) {
+        let n = name(of: i, in: subtitleTracks)
+        if i >= 0, let own, !own.broken, n.hasPrefix("DVB subtitles") {
+            ownTrack = i
+            if player.currentVideoSubTitleIndex != -1 { player.currentVideoSubTitleIndex = -1 }
+            own.canvas.fill = prefs.aspect
+            own.canvas.picture = player.videoSize
+            own.show(n, nth: subtitleTracks.prefix { $0.id != i }.filter { $0.name == n }.count)
+        } else {
+            ownTrack = nil
+            own?.hide()
+            player.currentVideoSubTitleIndex = i
+        }
+        subtitleTrack = i
+    }
 
     /// Stream info: the picture's size and the kinds of picture and sound, as VLC reads them.
     override var streamInfo: [(String, String)] {
@@ -397,10 +445,10 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
                                    wanted: prefs.subtitlesOn ? prefs.subtitleLang : "", live: live)
             if let i, i >= 0 {
                 wantedSubtitle = subtitleTracks[i].name
-                if player.currentVideoSubTitleIndex != subtitleTracks[i].id { setSubtitle(subtitleTracks[i].id) }
+                if subtitleInUse != subtitleTracks[i].id { setSubtitle(subtitleTracks[i].id) }
             } else if i == -1 {
                 wantedSubtitle = "-"
-                if player.currentVideoSubTitleIndex != -1 { setSubtitle(-1) }
+                if subtitleInUse != -1 { setSubtitle(-1) }
             }
         }
     }
