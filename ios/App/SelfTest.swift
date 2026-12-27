@@ -294,20 +294,20 @@ enum SelfTest {
         }
 
         // MARK: The other playlists
-        let second = Playlist(id: "selftest2", name: "Second", type: .xtream, url: base, username: "u", password: "p")
+        let other = Playlist(id: "selftest2", name: "Second", type: .xtream, url: base, username: "u", password: "p")
         do {
-            try await library.add(second)
+            try await library.add(other)
             var elsewhere: [Elsewhere.Found] = []
             let from = Date()
             await Elsewhere.shared.find("test two", in: library) { elsewhere.append($0) }
             let took = Int(Date().timeIntervalSince(from) * 1000)
-            say(library.currentId == second.id && elsewhere.count == 1 && elsewhere.first?.playlist.id == p.id && elsewhere.first?.items.count == 1,
+            say(library.currentId == other.id && elsewhere.count == 1 && elsewhere.first?.playlist.id == p.id && elsewhere.first?.items.count == 1,
                 "a search finds what another playlist has", "\(took) ms, \(elsewhere.first?.items.first?.name ?? "nothing")")
             if let hit = elsewhere.first?.items.first {
                 let there = await library.go(to: p, for: hit)
                 say(there?.id == hit.id && library.currentId == p.id, "and opens it in its own playlist")
             }
-            library.remove(second)
+            library.remove(other)
             if library.currentId != p.id { library.open(p); await library.ready() }
         } catch { say(false, "a second playlist", error.localizedDescription) }
 
