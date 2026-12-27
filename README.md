@@ -55,8 +55,8 @@ Every look comes in a light and a dark theme and seven colours, and the menu sta
 - **Automatic captions** for speech in English (beta), made on your device.
 - **Night sound** and an even volume between channels.
 - **Skip intro, recap and credits**, and the next episode starts by itself if you want it to.
-- Speed, picture size, matching the TV's frame rate, a sleep timer, "Still watching?" and listening with the
-  screen off.
+- Speed, a picture size for each channel, film or series, matching the TV's frame rate, a sleep timer, "Still
+  watching?" and listening with the screen off.
 - **Stream info**: the size and kind of the picture, its rate and the decoder in use.
 - Works with Dolby Vision and HDR films as far as your device and screen can show them.
 

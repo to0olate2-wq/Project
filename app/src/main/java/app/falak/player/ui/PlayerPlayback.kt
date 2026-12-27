@@ -181,6 +181,7 @@ internal fun PlayerActivity.playCurrent(showInfo: Boolean, overrideUrl: String? 
     // (11.3) Its progress is kept under these, whatever the app opens meanwhile.
     playlistHere = repo.currentPlaylist
     seriesHere = repo.currentSeries
+    takeOwnAspect(ch)
     // (9.3) Opened from its small picture: that picture's player, still playing, carries on here (PreviewHandoff).
     // (11.3: asked for also with a player already here, so it is let go at once and never heard beside this one.)
     val handed = PreviewHandoff.claim(ch.id)

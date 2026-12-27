@@ -29,6 +29,7 @@ import app.falak.player.data.mine
 import app.falak.player.data.Channel
 import app.falak.player.data.Epg
 import app.falak.player.data.Kind
+import app.falak.player.player.PictureSizes
 import app.falak.player.repo
 import app.falak.player.ui.PlayerActivity.Companion.ASPECT_ZOOM
 import app.falak.player.ui.PlayerActivity.Companion.GLASS_LIT
@@ -97,7 +98,7 @@ internal fun PlayerActivity.toggleControls() {
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.cycleAspect() = setAspect((aspect + 1) % resizeModes.size, byPinch = false)
 
-/** The picture's shape: Fit, Fill (stretched) or Zoom (edges cut). Kept for next time. */
+/** The picture's shape: Fit, Fill (stretched) or Zoom (edges cut). Kept for this channel, film or series (11.5). */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.setAspect(to: Int, byPinch: Boolean) {
     val changed = to != aspect
@@ -108,9 +109,46 @@ internal fun PlayerActivity.setAspect(to: Int, byPinch: Boolean) {
     if (byPinch) {
         showLevel(if (aspect == ASPECT_ZOOM) "Zoom · fills the screen" else "Fit · the whole picture", null)
     } else {
-        Toast.makeText(this, "Picture: ${aspectNames[aspect]}", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "Picture: ${aspectNames[aspect]}" + (queue.getOrNull(index)?.let { " for this ${sizeWord(it)}" } ?: ""), Toast.LENGTH_SHORT).show()
     }
-    if (changed || !byPinch) repo.updateSettings { it.copy(aspect = aspect) }
+    // (11.5) It was one size for everything: a zoom on one channel changed every other.
+    if (changed || !byPinch) queue.getOrNull(index)?.let { sizeKey(it) }?.let { pictureSizes.set(it, aspect.takeIf { a -> a != usualAspect() }) }
+}
+
+/** The size for whatever has none of its own (Settings → Player → Picture size). */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.usualAspect(): Int = repo.state.value.settings.aspect.coerceIn(0, 2)
+
+/** What [ch]'s picture size is kept under: a series for all its episodes, a channel for its replays too. */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.sizeKey(ch: Channel): String =
+    showKey(ch) ?: ((playlistHere ?: repo.currentPlaylist)?.id.orEmpty() + "|" + PictureSizes.channelOf(ch.id))
+
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.sizeWord(ch: Channel): String = when {
+    ch.id.startsWith("rec:") -> "recording"
+    ch.kind == Kind.LIVE || ch.id.startsWith("cu:") -> "channel"
+    ch.kind == Kind.SERIES || showKey(ch) != null -> "series"
+    else -> "film"
+}
+
+/** (11.5) [ch] is about to play: in its own size, or the usual one. */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.takeOwnAspect(ch: Channel) {
+    val own = pictureSizes.get(sizeKey(ch)) ?: usualAspect()
+    if (own == aspect) return
+    aspect = own
+    setPillLabel(aspectButton, "Picture size  ·  " + aspectNames[aspect])
+    applyVideoArea() // (several screens and the list beside the picture keep it whole)
+}
+
+/** (11.5) The size in use for every channel, film and series: the usual one, and none has its own any more. */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.aspectForAll() {
+    val size = aspect
+    pictureSizes.clear()
+    repo.updateSettings { it.copy(aspect = size) }
+    Toast.makeText(this, "Picture: ${aspectNames[size]} for everything", Toast.LENGTH_SHORT).show()
 }
 
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
@@ -180,13 +218,15 @@ internal fun PlayerActivity.openDrawer(title: String, rows: List<PlayerDrawer.Ro
     drawer.show(title, rows, back, under, focusAt)
 }
 
-/** (8.71) Picture size in the panel: Fit, Fill, Zoom. */
+/** (8.71) Picture size in the panel: Fit, Fill, Zoom; (11.5) for what plays, or for everything. */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.showAspectDrawer() {
     val words = listOf("Fit" to "The whole picture", "Fill" to "Stretched to the screen", "Zoom" to "Cropped to fill the screen")
-    openDrawer("Picture size", words.mapIndexed { i, (name, sub) ->
+    val rows = words.mapIndexed { i, (name, sub) ->
         PlayerDrawer.Row(name, sub, checked = i == aspect) { setAspect(i, byPinch = false) }
-    })
+    }
+    val all = PlayerDrawer.Row("Use ${aspectNames[aspect]} for everything", "Every channel, film and series") { aspectForAll() }
+    openDrawer("Picture size", if (aspect != usualAspect() || !pictureSizes.isEmpty) rows + all else rows)
 }
 
 /**

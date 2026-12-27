@@ -44,6 +44,7 @@ import app.falak.player.ProgramAlerts
 import app.falak.player.data.done
 import app.falak.player.data.ProgramAlert
 import app.falak.player.player.TrackMatch
+import app.falak.player.player.PictureSizes
 import app.falak.player.player.TrackMemory
 import app.falak.player.player.LiveCaptions
 import app.falak.player.player.SleepTimer
@@ -587,6 +588,7 @@ class PlayerActivity : ComponentActivity() {
 
     // ---- audio and subtitle choices remembered per channel, film or series ----
     internal val trackMemory by lazy { TrackMemory(this) }
+    internal val pictureSizes by lazy { PictureSizes(this) }
     internal var audioMemoryDone = false
     internal var textMemoryDone = false
     private var alertJob: kotlinx.coroutines.Job? = null

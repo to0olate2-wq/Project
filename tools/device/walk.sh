@@ -131,8 +131,13 @@ else
   key KEYCODE_BACK; sleep 3; key KEYCODE_BACK; sleep 2; shot after-film
   alive
   # Live TV: a channel.
-  tap "$live_tab"; sleep 3; tap "All channels"; sleep 3; tap "Entertainment 1"; sleep 9; shot live-playing
+  tap "$live_tab"; sleep 3; tap "All channels"; sleep 3; tap "Entertainment 1"; sleep 5; tap "Entertainment 1"; sleep 9; shot live-playing  # (8.59: the first tap = in the small picture)
   adb shell input tap $((SW / 2)) $((SH / 2)); sleep 1.5; shot live-controls; dumpui live-controls
+  # (11.5) Zoom on this channel: the next one keeps the whole picture, and this one is zoomed again on coming back.
+  # (By its place: the controls are gone before uiautomator has read them.)
+  adb shell input tap $((SW / 2)) $((SH / 2)); sleep 1; adb shell input tap $((SW * 693 / 1080)) $((SH * 209 / 2400)); sleep 2; shot size-panel
+  tap Zoom; sleep 3; shot size-zoomed
+  key KEYCODE_CHANNEL_UP; sleep 8; shot size-next-channel; key KEYCODE_CHANNEL_DOWN; sleep 8; shot size-back
   key KEYCODE_BACK; sleep 3; shot after-live
   alive
   # Search, More, Settings.
