@@ -57,7 +57,15 @@ public struct XtreamAPI: Sendable {
 
     /// Every live channel, film and series. Films and series are optional: some servers time out there.
     public func loadAll(progress: (@Sendable (Int) -> Void)? = nil, step: (@Sendable (LoadStep) -> Void)? = nil) async throws -> [Channel] {
+        try await loadEverything(progress: progress, step: step).channels
+    }
+
+    /// The same, and which kinds the server didn't answer for (a time-out, an error): what a phone had of those must not
+    /// be taken for gone.
+    func loadEverything(progress: (@Sendable (Int) -> Void)? = nil, step: (@Sendable (LoadStep) -> Void)? = nil) async throws
+        -> (channels: [Channel], missing: Set<Kind>) {
         var out: [Channel] = []
+        var missing = Set<Kind>()
         func say(_ k: Kind, from: Int) {
             guard let step else { return }
             let new = out[from...]
@@ -65,27 +73,31 @@ public struct XtreamAPI: Sendable {
         }
         var ids = Set<String>()
 
-        let liveCats = await categories("get_live_categories")
+        let liveCats = await categories("get_live_categories") { missing.insert(.live) }
         let live = try await list("get_live_streams", counting: "\"stream_id\"") { step?(.coming(.live, $0)) }
         out += Self.liveChannels(live, categories: liveCats, prefix: prefix("live"), ids: &ids)
         progress?(out.count)
         say(.live, from: 0)
         var from = out.count
 
-        let vodCats = await categories("get_vod_categories")
+        let vodCats = await categories("get_vod_categories") { missing.insert(.movie) }
         if let vod = try? await list("get_vod_streams", counting: "\"stream_id\"", { step?(.coming(.movie, $0)) }) {
             out += Self.films(vod, categories: vodCats, prefix: prefix("movie"), ids: &ids)
             progress?(out.count)
+        } else {
+            missing.insert(.movie)
         }
         say(.movie, from: from)
         from = out.count
-        let seriesCats = await categories("get_series_categories")
+        let seriesCats = await categories("get_series_categories") { missing.insert(.series) }
         if let series = try? await list("get_series", counting: "\"series_id\"", { step?(.coming(.series, $0)) }) {
             out += Self.series(series, categories: seriesCats, ids: &ids)
             progress?(out.count)
+        } else {
+            missing.insert(.series)
         }
         say(.series, from: from)
-        return out
+        return (out, missing)
     }
 
     public func seriesInfo(_ seriesId: String) async throws -> SeriesInfo {
@@ -262,8 +274,8 @@ public struct XtreamAPI: Sendable {
         "\(base)/\(kind)/\(pathSegment(user))/\(pathSegment(pass))"
     }
 
-    func categories(_ action: String) async -> [String: String] {
-        guard let items = try? await list(action) else { return [:] } // categories are cosmetic
+    func categories(_ action: String, failed: () -> Void = {}) async -> [String: String] {
+        guard let items = try? await list(action) else { failed(); return [:] } // the channels come without their groups
         var map: [String: String] = [:]
         for o in items {
             guard let id = o["category_id"] else { continue }
@@ -276,8 +288,18 @@ public struct XtreamAPI: Sendable {
     func list(_ action: String, counting mark: String = "\"stream_id\"", _ heard: @escaping @Sendable (Int) -> Void = { _ in }) async throws -> [[String: String]] {
         try await Downloads.withRetries {
             let data = try await http.get(try request(action), userAgent: userAgent, counting: mark, heard: heard)
-            return Self.flatObjects(data)
+            let got = Self.flatObjects(data)
+            if got.isEmpty && !Self.saysNone(data) { throw LoadError.empty("The server's answer couldn't be read. Try again later.") }
+            return got
         }
+    }
+
+    /// An empty answer that means "nothing here" ([], {}, null, false or no text at all), not a page of an error or a
+    /// list cut off in the middle.
+    static func saysNone(_ data: Data) -> Bool {
+        if data.count > 4096 { return false }
+        let text = String(decoding: data, as: UTF8.self).filter { !$0.isWhitespace }
+        return ["", "[]", "{}", "null", "false"].contains(text)
     }
 
     static func flatObjects(_ data: Data) -> [[String: String]] {

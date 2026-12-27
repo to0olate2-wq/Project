@@ -121,7 +121,7 @@ final class DownloadCenter {
     /// Why the waiting downloads aren't moving yet, for the pages ("" when they are).
     var waitingNote: String {
         guard items.contains(where: { $0.state == .queued }) else { return "" }
-        if watching { return "Waiting while you watch" }
+        if watching { return holders.contains(.player) ? "Waiting while you watch" : "Waiting for the recording to end" }
         if Prefs.shared.settings.downloadWifiOnly && !onWifi { return "Waiting for Wi-Fi" }
         return ""
     }
@@ -186,8 +186,16 @@ final class DownloadCenter {
         save(force: true)
     }
 
-    /// The player started (true) or stopped (false) streaming from the provider.
-    func streaming(_ on: Bool) {
+    /// Who has the provider's connection now: the player (its page, the bar, the small window), a recording.
+    enum Holder { case player, recording }
+    @ObservationIgnored private var holders: Set<Holder> = []
+    /// Being stopped: what it has isn't written down yet, so it can't start again this moment (it would from nothing).
+    @ObservationIgnored private var settling: Set<String> = []
+
+    /// The player (or a recording) started or stopped streaming from the provider.
+    func streaming(_ on: Bool, by who: Holder = .player) {
+        if on { holders.insert(who) } else { holders.remove(who) }
+        let on = !holders.isEmpty
         guard watching != on else { return }
         watching = on
         if on {
@@ -217,7 +225,7 @@ final class DownloadCenter {
     func pump() {
         guard session != nil, !watching else { return }
         if Prefs.shared.settings.downloadWifiOnly && !onWifi { return }
-        guard let next = Offline.next(items), let i = items.firstIndex(where: { $0.id == next.id }) else { return }
+        guard let next = Offline.next(items), !settling.contains(next.id), let i = items.firstIndex(where: { $0.id == next.id }) else { return }
         let task: URLSessionDownloadTask
         let session: URLSession = plain.contains(next.id) ? plainSession : self.session
         if let data = try? Data(contentsOf: resumeFile(next.id)) {
@@ -251,8 +259,15 @@ final class DownloadCenter {
         stopping.insert(id)
         tasks[id] = nil
         let file = resumeFile(id)
+        settling.insert(id)
         t.cancel(byProducingResumeData: { data in
             if let data { try? data.write(to: file, options: .atomic) }
+            Task { @MainActor in
+                let c = DownloadCenter.shared
+                c.settling.remove(id)
+                if c.item(id) == nil { try? FileManager.default.removeItem(at: file) }
+                c.pump()
+            }
         })
     }
 

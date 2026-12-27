@@ -239,8 +239,11 @@ struct PanePlayer: View {
                 .id(ready.id + (useVLC ? "~vlc" : ""))
             }
             if problem {
-                Label("Can't play this channel", systemImage: "exclamationmark.triangle")
-                    .font(.footnote)
+                VStack(spacing: 5) {
+                    Label("Can't play this channel", systemImage: "exclamationmark.triangle")
+                    Text("Your subscription may allow one at a time.").font(.caption2).foregroundStyle(.white.opacity(0.7))
+                }
+                    .font(.footnote).multilineTextAlignment(.center).padding(.horizontal, 10)
                     .foregroundStyle(.white)
             } else if ready == nil {
                 ProgressView().tint(.white)

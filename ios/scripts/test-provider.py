@@ -23,6 +23,8 @@ free_at = 0.0
 count = {"guide": 0, "refused": 0}
 cut_until = 0.0
 full = False
+no_films = False
+cut_film = False
 
 
 def day(t):
@@ -96,7 +98,7 @@ class H(http.server.BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
-        global busy, free_at, cut_until, full
+        global busy, free_at, cut_until, full, no_films, cut_film
         if self.path.startswith("/admin/"):
             what, _, arg = self.path[7:].partition("?")
             log("ADMIN", what, arg)
@@ -104,10 +106,18 @@ class H(http.server.BaseHTTPRequestHandler):
                 cut_until = time.time() + float(arg.split("=")[-1])
             elif what == "full":
                 full = arg == "on"
+            elif what == "nofilms":
+                no_films = arg == "on"
+            elif what == "cutfilm":
+                cut_film = arg == "on"
             self.answer(str(count.get(arg, "")).encode(), "text/plain")
             return
         if self.path.startswith("/player_api.php"):
             log("API", self.path.partition("password=")[2][:60])
+            if no_films and "action=get_vod_streams" in self.path:
+                self.send_response(504)
+                self.end_headers()
+                return
             self.answer(json.dumps(api(self.path)).encode())
             return
         if self.path.startswith("/xmltv.php"):
@@ -152,6 +162,11 @@ class H(http.server.BaseHTTPRequestHandler):
             a = int(m.group(1)) if m else 0
             b = min(int(m.group(2)) + 1, len(FILM)) if m and m.group(2) else len(FILM)
             log("FILM", self.headers.get("Range", ""), agent)
+            # The server goes away a third of the way in.
+            if cut_film and a >= len(FILM) // 3:
+                self.send_response(503)
+                self.end_headers()
+                return
             self.send_response(206 if m else 200)
             self.send_header("Content-Type", kind)
             self.send_header("Accept-Ranges", "bytes")
@@ -160,7 +175,7 @@ class H(http.server.BaseHTTPRequestHandler):
                 self.send_header("Content-Range", f"bytes {a}-{b - 1}/{len(FILM)}")
             self.end_headers()
             try:
-                self.wfile.write(FILM[a:b])
+                self.wfile.write(FILM[a:min(b, len(FILM) // 3) if cut_film else b])
             except OSError:
                 pass
         else:

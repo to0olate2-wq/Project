@@ -432,7 +432,13 @@ final class LocalStream: @unchecked Sendable {
 
     private func listening() -> UInt16? {
         lock.lock(); defer { lock.unlock() }
-        if fd >= 0 { return port }
+        // iOS takes an app's waiting sockets away while it is suspended: after that nothing answered here, and every
+        // channel lost its first seconds finding out.
+        if fd >= 0 {
+            if answers(port) { return port }
+            close(fd)
+            fd = -1
+        }
         let s = socket(AF_INET, SOCK_STREAM, 0)
         guard s >= 0 else { return nil }
         var yes: Int32 = 1
@@ -440,11 +446,16 @@ final class LocalStream: @unchecked Sendable {
         setsockopt(s, SOL_SOCKET, SO_NOSIGPIPE, &yes, socklen_t(MemoryLayout<Int32>.size))
         var addr = sockaddr_in()
         addr.sin_family = sa_family_t(AF_INET)
-        addr.sin_port = 0
+        // The same place as before when it's still free: addresses handed out go on working.
+        addr.sin_port = port.bigEndian
         addr.sin_addr.s_addr = inet_addr("127.0.0.1")
-        let bound = withUnsafePointer(to: &addr) {
-            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { bind(s, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) }
+        func tryBind() -> Int32 {
+            withUnsafePointer(to: &addr) {
+                $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { bind(s, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) }
+            }
         }
+        var bound = tryBind()
+        if bound != 0 && addr.sin_port != 0 { addr.sin_port = 0; bound = tryBind() }
         guard bound == 0, listen(s, 16) == 0 else { close(s); return nil }
         var got = sockaddr_in()
         var len = socklen_t(MemoryLayout<sockaddr_in>.size)
@@ -458,6 +469,33 @@ final class LocalStream: @unchecked Sendable {
         t.start()
         return port
     }
+
+    /// Something takes calls at [p] on this iPhone (a call to itself takes a fraction of a millisecond).
+    private func answers(_ p: UInt16) -> Bool {
+        let s = socket(AF_INET, SOCK_STREAM, 0)
+        guard s >= 0 else { return false }
+        defer { close(s) }
+        var addr = sockaddr_in()
+        addr.sin_family = sa_family_t(AF_INET)
+        addr.sin_port = p.bigEndian
+        addr.sin_addr.s_addr = inet_addr("127.0.0.1")
+        return withUnsafePointer(to: &addr) {
+            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { connect(s, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) }
+        } == 0
+    }
+
+    /// Back on the screen: made sure of before anything is played.
+    func wake() {
+        DispatchQueue.global(qos: .userInitiated).async { [self] in
+            lock.lock(); let used = fd >= 0; lock.unlock()
+            if used { _ = listening() }
+        }
+    }
+
+    #if DEBUG
+    /// As iOS does to a suspended app.
+    func breakForTest() { lock.lock(); let s = fd; lock.unlock(); if s >= 0 { shutdown(s, SHUT_RDWR) } }
+    #endif
 
     private func accept(_ s: Int32) {
         while true {

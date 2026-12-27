@@ -69,6 +69,11 @@ public struct Watching: Codable, Equatable, Sendable {
         recents[playlistId] = Array(([channelId] + cur).prefix(40))
     }
 
+    /// It stopped long before its end: the connection was cut, it wasn't watched to the end.
+    public static func cutShort(at pos: Int64, of dur: Int64) -> Bool {
+        dur > 0 && pos > 0 && pos < dur - max(90_000, dur / 20)
+    }
+
     /// What to keep when a film stops at [pos] of [dur] (ms): to the end (or within 2 minutes of it) counts
     /// as watched; under 30 seconds is forgotten.
     public static func kept(pos: Int64, dur: Int64, ended: Bool) -> Int64 {
@@ -81,8 +86,11 @@ public struct Watching: Codable, Equatable, Sendable {
     /// pos 0 forgets the entry. Keeps the newest 300.
     public mutating func saveProgress(_ key: String, pos: Int64, dur: Int64, item: Channel? = nil,
                                       seriesId: String = "", now: Int64 = nowMs()) {
+        let old = progress[key]
         progressOrder.removeAll { $0 == key }
         progress[key] = nil
+        // An episode opened from Continue watching doesn't always say its series: what was known stays.
+        let seriesId = seriesId.isEmpty ? old?.seriesId ?? "" : seriesId
         if pos > 0 {
             progress[key] = Watch(pos: pos, dur: dur, title: item?.name ?? "", image: item?.logo ?? "",
                                   url: item?.url ?? "", kind: item?.kind ?? .movie, seriesId: seriesId, at: now)
@@ -107,7 +115,7 @@ public struct Watching: Codable, Equatable, Sendable {
             if let ch = byId[id] {
                 out.append((ch, w))
             } else if !w.url.trimmingCharacters(in: .whitespaces).isEmpty {
-                out.append((Channel(id: id, name: w.title, group: "", url: w.url, logo: w.image, kind: w.kind), w))
+                out.append((Channel(id: id, name: w.title, group: "", url: w.url, logo: w.image, kind: w.kind, seriesId: w.seriesId), w))
             }
             if out.count >= limit { break }
         }

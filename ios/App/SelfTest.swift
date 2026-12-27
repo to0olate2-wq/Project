@@ -63,6 +63,14 @@ enum SelfTest {
         say(t != nil && asked == askedAfter, "open again: lists and guide from this iPhone", "\(t ?? -1) ms, guide downloads \(asked) then \(askedAfter)")
         library.open(p)
         await library.ready()
+        // The provider answers for everything but the films: the ones here must stay.
+        _ = await ask("/admin/nofilms?on")
+        library.open(p, refresh: true)
+        await pause(1)
+        t = await wait(40) { library.loading == nil && !library.opening }
+        say(t != nil && library.items(.movie).count == 30 && library.items(.live).count == 8, "a refresh the provider answers only half of keeps the films",
+            "\(t ?? -1) ms, \(library.items(.movie).count) films")
+        _ = await ask("/admin/nofilms?off")
 
         // MARK: Live TV
         library.request(one)
@@ -126,6 +134,27 @@ enum SelfTest {
 
         await channelSubtitles(library)
 
+        // MARK: What the iPhone does to the sound, and to an app put to sleep
+        if let m = screen?.holder.model {
+            SoundWatch.shared.interruption(.began, resumes: false)
+            t = await wait(5) { !m.playing }
+            SoundWatch.shared.interruption(.ended, resumes: true)
+            let t2 = await wait(8) { m.playing }
+            say(t != nil && t2 != nil, "a call pauses it, and it goes on afterwards", "\(t ?? -1) and \(t2 ?? -1) ms")
+            SoundWatch.shared.unplugged()
+            t = await wait(5) { !m.playing }
+            await pause(3)
+            say(t != nil && !m.playing, "headphones pulled out: paused, and it stays so")
+            m.resume()
+            _ = await wait(5) { m.playing }
+        }
+        LocalStream.shared.breakForTest()
+        let before2 = screen?.current.id
+        screen?.step(1)
+        await pause(0.5)
+        t = await wait(25) { screen?.current.id != before2 && moving() }
+        say(t != nil && (t ?? 99_999) < 9_000 && screen?.shift != nil, "the first channel after iOS put the app to sleep", "\((t ?? -501) + 500) ms, through the buffer: \(screen?.shift != nil)")
+
         // MARK: Closed, it goes on in the bar
         let refusedThen = await ask("/admin/count?refused")
         let same = screen?.holder.model
@@ -169,7 +198,28 @@ enum SelfTest {
             let t2 = await wait(5) { m.playing }
             say(t != nil && t2 != nil, "pause and carry on")
         }
-        screen?.dismiss()
+        // MARK: Cut off in the middle, and played to its end
+        if let m = screen?.holder.model {
+            _ = await ask("/admin/cutfilm?on")
+            m.seek(ms: 5_000)
+            let cut = await wait(90) { screen?.holder.model !== m || m.failed || m.ended }
+            let marked = library.watch(film)?.done == true
+            _ = await ask("/admin/cutfilm?off")
+            t = await wait(60) { screen?.gaveUp == false && moving() && screen?.holder.model !== m }
+            let place = screen?.holder.model.positionMs ?? 0
+            say(cut != nil && !marked && t != nil && place > 5_000, "a film the server cuts in the middle: not taken for watched, and it goes on there",
+                "cut after \(cut ?? -1) ms, back in \(t ?? -1) ms at \(place) ms, taken for watched: \(marked)")
+        }
+        if let m = screen?.holder.model, m.clock.length > 0 {
+            let open = LivePreviewGate.shared.playersOpen
+            m.seek(ms: m.clock.length - 4_000)
+            t = await wait(25) { LivePreviewGate.shared.playersOpen < open }
+            await pause(1)
+            say(t != nil && library.watch(film)?.done == true, "at the film's end the player closes and it counts as watched", "\(t ?? -1) ms")
+            if t == nil { screen?.dismiss() }
+        } else {
+            screen?.dismiss()
+        }
         screen = nil
         await pause(2)
         library.stopped(film, at: 600_000, of: 3_600_000, ended: false)

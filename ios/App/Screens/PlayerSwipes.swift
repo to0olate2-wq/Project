@@ -1,9 +1,10 @@
 import SwiftUI
 import UIKit
 
-/// The player's swipes over the picture, as Android's player has them: up and down on the left half sets the
-/// screen's brightness (the sound has only the iPhone's own buttons: it was changed by mistake, Ahmed, Dec 26). On a live channel, left and right is the next and previous
-/// channel, and up from the foot of the picture (held sideways) brings the channels. They start away from the edges
+/// The player's swipes over the picture, as Android's player has them: held sideways, up and down on the left half
+/// sets the screen's brightness; upright, down closes the player (the sound has only the iPhone's own buttons: it was
+/// changed by mistake, Ahmed, Dec 26). On a live channel, left and right is the next and previous channel, and up
+/// from the foot of the picture (held sideways) brings the channels. They start away from the edges
 /// (the edge closes the player) and from the buttons, and never take a touch from the player's own controls.
 /// The screen's brightness goes back to what it was when the player closes.
 struct PlayerSwipes: UIViewRepresentable {
@@ -15,6 +16,8 @@ struct PlayerSwipes: UIViewRepresentable {
     var sideways: (Int) -> Void
     /// Up from the foot of the picture.
     var up: () -> Void
+    /// Down, held upright: the player closes (the channel goes on in the bar), as the iPhone's own players do.
+    var down: () -> Void
     /// What changed and its new level, 0…1 (nil when the swipe ends).
     let changed: (Kind, Double?) -> Void
 
@@ -32,7 +35,7 @@ struct PlayerSwipes: UIViewRepresentable {
 
     final class Watcher: UIView, UIGestureRecognizerDelegate {
         var now: PlayerSwipes?
-        private enum Going { case level(Kind), sideways, up }
+        private enum Going { case level(Kind), sideways, up, down }
         private var going: Going?
         private var pan: UIPanGestureRecognizer?
         private var startLevel: Double = 0
@@ -70,9 +73,11 @@ struct PlayerSwipes: UIViewRepresentable {
             let foot: CGFloat = now.tall ? 40 : 118
             let clear = at.y > a.minY + (now.tall ? 44 : 64) && at.y < a.maxY - foot
             if abs(v.y) > abs(v.x) * 1.5 {
-                if clear {
+                if now.tall {
+                    if v.y > 0 { going = .down }
+                } else if clear {
                     if at.x < a.midX { going = .level(.brightness) }
-                } else if !now.tall, v.y < 0, at.y >= a.maxY - foot, at.y < a.maxY - 12 {
+                } else if v.y < 0, at.y >= a.maxY - foot, at.y < a.maxY - 12 {
                     going = .up
                 }
             } else if abs(v.x) > abs(v.y) * 1.5, clear {
@@ -99,6 +104,9 @@ struct PlayerSwipes: UIViewRepresentable {
                 self.going = nil
             case (.up, .ended):
                 if by.y < -30 { now.up() }
+                self.going = nil
+            case (.down, .ended):
+                if by.y > 60 || p.velocity(in: window).y > 700 { now.down() }
                 self.going = nil
             case (_, .cancelled), (_, .failed):
                 self.going = nil

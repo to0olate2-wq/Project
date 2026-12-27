@@ -33,6 +33,12 @@ final class MiniPlayer {
         c.model.gaveUp = {}
         c.model.setMuted(false)
         c.model.resume()
+        // The headphones, the lock screen, a call: all follow the bar too.
+        c.model.title = c.channel.name
+        c.model.picture = c.channel.logo
+        c.model.step = nil
+        c.model.takeCommands()
+        c.model.showNowPlaying()
         paused = false
         playing = true
         DownloadCenter.shared.streaming(true)
@@ -67,8 +73,10 @@ final class MiniPlayer {
     /// Hands what is open to the full screen, or to Live TV's own picture.
     func hand() -> LiveCarry? {
         guard !trying else { close(); return nil }
+        let was = paused
         let c = drop()
-        if paused { c?.model.resume() }
+        c?.model.dropCommands()
+        if was { c?.model.resume() }
         return c
     }
 
@@ -110,6 +118,11 @@ final class MiniPlayer {
             try? await Task.sleep(for: .seconds(1))
             if Task.isCancelled { return }
             if let at = sleepAt, at < Date() { close(); return }
+            // Paused or played from outside (the headphones, a call).
+            if !trying, paused == c.model.meansToPlay {
+                paused = !c.model.meansToPlay
+                playing = !paused
+            }
             if paused { still = 0; continue }
             let now = c.model.positionMs
             if now != last && !c.failed { last = now; still = 0; trying = false; continue }
@@ -124,7 +137,10 @@ final class MiniPlayer {
             try? await Task.sleep(for: .milliseconds(1200))
             guard !Task.isCancelled, carry === c else { return }
             guard let again = LiveCarry.open(c.channel, resolved: c.resolved, way: c.way) else { close(); return }
+            again.model.title = c.channel.name
+            again.model.picture = c.channel.logo
             carry = again
+            again.model.takeCommands()
             last = -1
             still = 0
         }

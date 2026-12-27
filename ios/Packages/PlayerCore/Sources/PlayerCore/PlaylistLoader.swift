@@ -10,6 +10,18 @@ public struct LoadedPlaylist: Sendable {
     public var savedAt: Int64
     /// MAC portals: what their list leaves out for films and series (by item id).
     public var extras: [String: PortalExtra]
+    /// Kinds the provider didn't answer for this time.
+    public var missing: Set<Kind> = []
+
+    /// This, with [old]'s channels of the kinds that didn't come: films must not vanish because the server was slow today.
+    public func keeping(_ old: [Channel]) -> LoadedPlaylist {
+        let lost = missing.filter { k in old.contains { $0.kind == k } }
+        guard !lost.isEmpty else { return self }
+        var out = self
+        out.channels = LoadStory.order.flatMap { k in (lost.contains(k) ? old : channels).filter { $0.kind == k } }
+        out.missing = missing.subtracting(lost)
+        return out
+    }
 
     public init(channels: [Channel], epgUrl: String, serverTz: String, savedAt: Int64, extras: [String: PortalExtra] = [:]) {
         self.channels = channels
@@ -84,6 +96,8 @@ public struct PlaylistLoader: Sendable {
             let (list, extras) = try await api.loadAll(progress: progress, step: step)
             if list.isEmpty { throw LoadError.empty("The portal accepted the MAC address but sent no channels.") }
             out = LoadedPlaylist(channels: list, epgUrl: "", serverTz: "", savedAt: nowMs(), extras: extras)
+            // (A portal that fails for films only gives none.)
+            for k in [Kind.movie, .series] where !list.contains(where: { $0.kind == k }) { out.missing.insert(k) }
             if !p.epgUrl.trimmingCharacters(in: .whitespaces).isEmpty { out.epgUrl = p.epgUrl.trimmingCharacters(in: .whitespaces) }
             return out
         }
@@ -91,8 +105,9 @@ public struct PlaylistLoader: Sendable {
         case .xtream:
             let api = xtream(for: p)!
             step?(.connected(ends: try await api.login()))
-            let list = try await api.loadAll(progress: progress, step: step)
-            out = LoadedPlaylist(channels: list, epgUrl: api.epgUrl, serverTz: await api.serverTimezone(), savedAt: nowMs())
+            let got = try await api.loadEverything(progress: progress, step: step)
+            out = LoadedPlaylist(channels: got.channels, epgUrl: api.epgUrl, serverTz: await api.serverTimezone(), savedAt: nowMs())
+            out.missing = got.missing
         case .m3uURL:
             if let viaApi = await xtreamStyleLink(p, progress: progress, step: step) {
                 out = viaApi
@@ -117,8 +132,10 @@ public struct PlaylistLoader: Sendable {
 
     func xtreamStyleLink(_ p: Playlist, progress: (@Sendable (Int) -> Void)?, step: (@Sendable (LoadStep) -> Void)? = nil) async -> LoadedPlaylist? {
         guard let api = xtream(for: p) else { return nil }
-        guard let list = try? await api.loadAll(progress: progress, step: step), !list.isEmpty else { return nil } // fall back to the M3U file
-        return LoadedPlaylist(channels: list, epgUrl: api.epgUrl, serverTz: await api.serverTimezone(), savedAt: nowMs())
+        guard let got = try? await api.loadEverything(progress: progress, step: step), !got.channels.isEmpty else { return nil } // fall back to the M3U file
+        var out = LoadedPlaylist(channels: got.channels, epgUrl: api.epgUrl, serverTz: await api.serverTimezone(), savedAt: nowMs())
+        out.missing = got.missing
+        return out
     }
 
     func downloadM3U(_ p: Playlist, progress: (@Sendable (Int) -> Void)?) async throws -> LoadedPlaylist {

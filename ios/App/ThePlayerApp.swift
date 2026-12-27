@@ -50,6 +50,8 @@ struct ThePlayerApp: App {
         }
         .onChange(of: phase) { _, now in
             if now == .active {
+                LocalStream.shared.wake()
+                SoundWatch.shared.back()
                 MiniPlayer.shared.appBack()
                 AutoSync.shared.start()
                 // What can wait does: coming back to the app shows the screen first.

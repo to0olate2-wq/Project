@@ -73,7 +73,7 @@ final class Prefs {
         let dir = base.appendingPathComponent("ThePlayer", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         file = dir.appendingPathComponent("settings.json")
-        if let data = try? Data(contentsOf: file), let s = try? JSONDecoder().decode(AppSettings.self, from: data) {
+        if let s = Disk.read(AppSettings.self, file) {
             settings = s
         } else {
             settings = AppSettings()
@@ -190,6 +190,17 @@ enum Disk {
         let work = waiting.removeValue(forKey: name)
         lock.unlock()
         work?()
+    }
+
+    /// [file] as it was saved; when it can't be understood, the copy of the last one that could. (Reading it as empty and
+    /// saving that would lose every playlist and favourite.)
+    static func read<T: Decodable>(_ type: T.Type, _ file: URL) -> T? {
+        let spare = file.appendingPathExtension("last")
+        if let data = try? Data(contentsOf: file), let v = try? JSONDecoder().decode(type, from: data) {
+            queue.async { try? data.write(to: spare, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication]) }
+            return v
+        }
+        return (try? Data(contentsOf: spare)).flatMap { try? JSONDecoder().decode(type, from: $0) }
     }
 
     /// Everything waiting is written now.

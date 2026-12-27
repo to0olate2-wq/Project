@@ -132,6 +132,12 @@ final class LivePreview {
     @ObservationIgnored private var focusedAt = Date.distantPast
     @ObservationIgnored private var work: Task<Void, Never>?
 
+    /// The one on the screen.
+    static weak var now: LivePreview?
+
+    /// Its sound off (the headphones were pulled out).
+    func hush() { if carry != nil, !muted { toggleMute() } }
+
     func toggleMute() {
         muted.toggle()
         mutedByHand = muted
@@ -143,6 +149,7 @@ final class LivePreview {
         guard ch?.id != current else { return }
         let quick = Date().timeIntervalSince(focusedAt) < 0.45
         focusedAt = Date()
+        Self.now = self
         stop()
         current = ch?.id
         muted = mutedByHand
@@ -236,6 +243,7 @@ final class LivePreview {
 
     /// Back from the full screen, still playing.
     func adopt(_ c: LiveCarry) {
+        Self.now = self
         stop()
         current = c.channel.id
         carry = c

@@ -301,6 +301,8 @@ final class RecordCenter {
     /// While something records, ask iOS for the time it allows after the app leaves the screen.
     private func holdOnInBackground() {
         let busy = !captures.isEmpty
+        // Many subscriptions play one thing at a time: a download would take the recording's place.
+        DownloadCenter.shared.streaming(busy, by: .recording)
         if busy && background == .invalid {
             background = UIApplication.shared.beginBackgroundTask(withName: "Recording") {
                 Task { @MainActor in

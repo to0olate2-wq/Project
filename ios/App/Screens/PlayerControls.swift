@@ -36,7 +36,7 @@ extension PlayerScreen {
                 .frame(height: tall ? 58 : (panel == nil && !strip ? 112 : 64))
                 .frame(maxHeight: .infinity, alignment: .bottom)
                 .allowsHitTesting(false)
-            if !gaveUp && problem == nil && !strip && !(tool != nil && (tall || tool == .more || tool == .about)) { middle(m, tall: tall, waiting: waiting) }
+            if !gaveUp && !away && problem == nil && !strip && !(tool != nil && (tall || tool == .more || tool == .about)) { middle(m, tall: tall, waiting: waiting) }
             VStack(spacing: 0) {
                 // Upright the strip has the picture to itself.
                 if !(tall && tool != nil) { topBar(m, tall: tall) }
@@ -44,7 +44,7 @@ extension PlayerScreen {
                 if let tool, !strip { toolView(tool, m, tall: tall).padding(.bottom, tall ? 2 : 8) }
                 if strip && !tall {
                     ChannelStrip(source: $source, startGroup: startGroup, current: current) { pick($0, from: $1) }
-                } else if !gaveUp && !(tall && tool != nil) {
+                } else if !gaveUp && !away && !(tall && tool != nil) {
                     bar(m, tall: tall)
                     if !tall && panel == nil { actions(m).padding(.top, 6) }
                 }

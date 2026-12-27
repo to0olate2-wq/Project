@@ -69,6 +69,7 @@ struct PlayerScreen: View {
     @State private var still = StillWatching()
     /// Series: the episode that starts by itself in a few seconds.
     @State private var coming: Channel?
+    @State private var comingIn = 8
     /// A short note ("10 minutes of watching left today") for a few seconds.
     @State private var note: String?
     /// Two to four channels at once, while on.
@@ -87,6 +88,8 @@ struct PlayerScreen: View {
     @State private var swipeLevel: (PlayerSwipes.Kind, Double)?
     /// Chromecast: connected, and what was sent to it.
     @State private var cast = CastCenter.shared
+    /// A Chromecast plays it: nothing is open here, so the subscription's one connection is the Chromecast's.
+    @State var away = false
     /// The channel goes on in the small window over other apps: Apple's player reads this iPhone's buffer of it.
     @State var floating = false
     @State private var appleURL: String?
@@ -236,7 +239,8 @@ struct PlayerScreen: View {
                 PlayerSwipes(area: CGRect(x: left, y: tall ? ins.top : 0, width: pic.width, height: pic.height), tall: tall,
                              on: !locked && !strip && !pausePage && !findingSubs && !pickingSecond,
                              sideways: { by in if current.kind == .live && siblings.count > 1 { step(by) } },
-                             up: { if current.kind == .live { openStrip() } }) { kind, level in
+                             up: { if current.kind == .live { openStrip() } },
+                             down: { close() }) { kind, level in
                     withAnimation(.easeOut(duration: 0.15)) { swipeLevel = level.map { (kind, $0) } }
                 }
                 .frame(width: 0, height: 0)
@@ -256,7 +260,7 @@ struct PlayerScreen: View {
     private func picture(_ tall: Bool, _ ins: EdgeInsets) -> some View {
         ZStack {
             Color.black
-            if let resolved {
+            if let resolved, !away {
                 ZStack {
                     Color.black
                     if !useVLC || routed == route(resolved) { engine(resolved) }
@@ -284,13 +288,10 @@ struct PlayerScreen: View {
                 .allowsHitTesting(false)
             }
             if gaveUp { notPlaying(tall) }
-            if let device = cast.device, resolved != nil, cast.sentId == resolved?.id {
-                CastingCard(device: device, title: title) { cast.stop() }
-            }
             WithPlayer(model: holder.model) { m in
                 let waiting = (m.buffering || m.failed || !m.playing && askedAt != nil) && !gaveUp && problem == nil
                 ZStack {
-                    if (chrome || gaveUp) && !locked {
+                    if (chrome || gaveUp || away) && !locked {
                         controls(m, tall: tall, ins: ins, waiting: waiting).transition(.opacity)
                     } else if waiting {
                         ProgressView().controlSize(.large).tint(.white)
@@ -298,6 +299,7 @@ struct PlayerScreen: View {
                     if tall && !chrome { ThinProgress(channel: current, clock: m.clock) }
                 }
             }
+            if away { CastingCard(device: cast.device ?? "your Chromecast", title: title, tall: tall) { cast.stop() } }
             if locked { lockCover(ins) }
             if let jumped {
                 Label(jumped > 0 ? "+10 s" : "\u{2212}10 s", systemImage: jumped > 0 ? "goforward.10" : "gobackward.10")
@@ -473,6 +475,7 @@ struct PlayerScreen: View {
         page
             .onAppear {
                 still.start(hours: Prefs.shared.settings.stillWatchingHours)
+                if cast.device != nil { castNow() }
                 library.started(current)
                 SmallWindow.shared.end()
                 if let at = MiniPlayer.shared.takeSleep(), at > Date(), carried != nil { sleep.set(minutes: max(1, Int(at.timeIntervalSinceNow / 60))) }
@@ -498,7 +501,7 @@ struct PlayerScreen: View {
             .onDisappear {
                 LiveCaptions.shared.stop()
                 LivePreviewGate.shared.playersOpen = max(0, LivePreviewGate.shared.playersOpen - 1)
-                DownloadCenter.shared.streaming(MiniPlayer.shared.on)
+                DownloadCenter.shared.streaming(MiniPlayer.shared.on || SmallWindow.shared.on)
                 stopShift()
                 if turned { ScreenTurn.to(.portrait) }
             }
@@ -506,7 +509,7 @@ struct PlayerScreen: View {
             // Downloads wait while the provider streams (many allow one stream at once).
             .onChange(of: current.url, initial: true) { _, url in DownloadCenter.shared.streaming(!url.hasPrefix("file:")) }
             .onChange(of: (resolved?.id ?? "") + (useVLC ? "~vlc" : ""), initial: true) { _, _ in
-                if let r = resolved, useVLC, multi == nil, shift?.capture.url != r.url.trimmingCharacters(in: .whitespacesAndNewlines) {
+                if let r = resolved, useVLC, multi == nil, !away, shift?.capture.url != r.url.trimmingCharacters(in: .whitespacesAndNewlines) {
                     startShift(r)
                 } else if (!useVLC && !floating) || resolved == nil {
                     stopShift()
@@ -544,7 +547,10 @@ struct PlayerScreen: View {
             }
             .onChange(of: still.gaveUp) { _, gave in if gave { dismiss() } }
             .onChange(of: sleep.fired) { _, fired in if fired { dismiss() } }
-            .onChange(of: cast.device) { old, new in if old == nil && new != nil { castNow() } }
+            .onChange(of: cast.device) { old, new in
+                if old == nil && new != nil { castNow() }
+                if new == nil && away { backHere() }
+            }
             .onChange(of: resolved?.id) { _, _ in if cast.device != nil { castNow() } }
     }
 
@@ -565,8 +571,11 @@ struct PlayerScreen: View {
             .task { await watchPrayers() }
             .task { await kidsClock() }
             .task {
+                var n = 0
                 while !Task.isCancelled {
                     cast.refresh()
+                    n += 1
+                    if away, n % 15 == 0, current.kind != .live { library.keepPlace(current, at: cast.ms, of: cast.length) }
                     try? await Task.sleep(nanoseconds: 1_000_000_000)
                 }
             }
@@ -609,12 +618,42 @@ struct PlayerScreen: View {
     /// A Chromecast is connected: what's open goes to it (its own link) and this player pauses. A download or
     /// a link only this iPhone can reach plays here as before.
     private func castNow() {
-        guard multi == nil, let r = resolved, cast.sentId != r.id else { return }
-        let from = r.kind == .live ? 0 : (PlayState.position() ?? library.resumeAt(current))
-        if cast.send(r, from: from) {
-            PlayState.pause()
-        } else {
+        guard multi == nil, let r = resolved else { return }
+        if cast.sentId == r.id { leaveToTV(); return }
+        guard cast.canSend(r) else {
+            if away { away = false; retryChannel() }
             show("This one can't go to a Chromecast, so it plays here (downloads stay on this iPhone).")
+            return
+        }
+        let was = away
+        let from = r.kind == .live ? 0 : ((away ? nil : PlayState.position()).flatMap { $0 > 0 ? $0 : nil } ?? library.resumeAt(current))
+        leaveToTV()
+        Task {
+            // This iPhone's connection is closed first, for a subscription that allows one.
+            if !was { try? await Task.sleep(for: .milliseconds(1000)) }
+            guard away, resolved?.id == r.id, cast.device != nil else { return }
+            if !cast.send(r, from: from) { backHere() }
+        }
+    }
+
+    private func leaveToTV() {
+        away = true
+        askedAt = nil
+        gaveUp = false
+        tool = nil
+        panel = nil
+        strip = false
+        stopShift()
+    }
+
+    /// The Chromecast stopped: it goes on here, a film where the TV was.
+    private func backHere() {
+        guard away else { return }
+        away = false
+        if current.kind != .live, cast.ms > 0 { goOnAt = cast.ms }
+        Task {
+            try? await Task.sleep(for: .milliseconds(800))
+            if !away { retryChannel() }
         }
     }
 
@@ -711,8 +750,14 @@ struct PlayerScreen: View {
 
     func step(_ by: Int) {
         let list = siblings
-        guard let i = list.firstIndex(where: { $0.id == current.id }), !list.isEmpty else { return }
-        switchTo(list[(i + by + list.count) % list.count])
+        guard let i = list.firstIndex(where: { $0.id == current.id }), list.count > 1 else { return }
+        // Past the provider's headings ("#### SPORTS ####") and the channels known not to work.
+        let dead = library.deadNow()
+        var j = i
+        for _ in 1 ..< list.count {
+            j = (j + by + list.count) % list.count
+            if !list[j].isSeparator && !dead.contains(list[j].id) { switchTo(list[j]); return }
+        }
     }
 
     /// Two to four live channels at once; not in the Kids profile.
@@ -726,15 +771,24 @@ struct PlayerScreen: View {
 
     /// A film or episode played to the end: the next episode comes after a short countdown.
     private func finished() {
-        guard Prefs.shared.settings.autoNextEpisode, let next = library.nextEpisode(after: current) else { return }
         // Kids' time is up: the episode that just ended was the last one.
         if Prefs.shared.kidsActive, KidsClock.shared.state(Prefs.shared.settings).block != nil { return }
+        guard let next = library.nextEpisode(after: current) else {
+            // Nothing after it: back to its page, not a black screen.
+            let id = current.id
+            Task {
+                try? await Task.sleep(for: .seconds(1))
+                if current.id == id, holder.model.ended, multi == nil { dismiss() }
+            }
+            return
+        }
         coming = next
     }
 
     private func nextUp(_ next: Channel, _ tall: Bool) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Next episode").font(.caption).foregroundStyle(.secondary)
+            Text(Prefs.shared.settings.autoNextEpisode ? "Next episode in \(max(comingIn, 1))" : "Next episode").font(.caption).monospacedDigit()
+                .foregroundStyle(.secondary)
             Text(next.name).font(.headline).lineLimit(2)
             HStack {
                 Button("Play now") { switchTo(next) }.buttonStyle(.borderedProminent)
@@ -748,8 +802,13 @@ struct PlayerScreen: View {
         .padding(tall ? 10 : 24)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
         .task(id: next.id) {
-            try? await Task.sleep(nanoseconds: 8_000_000_000)
-            if !Task.isCancelled, coming?.id == next.id { switchTo(next) }
+            guard Prefs.shared.settings.autoNextEpisode else { return }
+            for left in stride(from: 8, to: 0, by: -1) {
+                comingIn = left
+                try? await Task.sleep(for: .seconds(1))
+                if Task.isCancelled { return }
+            }
+            if coming?.id == next.id { switchTo(next) }
         }
     }
 
@@ -838,7 +897,7 @@ struct PlayerScreen: View {
                 retryChannel()
                 continue
             }
-            guard multi == nil, askedAt == nil, !gaveUp, problem == nil, coming == nil, cast.device == nil, resolved != nil,
+            guard multi == nil, askedAt == nil, !gaveUp, !away, !SoundWatch.shared.interrupted, problem == nil, coming == nil, cast.device == nil, resolved != nil,
                   UIApplication.shared.applicationState == .active || holder.model.isSmall else { still = 0; last = -1; continue }
             let m = holder.model
             let live = ch.kind == .live
@@ -907,7 +966,8 @@ struct PlayerScreen: View {
         } else if let on = a.active, let most = a.max, most > 0, on >= most {
             why = "Your subscription plays on \(most) \(most == 1 ? "device" : "devices") at once, and it's in use now. Stop it on the other one, then try again."
         } else {
-            why = "Your subscription is fine: this channel is off at your provider for now."
+            why = current.kind == .live ? "Your subscription is fine: this channel is off at your provider for now."
+                : "Your subscription is fine: your provider doesn't have this one's file for now."
         }
     }
 
@@ -950,7 +1010,10 @@ struct PlayerScreen: View {
             carried = nil
             if LiveCarry.toPlayer?.channel.id == item.id { LiveCarry.toPlayer = nil }
         }) {
+            let hop: ((Int) -> Void)? = item.kind == .live && siblings.count > 1 ? { step($0) } : nil
             if let c = carried, c.channel.id == item.id {
+                c.model.step = hop
+                c.model.picture = item.logo
                 c.model.needsMore = { steadier() }
                 c.model.gaveUp = { otherPlayer() }
                 c.model.title = title
@@ -970,6 +1033,8 @@ struct PlayerScreen: View {
                 var source = ch
                 if let u = shiftURL, shift?.capture.url == ch.url.trimmingCharacters(in: .whitespacesAndNewlines) { source.url = u }
                 let m = VLCModel(channel: source, startAt: at, caching: caching(ch))
+                m.step = hop
+                m.picture = item.logo
                 m.needsMore = { steadier() }
                 m.stopped = done
                 m.title = title
@@ -977,6 +1042,8 @@ struct PlayerScreen: View {
             }
             #endif
             let m = AppleModel(channel: ch, title: item.name, subtitle: library.nowPlaying(item)?.title, startAt: at)
+            m.step = hop
+            m.picture = item.logo
             m.stopped = done
             m.gaveUp = { otherPlayer() }
             return m

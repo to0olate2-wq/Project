@@ -15,6 +15,10 @@ final class CastCenter {
     private(set) var device: String?
     /// The channel or title sent to it last.
     private(set) var sentId: String?
+    /// Where it is there (ms), how long it is, and whether it's paused.
+    private(set) var ms: Int64 = 0
+    private(set) var length: Int64 = 0
+    private(set) var paused = false
     /// Stop was tapped: the old session can read as connected for a moment, and mustn't come back.
     private var leaving = false
 
@@ -42,12 +46,44 @@ final class CastCenter {
         }
         if context.castState == .connected, let session = context.sessionManager.currentCastSession {
             let name = session.device.friendlyName ?? ""
-            if device == nil || device != name { device = name.isEmpty ? "your Chromecast" : name }
+            let shown = name.isEmpty ? "your Chromecast" : name
+            if device != shown { device = shown }
+            if let c = session.remoteMediaClient, let status = c.mediaStatus {
+                let at = Int64(max(c.approximateStreamPosition(), 0) * 1000)
+                if at > 0, at != ms { ms = at }
+                let whole = status.mediaInformation?.streamDuration ?? 0
+                let long = whole.isFinite && whole > 0 ? Int64(whole * 1000) : 0
+                if long != length { length = long }
+                let still = status.playerState == .paused
+                if still != paused { paused = still }
+            }
         } else if device != nil {
             device = nil
             sentId = nil
         }
     }
+
+    private var client: GCKRemoteMediaClient? {
+        guard GCKCastContext.isSharedInstanceInitialized() else { return nil }
+        return GCKCastContext.sharedInstance().sessionManager.currentCastSession?.remoteMediaClient
+    }
+
+    func toggle() {
+        if paused { client?.play() } else { client?.pause() }
+        paused.toggle()
+    }
+
+    /// Ten seconds back or ahead on the TV.
+    func jump(_ seconds: Int64) {
+        guard length > 0 else { return }
+        ms = min(max(ms + seconds * 1000, 0), max(length - 1_000, 0))
+        let o = GCKMediaSeekOptions()
+        o.interval = TimeInterval(ms) / 1000
+        client?.seek(with: o)
+    }
+
+    /// Whether [ch] has a link a Chromecast can open itself.
+    func canSend(_ ch: Channel) -> Bool { client != nil && CastLinks.castable(ch.url) != nil }
 
     /// Sends [ch] (its own link) to the Chromecast, from [ms] for films and episodes. False when it can't go.
     func send(_ ch: Channel, from ms: Int64) -> Bool {
@@ -70,6 +106,9 @@ final class CastCenter {
         request.startTime = live ? 0 : TimeInterval(max(ms, 0)) / 1000
         client.loadMedia(with: request.build())
         sentId = ch.id
+        self.ms = live ? 0 : max(ms, 0)
+        length = 0
+        paused = false
         return true
     }
 
@@ -100,20 +139,37 @@ struct CastButton: UIViewRepresentable {
 struct CastingCard: View {
     let device: String
     let title: String
+    /// Upright there is only the picture's height.
+    var tall = false
     let stop: () -> Void
+    private var cast: CastCenter { .shared }
 
     var body: some View {
-        VStack(spacing: 14) {
-            Image(systemName: "tv.and.mediabox").font(.system(size: 44))
-            Text("Playing on \(device)").font(.headline)
-            Text(title).font(.subheadline).foregroundStyle(.secondary).lineLimit(2).multilineTextAlignment(.center)
-            Button("Stop casting", role: .destructive, action: stop)
-                .buttonStyle(.borderedProminent)
-                .tint(.red)
+        VStack(spacing: tall ? 6 : 14) {
+            if !tall { Image(systemName: "tv.and.mediabox").font(.system(size: 40)) }
+            VStack(spacing: 2) {
+                Text("Playing on \(device)").font(.headline).lineLimit(1)
+                Text(title).font(.footnote).foregroundStyle(.white.opacity(0.7)).lineLimit(1)
+            }
+            HStack(spacing: 22) {
+                if cast.length > 0 { button("gobackward.10", "Back 10 seconds") { cast.jump(-10) } }
+                button(cast.paused ? "play.fill" : "pause.fill", cast.paused ? "Play" : "Pause") { cast.toggle() }
+                if cast.length > 0 { button("goforward.10", "Forward 10 seconds") { cast.jump(10) } }
+            }
+            if cast.length > 0 {
+                Text("\(playedText(cast.ms)) of \(playedText(cast.length))").font(.footnote).monospacedDigit().foregroundStyle(.white.opacity(0.7))
+            }
+            Button("Play here instead", action: stop).buttonStyle(.bordered).tint(.white)
         }
         .foregroundStyle(.white)
-        .padding(28)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22))
-        .padding(40)
+        .padding(.horizontal, 24)
+    }
+
+    private func button(_ symbol: String, _ label: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.system(size: 26, weight: .semibold)).frame(width: 52, height: 48).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
     }
 }

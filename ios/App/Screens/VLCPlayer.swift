@@ -204,7 +204,7 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
 
     override func stop() {
         watcher?.cancel()
-        let pos = Int64(player.time.intValue)
+        let pos = failed ? lastMs : Int64(player.time.intValue)
         let dur = Int64(player.media?.length.intValue ?? 0)
         if dur > 0 { stopped(pos, dur, ended) }
         player.delegate = nil
@@ -224,8 +224,10 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
     override func seek(ms: Int64) {
         let from = Int64(player.time.intValue)
         clock.ms = ms
+        lastMs = ms
         player.time = VLCTime(int: Int32(clamping: ms))
         PlayState.jumped(from, ms)
+        showNowPlaying()
     }
 
     /// Audio and subtitle tracks as VLC names them ("off", -1, is the menus' own), with the ones in use.
@@ -268,6 +270,8 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
         if player.responds(to: set) { player.perform(set, with: NSNumber(value: rel)) }
     }
     private var fitted = 0
+    /// The last place it really played.
+    private var lastMs: Int64 = 0
     private var fittedBox: CGSize = .zero
 
     /// The iPhone was turned, or a panel opened beside the picture.
@@ -338,8 +342,13 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
         if playing != plays { playing = plays }
         let waits = !plays && (s == .buffering || s == .opening)
         if buffering != waits { buffering = waits }
-        if failed != (s == .error) { failed = s == .error }
-        if ended != (s == .ended) { ended = s == .ended }
+        // A film whose connection is cut in the middle "ends" too: that isn't its end (it was marked as watched, and the
+        // next episode came).
+        let cut = s == .ended && !live && Watching.cutShort(at: lastMs, of: clock.length)
+        let broke = s == .error || cut
+        if failed != broke { failed = broke }
+        let over = s == .ended && !cut
+        if ended != over { ended = over }
         let seeks = player.isSeekable
         if seekable != seeks { seekable = seeks }
         if s != .buffering { showNowPlaying() }
@@ -398,6 +407,7 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
     private func refreshTime() {
         if player.time.intValue > 0 { ZapTimes.mark("moves") }
         clock.ms = Int64(player.time.intValue)
+        if clock.ms > 0 && player.isPlaying { lastMs = clock.ms }
         clock.length = Int64(max(player.media?.length.intValue ?? 0, 0))
         if player.isPlaying {
             if buffering { buffering = false }

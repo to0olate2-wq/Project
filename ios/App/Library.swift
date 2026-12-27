@@ -84,12 +84,8 @@ final class Library {
         }
         #endif
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        if let data = try? Data(contentsOf: dir.appendingPathComponent("playlists.json")) {
-            playlists = (try? JSONDecoder().decode([Playlist].self, from: data)) ?? []
-        }
-        if let data = try? Data(contentsOf: dir.appendingPathComponent("watching.json")) {
-            watching = (try? JSONDecoder().decode(Watching.self, from: data)) ?? Watching()
-        }
+        playlists = Disk.read([Playlist].self, dir.appendingPathComponent("playlists.json")) ?? []
+        watching = Disk.read(Watching.self, dir.appendingPathComponent("watching.json")) ?? Watching()
         let last = UserDefaults.standard.string(forKey: "currentPlaylist")
         currentId = playlists.contains { $0.id == last } ? last : playlists.first?.id
         if let p = current { open(p) }
@@ -484,8 +480,14 @@ final class Library {
 
     func started(_ ch: Channel) {
         guard let id = scope else { return }
-        watching.addRecent(id, ch.id)
-        saveWatching()
+        // Only what the lists can show again: an episode counts as its series; a recording or a replay isn't kept. (They
+        // took the places of the channels watched lately, 40 in all.)
+        let listed = byId[ch.id] != nil ? ch.id
+            : ch.kind == .series ? currentShow.flatMap { $0.seriesId == ch.seriesId && !ch.seriesId.isEmpty ? $0.id : nil } : nil
+        if let listed {
+            watching.addRecent(id, listed)
+            saveWatching()
+        }
         if ch.kind == .live { ShortcutsDonation.update() }
     }
 
@@ -561,7 +563,12 @@ final class Library {
         let kept = Watching.kept(pos: pos, dur: dur, ended: ended)
         let key = progressKey(id, ch.id)
         if kept == 0 && watching.progress[key] == nil { return }
-        watching.saveProgress(key, pos: kept, dur: dur, item: ch, seriesId: ch.seriesId)
+        // Kept with the provider's own link: a downloaded copy can be deleted, and a recording has only its file (it goes on
+        // where it was left, from the Recordings page).
+        var item = ch
+        if ch.url.hasPrefix("file:") { item.url = DownloadCenter.shared.item(ch.id)?.url ?? "" }
+        if ch.id.hasPrefix("rec:") || ch.id.hasPrefix("cu:") { item.url = "" }
+        watching.saveProgress(key, pos: kept, dur: dur, item: item, seriesId: ch.seriesId)
         saveWatching()
     }
 
@@ -722,6 +729,10 @@ final class Library {
                         Task { @MainActor in if self.currentId == p.id { self.story?.take(s) } }
                     })
                     if Task.isCancelled { return }
+                    if got.channels.isEmpty {
+                        throw LoadError.empty(channels.isEmpty ? "The playlist is empty."
+                            : "Your provider sent an empty list, so the one saved on this iPhone stays.")
+                    }
                     await apply(p, got)
                     if Task.isCancelled { return }
                 } catch {
@@ -969,6 +980,7 @@ final class Library {
     /// A playlist just downloaded: its lists are made and saved away from the screen, then shown.
     private func apply(_ p: Playlist, _ got: LoadedPlaylist) async {
         let m = making(p.id), file = Saved(dir: dir, id: p.id)
+        let got = await whole(got, file)
         let lists = await Task.detached(priority: .userInitiated) {
             PreparedList.make(got.channels, clean: m.clean, merge: m.merge, edits: m.edits, order: m.order)
         }.value
@@ -976,6 +988,17 @@ final class Library {
         guard p.id == currentId else { return }
         put(lists)
         took(p, savedAt: got.savedAt, epgUrl: got.epgUrl, serverTz: got.serverTz, extras: got.extras)
+    }
+
+    /// [got], with the saved films (channels, series) when the provider didn't answer for them this time.
+    private func whole(_ got: LoadedPlaylist, _ file: Saved) async -> LoadedPlaylist {
+        guard !got.missing.isEmpty else { return got }
+        return await Task.detached(priority: .userInitiated) {
+            guard let old = file.read() else { return got }
+            var out = got.keeping(old.channels)
+            if !old.extras.isEmpty { out.extras = got.extras.merging(old.extras) { new, _ in new } }
+            return out
+        }.value
     }
 
     private func took(_ p: Playlist, savedAt at: Int64, epgUrl: String, serverTz tz: String, extras more: [String: PortalExtra]) {
@@ -1220,7 +1243,8 @@ final class Library {
                 continue
             }
             do {
-                let got = try await loader.load(resolved(src))
+                let got = await whole(try await loader.load(resolved(src)), file)
+                if got.channels.isEmpty { throw LoadError.empty("\(src.name) is empty.") }
                 Task.detached(priority: .utility) { file.save(got, nil) }
                 parts.append((src, t, got))
             } catch {

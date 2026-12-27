@@ -74,6 +74,7 @@ class PlayerModel: NSObject, ObservableObject {
     func letGo() {
         PlayState.clear(self)
         dropCommands()
+        SoundWatch.shared.forget(self)
     }
     func setMuted(_ m: Bool) {}
     var positionMs: Int64 { 0 }
@@ -117,10 +118,50 @@ class PlayerModel: NSObject, ObservableObject {
     // MARK: The lock screen, Control Center and headphones
 
     private var commands: [Any] = []
+    /// The next (1) or previous (-1) channel, for the headphones and the lock screen.
+    var step: ((Int) -> Void)?
+    /// The channel's or film's picture there.
+    var picture = ""
+    private var artwork: MPMediaItemArtwork?
 
     func takeCommands() {
+        dropCommands()
+        SoundWatch.shared.follow(self)
         let c = MPRemoteCommandCenter.shared()
+        let film = !live
+        c.skipForwardCommand.isEnabled = film
+        c.skipBackwardCommand.isEnabled = film
+        c.changePlaybackPositionCommand.isEnabled = film
+        c.nextTrackCommand.isEnabled = live && step != nil
+        c.previousTrackCommand.isEnabled = live && step != nil
+        c.skipForwardCommand.preferredIntervals = [10]
+        c.skipBackwardCommand.preferredIntervals = [10]
+        loadArtwork()
         commands = [
+            c.skipForwardCommand.addTarget { [weak self] _ in
+                MainActor.assumeIsolated { self?.jump(10) }
+                return .success
+            },
+            c.skipBackwardCommand.addTarget { [weak self] _ in
+                MainActor.assumeIsolated { self?.jump(-10) }
+                return .success
+            },
+            c.changePlaybackPositionCommand.addTarget { [weak self] e in
+                guard let at = (e as? MPChangePlaybackPositionCommandEvent)?.positionTime else { return .commandFailed }
+                MainActor.assumeIsolated {
+                    self?.seek(ms: Int64(at * 1000))
+                    self?.showNowPlaying()
+                }
+                return .success
+            },
+            c.nextTrackCommand.addTarget { [weak self] _ in
+                MainActor.assumeIsolated { self?.step?(1) }
+                return .success
+            },
+            c.previousTrackCommand.addTarget { [weak self] _ in
+                MainActor.assumeIsolated { self?.step?(-1) }
+                return .success
+            },
             c.playCommand.addTarget { [weak self] _ in
                 MainActor.assumeIsolated { self?.resume() }
                 return .success
@@ -143,9 +184,24 @@ class PlayerModel: NSObject, ObservableObject {
             c.playCommand.removeTarget(t)
             c.pauseCommand.removeTarget(t)
             c.togglePlayPauseCommand.removeTarget(t)
+            c.skipForwardCommand.removeTarget(t)
+            c.skipBackwardCommand.removeTarget(t)
+            c.changePlaybackPositionCommand.removeTarget(t)
+            c.nextTrackCommand.removeTarget(t)
+            c.previousTrackCommand.removeTarget(t)
         }
         commands = []
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+    }
+
+    private func loadArtwork() {
+        let url = picture
+        guard artwork == nil, !url.isEmpty else { return }
+        Task { [weak self] in
+            guard let image = await ImageStore.shared.load(url, 600), let self else { return }
+            self.artwork = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
+            self.showNowPlaying()
+        }
     }
 
     func showNowPlaying() {
@@ -153,8 +209,9 @@ class PlayerModel: NSObject, ObservableObject {
         var info: [String: Any] = [
             MPMediaItemPropertyTitle: title,
             MPNowPlayingInfoPropertyIsLiveStream: live,
-            MPNowPlayingInfoPropertyPlaybackRate: playing ? 1.0 : 0.0,
+            MPNowPlayingInfoPropertyPlaybackRate: playing ? Double(rate) : 0.0,
         ]
+        if let artwork { info[MPMediaItemPropertyArtwork] = artwork }
         if !live, clock.length > 0 {
             info[MPMediaItemPropertyPlaybackDuration] = Double(clock.length) / 1000
             info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = Double(clock.ms) / 1000
@@ -472,6 +529,7 @@ final class AppleModel: PlayerModel {
     override func seek(ms: Int64) {
         clock.ms = ms
         player.seek(to: CMTime(value: ms, timescale: 1000), toleranceBefore: .zero, toleranceAfter: .zero)
+        showNowPlaying()
     }
 
     override var rate: Float { wantedRate }
@@ -568,6 +626,7 @@ final class SmallWindow {
         m?.smallEnded = { _ in }
         m?.stop()
         s?.close()
+        if m != nil, LivePreviewGate.shared.playersOpen == 0, !MiniPlayer.shared.on { DownloadCenter.shared.streaming(false) }
     }
 }
 
