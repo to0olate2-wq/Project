@@ -20,12 +20,16 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
    `versionCode` is CI's run number; releases are tagged `build-<run>`.
 2. `tools/kcheck.sh $(find app/src -name "*.kt")` (syntax only), commit, push `dev`.
 3. Wait for CI (background loop on `gh run list -R to0olate2-wq/Project --branch dev -L 1 --json status,conclusion,databaseId`).
-   - `lint` (lintGithubRelease, 9.0) must pass: a new lint error stops the release ("Publish release" needs it).
+   - `lint` (lintGithubRelease, 9.0) must pass: a new lint error stops the release (the `release` job needs it).
      Problems known when it started are in `app/lint-baseline.xml`; fix one and remove it from there. Findings:
      the run's `lint-results` download.
    - `build` (assembleGithubRelease) must pass. Compile errors: `gh api repos/to0olate2-wq/Project/check-runs/<job id>/annotations`.
-   - `screens` (`testPlayDebugUnitTest`, all unit + screen tests, ~30 min since 8.73; the step stops at 50) must pass.
-     A step cut off by its time limit shows green with NO `TEST-*.xml` (8.73's runs and one 8.74 run did). Results go to
+   - `screens` (`testPlayDebugUnitTest`, all unit + screen tests, ~45 min; the step stops at 75) must pass. **A failed
+     test holds the release back** (the owner, Dec 2026; before, 11.4 was out 33 minutes before main's own tests ended):
+     the job fails for a failed, missing, cut off or uncompiled test (`tools/ci/tests_passed.py` reads the results), and
+     the `release` job publishes only after `lint`, `build` and `screens`, never after an `[only …]` run. The same for
+     `[trial]`. On a branch the `release` job only says "Release asked for: false" or what would hold it back. So a
+     release is out ~45 min after the push to `main`. Never loosen this to get a version out; fix the test. Results go to
      branch `screenshots-dev` (PNGs, `log.txt`, `hang-*.txt`, `TEST-*.xml`): shallow-clone it to check.
      Look at the PNGs only when the change touches what's on screen.
 4. Release: `git checkout main && git pull && git merge --squash dev && git commit -F notes.txt && git push`,
@@ -33,7 +37,7 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
    **The main commit message is the release notes** (trailer lines are stripped): first line
    `8.7: <what changed>`, then plain-language bullets for the owner. Pushing `main` publishes the release.
 5. Confirm: `gh release view build-<run> -R to0olate2-wq/Project` shows only `ThePlayer-<ver>-build<run>.apk`.
-   If only "Publish release" failed, `gh api -X POST repos/to0olate2-wq/Project/actions/runs/<id>/rerun-failed-jobs`.
+   A hiccup of the test machine, or only `release` failed: `gh api -X POST repos/to0olate2-wq/Project/actions/runs/<id>/rerun-failed-jobs`.
 - Commits that shouldn't build (docs) get `[skip ci]` in the message.
 - A change to the counter page only (stats/): main's commit message carries `[no release]` (the worker is deployed,
   no APK is published). Smoothness reports (type "smooth") have their own limit (20 a day per device; crashes 5)
@@ -1573,9 +1577,8 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
 - `animateItem()` fades leave screenshots blank: `animateItem(fadeInSpec = null, fadeOutSpec = null)`.
 - In touch mode rows can't take focus: focus tests need keyboard input mode.
 - An endless animation on screen (an indeterminate progress indicator) hangs a screen test: use `BusyLine` /
-  `stillForTest` (Brand.kt). The `screens` job is continue-on-error: green doesn't mean every test ran (even a
-  test compile error shows green). Check `log.txt` (compile errors on top, last lines), `hang-*.txt` and that
-  `TEST-*.xml` files are there.
+  `stillForTest` (Brand.kt). When the `screens` job fails, its last step names the tests; `log.txt` (compile errors on
+  top, last lines) and `hang-*.txt` on the screenshots branch say more.
 - Screen tests: one `mainScreens` test per class. A second test in the same class stops redrawing (every picture
   is the first frame, no error, checks still pass).
 - A picture asked for the first time is not in the frame drawn then (a page opened in a screen test shows
