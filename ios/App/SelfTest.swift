@@ -198,18 +198,7 @@ enum SelfTest {
             let t2 = await wait(5) { m.playing }
             say(t != nil && t2 != nil, "pause and carry on")
         }
-        // MARK: Cut off in the middle, and played to its end
-        if let m = screen?.holder.model {
-            _ = await ask("/admin/cutfilm?on")
-            m.seek(ms: 5_000)
-            let cut = await wait(90) { screen?.holder.model !== m || m.failed || m.ended }
-            let marked = library.watch(film)?.done == true
-            _ = await ask("/admin/cutfilm?off")
-            t = await wait(60) { screen?.gaveUp == false && moving() && screen?.holder.model !== m }
-            let place = screen?.holder.model.positionMs ?? 0
-            say(cut != nil && !marked && t != nil && place > 5_000, "a film the server cuts in the middle: not taken for watched, and it goes on there",
-                "cut after \(cut ?? -1) ms, back in \(t ?? -1) ms at \(place) ms, taken for watched: \(marked)")
-        }
+        // MARK: Played to its end, and cut off in the middle
         if let m = screen?.holder.model, m.clock.length > 0 {
             let open = LivePreviewGate.shared.playersOpen
             m.seek(ms: m.clock.length - 4_000)
@@ -217,9 +206,27 @@ enum SelfTest {
             await pause(1)
             say(t != nil && library.watch(film)?.done == true, "at the film's end the player closes and it counts as watched", "\(t ?? -1) ms")
             if t == nil { screen?.dismiss() }
-        } else {
-            screen?.dismiss()
         }
+        screen = nil
+        await pause(2)
+        let second = library.items(.movie)[1]
+        _ = await ask("/admin/cutfilm?on")
+        library.request(second)
+        t = await wait(25) { moving() }
+        if t != nil, let m = screen?.holder.model {
+            let cut = await wait(90) { m.failed || m.ended }
+            let said = "\(m.failed ? "cut" : "ended") at \(m.positionMs)"
+            let marked = library.watch(second)?.done == true
+            _ = await ask("/admin/cutfilm?off")
+            t = await wait(60) { moving() && screen?.holder.model !== m }
+            let place = screen?.holder.model.positionMs ?? 0
+            say(cut != nil && !marked && t != nil && place > 15_000, "a film the server cuts in the middle: not taken for watched, and it goes on there",
+                "\(said) after \(cut ?? -1) ms, back in \(t ?? -1) ms at \(place) ms, taken for watched: \(marked)")
+        } else {
+            say(false, "the film to be cut opens")
+            _ = await ask("/admin/cutfilm?off")
+        }
+        screen?.dismiss()
         screen = nil
         await pause(2)
         library.stopped(film, at: 600_000, of: 3_600_000, ended: false)

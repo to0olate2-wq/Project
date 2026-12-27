@@ -204,8 +204,8 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
 
     override func stop() {
         watcher?.cancel()
-        let pos = failed ? lastMs : Int64(player.time.intValue)
-        let dur = Int64(player.media?.length.intValue ?? 0)
+        let pos = failed || ended ? lastMs : Int64(player.time.intValue)
+        let dur = max(Int64(player.media?.length.intValue ?? 0), wholeLength)
         if dur > 0 { stopped(pos, dur, ended) }
         player.delegate = nil
         player.stop()
@@ -272,6 +272,8 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
     private var fitted = 0
     /// The last place it really played.
     private var lastMs: Int64 = 0
+    /// Its length while it played (VLC forgets it at the end).
+    private var wholeLength: Int64 = 0
     private var fittedBox: CGSize = .zero
 
     /// The iPhone was turned, or a panel opened beside the picture.
@@ -342,12 +344,15 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
         if playing != plays { playing = plays }
         let waits = !plays && (s == .buffering || s == .opening)
         if buffering != waits { buffering = waits }
+        // VLC says "ended" and right after it "stopped": both mean nothing more comes. (Only "ended" was looked for: a film at
+        // its end stood still, and was opened again 20 s later.)
+        let done = s == .ended || (s == .stopped && settled)
         // A film whose connection is cut in the middle "ends" too: that isn't its end (it was marked as watched, and the
         // next episode came).
-        let cut = s == .ended && !live && (lastMs == 0 || Watching.cutShort(at: lastMs, of: clock.length))
+        let cut = done && !live && (lastMs == 0 || Watching.cutShort(at: lastMs, of: max(clock.length, wholeLength)))
         let broke = s == .error || cut
         if failed != broke { failed = broke }
-        let over = s == .ended && !cut
+        let over = done && !cut
         if ended != over { ended = over }
         let seeks = player.isSeekable
         if seekable != seeks { seekable = seeks }
@@ -413,6 +418,7 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
             if buffering { buffering = false }
             if !playing { playing = true }
         }
+        if clock.length > 0 { wholeLength = clock.length }
         let seeks = player.isSeekable
         if seekable != seeks { seekable = seeks }
         if playing && !settled {
