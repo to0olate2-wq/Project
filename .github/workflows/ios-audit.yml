@@ -1,0 +1,96 @@
+name: iPhone app check
+
+# The whole app looked over, for a commit marked [audit]: code nothing uses, warnings, threads that get in each other's
+# way, and every screen dark, light, with large text, on a small iPhone and on an iPad. Makes no file for the iPhone.
+on:
+  push:
+    paths: ["ios/**", ".github/workflows/ios-audit.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+    working-directory: ios
+
+jobs:
+  look:
+    if: contains(github.event.head_commit.message, '[audit]')
+    runs-on: macos-15-intel
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        what: [dead, threads, dark, light, large]
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          X=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1); sudo xcode-select -s "$X"; xcodebuild -version
+          brew install xcodegen >/dev/null
+      - uses: actions/cache@v4
+        with: { path: ios/Vendor, key: vlckit-3.7.5 }
+      - run: scripts/fetch-vlckit.sh >/dev/null
+
+      - name: Code nothing uses, and warnings
+        if: matrix.what == 'dead'
+        run: |
+          xcodegen generate >/dev/null
+          brew install periphery >/dev/null 2>&1 || brew install peripheryapp/periphery/periphery || true
+          periphery version
+          for C in Debug Release; do
+            rm -rf build
+            xcodebuild -project ThePlayer.xcodeproj -scheme ThePlayer -destination 'generic/platform=iOS Simulator' -configuration $C \
+              -derivedDataPath build CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=YES build > raw-$C.log 2>&1 || tail -40 raw-$C.log
+            echo "=== WARNINGS $C"; grep -E "warning:" raw-$C.log | grep "/ios/" | sed "s|$PWD/||" | sort -u
+            S=$(find build -type d -name DataStore | head -1); echo "$S"
+            echo "=== DEAD $C"
+            periphery scan --project ThePlayer.xcodeproj --schemes ThePlayer --skip-build --index-store-path "$S" --retain-codable-properties --retain-objc-accessible \
+              --format csv --quiet 2>&1 | sed "s|$PWD/||" || true
+          done
+          echo "=== STRICT"
+          rm -rf build
+          xcodebuild -project ThePlayer.xcodeproj -scheme ThePlayer -destination 'generic/platform=iOS Simulator' -configuration Debug \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO SWIFT_STRICT_CONCURRENCY=complete build 2>&1 | grep "warning:" | grep "/ios/" | sed "s|$PWD/||" | sort -u
+
+      - name: Threads
+        if: matrix.what == 'threads'
+        run: |
+          xcodegen generate >/dev/null
+          xcodebuild -project ThePlayer.xcodeproj -scheme ThePlayer -destination 'generic/platform=iOS Simulator' -configuration Debug \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO -enableThreadSanitizer YES build > raw.log 2>&1 || { grep "error:" raw.log; exit 1; }
+          DEV=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print([d["udid"] for rt,ds in json.load(sys.stdin)["devices"].items() if "iOS" in rt for d in ds if d["name"].startswith("iPhone")][-1])')
+          xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b >/dev/null
+          xcrun simctl install "$DEV" build/Build/Products/Debug-iphonesimulator/ThePlayer.app
+          python3 scripts/test-provider.py 8090 > provider.log 2>&1 &
+          export SIMCTL_CHILD_TSAN_OPTIONS="halt_on_error=0:log_path=/tmp/tsan:history_size=4"
+          xcrun simctl launch "$DEV" app.falak.player -selfTest YES
+          BOX=$(xcrun simctl get_app_container "$DEV" app.falak.player data)
+          for n in $(seq 1 300); do sleep 5; grep -q "the whole test ran" "$BOX/Documents/selftest.txt" 2>/dev/null && break; done
+          echo "=== Self test"; cat "$BOX/Documents/selftest.txt" || true
+          echo "=== THREADS"; ls -la /tmp/tsan* || true; cat /tmp/tsan* | cut -c1-220 | head -4000 || true
+
+      - name: The screens
+        if: matrix.what == 'dark' || matrix.what == 'light' || matrix.what == 'large'
+        run: |
+          xcodegen generate --spec audit-project.yml >/dev/null
+          xcodebuild -project ThePlayer.xcodeproj -scheme AuditUI -destination 'generic/platform=iOS Simulator' -configuration Debug \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build-for-testing > raw.log 2>&1 || { grep "error:" raw.log; exit 1; }
+          APP=build/Build/Products/Debug-iphonesimulator/ThePlayer.app
+          xcrun simctl list devices available | grep -E "iPhone|iPad"
+          case "${{ matrix.what }}" in
+            dark)
+              scripts/audit-shots.sh $APP iPhone dark
+              # What Apple's own check finds on each.
+              DEV=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print([d["udid"] for rt,ds in json.load(sys.stdin)["devices"].items() if "iOS" in rt for d in ds if d["name"].startswith("iPhone")][-1])')
+              RUN=$(ls build/Build/Products/*.xctestrun | head -1)
+              perl -e 'alarm 2700; exec @ARGV' xcodebuild test-without-building -xctestrun "$RUN" -destination "id=$DEV" 2>&1 | grep -E "AUDIT|error|failed|passed" || true ;;
+            light) scripts/audit-shots.sh $APP iPhone light -themeMode light; scripts/audit-shots.sh $APP iPad pad ;;
+            large) scripts/audit-shots.sh $APP iPhone large -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+              xcrun simctl create "Small phone" com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation || true
+              scripts/audit-shots.sh $APP Small small ;;
+          esac

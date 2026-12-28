@@ -1,0 +1,52 @@
+# name | launch arguments. Used by the accessibility check and by scripts/audit-shots.sh.
+welcome | -noLists YES
+add-ways | -noLists YES -addStep ways
+add-xtream | -noLists YES -addStep xtream
+loading | -noLists YES -addStep loading
+choose | -demo YES -demoProvider YES -demoChoose YES
+home | -demo YES -demoArt YES
+home-rows | -demo YES -demoArt YES -noHero YES
+live | -demo YES -tab 0 -liveGroup "UK | General" -demoArt YES
+live-noguide | -demo YES -demoProvider YES -tab 0 -liveGroup "UK| SKY CINEMA" -demoArt YES
+live-groups | -demo YES -demoProvider YES -tab 0 -liveGroup "UK| SKY CINEMA" -openGroupPicker YES
+guide | -demo YES -tab 0 -openShelf guide
+favourites | -demo YES -tab 0 -openShelf favorites
+schedule | -demo YES -tab 0 -openGuide "ITV 1"
+films | -demo YES -demoArt YES -tab 1
+films-group | -demo YES -demoArt YES -tab 1 -openVodGroup Action
+film | -demo YES -demoArt YES -tab 1 -openFilm YES
+person | -demo YES -tab 1 -openPerson "Ahmed Helmy"
+series | -demo YES -demoArt YES -tab 2
+series-page | -demo YES -demoArt YES -tab 2 -openSeries "Cairo Nights"
+search-empty | -demo YES -demoArt YES -tab 4
+search | -demo YES -demoArt YES -tab 4 -searchFor road -demoElsewhere YES
+downloads | -demo YES -tab 1 -openDownloads YES
+recordings | -demo YES -tab 0 -openRecordings YES
+player-live | -demo YES -tab 0 -playLive YES
+player-multi | -demo YES -tab 0 -demoMulti 3
+profiles | -demo YES -tab 0 -demoProfiles YES
+avatars | -demo YES -demoProfiles YES -tab 3 -openProfiles YES -pickAvatar YES
+kids | -demo YES -tab 0 -demoKids YES
+kids-time | -demo YES -tab 0 -demoKids YES -demoKidsBlock timeUp
+locked | -demo YES -tab 0 -demoPin YES
+arrange | -demo YES -tab 0 -openArrange YES
+settings | -demo YES -tab 3
+set-player | -demo YES -tab 3 -settingsPage player
+set-buttons | -demo YES -tab 3 -settingsPage buttons
+set-subtitles | -demo YES -tab 3 -settingsPage subtitles
+set-live | -demo YES -tab 3 -settingsPage live
+set-downloads | -demo YES -tab 3 -settingsPage downloads
+set-look | -demo YES -tab 3 -settingsPage look
+set-lock | -demo YES -tab 3 -settingsPage lock
+set-alerts | -demo YES -tab 3 -settingsPage alerts
+set-devices | -demo YES -tab 3 -settingsPage devices
+set-connection | -demo YES -tab 3 -settingsPage connection
+set-help | -demo YES -tab 3 -settingsPage help
+set-playlists | -demo YES -tab 3 -settingsPage playlists
+edit-playlist | -demo YES -tab 3 -editPlaylist YES
+icloud | -demo YES -tab 3 -showCloud YES -demoCloud YES
+devices | -demo YES -tab 3 -showDevices YES
+share | -demo YES -tab 3 -showSharing YES
+prayer | -demo YES -tab 3 -openPrayer YES
+tab-bar | -demo YES -tab 3 -tabBar YES
+tv-remote | -demo YES -tab 3 -tvRemote YES

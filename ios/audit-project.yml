@@ -1,0 +1,17 @@
+# The app and a test that looks over every screen (contrast, cut-off words, buttons too small to touch, things VoiceOver
+# can't name): `xcodegen generate --spec audit-project.yml`. Only for the check ([audit]); the app itself is project.yml.
+include: [project.yml]
+targets:
+  AuditUI:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [AuditUI]
+    dependencies: [{ target: ThePlayer }]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: app.falak.player.audit
+schemes:
+  AuditUI:
+    build: { targets: { ThePlayer: all, AuditUI: [test] } }
+    test: { targets: [AuditUI] }
