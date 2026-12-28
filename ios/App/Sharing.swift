@@ -126,20 +126,20 @@ final class Sharing {
         let here = self
         let host = SyncHost(name: UIDevice.current.name, doing: SyncHost.Doing(
             give: { [weak here] in
-                await MainActor.run {
+                await MainActor.run { [here] in
                     here?.say("Your playlists were copied from here")
                     return Library.shared.exportBundle(device: UIDevice.current.name)
                 }
             },
             take: { [weak here] b in
-                await MainActor.run {
+                await MainActor.run { [here] in
                     let words = Library.shared.importBundle(b).describe
                     here?.say("\(words), from \(b.from.isEmpty ? "another device" : b.from)")
                     return words
                 }
             },
             link: { [weak here] id, name in
-                await MainActor.run {
+                await MainActor.run { [here] in
                     here?.say("Linked with \(name). Keep The Player open on both for a moment.")
                     return AutoSync.shared.guest(id: id, name: name)
                 }

@@ -145,7 +145,7 @@ public struct ParsedGuide: Sendable {
 
 public enum Epg {
     /// Reads an XMLTV file (plain or .gz) and returns the programmes of matched channels. [shiftMs] corrects guides with a wrong time zone.
-    public static func parse(file: URL, matcher: GuideMatcher, now: Int64, source: String = "", shiftMs: Int64 = 0) throws -> ParsedGuide {
+    public static func parse(file: URL, matcher: GuideMatcher, now: Int64, shiftMs: Int64 = 0) throws -> ParsedGuide {
         var url = file
         var temp: URL?
         if try GZip.isGzip(file) {
@@ -156,11 +156,11 @@ public enum Epg {
         }
         defer { if let temp { try? FileManager.default.removeItem(at: temp) } }
         guard let parser = XMLParser(contentsOf: url) else { throw LoadError.empty("The guide file can't be read") }
-        return run(parser, matcher: matcher, now: now, source: source, shiftMs: shiftMs)
+        return run(parser, matcher: matcher, now: now, shiftMs: shiftMs)
     }
 
-    static func run(_ parser: XMLParser, matcher: GuideMatcher, now: Int64, source: String, shiftMs: Int64) -> ParsedGuide {
-        let reader = XMLTVReader(matcher: matcher, now: now, source: source, shiftMs: shiftMs)
+    static func run(_ parser: XMLParser, matcher: GuideMatcher, now: Int64, shiftMs: Int64) -> ParsedGuide {
+        let reader = XMLTVReader(matcher: matcher, now: now, shiftMs: shiftMs)
         parser.delegate = reader
         parser.shouldProcessNamespaces = false
         parser.shouldResolveExternalEntities = false
@@ -284,7 +284,6 @@ public enum FilmsOnNow {
 final class XMLTVReader: NSObject, XMLParserDelegate {
     let matcher: GuideMatcher
     let now: Int64
-    let source: String
     let shiftMs: Int64
     let future: Int64
     let descFrom: Int64
@@ -315,10 +314,9 @@ final class XMLTVReader: NSObject, XMLParserDelegate {
     var text = ""
     var episodeSystem: String?
 
-    init(matcher: GuideMatcher, now: Int64, source: String, shiftMs: Int64) {
+    init(matcher: GuideMatcher, now: Int64, shiftMs: Int64) {
         self.matcher = matcher
         self.now = now
-        self.source = source
         self.shiftMs = shiftMs
         future = now + 48 * 3_600_000
         descFrom = now - 6 * 3_600_000

@@ -391,7 +391,7 @@ struct LoadingPlaylistPage: View {
         .background(Color(.systemGroupedBackground))
         .safeAreaInset(edge: .bottom) {
             Button("Cancel", action: cancel).font(.headline).foregroundStyle(Theme.accent).frame(maxWidth: .infinity, minHeight: 50)
-                .background(.bar)
+                .background(Color(.systemGroupedBackground))
         }
     }
 }

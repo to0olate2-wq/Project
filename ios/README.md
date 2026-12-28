@@ -129,5 +129,14 @@ Signing, TestFlight and the App Store need the owner's Apple Developer account a
 - **Opening a page never holds the screen** (Dec 26: Films' first opening was 0.5-0.7 s on the simulator with 120,000
   titles, now about 0.2 s; Series and Live TV about 0.12-0.18 s). It was SwiftUI building the whole page at once, not
   the lists: Home, Films, Series and Live TV come in steps (`step`, `rows`), a frame each, and nothing is built that
-  never shows (`OldBar`). A commit marked `[stall]` runs only that measurement (an optimised build, four rounds, and
+  never shows. A commit marked `[stall]` runs only that measurement (an optimised build, four rounds, and
   what the main thread was busy with: `scripts/stall-report.py`).
+- **The whole app looked over (`[audit]`, Dec 28-29, `ios-audit.yml`):** code nothing uses (Periphery), warnings, the thread
+  checker over the self test (`[threads]`: that alone), and every screen of `AuditUI/audit-screens.txt` dark, light, with large
+  text, on a small iPhone and an iPad, in the log (`pics.py`-style `=====BEGIN`). With `[self]` too the app is built as well.
+  - **A default in a protocol's extension isn't overridden unless the protocol names it:** `HTTPClient.get(_:headers:)` was only
+    in the extension, so MAC portals were asked without MAC, cookie or token until Dec 29. `testSaysWhoItIs`, and the made-up
+    portal refuses a box it doesn't know.
+  - There is one look: the earlier one (`-oldLook`) is gone. Words that name the device use `Device.word` (iPhone or iPad).
+  - Large text: the player, the TV guide's grid and the round buttons stop growing at a size that still fits.
+  - `PrivacyInfo.xcprivacy`: add a line when another of iOS's "reasons needed" functions is used.

@@ -170,7 +170,7 @@ public struct PlaylistLoader: Sendable {
         let now = nowMs()
         return try await Task.detached(priority: .utility) {
             try Epg.parse(file: file, matcher: GuideMatcher(channels: channels, overrides: overrides), now: now,
-                          source: url, shiftMs: Int64(shiftMinutes) * 60_000)
+                          shiftMs: Int64(shiftMinutes) * 60_000)
         }.value
     }
 }

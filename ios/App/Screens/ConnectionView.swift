@@ -115,13 +115,13 @@ struct ConnectionView: View {
             return await withCheckedContinuation { c in
                 lock.lock(); answer = c; began = Date(); lock.unlock()
                 session.dataTask(with: req).resume()
-                DispatchQueue.global().asyncAfter(deadline: .now() + .milliseconds(Int(maxMs))) { [weak self] in self?.finish(nil) }
+                DispatchQueue.global().asyncAfter(deadline: .now() + .milliseconds(Int(maxMs))) { [weak self] in self?.finish() }
             }
         }
 
         private func ms(_ a: Date, _ b: Date) -> Int64 { Int64(b.timeIntervalSince(a) * 1000) }
 
-        private func finish(_ error: Error?) {
+        private func finish() {
             lock.lock()
             let c = answer
             answer = nil
@@ -140,7 +140,7 @@ struct ConnectionView: View {
             let bad = code >= 400
             lock.unlock()
             completionHandler(bad ? .cancel : .allow)
-            if bad { finish(nil) }
+            if bad { finish() }
         }
 
         func urlSession(_ s: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
@@ -148,9 +148,9 @@ struct ConnectionView: View {
             total += Int64(data.count)
             let enough = total >= maxBytes
             lock.unlock()
-            if enough { dataTask.cancel(); finish(nil) }
+            if enough { dataTask.cancel(); finish() }
         }
 
-        func urlSession(_ s: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) { finish(error) }
+        func urlSession(_ s: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) { finish() }
     }
 }
