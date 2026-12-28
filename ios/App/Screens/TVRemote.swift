@@ -106,7 +106,7 @@ final class TVRemoteLink {
         if case Fail.status(403, _) = error {
             // The TV no longer knows this phone (unpaired there): pair again.
             forget()
-            problem = "The TV asks to pair this iPhone again."
+            problem = "The TV asks to pair this \(Device.word) again."
         } else {
             problem = Self.say(error)
         }

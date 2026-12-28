@@ -409,7 +409,6 @@ final class AppleModel: PlayerModel {
             return Int64(t * 1000)
         }, seek: { [weak self] ms in self?.seek(ms: ms) }, pause: { [weak self] in self?.pause() },
                       resume: { [weak self] in self?.resume() })
-        PlayState.info = { [weak self] in self?.streamInfo ?? [] }
         showNowPlaying()
     }
 

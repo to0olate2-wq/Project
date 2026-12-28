@@ -18,6 +18,15 @@ enum SelfTest {
         try? lines.joined(separator: "\n").write(to: url, atomically: true, encoding: .utf8)
     }
 
+    /// "-raceForTest YES": two threads count in the same place without a lock, to see that the thread checker tells of it.
+    nonisolated static func race() {
+        guard UserDefaults.standard.bool(forKey: "raceForTest") else { return }
+        let n = UnsafeMutablePointer<Int>.allocate(capacity: 1)
+        n.initialize(to: 0)
+        nonisolated(unsafe) let same = n
+        for _ in 0 ..< 2 { Thread.detachNewThread { for _ in 0 ..< 100_000 { same.pointee += 1 } } }
+    }
+
     /// Waits for [ok], [seconds] at most; how long it took, or nil.
     private static func wait(_ seconds: Double, _ ok: () -> Bool) async -> Int? {
         let t = Date()
@@ -73,9 +82,10 @@ enum SelfTest {
         _ = await ask("/admin/nofilms?off")
 
         // MARK: Live TV
+        ZapTimes.begin()
         library.request(one)
         t = await wait(25) { moving() }
-        say(t != nil, "a live channel plays", "\(t ?? -1) ms to the picture, \(PlayState.startedIn ?? -1) by the app's own clock")
+        say(t != nil, "a live channel plays", "\(t ?? -1) ms to the picture, \(PlayState.startedIn ?? -1) by the app's own clock. \(ZapTimes.line())")
         await pause(3)
         let refusedBefore = await ask("/admin/count?refused")
         let r = RecordCenter.shared.recordNow(p, one, nil, until: nowMs() + 10 * 60_000)
@@ -287,7 +297,7 @@ enum SelfTest {
         library.setEdit(one, ChannelEdit(name: "Renamed", logo: ""))
         say(library.channel(id: one.id)?.name == "Renamed", "rename a channel")
         library.setEdit(one, ChannelEdit(name: "", logo: ""))
-        if let data = try? library.makeBackup(device: "Test", password: "secret"), let back = try? Backup.read(data, password: "secret") {
+        if let data = try? library.backupWork(device: "Test", password: "secret")(), let back = try? Backup.read(data, password: "secret") {
             say(back.snapshot.playlists.count == 1, "a backup with a password, read back")
         } else {
             say(false, "a backup with a password, read back")
@@ -455,6 +465,8 @@ enum SelfTest {
             say(false, "add a MAC portal", "\(library.items(.live).count) channels, \(library.items(.movie).count) films"); return
         }
         say(RecordCenter.canRecord(ch), "a MAC portal, its channels can be recorded", "\(library.items(.live).count) channels")
+        let ends = await library.account(mac)?.expires
+        say(ends.map { $0 > nowMs() + 30 * 86_400_000 } ?? false, "a portal's subscription has its end", ends.map { "\($0)" } ?? "none")
         library.request(ch)
         var t = await wait(30) { moving() }
         say(t != nil, "a portal's channel plays", "\(t ?? -1) ms")

@@ -89,7 +89,7 @@ struct CloudView: View {
         }
         Section {
             HStack {
-                Text(cloud.code).font(.title3.monospaced().weight(.semibold)).minimumScaleFactor(0.7).lineLimit(1)
+                Text(cloud.code).font(.title3.monospaced().weight(.semibold)).minimumScaleFactor(0.5).lineLimit(1)
                 Spacer()
                 Button(copied ? "Copied" : "Copy") {
                     UIPasteboard.general.setItems([[UTType.plainText.identifier: cloud.code]], options: [.expirationDate: Date().addingTimeInterval(300)])

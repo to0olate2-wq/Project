@@ -81,48 +81,35 @@ struct HomeView: View {
         .fullScreenCover(item: $playing) { ch in PlayerScreen(channel: ch) }
     }
 
-    @ViewBuilder private var page: some View {
-        if NewLook.on {
-            GeometryReader { g in
-                let hero = heroItems
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 30) {
-                        ZStack(alignment: .top) {
-                            if hero.isEmpty {
-                                Color.clear.frame(height: g.safeAreaInsets.top + 64)
-                            } else {
-                                NLHero(items: hero, playing: $playing, whole: step > 0)
-                            }
-                            NLTopBar(top: g.safeAreaInsets.top, overPicture: !hero.isEmpty) {
-                                homeTitle(hero.isEmpty ? Color.primary : Color.white)
-                            } trailing: {
-                                GlassCircle { AccountButton() }
-                            }
-                        }
-                        if step > 0 { shelves }
-                    }
-                    .padding(.bottom, 12)
-                }
-                .ignoresSafeArea(edges: .top)
-                .task {
-                    guard step == 0 else { return }
-                    try? await Task.sleep(for: .milliseconds(20))
-                    step = 1
-                }
-            }
-            .toolbar(.hidden, for: .navigationBar)
-        } else {
+    private var page: some View {
+        GeometryReader { g in
+            let hero = heroItems
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 30) {
-                    shelves
+                    ZStack(alignment: .top) {
+                        if hero.isEmpty {
+                            Color.clear.frame(height: g.safeAreaInsets.top + 64)
+                        } else {
+                            NLHero(items: hero, playing: $playing, whole: step > 0)
+                        }
+                        NLTopBar(top: g.safeAreaInsets.top, overPicture: !hero.isEmpty) {
+                            homeTitle(hero.isEmpty ? Color.primary : Color.white)
+                        } trailing: {
+                            GlassCircle { AccountButton() }
+                        }
+                    }
+                    if step > 0 { shelves }
                 }
-                .padding(.vertical, 12)
+                .padding(.bottom, 12)
             }
-            .navigationTitle(greeting ?? "Home")
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) { AccountButton() }
+            .ignoresSafeArea(edges: .top)
+            .task {
+                guard step == 0 else { return }
+                try? await Task.sleep(for: .milliseconds(20))
+                step = 1
             }
         }
+        .toolbar(.hidden, for: .navigationBar)
     }
 
     private var greeting: String? { prefs.settings.profilesOn || prefs.kidsActive ? "Hi, \(prefs.activeName)" : nil }
@@ -321,7 +308,7 @@ struct HomeShelf<Content: View>: View {
                     Text(title)
                 }
             }
-            .font(NewLook.on ? .title3.bold() : .title2.bold())
+            .font(.title3.bold())
             .padding(.horizontal)
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(alignment: .top, spacing: 12) { content }
@@ -441,7 +428,7 @@ struct PosterTile: View {
     @Environment(Library.self) private var library
 
     var body: some View {
-        let width: CGFloat = NewLook.on ? 120 : 116
+        let width: CGFloat = 120
         TileButton(channel: channel, playing: $playing) {
             VStack(alignment: .leading, spacing: 6) {
                 ZStack(alignment: .bottom) {
@@ -452,7 +439,7 @@ struct PosterTile: View {
                             RemoteImage(url: channel.logo, points: fill ? 160 : 180) { DrawnPoster(name: channel.name) }
                         }
                         .overlay(alignment: .topLeading) {
-                            if NewLook.on { RatingBadge(rating: channel.rating) }
+                            RatingBadge(rating: channel.rating)
                         }
                         .clipped()
                     if let w = watch ?? library.watch(channel), !w.done, channel.kind != .live {
@@ -462,11 +449,11 @@ struct PosterTile: View {
                             .padding(.bottom, 8)
                     }
                 }
-                .clipShape(RoundedRectangle(cornerRadius: NewLook.on ? 12 : 10, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: NewLook.on ? 12 : 10, style: .continuous).strokeBorder(.quaternary, lineWidth: 0.5))
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.quaternary, lineWidth: 0.5))
                 if named {
                     Text(channel.name)
-                        .font(NewLook.on ? .footnote.weight(.medium) : .footnote)
+                        .font(.footnote.weight(.medium))
                         .lineLimit(2)
                         .frame(width: fill ? nil : width, alignment: .leading)
                         .frame(maxWidth: fill ? .infinity : nil, alignment: .leading)
@@ -486,14 +473,14 @@ struct LiveTile: View {
 
     var body: some View {
         TileButton(channel: channel, playing: $playing) {
-            if NewLook.on { square } else { wide }
+            square
         }
         .accessibilityLabel(channel.name)
     }
 
     private var logo: String { channel.logo.isEmpty ? (library.guideLogos[channel.epgKey] ?? "") : channel.logo }
 
-    /// The new look: a square of the channel's colour with its logo, its name and what's on (UHF's channel tiles).
+    /// A square of the channel's colour with its logo, its name and what's on (UHF's channel tiles).
     private var square: some View {
         VStack(alignment: .leading, spacing: 5) {
             ZStack {
@@ -517,26 +504,6 @@ struct LiveTile: View {
         }
         .frame(width: 108, alignment: .leading)
         .contentShape(Rectangle())
-    }
-
-    private var wide: some View {
-            VStack(alignment: .leading, spacing: 6) {
-                RemoteImage(url: logo, points: 140, fit: true) {
-                    DrawnLogo(name: channel.name).frame(width: 52, height: 52)
-                }
-                .padding(14)
-                .frame(width: 164, height: 92)
-                .background(Color(.secondarySystemFill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                Text(channel.name).font(.footnote.weight(.semibold)).lineLimit(1)
-                if let now = library.nowPlaying(channel) {
-                    Text(now.title).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                    let len = Double(now.stop - now.start)
-                    ProgressView(value: len > 0 ? min(max(Double(nowMs() - now.start) / len, 0), 1) : 0)
-                        .tint(Theme.accent)
-                }
-            }
-            .frame(width: 164, alignment: .leading)
-            .contentShape(Rectangle())
     }
 }
 
@@ -600,7 +567,6 @@ private struct OnTVTile: View {
     let item: OnNow
     let sports: Bool
     @Binding var playing: Channel?
-    @Environment(Library.self) private var library
 
     var body: some View {
         let now = nowMs()

@@ -29,6 +29,9 @@ public enum LoadError: LocalizedError, Equatable {
 /// What the app uses to download; a stand-in replaces it in tests.
 public protocol HTTPClient: Sendable {
     func get(_ url: URL, userAgent: String) async throws -> Data
+    /// A request with headers of its own (MAC portals want several). It has to be named here: left to the extension below,
+    /// every portal was asked without its MAC and its session (Dec 29).
+    func get(_ url: URL, headers: [String: String]) async throws -> Data
     /// Downloads to a file of its own (big playlists and guides never sit in memory whole).
     func download(_ url: URL, userAgent: String) async throws -> URL
     /// [get], telling as it arrives how many times [mark] has passed by.
@@ -40,7 +43,7 @@ extension HTTPClient {
         try await get(url, userAgent: userAgent)
     }
 
-    /// A request with headers of its own (MAC portals want several). The test stand-in answers it like [get].
+    /// A test's stand-in that doesn't look at headers answers as [get] does.
     public func get(_ url: URL, headers: [String: String]) async throws -> Data {
         try await get(url, userAgent: headers["User-Agent"] ?? "")
     }

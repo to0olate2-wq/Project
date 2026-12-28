@@ -223,12 +223,6 @@ public enum Versions {
         return list.filter { ch in keys[ch.id].map { seen.insert($0).inserted } ?? true }
     }
 
-    /// The copies of [ch] in [list], in the list's order (just [ch] when it has none).
-    public static func copies(of ch: Channel, in list: [Channel], _ keys: [String: String]) -> [Channel] {
-        guard let k = keys[ch.id] else { return [ch] }
-        return list.filter { keys[$0.id] == k }
-    }
-
     /// What tells a copy apart ("EN - Dune (2021) 4K" → "EN · 4K"), else its group; unique among [copies].
     public static func labels(_ copies: [Channel], thisYear: Int = TitleMatch.currentYear()) -> [String] {
         let raw: [String] = copies.map { ch in
@@ -376,7 +370,6 @@ public struct OnNow: Sendable, Identifiable {
     public let start: Int64
     public let stop: Int64
     public let channels: [Channel]
-    public let program: Program
 
     public func live(_ now: Int64) -> Bool { now >= start && now < stop }
 }
@@ -448,7 +441,7 @@ public enum Sports {
             var seen = Set<String>()
             let chans = l.map(\.0).filter { seen.insert($0.id).inserted }
             return OnNow(title: title(first), start: l.map(\.1.start).min() ?? first.start,
-                         stop: l.map(\.1.stop).max() ?? first.stop, channels: chans, program: first)
+                         stop: l.map(\.1.stop).max() ?? first.stop, channels: chans)
         }
     }
 }

@@ -63,7 +63,7 @@ struct ScheduleView: View {
             HStack(spacing: 14) {
                 Logo(url: channel.logo, name: channel.name)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(channel.name).brandHeading(26, relativeTo: .title2).lineLimit(2)
+                    Text(channel.name).brandHeading(.title2).lineLimit(2)
                     Text(channel.group).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer(minLength: 0)
@@ -132,6 +132,9 @@ struct ScheduleView: View {
         }
     }
 
+    /// Wide enough for the hour at the iPhone's text size.
+    @ScaledMetric(relativeTo: .subheadline) private var clockWidth: CGFloat = 72
+
     @ViewBuilder private func row(_ p: Program, now: Int64) -> some View {
         let isNow = p.start <= now && now < p.stop
         let past = p.stop <= now
@@ -142,7 +145,7 @@ struct ScheduleView: View {
                     .font(.subheadline.weight(isNow ? .semibold : .regular))
                     .foregroundStyle(isNow ? Theme.accent : .secondary)
                     .lineLimit(1).minimumScaleFactor(0.75)
-                    .frame(width: 72, alignment: .leading)
+                    .frame(width: clockWidth, alignment: .leading)
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 6) {
                         Text(p.title).fontWeight(isNow ? .semibold : .regular).lineLimit(2)
@@ -187,10 +190,6 @@ struct ScheduleView: View {
     }
 }
 
-extension Program: Identifiable {
-    public var id: Int64 { start }
-}
-
 /// A programme's details, with Watch live or Replay.
 struct ProgramSheet: View {
     let channel: Channel
@@ -209,7 +208,7 @@ struct ProgramSheet: View {
             List {
                 Section {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(program.title).brandHeading(22, relativeTo: .title3)
+                        Text(program.title).brandHeading(.title3)
                         Text(when).foregroundStyle(.secondary)
                         if !program.tag.isEmpty { Text(program.tag).font(.subheadline).foregroundStyle(Theme.accent) }
                     }
@@ -260,7 +259,7 @@ struct ProgramSheet: View {
             .alert("Notifications are off", isPresented: $noNotifications) {
                 Button("OK") {}
             } message: {
-                Text("Turn on notifications for The Player in the iPhone's Settings to get reminders.")
+                Text("Turn on notifications for The Player in the \(Device.word)'s Settings to get reminders.")
             }
             .navigationTitle(channel.name)
             .navigationBarTitleDisplayMode(.inline)
@@ -295,7 +294,7 @@ struct ProgramSheet: View {
                 }
             } else if let r = library.replay(channel, program), center.planned(channel.id, program)?.replay != true {
                 Button { center.saveReplay(library.current, channel, program, url: r.url) } label: {
-                    Label("Save to this iPhone", systemImage: "arrow.down.circle")
+                    Label("Save to this \(Device.word)", systemImage: "arrow.down.circle")
                 }
             }
         } footer: {

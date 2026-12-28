@@ -111,7 +111,7 @@ struct EditPlaylistView: View {
                     dismiss()
                 }
             } message: {
-                Text("Its saved channels are deleted from this iPhone.")
+                Text("Its saved channels are deleted from this \(Device.word).")
             }
         }
     }
@@ -122,11 +122,14 @@ struct EditPlaylistView: View {
             VStack(spacing: 10) {
                 IconTile(symbol: p.tileSymbol, color: p.tileColor, size: 64)
                 Text(p.name.isBlank ? original.name : p.name)
-                    .brandHeading(26, relativeTo: .title2)
+                    .brandHeading(.title2)
                     .multilineTextAlignment(.center)
                 Text(p.kindTitle).font(.subheadline).foregroundStyle(.secondary)
                 if original.id == library.currentId {
-                    Label("Watching now", systemImage: "checkmark.circle.fill")
+                    HStack(spacing: 5) {
+                        Image(systemName: "checkmark.circle.fill")
+                        Text("Open now")
+                    }
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Theme.accent)
                 } else {

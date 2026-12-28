@@ -45,20 +45,8 @@ struct SettingsTip: Tip {
     var image: Image? { Image(systemName: "gearshape") }
 }
 
-struct LiveTip: Tip {
-    var title: Text { Text("Favourites and the TV guide") }
-    var message: Text? { Text("Swipe a channel to the right to add it to Favourites. Touch and hold it for the TV guide.") }
-    var image: Image? { Image(systemName: "star") }
-}
-
 struct PosterTip: Tip {
     var title: Text { Text("More on each title") }
     var message: Text? { Text("Touch and hold a poster to download it, add it to Favourites or pick another version.") }
     var image: Image? { Image(systemName: "hand.tap") }
-}
-
-struct ChannelsTip: Tip {
-    var title: Text { Text("Change channel") }
-    var message: Text? { Text("Use the arrows for the next channel in the group, or open the list to jump to any of them.") }
-    var image: Image? { Image(systemName: "list.bullet") }
 }

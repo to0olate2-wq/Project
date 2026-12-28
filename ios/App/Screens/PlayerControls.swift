@@ -168,7 +168,7 @@ extension PlayerScreen {
 
     @ViewBuilder private func bar(_ m: PlayerModel, tall: Bool) -> some View {
         if current.kind == .live {
-            LiveBar(channel: current, shift: shift, tall: tall, go: { goTo($0) }, live: { goLive() })
+            LiveBar(channel: current, shift: shift, go: { goTo($0) }, live: { goLive() })
                 .padding(.horizontal, tall ? 8 : 0)
         } else if m.seekable {
             FilmBar(model: m, clock: m.clock).padding(.horizontal, tall ? 8 : 0)
@@ -274,7 +274,6 @@ struct FilmBar: View {
 struct LiveBar: View {
     let channel: Channel
     let shift: Timeshift?
-    let tall: Bool
     let go: (Int64) -> Void
     let live: () -> Void
     @Environment(Library.self) private var library

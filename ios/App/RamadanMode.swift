@@ -1,6 +1,6 @@
 import PlayerCore
 import SwiftUI
-import UserNotifications
+@preconcurrency import UserNotifications
 
 /// Ramadan mode where the user is, as on Android: today's phase and its lines, the Suhoor reminders (notifications
 /// planned ahead, so they come with the app closed) and the provider's Ramadan series.

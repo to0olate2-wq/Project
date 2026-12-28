@@ -1,4 +1,4 @@
-import CoreSpotlight
+@preconcurrency import CoreSpotlight
 import PlayerCore
 import SwiftUI
 import UIKit

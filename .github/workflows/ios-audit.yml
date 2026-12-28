@@ -52,6 +52,7 @@ jobs:
             periphery scan --project ThePlayer.xcodeproj --schemes ThePlayer --skip-build --index-store-path "$S" --retain-codable-properties --retain-objc-accessible \
               --format csv --quiet 2>&1 | sed "s|$PWD/||" || true
           done
+          find build -name PrivacyInfo.xcprivacy | grep "ThePlayer.app/Priv" || echo "warning: no privacy file in the app"
           echo "=== STRICT"
           rm -rf build
           xcodebuild -project ThePlayer.xcodeproj -scheme ThePlayer -destination 'generic/platform=iOS Simulator' -configuration Debug \
@@ -63,11 +64,15 @@ jobs:
           xcodegen generate >/dev/null
           xcodebuild -project ThePlayer.xcodeproj -scheme ThePlayer -destination 'generic/platform=iOS Simulator' -configuration Debug \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO -enableThreadSanitizer YES build > raw.log 2>&1 || { grep "error:" raw.log; exit 1; }
-          DEV=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print([d["udid"] for rt,ds in json.load(sys.stdin)["devices"].items() if "iOS" in rt for d in ds if d["name"].startswith("iPhone")][-1])')
+          DEV=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print([d["udid"] for rt,ds in json.load(sys.stdin)["devices"].items() if "iOS" in rt for d in ds if d["name"].startswith("iPhone") and "Pro" in d["name"] and "Max" not in d["name"]][-1])')
           xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b >/dev/null
           xcrun simctl install "$DEV" build/Build/Products/Debug-iphonesimulator/ThePlayer.app
           python3 scripts/test-provider.py 8090 > provider.log 2>&1 &
           export SIMCTL_CHILD_TSAN_OPTIONS="halt_on_error=0:log_path=/tmp/tsan:history_size=4"
+          # First a clash made on purpose: if the tool doesn't tell of it, its silence about the rest means nothing.
+          xcrun simctl launch "$DEV" app.falak.player -demo YES -raceForTest YES; sleep 40
+          echo "=== The clash made on purpose: $(cat /tmp/tsan* 2>/dev/null | grep -c 'data race')"
+          xcrun simctl terminate "$DEV" app.falak.player || true; rm -f /tmp/tsan*
           xcrun simctl launch "$DEV" app.falak.player -selfTest YES
           BOX=$(xcrun simctl get_app_container "$DEV" app.falak.player data)
           for n in $(seq 1 300); do sleep 5; grep -q "the whole test ran" "$BOX/Documents/selftest.txt" 2>/dev/null && break; done
@@ -86,7 +91,7 @@ jobs:
             dark)
               scripts/audit-shots.sh $APP iPhone dark
               # What Apple's own check finds on each.
-              DEV=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print([d["udid"] for rt,ds in json.load(sys.stdin)["devices"].items() if "iOS" in rt for d in ds if d["name"].startswith("iPhone")][-1])')
+              DEV=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print([d["udid"] for rt,ds in json.load(sys.stdin)["devices"].items() if "iOS" in rt for d in ds if d["name"].startswith("iPhone") and "Pro" in d["name"] and "Max" not in d["name"]][-1])')
               RUN=$(ls build/Build/Products/*.xctestrun | head -1)
               perl -e 'alarm 2700; exec @ARGV' xcodebuild test-without-building -xctestrun "$RUN" -destination "id=$DEV" 2>&1 | grep -E "AUDIT|error|failed|passed" || true ;;
             light) scripts/audit-shots.sh $APP iPhone light -themeMode light; scripts/audit-shots.sh $APP iPad pad ;;

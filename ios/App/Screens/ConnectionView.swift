@@ -67,7 +67,7 @@ struct ConnectionView: View {
 
     private var verdict: String? {
         guard let net, !running else { return nil }
-        if net.failed != nil { return "This iPhone isn't reaching the internet right now." }
+        if net.failed != nil { return "This \(Device.word) isn't reaching the internet right now." }
         if net.mbps > 0 && net.mbps < 4 { return "Your internet is the slow part. Channels may stop to load." }
         if let p = provider, p.failed != nil { return "Your provider didn't answer. It may be down for now." }
         if let p = provider, p.firstByteMs > 3_000 { return "Your provider is slow to answer. Channels may take a while to open." }

@@ -264,29 +264,36 @@ struct AddPlaylistView: View {
         guard work == nil, ready else { return }
         problem = nil
         let id = UUID().uuidString.lowercased()
-        let p: Playlist
+        let given: Playlist
         switch way {
         case .xtream:
-            p = Playlist(id: id, name: title, type: .xtream, url: server.trimmed,
+            given = Playlist(id: id, name: title, type: .xtream, url: server.trimmed,
                          username: username.trimmed, password: password, epgUrl: epg.trimmed)
         case .m3u:
-            p = Playlist(id: id, name: title, type: .m3uURL, url: link.trimmed, epgUrl: epg.trimmed)
+            given = Playlist(id: id, name: title, type: .m3uURL, url: link.trimmed, epgUrl: epg.trimmed)
         case .file:
-            guard let file else { return }
-            do {
-                let kept = try library.keepFile(file, id: id)
-                p = Playlist(id: id, name: title, type: .m3uFile, url: kept, epgUrl: epg.trimmed)
-            } catch {
-                problem = "Couldn't read that file: \(error.localizedDescription)"
-                return
-            }
+            guard file != nil else { return }
+            given = Playlist(id: id, name: title, type: .m3uFile, url: "", epgUrl: epg.trimmed)
         case .portal:
-            p = Playlist(id: id, name: title, type: .m3uURL, url: server.trimmed,
+            given = Playlist(id: id, name: title, type: .m3uURL, url: server.trimmed,
                          epgUrl: epg.trimmed, userAgent: Portal.magUA, mac: Portal.normalizeMac(mac) ?? mac.trimmed)
         }
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        let picked = given.type == .m3uFile ? file : nil, dir = library.dir
         work = Task {
+            var p = given
+            if let picked {
+                do {
+                    p.url = try await Library.keepFile(picked, id: id, in: dir)
+                } catch {
+                    if Task.isCancelled { return }
+                    work = nil
+                    problem = "Couldn't read that file: \(error.localizedDescription)"
+                    return
+                }
+            }
             do {
+                try Task.checkCancellation()
                 try await library.add(p)
                 let many = Kind.allCases.reduce(0) { $0 + library.allGroups($1).count } >= 5
                 if firstRun {
@@ -373,7 +380,7 @@ struct LoadingPlaylistPage: View {
             VStack(spacing: 0) {
                 AppLogo(size: 84).padding(.top, 44)
                 Text("Getting \(name) ready").font(.title.bold()).multilineTextAlignment(.center).padding(.top, 26)
-                LoadingRows(name: name).padding(.top, 8)
+                LoadingRows().padding(.top, 8)
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 20)
@@ -384,19 +391,19 @@ struct LoadingPlaylistPage: View {
         .background(Color(.systemGroupedBackground))
         .safeAreaInset(edge: .bottom) {
             Button("Cancel", action: cancel).font(.headline).foregroundStyle(Theme.accent).frame(maxWidth: .infinity, minHeight: 50)
+                .background(.bar)
         }
     }
 }
 
 /// The bar and the rows: connected, live channels, films, series, the TV guide.
 struct LoadingRows: View {
-    let name: String
     @Environment(Library.self) private var library
 
     var body: some View {
         let s = library.story ?? LoadStory()
         VStack(spacing: 0) {
-            Text(now(s)).foregroundStyle(.secondary).monospacedDigit().lineLimit(1)
+            Text(now(s)).foregroundStyle(.secondary).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
             GeometryReader { g in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color(.tertiarySystemFill))
@@ -423,6 +430,7 @@ struct LoadingRows: View {
             .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             .padding(.top, 24)
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     private func now(_ s: LoadStory) -> String {
@@ -459,10 +467,11 @@ struct LoadingRows: View {
                 Text(line).font(.footnote).foregroundStyle(.secondary)
             }
             Spacer(minLength: 8)
-            if let count { Text(count.formatted()).font(.headline).monospacedDigit().contentTransition(.numericText()) }
+            if let count { Text(count.formatted()).font(.headline).monospacedDigit().contentTransition(.numericText()).lineLimit(1).fixedSize() }
         }
         .foregroundStyle(state == .waiting ? .secondary : .primary)
         .padding(.horizontal, 16)
+        .padding(.vertical, 8)
         .frame(minHeight: 66)
         .accessibilityElement(children: .combine)
     }
@@ -500,7 +509,7 @@ struct WaitingView: View {
 
     var body: some View {
         if library.story != nil {
-            LoadingRows(name: library.current?.name ?? "").padding(.horizontal, 16).frame(maxWidth: 520).frame(maxWidth: .infinity)
+            LoadingRows().padding(.horizontal, 16).frame(maxWidth: 520).frame(maxWidth: .infinity)
         } else {
             ProgressView(text).frame(maxWidth: .infinity)
         }

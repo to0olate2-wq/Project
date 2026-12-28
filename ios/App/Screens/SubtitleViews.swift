@@ -245,7 +245,7 @@ struct OnlineSubtitlesView: View {
             } header: {
                 Text("OpenSubtitles.com")
             } footer: {
-                Text("For films and episodes that come without subtitles. Make a free account on opensubtitles.com, then add an API key under Consumers in your profile. With your username and password you can download more subtitles a day. The password stays in this iPhone's Keychain.")
+                Text("For films and episodes that come without subtitles. Make a free account on opensubtitles.com, then add an API key under Consumers in your profile. With your username and password you can download more subtitles a day. The password stays in this \(Device.word)'s Keychain.")
             }
             Section("How subtitles look") {
                 Picker("Size", selection: settings.subSize) {

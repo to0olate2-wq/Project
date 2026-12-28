@@ -60,6 +60,7 @@ private struct SettingMenu<V: Hashable>: View {
             Picker(title, selection: $value) { ForEach(choices, id: \.0) { v, name in Text(name).tag(v) } }
                 .labelsHidden()
                 .pickerStyle(.menu)
+                .fixedSize()
         }
         .frame(minHeight: 44)
     }
@@ -81,7 +82,7 @@ private struct SettingLink<D: View>: View {
                 if !symbol.isEmpty { IconTile(symbol: symbol, color: color) }
                 SettingWords(title: title, note: note).multilineTextAlignment(.leading)
                 Spacer(minLength: 6)
-                if !value.isEmpty { Text(value).foregroundStyle(.secondary).lineLimit(1) }
+                if !value.isEmpty { Text(value).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7) }
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
             }
             .frame(minHeight: 46)
@@ -322,7 +323,7 @@ struct SettingsPageView: View {
         }
         SettingBox {
             let hidden = Kind.allCases.reduce(0) { $0 + library.groups($1, hidden: true).count }
-            SettingLink(title: "Lists and groups", note: "Choose what you want to see: live, films, series, countries.", value: hidden == 0 ? "All" : "\(hidden) hidden") { ChooseGroupsView() }
+            SettingLink(title: "Choose what to see", note: "Hide the live channels, films, series or countries you don't want.", value: hidden == 0 ? "All" : "\(hidden) hidden") { ChooseGroupsView() }
             if !HabitBook.seen.isEmpty && !forgotten {
                 Divider()
                 Button("Forget what I usually watch") { HabitBook.forget(); forgotten = true }.frame(minHeight: 44)
@@ -366,14 +367,16 @@ struct SettingsPageView: View {
             .pickerStyle(.segmented)
         }
         SettingBox(title: "Colour") {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 44), spacing: 8)], spacing: 8) {
+            HStack(spacing: 0) {
                 ForEach(Accents.all, id: \.key) { a in
                     let on = prefs.settings.accent == a.key
                     Button { prefs.settings.accent = a.key } label: {
                         Circle().fill(Accents.color(a.key)).padding(5)
                             .overlay(Circle().strokeBorder(on ? Color.primary : .clear, lineWidth: 2.5))
                             .overlay { if on { Image(systemName: "checkmark").font(.footnote.weight(.black)).foregroundStyle(.white) } }
-                            .frame(width: 44, height: 44)
+                            .frame(maxWidth: 44).frame(height: 44)
+                            .frame(maxWidth: .infinity)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(a.name)
@@ -419,7 +422,7 @@ struct SettingsPageView: View {
         }
         var note = "To lock a group, touch and hold it in the list. Locked groups stay open until the app is closed. After five wrong PINs, each try waits 30 seconds."
         if prefs.settings.unlockWithFaceID, let face = Biometrics.name {
-            note += " Anyone whose \(face == "Touch ID" ? "finger" : "face") opens this iPhone can open them too."
+            note += " Anyone whose \(face == "Touch ID" ? "finger" : "face") opens this \(Device.word) can open them too."
         }
         return note
     }
@@ -446,7 +449,7 @@ struct SettingsPageView: View {
             SettingLink(title: "Your devices", note: "Keep in step with an Android phone or TV, or copy once.",
                         value: AutoSync.shared.linked ? "In step" : "", symbol: "arrow.left.arrow.right", color: .mint) { DevicesView() }
             Divider()
-            SettingLink(title: "TV Remote", note: "This iPhone as the TV's remote.", value: TVRemoteLink.shared.paired ? "Paired" : "",
+            SettingLink(title: "TV Remote", note: "This \(Device.word) as the TV's remote.", value: TVRemoteLink.shared.paired ? "Paired" : "",
                         symbol: "appletvremote.gen4.fill", color: .indigo) { TVRemoteView() }
             Divider()
             SettingLink(title: "Backup", note: "Everything in one file.", symbol: "externaldrive.fill", color: .gray) { BackupView() }
@@ -603,7 +606,7 @@ struct PlaylistsPage: View {
                 removing = nil
             }
         } message: {
-            Text("Its saved channels are deleted from this iPhone.")
+            Text("Its saved channels are deleted from this \(Device.word).")
         }
     }
 

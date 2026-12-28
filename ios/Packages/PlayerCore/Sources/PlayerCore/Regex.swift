@@ -28,12 +28,6 @@ struct Pattern: @unchecked Sendable {
         re.matches(in: s, options: [], range: all(s)).map { Match(m: $0, s: s) }
     }
 
-    /// The whole text matches.
-    func whole(_ s: String) -> Bool {
-        guard let m = re.firstMatch(in: s, options: [.anchored], range: all(s)) else { return false }
-        return m.range.length == (s as NSString).length
-    }
-
     struct Match {
         let m: NSTextCheckingResult
         let s: String

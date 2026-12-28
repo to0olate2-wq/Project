@@ -419,14 +419,6 @@ public actor PortalAPI {
         throw LoadError.empty(Portal.refusedText)
     }
 
-    /// Checks the portal takes this MAC: a session and its live TV genres.
-    public func check() async throws {
-        try await connect()
-        if try await call([("type", "itv"), ("action", "get_genres")]) == nil {
-            throw LoadError.empty("The portal answered, but not like a MAC portal. Check the link your provider gave.")
-        }
-    }
-
     private func allPages(_ params: [(String, String)], limit: Int) async throws -> [[String: Any]] {
         let first = Portal.page(try await call(params + [("p", "1")]))
         var got = first.items
@@ -671,11 +663,16 @@ public actor PortalAPI {
         _ = try? await call([("type", "watchdog"), ("action", "get_events"), ("event_active_id", "0"), ("init", "0"), ("cur_play_type", "1")])
     }
 
+    /// The subscription's end date, as the portal tells it.
     public func account(now: Int64 = nowMs()) async throws -> Account {
         guard let js = try await call([("type", "account_info"), ("action", "get_main_info")]) as? [String: Any] else {
             return Account(status: "Active", checkedAt: now)
         }
-        let end = ["end_date", "expire_billing_date", "subscribed_till", "phone"].lazy.compactMap { Portal.endDate(Portal.str(js, $0)) }.first
+        let end = ["end_date", "expire_billing_date", "subscribed_till", "phone"].lazy.compactMap { k -> Int64? in
+            let s = Portal.str(js, k)
+            // Many portals write the end date where a phone number goes; a number there is a phone number.
+            return k == "phone" && Int64(s) != nil ? nil : Portal.endDate(s)
+        }.first
         return Account(status: "Active", expires: end, checkedAt: now)
     }
 

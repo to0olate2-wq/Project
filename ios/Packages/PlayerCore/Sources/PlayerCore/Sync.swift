@@ -64,8 +64,6 @@ public struct FavList: Codable, Hashable, Sendable {
     public var name: String
     public var ids: [String]
 
-    public init(id: String, name: String, ids: [String] = []) { self.id = id; self.name = name; self.ids = ids }
-
     private enum CodingKeys: String, CodingKey { case id, name, ids }
 
     public init(from decoder: Decoder) throws {

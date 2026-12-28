@@ -35,25 +35,22 @@ struct SeriesView: View {
             .padding(.bottom, 30)
         }
         .ignoresSafeArea(edges: .top)
-        .navigationTitle(NewLook.on ? "" : series.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
         .task(id: series.id) { await load() }
     }
 
+    /// The wide picture when the provider has one, as on a film's page.
+    private var picture: String { info.map(\.backdrop).flatMap { $0.isEmpty ? nil : $0 } ?? cover }
     private var cover: String { info?.cover.isEmpty == false ? info!.cover : series.logo }
 
-    @ViewBuilder private var hero: some View {
-        if NewLook.on { newHero } else { oldHero }
-    }
-
-    /// The new look: the poster full width fading into the page, the name and facts centred, a wide Play and
+    /// The poster full width fading into the page, the name and facts centred, a wide Play and
     /// Follow beside it (UHF).
-    private var newHero: some View {
+    private var hero: some View {
         VStack(spacing: 14) {
             ZStack(alignment: .bottom) {
                 Color.clear.frame(height: 460)
-                    .overlay { RemoteImage(url: cover, points: 460) { DrawnPoster(name: series.name) } }
+                    .overlay { RemoteImage(url: picture, points: 460) { DrawnPoster(name: series.name) } }
                     .clipped()
                 LinearGradient(colors: [.clear, .clear, Color(.systemBackground)], startPoint: .top, endPoint: .bottom)
                 Text(series.name).font(.system(size: 34, weight: .heavy)).multilineTextAlignment(.center)
@@ -79,6 +76,7 @@ struct SeriesView: View {
                 }
             }
             .padding(.horizontal, 16)
+            .frame(maxWidth: 560)
             if let plot = info?.plot, !plot.isEmpty {
                 Text(plot)
                     .font(.callout)
@@ -89,65 +87,6 @@ struct SeriesView: View {
             }
             if let cast = info?.cast, !cast.isEmpty {
                 CastRow(line: cast).padding(.horizontal, 16).frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-    }
-
-    /// The poster over a blurred copy of it, the name, the facts, Play and Follow, as the iPhone's TV app opens a show.
-    private var oldHero: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            ZStack(alignment: .bottomLeading) {
-                RemoteImage(url: cover, points: 300) {
-                    LinearGradient(colors: [Artwork.hue(series.name).0, .clear], startPoint: .top, endPoint: .bottom)
-                }
-                .blur(radius: 28)
-                .opacity(0.75)
-                .frame(height: 300)
-                .frame(maxWidth: .infinity)
-                .clipped()
-                .overlay(LinearGradient(colors: [.clear, Color(.systemBackground)], startPoint: .center, endPoint: .bottom))
-                HStack(alignment: .bottom, spacing: 16) {
-                    Logo(url: cover, name: series.name, wide: false)
-                        .scaleEffect(2.4, anchor: .bottomLeading)
-                        .frame(width: 106, height: 154, alignment: .bottomLeading)
-                        .shadow(color: .black.opacity(0.4), radius: 10, y: 4)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(series.name).font(.title.bold()).lineLimit(3)
-                        let facts = [info?.year ?? "", info?.genre ?? "", info?.rating.isEmpty == false ? "★ " + info!.rating : ""]
-                            .filter { !$0.isEmpty }
-                        if !facts.isEmpty {
-                            Text(facts.joined(separator: " · ")).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
-                        }
-                    }
-                }
-                .padding(.horizontal)
-            }
-            HStack(spacing: 10) {
-                if let next = nextUp {
-                    Button {
-                        playing = DownloadCenter.shared.playable(next.0)
-                    } label: {
-                        Label(next.1, systemImage: "play.fill").font(.headline).frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                }
-                if !series.seriesId.isEmpty {
-                    FollowButton(show: series, episodes: info.map { $0.seasons.reduce(0) { $0 + $1.episodes.count } })
-                        .controlSize(.large)
-                }
-            }
-            .padding(.horizontal)
-            if let cast = info?.cast, !cast.isEmpty {
-                CastRow(line: cast).padding(.horizontal)
-            }
-            if let plot = info?.plot, !plot.isEmpty {
-                Text(plot)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(showPlot ? nil : 3)
-                    .onTapGesture { withAnimation { showPlot.toggle() } }
-                    .padding(.horizontal)
             }
         }
     }
@@ -171,46 +110,23 @@ struct SeriesView: View {
         return " S\(season) E\(n + 1)"
     }
 
-    /// The seasons in a menu over the episodes, as Apple's TV app has it.
-    @ViewBuilder private func seasonPicker(_ info: SeriesInfo) -> some View {
-        if NewLook.on {
-            // The seasons as chips to tap through (iMPlayer, UHF).
-            ScrollViewReader { proxy in
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(info.seasons.indices, id: \.self) { i in
-                            Button { withAnimation { season = i } } label: {
-                                GroupChip(title: "Season \(info.seasons[i].number)", on: min(season, info.seasons.count - 1) == i)
-                            }
-                            .buttonStyle(.plain)
-                            .id(i)
+    /// The seasons as chips over the episodes.
+    private func seasonPicker(_ info: SeriesInfo) -> some View {
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(info.seasons.indices, id: \.self) { i in
+                        Button { withAnimation { season = i } } label: {
+                            GroupChip(title: "Season \(info.seasons[i].number)", on: min(season, info.seasons.count - 1) == i)
                         }
+                        .buttonStyle(.plain)
+                        .id(i)
                     }
-                    .padding(.horizontal, 16)
                 }
-                .onAppear { proxy.scrollTo(min(season, info.seasons.count - 1)) }
+                .padding(.horizontal, 16)
             }
-        } else {
-            oldSeasonPicker(info)
+            .onAppear { proxy.scrollTo(min(season, info.seasons.count - 1)) }
         }
-    }
-
-    private func oldSeasonPicker(_ info: SeriesInfo) -> some View {
-        Menu {
-            Picker("Season", selection: $season) {
-                ForEach(info.seasons.indices, id: \.self) { i in
-                    Text("Season \(info.seasons[i].number)").tag(i)
-                }
-            }
-        } label: {
-            HStack(spacing: 6) {
-                Text("Season \(info.seasons[min(season, info.seasons.count - 1)].number)")
-                Image(systemName: "chevron.down").font(.subheadline.weight(.semibold))
-            }
-            .font(.title3.bold())
-            .foregroundStyle(.primary)
-        }
-        .padding(.horizontal)
     }
 
     private func episodeList(_ episodes: [Channel]) -> some View {

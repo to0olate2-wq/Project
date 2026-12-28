@@ -73,7 +73,7 @@ struct AlertWordsView: View {
             }
             if !allowed {
                 Section {
-                    Text("Notifications are off for The Player. Turn them on in the iPhone's Settings to get these alerts.")
+                    Text("Notifications are off for The Player. Turn them on in the \(Device.word)'s Settings to get these alerts.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }

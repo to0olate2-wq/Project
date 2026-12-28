@@ -60,6 +60,8 @@ struct GuideGridView: View {
             guard abs(v.translation.width) > abs(v.translation.height), v.startLocation.x > 40 else { return }
             move(v.translation.width < 0 ? 1 : -1)
         })
+        // The rows and the hours have a height of their own: past this size the words no longer fit in them.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -144,10 +146,9 @@ struct GuideGridView: View {
         }
     }
 
-    /// What's on now stands out; in the new look each row takes its channel's colour (as UHF's guide).
-    private func blockStyle(_ ch: Channel, _ onNow: Bool) -> AnyShapeStyle {
-        if NewLook.on { return AnyShapeStyle(Color(StageColor.row(Int(Artwork.hueIndex(ch.name)))).opacity(onNow ? 0.55 : 0.22)) }
-        return onNow ? AnyShapeStyle(.tint.opacity(0.18)) : AnyShapeStyle(.quaternary.opacity(0.5))
+    /// Each row takes its channel's colour (as UHF's guide); what's on now stands out.
+    private func blockStyle(_ ch: Channel, _ onNow: Bool) -> Color {
+        Color(StageColor.row(Int(Artwork.hueIndex(ch.name)))).opacity(onNow ? 0.55 : 0.22)
     }
 
     private func row(_ ch: Channel, width: CGFloat) -> some View {
@@ -165,7 +166,7 @@ struct GuideGridView: View {
             .frame(width: Self.logoWidth)
             ZStack(alignment: .leading) {
                 if shown.isEmpty {
-                    Text(ch.name).font(.subheadline).foregroundStyle(.tertiary).padding(.leading, 8)
+                    Text(ch.name).font(.subheadline).foregroundStyle(.secondary).padding(.leading, 8)
                 }
                 ForEach(shown, id: \.start) { p in
                     let a = max(x(p.start, width), 0)

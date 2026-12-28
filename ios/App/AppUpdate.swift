@@ -18,7 +18,6 @@ final class AppUpdate {
         var version: String
         var url: String
         var notes: String
-        var date: String
         var size: Int64
     }
 
@@ -28,7 +27,6 @@ final class AppUpdate {
             var version: String
             var downloadURL: String
             var localizedDescription: String?
-            var date: String?
             var size: Int64?
         }
         var apps: [App]
@@ -51,7 +49,7 @@ final class AppUpdate {
     func check(now asked: Bool = false) async {
         #if DEBUG
         if UserDefaults.standard.bool(forKey: "demoUpdate") {
-            latest = Release(version: "99.0", url: "https://example.com/ThePlayer.ipa", notes: "A new player.\nSubtitles that stay where you put them.", date: "2026-12-26", size: 58_000_000)
+            latest = Release(version: "99.0", url: "https://example.com/ThePlayer.ipa", notes: "A new player.\nSubtitles that stay where you put them.", size: 58_000_000)
             checkedAt = Date()
             return
         }
@@ -73,7 +71,7 @@ final class AppUpdate {
                 problem = "The list of versions couldn't be read."
                 return
             }
-            latest = Release(version: v.version, url: v.downloadURL, notes: v.localizedDescription ?? "", date: String((v.date ?? "").prefix(10)), size: v.size ?? 0)
+            latest = Release(version: v.version, url: v.downloadURL, notes: v.localizedDescription ?? "", size: v.size ?? 0)
             problem = nil
         } catch {
             problem = "Couldn't look for a new version: \(error.localizedDescription)"
@@ -90,7 +88,7 @@ struct UpdateView: View {
     var body: some View {
         List {
             Section {
-                LabeledContent("This iPhone has", value: update.installed)
+                LabeledContent("This \(Device.word) has", value: update.installed)
                 if let l = update.latest { LabeledContent("Newest", value: l.version) }
             }
             if let new = update.waiting {

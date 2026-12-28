@@ -117,7 +117,7 @@ enum AskDelete {
         guard d.state == .done || d.done > 50_000_000 else { DownloadCenter.shared.delete(id); return }
         let room = ByteCountFormatter.string(fromByteCount: max(d.state == .done ? d.size : 0, d.done), countStyle: .file)
         let a = UIAlertController(title: d.state == .done ? "Delete this download?" : "Cancel this download?",
-                                  message: "\(d.title)\n\(room) saved on this iPhone. You would have to download it again.", preferredStyle: .alert)
+                                  message: "\(d.title)\n\(room) saved on this \(Device.word). You would have to download it again.", preferredStyle: .alert)
         a.addAction(UIAlertAction(title: "Keep it", style: .cancel))
         a.addAction(UIAlertAction(title: d.state == .done ? "Delete" : "Cancel download", style: .destructive) { _ in
             DownloadCenter.shared.delete(id)
@@ -130,7 +130,7 @@ enum AskDelete {
     static func answerForTest() async -> Bool {
         try? await Task.sleep(for: .seconds(1))
         guard let a = top as? UIAlertController else { return false }
-        await a.dismiss(animated: false)
+        a.dismiss(animated: false)
         return true
     }
     #endif

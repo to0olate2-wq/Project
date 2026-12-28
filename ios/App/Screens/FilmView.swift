@@ -38,27 +38,13 @@ struct FilmView: View {
                         }
                         .clipped()
                     LinearGradient(colors: [.clear, .clear, Color(.systemBackground)], startPoint: .top, endPoint: .bottom)
-                    if NewLook.on {
-                        Text(film.name).font(.system(size: 34, weight: .heavy)).multilineTextAlignment(.center)
-                            .lineLimit(3).minimumScaleFactor(0.6)
-                            .frame(maxWidth: .infinity)
-                            .padding(.horizontal, 24)
-                    } else {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(film.name).font(.largeTitle.bold()).lineLimit(3).minimumScaleFactor(0.7)
-                            if !facts.isEmpty {
-                                Text(facts).font(.subheadline).foregroundStyle(.secondary)
-                            }
-                        }
-                        .padding(.horizontal)
-                    }
+                    Text(film.name).font(.system(size: 34, weight: .heavy)).multilineTextAlignment(.center)
+                        .lineLimit(3).minimumScaleFactor(0.6)
+                        .frame(maxWidth: .infinity)
+                        .padding(.horizontal, 24)
                 }
-                if NewLook.on {
-                    centredFacts
-                    newButtons.padding(.horizontal, 16)
-                } else {
-                    buttons.padding(.horizontal)
-                }
+                centredFacts
+                buttons.padding(.horizontal, 16).frame(maxWidth: 560).frame(maxWidth: .infinity)
                 if let plot = info?.plot, !plot.isEmpty {
                     Text(plot)
                         .font(.callout)
@@ -94,17 +80,7 @@ struct FilmView: View {
         }
     }
 
-    private var facts: String {
-        var parts: [String] = []
-        if let y = info?.year, !y.isEmpty { parts.append(y) }
-        if let g = info?.genre, !g.isEmpty { parts.append(g) }
-        if let d = info?.duration, !d.isEmpty { parts.append(d) }
-        let r = (info?.rating).flatMap { $0.isEmpty ? nil : $0 } ?? film.rating
-        if !r.isEmpty { parts.append("★ " + r) }
-        return parts.joined(separator: " · ")
-    }
-
-    /// The new look: the rating in a chip, the year and length, then the genre, centred under the name (UHF).
+    /// The rating in a chip, the year and length, then the genre, centred under the name (UHF).
     private var centredFacts: some View {
         let r = (info?.rating).flatMap { $0.isEmpty ? nil : $0 } ?? film.rating
         return TitleFacts(rating: r, line: [info?.year ?? "", info?.duration ?? ""], genre: info?.genre ?? "")
@@ -112,7 +88,7 @@ struct FilmView: View {
 
     /// A wide Play (or Resume, with what's left), then a row of round buttons with their names (the picture Ahmed
     /// approved on Dec 26).
-    private var newButtons: some View {
+    private var buttons: some View {
         let w = library.watch(film)
         let resume = w.map { !$0.done && $0.pos > 0 } ?? false
         let left = w.map { TimeLeft.words($0.dur - $0.pos) } ?? ""
@@ -174,43 +150,6 @@ struct FilmView: View {
             link = "https://www.youtube.com/results?search_query=" + (words.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "")
         }
         if let url = URL(string: link) { openURL(url) }
-    }
-
-    private var buttons: some View {
-        let w = library.watch(film)
-        let resume = w.map { !$0.done && $0.pos > 0 } ?? false
-        let fav = library.isFavorite(film)
-        return VStack(spacing: 10) {
-            Button {
-                playing = DownloadCenter.shared.playable(film)
-            } label: {
-                Label(resume ? "Resume" : "Play", systemImage: "play.fill").font(.headline).frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            if resume, let w {
-                ProgressView(value: w.fraction).tint(Theme.accent)
-            }
-            HStack(spacing: 10) {
-                Button { library.toggleFavorite(film) } label: {
-                    Label(fav ? "In Favourites" : "Favourite", systemImage: fav ? "star.fill" : "star").frame(maxWidth: .infinity)
-                }
-                Menu {
-                    DownloadMenuItem(channel: film)
-                    VersionsMenu(channel: film, playing: $playing)
-                } label: {
-                    Label("More", systemImage: "ellipsis").frame(maxWidth: .infinity)
-                }
-            }
-            .buttonStyle(.bordered)
-            .controlSize(.large)
-        }
-    }
-
-    private func fact(_ label: String, _ value: String) -> some View {
-        (Text(label + "  ").foregroundStyle(.secondary) + Text(value))
-            .font(.subheadline)
-            .lineLimit(3)
     }
 }
 

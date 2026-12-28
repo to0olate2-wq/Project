@@ -63,7 +63,7 @@ final class Library {
     /// The playlist the lists belong to (the open one's may still be on their way).
     @ObservationIgnored private var listsOf: String?
 
-    @ObservationIgnored private let dir: URL
+    @ObservationIgnored let dir: URL
     @ObservationIgnored private let loader = PlaylistLoader()
     @ObservationIgnored private var openTask: Task<Void, Never>?
 
@@ -434,7 +434,6 @@ final class Library {
     }
 
     func nowPlaying(_ ch: Channel) -> Program? { _ = minute; return Epg.current(programs(ch), nowMs()) }
-    func upNext(_ ch: Channel) -> Program? { Epg.next(programs(ch), nowMs()) }
     func schedule(_ ch: Channel) -> [Program] { programs(ch) ?? [] }
 
     /// The guide file's programmes for a channel, or else what the provider's short guide said for it.
@@ -766,7 +765,7 @@ final class Library {
                     if Task.isCancelled { return }
                     if got.channels.isEmpty {
                         throw LoadError.empty(channels.isEmpty ? "The playlist is empty."
-                            : "Your provider sent an empty list, so the one saved on this iPhone stays.")
+                            : "Your provider sent an empty list, so the one saved on this \(Device.word) stays.")
                     }
                     await apply(p, got)
                     if Task.isCancelled { return }
@@ -832,8 +831,6 @@ final class Library {
         }
     }
 
-    func clearError() { error = nil }
-
     // MARK: Other devices (Wi-Fi copy with The Player on Android)
 
     /// A file playlist copied from another device keeps its file here, by a path from this folder (the app's
@@ -846,8 +843,8 @@ final class Library {
     }
 
     /// Copies a picked playlist file into the app (the picked one may be in iCloud or go away), and gives the
-    /// path to save in the playlist.
-    func keepFile(_ picked: URL, id: String) throws -> String {
+    /// path to save in the playlist. Away from the screen: a file still in iCloud can take a while to come.
+    nonisolated static func keepFile(_ picked: URL, id: String, in dir: URL) async throws -> String {
         let scoped = picked.startAccessingSecurityScopedResource()
         defer { if scoped { picked.stopAccessingSecurityScopedResource() } }
         let folder = dir.appendingPathComponent("imports", isDirectory: true)
@@ -856,10 +853,11 @@ final class Library {
         try? FileManager.default.removeItem(at: kept)
         var failed: Error?
         // Files in iCloud Drive may still need downloading: the coordinator waits for them.
-        NSFileCoordinator().coordinate(readingItemAt: picked, options: [], error: nil) { url in
+        var refused: NSError?
+        NSFileCoordinator().coordinate(readingItemAt: picked, options: [], error: &refused) { url in
             do { try FileManager.default.copyItem(at: url, to: kept) } catch { failed = error }
         }
-        if let failed { throw failed }
+        if let e = failed ?? refused { throw e }
         return "imports/\(id).m3u"
     }
 
@@ -883,8 +881,6 @@ final class Library {
     }
 
     /// A backup file of what this iPhone has (the same file Android makes and reads).
-    func makeBackup(device: String, password: String?) throws -> Data { try backupWork(device: device, password: password)() }
-
     /// What a backup holds as things stand now; the work of writing and locking it can then be done on any thread.
     func backupWork(device: String, password: String?) -> @Sendable () throws -> Data {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
@@ -1210,7 +1206,8 @@ final class Library {
         #if DEBUG
         if DemoData.on { return Account(status: "Active", expires: nowMs() + 78 * 86_400_000, active: 0, max: 2) }
         #endif
-        guard !p.isCombined, !p.isPortal, let api = loader.xtream(for: p) else { return nil }
+        if p.isPortal { return try? await loader.portal(for: p)?.account() }
+        guard !p.isCombined, let api = loader.xtream(for: p) else { return nil }
         return try? await api.account()
     }
 

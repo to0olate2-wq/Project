@@ -36,15 +36,15 @@ final class LiveCaptions {
             SFSpeechRecognizer.requestAuthorization { c.resume(returning: $0 == .authorized) }
         }
         guard allowed else {
-            problem = "Live captions need Speech Recognition. Allow it for The Player in the iPhone's Settings."
+            problem = "Live captions need Speech Recognition. Allow it for The Player in the \(Device.word)'s Settings."
             return
         }
         guard let r = SFSpeechRecognizer(locale: Locale(identifier: locale)), r.isAvailable else {
-            problem = "This iPhone can't make captions in that language right now."
+            problem = "This \(Device.word) can't make captions in that language right now."
             return
         }
         guard r.supportsOnDeviceRecognition else {
-            problem = "This iPhone can't make captions in that language on the device, and the sound never leaves it."
+            problem = "This \(Device.word) can't make captions in that language on the device, and the sound never leaves it."
             return
         }
         recognizer = r

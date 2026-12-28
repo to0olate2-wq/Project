@@ -19,7 +19,6 @@ final class GuideTests: XCTestCase {
         XCTAssertEqual(a.first?.desc, "The news.", file: file, line: line)
         XCTAssertEqual(a.last?.film, true, file: file, line: line)
         XCTAssertEqual(Epg.current(a, now)?.title, "News at Noon", file: file, line: line)
-        XCTAssertEqual(Epg.next(a, now)?.title, "Afternoon Film", file: file, line: line)
 
         // The "+1" channel: the main channel's guide, an hour later.
         let e = g.programs["name:uk:bbcone+1"] ?? []
@@ -29,8 +28,6 @@ final class GuideTests: XCTestCase {
         XCTAssertEqual(g.programs["name:ar:mbc1"]?.first?.title, "مسلسل", file: file, line: line)
         XCTAssertEqual(g.fedBy["name:fr:beinsports1"], "beinsports1.fr", file: file, line: line)
         XCTAssertEqual(g.logos["bbcone.uk"], "http://logo/bbc1.png", file: file, line: line)
-        XCTAssertEqual(g.channels.count, 4, file: file, line: line)
-        XCTAssertEqual(g.channels.first?.name, "BBC One", file: file, line: line)
         XCTAssertFalse(g.programs.values.joined().contains { $0.title == "Skipped" }, file: file, line: line)
     }
 
@@ -79,5 +76,15 @@ final class GuideTests: XCTestCase {
         XCTAssertTrue(FilmsOnNow.isFilmCategory("Movie / Drama"))
         XCTAssertTrue(FilmsOnNow.isFilmCategory("أفلام"))
         XCTAssertFalse(FilmsOnNow.isFilmCategory("News"))
+    }
+}
+
+private extension Epg {
+    /// A guide held in memory, as a file.
+    static func parse(data: Data, matcher: GuideMatcher, now: Int64) throws -> ParsedGuide {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("t-\(UUID().uuidString)")
+        try data.write(to: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+        return try parse(file: file, matcher: matcher, now: now)
     }
 }

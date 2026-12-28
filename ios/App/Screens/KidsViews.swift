@@ -66,19 +66,21 @@ struct KidsTimePage: View {
                 .frame(width: 84, height: 84)
                 .background(Color.blue.opacity(0.2), in: Circle())
             Text(bedtime ? "It's bedtime" : "That's all for today")
-                .brandHeading(34, relativeTo: .largeTitle)
+                .brandHeading(.largeTitle)
                 .multilineTextAlignment(.center)
             Text(bedtime
                  ? "Sleep well! Watching starts again at \(clockText(prefs.settings.kidsWakeUp))."
                  : "You've watched \(watchedText) today. See you tomorrow!")
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
-            HStack(spacing: 12) {
-                Button("OK") { clock.dismiss() }
+            VStack(spacing: 12) {
+                Button { clock.dismiss() } label: { Text("OK").fontWeight(.semibold).frame(maxWidth: .infinity) }
                     .buttonStyle(.borderedProminent)
-                Button(bedtime ? "Grown-up: allow tonight" : "Grown-up: more time") { asking = true }
+                Button { asking = true } label: { Text(bedtime ? "Grown-up: allow tonight" : "Grown-up: more time").frame(maxWidth: .infinity) }
                     .buttonStyle(.bordered)
             }
+            .controlSize(.large)
+            .frame(maxWidth: 300)
             .padding(.top, 12)
             Spacer()
             Spacer()

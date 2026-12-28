@@ -20,8 +20,6 @@ public struct Intro: Codable, Equatable, Sendable {
 public enum Intros {
     /// A jump that starts this early in an episode can be the intro being skipped.
     public static let window: Int64 = 6 * 60_000
-    /// Kept with the intros under the show's key + this: where its credits start (time left).
-    public static let outroKey = "|outro"
 
     private static let episodeMark = try! NSRegularExpression(
         pattern: #"\s*[-–|:·]?\s*(\bS\d{1,2}\s*[ .x-]?\s*E\d{1,3}\b|\bseason\s*\d+|\bepisode\s*\d+|\b\d{1,2}x\d{2,3}\b).*$"#,

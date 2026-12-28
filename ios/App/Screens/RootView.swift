@@ -35,7 +35,7 @@ struct RootView: View {
         content
             #if DEBUG
             .task { await stallCheck() }
-            .task { await SelfTest.run(library) }
+            .task { SelfTest.race(); await SelfTest.run(library) }
             #endif
             // Alerts for words: set again each time a guide comes in.
             .task(id: "\(library.currentId ?? "")|\(library.guide.count)") {

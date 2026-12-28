@@ -33,14 +33,17 @@ struct MultiView: View {
 
     var body: some View {
         GeometryReader { geo in
-            let rects = Self.layout(count: channels.count, in: geo.size)
+            // Held upright the pictures stand clear of the clock and of the buttons under them.
+            let up = geo.size.height > geo.size.width
+            let above = up ? safe.top : 0, below = up ? max(safe.bottom, 12) + 62 : 0
+            let rects = Self.layout(count: channels.count, in: CGSize(width: geo.size.width, height: geo.size.height - above - below))
             ZStack(alignment: .topLeading) {
                 Color.black
                 ForEach(Array(channels.enumerated()), id: \.element.id) { i, ch in
                     if i < rects.count {
                         pane(i, ch)
                             .frame(width: rects[i].width, height: rects[i].height)
-                            .offset(x: rects[i].minX, y: rects[i].minY)
+                            .offset(x: rects[i].minX, y: rects[i].minY + above)
                     }
                 }
             }

@@ -123,23 +123,24 @@ final class Sharing {
         if DemoData.on { code = "482913"; port = UInt16(SyncClient.port); return }
         #endif
         guard server == nil else { return }
+        let here = self
         let host = SyncHost(name: UIDevice.current.name, doing: SyncHost.Doing(
-            give: { [weak self] in
+            give: { [weak here] in
                 await MainActor.run {
-                    self?.say("Your playlists were copied from here")
+                    here?.say("Your playlists were copied from here")
                     return Library.shared.exportBundle(device: UIDevice.current.name)
                 }
             },
-            take: { [weak self] b in
+            take: { [weak here] b in
                 await MainActor.run {
                     let words = Library.shared.importBundle(b).describe
-                    self?.say("\(words), from \(b.from.isEmpty ? "another device" : b.from)")
+                    here?.say("\(words), from \(b.from.isEmpty ? "another device" : b.from)")
                     return words
                 }
             },
-            link: { [weak self] id, name in
+            link: { [weak here] id, name in
                 await MainActor.run {
-                    self?.say("Linked with \(name). Keep The Player open on both for a moment.")
+                    here?.say("Linked with \(name). Keep The Player open on both for a moment.")
                     return AutoSync.shared.guest(id: id, name: name)
                 }
             }))
@@ -151,7 +152,7 @@ final class Sharing {
             Task { @MainActor in
                 guard let self, self.server === s else { return }
                 self.port = p
-                if p == nil { self.problem = "The Player can't be reached on this Wi-Fi. Allow Local Network for The Player in the iPhone's Settings." }
+                if p == nil { self.problem = "The Player can't be reached on this Wi-Fi. Allow Local Network for The Player in the \(Device.word)'s Settings." }
             }
         }
         // The code stays on the screen while the other device is found.
@@ -200,13 +201,13 @@ struct SharingView: View {
                 }
             }
             Section("On the other device") {
-                Label("Another iPhone: Settings, Your devices, then touch this iPhone's name.", systemImage: "iphone")
-                Label("Android phone or TV: Your devices, then Get playlists or Link next to this iPhone.", systemImage: "tv")
+                Label("Another iPhone: Settings, Your devices, then touch this \(Device.word)'s name.", systemImage: "iphone")
+                Label("Android phone or TV: Your devices, then Get playlists or Link next to this \(Device.word).", systemImage: "tv")
                 if let a = address { Label("If it isn't found, type the address \(a)", systemImage: "keyboard") }
             }
             .font(.callout)
         }
-        .navigationTitle("Share from this iPhone")
+        .navigationTitle("Share from this \(Device.word)")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { sharing.start() }
         .onDisappear { sharing.stop() }

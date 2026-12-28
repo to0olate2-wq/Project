@@ -30,7 +30,7 @@ final class AutoSync {
     @ObservationIgnored private var busy = false
     /// Why the last swap didn't work, if it didn't.
     private(set) var trouble = ""
-    private static let file = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+    nonisolated private static let file = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("ThePlayer/link.json")
 
     /// The linked devices' shared key: in the Keychain, or, where the app was signed in a way that has none, in a file
@@ -57,7 +57,6 @@ final class AutoSync {
     }
 
     var deviceId: String { meta.deviceId }
-    var names: [String] { meta.peers.values.sorted { $0.lastSync > $1.lastSync }.map(\.name) }
 
     /// Linked just now, from the page with the code.
     func link(key: String, peer: String, name: String) {

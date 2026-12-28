@@ -232,7 +232,8 @@ public struct Channel: Codable, Hashable, Identifiable, Sendable {
 }
 
 /// One guide entry. Times are epoch milliseconds.
-public struct Program: Codable, Hashable, Sendable {
+public struct Program: Codable, Hashable, Sendable, Identifiable {
+    public var id: Int64 { start }
     public var start: Int64
     public var stop: Int64
     public var title: String
@@ -247,18 +248,6 @@ public struct Program: Codable, Hashable, Sendable {
     }
 
     public func contains(_ t: Int64) -> Bool { t >= start && t < stop }
-}
-
-/// A channel listed in a guide file.
-public struct GuideChannel: Codable, Hashable, Sendable {
-    public var id: String
-    public var name: String
-    public var source: String
-    public var logo: String
-
-    public init(id: String, name: String, source: String = "", logo: String = "") {
-        self.id = id; self.name = name; self.source = source; self.logo = logo
-    }
 }
 
 public struct Season: Hashable, Sendable {

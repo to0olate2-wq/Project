@@ -42,7 +42,7 @@ enum ChannelSource: Hashable {
 
 extension PlayerScreen {
     /// Held upright: what's on, four buttons, then the channels (a film's story, a series' episodes).
-    @ViewBuilder func underPicture(_ ins: EdgeInsets) -> some View {
+    @ViewBuilder func underPicture() -> some View {
         if let panel {
             openPanel(panel, tall: true)
                 .padding(.top, 12)
@@ -152,7 +152,7 @@ extension PlayerScreen {
                         VStack(alignment: .leading, spacing: 0) {
                             switch which {
                             case .subtitles: SubtitleOptions(model: m, channel: current, subs: subs, done: picked) { findingSubs = true }
-                            case .sound: SoundOptions(model: m, live: current.kind == .live, done: picked)
+                            case .sound: SoundOptions(model: m, done: picked)
                             case .speed: SpeedOptions(model: m, done: picked)
                             case .episodes: EpisodeRows(current: current) { switchTo($0); picked() }
                             default: moreOptions(m, tall: tall)
@@ -293,7 +293,7 @@ struct SubtitleOptions: View {
             .frame(minHeight: 50)
         }
         HStack {
-            Text("Live captions, made on this iPhone").fixedSize(horizontal: false, vertical: true)
+            Text("Live captions, made on this \(Device.word)").fixedSize(horizontal: false, vertical: true)
             Spacer()
             Picker("Live captions", selection: Binding(get: { captions.language ?? "" }, set: { code in
                 if code.isEmpty { captions.stop() } else { Task { await captions.start(code) } }
@@ -315,7 +315,6 @@ struct SubtitleOptions: View {
 
 struct SoundOptions: View {
     @ObservedObject var model: PlayerModel
-    let live: Bool
     let done: () -> Void
 
     var body: some View {

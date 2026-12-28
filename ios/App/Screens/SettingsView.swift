@@ -75,7 +75,7 @@ enum SettingsPage: String, CaseIterable, Identifiable {
         ("Tidy channel names", "clean", .live),
         ("One entry per channel", "duplicates quality merge", .live),
         ("Hide channels that don't work", "dead broken", .live),
-        ("Lists and groups", "hidden groups show hide bring back filter countries films series live", .live),
+        ("Choose what to see", "hidden groups show hide bring back filter countries films series live", .live),
         ("Forget what I usually watch", "habits hour", .live),
         ("Recordings", "record", .downloads),
         ("Downloads", "offline films", .downloads),
@@ -227,7 +227,8 @@ struct SettingsView: View {
         let n = library.playlists.count
         let many = n == 1 ? "1 playlist" : "\(n) playlists"
         guard library.savedAt > 0 else { return many }
-        return "Loaded " + Date(timeIntervalSince1970: Double(library.savedAt) / 1000).formatted(.relative(presentation: .named)) + " · " + many
+        let when = "Loaded " + Date(timeIntervalSince1970: Double(library.savedAt) / 1000).formatted(.relative(presentation: .named))
+        return n == 1 ? when : when + " · " + many
     }
 
     private func words(_ title: String, _ line: String) -> some View {

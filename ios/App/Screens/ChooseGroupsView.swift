@@ -27,10 +27,11 @@ struct ChooseGroupsView: View {
             LazyVStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 6) {
                     if firstTime { Text("What do you want to see?").font(.largeTitle.bold()) }
-                    Text(firstTime ? "What you switch off is hidden, not deleted. Change it any time in Settings, Lists and groups."
+                    Text(firstTime ? "What you switch off is hidden, not deleted. Change it any time in Settings, Playlists, Choose what to see."
                                    : "What you switch off is hidden, not deleted.").foregroundStyle(.secondary)
                 }
                 HStack(spacing: 10) { ForEach(lists.kinds, id: \.kind) { kindCard($0) } }
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                 HStack(spacing: 9) {
                     Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
                     TextField("Search \(lists.all.count) groups", text: $search).autocorrectionDisabled()
@@ -67,7 +68,7 @@ struct ChooseGroupsView: View {
         }
         .scrollDismissesKeyboard(.immediately)
         .background(Color(.systemGroupedBackground))
-        .navigationTitle(firstTime ? "" : "Lists and groups")
+        .navigationTitle(firstTime ? "" : "Choose what to see")
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) {
             if firstTime {

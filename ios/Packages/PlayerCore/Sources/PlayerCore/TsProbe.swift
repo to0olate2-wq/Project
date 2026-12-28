@@ -102,9 +102,6 @@ public struct HlsWindow: Sendable {
 
     public init(least: Double = 2, keep: Int = 30) { self.least = least; self.keep = keep }
 
-    /// The last picture taken in.
-    public var last: Int64 { open?.offset ?? -1 }
-
     /// A key picture at [offset] for [pts].
     public mutating func add(offset: Int64, pts: Int64) {
         guard let o = open else { open = (offset, pts); return }

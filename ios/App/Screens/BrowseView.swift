@@ -19,7 +19,7 @@ struct BrowseView: View {
     @State private var arranging: ArrangeAsk?
     /// What can I finish? The minutes picked.
     @State private var finishIn: Int?
-    /// Films and Series' own search field is open (the new look has no title bar to hold it).
+    /// The page's own search field is open (there is no title bar to hold it).
     @State private var searching = false
     @FocusState private var searchFocused: Bool
     /// The Live TV group picked in the chips ("★" for Favourites).
@@ -36,7 +36,6 @@ struct BrowseView: View {
         NavigationStack(path: $path) {
             page
                 .navigationTitle(title)
-                .modifier(OldBar(on: !NewLook.on, search: $search, live: kind == .live, title: title) { oldBar })
                 .sheet(item: Binding(get: { finishIn.map(FinishAsk.init) }, set: { finishIn = $0?.minutes })) { ask in
                     FinishView(kind: kind, minutes: ask.minutes, playing: $playing)
                 }
@@ -143,24 +142,7 @@ struct BrowseView: View {
         }
     }
 
-    /// The earlier look's title bar.
-    @ToolbarContentBuilder private var oldBar: some ToolbarContent {
-        if kind != .live && !library.continueWatching(kind).isEmpty {
-            ToolbarItem(placement: .topBarLeading) {
-                Menu {
-                    Section("What can I finish in…") {
-                        ForEach([20, 30, 45, 60, 90, 120], id: \.self) { m in
-                            Button(m < 60 ? "\(m) minutes" : (m % 60 == 0 ? "\(m / 60) h" : "1 h 30 min")) { finishIn = m }
-                        }
-                    }
-                } label: { Image(systemName: "timer") }
-                .accessibilityLabel("What can I finish?")
-            }
-        }
-        ToolbarItem(placement: .topBarTrailing) { AccountButton() }
-    }
-
-    // MARK: The new look
+    // MARK: The pages
 
     /// The Live TV pages that open from the groups sheet.
     private var liveLinks: [StageLink] {
@@ -181,22 +163,16 @@ struct BrowseView: View {
     }
 
     @ViewBuilder private var page: some View {
-        if NewLook.on && kind == .live && search.isBlank {
-            if searching { searchPage } else { LiveStage(ctx: liveContext, playing: $playing) { searching = true } }
-        } else if NewLook.on && kind == .live && searching {
+        if searching {
             searchPage
-        } else if NewLook.on && kind != .live {
-            if searching {
-                searchPage
-            } else {
-                vodPage
-            }
+        } else if kind == .live {
+            LiveStage(ctx: liveContext, playing: $playing) { searching = true }
         } else {
-            content
+            vodPage
         }
     }
 
-    /// The new look's own search field and what it finds (its pages have no title bar to hold one).
+    /// The search field and what it finds (the pages have no title bar to hold one).
     private var searchPage: some View {
                 VStack(spacing: 0) {
                     HStack(spacing: 10) {
@@ -216,7 +192,7 @@ struct BrowseView: View {
                         ContentUnavailableView("Search \(title.lowercased())", systemImage: "magnifyingglass",
                                                description: Text("Arabic and English both work."))
                     } else {
-                        content
+                        FoundList(kind: kind, query: search, playing: $playing)
                     }
                 }
                 .toolbar(.hidden, for: .navigationBar)
@@ -463,183 +439,6 @@ struct BrowseView: View {
         if g != "★" && library.isLocked(g) && !prefs.unlocked { askingPin = g; return }
         liveGroup = g
         LiveGroups.used(g)
-    }
-
-    // MARK: The earlier look, and the search results of both
-
-    @ViewBuilder private var content: some View {
-        if !search.isBlank {
-            FoundList(kind: kind, query: search, playing: $playing)
-        } else {
-            let groups = library.groups(kind)
-            let going = kind == .live ? [] : library.continueWatching(kind)
-            let favs = library.favorites(kind).count
-            let recent = library.recents(kind).count
-            let following = kind == .series ? library.followedShows().count : 0
-            // Ramadan: the provider's Ramadan series (or films, when it has none); the countdown is on Home.
-            let ramadan = Prefs.shared.kidsActive ? nil : RamadanNow.phase()
-            let ramadanTitles: [Channel] = {
-                guard let r = ramadan, !r.1.isEid, kind != .live else { return [] }
-                let t = RamadanNow.titles(library, r.0).0
-                return t.first?.kind == kind ? t : []
-            }()
-            let collections = kind == .movie && !Prefs.shared.kidsActive ? library.collections() : []
-            let newest = kind == .live ? [] : library.newest(kind, limit: 20)
-            List {
-                if let error = library.error {
-                    Section { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
-                }
-                if kind == .live {
-                    TipSlot(tip: LiveTip()).listRowBackground(Color.clear).listRowInsets(EdgeInsets())
-                } else {
-                    TipSlot(tip: PosterTip()).listRowBackground(Color.clear).listRowInsets(EdgeInsets())
-                }
-                if !ramadanTitles.isEmpty {
-                    Section {
-                        shelfRow(Shelf.ramadan, "Ramadan series", "moon.stars.fill", .teal, "\(ramadanTitles.count)")
-                    }
-                }
-                if !collections.isEmpty {
-                    Section {
-                        shelfRow(Shelf.collections, "Collections", "square.stack.fill", .orange, "\(collections.count)")
-                    } footer: {
-                        Text("Films that go together, found in their names: \(collections.prefix(3).map(\.name).joined(separator: ", ")).")
-                    }
-                }
-                if !going.isEmpty {
-                    Section {
-                        posterShelf(going.prefix(20).map { ($0.0, Optional($0.1)) })
-                    } header: {
-                        shelfHeader("Continue watching", all: going.count > 3 ? Shelf.continuing : nil)
-                    }
-                }
-                if kind != .live && !newest.isEmpty {
-                    Section {
-                        posterShelf(newest.map { ($0, nil) })
-                    } header: {
-                        shelfHeader("Newly added", all: nil)
-                    }
-                }
-                let top = kind == .live || Prefs.shared.kidsActive ? [] : library.topTen(kind)
-                if !top.isEmpty {
-                    Section {
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            LazyHStack(alignment: .top, spacing: 14) {
-                                ForEach(Array(top.enumerated()), id: \.element.id) { i, ch in
-                                    HStack(alignment: .bottom, spacing: 2) {
-                                        Text("\(i + 1)")
-                                            .font(.system(size: 54, weight: .heavy, design: .rounded))
-                                            .foregroundStyle(.tertiary)
-                                            .frame(minWidth: 30)
-                                        PosterTile(channel: ch, playing: $playing)
-                                    }
-                                }
-                            }
-                            .padding(.horizontal, 16)
-                        }
-                        .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
-                        .listRowBackground(Color.clear)
-                    } header: {
-                        shelfHeader("Top 10 of the new", all: nil)
-                    }
-                }
-                if favs > 0 || recent > 0 || following > 0 || hasDownloads || hasRecordings || (kind == .live && !library.guide.isEmpty) {
-                    Section {
-                        if favs > 0 {
-                            shelfRow(Shelf.favorites, "Favourites", "star.fill", .yellow, "\(favs)")
-                        }
-                        if kind == .live && !library.guide.isEmpty {
-                            NavigationLink(value: GuideGridLink(group: "")) {
-                                HStack(spacing: 12) {
-                                    IconTile(symbol: "calendar.day.timeline.left", color: .indigo)
-                                    Text("TV Guide")
-                                }
-                            }
-                        }
-                        if following > 0 {
-                            shelfRow(Shelf.following, "Following", "bell.fill", .red, "\(following)")
-                        }
-                        if recent > 0 {
-                            shelfRow(Shelf.recent, "Recently watched", "clock.fill", .blue, "\(recent)")
-                        }
-                        if hasRecordings {
-                            NavigationLink(value: RecordingsLink()) {
-                                HStack(spacing: 12) {
-                                    IconTile(symbol: "record.circle", color: .red)
-                                    Text("Recordings")
-                                    Spacer()
-                                    if !RecordCenter.shared.book.recordings.filter({ $0.state == .recording }).isEmpty {
-                                        Text("Recording").font(.caption.weight(.semibold)).foregroundStyle(.red)
-                                    } else {
-                                        Text("\(RecordCenter.shared.book.recordings.count)").foregroundStyle(.secondary).monospacedDigit()
-                                    }
-                                }
-                            }
-                        }
-                        if hasDownloads {
-                            NavigationLink(value: DownloadsLink()) {
-                                HStack(spacing: 12) {
-                                    IconTile(symbol: "arrow.down.circle.fill", color: .blue)
-                                    Text("Downloads")
-                                    Spacer()
-                                    Text("\(DownloadCenter.shared.items.count)").foregroundStyle(.secondary).monospacedDigit()
-                                }
-                            }
-                        }
-                    }
-                }
-                Section(favs > 0 || recent > 0 || hasDownloads || hasRecordings || !going.isEmpty ? "Groups" : "") {
-                    ForEach(groups, id: \.self) { g in groupRow(g) }
-                }
-            }
-            .overlay {
-                if groups.isEmpty {
-                    if let loading = library.waiting {
-                        WaitingView(text: loading)
-                    } else {
-                        ContentUnavailableView("Nothing here", systemImage: "tray",
-                                               description: Text("This playlist has no \(title.lowercased())."))
-                    }
-                }
-            }
-        }
-    }
-
-    /// A row to one of the tab's own lists, with a coloured picture as the iPhone's Settings has.
-    private func shelfRow(_ shelf: Shelf, _ title: String, _ symbol: String, _ color: Color, _ count: String) -> some View {
-        NavigationLink(value: shelf) {
-            HStack(spacing: 12) {
-                IconTile(symbol: symbol, color: color)
-                Text(title)
-                Spacer()
-                Text(count).foregroundStyle(.secondary).monospacedDigit()
-            }
-        }
-    }
-
-    /// A title over a row of posters, with See All when there are more.
-    private func shelfHeader(_ title: String, all: Shelf?) -> some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(title).brandHeading(21, relativeTo: .title3).foregroundStyle(Color.primary)
-            Spacer()
-            if let all {
-                NavigationLink("See All", value: all).font(.subheadline)
-            }
-        }
-        .textCase(nil)
-        .padding(.horizontal, -4)
-    }
-
-    /// Posters side by side, swiped across, as the iPhone's TV app shows them.
-    private func posterShelf(_ items: [(Channel, Watch?)]) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            LazyHStack(alignment: .top, spacing: 12) {
-                ForEach(items, id: \.0.id) { ch, w in PosterTile(channel: ch, playing: $playing, watch: w) }
-            }
-            .padding(.horizontal, 16)
-        }
-        .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
-        .listRowBackground(Color.clear)
     }
 
     @ViewBuilder private func groupRow(_ g: String) -> some View {
@@ -909,7 +708,7 @@ struct ShelfList: View {
                     ForEach(RamadanNow.titles(library, span).0) { ch in ChannelRow(channel: ch, playing: $playing) }
                 }
             case .group(let g):
-                ForEach(library.groupItems(kind, g)) { ch in ChannelRow(channel: ch, playing: $playing) }
+                ForEach(library.openItems(kind, g)) { ch in ChannelRow(channel: ch, playing: $playing) }
             case .collections:
                 ForEach(library.collections(), id: \.name) { c in
                     Section(c.name) {
@@ -937,8 +736,6 @@ struct ChannelRow: View {
     var watch: Watch? = nil
     /// In a plain list the row lies on the page's own background; in a card list it keeps the card.
     var onPage = true
-    /// The new look's Live TV: each channel on a card of its own.
-    var card = false
     @Environment(Library.self) private var library
     @Environment(Prefs.self) private var prefs
     @Environment(\.openGuide) private var openGuide
@@ -955,9 +752,7 @@ struct ChannelRow: View {
                     .buttonStyle(.plain)
             }
         }
-        .listRowBackground(rowBackground)
-        .listRowSeparator(card ? .hidden : .automatic)
-        .listRowInsets(card ? EdgeInsets(top: 14, leading: 28, bottom: 14, trailing: 24) : nil)
+        .listRowBackground(onPage ? Color.clear : nil)
         .swipeActions(edge: .leading) {
             Button { library.toggleFavorite(channel) } label: {
                 Label(fav ? "Remove from Favourites" : "Add to Favourites", systemImage: fav ? "star.slash" : "star")
@@ -991,14 +786,6 @@ struct ChannelRow: View {
 
     private var fav: Bool { library.isFavorite(channel) }
 
-    private var rowBackground: AnyView? {
-        if card {
-            return AnyView(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(NewLook.card)
-                .padding(.vertical, 5).padding(.horizontal, 16))
-        }
-        return onPage ? AnyView(Color.clear) : nil
-    }
-
     private var row: some View {
         HStack(spacing: 12) {
             Logo(url: channel.logo.isEmpty ? (library.guideLogos[channel.epgKey] ?? "") : channel.logo,
@@ -1025,7 +812,7 @@ struct ChannelRow: View {
                     ProgressView(value: progress(now)).tint(Theme.accent)
                     if let next = library.schedule(channel).first(where: { $0.start >= now.stop }) {
                         Text("\(clock(next.start))  \(next.title)")
-                            .font(.footnote).foregroundStyle(.tertiary).lineLimit(1)
+                            .font(.footnote).foregroundStyle(.secondary).opacity(0.8).lineLimit(1)
                     }
                 } else if !channel.info.isEmpty {
                     Text(channel.info).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
@@ -1070,10 +857,10 @@ struct Logo: View {
     var wide = true
 
     var body: some View {
-        if NewLook.on && wide { tile } else { plain }
+        if wide { tile } else { poster }
     }
 
-    /// The new look: the logo on a square of the channel's colour (UHF, iMPlayer).
+    /// The logo on a square of the channel's colour (UHF, iMPlayer).
     private var tile: some View {
         ZStack {
             let color = StageColor.row(Int(Artwork.hueIndex(name)))
@@ -1091,26 +878,17 @@ struct Logo: View {
             .multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.6).padding(.horizontal, 4)
     }
 
-    @ViewBuilder private var plain: some View {
-        let size = wide ? CGSize(width: 64, height: 40) : CGSize(width: 44, height: 64)
-        RemoteImage(url: url, points: max(size.width, size.height), fit: wide) {
-            if wide {
-                DrawnLogo(name: name).padding(.vertical, 2)
-            } else {
-                let (top, bottom) = Artwork.hue(name)
-                ZStack {
-                    LinearGradient(colors: [top, bottom], startPoint: .top, endPoint: .bottom)
-                    Text(initials).font(.caption.bold()).foregroundStyle(.white.opacity(0.9))
-                }
+    private var poster: some View {
+        RemoteImage(url: url, points: 64) {
+            let (top, bottom) = Artwork.hue(name)
+            ZStack {
+                LinearGradient(colors: [top, bottom], startPoint: .top, endPoint: .bottom)
+                Text(Artwork.initials(name)).font(.caption.bold()).foregroundStyle(.white.opacity(0.9))
             }
         }
-        .frame(width: size.width, height: size.height)
+        .frame(width: 44, height: 64)
         .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
         .accessibilityHidden(true)
-    }
-
-    private var initials: String {
-        Artwork.initials(name)
     }
 }
 
@@ -1186,34 +964,6 @@ struct FinishView: View {
             .navigationTitle("Done within " + spanText)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
-        }
-    }
-}
-
-extension View {
-    /// A list row with no background, separator or insets (chips, cards and pills in the new look's lists).
-    func plainRow() -> some View {
-        listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
-    }
-}
-
-/// The title bar and its search box, for the earlier look only: the new pages have their own, and iOS builds these even
-/// where they never show.
-private struct OldBar<Bar: ToolbarContent>: ViewModifier {
-    let on: Bool
-    @Binding var search: String
-    let live: Bool
-    let title: String
-    @ToolbarContentBuilder let bar: () -> Bar
-
-    func body(content: Content) -> some View {
-        if on {
-            content
-                .toolbar(content: bar)
-                .searchable(text: $search, placement: live ? .navigationBarDrawer(displayMode: .always) : .automatic,
-                            prompt: live ? "Search channels" : "Search \(title.lowercased())")
-        } else {
-            content
         }
     }
 }

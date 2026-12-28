@@ -137,8 +137,6 @@ struct Assignment {
 public struct ParsedGuide: Sendable {
     /// Playlist key → its programmes, sorted by start.
     public var programs: [String: [Program]]
-    /// Every channel the file lists.
-    public var channels: [GuideChannel]
     /// Playlist key → the logo the guide gives the channel that feeds it.
     public var logos: [String: String]
     /// Playlist key → the id of the guide channel that feeds it.
@@ -146,8 +144,7 @@ public struct ParsedGuide: Sendable {
 }
 
 public enum Epg {
-    /// Reads an XMLTV file (plain or .gz) and returns programmes for matched channels plus the list of
-    /// every channel the file offers. [shiftMs] corrects guides with a wrong time zone.
+    /// Reads an XMLTV file (plain or .gz) and returns the programmes of matched channels. [shiftMs] corrects guides with a wrong time zone.
     public static func parse(file: URL, matcher: GuideMatcher, now: Int64, source: String = "", shiftMs: Int64 = 0) throws -> ParsedGuide {
         var url = file
         var temp: URL?
@@ -160,12 +157,6 @@ public enum Epg {
         defer { if let temp { try? FileManager.default.removeItem(at: temp) } }
         guard let parser = XMLParser(contentsOf: url) else { throw LoadError.empty("The guide file can't be read") }
         return run(parser, matcher: matcher, now: now, source: source, shiftMs: shiftMs)
-    }
-
-    /// The same, from a guide held in memory (plain XML or gzip).
-    public static func parse(data: Data, matcher: GuideMatcher, now: Int64, source: String = "", shiftMs: Int64 = 0) throws -> ParsedGuide {
-        let xml = GZip.isGzip(data) ? try GZip.decompress(data) : data
-        return run(XMLParser(data: xml), matcher: matcher, now: now, source: source, shiftMs: shiftMs)
     }
 
     static func run(_ parser: XMLParser, matcher: GuideMatcher, now: Int64, source: String, shiftMs: Int64) -> ParsedGuide {
@@ -227,12 +218,6 @@ public enum Epg {
             if list[j].contains(now) { return list[j] }
         }
         return nil
-    }
-
-    public static func next(_ list: [Program]?, _ now: Int64) -> Program? {
-        guard let list, !list.isEmpty else { return nil }
-        let i = lastStarted(list, now) + 1
-        return i < list.count ? list[i] : nil
     }
 
     /// XMLTV time like "20261020143000 +0400" → epoch ms (0 if invalid).
@@ -489,10 +474,6 @@ final class XMLTVReader: NSObject, XMLParserDelegate {
             }
             out[k] = list
         }
-        let listed = nameOrder.map { id in
-            GuideChannel(id: id, name: names[id]?.first { !$0.trimmingCharacters(in: .whitespaces).isEmpty } ?? id,
-                         source: source, logo: icons[id] ?? "")
-        }
         var logos: [String: String] = [:]
         var fedBy: [String: String] = [:]
         for (id, keys) in routes ?? [:] {
@@ -502,6 +483,6 @@ final class XMLTVReader: NSObject, XMLParserDelegate {
             }
         }
         for (id, keys) in late { for k in keys where fedBy[k] == nil { fedBy[k] = id } }
-        return ParsedGuide(programs: out, channels: listed, logos: logos, fedBy: fedBy)
+        return ParsedGuide(programs: out, logos: logos, fedBy: fedBy)
     }
 }

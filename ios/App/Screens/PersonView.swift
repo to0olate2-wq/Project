@@ -64,9 +64,9 @@ struct PersonView: View {
                     }
                 }
                 .listRowBackground(Color.clear)
-                if !bio.isEmpty {
-                    Text(bio).font(.callout).lineLimit(8)
-                }
+            }
+            if !bio.isEmpty {
+                Section { Text(bio).font(.callout).lineLimit(8) }
             }
             switch state {
             case "loading":

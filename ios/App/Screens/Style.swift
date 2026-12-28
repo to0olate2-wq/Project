@@ -9,7 +9,7 @@ import UIKit
 extension View {
     /// A section or page heading in the iPhone's own type, sized by its text style (it grows with the
     /// iPhone's text size setting).
-    func brandHeading(_ size: CGFloat, relativeTo style: Font.TextStyle = .title) -> some View {
+    func brandHeading(_ style: Font.TextStyle = .title) -> some View {
         font(.system(style, weight: .bold))
     }
 }
@@ -127,23 +127,6 @@ struct DrawnPoster: View {
     }
 }
 
-/// A channel's square with its initials in its colour, when it has no logo.
-struct DrawnLogo: View {
-    let name: String
-    var body: some View {
-        let (top, _) = Artwork.hue(name)
-        GeometryReader { g in
-            let side = min(g.size.width, g.size.height)
-            Text(Artwork.initials(name))
-                .font(.system(size: side * 0.36, weight: .bold, design: .rounded))
-                .foregroundStyle(.white)
-                .frame(width: side, height: side)
-                .background(top.gradient, in: RoundedRectangle(cornerRadius: side * 0.22, style: .continuous))
-                .frame(width: g.size.width, height: g.size.height)
-        }
-    }
-}
-
 // MARK: Pictures from the provider, kept once loaded
 
 /// Loads pictures away from the screen, at the size they're shown, and keeps them (memory, and on disk by
@@ -230,6 +213,8 @@ struct RemoteImage<Placeholder: View>: View {
                 placeholder()
             }
         }
+        // A picture says nothing by itself: the title beside it is read out.
+        .accessibilityHidden(true)
         .task(id: url) {
             if let hit = ImageStore.shared.cached(url, pixels) { image = hit; return }
             image = nil

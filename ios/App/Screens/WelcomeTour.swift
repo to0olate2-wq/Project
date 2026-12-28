@@ -23,11 +23,11 @@ struct WelcomeView: View {
                         .frame(maxWidth: 310).padding(.top, 12)
                     VStack(spacing: 12) {
                         Button { adding = true } label: { WideButton(text: "Add your playlist") }
-                        Button { copying = true } label: { WideButton(text: "Copy from my Android phone or TV", quiet: true) }
+                        Button { copying = true } label: { WideButton(text: "Copy from another device", quiet: true) }
                     }
                     .buttonStyle(.plain)
                     .padding(.top, 34)
-                    Label("No account. Everything stays on this iPhone.", systemImage: "lock")
+                    Label("No account. Everything stays on this \(Device.word).", systemImage: "lock")
                         .font(.footnote).foregroundStyle(.white.opacity(0.66)).padding(.top, 18)
                 }
                 .foregroundStyle(.white)

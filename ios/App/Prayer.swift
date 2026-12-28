@@ -1,6 +1,6 @@
 import PlayerCore
 import SwiftUI
-import UserNotifications
+@preconcurrency import UserNotifications
 
 /// Prayer times: worked out on the phone for the time zone's city, as on Android. On the iPhone the reminders are
 /// notifications planned a week ahead, so they come even when the app is closed; with "pause", the player also
@@ -113,8 +113,8 @@ struct PrayerSettingsView: View {
                 Text(place.guessed ? "Today" : "Today in \(place.city)")
             } footer: {
                 Text(place.guessed
-                     ? "Worked out from your iPhone's time zone, which has no city here, so the times are rough."
-                     : "Worked out on your iPhone for your time zone's city, with no internet. They can be a few minutes off your mosque's timetable.")
+                     ? "Worked out from your \(Device.word)'s time zone, which has no city here, so the times are rough."
+                     : "Worked out on your \(Device.word) for your time zone's city, with no internet. They can be a few minutes off your mosque's timetable.")
             }
             Section {
                 Picker("Reminders", selection: $prefs.settings.prayerMode) {

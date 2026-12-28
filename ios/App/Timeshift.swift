@@ -383,7 +383,9 @@ final class LocalStream: @unchecked Sendable {
         lock.lock()
         let w = windows[name], c = captures[String(name.split(separator: "-").first ?? "")]
         lock.unlock()
-        guard var (tables, window, at) = w, let ring = c?.ring else { return nil }
+        guard let w, let ring = c?.ring else { return nil }
+        let tables = w.0
+        var (window, at) = (w.1, w.2)
         // Every picture a player can start at, from where the last look ended.
         while let data = try? ring.read(at, max: 700 * TsProbe.packet, waitMs: 0), data.count >= TsProbe.packet {
             let bytes = Data(data)
@@ -635,7 +637,9 @@ final class Timeshift {
         return LocalStream.shared.url(capture, offset: off)
     }
 
+    #if DEBUG
     func behind(_ positionMs: Int64) -> Int64 { max(nowMs() - (openedAt + max(positionMs, 0)), 0) }
+    #endif
     func oldest() -> Int64? { capture.ring.oldestTime() }
     var failed: Bool { capture.state == .failed }
     /// The channel is coming in.

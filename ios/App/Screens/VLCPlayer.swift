@@ -2,7 +2,7 @@
 import AVFoundation
 import Combine
 import MediaPlayer
-import MobileVLCKit
+@preconcurrency import MobileVLCKit
 import PlayerCore
 import SwiftUI
 
@@ -175,7 +175,6 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
             self?.player.time = VLCTime(int: Int32(clamping: ms))
         }, failed: { [weak self] in self?.failed ?? false }, pause: { [weak self] in self?.pause() },
                       resume: { [weak self] in self?.resume() })
-        PlayState.info = { [weak self] in self?.streamInfo ?? [] }
         takeCommands()
         showNowPlaying()
     }

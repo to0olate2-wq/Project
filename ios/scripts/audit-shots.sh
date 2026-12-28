@@ -8,7 +8,8 @@ limit() { perl -e 'alarm shift; exec @ARGV' "$@"; }
 DEV=$(xcrun simctl list devices available -j | KIND="$KIND" python3 -c '
 import json, os, sys
 d = [d for rt, ds in json.load(sys.stdin)["devices"].items() if "iOS" in rt for d in ds if d["name"].startswith(os.environ["KIND"])]
-print(d[-1]["udid"] if d else "")')
+pro = [x for x in d if "Pro" in x["name"] and "Max" not in x["name"]]  # the usual iPhone, not the last in the list (the SE)
+print((pro or d)[-1]["udid"] if d else "")')
 [ -n "$DEV" ] || { echo "no $KIND here"; xcrun simctl list devices available; exit 0; }
 xcrun simctl list devices available | grep "$DEV"
 xcrun simctl boot "$DEV" 2>/dev/null; xcrun simctl bootstatus "$DEV" -b >/dev/null

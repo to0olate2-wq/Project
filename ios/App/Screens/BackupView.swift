@@ -47,7 +47,7 @@ struct BackupView: View {
                     Label("Restore from a backup", systemImage: "arrow.counterclockwise")
                 }
             } footer: {
-                Text("A backup from The Player on this iPhone or on Android. What the file has comes back; nothing here is removed.")
+                Text("A backup from The Player on this \(Device.word) or on Android. What the file has comes back; nothing here is removed.")
             }
             if let openedFile {
                 Section {

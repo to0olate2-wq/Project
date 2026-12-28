@@ -59,71 +59,10 @@ final class LivePreviewGate {
     }
 }
 
-// MARK: A logo's own colour
-
-/// The colour around a logo (its border pixels), so the logo sits on its own brand colour as in UHF; nil for a logo
-/// with a see-through or white background, which then takes the channel's drawn colour.
-@MainActor
-final class LogoColors {
-    static let shared = LogoColors()
-    private var made: [String: UIColor?] = [:]
-
-    func cached(_ url: String) -> UIColor?? { made[url] }
-
-    func color(_ url: String) async -> UIColor? {
-        if let hit = made[url] { return hit }
-        guard !url.isEmpty, let image = await ImageStore.shared.load(url, 48), let cg = image.cgImage else {
-            made[url] = .some(nil)
-            return nil
-        }
-        let found = await Task.detached(priority: .utility) { LogoColors.border(cg) }.value
-        made[url] = .some(found)
-        return found
-    }
-
-    nonisolated static func border(_ cg: CGImage) -> UIColor? {
-        let side = 16
-        var px = [UInt8](repeating: 0, count: side * side * 4)
-        guard let ctx = CGContext(data: &px, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4,
-                                  space: CGColorSpaceCreateDeviceRGB(),
-                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
-        ctx.draw(cg, in: CGRect(x: 0, y: 0, width: side, height: side))
-        var r = 0, g = 0, b = 0, n = 0
-        for y in 0..<side {
-            for x in 0..<side where x == 0 || y == 0 || x == side - 1 || y == side - 1 {
-                let i = (y * side + x) * 4
-                guard px[i + 3] > 200 else { continue }
-                r += Int(px[i]); g += Int(px[i + 1]); b += Int(px[i + 2]); n += 1
-            }
-        }
-        guard n >= side * 2 else { return nil }
-        let (cr, cg2, cb) = (Double(r) / Double(n) / 255, Double(g) / Double(n) / 255, Double(b) / Double(n) / 255)
-        // White or near-white backgrounds say nothing about the brand.
-        if cr > 0.9 && cg2 > 0.9 && cb > 0.9 { return nil }
-        return UIColor(red: cr, green: cg2, blue: cb, alpha: 1)
-    }
-}
-
-/// A channel's colour: its logo's own, or the one drawn from its name.
-struct ChannelColor {
-    static func pair(_ ch: Channel, logo: String, found: UIColor?) -> (Color, Color) {
-        if let spec = DemoLogo.Spec(logo) { return (spec.color, spec.color.opacity(0.75)) }
-        if let found { return (Color(found), Color(found).opacity(0.75)) }
-        return Artwork.hue(ch.name)
-    }
-}
-
 // MARK: The page (as the owner approved it on Dec 25, "iPhone live design" pictures)
 
 /// A channel's colour as a UIColor, to mix with the page's background.
 enum StageColor {
-    static func base(_ ch: Channel, logo: String, found: UIColor?) -> UIColor {
-        if let spec = DemoLogo.Spec(logo) { return UIColor(spec.color) }
-        if let found { return found }
-        let pair = Artwork.hues[Int(Artwork.hueIndex(ch.name))]
-        return UIColor(Artwork.color(pair.0))
-    }
-
     /// The rows' colours, in order down a group, so neighbours always differ (as in the approved pictures):
     /// red, amber, purple, teal, blue, pink, indigo, slate, green.
     static let palette: [UIColor] = {
@@ -137,14 +76,6 @@ enum StageColor {
     }()
 
     static func row(_ index: Int) -> UIColor { palette[((index % palette.count) + palette.count) % palette.count] }
-
-    /// [c] laid over the page's background at [k] (the rows: 34% on dark, 17% on light).
-    static func mix(_ c: UIColor, _ k: CGFloat, dark: Bool) -> Color {
-        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
-        c.getRed(&r, green: &g, blue: &b, alpha: &a)
-        let base: CGFloat = dark ? 0.043 : 1
-        return Color(red: base + (r - base) * k, green: base + (g - base) * k, blue: base + (b - base) * k)
-    }
 
     static func shade(_ c: UIColor, _ k: CGFloat) -> Color {
         var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
@@ -219,7 +150,6 @@ struct LiveStage: View {
     let openSearch: () -> Void
     @Environment(Library.self) private var library
     @Environment(\.scenePhase) private var phase
-    @Environment(\.colorScheme) private var scheme
     @State private var preview = LivePreview()
     @State private var focused: Channel?
     @State private var kept = StagePages()
@@ -369,9 +299,7 @@ private final class StagePages {
 /// The still picture under the live one: the channel's colour with its logo or its words, large.
 private struct StageStill: View {
     let channel: Channel
-    let logo: String
     let color: UIColor
-    var markSize: CGFloat = 40
 
     var body: some View {
         ZStack {
@@ -408,7 +336,7 @@ private struct StageHero: View {
             ZStack(alignment: .bottomLeading) {
                 Color.black
                 if let channel, !preview.live {
-                    StageStill(channel: channel, logo: logo, color: color)
+                    StageStill(channel: channel, color: color)
                     if !UserDefaults.standard.bool(forKey: "demoArt") {
                         ChannelFace(channel: channel, logo: logo, look: SectionLook(), size: 42, points: 240)
                             .frame(width: size.width * 0.55, height: height * 0.5)

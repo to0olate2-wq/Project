@@ -94,7 +94,7 @@ Signing, TestFlight and the App Store need the owner's Apple Developer account a
   any channel (`TrackMemory.lately`), else the languages in Settings. Switched on again when a channel sends its tracks
   anew (`keepSubtitle`). Test channel: `live-subs.ts` (channels 2 and 4 of the made-up provider).
 - **Adding a playlist:** `LoadStep`s from the loaders → `Library.story` → `LoadingRows` (also while one opens). Then
-  `ChooseGroupsView` when it has five groups or more; the same page is Settings → Live TV → Lists and groups. Hidden, never
+  `ChooseGroupsView` when it has five groups or more; the same page is Settings → Live TV → Choose what to see. Hidden, never
   deleted; a kind with every group hidden leaves the tabs.
 - **The check of Dec 27** (rules that came out of it; each has a line in the self test):
   - A refresh never loses a kind the provider didn't answer for: `LoadedPlaylist.missing` / `keeping`, `Library.whole`; an

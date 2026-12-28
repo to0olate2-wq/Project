@@ -30,8 +30,6 @@ struct LiveContext {
         if !run.isEmpty || head != nil { out.append((head, run)) }
         return out.filter { !$0.1.isEmpty }
     }
-
-    var playable: [Channel] { list.filter { !$0.isSeparator } }
 }
 
 /// How a run of channels under one heading is drawn: the words they all share, and the logos most of them repeat.
@@ -100,17 +98,4 @@ struct NameMark: View {
 func liveProgress(_ p: Program) -> Double {
     let len = Double(p.stop - p.start)
     return len > 0 ? min(max(Double(nowMs() - p.start) / len, 0), 1) : 0
-}
-
-/// The group switcher and the groups used lately as chips, at the top of every layout.
-struct QualityBadge: View {
-    let channel: Channel
-    var body: some View {
-        if let q = channel.tidyQuality {
-            Text(q).font(.caption2.weight(.heavy))
-                .padding(.horizontal, 5).padding(.vertical, 2)
-                .background(.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 4, style: .continuous))
-                .foregroundStyle(.white)
-        }
-    }
 }

@@ -2,7 +2,7 @@ import CommonCrypto
 import Foundation
 import PlayerCore
 import UIKit
-import UserNotifications
+@preconcurrency import UserNotifications
 
 /// Recordings of live TV: "Record" in the player and in the TV guide, "Record series", and replays saved from
 /// the provider's archive. Android's RecordCenter, made for the iPhone: iOS doesn't let an app wake itself to
@@ -37,9 +37,8 @@ final class RecordCenter {
             return
         }
         #endif
-        if let data = try? Data(contentsOf: bookFile), let b = try? JSONDecoder().decode(RecordBook.self, from: data) {
-            book = b
-        }
+        // (A list that can't be read is taken from its last good copy: starting empty would lose the recordings.)
+        if let b = Disk.read(RecordBook.self, bookFile) { book = b }
         // Recordings that were under way when the app was closed.
         let now = nowMs()
         for i in book.recordings.indices where book.recordings[i].state == .recording {
@@ -273,14 +272,16 @@ final class RecordCenter {
     }
 
     private func grew(_ id: String, _ bytes: Int64) {
-        guard let i = book.recordings.firstIndex(where: { $0.id == id }) else { return }
+        // (Deleted while it was being made: only the phone is told that nothing holds it awake any more.)
+        guard let i = book.recordings.firstIndex(where: { $0.id == id }) else { holdOnInBackground(); return }
         book.recordings[i].size = bytes
     }
 
     private func ended(_ id: String, problem: String?, bytes: Int64) {
         running[id] = nil
         captures[id] = nil
-        guard let i = book.recordings.firstIndex(where: { $0.id == id }) else { return }
+        // (Deleted while it was being made: only the phone is told that nothing holds it awake any more.)
+        guard let i = book.recordings.firstIndex(where: { $0.id == id }) else { holdOnInBackground(); return }
         book.recordings[i].size = bytes
         closeUp(i, note: problem, now: nowMs())
         save()
@@ -438,12 +439,12 @@ final class SharedRecorder: Recorder, @unchecked Sendable {
         let c = capture
         await MainActor.run { LiveShare.close(c) }
         guard problem == nil || problem == Self.dropped, bytes == 0, isList || capture.state == .failed, !done else {
-            lock.lock(); defer { lock.unlock() }
-            if gaps > 0 { return note ?? "The connection dropped for a while: a part is missing." }
-            return note ?? problem
+            let why = lock.withLock { note }
+            if gaps > 0 { return why ?? "The connection dropped for a while: a part is missing." }
+            return why ?? problem
         }
         let o = Capture(url: url, userAgent: agent, referrer: r.referrer, file: file, stopAt: r.stop, finite: false)
-        lock.lock(); other = o; lock.unlock()
+        lock.withLock { other = o }
         return await o.run(onGrow: onGrow)
     }
 
@@ -468,9 +469,9 @@ final class SharedRecorder: Recorder, @unchecked Sendable {
                 continue
             }
             if written == 0, Hls.isPlaylist(String(decoding: got.prefix(64), as: UTF8.self)) { isList = true; return nil }
-            do { try out.write(contentsOf: got) } catch { return "There's no room left on this iPhone." }
+            do { try out.write(contentsOf: got) } catch { return "There's no room left on this \(Device.word)." }
             pos += Int64(got.count)
-            lock.lock(); written += Int64(got.count); let w = written; lock.unlock()
+            let w = lock.withLock { written += Int64(got.count); return written }
             if w - reported >= 1_000_000 { reported = w; onGrow(w) }
         }
         return nil
@@ -625,7 +626,7 @@ final class Capture: NSObject, URLSessionDataDelegate, Recorder, @unchecked Send
         var drops = 0
         var target = URL(string: url)
         while !isStopped, let u = target {
-            let error = await fetch(u, writing: true)
+            let error = await fetch(u)
             if isStopped { break }
             if isPlaylist {
                 let text = String(decoding: playlistText, as: UTF8.self)
@@ -650,10 +651,7 @@ final class Capture: NSObject, URLSessionDataDelegate, Recorder, @unchecked Send
             try? await Task.sleep(nanoseconds: 2_000_000_000)
             target = URL(string: url)
         }
-        lock.lock()
-        let note = stopNote
-        lock.unlock()
-        if let note { return note }
+        if let note = lock.withLock({ stopNote }) { return note }
         if finite { return bytes > 0 && problem == nil ? nil : (problem ?? "Nothing came from the provider.") }
         return bytes > 0 && nowMs() >= stopAt - 2000 ? nil : problem
     }
@@ -754,7 +752,7 @@ final class Capture: NSObject, URLSessionDataDelegate, Recorder, @unchecked Send
     // MARK: Plain stream
 
     /// One GET: writes what comes to the file, unless it turns out to be a playlist (kept in memory).
-    private func fetch(_ u: URL, writing: Bool) async -> Error? {
+    private func fetch(_ u: URL) async -> Error? {
         guard let session else { return nil }
         head = Data(); deciding = true; isPlaylist = false; playlistText = Data(); status = 200; finalURL = nil
         return await withCheckedContinuation { (c: CheckedContinuation<Error?, Never>) in
@@ -821,7 +819,7 @@ final class Capture: NSObject, URLSessionDataDelegate, Recorder, @unchecked Send
         do {
             try out.write(contentsOf: data)
         } catch {
-            stop(note: "There's no room left on this iPhone.")
+            stop(note: "There's no room left on this \(Device.word).")
             return
         }
         lock.lock()

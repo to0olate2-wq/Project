@@ -25,7 +25,7 @@ struct DownloadsView: View {
                 Section {
                     ForEach(saved) { row($0) }
                 } header: {
-                    Text("On this iPhone")
+                    Text("On this \(Device.word)")
                 } footer: {
                     Text("\(Offline.sizeText(downloads.usedSpace)) used, \(Offline.sizeText(downloads.freeSpace)) free.")
                 }

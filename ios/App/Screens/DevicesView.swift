@@ -18,7 +18,7 @@ struct DevicesView: View {
                 Section {
                     Label(link.status, systemImage: "arrow.triangle.2.circlepath")
                     Button("Sync now") { link.now() }.disabled(link.nearby == 0)
-                    Button("Unlink this iPhone", role: .destructive) { unlinking = true }
+                    Button("Unlink this \(Device.word)", role: .destructive) { unlinking = true }
                 } header: {
                     Text("Kept in step")
                 } footer: {
@@ -26,7 +26,7 @@ struct DevicesView: View {
                 }
             }
             Section {
-                NavigationLink { SharingView() } label: { Label("Share from this iPhone", systemImage: "iphone.radiowaves.left.and.right") }
+                NavigationLink { SharingView() } label: { Label("Share from this \(Device.word)", systemImage: "iphone.radiowaves.left.and.right") }
             } footer: {
                 Text("Shows a code to type on your other iPhone, Android phone or TV.")
             }
@@ -64,7 +64,8 @@ struct DevicesView: View {
             }
         }
         .navigationTitle("Your devices")
-        .confirmationDialog("Unlink this iPhone?", isPresented: $unlinking, titleVisibility: .visible) {
+        .navigationBarTitleDisplayMode(.inline)
+        .confirmationDialog("Unlink this \(Device.word)?", isPresented: $unlinking, titleVisibility: .visible) {
             Button("Unlink", role: .destructive) { link.unlink() }
         } message: {
             Text("Both devices keep everything they have; they only stop following each other.")
@@ -106,13 +107,13 @@ struct LinkSheet: View {
                         let r = library.importBundle(theirs)
                         done = r.describe
                     } label: {
-                        Label("Copy to this iPhone", systemImage: "square.and.arrow.down")
+                        Label("Copy to this \(Device.word)", systemImage: "square.and.arrow.down")
                     }
                     .disabled(busy != nil || theirs.playlists.isEmpty)
                     Button {
                         Task { await send(connection) }
                     } label: {
-                        Label("Send this iPhone's playlists there", systemImage: "square.and.arrow.up")
+                        Label("Send this \(Device.word)'s playlists there", systemImage: "square.and.arrow.up")
                     }
                     .disabled(busy != nil || library.playlists.isEmpty)
                 } footer: {
@@ -261,7 +262,7 @@ final class DeviceFinder {
             var words: String?
             switch state {
             case .waiting, .failed:
-                words = "The Player can't look on this Wi-Fi. Allow Local Network for The Player in the iPhone's Settings, or type the address."
+                words = "The Player can't look on this Wi-Fi. Allow Local Network for The Player in the \(Device.word)'s Settings, or type the address."
             default:
                 break
             }

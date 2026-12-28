@@ -133,7 +133,7 @@ struct PlayerSwipes: UIViewRepresentable {
             guard let window, let now, let going else { return }
             let by = p.translation(in: window)
             switch (going, p.state) {
-            case let (.level(kind), .began):
+            case (.level, .began):
                 startLevel = Double(window.screen.brightness)
             case let (.level(kind), .changed):
                 let level = min(max(startLevel - Double(by.y / max(now.area.height * 0.6, 220)), 0), 1)
@@ -160,9 +160,8 @@ struct PlayerSwipes: UIViewRepresentable {
     }
 }
 
-/// The level shown while a swipe sets the brightness or the sound.
+/// The level shown while a swipe sets the brightness.
 struct SwipeLevelBadge: View {
-    let kind: PlayerSwipes.Kind
     let level: Double
 
     var body: some View {

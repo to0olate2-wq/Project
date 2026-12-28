@@ -191,6 +191,10 @@ struct PlayerScreen: View {
         }
         .background(Color.black.ignoresSafeArea())
         .environment(\.colorScheme, .dark)
+        // (The clock over a black page is white in light mode too.)
+        .preferredColorScheme(.dark)
+        // Buttons and lists around a picture: larger words than this push each other out.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .statusBarHidden(!upright || filled)
         .persistentSystemOverlays(upright ? .automatic : .hidden)
         .defersSystemGestures(on: upright ? [] : .bottom)
@@ -221,7 +225,7 @@ struct PlayerScreen: View {
                     .padding(.top, tall ? ins.top : 0)
                     .padding(.leading, left)
                 if tall {
-                    underPicture(ins)
+                    underPicture()
                         .frame(width: full.width, height: max(full.height - ins.top - pic.height, 0))
                         .padding(.top, ins.top + pic.height)
                 } else if let panel {
@@ -328,7 +332,7 @@ struct PlayerScreen: View {
                     .accessibilityLabel("Double speed")
             }
             if let swipe = swipeLevel {
-                SwipeLevelBadge(kind: swipe.0, level: swipe.1)
+                SwipeLevelBadge(level: swipe.1)
                     .frame(maxHeight: .infinity, alignment: .top)
                     .padding(.top, tall ? 14 : 60)
                     .allowsHitTesting(false)
@@ -673,7 +677,7 @@ struct PlayerScreen: View {
         if cast.sentId == r.id { leaveToTV(); return }
         guard cast.canSend(r) else {
             if away { away = false; retryChannel() }
-            show("This one can't go to a Chromecast, so it plays here (downloads stay on this iPhone).")
+            show("This one can't go to a Chromecast, so it plays here (downloads stay on this \(Device.word)).")
             return
         }
         let was = away
@@ -1005,9 +1009,9 @@ struct PlayerScreen: View {
     /// Why nothing plays, from what the provider says about the subscription.
     private func findWhy() async {
         why = nil
-        guard Net.shared.online, let p = library.current, !p.isCombined, !p.isPortal, p.type == .xtream else { return }
+        guard Net.shared.online, let p = library.current, !p.isCombined, p.isPortal || p.type == .xtream else { return }
         guard let a = await library.account(p) else {
-            why = "Your provider's server isn't answering. Nothing is wrong on this iPhone."
+            why = "Your provider's server isn't answering. Nothing is wrong on this \(Device.word)."
             return
         }
         if let end = a.expires, end < nowMs() {
@@ -1218,7 +1222,7 @@ struct PlayerScreen: View {
         return VStack(spacing: tall ? 7 : 12) {
             if !tall { Image(systemName: offline ? "wifi.slash" : "antenna.radiowaves.left.and.right.slash").font(.largeTitle) }
             Text(offline ? "No internet connection" : (current.kind == .live ? "This channel isn't playing right now" : "This isn't playing right now")).font(.headline)
-            Text(offline ? "It plays again by itself as soon as the iPhone is back online."
+            Text(offline ? "It plays again by itself as soon as the \(Device.word) is back online."
                          : why ?? "Asking your provider why…")
                 .font(tall ? .footnote : .subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
             if comesBack && !offline {

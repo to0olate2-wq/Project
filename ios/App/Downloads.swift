@@ -421,7 +421,7 @@ private final class SessionWatcher: NSObject, URLSessionDownloadDelegate, @unche
                 try FileManager.default.moveItem(at: location, to: target)
                 file = name
             } catch {
-                problem = "There's no room left on this iPhone."
+                problem = "There's no room left on this \(Device.word)."
             }
         }
         Task { @MainActor in DownloadCenter.shared.finished(id, file: file, size: size, problem: problem) }

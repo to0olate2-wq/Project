@@ -124,7 +124,7 @@ struct SearchView: View {
     @State private var looking = false
 
     @ViewBuilder private func part(_ title: String, _ items: [Channel], all kind: Kind) -> some View {
-        if !items.isEmpty && NewLook.on && kind != .live {
+        if !items.isEmpty && kind != .live {
             // Films and series as posters to swipe through.
             Section(title) {
                 ScrollView(.horizontal, showsIndicators: false) {

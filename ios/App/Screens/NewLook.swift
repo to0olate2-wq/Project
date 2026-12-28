@@ -12,13 +12,6 @@ import SwiftUI
 // It follows the phone's light or dark appearance; the pictures at the top stay dark in both.
 
 enum NewLook {
-    static var on: Bool {
-        #if DEBUG
-        !UserDefaults.standard.bool(forKey: "oldLook")
-        #else
-        true
-        #endif
-    }
     /// A card on the page (dark grey on black, light grey on white).
     static let card = Color(.secondarySystemBackground)
     /// A chip or round button on the page.
@@ -35,6 +28,7 @@ struct RatingBadge: View {
             Label(String(format: "%.1f", r), systemImage: "star.fill")
                 .labelStyle(.titleAndIcon)
                 .font(.caption2.weight(.bold))
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                 .padding(.horizontal, 6).padding(.vertical, 3)
                 .background(.black.opacity(0.65), in: Capsule())
                 .foregroundStyle(.white)
@@ -49,6 +43,7 @@ struct GlassCircle<Content: View>: View {
     var body: some View {
         content
             .font(.title3)
+            .dynamicTypeSize(...DynamicTypeSize.large)
             .foregroundStyle(.white)
             .frame(width: 40, height: 40)
             .background(.ultraThinMaterial.opacity(0.9), in: Circle())
@@ -63,6 +58,7 @@ struct NLTopBar<Title: View, Trailing: View>: View {
     var overPicture = true
     @ViewBuilder let title: Title
     @ViewBuilder let trailing: Trailing
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         HStack(spacing: 10) {
@@ -77,6 +73,14 @@ struct NLTopBar<Title: View, Trailing: View>: View {
         }
         .padding(.horizontal, 16)
         .padding(.top, top + 6)
+        .background(alignment: .top) {
+            // In light mode iOS writes the clock in black: a light mist behind it, so it reads on a dark picture too.
+            if overPicture && scheme == .light {
+                Rectangle().fill(.regularMaterial).frame(height: top + 10)
+                    .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.7), .init(color: .clear, location: 1)],
+                                         startPoint: .top, endPoint: .bottom))
+            }
+        }
     }
 }
 
@@ -296,79 +300,6 @@ struct TopTenRow: View {
                 .padding(.horizontal, 16)
             }
         }
-    }
-}
-
-/// The channel last watched as a big card at the top of Live TV: its colour, logo, what's on, how far in and
-/// what's next, one tap back into it (the preview iMPlayer keeps at the top of its live screen). With no logo the
-/// channel's name is written large across it.
-struct NLOnNow: View {
-    let channel: Channel
-    @Binding var playing: Channel?
-    @Environment(Library.self) private var library
-
-    var body: some View {
-        let now = library.nowPlaying(channel)
-        let logo = channel.logo.isEmpty ? (library.guideLogos[channel.epgKey] ?? "") : channel.logo
-        let (a, b) = Artwork.hue(channel.name)
-        Button { playing = DownloadCenter.shared.playable(channel) } label: {
-            ZStack(alignment: .bottomLeading) {
-                LinearGradient(colors: [a, b.opacity(0.7), .black], startPoint: .topTrailing, endPoint: .bottomLeading)
-                // Soft rings in the corner so a card without a logo isn't flat.
-                ZStack {
-                    Circle().stroke(.white.opacity(0.10), lineWidth: 26).frame(width: 260)
-                    Circle().stroke(.white.opacity(0.07), lineWidth: 20).frame(width: 170)
-                }
-                .offset(x: 120, y: -70)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                Group {
-                    if logo.isEmpty {
-                        Text(channel.name)
-                            .font(.system(size: 30, weight: .black, design: .rounded))
-                            .foregroundStyle(.white.opacity(0.9))
-                            .lineLimit(2).minimumScaleFactor(0.5)
-                            .multilineTextAlignment(.trailing)
-                            .frame(maxWidth: 190, alignment: .trailing)
-                    } else {
-                        RemoteImage(url: logo, points: 140, fit: true) {
-                            Text(Artwork.initials(channel.name)).font(.system(size: 44, weight: .heavy, design: .rounded))
-                                .foregroundStyle(.white.opacity(0.9))
-                        }
-                        .frame(width: 120, height: 72)
-                    }
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                .padding(18)
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 6) {
-                        Circle().fill(.red).frame(width: 8, height: 8)
-                        Text("LIVE").font(.caption.weight(.heavy)).tracking(0.8)
-                        Text(now == nil ? "Last watched" : channel.name).font(.caption.weight(.semibold)).lineLimit(1).opacity(0.85)
-                    }
-                    // With no guide, the channel's own name is the title.
-                    Text(now?.title ?? channel.name).font(.title2.bold()).lineLimit(2).minimumScaleFactor(0.7)
-                    if let now {
-                        let len = Double(now.stop - now.start)
-                        ProgressView(value: len > 0 ? min(max(Double(nowMs() - now.start) / len, 0), 1) : 0)
-                            .tint(.white)
-                            .padding(.trailing, 64)
-                        if let next = library.schedule(channel).first(where: { $0.start >= now.stop }) {
-                            Text("Next  \(next.title)").font(.footnote).foregroundStyle(.white.opacity(0.7)).lineLimit(1)
-                        }
-                    }
-                }
-                .foregroundStyle(.white)
-                .padding(18)
-                Image(systemName: "play.circle.fill").font(.system(size: 44)).foregroundStyle(.white)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                    .padding(18)
-            }
-            .frame(height: 200)
-            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .shortGuide(channel)
-        .accessibilityLabel("Watch \(channel.name)")
     }
 }
 

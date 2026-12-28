@@ -84,5 +84,4 @@ struct ThePlayerApp: App {
 enum Theme {
     /// The accent colour picked in Settings.
     @MainActor static var accent: Color { Accents.color(Prefs.shared.settings.accent) }
-    static let ink = Color(red: 0x14 / 255, green: 0x12 / 255, blue: 0x11 / 255)
 }

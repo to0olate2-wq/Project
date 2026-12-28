@@ -55,7 +55,7 @@ final class CloudSync {
     @ObservationIgnored private var sentText = Data()
     @ObservationIgnored private var last: Date?
 
-    private static let file = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("ThePlayer/cloud.json")
+    nonisolated private static let file = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("ThePlayer/cloud.json")
     private static let secretFile = file.deletingLastPathComponent().appendingPathComponent("cloud.key")
 
     /// "<key>|<code>": in the Keychain, or a file iOS keeps locked where the app has none (as `AutoSync.key`).

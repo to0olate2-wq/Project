@@ -123,4 +123,30 @@ final class PortalTests: XCTestCase {
         // The first address tried is the likeliest one.
         XCTAssertTrue(http.asked.first!.absoluteString.hasPrefix("http://portal.test/portal.php?"))
     }
+
+    /// The MAC and the session go out with every call: a portal refuses a box that doesn't say who it is.
+    func testSaysWhoItIs() async throws {
+        let http = HeaderHTTP()
+        let api = try PortalAPI(portalUrl: "http://portal.test/c/", mac: "00:1a:79:12:34:56", http: http)
+        let account = try await api.account(now: 0)
+        XCTAssertNotNil(account.expires)
+        XCTAssertTrue(http.sent.count >= 3)
+        XCTAssertTrue(http.sent.allSatisfy { ($0["Cookie"] ?? "").contains("mac=00%3A1A%3A79%3A12%3A34%3A56") })
+        XCTAssertEqual(http.sent.last?["Authorization"], "Bearer TOK")
+    }
+}
+
+/// A portal that keeps the headers it was sent.
+private final class HeaderHTTP: HTTPClient, @unchecked Sendable {
+    private(set) var sent: [[String: String]] = []
+
+    func get(_ url: URL, userAgent: String) async throws -> Data { sent.append([:]); return Data() }
+
+    func get(_ url: URL, headers: [String: String]) async throws -> Data {
+        sent.append(headers)
+        let q = url.absoluteString
+        if q.contains("action=handshake") { return Data(#"{"js":{"token":"TOK"}}"#.utf8) }
+        if q.contains("action=get_main_info") { return Data(#"{"js":{"phone":"December 31, 2030, 11:59 pm"}}"#.utf8) }
+        return Data(#"{"js":{"id":"1"}}"#.utf8)
+    }
 }

@@ -91,6 +91,8 @@ def portal(q):
         return {"token": "TOKEN"}
     if a == "get_profile":
         return {"id": "1"}
+    if a == "get_main_info":
+        return {"mac": "00:1A:79:12:34:56", "phone": time.strftime("%B %d, %Y, 11:59 pm", time.gmtime(time.time() + 40 * 86400))}
     if a == "get_genres":
         return [{"id": "*", "title": "All"}, {"id": "1", "title": "Box"}]
     if a == "get_all_channels":
@@ -151,6 +153,12 @@ class H(http.server.BaseHTTPRequestHandler):
             return
         if self.path.startswith("/portal.php"):
             log("PORTAL", re.sub(r"&(ver|metrics|sn|device_id2?|signature|hw_version_2)=[^&]*", "", self.path)[12:120])
+            # As a real one: the MAC in the cookie, and after the handshake its token.
+            known = "mac=00%3A1A%3A79%3A12%3A34%3A56" in self.headers.get("Cookie", "")
+            if not known or ("action=handshake" not in self.path and self.headers.get("Authorization") != "Bearer TOKEN"):
+                log("PORTAL refused", self.headers.get("Cookie", "")[:60])
+                self.answer(b"Authorization failed.", "text/plain")
+                return
             self.answer(json.dumps({"js": portal(self.path)}).encode())
             return
         if self.path.startswith("/xmltv.php"):

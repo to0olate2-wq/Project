@@ -3,18 +3,6 @@ import PhotosUI
 import SwiftUI
 import UIKit
 
-/// Profile colours, the same as on Android: the main profile has the first, others `(color + 1) % 6`.
-enum ProfileTints {
-    static let all: [Color] = [0xFF6A4D, 0x3DB8A8, 0x5B8DEF, 0xB07CE8, 0x7BC86C, 0xE86FA6].map {
-        Color(red: Double(($0 >> 16) & 0xFF) / 255, green: Double(($0 >> 8) & 0xFF) / 255, blue: Double($0 & 0xFF) / 255)
-    }
-
-    static func of(_ profile: Profile?) -> Color {
-        guard let p = profile else { return all[0] }
-        return all[((p.color + 1) % all.count + all.count) % all.count]
-    }
-}
-
 /// A profile's round picture: one of the cartoon characters (Avatars), the same as on Android.
 struct ProfileBadge: View {
     let avatar: String
@@ -129,7 +117,7 @@ struct WhoView: View {
         VStack(spacing: 32) {
             Spacer()
             Text("Who's watching?")
-                .brandHeading(34, relativeTo: .largeTitle)
+                .brandHeading(.largeTitle)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 24)], spacing: 28) {
                 ForEach(choices) { c in
                     let locked = needsPin && !c.kids
@@ -324,9 +312,10 @@ struct ProfileEditor: View {
                         .padding(.top, 8)
                     if !kids {
                         TextField("Name", text: $name)
-                            .textFieldStyle(.roundedBorder)
                             .multilineTextAlignment(.center)
                             .font(.title3.weight(.semibold))
+                            .padding(.vertical, 11).padding(.horizontal, 14)
+                            .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                             .submitLabel(.done)
                             .onSubmit(saveName)
                             .padding(.horizontal, 40)
@@ -351,7 +340,7 @@ struct ProfileEditor: View {
                         }
                     }
                     .padding(.horizontal)
-                    Text("Faded pictures belong to another profile; you can still pick one. A photo stays on this iPhone; other devices show a cartoon.")
+                    Text("Faded pictures belong to another profile; you can still pick one. A photo stays on this \(Device.word); other devices show a cartoon.")
                         .font(.footnote).foregroundStyle(.secondary)
                         .multilineTextAlignment(.center).padding(.horizontal)
                 }

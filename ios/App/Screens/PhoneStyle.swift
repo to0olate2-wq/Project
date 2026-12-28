@@ -1,6 +1,17 @@
 import PlayerCore
 import SwiftUI
 
+/// What the words call the device in the hand.
+enum Device {
+    static let word: String = {
+        var u = utsname()
+        uname(&u)
+        let model = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"]
+            ?? withUnsafeBytes(of: &u.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+        return model.hasPrefix("iPad") ? "iPad" : "iPhone"
+    }()
+}
+
 /// A coloured rounded square with a symbol, as the iPhone's own Settings shows beside each row.
 struct IconTile: View {
     let symbol: String
@@ -14,32 +25,6 @@ struct IconTile: View {
             .frame(width: size, height: size)
             .background(color.gradient, in: RoundedRectangle(cornerRadius: size * 0.24, style: .continuous))
             .accessibilityHidden(true)
-    }
-}
-
-/// One line of a "what's in it" list, as Apple's own apps show the first time they open.
-struct FeatureRow: View {
-    let symbol: String
-    let title: String
-    let text: String
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 16) {
-            Image(systemName: symbol)
-                .font(.system(size: 28, weight: .medium))
-                .foregroundStyle(Theme.accent)
-                .frame(width: 44)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.headline)
-                Text(text)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 0)
-        }
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -82,6 +67,8 @@ struct FormField: View {
                     showing.toggle()
                 } label: {
                     Image(systemName: showing ? "eye.slash" : "eye").foregroundStyle(.secondary)
+                        .frame(width: 44, height: 30, alignment: .trailing)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.borderless)
                 .accessibilityLabel(showing ? "Hide password" : "Show password")
