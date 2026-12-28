@@ -54,6 +54,7 @@ struct ThePlayerApp: App {
                 SoundWatch.shared.back()
                 MiniPlayer.shared.appBack()
                 AutoSync.shared.start()
+                CloudSync.shared.start()
                 // What can wait does: coming back to the app shows the screen first.
                 Task {
                     try? await Task.sleep(for: .seconds(4))
@@ -67,6 +68,7 @@ struct ThePlayerApp: App {
             if now == .background {
                 MiniPlayer.shared.appLeft()
                 AutoSync.shared.stop()
+                CloudSync.shared.leave()
                 Disk.flush()
                 QuickActions.update()
                 Spotlight.update()

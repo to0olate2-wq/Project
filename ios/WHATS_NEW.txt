@@ -1,3 +1,4 @@
+iCloud: your playlists, favourites and where films were left follow you to your other iPhones and iPads, wherever they are. Settings, Devices, Backup, iCloud.
 A live channel's picture no longer stutters while its subtitles are on.
 Two iPhones can share: Settings, Your devices, Share from this iPhone shows a code; type it on the other one to copy your playlists or keep the two in step.
 Channels from a MAC portal can be recorded, and its films and episodes saved. When a portal's channel drops, a new link is asked for by itself.

@@ -63,7 +63,7 @@ final class AutoSync {
     func link(key: String, peer: String, name: String) {
         stop()
         Self.key = key
-        meta = SyncMeta(deviceId: meta.deviceId)
+        begin()
         meta.peers[peer] = SyncMeta.Peer(name: name, lastSync: 0)
         linked = true
         save()
@@ -76,7 +76,7 @@ final class AutoSync {
     func guest(id: String, name: String) -> (key: String, id: String) {
         if Self.key.isEmpty || !linked {
             Self.key = Data((0 ..< 32).map { _ in UInt8.random(in: 0 ... 255) }).base64EncodedString()
-            meta = SyncMeta(deviceId: meta.deviceId)
+            begin()
             linked = true
         }
         if !id.isEmpty { meta.peers[id] = SyncMeta.Peer(name: name, lastSync: 0) }
@@ -90,7 +90,7 @@ final class AutoSync {
     func unlink() {
         stop()
         Self.key = ""
-        meta = SyncMeta(deviceId: meta.deviceId)
+        if CloudSync.shared.on { meta.peers = [:] } else { meta = SyncMeta(deviceId: meta.deviceId) }
         linked = false
         status = ""
         save()
@@ -143,6 +143,43 @@ final class AutoSync {
 
     func now() { due = Date() }
 
+    /// A new link: the first swap joins the two. (The dates stay when iCloud goes by them too.)
+    private func begin() {
+        if CloudSync.shared.on { meta.first = true; meta.peers = [:] } else { meta = SyncMeta(deviceId: meta.deviceId) }
+    }
+
+    // MARK: For iCloud (CloudSync): one set of dates for both ways, so what comes one way goes on the other
+
+    /// [others]: the devices already there. None: nothing to join, what is here is what there is.
+    func joinCloud(_ others: [String]) {
+        if others.isEmpty { if !linked { meta.first = false } } else if !others.contains(where: { meta.peers[$0] != nil }) { meta.first = true }
+        SyncMerge.note(&meta, Library.shared.syncState, now: nowMs())
+        save()
+    }
+
+    func forCloud(without skip: Set<String>) -> SyncSnapshot {
+        let state = Library.shared.syncState
+        // (`last` stays: the devices on the Wi-Fi are told by `look`.)
+        SyncMerge.note(&meta, state, now: nowMs())
+        return SyncMerge.snapshot(meta, state, device: UIDevice.current.name).without(skip)
+    }
+
+    func fromCloud(_ theirs: SyncSnapshot, without skip: Set<String>) {
+        let here = Library.shared.syncState
+        SyncMerge.note(&meta, here, now: nowMs())
+        let peers = meta.peers
+        let made = SyncMerge.merge(&meta, here, theirs.without(skip), now: nowMs())
+        meta.peers = peers
+        if made != here {
+            Library.shared.take(made)
+            due = Date()
+        }
+        last = Library.shared.syncState
+        save()
+    }
+
+    func shared(_ playlist: String) -> String { meta.shared(playlist) }
+
     /// Another iPhone sends what it has: joined with what is here, and the result goes back.
     private func answer(_ asked: HTTPAsked, _ seal: LinkSeal) -> (Int, String, Data) {
         guard asked.method == "POST", asked.path == "/sync" else { return (404, "text/plain", Data()) }
@@ -178,9 +215,9 @@ final class AutoSync {
         guard !busy, !Library.shared.opening else { return }
         let state = Library.shared.syncState
         if state != last {
-            let changed = SyncMerge.note(&meta, state, now: nowMs())
+            SyncMerge.note(&meta, state, now: nowMs())
             // Several changes usually come together.
-            if last != nil && changed { due = min(due, Date().addingTimeInterval(4)) }
+            if last != nil { due = min(due, Date().addingTimeInterval(4)) }
             last = state
             save()
         }

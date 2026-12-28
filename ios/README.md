@@ -106,6 +106,14 @@ Signing, TestFlight and the App Store need the owner's Apple Developer account a
   - Chromecast: `away` closes the player here before the Chromecast opens the link (one connection), `backHere` goes on.
   - `Library.openItems` for a group shown on a page of its own: never `groupItems`, which has locked groups too.
   - Downloads wait for whoever holds the connection: `DownloadCenter.streaming(_:by:)`.
+- **iCloud** (`CloudSync.swift`, `CloudView`, `CloudGroup` in the core; Ahmed asked for it on Dec 28, "like Snappier": the Android
+  rule "Wi-Fi linking only" stays for Android). An app's own iCloud storage needs a paid Apple Developer account, so it goes
+  through a folder of iCloud Drive picked once on each device (security-scoped bookmark, `NSFileCoordinator`,
+  `NSFilePresenter`): one file per device, closed (AES-GCM) with a key made from a 12-letter code (PBKDF2), joined by
+  `SyncMerge` with the same dates as Wi-Fi linking, so a change can go iPhone → iCloud → iPhone → Wi-Fi → TV. Written 4 s after
+  a change, once a minute at most, and on leaving; the others are read every 20 s and when iOS says the folder changed.
+  Per playlist it can be off (`SyncSnapshot.without`). Recordings aren't shared: two devices would record on one login.
+  Not tried with real iCloud: the simulator has no account, the self test uses a plain folder.
 - **Search in every playlist** (`Elsewhere.swift`): the ones not open are searched in their saved copies, read when typing
   rests and let go when Search is left or memory runs low; combined ones are skipped (their parts are there). Hidden, locked:
   that playlist's own rules. A tap opens the playlist, then the thing (`Library.go`). Not the other playlists' TV guides.

@@ -324,6 +324,7 @@ enum SelfTest {
 
         await portals(library, back: p)
         await shares(library, p)
+        await clouds(library, p)
 
         // MARK: What the provider refuses
         _ = await ask("/admin/full?on")
@@ -540,6 +541,81 @@ enum SelfTest {
         } catch { say(false, "share from this iPhone", error.localizedDescription) }
         AutoSync.shared.unlink()
         sharing.stop()
+    }
+
+    /// iCloud, with a folder of this simulator in its place and this test as the other device.
+    private static func clouds(_ library: Library, _ p: Playlist) async {
+        let cloud = CloudSync.shared, files = FileManager.default
+        let root = files.temporaryDirectory.appendingPathComponent("Drive-\(UUID().uuidString)")
+        let dir = root.appendingPathComponent("The Player"), mine = AutoSync.shared.deviceId + CloudGroup.ending
+        let live = library.items(.live)
+        func own() -> Data? { try? Data(contentsOf: dir.appendingPathComponent(mine)) }
+        do {
+            // A folder with other things in it: ours goes in one of its own.
+            try files.createDirectory(at: root, withIntermediateDirectories: true)
+            try Data("x".utf8).write(to: root.appendingPathComponent("Holiday.txt"))
+            if !library.isFavorite(live[5]) { library.toggleFavorite(live[5]) }
+            try await cloud.turnOn(root)
+            var t = await wait(20) { own() != nil }
+            say(cloud.on && t != nil && CloudGroup.clean(cloud.code).count == 12, "iCloud turned on, this device's file is there", "\(t ?? -1) ms")
+            guard let data = own(), let g = try? JSONDecoder().decode(CloudGroup.self, from: Data(contentsOf: dir.appendingPathComponent(CloudGroup.file))) else { return }
+            say(data.range(of: Data("127.0.0.1".utf8)) == nil && g.key("AAAA-AAAA-AAAA") == nil, "nothing in it can be read without the code")
+            do { try await cloud.join(root, code: "AAAA-AAAA-AAAA"); say(false, "a wrong code is refused") } catch { say(cloud.on, "a wrong code is refused", error.localizedDescription) }
+
+            // The other device joins with the code; it has a favourite of its own.
+            let codeKept = cloud.code
+            guard let seal = LinkSeal(g.key(codeKept) ?? "") else { say(false, "the code opens it"); return }
+            var theirs = p
+            theirs.id = "theirs"
+            var meta = SyncMeta(deviceId: "ipad-2"), watching = Watching()
+            watching.favorites["theirs"] = [live[4].id]
+            var state = SyncState(playlists: [theirs], watching: watching, settings: AppSettings())
+            func theirsNow() -> Set<String> { Set(state.watching.favorites["theirs"] ?? []) }
+            func read() throws {
+                SyncMerge.note(&meta, state, now: nowMs())
+                if let d = own() { state = SyncMerge.merge(&meta, state, try seal.note(d).snapshot, now: nowMs()) }
+            }
+            func write() throws {
+                SyncMerge.note(&meta, state, now: nowMs())
+                try seal.pack(CloudNote(at: nowMs(), snapshot: SyncMerge.snapshot(meta, state, device: "iPad"))).write(to: dir.appendingPathComponent("ipad-2" + CloudGroup.ending), options: .atomic)
+            }
+            try read()
+            say(theirsNow().isSuperset(of: [live[4].id, live[5].id]) && state.playlists.count == 1, "the other device gets what is here and keeps its own", "\(theirsNow().sorted())")
+            try write()
+            t = await wait(30) { library.isFavorite(live[4]) }
+            say(t != nil && library.isFavorite(live[5]) && library.playlists.count == 1, "and what it had comes here by itself", "\(t ?? -1) ms, \(cloud.status), \(cloud.peers.map(\.name))")
+
+            // One taken out here goes there; one taken out there goes here.
+            library.toggleFavorite(live[5])
+            cloud.now()
+            await pause(4)
+            try read()
+            say(!theirsNow().contains(live[5].id) && theirsNow().contains(live[4].id), "a favourite taken out here goes there too", "\(theirsNow().sorted())")
+            state.watching.favorites["theirs"] = []
+            try write()
+            t = await wait(30) { !library.isFavorite(live[4]) }
+            say(t != nil, "and the other way", "\(t ?? -1) ms")
+
+            // A playlist that doesn't follow.
+            cloud.follow(p, false)
+            await pause(4)
+            let some = try own().map { try seal.note($0).snapshot }
+            say(some?.playlists.isEmpty == true && some?.removed.isEmpty == true, "a playlist turned off isn't sent, nor taken for removed")
+            cloud.follow(p, true)
+            await pause(4)
+
+            await cloud.turnOff()
+            say(!cloud.on && own() == nil && library.playlists.count == 1, "turned off: its file is gone, everything here stays")
+            // Back with the code, as a new device would.
+            state.watching.favorites["theirs"] = [live[4].id]
+            try write()
+            try await cloud.join(dir, code: codeKept)
+            t = await wait(20) { library.isFavorite(live[4]) }
+            say(t != nil, "joined with the code: the other device's favourite is here", "\(t ?? -1) ms")
+            if library.isFavorite(live[4]) { library.toggleFavorite(live[4]) }
+        } catch { say(false, "iCloud", error.localizedDescription) }
+        await cloud.turnOff()
+        try? files.removeItem(at: root)
     }
 
     /// "-syncTest YES": linked with scripts/test-peer.py; a favourite goes there and another comes back.

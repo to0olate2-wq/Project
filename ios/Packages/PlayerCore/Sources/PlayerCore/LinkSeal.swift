@@ -16,13 +16,20 @@ public struct LinkSeal: Sendable {
     }
 
     public func pack(_ s: SyncSnapshot) throws -> Data {
-        guard let out = try AES.GCM.seal(GZip.compress(JSONEncoder().encode(s)), using: key).combined else { throw SyncError("Couldn't close it") }
+        try close(JSONEncoder().encode(s))
+    }
+
+    func close(_ plain: Data) throws -> Data {
+        guard let out = try AES.GCM.seal(GZip.compress(plain), using: key).combined else { throw SyncError("Couldn't close it") }
         return out
     }
 
+    func opened(_ data: Data) throws -> Data {
+        try GZip.decompress(AES.GCM.open(AES.GCM.SealedBox(combined: data), using: key))
+    }
+
     public func unpack(_ data: Data) throws -> SyncSnapshot {
-        let plain = try AES.GCM.open(AES.GCM.SealedBox(combined: data), using: key)
-        return try JSONDecoder().decode(SyncSnapshot.self, from: GZip.decompress(plain))
+        try JSONDecoder().decode(SyncSnapshot.self, from: opened(data))
     }
 }
 #endif

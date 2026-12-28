@@ -88,6 +88,7 @@ enum SettingsPage: String, CaseIterable, Identifiable {
         ("Kids mode", "children time limit bedtime", .lock),
         ("Prayer times", "adhan ramadan suhoor", .alerts),
         ("Alerts for words", "notify notification match team", .alerts),
+        ("iCloud", "sync icloud drive cloud iphone ipad same everywhere code", .devices),
         ("Your devices", "sync link android tv iphone share copy pair wifi step code", .devices),
         ("TV Remote", "control", .devices),
         ("Backup", "restore file save", .devices),
@@ -117,6 +118,7 @@ struct SettingsView: View {
     @State private var opened = UserDefaults.standard.string(forKey: "settingsPage").flatMap(SettingsPage.init)
     @State private var showButtons = UserDefaults.standard.string(forKey: "settingsPage") == "buttons"
     @State private var showDevices = UserDefaults.standard.bool(forKey: "showDevices")
+    @State private var showCloud = UserDefaults.standard.bool(forKey: "showCloud")
     @State private var showSharing = UserDefaults.standard.bool(forKey: "showSharing")
     @State private var showRemote = UserDefaults.standard.bool(forKey: "tvRemote")
     @State private var showPrayer = UserDefaults.standard.bool(forKey: "openPrayer")
@@ -146,6 +148,7 @@ struct SettingsView: View {
             .navigationDestination(isPresented: $showButtons) { PlayerButtonsPage() }
             .navigationDestination(isPresented: $showDevices) { DevicesView() }
             .navigationDestination(isPresented: $showSharing) { SharingView() }
+            .navigationDestination(isPresented: $showCloud) { CloudView() }
             .navigationDestination(isPresented: $showRemote) { TVRemoteView() }
             .navigationDestination(isPresented: $showPrayer) { PrayerSettingsView() }
             .navigationDestination(isPresented: $showTabBar) { TabBarSettings() }
@@ -265,7 +268,7 @@ struct SettingsView: View {
         case .look: return ["light": "Light", "dark": "Dark"][s.themeMode] ?? "Automatic"
         case .lock: return s.pin.isEmpty ? (s.kidsMode ? "Kids on" : "Off") : "On"
         case .alerts: return s.prayerMode == "remind" || s.prayerMode == "pause" || !s.alertWords.isEmpty ? "On" : "Off"
-        case .devices: return AutoSync.shared.linked ? "In step" : (TVRemoteLink.shared.paired ? "Paired" : "")
+        case .devices: return AutoSync.shared.linked || CloudSync.shared.on ? "In step" : (TVRemoteLink.shared.paired ? "Paired" : "")
         case .connection: return Net.shared.online ? "" : "Offline"
         case .help: return AppUpdate.shared.waiting.map { "New: \($0.version)" } ?? AppUpdate.shared.installed
         case .playlists: return ""

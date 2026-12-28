@@ -440,6 +440,9 @@ struct SettingsPageView: View {
 
     @ViewBuilder private var devices: some View {
         SettingBox {
+            SettingLink(title: "iCloud", note: "The same everywhere on your iPhones and iPads.",
+                        value: CloudSync.shared.on ? "On" : "Off", symbol: "icloud.fill", color: .blue) { CloudView() }
+            Divider()
             SettingLink(title: "Your devices", note: "Keep in step with an Android phone or TV, or copy once.",
                         value: AutoSync.shared.linked ? "In step" : "", symbol: "arrow.left.arrow.right", color: .mint) { DevicesView() }
             Divider()
