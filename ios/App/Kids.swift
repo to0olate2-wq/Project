@@ -129,7 +129,6 @@ enum PlayState {
         Self.left = left
         Self.position = position
         Self.seek = seek
-        Self.info = { [] }
     }
 
     static func clear(_ by: AnyObject) {
@@ -142,7 +141,6 @@ enum PlayState {
         failed = { false }
         pause = {}
         resume = {}
-        info = { [] }
     }
 }
 

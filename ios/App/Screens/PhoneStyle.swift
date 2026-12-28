@@ -6,7 +6,7 @@ enum Device {
     static let word: String = {
         var u = utsname()
         uname(&u)
-        let model = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"]
+        let model: String = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"]
             ?? withUnsafeBytes(of: &u.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
         return model.hasPrefix("iPad") ? "iPad" : "iPhone"
     }()
