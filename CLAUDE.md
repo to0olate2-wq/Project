@@ -39,6 +39,9 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
 5. Confirm: `gh release view build-<run> -R to0olate2-wq/Project` shows only `ThePlayer-<ver>-build<run>.apk`.
    A hiccup of the test machine, or only `release` failed: `gh api -X POST repos/to0olate2-wq/Project/actions/runs/<id>/rerun-failed-jobs`.
 - Commits that shouldn't build (docs) get `[skip ci]` in the message.
+- **Old test results delete themselves** (11.6, the owner; 197 had piled up): `.github/workflows/old-results.yml` runs
+  `tools/ci/old_results.py` once a day: a branch that holds only results goes once it is 7 days old. Never one with code in it, one named
+  in `KEEP`, or anything of `ios`. The sandbox itself can't delete branches (403).
 - A change to the counter page only (stats/): main's commit message carries `[no release]` (the worker is deployed,
   no APK is published). Smoothness reports (type "smooth") have their own limit (20 a day per device; crashes 5)
   and each is its own line on the page (its time and version added to its title by the worker), since 8.79's
