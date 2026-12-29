@@ -80,6 +80,21 @@ struct HomeView: View {
         .task(id: "\(library.currentId ?? "")|\(library.channels.count)|\(playing == nil)|\(prefs.activeProfile)") { await rows.update(library) }
         .fullScreenCover(item: $playing) { ch in PlayerScreen(channel: ch) }
         #if DEBUG
+        // "-demoSayLook YES": what each part of iOS says the look is, in Documents/look.txt.
+        .task {
+            guard UserDefaults.standard.bool(forKey: "demoSayLook") else { return }
+            func word(_ t: UITraitCollection) -> String { [1: "light", 2: "dark"][t.userInterfaceStyle.rawValue] ?? "none" }
+            var said: [String] = []
+            for _ in 0..<8 {
+                try? await Task.sleep(for: .seconds(2))
+                let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+                let window = scene?.windows.first
+                let bar = scene?.statusBarManager?.statusBarStyle.rawValue ?? -1
+                said.append("Info.plist \(Bundle.main.object(forInfoDictionaryKey: "UIUserInterfaceStyle") ?? "-") · now \(word(.current)) · screen \(word(UIScreen.main.traitCollection))"
+                    + " · scene \(scene.map { word($0.traitCollection) } ?? "-") · window \(window.map { word($0.traitCollection) } ?? "-") · clock \(bar)")
+                try? said.joined(separator: "\n").write(to: URL.documentsDirectory.appendingPathComponent("look.txt"), atomically: true, encoding: .utf8)
+            }
+        }
         // "-demoLookAgain YES": Dark picked in Settings, then Automatic again.
         .task {
             guard UserDefaults.standard.bool(forKey: "demoLookAgain") else { return }
