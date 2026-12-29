@@ -24,6 +24,7 @@ import app.falak.player.data.Epg
 import app.falak.player.data.Kind
 import app.falak.player.data.LastChannels
 import app.falak.player.data.Program
+import app.falak.player.data.mine
 import app.falak.player.repo
 
 /**
