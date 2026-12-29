@@ -208,6 +208,7 @@ internal fun PlayerActivity.openDrawer(
     gone: (() -> Unit)? = null,
 ) {
     if (inPip || !drawerReady) return
+    closeLastChannels()
     if (tvLayout) {
         playerView.controllerShowTimeoutMs = 0
         if (playerView.useController) playerView.showController()
@@ -658,6 +659,7 @@ internal fun PlayerActivity.appendClock(text: SpannableStringBuilder, now: Long)
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.onControlsShown() {
     bannerView.visibility = View.GONE
+    closeLastChannels()
     hidePausePage()
     updateTopBar()
     updatePausePill()

@@ -357,6 +357,12 @@ object AppChanges {
                 "before its matches. On a phone it is in More, or a tab: Settings → Look & start → Arrange tab bar.",
             keys = listOf("Sports", "More"),
         ),
+        Change(
+            "11.8",
+            "Your last channels, one press away",
+            "On a TV, press Right while you watch a live channel: the channels you watched last come up at the bottom, starting on " +
+                "the one before this. OK plays it, and Up from there opens the player's buttons.",
+        ),
     )
 
     /** Versions before 8.27 didn't note which one was opened last: taken as this one. */
