@@ -21,7 +21,7 @@ defaults:
 
 jobs:
   build:
-    if: ${{ (contains(github.event.head_commit.message, '[self]') || !contains(github.event.head_commit.message, '[audit]') && !contains(github.event.head_commit.message, '[threads]') && !contains(github.event.head_commit.message, '[large]')) && (contains(github.event.head_commit.message, '[self]') || !contains(github.event.head_commit.message, '[stall]') && !contains(github.event.head_commit.message, '[zap]')) }}
+    if: ${{ !contains(github.event.head_commit.message, '[file ') && (contains(github.event.head_commit.message, '[self]') || !contains(github.event.head_commit.message, '[audit]') && !contains(github.event.head_commit.message, '[threads]') && !contains(github.event.head_commit.message, '[large]')) && (contains(github.event.head_commit.message, '[self]') || !contains(github.event.head_commit.message, '[stall]') && !contains(github.event.head_commit.message, '[zap]')) }}
     runs-on: ${{ contains(github.event.head_commit.message, '[intel]') && 'macos-15-intel' || 'macos-15' }}
     timeout-minutes: 110
     steps:
@@ -388,7 +388,7 @@ jobs:
   # An unsigned copy of the app for a real iPhone (ThePlayer.ipa), to install with a sideloading tool such as
   # Sideloadly, which signs it with the person's own Apple account. Not for the App Store; nothing is signed here.
   ipa:
-    if: ${{ (contains(github.event.head_commit.message, '[self]') || !contains(github.event.head_commit.message, '[audit]') && !contains(github.event.head_commit.message, '[threads]') && !contains(github.event.head_commit.message, '[large]')) && (contains(github.event.head_commit.message, '[self]') || !contains(github.event.head_commit.message, '[stall]') && !contains(github.event.head_commit.message, '[zap]')) }}
+    if: ${{ !contains(github.event.head_commit.message, '[file ') && (contains(github.event.head_commit.message, '[self]') || !contains(github.event.head_commit.message, '[audit]') && !contains(github.event.head_commit.message, '[threads]') && !contains(github.event.head_commit.message, '[large]')) && (contains(github.event.head_commit.message, '[self]') || !contains(github.event.head_commit.message, '[stall]') && !contains(github.event.head_commit.message, '[zap]')) }}
     runs-on: macos-15-intel
     permissions:
       contents: write
@@ -497,10 +497,12 @@ jobs:
           codesign -f -s - check/ThePlayer.app || echo "COULD NOT SIGN the app"
           codesign --verify --deep --strict --verbose=2 check/ThePlayer.app || echo "VERIFY FAILED"
 
-      - uses: actions/upload-artifact@v4
+      # The .ipa itself, with no zip around it: a zip that came down cut short on the iPhone only said "Bad message".
+      - run: cp ios/ipa/ThePlayer.ipa "$RUNNER_TEMP/ThePlayer-iPhone-${{ github.run_number }}.ipa"
+      - uses: actions/upload-artifact@v7
         with:
-          name: ThePlayer-iPhone-ipa
-          path: ios/ipa/ThePlayer.ipa
+          path: ${{ runner.temp }}/ThePlayer-iPhone-${{ github.run_number }}.ipa
+          archive: false
           retention-days: 30
 
       # A commit marked [publish] puts this file where the app's Settings → Update and Feather look for it: the
@@ -667,3 +669,37 @@ jobs:
           kill %1 %2 || true
           echo "=== real services ==="
           cd Packages/PlayerCore && LIVE_CHECKS=1 swift test --filter testTheRealOnes 2>&1 | grep -E "LIVE|error|Executed|passed|failed" | cut -c1-900 || true
+
+  # "[file <run>]" in a commit: the .ipa that run built, checked and kept again as it is, with no zip around it.
+  handover:
+    if: ${{ contains(github.event.head_commit.message, '[file ') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      MESSAGE: ${{ github.event.head_commit.message }}
+    steps:
+      - id: get
+        run: |
+          RUN=$(printf '%s' "$MESSAGE" | grep -oE '\[file [0-9]+\]' | grep -oE '[0-9]+' | head -1)
+          N=$(gh api "repos/$GH_REPO/actions/runs/$RUN" --jq .run_number)
+          gh run download "$RUN" -n ThePlayer-iPhone-ipa -D "$RUNNER_TEMP/got"
+          F="$RUNNER_TEMP/ThePlayer-iPhone-$N.ipa"
+          mv "$RUNNER_TEMP/got/ThePlayer.ipa" "$F"
+          unzip -tq "$F"
+          ls -l "$F"; sha256sum "$F"
+          echo "file=$F" >> "$GITHUB_OUTPUT"
+      - id: up
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ steps.get.outputs.file }}
+          archive: false
+          retention-days: 30
+      - name: Fetch it again the way a person does, and compare
+        run: |
+          gh api "repos/$GH_REPO/actions/artifacts/${{ steps.up.outputs.artifact-id }}/zip" > "$RUNNER_TEMP/again.ipa"
+          cmp "${{ steps.get.outputs.file }}" "$RUNNER_TEMP/again.ipa" && echo "SAME FILE"
+          unzip -l "$RUNNER_TEMP/again.ipa" | head -6
