@@ -27,7 +27,7 @@ jobs:
       fail-fast: false
       matrix:
         # [threads]: only that one. [large]: only the large text, the pages where it matters most.
-        what: ${{ fromJSON(contains(github.event.head_commit.message, '[threads]') && '["threads"]' || contains(github.event.head_commit.message, '[large]') && '["large"]' || '["dead", "threads", "dark", "light", "large"]') }}
+        what: ${{ fromJSON(contains(github.event.head_commit.message, '[threads] [large]') && '["threads", "large"]' || contains(github.event.head_commit.message, '[threads]') && '["threads"]' || contains(github.event.head_commit.message, '[large]') && '["large"]' || '["dead", "threads", "dark", "light", "large"]') }}
     env:
       ONLY: ${{ contains(github.event.head_commit.message, '[large]') && '^(loading|choose|home|guide|schedule|favourites|films-group|player-live|player-multi|kids-time|settings|set-live|icloud|set-look) ' || '' }}
     steps:
@@ -65,19 +65,21 @@ jobs:
         if: matrix.what == 'threads'
         run: |
           xcodegen generate >/dev/null
-          xcodebuild -project ThePlayer.xcodeproj -scheme ThePlayer -destination 'generic/platform=iOS Simulator' -configuration Debug \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO -enableThreadSanitizer YES build > raw.log 2>&1 || { grep "error:" raw.log; exit 1; }
           DEV=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print([d["udid"] for rt,ds in json.load(sys.stdin)["devices"].items() if "iOS" in rt for d in ds if d["name"].startswith("iPhone") and "Pro" in d["name"] and "Max" not in d["name"]][-1])')
+          # For one simulator: for "any simulator" the checker was left out without a word (Dec 29).
+          xcodebuild -project ThePlayer.xcodeproj -scheme ThePlayer -destination "id=$DEV" -configuration Debug -enableThreadSanitizer YES \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO ENABLE_THREAD_SANITIZER=YES build > raw.log 2>&1 || { grep "error:" raw.log; exit 1; }
+          APP=build/Build/Products/Debug-iphonesimulator/ThePlayer.app
+          find $APP -name "*san*"; grep -c "sanitize=thread" raw.log || true
           xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b >/dev/null
-          xcrun simctl install "$DEV" build/Build/Products/Debug-iphonesimulator/ThePlayer.app
+          xcrun simctl install "$DEV" $APP
           python3 scripts/test-provider.py 8090 > provider.log 2>&1 &
-          ls build/Build/Products/Debug-iphonesimulator/ThePlayer.app/Frameworks | grep -i san || echo "no thread checker in the app"
           export SIMCTL_CHILD_TSAN_OPTIONS="halt_on_error=0:exitcode=0:history_size=4"
           # First a clash made on purpose: if the tool doesn't tell of it, its silence about the rest means nothing.
-          xcrun simctl launch --stderr=/tmp/tsan-made.txt "$DEV" app.falak.player -demo YES -raceForTest YES; sleep 40
-          echo "=== The clash made on purpose: $(grep -c 'data race' /tmp/tsan-made.txt)"
+          (xcrun simctl launch --console "$DEV" app.falak.player -demo YES -raceForTest YES > /tmp/tsan-made.txt 2>&1 &) ; sleep 60
+          echo "=== The clash made on purpose: $(grep -c 'data race' /tmp/tsan-made.txt || true)"
           xcrun simctl terminate "$DEV" app.falak.player || true; tail -c 1500 /tmp/tsan-made.txt
-          xcrun simctl launch --stderr=/tmp/tsan.txt "$DEV" app.falak.player -selfTest YES
+          (xcrun simctl launch --console "$DEV" app.falak.player -selfTest YES > /tmp/tsan.txt 2>&1 &) ; sleep 5
           BOX=$(xcrun simctl get_app_container "$DEV" app.falak.player data)
           for n in $(seq 1 300); do sleep 5; grep -q "the whole test ran" "$BOX/Documents/selftest.txt" 2>/dev/null && break; done
           echo "=== Self test"; cat "$BOX/Documents/selftest.txt" || true
