@@ -115,13 +115,11 @@ object SyncMerge {
         "startOn",
         // 8.18: the look (a TV may be on Classic, the phone on Cinema).
         "appLook",
-        // 8.76: each look's phone bar and TV menu.
+        // 8.76: the phone bar and the TV menu.
         "cinemaTabs",
-        "classicTabs",
         "cinemaMenu",
         // 10.7: the player's buttons turned off (a TV and a phone have different ones).
         "playerButtonsOff",
-        "classicMenu",
         // 8.92: which playlist opens first is this device's (ids differ between devices).
         "openWith", "openWithId",
         // 8.27: each device has its own welcome, guide and update notes.

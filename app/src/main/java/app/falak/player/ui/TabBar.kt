@@ -137,22 +137,15 @@ internal object BarTabs {
     /** A phone's bar holds five. */
     const val MAX = 5
 
-    /** (8.76) Every look's phone bar can be arranged: known tabs once each, the look's own when nothing was saved,
+    /** (8.76) The phone's bar can be arranged: known tabs once each, the usual ones when nothing was saved,
      *  More always there (it reaches the rest). */
-    fun of(saved: List<String>, look: String, max: Int = maxFor(look)): List<String> {
-        val known = saved.filter { it in ALL }.distinct().ifEmpty { defaultFor(look) }
+    fun of(saved: List<String>, max: Int = MAX): List<String> {
+        val known = saved.filter { it in ALL }.distinct().ifEmpty { DEFAULT }
         return if (MORE in known) known.take(max).let { if (MORE in it) it else it.dropLast(1) + MORE } else known.take(max - 1) + MORE
     }
 
-    /** (10.3, the owner: the same bar and menu in every look) every look reads Cinema's arrangement and order now;
-     *  `classicTabs` / `classicMenu` are left unread (older versions still write them). */
-    fun lookOf(@Suppress("UNUSED_PARAMETER") appLook: String): String = "cinema"
-
-    /** Each look's bar as it comes (Classic's as before 8.76: the TV guide after Live TV, six tabs). */
-    fun defaultFor(look: String): List<String> = when (look) {
-        "classic" -> listOf(HOME, LIVE, GUIDE, MOVIES, SERIES, MORE)
-        else -> listOf(HOME, LIVE, MOVIES, SERIES, MORE)
-    }
+    /** The bar as it comes. (10.3, the owner: the same bar and menu in every look.) */
+    val DEFAULT = listOf(HOME, LIVE, MOVIES, SERIES, MORE)
 
     /**
      * (11.3) [bar] is the tabs on show, just moved, added to or taken from. Those of [whole] that can't show now
@@ -165,27 +158,14 @@ internal object BarTabs {
         return out
     }
 
-    /** Classic's flat bar holds six (64 dp each), the others five. */
-    fun maxFor(look: String): Int = if (look == "classic") 6 else MAX
-
     /** The most a phone's bar holds at this width, (10.4, the owner) up to seven: each tab needs 48 dp beside the
      *  bar's 16 dp margins (five on a 320 dp phone, six from 360 dp, seven from 411 dp). */
     fun maxForWidth(widthDp: Int): Int = ((widthDp - 32 - 12) / 48).coerceIn(MAX, MOST)
 
     const val MOST = 7
 
-    fun saved(s: app.falak.player.data.Settings, look: String): List<String> = when (look) {
-        "classic" -> s.classicTabs
-        else -> s.cinemaTabs
-    }
-
-    fun save(s: app.falak.player.data.Settings, look: String, tabs: List<String>): app.falak.player.data.Settings {
-        val kept = if (tabs == defaultFor(look)) emptyList() else tabs
-        return when (look) {
-            "classic" -> s.copy(classicTabs = kept)
-            else -> s.copy(cinemaTabs = kept)
-        }
-    }
+    fun save(s: app.falak.player.data.Settings, tabs: List<String>): app.falak.player.data.Settings =
+        s.copy(cinemaTabs = if (tabs == DEFAULT) emptyList() else tabs)
 
     fun label(tab: String): String = when (tab) {
         HOME -> "Home"
@@ -281,12 +261,11 @@ fun ArrangeBarDialog(vm: LibraryViewModel, state: AppState, onDismiss: () -> Uni
     val context = LocalContext.current
     val usable = rememberUsableTabs(vm, state)
     // (8.76) The bar of the look in use (each look keeps its own).
-    val look = BarTabs.lookOf(state.settings.appLook)
     val max = barTabsRoom()
-    val whole = BarTabs.of(BarTabs.saved(state.settings, look), look, max)
+    val whole = BarTabs.of(state.settings.cinemaTabs, max)
     val bar = whole.filter(usable)
     val rest = BarTabs.ALL.filter { it !in bar && usable(it) }
-    fun save(tabs: List<String>) = vm.updateSettings { BarTabs.save(it, look, BarTabs.withAway(whole, tabs, max, usable)) }
+    fun save(tabs: List<String>) = vm.updateSettings { BarTabs.save(it, BarTabs.withAway(whole, tabs, max, usable)) }
     androidx.compose.ui.window.Dialog(
         onDismissRequest = onDismiss,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
@@ -424,7 +403,7 @@ fun ArrangeBarDialog(vm: LibraryViewModel, state: AppState, onDismiss: () -> Uni
                     .focusRing(RoundedCornerShape(50))
                     .clip(RoundedCornerShape(50))
                     .background(Color.White.copy(alpha = 0.1f))
-                    .clickable { vm.updateSettings { BarTabs.save(it, look, BarTabs.defaultFor(look)) } },
+                    .clickable { vm.updateSettings { BarTabs.save(it, BarTabs.DEFAULT) } },
                 contentAlignment = Alignment.Center,
             ) {
                 Text("Restore defaults", fontFamily = Sans, fontWeight = FontWeight.Medium, fontSize = 16.sp, color = Color.White)

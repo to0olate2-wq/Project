@@ -134,7 +134,7 @@ fun RemoteScreen(vm: LibraryViewModel, state: AppState) {
             Spacer(Modifier.height(22.dp))
             Kicker(if (state.remotes.isEmpty()) "No phones paired yet" else "Paired phones", color = Muted)
             Spacer(Modifier.height(6.dp))
-            val fmt = remember { java.text.SimpleDateFormat("d MMM", java.util.Locale.getDefault()) }
+            val fmt = remember { java.text.SimpleDateFormat("d MMM", app.falak.player.data.AppDates.locale) }
             state.remotes.sortedByDescending { it.lastUsed }.forEach { r ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {

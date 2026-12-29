@@ -67,8 +67,8 @@ class TvClassicScreens : ScreenshotBase() {
             vm.settingsPage = SettingsPage.APPEARANCE
             vm.screen = Screen.SETTINGS
             shoot("tv-classic-5-look")
-            // (8.77) Classic's menu arranged: Films first, the guide among the tools.
-            vm.updateSettings { it.copy(classicMenu = listOf("movies", "live", "series", "search", "guide", "settings")) }
+            // (8.77) The menu arranged: Films first, the guide among the tools.
+            vm.updateSettings { it.copy(cinemaMenu = listOf("movies", "live", "series", "search", "guide", "settings")) }
             vm.screen = Screen.LIBRARY
             vm.section = Section.MOVIES
             shoot("tv-classic-6-menu")
@@ -77,7 +77,7 @@ class TvClassicScreens : ScreenshotBase() {
             shoot("tv-classic-7-arrange")
         } finally {
             arrangeMenuForTest = false
-            vm.updateSettings { it.copy(classicMenu = emptyList()) }
+            vm.updateSettings { it.copy(cinemaMenu = emptyList()) }
             classicFocusedForTest = null
         }
     }

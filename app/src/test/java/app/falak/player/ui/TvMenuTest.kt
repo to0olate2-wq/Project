@@ -7,23 +7,17 @@ import org.junit.Test
 /** (8.77) The TV menu's arranged order (ui/TvMenu.kt): pure rules, no Android. */
 class TvMenuTest {
     @Test
-    fun nothingArrangedIsTheLooksOwnMenu() {
-        assertEquals(TvMenu.defaultFor("cinema"), TvMenu.of(emptyList(), "cinema"))
-        // Classic: the TV guide right after Live TV, as before 8.77.
-        assertEquals(listOf("home", "live", "guide"), TvMenu.of(emptyList(), "classic").take(3))
+    fun nothingArrangedIsTheUsualMenu() {
+        val m = TvMenu.of(emptyList())
+        assertEquals(TvMenu.DEFAULT, m)
         // (9.7) Eight to ten icons: Recently watched, Recordings, What's new and Update are left out.
-        for (look in listOf("cinema", "classic")) {
-            val m = TvMenu.of(emptyList(), look)
-            for (out in listOf("recent", "recordings", "news", "update", "sports")) assertEquals(false, out in m)
-            assertEquals(10, m.size)
-        }
-        // A look that is gone ("aura") gets Cinema's menu.
-        assertEquals(TvMenu.defaultFor("cinema"), TvMenu.of(emptyList(), "aura"))
+        for (out in listOf("recent", "recordings", "news", "update", "sports")) assertEquals(false, out in m)
+        assertEquals(10, m.size)
     }
 
     @Test
     fun settingsAlwaysStaysAndUnknownItemsGo() {
-        assertEquals(listOf("live", "search", "settings"), TvMenu.of(listOf("live", "nope", "search", "live"), "cinema"))
+        assertEquals(listOf("live", "search", "settings"), TvMenu.of(listOf("live", "nope", "search", "live")))
         assertEquals(listOf("live", "settings"), TvMenu.toggled(listOf("live", "settings"), "settings"))
         assertEquals(listOf("settings"), TvMenu.toggled(listOf("live", "settings"), "live"))
         assertEquals(listOf("live", "settings", "home"), TvMenu.toggled(listOf("live", "settings"), "home"))
@@ -54,7 +48,7 @@ class TvMenuTest {
         )
         assertEquals(
             listOf("live", "guide", "movies", "series", "favorites", "recordings", "search", "settings", "playlists", "downloads"),
-            TvMenu.gridItems(TvMenu.defaultFor("cinema"), arranged = false, recordings = true),
+            TvMenu.gridItems(TvMenu.DEFAULT, arranged = false, recordings = true),
         )
         // A child's profile, or no channels: no Recordings.
         assertEquals(false, "recordings" in TvMenu.gridItems(plain, arranged = false, recordings = false))
@@ -70,14 +64,13 @@ class TvMenuTest {
     }
 
     @Test
-    fun eachLookSavesItsOwnAndTheDefaultIsKeptAsNothing() {
-        val s = TvMenu.save(Settings(), "classic", listOf("movies", "live", "settings"))
-        assertEquals(listOf("movies", "live", "settings"), s.classicMenu)
-        assertEquals(emptyList<String>(), s.cinemaMenu)
-        assertEquals(emptyList<String>(), TvMenu.save(s, "classic", TvMenu.defaultFor("classic")).classicMenu)
+    fun theUsualMenuIsKeptAsNothing() {
+        val s = TvMenu.save(Settings(), listOf("movies", "live", "settings"))
+        assertEquals(listOf("movies", "live", "settings"), s.cinemaMenu)
+        assertEquals(emptyList<String>(), TvMenu.save(s, TvMenu.DEFAULT).cinemaMenu)
         // The window lists what shows, then the rest.
-        assertEquals(listOf("movies", "live", "settings", "home"), TvMenu.rows(s.classicMenu, "classic").take(4))
+        assertEquals(listOf("movies", "live", "settings", "home"), TvMenu.rows(s.cinemaMenu).take(4))
         // The items left out by default are still offered there.
-        assertEquals(true, "recent" in TvMenu.rows(s.classicMenu, "classic"))
+        assertEquals(true, "recent" in TvMenu.rows(s.cinemaMenu))
     }
 }

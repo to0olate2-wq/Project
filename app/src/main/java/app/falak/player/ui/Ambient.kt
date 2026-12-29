@@ -83,12 +83,12 @@ fun AmbientScreen(slides: List<AmbientSlide>, paused: String?, onExit: () -> Uni
         }
     }
     val h24 = is24h()
-    val time = remember(now / 60_000, h24) { android.text.format.DateFormat.format(if (h24) "HH:mm" else "h:mm", Date(now)).toString() }
+    val time = remember(now / 60_000, h24) { java.text.SimpleDateFormat(if (h24) "HH:mm" else "h:mm", app.falak.player.data.AppDates.locale).format(Date(now)) }
     // The clock drifts a little each minute so it never sits still on the same pixels.
     val step = ((now / 60_000) % DRIFT.size).toInt()
     val dx by animateDpAsState(DRIFT[step].first.dp, tween(4_000), label = "dx")
     val dy by animateDpAsState(DRIFT[step].second.dp, tween(4_000), label = "dy")
-    val date = remember(now / 3_600_000) { java.text.SimpleDateFormat("EEEE d MMMM", java.util.Locale.getDefault()).format(Date(now)) }
+    val date = remember(now / 3_600_000) { java.text.SimpleDateFormat("EEEE d MMMM", app.falak.player.data.AppDates.locale).format(Date(now)) }
     Box(
         Modifier
             .fillMaxSize()

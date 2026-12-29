@@ -93,7 +93,7 @@ internal object SubscriptionAlarm {
                     )
                 }
             }
-            val format = android.text.format.DateFormat.getMediumDateFormat(context)
+            val format = app.falak.player.data.AppDates.date(context)
             val ends = Accounts.endsLabel(exp, System.currentTimeMillis(), { format.format(java.util.Date(it)) })
             val open = Intent(context, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)

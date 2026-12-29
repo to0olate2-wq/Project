@@ -219,6 +219,6 @@ internal fun dayLabel(time: Long, now: Long): String {
         0L -> "Today"
         1L -> "Tomorrow"
         -1L -> "Yesterday"
-        else -> java.text.SimpleDateFormat("EEE d", java.util.Locale.getDefault()).format(Date(time))
+        else -> java.text.SimpleDateFormat("EEE d", app.falak.player.data.AppDates.locale).format(Date(time))
     }
 }

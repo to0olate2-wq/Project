@@ -41,7 +41,7 @@ object PrayerAlerts {
         }
         val (at, prayer) = nextPrayer(context, repo) ?: return
         val r = Runnable {
-            val fmt = android.text.format.DateFormat.getTimeFormat(context)
+            val fmt = app.falak.player.data.AppDates.time(context)
             _current.value = Alert(prayer.name, PrayerTimes.label(prayer.minute, fmt), at)
             main.removeCallbacks(clear)
             main.postDelayed(clear, SHOW_MS)

@@ -121,8 +121,6 @@ internal class Capture(
         private set
     @Volatile var startedAt = 0L
         private set
-    @Volatile var lastDataAt = 0L
-        private set
 
     /** Bytes received since it started (all connections). */
     @Volatile var received = 0L
@@ -465,7 +463,6 @@ internal class Capture(
             }
             for (sink in sinks) sink.write(b, off, len)
             received += len
-            lastDataAt = now
             if (state == State.STARTING) state = State.RUNNING
         }
         if (r != null && now - lastTrimAt > 2_000) {

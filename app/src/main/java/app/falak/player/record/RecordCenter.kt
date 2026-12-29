@@ -345,7 +345,7 @@ object RecordCenter {
         } else {
             android.net.Uri.fromFile(f).toString()
         }
-        val day = SimpleDateFormat("EEE d MMM, HH:mm", Locale.getDefault()).format(Date(if (r.progStart > 0) r.progStart else r.startedAt.takeIf { it > 0 } ?: r.start))
+        val day = SimpleDateFormat("EEE d MMM, HH:mm", app.falak.player.data.AppDates.locale).format(Date(if (r.progStart > 0) r.progStart else r.startedAt.takeIf { it > 0 } ?: r.start))
         return Channel(
             id = "rec:" + r.id, name = r.title, group = "Recordings", url = url, logo = r.logo,
             kind = Kind.MOVIE, info = "${r.channelName} · $day",

@@ -18,7 +18,7 @@ class PhoneBarScreens : ScreenshotBase() {
         settle()
         shoot("bar-1-five")
         vm.updateSettings {
-            BarTabs.save(it, "cinema", listOf(BarTabs.HOME, BarTabs.LIVE, BarTabs.GUIDE, BarTabs.MOVIES, BarTabs.SERIES, BarTabs.FAVORITES, BarTabs.MORE))
+            BarTabs.save(it, listOf(BarTabs.HOME, BarTabs.LIVE, BarTabs.GUIDE, BarTabs.MOVIES, BarTabs.SERIES, BarTabs.FAVORITES, BarTabs.MORE))
         }
         settle()
         shoot("bar-2-seven")
@@ -43,7 +43,7 @@ class PhoneSmallBarScreens : ScreenshotBase() {
     @Test @Config(qualifiers = "w320dp-h640dp-port-xhdpi")
     fun phoneSmallBar() = mainScreens("phone", look = "cinema", watching = true) { vm, shoot ->
         vm.updateSettings {
-            BarTabs.save(it, "cinema", listOf(BarTabs.HOME, BarTabs.LIVE, BarTabs.GUIDE, BarTabs.MOVIES, BarTabs.SERIES, BarTabs.FAVORITES, BarTabs.MORE))
+            BarTabs.save(it, listOf(BarTabs.HOME, BarTabs.LIVE, BarTabs.GUIDE, BarTabs.MOVIES, BarTabs.SERIES, BarTabs.FAVORITES, BarTabs.MORE))
         }
         settle()
         shoot("bar-4-small")

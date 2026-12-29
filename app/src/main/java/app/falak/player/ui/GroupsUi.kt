@@ -379,9 +379,10 @@ internal fun GroupBar(
         }
         items(shown, key = { "g:$it" }) { g ->
             CountChip(
-                if (g in locked) "🔒 ${tree.title(g)}" else tree.title(g),
+                tree.title(g),
                 if (g in locked) null else groups[g]?.size,
                 selected == g,
+                locked = g in locked,
                 onLongClick = { onOptions(g) },
             ) { onSelect(g) }
         }

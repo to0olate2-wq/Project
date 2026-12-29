@@ -60,6 +60,7 @@ object OfflineCenter {
     private const val CHANNEL = "downloads"
     private const val PROGRESS_ID = 4410
     private const val DONE_ID = 4411
+    private const val REFUSED = "Your provider refused it"
 
     private lateinit var app: Context
     private val lock = Any()
@@ -230,6 +231,39 @@ object OfflineCenter {
         }
     }
 
+    /** (11.6) Playlist [playlistId] has a new address or login: what its provider refused before is tried again with it. */
+    fun loginChanged(playlistId: String) {
+        if (!ready) return
+        val again = { i: OfflineItem -> i.playlistId == playlistId && i.state == OfflineState.FAILED && i.note.startsWith(REFUSED) }
+        if (_items.value.none(again)) return
+        change(persist = true) { list -> list.map { if (again(it)) it.copy(state = OfflineState.QUEUED, note = "") else it } }
+        schedule()
+    }
+
+    /**
+     * (11.6) Playlist [playlistId]'s list was loaded: its films still to be downloaded take the address they have in it
+     * now ([OfflineItem.inList]). Off the main thread: it can look through every film.
+     */
+    fun listLoaded(playlistId: String, byId: (String) -> Channel?, films: List<Channel>) {
+        if (!ready) return
+        val moved = _items.value.filter { it.playlistId == playlistId && it.state != OfflineState.DONE }.mapNotNull { i ->
+            val url = OfflineItem.inList(i, byId, films)?.url.orEmpty()
+            if (url.isEmpty() || url == i.url) null else i.key to url
+        }
+        for ((key, url) in moved) update(key) { it.copy(url = url) }
+    }
+
+    /** (11.6) [item] with the address and User-Agent its playlist has today (see [OfflineItem.addressNow]). */
+    private fun asOfToday(item: OfflineItem): OfflineItem {
+        val list = app.repo.state.value.playlists.firstOrNull { it.id == item.playlistId } ?: return item
+        val p = app.repo.sourceOf(list, item.id)
+        val url = OfflineItem.addressNow(item.url, p)
+        if (url == item.url) return item
+        val now = item.copy(url = url, userAgent = p.userAgent.ifBlank { item.userAgent })
+        update(item.key) { it.copy(url = now.url, userAgent = now.userAgent) }
+        return now
+    }
+
     // ---- the list ----
 
     private fun change(persist: Boolean, f: (List<OfflineItem>) -> List<OfflineItem>) {
@@ -273,10 +307,11 @@ object OfflineCenter {
     }
 
     /**
-     * Downloads [start] into its part file, carrying on from what's already there, until it's
+     * Downloads [asked] into its part file, carrying on from what's already there, until it's
      * whole, [stopped] says to stop, it is paused or deleted, or the player starts streaming.
      */
-    internal suspend fun fetch(start: OfflineItem, stopped: () -> Boolean, onProgress: (OfflineItem) -> Unit): Fetch = withContext(Dispatchers.IO) {
+    internal suspend fun fetch(asked: OfflineItem, stopped: () -> Boolean, onProgress: (OfflineItem) -> Unit): Fetch = withContext(Dispatchers.IO) {
+        val start = asOfToday(asked)
         val folder = dir()
         val part = File(folder, start.partName)
         var have = if (part.exists()) part.length() else 0L
@@ -298,12 +333,14 @@ object OfflineCenter {
         try {
             call.execute().use { response ->
                 if (response.code == 416 && have > 0) {
+                    // (11.6) Another file is behind this address now (the playlist moved to another server): from the start.
+                    if (start.size > 0 && have != start.size) return@withContext startOver(start, part)
                     // Nothing left to send: the part file is already whole.
                     return@withContext finish(start, part, have, response.header("Content-Type").orEmpty())
                 }
                 if (!response.isSuccessful) {
                     return@withContext when (response.code) {
-                        401, 403, 404, 410 -> Fetch.Failed("Your provider refused it (${response.code})")
+                        401, 403, 404, 410 -> Fetch.Failed("$REFUSED (${response.code})")
                         else -> Fetch.Retry("The provider answered ${response.code}")
                     }
                 }
@@ -326,6 +363,8 @@ object OfflineCenter {
                         ?: if (length >= 0) have + length else 0L
                     else -> length.coerceAtLeast(0L)
                 }
+                // (11.6) The rest of another file must never go after the start of this one.
+                if (have > 0 && start.size > 0 && total > 0 && total != start.size) return@withContext startOver(start, part)
                 if (total > 0) {
                     val need = total - have
                     val free = freeSpace()
@@ -363,6 +402,12 @@ object OfflineCenter {
             stopping?.dispose()
             if (active?.first == start.key) active = null
         }
+    }
+
+    private fun startOver(item: OfflineItem, part: File): Fetch {
+        part.delete()
+        update(item.key) { it.copy(size = 0, done = 0) }
+        return Fetch.Retry("The file changed at your provider")
     }
 
     private fun finish(item: OfflineItem, part: File, size: Long, contentType: String): Fetch {

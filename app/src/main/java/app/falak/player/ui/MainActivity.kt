@@ -71,7 +71,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -155,6 +154,13 @@ class MainActivity : ComponentActivity() {
                 // A first reminder or alert word on a phone: may notifications come when the app is closed?
                 val wantsAlerts = state.reminders.isNotEmpty() || state.alertWords.isNotEmpty()
                 LaunchedEffect(wantsAlerts) { if (wantsAlerts) askForNotificationsOnce() }
+                // (11.6) A first followed series too: "Tell me what's new" is on by itself, but nothing asked Android, so
+                // no notification ever came. And the daily look for new episodes with the app closed (phones and tablets).
+                val follows = state.settings.notifyNew && state.followed.values.any { it.isNotEmpty() }
+                LaunchedEffect(follows) {
+                    if (follows) askForNotificationsOnce()
+                    app.falak.player.NewEpisodes.daily(applicationContext, follows && !detectTv(this@MainActivity))
+                }
                 val tvNow = isTv()
                 // (10.7, the owner: the app must follow the phone's own setting) phones and tablets turn with the device
                 // unless rotation is locked in the phone, as the player does; a TV stays as it is.
@@ -286,7 +292,7 @@ class MainActivity : ComponentActivity() {
                         val subscriptionNote = vm.account
                             ?.takeIf { vm.screen == Screen.LIBRARY && !vm.accountNoteHidden && alert == null && !vm.kidsActive && !vm.choosingProfile }
                             ?.let { a ->
-                                val format = android.text.format.DateFormat.getMediumDateFormat(this@MainActivity)
+                                val format = app.falak.player.data.AppDates.date(this@MainActivity)
                                 app.falak.player.data.Accounts.warning(a, System.currentTimeMillis(), { format.format(java.util.Date(it)) })
                                     ?.let { w -> if (state.playlists.size > 1) "${vm.playlist?.name.orEmpty()}: $w" else w }
                             }
@@ -522,7 +528,7 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Android 13+: may notifications be shown? Asked once, with the first reminder or alert word (11.4; until then the
+     * Android 13+: may notifications be shown? Asked once, with the first reminder, alert word or followed series (11.4; until then the
      * question came over the welcome page, before there was anything to be told about). Settings' "Tell me what's new" asks too.
      */
     private val notifyPermission = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { }
@@ -784,7 +790,7 @@ private fun UpdateDialogs(vm: LibraryViewModel) {
             text = {
                 Column {
                     if (part >= 0f) {
-                        androidx.compose.material3.LinearProgressIndicator(progress = { part }, modifier = Modifier.fillMaxWidth())
+                        ProgressLine(part, Modifier.fillMaxWidth().height(4.dp))
                         Spacer(Modifier.height(8.dp))
                         Text("${(part * 100).toInt()}%", style = MaterialTheme.typography.bodySmall)
                     } else {

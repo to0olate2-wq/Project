@@ -6,35 +6,24 @@ import org.junit.Test
 class BarTabsTest {
     @Test
     fun theBarKeepsMoreAndFiveAtMost() {
-        assertEquals(listOf("home", "live", "movies", "series", "more"), BarTabs.of(emptyList(), "cinema"))
+        assertEquals(listOf("home", "live", "movies", "series", "more"), BarTabs.of(emptyList()))
         // Unknown and repeated tabs leave; More comes back at the end when it was left out.
-        assertEquals(listOf("home", "search", "more"), BarTabs.of(listOf("home", "nope", "search", "home"), "cinema"))
+        assertEquals(listOf("home", "search", "more"), BarTabs.of(listOf("home", "nope", "search", "home")))
         // Six asked for: five, with More kept.
         assertEquals(
             listOf("home", "live", "series", "movies", "more"),
-            BarTabs.of(listOf("home", "live", "series", "movies", "search", "more"), "cinema"),
+            BarTabs.of(listOf("home", "live", "series", "movies", "search", "more")),
         )
         // More can be anywhere.
-        assertEquals(listOf("more", "home", "live"), BarTabs.of(listOf("more", "home", "live"), "cinema"))
+        assertEquals(listOf("more", "home", "live"), BarTabs.of(listOf("more", "home", "live")))
     }
 
     @Test
-    fun eachLookKeepsItsOwnBar() {
-        // Nothing arranged: each look's bar as it was before 8.76.
-        assertEquals(listOf("home", "live", "movies", "series", "more"), BarTabs.of(emptyList(), "cinema"))
-        assertEquals(listOf("home", "live", "guide", "movies", "series", "more"), BarTabs.of(emptyList(), "classic"))
-        assertEquals("cinema", BarTabs.lookOf("spotlight"))
-        assertEquals("cinema", BarTabs.lookOf("aura"))
-        // Classic holds six, the others five.
-        val six = listOf("home", "live", "guide", "movies", "series", "search", "more")
-        assertEquals(listOf("home", "live", "guide", "movies", "series", "more"), BarTabs.of(six, "classic"))
-        assertEquals(listOf("home", "live", "guide", "movies", "more"), BarTabs.of(six, "cinema"))
-        // Saving writes only that look's list; its own default is kept as "nothing arranged".
-        val s = app.falak.player.data.Settings()
-        val c = BarTabs.save(s, "classic", listOf("live", "search", "more"))
-        assertEquals(listOf("live", "search", "more"), c.classicTabs)
-        assertEquals(emptyList<String>(), c.cinemaTabs)
-        assertEquals(emptyList<String>(), BarTabs.save(c, "classic", BarTabs.defaultFor("classic")).classicTabs)
+    fun theUsualBarIsKeptAsNothing() {
+        assertEquals(BarTabs.DEFAULT, BarTabs.of(emptyList()))
+        val s = BarTabs.save(app.falak.player.data.Settings(), listOf("live", "search", "more"))
+        assertEquals(listOf("live", "search", "more"), s.cinemaTabs)
+        assertEquals(emptyList<String>(), BarTabs.save(s, BarTabs.DEFAULT).cinemaTabs)
     }
 
     @Test
@@ -44,8 +33,8 @@ class BarTabsTest {
         org.junit.Assert.assertEquals(7, BarTabs.maxForWidth(411))
         org.junit.Assert.assertEquals(7, BarTabs.maxForWidth(900))
         val seven = listOf(BarTabs.HOME, BarTabs.LIVE, BarTabs.GUIDE, BarTabs.MOVIES, BarTabs.SERIES, BarTabs.FAVORITES, BarTabs.MORE)
-        org.junit.Assert.assertEquals(seven, BarTabs.of(seven, "cinema", 7))
-        org.junit.Assert.assertEquals(listOf(BarTabs.HOME, BarTabs.LIVE, BarTabs.GUIDE, BarTabs.MOVIES, BarTabs.MORE), BarTabs.of(seven, "cinema", 5))
+        org.junit.Assert.assertEquals(seven, BarTabs.of(seven, 7))
+        org.junit.Assert.assertEquals(listOf(BarTabs.HOME, BarTabs.LIVE, BarTabs.GUIDE, BarTabs.MOVIES, BarTabs.MORE), BarTabs.of(seven, 5))
     }
 
     /** (11.3) A tab with nothing behind it now (Downloads) isn't lost when the others are moved. */

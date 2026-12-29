@@ -3,6 +3,7 @@ package app.falak.player.data
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.io.File
 
 /** Where a download stands. */
@@ -79,6 +80,41 @@ data class OfflineItem(
         fun find(list: List<OfflineItem>, ch: Channel, playlistId: String?): OfflineItem? {
             val same = list.filter { it.id == ch.id }
             return same.firstOrNull { it.url == ch.url } ?: same.firstOrNull { it.playlistId == playlistId }
+        }
+
+        /**
+         * (11.6) Where a film or episode saved from [url] is now: the same file under the login playlist [p] has today. A
+         * download not finished yet kept the server, name and password it was added with, so after they were changed it
+         * was refused for good, and "Try again" asked the old address again. Another kind of link stays as it is.
+         */
+        fun addressNow(url: String, p: Playlist): String {
+            val login = when {
+                p.isPortal || p.isCombined -> null
+                p.type == SourceType.XTREAM -> Triple(XtreamApi.normalize(p.url), p.username, p.password)
+                p.type == SourceType.M3U_URL -> XtreamApi.fromM3uLink(p.url)
+                else -> null
+            } ?: return url
+            val parts = url.toHttpUrlOrNull()?.pathSegments ?: return url
+            if (parts.size < 4) return url
+            val (kind, user, pass, file) = parts.takeLast(4)
+            if (kind != "movie" && kind != "series") return url
+            // An M3U's films can be on another server than its link: with the same login they stay where they are.
+            if (p.type != SourceType.XTREAM && user == login.second && pass == login.third) return url
+            val base = login.first.toHttpUrlOrNull() ?: return url
+            return base.newBuilder().addPathSegment(kind).addPathSegment(login.second).addPathSegment(login.third).addPathSegment(file)
+                .build().toString()
+        }
+
+        /**
+         * (11.6) The film [item] is in a list just loaded: by its number, or (an M3U's numbers come from the links, so
+         * they are all new ones after its link was changed) by its name and file.
+         */
+        fun inList(item: OfflineItem, byId: (String) -> Channel?, films: List<Channel>): Channel? {
+            byId(item.id)?.let { return it }
+            if (item.kind != Kind.MOVIE) return null
+            val file = item.url.substringBefore('?').substringAfterLast('/')
+            if (file.isEmpty()) return null
+            return films.firstOrNull { it.name == item.name && it.url.substringBefore('?').substringAfterLast('/') == file }
         }
 
         /**

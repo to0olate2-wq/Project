@@ -36,7 +36,6 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -206,7 +205,7 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
     // (9.5) A phone's programme boxes: "8:30–9:00", no AM/PM (a half-hour box has room for that much).
     val guideContext = LocalContext.current
     val shortTimes = remember(guideContext) {
-        java.text.SimpleDateFormat(if (android.text.format.DateFormat.is24HourFormat(guideContext)) "HH:mm" else "h:mm", java.util.Locale.getDefault())
+        java.text.SimpleDateFormat(if (android.text.format.DateFormat.is24HourFormat(guideContext)) "HH:mm" else "h:mm", app.falak.player.data.AppDates.locale)
     }
     var details by remember { mutableStateOf<Pair<Channel, Program>?>(null) }
     // The channel playing small above the guide (picking it again opens it full screen) and the
@@ -260,7 +259,7 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
                 Icon(Icons.Filled.Refresh, contentDescription = "Reload guide", tint = Paper)
             }
         }
-        if (vm.guideLoading) LinearProgressIndicator(Modifier.fillMaxWidth())
+        if (vm.guideLoading) BusyLine(Modifier.fillMaxWidth())
         if (vm.guideStatus.isNotEmpty()) {
             // (8.99) "Add one in Settings → Channels & TV guide": a button that opens it.
             HintText(
@@ -309,7 +308,7 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
                             0 -> "Today"
                             -1 -> "Yesterday"
                             1 -> "Tomorrow"
-                            else -> java.text.SimpleDateFormat("EEE d", java.util.Locale.getDefault())
+                            else -> java.text.SimpleDateFormat("EEE d", app.falak.player.data.AppDates.locale)
                                 .format(Date(System.currentTimeMillis() + d * 86_400_000L))
                         },
                         d == day,
@@ -686,5 +685,5 @@ private fun cellTitle(title: String, room: androidx.compose.ui.unit.Dp, weight: 
 @Composable
 internal fun rememberTimeFormat(): java.text.DateFormat {
     val context = LocalContext.current
-    return remember(context) { android.text.format.DateFormat.getTimeFormat(context) }
+    return remember(context) { app.falak.player.data.AppDates.time(context) }
 }

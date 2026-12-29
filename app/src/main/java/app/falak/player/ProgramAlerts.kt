@@ -272,7 +272,7 @@ internal object AlertAlarm {
                 .putExtra(EXTRA_PLAYLIST, a.playlistId)
                 .putExtra(EXTRA_CHANNEL, a.channelId)
             val tap = PendingIntent.getActivity(context, a.key.hashCode(), open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-            val time = android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(a.start))
+            val time = app.falak.player.data.AppDates.time(context).format(java.util.Date(a.start))
             val text = buildString {
                 append(a.channelName).append(" · ").append(time)
                 if (a.alsoOn > 0) append(" · also on ").append(a.alsoOn).append(if (a.alsoOn == 1) " other channel" else " other channels")

@@ -384,7 +384,7 @@ internal fun PlayerActivity.explainRefusal() {
         val read = withContext(Dispatchers.IO) { runCatching { api.account() }.getOrNull() } ?: return@launch
         val a = read.copy(who = app.falak.player.data.Accounts.owner(pl))
         app.falak.player.data.AccountStore.put(applicationContext, pl.id, a)
-        val format = android.text.format.DateFormat.getMediumDateFormat(this@explainRefusal)
+        val format = app.falak.player.data.AppDates.date(this@explainRefusal)
         val why = app.falak.player.data.Accounts.refusal(a, System.currentTimeMillis()) { format.format(java.util.Date(it)) }
             ?: return@launch
         if (failedUrl == url && !isFinishing) showMessage(why)

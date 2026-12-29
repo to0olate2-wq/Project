@@ -199,9 +199,8 @@ private fun rememberPhoneTabs(vm: LibraryViewModel, state: AppState): PhoneTabs 
     val sections = rememberSections(vm, state)
     // (8.76) The bar can be arranged (Settings → Look & start → Arrange tab bar). (10.3, the owner) one bar for every
     // look: the same glass icons in the same order.
-    val look = BarTabs.lookOf(state.settings.appLook)
     val usable = rememberUsableTabs(vm, state)
-    val tabs = BarTabs.of(BarTabs.saved(state.settings, look), look, barTabsRoom()).filter(usable)
+    val tabs = BarTabs.of(state.settings.cinemaTabs, barTabsRoom()).filter(usable)
     val current = vm.section.takeIf { it in sections } ?: sections.firstOrNull()
     val screen = vm.screen
     val unread = if (vm.kidsActive) 0 else state.notices.count { !it.read }

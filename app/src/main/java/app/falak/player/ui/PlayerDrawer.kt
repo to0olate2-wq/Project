@@ -27,6 +27,9 @@ import app.falak.player.R
  * (10.7, the owner: its place must be expected) always at the right, from the top of the screen to its bottom, one width
  * for every list (it floated under the clock, as tall as its rows). Under the heading, what plays and the choice in use;
  * at the foot, what the remote does (TV); ✕ on phones.
+ *
+ * (11.6) The questions and figures too (Record, "Back in…", Cast, Stream info, Sound timing, "Still watching?"…): they
+ * were windows of Android's own, another look on every device. [show]'s note is words over the rows (or on their own).
  */
 class PlayerDrawer(private val context: Context, private val tv: Boolean, private val accent: Int = 0xFFFF5A36.toInt()) {
 
@@ -94,10 +97,26 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
     }
 
     private val rowsBox = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+
+    /** (11.6) Words over the rows: what is asked, or the figures. */
+    private val noteView = TextView(context).apply {
+        setTextColor(0xFFE8E2D8.toInt())
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tv) 16f else 14f)
+        setLineSpacing(0f, 1.3f)
+        typeface = sans
+        visibility = View.GONE
+        val h = dp(if (tv) 16 else 12)
+        setPadding(h, dp(8), h, dp(12))
+    }
+    private val content = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        addView(noteView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        addView(rowsBox, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+    }
     private val scroller = ScrollView(context).apply {
         isVerticalScrollBarEnabled = true
         isFocusable = false
-        addView(rowsBox, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        addView(content, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     }
 
     private val panel = LinearLayout(context).apply {
@@ -144,6 +163,9 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
     private fun line() = View(context).apply { setBackgroundColor(0x24F3EEE6) }
 
     private var back: (() -> Unit)? = null
+
+    /** Told once when the list shown now is closed or gives way to another one. */
+    private var gone: (() -> Unit)? = null
     private var rowViews: List<View> = emptyList()
 
     /** The row the remote is on, kept here too: a row that lost the focus to something behind the panel is not forgotten. */
@@ -171,7 +193,14 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
         about: String = "",
         /** The row the remote starts on (a list shown again after a step keeps it); else the one in use. */
         focusAt: Int = -1,
+        /** Words over the rows; changed as it is open by [say]. */
+        note: CharSequence? = null,
+        /** Called once this list is closed, or another one takes its place (the same one shown again isn't another). */
+        gone: (() -> Unit)? = null,
     ) {
+        val before = this.gone
+        this.gone = gone
+        if (before != null && before !== gone) before()
         this.back = back
         heading.text = if (back != null) "‹  $title" else title
         // (A phone: the heading goes a step back, as the arrow in front of it says.)
@@ -179,7 +208,10 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
         heading.isClickable = back != null && !tv
         under.text = about
         under.visibility = if (about.isEmpty()) View.GONE else View.VISIBLE
-        hint.text = "▲ ▼ move  ·  OK pick  ·  ◀ or Back " + if (back != null) "one step back" else "close"
+        noteView.text = note ?: ""
+        noteView.visibility = if (note.isNullOrEmpty()) View.GONE else View.VISIBLE
+        val leave = "◀ or Back " + if (back != null) "one step back" else "close"
+        hint.text = if (rows.any { it.label.isNotEmpty() }) "▲ ▼ move  ·  OK pick  ·  $leave" else leave
         rowsBox.removeAllViews()
         val made = ArrayList<View>()
         // A line only between rows: none first, last or twice (a list with no tracks of its own).
@@ -196,6 +228,10 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
             rowsBox.addView(v, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(2) })
         }
         rowViews = made
+        // (11.6) A narrow phone (320 dp): the panel no wider than the screen.
+        val room = context.resources.configuration.screenWidthDp - if (tv) 96 else 24
+        panel.layoutParams = panel.layoutParams.apply { width = dp((if (tv) 372 else 340).coerceAtMost(room.coerceAtLeast(240))) }
+        scroller.scrollTo(0, 0)
         view.visibility = View.VISIBLE
         view.bringToFront()
         // The remote starts on the one in use (else the first).
@@ -221,8 +257,20 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
         rowsBox.removeAllViews()
         rowViews = emptyList()
         back = null
+        val told = gone
+        gone = null
         onClosed?.invoke()
+        told?.invoke()
     }
+
+    /** The words over the rows, changed while the list stays as it is (a count, figures that move). */
+    fun say(note: CharSequence) {
+        noteView.text = note
+        noteView.visibility = if (note.isEmpty()) View.GONE else View.VISIBLE
+    }
+
+    /** The row the remote is on. */
+    val focusedRow: Int get() = current
 
     /** Back (and Left): one list back, or closed. */
     fun goBack() {
@@ -241,8 +289,16 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
         if (event.action != KeyEvent.ACTION_DOWN) return true
         val at = rowViews.indexOfFirst { it.isFocused }.takeIf { it >= 0 } ?: current.coerceIn(0, (rowViews.size - 1).coerceAtLeast(0))
         when (code) {
-            KeyEvent.KEYCODE_DPAD_UP -> rowViews.getOrNull((at - 1).coerceAtLeast(0))?.let { take(it) }
-            KeyEvent.KEYCODE_DPAD_DOWN -> rowViews.getOrNull((at + 1).coerceAtMost(rowViews.size - 1))?.let { take(it) }
+            // Only words, longer than the screen: the remote moves them.
+            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> if (rowViews.isEmpty()) {
+                scroller.smoothScrollBy(0, dp(if (code == KeyEvent.KEYCODE_DPAD_UP) -120 else 120))
+            } else if (code == KeyEvent.KEYCODE_DPAD_UP) {
+                rowViews.getOrNull((at - 1).coerceAtLeast(0))?.let { take(it) }
+                // Back at the first row: the words over it are in view again.
+                if (at <= 1 && noteView.visibility == View.VISIBLE) scroller.smoothScrollTo(0, 0)
+            } else {
+                rowViews.getOrNull((at + 1).coerceAtMost(rowViews.size - 1))?.let { take(it) }
+            }
             KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_ESCAPE -> if (event.repeatCount == 0) goBack()
             KeyEvent.KEYCODE_DPAD_RIGHT -> {}
             else -> if (event.repeatCount == 0) (rowViews.getOrNull(at) ?: rowViews.firstOrNull())?.performClick()

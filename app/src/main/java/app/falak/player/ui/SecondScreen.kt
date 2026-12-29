@@ -177,7 +177,7 @@ private fun Hint(text: String) {
 private fun NowPlaying(vm: LibraryViewModel, now: app.falak.player.data.NowState, onClose: () -> Unit) {
     val ch = now.item.channel
     val repo = LocalContext.current.repo
-    val clock = android.text.format.DateFormat.getTimeFormat(LocalContext.current)
+    val clock = app.falak.player.data.AppDates.time(LocalContext.current)
     Row(verticalAlignment = Alignment.CenterVertically) {
         val pic = ch.logo.ifBlank { null }
         Box(Modifier.size(if (ch.kind == Kind.LIVE) 64.dp else 72.dp).clip(RoundedCornerShape(8.dp)).background(Ink3), contentAlignment = Alignment.Center) {

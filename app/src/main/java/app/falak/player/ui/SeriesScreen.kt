@@ -42,7 +42,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -288,10 +287,8 @@ private fun EpisodeRow(vm: LibraryViewModel, ep: Channel, watched: Watch?, upNex
             if (watched?.done == true) {
                 Text("✓ Watched", style = MaterialTheme.typography.bodySmall, color = Signal, modifier = Modifier.padding(top = 2.dp))
             } else if (watched != null && watched.dur > 0) {
-                LinearProgressIndicator(
-                    progress = { (watched.pos.toFloat() / watched.dur).coerceIn(0f, 1f) },
-                    color = Signal,
-                    trackColor = Hairline,
+                ProgressLine(
+                    watched.pos.toFloat() / watched.dur,
                     modifier = Modifier.padding(top = 4.dp).fillMaxWidth().height(3.dp),
                 )
             }

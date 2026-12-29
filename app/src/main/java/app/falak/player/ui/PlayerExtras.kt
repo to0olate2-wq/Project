@@ -4,29 +4,22 @@ import app.falak.player.FreezeWatch
 import android.app.PictureInPictureParams
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Color
-import android.graphics.Typeface
 import android.os.Build
 import android.net.Uri
 import android.text.Spannable
 import android.text.SpannableStringBuilder
 import android.text.style.ForegroundColorSpan
-import android.text.style.StyleSpan
 import android.util.Rational
-import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.widget.LinearLayout
-import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import app.falak.player.ProgramAlerts
 import app.falak.player.data.ProgramAlert
-import androidx.core.content.res.ResourcesCompat
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
@@ -227,73 +220,37 @@ internal fun PlayerActivity.applySoundTiming(ms: Int) {
     vlc?.setAudioDelay(ms)
 }
 
-/** Player → Sound timing: the sound earlier or later in steps of 50 ms, heard at once, kept for this device. */
+/**
+ * Player → Sound timing: the sound earlier or later in steps of 50 ms, heard at once, kept for this device. (11.6) In the
+ * panel, as subtitle timing.
+ */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
-internal fun PlayerActivity.showSoundTiming() {
-    var ms = repo.state.value.settings.audioDelayMs
-    val themed = android.view.ContextThemeWrapper(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-    val value = TextView(themed).apply {
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
-        gravity = Gravity.CENTER
-        setPadding(dp(16), dp(12), dp(16), dp(4))
-    }
-    val hint = TextView(themed).apply {
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-        alpha = 0.7f
-        gravity = Gravity.CENTER
-        setPadding(dp(20), 0, dp(20), dp(12))
-        text = "Lips move after you hear the words: sound later. Words come after the lips (a soundbar): sound earlier."
-    }
-    fun show() {
-        value.text = app.falak.player.player.SoundTiming.label(ms)
-    }
-    fun step(by: Int) {
-        ms = app.falak.player.player.SoundTiming.clamp(ms + by)
-        show()
-        applySoundTiming(ms)
-        val keep = ms
+internal fun PlayerActivity.showSoundTiming(focusAt: Int = 0, back: (() -> Unit)? = null) {
+    val ms = repo.state.value.settings.audioDelayMs
+    fun set(to: Int, at: Int) {
+        val keep = app.falak.player.player.SoundTiming.clamp(to)
+        applySoundTiming(keep)
         repo.updateSettings { it.copy(audioDelayMs = keep) }
+        // The list again with the new figure, the remote on the same row.
+        showSoundTiming(at, back)
     }
-    val earlier = android.widget.Button(themed).apply { text = "− Earlier"; setOnClickListener { step(-50) } }
-    val reset = android.widget.Button(themed).apply { text = "In step"; setOnClickListener { step(-ms) } }
-    val later = android.widget.Button(themed).apply { text = "Later +"; setOnClickListener { step(50) } }
-    val buttons = LinearLayout(themed).apply {
-        orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER
-        for (b in listOf(earlier, reset, later)) addView(b, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(dp(4), 0, dp(4), 0) })
-    }
-    val box = LinearLayout(themed).apply {
-        orientation = LinearLayout.VERTICAL
-        setPadding(dp(12), dp(4), dp(12), dp(4))
-        addView(value)
-        addView(hint)
-        addView(buttons)
-    }
-    show()
-    android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-        .setTitle("Sound timing")
-        .setView(box)
-        .setNegativeButton("Done", null)
-        .create()
-        .apply { setOnShowListener { later.requestFocus() } }
-        .show()
+    openDrawer(
+        "Sound timing",
+        listOf(
+            PlayerDrawer.Row("Later", "The words come before the lips move", trailing = "+50 ms", keepOpen = true) { set(ms + 50, 0) },
+            PlayerDrawer.Row("Earlier", "The words come after the lips (a soundbar)", trailing = "−50 ms", keepOpen = true) { set(ms - 50, 1) },
+            PlayerDrawer.Row("") {},
+            PlayerDrawer.Row("In step", checked = ms == 0, keepOpen = true) { set(0, 2) },
+        ),
+        back = back,
+        focusAt = focusAt,
+        note = app.falak.player.player.SoundTiming.label(ms),
+    )
 }
 
 /** Player → Stream info: what is playing, in figures, kept up to date each second. */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.showStreamInfo() {
-    val text = TextView(this).apply {
-        setTextColor(Color.WHITE)
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) 16f else 15f)
-        typeface = ResourcesCompat.getFont(this@showStreamInfo, R.font.inter_medium)
-        setLineSpacing(0f, 1.3f)
-        setPadding(dp(24), dp(8), dp(24), dp(8))
-    }
-    val dialog = android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-        .setTitle("Stream info")
-        .setView(text)
-        .setNegativeButton("Close", null)
-        .create()
     // (11.0) Pictures shown since the last look, for channels that don't say their rate.
     var shownBefore = -1
     var lookedAt = 0L
@@ -308,13 +265,12 @@ internal fun PlayerActivity.showStreamInfo() {
             }
             shownBefore = shown
             lookedAt = now
-            text.text = streamInfoText(perSecond)
-            if (dialog.isShowing) handler.postDelayed(this, 1_000)
+            drawer.say(streamInfoText(perSecond))
+            handler.postDelayed(this, 1_000)
         }
     }
-    dialog.setOnShowListener { handler.post(tick) }
-    dialog.setOnDismissListener { handler.removeCallbacks(tick) }
-    dialog.show()
+    openDrawer("Stream info", emptyList(), back = { showEngineDialog() }, note = streamInfoText(), gone = { handler.removeCallbacks(tick) })
+    if (drawerOpen()) handler.post(tick)
 }
 
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
@@ -345,7 +301,6 @@ internal fun PlayerActivity.streamInfoText(shownFps: Float = 0f): CharSequence {
         decoder = if (exo != null) videoDecoder else null,
     )
     val out = SpannableStringBuilder()
-    ch?.let { out.append(it.name, StyleSpan(Typeface.BOLD), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE).append("\n") }
     for ((label, value) in lines) {
         val start = out.length
         out.append(label).append("   ")

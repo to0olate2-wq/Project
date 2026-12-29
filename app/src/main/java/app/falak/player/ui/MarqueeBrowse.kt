@@ -34,6 +34,7 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
@@ -1078,7 +1079,12 @@ private fun GroupPicker(
                 TagChip("$all · ${countLabel(total)}", false, modifier = Modifier.comeBackHere(GROUP_ROW, ALL_CHIP)) { onGroup(null) }
             }
             items(names, key = { "g:$it" }) { g ->
-                TagChip(if (g in locked) "🔒 $g" else g, false, onLongClick = { onOptions(g) }, modifier = Modifier.comeBackHere(GROUP_ROW, g)) { onGroup(g) }
+                TagChip(
+                    g, false,
+                    onLongClick = { onOptions(g) },
+                    modifier = Modifier.comeBackHere(GROUP_ROW, g),
+                    icon = if (g in locked) androidx.compose.ui.graphics.vector.rememberVectorPainter(Icons.Filled.Lock) else null,
+                ) { onGroup(g) }
             }
         }
     }

@@ -1259,7 +1259,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 item {
                     LaunchedEffect(p.id) { vm.checkAccount(force = true) }
                     val context = androidx.compose.ui.platform.LocalContext.current
-                    val format = remember(context) { android.text.format.DateFormat.getMediumDateFormat(context) }
+                    val format = remember(context) { app.falak.player.data.AppDates.date(context) }
                     val a = vm.account
                     val now = System.currentTimeMillis()
                     val line = when {
