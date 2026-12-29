@@ -65,7 +65,7 @@ def api(q):
         return [{"num": i, "name": f"Film {i} (2024)", "stream_id": 100 + i, "stream_icon": "", "rating": f"{5 + i % 5}.{i % 10}",
                  "added": str(1_760_000_000 + i * 86400), "category_id": "11", "container_extension": "mkv"} for i in range(1, 31)]
     if a == "get_series_categories":
-        return [{"category_id": "21", "category_name": "Series"}]
+        return [{"category_id": "21", "category_name": "Films"}]
     if a == "get_series":
         return [{"num": i, "name": f"Show {i}", "series_id": 200 + i, "cover": "", "category_id": "21", "last_modified": "1760000000"} for i in range(1, 4)]
     if a == "get_series_info":

@@ -209,8 +209,41 @@ public struct AppSettings: Codable, Equatable, Sendable {
         if !["cinema", "classic", "aura"].contains(appLook) { appLook = "cinema" }
     }
 
-    public func isHidden(_ group: String, in playlistId: String) -> Bool {
-        hiddenGroups[playlistId]?.contains(group) ?? false
+    /// Hidden under [kind] only: films' "Netflix", while the series' "Netflix" stays. A name on its own is hidden under
+    /// every kind (what Android writes and reads; an entry like this one is a group it doesn't have, and it keeps it).
+    static func hiddenKey(_ kind: Kind, _ group: String) -> String { "\u{1}\(kind.rawValue)|\(group)" }
+
+    public func isHidden(_ group: String, _ kind: Kind, in playlistId: String) -> Bool {
+        guard let l = hiddenGroups[playlistId] else { return false }
+        return l.contains(group) || l.contains(Self.hiddenKey(kind, group))
+    }
+
+    /// The groups hidden under [kind].
+    public func hidden(_ kind: Kind, in playlistId: String) -> Set<String> {
+        let mark = Self.hiddenKey(kind, "")
+        return Set((hiddenGroups[playlistId] ?? []).compactMap { e in
+            e.hasPrefix(mark) ? String(e.dropFirst(mark.count)) : e.hasPrefix("\u{1}") ? nil : e
+        })
+    }
+
+    /// Exactly these groups hidden. [all] is every kind with its groups in the playlist's order, so linked devices see the
+    /// same list twice as the same. A name hidden under all the kinds that have it is written once, on its own; what is
+    /// hidden and not in the playlist now (a group that comes back) stays.
+    public mutating func setHidden(_ off: [Kind: Set<String>], all: [(Kind, [String])], in playlistId: String) {
+        var having: [String: [Kind]] = [:], order: [String] = []
+        for (k, list) in all { for g in list { if having[g] == nil { order.append(g) }; having[g, default: []].append(k) } }
+        var out: [String] = []
+        for g in order {
+            let kinds = having[g] ?? [], gone = kinds.filter { off[$0]?.contains(g) ?? false }
+            if gone.isEmpty { continue }
+            if gone.count == kinds.count { out.append(g) } else { out += gone.map { Self.hiddenKey($0, g) } }
+        }
+        let marks = Kind.allCases.map { Self.hiddenKey($0, "") }
+        out += (hiddenGroups[playlistId] ?? []).filter { e in
+            let mark = marks.first { e.hasPrefix($0) }
+            return having[mark.map { String(e.dropFirst($0.count)) } ?? e] == nil
+        }
+        hiddenGroups[playlistId] = out.isEmpty ? nil : out
     }
 
     /// The group needs the PIN (only once a PIN is set).
@@ -234,10 +267,6 @@ public struct AppSettings: Codable, Equatable, Sendable {
             l.removeAll { off.contains($0) }
         }
         kidsGroups[playlistId] = l.isEmpty ? nil : l
-    }
-
-    public mutating func setHidden(_ group: String, in playlistId: String, _ on: Bool) {
-        hiddenGroups[playlistId] = Self.toggled(hiddenGroups[playlistId], group, on)
     }
 
     public mutating func setLocked(_ group: String, in playlistId: String, _ on: Bool) {

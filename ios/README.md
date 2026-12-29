@@ -142,3 +142,8 @@ Signing, TestFlight and the App Store need the owner's Apple Developer account a
   - `PrivacyInfo.xcprivacy`: add a line when another of iOS's "reasons needed" functions is used.
   - The thread checker is only in the app when it is built for one simulator, and its words come by `simctl launch --console`;
     each run first makes a clash on purpose, which must be told of. Dec 29: 81 of 81 in the self test, no clash told of.
+- **Choose what to see (Dec 29, the owner: films and series didn't open a page of their own, not everything could be controlled):**
+  `ChooseGroupsView` = a line per kind (tap: its groups, by country when the names say one; the switch: all of them, and back as
+  they were) and "Whole countries" over the three. A group is hidden under its own kind: `hiddenGroups` holds the bare name when
+  every kind that has it is hidden (as Android writes it), else `"\u{1}MOVIE|name"`, which Android keeps and ignores
+  (`AppSettings.setHidden(_:all:in:)`). Saved as each page goes (`SavesChoice`), so closing Settings from an inner page keeps it.

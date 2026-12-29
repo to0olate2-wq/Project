@@ -473,7 +473,7 @@ struct BrowseView: View {
         .swipeActions {
             // Children can't hide or lock groups.
             if !prefs.kidsActive {
-                Button { library.setHidden(g, true) } label: { Label("Hide", systemImage: "eye.slash") }
+                Button { library.setHidden(kind, g, true) } label: { Label("Hide", systemImage: "eye.slash") }
             }
         }
         .contextMenu {
@@ -492,7 +492,7 @@ struct BrowseView: View {
             }
         }
         Button { arranging = ArrangeAsk(group: nil) } label: { Label("Arrange groups", systemImage: "arrow.up.arrow.down") }
-        Button { library.setHidden(g, true) } label: { Label("Hide this group", systemImage: "eye.slash") }
+        Button { library.setHidden(kind, g, true) } label: { Label("Hide this group", systemImage: "eye.slash") }
         if !prefs.settings.pin.isEmpty && !(prefs.settings.lockAdult && isAdultGroup(g)) {
             let on = prefs.settings.lockedGroups[library.currentId ?? ""]?.contains(g) ?? false
             Button { library.setLocked(g, !on) } label: {

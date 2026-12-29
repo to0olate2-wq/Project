@@ -113,19 +113,20 @@ final class Library {
         // Channels come group after group: a group's answer holds until the next one.
         var shown: [String: Bool] = [:]
         var last: (String, Bool)?
+        let off = s.hidden(kind, in: id)
         return (kindItems[kind] ?? []).filter { ch in
             let g = ch.group
             if let l = last, l.0 == g { return l.1 }
-            let ok = shown[g] ?? groupShown(g, in: id, s, open: open, kids: kids)
+            let ok = shown[g] ?? groupShown(g, off.contains(g), in: id, s, open: open, kids: kids)
             shown[g] = ok
             last = (g, ok)
             return ok
         }
     }
 
-    private func groupShown(_ g: String, in id: String, _ s: AppSettings, open: Bool, kids: Bool) -> Bool {
+    private func groupShown(_ g: String, _ hidden: Bool, in id: String, _ s: AppSettings, open: Bool, kids: Bool) -> Bool {
         if kids && !s.isKidsGroup(g, in: id) { return false }
-        return !s.isHidden(g, in: id) && (open || !s.isLocked(g, in: id))
+        return !hidden && (open || !s.isLocked(g, in: id))
     }
 
     /// Groups in the order the playlist gives them; [hidden] ones only when asked for. The Kids profile
@@ -142,7 +143,7 @@ final class Library {
         let s = Prefs.shared.settings
         let kids = Prefs.shared.kidsActive && !hidden
         guard let id = currentId else { return allGroups(kind) }
-        let off = Set(s.hiddenGroups[id] ?? [])
+        let off = s.hidden(kind, in: id)
         return allGroups(kind).filter { g in off.contains(g) == hidden && (!kids || s.isKidsGroup(g, in: id)) }
     }
 
@@ -167,19 +168,23 @@ final class Library {
         return Prefs.shared.settings.isLocked(group, in: id)
     }
 
-    func setHidden(_ group: String, _ on: Bool) {
-        guard let id = currentId else { return }
-        Prefs.shared.settings.setHidden(group, in: id, on)
+    /// Hides [group] of [kind], or shows it again; a group of another kind with the same name is left as it is.
+    func setHidden(_ kind: Kind, _ group: String, _ on: Bool) {
+        var off = hiddenNow()
+        if on { off[kind, default: []].insert(group) } else { off[kind]?.remove(group) }
+        setHidden(off)
+    }
+
+    /// The hidden groups of each kind.
+    func hiddenNow() -> [Kind: Set<String>] {
+        guard let id = currentId else { return [:] }
+        return Dictionary(uniqueKeysWithValues: Kind.allCases.map { ($0, Prefs.shared.settings.hidden($0, in: id)) })
     }
 
     /// Exactly these groups hidden, all at once.
-    func setHidden(_ groups: Set<String>) {
+    func setHidden(_ off: [Kind: Set<String>]) {
         guard let id = currentId else { return }
-        // In the playlist's order, so linked devices see the same list twice as the same.
-        let known = Kind.allCases.flatMap { allGroups($0) }
-        var seen = Set<String>()
-        let list = (known + groups.sorted()).filter { groups.contains($0) && seen.insert($0).inserted }
-        Prefs.shared.settings.hiddenGroups[id] = list.isEmpty ? nil : list
+        Prefs.shared.settings.setHidden(off, all: Kind.allCases.map { ($0, allGroups($0)) }, in: id)
     }
 
     /// Every group of [kind] was switched off: its tab goes too.
@@ -534,12 +539,14 @@ final class Library {
     /// Not in a hidden group, and not in a locked one while it is locked.
     func isShown(_ ch: Channel) -> Bool {
         guard let id = currentId else { return true }
-        return groupShown(ch.group, in: id, Prefs.shared.settings, open: Prefs.shared.unlocked, kids: Prefs.shared.kidsActive)
+        let s = Prefs.shared.settings
+        return groupShown(ch.group, s.isHidden(ch.group, ch.kind, in: id), in: id, s, open: Prefs.shared.unlocked, kids: Prefs.shared.kidsActive)
     }
 
     /// The same for a channel of a playlist that isn't open.
     func isShown(_ ch: Channel, in p: Playlist) -> Bool {
-        groupShown(ch.group, in: p.id, Prefs.shared.settings, open: Prefs.shared.unlocked, kids: Prefs.shared.kidsActive)
+        let s = Prefs.shared.settings
+        return groupShown(ch.group, s.isHidden(ch.group, ch.kind, in: p.id), in: p.id, s, open: Prefs.shared.unlocked, kids: Prefs.shared.kidsActive)
     }
 
     /// The playlists a search looks in besides the open one: not the combined ones (their own playlists are here), nor

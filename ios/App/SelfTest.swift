@@ -282,10 +282,22 @@ enum SelfTest {
         let found = await library.find(.live, "test two", limit: 5)
         say(found.count == 1, "search", found.first?.name ?? "nothing")
         let group = library.groups(.live)[0], all = library.items(.live).count
-        library.setHidden(group, true)
+        library.setHidden(.live, group, true)
         let fewer = library.items(.live).count
-        library.setHidden(group, false)
+        library.setHidden(.live, group, false)
         say(fewer < all && library.items(.live).count == all, "hide a group and show it again", "\(all), \(fewer)")
+        // "What do you want to see?", as its page does it: films off, series and live as they were, then on again.
+        let pick = GroupChoice(), sizes = Kind.allCases.map { library.items($0).count }
+        pick.read(library)
+        if let films = pick.kinds.first(where: { $0.kind == .movie }) {
+            pick.set(.movie, films.groups, on: false)
+            pick.save(library)
+            let off = Kind.allCases.map { library.items($0).count }
+            say(off == [sizes[0], 0, sizes[2]] && library.isOff(.movie) && !library.isOff(.series), "films off, series and live untouched", "\(sizes) then \(off)")
+            pick.set(.movie, films.groups, on: true)
+            pick.save(library)
+            say(Kind.allCases.map { library.items($0).count } == sizes && Prefs.shared.settings.hiddenGroups[library.currentId ?? ""] == nil, "films back as they were")
+        } else { say(false, "films off, series and live untouched", "no film groups") }
         Prefs.shared.settings.pin = "1234"
         library.setLocked(group, true)
         say(library.openItems(.live, group).isEmpty && ChannelSource.group(group).channels(library).isEmpty && !library.isShown(one) || library.groupItems(.live, group).first?.group != one.group,

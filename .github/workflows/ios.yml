@@ -83,7 +83,7 @@ jobs:
           # A commit marked [looks] takes only the pictures that compare the looks (50-69), to be quicker.
           # [live] takes only the Live TV layouts (80-99).
           # [play] plays the test provider's channel and film (p1-p9), and leaves the iPad and the long checks out.
-          ONLY: ${{ contains(github.event.head_commit.message, '[pics]') && '^p7[12]-' || contains(github.event.head_commit.message, '[self]') && '^p(18|19|[23456][0-9])-' || contains(github.event.head_commit.message, '[play]') && '^p[0-9]+-' || (contains(github.event.head_commit.message, '[live]') && '^([89][0-9]|p[0-9]+)-' || (contains(github.event.head_commit.message, '[looks]') && '^[5-9][0-9]-' || '')) }}
+          ONLY: ${{ contains(github.event.head_commit.message, '[pics]') && '^p(48|73|74|75)-' || contains(github.event.head_commit.message, '[self]') && '^p(18|19|[23456][0-9])-' || contains(github.event.head_commit.message, '[play]') && '^p[0-9]+-' || (contains(github.event.head_commit.message, '[live]') && '^([89][0-9]|p[0-9]+)-' || (contains(github.event.head_commit.message, '[looks]') && '^[5-9][0-9]-' || '')) }}
           # [noself] with [pics]: the pictures alone.
           NOSELF: ${{ contains(github.event.head_commit.message, '[noself]') && '1' || '' }}
           QUICK: ${{ (contains(github.event.head_commit.message, '[pics]') || contains(github.event.head_commit.message, '[play]') || contains(github.event.head_commit.message, '[self]')) && '1' || '' }}
@@ -197,6 +197,9 @@ jobs:
           WAIT=9 shot p47-loading -noLists YES -addStep loading
           # What to see after adding, Live TV's page, and the player's small strips with its buttons.
           WAIT=8 shot p48-choose -demo YES -demoProvider YES -demoChoose YES
+          WAIT=8 shot p73-choose-films -demo YES -demoProvider YES -demoChoose YES -demoChooseKind MOVIE
+          WAIT=8 shot p74-choose-series -demo YES -demoProvider YES -demoChoose YES -demoChooseKind SERIES
+          WAIT=8 shot p75-choose-live -demo YES -demoProvider YES -demoChoose YES -demoChooseKind LIVE -themeMode light
           WAIT=8 shot p49-choose-settings -demo YES -demoProvider YES -tab 3 -settingsPage live
           WAIT=12 shot p50-live-noguide -demo YES -demoProvider YES -tab 0 -liveGroup "UK| SKY CINEMA" -demoArt YES
           WAIT=12 shot p51-live-guide -demo YES -tab 0 -liveGroup "UK | General" -demoArt YES

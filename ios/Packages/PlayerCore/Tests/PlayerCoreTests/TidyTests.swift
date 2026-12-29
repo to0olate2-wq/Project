@@ -105,9 +105,21 @@ final class SettingsTests: XCTestCase {
         s.setLocked("UK | Sports", in: "p", true)
         XCTAssertTrue(s.isLocked("UK | Sports", in: "p"))
         XCTAssertFalse(s.isLocked("UK | Sports", in: "q"))
-        s.setHidden("Radio", in: "p", true)
-        XCTAssertTrue(s.isHidden("Radio", in: "p"))
-        s.setHidden("Radio", in: "p", false)
+        // Films' "Netflix" goes, the series' stays; gone from every kind that has it, the name is written once, as Android does.
+        let all: [(Kind, [String])] = [(.live, ["Radio"]), (.movie, ["Action", "Netflix"]), (.series, ["Netflix"])]
+        s.hiddenGroups["p"] = ["Gone for now"]
+        s.setHidden([.live: ["Radio"], .movie: ["Netflix"]], all: all, in: "p")
+        XCTAssertTrue(s.isHidden("Radio", .live, in: "p"))
+        XCTAssertTrue(s.isHidden("Netflix", .movie, in: "p"))
+        XCTAssertFalse(s.isHidden("Netflix", .series, in: "p"))
+        XCTAssertEqual(s.hidden(.movie, in: "p").intersection(["Action", "Netflix"]), ["Netflix"])
+        XCTAssertEqual(s.hiddenGroups["p"]?.last, "Gone for now")
+        s.setHidden([.movie: ["Netflix"], .series: ["Netflix"]], all: all, in: "p")
+        XCTAssertEqual(s.hiddenGroups["p"], ["Netflix", "Gone for now"])
+        s.hiddenGroups["p"] = ["Netflix"]
+        s.setHidden([.series: ["Netflix"]], all: all, in: "p")
+        XCTAssertFalse(s.isHidden("Netflix", .movie, in: "p"))
+        s.setHidden([:], all: all, in: "p")
         XCTAssertNil(s.hiddenGroups["p"])
         s.forget("p")
         XCTAssertNil(s.lockedGroups["p"])

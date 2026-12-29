@@ -96,6 +96,15 @@ enum DemoData {
                 }
             }
         }
+        if UserDefaults.standard.bool(forKey: "demoProvider") {
+            // Films and series in groups of the same names, as many providers have them.
+            for (n, g) in ["EN - ACTION", "EN - DRAMA", "EN - NETFLIX", "AR| NETFLIX", "AR| SHAHID", "AR| RAMADAN 2026", "TR| DRAMA", "4K MOVIES"].enumerated() {
+                for i in 1...(3 + n) {
+                    out.append(Channel(id: "pm\(n)-\(i)", name: "Sample Film \(n * 10 + i)", group: g, url: "http://demo.example/movie/p/p/\(n)\(i).mkv", kind: .movie))
+                    if g != "4K MOVIES" { out.append(Channel(id: "ps\(n)-\(i)", name: "Sample Series \(n * 10 + i)", group: g, url: "", kind: .series, seriesId: "ps\(n)-\(i)")) }
+                }
+            }
+        }
         // "-demoArt YES": free stock photos (picsum.photos) as the films' and series' pictures, for screenshots.
         if UserDefaults.standard.bool(forKey: "demoArt") {
             for i in out.indices where out[i].kind != .live {
