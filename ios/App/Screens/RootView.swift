@@ -176,7 +176,7 @@ struct RootView: View {
         let from = Date()
         while library.collections().isEmpty && Date().timeIntervalSince(from) < 120 { try? await Task.sleep(for: .seconds(1)) }
         lines.append("collections ready after \(Int(Date().timeIntervalSince(from))) s more")
-        for how in ["new", "old", "new", "old"] {
+        for how in ["new", "one"] {
             NotificationCenter.default.post(name: .init("collections"), object: "none")
             try? await Task.sleep(for: .seconds(1))
             NotificationCenter.default.post(name: .init("collections"), object: how)

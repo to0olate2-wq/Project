@@ -55,9 +55,6 @@ struct BrowseView: View {
                 .navigationDestination(for: Channel.self) { series in
                     SeriesView(series: series, playing: $playing)
                 }
-                #if DEBUG
-                .navigationDestination(for: OldCollections.self) { _ in ShelfList(kind: kind, shelf: .collections, playing: $playing) }
-                #endif
                 .navigationDestination(for: DownloadsLink.self) { _ in DownloadsView() }
                 .navigationDestination(for: RecordingsLink.self) { _ in RecordingsView() }
                 .navigationDestination(for: GuideGridLink.self) { g in GuideGridView(group: g.group, playing: $playing) }
@@ -74,13 +71,12 @@ struct BrowseView: View {
         }
         .environment(\.openGuide) { ch in path.append(GuideFor(channel: ch)) }
         #if DEBUG
-        // The checks on GitHub: opens Collections (or its earlier page), and "-openCollections 1 / 2" for the pictures.
+        // The checks on GitHub: opens Collections; "-openCollections new" / "one" (the first collection) for the pictures.
         .onReceive(NotificationCenter.default.publisher(for: .init("collections"))) { n in
             guard kind == .movie else { return }
             path = NavigationPath()
             switch n.object as? String {
             case "new": path.append(Shelf.collections)
-            case "old": path.append(OldCollections())
             case "one": if let c = library.collections().first { path.append(Shelf.collection(c.name, c.films[0].id)) }
             default: break
             }
@@ -686,9 +682,6 @@ extension EnvironmentValues {
 
 /// The lists every tab has above its groups.
 struct DownloadsLink: Hashable {}
-#if DEBUG
-struct OldCollections: Hashable {}
-#endif
 struct RecordingsLink: Hashable {}
 
 enum Shelf: Hashable {
@@ -808,16 +801,7 @@ struct ShelfList: View {
             case .group(let g):
                 ForEach(library.openItems(kind, g)) { ch in ChannelRow(channel: ch, playing: $playing) }
             case .collections, .collection:
-                #if DEBUG
-                // As it was until Dec 29, for the timing check to compare with.
-                ForEach(library.collections(), id: \.name) { c in
-                    Section(c.name) {
-                        ForEach(c.films) { ch in ChannelRow(channel: ch, playing: $playing) }
-                    }
-                }
-                #else
-                EmptyView()
-                #endif
+                EmptyView()  // Pages of their own: CollectionsPage, CollectionPage.
             case .following:
                 ForEach(library.followedShows()) { ch in ChannelRow(channel: ch, playing: $playing) }
                     .onDelete { rows in

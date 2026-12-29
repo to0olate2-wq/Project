@@ -147,3 +147,7 @@ Signing, TestFlight and the App Store need the owner's Apple Developer account a
   they were) and "Whole countries" over the three. A group is hidden under its own kind: `hiddenGroups` holds the bare name when
   every kind that has it is hidden (as Android writes it), else `"\u{1}MOVIE|name"`, which Android keeps and ignores
   (`AppSettings.setHidden(_:all:in:)`). Saved as each page goes (`SavesChoice`), so closing Settings from an inner page keeps it.
+- **Collections (Dec 29, the owner: "it hangs for seconds, then opens"):** the page was a `List` with a `Section` per collection and
+  every film in it: a list lays out all its sections as it opens. Timed on the Intel simulator with 30,000 films (2,001 collections):
+  96 s held, against 1 s for `CollectionsPage` (a lazy grid, a poster per collection, each opening `CollectionPage`). Never a `List`
+  with thousands of sections. `[stall] [pages] [intel]` = only the pages' times, about 30 minutes.
