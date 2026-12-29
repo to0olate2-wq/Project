@@ -204,7 +204,7 @@ internal class SavedPlaces(
             when (screen) {
                 Screen.DETAILS, Screen.SERIES -> if (item == null || item.group in excluded) return null
                 Screen.PERSON -> if (person == null) return null
-                Screen.LIBRARY, Screen.SETTINGS, Screen.GUIDE, Screen.MORE, Screen.DOWNLOADS, Screen.RECORDINGS, Screen.NOTICES -> Unit
+                Screen.LIBRARY, Screen.SETTINGS, Screen.GUIDE, Screen.MORE, Screen.DOWNLOADS, Screen.RECORDINGS, Screen.NOTICES, Screen.SPORTS -> Unit
                 else -> return null
             }
             return Place(

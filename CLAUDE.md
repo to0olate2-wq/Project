@@ -1592,6 +1592,38 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
     `Locale.getDefault()` in a format.
   - One bar and one menu: `BarTabs.DEFAULT`, `TvMenu.DEFAULT`; `classicTabs`, `classicMenu` and the "look" in them are gone.
 
+- **11.7 (the owner's TV photos: two programmes written over each other; and "always choose the subtitles and language I
+  picked"):** (1) `data/GuideOverlaps.kt`: a guide that lists a channel twice (two feeds under one name) comes apart into
+  its runs; the fullest is the channel's, the others only fill what it says nothing about; end times that are simply too
+  late are cut at the next start. Every way a guide comes in goes through it (`Epg.parse`, `ShortEpg.parse`, `Portal.guide`,
+  `Store.readGuide`): keep it so for a new one, drawing and now/next count on one programme at a time. (2) Subtitles and
+  audio picked were already remembered per channel, film and series (`TrackMemory`). New: `Settings.sameTracksLive` /
+  `sameTracksVod` (this device's, on: the owner wants it so from the start): the last pick on any channel / any film or series is used on all of them
+  (`ALL_LIVE` / `ALL_VOD`, always kept; `wantedTracks`, `TrackMatch.pickForAll`: never another language, but tracks that don't
+  name theirs are taken). Switch in the player's Subtitles and Audio panels and in Settings → Sound & subtitles. Auto
+  captions stay a channel's own; what the app remembers by itself passes `byHand = false`.
+  Before any pick: the device's language (`subtitleLang` "" now, `audioLang` "" already). `Settings.subtitleShow` →
+  `subtitleMode`: "needed" (the start; `TrackMatch.needed`: subtitles in that language when the sound isn't in it; untagged
+  sound counts as English, closed captions as the sound's own words), "always" (the old `subtitlesOn` switch turned on; whoever
+  had it keeps it), "off". A pick for all rules over "needed" (`pickRules`).
+
+  (3) **The app is open once** (the owner: came back from the background, something else was open, Back led to what he had left).
+  Reproduced on both emulators: an opening from outside (the TV's home row, a notification) put a second MainActivity over the
+  player. `MainActivity.stepAside()`: a copy with another MainActivity at its task's root finishes; what it was asked for
+  (`ASKED_FOR` extras) goes to the first one with CLEAR_TOP|SINGLE_TOP, nothing asked for = what was open shows. **A new extra that
+  opens the app goes in `ASKED_FOR`.** Exit = `finishAffinity()`. `[device] [back]` = `tools/device/comeback.sh`; walk.sh's
+  `reopened` checks it too. (Coming back by the icon alone was right on the emulators before too.)
+  (4) **Sports is a page** (`Screen.SPORTS`, `ui/SportsScreen.kt`; the owner picked shape "A" from pictures; the window and
+  `sportsAsked` are gone): matches until tomorrow's end at the left (Live now / Later today / Tomorrow, chips by sport and "My
+  teams"), the one the remote is on at the right: `CornerPicture`, Watch, From the start, Record, Add a match (`repo.playBeside` →
+  the player's `takeBeside` opens it as a second screen), every channel showing it. Phones upright: the match picked large
+  (`MatchCardLarge`), a second tap plays, as in Live TV's lists. "My teams" = the alert words. `data/MatchWords.kt` reads teams,
+  competition and sport from the guide's line (the sport is written only when said, "A v B" alone counts as football);
+  `Sports.find` joins a match's channels (starts within 40 min of the first one's), those showing it now first, then the clearest
+  (`clearness`); names once read are kept (`matchName`: patterns are slow on a TV box, MatchWords uses plain words), `again` = a repeat. In every
+  look's default TV menu after Live TV; phones: More, or a tab. No scores (a guide has none; a paid service would be needed), no
+  club badges. **The emulator scripts count the menu's buttons**: a new one in the default menu moves them (walk/smooth/timing.sh).
+
 - **The GitHub page (README, Dec 2026; the owner: pictures in the light theme, every feature covered):** its pictures
   (`docs/images/`) are real screens from the screen tests, drawn on the branch `readme-light` (never merge it: the theme is
   forced to light; the channels' logos, programmes, playing pictures and posters come from `tools/readme/art.py`: made-up

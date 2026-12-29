@@ -149,6 +149,19 @@ internal fun PlayerActivity.startPickingSecond() {
     ).show()
 }
 
+/** (11.7) "Add a match" on the Sports page: the second match opens beside the first as the player comes up. */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.takeBeside() {
+    val list = repo.playBeside ?: return
+    repo.playBeside = null
+    if (list.isEmpty()) return
+    handler.post {
+        val main = queue.getOrNull(index) ?: return@post
+        if (isFinishing || isDestroyed || inPip || panes.isNotEmpty() || main.kind != Kind.LIVE || castingTo != null) return@post
+        addScreen(list, 0)
+    }
+}
+
 /** The channels on screen now, main first. */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.channelsOnScreen(): List<Channel?> = listOf(queue.getOrNull(index)) + panes.map { it.channel }

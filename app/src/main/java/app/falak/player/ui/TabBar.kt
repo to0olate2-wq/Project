@@ -107,11 +107,8 @@ import java.util.Date
 /** Screen tests: "Arrange tab bar" open over the page (phones). */
 internal var arrangeBarForTest by mutableStateOf(false)
 
-/** Sports from the menu: the lists open with the day's matches over them. */
-internal fun LibraryViewModel.openSports() {
-    if (screen != Screen.LIBRARY) screen = Screen.LIBRARY
-    sportsAsked = true
-}
+/** Sports from the menu or a tab: its page (11.7; a window over the lists before). */
+internal fun LibraryViewModel.openSports() = openFromMenu(Screen.SPORTS)
 
 // ---------------------------------------------------------------------------------------------------------------
 // The phone bar's tabs, yours to arrange (every look)

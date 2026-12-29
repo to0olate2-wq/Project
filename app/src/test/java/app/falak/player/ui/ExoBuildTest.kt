@@ -1,6 +1,7 @@
 package app.falak.player.ui
 
 import app.falak.player.data.Settings
+import app.falak.player.data.subtitleMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -30,6 +31,12 @@ class ExoBuildTest {
     @Test
     fun subtitlesFollowTheDeviceUnlessPicked() {
         val s = Settings()
+        // (11.7) From the start: the device's language, when it is needed, the last pick used everywhere.
+        assertEquals("", s.subtitleLang)
+        assertEquals("needed", s.subtitleMode)
+        assertEquals("the switch before 11.7, on", "always", s.copy(subtitlesOn = true).subtitleMode)
+        assertEquals("off", s.copy(subtitlesOn = true, subtitleShow = "off").subtitleMode)
+        assertTrue(s.sameTracksLive && s.sameTracksVod)
         val before = java.util.Locale.getDefault()
         try {
             java.util.Locale.setDefault(java.util.Locale("ar", "EG"))

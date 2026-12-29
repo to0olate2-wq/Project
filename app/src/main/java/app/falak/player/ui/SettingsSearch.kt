@@ -73,6 +73,8 @@ object SettingsSearch {
         Entry("Software audio decoding", SettingsPage.SOUND, "ac3 dts dolby no sound"),
         Entry("Show subtitles automatically", SettingsPage.SOUND, "captions cc on ترجمة"),
         Entry("Subtitle language", SettingsPage.SOUND, "captions arabic لغة الترجمة", after = "Show subtitles automatically"),
+        Entry("Same subtitles and audio on all channels", SettingsPage.SOUND, "remember always language captions track ترجمة لغة كل القنوات"),
+        Entry("Same subtitles and audio on all films and series", SettingsPage.SOUND, "remember always language captions track movies ترجمة لغة كل الأفلام المسلسلات"),
         Entry("Subtitle style", SettingsPage.SOUND, "captions size color font شكل الترجمة"),
         Entry("Online subtitles (OpenSubtitles.com)", SettingsPage.SOUND, "download captions find ترجمة"),
         Entry("Auto captions (English · beta)", SettingsPage.SOUND, "speech live captions subtitles"),

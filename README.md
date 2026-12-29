@@ -40,7 +40,8 @@ Every look comes in a light and a dark theme and seven colours, and the menu sta
   channels that have none, and the app checks for programmes that belong to another channel.
 - **The channel list while you watch**: hold ▲ or ▼, or press OK in Classic and Grid. Typing a number works too.
 - **Up to four channels at once**, with the sound of the one you choose.
-- **Sports and films on now**, picked out of the guide.
+- **A Sports page**: the matches on now, later today and tomorrow, picked out of the guide, each with every channel showing it; follow your teams, watch from the start, record, or put two matches side by side.
+- **Films on now**, picked out of the guide.
 - **Back in…**: leave a channel at half-time and the app brings you back after the minutes you choose.
 - Channels that stopped working are hidden for a week, and frozen streams restart by themselves.
 

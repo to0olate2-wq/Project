@@ -167,7 +167,7 @@ def xmltv():
         while t < start + timedelta(hours=30):
             sid = c["stream_id"]
             sport = "Sport" in c["name"] or "beIN" in c["name"] or "SSC" in c["name"]
-            if sport and i % 3 == 1:
+            if sport and (i + sid) % 3 == 1:  # (a match on now at any hour)
                 title = "%s v %s" % (teams[(sid + i) % 8], teams[(sid + i + 3) % 8])
                 cat = "Sports"
             elif i % 5 == 2:

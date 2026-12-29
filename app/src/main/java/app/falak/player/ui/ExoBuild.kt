@@ -23,6 +23,7 @@ import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MediaSource
 import app.falak.player.data.Settings
+import app.falak.player.data.subtitleMode
 import app.falak.player.player.CaptionSniffer
 import app.falak.player.player.NightSound
 import app.falak.player.player.SniffingExtractorsFactory
@@ -66,7 +67,7 @@ internal object ExoBuild {
         bigBuffer = s.bigBuffer,
         dolby = dolby,
         audioLang = s.audioLang,
-        subtitlesOn = s.subtitlesOn,
+        subtitlesOn = s.subtitleMode == "always",
         subtitleLang = s.subtitleLang,
     )
 
@@ -251,7 +252,7 @@ internal object ExoBuild {
         // Language preferences from Settings.
         p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().apply {
             audioLanguage(s)?.let { setPreferredAudioLanguage(it) }
-            if (s.subtitlesOn) {
+            if (s.subtitleMode == "always") {
                 setPreferredTextLanguage(subtitleLanguage(s))
                 setSelectUndeterminedTextLanguage(true)
             }

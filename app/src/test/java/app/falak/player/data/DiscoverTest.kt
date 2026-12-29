@@ -115,7 +115,8 @@ class DiscoverTest {
         )
         val ms = Sports.find(listOf(b1, b2, other), epg, now)
         assertEquals(listOf("Real Madrid v Barcelona", "Arsenal v Chelsea"), ms.map { it.title })
-        assertEquals(listOf("l1", "l2"), ms[0].channels.map { it.id })
+        // (The clearest first: FHD, then HD.)
+        assertEquals(listOf("l2", "l1"), ms[0].channels.map { it.id })
         assertTrue(ms[0].live(now))
         assertFalse(ms[1].live(now))
     }

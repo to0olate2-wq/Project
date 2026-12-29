@@ -125,6 +125,9 @@ class Repository(private val context: Context) {
 
     /** Set right before opening the player: the list to zap through and where it came from. */
     @Volatile var playQueue: List<Channel> = emptyList()
+
+    /** (11.7) The Sports page's "Add a match": what opens beside [playQueue]'s channel (its channels), once the player is up. */
+    @Volatile var playBeside: List<Channel>? = null
     @Volatile var currentPlaylist: Playlist? = null
     /** The series whose episodes are in [playQueue], if any (for "Continue watching"). */
     @Volatile var currentSeries: Channel? = null

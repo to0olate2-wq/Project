@@ -350,6 +350,13 @@ object AppChanges {
             "Add playlist on a TV shows a code: point your phone's camera at it and enter what your provider sent you there. " +
                 "The channels open on the TV by themselves.",
         ),
+        Change(
+            "11.7",
+            "Sports has a page of its own",
+            "Matches on now, later today and tomorrow, from your TV guide, each with every channel showing it. Follow a team to be told " +
+                "before its matches. On a phone it is in More, or a tab: Settings → Look & start → Arrange tab bar.",
+            keys = listOf("Sports", "More"),
+        ),
     )
 
     /** Versions before 8.27 didn't note which one was opened last: taken as this one. */

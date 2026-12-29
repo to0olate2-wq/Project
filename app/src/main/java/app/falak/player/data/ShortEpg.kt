@@ -49,7 +49,7 @@ object ShortEpg {
             if (title.isEmpty()) continue
             out += Program(start + shiftMs, stop + shiftMs, title, decode(str("description")).trim().take(240))
         }
-        return out.sortedBy { it.start }
+        return GuideOverlaps.clear(out.sortedBy { it.start })
     }
 
     /** Base64 (standard alphabet) to text; text that isn't base64 is returned as it is. */

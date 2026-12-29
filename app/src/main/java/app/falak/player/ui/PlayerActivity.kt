@@ -64,6 +64,7 @@ import androidx.media3.ui.PlayerView
 import app.falak.player.player.FrameRateMatch
 import app.falak.player.player.SubtitleStyle
 import app.falak.player.player.Word
+import app.falak.player.data.subtitleMode
 import app.falak.player.data.Settings
 import app.falak.player.R
 import app.falak.player.player.CaptionSniffer
@@ -1101,6 +1102,7 @@ class PlayerActivity : ComponentActivity() {
         }
         hideSystemBars()
         playerView.requestFocus()
+        takeBeside()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -1123,6 +1125,7 @@ class PlayerActivity : ComponentActivity() {
         retried = false
         resumePositionMs = C.TIME_UNSET
         playCurrent(showInfo = true)
+        takeBeside()
     }
 
     override fun onStart() {
@@ -1335,7 +1338,7 @@ class PlayerActivity : ComponentActivity() {
             this, caching, st.levelVolume,
             nightSound = nightNow(),
             audioLang = ExoBuild.audioLanguage(st).orEmpty(),
-            subtitleLang = if (st.subtitlesOn) ExoBuild.subtitleLanguage(st) else "",
+            subtitleLang = if (st.subtitleMode == "always") ExoBuild.subtitleLanguage(st) else "",
             subtitleLook = SubtitleStyle.vlcOptions(st.subSize, st.subColor, st.subEdge),
             deinterlace = st.deinterlace,
         )

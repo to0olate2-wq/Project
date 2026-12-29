@@ -2,6 +2,7 @@
 
 package app.falak.player.ui
 
+import app.falak.player.data.subtitleMode
 import app.falak.player.data.PlayerButtons
 import app.falak.player.data.PlayerInfo
 import androidx.compose.ui.semantics.contentDescription
@@ -401,7 +402,11 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         add(
             HubEntry(
                 SettingsPage.SOUND, "Sound & subtitles",
-                "Night sound $night · Audio: $audio · " + if (s.subtitlesOn) "Subtitles shown automatically" else "Subtitles when you choose them",
+                "Night sound $night · Audio: $audio · " + when (s.subtitleMode) {
+                    "always" -> "Subtitles always"
+                    "off" -> "Subtitles when you choose them"
+                    else -> "Subtitles when needed"
+                },
             ) { HubIcon(painterResource(R.drawable.ic_pl_audio)) },
         )
         val refresh = when (s.autoRefreshHours) {
@@ -1070,21 +1075,50 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
 
         item { SectionTitle("Subtitles") }
         item {
-            SwitchRow(
+            // (11.7, the owner: on from the start, in the device's own language.)
+            ChoiceBlock(
                 "Show subtitles automatically",
-                if (s.subtitlesOn) "On: whenever there are subtitles or captions"
-                else "Off: turn them on with the player's Subtitles button",
-                s.subtitlesOn,
+                when (s.subtitleMode) {
+                    "always" -> "Whenever there are subtitles or captions"
+                    "off" -> "Turn them on with the player's Subtitles button"
+                    else -> "In your language, when the sound isn't in it"
+                },
+                "What you pick in the player always comes first.",
             ) {
-                vm.updateSettings { it.copy(subtitlesOn = !it.subtitlesOn) }
+                ChipFlow {
+                    listOf("needed" to "When needed", "always" to "Always", "off" to "Off").forEach { (key, label) ->
+                        TagChip(label, s.subtitleMode == key) { vm.updateSettings { it.copy(subtitleShow = key) } }
+                    }
+                }
             }
         }
-        if (s.subtitlesOn) {
+        if (s.subtitleMode != "off") {
             item {
                 LanguageRow("Subtitle language", null, s.subtitleLang) { code ->
                     vm.updateSettings { it.copy(subtitleLang = code) }
                 }
             }
+        }
+        // (11.7, the owner: "always choose the subtitles and language I picked".)
+        item {
+            val kept = rememberKeptTracks(app.falak.player.player.TrackMemory.ALL_LIVE)
+            SwitchRow(
+                "Same subtitles and audio on all channels",
+                if (!s.sameTracksLive) "Off: each channel keeps its own"
+                else "On: " + (kept ?: "your last pick in the player"),
+                s.sameTracksLive,
+                more = "On, every channel uses the subtitles and the audio language you picked last on any channel, where it has them.",
+            ) { vm.updateSettings { it.copy(sameTracksLive = !it.sameTracksLive) } }
+        }
+        item {
+            val kept = rememberKeptTracks(app.falak.player.player.TrackMemory.ALL_VOD)
+            SwitchRow(
+                "Same subtitles and audio on all films and series",
+                if (!s.sameTracksVod) "Off: each title keeps its own"
+                else "On: " + (kept ?: "your last pick in the player"),
+                s.sameTracksVod,
+                more = "On, every film and episode uses the subtitles and the audio language you picked last on any of them, where it has them.",
+            ) { vm.updateSettings { it.copy(sameTracksVod = !it.sameTracksVod) } }
         }
         item {
             ClickRow(
@@ -1913,7 +1947,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                                     "Set a PIN" -> !pinSet
                                     "Kids mode" -> !s.kidsMode
                                     "Pause & rewind live TV" -> s.liveBuffer != "on"
-                                    "Show subtitles automatically" -> !s.subtitlesOn
+                                    "Show subtitles automatically" -> s.subtitleMode == "off"
                                     else -> false
                                 }
                                 val name = when {
@@ -2778,7 +2812,7 @@ private fun PictureChoice(title: String, value: String, words: String, modifier:
 
 /** (10.7) Phones: a setting's choices in a sheet from the bottom; a tap beside it, Back or a pull down closes it. */
 @Composable
-private fun ChoiceSheet(title: String, words: String, oneAnswer: Boolean, onClose: () -> Unit, content: @Composable () -> Unit) {
+internal fun ChoiceSheet(title: String, words: String, oneAnswer: Boolean, onClose: () -> Unit, content: @Composable () -> Unit) {
     androidx.compose.ui.window.Dialog(
         onDismissRequest = onClose,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
@@ -3290,7 +3324,7 @@ internal var choicePanelForTest: String? = null
 
 /** (10.5) TV: a setting's choices, one per line, in a panel on the right; Back or Left closes it. */
 @Composable
-private fun ChoicePanel(title: String, short: String?, oneAnswer: Boolean, onClose: () -> Unit, content: @Composable () -> Unit) {
+internal fun ChoicePanel(title: String, short: String?, oneAnswer: Boolean, onClose: () -> Unit, content: @Composable () -> Unit) {
     androidx.compose.ui.window.Dialog(
         onDismissRequest = onClose,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
@@ -3336,5 +3370,19 @@ private fun ChoicePanel(title: String, short: String?, oneAnswer: Boolean, onClo
                 }
             }
         }
+    }
+}
+
+/** (11.7) What was picked last in the player, in words: "Arabic subtitles · English audio"; null when nothing was. */
+@Composable
+private fun rememberKeptTracks(key: String): String? {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    return remember(key) {
+        val kept = app.falak.player.player.TrackMemory(context).get(key)
+        val match = app.falak.player.player.TrackMatch
+        listOfNotNull(
+            if (kept?.text == "off") "subtitles off" else match.shown(kept?.text)?.let { "$it subtitles" },
+            match.shown(kept?.audio)?.let { "$it audio" },
+        ).joinToString(" · ").ifEmpty { null }
     }
 }

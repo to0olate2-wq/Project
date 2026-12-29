@@ -10,9 +10,9 @@ class TvMenuTest {
     fun nothingArrangedIsTheUsualMenu() {
         val m = TvMenu.of(emptyList())
         assertEquals(TvMenu.DEFAULT, m)
-        // (9.7) Eight to ten icons: Recently watched, Recordings, What's new and Update are left out.
-        for (out in listOf("recent", "recordings", "news", "update", "sports")) assertEquals(false, out in m)
-        assertEquals(10, m.size)
+        // (9.7) Eight to eleven icons (Sports since 11.7): Recently watched, Recordings, What's new and Update are left out.
+        for (out in listOf("recent", "recordings", "news", "update")) assertEquals(false, out in m)
+        assertEquals(11, m.size)
     }
 
     @Test
@@ -47,7 +47,7 @@ class TvMenuTest {
             TvMenu.gridItems(plain, arranged = false, recordings = true),
         )
         assertEquals(
-            listOf("live", "guide", "movies", "series", "favorites", "recordings", "search", "settings", "playlists", "downloads"),
+            listOf("live", "guide", "sports", "movies", "series", "favorites", "recordings", "search", "settings", "playlists", "downloads"),
             TvMenu.gridItems(TvMenu.DEFAULT, arranged = false, recordings = true),
         )
         // A child's profile, or no channels: no Recordings.

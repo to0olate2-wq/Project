@@ -115,6 +115,7 @@ class MainActivity : ComponentActivity() {
         // The launch theme only showed the logo while the app started (Android 7–11).
         setTheme(app.falak.player.R.style.Theme_Falak)
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null && stepAside()) return
         enableEdgeToEdge()
         // Back on the first page leaves the app but keeps it as it is (Android 12+ does this for
         // phones already): opening it again shows the playlist at once instead of reloading it.
@@ -268,6 +269,7 @@ class MainActivity : ComponentActivity() {
                                 Screen.MORE -> MoreScreen(vm, state)
                                 Screen.ADDONS -> AddonsScreen(vm, state, onPlay = ::play)
                                 Screen.PERSON -> PersonScreen(vm, state)
+                                Screen.SPORTS -> SportsScreen(vm, state, onPlay = ::play)
                             } } }
                         } }
                         // Cards and the mini player stay above the bottom bar.
@@ -433,7 +435,8 @@ class MainActivity : ComponentActivity() {
                                 vm.confirmExit = false
                                 // Closed on purpose: next time it opens like a fresh start (last channel, profiles).
                                 repo.autoPlayChecked = false
-                                finish()
+                                // (11.7) All of it, whatever is under this screen.
+                                finishAffinity()
                             },
                         )
                     }
@@ -495,6 +498,44 @@ class MainActivity : ComponentActivity() {
             intent.removeExtra(app.falak.player.data.Notifier.EXTRA_OPEN)
             vm.navigate(where)
         }
+    }
+
+    /**
+     * (11.7, the owner: he came back to the app, something else was open, and Back led to what he had left) The app is
+     * open once. Android can put a second copy of this screen over the first and its player: opened by the TV's home
+     * screen, by a notification, or by an icon when the app had been started another way. That copy goes: what was
+     * asked for is passed on to the first one (which closes a player over it); nothing asked for, what was open shows.
+     */
+    private fun stepAside(): Boolean {
+        if (isTaskRoot) return false
+        val me = android.content.ComponentName(this, MainActivity::class.java)
+        val tasks = runCatching { getSystemService(android.app.ActivityManager::class.java).appTasks }.getOrNull().orEmpty()
+
+        @Suppress("DEPRECATION")
+        val under = tasks.firstOrNull { runCatching { it.taskInfo.id == taskId }.getOrDefault(false) }?.taskInfo?.baseActivity
+        // (The screen underneath is another app's: then this is the only one.)
+        if (under == null || under.packageName != packageName) return false
+        val asked = ASKED_FOR.any { intent.hasExtra(it) }
+        app.falak.player.FreezeWatch.note("opened again" + if (asked) ": something asked for" else "")
+        val ask = Intent(intent).setClass(this, MainActivity::class.java)
+            .setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        finish()
+        when {
+            under == me -> if (asked) startActivity(ask)
+            // A phone, a channel in the small window (picture-in-picture): the player stands alone there, and Android put
+            // this screen into that window. The lists come to the front beside it, as by the app's icon.
+            else -> {
+                val lists = tasks.firstOrNull { t -> runCatching { t.taskInfo.baseActivity == me }.getOrDefault(false) }
+                when {
+                    lists == null -> startActivity(ask.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK))
+                    asked -> lists.startActivity(this, ask, null)
+                    else -> lists.moveToFront()
+                }
+            }
+        }
+        @Suppress("DEPRECATION")
+        overridePendingTransition(0, 0)
+        return true
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -575,7 +616,7 @@ class MainActivity : ComponentActivity() {
     private fun depth(s: Screen): Int = when (s) {
         Screen.PLAYLISTS -> 0
         Screen.LIBRARY -> 1
-        Screen.SERIES, Screen.DETAILS, Screen.GUIDE, Screen.NOTICES, Screen.DOWNLOADS, Screen.RECORDINGS, Screen.MORE, Screen.ADDONS -> 2
+        Screen.SERIES, Screen.DETAILS, Screen.GUIDE, Screen.NOTICES, Screen.DOWNLOADS, Screen.RECORDINGS, Screen.MORE, Screen.ADDONS, Screen.SPORTS -> 2
         Screen.SETTINGS -> 3
         Screen.GROUPS, Screen.SYNC, Screen.KIDS, Screen.LOCKS, Screen.PROFILES, Screen.REMOTE, Screen.PRAYER -> 4
         Screen.ARRANGE, Screen.PERSON -> 5
@@ -754,6 +795,15 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
+/** What another app or a notification can open the app for (see [MainActivity.handleOpen]). */
+private val ASKED_FOR = listOf(
+    app.falak.player.data.TvHomeRow.EXTRA_PLAY,
+    app.falak.player.data.WatchNext.EXTRA_RESUME,
+    app.falak.player.AlertAlarm.EXTRA_CHANNEL,
+    app.falak.player.AppShortcuts.EXTRA,
+    app.falak.player.data.Notifier.EXTRA_OPEN,
+)
 
 @Composable
 private fun UpdateDialogs(vm: LibraryViewModel) {

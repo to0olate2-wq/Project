@@ -59,7 +59,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.UUID
 
-enum class Screen { PLAYLISTS, LIBRARY, SERIES, DETAILS, GUIDE, SETTINGS, GROUPS, SYNC, NOTICES, KIDS, LOCKS, PROFILES, REMOTE, PRAYER, DOWNLOADS, ARRANGE, RECORDINGS, MORE, ADDONS, PERSON }
+enum class Screen { PLAYLISTS, LIBRARY, SERIES, DETAILS, GUIDE, SETTINGS, GROUPS, SYNC, NOTICES, KIDS, LOCKS, PROFILES, REMOTE, PRAYER, DOWNLOADS, ARRANGE, RECORDINGS, MORE, ADDONS, PERSON, SPORTS }
 
 /** An actor's page (8.29): by name (a cast list), or the person already found (the search). */
 data class PersonOpen(val name: String, val found: app.falak.player.data.People.Person?)
@@ -850,9 +850,6 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
 
     /** (8.64, Classic's Live TV) the group opened last: back on the groups page it is on top, the remote on it. */
     var classicLiveGroup: String? = null
-
-    /** Sports asked for from the menu (an item "Arrange the menu" can add): the day's matches open over the lists. */
-    var sportsAsked by mutableStateOf(false)
 
     /** Live TV's front page: the folder whose groups its rows show (null: every group). */
     var liveFolder by mutableStateOf<String?>(null)
@@ -2275,6 +2272,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             "RECORDINGS" -> screen = Screen.RECORDINGS
             "MORE" -> if (playlist != null) screen = Screen.MORE
             "GUIDE" -> if (playlist != null) screen = Screen.GUIDE
+            "SPORTS" -> if (playlist != null && !kidsActive) screen = Screen.SPORTS
             // The player's Search (8.49): Home's search, its box ready.
             "SEARCH" -> openSearch()
             // The player's Home button: the add-ons' portal and any page left as they were, Home shown.
