@@ -236,7 +236,14 @@ fun TopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modifier
                             if (screen == Screen.LIBRARY) cinemaSearchOpen = true else vm.openSearch()
                         }
                         TvMenu.GUIDE -> MenuTool(tvMenuIcon(key), "TV guide", selected = screen == Screen.GUIDE) { vm.openFromMenu(Screen.GUIDE) }
-                        TvMenu.SPORTS -> MenuTool(tvMenuIcon(key), "Sports") { vm.openSports() }
+                        TvMenu.SPORTS -> MenuTool(
+                            tvMenuIcon(key), "Sports", selected = screen == Screen.SPORTS, mark = true,
+                            // (11.7) Among the sections it opens as they do, by the remote resting on it.
+                            openOnFocus = screen != Screen.SPORTS && !searching && items.indexOf(key) < TvMenu.sectionsEnd(items),
+                        ) {
+                            cinemaSearchOpen = false
+                            vm.openSports()
+                        }
                         TvMenu.PLAYLISTS -> MenuTool(tvMenuIcon(key), "Playlists") { vm.switcherOpen = true }
                         TvMenu.RECORDINGS -> MenuTool(tvMenuIcon(key), "Recordings", selected = screen == Screen.RECORDINGS, dot = recordingNow) {
                             vm.openFromMenu(Screen.RECORDINGS)

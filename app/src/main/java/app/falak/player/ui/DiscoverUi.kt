@@ -1,29 +1,17 @@
 package app.falak.player.ui
 
 import android.widget.Toast
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.falak.player.data.ADULT_GROUP
@@ -34,7 +22,6 @@ import app.falak.player.data.Kind
 import app.falak.player.data.Program
 import app.falak.player.data.Sports
 import app.falak.player.data.Versions
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
@@ -106,191 +93,39 @@ private fun filmLeft(ms: Long): String {
 }
 
 /** What a match does when chosen: on now, it plays; later, a reminder (or none). */
-private fun openMatch(vm: LibraryViewModel, m: Sports.Match, now: Long, context: android.content.Context, onPlay: (List<Channel>, Channel) -> Unit) {
-    val ch = m.channels.first()
+internal fun openMatch(vm: LibraryViewModel, m: Sports.Match, now: Long, context: android.content.Context, onPlay: (List<Channel>, Channel) -> Unit) {
     if (m.live(now)) {
-        onPlay(m.channels, ch)
-    } else {
-        val was = vm.isReminded(ch, m.program)
-        vm.toggleReminder(ch, m.program)
-        Toast.makeText(context, if (was) "Reminder off" else "I'll remind you when it starts", Toast.LENGTH_SHORT).show()
+        onPlay(m.channels, m.channels.first())
+        return
     }
+    // (On any of its channels: that one goes.)
+    val set = m.channels.firstOrNull { vm.isReminded(it, m.on(it)) }
+    val ch = set ?: m.channels.first()
+    vm.toggleReminder(ch, m.on(ch))
+    Toast.makeText(context, if (set != null) "Reminder off" else "I'll remind you when it starts", Toast.LENGTH_SHORT).show()
 }
 
-/** Home's and Live TV's row of matches; "See all" lists the day's. */
+/** A reminder is set for it, on one of its channels. */
+internal fun matchReminded(state: AppState, playlistId: String?, m: Sports.Match): Boolean =
+    state.reminders.isNotEmpty() && m.channels.any { ch -> val at = m.on(ch).start; state.reminders.any { it.isFor(playlistId, ch.id, at) } }
+
+/** Home's and Live TV's row of matches; "See all" opens the Sports page. */
 @Composable
 fun SportsShelf(vm: LibraryViewModel, state: AppState, matches: List<Sports.Match>, now: Long, onPlay: (List<Channel>, Channel) -> Unit) {
     if (matches.isEmpty()) return
     val context = LocalContext.current
-    var all by remember { mutableStateOf(false) }
     var choose by remember { mutableStateOf<Sports.Match?>(null) }
-    fun reminded(m: Sports.Match) = state.reminders.any { r -> m.channels.any { r.isFor(vm.playlist?.id, it.id, m.program.start) } }
-    Shelf("Sports on now & today", key = "sports", onSeeAll = { all = true }) {
-        items(matches.take(30), key = { "m:" + it.title + "|" + it.start }) { m ->
+    Shelf("Sports on now & today", key = "sports", onSeeAll = { vm.screen = Screen.SPORTS }) {
+        items(matches.take(30), key = { "m:" + it.key }) { m ->
             MatchCard(
-                m, now, reminded(m),
+                m, now, matchReminded(state, vm.playlist?.id, m),
                 onClick = { openMatch(vm, m, now, context, onPlay) },
                 onLongClick = if (m.channels.size > 1) ({ choose = m }) else null,
             )
         }
     }
-    if (all) {
-        SportsDialog(matches, now, ::reminded, onDismiss = { all = false }) { m ->
-            all = false
-            if (m.channels.size > 1 && m.live(now)) choose = m else openMatch(vm, m, now, context, onPlay)
-        }
-    }
-    choose?.let { m ->
-        // A match on several channels: which one.
-        AlertDialog(
-            onDismissRequest = { choose = null },
-            title = { Text(m.title, fontFamily = Serif, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-            text = {
-                LazyColumn(Modifier.heightIn(max = 360.dp)) {
-                    items(m.channels, key = { it.id }) { ch ->
-                        Text(
-                            ch.name,
-                            fontFamily = Sans,
-                            fontSize = 15.sp,
-                            color = Paper,
-                            modifier = Modifier.fillMaxWidth().clickable {
-                                choose = null
-                                onPlay(m.channels, ch)
-                            }.padding(vertical = 12.dp),
-                        )
-                    }
-                }
-            },
-            confirmButton = { TextButton(onClick = { choose = null }) { Text("Close") } },
-        )
-    }
-}
-
-/**
- * The day's matches as a window (8.73, Sports in the menu): on now plays (a choice of channel when
- * several show it), later sets a reminder. Says so when the TV guide has none.
- */
-@Composable
-fun SportsDayDialog(
-    vm: LibraryViewModel,
-    state: AppState,
-    epg: Map<String, List<Program>>,
-    now: Long,
-    excluded: Set<String>,
-    onPlay: (List<Channel>, Channel) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val context = LocalContext.current
-    val index = vm.index
-    val matches by produceState<List<Sports.Match>?>(null, index, Same(epg), excluded) {
-        value = withContext(Dispatchers.Default) {
-            runCatching {
-                val live = index.live.filter { (excluded.isEmpty() || it.group !in excluded) && !ADULT_GROUP.containsMatchIn(it.group) }
-                Sports.find(live, epg, System.currentTimeMillis())
-            }.getOrDefault(emptyList())
-        }
-    }
-    var choose by remember { mutableStateOf<Sports.Match?>(null) }
-    fun reminded(m: Sports.Match) = state.reminders.any { r -> m.channels.any { r.isFor(vm.playlist?.id, it.id, m.program.start) } }
-    val found = matches ?: return
-    if (found.isEmpty()) {
-        AlertDialog(
-            onDismissRequest = onDismiss,
-            title = { Text("Sports on now & today", fontFamily = Serif) },
-            text = { Text("Your TV guide has no matches today on the sports channels you can see.", fontFamily = Sans, fontSize = 14.sp, color = Muted) },
-            confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
-        )
-        return
-    }
-    val pick = choose
-    if (pick == null) {
-        SportsDialog(found, now, ::reminded, onDismiss = onDismiss) { m ->
-            if (m.channels.size > 1 && m.live(now)) {
-                choose = m
-            } else {
-                onDismiss()
-                openMatch(vm, m, now, context, onPlay)
-            }
-        }
-    } else {
-        AlertDialog(
-            onDismissRequest = { choose = null },
-            title = { Text(pick.title, fontFamily = Serif, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-            text = {
-                LazyColumn(Modifier.heightIn(max = 360.dp)) {
-                    items(pick.channels, key = { it.id }) { ch ->
-                        Text(
-                            ch.name,
-                            fontFamily = Sans,
-                            fontSize = 15.sp,
-                            color = Paper,
-                            modifier = Modifier.fillMaxWidth().clickable {
-                                onDismiss()
-                                onPlay(pick.channels, ch)
-                            }.padding(vertical = 12.dp),
-                        )
-                    }
-                }
-            },
-            confirmButton = { TextButton(onClick = { choose = null }) { Text("Back") } },
-        )
-    }
-}
-
-/** Today's matches, on now first, then by the time they start. */
-@Composable
-private fun SportsDialog(
-    matches: List<Sports.Match>,
-    now: Long,
-    reminded: (Sports.Match) -> Boolean,
-    onDismiss: () -> Unit,
-    onPick: (Sports.Match) -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Sports on now & today", fontFamily = Serif) },
-        text = {
-            Column {
-                Text(
-                    "From your TV guide. Choose one on now to watch it, or a later one to be reminded.",
-                    fontFamily = Sans,
-                    fontSize = 13.sp,
-                    color = Muted,
-                )
-                Spacer(Modifier.padding(top = 8.dp))
-                LazyColumn(Modifier.heightIn(max = 420.dp)) {
-                    items(matches, key = { "d:" + it.title + "|" + it.start }) { m ->
-                        Row(
-                            Modifier.fillMaxWidth().clickable { onPick(m) }.padding(vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                if (m.live(now)) "LIVE" else hourMinute(m.start),
-                                fontFamily = Sans,
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = 13.sp,
-                                color = if (m.live(now)) Signal else Muted,
-                                modifier = Modifier.width(72.dp),
-                            )
-                            Column(Modifier.weight(1f)) {
-                                Text(m.title, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Paper, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                Text(
-                                    m.channels.first().name + (if (m.channels.size > 1) "  ·  +${m.channels.size - 1} more" else "") +
-                                        (if (reminded(m)) "  ·  reminder on" else ""),
-                                    fontFamily = Sans,
-                                    fontSize = 12.sp,
-                                    color = Muted,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
-    )
+    // A match on several channels: which one.
+    choose?.let { m -> MatchChannels(m, m.channels, onDismiss = { choose = null }) { ch -> onPlay(m.channels, ch) } }
 }
 
 /** The playlist's films or series among what is popular now (Cinemeta; English names), most popular first. */

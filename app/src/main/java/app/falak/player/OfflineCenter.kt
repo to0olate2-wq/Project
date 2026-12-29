@@ -447,7 +447,7 @@ object OfflineCenter {
     private fun openDownloads(): PendingIntent {
         val intent = Intent(app, MainActivity::class.java)
             .putExtra(Notifier.EXTRA_OPEN, "DOWNLOADS")
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         return PendingIntent.getActivity(app, 4410, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 

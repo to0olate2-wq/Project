@@ -226,7 +226,7 @@ fun Kicker(text: String, color: Color = Signal) {
  * a white pill, dark by day. White already, it can't light up under the remote: a ring in the accent colour shows outside it.
  */
 @Composable
-fun PaperButton(text: String, icon: ImageVector? = null, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+fun PaperButton(text: String, icon: ImageVector? = null, modifier: Modifier = Modifier, enabled: Boolean = true, /** (11.7) Several in a narrow place. */ compact: Boolean = false, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val lit by androidx.compose.animation.core.animateFloatAsState(
         if (focused) 1f else 0f,
@@ -236,7 +236,7 @@ fun PaperButton(text: String, icon: ImageVector? = null, modifier: Modifier = Mo
     val ring = Signal
     Row(
         modifier
-            .heightIn(min = 44.dp)
+            .heightIn(min = if (compact) 38.dp else 44.dp)
             .onFocusChanged { focused = it.isFocused }
             .drawBehind {
                 if (lit > 0.01f) {
@@ -253,7 +253,7 @@ fun PaperButton(text: String, icon: ImageVector? = null, modifier: Modifier = Mo
             .clip(RoundedCornerShape(50))
             .background(if (enabled) Paper else Paper.copy(alpha = 0.5f))
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 9.dp),
+            .padding(horizontal = if (compact) 13.dp else 18.dp, vertical = if (compact) 7.dp else 9.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
@@ -261,7 +261,7 @@ fun PaperButton(text: String, icon: ImageVector? = null, modifier: Modifier = Mo
             Icon(icon, contentDescription = null, tint = Ink, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
         }
-        Text(text, color = Ink, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text(text, color = Ink, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = if (compact) 14.sp else 15.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
@@ -331,20 +331,20 @@ fun GhostButton(text: String, icon: ImageVector? = null, modifier: Modifier = Mo
 }
 
 @Composable
-internal fun OutlinePill(text: String, icon: androidx.compose.ui.graphics.painter.Painter?, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun OutlinePill(text: String, icon: androidx.compose.ui.graphics.painter.Painter?, modifier: Modifier = Modifier, compact: Boolean = false, onClick: () -> Unit) {
     val shape = RoundedCornerShape(50)
     var focused by remember { mutableStateOf(false) }
     val paper = Paper
     Row(
         modifier
-            .heightIn(min = 44.dp)
+            .heightIn(min = if (compact) 38.dp else 44.dp)
             .onFocusChanged { focused = it.hasFocus }
             .focusRing(shape)
             .clip(shape)
             .drawBehind { if (focused) drawRect(paper.copy(alpha = GLASS_LIT_FILL)) }
             .border(1.dp, paper.copy(alpha = 0.35f), shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 9.dp),
+            .padding(horizontal = if (compact) 13.dp else 18.dp, vertical = if (compact) 7.dp else 9.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
@@ -352,7 +352,7 @@ internal fun OutlinePill(text: String, icon: androidx.compose.ui.graphics.painte
             Icon(icon, contentDescription = null, tint = paper, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
         }
-        Text(text, color = paper, fontFamily = Sans, fontWeight = FontWeight.Medium, fontSize = 15.sp)
+        Text(text, color = paper, fontFamily = Sans, fontWeight = FontWeight.Medium, fontSize = if (compact) 14.sp else 15.sp)
     }
 }
 

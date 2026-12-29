@@ -1102,6 +1102,7 @@ class PlayerActivity : ComponentActivity() {
         }
         hideSystemBars()
         playerView.requestFocus()
+        takeBeside()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -1124,6 +1125,7 @@ class PlayerActivity : ComponentActivity() {
         retried = false
         resumePositionMs = C.TIME_UNSET
         playCurrent(showInfo = true)
+        takeBeside()
     }
 
     override fun onStart() {

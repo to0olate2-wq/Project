@@ -193,8 +193,8 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     val toFirst = tvForm && !gridTv && (isVod || section == Section.LIVE && !classic)
     val selectGroup: (String?) -> Unit = { g ->
         when (g) {
-            // (11.3) Not a list: the day's matches, over the page.
-            SPORTS_GROUP -> vm.sportsAsked = true
+            // (11.3) Not a list: the matches have a page of their own (11.7).
+            SPORTS_GROUP -> vm.screen = Screen.SPORTS
             in locked -> pinForGroup = g
             else -> vm.openGroup(section, g ?: if (isVod || section == Section.LIVE) ALL_FILTER else null, toFirst)
         }
@@ -1232,11 +1232,6 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
             onDismiss = { groupFinderOpen = false },
             own = liveOwn,
         )
-    }
-
-    // Sports from the menu ("Arrange the menu" can add it): the day's matches.
-    if (vm.sportsAsked) {
-        SportsDayDialog(vm, state, epg, now, excluded, onPlay) { vm.sportsAsked = false }
     }
 
     pinForGroup?.let { g ->

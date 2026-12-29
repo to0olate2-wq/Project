@@ -74,14 +74,14 @@ fi
 gfx_end home
 adb logcat -c
 if [ "$FORM" = tv ]; then
-  keys 6 KEYCODE_DPAD_UP 0.4; keys 2 KEYCODE_DPAD_RIGHT 0.5; sleep 4
+  keys 6 KEYCODE_DPAD_UP 0.4; keys 3 KEYCODE_DPAD_RIGHT 0.5; sleep 4
 else
   python3 "$(dirname "$0")/ui.py" tap Films | tee -a "$OUT/walk.txt"; sleep 4
 fi
 log "stalls opening Films: $(stalls)"
 shot films
 adb logcat -c
-if [ "$FORM" = tv ]; then keys 1 KEYCODE_DPAD_LEFT 0.5; keys 1 KEYCODE_DPAD_LEFT 0.5; sleep 4; else python3 "$(dirname "$0")/ui.py" tap Live | tee -a "$OUT/walk.txt"; sleep 4; fi
+if [ "$FORM" = tv ]; then keys 2 KEYCODE_DPAD_LEFT 0.5; sleep 4; else python3 "$(dirname "$0")/ui.py" tap Live | tee -a "$OUT/walk.txt"; sleep 4; fi
 log "stalls opening Live TV: $(stalls)"
 shot live
 

@@ -85,7 +85,7 @@ val BAR_HEIGHT = 56.dp
 
 /** The pages drawn inside the menu: the lists, More, and the pages opened from them. */
 // (Not Add-ons since 8.23: it is a portal of its own, with its own Home, Films, Series and My list.)
-val SHELL_SCREENS: Set<Screen> = setOf(Screen.LIBRARY, Screen.MORE, Screen.RECORDINGS, Screen.DOWNLOADS, Screen.NOTICES) + SETTINGS_SCREENS
+val SHELL_SCREENS: Set<Screen> = setOf(Screen.LIBRARY, Screen.MORE, Screen.RECORDINGS, Screen.DOWNLOADS, Screen.NOTICES, Screen.SPORTS) + SETTINGS_SCREENS
 
 /** The menu for [screen]: none before a playlist is open, or on full-screen pages. */
 fun shellMode(hasPlaylist: Boolean, screen: Screen, tv: Boolean, width: Dp, grid: Boolean = false): ShellMode = when {
@@ -213,7 +213,8 @@ private fun rememberPhoneTabs(vm: LibraryViewModel, state: AppState): PhoneTabs 
             BarTabs.RECORDINGS -> screen == Screen.RECORDINGS
             BarTabs.DOWNLOADS -> screen == Screen.DOWNLOADS
             BarTabs.GUIDE -> screen == Screen.GUIDE
-            BarTabs.SEARCH, BarTabs.SPORTS -> false
+            BarTabs.SPORTS -> screen == Screen.SPORTS
+            BarTabs.SEARCH -> false
             else -> screen == Screen.LIBRARY && BarTabs.section(tab) == current
         }
     }
@@ -486,7 +487,7 @@ fun MoreScreen(vm: LibraryViewModel, state: AppState) {
         }
         // (11.3) The day's matches (a tab for them is off until "Arrange tab bar" adds it).
         if (hasLive && !kids) {
-            item(key = "sports") { MoreRow(painterResource(R.drawable.ic_nav_sports), "Sports today") { vm.openSports() } }
+            item(key = "sports") { MoreRow(painterResource(R.drawable.ic_nav_sports), "Sports") { open(Screen.SPORTS) } }
         }
         if (Section.RECENT in sections) {
             item(key = "recent") { MoreRow(painterResource(R.drawable.ic_nav_recent), "Recently watched") { vm.openListOver(Section.RECENT, null) } }

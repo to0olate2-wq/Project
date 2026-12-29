@@ -174,7 +174,7 @@ class RecordingService : Service() {
         internal fun openRecordings(context: Context): PendingIntent {
             val intent = Intent(context, MainActivity::class.java)
                 .putExtra(Notifier.EXTRA_OPEN, "RECORDINGS")
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             return PendingIntent.getActivity(context, 4470, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         }
 

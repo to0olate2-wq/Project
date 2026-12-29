@@ -39,7 +39,7 @@ key KEYCODE_HOME; sleep 3; icon $OTHER; shot lists-back; stack "lists, back by t
 # A live channel.
 if [ "$FORM" = tv ]; then
   for _ in 1 2 3; do key KEYCODE_DPAD_UP; sleep 0.5; done; key KEYCODE_DPAD_RIGHT; sleep 4
-  key KEYCODE_DPAD_DOWN; sleep 1; key KEYCODE_DPAD_CENTER; sleep 9
+  key KEYCODE_DPAD_DOWN; sleep 1; key KEYCODE_DPAD_LEFT; sleep 1; key KEYCODE_DPAD_CENTER; sleep 9
 else
   tap Live; sleep 3; tap Watch; sleep 9
 fi
@@ -54,5 +54,8 @@ key KEYCODE_HOME; sleep 4
 adb shell am start -f 0x10000000 -n $PKG/.ui.MainActivity --es "$(sed -n 's/.*const val EXTRA_OPEN = "\(.*\)".*/\1/p' "$DIR"/../../app/src/main/java/app/falak/player/data/Notifier.kt)" SETTINGS > /dev/null; sleep 6
 shot asked-for-settings; stack "Settings asked for from outside"
 key KEYCODE_BACK; sleep 3; shot asked-then-back; stack "then Back"
+key KEYCODE_HOME; sleep 4; icon $OTHER; shot asked-back-by-icon; stack "Home, then the icon"
+# The TV's home screen asks for the app only (its row's name): what was open stays.
+key KEYCODE_HOME; sleep 4; adb shell am start -f 0x10000000 -n $PKG/.ui.MainActivity > /dev/null; sleep 6; shot asked-for-nothing; stack "opened with nothing asked for"
 adb logcat -d > "$OUT/logcat.txt"; adb logcat -d -b crash > "$OUT/crash.txt"
 { echo "== $FORM"; grep -E "MainActivity x" "$OUT/walk.txt"; echo "crashes (FATAL EXCEPTION, ours): $(grep -c "Process: $PKG" "$OUT/crash.txt")"; } | tee "$OUT/summary.txt"

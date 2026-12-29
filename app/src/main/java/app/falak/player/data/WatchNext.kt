@@ -127,7 +127,7 @@ object WatchNext {
         val open = Intent(context, MainActivity::class.java)
             .setAction(Intent.ACTION_VIEW)
             .putExtra(EXTRA_RESUME, key)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         val builder = WatchNextProgram.Builder()
             .setWatchNextType(
                 // The episode after one you finished is "next"; one you stopped in is "continue".

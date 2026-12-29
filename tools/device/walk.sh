@@ -67,7 +67,7 @@ if [ "$FORM" = tv ]; then
   shot home
   # The menu along the top: Up reaches it; Right to Live TV opens it after a short rest.
   keys 3 KEYCODE_DPAD_UP 0.5; shot menu
-  for page in live films series; do
+  for page in live sports films series; do
     key KEYCODE_DPAD_RIGHT; sleep 3; shot "$page"
     gfx_start; keys 6 KEYCODE_DPAD_DOWN 0.5; keys 8 KEYCODE_DPAD_RIGHT 0.3; shot "$page-scrolled"; keys 8 KEYCODE_DPAD_LEFT 0.3; keys 6 KEYCODE_DPAD_UP 0.5; gfx_end "$page"
     # Up past the chips and the panel to the menu (extra presses in the menu do nothing).
@@ -87,7 +87,12 @@ if [ "$FORM" = tv ]; then
   key KEYCODE_BACK; sleep 2; key KEYCODE_BACK; sleep 3; shot after-film
   alive
   # Live TV: a channel plays, then the next ones.
-  keys 3 KEYCODE_DPAD_UP 0.5; key KEYCODE_DPAD_LEFT; sleep 3; keys 2 KEYCODE_DPAD_DOWN 0.6; key KEYCODE_DPAD_CENTER; sleep 4; shot live-list-or-player
+  # (11.7) Sports first, on the way: the first match, its side, played, and back.
+  keys 3 KEYCODE_DPAD_UP 0.5; key KEYCODE_DPAD_LEFT; sleep 3; keys 2 KEYCODE_DPAD_DOWN 0.6; sleep 5; shot sports-match
+  key KEYCODE_DPAD_RIGHT; sleep 1; shot sports-side; keys 2 KEYCODE_DPAD_DOWN 0.6; sleep 1; shot sports-channel; key KEYCODE_DPAD_LEFT; sleep 1; shot sports-row-again
+  key KEYCODE_DPAD_CENTER; sleep 9; shot sports-playing; key KEYCODE_BACK; sleep 1; key KEYCODE_BACK; sleep 3; shot after-sports
+  alive
+  keys 6 KEYCODE_DPAD_UP 0.5; key KEYCODE_DPAD_LEFT; sleep 3; keys 2 KEYCODE_DPAD_DOWN 0.6; key KEYCODE_DPAD_CENTER; sleep 4; shot live-list-or-player
   key KEYCODE_DPAD_CENTER; sleep 8; shot live-playing
   key KEYCODE_CHANNEL_UP; sleep 6; shot live-zapped-1; key KEYCODE_CHANNEL_UP; sleep 6; shot live-zapped
   keys 6 KEYCODE_CHANNEL_UP 2.5; sleep 5; shot live-zapped-fast
@@ -143,6 +148,8 @@ else
   # Search, More, Settings.
   tap Home; sleep 2; tap Search; sleep 2; python3 "$DIR/ui.py" field | tee -a "$OUT/walk.txt"; sleep 2; adb shell input text "matrix"; sleep 3; shot search; key KEYCODE_BACK; sleep 1; key KEYCODE_BACK; sleep 1
   tap More; sleep 2; shot more; dumpui more
+  tap Sports; sleep 6; shot sports; dumpui sports; tap Watch; sleep 8; shot sports-playing; key KEYCODE_BACK; sleep 1; key KEYCODE_BACK; sleep 3; shot after-sports
+  tap Channels; sleep 2; shot sports-channels; key KEYCODE_BACK; sleep 1; key KEYCODE_BACK; sleep 2; shot after-sports-more
   tap Settings; sleep 2; shot settings
   gfx_start; for _ in 1 2 3; do swipe $((SW / 2)) $((SH * 3 / 4)) $((SW / 2)) $((SH / 4)) 350; sleep 0.8; done; gfx_end settings
   tap Player; sleep 2; shot settings-player

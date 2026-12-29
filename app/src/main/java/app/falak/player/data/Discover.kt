@@ -349,29 +349,85 @@ object Sports {
     /** The name to show ("LIVE: Arsenal v Chelsea" → "Arsenal v Chelsea"). */
     fun display(title: String): String = LIVE_WORD.replace(title.trim(), "").trim().ifEmpty { title.trim() }
 
-    class Match(val title: String, val start: Long, val stop: Long, val channels: List<Channel>, val program: Program) {
+    /**
+     * [channels]: every one showing it, the clearest picture first (11.7); [program]: the first one's.
+     * [read]: what its name says (teams, competition, sport). [again]: it was on earlier too (a repeat).
+     */
+    class Match(
+        val title: String,
+        val start: Long,
+        val stop: Long,
+        val channels: List<Channel>,
+        val program: Program,
+        private val programs: List<Program> = emptyList(),
+        val read: MatchWords.Reading? = null,
+        val again: Boolean = false,
+    ) {
         fun live(now: Long) = now in start until stop
+
+        /** The match as [ch]'s own guide has it (its times can differ by some minutes from another's). */
+        fun on(ch: Channel): Program = programs.getOrNull(channels.indexOfFirst { it.id == ch.id }) ?: program
+
+        val key: String get() = "$title|$start"
     }
+
+    private val SHARP = listOf(
+        Regex("(?i)\\b(4k|uhd|2160p?|3840p?)\\b") to 4,
+        Regex("(?i)\\b(fhd|1080p?)\\b") to 3,
+        Regex("(?i)\\b(sd|360p?|480p?|576p?|low)\\b") to 0,
+        Regex("(?i)\\b(hd|720p?)\\b") to 2,
+    )
+
+    /** How clear a channel says it is: 4K 4, FHD 3, HD 2, nothing said 1, SD 0. */
+    fun clearness(ch: Channel): Int {
+        val words = ch.name + " " + ch.tidyQuality.orEmpty()
+        return SHARP.firstOrNull { it.first.containsMatchIn(words) }?.second ?: SHARP.firstOrNull { it.first.containsMatchIn(ch.group) }?.second ?: 1
+    }
+
+    /** The same match on two channels: they start it within this of each other (one shows the build-up). */
+    private const val SAME_START_MS = 40 * 60_000L
 
     /** On now, then the next [aheadMs] (18 hours), soonest first; [limit] at most. */
     fun find(live: List<Channel>, epg: Map<String, List<Program>>, now: Long, aheadMs: Long = 18 * 3_600_000L, limit: Int = 60): List<Match> {
         if (epg.isEmpty()) return emptyList()
-        val byKey = LinkedHashMap<String, MutableList<Pair<Channel, Program>>>()
+        class On(val ch: Channel, val p: Program)
+        class Found(val read: MatchWords.Reading, val on: ArrayList<On>)
+        val byName = LinkedHashMap<String, ArrayList<Found>>()
+        // When each was first on, over or not: the ones that come round again are repeats.
+        val first = HashMap<String, Long>()
+        val names = HashMap<String, String>()
         val until = now + aheadMs
         for (ch in live) {
             if (ch.kind != Kind.LIVE || !isSportsChannel(ch)) continue
             val progs = epg[ch.epgKey] ?: continue
             for (p in progs) {
                 if (p.start > until) break
-                if (p.stop <= now || !isMatch(p.title)) continue
-                val key = TitleMatch.norm(display(p.title)) + "|" + (p.start / 900_000)
-                byKey.getOrPut(key) { ArrayList(2) } += ch to p
+                if (!isMatch(p.title)) continue
+                val over = p.stop <= now
+                val name = names.getOrPut(p.title) { MatchWords.name(p.title) }
+                first[name] = minOf(first[name] ?: Long.MAX_VALUE, p.start)
+                if (over) continue
+                val same = byName.getOrPut(name) { ArrayList(1) }
+                val there = same.firstOrNull { f -> f.on.any { kotlin.math.abs(it.p.start - p.start) <= SAME_START_MS } }
+                if (there != null) there.on += On(ch, p) else {
+                    same += Found(MatchWords.read(p.title, p.desc, ch.name + " " + ch.group), arrayListOf(On(ch, p)))
+                }
             }
         }
-        return byKey.values.map { l ->
-            val first = l.first().second
-            Match(display(first.title), l.minOf { it.second.start }, l.maxOf { it.second.stop }, l.map { it.first }.distinctBy { it.id }, first)
-        }.sortedWith(compareBy<Match>({ !it.live(now) }, { it.start }, { it.title })).take(limit)
+        val out = ArrayList<Match>()
+        for ((name, list) in byName) for (f in list) {
+            val on = f.on.distinctBy { it.ch.id }.sortedByDescending { clearness(it.ch) }
+            val start = on.minOf { it.p.start }
+            // (What another channel's guide says more: the competition, the sport.)
+            val read = if (f.read.league.isNotEmpty() && f.read.sport.isNotEmpty()) f.read else {
+                f.on.map { MatchWords.read(it.p.title, it.p.desc, it.ch.name + " " + it.ch.group) }
+                    .maxByOrNull { (if (it.sport.isNotEmpty()) 2 else 0) + (if (it.league.isNotEmpty()) 1 else 0) } ?: f.read
+            }
+            // (A race's sessions share a name over a weekend: only a match between two sides is called a repeat.)
+            val again = read.teams != null && start - (first[name] ?: start) > SAME_START_MS
+            out += Match(read.title, start, on.maxOf { it.p.stop }, on.map { it.ch }, on.first().p, on.map { it.p }, read, again)
+        }
+        return out.sortedWith(compareBy<Match>({ !it.live(now) }, { it.start }, { it.title })).take(limit)
     }
 }
 

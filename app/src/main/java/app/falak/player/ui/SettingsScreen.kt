@@ -2812,7 +2812,7 @@ private fun PictureChoice(title: String, value: String, words: String, modifier:
 
 /** (10.7) Phones: a setting's choices in a sheet from the bottom; a tap beside it, Back or a pull down closes it. */
 @Composable
-private fun ChoiceSheet(title: String, words: String, oneAnswer: Boolean, onClose: () -> Unit, content: @Composable () -> Unit) {
+internal fun ChoiceSheet(title: String, words: String, oneAnswer: Boolean, onClose: () -> Unit, content: @Composable () -> Unit) {
     androidx.compose.ui.window.Dialog(
         onDismissRequest = onClose,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
@@ -3324,7 +3324,7 @@ internal var choicePanelForTest: String? = null
 
 /** (10.5) TV: a setting's choices, one per line, in a panel on the right; Back or Left closes it. */
 @Composable
-private fun ChoicePanel(title: String, short: String?, oneAnswer: Boolean, onClose: () -> Unit, content: @Composable () -> Unit) {
+internal fun ChoicePanel(title: String, short: String?, oneAnswer: Boolean, onClose: () -> Unit, content: @Composable () -> Unit) {
     androidx.compose.ui.window.Dialog(
         onDismissRequest = onClose,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),

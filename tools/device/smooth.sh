@@ -101,7 +101,7 @@ if [ "$FORM" = tv ]; then
   # Live TV (the menu along the top: Up to it, Right to Live TV).
   keys 3 KEYCODE_DPAD_UP 0.4; key KEYCODE_DPAD_RIGHT; sleep 4; shot cinema-live
   begin cinema-live; keys 4 KEYCODE_DPAD_DOWN 0.5; keys 12 KEYCODE_DPAD_RIGHT 0.25; keys 4 KEYCODE_DPAD_DOWN 0.5; finish cinema-live
-  keys 8 KEYCODE_DPAD_UP 0.3; key KEYCODE_DPAD_RIGHT; sleep 4; shot cinema-films
+  keys 8 KEYCODE_DPAD_UP 0.3; keys 2 KEYCODE_DPAD_RIGHT 0.5; sleep 4; shot cinema-films
   begin cinema-films; keys 4 KEYCODE_DPAD_DOWN 0.5; keys 12 KEYCODE_DPAD_RIGHT 0.25; keys 4 KEYCODE_DPAD_UP 0.5; finish cinema-films
   search cinema
 

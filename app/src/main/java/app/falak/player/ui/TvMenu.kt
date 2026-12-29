@@ -86,9 +86,9 @@ internal object TvMenu {
      * The menu as it comes, the same in every look (10.3). (9.7, the owner OK'd it: 12 icons were too many) Recently watched, Recordings,
      * What's new and Update playlist are left out (Home's rows, Settings → Recordings & reminders, Settings → Help
      * and about, Settings → Playlists have them); "Arrange the menu" puts them back. Playlists and Downloads show
-     * only when there is something behind them (two playlists or more, a download).
+     * only when there is something behind them (two playlists or more, a download). (11.7) Sports is a page now, after Live TV.
      */
-    val DEFAULT = listOf(HOME, LIVE, MOVIES, SERIES, FAVORITES, PLAYLISTS, SEARCH, GUIDE, DOWNLOADS, SETTINGS)
+    val DEFAULT = listOf(HOME, LIVE, SPORTS, MOVIES, SERIES, FAVORITES, PLAYLISTS, SEARCH, GUIDE, DOWNLOADS, SETTINGS)
 
     /** What shows, in order: known items once each, Settings always (at the end when it was left out). */
     fun of(saved: List<String>): List<String> {
@@ -129,7 +129,7 @@ internal object TvMenu {
         return if (arranged) all else GRID_ORDER.filter { it in all } + all.filter { it !in GRID_ORDER }
     }
 
-    private val GRID_ORDER = listOf(LIVE, GUIDE, MOVIES, SERIES, FAVORITES, RECORDINGS, SEARCH, SETTINGS)
+    private val GRID_ORDER = listOf(LIVE, GUIDE, SPORTS, MOVIES, SERIES, FAVORITES, RECORDINGS, SEARCH, SETTINGS)
 
     /** Where the sections' row ends: after the last section shown (0 = no section). */
     fun sectionsEnd(items: List<String>): Int = items.indexOfLast { it in SECTIONS } + 1
