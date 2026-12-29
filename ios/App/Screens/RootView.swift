@@ -74,6 +74,10 @@ struct RootView: View {
                 PlayCheck.open(library)
                 if d.bool(forKey: "askDelete"), let one = DownloadCenter.shared.items.first(where: { $0.state == .done }) { AskDelete.download(one.id) }
                 if d.bool(forKey: "demoChoose") { library.choosing = true }
+                if let c = d.string(forKey: "openCollections") {
+                    try? await Task.sleep(for: .seconds(6))
+                    NotificationCenter.default.post(name: .init("collections"), object: c)
+                }
                 #endif
             }
             // Kids screen time is up, or it's bedtime: a friendly page over everything.
@@ -164,6 +168,13 @@ struct RootView: View {
             tab = t
             await watch(name, seconds: 2)
             lines.append(contentsOf: Slow.lines.map { "   " + $0 }); Slow.lines = []
+        }
+        for how in ["new", "old", "new", "old"] {
+            NotificationCenter.default.post(name: .init("collections"), object: "none")
+            try? await Task.sleep(for: .seconds(1))
+            NotificationCenter.default.post(name: .init("collections"), object: how)
+            await watch("Collections (\(library.collections().count)), \(how) page", seconds: 6)
+            Slow.lines = []
         }
         lines.insert("\(library.channels.count) items", at: 0)
         let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("stalls.txt")

@@ -1,3 +1,4 @@
+Collections opens at once: each one is a poster now, tap it for its films, and there is a search.
 Choose what to see: Live TV, films and series each open a page of their own groups, with a switch for each group and for all of them. Hiding films' "Netflix" no longer hides the series' one, and what you switch off stays off however you leave the page.
 MAC portals: every request now says which box it comes from, as a real box does, so portals that refused The Player can open. When the subscription ends shows for them too.
 A full look over every screen: words that ran into each other, buttons that covered a name, text too faint to read, and what large text pushed out.

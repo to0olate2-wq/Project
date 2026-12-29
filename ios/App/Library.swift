@@ -1073,6 +1073,8 @@ final class Library {
 
     @ObservationIgnored private var keysMade: (String, [String: String])?
     @ObservationIgnored private var collectionsMade: (String, [Collections.Collection])?
+    /// Which collection each film is in (its place in the list), made with them.
+    @ObservationIgnored private var collectionAt: [String: Int] = [:]
 
     /// What the lists are made of now (a new list makes these again).
     private var listStamp: String { "\(currentId ?? "")|\(listVersion)" }
@@ -1137,13 +1139,25 @@ final class Library {
             collectionsMaking = stamp
             let films = items(.movie)
             Task { [weak self] in
-                let found = await Task.detached(priority: .userInitiated) { Collections.find(Versions.oneEach(films, keys)) }.value
+                let (found, at) = await Task.detached(priority: .userInitiated) { () -> ([Collections.Collection], [String: Int]) in
+                    let found = Collections.find(Versions.oneEach(films, keys))
+                    var at: [String: Int] = [:]
+                    for (i, c) in found.enumerated() { for f in c.films { at[f.id] = i } }
+                    return (found, at)
+                }.value
                 guard let self else { return }
                 self.collectionsMade = (stamp, found)
+                self.collectionAt = at
                 self.madeVersion &+= 1
             }
         }
         return collectionsMade?.1 ?? []
+    }
+
+    /// The collection [film] is in.
+    func collection(with film: String) -> Collections.Collection? {
+        let all = collections()
+        return collectionAt[film].flatMap { all.indices.contains($0) ? all[$0] : nil }
     }
 
     /// The newest of [kind] by the date the provider added them, one poster per title (none when it doesn't say).
@@ -1549,7 +1563,7 @@ extension Library {
 extension Library {
     /// What goes with a film: the others of its collection, then the best rated of its group, one copy of each.
     func alike(_ film: Channel) async -> [Channel] {
-        let set: [Channel] = collections().first { c in c.films.contains { $0.id == film.id } }?.films ?? []
+        let set: [Channel] = collection(with: film.id)?.films ?? []
         let group = groupItems(.movie, film.group)
         return await Task.detached(priority: .userInitiated) { Library.goingWith(film, set: set, group: group) }.value
     }

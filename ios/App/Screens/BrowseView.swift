@@ -46,11 +46,18 @@ struct BrowseView: View {
                     ScheduleView(channel: g.channel, playing: $playing)
                 }
                 .navigationDestination(for: Shelf.self) { shelf in
-                    ShelfList(kind: kind, shelf: shelf, playing: $playing)
+                    switch shelf {
+                    case .collections: CollectionsPage()
+                    case .collection(let name, let first): CollectionPage(name: name, first: first, playing: $playing)
+                    default: ShelfList(kind: kind, shelf: shelf, playing: $playing)
+                    }
                 }
                 .navigationDestination(for: Channel.self) { series in
                     SeriesView(series: series, playing: $playing)
                 }
+                #if DEBUG
+                .navigationDestination(for: OldCollections.self) { _ in ShelfList(kind: kind, shelf: .collections, playing: $playing) }
+                #endif
                 .navigationDestination(for: DownloadsLink.self) { _ in DownloadsView() }
                 .navigationDestination(for: RecordingsLink.self) { _ in RecordingsView() }
                 .navigationDestination(for: GuideGridLink.self) { g in GuideGridView(group: g.group, playing: $playing) }
@@ -66,6 +73,19 @@ struct BrowseView: View {
                 }
         }
         .environment(\.openGuide) { ch in path.append(GuideFor(channel: ch)) }
+        #if DEBUG
+        // The checks on GitHub: opens Collections (or its earlier page), and "-openCollections 1 / 2" for the pictures.
+        .onReceive(NotificationCenter.default.publisher(for: .init("collections"))) { n in
+            guard kind == .movie else { return }
+            path = NavigationPath()
+            switch n.object as? String {
+            case "new": path.append(Shelf.collections)
+            case "old": path.append(OldCollections())
+            case "one": if let c = library.collections().first { path.append(Shelf.collection(c.name, c.films[0].id)) }
+            default: break
+            }
+        }
+        #endif
         .onChange(of: "\(library.wantedSeries ?? "")|\(library.listVersion)", initial: true) { _, _ in
             // A "new episode" notification was tapped: open that series (once the lists are in).
             guard kind == .series, let id = library.wantedSeries,
@@ -666,12 +686,17 @@ extension EnvironmentValues {
 
 /// The lists every tab has above its groups.
 struct DownloadsLink: Hashable {}
+#if DEBUG
+struct OldCollections: Hashable {}
+#endif
 struct RecordingsLink: Hashable {}
 
 enum Shelf: Hashable {
     case favorites, recent, continuing, following, ramadan, collections
     /// A group pinned to Home, in full.
     case group(String)
+    /// One collection: its name and its first film's id.
+    case collection(String, String)
 
     var title: String {
         switch self {
@@ -682,7 +707,80 @@ enum Shelf: Hashable {
         case .ramadan: "Ramadan series"
         case .collections: "Collections"
         case .group(let g): g
+        case .collection(let name, _): name
         }
+    }
+}
+
+/// The film collections, each as its first film's poster. (A list with every film of every collection held the screen
+/// for seconds with a big playlist, Dec 29: only the posters on the screen are made here.)
+struct CollectionsPage: View {
+    @Environment(Library.self) private var library
+    @State private var search = ""
+
+    var body: some View {
+        let words = search.lowercased().split(separator: " ")
+        let all = library.collections()
+        let list = words.isEmpty ? all : all.filter { c in words.allSatisfy { c.name.lowercased().contains($0) } }
+        ScrollView {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 104, maximum: 150), spacing: 12, alignment: .top)], spacing: 18) {
+                ForEach(list, id: \.films[0].id) { c in
+                    NavigationLink(value: Shelf.collection(c.name, c.films[0].id)) { CollectionTile(collection: c) }.buttonStyle(.plain)
+                }
+            }
+            .padding(16)
+        }
+        .overlay { if list.isEmpty && !words.isEmpty { ContentUnavailableView.search(text: search) } }
+        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search \(all.count) collections")
+        .autocorrectionDisabled()
+        .navigationTitle("Collections")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+private struct CollectionTile: View {
+    let collection: Collections.Collection
+
+    var body: some View {
+        let first = collection.films[0]
+        VStack(alignment: .leading, spacing: 6) {
+            Color.clear
+                .aspectRatio(116.0 / 172.0, contentMode: .fit)
+                .overlay { RemoteImage(url: first.logo, points: 160) { DrawnPoster(name: collection.name) } }
+                .overlay(alignment: .bottomTrailing) {
+                    Label("\(collection.films.count)", systemImage: "square.stack.fill")
+                        .font(.caption2.weight(.bold)).foregroundStyle(.white)
+                        .padding(.horizontal, 7).padding(.vertical, 4)
+                        .background(.black.opacity(0.65), in: Capsule())
+                        .padding(6)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.quaternary, lineWidth: 0.5))
+            Text(collection.name).font(.footnote.weight(.medium)).lineLimit(2)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(collection.name), \(collection.films.count) films")
+    }
+}
+
+/// One collection's films, oldest first.
+private struct CollectionPage: View {
+    let name: String
+    let first: String
+    @Binding var playing: Channel?
+    @Environment(Library.self) private var library
+
+    var body: some View {
+        ScrollView {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 104, maximum: 150), spacing: 12, alignment: .top)], spacing: 18) {
+                ForEach(library.collection(with: first)?.films ?? []) { ch in PosterTile(channel: ch, playing: $playing, fill: true) }
+            }
+            .padding(16)
+        }
+        .navigationTitle(name)
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -709,12 +807,17 @@ struct ShelfList: View {
                 }
             case .group(let g):
                 ForEach(library.openItems(kind, g)) { ch in ChannelRow(channel: ch, playing: $playing) }
-            case .collections:
+            case .collections, .collection:
+                #if DEBUG
+                // As it was until Dec 29, for the timing check to compare with.
                 ForEach(library.collections(), id: \.name) { c in
                     Section(c.name) {
                         ForEach(c.films) { ch in ChannelRow(channel: ch, playing: $playing) }
                     }
                 }
+                #else
+                EmptyView()
+                #endif
             case .following:
                 ForEach(library.followedShows()) { ch in ChannelRow(channel: ch, playing: $playing) }
                     .onDelete { rows in

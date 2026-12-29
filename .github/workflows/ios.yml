@@ -83,7 +83,7 @@ jobs:
           # A commit marked [looks] takes only the pictures that compare the looks (50-69), to be quicker.
           # [live] takes only the Live TV layouts (80-99).
           # [play] plays the test provider's channel and film (p1-p9), and leaves the iPad and the long checks out.
-          ONLY: ${{ contains(github.event.head_commit.message, '[pics]') && '^p(48|73|74|75)-' || contains(github.event.head_commit.message, '[self]') && '^p(18|19|[23456][0-9])-' || contains(github.event.head_commit.message, '[play]') && '^p[0-9]+-' || (contains(github.event.head_commit.message, '[live]') && '^([89][0-9]|p[0-9]+)-' || (contains(github.event.head_commit.message, '[looks]') && '^[5-9][0-9]-' || '')) }}
+          ONLY: ${{ contains(github.event.head_commit.message, '[pics]') && '^p7[67]-' || contains(github.event.head_commit.message, '[self]') && '^p(18|19|[23456][0-9])-' || contains(github.event.head_commit.message, '[play]') && '^p[0-9]+-' || (contains(github.event.head_commit.message, '[live]') && '^([89][0-9]|p[0-9]+)-' || (contains(github.event.head_commit.message, '[looks]') && '^[5-9][0-9]-' || '')) }}
           # [noself] with [pics]: the pictures alone.
           NOSELF: ${{ contains(github.event.head_commit.message, '[noself]') && '1' || '' }}
           QUICK: ${{ (contains(github.event.head_commit.message, '[pics]') || contains(github.event.head_commit.message, '[play]') || contains(github.event.head_commit.message, '[self]')) && '1' || '' }}
@@ -197,6 +197,8 @@ jobs:
           WAIT=9 shot p47-loading -noLists YES -addStep loading
           # What to see after adding, Live TV's page, and the player's small strips with its buttons.
           WAIT=8 shot p48-choose -demo YES -demoProvider YES -demoChoose YES
+          WAIT=18 shot p76-collections -demo YES -demoArt YES -tab 1 -openCollections new
+          WAIT=18 shot p77-collection -demo YES -demoArt YES -tab 1 -openCollections one
           WAIT=8 shot p73-choose-films -demo YES -demoProvider YES -demoChoose YES -demoChooseKind MOVIE
           WAIT=8 shot p74-choose-series -demo YES -demoProvider YES -demoChoose YES -demoChooseKind SERIES
           WAIT=8 shot p75-choose-live -demo YES -demoProvider YES -demoChoose YES -demoChooseKind LIVE -themeMode light
@@ -602,7 +604,7 @@ jobs:
           for n in 1 2 3 4; do
             rm -f "$BOX/stalls.txt"
             xcrun simctl launch --terminate-running-process "$DEV" app.falak.player -demo YES -demoBig 120000 -tipsOn YES -stallCheck YES >/dev/null
-            for i in $(seq 1 30); do sleep 2; [ -e "$BOX/stalls.txt" ] && break; done
+            for i in $(seq 1 60); do sleep 2; [ -e "$BOX/stalls.txt" ] && break; done
             echo "=== Round $n ==="; cat "$BOX/stalls.txt"; echo
           done
 
