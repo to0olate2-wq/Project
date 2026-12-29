@@ -240,7 +240,8 @@ enum SelfTest {
         if t != nil, let m = screen?.holder.model {
             let cut = await wait(90) { m.failed || m.ended }
             let said = "\(m.failed ? "cut" : "ended") at \(m.positionMs)"
-            let marked = library.watch(second)?.done == true
+            // (The test's film is two minutes long: with two minutes left or less a film counts as watched, once the player lets go of it.)
+            let marked = m.ended || library.watch(second)?.done == true && m.clock.length > 130_000
             _ = await ask("/admin/cutfilm?off")
             t = await wait(60) { moving() && screen?.holder.model !== m }
             let place = screen?.holder.model.positionMs ?? 0

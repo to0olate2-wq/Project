@@ -155,6 +155,11 @@ jobs:
           # Everything the app does, by its own functions, against the made-up provider ("-selfTest").
           xcrun simctl launch --terminate-running-process booted app.falak.player -selfTest YES >/dev/null
           BOX=$(xcrun simctl get_app_container booted app.falak.player data)
+          # What the app does while the first channel opens (12 s went by before it was asked for, Dec 29).
+          ( for n in $(seq 1 240); do
+              grep -q "keeps the films" "$BOX/Documents/selftest.txt" 2>/dev/null && { sample ThePlayer 12 -mayDie > first-channel.txt 2>/dev/null; break; }
+              sleep 0.5
+            done ) &
           for n in $(seq 1 ${NOSELF:-150}); do
             sleep 5
             grep -q "the whole test ran\|^FAIL  add an"  "$BOX/Documents/selftest.txt" 2>/dev/null && break
@@ -166,6 +171,7 @@ jobs:
               xcrun simctl terminate booted app.falak.player; break
             fi
           done
+          echo "=== While the first channel opens ==="; grep -A160 "main-thread" first-channel.txt 2>/dev/null | cut -c1-190 | head -170 || true
           echo "=== Self test ==="; cat "$BOX/Documents/selftest.txt" || echo "it never began"
           xcrun simctl io booted screenshot screens/p21-selftest-end.png || true
           xcrun simctl terminate booted app.falak.player || true
