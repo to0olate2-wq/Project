@@ -21,10 +21,11 @@ enum SelfTest {
     /// "-raceForTest YES": two threads count in the same place without a lock, to see that the thread checker tells of it.
     nonisolated static func race() {
         guard UserDefaults.standard.bool(forKey: "raceForTest") else { return }
-        let n = UnsafeMutablePointer<Int>.allocate(capacity: 1)
-        n.initialize(to: 0)
-        nonisolated(unsafe) let same = n
-        for _ in 0 ..< 2 { Thread.detachNewThread { for _ in 0 ..< 100_000 { same.pointee += 1 } } }
+        final class Box: @unchecked Sendable { var n = 0 }
+        let same = Box()
+        for _ in 0 ..< 2 { Thread.detachNewThread { for _ in 0 ..< 2_000_000 { same.n += 1 } } }
+        Thread.sleep(forTimeInterval: 3)
+        FileHandle.standardError.write(Data("two threads counted to \(same.n) of 4000000\n".utf8))
     }
 
     /// Waits for [ok], [seconds] at most; how long it took, or nil.

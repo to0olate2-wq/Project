@@ -78,11 +78,13 @@ jobs:
           # First a clash made on purpose: if the tool doesn't tell of it, its silence about the rest means nothing.
           (xcrun simctl launch --console "$DEV" app.falak.player -demo YES -raceForTest YES > /tmp/tsan-made.txt 2>&1 &) ; sleep 60
           echo "=== The clash made on purpose: $(grep -c 'data race' /tmp/tsan-made.txt || true)"
-          xcrun simctl terminate "$DEV" app.falak.player || true; tail -c 1500 /tmp/tsan-made.txt
+          xcrun simctl terminate "$DEV" app.falak.player || true; cut -c1-200 /tmp/tsan-made.txt | head -60
           (xcrun simctl launch --console "$DEV" app.falak.player -selfTest YES > /tmp/tsan.txt 2>&1 &) ; sleep 5
           BOX=$(xcrun simctl get_app_container "$DEV" app.falak.player data)
           for n in $(seq 1 300); do sleep 5; grep -q "the whole test ran" "$BOX/Documents/selftest.txt" 2>/dev/null && break; done
           echo "=== Self test"; cat "$BOX/Documents/selftest.txt" || true
+          echo "=== Said"; cut -c1-160 /tmp/tsan.txt | head -40
+          xcrun simctl spawn "$DEV" log show --last 40m --predicate 'process == "ThePlayer" AND eventMessage CONTAINS "ThreadSanitizer"' --style compact 2>/dev/null | cut -c1-220 | head -200 || true
           echo "=== THREADS"; ls -la /tmp/tsan.txt || true; grep -c "data race" /tmp/tsan.txt || true; grep -E "WARNING: Thread|^ +#[0-9]|SUMMARY|of size" /tmp/tsan.txt | cut -c1-200 | head -6000 || true
 
       - name: The screens
