@@ -11,7 +11,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var bigBuffer = false
     /// ISO 639 code like "ar" or "en"; "" = what the stream prefers.
     public var audioLang = "en"
-    public var subtitlesOn = false
+    /// On from the start (Ahmed, Dec 29).
+    public var subtitlesOn = true
     public var subtitleLang = "en"
     /// Series: the next episode starts by itself at the end of one.
     public var autoNextEpisode = true
@@ -326,6 +327,16 @@ public func trackLanguage(_ track: String) -> String? {
     return PLAYER_LANGUAGES.first { trackMatches(said, language: $0.code) }?.code
 }
 
+/// The language subtitles begin in, before one is picked: the phone's own first one other than English that the app
+/// knows, Arabic where the phone's region speaks it, else English.
+public func firstSubtitleLanguage(_ phone: [String], region: String?) -> String {
+    let known = Set(PLAYER_LANGUAGES.map(\.code))
+    let codes = phone.map { String($0.prefix { $0 != "-" && $0 != "_" }).lowercased() }
+    if let other = codes.first(where: { $0 != "en" && known.contains($0) }) { return other }
+    let arabic: Set<String> = ["AE", "BH", "DZ", "EG", "IQ", "JO", "KW", "LB", "LY", "MA", "OM", "PS", "QA", "SA", "SD", "SY", "TN", "YE"]
+    return region.map { arabic.contains($0) } == true ? "ar" : "en"
+}
+
 /// Which of a channel's or film's subtitle tracks to show by itself: nil = leave as it is, -1 = none.
 /// [kept]: the name picked by hand on this channel last time ("-" = turned off, "lang:ar" from Apple's player).
 /// [lately]: on live channels, the language picked by hand last on any of them ("any" = one that names no language).
@@ -351,6 +362,9 @@ public func subtitleToShow(_ names: [String], kept: String?, lately: String?, wa
         if let i = names.firstIndex(where: { trackMatches($0, language: wanted) }) { return i }
         // Many channels don't say which language theirs are.
         if live, let unnamed { return unnamed }
+        // None in that language: English rather than nothing.
+        if let i = langs.firstIndex(of: "en") { return i }
+        if names.count == 1, let unnamed { return unnamed }
     }
     return kept == nil && wanted.isEmpty ? -1 : nil
 }

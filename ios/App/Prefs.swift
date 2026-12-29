@@ -85,6 +85,15 @@ final class Prefs {
             settings.cleanNames = true
             settings.mergeDuplicates = true
         }
+        // Subtitles are on from the start: turned on once for a phone that saved them off before that; a later
+        // switch-off stays.
+        if !UserDefaults.standard.bool(forKey: "subtitlesOnOnce") {
+            UserDefaults.standard.set(true, forKey: "subtitlesOnOnce")
+            settings.subtitlesOn = true
+            if settings.subtitleLang == "en" {
+                settings.subtitleLang = firstSubtitleLanguage(Locale.preferredLanguages, region: Locale.current.region?.identifier)
+            }
+        }
         let known = settings.profiles.contains { $0.id == activeProfile } || (settings.kidsMode && activeProfile == KIDS_PROFILE)
         if !known { activeProfile = "" }
         askWho = settings.kidsMode || (settings.profilesOn && !settings.profiles.isEmpty)

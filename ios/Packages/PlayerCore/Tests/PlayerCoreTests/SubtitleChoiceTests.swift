@@ -30,8 +30,21 @@ final class SubtitleChoiceTests: XCTestCase {
     func testSettings() {
         XCTAssertEqual(subtitleToShow(two, kept: nil, lately: nil, wanted: "en", live: true), 1)
         XCTAssertEqual(subtitleToShow(["Track 1"], kept: nil, lately: nil, wanted: "ar", live: true), 0)
-        XCTAssertNil(subtitleToShow(["Track 1"], kept: nil, lately: nil, wanted: "ar", live: false))
+        XCTAssertEqual(subtitleToShow(["Track 1"], kept: nil, lately: nil, wanted: "ar", live: false), 0)
+        XCTAssertNil(subtitleToShow(["Track 1", "Track 2"], kept: nil, lately: nil, wanted: "ar", live: false))
+        // None in the language asked for: English rather than nothing.
+        XCTAssertEqual(subtitleToShow(["Track 1 - [French]", "Track 2 - [English]"], kept: nil, lately: nil, wanted: "ar", live: false), 1)
+        XCTAssertNil(subtitleToShow(["Track 1 - [French]", "Track 2 - [German]"], kept: nil, lately: nil, wanted: "ar", live: false))
         XCTAssertEqual(subtitleToShow(two, kept: nil, lately: nil, wanted: "", live: true), -1)
         XCTAssertNil(subtitleToShow([], kept: "x", lately: "ar", wanted: "ar", live: true))
+    }
+
+    func testTheLanguageSubtitlesBeginIn() {
+        XCTAssertEqual(firstSubtitleLanguage(["en-GB", "ar-EG"], region: "GB"), "ar")
+        XCTAssertEqual(firstSubtitleLanguage(["en-US"], region: "AE"), "ar")
+        XCTAssertEqual(firstSubtitleLanguage(["en-US"], region: "US"), "en")
+        XCTAssertEqual(firstSubtitleLanguage(["fr-FR"], region: "MA"), "fr")
+        XCTAssertEqual(firstSubtitleLanguage(["sv-SE"], region: "SE"), "en")
+        XCTAssertTrue(AppSettings().subtitlesOn)
     }
 }

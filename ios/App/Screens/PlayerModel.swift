@@ -344,7 +344,7 @@ final class AppleModel: PlayerModel {
         }
         if let subtitleLang, !subtitleLang.isEmpty {
             player.setMediaSelectionCriteria(
-                AVPlayerMediaSelectionCriteria(preferredLanguages: [subtitleLang], preferredMediaCharacteristics: nil),
+                AVPlayerMediaSelectionCriteria(preferredLanguages: subtitleLang == "en" ? ["en"] : [subtitleLang, "en"], preferredMediaCharacteristics: nil),
                 forMediaCharacteristic: .legible)
         }
     }

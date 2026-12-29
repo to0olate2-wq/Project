@@ -159,7 +159,7 @@ jobs:
             sleep 5
             grep -q "the whole test ran\|^FAIL  add an"  "$BOX/Documents/selftest.txt" 2>/dev/null && break
             # Run away with the memory, it would take the whole Mac with it (Dec 27: the runner was lost).
-            KB=$(ps -axo rss,comm | awk '/ThePlayer.app\/ThePlayer/{print $1; exit}')
+            KB=$(ps -axo rss,comm 2>/dev/null | awk '/ThePlayer.app\/ThePlayer/ && !n++ {print $1}' || true)
             [ $((n % 12)) = 0 ] && echo "after $((n * 5)) s: ${KB:-no app} KB, $(wc -l < provider.log 2>/dev/null) requests, $(tail -1 "$BOX/Documents/selftest.txt" 2>/dev/null)"
             if [ "${KB:-0}" -gt 2500000 ]; then
               echo "=== TOO MUCH MEMORY: $KB KB ==="; sample ThePlayer 2 2>/dev/null | head -120 | cut -c1-170
