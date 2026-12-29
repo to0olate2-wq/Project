@@ -97,7 +97,7 @@ if [ "$FORM" = tv ]; then
   key KEYCODE_DPAD_RIGHT; sleep 1; shot sports-side; keys 2 KEYCODE_DPAD_DOWN 0.6; sleep 1; shot sports-channel; key KEYCODE_DPAD_LEFT; sleep 1; shot sports-row-again
   # Two matches at once: Add a match (under Watch); the first of the list. (Back: one screen, then the page.)
   key KEYCODE_DPAD_RIGHT; sleep 0.6; key KEYCODE_DPAD_DOWN; sleep 1; shot sports-add; key KEYCODE_DPAD_CENTER; sleep 1.5; shot sports-add-window
-  key KEYCODE_DPAD_CENTER; sleep 10; shot sports-two; keys 3 KEYCODE_BACK 1.5; sleep 3; shot after-two; key KEYCODE_DPAD_LEFT; sleep 1
+  key KEYCODE_DPAD_CENTER; sleep 25; shot sports-two; keys 3 KEYCODE_BACK 1.5; sleep 3; shot after-two; key KEYCODE_DPAD_LEFT; sleep 1
   key KEYCODE_DPAD_CENTER; sleep 9; shot sports-playing; key KEYCODE_BACK; sleep 1; key KEYCODE_BACK; sleep 3; shot after-sports
   alive
   keys 6 KEYCODE_DPAD_UP 0.5; key KEYCODE_DPAD_LEFT; sleep 3; keys 2 KEYCODE_DPAD_DOWN 0.6; key KEYCODE_DPAD_CENTER; sleep 4; shot live-list-or-player

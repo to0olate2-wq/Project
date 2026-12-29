@@ -640,8 +640,9 @@ internal fun startsIn(ms: Long): String {
 
 /** "Football · Premier League · 8:00 PM–10:00 PM". */
 @Composable
-private fun matchLine(m: Sports.Match, now: Long): String {
-    val times = hourMinute(m.start) + "–" + hourMinute(m.stop)
+private fun matchLine(m: Sports.Match, ch: Channel, now: Long): String {
+    // (As this channel has it: another may start or end it later.)
+    val times = m.on(ch).let { hourMinute(it.start) + "–" + hourMinute(it.stop) }
     val day = if (!m.live(now) && m.start >= dayStart(now, 1)) "Tomorrow $times" else times
     return listOf(matchWords(m), day).filter { it.isNotEmpty() }.joinToString(" · ")
 }
@@ -719,7 +720,7 @@ private fun MatchSide(
                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 10.dp),
                 )
                 Text(
-                    matchLine(m, now), fontFamily = Sans, fontSize = 13.sp, color = Muted,
+                    matchLine(m, ch, now), fontFamily = Sans, fontSize = 13.sp, color = Muted,
                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp),
                 )
             }
@@ -798,7 +799,7 @@ private fun MatchCardLarge(
         }
         Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
             Text(
-                if (live) "Live now · until ${hourMinute(m.stop)}" else matchLine(m, now),
+                if (live) "Live now · until ${hourMinute(m.on(channels.first()).stop)}" else matchLine(m, channels.first(), now),
                 fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = if (live) Signal else Muted,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
