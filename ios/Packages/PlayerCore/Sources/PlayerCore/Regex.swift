@@ -39,6 +39,9 @@ struct Pattern: @unchecked Sendable {
             return String(s[range])
         }
 
+        /// Where the match stands in the text.
+        var range: Range<String.Index> { Range(m.range, in: s) ?? s.endIndex..<s.endIndex }
+
         /// Where the match ends in the text.
         var end: String.Index { Range(m.range, in: s)?.upperBound ?? s.endIndex }
     }

@@ -12,14 +12,17 @@ enum ProgramReminders {
         return Set(all.map(\.identifier).filter { $0.hasPrefix("remind:") })
     }
 
-    static func set(_ ch: Channel, _ p: Program) async -> Bool {
+    /// [early]: minutes before it starts (a match: five), when there is still that long.
+    static func set(_ ch: Channel, _ p: Program, early: Int = 0) async -> Bool {
         let center = UNUserNotificationCenter.current()
         guard (try? await center.requestAuthorization(options: [.alert, .sound])) == true else { return false }
-        let seconds = Double(p.start - nowMs()) / 1000
+        var seconds = Double(p.start - nowMs()) / 1000
         guard seconds > 5 else { return false }
+        let before = early > 0 && seconds > Double(early * 60 + 5)
+        if before { seconds -= Double(early * 60) }
         let content = UNMutableNotificationContent()
         content.title = p.title
-        content.body = "Starts now on \(ch.name). Touch to watch."
+        content.body = before ? "Starts in \(early) minutes on \(ch.name). Touch to watch." : "Starts now on \(ch.name). Touch to watch."
         content.sound = .default
         content.userInfo = ["channel": ch.id]
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: seconds, repeats: false)

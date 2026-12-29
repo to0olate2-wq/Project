@@ -159,11 +159,18 @@ struct LiveStage: View {
     var body: some View {
         let page = kept.page(ctx, library)
         let sections = page.sections
-        let top = focused ?? lastWatchedHere(page.ids) ?? sections.first?.1.first
+        // Sports today: the matches are the rows, and the page works the same way.
+        let sports = ctx.chosen == LiveGroups.sports
+        let matches = sports ? SportsBoard.shared.today(library) : []
+        let top = focused ?? (sports ? SportsBoard.first(matches, library) : lastWatchedHere(page.ids) ?? sections.first?.1.first)
+        let match = sports ? top.flatMap { SportsBoard.showing($0, matches) } : nil
         GeometryReader { g in
             VStack(spacing: 0) {
                 StageHero(channel: top, color: topColor(top, sections), preview: preview, safeTop: g.safeAreaInsets.top, size: g.size,
-                          subtitle: top.map(subtitle(for:)) ?? "") { play(top) }
+                          title: match?.title, subtitle: top.map { ch in match.map { "\(ch.name.capitalizedIfShouting) · \(TimeLeft.words($0.stop - nowMs())) left" } ?? subtitle(for: ch) } ?? "") { play(top) }
+                if let match, let top, match.channels.count > 1 {
+                    MatchChannels(match: match, on: top) { ch in withAnimation(.snappy) { focused = ch } }
+                }
                 StageBar(ctx: ctx, openSearch: openSearch)
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 8) {
@@ -179,7 +186,13 @@ struct LiveStage: View {
                                 }
                             }
                         }
-                        if sections.isEmpty, let waiting = library.waiting {
+                        if sports {
+                            if rows {
+                                MatchList(matches: matches, top: match, playing: top) { ch in
+                                    if ch.id == top?.id { play(ch) } else { withAnimation(.snappy) { focused = ch } }
+                                }
+                            }
+                        } else if sections.isEmpty, let waiting = library.waiting {
                             WaitingView(text: waiting).padding(.top, 40)
                         } else if sections.isEmpty {
                             ContentUnavailableView("No channels here", systemImage: "tv",
@@ -197,7 +210,12 @@ struct LiveStage: View {
             try? await Task.sleep(for: .milliseconds(20))
             rows = true
         }
-        .onChange(of: top?.id, initial: true) { if playing == nil { preview.focus(top) } }
+        .onChange(of: top?.id, initial: true) {
+            // (A match ending or the guide coming in never changes the one being watched.)
+            if sports, focused == nil { focused = top }
+            if playing == nil { preview.focus(top) }
+        }
+        .modifier(SportsKept(on: sports))
         .onChange(of: ctx.chosen) { focused = nil }
         .onChange(of: playing?.id) { _, id in
             if id != nil { preview.stop(); return }
@@ -323,6 +341,8 @@ private struct StageHero: View {
     let preview: LivePreview
     let safeTop: CGFloat
     let size: CGSize
+    /// What stands in place of the channel's name: the match it shows.
+    var title: String? = nil
     let subtitle: String
     let watch: () -> Void
     @Environment(Library.self) private var library
@@ -364,7 +384,7 @@ private struct StageHero: View {
             .contentShape(Rectangle())
             .onTapGesture(perform: watch)
             .accessibilityElement()
-            .accessibilityLabel(channel.map { "\($0.name), live. \(subtitle)" } ?? "")
+            .accessibilityLabel(channel.map { "\(title ?? $0.name), live. \(subtitle)" } ?? "")
             .accessibilityHint("Opens it full screen")
             .accessibilityAddTraits(.isButton)
             .padding(.top, safeTop)
@@ -374,7 +394,7 @@ private struct StageHero: View {
                 HStack(spacing: 8) {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 8) {
-                            Text(channel.name.capitalizedIfShouting).font(.system(size: 21, weight: .heavy)).tracking(-0.3).lineLimit(1).minimumScaleFactor(0.7)
+                            Text(title ?? channel.name.capitalizedIfShouting).font(.system(size: 21, weight: .heavy)).tracking(-0.3).lineLimit(1).minimumScaleFactor(0.7)
                             Text("LIVE").font(.system(size: 11, weight: .heavy)).foregroundStyle(.white).fixedSize()
                                 .padding(.horizontal, 7).padding(.vertical, 3)
                                 .background(Color(red: 1, green: 0.23, blue: 0.19), in: RoundedRectangle(cornerRadius: 6))
@@ -415,18 +435,21 @@ private struct StageBar: View {
 
     var body: some View {
         let fav = ctx.chosen == "★"
-        let folder = fav ? "" : LiveGroups.folder(ctx.chosen)
+        let sports = ctx.chosen == LiveGroups.sports
+        let folder = fav || sports ? "" : LiveGroups.folder(ctx.chosen)
         HStack(spacing: 8) {
             Button(action: ctx.openPicker) {
                 HStack(spacing: 8) {
                     if fav {
                         Image(systemName: "star.fill").foregroundStyle(.yellow).font(.system(size: 19))
+                    } else if sports {
+                        Image(systemName: "soccerball").foregroundStyle(Theme.accent).font(.system(size: 22))
                     } else if let flag = GroupFolder.arabicCountryFlag(Self.short(ctx.chosen, folder: folder)) {
                         Text(flag).font(.system(size: 21))
                     } else {
                         FolderBadge(code: folder.isEmpty ? "Other" : folder)
                     }
-                    Text(fav ? "Favourites" : Self.short(ctx.chosen, folder: folder).capitalizedIfShouting)
+                    Text(fav ? "Favourites" : sports ? "Sports today" : Self.short(ctx.chosen, folder: folder).capitalizedIfShouting)
                         .font(.system(size: 20, weight: .semibold)).tracking(-0.3).lineLimit(1)
                     Image(systemName: "chevron.down").font(.system(size: 15, weight: .semibold)).foregroundStyle(.secondary)
                 }
@@ -627,7 +650,7 @@ private struct StageRow: View {
 }
 
 /// Three small bars that move, beside "Playing above".
-private struct PlayingBars: View {
+struct PlayingBars: View {
     var body: some View {
         HStack(alignment: .bottom, spacing: 2) {
             ForEach([6.0, 11.0, 8.0], id: \.self) { h in
@@ -664,7 +687,7 @@ struct StageGroups: View {
     var body: some View {
         let groups = library.groups(.live)
         let folders = LiveGroups.folders(groups)
-        let shown = country ?? (current == "★" ? folders.first?.0 : (LiveGroups.folder(current).isEmpty ? "Other" : LiveGroups.folder(current)))
+        let shown = country ?? (current == "★" || current == LiveGroups.sports ? folders.first?.0 : (LiveGroups.folder(current).isEmpty ? "Other" : LiveGroups.folder(current)))
         // Countries first (a flag, or Arabic), the chosen one leading and then the biggest; the rest under More.
         let isCountry = { (f: String) in GroupFolder.flag(f) != nil || GroupFolder.name(f) == "Arabic" }
         let ranked = folders.filter { isCountry($0.0) }.sorted { $0.1.count > $1.1.count }
@@ -688,6 +711,9 @@ struct StageGroups: View {
                     heading("\(found.count) groups")
                     self.tiles(Array(found.prefix(200)), folder: "")
                 } else {
+                    if !prefs.kidsActive, !library.guide.isEmpty {
+                        SportsTile(on: current == LiveGroups.sports) { pick(LiveGroups.sports); dismiss() }.padding(.top, 16)
+                    }
                     heading(ranked.isEmpty ? "Groups" : "Countries")
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 9), count: 4), spacing: 9) {
                         ForEach(shownFolders, id: \.0) { name, list in
@@ -703,10 +729,10 @@ struct StageGroups: View {
                         heading(GroupFolder.name(shown))
                         self.tiles(list, folder: shown == "Other" ? "" : shown)
                     }
-                    if library.favorites(.live).count > 0 || !LiveGroups.recent.isEmpty {
+                    let lately = (library.favorites(.live).isEmpty ? [] : ["★"]) + Array(LiveGroups.recent.filter { groups.contains($0) }.prefix(5))
+                    if !lately.isEmpty {
                         heading("Lately")
-                        self.tiles((library.favorites(.live).isEmpty ? [] : ["★"]) + Array(LiveGroups.recent.filter { groups.contains($0) }.prefix(5)),
-                                   folder: "")
+                        self.tiles(lately, folder: "")
                     }
                     if !links.isEmpty {
                         ScrollView(.horizontal, showsIndicators: false) {

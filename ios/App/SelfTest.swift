@@ -346,6 +346,7 @@ enum SelfTest {
         let asks = await AskDelete.answerForTest()
         say(asks && DownloadCenter.shared.item(film.id) != nil, "deleting a download asks first")
 
+        await sports(library)
         await portals(library, back: p)
         await shares(library, p)
         await clouds(library, p)
@@ -466,6 +467,30 @@ enum SelfTest {
         out.append("END")
         let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("zap.txt")
         try? out.joined(separator: "\n").write(to: url, atomically: true, encoding: .utf8)
+    }
+
+    /// The day's matches on Live TV's page: found, playing at the top, and the same match on its other channel.
+    private static func sports(_ library: Library) async {
+        screen?.dismiss()
+        screen = nil
+        await pause(2)
+        await SportsBoard.shared.refresh(library)
+        let day = SportsBoard.shared.today(library)
+        say(day.first?.title == "Harbour v Riverside" && day.first?.channels.count == 2 && day.contains { $0.title == "Westbrook v Lakeside" && !$0.live(nowMs()) },
+            "the day's matches from the TV guide", day.map { "\($0.title) on \($0.channels.count)" }.joined(separator: ", "))
+        library.wantedSports = true
+        library.wantedTab = 0
+        let ids = day.first?.channels.map(\.id) ?? []
+        var t = await wait(40) { stage?.preview.live == true && ids.contains(stage?.preview.carry?.channel.id ?? "") }
+        say(t != nil, "Sports today plays the match on now at the top", "\(t ?? -1) ms")
+        if let on = stage?.preview.carry?.channel.id, let other = day.first?.channels.first(where: { $0.id != on }) {
+            stage?.focus(other)
+            t = await wait(40) { stage?.preview.live == true && stage?.preview.carry?.channel.id == other.id }
+            say(t != nil, "and goes on on the match's other channel", "\(t ?? -1) ms")
+        }
+        library.wantedTab = 5
+        UserDefaults.standard.removeObject(forKey: "liveGroup")
+        await pause(3)
     }
 
     /// A MAC portal, whose links open once: watched and recorded on one connection, and a film saved.

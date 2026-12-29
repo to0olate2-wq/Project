@@ -5,42 +5,49 @@ import SwiftUI
 struct WelcomeView: View {
     @State private var adding = false
     @State private var copying = false
+    @Environment(\.accessibilityReduceMotion) private var still
+    /// The opening's steps: the triangle, the P round it, the mark in its place, the words.
+    @State private var seen = !OpeningCover.due
+    @State private var formed = !OpeningCover.due
+    @State private var placed = !OpeningCover.due
+    @State private var words = !OpeningCover.due
 
     var body: some View {
         GeometryReader { g in
-            // The whole screen, under the clock too.
-            let height = g.size.height + g.safeAreaInsets.top + g.safeAreaInsets.bottom
-            ZStack(alignment: .bottom) {
-                Color(white: 0.043)
-                wall.frame(width: g.size.width, height: height, alignment: .top).clipped()
-                LinearGradient(stops: [.init(color: Color(white: 0.043).opacity(0.25), location: 0), .init(color: Color(white: 0.043).opacity(0.35), location: 0.26),
-                                       .init(color: Color(white: 0.043), location: 0.55)], startPoint: .top, endPoint: .bottom)
-                VStack(spacing: 0) {
-                    AppLogo(size: 84)
-                    Text("All your TV\nin one place").font(.system(size: 34, weight: .heavy)).multilineTextAlignment(.center).padding(.top, 24)
+            let whole = CGSize(width: g.size.width, height: g.size.height + g.safeAreaInsets.top + g.safeAreaInsets.bottom)
+            VStack(alignment: .leading, spacing: 0) {
+                mark(whole).padding(.top, g.safeAreaInsets.top + 14).padding(.bottom, 36)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("All your TV\nin one place").font(.system(size: 42, weight: .heavy)).tracking(-1).minimumScaleFactor(0.7)
                     Text("Live channels, films and series from the playlist your provider gave you.")
-                        .font(.body).foregroundStyle(.white.opacity(0.78)).multilineTextAlignment(.center)
-                        .frame(maxWidth: 310).padding(.top, 12)
+                        .font(.body).foregroundStyle(.white.opacity(0.74)).fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: 330, alignment: .leading).padding(.top, 12)
                     VStack(spacing: 12) {
                         Button { adding = true } label: { WideButton(text: "Add your playlist") }
                         Button { copying = true } label: { WideButton(text: "Copy from another device", quiet: true) }
                     }
                     .buttonStyle(.plain)
-                    .padding(.top, 34)
+                    .padding(.top, 28)
                     Label("No account. Everything stays on this \(Device.word).", systemImage: "lock")
                         .font(.footnote).foregroundStyle(.white.opacity(0.66)).padding(.top, 18)
                 }
-                .foregroundStyle(.white)
-                .padding(.horizontal, 24)
-                .padding(.bottom, max(g.safeAreaInsets.bottom, 20))
-                .frame(maxWidth: 520)
+                .opacity(words ? 1 : 0)
+                .offset(y: words || still ? 0 : 26)
             }
+            .foregroundStyle(.white)
+            .padding(.horizontal, 24)
+            .padding(.bottom, max(g.safeAreaInsets.bottom, 20))
+            .frame(maxWidth: 520)
+            .frame(width: whole.width, height: whole.height, alignment: .bottom)
+            .background(Mark.ground)
+            .coordinateSpace(.named("welcome"))
             .ignoresSafeArea()
         }
         .environment(\.colorScheme, .dark)
         .toolbar(.hidden, for: .navigationBar)
         .navigationDestination(isPresented: $adding) { AddPlaylistView(firstRun: true) }
         .navigationDestination(isPresented: $copying) { DevicesView() }
+        .task { await open() }
         .onAppear {
             #if DEBUG
             if UserDefaults.standard.string(forKey: "addStep") != nil { adding = true }
@@ -48,23 +55,35 @@ struct WelcomeView: View {
         }
     }
 
-    /// Rows of small pictures, leaning a little, fading under the words.
-    private var wall: some View {
-        let rows: [[SceneArt.Kind]] = [[.dune, .sea, .city, .wood, .night, .snow, .dune], [.snow, .night, .dune, .sea, .city, .wood, .sea],
-                                       [.wood, .city, .snow, .night, .sea, .dune, .city], [.dune, .sea, .night, .wood, .city, .snow, .sea]]
-        return VStack(spacing: 12) {
-            ForEach(rows.indices, id: \.self) { i in
-                HStack(spacing: 12) {
-                    ForEach(rows[i].indices, id: \.self) { n in
-                        SceneArt(kind: rows[i][n]).frame(width: 104, height: 152).clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    }
-                }
-                .offset(x: i % 2 == 0 ? 0 : -52)
-            }
+    /// The mark, as large as the room over the words lets it; it comes from the screen's middle, small.
+    private func mark(_ whole: CGSize) -> some View {
+        GeometryReader { m in
+            let f = m.frame(in: .named("welcome"))
+            MarkView(seen: seen ? 1 : 0, formed: formed ? 1 : 0)
+                .scaleEffect(placed || f.height < 1 ? 1 : 155 / f.height, anchor: Mark.heart)
+                .offset(x: placed ? 0 : whole.width / 2 + 6 - (f.minX + f.width * Mark.heart.x),
+                        y: placed ? 0 : whole.height * 0.474 - (f.minY + f.height * Mark.heart.y))
         }
-        .fixedSize()
-        .rotationEffect(.degrees(-7))
-        .offset(y: -64)
+        .aspectRatio(Mark.aspect, contentMode: .fit)
+        .frame(maxWidth: .infinity, maxHeight: 360, alignment: .topLeading)
+    }
+
+    private func open() async {
+        guard OpeningCover.due else { return }
+        OpeningCover.due = false
+        if still {
+            placed = true
+            formed = true
+            withAnimation(.easeOut(duration: 0.3)) { seen = true; words = true }
+            return
+        }
+        withAnimation(.easeOut(duration: 0.22)) { seen = true }
+        try? await Task.sleep(for: .milliseconds(180))
+        withAnimation(.easeOut(duration: 0.4)) { formed = true }
+        try? await Task.sleep(for: .milliseconds(720))
+        withAnimation(.smooth(duration: 0.55)) { placed = true }
+        try? await Task.sleep(for: .milliseconds(200))
+        withAnimation(.easeOut(duration: 0.45)) { words = true }
     }
 }
 

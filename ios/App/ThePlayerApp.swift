@@ -25,7 +25,8 @@ struct ThePlayerApp: App {
             RootView()
                 .environment(library)
                 .environment(prefs)
-                .modifier(LightOrDark(style: prefs.style))
+                // (The first pages, before there is a playlist, are dark as the mark's own ground.)
+                .modifier(LightOrDark(style: library.playlists.isEmpty ? .dark : prefs.style))
                 .tint(Theme.accent)
                 .onContinueUserActivity(CSSearchableItemActionType) { Spotlight.handle($0) }
                 .task {

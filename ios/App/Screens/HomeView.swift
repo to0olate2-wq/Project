@@ -173,6 +173,10 @@ struct HomeView: View {
                 .padding(.horizontal)
         }
         if !kids { SubscriptionNote() }
+        #if DEBUG
+        // The screenshots: the matches first.
+        if UserDefaults.standard.bool(forKey: "homeAtSports") { OnTVShelves(playing: $playing) }
+        #endif
         if ramadan != nil {
             RamadanCard()
                 .padding(.horizontal, 16)
@@ -290,6 +294,8 @@ struct BecauseRow: View {
 struct HomeShelf<Content: View>: View {
     let title: String
     var all: HomeAll? = nil
+    /// "See all", when it opens somewhere else.
+    var more: (() -> Void)? = nil
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -304,6 +310,21 @@ struct HomeShelf<Content: View>: View {
                         }
                     }
                     .buttonStyle(.plain)
+                } else if let more {
+                    HStack {
+                        Text(title)
+                        Spacer(minLength: 12)
+                        Button(action: more) {
+                            HStack(spacing: 3) {
+                                Text("See all")
+                                Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+                            }
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.accent)
+                            .frame(minHeight: 32).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("See all, \(title)")
+                    }
                 } else {
                     Text(title)
                 }
@@ -531,20 +552,20 @@ struct AccountButton: View {
 private struct OnTVShelves: View {
     @Binding var playing: Channel?
     @Environment(Library.self) private var library
-    @State private var sports: [OnNow] = []
     @State private var films: [OnNow] = []
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 300)) { t in
             VStack(alignment: .leading, spacing: 28) {
+                let sports = SportsBoard.shared.today(library)
                 if !sports.isEmpty {
-                    HomeShelf(title: "Sports today") {
-                        ForEach(sports) { m in OnTVTile(item: m, sports: true, playing: $playing) }
+                    HomeShelf(title: "Sports today", more: seesAll ? { library.wantedSports = true; library.wantedTab = RootView.tag(PhoneTabs.live) } : nil) {
+                        ForEach(sports.prefix(20)) { m in MatchCard(match: m, playing: $playing) }
                     }
                 }
                 if !films.isEmpty {
                     HomeShelf(title: "Films on TV now") {
-                        ForEach(films) { m in OnTVTile(item: m, sports: false, playing: $playing) }
+                        ForEach(films) { m in OnTVTile(item: m, playing: $playing) }
                     }
                 }
             }
@@ -552,20 +573,19 @@ private struct OnTVShelves: View {
                 let live = library.items(.live)
                 let guide = library.guide
                 let now = nowMs()
-                let found = await Task.detached(priority: .utility) {
-                    (Sports.find(live, guide, now: now, limit: 20), FilmsOnNow.find(live, guide, now: now, limit: 20))
-                }.value
-                sports = found.0
-                films = found.1
+                films = await Task.detached(priority: .utility) { FilmsOnNow.find(live, guide, now: now, limit: 20) }.value
             }
         }
+        .modifier(SportsKept())
     }
+
+    /// Live TV, where all of them are, stands on the tab bar.
+    private var seesAll: Bool { !library.isOff(.live) && PhoneTabs.of(Prefs.shared.settings.phoneTabs).contains(PhoneTabs.live) }
 }
 
-/// A match or a film on TV: what it is, when, and where; tapping plays the first channel showing it.
+/// A film on TV: what it is, when, and where; tapping plays the first channel showing it.
 private struct OnTVTile: View {
     let item: OnNow
-    let sports: Bool
     @Binding var playing: Channel?
 
     var body: some View {
@@ -575,13 +595,7 @@ private struct OnTVTile: View {
             if let ch = item.channels.first { playing = ch }
         } label: {
             VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 6) {
-                    if live && sports {
-                        Text("LIVE").font(.caption2.weight(.bold)).padding(.horizontal, 6).padding(.vertical, 2)
-                            .background(Color.red, in: Capsule()).foregroundStyle(.white)
-                    }
-                    Text(when(now, live: live)).font(.caption.weight(.medium)).foregroundStyle(.secondary)
-                }
+                Text(when(now, live: live)).font(.caption.weight(.medium)).foregroundStyle(.secondary)
                 Text(item.title).font(.subheadline.weight(.semibold)).lineLimit(2).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
                 Text(item.channels.map(\.name).prefix(2).joined(separator: ", ")
@@ -609,7 +623,7 @@ private struct OnTVTile: View {
     private func when(_ now: Int64, live: Bool) -> String {
         if live {
             let left = max(0, (item.stop - now) / 60_000)
-            return sports ? "Ends in \(Self.span(left))" : "\(Self.span(left)) left"
+            return "\(Self.span(left)) left"
         }
         let f = DateFormatter()
         f.timeStyle = .short

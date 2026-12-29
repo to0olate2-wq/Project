@@ -1,3 +1,6 @@
+Sports today in Live TV: the day's matches from your TV guide, the one you touch playing at the top. Touch a channel under the picture to watch the same match there, or a later match to be reminded five minutes before.
+Home shows the matches as cards; See all opens Sports today.
+A new first page, the app's mark as it opens, and it fills up while a playlist comes in.
 Subtitles are on from the start, in Arabic or your phone's language where the channel or film has them. Settings, Subtitles turns them off.
 Light or Dark on Automatic: the app asks the phone in a new way, and Settings, Look says what it goes by.
 Films on TV now leaves out channels that only say they are no longer available, and ratings read 5.9, not 5.924.

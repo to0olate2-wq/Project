@@ -28,21 +28,6 @@ struct IconTile: View {
     }
 }
 
-/// The app's picture, rounded as on the Home Screen.
-struct AppLogo: View {
-    var size: CGFloat = 88
-
-    var body: some View {
-        Image("AppLogo")
-            .resizable()
-            .aspectRatio(contentMode: .fit)
-            .frame(width: size, height: size)
-            .clipShape(RoundedRectangle(cornerRadius: size * 0.225, style: .continuous))
-            .shadow(color: .black.opacity(0.35), radius: 14, y: 6)
-            .accessibilityHidden(true)
-    }
-}
-
 /// A label on the left and what's typed on the right, as the iPhone's Mail asks for an account's details.
 struct FormField: View {
     let label: String

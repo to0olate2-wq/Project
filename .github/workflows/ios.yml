@@ -203,6 +203,23 @@ jobs:
           WAIT=9 shot p47-loading -noLists YES -addStep loading
           # What to see after adding, Live TV's page, and the player's small strips with its buttons.
           WAIT=8 shot p48-choose -demo YES -demoProvider YES -demoChoose YES
+          # Sports today, the first page, the opening and a playlist coming in.
+          WAIT=13 shot p80-sports -demo YES -demoArt YES -tab 0 -liveGroup "✦ Sports today"
+          WAIT=13 shot p80-sports-light -demo YES -demoArt YES -tab 0 -liveGroup "✦ Sports today" -themeMode light
+          WAIT=13 shot p81-sports-pick -demo YES -demoArt YES -tab 0 -liveGroup "✦ Sports today" -openGroupPicker YES
+          WAIT=13 shot p82-home-sports -demo YES -demoArt YES -noHero YES -homeAtSports YES
+          WAIT=13 shot p82-home-sports-light -demo YES -demoArt YES -noHero YES -homeAtSports YES -themeMode light
+          WAIT=9 shot p83-welcome -noLists YES
+          for t in 0.1 0.3 0.6 0.85; do WAIT=6 shot p84-opening-$t -demo YES -demoArt YES -openingAt $t; done
+          WAIT=9 shot p85-loading -noLists YES -addStep loading
+          WAIT=9 shot p86-add -noLists YES -addStep xtream
+          if [ -n "$ONLY" ] && [[ p87-x =~ $ONLY ]]; then
+            limit 60 xcrun simctl ui "$DEV" content_size accessibility-large || true
+            WAIT=13 shot p87-sports-large -demo YES -demoArt YES -tab 0 -liveGroup "✦ Sports today"
+            WAIT=9 shot p87-welcome-large -noLists YES
+            WAIT=9 shot p87-loading-large -noLists YES -addStep loading
+            limit 60 xcrun simctl ui "$DEV" content_size large || true
+          fi
           WAIT=18 shot p76-collections -demo YES -demoArt YES -tab 1 -openCollections new
           WAIT=18 shot p77-collection -demo YES -demoArt YES -tab 1 -openCollections one
           WAIT=8 shot p73-choose-films -demo YES -demoProvider YES -demoChoose YES -demoChooseKind MOVIE

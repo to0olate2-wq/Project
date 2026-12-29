@@ -408,6 +408,39 @@ public enum Sports {
         return d.isEmpty ? title.trimmed : d
     }
 
+    private static let between = Pattern(#"\s+(?:v|vs\.?|x|×|ضد)\s+"#, caseInsensitive: true)
+    private static let clubWord = Pattern(#"^(?:(?:fc|afc|sc|ac|cf|نادي)\s+)|(?:\s+(?:fc|afc|sc|cf|f\.c\.))$"#, caseInsensitive: true)
+
+    /// The two sides of a match, without what stands around them ("Premier League: Arsenal v Chelsea - Week 9" →
+    /// Arsenal, Chelsea); nil for a race, a final or anything else that isn't one against another.
+    public static func sides(_ title: String) -> (String, String)? {
+        let t = display(title)
+        guard let r = between.first(in: t)?.range else { return nil }
+        var home = String(t[..<r.lowerBound]), away = String(t[r.upperBound...])
+        for mark in [": ", " | ", " - ", " – "] {
+            if let m = home.range(of: mark, options: .backwards) { home = String(home[m.upperBound...]) }
+        }
+        for mark in [": ", " | ", " - ", " – ", " (", " [", ", ", "، "] {
+            if let m = away.range(of: mark) { away = String(away[..<m.lowerBound]) }
+        }
+        home = home.trimmed
+        away = away.trimmed
+        // Longer than a name: a sentence with a "v" in it.
+        guard !home.isEmpty, !away.isEmpty, home.count <= 34, away.count <= 34 else { return nil }
+        return (home, away)
+    }
+
+    /// Two letters for a side's circle: "Harbour City" HC, "Arsenal FC" AR, "الأهلي" أه.
+    public static func initials(_ side: String) -> String {
+        let name = clubWord.replace(side.trimmed, with: "").trimmed
+        var words = name.split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init)
+        words = words.map { $0.hasPrefix("ال") && $0.count > 3 ? String($0.dropFirst(2)) : $0 }
+        guard let first = words.first else { return "?" }
+        let arabic = first.unicodeScalars.first.map { (0x600...0x6FF).contains($0.value) } ?? false
+        if words.count > 1, !arabic, let a = first.first, let b = words[1].first { return "\(a)\(b)".uppercased() }
+        return String(first.prefix(2)).uppercased()
+    }
+
     /// On now, then the next [ahead] ms (18 hours), soonest first; [limit] at most.
     public static func find(_ live: [Channel], _ epg: [String: [Program]], now: Int64,
                             ahead: Int64 = 18 * 3_600_000, limit: Int = 60) -> [OnNow] {

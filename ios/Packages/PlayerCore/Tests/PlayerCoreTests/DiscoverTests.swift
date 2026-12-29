@@ -76,6 +76,20 @@ final class DiscoverTests: XCTestCase {
 
     private func pairB(_ t: (String, Bool)) -> String { "\(t.0)|\(t.1)" }
 
+    func testTheTwoSidesOfAMatch() {
+        func s(_ t: String) -> String { Sports.sides(t).map { "\($0.0)/\($0.1)" } ?? "-" }
+        XCTAssertEqual(s("LIVE: Arsenal vs. Chelsea"), "Arsenal/Chelsea")
+        XCTAssertEqual(s("Premier League: Harbour City v Riverside - Week 9"), "Harbour City/Riverside")
+        XCTAssertEqual(s("La Liga - Real Madrid x Barcelona (Replay in Arabic)"), "Real Madrid/Barcelona")
+        XCTAssertEqual(s("مباشر: الهلال ضد النصر"), "الهلال/النصر")
+        XCTAssertEqual(s("Formula 1: Abu Dhabi Grand Prix - Race"), "-")
+        XCTAssertEqual(s("Super v"), "-")
+        XCTAssertEqual(Sports.initials("Arsenal FC"), "AR")
+        XCTAssertEqual(Sports.initials("Harbour City"), "HC")
+        XCTAssertEqual(Sports.initials("الهلال"), "هل")
+        XCTAssertEqual(Sports.initials(""), "?")
+    }
+
     func testFindsMatchesInTheGuide() {
         XCTAssertTrue(Sports.isMatch("Real Madrid v Barcelona"))
         XCTAssertTrue(Sports.isMatch("LIVE: Arsenal vs. Chelsea"))

@@ -51,7 +51,9 @@ targets:
         CFBundleDisplayName: The Player
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        UILaunchScreen: {}
+        # (The opening's own colour: the mark appears on it.)
+        UILaunchScreen:
+          UIColorName: LaunchGround
         UIBackgroundModes: [audio, fetch]
         BGTaskSchedulerPermittedIdentifiers: [app.falak.player.refresh]
         UIApplicationSupportsIndirectInputEvents: true

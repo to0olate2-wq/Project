@@ -27,6 +27,8 @@ final class Library {
         let now = nowMs() / 60_000
         if now != minute { minute = now }
     }
+    /// Live TV is asked to show the day's matches.
+    var wantedSports = false
     /// A tab asked for from outside (the icon's menu).
     var wantedTab: Int?
     /// A series asked for from outside (a "new episode" notification), by its series id.

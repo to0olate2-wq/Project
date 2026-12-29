@@ -377,11 +377,7 @@ struct LoadingPlaylistPage: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 0) {
-                AppLogo(size: 84).padding(.top, 44)
-                Text("Getting \(name) ready").font(.title.bold()).multilineTextAlignment(.center).padding(.top, 26)
-                LoadingRows().padding(.top, 8)
-            }
+            LoadingRows(title: "Getting \(name) ready", height: 260).padding(.top, 60)
             .padding(.horizontal, 24)
             .padding(.bottom, 20)
             .frame(maxWidth: 520)
@@ -396,39 +392,33 @@ struct LoadingPlaylistPage: View {
     }
 }
 
-/// The bar and the rows: connected, live channels, films, series, the TV guide.
+/// The mark filling as it comes in, and the rows: live channels, films, series, the TV guide.
 struct LoadingRows: View {
+    var title = ""
+    var height: CGFloat = 130
     @Environment(Library.self) private var library
 
     var body: some View {
         let s = library.story ?? LoadStory()
-        VStack(spacing: 0) {
-            Text(now(s)).foregroundStyle(.secondary).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
-            GeometryReader { g in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Color(.tertiarySystemFill))
-                    Capsule().fill(Theme.accent).frame(width: max(8, g.size.width * s.fraction))
-                }
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top) {
+                FillingMark(part: s.fraction).frame(height: height)
+                Spacer(minLength: 16)
+                Text("\(Int(s.fraction * 100))%").font(.system(size: height > 200 ? 44 : 32, weight: .heavy)).tracking(-1).monospacedDigit()
+                    .contentTransition(.numericText()).animation(.easeOut(duration: 0.4), value: s.fraction).accessibilityHidden(true)
             }
-            .frame(height: 8)
-            .animation(.easeOut(duration: 0.4), value: s.fraction)
-            .padding(.top, 24)
-            .accessibilityElement()
-            .accessibilityLabel("Loading")
-            .accessibilityValue("\(Int(s.fraction * 100)) percent")
+            if !title.isEmpty { Text(title).font(.title.bold()).padding(.top, 30) }
+            Text(now(s)).font(.subheadline).foregroundStyle(.secondary).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+                .padding(.top, title.isEmpty ? 16 : 5)
             VStack(spacing: 0) {
-                row(s.connected ? .done : .now, s.connected ? "Connected" : "Connecting", line: connectedLine(s), count: nil)
                 ForEach(LoadStory.order, id: \.self) { k in
-                    Divider().padding(.leading, 60)
                     let r = s.rows[k] ?? LoadStory.Row()
                     row(r.state == .waiting && s.together != nil ? .now : r.state, Self.title(k), line: Self.line(r, one: s.together != nil),
                         count: r.count > 0 || r.state == .done ? r.count : nil)
                 }
-                Divider().padding(.leading, 60)
-                row(.waiting, "TV guide", line: "Comes after it opens", count: nil)
+                row(.waiting, "TV guide", line: "After it opens", count: nil)
             }
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .padding(.top, 24)
+            .padding(.top, 10)
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
@@ -437,6 +427,7 @@ struct LoadingRows: View {
         if s.opening { return "Putting it in order…" }
         if let n = s.together { return n > 0 ? "\(n.formatted()) read so far" : "Reading the playlist…" }
         if !s.connected { return "Asking your provider…" }
+        if let e = s.ends, e > 0 { return "Active until " + Date(timeIntervalSince1970: Double(e) / 1000).formatted(.dateTime.day().month(.abbreviated).year()) }
         for k in LoadStory.order where s.rows[k]?.state == .now {
             let n = s.rows[k]?.count ?? 0
             return n > 0 ? "\(Self.title(k)), \(n.formatted()) so far" : "\(Self.title(k))…"
@@ -444,16 +435,11 @@ struct LoadingRows: View {
         return "Almost there…"
     }
 
-    private func connectedLine(_ s: LoadStory) -> String {
-        if let e = s.ends, e > 0 { return "Active until " + Date(timeIntervalSince1970: Double(e) / 1000).formatted(.dateTime.day().month(.abbreviated).year()) }
-        return s.connected ? "Your provider answered" : "Asking your provider"
-    }
-
     static func title(_ k: Kind) -> String { k == .live ? "Live channels" : k == .movie ? "Films" : "Series" }
 
     private static func line(_ r: LoadStory.Row, one: Bool) -> String {
         switch r.state {
-        case .done: r.count == 0 ? "None in this playlist" : r.groups == 1 ? "1 group" : "\(r.groups) groups"
+        case .done: "None"
         case .now: "Coming in…"
         case .waiting: one ? "Coming in…" : "Next"
         }
@@ -462,17 +448,13 @@ struct LoadingRows: View {
     private func row(_ state: LoadStory.State, _ title: String, line: String, count: Int?) -> some View {
         HStack(spacing: 14) {
             LoadMark(state: state)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.headline)
-                Text(line).font(.footnote).foregroundStyle(.secondary)
-            }
+            Text(title).lineLimit(1)
             Spacer(minLength: 8)
-            if let count { Text(count.formatted()).font(.headline).monospacedDigit().contentTransition(.numericText()).lineLimit(1).fixedSize() }
+            if let count, count > 0 { Text(count.formatted()).monospacedDigit().contentTransition(.numericText()).fixedSize() } else { Text(line).fixedSize() }
         }
+        .font(.headline)
         .foregroundStyle(state == .waiting ? .secondary : .primary)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
-        .frame(minHeight: 66)
+        .frame(minHeight: 50)
         .accessibilityElement(children: .combine)
     }
 }
@@ -486,10 +468,10 @@ private struct LoadMark: View {
             switch state {
             case .done:
                 Circle().fill(.green)
-                Image(systemName: "checkmark").font(.system(size: 14, weight: .black)).foregroundStyle(.white)
+                Image(systemName: "checkmark").font(.system(size: 12, weight: .black)).foregroundStyle(.white)
             case .now:
-                Circle().stroke(Color(.tertiarySystemFill), lineWidth: 4)
-                Circle().trim(from: 0, to: 0.35).stroke(Theme.accent, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                Circle().stroke(Color(.tertiarySystemFill), lineWidth: 3)
+                Circle().trim(from: 0, to: 0.35).stroke(Theme.accent, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                     .rotationEffect(.degrees(turning ? 360 : 0))
                     .animation(.linear(duration: 0.9).repeatForever(autoreverses: false), value: turning)
                     .onAppear { turning = true }
@@ -497,8 +479,8 @@ private struct LoadMark: View {
                 Circle().stroke(Color(.tertiarySystemFill), lineWidth: 3)
             }
         }
-        .frame(width: state == .done ? 30 : 26, height: state == .done ? 30 : 26)
-        .frame(width: 30, height: 30)
+        .frame(width: state == .done ? 24 : 21, height: state == .done ? 24 : 21)
+        .frame(width: 24, height: 24)
     }
 }
 

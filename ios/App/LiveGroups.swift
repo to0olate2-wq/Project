@@ -25,6 +25,9 @@ extension Channel {
 enum LiveGroups {
     private static let recentKey = "liveRecentGroups"
 
+    /// The app's own group: the day's matches from the TV guide (Android's "Sports today").
+    static let sports = "\u{2726} Sports today"
+
     static var recent: [String] { UserDefaults.standard.stringArray(forKey: recentKey) ?? [] }
 
     static func used(_ group: String) {

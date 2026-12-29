@@ -161,3 +161,10 @@ Signing, TestFlight and the App Store need the owner's Apple Developer account a
   the window all say light, so the app can't tell. Settings → Look says what Automatic goes by, and names that mark.
 - **Subtitles are on from the start** (Ahmed, Dec 29; `subtitlesOnOnce` turned them on once for copies already installed), in
   `firstSubtitleLanguage` (the phone's first language besides English, Arabic by the region, else English); English when there are none in it.
+- **Sports today** (Ahmed picked 10B and 11 from pictures, Dec 30; Android's "Sports today", with Live TV's page): `SportsStage.swift`. It is a
+  group of Live TV's page (`LiveGroups.sports`): `LiveStage` with the matches as rows (`MatchList`), the match's name under the picture and
+  its channels as buttons (`MatchChannels`). `SportsBoard` works the matches out for Home and Live TV; `Sports.sides` / `initials` in the
+  core cut a title into its two sides. No badges or scores: a playlist and its guide send none, and nothing is asked online.
+- **The mark** (`Opening.swift`; he picked 12A, 13, 14): a drawing of the logo, never a picture. `OpeningCover` at each start (under a second,
+  over the page that gets ready beneath it, moved by Core Animation so a busy main thread doesn't show), `WelcomeView` plays the
+  same with SwiftUI, `FillingMark` is the loading page. He said drawn landscapes look made by AI: don't bring such pictures back.

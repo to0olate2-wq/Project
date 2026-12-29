@@ -101,6 +101,15 @@ struct BrowseView: View {
                 path.append(ask.group)
             }
         }
+        // "See all" of Home's matches.
+        .onChange(of: library.wantedSports, initial: true) { _, want in
+            guard kind == .live, want else { return }
+            library.wantedSports = false
+            path = NavigationPath()
+            searching = false
+            liveGroup = LiveGroups.sports
+            LiveGroups.used(LiveGroups.sports)
+        }
         .onAppear {
             // The screenshots open a group with the launch argument "-openGroup".
             if !openedAtStart, kind == .live, let g = UserDefaults.standard.string(forKey: "openGroup") {
@@ -166,7 +175,7 @@ struct BrowseView: View {
         let chosen = chosenLive
         if !library.guide.isEmpty {
             out.append(StageLink(title: "TV Guide", symbol: "calendar.day.timeline.left", color: .indigo) {
-                path.append(GuideGridLink(group: chosen == "★" ? "" : chosen))
+                path.append(GuideGridLink(group: chosen == "★" || chosen == LiveGroups.sports ? "" : chosen))
             })
         }
         if library.recents(.live).count > 1 {
@@ -434,6 +443,7 @@ struct BrowseView: View {
     private var chosenLive: String {
         let favs = library.favorites(.live)
         if liveGroup == "★" && !favs.isEmpty { return "★" }
+        if liveGroup == LiveGroups.sports && !prefs.kidsActive && !library.guide.isEmpty { return liveGroup }
         let groups = library.groups(.live)
         if groups.contains(liveGroup) && !(library.isLocked(liveGroup) && !prefs.unlocked) { return liveGroup }
         if !favs.isEmpty { return "★" }
@@ -442,12 +452,13 @@ struct BrowseView: View {
 
     private var liveContext: LiveContext {
         let chosen = chosenLive
-        let all = chosen == "★" ? library.favorites(.live) : library.groupItems(.live, chosen)
+        let sports = chosen == LiveGroups.sports
+        let all = chosen == "★" ? library.favorites(.live) : sports ? [] : library.groupItems(.live, chosen)
         let dead = showDead ? [] : library.deadNow()
         let list = dead.isEmpty ? all : all.filter { !dead.contains($0.id) }
-        return LiveContext(chosen: chosen, title: chosen == "★" ? "Favourites" : chosen, list: list,
+        return LiveContext(chosen: chosen, title: chosen == "★" ? "Favourites" : sports ? "Sports today" : chosen, list: list,
                            pick: { chooseLive($0) }, openPicker: { pickingGroup = true },
-                           openGuide: library.guide.isEmpty ? nil : { path.append(GuideGridLink(group: chosen == "★" ? "" : chosen)) })
+                           openGuide: library.guide.isEmpty ? nil : { path.append(GuideGridLink(group: chosen == "★" || sports ? "" : chosen)) })
     }
 
     /// A group picked: a locked one asks for the PIN first; it joins the ones used lately.

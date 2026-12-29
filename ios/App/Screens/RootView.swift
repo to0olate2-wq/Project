@@ -8,6 +8,8 @@ struct RootView: View {
     /// launch argument "-tab" (3 = Settings, which opens over Home).
     @State private var tab = RootView.startTab
     @State private var startedSettings = false
+    /// The mark over the page as the app starts.
+    @State private var opening = OpeningCover.due && !Library.shared.playlists.isEmpty
     @AppStorage("miniLook") private var miniLook = "bar"
 
     private static var startTab: Int {
@@ -33,6 +35,11 @@ struct RootView: View {
     var body: some View {
         @Bindable var library = library
         content
+            .overlay {
+                if opening {
+                    OpeningCover { OpeningCover.due = false; opening = false }.ignoresSafeArea()
+                }
+            }
             #if DEBUG
             .task { await stallCheck() }
             .task { SelfTest.race(); await SelfTest.run(library) }

@@ -42,7 +42,9 @@ def guide():
     for c in range(1, 9):
         for h in range(-6, 24):
             a = now + h * 3600
-            out.append(f'<programme start="{day(a)}" stop="{day(a + 3600)}" channel="t{c}.test"><title>Programme {c}-{h}</title><desc>About it.</desc></programme>')
+            # A match on now on two channels, and one later on one of them.
+            match = "LIVE: Harbour v Riverside" if c > 6 and h == 0 else "Westbrook v Lakeside" if c == 7 and h == 3 else f"Programme {c}-{h}"
+            out.append(f'<programme start="{day(a)}" stop="{day(a + 3600)}" channel="t{c}.test"><title>{match}</title><desc>About it.</desc></programme>')
     out.append("</tv>")
     return "".join(out).encode()
 
@@ -55,7 +57,7 @@ def api(q):
     a = re.search(r"action=(\w+)", q)
     a = a.group(1) if a else ""
     if a == "get_live_categories":
-        return [{"category_id": "1", "category_name": "UK | Tests"}, {"category_id": "2", "category_name": "UK | More"}]
+        return [{"category_id": "1", "category_name": "UK | Tests"}, {"category_id": "2", "category_name": "UK | Sports"}]
     if a == "get_live_streams":
         return [{"num": i, "name": f"Test {n}", "stream_id": i, "stream_icon": "", "epg_channel_id": f"t{i}.test",
                  "category_id": "1" if i < 5 else "2", "tv_archive": 0} for i, n in enumerate(NAMES, 1)]
