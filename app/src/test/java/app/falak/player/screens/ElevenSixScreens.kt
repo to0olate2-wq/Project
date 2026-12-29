@@ -12,7 +12,7 @@ import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
 
 /** (11.6) The questions and figures of the player in its own panel, where Android's windows were. */
-abstract class PanelScreens : ScreenshotBase() {
+abstract class WindowScreens : ScreenshotBase() {
     protected fun windows(player: PlayerActivity, shoot: (String) -> Unit, name: String) {
         for (what in listOf("record", "hop", "sound", "info", "speech", "still")) {
             player.previewDrawer(what)
@@ -30,7 +30,7 @@ abstract class PanelScreens : ScreenshotBase() {
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class TvPanelScreens : PanelScreens() {
+class TvWindowScreens : WindowScreens() {
     @Test @Config(qualifiers = TV)
     fun tvPanels() {
         playerSteps(tv = true) { player, shoot -> windows(player, shoot, "e6-tv") }
@@ -39,7 +39,7 @@ class TvPanelScreens : PanelScreens() {
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class PhonePanelScreens : PanelScreens() {
+class PhoneWindowScreens : WindowScreens() {
     @Test @Config(qualifiers = PHONE_LAND)
     fun phonePanels() {
         playerSteps(tv = false) { player, shoot -> windows(player, shoot, "e6-phone") }
@@ -48,7 +48,7 @@ class PhonePanelScreens : PanelScreens() {
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class PhoneUprightPanelScreens : PanelScreens() {
+class PhoneUprightWindowScreens : WindowScreens() {
     @Test @Config(qualifiers = PHONE)
     fun phoneUprightPanels() {
         playerSteps(tv = false) { player, shoot -> windows(player, shoot, "e6-upright") }
