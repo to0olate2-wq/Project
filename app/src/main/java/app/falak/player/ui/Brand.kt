@@ -327,7 +327,7 @@ fun GlassButton(
 /** Secondary action, beside [PaperButton]: the same pill, a hairline outline; under the remote it lights up as well. */
 @Composable
 fun GhostButton(text: String, icon: ImageVector? = null, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    OutlinePill(text, icon?.let { androidx.compose.ui.graphics.vector.rememberVectorPainter(it) }, modifier, onClick)
+    OutlinePill(text, icon?.let { androidx.compose.ui.graphics.vector.rememberVectorPainter(it) }, modifier, onClick = onClick)
 }
 
 @Composable
