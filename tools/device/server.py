@@ -328,6 +328,8 @@ class Handler(BaseHTTPRequestHandler):
             kind, sid, ext = m.group(1), int(m.group(2)), m.group(3)
             if kind == "live" and sid % 25 == 0 and os.path.isdir(os.path.join(MEDIA, "hls")):
                 return self.send_bytes(hls_master(sid), "application/vnd.apple.mpegurl")
+            if kind == "live" and os.environ.get("PACE"):
+                return self.send_live(os.path.join(MEDIA, "live-small.ts" if sid % 2 else "live.ts"))
             if kind == "live":
                 return self.send_file(os.path.join(MEDIA, "live-small.ts" if sid % 2 and os.path.exists(os.path.join(MEDIA, "live-small.ts")) else "live.ts"), "video/mp2t", ranges=False)
             name = "film-hevc.mkv" if ext == "mkv" else "film.mp4"
@@ -340,6 +342,30 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
+
+    def send_live(self, fn):
+        """As a real channel: joined anywhere, half a second at once, then at its own speed."""
+        import random
+        size = os.path.getsize(fn)
+        rate = size / 600.0
+        self.send_response(200)
+        self.send_header("Content-Type", "video/mp2t")
+        self.end_headers()
+        try:
+            with open(fn, "rb") as f:
+                f.seek(random.randrange(int(size * 0.7) // 188) * 188)
+                began, sent = time.time(), 0
+                while True:
+                    due = int((time.time() - began + 0.5) * rate)
+                    if due > sent:
+                        chunk = f.read(due - sent)
+                        if not chunk:
+                            return
+                        self.wfile.write(chunk)
+                        sent += len(chunk)
+                    time.sleep(0.04)
+        except OSError:
+            pass
 
     def send_file(self, fn, ctype, ranges=True):
         if not os.path.exists(fn):

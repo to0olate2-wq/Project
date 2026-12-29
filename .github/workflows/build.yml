@@ -465,7 +465,7 @@ jobs:
   device:
     if: contains(github.event.head_commit.message, '[device]')
     runs-on: ubuntu-24.04
-    timeout-minutes: 75
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
@@ -495,8 +495,18 @@ jobs:
           VERSION_CODE: "999999"
         run: |
           chmod +x gradlew
-          ./gradlew assembleGithubBench --no-daemon -q 2>&1 | tail -20
-          ls -la app/build/outputs/apk/github/bench/
+          # (Only on this branch: several versions, each saying when a channel is opened and its picture is there.)
+          mkdir -p apks
+          git fetch -q --unshallow origin 2>/dev/null || true
+          for v in 10.9:82765f0 11.4:9f06356 11.6:b49bcc5 11.7:4138658; do
+            git worktree add -q --detach "/tmp/v" "${v#*:}"
+            python3 tools/device/livetime_patch.py /tmp/v
+            (cd /tmp/v && chmod +x gradlew && ./gradlew assembleGithubBench --no-daemon -q 2>&1 | grep -E 'error|e: |FAILED' | head -20)
+            cp /tmp/v/app/build/outputs/apk/github/bench/app-github-bench.apk "apks/${v%%:*}.apk"
+            git worktree remove --force /tmp/v
+          done
+          ls -la apks
+          mkdir -p app/build/outputs/apk/github/bench && cp apks/11.7.apk app/build/outputs/apk/github/bench/app-github-bench.apk
           unzip -l app/build/outputs/apk/github/bench/*.apk | grep -c "lib/x86" || true
 
       - name: Make the test provider's videos and pictures
@@ -523,7 +533,7 @@ jobs:
         run: |
           # [big] (8.57): a big provider, and timing.sh instead of the walk. [huge] (8.67): ~300,000 items, the
           # size of the owner's playlist (it took ~36 s to open on his Formuler).
-          SCALE=${{ contains(github.event.head_commit.message, '[owner]') && '43' || ((contains(github.event.head_commit.message, '[huge]') || contains(github.event.head_commit.message, '[smooth]')) && '34' || (contains(github.event.head_commit.message, '[big]') && '8' || '1')) }} nohup python3 tools/device/server.py media 8080 > server.log 2>&1 &
+          SCALE=${{ contains(github.event.head_commit.message, '[owner]') && '43' || ((contains(github.event.head_commit.message, '[huge]') || contains(github.event.head_commit.message, '[smooth]')) && '34' || (contains(github.event.head_commit.message, '[big]') && '8' || '1')) }} PACE=1 nohup python3 tools/device/server.py media 8080 > server.log 2>&1 &
           sleep 10
           curl -s "http://127.0.0.1:8080/player_api.php?username=u&password=p" | head -c 120; echo
 
@@ -550,7 +560,7 @@ jobs:
           # [zap] (11.0): zap.sh, changing channels between two picture sizes, and a channel with two qualities.
           # [back] (11.7): comeback.sh, leaving the app and coming back by its icon.
           # [stremio] (10.8): stremio.sh, Stremio with made-up add-ons from server.py.
-          script: LOOK=${{ contains(github.event.head_commit.message, '[classic]') && 'classic' || 'cinema' }} bash tools/device/${{ contains(github.event.head_commit.message, '[smooth]') && 'smooth' || contains(github.event.head_commit.message, '[stremio]') && 'stremio' || contains(github.event.head_commit.message, '[zap]') && 'zap' || contains(github.event.head_commit.message, '[back]') && 'comeback' || ((contains(github.event.head_commit.message, '[big]') || contains(github.event.head_commit.message, '[huge]')) && 'timing' || 'walk') }}.sh ${{ matrix.form }} app/build/outputs/apk/github/bench/app-github-bench.apk out-${{ matrix.form }}; bash tools/device/crash.sh ${{ matrix.form }} out-${{ matrix.form }}
+          script: bash tools/device/livetime.sh ${{ matrix.form }} apks out-${{ matrix.form }}
 
       # Also on a branch (device-phone / device-tv): the artifacts' storage can't be reached from every place
       # the results are read from.
