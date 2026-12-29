@@ -335,7 +335,8 @@ object Sports {
         "(?i)(highlight|replay|review|preview|magazine|classic|rewind|best of|\\bgoals\\b|countdown|build-?up|\\btalk|\\bnews\\b|studio|" +
             "documentary|ملخص|إعادة|اعادة|استوديو|تحليل)",
     )
-    private val LIVE_WORD = Regex("(?i)^\\s*(?:live|en vivo|en direct|مباشر|\\(l\\)|\\[live\\])\\s*[:\\-–|]?\\s*")
+    // (Followed by something that isn't a letter: "Liverpool v Everton" lost its "Live" until 11.7.)
+    private val LIVE_WORD = Regex("(?i)^\\s*(?:live|en vivo|en direct|مباشر|\\(l\\)|\\[live\\])(?!\\p{L})\\s*[:\\-–|]?\\s*")
 
     fun isSportsChannel(ch: Channel): Boolean = SPORTS.containsMatchIn(ch.group) || SPORTS.containsMatchIn(ch.name)
 
@@ -434,7 +435,7 @@ object Sports {
                 first[name] = minOf(first[name] ?: Long.MAX_VALUE, p.start)
                 if (over) continue
                 val same = byName.getOrPut(name) { ArrayList(1) }
-                val there = same.firstOrNull { f -> f.on.any { kotlin.math.abs(it.p.start - p.start) <= SAME_START_MS } }
+                val there = same.firstOrNull { f -> kotlin.math.abs(f.on.first().p.start - p.start) <= SAME_START_MS }
                 if (there != null) there.on += On(ch, p) else {
                     same += Found(MatchWords.read(p.title, p.desc, ch.name + " " + ch.group), arrayListOf(On(ch, p)))
                 }
@@ -442,7 +443,9 @@ object Sports {
         }
         val out = ArrayList<Match>()
         for ((name, list) in byName) for (f in list) {
-            val on = f.on.distinctBy { it.ch.id }.sortedByDescending { clearness(it.ch) }
+            val on = f.on.distinctBy { it.ch.id }
+                // (On now: a channel that starts it later isn't the first one to open.)
+                .sortedWith(compareByDescending<On> { now in it.p.start until it.p.stop }.thenByDescending { clearness(it.ch) })
             val start = on.minOf { it.p.start }
             // (What another channel's guide says more: the competition, the sport.)
             val read = if (f.read.league.isNotEmpty() && f.read.sport.isNotEmpty()) f.read else {

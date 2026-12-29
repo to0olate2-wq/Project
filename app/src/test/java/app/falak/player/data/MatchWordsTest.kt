@@ -94,6 +94,18 @@ class MatchWordsTest {
         assertEquals(now - h - 20 * 60_000, ms[0].on(b).start)
         assertEquals(now - h, ms[0].on(a).start)
         assertFalse(ms[0].again)
+        // One that starts it half an hour later comes after those showing it, however clear; an hour later is another showing.
+        val late = Sports.find(
+            listOf(a, c, b),
+            mapOf(
+                a.epgKey to listOf(Program(now - 600_000, now + h, "Liverpool v Everton", "")),
+                c.epgKey to listOf(Program(now + 1_200_000, now + 2 * h, "Liverpool v Everton", "")),
+                b.epgKey to listOf(Program(now + 3_000_000, now + 3 * h, "Liverpool v Everton", "")),
+            ),
+            now,
+        )
+        assertEquals(listOf(listOf("a", "c"), listOf("b")), late.map { m -> m.channels.map { it.id } })
+        assertEquals("Liverpool v Everton", late[0].title)
         assertTrue(ms[1].again)
         assertFalse(ms[2].again)
     }

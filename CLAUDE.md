@@ -1619,7 +1619,8 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   the player's `takeBeside` opens it as a second screen), every channel showing it. Phones upright: the match picked large
   (`MatchCardLarge`), a second tap plays, as in Live TV's lists. "My teams" = the alert words. `data/MatchWords.kt` reads teams,
   competition and sport from the guide's line (the sport is written only when said, "A v B" alone counts as football);
-  `Sports.find` joins a match's channels (starts within 40 min), the clearest first (`clearness`), `again` = a repeat. In every
+  `Sports.find` joins a match's channels (starts within 40 min of the first one's), those showing it now first, then the clearest
+  (`clearness`); names once read are kept (`matchName`: patterns are slow on a TV box, MatchWords uses plain words), `again` = a repeat. In every
   look's default TV menu after Live TV; phones: More, or a tab. No scores (a guide has none; a paid service would be needed), no
   club badges. **The emulator scripts count the menu's buttons**: a new one in the default menu moves them (walk/smooth/timing.sh).
 

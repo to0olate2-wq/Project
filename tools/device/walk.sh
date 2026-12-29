@@ -95,8 +95,8 @@ if [ "$FORM" = tv ]; then
   # (11.7) Sports first, on the way: the first match, its side, played, and back.
   keys 3 KEYCODE_DPAD_UP 0.5; key KEYCODE_DPAD_LEFT; sleep 3; keys 2 KEYCODE_DPAD_DOWN 0.6; sleep 5; shot sports-match
   key KEYCODE_DPAD_RIGHT; sleep 1; shot sports-side; keys 2 KEYCODE_DPAD_DOWN 0.6; sleep 1; shot sports-channel; key KEYCODE_DPAD_LEFT; sleep 1; shot sports-row-again
-  # Two matches at once: Watch, From the start, Record, Add a match; the first of the list. (Back: one screen, then the page.)
-  key KEYCODE_DPAD_RIGHT; sleep 0.6; keys 3 KEYCODE_DPAD_RIGHT 0.5; sleep 0.5; shot sports-add; key KEYCODE_DPAD_CENTER; sleep 1.5; shot sports-add-window
+  # Two matches at once: Add a match (under Watch); the first of the list. (Back: one screen, then the page.)
+  key KEYCODE_DPAD_RIGHT; sleep 0.6; key KEYCODE_DPAD_DOWN; sleep 1; shot sports-add; key KEYCODE_DPAD_CENTER; sleep 1.5; shot sports-add-window
   key KEYCODE_DPAD_CENTER; sleep 10; shot sports-two; keys 3 KEYCODE_BACK 1.5; sleep 3; shot after-two; key KEYCODE_DPAD_LEFT; sleep 1
   key KEYCODE_DPAD_CENTER; sleep 9; shot sports-playing; key KEYCODE_BACK; sleep 1; key KEYCODE_BACK; sleep 3; shot after-sports
   alive
@@ -157,8 +157,8 @@ else
   # Search, More, Settings.
   tap Home; sleep 2; tap Search; sleep 2; python3 "$DIR/ui.py" field | tee -a "$OUT/walk.txt"; sleep 2; adb shell input text "matrix"; sleep 3; shot search; key KEYCODE_BACK; sleep 1; key KEYCODE_BACK; sleep 1
   tap More; sleep 2; shot more; dumpui more
-  tap Sports; sleep 6; shot sports; dumpui sports; tap Watch; sleep 8; shot sports-playing; key KEYCODE_BACK; sleep 1; key KEYCODE_BACK; sleep 3; shot after-sports
-  tap Channels; sleep 2; shot sports-channels; key KEYCODE_BACK; sleep 1; key KEYCODE_BACK; sleep 2; shot after-sports-more
+  tap Sports; sleep 6; shot sports; dumpui sports; tap Watch; sleep 8; shot sports-playing; key KEYCODE_BACK; sleep 3; shot after-sports
+  tap Channels; sleep 2; shot sports-channels; key KEYCODE_BACK; sleep 1; tap "Arsenal v Real Madrid"; sleep 4; shot sports-picked; key KEYCODE_BACK; sleep 2; shot after-sports-more
   tap Settings; sleep 2; shot settings
   gfx_start; for _ in 1 2 3; do swipe $((SW / 2)) $((SH * 3 / 4)) $((SW / 2)) $((SH / 4)) 350; sleep 0.8; done; gfx_end settings
   tap Player; sleep 2; shot settings-player

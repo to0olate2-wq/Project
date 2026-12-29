@@ -199,7 +199,12 @@ fun SportsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, 
     // The channels that didn't work lately come last.
     val deadMarks = state.dead[p.id]
     val dead = remember(deadMarks, now / 3_600_000) { app.falak.player.data.DeadChannels.hidden(deadMarks, now) }
-    fun channelsOf(m: Sports.Match): List<Channel> = if (dead.isEmpty()) m.channels else m.channels.sortedBy { it.id in dead }
+    // (And before them, while it is on, those that start it later than the others or are done with it.)
+    fun channelsOf(m: Sports.Match): List<Channel> {
+        if (m.channels.size < 2) return m.channels
+        val live = m.live(now)
+        return m.channels.sortedBy { ch -> (if (ch.id in dead) 2 else 0) + (if (live && m.on(ch).let { now !in it.start until it.stop }) 1 else 0) }
+    }
 
     // What was opened full screen from here isn't played small again until another one is picked.
     var opened by remember { mutableStateOf<String?>(null) }
@@ -415,7 +420,8 @@ internal fun MatchChannels(m: Sports.Match, channels: List<Channel>, onDismiss: 
 
 /** The first one says it is clearer than the last (with nothing said there is no clearest). */
 private fun sharpest(channels: List<Channel>): Boolean =
-    channels.size > 1 && Sports.clearness(channels.first()) > Sports.clearness(channels.last())
+    channels.size > 1 && Sports.clearness(channels.first()) > channels.minOf { Sports.clearness(it) } &&
+        Sports.clearness(channels.first()) == channels.maxOf { Sports.clearness(it) }
 
 /** "4K · UK | Sports": what tells one channel of a match from another. */
 private fun channelWords(ch: Channel): String =
@@ -723,7 +729,10 @@ private fun MatchSide(
                 }
             }
             items(channels, key = { "ch:" + it.id }) { c ->
-                ChannelLine(c, best = c.id == channels.first().id && sharpest(channels), shown = channels.size > 1 && c.id == ch.id, modifier = back, onRest = { if (tv) on = c.id }) {
+                ChannelLine(
+                    c, best = c.id == channels.first().id && sharpest(channels),
+                    later = m.on(c).start.takeIf { m.live(now) && it > now },
+                    shown = channels.size > 1 && c.id == ch.id, modifier = back, onRest = { if (tv) on = c.id }) {
                     if (m.live(now)) onChannel(c) else doing(c).remind()
                 }
                 Rule()
@@ -743,7 +752,8 @@ private fun MatchSide(
 
 /** A channel showing the match: its name, its quality and its group. */
 @Composable
-private fun ChannelLine(ch: Channel, best: Boolean, shown: Boolean, modifier: Modifier, onRest: () -> Unit, onClick: () -> Unit) {
+/* [later]: when it starts there, on now on another. */
+private fun ChannelLine(ch: Channel, best: Boolean, later: Long?, shown: Boolean, modifier: Modifier, onRest: () -> Unit, onClick: () -> Unit) {
     val shape = RoundedCornerShape(8.dp)
     Row(
         modifier
@@ -761,7 +771,7 @@ private fun ChannelLine(ch: Channel, best: Boolean, shown: Boolean, modifier: Mo
         )
         Spacer(Modifier.width(12.dp))
         Text(
-            channelWords(ch) + if (best) " · clearest" else "", fontFamily = Sans, fontSize = 12.sp, color = Muted,
+            (if (later != null) "from " + hourMinute(later) + " · " else "") + channelWords(ch) + if (best) " · clearest" else "", fontFamily = Sans, fontSize = 12.sp, color = Muted,
             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 200.dp),
         )
     }
