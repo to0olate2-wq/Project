@@ -1091,7 +1091,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             val kept = rememberKeptTracks(app.falak.player.player.TrackMemory.ALL_LIVE)
             SwitchRow(
                 "Same subtitles and audio on all channels",
-                if (!s.sameTracksLive) "Off: each channel remembers what you picked on it"
+                if (!s.sameTracksLive) "Off: each channel keeps its own"
                 else kept?.let { "On: $it" } ?: "On: pick them once in the player",
                 s.sameTracksLive,
                 more = "On, every channel uses the subtitles and the audio language you picked last on any channel, where it has them.",
@@ -1101,7 +1101,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             val kept = rememberKeptTracks(app.falak.player.player.TrackMemory.ALL_VOD)
             SwitchRow(
                 "Same subtitles and audio on all films and series",
-                if (!s.sameTracksVod) "Off: each film and series remembers what you picked on it"
+                if (!s.sameTracksVod) "Off: each title keeps its own"
                 else kept?.let { "On: $it" } ?: "On: pick them once in the player",
                 s.sameTracksVod,
                 more = "On, every film and episode uses the subtitles and the audio language you picked last on any of them, where it has them.",

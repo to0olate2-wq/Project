@@ -703,7 +703,8 @@ internal fun PlayerActivity.setSameTracks(on: Boolean, type: Int) {
         val own = trackKey()?.let { trackMemory.get(it) }
         own?.audio?.let { rememberForAll(C.TRACK_TYPE_AUDIO, it) }
         own?.text?.takeIf { it != "auto" }?.let { rememberForAll(C.TRACK_TYPE_TEXT, it) }
-        trackOptions(type).firstOrNull { it.selected }?.memo?.takeIf { it != "auto" }?.let { rememberForAll(type, it) }
+        // ("Off" only when it was picked: a film without the language has none on either.)
+        trackOptions(type).firstOrNull { it.selected }?.memo?.takeIf { it != "auto" && it != "off" }?.let { rememberForAll(type, it) }
     }
     val live = isLiveTracks(ch)
     repo.updateSettings { if (live) it.copy(sameTracksLive = on) else it.copy(sameTracksVod = on) }

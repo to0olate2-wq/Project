@@ -44,6 +44,13 @@ class TvSameSubtitlesFilmScreens : ScreenshotBase() {
 
         // The same for all films and series: every film, and what is picked next too.
         player.setSameTracks(true, C.TRACK_TYPE_AUDIO)
+        // Turned on where the film has no subtitles: Arabic stays the pick, not "Off".
+        player.zap(1)
+        settle()
+        player.setSameTracks(true, C.TRACK_TYPE_TEXT)
+        assertEquals("lang:ar", player.wantedTracks()?.text)
+        player.zap(-1)
+        settle()
         assertTrue(player.sameTracks())
         assertTrue(player.repo.state.value.settings.sameTracksVod)
         assertFalse("channels are left alone", player.repo.state.value.settings.sameTracksLive)
