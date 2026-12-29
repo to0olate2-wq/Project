@@ -822,7 +822,7 @@ internal fun SubtitlesPart(m: AddonsModel, settings: Settings) {
     if (!m.subsLoading && m.subs.isEmpty() && m.addons.none { Addons.Job.SUBTITLES in Addons.jobs(it) }) return
     Column(Modifier.fillMaxWidth().padding(top = 18.dp)) {
         SectionHeader("Subtitles", count = m.subs.size.takeIf { it > 0 }?.toString())
-        val languages = remember(m.subs, settings.subtitleLang) { Addons.subLanguages(m.subs, settings.subtitleLang.ifEmpty { "en" }) }
+        val languages = remember(m.subs, settings.subtitleLang) { Addons.subLanguages(m.subs, ExoBuild.subtitleLanguage(settings)) }
         when {
             m.subsLoading -> StremioNote("Looking for subtitles…")
             languages.isEmpty() -> StremioNote("Your add-ons have none for this one.")

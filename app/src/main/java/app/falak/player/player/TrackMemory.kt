@@ -144,6 +144,18 @@ object TrackMatch {
         }
     }
 
+    /**
+     * (11.7) Subtitles nobody picked, when they are needed: the ones in [lang], unless the sound ([audio]) is in it
+     * already. A sound that doesn't say its language is taken for English (most of what comes untagged), and closed
+     * captions for the sound's own words. -1: none.
+     */
+    fun needed(tracks: List<Pair<String?, String>>, audio: Pair<String?, String>?, lang: String): Int {
+        val untold = audio == null || ((audio.first.isNullOrBlank() || audio.first == "und") && !saysLanguage(audio.second))
+        if (if (untold) sameLanguage(lang, "en") else pick("lang:$lang", listOf(audio!!)) >= 0) return -1
+        val at = pick("lang:$lang", tracks)
+        return if (at >= 0 && untold && tracks[at].second.trim().startsWith("closed captions", ignoreCase = true)) -1 else at
+    }
+
     /** Two-letter code → its English name in small letters. */
     private val languages: Map<String, String> by lazy {
         Locale.getISOLanguages().filter { it.length == 2 }.associateWith { Locale(it).getDisplayLanguage(Locale.ENGLISH).lowercase(Locale.ROOT) }

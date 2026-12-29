@@ -2,6 +2,7 @@
 
 package app.falak.player.ui
 
+import app.falak.player.data.subtitleMode
 import app.falak.player.data.PlayerButtons
 import app.falak.player.data.PlayerInfo
 import androidx.compose.ui.semantics.contentDescription
@@ -401,7 +402,11 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         add(
             HubEntry(
                 SettingsPage.SOUND, "Sound & subtitles",
-                "Night sound $night · Audio: $audio · " + if (s.subtitlesOn) "Subtitles shown automatically" else "Subtitles when you choose them",
+                "Night sound $night · Audio: $audio · " + when (s.subtitleMode) {
+                    "always" -> "Subtitles always"
+                    "off" -> "Subtitles when you choose them"
+                    else -> "Subtitles when needed"
+                },
             ) { HubIcon(painterResource(R.drawable.ic_pl_audio)) },
         )
         val refresh = when (s.autoRefreshHours) {
@@ -1070,16 +1075,24 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
 
         item { SectionTitle("Subtitles") }
         item {
-            SwitchRow(
+            // (11.7, the owner: on from the start, in the device's own language.)
+            ChoiceBlock(
                 "Show subtitles automatically",
-                if (s.subtitlesOn) "On: whenever there are subtitles or captions"
-                else "Off: turn them on with the player's Subtitles button",
-                s.subtitlesOn,
+                when (s.subtitleMode) {
+                    "always" -> "Whenever there are subtitles or captions"
+                    "off" -> "Turn them on with the player's Subtitles button"
+                    else -> "In your language, when the sound isn't in it"
+                },
+                "What you pick in the player always comes first.",
             ) {
-                vm.updateSettings { it.copy(subtitlesOn = !it.subtitlesOn) }
+                ChipFlow {
+                    listOf("needed" to "When needed", "always" to "Always", "off" to "Off").forEach { (key, label) ->
+                        TagChip(label, s.subtitleMode == key) { vm.updateSettings { it.copy(subtitleShow = key) } }
+                    }
+                }
             }
         }
-        if (s.subtitlesOn) {
+        if (s.subtitleMode != "off") {
             item {
                 LanguageRow("Subtitle language", null, s.subtitleLang) { code ->
                     vm.updateSettings { it.copy(subtitleLang = code) }
@@ -1092,7 +1105,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             SwitchRow(
                 "Same subtitles and audio on all channels",
                 if (!s.sameTracksLive) "Off: each channel keeps its own"
-                else kept?.let { "On: $it" } ?: "On: pick them once in the player",
+                else "On: " + (kept ?: "your last pick in the player"),
                 s.sameTracksLive,
                 more = "On, every channel uses the subtitles and the audio language you picked last on any channel, where it has them.",
             ) { vm.updateSettings { it.copy(sameTracksLive = !it.sameTracksLive) } }
@@ -1102,7 +1115,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             SwitchRow(
                 "Same subtitles and audio on all films and series",
                 if (!s.sameTracksVod) "Off: each title keeps its own"
-                else kept?.let { "On: $it" } ?: "On: pick them once in the player",
+                else "On: " + (kept ?: "your last pick in the player"),
                 s.sameTracksVod,
                 more = "On, every film and episode uses the subtitles and the audio language you picked last on any of them, where it has them.",
             ) { vm.updateSettings { it.copy(sameTracksVod = !it.sameTracksVod) } }
@@ -1934,7 +1947,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                                     "Set a PIN" -> !pinSet
                                     "Kids mode" -> !s.kidsMode
                                     "Pause & rewind live TV" -> s.liveBuffer != "on"
-                                    "Show subtitles automatically" -> !s.subtitlesOn
+                                    "Show subtitles automatically" -> s.subtitleMode == "off"
                                     else -> false
                                 }
                                 val name = when {

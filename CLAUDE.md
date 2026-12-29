@@ -1598,10 +1598,14 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   late are cut at the next start. Every way a guide comes in goes through it (`Epg.parse`, `ShortEpg.parse`, `Portal.guide`,
   `Store.readGuide`): keep it so for a new one, drawing and now/next count on one programme at a time. (2) Subtitles and
   audio picked were already remembered per channel, film and series (`TrackMemory`). New: `Settings.sameTracksLive` /
-  `sameTracksVod` (this device's, off): the last pick on any channel / any film or series is used on all of them
+  `sameTracksVod` (this device's, on: the owner wants it so from the start): the last pick on any channel / any film or series is used on all of them
   (`ALL_LIVE` / `ALL_VOD`, always kept; `wantedTracks`, `TrackMatch.pickForAll`: never another language, but tracks that don't
   name theirs are taken). Switch in the player's Subtitles and Audio panels and in Settings → Sound & subtitles. Auto
   captions stay a channel's own; what the app remembers by itself passes `byHand = false`.
+  Before any pick: the device's language (`subtitleLang` "" now, `audioLang` "" already). `Settings.subtitleShow` →
+  `subtitleMode`: "needed" (the start; `TrackMatch.needed`: subtitles in that language when the sound isn't in it; untagged
+  sound counts as English, closed captions as the sound's own words), "always" (the old `subtitlesOn` switch turned on; whoever
+  had it keeps it), "off". A pick for all rules over "needed" (`pickRules`).
 
 - **The GitHub page (README, Dec 2026; the owner: pictures in the light theme, every feature covered):** its pictures
   (`docs/images/`) are real screens from the screen tests, drawn on the branch `readme-light` (never merge it: the theme is

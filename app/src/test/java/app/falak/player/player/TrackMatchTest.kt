@@ -74,4 +74,25 @@ class TrackMatchTest {
         assertEquals("Arabic", TrackMatch.shown("lang:ara"))
         assertEquals(null, TrackMatch.shown("off"))
     }
+
+    /** 11.7: subtitles nobody picked: in the device's language, when the sound isn't in it. */
+    @Test
+    fun subtitlesWhenNeeded() {
+        val subs = listOf<Pair<String?, String>>("eng" to "English", "ara" to "Arabic")
+        assertEquals(1, TrackMatch.needed(subs, "en" to "English", "ar"))
+        assertEquals(-1, TrackMatch.needed(subs, "ar" to "Arabic", "ar"))
+        assertEquals(-1, TrackMatch.needed(subs, "en" to "English", "en"))
+        assertEquals(0, TrackMatch.needed(subs, "fr" to "French", "en"))
+        assertEquals("never another language", -1, TrackMatch.needed(subs, "en" to "English", "fr"))
+        // Sound that doesn't say its language: English, as far as anyone knows.
+        assertEquals(1, TrackMatch.needed(subs, null to "Stereo", "ar"))
+        assertEquals(1, TrackMatch.needed(subs, null, "ar"))
+        assertEquals(-1, TrackMatch.needed(subs, "und" to "Stereo", "en"))
+        // A channel's closed captions are its own words.
+        assertEquals(-1, TrackMatch.needed(listOf("spa" to "Closed captions (CC1) \u00b7 Spanish"), null, "es"))
+        // VLC gives names only.
+        val vlc = listOf<Pair<String?, String>>(null to "Track 1 - [English]", null to "Track 2 - [Arabic]")
+        assertEquals(1, TrackMatch.needed(vlc, null to "Track 1 - [English]", "ar"))
+        assertEquals(-1, TrackMatch.needed(vlc, null to "Track 1 - [Arabic]", "ar"))
+    }
 }

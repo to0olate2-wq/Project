@@ -26,6 +26,7 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import app.falak.player.player.SubtitleStyle
 import app.falak.player.player.CaptionLayout
 import app.falak.player.data.Settings
+import app.falak.player.data.subtitleMode
 import app.falak.player.player.Captions
 import app.falak.player.player.Engine
 import app.falak.player.player.VlcPlayer
@@ -128,10 +129,19 @@ internal fun PlayerActivity.vlcTrackOptions(v: VlcPlayer, type: Int): List<Track
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.pickVlcSubtitle() {
     val v = vlc ?: return
-    val subtitlesOn = repo.state.value.settings.subtitlesOn
-    if (!wantVlcSubtitles && (!subtitlesOn || autoSubtitlesDone)) return
+    val mode = repo.state.value.settings.subtitleMode
+    if (!wantVlcSubtitles && (mode == "off" || autoSubtitlesDone || pickRules(mode))) return
     val tracks = v.subtitleTracks()
     if (tracks.isEmpty()) return
+    if (!wantVlcSubtitles && mode == "needed") {
+        if (v.selectedSubtitle >= 0) return
+        val sound = v.audioTracks().firstOrNull { it.id == v.selectedAudio }?.let { null to it.name }
+        val at = TrackMatch.needed(tracks.map { null to it.name }, sound, ExoBuild.subtitleLanguage(repo.state.value.settings))
+        if (at < 0) return
+        v.selectSubtitle(tracks[at].id)
+        autoSubtitlesDone = true
+        return
+    }
     if (v.selectedSubtitle >= 0) {
         wantVlcSubtitles = false
         autoSubtitlesDone = true
@@ -571,11 +581,17 @@ internal fun PlayerActivity.attachSubtitle(forId: String, file: java.io.File, la
     toast("Subtitles added")
 }
 
-/** With "Show subtitles automatically" on, turn on the first matching subtitle track. */
+/** (11.7) What was picked for every title decides by itself ([applyRememberedTracks]): nothing else is put on instead of it. */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.pickRules(mode: String): Boolean =
+    mode == "needed" && wantedTracks()?.text.let { it != null && it != "auto" }
+
+/** "Show subtitles automatically": the first matching subtitle track, always or when it is needed (11.7: [TrackMatch.needed]). */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.maybeAutoSubtitles() {
     val p = exo ?: return
-    if (autoSubtitlesDone || !repo.state.value.settings.subtitlesOn) return
+    val mode = repo.state.value.settings.subtitleMode
+    if (autoSubtitlesDone || mode == "off" || autoCapsOn || pickRules(mode)) return
     // Only subtitles this player can show (and captions that really carry text).
     val cands = ArrayList<Pair<androidx.media3.common.Tracks.Group, Int>>()
     for (g in p.currentTracks.groups) {
@@ -583,9 +599,22 @@ internal fun PlayerActivity.maybeAutoSubtitles() {
         for (i in 0 until g.length) if (g.isTrackSupported(i) && isReal(g.getTrackFormat(i))) cands += g to i
     }
     if (cands.isEmpty()) return
+    val lang = ExoBuild.subtitleLanguage(repo.state.value.settings)
+    if (mode == "needed") {
+        if (cands.any { (g, i) -> g.isTrackSelected(i) }) return
+        val sound = p.currentTracks.groups.firstOrNull { it.type == C.TRACK_TYPE_AUDIO && it.isSelected }
+            ?.let { g -> (0 until g.length).firstOrNull { g.isTrackSelected(it) }?.let { g.getTrackFormat(it) } }
+            ?.let { it.language to trackLabel(it) }
+        // Whole ones before "forced" ones (the odd foreign line only). None needed now: asked again when the sound is changed.
+        val whole = cands.sortedBy { (g, i) -> g.getTrackFormat(i).selectionFlags and C.SELECTION_FLAG_FORCED != 0 }
+        val at = TrackMatch.needed(whole.map { (g, i) -> g.getTrackFormat(i).let { it.language to trackLabel(it) } }, sound, lang)
+        if (at < 0) return
+        autoSubtitlesDone = true
+        showSubtitleTrack(p, whole[at])
+        return
+    }
     autoSubtitlesDone = true
     if (cands.any { (g, i) -> g.isTrackSelected(i) }) return
-    val lang = ExoBuild.subtitleLanguage(repo.state.value.settings)
     fun fmt(c: Pair<androidx.media3.common.Tracks.Group, Int>) = c.first.getTrackFormat(c.second)
     fun inLang(c: Pair<androidx.media3.common.Tracks.Group, Int>) = TrackMatch.sameLanguage(fmt(c).language, lang)
     // "Forced" subtitles only translate the odd foreign line: a full track comes first.
@@ -594,6 +623,11 @@ internal fun PlayerActivity.maybeAutoSubtitles() {
         ?: cands.firstOrNull { inLang(it) }
         ?: cands.firstOrNull { full(it) }
         ?: cands.first()
+    showSubtitleTrack(p, pick)
+}
+
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+private fun PlayerActivity.showSubtitleTrack(p: ExoPlayer, pick: Pair<androidx.media3.common.Tracks.Group, Int>) {
     p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
         .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
         .setOverrideForType(TrackSelectionOverride(pick.first.mediaTrackGroup, pick.second))
@@ -671,6 +705,8 @@ internal fun PlayerActivity.rememberTrack(type: Int, value: String, byHand: Bool
     if (type == C.TRACK_TYPE_TEXT) foundSub?.takeIf { it.id == queue.getOrNull(index)?.id }?.let { it.on = value == TrackMatch.valueFor(it.lang, it.label) }
     // (11.7) The last pick of all, used everywhere with "Same for all…" on.
     if (byHand && value != "auto") rememberForAll(type, value)
+    // Picked here (or turned off): nothing is put on by itself any more for this title.
+    if (byHand && type == C.TRACK_TYPE_TEXT) autoSubtitlesDone = true
     val key = trackKey() ?: return
     if (type == C.TRACK_TYPE_AUDIO) trackMemory.setAudio(key, value) else if (type == C.TRACK_TYPE_TEXT) trackMemory.setText(key, value)
 }

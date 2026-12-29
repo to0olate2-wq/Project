@@ -644,11 +644,14 @@ data class Settings(
     val audioLang: String = "", // "" = this device's language (9.3; was "en")
     /** Show subtitles/closed captions automatically when a stream has them. */
     val subtitlesOn: Boolean = false,
-    val subtitleLang: String = "en",
+    /** "" = this device's language (11.7; was "en"). */
+    val subtitleLang: String = "",
+    /** (11.7) "needed" / "always" / "off", see [subtitleMode]; "" = not picked yet. */
+    val subtitleShow: String = "",
     /** (11.7) The subtitles and audio picked last are used on every live channel (off: each remembers its own). This device's. */
-    val sameTracksLive: Boolean = false,
+    val sameTracksLive: Boolean = true,
     /** (11.7) The same for films and series. This device's. */
-    val sameTracksVod: Boolean = false,
+    val sameTracksVod: Boolean = true,
     /** Subtitle size: 0 small, 1 normal, 2 large, 3 extra large. */
     val subSize: Int = 1,
     /** Subtitle text colour: "white" or "yellow". */
@@ -817,6 +820,13 @@ data class Settings(
     /** The add-ons' portal: Continue watching, newest first (see Addons.noteStart / noteProgress). */
     val addonWatch: List<AddonWatch> = emptyList(),
 )
+
+/**
+ * (11.7, the owner: "defaults from the start, in the device's own language") When subtitles come on by themselves:
+ * "needed" (the start: in the subtitle language, when the sound isn't in it), "always" (whenever there are any; what the
+ * switch before 11.7 did, [Settings.subtitlesOn]) or "off".
+ */
+val Settings.subtitleMode: String get() = subtitleShow.ifEmpty { if (subtitlesOn) "always" else "needed" }
 
 /** The add-ons that work in Stremio: the ones added, without those switched off. */
 val Settings.addonsOn: List<String> get() = if (addonsOff.isEmpty()) addons else addons.filter { it !in addonsOff }

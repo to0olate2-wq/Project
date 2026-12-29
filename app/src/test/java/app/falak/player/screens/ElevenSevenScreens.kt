@@ -27,7 +27,7 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class TvSameSubtitlesFilmScreens : ScreenshotBase() {
     @Test @Config(qualifiers = TV)
-    fun tvSameSubtitlesFilm() = playerSteps(tv = true, live = false) { player, shoot ->
+    fun tvSameSubtitlesFilm() = playerSteps(tv = true, settings = { it.copy(sameTracksLive = false, sameTracksVod = false) }, live = false) { player, shoot ->
         settle()
         // Each film its own, as before.
         player.rememberTrack(C.TRACK_TYPE_TEXT, "lang:ar")
@@ -112,7 +112,7 @@ class PhoneSameSubtitlesSettingsScreens : ScreenshotBase() {
             setText(TrackMemory.ALL_VOD, "lang:ar")
             setAudio(TrackMemory.ALL_VOD, "lang:en")
         }
-        vm.updateSettings { it.copy(sameTracksVod = true) }
+        vm.updateSettings { it.copy(sameTracksLive = false) }
         vm.screen = Screen.SETTINGS
         vm.settingsPage = SettingsPage.SOUND
         settle()
