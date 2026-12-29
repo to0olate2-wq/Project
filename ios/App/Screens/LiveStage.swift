@@ -167,7 +167,7 @@ struct LiveStage: View {
         GeometryReader { g in
             VStack(spacing: 0) {
                 StageHero(channel: top, color: topColor(top, sections), preview: preview, safeTop: g.safeAreaInsets.top, size: g.size,
-                          title: match?.title, subtitle: top.map { ch in match.map { "\(ch.name.capitalizedIfShouting) · \(TimeLeft.words($0.stop - nowMs())) left" } ?? subtitle(for: ch) } ?? "") { play(top) }
+                          title: match?.title, subtitle: under(top, match)) { play(top) }
                 if let match, let top, match.channels.count > 1 {
                     MatchChannels(match: match, on: top) { ch in withAnimation(.snappy) { focused = ch } }
                 }
@@ -266,6 +266,12 @@ struct LiveStage: View {
     /// The channel last watched, when it is in this group: what the top shows first.
     private func lastWatchedHere(_ ids: Set<String>) -> Channel? {
         return library.recents(.live).first { ids.contains($0.id) }
+    }
+
+    private func under(_ ch: Channel?, _ match: OnNow?) -> String {
+        guard let ch else { return "" }
+        guard let match else { return subtitle(for: ch) }
+        return ch.name.capitalizedIfShouting + " · " + MatchTime.left(match)
     }
 
     /// "Evening Match · 38 min left" when the guide has it; else "UK · SKY CINEMA" (the country, then the group).

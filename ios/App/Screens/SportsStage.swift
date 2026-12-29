@@ -172,14 +172,13 @@ struct MatchChannels: View {
     let pick: (Channel) -> Void
 
     var body: some View {
-        let names = match.channels.map { $0.name.capitalizedIfShouting }
+        let names = Self.names(match.channels)
         ScrollViewReader { r in
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(Array(match.channels.enumerated()), id: \.element.id) { n, ch in
-                        let same = names.filter { $0 == names[n] }.count > 1
                         Button { pick(ch) } label: {
-                            Text(names[n] + (same ? ch.tidyQuality.map { " \($0)" } ?? "" : ""))
+                            Text(names[n])
                                 .font(.system(size: 14, weight: .semibold)).lineLimit(1)
                                 .foregroundStyle(ch.id == on.id ? Color(.systemBackground) : .primary)
                                 .padding(.horizontal, 14).frame(height: 34)
@@ -195,6 +194,17 @@ struct MatchChannels: View {
                 .padding(.horizontal, 16)
             }
             .onChange(of: on.id, initial: true) { _, id in withAnimation(.snappy) { r.scrollTo(id, anchor: .center) } }
+        }
+    }
+}
+
+extension MatchChannels {
+    /// The channels' names, with the quality when two are called the same.
+    static func names(_ list: [Channel]) -> [String] {
+        let plain = list.map { $0.name.capitalizedIfShouting }
+        return zip(list, plain).map { ch, name in
+            guard plain.filter({ $0 == name }).count > 1, let q = ch.tidyQuality else { return name }
+            return name + " " + q
         }
     }
 }
@@ -243,6 +253,7 @@ struct MatchList: View {
     }
 }
 
+@MainActor
 enum MatchTime {
     static func words(_ m: OnNow) -> String {
         Date(timeIntervalSince1970: Double(m.start) / 1000).formatted(date: .omitted, time: .shortened)
@@ -250,6 +261,22 @@ enum MatchTime {
 
     static func channels(_ m: OnNow, _ library: Library) -> String {
         SportsBoard.best(m, library).name.capitalizedIfShouting + (m.channels.count > 1 ? " +\(m.channels.count - 1)" : "")
+    }
+
+    static func left(_ m: OnNow) -> String { TimeLeft.words(m.stop - nowMs()) + " left" }
+
+    /// What VoiceOver says of a match.
+    static func said(_ m: OnNow, _ library: Library, above: Bool = false, reminded: Bool) -> String {
+        var out = [m.title, m.live(nowMs()) ? "on now, " + left(m) : "at " + words(m), channels(m, library)]
+        if above { out.append("playing above") }
+        if reminded { out.append("reminder on") }
+        return out.joined(separator: ", ")
+    }
+
+    static func hint(live: Bool, above: Bool = false, reminded: Bool) -> String {
+        if above { return "Opens it full screen" }
+        if live { return "Plays it" }
+        return reminded ? "Takes the reminder off" : "Reminds you before it starts"
     }
 
     static func part(_ m: OnNow) -> Double {
@@ -269,63 +296,76 @@ private struct MatchRow: View {
 
     var body: some View {
         let live = match.live(nowMs())
-        let look = MatchLook(match.title)
         let reminded = !live && SportsBoard.shared.isReminded(match)
         Button(action: tap) {
             VStack(spacing: 8) {
-                HStack(spacing: 8) {
-                    if let away = look.away {
-                        side(look.home, mark: true)
-                        middle(live)
-                        side(away, mark: false)
-                    } else {
-                        SideMark(symbol: look.symbol, color: Color(look.home.color), size: 34 * k)
-                        Text(match.title).font(.system(size: 15 * k, weight: .bold)).lineLimit(2).multilineTextAlignment(.leading)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        middle(live)
-                    }
-                }
-                HStack(spacing: 8) {
-                    Text(MatchTime.channels(match, library)).lineLimit(1)
-                    Spacer(minLength: 0)
-                    if on {
-                        HStack(spacing: 5) {
-                            PlayingBars()
-                            Text("On top").fontWeight(.bold).foregroundStyle(Theme.accent)
-                        }
-                        .fixedSize()
-                    } else if live {
-                        Text("\(TimeLeft.words(match.stop - nowMs())) left").monospacedDigit().fixedSize()
-                    } else {
-                        Label(reminded ? "Reminder on" : "Remind me", systemImage: reminded ? "bell.fill" : "bell")
-                            .fontWeight(reminded ? .bold : .regular)
-                            .foregroundStyle(reminded ? Theme.accent : .secondary).fixedSize()
-                    }
-                }
-                .font(.system(size: 13 * k)).foregroundStyle(.secondary)
-                if live {
-                    GeometryReader { g in
-                        ZStack(alignment: .leading) {
-                            Capsule().fill(Color(.systemFill))
-                            Capsule().fill(on ? Theme.accent : Color.secondary).frame(width: g.size.width * MatchTime.part(match))
-                        }
-                    }
-                    .frame(height: 3)
-                }
+                sides(live)
+                foot(live, reminded)
+                if live { progress }
             }
             .padding(.horizontal, 14).padding(.vertical, 11)
-            .background(on ? Color(.tertiarySystemFill) : Color(.secondarySystemGroupedBackground).opacity(scheme == .dark ? 0.72 : 1),
-                        in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background(ground, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay { if on { RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.accent.opacity(0.55), lineWidth: 1) } }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .sensoryFeedback(.selection, trigger: reminded)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(match.title), " + (live ? "on now, \(TimeLeft.words(match.stop - nowMs())) left" : "at \(MatchTime.words(match))")
-                            + ", \(MatchTime.channels(match, library))" + (on ? ", playing above" : "") + (reminded ? ", reminder on" : ""))
-        .accessibilityHint(on ? "Opens it full screen" : live ? "Shows it above" : reminded ? "Takes the reminder off" : "Reminds you before it starts")
+        .accessibilityLabel(MatchTime.said(match, library, above: on, reminded: reminded))
+        .accessibilityHint(MatchTime.hint(live: live, above: on, reminded: reminded))
         .accessibilityAddTraits(.isButton)
+    }
+
+    private var ground: Color {
+        on ? Color(.tertiarySystemFill) : Color(.secondarySystemGroupedBackground).opacity(scheme == .dark ? 0.72 : 1)
+    }
+
+    private func sides(_ live: Bool) -> some View {
+        let look = MatchLook(match.title)
+        return HStack(spacing: 8) {
+            if let away = look.away {
+                side(look.home, mark: true)
+                middle(live)
+                side(away, mark: false)
+            } else {
+                SideMark(symbol: look.symbol, color: Color(look.home.color), size: 34 * k)
+                Text(match.title).font(.system(size: 15 * k, weight: .bold)).lineLimit(2).multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                middle(live)
+            }
+        }
+    }
+
+    private func foot(_ live: Bool, _ reminded: Bool) -> some View {
+        HStack(spacing: 8) {
+            Text(MatchTime.channels(match, library)).lineLimit(1)
+            Spacer(minLength: 0)
+            if on {
+                HStack(spacing: 5) {
+                    PlayingBars()
+                    Text("On top").fontWeight(.bold).foregroundStyle(Theme.accent)
+                }
+                .fixedSize()
+            } else if live {
+                Text(MatchTime.left(match)).monospacedDigit().fixedSize()
+            } else if reminded {
+                Label("Reminder on", systemImage: "bell.fill").fontWeight(.bold).foregroundStyle(Theme.accent).fixedSize()
+            } else {
+                Label("Remind me", systemImage: "bell").fixedSize()
+            }
+        }
+        .font(.system(size: 13 * k))
+        .foregroundStyle(.secondary)
+    }
+
+    private var progress: some View {
+        GeometryReader { g in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color(.systemFill))
+                Capsule().fill(on ? Theme.accent : Color.secondary).frame(width: g.size.width * MatchTime.part(match))
+            }
+        }
+        .frame(height: 3)
     }
 
     @ViewBuilder private func middle(_ live: Bool) -> some View {
@@ -353,57 +393,19 @@ struct MatchCard: View {
 
     var body: some View {
         let live = match.live(nowMs())
-        let look = MatchLook(match.title)
         let reminded = !live && SportsBoard.shared.isReminded(match)
         Button {
             if live { playing = SportsBoard.best(match, library) } else { SportsBoard.shared.remind(match, library) }
         } label: {
             VStack(alignment: .leading, spacing: 0) {
-                ZStack {
-                    if let away = look.away {
-                        Color(away.color)
-                        Slant().fill(Color(look.home.color))
-                        LinearGradient(colors: [.black.opacity(0.18), .black.opacity(0.32)], startPoint: .top, endPoint: .bottom)
-                        HStack(spacing: 34) {
-                            SideMark(letters: look.home.letters, color: .black.opacity(0.35), size: 52)
-                            SideMark(letters: away.letters, color: .black.opacity(0.35), size: 52)
-                        }
-                    } else {
-                        Color(look.home.color)
-                        Color.black.opacity(0.28)
-                        SideMark(symbol: look.symbol, color: .black.opacity(0.35), size: 56)
-                    }
-                }
-                .frame(width: 232, height: 130)
-                .overlay(alignment: .topLeading) {
-                    Group {
-                        if live { LiveMark() } else {
-                            Text(MatchTime.words(match)).font(.system(size: 13, weight: .heavy)).monospacedDigit().foregroundStyle(.white)
-                                .padding(.horizontal, 8).padding(.vertical, 4).background(.black.opacity(0.6), in: RoundedRectangle(cornerRadius: 7))
-                        }
-                    }
-                    .padding(10)
-                }
-                .overlay(alignment: .topTrailing) {
-                    if !live {
-                        Image(systemName: reminded ? "bell.fill" : "bell").font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(reminded ? Theme.accent : .white)
-                            .frame(width: 32, height: 32).background(.black.opacity(0.55), in: Circle()).padding(8)
-                    }
-                }
-                .overlay(alignment: .bottomLeading) {
-                    if live {
-                        ZStack(alignment: .leading) {
-                            Rectangle().fill(.black.opacity(0.4))
-                            Rectangle().fill(Theme.accent).frame(width: 232 * MatchTime.part(match))
-                        }
-                        .frame(height: 4)
-                    }
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                Text(look.away.map { "\(look.home.name) v \($0.name)" } ?? match.title).font(.subheadline.weight(.bold)).lineLimit(1).padding(.top, 8)
-                Text(MatchTime.channels(match, library) + (live ? " · \(TimeLeft.words(match.stop - nowMs())) left" : reminded ? " · reminder on" : ""))
-                    .font(.footnote).foregroundStyle(.secondary).lineLimit(1).padding(.top, 2)
+                face
+                    .frame(width: 232, height: 130)
+                    .overlay(alignment: .topLeading) { badge(live).padding(10) }
+                    .overlay(alignment: .topTrailing) { if !live { bell(reminded) } }
+                    .overlay(alignment: .bottomLeading) { if live { progress } }
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                Text(name).font(.subheadline.weight(.bold)).lineLimit(1).padding(.top, 8)
+                Text(under(live, reminded)).font(.footnote).foregroundStyle(.secondary).lineLimit(1).padding(.top, 2)
             }
             .frame(width: 232, alignment: .leading)
             .contentShape(Rectangle())
@@ -418,10 +420,63 @@ struct MatchCard: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(match.title), " + (live ? "on now" : "at \(MatchTime.words(match))") + ", \(MatchTime.channels(match, library))"
-                            + (reminded ? ", reminder on" : ""))
-        .accessibilityHint(live ? "Plays it" : reminded ? "Takes the reminder off" : "Reminds you before it starts")
+        .accessibilityLabel(MatchTime.said(match, library, reminded: reminded))
+        .accessibilityHint(MatchTime.hint(live: live, reminded: reminded))
         .accessibilityAddTraits(.isButton)
+    }
+
+    private var name: String {
+        guard let s = Sports.sides(match.title) else { return match.title }
+        return s.0 + " v " + s.1
+    }
+
+    private func under(_ live: Bool, _ reminded: Bool) -> String {
+        let on = MatchTime.channels(match, library)
+        if live { return on + " · " + MatchTime.left(match) }
+        return reminded ? on + " · reminder on" : on
+    }
+
+    @ViewBuilder private var face: some View {
+        let look = MatchLook(match.title)
+        if let away = look.away {
+            ZStack {
+                Color(away.color)
+                Slant().fill(Color(look.home.color))
+                LinearGradient(colors: [.black.opacity(0.18), .black.opacity(0.32)], startPoint: .top, endPoint: .bottom)
+                HStack(spacing: 34) {
+                    SideMark(letters: look.home.letters, color: .black.opacity(0.35), size: 52)
+                    SideMark(letters: away.letters, color: .black.opacity(0.35), size: 52)
+                }
+            }
+        } else {
+            ZStack {
+                Color(look.home.color)
+                Color.black.opacity(0.28)
+                SideMark(symbol: look.symbol, color: .black.opacity(0.35), size: 56)
+            }
+        }
+    }
+
+    @ViewBuilder private func badge(_ live: Bool) -> some View {
+        if live { LiveMark() } else {
+            Text(MatchTime.words(match)).font(.system(size: 13, weight: .heavy)).monospacedDigit().foregroundStyle(.white)
+                .padding(.horizontal, 8).padding(.vertical, 4)
+                .background(.black.opacity(0.6), in: RoundedRectangle(cornerRadius: 7))
+        }
+    }
+
+    private func bell(_ on: Bool) -> some View {
+        Image(systemName: on ? "bell.fill" : "bell").font(.system(size: 15, weight: .semibold))
+            .foregroundStyle(on ? Theme.accent : Color.white)
+            .frame(width: 32, height: 32).background(.black.opacity(0.55), in: Circle()).padding(8)
+    }
+
+    private var progress: some View {
+        ZStack(alignment: .leading) {
+            Rectangle().fill(.black.opacity(0.4))
+            Rectangle().fill(Theme.accent).frame(width: 232 * MatchTime.part(match))
+        }
+        .frame(height: 4)
     }
 
     /// The left side's half, its edge leaning.
