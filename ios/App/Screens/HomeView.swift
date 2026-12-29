@@ -80,6 +80,14 @@ struct HomeView: View {
         .task(id: "\(library.currentId ?? "")|\(library.channels.count)|\(playing == nil)|\(prefs.activeProfile)") { await rows.update(library) }
         .fullScreenCover(item: $playing) { ch in PlayerScreen(channel: ch) }
         #if DEBUG
+        // "-demoLookAgain YES": Dark picked in Settings, then Automatic again.
+        .task {
+            guard UserDefaults.standard.bool(forKey: "demoLookAgain") else { return }
+            try? await Task.sleep(for: .seconds(6))
+            prefs.settings.themeMode = "dark"
+            try? await Task.sleep(for: .seconds(4))
+            prefs.settings.themeMode = "auto"
+        }
         // "-demoPlayClose YES": a channel opened and closed again, for how the page looks after ("-demoPlayStay YES": left open).
         .task {
             let d = UserDefaults.standard

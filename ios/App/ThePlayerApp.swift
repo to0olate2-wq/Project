@@ -25,7 +25,7 @@ struct ThePlayerApp: App {
             RootView()
                 .environment(library)
                 .environment(prefs)
-                .preferredColorScheme(prefs.colorScheme)
+                .modifier(LightOrDark(style: prefs.style))
                 .tint(Theme.accent)
                 .onContinueUserActivity(CSSearchableItemActionType) { Spotlight.handle($0) }
                 .task {

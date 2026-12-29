@@ -197,18 +197,25 @@ jobs:
           WAIT=9 shot p47-loading -noLists YES -addStep loading
           # What to see after adding, Live TV's page, and the player's small strips with its buttons.
           WAIT=8 shot p48-choose -demo YES -demoProvider YES -demoChoose YES
-          # Light or dark, before a channel, while it plays and after it closed.
-          for look in light dark; do
-            if [ -z "$ONLY" ] || [[ p80-x =~ $ONLY ]]; then
-              limit 60 xcrun simctl ui "$DEV" appearance $look || true
-              for mode in auto dark; do
-                WAIT=12 shot p80-$look-$mode-1-before -demo YES -demoArt YES -themeMode $mode
-                WAIT=11 shot p80-$look-$mode-2-open -demo YES -demoArt YES -themeMode $mode -demoPlayStay YES
-                WAIT=22 shot p80-$look-$mode-3-closed -demo YES -demoArt YES -themeMode $mode -demoPlayClose YES
-                WAIT=22 shot p80-$look-$mode-4-closed-as-147 -demo YES -demoArt YES -themeMode $mode -demoPlayClose YES -schemeAsBefore YES
-              done
-            fi
-          done
+          # The phone turns dark while the app is open, in the player or behind another app; Dark then Automatic in Settings.
+          if [ -z "$ONLY" ] || [[ p80-x =~ $ONLY ]]; then
+            look() { limit 60 xcrun simctl ui "$DEV" appearance "$1" || true; }
+            snap() { limit 60 xcrun simctl io "$DEV" screenshot "screens/$1.png" >/dev/null || echo "$1: no picture"; }
+            open() { limit 120 xcrun simctl launch --terminate-running-process "$DEV" app.falak.player -demo YES -demoArt YES -themeMode auto "$@" >/dev/null || true; }
+            for how in new before; do
+              F=""; [ $how = before ] && F="-schemeAsBefore YES"
+              look light; open $F; sleep 12; look dark; sleep 5; snap p80-$how-1-while-open
+              look light; open -demoPlayStay YES $F; sleep 13; look dark; sleep 5; snap p80-$how-2-while-playing
+              look light; open -demoPlayClose YES $F; sleep 13; look dark; sleep 12; snap p80-$how-3-played-then-closed
+              look light; open -demoPlayClose YES $F; sleep 20; limit 60 xcrun simctl launch "$DEV" com.apple.Preferences >/dev/null || true; sleep 6; look dark; sleep 8
+              limit 60 xcrun simctl launch "$DEV" app.falak.player >/dev/null || true; sleep 6; snap p80-$how-4-behind-another-app
+              look dark; open -demoLookAgain YES $F; sleep 20; snap p80-$how-5-dark-then-automatic
+              look light; sleep 5; snap p80-$how-6-then-the-phone-light
+              look dark; sleep 5; snap p80-$how-7-and-dark-again
+            done
+            look light; WAIT=11 shot p80-new-8-player-in-light -demo YES -demoArt YES -demoPlayStay YES
+            look dark
+          fi
           WAIT=18 shot p76-collections -demo YES -demoArt YES -tab 1 -openCollections new
           WAIT=18 shot p77-collection -demo YES -demoArt YES -tab 1 -openCollections one
           WAIT=8 shot p73-choose-films -demo YES -demoProvider YES -demoChoose YES -demoChooseKind MOVIE

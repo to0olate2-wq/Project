@@ -129,11 +129,44 @@ final class Prefs {
         }
     }
 
-    var colorScheme: ColorScheme? {
+    var style: UIUserInterfaceStyle {
         switch settings.themeMode {
         case "light": .light
         case "dark": .dark
-        default: nil
+        default: .unspecified
+        }
+    }
+}
+
+/// Settings → Look → Light or Dark, asked of the app's window itself. SwiftUI's own preferredColorScheme could keep the
+/// mode it began with: on Automatic the iPhone went dark in the evening and the app stayed white (Ahmed, Dec 29).
+struct LightOrDark: ViewModifier {
+    let style: UIUserInterfaceStyle
+
+    func body(content: Content) -> some View {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "schemeAsBefore") {
+            content.preferredColorScheme(style == .light ? .light : style == .dark ? .dark : nil)
+        } else {
+            content.background(Setter(style: style).allowsHitTesting(false).accessibilityHidden(true))
+        }
+        #else
+        content.background(Setter(style: style).allowsHitTesting(false).accessibilityHidden(true))
+        #endif
+    }
+
+    private struct Setter: UIViewRepresentable {
+        let style: UIUserInterfaceStyle
+        func makeUIView(context: Context) -> Holder { Holder() }
+        func updateUIView(_ view: Holder, context: Context) { view.style = style }
+    }
+
+    private final class Holder: UIView {
+        var style = UIUserInterfaceStyle.unspecified { didSet { apply() } }
+        override func didMoveToWindow() { super.didMoveToWindow(); apply() }
+        private func apply() {
+            guard let window, window.overrideUserInterfaceStyle != style else { return }
+            window.overrideUserInterfaceStyle = style
         }
     }
 }
