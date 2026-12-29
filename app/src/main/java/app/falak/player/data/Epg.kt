@@ -349,6 +349,9 @@ object Epg {
                 if (list[i].start < list[i - 1].stop && list[i].start == list[i - 1].start) list.removeAt(i) else i++
             }
             closeOpen(list)
+            // (11.7) Two feeds of a channel in one list: one programme at a time.
+            val clear = GuideOverlaps.clear(list)
+            if (clear !== list) { list.clear(); list.addAll(clear) }
         }
         val listed = names.map { (id, n) -> GuideChannel(id, n.firstOrNull { it.isNotBlank() } ?: id, source, icons[id].orEmpty()) }
         // Which playlist keys each logo goes to (the guide channel that feeds them).

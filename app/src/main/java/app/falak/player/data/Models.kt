@@ -645,6 +645,10 @@ data class Settings(
     /** Show subtitles/closed captions automatically when a stream has them. */
     val subtitlesOn: Boolean = false,
     val subtitleLang: String = "en",
+    /** (11.7) The subtitles and audio picked last are used on every live channel (off: each remembers its own). This device's. */
+    val sameTracksLive: Boolean = false,
+    /** (11.7) The same for films and series. This device's. */
+    val sameTracksVod: Boolean = false,
     /** Subtitle size: 0 small, 1 normal, 2 large, 3 extra large. */
     val subSize: Int = 1,
     /** Subtitle text colour: "white" or "yellow". */

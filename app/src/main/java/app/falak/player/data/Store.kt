@@ -360,7 +360,8 @@ object Store {
                 val tag = s().let { t -> if (t.isEmpty()) "" else tags.getOrPut(t) { t } }
                 list += Program.mapped(start, stop, title, if (len == 0) GuideText.EMPTY else text, if (len == 0) -1 else at, secs < 0, tag)
             }
-            programs[key] = list
+            // (11.7) A guide saved before 11.7 may still have programmes over each other.
+            programs[key] = GuideOverlaps.clear(list)
         }
         val chans = b.int
         val channels = ArrayList<GuideChannel>(chans)

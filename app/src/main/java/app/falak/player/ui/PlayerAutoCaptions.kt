@@ -149,12 +149,12 @@ internal fun PlayerActivity.providerCaptionsTakeOver() {
             .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, i))
             .build()
         val f = group.getTrackFormat(i)
-        rememberTrack(C.TRACK_TYPE_TEXT, TrackMatch.valueFor(f.language, trackLabel(f)))
+        rememberTrack(C.TRACK_TYPE_TEXT, TrackMatch.valueFor(f.language, trackLabel(f)), byHand = false)
         watchCaptions()
         toast("This channel has its own captions, so those are shown instead of auto captions")
     } else {
         // Teletext only (VLC draws it): no auto captions here from now on either.
-        rememberTrack(C.TRACK_TYPE_TEXT, "off")
+        rememberTrack(C.TRACK_TYPE_TEXT, "off", byHand = false)
         toast("This channel has its own subtitles: pick them with the Subtitles button")
     }
 }

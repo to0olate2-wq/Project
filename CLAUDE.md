@@ -1592,6 +1592,17 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
     `Locale.getDefault()` in a format.
   - One bar and one menu: `BarTabs.DEFAULT`, `TvMenu.DEFAULT`; `classicTabs`, `classicMenu` and the "look" in them are gone.
 
+- **11.7 (the owner's TV photos: two programmes written over each other; and "always choose the subtitles and language I
+  picked"):** (1) `data/GuideOverlaps.kt`: a guide that lists a channel twice (two feeds under one name) comes apart into
+  its runs; the fullest is the channel's, the others only fill what it says nothing about; end times that are simply too
+  late are cut at the next start. Every way a guide comes in goes through it (`Epg.parse`, `ShortEpg.parse`, `Portal.guide`,
+  `Store.readGuide`): keep it so for a new one, drawing and now/next count on one programme at a time. (2) Subtitles and
+  audio picked were already remembered per channel, film and series (`TrackMemory`). New: `Settings.sameTracksLive` /
+  `sameTracksVod` (this device's, off): the last pick on any channel / any film or series is used on all of them
+  (`ALL_LIVE` / `ALL_VOD`, always kept; `wantedTracks`, `TrackMatch.pickForAll`: never another language, but tracks that don't
+  name theirs are taken). Switch in the player's Subtitles and Audio panels and in Settings → Sound & subtitles. Auto
+  captions stay a channel's own; what the app remembers by itself passes `byHand = false`.
+
 - **The GitHub page (README, Dec 2026; the owner: pictures in the light theme, every feature covered):** its pictures
   (`docs/images/`) are real screens from the screen tests, drawn on the branch `readme-light` (never merge it: the theme is
   forced to light; the channels' logos, programmes, playing pictures and posters come from `tools/readme/art.py`: made-up

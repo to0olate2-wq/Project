@@ -126,6 +126,8 @@ object SyncMerge {
         "seenVersion", "tourDue",
         // 8.42: "Still watching?" (a bedroom TV may ask sooner than the phone).
         "stillWatchingHours",
+        // 11.7: what was picked in the player is remembered on each device.
+        "sameTracksLive", "sameTracksVod",
     )
 
     private val json = Json { encodeDefaults = true; ignoreUnknownKeys = true }

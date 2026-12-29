@@ -10,6 +10,9 @@ import java.util.Locale
  *
  * A choice is stored as "lang:ar" (the track's language), "name:Arabic 5.1" (its name, when it
  * has no language) or "off" (subtitles off).
+ *
+ * (11.7) What was picked last on any live channel, and on any film or series, is kept too ([ALL_LIVE], [ALL_VOD]): with
+ * "Same subtitles and audio on all…" on (Sound & subtitles), that is used everywhere ([wanted]).
  */
 class TrackMemory(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("tracks", Context.MODE_PRIVATE)
@@ -33,7 +36,7 @@ class TrackMemory(context: Context) {
         val t = text ?: old?.text.orEmpty()
         val edit = prefs.edit().putString(key, listOf(System.currentTimeMillis().toString(), a, t).joinToString(SEP))
         // Oldest ones out.
-        val all = prefs.all
+        val all = prefs.all.filterKeys { it != ALL_LIVE && it != ALL_VOD }
         if (all.size > MAX) {
             all.entries
                 .sortedBy { (it.value as? String)?.substringBefore(SEP)?.toLongOrNull() ?: 0L }
@@ -46,6 +49,14 @@ class TrackMemory(context: Context) {
     companion object {
         private const val SEP = "\u001F"
         private const val MAX = 400
+        const val ALL_LIVE = "all|live"
+        const val ALL_VOD = "all|vod"
+
+        /** What to look for: [own] (this title's), or with [same] what was picked last anywhere. Auto captions stay a channel's own. */
+        fun wanted(own: Choice?, all: Choice?, same: Boolean): Choice? {
+            if (!same || all == null) return own
+            return Choice(all.audio ?: own?.audio, if (own?.text == "auto") own.text else all.text ?: own?.text)
+        }
     }
 }
 
@@ -105,6 +116,55 @@ object TrackMatch {
             }
             else -> return -1
         }
+    }
+
+    /**
+     * (11.7) What to remember of a pick for every title: its language. VLC gives names only ("Track 2 - [Arabic]"), and
+     * the number in front is another one elsewhere.
+     */
+    fun valueForAll(value: String): String {
+        val name = value.takeIf { it.startsWith("name:") }?.removePrefix("name:") ?: return value
+        val inside = Regex("\\[([^\\]]+)]\\s*$").find(name)?.groupValues?.get(1)?.trim()?.lowercase(Locale.ROOT) ?: return value
+        val code = languages.entries.firstOrNull { it.value == inside || it.key == inside }?.key ?: twoLetters(inside) ?: return value
+        return "lang:$code"
+    }
+
+    /**
+     * (11.7) Subtitles picked for every title: the same ones ([pick]); when the pick had no language, the ones in
+     * [lang]; else the first that don't say their language. Never ones in another language (a channel's closed
+     * captions are English when they don't say).
+     */
+    fun pickForAll(saved: String, tracks: List<Pair<String?, String>>, lang: String): Int {
+        pick(saved, tracks).let { if (it >= 0) return it }
+        if (saved.startsWith("name:")) pick("lang:$lang", tracks).let { if (it >= 0) return it }
+        val captions = !saved.startsWith("lang:") || sameLanguage(saved.removePrefix("lang:"), "en")
+        return tracks.indexOfFirst { (code, name) ->
+            (code.isNullOrBlank() || code == "und" || code == "zxx") && !saysLanguage(name) &&
+                (captions || !name.trim().startsWith("closed captions", ignoreCase = true))
+        }
+    }
+
+    /** Two-letter code → its English name in small letters. */
+    private val languages: Map<String, String> by lazy {
+        Locale.getISOLanguages().filter { it.length == 2 }.associateWith { Locale(it).getDisplayLanguage(Locale.ENGLISH).lowercase(Locale.ROOT) }
+    }
+
+    /** "ara" → "ar"; null when it is no language's code. */
+    private fun twoLetters(code: String): String? {
+        val three = iso3(code) ?: return null
+        return languages.keys.firstOrNull { l -> runCatching { Locale(l).isO3Language }.getOrNull() == three }
+    }
+
+    private fun saysLanguage(name: String): Boolean {
+        val words = name.lowercase(Locale.ROOT).split(Regex("[^\\p{L}]+")).toSet()
+        return '[' in name || languages.values.any { it in words }
+    }
+
+    /** "Arabic", "Track 2" or null (nothing picked, or off) for a remembered value. */
+    fun shown(value: String?): String? = when {
+        value == null || value == "off" || value == "auto" -> null
+        value.startsWith("lang:") -> value.removePrefix("lang:").substringBefore('-').let { Locale(twoLetters(it) ?: it).getDisplayLanguage(Locale.ENGLISH) }
+        else -> value.removePrefix("name:")
     }
 
     /** "ar" (or "ara") → ["arabic", "ara", "ar"]. */

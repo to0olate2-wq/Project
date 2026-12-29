@@ -748,7 +748,7 @@ class PortalApi(
                     val start = o.str("start_timestamp").toLongOrNull() ?: return@mapNotNull null
                     val stop = o.str("stop_timestamp").toLongOrNull() ?: return@mapNotNull null
                     if (stop <= start) null else Program(start * 1000, stop * 1000, o.str("name"), o.str("descr"))
-                }?.sortedBy { it.start }.orEmpty()
+                }?.sortedBy { it.start }?.let { GuideOverlaps.clear(it) }.orEmpty()
                 if (progs.isNotEmpty()) out["l$chId"] = progs
             }
         }

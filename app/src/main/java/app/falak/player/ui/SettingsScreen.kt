@@ -1086,6 +1086,27 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 }
             }
         }
+        // (11.7, the owner: "always choose the subtitles and language I picked".)
+        item {
+            val kept = rememberKeptTracks(app.falak.player.player.TrackMemory.ALL_LIVE)
+            SwitchRow(
+                "Same subtitles and audio on all channels",
+                if (!s.sameTracksLive) "Off: each channel remembers what you picked on it"
+                else kept?.let { "On: $it" } ?: "On: pick them once in the player",
+                s.sameTracksLive,
+                more = "On, every channel uses the subtitles and the audio language you picked last on any channel, where it has them.",
+            ) { vm.updateSettings { it.copy(sameTracksLive = !it.sameTracksLive) } }
+        }
+        item {
+            val kept = rememberKeptTracks(app.falak.player.player.TrackMemory.ALL_VOD)
+            SwitchRow(
+                "Same subtitles and audio on all films and series",
+                if (!s.sameTracksVod) "Off: each film and series remembers what you picked on it"
+                else kept?.let { "On: $it" } ?: "On: pick them once in the player",
+                s.sameTracksVod,
+                more = "On, every film and episode uses the subtitles and the audio language you picked last on any of them, where it has them.",
+            ) { vm.updateSettings { it.copy(sameTracksVod = !it.sameTracksVod) } }
+        }
         item {
             ClickRow(
                 "Subtitle style",
@@ -3336,5 +3357,19 @@ private fun ChoicePanel(title: String, short: String?, oneAnswer: Boolean, onClo
                 }
             }
         }
+    }
+}
+
+/** (11.7) What was picked last in the player, in words: "Arabic subtitles · English audio"; null when nothing was. */
+@Composable
+private fun rememberKeptTracks(key: String): String? {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    return remember(key) {
+        val kept = app.falak.player.player.TrackMemory(context).get(key)
+        val match = app.falak.player.player.TrackMatch
+        listOfNotNull(
+            if (kept?.text == "off") "subtitles off" else match.shown(kept?.text)?.let { "$it subtitles" },
+            match.shown(kept?.audio)?.let { "$it audio" },
+        ).joinToString(" · ").ifEmpty { null }
     }
 }
