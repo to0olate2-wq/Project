@@ -243,7 +243,7 @@ fun SportsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, 
                         val made = RecordCenter.schedule(p, ch, prog)
                         val said = when {
                             made == null -> "This match can't be recorded"
-                            made.state == RecState.SCHEDULED -> "Planned: it's in Recordings"
+                            !live && made.state == RecState.SCHEDULED -> "Planned: it's in Recordings"
                             else -> "Recording now: it's in Recordings"
                         }
                         val over = made != null && RecordCenter.overDailyLimit(made)
@@ -330,7 +330,7 @@ fun SportsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, 
                 val rested = if (tv) rememberRested(match.key, PANEL_REST_MS) else match.key
                 val about = shown.firstOrNull { it.key == rested } ?: match
                 Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                    list(Modifier.weight(1.12f).fillMaxHeight(), null)
+                    list(Modifier.weight(1.02f).fillMaxHeight(), null)
                     MatchSide(
                         vm, state, about, channelsOf(about), now, tv, focus,
                         playing = opened != about.key,

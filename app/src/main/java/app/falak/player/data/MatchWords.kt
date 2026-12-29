@@ -23,69 +23,92 @@ object MatchWords {
     private val AFTER = Regex("\\s+[-–—|]\\s+|\\s*:\\s+|\\s*\\(|,\\s+|\\s*،\\s*")
     private val TAIL = Regex("(?i)\\s*(?:\\((?:live|l|r|hd|repeat|replay)\\)|\\[[^\\]]*\\]|[ᴸᴵⱽᴱᴺᴱᵂ]+|\\b(?:live|hd|fhd|uhd|4k)\\b)\\s*$")
 
-    private val SPORT_NAMES: List<Triple<Regex, SportKind, String>> = listOf(
+    /** Words to look for: with a space beside them they stand alone (the text is made of words with one space round each). */
+    private class Named(val kind: SportKind, val name: String, vararg val words: String)
+
+    // (Plain words, no patterns: this reads every match of the guide, and patterns are slow on a TV box.)
+    private val SPORT_NAMES = listOf(
         // (The ones with "football", "hockey" or "tennis" in their names before those.)
-        Triple(Regex("(?i)\\bnfl\\b|\\bncaaf\\b|american football|super bowl|college football"), SportKind.OTHER, "American football"),
-        Triple(Regex("(?i)\\bafl\\b|aussie rules|australian football"), SportKind.OTHER, "Australian football"),
-        Triple(Regex("(?i)\\brugby\\b|\\bnrl\\b|six nations|super rugby"), SportKind.OTHER, "Rugby"),
-        Triple(Regex("(?i)\\bcricket\\b|\\bt20\\b|\\bodi\\b|\\bipl\\b|\\bpsl\\b|big bash|test match|the ashes"), SportKind.OTHER, "Cricket"),
-        Triple(Regex("(?i)\\bgolf\\b|\\bpga\\b|\\bliv golf\\b|ryder cup|the masters"), SportKind.OTHER, "Golf"),
-        Triple(Regex("(?i)\\bnhl\\b|\\bkhl\\b|\\bhockey\\b"), SportKind.OTHER, "Hockey"),
-        Triple(Regex("(?i)\\bmlb\\b|\\bbaseball\\b"), SportKind.OTHER, "Baseball"),
-        Triple(Regex("(?i)\\bhandball\\b|كرة اليد"), SportKind.OTHER, "Handball"),
-        Triple(Regex("(?i)\\bvolleyball\\b|الكرة الطائرة|كرة الطائرة"), SportKind.OTHER, "Volleyball"),
-        Triple(Regex("(?i)\\bdarts\\b"), SportKind.OTHER, "Darts"),
-        Triple(Regex("(?i)\\bsnooker\\b"), SportKind.OTHER, "Snooker"),
-        Triple(Regex("(?i)\\bcycling\\b|tour de france|giro d.italia|la vuelta"), SportKind.OTHER, "Cycling"),
-        Triple(Regex("(?i)table tennis|\\bpadel\\b|\\bbadminton\\b|\\bsquash\\b"), SportKind.OTHER, "Racket sports"),
-        Triple(Regex("(?i)horse racing|\\bdressage\\b|show ?jumping"), SportKind.OTHER, "Horse racing"),
-        Triple(
-            Regex("(?i)\\bufc\\b|\\bmma\\b|\\bboxing\\b(?! day)|fight night|\\bwwe\\b|\\baew\\b|wrestling|\\bbellator\\b|kick-?boxing|(?:heavy|welter|feather|light|bantam|fly)weight|ملاكمة|مصارعة|فنون القتال"),
-            SportKind.FIGHTING, "Fighting",
+        Named(SportKind.OTHER, "American football", " nfl ", " ncaaf ", "american football", "super bowl", "college football"),
+        Named(SportKind.OTHER, "Australian football", " afl ", "aussie rules", "australian football"),
+        Named(SportKind.OTHER, "Rugby", " rugby ", " nrl ", "six nations"),
+        Named(SportKind.OTHER, "Cricket", " cricket ", " t20 ", " odi ", " ipl ", " psl ", "big bash", "test match", "the ashes"),
+        Named(SportKind.OTHER, "Golf", " golf ", " pga ", "ryder cup", "the masters"),
+        Named(SportKind.OTHER, "Hockey", " nhl ", " khl ", " hockey "),
+        Named(SportKind.OTHER, "Baseball", " mlb ", " baseball "),
+        Named(SportKind.OTHER, "Handball", " handball ", "كرة اليد"),
+        Named(SportKind.OTHER, "Volleyball", " volleyball ", "كرة الطائرة", "الكرة الطائرة"),
+        Named(SportKind.OTHER, "Darts", " darts "),
+        Named(SportKind.OTHER, "Snooker", " snooker "),
+        Named(SportKind.OTHER, "Cycling", " cycling ", "tour de france", "giro d italia", "la vuelta"),
+        Named(SportKind.OTHER, "Racket sports", "table tennis", " padel ", " badminton ", " squash "),
+        Named(SportKind.OTHER, "Horse racing", "horse racing", " dressage ", "showjumping", "show jumping"),
+        Named(
+            SportKind.FIGHTING, "Fighting", " ufc ", " mma ", " boxing ", "fight night", " wwe ", " aew ", " wrestling ", " bellator ", "kickboxing",
+            "heavyweight", "welterweight", "featherweight", "lightweight", "bantamweight", "flyweight", "ملاكمة", "مصارعة", "فنون القتال",
         ),
-        Triple(Regex("(?i)\\btennis\\b|\\batp\\b|\\bwta\\b|wimbledon|roland garros|australian open|davis cup|\\bتنس\\b|التنس"), SportKind.TENNIS, "Tennis"),
-        Triple(Regex("(?i)\\bw?nba\\b|\\bbasketball\\b|euro ?league basketball|euroleague|\\bncaab\\b|كرة السلة"), SportKind.BASKETBALL, "Basketball"),
-        Triple(
-            Regex("(?i)formula\\s?[1-4e]\\b|\\bf[1-3]\\b|motogp|\\bmoto\\s?[23]\\b|\\bnascar\\b|indycar|\\bwrc\\b|superbike|motorsport|motor racing|le mans|فورمولا|موتو"),
-            SportKind.MOTOR, "Motorsport",
+        Named(SportKind.TENNIS, "Tennis", " tennis ", " atp ", " wta ", "wimbledon", "roland garros", "australian open", "davis cup", " تنس ", " التنس "),
+        Named(SportKind.BASKETBALL, "Basketball", " nba ", " wnba ", " basketball ", " euroleague ", " ncaab ", "كرة السلة"),
+        Named(
+            SportKind.MOTOR, "Motorsport", "formula 1 ", "formula 2 ", "formula 3 ", "formula e ", " formula1 ", " f1 ", " f2 ", " f3 ", " motogp ", " moto2 ",
+            " moto3 ", " nascar ", " indycar ", " wrc ", " superbike ", " motorsport ", "motor racing", "le mans", "فورمولا", "موتو جي بي",
         ),
     )
     /** Said by an event without two sides only ("Coastal Grand Prix: qualifying"; not "World Cup qualifying: A v B"). */
-    private val RACE = Regex("(?i)grand prix|\\bgp\\b|\\brace\\b|\\brally\\b")
-    private val FOOTBALL = Regex("(?i)\\bfootball\\b|\\bsoccer\\b|\\bf[uú]tbol\\b|كرة القدم|\\bfutsal\\b")
+    private val RACE = listOf("grand prix", " gp ", " race ", " rally ")
+    private val FOOTBALL = listOf(" football ", " soccer ", " futbol ", " fútbol ", "كرة القدم", " futsal ")
 
     /** Competitions as they are usually written; the first found is the one said. */
-    private val LEAGUES: List<Pair<Regex, String>> = listOf(
-        "champions league|دوري أبطال أوروبا|دوري ابطال اوروبا" to "Champions League",
-        "europa league|الدوري الأوروبي" to "Europa League",
-        "conference league" to "Conference League",
-        "nations league" to "Nations League",
-        "club world cup|كأس العالم للأندية" to "Club World Cup",
-        "world cup|كأس العالم" to "World Cup",
-        "africa cup of nations|\\bafcon\\b|كأس الأمم الأفريقية|كأس أمم أفريقيا" to "Africa Cup of Nations",
-        "asian cup|كأس آسيا" to "Asian Cup",
-        "copa libertadores" to "Copa Libertadores",
-        "copa del rey|كأس ملك إسبانيا" to "Copa del Rey",
-        "coppa italia" to "Coppa Italia",
-        "dfb.?pokal" to "DFB-Pokal",
-        "fa cup|كأس الاتحاد الإنجليزي" to "FA Cup",
-        "carabao cup|efl cup|league cup" to "League Cup",
-        "saudi pro league|roshn|دوري روشن|الدوري السعودي" to "Saudi Pro League",
-        "egyptian (?:premier )?league|الدوري المصري" to "Egyptian League",
-        "premier league|الدوري الإنجليزي|الدوري الانجليزي" to "Premier League",
-        "efl championship|sky bet championship" to "Championship",
-        "la ?liga|الدوري الإسباني|الدوري الاسباني" to "La Liga",
-        "bundesliga|الدوري الألماني" to "Bundesliga",
-        "serie a|الدوري الإيطالي" to "Serie A",
-        "ligue 1|الدوري الفرنسي" to "Ligue 1",
-        "eredivisie" to "Eredivisie",
-        "\\bmls\\b|major league soccer" to "MLS",
-    ).map { (r, n) -> Regex("(?i)$r") to n }
-
-    private val NBA = Regex(
-        "(?i)\\b(lakers|celtics|warriors|knicks|bulls|nets|76ers|sixers|raptors|bucks|cavaliers|pistons|pacers|hawks|hornets|magic|wizards|" +
-            "nuggets|timberwolves|thunder|trail ?blazers|jazz|mavericks|rockets|grizzlies|pelicans|spurs|suns|clippers)\\b",
+    private val LEAGUES: List<Pair<String, List<String>>> = listOf(
+        "Champions League" to listOf("champions league", "دوري أبطال أوروبا", "دوري ابطال اوروبا"),
+        "Europa League" to listOf("europa league", "الدوري الأوروبي"),
+        "Conference League" to listOf("conference league"),
+        "Nations League" to listOf("nations league"),
+        "Club World Cup" to listOf("club world cup", "كأس العالم للأندية"),
+        "World Cup" to listOf("world cup", "كأس العالم"),
+        "Africa Cup of Nations" to listOf("africa cup of nations", " afcon ", "كأس الأمم الأفريقية", "كأس أمم أفريقيا"),
+        "Asian Cup" to listOf("asian cup", "كأس آسيا"),
+        "Copa Libertadores" to listOf("copa libertadores"),
+        "Copa del Rey" to listOf("copa del rey", "كأس ملك إسبانيا"),
+        "Coppa Italia" to listOf("coppa italia"),
+        "DFB-Pokal" to listOf("dfb pokal"),
+        "FA Cup" to listOf(" fa cup", "كأس الاتحاد الإنجليزي"),
+        "League Cup" to listOf("carabao cup", "efl cup", "league cup"),
+        "Saudi Pro League" to listOf("saudi pro league", "roshn", "دوري روشن", "الدوري السعودي"),
+        "Egyptian League" to listOf("egyptian league", "egyptian premier league", "الدوري المصري"),
+        "Premier League" to listOf("premier league", "الدوري الإنجليزي", "الدوري الانجليزي"),
+        "Championship" to listOf("efl championship", "sky bet championship"),
+        "La Liga" to listOf(" la liga", " laliga", "الدوري الإسباني", "الدوري الاسباني"),
+        "Bundesliga" to listOf("bundesliga", "الدوري الألماني"),
+        "Serie A" to listOf(" serie a ", "الدوري الإيطالي"),
+        "Ligue 1" to listOf(" ligue 1 ", "الدوري الفرنسي"),
+        "Eredivisie" to listOf("eredivisie"),
+        "MLS" to listOf(" mls ", "major league soccer"),
     )
+
+    private val NBA = listOf(
+        "lakers", "celtics", "warriors", "knicks", "bulls", "nets", "76ers", "sixers", "raptors", "bucks", "cavaliers", "pistons", "pacers", "hawks",
+        "hornets", "magic", "wizards", "nuggets", "timberwolves", "thunder", "trail blazers", "trailblazers", "blazers", "jazz", "mavericks", "rockets",
+        "grizzlies", "pelicans", "spurs", "suns", "clippers",
+    ).map { " $it " }
+
+    /** Small letters and digits, one space between words and at each end: "Formula-1: Race" → " formula 1 race ". */
+    private fun words(text: String): String {
+        val b = StringBuilder(text.length + 2).append(' ')
+        for (c in text) {
+            if (c.isLetterOrDigit()) b.append(c.lowercaseChar()) else if (b.last() != ' ' && Character.getType(c) != Character.NON_SPACING_MARK.toInt()) b.append(' ')
+        }
+        if (b.last() != ' ') b.append(' ')
+        // (A day of football, not a fight.)
+        return b.toString().replace(" boxing day ", " ")
+    }
+
+    private fun has(text: String, any: List<String>): Boolean = any.any { text.contains(it) }
+
+    private fun league(text: String): String = LEAGUES.firstOrNull { has(text, it.second) }?.first.orEmpty()
+
+    private fun named(text: String): Pair<SportKind, String>? =
+        SPORT_NAMES.firstOrNull { n -> n.words.any { text.contains(it) } }?.let { it.kind to it.name }
 
     /**
      * [title]: as the guide has it. [desc]: the programme's story; [channel]: the channel's name and group (a channel of
@@ -94,10 +117,10 @@ object MatchWords {
     fun read(title: String, desc: String = "", channel: String = ""): Reading {
         val shown = shown(title)
         val teams = teams(shown)
-        val story = desc.take(400)
-        val said = LEAGUES.firstOrNull { it.first.containsMatchIn(shown) }?.second ?: teams?.let { around(shown, it) }.orEmpty()
-        val league = said.ifEmpty { LEAGUES.firstOrNull { it.first.containsMatchIn(story) }?.second.orEmpty() }
-        val (kind, sport) = kind(shown, league, story, channel, teams)
+        val name = words(shown)
+        val story = if (desc.isEmpty()) "" else words(desc.take(300))
+        val league = league(name).ifEmpty { teams?.let { around(shown, it) }.orEmpty() }.ifEmpty { league(story) }
+        val (kind, sport) = kind(name, league, story, channel, teams)
         return Reading(if (teams != null) "${teams.home} ${if (teams.home.first() in '\u0600'..'\u06FF') "ضد" else "v"} ${teams.away}" else shown, teams, league, kind, sport)
     }
 
@@ -134,23 +157,37 @@ object MatchWords {
             .trim().trim(':', '-', '–', '—', '|', '،', ',', '(', ')', ' ')
         val word = before.split(BREAK).firstOrNull { it.isNotBlank() } ?: after.split(BREAK).firstOrNull().orEmpty()
         // (A sport's own name is said beside it already.)
-        return word.trim().takeIf { it.length in 3..32 && it.any(Char::isLetter) && !FOOTBALL.matches(it) && SportKind.entries.none { k -> k.label.equals(it, true) } }.orEmpty()
+        return word.trim().takeIf { it.length in 3..32 && it.any(Char::isLetter) && !it.equals("soccer", true) && SportKind.entries.none { k -> k.label.equals(it, true) } }.orEmpty()
     }
 
-    private fun kind(title: String, league: String, story: String, channel: String, teams: Teams?): Pair<SportKind, String> {
-        fun named(text: String) = SPORT_NAMES.firstOrNull { it.first.containsMatchIn(text) }?.let { it.second to it.third }
+    private fun kind(name: String, league: String, story: String, channel: String, teams: Teams?): Pair<SportKind, String> {
         val football = SportKind.FOOTBALL to "Football"
-        named(title)?.let { return it }
-        if (FOOTBALL.containsMatchIn(title) || LEAGUES.any { it.second == league }) return football
-        if (teams == null && RACE.containsMatchIn(title)) return SportKind.MOTOR to "Motorsport"
-        if (teams != null && NBA.containsMatchIn(teams.home) && NBA.containsMatchIn(teams.away)) return SportKind.BASKETBALL to "Basketball"
-        if (FOOTBALL.containsMatchIn(story)) return football
-        named(story)?.let { return it }
-        if (teams == null && RACE.containsMatchIn(story)) return SportKind.MOTOR to "Motorsport"
-        named(channel)?.let { return it }
-        if (FOOTBALL.containsMatchIn(channel) || LEAGUES.any { it.first.containsMatchIn(channel) }) return football
+        named(name)?.let { return it }
+        if (has(name, FOOTBALL) || LEAGUES.any { it.first == league }) return football
+        if (teams == null && has(name, RACE)) return SportKind.MOTOR to "Motorsport"
+        if (teams != null && has(words(teams.home), NBA) && has(words(teams.away), NBA)) return SportKind.BASKETBALL to "Basketball"
+        if (story.isNotEmpty()) {
+            if (has(story, FOOTBALL)) return football
+            named(story)?.let { return it }
+            if (teams == null && has(story, RACE)) return SportKind.MOTOR to "Motorsport"
+        }
+        if (channel.isNotEmpty()) {
+            val said = channelMemo[channel] ?: channelSport(channel).also {
+                if (channelMemo.size > 4_000) channelMemo.clear()
+                channelMemo[channel] = it
+            }
+            if (said.second.isNotEmpty()) return said
+        }
         // One side against another and nothing said: football, by far the likeliest; not written beside it.
         return if (teams != null) SportKind.FOOTBALL to "" else SportKind.OTHER to ""
+    }
+
+    /** What a channel's own name and group say, each once ("" = nothing). */
+    private val channelMemo = java.util.concurrent.ConcurrentHashMap<String, Pair<SportKind, String>>()
+
+    private fun channelSport(channel: String): Pair<SportKind, String> {
+        val text = words(channel)
+        return named(text) ?: if (has(text, FOOTBALL) || league(text).isNotEmpty()) SportKind.FOOTBALL to "Football" else SportKind.OTHER to ""
     }
 
     private val SMALL = setOf("fc", "cf", "sc", "ac", "as", "afc", "cd", "ud", "club", "the", "de", "al", "el", "نادي")

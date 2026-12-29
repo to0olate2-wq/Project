@@ -388,24 +388,49 @@ object Sports {
     private const val SAME_START_MS = 40 * 60_000L
     private const val REPEAT_WITHIN_MS = 18 * 3_600_000L
 
+    /**
+     * What each programme's name was found to be: its match's name, "" when it is none; and whether a channel's name is a sports
+     * channel's. Kept while the app runs: the guide is gone through again every few minutes, and the patterns are slow on a TV box.
+     */
+    private val matchNames = java.util.concurrent.ConcurrentHashMap<String, String>()
+    private val channelNames = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
+
+    private fun matchName(title: String): String {
+        matchNames[title]?.let { return it }
+        val name = if (isMatch(title)) MatchWords.name(title) else ""
+        if (matchNames.size > 20_000) matchNames.clear()
+        matchNames[title] = name
+        return name
+    }
+
+    private fun named(name: String): Boolean {
+        channelNames[name]?.let { return it }
+        val yes = SPORTS.containsMatchIn(name)
+        if (channelNames.size > 20_000) channelNames.clear()
+        channelNames[name] = yes
+        return yes
+    }
+
     /** On now, then the next [aheadMs] (18 hours), soonest first; [limit] at most. */
     fun find(live: List<Channel>, epg: Map<String, List<Program>>, now: Long, aheadMs: Long = 18 * 3_600_000L, limit: Int = 60): List<Match> {
         if (epg.isEmpty()) return emptyList()
         class On(val ch: Channel, val p: Program)
         class Found(val read: MatchWords.Reading, val on: ArrayList<On>)
         val byName = LinkedHashMap<String, ArrayList<Found>>()
+        val sportsChannels = HashMap<String, Boolean>()
         // When each was first on, over or not: the ones that come round again are repeats.
         val first = HashMap<String, Long>()
-        val names = HashMap<String, String>()
         val until = now + aheadMs
         for (ch in live) {
-            if (ch.kind != Kind.LIVE || !isSportsChannel(ch)) continue
+            if (ch.kind != Kind.LIVE) continue
+            // (The guide first: a channel without one needs no looking at its name.)
             val progs = epg[ch.epgKey] ?: continue
+            if (!sportsChannels.getOrPut(ch.group) { SPORTS.containsMatchIn(ch.group) } && !named(ch.name)) continue
             for (p in progs) {
                 if (p.start > until) break
-                if (!isMatch(p.title)) continue
+                val name = matchName(p.title)
+                if (name.isEmpty()) continue
                 val over = p.stop <= now
-                val name = names.getOrPut(p.title) { MatchWords.name(p.title) }
                 first[name] = minOf(first[name] ?: Long.MAX_VALUE, p.start)
                 if (over) continue
                 val same = byName.getOrPut(name) { ArrayList(1) }
@@ -421,7 +446,8 @@ object Sports {
             val start = on.minOf { it.p.start }
             // (What another channel's guide says more: the competition, the sport.)
             val read = if (f.read.league.isNotEmpty() && f.read.sport.isNotEmpty()) f.read else {
-                f.on.map { MatchWords.read(it.p.title, it.p.desc, it.ch.name + " " + it.ch.group) }
+                f.on.asSequence().distinctBy { it.p.title + "|" + it.p.desc }.take(6)
+                    .map { MatchWords.read(it.p.title, it.p.desc, it.ch.name + " " + it.ch.group) }
                     .maxByOrNull { (if (it.sport.isNotEmpty()) 2 else 0) + (if (it.league.isNotEmpty()) 1 else 0) } ?: f.read
             }
             // (A race's sessions share a name over a weekend, and two sides can meet again the next day: a repeat is a match

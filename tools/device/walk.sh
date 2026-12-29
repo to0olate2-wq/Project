@@ -95,8 +95,8 @@ if [ "$FORM" = tv ]; then
   # (11.7) Sports first, on the way: the first match, its side, played, and back.
   keys 3 KEYCODE_DPAD_UP 0.5; key KEYCODE_DPAD_LEFT; sleep 3; keys 2 KEYCODE_DPAD_DOWN 0.6; sleep 5; shot sports-match
   key KEYCODE_DPAD_RIGHT; sleep 1; shot sports-side; keys 2 KEYCODE_DPAD_DOWN 0.6; sleep 1; shot sports-channel; key KEYCODE_DPAD_LEFT; sleep 1; shot sports-row-again
-  # Two matches at once: Watch, Record, Add a match; the first of the list. (Back: one screen, then the page.)
-  key KEYCODE_DPAD_RIGHT; sleep 0.6; keys 2 KEYCODE_DPAD_RIGHT 0.5; sleep 0.5; shot sports-add; key KEYCODE_DPAD_CENTER; sleep 1.5; shot sports-add-window
+  # Two matches at once: Watch, From the start, Record, Add a match; the first of the list. (Back: one screen, then the page.)
+  key KEYCODE_DPAD_RIGHT; sleep 0.6; keys 3 KEYCODE_DPAD_RIGHT 0.5; sleep 0.5; shot sports-add; key KEYCODE_DPAD_CENTER; sleep 1.5; shot sports-add-window
   key KEYCODE_DPAD_CENTER; sleep 10; shot sports-two; keys 3 KEYCODE_BACK 1.5; sleep 3; shot after-two; key KEYCODE_DPAD_LEFT; sleep 1
   key KEYCODE_DPAD_CENTER; sleep 9; shot sports-playing; key KEYCODE_BACK; sleep 1; key KEYCODE_BACK; sleep 3; shot after-sports
   alive
