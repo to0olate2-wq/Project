@@ -1624,6 +1624,15 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   look's default TV menu after Live TV; phones: More, or a tab. No scores (a guide has none; a paid service would be needed), no
   club badges. **The emulator scripts count the menu's buttons**: a new one in the default menu moves them (walk/smooth/timing.sh).
 
+- **11.8 (the owner: "the last few channels at the bottom while I watch, press one and it opens", as TiviMate has; he picked
+  shape "A" of the pictures, the row alone over a clear picture), TV only:** `ui/PlayerLastChannels.kt`
+  (`LastChannelsRow`, views; `openLastChannels`, `pickLastChannel`), `data/LastChannels.kt` (which channels, ten at most, and the
+  list ▲ ▼ go on in; `LastChannelsTest`). ▶ on a live channel opens it in every look, starting on the channel before this one (▶ OK =
+  back to it); ▲ = the controls (Classic and Grid had them on ▶), Back / ▼ closes, 8 s without a key too; any other key closes it
+  and does its job; no other channel yet = the controls, as before. **It must cost nothing while closed** (the owner): made at the
+  first ▶, emptied on closing, no playing pictures, nothing asked of the provider, never Android's focus. A channel reached with the
+  channel keys counts as watched after 10 s of playing (`noteRecent`; TV only; before, it never did). Tests: `LastChannelsScreens`.
+
 - **The GitHub page (README, Dec 2026; the owner: pictures in the light theme, every feature covered):** its pictures
   (`docs/images/`) are real screens from the screen tests, drawn on the branch `readme-light` (never merge it: the theme is
   forced to light; the channels' logos, programmes, playing pictures and posters come from `tools/readme/art.py`: made-up

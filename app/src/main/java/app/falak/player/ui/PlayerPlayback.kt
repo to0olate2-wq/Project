@@ -178,6 +178,7 @@ internal fun PlayerActivity.playCurrent(showInfo: Boolean, overrideUrl: String? 
     if (!onScreen) return
     // (11.3) A jump still waiting was for the title before.
     if (pendingSeek != null && ch.id != currentChannelId) dropSeek()
+    if (ch.id != currentChannelId) closeLastChannels()
     // (11.3) Its progress is kept under these, whatever the app opens meanwhile.
     playlistHere = repo.currentPlaylist
     seriesHere = repo.currentSeries
@@ -323,6 +324,9 @@ internal fun PlayerActivity.playCurrent(showInfo: Boolean, overrideUrl: String? 
     // Two minutes on a live channel count towards Home's "For this hour".
     handler.removeCallbacks(noteHabit)
     if (ch.kind == Kind.LIVE && !ch.id.startsWith("cu:")) handler.postDelayed(noteHabit, 120_000)
+    // (11.8) TV: ten seconds on it and it is among the channels watched last, however it was reached.
+    handler.removeCallbacks(noteRecent)
+    if (tvLayout && onLive) handler.postDelayed(noteRecent, app.falak.player.data.LastChannels.WATCHED_MS)
     if (dual != null) updateDualLabels()
     hideMessage()
     // Resume movies/episodes where they were left (this session first, then saved progress).

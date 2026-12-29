@@ -28,7 +28,7 @@ import app.falak.player.repo
 
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.showBanner(ch: Channel) {
-    if (inPip || browserOpen) return
+    if (inPip || browserOpen || lastRow?.isOpen == true) return
     // The controls are up: their top already says what's playing.
     if (playerView.isControllerFullyVisible && topBarReady) {
         updateTopBar()

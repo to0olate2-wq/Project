@@ -1199,6 +1199,7 @@ class PlayerActivity : ComponentActivity() {
         typed.setLength(0)
         if (::numberView.isInitialized) numberView.visibility = View.GONE
         repo.tvRow?.let { w -> runCatching { w() } }
+        closeLastChannels()
         rememberPlayedFrom()
         cast?.let { c -> runCatching { c.sessionManager.removeSessionManagerListener(castListener, com.google.android.gms.cast.framework.CastSession::class.java) } }
         if (!listening && !inPip && !screenOn()) startListening()
@@ -1665,6 +1666,15 @@ class PlayerActivity : ComponentActivity() {
         }
         // A key held after it did its job (e.g. OK held to add a screen): its repeats go nowhere.
         if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount > 0 && event.keyCode == swallowUpKey) return true
+        // (11.8) The row of the channels watched last has the remote while it is open; a key that isn't for it
+        // closes it (but the volume's) and does its own job.
+        lastRow?.takeIf { it.isOpen }?.let { r ->
+            if (r.handleKey(event)) {
+                if (event.action == KeyEvent.ACTION_DOWN) if (r.isOpen) keepLastChannels() else swallowUpKey = event.keyCode
+                return true
+            }
+            if (event.action == KeyEvent.ACTION_DOWN && !KeyActions.isVolume(event.keyCode)) closeLastChannels()
+        }
         // Stopped by the sleep timer: OK carries on.
         if (sleptByTimer && event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0 && !menuOpen && !browserOpen && !styleOpen &&
             (event.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || event.keyCode == KeyEvent.KEYCODE_ENTER || event.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER)
@@ -1841,6 +1851,10 @@ class PlayerActivity : ComponentActivity() {
                 // Live channels: Left opens the channel list (Right brings up the controls).
                 KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> if (live && !controlsShown && event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
                     if (event.repeatCount == 0) openBrowser()
+                    swallowUpKey = event.keyCode
+                    return true
+                } else if (live && !controlsShown && event.repeatCount == 0 && event.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && openLastChannels()) {
+                    // (11.8) Right on a live channel (TV): the channels watched last; none yet: the controls, as before.
                     swallowUpKey = event.keyCode
                     return true
                 } else if (live && !controlsShown && tvLayout && repo.state.value.settings.appLook.let { it == "classic" || it == "grid" }) {
@@ -2234,7 +2248,7 @@ class PlayerActivity : ComponentActivity() {
             // Five seconds without a key or a touch: the controls go and the page about what's paused comes. (11.3: not
             // over the caption style panel, nor in the way of the sleep timer's or a prayer's own message.)
             val quiet = android.os.SystemClock.elapsedRealtime() - lastTouchMs
-            if (quiet < PAUSE_PAGE_MS || drawerOpen() || browserOpen || menuOpen || styleOpen || sleptByTimer || prayerPaused) {
+            if (quiet < PAUSE_PAGE_MS || drawerOpen() || browserOpen || menuOpen || styleOpen || lastRow?.isOpen == true || sleptByTimer || prayerPaused) {
                 handler.postDelayed(this, 1_000)
                 return
             }
@@ -2639,6 +2653,25 @@ class PlayerActivity : ComponentActivity() {
     // ---- Home's "For this hour" ----
 
     /** The live channel still playing two minutes on: noted on this device (never sent anywhere). */
+    /** (11.8) The channels watched last, at the foot of the picture (TV); made when first asked for. */
+    internal var lastRow: LastChannelsRow? = null
+    internal val hideLastRow = Runnable { closeLastChannels() }
+
+    /** (11.8) TV: a channel reached with the channel keys counts as watched last once it has played a while. */
+    internal val noteRecent = object : Runnable {
+        override fun run() {
+            val ch = queue.getOrNull(index)
+            val pl = playlistHere
+            if (ch == null || pl == null || !onLive || !onScreen || ch.id.startsWith("addon:")) return
+            if (player?.isPlaying != true) {
+                handler.postDelayed(this, app.falak.player.data.LastChannels.WATCHED_MS)
+                return
+            }
+            val s = repo.state.value
+            if (s.recents[s.mine(pl.id)]?.firstOrNull() != ch.id) repo.addRecent(pl.id, ch.id)
+        }
+    }
+
     internal val noteHabit = Runnable {
         val ch = queue.getOrNull(index)
         val pl = repo.currentPlaylist
