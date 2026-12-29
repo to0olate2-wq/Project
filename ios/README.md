@@ -140,3 +140,5 @@ Signing, TestFlight and the App Store need the owner's Apple Developer account a
   - There is one look: the earlier one (`-oldLook`) is gone. Words that name the device use `Device.word` (iPhone or iPad).
   - Large text: the player, the TV guide's grid and the round buttons stop growing at a size that still fits.
   - `PrivacyInfo.xcprivacy`: add a line when another of iOS's "reasons needed" functions is used.
+  - The thread checker is only in the app when it is built for one simulator, and its words come by `simctl launch --console`;
+    each run first makes a clash on purpose, which must be told of. Dec 29: 81 of 81 in the self test, no clash told of.
