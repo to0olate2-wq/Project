@@ -95,8 +95,8 @@ struct TitleFacts: View {
         let words = line.filter { !$0.isEmpty }.joined(separator: "  ·  ")
         VStack(spacing: 6) {
             HStack(spacing: 10) {
-                if !rating.isEmpty {
-                    Text("★ \(rating)").font(.subheadline.weight(.bold))
+                if !ratingWords(rating).isEmpty {
+                    Text("★ \(ratingWords(rating))").font(.subheadline.weight(.bold))
                         .padding(.horizontal, 8).padding(.vertical, 3)
                         .background(NewLook.chip, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                 }

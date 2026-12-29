@@ -111,12 +111,14 @@ final class DiscoverTests: XCTestCase {
         let a = Channel(id: "f1", name: "MBC 2", group: "AR | Movies", url: "u1", tvgId: "a")
         let b = Channel(id: "f2", name: "Rotana Cinema", group: "AR | Cinema", url: "u2", tvgId: "b")
         let c = Channel(id: "f3", name: "Al Jazeera", group: "AR | News", url: "u3", tvgId: "c")
+        let gone = Channel(id: "f4", name: "Cinema TV", group: "IN | Movies", url: "u4", tvgId: "d")
         let epg: [String: [Program]] = [
+            gone.epgKey: [Program(start: now - 600_000, stop: now + 9_000_000, title: "Channel No Longer Available")],
             a.epgKey: [Program(start: now - 600_000, stop: now + 5_400_000, title: "The Message")],
             b.epgKey: [Program(start: now - 3_000_000, stop: now + 300_000, title: "Nearly Over")],
             c.epgKey: [Program(start: now - 600_000, stop: now + 3_000_000, title: "A Film About Rivers", film: true)],
         ]
-        let found = FilmsOnNow.find([a, b, c], epg, now: now)
+        let found = FilmsOnNow.find([a, b, c, gone], epg, now: now)
         XCTAssertEqual(found.map(\.title), ["The Message", "A Film About Rivers"])
     }
 }

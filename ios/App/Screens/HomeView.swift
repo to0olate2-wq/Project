@@ -79,6 +79,18 @@ struct HomeView: View {
         .environment(\.openGuide) { ch in path.append(GuideFor(channel: ch)) }
         .task(id: "\(library.currentId ?? "")|\(library.channels.count)|\(playing == nil)|\(prefs.activeProfile)") { await rows.update(library) }
         .fullScreenCover(item: $playing) { ch in PlayerScreen(channel: ch) }
+        #if DEBUG
+        // "-demoPlayClose YES": a channel opened and closed again, for how the page looks after ("-demoPlayStay YES": left open).
+        .task {
+            let d = UserDefaults.standard
+            guard d.bool(forKey: "demoPlayClose") || d.bool(forKey: "demoPlayStay") else { return }
+            try? await Task.sleep(for: .seconds(6))
+            playing = library.channels.first { $0.kind == .live }
+            guard d.bool(forKey: "demoPlayClose") else { return }
+            try? await Task.sleep(for: .seconds(6))
+            playing = nil
+        }
+        #endif
     }
 
     private var page: some View {

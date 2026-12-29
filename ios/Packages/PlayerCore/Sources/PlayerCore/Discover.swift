@@ -448,7 +448,7 @@ public enum Sports {
 
 extension FilmsOnNow {
     private static let notFilm = Pattern(
-        #"(trailer|making of|behind the scenes|coming soon|coming up|promo|teleshopping|infomercial|\bclosedown\b|off air|إعلان|اعلان|برومو)"#,
+        #"(trailer|making of|behind the scenes|coming soon|coming up|promo|teleshopping|infomercial|\bclosedown\b|off air|no longer available|not available|unavailable|to be announced|no (programme|program|info|information|guide|epg|data)\b|إعلان|اعلان|برومو)"#,
         caseInsensitive: true)
 
     /// Less than this left: nearly over, not worth starting.

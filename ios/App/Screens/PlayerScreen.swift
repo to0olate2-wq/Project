@@ -191,8 +191,7 @@ struct PlayerScreen: View {
         }
         .background(Color.black.ignoresSafeArea())
         .environment(\.colorScheme, .dark)
-        // (The clock over a black page is white in light mode too.)
-        .preferredColorScheme(.dark)
+        .modifier(DarkPlayer())
         // Buttons and lists around a picture: larger words than this push each other out.
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .statusBarHidden(!upright || filled)
@@ -1557,5 +1556,38 @@ private struct PausePage: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Paused, \(channel.name)")
+    }
+}
+
+/// The clock over the player's black page is white in light mode too. Set on the player's own page alone: SwiftUI's
+/// preferredColorScheme reaches past a full-screen page, and the app behind it kept a wrong mode once it closed.
+private struct DarkPlayer: ViewModifier {
+    func body(content: Content) -> some View {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "schemeAsBefore") {
+            content.preferredColorScheme(.dark)
+        } else {
+            content.background(DarkPage())
+        }
+        #else
+        content.background(DarkPage())
+        #endif
+    }
+}
+
+private struct DarkPage: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Holder { Holder() }
+    func updateUIViewController(_ holder: Holder, context: Context) {}
+
+    final class Holder: UIViewController {
+        override func viewWillAppear(_ animated: Bool) {
+            super.viewWillAppear(animated)
+            var top: UIViewController = self
+            while let up = top.parent { top = up }
+            // Only a page of its own (the player's), never the app's first one.
+            guard top.presentingViewController != nil, top.overrideUserInterfaceStyle != .dark else { return }
+            top.overrideUserInterfaceStyle = .dark
+            top.setNeedsStatusBarAppearanceUpdate()
+        }
     }
 }

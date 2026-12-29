@@ -903,8 +903,8 @@ struct ChannelRow: View {
                     }
                 } else if !channel.info.isEmpty {
                     Text(channel.info).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
-                } else if !channel.rating.isEmpty {
-                    Label(channel.rating, systemImage: "star.fill").font(.caption).foregroundStyle(.secondary)
+                } else if !ratingWords(channel.rating).isEmpty {
+                    Label(ratingWords(channel.rating), systemImage: "star.fill").font(.caption).foregroundStyle(.secondary)
                 }
             }
             Spacer(minLength: 0)

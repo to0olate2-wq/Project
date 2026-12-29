@@ -20,6 +20,12 @@ enum NewLook {
     static func heroHeight(_ regular: Bool) -> CGFloat { regular ? 540 : 520 }
 }
 
+/// A provider's rating ("5.924") as people write one ("5.9"); nothing for 0.
+func ratingWords(_ rating: String) -> String {
+    guard let r = Double(rating.replacingOccurrences(of: ",", with: ".")) else { return rating }
+    return r > 0 ? String(format: "%.1f", r) : ""
+}
+
 /// Rating badge in a poster's corner (iMPlayer).
 struct RatingBadge: View {
     let rating: String
@@ -168,7 +174,8 @@ struct NLHero: View {
                     .shadow(color: .black.opacity(0.5), radius: 6)
                     .foregroundStyle(.white)
             }
-            let facts = [ch.rating.isEmpty ? "" : "★ \(ch.rating)", ch.group].filter { !$0.isEmpty }
+            let rating = ratingWords(ch.rating)
+            let facts = [rating.isEmpty ? "" : "★ \(rating)", ch.group].filter { !$0.isEmpty }
             if !facts.isEmpty {
                 Text(facts.joined(separator: "  ·  ")).font(.subheadline).foregroundStyle(.white.opacity(0.8)).lineLimit(1)
             }
