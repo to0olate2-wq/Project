@@ -605,7 +605,7 @@ jobs:
             rm -f "$BOX/stalls.txt"
             xcrun simctl launch --terminate-running-process "$DEV" app.falak.player -demo YES -demoBig 120000 -tipsOn YES -stallCheck YES >/dev/null
             for i in $(seq 1 130); do sleep 2; [ -e "$BOX/stalls.txt" ] && break; done
-            echo "=== Round $n ==="; cat "$BOX/stalls.txt"; echo
+            echo "=== Round $n ==="; cat "$BOX/stalls.txt" || cat "$BOX/stalls-now.txt" || true; echo
           done
 
       # How long each step of changing a live channel takes, with providers of different manners.

@@ -161,6 +161,9 @@ struct RootView: View {
                 last = now
             }
             lines.append("\(label): longest stall \(Int(most * 1000)) ms")
+            // (As far as it got, should the rest take too long.)
+            let sofar = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("stalls-now.txt")
+            try? lines.joined(separator: "\n").write(to: sofar, atomically: true, encoding: .utf8)
         }
         await watch("start", seconds: 4)
         lines.append(contentsOf: Slow.lines.map { "   " + $0 }); Slow.lines = []
