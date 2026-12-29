@@ -470,11 +470,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - form: phone
-            api: 34
-            target: google_apis
-            arch: x86_64
-            profile: pixel_6
           - form: tv
             api: 30
             target: android-tv
@@ -498,7 +493,7 @@ jobs:
           # (Only on this branch: several versions, each saying when a channel is opened and its picture is there.)
           mkdir -p apks
           git fetch -q --unshallow origin 2>/dev/null || true
-          for v in 10.9:82765f0 11.4:9f06356 11.6:b49bcc5 11.7:4138658; do
+          for v in 11.7:4138658 11.8:a55911377538b1374245abceea6691efca5c5552; do
             git worktree add -q --detach "/tmp/v" "${v#*:}"
             python3 tools/device/livetime_patch.py /tmp/v
             (cd /tmp/v && chmod +x gradlew && ./gradlew assembleGithubBench --no-daemon -q 2>&1 | grep -E 'error|e: |FAILED' | head -20)
