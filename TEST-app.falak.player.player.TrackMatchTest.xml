@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.player.TrackMatchTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-29T15:05:19" hostname="runnervmdxvd2" time="0.093">
+  <properties/>
+  <testcase name="subtitlesWhenNeeded" classname="app.falak.player.player.TrackMatchTest" time="0.083"/>
+  <testcase name="onePickForEverything" classname="app.falak.player.player.TrackMatchTest" time="0.007"/>
+  <testcase name="picksByLanguageThenByName" classname="app.falak.player.player.TrackMatchTest" time="0.001"/>
+  <testcase name="languagesMatchWhateverCodeTheStreamUses" classname="app.falak.player.player.TrackMatchTest" time="0.0"/>
+  <testcase name="rememberedValues" classname="app.falak.player.player.TrackMatchTest" time="0.0"/>
+  <testcase name="whatIsLookedFor" classname="app.falak.player.player.TrackMatchTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
