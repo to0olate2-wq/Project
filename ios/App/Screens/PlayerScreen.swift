@@ -1563,15 +1563,7 @@ private struct PausePage: View {
 /// preferredColorScheme reaches past a full-screen page, and the app behind it kept a wrong mode once it closed.
 private struct DarkPlayer: ViewModifier {
     func body(content: Content) -> some View {
-        #if DEBUG
-        if UserDefaults.standard.bool(forKey: "schemeAsBefore") {
-            content.preferredColorScheme(.dark)
-        } else {
-            content.background(DarkPage())
-        }
-        #else
         content.background(DarkPage())
-        #endif
     }
 }
 

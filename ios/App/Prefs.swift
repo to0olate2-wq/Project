@@ -153,15 +153,7 @@ struct LightOrDark: ViewModifier {
     let style: UIUserInterfaceStyle
 
     func body(content: Content) -> some View {
-        #if DEBUG
-        if UserDefaults.standard.bool(forKey: "schemeAsBefore") {
-            content.preferredColorScheme(style == .light ? .light : style == .dark ? .dark : nil)
-        } else {
-            content.background(Setter(style: style).allowsHitTesting(false).accessibilityHidden(true))
-        }
-        #else
         content.background(Setter(style: style).allowsHitTesting(false).accessibilityHidden(true))
-        #endif
     }
 
     private struct Setter: UIViewRepresentable {

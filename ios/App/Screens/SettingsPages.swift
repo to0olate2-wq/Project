@@ -145,6 +145,7 @@ private struct Scene: View {
 }
 
 struct SettingsPageView: View {
+    @Environment(\.colorScheme) private var scheme
     let page: SettingsPage
     @Environment(Library.self) private var library
     @Environment(Prefs.self) private var prefs
@@ -359,12 +360,25 @@ struct SettingsPageView: View {
 
     // MARK: Look
 
+    /// What Automatic goes by. A signing tool can mark the copy it installs "always light" (or dark): iOS then tells
+    /// the app that whatever the iPhone is set to, and nothing in the app can see past it.
+    private var automatic: String {
+        let marked = (Bundle.main.object(forInfoDictionaryKey: "UIUserInterfaceStyle") as? String ?? "").lowercased()
+        if marked == "light" || marked == "dark" {
+            return "This copy was installed marked always \(marked), so Automatic stays \(marked). Pick one here, or install it again with its Appearance on Default."
+        }
+        return "Light or dark as your \(Device.word) is: \(scheme == .dark ? "dark" : "light") now."
+    }
+
     @ViewBuilder private var look: some View {
         SettingBox(title: "Light or Dark") {
             Picker("Light or Dark", selection: settings.themeMode) {
                 Text("Automatic").tag("auto"); Text("Light").tag("light"); Text("Dark").tag("dark")
             }
             .pickerStyle(.segmented)
+            if prefs.settings.themeMode == "auto" {
+                Text(automatic).font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
         }
         SettingBox(title: "Colour") {
             HStack(spacing: 0) {

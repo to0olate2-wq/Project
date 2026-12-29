@@ -154,3 +154,10 @@ Signing, TestFlight and the App Store need the owner's Apple Developer account a
 - **The file for the owner has no zip around it (Dec 29):** twice the artifact's zip came down cut short on his iPhone and Files said only
   "Bad message". The `ipa` job now keeps `ThePlayer-iPhone-<run number>.ipa` itself (`upload-artifact@v7`, `archive: false`; the link is the
   same kind). `[file <run id>]` in a commit does the same for an older run's zip, in a minute, and builds nothing.
+- **Light or Dark is asked of the window** (`LightOrDark` in Prefs.swift, Dec 29), the player's own page by `DarkPage`; no
+  `preferredColorScheme` anywhere. The owner's app stayed white at night on Automatic with his iPhone dark (Dark picked by hand worked). Not
+  reproduced on the simulator by turning the phone dark with the app open, playing, behind another app, or Dark then Automatic; the same
+  thing does come of a copy whose Info.plist says `UIUserInterfaceStyle` Light, which a signing tool can add: then the screen, the scene and
+  the window all say light, so the app can't tell. Settings → Look says what Automatic goes by, and names that mark.
+- **Subtitles are on from the start** (Ahmed, Dec 29; `subtitlesOnOnce` turned them on once for copies already installed), in
+  `firstSubtitleLanguage` (the phone's first language besides English, Arabic by the region, else English); English when there are none in it.

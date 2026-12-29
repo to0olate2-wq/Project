@@ -197,27 +197,6 @@ jobs:
           WAIT=9 shot p47-loading -noLists YES -addStep loading
           # What to see after adding, Live TV's page, and the player's small strips with its buttons.
           WAIT=8 shot p48-choose -demo YES -demoProvider YES -demoChoose YES
-          # The phone turns dark while the app is open, in the player or behind another app; Dark then Automatic in Settings.
-          if [ -z "$ONLY" ] || [[ p80-x =~ $ONLY ]]; then
-            look() { limit 60 xcrun simctl ui "$DEV" appearance "$1" || true; }
-            snap() { limit 60 xcrun simctl io "$DEV" screenshot "screens/$1.png" >/dev/null || echo "$1: no picture"; }
-            open() { limit 120 xcrun simctl launch --terminate-running-process "$DEV" app.falak.player -demo YES -demoArt YES -themeMode auto "$@" >/dev/null || true; }
-            say() { cat "$(xcrun simctl get_app_container "$DEV" app.falak.player data)/Documents/look.txt" | sed "s/^/LOOK $1: /" || true; }
-            for how in new before; do
-              F=""; [ $how = before ] && F="-schemeAsBefore YES"
-              look dark; open -demoSayLook YES $F; sleep 20; snap p80-$how-1-plain; say $how-plain
-            done
-            # A copy marked "always light" in its own details, as a signing tool can do.
-            cp -R build/Build/Products/Debug-iphonesimulator/ThePlayer.app "$RUNNER_TEMP/ThePlayer.app"
-            /usr/libexec/PlistBuddy -c "Add :UIUserInterfaceStyle string Light" "$RUNNER_TEMP/ThePlayer.app/Info.plist"
-            limit 600 xcrun simctl install "$DEV" "$RUNNER_TEMP/ThePlayer.app"
-            for how in new before; do
-              F=""; [ $how = before ] && F="-schemeAsBefore YES"
-              look dark; open -demoSayLook YES $F; sleep 20; snap p80-$how-2-marked-light; say $how-marked
-              open -demoSayLook YES -themeMode dark $F; sleep 20; snap p80-$how-3-marked-light-dark-picked; say $how-marked-dark
-            done
-                        look dark
-          fi
           WAIT=18 shot p76-collections -demo YES -demoArt YES -tab 1 -openCollections new
           WAIT=18 shot p77-collection -demo YES -demoArt YES -tab 1 -openCollections one
           WAIT=8 shot p73-choose-films -demo YES -demoProvider YES -demoChoose YES -demoChooseKind MOVIE

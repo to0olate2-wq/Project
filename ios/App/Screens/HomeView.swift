@@ -79,41 +79,6 @@ struct HomeView: View {
         .environment(\.openGuide) { ch in path.append(GuideFor(channel: ch)) }
         .task(id: "\(library.currentId ?? "")|\(library.channels.count)|\(playing == nil)|\(prefs.activeProfile)") { await rows.update(library) }
         .fullScreenCover(item: $playing) { ch in PlayerScreen(channel: ch) }
-        #if DEBUG
-        // "-demoSayLook YES": what each part of iOS says the look is, in Documents/look.txt.
-        .task {
-            guard UserDefaults.standard.bool(forKey: "demoSayLook") else { return }
-            func word(_ t: UITraitCollection) -> String { [1: "light", 2: "dark"][t.userInterfaceStyle.rawValue] ?? "none" }
-            var said: [String] = []
-            for _ in 0..<8 {
-                try? await Task.sleep(for: .seconds(2))
-                let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
-                let window = scene?.windows.first
-                let bar = scene?.statusBarManager?.statusBarStyle.rawValue ?? -1
-                said.append("Info.plist \(Bundle.main.object(forInfoDictionaryKey: "UIUserInterfaceStyle") ?? "-") · now \(word(.current)) · screen \(word(UIScreen.main.traitCollection))"
-                    + " · scene \(scene.map { word($0.traitCollection) } ?? "-") · window \(window.map { word($0.traitCollection) } ?? "-") · clock \(bar)")
-                try? said.joined(separator: "\n").write(to: URL.documentsDirectory.appendingPathComponent("look.txt"), atomically: true, encoding: .utf8)
-            }
-        }
-        // "-demoLookAgain YES": Dark picked in Settings, then Automatic again.
-        .task {
-            guard UserDefaults.standard.bool(forKey: "demoLookAgain") else { return }
-            try? await Task.sleep(for: .seconds(6))
-            prefs.settings.themeMode = "dark"
-            try? await Task.sleep(for: .seconds(4))
-            prefs.settings.themeMode = "auto"
-        }
-        // "-demoPlayClose YES": a channel opened and closed again, for how the page looks after ("-demoPlayStay YES": left open).
-        .task {
-            let d = UserDefaults.standard
-            guard d.bool(forKey: "demoPlayClose") || d.bool(forKey: "demoPlayStay") else { return }
-            try? await Task.sleep(for: .seconds(6))
-            playing = library.channels.first { $0.kind == .live }
-            guard d.bool(forKey: "demoPlayClose") else { return }
-            try? await Task.sleep(for: .seconds(6))
-            playing = nil
-        }
-        #endif
     }
 
     private var page: some View {
