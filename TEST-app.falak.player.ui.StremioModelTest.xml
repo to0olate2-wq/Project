@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.ui.StremioModelTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-29T20:08:03" hostname="runnervmdxvd2" time="4.366">
+  <properties/>
+  <testcase name="everyAddonWorksOnOneFilm" classname="app.falak.player.ui.StremioModelTest" time="3.504"/>
+  <testcase name="anExtraLeftHalfWay" classname="app.falak.player.ui.StremioModelTest" time="0.049"/>
+  <testcase name="aTitleWithOnlyANameIsLookedUp" classname="app.falak.player.ui.StremioModelTest" time="0.087"/>
+  <testcase name="aSubtitleAddonCanBeAdded" classname="app.falak.player.ui.StremioModelTest" time="0.041"/>
+  <testcase name="oneSwitchedOffIsAskedForNothing" classname="app.falak.player.ui.StremioModelTest" time="0.127"/>
+  <testcase name="aLateAnswerStaysOffTheNextPage" classname="app.falak.player.ui.StremioModelTest" time="0.557"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
