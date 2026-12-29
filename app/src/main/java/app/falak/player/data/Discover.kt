@@ -386,6 +386,7 @@ object Sports {
 
     /** The same match on two channels: they start it within this of each other (one shows the build-up). */
     private const val SAME_START_MS = 40 * 60_000L
+    private const val REPEAT_WITHIN_MS = 18 * 3_600_000L
 
     /** On now, then the next [aheadMs] (18 hours), soonest first; [limit] at most. */
     fun find(live: List<Channel>, epg: Map<String, List<Program>>, now: Long, aheadMs: Long = 18 * 3_600_000L, limit: Int = 60): List<Match> {
@@ -423,8 +424,10 @@ object Sports {
                 f.on.map { MatchWords.read(it.p.title, it.p.desc, it.ch.name + " " + it.ch.group) }
                     .maxByOrNull { (if (it.sport.isNotEmpty()) 2 else 0) + (if (it.league.isNotEmpty()) 1 else 0) } ?: f.read
             }
-            // (A race's sessions share a name over a weekend: only a match between two sides is called a repeat.)
-            val again = read.teams != null && start - (first[name] ?: start) > SAME_START_MS
+            // (A race's sessions share a name over a weekend, and two sides can meet again the next day: a repeat is a match
+            // between two sides that was on earlier the same day and isn't called live.)
+            val since = start - (first[name] ?: start)
+            val again = read.teams != null && since > SAME_START_MS && since < REPEAT_WITHIN_MS && f.on.none { LIVE.containsMatchIn(it.p.title) }
             out += Match(read.title, start, on.maxOf { it.p.stop }, on.map { it.ch }, on.first().p, on.map { it.p }, read, again)
         }
         return out.sortedWith(compareBy<Match>({ !it.live(now) }, { it.start }, { it.title })).take(limit)

@@ -89,7 +89,7 @@ if [ "$FORM" = tv ]; then
   # (▼ twice: the controls may have gone meanwhile, and ▶ on the time bar would seek.)
   keys 2 KEYCODE_DPAD_DOWN 0.4; keys 12 KEYCODE_DPAD_RIGHT 0.15; key KEYCODE_DPAD_CENTER; sleep 1.5; shot film-panel
   keys 2 KEYCODE_DPAD_DOWN 0.3; sleep 0.5; shot film-panel-down; key KEYCODE_BACK; sleep 1; shot film-panel-closed; sleep 4
-  key KEYCODE_BACK; sleep 2; key KEYCODE_BACK; sleep 3; shot after-film
+  key KEYCODE_BACK; sleep 2; key KEYCODE_BACK; sleep 3; shot after-film; key KEYCODE_BACK; sleep 3; shot films-again
   alive
   # Live TV: a channel plays, then the next ones.
   # (11.7) Sports first, on the way: the first match, its side, played, and back.
@@ -151,7 +151,6 @@ else
   # (By its place: the controls are gone before uiautomator has read them.)
   adb shell input tap $((SW / 2)) $((SH / 2)); sleep 1; adb shell input tap $((SW * 693 / 1080)) $((SH * 209 / 2400)); sleep 2; shot size-panel
   tap Zoom; sleep 3; shot size-zoomed
-  reopened
   key KEYCODE_CHANNEL_UP; sleep 8; shot size-next-channel; key KEYCODE_CHANNEL_DOWN; sleep 8; shot size-back
   key KEYCODE_BACK; sleep 3; shot after-live
   alive
@@ -180,6 +179,10 @@ else
   idle_frames
   gfx_start; for _ in 1 2 3 4 5; do swipe $((SW / 2)) $((SH * 3 / 4)) $((SW / 2)) $((SH / 4)) 350; sleep 0.8; done
   for _ in 1 2 3 4 5; do swipe $((SW / 2)) $((SH / 4)) $((SW / 2)) $((SH * 3 / 4)) 350; sleep 0.8; done; gfx_end home-again
+  # (11.7) A channel in the small window (picture-in-picture) and the app opened from outside: the lists, never inside that window.
+  tap "$live_tab"; sleep 3; tap "All channels"; sleep 3; tap "Entertainment 1"; sleep 4; tap "Entertainment 1"; sleep 9; reopened
+  key KEYCODE_HOME; sleep 3; adb shell am start -f 0x10000000 -n $PKG/.ui.MainActivity --es open SETTINGS > /dev/null; sleep 6; shot reopened-settings
+  log "asked for Settings, copies: $(adb shell dumpsys activity activities | grep -E '\* Hist +#' | grep -c 'player/.ui.MainActivity')"
 fi
 
 alive

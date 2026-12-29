@@ -509,22 +509,29 @@ class MainActivity : ComponentActivity() {
     private fun stepAside(): Boolean {
         if (isTaskRoot) return false
         val me = android.content.ComponentName(this, MainActivity::class.java)
-        // (Not when the screen underneath is another app's: then this is the only one.)
-        val under = runCatching {
-            getSystemService(android.app.ActivityManager::class.java).appTasks.any { t ->
-                @Suppress("DEPRECATION")
-                t.taskInfo.id == taskId && t.taskInfo.baseActivity == me
-            }
-        }.getOrDefault(false)
-        if (!under) return false
+        val tasks = runCatching { getSystemService(android.app.ActivityManager::class.java).appTasks }.getOrNull().orEmpty()
+
+        @Suppress("DEPRECATION")
+        val under = tasks.firstOrNull { runCatching { it.taskInfo.id == taskId }.getOrDefault(false) }?.taskInfo?.baseActivity
+        // (The screen underneath is another app's: then this is the only one.)
+        if (under == null || under.packageName != packageName) return false
         val asked = ASKED_FOR.any { intent.hasExtra(it) }
         app.falak.player.FreezeWatch.note("opened again" + if (asked) ": something asked for" else "")
+        val ask = Intent(intent).setClass(this, MainActivity::class.java)
+            .setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         finish()
-        if (asked) {
-            startActivity(
-                Intent(intent).setClass(this, MainActivity::class.java)
-                    .setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
-            )
+        when {
+            under == me -> if (asked) startActivity(ask)
+            // A phone, a channel in the small window (picture-in-picture): the player stands alone there, and Android put
+            // this screen into that window. The lists come to the front beside it, as by the app's icon.
+            else -> {
+                val lists = tasks.firstOrNull { t -> runCatching { t.taskInfo.baseActivity == me }.getOrDefault(false) }
+                when {
+                    lists == null -> startActivity(ask.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK))
+                    asked -> lists.startActivity(this, ask, null)
+                    else -> lists.moveToFront()
+                }
+            }
         }
         @Suppress("DEPRECATION")
         overridePendingTransition(0, 0)

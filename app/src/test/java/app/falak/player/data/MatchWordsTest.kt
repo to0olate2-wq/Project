@@ -80,18 +80,21 @@ class MatchWordsTest {
                 Program(now - 5 * h, now - 3 * h, "Northside v Valley United", ""),
                 Program(now - h, now + h, "Harbour FC v City Rovers", ""),
                 Program(now + h, now + 3 * h, "Northside v Valley United", ""),
+                // The next day's match of the same two isn't a repeat.
+                Program(now + 20 * h, now + 22 * h, "Harbour FC v City Rovers", ""),
             ),
             // Starts its build-up 20 minutes before, and says the competition.
             b.epgKey to listOf(Program(now - h - 20 * 60_000, now + h, "LIVE: Premier League: Harbour FC vs City Rovers", "")),
             c.epgKey to listOf(Program(now - h, now + h, "Harbour FC v City Rovers (Premier League)", "")),
         )
-        val ms = Sports.find(listOf(a, b, c), epg, now)
-        assertEquals(listOf("Harbour FC v City Rovers", "Northside v Valley United"), ms.map { it.title })
+        val ms = Sports.find(listOf(a, b, c), epg, now, aheadMs = 30 * h)
+        assertEquals(listOf("Harbour FC v City Rovers", "Northside v Valley United", "Harbour FC v City Rovers"), ms.map { it.title })
         assertEquals(listOf("c", "b", "a"), ms[0].channels.map { it.id })
         assertEquals("Premier League", ms[0].read?.league)
         assertEquals(now - h - 20 * 60_000, ms[0].on(b).start)
         assertEquals(now - h, ms[0].on(a).start)
         assertFalse(ms[0].again)
         assertTrue(ms[1].again)
+        assertFalse(ms[2].again)
     }
 }
