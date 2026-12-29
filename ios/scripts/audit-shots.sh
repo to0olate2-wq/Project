@@ -19,13 +19,13 @@ limit 600 xcrun simctl install "$DEV" "$APP"
 limit 120 xcrun simctl launch "$DEV" app.falak.player -demo YES >/dev/null; sleep 30
 rm -rf shots; mkdir -p shots
 EXTRA="$*" DEV=$DEV python3 - <<'PY'
-import os, shlex, subprocess, time
+import os, re, shlex, subprocess, time
 dev, extra = os.environ["DEV"], shlex.split(os.environ["EXTRA"])
 def sim(*a, t=60):
     try: return subprocess.run(["xcrun", "simctl", *a], timeout=t, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
     except subprocess.TimeoutExpired: return False
 for line in open("AuditUI/audit-screens.txt"):
-    if line.startswith("#") or "|" not in line: continue
+    if line.startswith("#") or "|" not in line or not re.match(os.environ.get("ONLY") or "", line): continue
     name, args = line.split("|", 1)
     name, file = name.strip(), f"shots/{name.strip()}.png"
     if not sim("launch", "--terminate-running-process", dev, "app.falak.player", *shlex.split(args), *extra): print(name, "didn't open")

@@ -21,7 +21,7 @@ defaults:
 
 jobs:
   build:
-    if: ${{ (contains(github.event.head_commit.message, '[self]') || !contains(github.event.head_commit.message, '[audit]') && !contains(github.event.head_commit.message, '[threads]')) && (contains(github.event.head_commit.message, '[self]') || !contains(github.event.head_commit.message, '[stall]') && !contains(github.event.head_commit.message, '[zap]')) }}
+    if: ${{ (contains(github.event.head_commit.message, '[self]') || !contains(github.event.head_commit.message, '[audit]') && !contains(github.event.head_commit.message, '[threads]') && !contains(github.event.head_commit.message, '[large]')) && (contains(github.event.head_commit.message, '[self]') || !contains(github.event.head_commit.message, '[stall]') && !contains(github.event.head_commit.message, '[zap]')) }}
     runs-on: ${{ contains(github.event.head_commit.message, '[intel]') && 'macos-15-intel' || 'macos-15' }}
     timeout-minutes: 110
     steps:
@@ -383,7 +383,7 @@ jobs:
   # An unsigned copy of the app for a real iPhone (ThePlayer.ipa), to install with a sideloading tool such as
   # Sideloadly, which signs it with the person's own Apple account. Not for the App Store; nothing is signed here.
   ipa:
-    if: ${{ (contains(github.event.head_commit.message, '[self]') || !contains(github.event.head_commit.message, '[audit]') && !contains(github.event.head_commit.message, '[threads]')) && (contains(github.event.head_commit.message, '[self]') || !contains(github.event.head_commit.message, '[stall]') && !contains(github.event.head_commit.message, '[zap]')) }}
+    if: ${{ (contains(github.event.head_commit.message, '[self]') || !contains(github.event.head_commit.message, '[audit]') && !contains(github.event.head_commit.message, '[threads]') && !contains(github.event.head_commit.message, '[large]')) && (contains(github.event.head_commit.message, '[self]') || !contains(github.event.head_commit.message, '[stall]') && !contains(github.event.head_commit.message, '[zap]')) }}
     runs-on: macos-15-intel
     permissions:
       contents: write

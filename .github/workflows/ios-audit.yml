@@ -20,14 +20,16 @@ defaults:
 
 jobs:
   look:
-    if: contains(github.event.head_commit.message, '[audit]') || contains(github.event.head_commit.message, '[threads]')
+    if: contains(github.event.head_commit.message, '[audit]') || contains(github.event.head_commit.message, '[threads]') || contains(github.event.head_commit.message, '[large]')
     runs-on: macos-15-intel
     timeout-minutes: 100
     strategy:
       fail-fast: false
       matrix:
-        # [threads]: only that one.
-        what: ${{ fromJSON(contains(github.event.head_commit.message, '[threads]') && '["threads"]' || '["dead", "threads", "dark", "light", "large"]') }}
+        # [threads]: only that one. [large]: only the large text, the pages where it matters most.
+        what: ${{ fromJSON(contains(github.event.head_commit.message, '[threads]') && '["threads"]' || contains(github.event.head_commit.message, '[large]') && '["large"]' || '["dead", "threads", "dark", "light", "large"]') }}
+    env:
+      ONLY: ${{ contains(github.event.head_commit.message, '[large]') && '^(loading|choose|home|guide|schedule|favourites|films-group|player-live|player-multi|kids-time|settings|set-live|icloud|set-look) ' || '' }}
     steps:
       - uses: actions/checkout@v4
       - run: |
