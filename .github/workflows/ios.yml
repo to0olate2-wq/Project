@@ -588,6 +588,10 @@ jobs:
           xcrun simctl launch "$DEV" app.falak.player >/dev/null || true
           sleep 30
           BOX=$(xcrun simctl get_app_container "$DEV" app.falak.player data)/Documents
+          BIG=120000; ROUNDS="1 2"
+          # [pages]: only how long each page holds the screen, once, with half the list.
+          ${{ contains(github.event.head_commit.message, '[pages]') && 'PAGES=1; BIG=60000; ROUNDS=1' || 'PAGES=' }}
+          if [ -z "$PAGES" ]; then
           for t in 4 1; do
             rm -f "$BOX/go.txt"
             xcrun simctl launch --terminate-running-process "$DEV" app.falak.player -demo YES -demoBig 120000 -tipsOn YES -stallTab $t >/dev/null
@@ -601,9 +605,10 @@ jobs:
           xcrun simctl launch "$DEV" app.falak.player -demo YES -demoBig 120000 -tipsOn YES >/dev/null
           wait
           echo "=== The start ==="; python3 scripts/stall-report.py start.txt
-          for n in 1 2; do
-            rm -f "$BOX/stalls.txt"
-            xcrun simctl launch --terminate-running-process "$DEV" app.falak.player -demo YES -demoBig 120000 -tipsOn YES -stallCheck YES >/dev/null
+          fi
+          for n in $ROUNDS; do
+            rm -f "$BOX"/stalls*.txt
+            xcrun simctl launch --terminate-running-process "$DEV" app.falak.player -demo YES -demoBig $BIG -tipsOn YES -stallCheck YES >/dev/null
             for i in $(seq 1 130); do sleep 2; [ -e "$BOX/stalls.txt" ] && break; done
             echo "=== Round $n ==="; cat "$BOX/stalls.txt" || cat "$BOX/stalls-now.txt" || true; echo
           done
