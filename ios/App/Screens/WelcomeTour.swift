@@ -18,7 +18,7 @@ struct WelcomeView: View {
             VStack(alignment: .leading, spacing: 0) {
                 mark(whole).padding(.top, g.safeAreaInsets.top + 14).padding(.bottom, 36)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("All your TV\nin one place").font(.system(size: 42, weight: .heavy)).tracking(-1).minimumScaleFactor(0.7)
+                    Text("All your TV\nin one place").font(.system(size: 42, weight: .heavy)).tracking(-1).fixedSize(horizontal: false, vertical: true)
                     Text("Live channels, films and series from the playlist your provider gave you.")
                         .font(.body).foregroundStyle(.white.opacity(0.74)).fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: 330, alignment: .leading).padding(.top, 12)
@@ -31,6 +31,9 @@ struct WelcomeView: View {
                     Label("No account. Everything stays on this \(Device.word).", systemImage: "lock")
                         .font(.footnote).foregroundStyle(.white.opacity(0.66)).padding(.top, 18)
                 }
+                // The words come first: the mark takes the room they leave (a small iPhone, larger text).
+                .fixedSize(horizontal: false, vertical: true)
+                .layoutPriority(1)
                 .opacity(words ? 1 : 0)
                 .offset(y: words || still ? 0 : 26)
             }
@@ -43,6 +46,7 @@ struct WelcomeView: View {
             .coordinateSpace(.named("welcome"))
             .ignoresSafeArea()
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .environment(\.colorScheme, .dark)
         .toolbar(.hidden, for: .navigationBar)
         .navigationDestination(isPresented: $adding) { AddPlaylistView(firstRun: true) }

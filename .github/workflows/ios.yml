@@ -219,6 +219,17 @@ jobs:
             WAIT=9 shot p87-welcome-large -noLists YES
             WAIT=9 shot p87-loading-large -noLists YES -addStep loading
             limit 60 xcrun simctl ui "$DEV" content_size large || true
+            # The smallest iPhone still sold with iOS 17 and later, when this Mac has one.
+            SMALL=$(xcrun simctl list devices available | grep -m1 -E "iPhone SE|iPhone 1[23] mini|iPhone 16e|iPhone 17e" | grep -oE "[0-9A-F-]{36}" || true)
+            if [ -n "$SMALL" ]; then
+              limit 300 xcrun simctl boot "$SMALL" || true; limit 300 xcrun simctl bootstatus "$SMALL" >/dev/null || true
+              limit 300 xcrun simctl install "$SMALL" build/Build/Products/Debug-iphonesimulator/ThePlayer.app || true
+              small() { local n=$1; shift; limit 120 xcrun simctl launch --terminate-running-process "$SMALL" app.falak.player "$@" >/dev/null || true; sleep 14; limit 60 xcrun simctl io "$SMALL" screenshot "screens/$n.png" >/dev/null || true; }
+              small p88-small-welcome -noLists YES
+              small p88-small-loading -noLists YES -addStep loading
+              small p88-small-sports -demo YES -demoArt YES -tab 0 -liveGroup "✦ Sports today"
+              limit 60 xcrun simctl shutdown "$SMALL" || true
+            fi
           fi
           WAIT=18 shot p76-collections -demo YES -demoArt YES -tab 1 -openCollections new
           WAIT=18 shot p77-collection -demo YES -demoArt YES -tab 1 -openCollections one

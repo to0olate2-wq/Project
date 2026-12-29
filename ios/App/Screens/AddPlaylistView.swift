@@ -448,9 +448,9 @@ struct LoadingRows: View {
     private func row(_ state: LoadStory.State, _ title: String, line: String, count: Int?) -> some View {
         HStack(spacing: 14) {
             LoadMark(state: state)
-            Text(title).lineLimit(1)
+            Text(title).lineLimit(1).layoutPriority(1)
             Spacer(minLength: 8)
-            if let count, count > 0 { Text(count.formatted()).monospacedDigit().contentTransition(.numericText()).fixedSize() } else { Text(line).fixedSize() }
+            if let count, count > 0 { Text(count.formatted()).monospacedDigit().contentTransition(.numericText()).fixedSize() } else { Text(line).lineLimit(1).minimumScaleFactor(0.6) }
         }
         .font(.headline)
         .foregroundStyle(state == .waiting ? .secondary : .primary)
