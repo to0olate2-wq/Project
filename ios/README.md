@@ -151,3 +151,6 @@ Signing, TestFlight and the App Store need the owner's Apple Developer account a
   every film in it: a list lays out all its sections as it opens. Timed on the Intel simulator with 30,000 films (2,001 collections):
   96 s held, against 1 s for `CollectionsPage` (a lazy grid, a poster per collection, each opening `CollectionPage`). Never a `List`
   with thousands of sections. `[stall] [pages] [intel]` = only the pages' times, about 30 minutes.
+- **The file for the owner has no zip around it (Dec 29):** twice the artifact's zip came down cut short on his iPhone and Files said only
+  "Bad message". The `ipa` job now keeps `ThePlayer-iPhone-<run number>.ipa` itself (`upload-artifact@v7`, `archive: false`; the link is the
+  same kind). `[file <run id>]` in a commit does the same for an older run's zip, in a minute, and builds nothing.
