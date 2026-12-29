@@ -329,8 +329,8 @@ fun SportsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, 
                 // Two sides: the list, and the match the remote is on (a moment after it stops there).
                 val rested = if (tv) rememberRested(match.key, PANEL_REST_MS) else match.key
                 val about = shown.firstOrNull { it.key == rested } ?: match
-                Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                    list(Modifier.weight(1.02f).fillMaxHeight(), null)
+                Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                    list(Modifier.weight(1.12f).fillMaxHeight(), null)
                     MatchSide(
                         vm, state, about, channelsOf(about), now, tv, focus,
                         playing = opened != about.key,
