@@ -165,8 +165,8 @@ internal fun PlayerActivity.showEngineDialog() {
         }
     } + listOf(
         PlayerDrawer.Row("") {},
-        PlayerDrawer.Row("Stream info", more = true) { showStreamInfo() },
-        PlayerDrawer.Row("Sound timing", more = true) { showSoundTiming() },
+        PlayerDrawer.Row("Stream info", more = true, keepOpen = true) { showStreamInfo() },
+        PlayerDrawer.Row("Sound timing", more = true, keepOpen = true) { showSoundTiming(back = { showEngineDialog() }) },
     )
     openDrawer("Player", rows)
 }

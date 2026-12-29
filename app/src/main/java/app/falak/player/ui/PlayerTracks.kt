@@ -4,8 +4,6 @@ import android.graphics.Typeface
 import android.net.Uri
 import android.util.TypedValue
 import android.view.View
-import android.view.ViewGroup
-import android.widget.TextView
 import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -26,7 +24,6 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import app.falak.player.player.SubtitleStyle
 import app.falak.player.player.CaptionLayout
 import app.falak.player.data.Settings
-import app.falak.player.R
 import app.falak.player.player.Captions
 import app.falak.player.player.Engine
 import app.falak.player.player.VlcPlayer
@@ -255,10 +252,10 @@ internal fun PlayerActivity.setSubtitleTiming(id: String, ms: Int, at: Int) {
     showSubtitleTiming(if (at >= 5) 4 else at)
 }
 
-/** A choice's name without the little picture in front ("🔎  Find subtitles online…" → "Find subtitles online"). */
+/** A choice's name without the mark in front and the dots after ("Aa  Caption style…" → "Caption style"). */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.plainChoice(label: String): String =
-    label.replace(Regex("^(🧩|🔎|▶|Aa)\\s+"), "").removeSuffix("…")
+    label.replace(Regex("^(▶|Aa)\\s+"), "").removeSuffix("…")
 
 /**
  * (8.71) Subtitles or audio in the panel on the right: the tracks (the one in use ticked; subtitles found
@@ -299,7 +296,7 @@ internal fun PlayerActivity.showTracksDrawer(type: Int) {
     if (type == C.TRACK_TYPE_AUDIO) {
         rows += PlayerDrawer.Row("") {}
         val ms = repo.state.value.settings.audioDelayMs
-        rows += PlayerDrawer.Row("Sound timing", trailing = (if (ms > 0) "+" else "") + String.format(java.util.Locale.US, "%.2f s", ms / 1000.0), more = true) { showSoundTiming() }
+        rows += PlayerDrawer.Row("Sound timing", trailing = (if (ms > 0) "+" else "") + String.format(java.util.Locale.US, "%.2f s", ms / 1000.0), keepOpen = true) { showSoundTiming(back = { showTracksDrawer(C.TRACK_TYPE_AUDIO) }) }
     }
     if (type == C.TRACK_TYPE_TEXT && options.any { it.selected && it.memo != "off" }) {
         // (8.72) Subtitles out of step with the speech: moved here, for this title.
@@ -337,77 +334,6 @@ internal fun PlayerActivity.audioDetail(f: androidx.media3.common.Format): Strin
     return listOfNotNull(codec, channels).joinToString(" · ").ifEmpty { null }
 }
 
-/**
- * The Audio and subtitles button: both lists in one panel, the ones in use ticked. When only
- * one of them has anything to choose, just that list.
- */
-@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
-internal fun PlayerActivity.showTracksPanel() {
-    if (inPip) return
-    val audio = trackChoices(C.TRACK_TYPE_AUDIO)
-    val text = trackChoices(C.TRACK_TYPE_TEXT)
-    if (audio == null || text == null) {
-        if (audio == null && text == null) {
-            Toast.makeText(this, "No other audio or subtitles in this stream", Toast.LENGTH_SHORT).show()
-        } else {
-            showTrackDialog(if (audio != null) C.TRACK_TYPE_AUDIO else C.TRACK_TYPE_TEXT)
-        }
-        return
-    }
-    // A heading (option null) or a choice.
-    class Row(val label: String, val type: Int, val option: TrackOption?)
-    val rows = ArrayList<Row>()
-    rows += Row("Audio", C.TRACK_TYPE_AUDIO, null)
-    audio.forEach { rows += Row(it.label, C.TRACK_TYPE_AUDIO, it) }
-    rows += Row("Subtitles", C.TRACK_TYPE_TEXT, null)
-    text.forEach { rows += Row(it.label, C.TRACK_TYPE_TEXT, it) }
-    val builder = android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-    val themed = builder.context
-    val adapter = object : android.widget.BaseAdapter() {
-        override fun getCount() = rows.size
-        override fun getItem(position: Int): Any = rows[position]
-        override fun getItemId(position: Int) = position.toLong()
-        override fun areAllItemsEnabled() = false
-        override fun isEnabled(position: Int) = rows[position].option != null
-        override fun getViewTypeCount() = 2
-        override fun getItemViewType(position: Int) = if (rows[position].option == null) 0 else 1
-        override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-            val row = rows[position]
-            val tv = convertView as? TextView
-                ?: (android.view.LayoutInflater.from(themed).inflate(android.R.layout.simple_list_item_1, parent, false) as TextView)
-            val o = row.option
-            if (o == null) {
-                tv.text = row.label
-                tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-                tv.setTypeface(null, Typeface.BOLD)
-                tv.alpha = 0.7f
-                tv.minHeight = dp(36)
-                tv.setPadding(dp(24), dp(if (position == 0) 4 else 16), dp(24), dp(4))
-            } else {
-                // The one in use: ticked and bold.
-                tv.text = if (o.selected) "✓  " + o.label else o.label
-                tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-                tv.setTypeface(null, if (o.selected) Typeface.BOLD else Typeface.NORMAL)
-                tv.alpha = 1f
-                tv.minHeight = dp(48)
-                tv.setPadding(dp(if (o.selected) 24 else 46), 0, dp(24), 0)
-            }
-            return tv
-        }
-    }
-    builder.setTitle("Audio and subtitles")
-        .setAdapter(adapter) { d, which ->
-            val row = rows.getOrNull(which) ?: return@setAdapter
-            val o = row.option ?: return@setAdapter
-            d.dismiss()
-            o.select()
-            // Picked by hand: this channel, film or series gets it again next time.
-            o.memo?.let { rememberTrack(row.type, it) }
-        }
-        .setNegativeButton("Close", null)
-        .show()
-}
-
 /** What the Audio or Subtitles list offers, or null when there's nothing to choose. */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.trackChoices(type: Int): List<TrackOption>? {
@@ -419,9 +345,9 @@ internal fun PlayerActivity.trackChoices(type: Int): List<TrackOption>? {
         // An add-on's film or episode: the subtitles the add-ons have for it (8.24).
         val fromAddons = addonSubtitles()
         if (fromAddons.isNotEmpty()) {
-            options += TrackOption("🧩  Subtitles from your add-ons (${fromAddons.size})…", false) { pickAddonSubtitle(fromAddons) }
+            options += TrackOption("Subtitles from your add-ons (${fromAddons.size})…", false) { pickAddonSubtitle(fromAddons) }
         }
-        options += TrackOption("🔎  Find subtitles online…", false) { searchOnlineSubtitles() }
+        options += TrackOption("Find subtitles online…", false) { searchOnlineSubtitles() }
         // Some films carry subtitles only VLC can read: VLC takes over from here and turns them on.
         if (exo != null) {
             options += TrackOption("▶  Open with VLC (finds more subtitles)", false) {
@@ -446,19 +372,8 @@ internal fun PlayerActivity.updateTrackButtons() {
     val audioChoice = audio > 1
     val textChoice = text > 0 || vod || autoCaptionsOffered()
     // (8.71) Two buttons now, each opening its own list in the panel on the right.
-    tracksButton.visibility = View.GONE
     subsButton.visibility = if (textChoice) View.VISIBLE else View.GONE
     audioButton.visibility = if (audioChoice) View.VISIBLE else View.GONE
-    // Named for what it holds.
-    setPillLabel(
-        tracksButton,
-        when {
-            audioChoice && textChoice -> "Audio and subtitles"
-            audioChoice -> "Audio ($audio)"
-            else -> "Subtitles"
-        },
-    )
-    setPillIcon(tracksButton, if (audioChoice && !textChoice) R.drawable.ic_pl_audio else R.drawable.ic_pl_subtitles)
     // The channel turned out to have captions of its own: never auto captions on top of them.
     if (autoCapsOn && text > 0) providerCaptionsTakeOver()
 }
@@ -494,13 +409,15 @@ internal fun PlayerActivity.searchOnlineSubtitles() {
         }
         if (queue.getOrNull(index)?.id != ch.id || isFinishing) return@launch // (11.3) another title plays by now
         val shown = results.take(40)
-        android.app.AlertDialog.Builder(this@searchOnlineSubtitles, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Subtitles · $title")
-            .setItems(shown.map { "${it.language.uppercase()}  ·  ${it.release}  (${it.downloads}↓)" }.toTypedArray()) { _, which ->
-                downloadSubtitle(client, shown[which], ch.id)
-            }
-            .setNegativeButton("Close", null)
-            .show()
+        openDrawer(
+            "Subtitles found online",
+            shown.map { r ->
+                PlayerDrawer.Row(r.release, "${app.falak.player.data.Addons.langName(r.language)}  ·  ${app.falak.player.ui.countLabel(r.downloads)} downloads") {
+                    downloadSubtitle(client, r, ch.id)
+                }
+            },
+            back = { showTracksDrawer(C.TRACK_TYPE_TEXT) },
+        )
     }
 }
 
@@ -529,13 +446,11 @@ internal fun PlayerActivity.addonSubtitles(): List<app.falak.player.data.AddonSu
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.pickAddonSubtitle(subs: List<app.falak.player.data.AddonSub>) {
     val shown = subs.take(60)
-    android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-        .setTitle("Subtitles from your add-ons")
-        .setItems(shown.map { "${app.falak.player.data.Addons.langName(it.lang)}  ·  ${it.addonName}" }.toTypedArray()) { _, which ->
-            downloadAddonSubtitle(shown[which])
-        }
-        .setNegativeButton("Close", null)
-        .show()
+    openDrawer(
+        "Subtitles from your add-ons",
+        shown.map { s -> PlayerDrawer.Row(app.falak.player.data.Addons.langName(s.lang), s.addonName) { downloadAddonSubtitle(s) } },
+        back = { showTracksDrawer(C.TRACK_TYPE_TEXT) },
+    )
 }
 
 /** The subtitles chosen on the title's page in Stremio (10.8): put on once, as the film or episode starts. */

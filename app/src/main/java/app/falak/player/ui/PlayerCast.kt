@@ -1,8 +1,5 @@
 package app.falak.player.ui
 
-import android.view.ViewGroup
-import android.widget.LinearLayout
-import android.widget.TextView
 import androidx.media3.common.util.UnstableApi
 import app.falak.player.data.Channel
 import app.falak.player.data.Kind
@@ -91,58 +88,47 @@ internal fun PlayerActivity.castClicked() {
     val c = cast ?: return
     val session = c.sessionManager.currentCastSession
     if (session != null && session.isConnected) {
-        android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Playing on ${session.castDevice?.friendlyName ?: "a Chromecast"}")
-            .setPositiveButton("Stop casting") { _, _ -> c.sessionManager.endCurrentSession(true) }
-            .setNegativeButton("Close", null)
-            .show()
+        openDrawer(
+            "Cast",
+            listOf(PlayerDrawer.Row("Stop casting") { c.sessionManager.endCurrentSession(true) }),
+            note = "Playing on ${session.castDevice?.friendlyName ?: "a Chromecast"}",
+        )
         return
     }
     showCastPicker(c)
 }
 
-/** The Chromecasts on this Wi-Fi, found as the window is open; picking one starts casting (castListener). */
+/** The Chromecasts on this Wi-Fi, found as the list is open; picking one starts casting (castListener). */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.showCastPicker(c: com.google.android.gms.cast.framework.CastContext) {
     val selector = c.mergedSelector ?: return
     val router = androidx.mediarouter.media.MediaRouter.getInstance(this)
-    val themed = android.view.ContextThemeWrapper(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-    val names = android.widget.ArrayAdapter<String>(themed, android.R.layout.simple_list_item_1)
-    var routes: List<androidx.mediarouter.media.MediaRouter.RouteInfo> = emptyList()
-    val status = TextView(themed).apply {
-        setPadding(dp(24), dp(8), dp(24), dp(8))
-        text = "Looking for Chromecasts on your Wi-Fi…"
-    }
-    val list = android.widget.ListView(themed).apply { adapter = names }
-    val box = LinearLayout(themed).apply {
-        orientation = LinearLayout.VERTICAL
-        addView(status)
-        addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-    }
+    var shown: List<String>? = null
+    var found: androidx.mediarouter.media.MediaRouter.Callback? = null
+    // (The same one each time the list is shown again: only closing it, or another list, ends the search.)
+    val gone = { found?.let { router.removeCallback(it) }; Unit }
     fun refresh() {
-        routes = router.routes.filter { !it.isDefault && it.isEnabled && it.matchesSelector(selector) }
-        names.clear()
-        names.addAll(routes.map { it.name })
-        status.text = if (routes.isEmpty()) "Looking for Chromecasts on your Wi-Fi…" else "Cast to:"
+        val routes = router.routes.filter { !it.isDefault && it.isEnabled && it.matchesSelector(selector) }
+        val names = routes.map { it.name }
+        if (names == shown) return
+        val at = if (shown.isNullOrEmpty()) 0 else drawer.focusedRow.coerceIn(0, (names.size - 1).coerceAtLeast(0))
+        shown = names
+        openDrawer(
+            "Cast",
+            routes.map { r -> PlayerDrawer.Row(r.name, r.description?.takeIf { it.isNotBlank() }) { router.selectRoute(r) } },
+            focusAt = at,
+            note = if (routes.isEmpty()) "Looking for Chromecasts on your Wi-Fi…" else null,
+            gone = gone,
+        )
     }
-    val found = object : androidx.mediarouter.media.MediaRouter.Callback() {
+    val callback = object : androidx.mediarouter.media.MediaRouter.Callback() {
         override fun onRouteAdded(r: androidx.mediarouter.media.MediaRouter, route: androidx.mediarouter.media.MediaRouter.RouteInfo) = refresh()
         override fun onRouteRemoved(r: androidx.mediarouter.media.MediaRouter, route: androidx.mediarouter.media.MediaRouter.RouteInfo) = refresh()
         override fun onRouteChanged(r: androidx.mediarouter.media.MediaRouter, route: androidx.mediarouter.media.MediaRouter.RouteInfo) = refresh()
     }
-    router.addCallback(selector, found, androidx.mediarouter.media.MediaRouter.CALLBACK_FLAG_REQUEST_DISCOVERY or androidx.mediarouter.media.MediaRouter.CALLBACK_FLAG_PERFORM_ACTIVE_SCAN)
+    found = callback
     refresh()
-    val dialog = android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-        .setTitle("Cast")
-        .setView(box)
-        .setNegativeButton("Close", null)
-        .create()
-    list.setOnItemClickListener { _, _, which, _ ->
-        routes.getOrNull(which)?.let { router.selectRoute(it) }
-        dialog.dismiss()
-    }
-    dialog.setOnDismissListener { router.removeCallback(found) }
-    dialog.show()
+    router.addCallback(selector, callback, androidx.mediarouter.media.MediaRouter.CALLBACK_FLAG_REQUEST_DISCOVERY or androidx.mediarouter.media.MediaRouter.CALLBACK_FLAG_PERFORM_ACTIVE_SCAN)
 }
 
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])

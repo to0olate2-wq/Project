@@ -30,7 +30,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -164,13 +163,27 @@ fun DownloadActions(vm: LibraryViewModel, ch: Channel, round: Boolean = false) {
     val item = rememberDownload(vm, ch)
     var confirm by remember { mutableStateOf<OfflineItem?>(null) }
     val icon = downloadIcon()
-    when (item?.state) {
-        // (10.5) A phone's film page: a round button beside Play (its name read out).
-        null -> if (round) {
-            GlassButton(null, icon, label = "Download") { OfflineCenter.download(ch, p.id, agentFor(vm)) }
-        } else {
-            GhostButton("Download", icon) { OfflineCenter.download(ch, p.id, agentFor(vm)) }
+    // (10.5) A phone's film page: a round button beside Play (its name read out). (11.6) Round too once it downloads or is
+    // saved: they were two long buttons on a line of their own; what is going on is said in words under them.
+    if (round) {
+        when (item?.state) {
+            null -> GlassButton(null, icon, label = "Download") { OfflineCenter.download(ch, p.id, agentFor(vm)) }
+            OfflineState.DONE -> GlassButton(null, Icons.Filled.Delete, label = "Delete download") { confirm = item }
+            OfflineState.RUNNING -> {
+                GlassButton(null, ImageVector.vectorResource(R.drawable.ic_pause), label = "Pause download") { OfflineCenter.pause(item) }
+                GlassButton(null, Icons.Filled.Close, label = "Cancel download") { confirm = item }
+            }
+            OfflineState.QUEUED -> GlassButton(null, Icons.Filled.Close, label = "Cancel download") { confirm = item }
+            OfflineState.PAUSED, OfflineState.FAILED -> {
+                GlassButton(null, icon, label = if (item.state == OfflineState.FAILED) "Try download again" else "Resume download") { OfflineCenter.resume(item) }
+                GlassButton(null, Icons.Filled.Close, label = "Cancel download") { confirm = item }
+            }
         }
+        ConfirmDelete(confirm) { confirm = null }
+        return
+    }
+    when (item?.state) {
+        null -> GhostButton("Download", icon) { OfflineCenter.download(ch, p.id, agentFor(vm)) }
         OfflineState.DONE -> {
             GhostButton("Downloaded", Icons.Filled.Check) { vm.screen = Screen.DOWNLOADS }
             GhostButton("Delete download", Icons.Filled.Delete) { confirm = item }
@@ -191,17 +204,31 @@ fun DownloadActions(vm: LibraryViewModel, ch: Channel, round: Boolean = false) {
     ConfirmDelete(confirm) { confirm = null }
 }
 
-/** Under a film's buttons: how its download is going (a bar and a line), while it isn't finished. */
+/**
+ * Under a film's buttons: how its download is going (a bar and a line), while it isn't finished. [round]: a phone, where
+ * the buttons say nothing in words, says "Downloaded" here too (a tap opens Downloads, as the button did).
+ */
 @Composable
-fun DownloadProgress(vm: LibraryViewModel, ch: Channel) {
+fun DownloadProgress(vm: LibraryViewModel, ch: Channel, round: Boolean = false) {
     val item = rememberDownload(vm, ch) ?: return
-    if (item.state == OfflineState.DONE) return
+    if (item.state == OfflineState.DONE) {
+        if (round) {
+            Row(
+                Modifier.padding(top = 6.dp).clip(RoundedCornerShape(8.dp)).clickable { vm.screen = Screen.DOWNLOADS }.padding(vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Filled.Check, contentDescription = null, tint = Muted, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(downloadStatus(item), fontFamily = Sans, fontSize = 13.sp, color = Muted)
+            }
+        }
+        return
+    }
     Column(Modifier.padding(top = 12.dp).widthIn(max = 420.dp).fillMaxWidth()) {
         if (item.size > 0) {
-            LinearProgressIndicator(
-                progress = { item.fraction },
+            ProgressLine(
+                item.fraction,
                 color = if (item.state == OfflineState.FAILED) Amber else Signal,
-                trackColor = Hairline,
                 modifier = Modifier.fillMaxWidth().height(3.dp),
             )
         }
@@ -466,10 +493,9 @@ private fun DownloadRow(item: OfflineItem, tv: Boolean, onPlay: (Channel) -> Uni
                 overflow = TextOverflow.Ellipsis,
             )
             if (!done && item.size > 0) {
-                LinearProgressIndicator(
-                    progress = { item.fraction },
+                ProgressLine(
+                    item.fraction,
                     color = if (item.state == OfflineState.FAILED) Amber else Signal,
-                    trackColor = Hairline,
                     modifier = Modifier.padding(top = 6.dp).fillMaxWidth().height(3.dp),
                 )
             }

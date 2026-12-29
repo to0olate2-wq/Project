@@ -57,8 +57,9 @@ object Notifier {
                 .setAutoCancel(true)
                 .setOnlyAlertOnce(true)
                 .build()
-            // One notification per playlist: a newer refresh replaces the older one.
-            NotificationManagerCompat.from(context).notify(notice.playlistId.hashCode(), n)
+            // One notification per playlist: a newer refresh replaces the older one. (11.6) One per series for new
+            // episodes: of three series with some, only the last one was seen.
+            NotificationManagerCompat.from(context).notify((notice.playlistId + notice.show).hashCode(), n)
         } catch (e: SecurityException) {
             // permission withdrawn meanwhile
         } catch (e: Exception) {

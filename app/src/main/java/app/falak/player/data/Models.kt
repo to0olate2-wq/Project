@@ -724,14 +724,12 @@ data class Settings(
      * TV starts in Classic (9.3).
      */
     val appLook: String = "cinema",
-    /** (8.76) The phone bar's tabs in each look, "Arrange tab bar" ([BarTabs] keys; empty = the look's own). */
+    /** (8.76) The phone bar's tabs, "Arrange tab bar" ([BarTabs] keys; empty = the usual ones); every look's since 10.3. */
     val cinemaTabs: List<String> = emptyList(),
-    val classicTabs: List<String> = emptyList(),
-    /** (8.77) The TV menu of each look, arranged (empty = the look's own; see ui/TvMenu.kt). */
+    /** (8.77) The TV menu, arranged (empty = as it comes; see ui/TvMenu.kt); every look's since 10.3. */
     val cinemaMenu: List<String> = emptyList(),
     /** (10.7) The player's buttons turned off (Settings → Player → Player buttons, see [PlayerButtons]), this device's. */
     val playerButtonsOff: List<String> = emptyList(),
-    val classicMenu: List<String> = emptyList(),
     /** Live TV: groups whose names start the same way ("UK | Sports", "UK | News") fold into folders (8.20). */
     val groupFolders: Boolean = true,
     /** Kids mode: only [kidsGroups] are shown; Settings and group pages need the PIN. */

@@ -1,0 +1,20 @@
+name: Old results
+# Once a day: test results older than a week are deleted (tools/ci/old_results.py). Never a branch with code in it.
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Delete test results older than a week
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/ci/old_results.py

@@ -1259,7 +1259,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 item {
                     LaunchedEffect(p.id) { vm.checkAccount(force = true) }
                     val context = androidx.compose.ui.platform.LocalContext.current
-                    val format = remember(context) { android.text.format.DateFormat.getMediumDateFormat(context) }
+                    val format = remember(context) { app.falak.player.data.AppDates.date(context) }
                     val a = vm.account
                     val now = System.currentTimeMillis()
                     val line = when {
@@ -1315,7 +1315,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 "Tell me what's new",
                 "A notification when new channels, films or series come",
                 s.notifyNew,
-                more = "What's new always lists them, with or without this.",
+                more = "New episodes of the series you follow too: a phone looks once a day with the app closed. What's new always lists them, with or without this.",
             ) {
                 val on = !s.notifyNew
                 vm.updateSettings { it.copy(notifyNew = on, askedNotify = true) }

@@ -37,7 +37,6 @@ import app.falak.player.ui.PlayerActivity.Companion.GLASS_LIT_EDGE
 import app.falak.player.ui.PlayerActivity.Companion.GLASS_REST
 import app.falak.player.ui.PlayerActivity.Companion.GLASS_REST_EDGE
 import app.falak.player.ui.PlayerActivity.Companion.LEVEL_BRIGHTNESS
-import app.falak.player.ui.PlayerActivity.Companion.TITLE_ROOM_DP
 
 
 /** Films, episodes and replays that know their length can be sought; live TV can't. */
@@ -201,7 +200,13 @@ internal fun PlayerActivity.showLevel(text: String, fraction: Float?) {
 
 /** (8.71) Opens [PlayerDrawer] with these rows; the controls stay up behind it until it closes. */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
-internal fun PlayerActivity.openDrawer(title: String, rows: List<PlayerDrawer.Row>, back: (() -> Unit)? = null, focusAt: Int = -1) {
+internal fun PlayerActivity.openDrawer(
+    title: String, rows: List<PlayerDrawer.Row>, back: (() -> Unit)? = null, focusAt: Int = -1,
+    /** (11.6) Words over the rows. */
+    note: CharSequence? = null,
+    /** (11.6) Told once the list is closed or another takes its place. */
+    gone: (() -> Unit)? = null,
+) {
     if (inPip || !drawerReady) return
     if (tvLayout) {
         playerView.controllerShowTimeoutMs = 0
@@ -215,7 +220,7 @@ internal fun PlayerActivity.openDrawer(title: String, rows: List<PlayerDrawer.Ro
         queue.getOrNull(index)?.name?.takeIf { it.isNotBlank() },
         rows.firstOrNull { it.checked }?.label,
     ).joinToString("  ·  ")
-    drawer.show(title, rows, back, under, focusAt)
+    drawer.show(title, rows, back, under, focusAt, note, gone)
 }
 
 /** (8.71) Picture size in the panel: Fit, Fill, Zoom; (11.5) for what plays, or for everything. */
@@ -539,33 +544,6 @@ internal fun PlayerActivity.setBadges(labels: List<String>) {
         )
     }
     badgesRow.visibility = if (labels.isEmpty()) View.GONE else View.VISIBLE
-}
-
-/** Phones: the name beside the buttons when it gets [TITLE_ROOM_DP], else on a line of its own under them. */
-@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
-internal fun PlayerActivity.fitTitle() {
-    val row = titleRow ?: return
-    val gap = titleGap ?: return
-    if (row.width == 0) return
-    var others = 0
-    for (i in 0 until row.childCount) {
-        val c = row.getChildAt(i)
-        if (c === titleView || c === gap || c.visibility == View.GONE) continue
-        val m = c.layoutParams as? ViewGroup.MarginLayoutParams
-        others += c.width + (m?.marginStart ?: 0) + (m?.marginEnd ?: 0)
-    }
-    val below = row.width - row.paddingLeft - row.paddingRight - others < dp(TITLE_ROOM_DP)
-    if (below == titleBelow) return
-    titleBelow = below
-    (titleView.parent as? ViewGroup)?.removeView(titleView)
-    (gap.parent as? ViewGroup)?.removeView(gap)
-    val at = row.indexOfChild(searchButton) + 1
-    if (below) {
-        row.addView(gap, at, LinearLayout.LayoutParams(0, 1, 1f))
-        topBar.addView(titleView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(4) })
-    } else {
-        row.addView(titleView, at, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-    }
 }
 
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])

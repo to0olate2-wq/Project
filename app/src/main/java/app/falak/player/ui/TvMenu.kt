@@ -50,7 +50,7 @@ import app.falak.player.data.Settings
 
 /**
  * (8.77, the owner: the TV menu arranged like the phone's bar) The TV's top menu as an ordered list of what shows:
- * the sections and the tools, each look its own (`Settings.cinemaMenu` / `classicMenu`, this device's;
+ * the sections and the tools, the same in every look (`Settings.cinemaMenu`, this device's;
  * empty = the look's own menu). Settings always stays (it is the way back here). The menu draws the items in
  * this order: everything up to the last section in the sections' row (where the remote lands first), then the rest
  * after a thin line, as before.
@@ -83,38 +83,25 @@ internal object TvMenu {
     fun section(key: String): Section? = SECTIONS[key]
 
     /**
-     * Each look's menu as it comes. (9.7, the owner OK'd it: 12 icons were too many) Recently watched, Recordings,
+     * The menu as it comes, the same in every look (10.3). (9.7, the owner OK'd it: 12 icons were too many) Recently watched, Recordings,
      * What's new and Update playlist are left out (Home's rows, Settings → Recordings & reminders, Settings → Help
      * and about, Settings → Playlists have them); "Arrange the menu" puts them back. Playlists and Downloads show
      * only when there is something behind them (two playlists or more, a download).
      */
-    fun defaultFor(look: String): List<String> = when (look) {
-        "classic" -> listOf(HOME, LIVE, GUIDE, MOVIES, SERIES, FAVORITES, PLAYLISTS, SEARCH, DOWNLOADS, SETTINGS)
-        else -> listOf(HOME, LIVE, MOVIES, SERIES, FAVORITES, PLAYLISTS, SEARCH, GUIDE, DOWNLOADS, SETTINGS)
-    }
+    val DEFAULT = listOf(HOME, LIVE, MOVIES, SERIES, FAVORITES, PLAYLISTS, SEARCH, GUIDE, DOWNLOADS, SETTINGS)
 
     /** What shows, in order: known items once each, Settings always (at the end when it was left out). */
-    fun of(saved: List<String>, look: String): List<String> {
-        val known = saved.filter { it in ALL }.distinct().ifEmpty { defaultFor(look) }
+    fun of(saved: List<String>): List<String> {
+        val known = saved.filter { it in ALL }.distinct().ifEmpty { DEFAULT }
         return if (SETTINGS in known) known else known + SETTINGS
     }
 
-    fun saved(s: Settings, look: String): List<String> = when (look) {
-        "classic" -> s.classicMenu
-        else -> s.cinemaMenu
-    }
+    fun save(s: Settings, shown: List<String>): Settings =
+        s.copy(cinemaMenu = of(shown).let { if (it == DEFAULT) emptyList() else it })
 
-    fun save(s: Settings, look: String, shown: List<String>): Settings {
-        val kept = of(shown, look).let { if (it == defaultFor(look)) emptyList() else it }
-        return when (look) {
-            "classic" -> s.copy(classicMenu = kept)
-            else -> s.copy(cinemaMenu = kept)
-        }
-    }
-
-    /** The arranging window's list: what shows (in order), then what is left out (in the look's own order). */
-    fun rows(shown: List<String>, look: String): List<String> =
-        shown + (defaultFor(look) + ALL).distinct().filter { it !in shown }
+    /** The arranging window's list: what shows (in order), then what is left out (in the usual order). */
+    fun rows(shown: List<String>): List<String> =
+        shown + (DEFAULT + ALL).distinct().filter { it !in shown }
 
     /** [key] moved one place up (−1) or down (+1) among what shows. */
     fun moved(shown: List<String>, key: String, by: Int): List<String> {
@@ -181,9 +168,6 @@ internal fun tvMenuIcon(key: String): Painter {
 /** Screen tests: the arranging window over the page (opened by the menu, always on screen on a TV). */
 internal var arrangeMenuForTest by mutableStateOf(false)
 
-/** The look whose menu is drawn ("cinema" or "classic"). */
-internal fun menuLookOf(s: Settings): String = BarTabs.lookOf(s.appLook)
-
 /**
  * What the TV menu shows right now, in the order chosen: items with nothing behind them stay out (a section with
  * nothing in it, the guide without live channels, Recordings and Sports in the Kids profile, Downloads with none…).
@@ -196,10 +180,9 @@ internal fun rememberTvMenu(vm: LibraryViewModel, state: AppState): List<String>
     val hasDownloads = !kids && rememberDownloads().isNotEmpty()
     val playlist = vm.playlist
     val several = switchable(state)
-    val look = menuLookOf(state.settings)
-    val saved = TvMenu.saved(state.settings, look)
-    return remember(sections, hasLive, kids, hasDownloads, playlist != null, several, look, saved) {
-        TvMenu.of(saved, look).filter { key ->
+    val saved = state.settings.cinemaMenu
+    return remember(sections, hasLive, kids, hasDownloads, playlist != null, several, saved) {
+        TvMenu.of(saved).filter { key ->
             val s = TvMenu.section(key)
             when {
                 s != null -> s in sections
@@ -221,10 +204,9 @@ internal fun rememberTvMenu(vm: LibraryViewModel, state: AppState): List<String>
  */
 @Composable
 fun ArrangeMenuDialog(vm: LibraryViewModel, state: AppState, onDismiss: () -> Unit) {
-    val look = menuLookOf(state.settings)
-    val shown = TvMenu.of(TvMenu.saved(state.settings, look), look)
-    val rows = TvMenu.rows(shown, look)
-    fun save(list: List<String>) = vm.updateSettings { TvMenu.save(it, look, list) }
+    val shown = TvMenu.of(state.settings.cinemaMenu)
+    val rows = TvMenu.rows(shown)
+    fun save(list: List<String>) = vm.updateSettings { TvMenu.save(it, list) }
     // The remote stays on the item (or its arrow) it moved, wherever that went.
     var focusKey by remember { mutableStateOf<Pair<String, Int>?>(TvMenu.HOME to 0) }
     val listState = rememberLazyListState()
@@ -296,7 +278,7 @@ fun ArrangeMenuDialog(vm: LibraryViewModel, state: AppState, onDismiss: () -> Un
                     ArrangeMenuButton("Done", solid = true, onClick = onDismiss)
                     ArrangeMenuButton("Restore defaults") {
                         focusKey = TvMenu.HOME to 0
-                        save(TvMenu.defaultFor(look))
+                        save(TvMenu.DEFAULT)
                     }
                 }
             }

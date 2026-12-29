@@ -70,7 +70,7 @@ Every look comes in a light and a dark theme and seven colours, and the menu sta
 - **One poster for several copies** of a film, with its versions to choose from (4K, dubbed, subtitled).
 - **What can I finish?** Say how much time you have, and it shows what fits.
 - **Search** for channels, films, series, actors and programmes from any page, also by voice.
-- **Follow a series** to hear about new episodes, and keep a list of your own.
+- **Follow a series** to hear about new episodes, on a phone with the app closed too, and keep a list of your own.
 
 ## Recordings and reminders
 

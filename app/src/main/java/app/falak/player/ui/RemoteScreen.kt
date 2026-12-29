@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.falak.player.data.AppDates
 import app.falak.player.data.AppState
 import app.falak.player.falakApp
 import app.falak.player.sync.SyncServer
@@ -134,7 +135,7 @@ fun RemoteScreen(vm: LibraryViewModel, state: AppState) {
             Spacer(Modifier.height(22.dp))
             Kicker(if (state.remotes.isEmpty()) "No phones paired yet" else "Paired phones", color = Muted)
             Spacer(Modifier.height(6.dp))
-            val fmt = remember { java.text.SimpleDateFormat("d MMM", java.util.Locale.getDefault()) }
+            val fmt = remember { java.text.SimpleDateFormat("d MMM", AppDates.locale) }
             state.remotes.sortedByDescending { it.lastUsed }.forEach { r ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {

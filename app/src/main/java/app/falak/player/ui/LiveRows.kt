@@ -251,11 +251,12 @@ private fun GroupRow(
     // as a group of its own): no row of a lone "See all" tile. The list of all channels still has them.
     if (!closed && shown.isEmpty()) return
     Shelf(
-        if (locked) "🔒 $title" else title,
+        title,
         onSeeAll = { onGroup(name) },
         key = name,
         count = if (locked) null else countLabel(all.size),
         channels = all,
+        locked = locked,
     ) {
         items(shown, key = { it.id }) { ch -> card(ch, all) }
         if (closed || all.size > shown.size) {

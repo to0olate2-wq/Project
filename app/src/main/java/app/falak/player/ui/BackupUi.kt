@@ -248,7 +248,7 @@ fun rememberBackup(onNote: (String?) -> Unit): BackupControl {
 
 /** "Saved on 14 Nov 2026 on Pixel 8." */
 private fun savedOn(b: BackupFile): String {
-    val day = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(java.util.Date(b.made))
+    val day = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM, app.falak.player.data.AppDates.locale).format(java.util.Date(b.made))
     return "Saved on $day" + (if (b.device.isNotBlank()) " on ${b.device}" else "") + "."
 }
 

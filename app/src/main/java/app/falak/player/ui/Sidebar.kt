@@ -835,9 +835,10 @@ fun FilterChips(
         }
         items(names, key = { "g:$it" }) { g ->
             CountChip(
-                if (g in locked) "🔒 $g" else g,
+                g,
                 if (g in locked) null else groups[g]?.size,
                 selected == g,
+                locked = g in locked,
                 onLongClick = { onOptions(g) },
             ) { onSelect(g) }
         }
@@ -847,7 +848,7 @@ fun FilterChips(
 
 @Composable
 @OptIn(ExperimentalFoundationApi::class)
-internal fun CountChip(label: String, count: Int?, selected: Boolean, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
+internal fun CountChip(label: String, count: Int?, selected: Boolean, locked: Boolean = false, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
     val shape = RoundedCornerShape(50)
     val fg = Paper
     Row(
@@ -859,6 +860,7 @@ internal fun CountChip(label: String, count: Int?, selected: Boolean, onLongClic
             .padding(horizontal = 13.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (locked) LockMark()
         Text(
             label,
             fontFamily = Sans,
@@ -982,7 +984,7 @@ internal fun FinishDialog(items: List<Channel>, progress: Map<String, Watch>, pl
     val picks = remember(progress, playlistId, minutes, byId) {
         app.falak.player.data.Finish.fits(progress, playlistId, minutes).mapNotNull { p -> byId[p.id]?.let { it to p } }
     }
-    val clock = remember(context) { android.text.format.DateFormat.getTimeFormat(context) }
+    val clock = remember(context) { app.falak.player.data.AppDates.time(context) }
     val now = remember(minutes) { System.currentTimeMillis() }
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,

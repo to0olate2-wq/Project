@@ -2,25 +2,16 @@ package app.falak.player.ui
 
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import app.falak.player.data.PlayFrom
 import app.falak.player.FreezeWatch
-import android.app.PictureInPictureParams
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color
-import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
-import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.text.Spannable
-import android.text.SpannableStringBuilder
-import android.text.style.ForegroundColorSpan
-import android.text.style.StyleSpan
-import android.util.Rational
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.KeyEvent
@@ -32,7 +23,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.annotation.RequiresApi
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,9 +31,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.fillMaxSize
 import app.falak.player.PrayerAlerts
 import app.falak.player.ProgramAlerts
-import app.falak.player.data.done
-import app.falak.player.data.ProgramAlert
-import app.falak.player.player.TrackMatch
 import app.falak.player.player.PictureSizes
 import app.falak.player.player.TrackMemory
 import app.falak.player.player.LiveCaptions
@@ -57,64 +44,39 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.text.CueGroup
 import androidx.media3.common.ForwardingPlayer
 import androidx.media3.common.MediaItem
-import androidx.media3.common.MediaMetadata
-import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
-import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.Tracks
 import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
-import androidx.media3.datasource.DefaultDataSource
-import androidx.media3.datasource.okhttp.OkHttpDataSource
-import androidx.media3.exoplayer.DefaultLoadControl
-import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
-import androidx.media3.exoplayer.mediacodec.MediaCodecUtil
 import app.falak.player.player.NoPicture
-import androidx.media3.exoplayer.hls.HlsMediaSource
-import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.extractor.ExtractorsFactory
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.DefaultTrackNameProvider
 import androidx.media3.ui.PlayerView
 import app.falak.player.player.FrameRateMatch
 import app.falak.player.player.SubtitleStyle
-import app.falak.player.player.CaptionLayout
-import app.falak.player.player.CaptionText
 import app.falak.player.player.Word
 import app.falak.player.data.Settings
-import app.falak.player.data.PlayerInfo
 import app.falak.player.R
 import app.falak.player.player.CaptionSniffer
 import app.falak.player.player.Captions
 import app.falak.player.player.Engine
-import app.falak.player.player.EngineAdvisor
-import app.falak.player.player.SniffingExtractorsFactory
-import app.falak.player.player.SniffingHlsExtractorFactory
 import app.falak.player.player.VlcPlayer
 import org.videolan.libvlc.util.VLCVideoLayout
 import app.falak.player.data.mine
 import app.falak.player.data.Habits
 import app.falak.player.data.Channel
-import app.falak.player.data.Epg
 import app.falak.player.data.Kind
 import app.falak.player.data.OpenSubtitles
-import app.falak.player.data.SubtitleResult
-import app.falak.player.data.Repository
-import app.falak.player.data.progressKey
 import app.falak.player.repo
-import app.falak.player.autoSync
 
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 class PlayerActivity : ComponentActivity() {
@@ -162,8 +124,6 @@ class PlayerActivity : ComponentActivity() {
         internal const val GLASS_REST_EDGE = 0x38FFFFFF
         internal const val GLASS_LIT = 0x42FFFFFF
         internal val GLASS_LIT_EDGE = 0xCCFFFFFF.toInt()
-        /** Phones: the least room the name keeps beside the top buttons before it goes under them. */
-        const val TITLE_ROOM_DP = 140
 
         /** (11.3) What this app last sent to the Chromecast; null when nothing is on there. */
         internal var castSent: CastSent? = null
@@ -200,7 +160,6 @@ class PlayerActivity : ComponentActivity() {
     internal lateinit var aspectButton: TextView
 
     /** Audio and subtitles in one button (one panel with both lists). */
-    internal lateinit var tracksButton: TextView
     // (8.71, the new player the owner OK'd) Subtitles and audio as two buttons, a film's start over, a series'
     // episodes and next one, a TV's Pause button with its word, the clock with "ends at", the name and what's on at
     // the bottom left, and one see-through panel on the right for every list.
@@ -438,7 +397,7 @@ class PlayerActivity : ComponentActivity() {
         }
     }
     internal val hideBanner = Runnable { bannerView.visibility = View.GONE }
-    private val timeFormat by lazy { android.text.format.DateFormat.getTimeFormat(this) }
+    private val timeFormat by lazy { app.falak.player.data.AppDates.time(this) }
 
     // ---- two channels at once ----
 
@@ -781,7 +740,6 @@ class PlayerActivity : ComponentActivity() {
             contentDescription = "Cast to a Chromecast"
             visibility = if (cast != null) View.VISIBLE else View.GONE
         }
-        tracksButton = pill("Audio and subtitles", R.drawable.ic_pl_subtitles) { showTracksPanel() }.apply { visibility = View.GONE }
         // 8.42: zap away and be brought back (a break in a match), and play this on the other device.
         hopButton = pill(HOP_LABEL, R.drawable.ic_pl_hop) { hopClicked() }.apply { visibility = View.GONE }
         handoffButton = pill(if (tvLayout) "On phone" else "On TV", if (tvLayout) R.drawable.ic_pl_phone else R.drawable.ic_pl_tv) { handoffClicked() }
@@ -849,7 +807,7 @@ class PlayerActivity : ComponentActivity() {
             root.addView(d.view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             d.onClosed = {
                 playerView.controllerShowTimeoutMs = 3500
-                if (playerView.isControllerFullyVisible || !tvLayout) playerView.showController()
+                if (!locked && (playerView.isControllerFullyVisible || !tvLayout)) playerView.showController()
             }
         }
         topBar = buildTopBar()
@@ -1245,8 +1203,7 @@ class PlayerActivity : ComponentActivity() {
         repo.handNow = null
         // A hop and "Still watching?" end with the player.
         hop = null
-        stillDialog?.let { d -> runCatching { d.dismiss() } }
-        stillDialog = null
+        if (stillAsking) drawer.close()
         prayerJob?.cancel()
         alertJob?.cancel()
         // Two-screen mode ends when the player leaves the screen.
@@ -2006,6 +1963,12 @@ class PlayerActivity : ComponentActivity() {
             "size" -> showAspectDrawer()
             "sleep" -> showSleepDialog()
             "timing" -> showSubtitleTiming()
+            "sound" -> showSoundTiming(back = { showEngineDialog() })
+            "info" -> showStreamInfo()
+            "record" -> showRecordDialog()
+            "hop" -> hopClicked()
+            "speech" -> askForSpeechModel("test")
+            "still" -> showStillDialog()
         }
     }
 
@@ -2251,11 +2214,6 @@ class PlayerActivity : ComponentActivity() {
 
     /** The accent colour picked in Settings (8.45), for the player's own views. */
     internal val accentInt: Int get() = Accents.of(repo.state.value.settings.accent).darkArgb.toInt()
-
-    /** Phones: the row of buttons the name shares when it fits ([fitTitle]). */
-    internal var titleRow: LinearLayout? = null
-    internal var titleGap: View? = null
-    internal var titleBelow = false
 
     // ---- (8.71) the page shown while paused ----
 
@@ -2613,7 +2571,7 @@ class PlayerActivity : ComponentActivity() {
     internal var wasReady = false
     internal val stalls = ArrayDeque<Long>()
 
-    // ---- service report (Settings → Playlists & TV guide) ----
+    // ---- service report (Settings → Channels & TV guide) ----
 
     /** When the live channel being started was chosen (elapsedRealtime); 0 once it plays or fails. */
     internal var serviceStartAt = 0L
@@ -2646,7 +2604,7 @@ class PlayerActivity : ComponentActivity() {
 
     /** The last key or touch (elapsed time). */
     internal var lastTouchMs = android.os.SystemClock.elapsedRealtime()
-    internal var stillDialog: android.app.AlertDialog? = null
+    internal var stillAsking = false
     internal var stillLeft = 0
 
     override fun onUserInteraction() {
@@ -2767,7 +2725,7 @@ class PlayerActivity : ComponentActivity() {
     internal fun askStillWatchingForTest(): Boolean {
         playerView.hideController()
         showStillDialog()
-        return stillDialog != null
+        return stillAsking && drawer.isOpen
     }
 
     internal fun lockForTest(): Boolean {

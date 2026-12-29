@@ -377,7 +377,7 @@ fun MatchCard(
 @Composable
 fun hourMinute(ms: Long): String {
     val context = androidx.compose.ui.platform.LocalContext.current
-    return android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(ms))
+    return app.falak.player.data.AppDates.time(context).format(java.util.Date(ms))
 }
 
 /** A collection of films (8.34): the first film's poster, the collection's name and how many films. */
@@ -436,13 +436,15 @@ fun Shelf(
     count: String? = null,
     /** The row's channels, when it is a row of channels (see [LocalRowChannels]). */
     channels: List<Channel>? = null,
+    /** (11.6) A group behind the PIN: a lock before its name. */
+    locked: Boolean = false,
     content: LazyListScope.() -> Unit,
 ) {
     val scroller = LocalHomeScroller.current
     // On Home, Films and Series the row keeps its place while the page is away.
     val rowState = LocalRowStates.current?.invoke(key) ?: androidx.compose.foundation.lazy.rememberLazyListState()
     Column(Modifier.fillMaxWidth().pinToTop().padding(top = 22.dp)) {
-        SectionHeader(title, onSeeAll, count, row = key)
+        SectionHeader(title, onSeeAll, count, row = key, locked = locked)
         // The page itself scrolls whole rows into place (see HomeScroller); the row keeps the
         // normal sideways behaviour.
         CompositionLocalProvider(

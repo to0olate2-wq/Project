@@ -32,7 +32,6 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -163,14 +162,12 @@ fun DetailsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                         // Save it to watch without internet; delete the copy once it's downloaded.
                         DownloadActions(vm, ch, round = round)
                     }
-                    DownloadProgress(vm, ch)
+                    DownloadProgress(vm, ch, round = !stage.tv)
                     // 8.34: the same film listed again (another language or quality).
                     VersionChips(vm, ch, excluded) { other -> vm.openDetails(other, instead = true) }
                     if (watched != null && watched.dur > 0) {
-                        LinearProgressIndicator(
-                            progress = { (watched.pos.toFloat() / watched.dur).coerceIn(0f, 1f) },
-                            color = Signal,
-                            trackColor = Hairline,
+                        ProgressLine(
+                            watched.pos.toFloat() / watched.dur,
                             modifier = Modifier.padding(top = 12.dp).widthIn(max = 420.dp).fillMaxWidth().height(3.dp),
                         )
                     }

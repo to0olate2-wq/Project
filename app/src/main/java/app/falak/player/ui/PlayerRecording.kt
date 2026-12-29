@@ -7,7 +7,6 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
-import app.falak.player.R
 import app.falak.player.data.Channel
 import app.falak.player.data.Kind
 import app.falak.player.repo
@@ -216,43 +215,36 @@ internal fun PlayerActivity.showRecordDialog() {
     val rc = app.falak.player.record.RecordCenter
     val busy = rc.busyNow(ch.id)
     if (busy != null) {
-        android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Recording “${busy.title}”")
-            .setMessage(
-                "Since ${time(busy.startedAt.takeIf { it > 0 } ?: busy.start)}, until ${time(busy.stop)}  ·  " +
-                    app.falak.player.OfflineCenter.sizeLabel(busy.size),
-            )
-            .setPositiveButton("Stop recording") { _, _ ->
-                rc.stop(busy.id)
-                toast("Saved in Recordings")
-            }
-            .setNegativeButton("Keep recording", null)
-            .setNeutralButton("Recordings") { _, _ -> leaveTo("RECORDINGS") }
-            .show()
+        openDrawer(
+            "Recording",
+            listOf(
+                PlayerDrawer.Row("Keep recording") {},
+                PlayerDrawer.Row("Stop recording", "What it has is kept") {
+                    rc.stop(busy.id)
+                    toast("Saved in Recordings")
+                },
+                PlayerDrawer.Row("Recordings", more = true) { leaveTo("RECORDINGS") },
+            ),
+            note = "“${busy.title}”\nSince ${time(busy.startedAt.takeIf { it > 0 } ?: busy.start)}, until ${time(busy.stop)}  ·  " +
+                app.falak.player.OfflineCenter.sizeLabel(busy.size),
+        )
         return
     }
     val now = System.currentTimeMillis()
     val late = repo.state.value.settings.recordLate.coerceIn(0, 60) * 60_000L
     val prog = repo.epg.value[ch.epgKey]?.firstOrNull { now >= it.start && now < it.stop }
-    val choices = ArrayList<Pair<String, () -> Unit>>()
+    val choices = ArrayList<PlayerDrawer.Row>()
     if (prog != null && prog.stop > now + 60_000L) {
         // From its start when the buffer still has it.
         val fromStart = shift?.oldest()?.let { it <= prog.start } == true
-        choices += "“${prog.title}” until ${time(prog.stop + late)}" + (if (fromStart) " (from its start)" else "") to {
+        choices += PlayerDrawer.Row("“${prog.title}”", "Until ${time(prog.stop + late)}" + if (fromStart) ", from its start" else "") {
             startRecording(pl, ch, prog, prog.stop + late)
         }
     }
     for ((label, minutes) in listOf("30 minutes" to 30, "1 hour" to 60, "2 hours" to 120, "3 hours" to 180)) {
-        choices += "For $label" to { startRecording(pl, ch, null, System.currentTimeMillis() + minutes * 60_000L) }
+        choices += PlayerDrawer.Row("For $label", "Until ${time(now + minutes * 60_000L)}") { startRecording(pl, ch, null, System.currentTimeMillis() + minutes * 60_000L) }
     }
-    android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-        .setTitle("Record ${ch.name}")
-        .setItems(choices.map { it.first }.toTypedArray()) { d, which ->
-            d.dismiss()
-            choices[which].second()
-        }
-        .setNegativeButton("Close", null)
-        .show()
+    openDrawer("Record", choices)
 }
 
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])

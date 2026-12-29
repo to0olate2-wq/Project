@@ -92,8 +92,6 @@ private const val REFRESH_DELAY_MS = 3 * 60_000L
 
 /** (8.71) The guide is downloaded again in the background at this age (it counts as old at 8 h). */
 private const val GUIDE_QUIET_REFRESH_MS = 7 * 3_600_000L
-/** Followed series are checked for new episodes at most this often. */
-private const val FOLLOW_CHECK_MS = 6 * 3_600_000L
 
 /** (8.67) Opening a playlist's saved copy slower than this sends its numbers (see reportSlowOpening). */
 private const val SLOW_OPEN_MS = 15_000L
@@ -213,9 +211,6 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         list = savedList, page = settingsPage, focus = settingsFocus, entry = settingsEntry, film = details, film2 = vodInfo,
         series = series, series2 = seriesInfo, person = person, arrange = arrangeTarget,
     )
-
-    /** The pages of the way back, the lists first (for tests). */
-    internal fun wayBack(): List<Screen> = trail.map { it.screen }
 
     private fun cutTrail(size: Int) {
         while (trail.size > size) closedPages += trail.removeAt(trail.lastIndex).uid
@@ -905,17 +900,12 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---- voice search ----
 
-    /** Counts what voice search heard (the classic look opens its search row for it). */
-    var voiceHeard by mutableIntStateOf(0)
-        private set
-
     /** What voice search heard: searched for on the lists, everything in this playlist from Home. */
     fun heardSearch(text: String) {
         if (playlist == null) return
         screen = Screen.LIBRARY
         group = null
         query = text
-        voiceHeard++
     }
 
     /** The search box's "ع / EN": voice search listens for the other language from now on. */
@@ -1536,6 +1526,10 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
                 runCatching { app.falak.player.data.Tidy.saveMemo(repo.tidyNamesFile(pid), live) }
             }
         }
+        // (11.6) Films still to be downloaded take the address they have in this list.
+        if (pid != null) viewModelScope.launch(quietWork) {
+            runCatching { app.falak.player.OfflineCenter.listLoaded(pid, { built.byId[it] }, built.movies) }
+        }
         // The player keeps its own reference for its channel list: point it at the new copy so
         // the old one can be freed (it otherwise stayed in memory beside the new one).
         if (repo.currentIndex === old) repo.currentIndex = index
@@ -1838,6 +1832,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             if (current) playlist = p
             repo.updatePlaylist(p)
             if (source || guide) repo.forgetCopy(p.id, guide = guide || login)
+            if (login) app.falak.player.OfflineCenter.loginChanged(p.id)
             if (current && source) {
                 open(p, refresh = true)
             } else if (current) {
@@ -2180,35 +2175,16 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         if (repo.isFollowed(p.id, show.seriesId)) repo.unfollow(p.id, show.seriesId) else repo.follow(p.id, show, episodes)
     }
 
-    /**
-     * Followed series of [p]: any new episodes since last time? At most every few hours, one series
-     * at a time, never while something plays. Each find goes to What's new (and a notification).
-     */
-    private suspend fun checkFollowedSeries(p: Playlist) {
-        if (repo.xtreamFor(p) == null && !p.isCombined && !p.isPortal) return
-        val now = System.currentTimeMillis()
-        val due = state.value.followed[p.id].orEmpty().filter { now - it.checkedAt > FOLLOW_CHECK_MS }.take(25)
-        for (f in due) {
+    /** Followed series of [p]: any new episodes since last time ([app.falak.player.NewEpisodes])? Never while something plays. */
+    private suspend fun checkFollowedSeries(p: Playlist) = app.falak.player.NewEpisodes.check(
+        repo, p,
+        showOf = { id -> index.series.firstOrNull { it.seriesId == id } },
+        ready = {
             while (repo.playerOpen || repo.previewOpen || repo.listening) delay(30_000)
-            if (playlist?.id != p.id) return
-            val count = try {
-                repo.loadSeries(p, f.seriesId).seasons.sumOf { it.episodes.size }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                app.falak.player.data.Caught.note("checking for new episodes", e)
-                continue // the server didn't answer: try again next time
-            }
-            val known = f.episodes
-            repo.setFollowedCount(p.id, f.seriesId, count)
-            if (known > 0 && count > known) {
-                val show = index.series.firstOrNull { it.seriesId == f.seriesId }
-                    ?: Channel(id = "series:${f.seriesId}", name = f.name, group = "", url = "", logo = f.logo, kind = Kind.SERIES, seriesId = f.seriesId)
-                val notice = repo.addEpisodeNotice(p, show, count - known)
-                if (state.value.settings.notifyNew) app.falak.player.data.Notifier.newContent(getApplication<Application>(), notice)
-            }
-            delay(1_500)
-        }
+            playlist?.id == p.id
+        },
+    ) { notice ->
+        if (state.value.settings.notifyNew) app.falak.player.data.Notifier.newContent(getApplication<Application>(), notice)
     }
 
     // ---- What's new, and pages asked for from elsewhere (the player, a notification) ----
@@ -2989,6 +2965,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         val change = PlaylistChange.of(was, now)
         if (change.source) {
             repo.forgetCopy(now.id, guide = change.login)
+            if (change.login) app.falak.player.OfflineCenter.loginChanged(now.id)
             open(now, refresh = true)
         } else if (change.guide) {
             loadGuide(force = true, delayMs = 1_500)

@@ -8,7 +8,6 @@ import app.falak.player.PrayerAlerts
 import app.falak.player.player.SleepTimer
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
-import app.falak.player.R
 import app.falak.player.data.Kind
 import app.falak.player.repo
 import app.falak.player.ui.PlayerActivity.Companion.STILL_ANSWER_S
@@ -138,15 +137,14 @@ internal fun PlayerActivity.kidsStop(block: app.falak.player.data.KidsTime.Block
 /** Once a second: hours without a key or touch → ask; a minute without an answer → stop. */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.stillTick() {
-    val d = stillDialog
-    if (d != null) {
+    if (stillAsking) {
         stillLeft--
         if (stillLeft <= 0) {
-            stillDialog = null
-            runCatching { d.dismiss() }
+            stillAsking = false
+            drawer.close()
             stillStop()
         } else {
-            d.setMessage(stillText())
+            drawer.say(stillText())
         }
         return
     }
@@ -164,27 +162,24 @@ internal fun PlayerActivity.stillTick() {
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.showStillDialog() {
     stillLeft = STILL_ANSWER_S
-    stillDialog = android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-        .setTitle("Still watching?")
-        .setMessage(stillText())
-        .setPositiveButton("Keep watching") { _, _ ->
-            stillDialog = null
-            lastTouchMs = android.os.SystemClock.elapsedRealtime()
-        }
-        .setNegativeButton("Stop") { _, _ ->
-            stillDialog = null
-            stillStop()
-        }
-        .setOnCancelListener {
-            // Back: as Keep watching (someone is there).
-            stillDialog = null
-            lastTouchMs = android.os.SystemClock.elapsedRealtime()
-        }
-        .show()
+    openDrawer(
+        "Still watching?",
+        listOf(
+            PlayerDrawer.Row("Keep watching") {},
+            PlayerDrawer.Row("Stop") { stillStop() },
+        ),
+        note = stillText(),
+        gone = {
+            // Answered, or closed with Back or a tap beside it: someone is there.
+            if (stillAsking) lastTouchMs = android.os.SystemClock.elapsedRealtime()
+            stillAsking = false
+        },
+    )
+    stillAsking = drawerOpen()
 }
 
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
-internal fun PlayerActivity.stillText() = "Nothing pressed for a while. It stops in $stillLeft s to save your data and your provider's connection."
+internal fun PlayerActivity.stillText() = "Nothing pressed for a while. It stops in $stillLeft\u00a0s to save your data and your provider's connection."
 
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.stillStop() {

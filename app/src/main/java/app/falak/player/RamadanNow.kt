@@ -52,7 +52,7 @@ object RamadanNow {
 
     /** A title and a line under it, for Home and the ambient screen. */
     fun lines(context: Context, phase: Ramadan.Phase, now: Long): Pair<String, String> {
-        val time = android.text.format.DateFormat.getTimeFormat(context)
+        val time = app.falak.player.data.AppDates.time(context)
         fun clock(at: Long) = time.format(java.util.Date(at))
         // (11.3) The city it is for: a time zone's own may be half an hour off (Settings → Prayer times → City).
         val place = PrayerAlerts.place(context, context.repo)
@@ -63,7 +63,7 @@ object RamadanNow {
             is Ramadan.Phase.Night ->
                 "Suhoor until ${clock(phase.imsak)}" to "Ramadan · day ${phase.day} begins · Imsak in ${Ramadan.countdown(now, phase.imsak)}$where"
             is Ramadan.Phase.Soon -> {
-                val first = java.text.SimpleDateFormat("EEEE d MMMM", java.util.Locale.getDefault())
+                val first = java.text.SimpleDateFormat("EEEE d MMMM", app.falak.player.data.AppDates.locale)
                     .format(java.util.Date(Ramadan.startOf(phase.first) + 12 * 3_600_000L))
                 (if (phase.days == 1) "Ramadan begins tomorrow" else "Ramadan begins in ${phase.days} days") to
                     "Ramadan Kareem · the first fast is on $first"
@@ -154,7 +154,7 @@ internal object SuhoorAlarm {
                     )
                 }
             }
-            val time = android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(imsak))
+            val time = app.falak.player.data.AppDates.time(context).format(java.util.Date(imsak))
             val open = Intent(context, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             val tap = PendingIntent.getActivity(context, 9, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)

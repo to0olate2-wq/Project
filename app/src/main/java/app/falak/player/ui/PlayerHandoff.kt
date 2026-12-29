@@ -8,7 +8,6 @@ import androidx.compose.runtime.setValue
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
-import app.falak.player.R
 import app.falak.player.data.mine
 import app.falak.player.data.Kind
 import app.falak.player.data.progressKey
@@ -45,15 +44,14 @@ internal fun PlayerActivity.updateHopButton() {
 internal fun PlayerActivity.hopClicked() {
     val h = hop
     if (h != null) {
-        android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Back to ${h.name} at ${time(h.until)}")
-            .setItems(arrayOf("Go back now", "Stay here (cancel)")) { d, which ->
-                d.dismiss()
-                if (which == 0) hopBack() else hop = null
-                updateHopButton()
-            }
-            .setNegativeButton("Close", null)
-            .show()
+        openDrawer(
+            "Back in…",
+            listOf(
+                PlayerDrawer.Row("Go back now") { hopBack(); updateHopButton() },
+                PlayerDrawer.Row("Stay here", "It won't go back by itself") { hop = null; updateHopButton() },
+            ),
+            note = "Back to ${h.name} at ${time(h.until)}",
+        )
         return
     }
     val ch = queue.getOrNull(index) ?: return
@@ -67,18 +65,18 @@ internal fun PlayerActivity.hopClicked() {
     if (nextStart != null && nextStart - wall in 60_000L..4 * 3_600_000L) {
         choices += (if (next != null) "When “${next.title}” starts (${time(nextStart)})" else "When the next programme starts (${time(nextStart)})") to nextStart
     }
-    android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-        .setTitle("Watch something else, then back to ${ch.name}")
-        .setItems(choices.map { it.first }.toTypedArray()) { d, which ->
-            d.dismiss()
-            val until = choices[which].second
-            hop = Hop(queue, index, ch.id, ch.name, until)
-            updateHopButton()
-            Toast.makeText(this, "Back to ${ch.name} at ${time(until)}. Change channel as you like.", Toast.LENGTH_LONG).show()
-            openBrowser()
-        }
-        .setNegativeButton("Close", null)
-        .show()
+    openDrawer(
+        "Back in…",
+        choices.map { (label, until) ->
+            PlayerDrawer.Row(label) {
+                hop = Hop(queue, index, ch.id, ch.name, until)
+                updateHopButton()
+                Toast.makeText(this, "Back to ${ch.name} at ${time(until)}. Change channel as you like.", Toast.LENGTH_LONG).show()
+                openBrowser()
+            }
+        },
+        note = "Watch something else, then back to ${ch.name} by itself:",
+    )
 }
 
 /** Once a second: the time left on the button, and back when it's time. */
@@ -146,14 +144,7 @@ internal fun PlayerActivity.handoffClicked() {
     when (devices.size) {
         0 -> toast("No linked device found on this Wi-Fi. Open The Player on it and try again.")
         1 -> handTo(devices[0].first, devices[0].second)
-        else -> android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Play this on")
-            .setItems(devices.map { it.first }.toTypedArray()) { d, which ->
-                d.dismiss()
-                handTo(devices[which].first, devices[which].second)
-            }
-            .setNegativeButton("Close", null)
-            .show()
+        else -> openDrawer("Play this on", devices.map { (name, address) -> PlayerDrawer.Row(name) { handTo(name, address) } })
     }
 }
 

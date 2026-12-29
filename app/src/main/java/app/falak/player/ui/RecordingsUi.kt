@@ -84,7 +84,7 @@ private fun rememberRules(): List<SeriesRule> {
 @Composable
 private fun whenLabel(at: Long): String {
     val context = LocalContext.current
-    val time = android.text.format.DateFormat.getTimeFormat(context).format(Date(at))
+    val time = app.falak.player.data.AppDates.time(context).format(Date(at))
     val day = Calendar.getInstance().apply { timeInMillis = at }
     val today = Calendar.getInstance()
     fun same(a: Calendar, b: Calendar) = a.get(Calendar.YEAR) == b.get(Calendar.YEAR) && a.get(Calendar.DAY_OF_YEAR) == b.get(Calendar.DAY_OF_YEAR)
@@ -94,7 +94,7 @@ private fun whenLabel(at: Long): String {
         same(day, today) -> time
         same(day, tomorrow) -> "Tomorrow $time"
         same(day, yesterday) -> "Yesterday $time"
-        else -> SimpleDateFormat("EEE d MMM", Locale.getDefault()).format(Date(at)) + ", " + time
+        else -> SimpleDateFormat("EEE d MMM", app.falak.player.data.AppDates.locale).format(Date(at)) + ", " + time
     }
 }
 
@@ -458,11 +458,10 @@ private fun GalleryLine(job: app.falak.player.record.GallerySave.Job) {
         )
         if (job.busy) {
             Spacer(Modifier.height(8.dp))
-            androidx.compose.material3.LinearProgressIndicator(
-                progress = { job.percent / 100f },
-                modifier = Modifier.fillMaxWidth(),
-                color = Signal,
-                trackColor = Ink3,
+            ProgressLine(
+                job.percent / 100f,
+                modifier = Modifier.fillMaxWidth().height(4.dp),
+                track = Ink3,
             )
             Spacer(Modifier.height(6.dp))
             Text("You can leave this page: it carries on.", fontFamily = Sans, fontSize = 12.sp, color = Faint)

@@ -375,7 +375,7 @@ private fun AddonsIntro(onAdd: () -> Unit) {
 /** "1:02:45", "42:10". */
 private fun clock(ms: Long): String {
     val s = ms / 1000
-    return if (s >= 3600) "%d:%02d:%02d".format(s / 3600, s % 3600 / 60, s % 60) else "%d:%02d".format(s / 60, s % 60)
+    return if (s >= 3600) String.format(java.util.Locale.US, "%d:%02d:%02d", s / 3600, s % 3600 / 60, s % 60) else String.format(java.util.Locale.US, "%d:%02d", s / 60, s % 60)
 }
 
 /**
@@ -756,11 +756,9 @@ private fun TorrentWindow(s: AddonStream, onReady: (String) -> Unit, onCancel: (
                             color = Muted,
                         )
                         Spacer(Modifier.size(12.dp))
-                        androidx.compose.material3.LinearProgressIndicator(
-                            progress = { st.progress },
-                            color = Signal,
-                            trackColor = Hairline,
-                            modifier = Modifier.fillMaxWidth(),
+                        ProgressLine(
+                            st.progress,
+                            modifier = Modifier.fillMaxWidth().height(4.dp),
                         )
                     }
                     else -> {

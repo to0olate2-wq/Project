@@ -152,7 +152,7 @@ internal fun GridMenuPanel(vm: LibraryViewModel, state: AppState, modifier: Modi
     }
     val items = TvMenu.gridItems(
         rememberTvMenu(vm, state),
-        arranged = TvMenu.saved(state.settings, menuLookOf(state.settings)).isNotEmpty(),
+        arranged = state.settings.cinemaMenu.isNotEmpty(),
         recordings = vm.index.live.isNotEmpty() && !vm.kidsActive,
     )
     val profiles = vm.profilesWanted(state)

@@ -15,7 +15,6 @@ import app.falak.player.player.CaptionLayout
 import app.falak.player.player.CaptionText
 import app.falak.player.player.Word
 import app.falak.player.data.Settings
-import app.falak.player.R
 import app.falak.player.player.Captions
 import app.falak.player.data.Channel
 import app.falak.player.data.Kind
@@ -97,21 +96,20 @@ internal fun PlayerActivity.chooseAutoCaptions() {
 
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.askForSpeechModel(key: String) {
-    android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-        .setTitle("Auto captions (English)")
-        .setMessage(
-            "Captions for what's said on English channels, made on this device as the channel plays " +
-                "(about a second behind the speech). Nothing you watch or hear is sent anywhere.\n\n" +
-                "The first time, the speech model needs a one-time download (${SpeechModel.SIZE_LABEL}). " +
-                "Channels with captions of their own keep those.",
-        )
-        .setPositiveButton("Download") { _, _ ->
-            autoCapsPending = key
-            SpeechModel.download(this, repo.http)
-            toast("Downloading the speech model. Keep watching: captions start when it's ready")
-        }
-        .setNegativeButton("Not now", null)
-        .show()
+    openDrawer(
+        "Auto captions (English)",
+        listOf(
+            PlayerDrawer.Row("Download", "Once, ${SpeechModel.SIZE_LABEL}") {
+                autoCapsPending = key
+                SpeechModel.download(this, repo.http)
+                toast("Downloading the speech model. Keep watching: captions start when it's ready")
+            },
+            PlayerDrawer.Row("Not now") {},
+        ),
+        note = "Captions for what's said on English channels, made on this device as the channel plays " +
+            "(about a second behind the speech). Nothing you watch or hear is sent anywhere.\n\n" +
+            "The first time, the speech model needs a one-time download. Channels with captions of their own keep those.",
+    )
 }
 
 /** The speech model arrived (or couldn't): start the captions that were waiting for it. */

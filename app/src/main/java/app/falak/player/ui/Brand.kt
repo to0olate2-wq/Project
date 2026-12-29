@@ -24,7 +24,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -50,6 +52,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -108,11 +112,32 @@ fun BrandMark(size: Dp, modifier: Modifier = Modifier) {
 /** Screenshot tests: progress lines stand still (a moving one never lets a test settle: it hangs). */
 internal var stillForTest = false
 
+/** (11.6) The lock before the name of a group behind the PIN (an emoji until then, another picture on every device). */
+@Composable
+internal fun LockMark(size: Dp = 13.dp) {
+    Icon(Icons.Filled.Lock, contentDescription = "Locked", tint = Muted, modifier = Modifier.padding(end = 6.dp).size(size))
+}
+
+/**
+ * (11.6) How far something is, as one whole line, the same on every page: Material's own had a gap where it stopped and
+ * a dot at its end. [modifier] says how wide and how high.
+ */
+@Composable
+fun ProgressLine(done: Float, modifier: Modifier = Modifier, color: Color = Signal, track: Color = Hairline) {
+    Spacer(
+        modifier
+            .semantics(mergeDescendants = true) {
+                progressBarRangeInfo = androidx.compose.ui.semantics.ProgressBarRangeInfo(done.coerceIn(0f, 1f), 0f..1f)
+            }
+            .thinProgress(done, color, track),
+    )
+}
+
 /** A thin progress line that keeps moving (standing still in screenshot tests). */
 @Composable
 fun BusyLine(modifier: Modifier) {
     if (stillForTest) {
-        androidx.compose.material3.LinearProgressIndicator(progress = { 0.4f }, modifier = modifier, color = Signal, trackColor = Hairline)
+        ProgressLine(0.4f, modifier.height(4.dp))
     } else {
         androidx.compose.material3.LinearProgressIndicator(modifier = modifier, color = Signal, trackColor = Hairline)
     }
@@ -173,7 +198,7 @@ fun Wordmark(size: Int = 22) {
 @Composable
 fun Clock(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val format = remember(context) { android.text.format.DateFormat.getTimeFormat(context) }
+    val format = remember(context) { app.falak.player.data.AppDates.time(context) }
     val now by produceState(System.currentTimeMillis()) {
         while (true) {
             delay(15_000)
@@ -396,9 +421,10 @@ fun TagChip(
 
 /** Serif section title with an optional count and "See all". */
 @Composable
-fun SectionHeader(title: String, onSeeAll: (() -> Unit)? = null, count: String? = null, /** (10.9) The row it heads, for coming back to its "See all". */ row: String? = null) {
+fun SectionHeader(title: String, onSeeAll: (() -> Unit)? = null, count: String? = null, /** (10.9) The row it heads, for coming back to its "See all". */ row: String? = null, locked: Boolean = false) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            if (locked) LockMark(18.dp)
             // Always one line: a long provider group name ("TOP MOVIES 4K 3840P DOLBY AUDIO") is cut
             // short instead of squeezing "See all" into a tall column that left a gap under the row.
             Text(

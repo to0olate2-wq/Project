@@ -103,7 +103,7 @@ fun RamadanSettings(vm: LibraryViewModel) {
     val now = System.currentTimeMillis()
     val calendar = remember(now / 3_600_000) { runCatching { RamadanCalendar.current(now, emptyMap()) }.getOrNull() }
     val span = calendar?.let { Ramadan.withMoves(it, s.ramadanDates) }
-    val dateFormat = remember(context) { java.text.SimpleDateFormat("EEE d MMM yyyy", java.util.Locale.getDefault()) }
+    val dateFormat = remember(context) { java.text.SimpleDateFormat("EEE d MMM yyyy", app.falak.player.data.AppDates.locale) }
     fun label(ymd: Int) = dateFormat.format(java.util.Date(Ramadan.startOf(ymd) + 12 * 3_600_000L))
     // Notifications for the Suhoor reminder (Android 13+), asked when it's switched on.
     val ask = androidx.activity.compose.rememberLauncherForActivityResult(
