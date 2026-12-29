@@ -18,6 +18,11 @@ shot() { n=$((n + 1)); f=$(printf "%02d-%s" "$n" "$1"); adb exec-out screencap -
 key() { adb shell input keyevent "$@"; }
 keys() { local c=$1 k=$2 d=${3:-0.35}; for _ in $(seq "$c"); do adb shell input keyevent "$k"; sleep "$d"; done; }
 swipe() { adb shell input swipe "$@"; }
+# (11.7) Home, then the app opened again another way (as a TV's home screen does, with nothing asked for): the player as it was.
+reopened() {
+  key KEYCODE_HOME; sleep 4; adb shell am start -f 0x10000000 -n $PKG/.ui.MainActivity > /dev/null; sleep 6; shot reopened
+  log "reopened, in front: $(adb shell dumpsys activity activities | grep -m1 -oE '(mResumedActivity|topResumedActivity|ResumedActivity)[:=].*' | grep -oE 'app.falak.player/[A-Za-z.]+' | head -1), copies: $(adb shell dumpsys activity activities | grep -E '\* Hist +#' | grep -c 'player/.ui.MainActivity')"
+}
 tap() { python3 "$DIR/ui.py" tap "$1" | tee -a "$OUT/walk.txt"; }
 dumpui() { :; }  # shot keeps the phone's screen elements itself
 gfx_start() { adb shell dumpsys gfxinfo $PKG reset > /dev/null; }
@@ -90,12 +95,16 @@ if [ "$FORM" = tv ]; then
   # (11.7) Sports first, on the way: the first match, its side, played, and back.
   keys 3 KEYCODE_DPAD_UP 0.5; key KEYCODE_DPAD_LEFT; sleep 3; keys 2 KEYCODE_DPAD_DOWN 0.6; sleep 5; shot sports-match
   key KEYCODE_DPAD_RIGHT; sleep 1; shot sports-side; keys 2 KEYCODE_DPAD_DOWN 0.6; sleep 1; shot sports-channel; key KEYCODE_DPAD_LEFT; sleep 1; shot sports-row-again
+  # Two matches at once: Watch, Record, Add a match; the first of the list. (Back: one screen, then the page.)
+  key KEYCODE_DPAD_RIGHT; sleep 0.6; keys 2 KEYCODE_DPAD_RIGHT 0.5; sleep 0.5; shot sports-add; key KEYCODE_DPAD_CENTER; sleep 1.5; shot sports-add-window
+  key KEYCODE_DPAD_CENTER; sleep 10; shot sports-two; keys 3 KEYCODE_BACK 1.5; sleep 3; shot after-two; key KEYCODE_DPAD_LEFT; sleep 1
   key KEYCODE_DPAD_CENTER; sleep 9; shot sports-playing; key KEYCODE_BACK; sleep 1; key KEYCODE_BACK; sleep 3; shot after-sports
   alive
   keys 6 KEYCODE_DPAD_UP 0.5; key KEYCODE_DPAD_LEFT; sleep 3; keys 2 KEYCODE_DPAD_DOWN 0.6; key KEYCODE_DPAD_CENTER; sleep 4; shot live-list-or-player
   key KEYCODE_DPAD_CENTER; sleep 8; shot live-playing
   key KEYCODE_CHANNEL_UP; sleep 6; shot live-zapped-1; key KEYCODE_CHANNEL_UP; sleep 6; shot live-zapped
   keys 6 KEYCODE_CHANNEL_UP 2.5; sleep 5; shot live-zapped-fast
+  reopened
   key KEYCODE_DPAD_CENTER; sleep 1.5; shot live-controls
   key KEYCODE_BACK; sleep 1; key KEYCODE_BACK; sleep 3; shot after-live
   alive
@@ -142,6 +151,7 @@ else
   # (By its place: the controls are gone before uiautomator has read them.)
   adb shell input tap $((SW / 2)) $((SH / 2)); sleep 1; adb shell input tap $((SW * 693 / 1080)) $((SH * 209 / 2400)); sleep 2; shot size-panel
   tap Zoom; sleep 3; shot size-zoomed
+  reopened
   key KEYCODE_CHANNEL_UP; sleep 8; shot size-next-channel; key KEYCODE_CHANNEL_DOWN; sleep 8; shot size-back
   key KEYCODE_BACK; sleep 3; shot after-live
   alive

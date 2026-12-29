@@ -1607,6 +1607,22 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   sound counts as English, closed captions as the sound's own words), "always" (the old `subtitlesOn` switch turned on; whoever
   had it keeps it), "off". A pick for all rules over "needed" (`pickRules`).
 
+  (3) **The app is open once** (the owner: came back from the background, something else was open, Back led to what he had left).
+  Reproduced on both emulators: an opening from outside (the TV's home row, a notification) put a second MainActivity over the
+  player. `MainActivity.stepAside()`: a copy with another MainActivity at its task's root finishes; what it was asked for
+  (`ASKED_FOR` extras) goes to the first one with CLEAR_TOP|SINGLE_TOP, nothing asked for = what was open shows. **A new extra that
+  opens the app goes in `ASKED_FOR`.** Exit = `finishAffinity()`. `[device] [back]` = `tools/device/comeback.sh`; walk.sh's
+  `reopened` checks it too. (Coming back by the icon alone was right on the emulators before too.)
+  (4) **Sports is a page** (`Screen.SPORTS`, `ui/SportsScreen.kt`; the owner picked shape "A" from pictures; the window and
+  `sportsAsked` are gone): matches until tomorrow's end at the left (Live now / Later today / Tomorrow, chips by sport and "My
+  teams"), the one the remote is on at the right: `CornerPicture`, Watch, From the start, Record, Add a match (`repo.playBeside` →
+  the player's `takeBeside` opens it as a second screen), every channel showing it. Phones upright: the match picked large
+  (`MatchCardLarge`), a second tap plays, as in Live TV's lists. "My teams" = the alert words. `data/MatchWords.kt` reads teams,
+  competition and sport from the guide's line (the sport is written only when said, "A v B" alone counts as football);
+  `Sports.find` joins a match's channels (starts within 40 min), the clearest first (`clearness`), `again` = a repeat. In every
+  look's default TV menu after Live TV; phones: More, or a tab. No scores (a guide has none; a paid service would be needed), no
+  club badges. **The emulator scripts count the menu's buttons**: a new one in the default menu moves them (walk/smooth/timing.sh).
+
 - **The GitHub page (README, Dec 2026; the owner: pictures in the light theme, every feature covered):** its pictures
   (`docs/images/`) are real screens from the screen tests, drawn on the branch `readme-light` (never merge it: the theme is
   forced to light; the channels' logos, programmes, playing pictures and posters come from `tools/readme/art.py`: made-up

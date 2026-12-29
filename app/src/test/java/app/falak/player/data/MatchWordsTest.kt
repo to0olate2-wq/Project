@@ -32,6 +32,7 @@ class MatchWordsTest {
         assertEquals("النسور", ar.teams?.home)
         assertEquals("الصقور", ar.teams?.away)
         assertEquals("Egyptian League", ar.league)
+        assertEquals("النسور ضد الصقور", ar.title)
         assertNull(read("Coastal Grand Prix: Qualifying").teams)
         assertEquals("Coastal Grand Prix: Qualifying", read("Coastal Grand Prix: Qualifying").title)
     }

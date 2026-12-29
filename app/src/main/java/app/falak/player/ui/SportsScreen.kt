@@ -403,7 +403,7 @@ private fun ChoiceWindow(title: String, words: String, onDismiss: () -> Unit, li
 /** Every channel showing [m]: which one. */
 @Composable
 internal fun MatchChannels(m: Sports.Match, channels: List<Channel>, onDismiss: () -> Unit, onPick: (Channel) -> Unit) {
-    ChoiceWindow(m.title, if (channels.size > 1) "On ${channels.size} channels, the clearest first." else "On one channel.", onDismiss) { first ->
+    ChoiceWindow(m.title, if (sharpest(channels)) "On ${channels.size} channels, the clearest first." else "On ${channels.size} channels.", onDismiss) { first ->
         channels.forEachIndexed { i, ch ->
             TagChip(listOf(ch.name, channelWords(ch)).filter { it.isNotEmpty() }.joinToString("  ·  "), false, modifier = if (i == 0) first else Modifier) {
                 onDismiss()
@@ -412,6 +412,10 @@ internal fun MatchChannels(m: Sports.Match, channels: List<Channel>, onDismiss: 
         }
     }
 }
+
+/** The first one says it is clearer than the last (with nothing said there is no clearest). */
+private fun sharpest(channels: List<Channel>): Boolean =
+    channels.size > 1 && Sports.clearness(channels.first()) > Sports.clearness(channels.last())
 
 /** "4K · UK | Sports": what tells one channel of a match from another. */
 private fun channelWords(ch: Channel): String =
@@ -543,7 +547,7 @@ private fun MatchRow(
             .padding(horizontal = 12.dp, vertical = if (tv) 6.dp else 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (tv) time(Modifier.width(76.dp))
+        if (tv) time(Modifier.width(80.dp))
         TeamMarks(m, 30.dp)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
@@ -586,7 +590,7 @@ private fun TeamMarks(m: Sports.Match, size: Dp) {
             )
         }
     }
-    Box(Modifier.width(size * 1.75f)) {
+    Box(Modifier.width(size * 1.86f)) {
         if (teams == null) {
             one(m.title, markAt(m.title), Modifier.align(Alignment.Center))
         } else {
@@ -698,7 +702,8 @@ private fun MatchSide(
         LazyColumn(modifier, state = place, contentPadding = PaddingValues(top = 4.dp, bottom = 32.dp, start = 5.dp, end = 5.dp)) {
             item(key = "picture") {
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
-                    val tall = minOf(maxWidth * 9f / 16f, 212.dp)
+                    // (A phone on its side: the buttons under it stay in view.)
+                    val tall = minOf(maxWidth * 9f / 16f, androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp * 0.39f)
                     MatchPicture(vm, state, m, ch, now, playing, onOpen = { onChannel(ch) }, modifier = Modifier.fillMaxWidth().height(tall))
                 }
             }
@@ -718,7 +723,7 @@ private fun MatchSide(
                 }
             }
             items(channels, key = { "ch:" + it.id }) { c ->
-                ChannelLine(c, best = channels.size > 1 && c.id == channels.first().id, shown = channels.size > 1 && c.id == ch.id, modifier = back, onRest = { if (tv) on = c.id }) {
+                ChannelLine(c, best = c.id == channels.first().id && sharpest(channels), shown = channels.size > 1 && c.id == ch.id, modifier = back, onRest = { if (tv) on = c.id }) {
                     if (m.live(now)) onChannel(c) else doing(c).remind()
                 }
                 Rule()

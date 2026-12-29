@@ -98,7 +98,7 @@ object MatchWords {
         val said = LEAGUES.firstOrNull { it.first.containsMatchIn(shown) }?.second ?: teams?.let { around(shown, it) }.orEmpty()
         val league = said.ifEmpty { LEAGUES.firstOrNull { it.first.containsMatchIn(story) }?.second.orEmpty() }
         val (kind, sport) = kind(shown, league, story, channel, teams)
-        return Reading(if (teams != null) "${teams.home} v ${teams.away}" else shown, teams, league, kind, sport)
+        return Reading(if (teams != null) "${teams.home} ${if (teams.home.first() in '\u0600'..'\u06FF') "ضد" else "v"} ${teams.away}" else shown, teams, league, kind, sport)
     }
 
     /** The name without the "LIVE:" before it and the marks after it. */
