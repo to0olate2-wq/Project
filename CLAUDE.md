@@ -1233,7 +1233,7 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   Recording to a USB drive or memory card already existed (Settings → Recordings); only a network drive doesn't.
 - **10.3, one bar for every look (the owner: "the same bar when I change the look", glass, icons only, no names):**
   TV: `TopMenu` is the glass capsule in every look (Classic's flat box, its `MenuTool` squares and bars and
-  `ClassicDateTime` are gone), the same icons and order (`BarTabs.lookOf` / `menuLookOf` answer "cinema" for every
+  `ClassicDateTime` are gone), the same icons and order (`BarTabs.lookOf` / `menuLookOf` answered "cinema" for every
   look, so Cinema's `defaultFor`, `cinemaMenu` and `cinemaTabs` are read; `classicMenu` / `classicTabs` are left
   unread), the time (`Clock`) on the right on every page (`side` 110 dp; Classic's date line was cut off), so
   Settings and Recordings no longer show their own clock under the menu (`shell != ShellMode.TOP`). Phones:
@@ -1573,6 +1573,21 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   zoom; the emulator's decoder kept from one to the next, not seen on a real device.)
   Offered with it and not wanted: Arabic menus, automatic backups, a warning for recordings at the same time, new episodes
   downloaded by themselves, 11.3's "Not done" list.
+
+- **11.6 (the owner asked for a full check of what is missing, faults, design and dead code, and said "do them all" to the nine
+  things found):**
+  - **Downloads follow their playlist's login** (`OfflineItem.addressNow`, asked at each `fetch`; `inList` for an M3U's new
+    links as its list loads; `OfflineCenter.loginChanged` tries what was refused again). A part file whose whole size isn't the one
+    known before is started over, never carried on.
+  - **New episodes** (`NewEpisodes.kt`): one look for the app (open) and `NewEpisodesWorker` (once a day, closed; phones and tablets;
+    only while a series is followed and "Tell me what's new" is on; nothing is downloaded). Following a series asks for
+    notifications as a first reminder does. One notification per series.
+  - **No window of Android's in the player**: `openDrawer(note = …, gone = …)` holds questions and figures too (Record, Back in…,
+    Cast, Stream info, Sound timing, auto captions, "Still watching?", subtitles found). `ElevenSixScreens` checks that none opens.
+  - `ProgressLine` for every "how far" line (Material's has a gap and a dot at its end); `LockMark` / `TagChip(icon)` instead of
+    🔒. `AppDates` for every time and date: English on a device in another language, never `getTimeFormat` or
+    `Locale.getDefault()` in a format.
+  - One bar and one menu: `BarTabs.DEFAULT`, `TvMenu.DEFAULT`; `classicTabs`, `classicMenu` and the "look" in them are gone.
 
 - **The GitHub page (README, Dec 2026; the owner: pictures in the light theme, every feature covered):** its pictures
   (`docs/images/`) are real screens from the screen tests, drawn on the branch `readme-light` (never merge it: the theme is

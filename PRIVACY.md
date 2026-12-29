@@ -1,6 +1,6 @@
 # The Player: Privacy Policy
 
-_Last updated: 20 November 2026 (version 8.40)_
+_Last updated: 29 December 2026 (version 11.6)_
 
 The Player is a video player for Android phones, tablets and Android TV, made by Ahmed. It plays
 playlists that you add yourself. It does not come with any channels, films or other content.
@@ -48,7 +48,8 @@ The app keeps these in its private storage on your device:
   a recording you save to the gallery is copied to your Movies › The Player folder, where it stays
   after the app is removed);
 - live channels that failed to play recently, so lists can hide them for a week (this device only);
-- where you put the small player, and this device's sound timing;
+- where you put the small player, this device's sound timing, and the picture size you picked for a channel, film or
+  series;
 - a photo you pick as a profile picture (a small square copy, kept on that device only);
 - answers from the public services below (actors, film lists, popular titles), kept for a few days
   so pages open quicker;
@@ -69,6 +70,10 @@ The app only makes network connections needed for what you ask it to do:
   server in the playlist link or Xtream login you entered. That server receives what any video
   player sends: your IP address, the app's user agent and, for Xtream, the username and password
   you entered for it. How that provider handles data is governed by its own policy.
+- **Series you follow.** To see whether new episodes came out, the app asks your provider about the series you follow: at
+  most every 6 hours while the app is open and, on phones and tablets, once a day while it is closed. The request
+  is the one made when you open the series' page. Turning off *Tell me what's new* (Settings → Channels & TV guide) or
+  unfollowing them stops the daily one.
 - **Pictures in your playlist.** Channel logos and posters are loaded from the addresses given in
   your playlist.
 - **MAC portals.** If you add a MAC portal, the app contacts that portal's address and sends what
@@ -216,7 +221,7 @@ the screen off, and the start-up permission to plan them again after a restart. 
 starts* uses the permission to show over other apps (only if you turn it on). The GitHub version
 asks to install the updates it downloads. On Android 13
 and later it may ask to show notifications: they only tell you, on your device, when a playlist
-refresh finds new channels, films or series, that a programme you asked to be reminded of is
+refresh finds new channels, films or series, that a series you follow has new episodes, that a programme you asked to be reminded of is
 about to start, (phones and tablets) that your subscription ends in a week or tomorrow, or,
 during Ramadan with the Suhoor reminder on, that Imsak is near. Nothing is sent anywhere to do this; reminders are worked out on the device from
 your TV guide. On Android TV it
