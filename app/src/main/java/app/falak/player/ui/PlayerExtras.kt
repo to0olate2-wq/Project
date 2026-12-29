@@ -238,7 +238,7 @@ internal fun PlayerActivity.showSoundTiming(focusAt: Int = 0, back: (() -> Unit)
         "Sound timing",
         listOf(
             PlayerDrawer.Row("Later", "The words come before the lips move", trailing = "+50 ms", keepOpen = true) { set(ms + 50, 0) },
-            PlayerDrawer.Row("Earlier", "The words come after the lips (a soundbar)", trailing = "−50 ms", keepOpen = true) { set(ms - 50, 1) },
+            PlayerDrawer.Row("Earlier", "The words come after the lips move", trailing = "−50 ms", keepOpen = true) { set(ms - 50, 1) },
             PlayerDrawer.Row("") {},
             PlayerDrawer.Row("In step", checked = ms == 0, keepOpen = true) { set(0, 2) },
         ),

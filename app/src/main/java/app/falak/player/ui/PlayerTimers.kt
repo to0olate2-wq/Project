@@ -179,7 +179,7 @@ internal fun PlayerActivity.showStillDialog() {
 }
 
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
-internal fun PlayerActivity.stillText() = "Nothing pressed for a while. It stops in $stillLeft s to save your data and your provider's connection."
+internal fun PlayerActivity.stillText() = "Nothing pressed for a while. It stops in $stillLeft\u00a0s to save your data and your provider's connection."
 
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.stillStop() {

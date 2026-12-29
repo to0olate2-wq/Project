@@ -237,6 +237,10 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
         // The remote starts on the one in use (else the first).
         val start = if (focusAt >= 0) focusAt else rows.filter { it.label.isNotEmpty() }.indexOfFirst { it.checked }.coerceAtLeast(0)
         current = start
+        // Only words: the panel itself has the remote (the button behind it stayed lit).
+        panel.isFocusable = tv && made.isEmpty()
+        if (android.os.Build.VERSION.SDK_INT >= 26) panel.defaultFocusHighlightEnabled = false
+        if (panel.isFocusable) view.post { if (isOpen && rowViews === made) take(panel) }
         made.getOrNull(start)?.let { first ->
             // (10.7, seen on the TV emulator: the panel opened with no row lit) never `scroller.requestChildFocus(first, …)`:
             // the row isn't the scroller's own child, and Android then takes the focus away from it again.
