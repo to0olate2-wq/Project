@@ -498,8 +498,8 @@ class AddonsModel(private val client: AddonClient, private val scope: CoroutineS
         streamJob = scope.launch {
             // (Shown as each add-on answers; one tap waits for all of them.)
             val all = client.streams(addons, type, id) { part -> if (streamsFor == id) streams = part }
-            streamsDone = true
             streams = all
+            streamsDone = true
         }
         // The subtitles every add-on has for it (8.24), for its page and the player's subtitles list.
         subsLoading = addons.any { it.supports("subtitles", type, id) }
