@@ -7,6 +7,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +24,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.foundation.lazy.LazyRow
@@ -58,6 +60,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -76,8 +83,10 @@ import coil.compose.AsyncImage
 import app.falak.player.data.AppState
 import app.falak.player.data.Catchup
 import app.falak.player.data.Channel
+import app.falak.player.data.GroupFolders
 import app.falak.player.data.Kind
 import app.falak.player.data.Program
+import app.falak.player.data.mine
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
@@ -157,8 +166,21 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
         }
     }
     val guided = guidedOrNull.orEmpty()
-    val guideGroups = remember(guided) { guided.mapTo(LinkedHashSet()) { it.group }.toList() }
-    val channels = remember(guided, group) { if (group == null) guided else guided.filter { it.group == group } }
+    // (12.0, the owner: with a channel open in the guide there was no way to another group.) The groups are one button that
+    // is always there, over the picture too, and opens the same list to choose from as Live TV's.
+    val guideGroups = remember(guided) { guided.groupBy { it.group } }
+    val tree = remember(guideGroups, state.settings.groupFolders) {
+        val names = guideGroups.keys.toList()
+        if (state.settings.groupFolders) GroupFolders.build(names) else GroupFolders.flat(names)
+    }
+    val recentIds = vm.playlist?.let { state.recents[state.mine(it.id)] }.orEmpty()
+    val lately = remember(recentIds, vm.index, guideGroups) {
+        recentIds.asSequence().mapNotNull { vm.index.byId[it] }.filter { it.kind == Kind.LIVE && it.group in guideGroups }.map { it.group }.distinct().take(4).toList()
+    }
+    var choosing by remember { mutableStateOf(false) }
+    // Counts the groups picked here: a TV's remote goes to the first channel of the one picked.
+    var picked by remember { mutableIntStateOf(0) }
+    val channels = remember(guided, group) { if (group == null) guided else guideGroups[group].orEmpty() }
     val hScroll = rememberScrollState()
     val density = LocalDensity.current
     // (8.82) The part of the day the rows draw programmes for: what is in view and a screen's width on each side,
@@ -251,7 +273,7 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
     }
 
     Column(Modifier.fillMaxSize().padding(horizontal = pageMargin())) {
-        PageHeader(if (group != null) "TV Guide · $group" else "TV Guide", onBack = back, search = false) {
+        PageHeader("TV Guide", onBack = back, search = false) {
             IconButton(onClick = { vm.guideSearch = if (searching) null else "" }) {
                 Icon(if (searching) Icons.Outlined.Close else Icons.Outlined.Search, contentDescription = "Search programmes", tint = Paper)
             }
@@ -295,29 +317,25 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
                 onAlert = { vm.toggleAlertWord(query) },
             )
         } else {
-            // While previewing, the picture takes the place of the day and group row.
-            // (10.5, the owner: crowded) the days and the groups in one row (they were two), a thin line between.
-            if (preview == null) LazyRow(
-                Modifier.fillMaxWidth().padding(vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                items(((-replayDays)..1).toList(), key = { "d:$it" }) { d ->
-                    TagChip(
-                        when (d) {
-                            0 -> "Today"
-                            -1 -> "Yesterday"
-                            1 -> "Tomorrow"
-                            else -> java.text.SimpleDateFormat("EEE d", app.falak.player.data.AppDates.locale)
-                                .format(Date(System.currentTimeMillis() + d * 86_400_000L))
-                        },
-                        d == day,
-                    ) { day = d }
+            // (10.5, the owner: crowded) one row: the group the guide shows, then the days, a thin line between.
+            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (guideGroups.size > 1 || group != null) {
+                    GroupPill(if (group == null) "All channels" else tree.title(group), channels.size, if (phoneGuide) 200.dp else 340.dp) { choosing = true }
+                    Box(Modifier.padding(horizontal = 12.dp).width(1.dp).height(22.dp).background(Hairline))
                 }
-                if (guideGroups.size > 1) {
-                    item(key = "__line") { Box(Modifier.padding(horizontal = 4.dp).width(1.dp).height(22.dp).background(Hairline)) }
-                    item(key = "__all") { TagChip("All · ${guided.size}", group == null) { vm.guideGroup = null } }
-                    items(guideGroups, key = { "g:$it" }) { g -> TagChip(g, group == g) { vm.guideGroup = g; vm.listToTop("guide|$g|") } }
+                LazyRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    items(((-replayDays)..1).toList(), key = { "d:$it" }) { d ->
+                        TagChip(
+                            when (d) {
+                                0 -> "Today"
+                                -1 -> "Yesterday"
+                                1 -> "Tomorrow"
+                                else -> java.text.SimpleDateFormat("EEE d", app.falak.player.data.AppDates.locale)
+                                    .format(Date(System.currentTimeMillis() + d * 86_400_000L))
+                            },
+                            d == day,
+                        ) { day = d }
+                    }
                 }
             }
 
@@ -397,6 +415,14 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
                     goTo = null
                     vm.returnFocus = null
                 }
+                // TV: a group picked here: its first channel.
+                LaunchedEffect(picked) {
+                    if (picked == 0 || !tv) return@LaunchedEffect
+                    rows.scrollToItem(0)
+                    goTo = channels.firstOrNull()?.let { ReturnFocus(null, it.id) }
+                    delay(2_500)
+                    goTo = null
+                }
                 CompositionLocalProvider(LocalReturnFocus provides goTo) {
                 LazyColumn(Modifier.fillMaxSize().focusLoop(loop, rows, channels.size), state = rows, contentPadding = PaddingValues(bottom = 24.dp)) {
                     itemsIndexed(channels, key = { _, ch -> ch.id }) { i, ch ->
@@ -413,6 +439,7 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
                                 previewing = preview?.id == ch.id,
                                 onChannel = { pick(channels, ch) },
                                 onChannelLong = { vm.listSheetFor = ch },
+                                onLeft = if (tv && (guideGroups.size > 1 || group != null)) ({ choosing = true }) else null,
                                 onProgram = { prog ->
                                     // On now: preview first, full screen on the second press.
                                     val live = now >= prog.start && now < prog.stop
@@ -429,6 +456,25 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
                 }
             }
         }
+    }
+
+    if (choosing) {
+        GroupFinderDialog(
+            guideGroups, tree, guided.size, 0, group, emptySet(), lately,
+            onPick = { g ->
+                choosing = false
+                vm.guideGroup = g
+                vm.listToTop("guide|$g|")
+                picked++
+            },
+            onOptions = {},
+            onManage = {
+                choosing = false
+                vm.guidePreview = null
+                vm.screen = Screen.GROUPS
+            },
+            onDismiss = { choosing = false },
+        )
     }
 
     details?.let { (ch, prog) ->
@@ -478,6 +524,24 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
     }
 }
 
+/** The group a page shows, with how many channels it has: opens the list to choose another. [most]: its width at most. */
+@Composable
+internal fun GroupPill(name: String, count: Int, most: Dp, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(50)
+    Row(
+        Modifier
+            .widthIn(max = most)
+            .focusRing(shape)
+            .glass(shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(name, color = Paper, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+        Text("  ${countLabel(count)}  ▾", color = Muted, fontFamily = Sans, fontSize = 13.sp, maxLines = 1, softWrap = false)
+    }
+}
+
 /** The channel the remote was on in the guide (see `vm.cardAt`). */
 internal const val GUIDE_PLACE = "guide"
 
@@ -506,6 +570,8 @@ private fun GuideRow(
     compactTimes: java.text.DateFormat? = null,
     /** (10.9) TV: the remote is on this row. */
     onRemote: (() -> Unit)? = null,
+    /** (12.0) TV: Left on the channel's name, the first thing in the row (the groups, as in Live TV). */
+    onLeft: (() -> Unit)? = null,
 ) {
     val compact = compactTimes != null
     val colors = MaterialTheme.colorScheme
@@ -524,6 +590,11 @@ private fun GuideRow(
                 .width(if (compact) PhoneChannelColumn else ChannelColumn)
                 .fillMaxHeight()
                 .then(if (onRemote != null && !onNow) Modifier.comeBackHere(null, ch.id) else Modifier)
+                .then(
+                    if (onLeft == null) Modifier else Modifier.onPreviewKeyEvent { e ->
+                        if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft) { onLeft(); true } else false
+                    },
+                )
                 .focusRing(cellShape)
                 .panel(cellShape, raised = true)
                 .then(if (previewing) Modifier.border(1.5.dp, Paper, cellShape) else Modifier)

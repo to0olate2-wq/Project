@@ -1,0 +1,337 @@
+#!/usr/bin/env python3
+"""Tries what each page of the app is for, on an emulator, and says what didn't answer (12.0; the owner: "see if the rest of
+the app works, on the phone and the TV").
+
+  python3 pages.py phone|tablet|tv <apk> <out dir>
+
+walk.sh looks at how pages draw; this one does things and reads the screen after each (uiautomator): a page opened shows
+what it should, Back returns, a group can be changed, a star stays. Each line of checks.txt is OK or FAILED, with the
+picture's number. The provider is server.py's, made up.
+"""
+import os
+import re
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+
+FORM, APK, OUT = sys.argv[1:4]
+PKG = "app.falak.player"
+TV = FORM == "tv"
+os.makedirs(OUT, exist_ok=True)
+n = 0
+failed = []
+
+
+def adb(*a):
+    return subprocess.run(["adb", *a], capture_output=True, text=True, errors="replace").stdout
+
+
+def sh(cmd):
+    return adb("shell", cmd)
+
+
+def say(s):
+    print(s, flush=True)
+    with open(os.path.join(OUT, "checks.txt"), "a") as f:
+        f.write(s + "\n")
+
+
+def shot(name):
+    global n
+    n += 1
+    with open(os.path.join(OUT, "%03d-%s.png" % (n, name)), "wb") as f:
+        f.write(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout)
+
+
+def nodes():
+    """(words, x, y, focused, class) of everything on the screen."""
+    for _ in range(4):
+        r = adb("shell", "uiautomator", "dump", "/sdcard/ui.xml")
+        if "dumped" in r:
+            try:
+                out = []
+                for e in ET.fromstring(adb("shell", "cat", "/sdcard/ui.xml")).iter("node"):
+                    b = list(map(int, re.findall(r"-?\d+", e.get("bounds", ""))))
+                    if len(b) == 4 and b[2] > b[0] and b[3] > b[1]:
+                        words = " ".join(w for w in (e.get("text", ""), e.get("content-desc", "")) if w)
+                        out.append((words, (b[0] + b[2]) // 2, (b[1] + b[3]) // 2, e.get("focused") == "true", e.get("class", ""), b))
+                return out
+            except ET.ParseError:
+                pass
+        time.sleep(1)
+    return []
+
+
+def words():
+    return " | ".join(w[0] for w in nodes() if w[0])
+
+
+def key(*ks, wait=0.5):
+    for k in ks:
+        sh("input keyevent KEYCODE_" + k)
+        time.sleep(wait)
+
+
+def find(label, ns=None):
+    ns = nodes() if ns is None else ns
+    exact = [x for x in ns if x[0] == label]
+    return (exact or [x for x in ns if label.lower() in x[0].lower()] or [None])[0]
+
+
+def tap(label, wait=2.0, hold=False):
+    x = find(label)
+    if x is None:
+        say("        (nothing called %r to press)" % label)
+        return False
+    sh("input swipe %d %d %d %d 900" % (x[1], x[2], x[1], x[2]) if hold else "input tap %d %d" % (x[1], x[2]))
+    time.sleep(wait)
+    return True
+
+
+def focused():
+    """The words of what the remote is on (its own, else those inside it)."""
+    ns = nodes()
+    on = [x for x in ns if x[3]]
+    if not on:
+        return ""
+    b = on[-1][5]
+    inside = [x[0] for x in ns if x[0] and x[5][0] >= b[0] and x[5][1] >= b[1] and x[5][2] <= b[2] and x[5][3] <= b[3]]
+    return " ".join(inside)
+
+
+def remote_to(label, way, most=12):
+    """TV: the remote moved one way until it is on something with these words."""
+    for _ in range(most + 1):
+        if label.lower() in focused().lower():
+            return True
+        key(way, wait=0.35)
+    return False
+
+
+def press(label, way="DPAD_DOWN", most=12, wait=2.0):
+    """The same for a hand and a remote."""
+    if not TV:
+        return tap(label, wait)
+    if not remote_to(label, way, most):
+        say("        (the remote didn't reach %r)" % label)
+        return False
+    key("DPAD_CENTER", wait=wait)
+    return True
+
+
+def check(what, *wanted, no=(), name=None, tries=3):
+    """Everything in [wanted] is on the screen (each may be 'a / b': either), nothing of [no]."""
+    for t in range(tries):
+        w = words()
+        lost = [x for x in wanted if not any(p.lower() in w.lower() for p in x.split(" / "))]
+        extra = [x for x in no if x.lower() in w.lower()]
+        if not lost and not extra:
+            break
+        time.sleep(1.5)
+    shot(name or re.sub(r"[^a-z0-9]+", "-", what.lower()).strip("-")[:50])
+    ok = not lost and not extra and alive()
+    say("%-7s %03d %s%s" % ("OK" if ok else "FAILED", n, what, "" if ok else "  [missing: %s; unwanted: %s; on screen: %s]" % (lost, extra, w[:400])))
+    if not ok:
+        failed.append(what)
+    return ok
+
+
+def alive():
+    if sh("pidof " + PKG).strip():
+        return True
+    say("!! the app is not running")
+    return False
+
+
+def front():
+    m = re.search(r"(?:topResumedActivity|mResumedActivity|ResumedActivity)[:=].*?(app\.falak\.player/[\w.]+)", sh("dumpsys activity activities"))
+    return m.group(1) if m else "another app"
+
+
+def playing(what, name=None, wait=8):
+    time.sleep(wait)
+    shot(name or re.sub(r"[^a-z0-9]+", "-", what.lower())[:50])
+    ok = "PlayerActivity" in front()
+    say("%-7s %03d %s%s" % ("OK" if ok else "FAILED", n, what, "" if ok else "  [in front: %s]" % front()))
+    if not ok:
+        failed.append(what)
+    return ok
+
+
+def go(where, wait=4.0):
+    """A page of the app, as a notification opens it."""
+    sh("am start -n %s/.ui.MainActivity -f 0x14000000 --es open %s" % (PKG, where))
+    time.sleep(wait)
+
+
+def channel(i):
+    sh("am start -n %s/.ui.MainActivity --es app.falak.player.PLAY_CHANNEL 'bench|l%d'" % (PKG, i))
+
+
+def seed(look):
+    adb("uninstall", PKG)
+    say(adb("install", "-r", "-g", APK).strip().splitlines()[-1])
+    sh("settings put secure immersive_mode_confirmations confirmed")
+    sh("am start -W -n %s/.BenchSeedActivity --es server http://10.0.2.2:8080 --es user u --es pass p --es look %s" % (PKG, look))
+    time.sleep(45)
+
+
+def back(times=1, wait=1.5):
+    key(*["BACK"] * times, wait=wait)
+
+
+def guide(look):
+    """The TV guide: a channel opened small, another group picked with it open, and again after full screen."""
+    go("GUIDE", 6)
+    check("%s: the guide opens on every channel" % look, "TV Guide", "All channels", "Today")
+    if TV:
+        key("DPAD_DOWN", "DPAD_DOWN"); time.sleep(1)
+        shot("guide-remote-in-rows"); say("        remote on: " + focused()[:80])
+        key("DPAD_CENTER", wait=4)
+        check("%s: a channel plays small, the groups still there" % look, "All channels", "Press OK again / Tap again")
+        if not remote_to("zzz", "DPAD_LEFT", 0):
+            for _ in range(6):
+                if "Choose a group" in words():
+                    break
+                key("DPAD_LEFT")
+        check("%s: Left past the channel's name opens the groups" % look, "Choose a group")
+        key("DPAD_DOWN", "DPAD_DOWN", "DPAD_DOWN", "DPAD_DOWN"); one = focused(); say("        picked: " + one[:80])
+        key("DPAD_CENTER", wait=3)
+        check("%s: the group picked shows, the channel still plays small" % look, "TV Guide", "Press OK again / Tap again", no=("Choose a group", "All channels"))
+        say("        remote on: " + focused()[:80])
+        key("DPAD_CENTER", wait=4); key("DPAD_CENTER", wait=1)
+        playing("%s: full screen from the guide" % look)
+        back(2, 2); time.sleep(2)
+        check("%s: back in the guide, the groups there" % look, "TV Guide", "▾", "Today")
+        say("        remote on: " + focused()[:80])
+        for _ in range(6):
+            if "Choose a group" in words():
+                break
+            key("DPAD_LEFT")
+        check("%s: another group can be chosen again" % look, "Choose a group", "Every group / All channels")
+        back()
+    else:
+        tap("Entertainment 1", 4)
+        check("%s: a channel plays small, the groups still there" % look, "All channels", "Tap again")
+        tap("▾", 2)
+        check("%s: the groups open over it" % look, "Choose a group")
+        x = [w for w in nodes() if re.search(r"Sport|News|Kids|Music|Movies", w[0]) and w[2] > 500]
+        if x:
+            say("        picking " + x[0][0]); sh("input tap %d %d" % (x[0][1], x[0][2])); time.sleep(3)
+        check("%s: the group picked shows" % look, "TV Guide", "▾", no=("Choose a group", "All channels"))
+        tap("▾", 2)
+        check("%s: another group can be chosen again" % look, "Choose a group")
+        back()
+    back(2)
+
+
+def everything():
+    look = "classic" if TV else "cinema"
+    seed(look)
+    check("the lists open", "Watch / Play / Up next / Continue / Favorite / Top 10")
+    for where, want in (
+        ("LIVE", "Entertainment / All channels / groups"), ("MOVIES", "All films / Top 10 / film"), ("SERIES", "All series / series"),
+        ("SPORTS", "Live now / Later today / Football / match"), ("RECORDINGS", "Recordings"), ("DOWNLOADS", "Downloads"),
+        ("NOTICES", "What's new"), ("SETTINGS", "Look & start"),
+    ):
+        go(where)
+        check("%s opens" % where, want)
+        if where not in ("LIVE", "MOVIES", "SERIES"):
+            back()
+            time.sleep(1.5)
+            shot("back-from-" + where.lower())
+            ok = "MainActivity" in front()
+            say("%-7s %03d Back from %s stays in the app" % ("OK" if ok else "FAILED", n, where))
+            if not ok:
+                failed.append("Back from " + where)
+    for page, want in (
+        ("APPEARANCE", "Theme"), ("PLAYBACK", "Picture size"), ("SOUND", "Subtitle"), ("PLAYLISTS", "guide"), ("RECORDINGS", "Record"),
+        ("FAMILY", "Profile"), ("DEVICES", "backup"), ("ABOUT", "Version / version / 12."), ("MY_PLAYLISTS", "Test server"), ("ADDONS", "Add-on / add-on"),
+        ("SUBTITLE_STYLE", "Size / size"), ("REMINDERS", "Reminder / reminder"), ("CONNECTION", "Check the connection"), ("PLAYER_BUTTONS", "Record"),
+    ):
+        go("SETTINGS:%s:" % page, 3)
+        check("Settings page %s" % page, want)
+    guide(look)
+    if TV:
+        for other in ("cinema", "grid"):
+            sh("am start -W -n %s/.BenchSeedActivity --es look %s" % (PKG, other)); time.sleep(20)
+            guide(other)
+        sh("am start -W -n %s/.BenchSeedActivity --es look classic" % PKG); time.sleep(20)
+    player()
+    if not TV:
+        hand()
+
+
+def player():
+    """A channel: each panel of the player opens and closes, a star, a recording."""
+    channel(5)
+    playing("a channel plays", wait=12)
+    if not TV:
+        w = list(map(int, re.findall(r"\d+", sh("wm size"))[-2:]))
+        wide = max(w) if "landscape" in FORM or FORM == "tablet" else min(w)
+        tall = min(w) if wide == max(w) else max(w)
+
+        def up():
+            if find("Audio") is None:
+                sh("input tap %d %d" % (wide // 2, tall // 2)); time.sleep(1)
+        for button, want in (("Subtitles", "Subtitle"), ("Audio", "Audio"), ("Channels", "Entertainment")):
+            up()
+            if tap(button, 2):
+                check("player: %s" % button, want)
+                back()
+        up(); tap("Favorites", 1.5); up(); shot("player-star")
+        up()
+        if tap("Record", 3):
+            shot("player-record")
+        back(2, 2)
+    else:
+        key("DPAD_CENTER", wait=1.5); shot("player-controls"); say("        remote on: " + focused()[:80])
+        key("BACK", wait=1)
+        key("DPAD_LEFT", wait=2); check("player: Left opens the channel list", "Entertainment"); key("BACK", wait=1.5)
+        key("CHANNEL_UP", wait=14); key("DPAD_RIGHT", wait=2); shot("player-last-channels"); key("BACK", wait=1)
+        back(2, 2)
+    time.sleep(2)
+    say("        in front after Back: " + front())
+    if TV:
+        back()
+
+
+def hand():
+    """What a finger does: a film saved and played, a series' episode, a group of each kind, a long press, the search."""
+    go("MOVIES")
+    tap("Search", 2); x = [q for q in nodes() if q[4].endswith("EditText")]
+    if x:
+        sh("input tap %d %d" % (x[0][1], x[0][2])); time.sleep(1)
+    sh("input text matrix"); time.sleep(4); check("search finds a film", "Matrix")
+    back(); tap("The Matrix", 5); check("a film's page", "Play / Resume")
+    if find("My list"):
+        tap("My list"); shot("film-my-list")
+    tap("Download", 4); shot("film-download")
+    if not (tap("Play", 0) or tap("Resume", 0)):
+        failed.append("a film's Play")
+    playing("a film plays", wait=14); back(2, 2); shot("after-film"); back()
+    go("DOWNLOADS"); shot("downloads-now")
+    go("SERIES"); shot("series"); tap("See all", 4); shot("series-group")
+    x = [q for q in nodes() if re.search(r"(?i)season|series|show", q[0]) and q[2] > 600]
+    if x:
+        sh("input tap %d %d" % (x[0][1], x[0][2])); time.sleep(5)
+    shot("series-page")
+    if tap("Episode 1", 0) or tap("Play", 0):
+        playing("an episode plays", wait=14); back(2, 2)
+    back()
+    go("LIVE"); shot("live"); tap("All channels", 4); check("every channel listed", "Entertainment 1")
+    tap("Entertainment 2", 3, hold=True); check("a long press on a channel opens its window", "Favorites / list / Hide / Edit"); back()
+    tap("▾", 2); check("Live TV's groups open", "Choose a group / Every group / Favorites"); back()
+    go("RECORDINGS"); check("the recording made is listed", "Entertainment")
+    go("HOME"); shot("home-at-the-end")
+
+
+everything()
+crash = adb("logcat", "-b", "crash", "-d")
+open(os.path.join(OUT, "crash.txt"), "w").write(crash)
+log = adb("logcat", "-d")
+open(os.path.join(OUT, "logcat.txt"), "w").write(log)
+say("")
+say("form %s: %d checks failed%s" % (FORM, len(failed), "" if not failed else ": " + "; ".join(failed)))
+say("crashes: %d, not responding: %d" % (crash.count("FATAL EXCEPTION"), log.count("ANR in " + PKG)))
