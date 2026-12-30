@@ -158,9 +158,9 @@ Because the app is not installed from Google Play, Android may show a warning wh
 
 ## If a channel doesn't play well
 
-- **Settings → Player → Connection** measures your internet, your provider and a channel, and says which one is slow.
+- **Settings → Fix a problem & help → Connection** measures your internet, your provider and a channel, and says which one is slow.
 - In the player, **Player → Stream info** shows the picture size, the kind of video and the decoder in use.
-- The app can play with ExoPlayer, VLC or another player app: **Settings → Player → Video player**.
+- The app can play with ExoPlayer, VLC or another player app: **Settings → Watching → More settings → Video player**.
 
 Still stuck? [Open an issue](https://github.com/to0olate2-wq/Project/issues) with a photo of Stream info. This page is
 public, so leave out your playlist link, user name and password.

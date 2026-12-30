@@ -114,7 +114,7 @@ internal fun PlayerActivity.setAspect(to: Int, byPinch: Boolean) {
     if (changed || !byPinch) queue.getOrNull(index)?.let { sizeKey(it) }?.let { pictureSizes.set(it, aspect.takeIf { a -> a != usualAspect() }) }
 }
 
-/** The size for whatever has none of its own (Settings → Player → Picture size). */
+/** The size for whatever has none of its own (Settings → Watching → Picture size). */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.usualAspect(): Int = repo.state.value.settings.aspect.coerceIn(0, 2)
 
@@ -369,7 +369,7 @@ internal fun PlayerActivity.addChosen(row: LinearLayout, b: TextView, params: Li
     row.addView(holder, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, params.height))
 }
 
-/** (10.7) Settings → Player → Player buttons: what was turned off there goes, the rest shows where it works. */
+/** (10.7) Settings → Watching → Player buttons: what was turned off there goes, the rest shows where it works. */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.applyButtonChoice() {
     val off = repo.state.value.settings.playerButtonsOff

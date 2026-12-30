@@ -123,7 +123,7 @@ fun SecondScreenDialog(vm: LibraryViewModel, onClose: () -> Unit) {
                 val now = answer?.now
                 when {
                     devices.isEmpty() -> HintText(
-                        "No linked TV found on this Wi-Fi. Open The Player on the TV (linked in Settings → Devices & backup), " +
+                        "No linked TV found on this Wi-Fi. Open The Player on the TV (linked in Settings → Family & devices), " +
                             "on the same Wi-Fi as this phone.",
                         onOpen = { t ->
                             onClose()

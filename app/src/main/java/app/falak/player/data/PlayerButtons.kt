@@ -2,7 +2,7 @@ package app.falak.player.data
 
 /**
  * Which of the player's buttons show (10.7, the owner: "control the player's buttons, remove or add one"; he OK'd the
- * picture): Settings → Player → Player buttons. `Settings.playerButtonsOff` keeps only the ones turned off, this
+ * picture): Settings → Watching → Player buttons. `Settings.playerButtonsOff` keeps only the ones turned off, this
  * device's (a TV and a phone have different buttons), so a button a later version brings shows by itself. Every button
  * still appears only where it works (Record on live channels, Episodes on a series). Pause can't be turned off.
  */

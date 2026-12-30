@@ -28,13 +28,13 @@ object AppChanges {
         Change(
             "8.27",
             "A guide to the app",
-            "Settings → Help and about shows the guide to the main buttons again, and what changed in this version.",
+            "Settings → Fix a problem & help shows the guide to the main buttons again, and what changed in this version.",
             keys = listOf("Settings", "More"),
         ),
         Change(
             "8.28",
             "Keep everything in a backup file",
-            "Settings → Devices & backup: save your playlists, favorites, lists and settings to a file, " +
+            "Settings → Family & devices: save your playlists, favorites, lists and settings to a file, " +
                 "and restore them on a new phone. The file holds your playlists' passwords: keep it private.",
             keys = listOf("Settings", "More"),
         ),
@@ -66,7 +66,7 @@ object AppChanges {
         Change(
             "8.31",
             "Frozen streams restart by themselves",
-            "When a channel or film stops moving, the app reconnects on its own. Settings → Player → Connection → Check the connection " +
+            "When a channel or film stops moving, the app reconnects on its own. Settings → Fix a problem & help → Connection → Check the connection " +
                 "measures your internet and your provider. On a series' page, press and hold an episode to mark it watched.",
         ),
         Change(
@@ -100,7 +100,7 @@ object AppChanges {
             "More room on your phone",
             "Scroll down and the bars at the top and bottom slide away; scroll up a little and they come back. " +
                 "In the add-ons' portal the search is the magnifier at the top (on the left when the phone is on its side). " +
-                "Profiles have cartoon pictures: tap one in Settings → Profiles & parental control → Profiles to change it.",
+                "Profiles have cartoon pictures: tap one in Settings → Family & devices → Profiles & parental control → Profiles to change it.",
         ),
         Change(
             "8.40",
@@ -121,7 +121,7 @@ object AppChanges {
             "On a phone the tools you set once (Cast, Picture size, Sleep, Lock, Player) sit together at the top right; the rest are one row " +
                 "under the progress bar. On a live channel, \"Back in…\" lets you watch something else and brings you back after " +
                 "5 to 20 minutes, or when the next programme starts. After 3 hours without a button pressed, the player asks " +
-                "\"Still watching?\" (Settings → Player → Ask “Still watching?”).",
+                "\"Still watching?\" (Settings → Watching → Ask “Still watching?”).",
         ),
         Change(
             "8.42",
@@ -189,7 +189,7 @@ object AppChanges {
             "Updates download in your browser",
             "When a new version is out, Download opens it in your browser; open the file and tap Install. The app no " +
                 "longer installs updates itself, so Google Play Protect has nothing to block. Blocked server names: " +
-                "Settings → Player → Connection.",
+                "Settings → Fix a problem & help → Connection.",
             keys = listOf("Settings"),
             github = true,
         ),
@@ -203,7 +203,7 @@ object AppChanges {
         Change(
             "8.61",
             "Playlists and add-ons are in Settings",
-            "Settings → Playlists to add, edit or remove them; Settings → Add-ons to browse your add-ons. In the " +
+            "Settings → Playlists & channels → Your playlists to add, edit or remove them; Settings → Playlists & channels → Add-ons to browse your add-ons. In the " +
                 "Classic look Live TV opens on its groups, and Left there opens the TV guide.",
             keys = listOf("Settings"),
             github = true,
@@ -211,7 +211,7 @@ object AppChanges {
         Change(
             "8.62",
             "Playlists and add-ons in Settings",
-            "Settings → Playlists and Settings → Add-ons sit with Profiles and Devices & backup, above Help and about.",
+            "Settings → Playlists & channels → Your playlists and Settings → Playlists & channels → Add-ons sit with Profiles and Devices & backup, above the help.",
             keys = listOf("Settings"),
             github = true,
         ),
@@ -282,14 +282,14 @@ object AppChanges {
             "8.95",
             "A TV guide that checks itself",
             "Channels without a guide get one from free guides by themselves, and the guide is checked against " +
-                "your provider: a channel showing another channel's programmes gets its own. Turn it off in Settings → Channels & TV guide → Add free guides by themselves.",
+                "your provider: a channel showing another channel's programmes gets its own. Turn it off in Settings → Playlists & channels → Add free guides by themselves.",
         ),
         Change(
             "9.7",
             "A shorter menu, two looks",
             "On a TV the menu keeps Home, Live TV, Films, Series, Favorites, Search, the TV guide and Settings. Recently " +
-                "watched is a row on Home; Recordings are in Settings → Recordings & reminders, What's new in Settings → " +
-                "Help and about, updating a playlist in Settings → Playlists. Put any of them back with Settings → Look & " +
+                "watched is a row on Home; Recordings are in Settings → Watching → Recordings & reminders, What's new in Settings → " +
+                "Fix a problem & help, updating a playlist in Settings → Playlists & channels → Your playlists. Put any of them back with Settings → Look & " +
                 "start → Arrange the menu. The Aura look is gone: if you used it, this device is now in Classic (TV) or " +
                 "Cinema (phone).",
             keys = listOf("Settings"),
@@ -313,7 +313,7 @@ object AppChanges {
         Change(
             "10.7",
             "Your own player buttons",
-            "Settings → Player → Player buttons: turn off the player's buttons you don't use. On a phone, Settings has a " +
+            "Settings → Watching → Player buttons: turn off the player's buttons you don't use. On a phone, Settings has a " +
                 "search and one line per setting, and turning the phone keeps the same buttons at the side.",
             keys = listOf("Settings", "More"),
         ),
@@ -342,7 +342,7 @@ object AppChanges {
             "11.4",
             "Channel names without the codes",
             "“AR: MBC 1 FHD” shows as “MBC 1”, with a small FHD mark beside it. To see the names as your provider writes them: " +
-                "Settings → Channels & TV guide → Clean channel names.",
+                "Settings → Playlists & channels → Clean channel names.",
         ),
         Change(
             "11.4",

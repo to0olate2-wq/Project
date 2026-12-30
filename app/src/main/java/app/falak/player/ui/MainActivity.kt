@@ -869,7 +869,7 @@ private fun UpdateDialogs(vm: LibraryViewModel) {
     vm.updateMessage?.let { msg ->
         AlertDialog(
             onDismissRequest = { vm.updateMessage = null },
-            // (8.99) "Settings → Help and about → Check for updates" in it is a button.
+            // (8.99) "Settings → Fix a problem & help → Check for updates" in it is a button.
             text = {
                 HintText(
                     msg,

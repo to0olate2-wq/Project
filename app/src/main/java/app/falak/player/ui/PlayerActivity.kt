@@ -2592,7 +2592,7 @@ class PlayerActivity : ComponentActivity() {
     internal var wasReady = false
     internal val stalls = ArrayDeque<Long>()
 
-    // ---- service report (Settings → Channels & TV guide) ----
+    // ---- service report (Settings → Playlists & channels) ----
 
     /** When the live channel being started was chosen (elapsedRealtime); 0 once it plays or fails. */
     internal var serviceStartAt = 0L

@@ -140,7 +140,7 @@ object Guide {
             "While you watch",
             (if (tv) "Up and Down change the channel, OK shows the buttons. " else "The house at the top of the player takes you straight back to Home. ") +
                 "\"Skip intro\" shows while an intro plays: press it to skip, or let it play. " +
-                "You can see this guide again in Settings → Help and about.",
+                "You can see this guide again in Settings → Fix a problem & help.",
         ),
     )
 }
@@ -157,7 +157,7 @@ fun Modifier.guideAnchor(key: String): Modifier = composed {
 
 /**
  * The guide running now, over everything (nothing when none is). (8.99) A step whose words name a setting
- * ("Settings → Help and about") has a button that ends the guide and opens it ([onSetting]).
+ * ("Settings → Fix a problem & help") has a button that ends the guide and opens it ([onSetting]).
  */
 @Composable
 fun GuideOverlay(onSetting: (SettingsTarget) -> Unit = {}) {

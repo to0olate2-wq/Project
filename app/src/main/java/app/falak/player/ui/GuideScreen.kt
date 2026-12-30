@@ -289,7 +289,7 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
         }
         if (vm.guideLoading) BusyLine(Modifier.fillMaxWidth())
         if (vm.guideStatus.isNotEmpty()) {
-            // (8.99) "Add one in Settings → Channels & TV guide": a button that opens it.
+            // (8.99) "Add one in Settings → Playlists & channels": a button that opens it.
             HintText(
                 vm.guideStatus,
                 onOpen = { vm.openSettingsAt(it) },
@@ -387,7 +387,7 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
                             PaperButton("Show all channels with a guide") { vm.guideGroup = null }
                         }
                         else -> HintText(
-                            "No guide information yet. Add guide sources in Settings → Channels & TV guide.",
+                            "No guide information yet. Add guide sources in Settings → Playlists & channels.",
                             // (The line above may have its button already.)
                             onOpen = if (SettingsLinks.find(vm.guideStatus).isEmpty()) ({ t -> vm.openSettingsAt(t) }) else null,
                             color = Muted,

@@ -843,7 +843,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         repo.addonSubPick = pick?.let { videoId to it }
     }
 
-    /** Settings → Help and about → What changed in this version: its guide, once the lists are on screen. */
+    /** Settings → Fix a problem & help → What changed in this version: its guide, once the lists are on screen. */
     var changesAgain by mutableStateOf(false)
 
     /** Settings: the channels hidden because they didn't work are all shown again. */
@@ -1323,7 +1323,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: Exception) {
                 updateProgress = null
                 updateMessage = "The update didn't download: ${e.message}. Check the internet and try again " +
-                    "(Settings → Help and about → Check for updates)."
+                    "(Settings → Fix a problem & help → Check for updates)."
             }
         }
     }
@@ -1982,7 +1982,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         screen = Screen.PLAYLISTS
     }
 
-    /** (8.93) The switcher's "Manage playlists": Settings → Playlists. */
+    /** (8.93) The switcher's "Manage playlists": Settings → Playlists & channels → Your playlists. */
     fun managePlaylists() {
         switcherOpen = false
         settingsPage = SettingsPage.MY_PLAYLISTS

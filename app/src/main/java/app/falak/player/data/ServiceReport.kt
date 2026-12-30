@@ -17,7 +17,7 @@ data class ServiceLog(
 )
 
 /**
- * Provider report card (Settings → Channels & TV guide → Service report): how the provider
+ * Provider report card (Settings → Playlists & channels → Service report): how the provider
  * actually performs, from what was played on this device over the last 7 days: how fast
  * channels start, how often they stop to load, which ones wouldn't play, and the times of day
  * when it gets slow. Worked out and kept on the device only.

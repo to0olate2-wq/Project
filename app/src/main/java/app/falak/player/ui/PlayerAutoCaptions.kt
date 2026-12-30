@@ -241,7 +241,7 @@ internal fun PlayerActivity.captionNote(): String? {
     if (late < 150) return "Auto captions: in time with the speech"
     val behind = String.format(java.util.Locale.US, "%.1f", late / 1000)
     return "Auto captions: about $behind s behind the speech" +
-        if (exoSynced) "" else " (Settings → Sound & subtitles → Subtitle style → In time with the speech)"
+        if (exoSynced) "" else " (Settings → Watching → Sound & subtitles → Subtitle style → In time with the speech)"
 }
 
 /** The panel's sample while nothing is said: its words, and whether it's auto captions'; null: none. */

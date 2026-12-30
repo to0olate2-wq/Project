@@ -363,7 +363,7 @@ private fun AddonsIntro(onAdd: () -> Unit) {
         Spacer(Modifier.size(14.dp))
         StremioButton("Add an add-on", Icons.Filled.Add, onClick = onAdd)
         Text(
-            "Later: Stremio is with your playlists, and in Settings → Add-ons.",
+            "Later: Stremio is with your playlists, and in Settings → Playlists & channels → Add-ons.",
             fontFamily = Sans,
             fontSize = 12.sp,
             color = Faint,
