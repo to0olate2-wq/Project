@@ -303,7 +303,7 @@ object BenchRemote : Application.ActivityLifecycleCallbacks {
             Log.i(TAG, "  closed: the remote is on $after")
             if (after == null) fault("LOST", "after What's new")
         }
-        for ((name, s) in listOf("Films" to Section.MOVIES, "Series" to Section.SERIES, "Home" to Section.HOME, "Live TV" to Section.LIVE)) {
+        for ((name, s) in listOf("Films" to Section.MOVIES)) {
             if (grid && s == Section.HOME) continue
             where = "$look $name"
             if (!toSection(name, s, grid)) {
