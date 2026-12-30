@@ -186,8 +186,11 @@ class FocusLoopTest {
             pressKey(Key.DirectionUp)
         }
         compose.waitForIdle()
-        check(remote.at == 7) { "on ${remote.at}, going to ${remote.to}, the grid at ${state.firstVisibleItemIndex} + ${state.firstVisibleItemScrollOffset}" }
-        compose.onNodeWithTag("cell7").assertIsFocused()
+        val seen = state.layoutInfo.visibleItemsInfo.joinToString { "${it.index}@${it.offset.y}" }
+        val on = (0 until 32).filter { i ->
+            compose.onAllNodes(androidx.compose.ui.test.hasTestTag("cell$i") and androidx.compose.ui.test.isFocused()).fetchSemanticsNodes().isNotEmpty()
+        }
+        check(on == listOf(7)) { "the remote is on $on (noted ${remote.at}, going to ${remote.to}), the grid shows $seen" }
     }
 
     /**
