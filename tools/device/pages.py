@@ -231,7 +231,7 @@ def guide(look):
         back()
     else:
         tap("Entertainment 1", 4)
-        check("%s: a channel plays small, the groups still there" % look, "All channels", "Tap again")
+        check("%s: a channel plays small, the groups still there" % look, "All channels", "Tap again / Watch")
         tap("▾", 2)
         check("%s: the groups open over it" % look, "Choose a group")
         x = [w for w in nodes() if re.search(r"Sport|News|Kids|Music|Movies", w[0]) and w[2] > 500]
@@ -310,7 +310,7 @@ def player():
         wide = max(w) if "landscape" in FORM or FORM == "tablet" else min(w)
         tall = min(w) if wide == max(w) else max(w)
 
-        spots = ({"channels": (.0237, .967), "subtitles": (.0607, .967), "record": (.0976, .967), "star": (.815, .045)} if FORM == "tablet"
+        spots = ({"channels": (.139, .957), "subtitles": (.179, .957), "record": (.218, .957), "star": (.714, .957)} if FORM == "tablet"
                  else {"channels": (.075, .965), "subtitles": (.185, .965), "record": (.295, .965), "star": (.4525, .0877)})
 
         def button(name):
