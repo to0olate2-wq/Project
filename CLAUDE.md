@@ -1657,6 +1657,33 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   is a button for a TV's remote until OK (`rememberTypeBox`, `typeBox`, `typeField`): "Choose a group" opened with the keyboard over
   its groups. **Use it for any new text box on a TV page.** `[device] [pages]` = `tools/device/pages.py`: does things on each page
   and reads the answer off the screen, on the phone, TV and (new) 11-inch tablet emulators.
+  Also in 12.0 (the owner saw pictures of each and said yes; the report button he took back: **no "report a channel"**):
+  - **The remote stuck at the top of a film's and a series' page** (the owner; found by `[device] [remote]`): Up from Play lands on Back or
+    Search, which stand over the page's list, and Down did nothing. **Compose's arrow search weighs whole focus groups (a list)
+    by their own rectangle first**: a list that starts above the element isn't "below" it. `TitleStage` sends Down into the page by
+    hand (its content is one `focusGroup` with a requester). Anything focusable drawn over a full-height list needs the same.
+    `[device] [remote]` = `tools/device/remote.sh` + `BenchRemote` (bench build): real arrow keys through Films, Series, a group, a film,
+    a series, Home and Live TV in each look; after each key it asks Compose where the remote is and says STUCK / LOST / MOVED BY ITSELF /
+    SIDE JUMP, with a picture. Run it after any change to focus.
+  - **Last channels under the player's buttons** (`LastChannelsStrip`, was 11.8's row over the picture): TV, tablet and a phone upright, live and
+    one picture only; made when the buttons first come up, cards remade only for other channels (`set`), filled after the first frame. ▶ on a TV =
+    the buttons with the remote on the first card (`stripWanted` → `focusLastStrip`). `placeControls(room)` lifts Media3's controls.
+    Can be turned off with the other buttons (`PlayerButtons.LAST`).
+  - **"Wrong TV guide?"** (`PlayerGuideFix.kt`, `data/GuideFix.kt`, `PlayerButtons.GUIDE`): `Repository.findGuides` asks the provider's table and
+    reads the guides once for the channels with names like this one, at background priority, only when pressed; `pickGuide` keeps the choice as
+    `Settings.guideOverrides` (as by hand before; `@provider` = the provider's own table) and its programmes in `<id>.guidepicks.json`
+    until the next guide has them.
+  - **Short programmes** (< 20 min, one after another) share a box of about an hour in the guide, Classic's Live TV and Grid: `ShortShows.cells`;
+    a box of several opens `ShortShowsList`.
+  - **Settings in five pages** (`SettingsPage.parent` / `door`): Playlists & channels, Look & start, Watching, Family & devices, Fix a problem & help;
+    the others are opened from them. What few people need is under "More settings" (`MoreRow`, `moreFor`); a hint or a search that leads there
+    opens it. **A new setting: under "More settings" unless most people need it.** "What's wrong?" lines lead to the setting that fixes it (`fix`).
+  - **What's new / the guide** start only with the lists in front (RESUMED, no player on its way, window focus), keep the remote in the card, and
+    put it back where it was (`vm.remoteBack`).
+  - **Tablets** (`isTablet()`: smallest width ≥ 600 dp, not a TV; by itself, **no setting and not a look**), `ui/Tablet.kt`: `TabletRail` (names, on
+    `TABLET_SCREENS` too; no top bar but while searching), `TabletLive` (groups | channels | the one picked and what's next; upright the
+    picture on top), a category beside its posters, a series in two halves (`TITLE_SIDE`), Settings in two panes, a larger picture in the guide.
+    The player has the TV's sizes and one row of buttons (`tablet`, `big = tvLayout || tablet`); what only a remote does stays `tvLayout`.
 
 - **The GitHub page (README, Dec 2026; the owner: pictures in the light theme, every feature covered):** its pictures
   (`docs/images/`) are real screens from the screen tests, drawn on the branch `readme-light` (never merge it: the theme is

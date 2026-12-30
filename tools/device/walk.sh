@@ -59,8 +59,8 @@ if [ "$FORM" = tv ] && [ "${LOOK:-cinema}" = classic ]; then
   key KEYCODE_BACK; sleep 2; shot c-back-group-on-top
   keys 4 KEYCODE_DPAD_UP 0.5; keys 14 KEYCODE_DPAD_RIGHT 0.4; sleep 1; shot c-menu-end
   key KEYCODE_DPAD_CENTER; sleep 3; shot c-settings
-  keys 7 KEYCODE_DPAD_DOWN 0.5; sleep 1.5; shot c-settings-playlists
-  key KEYCODE_DPAD_DOWN; sleep 1.5; shot c-settings-addons
+  # (12.0) Five tiles: the last one ("Fix a problem & help"), then the first ("Playlists & channels").
+  key KEYCODE_DPAD_DOWN; key KEYCODE_DPAD_RIGHT; sleep 1.5; shot c-settings-tiles
   key KEYCODE_BACK; sleep 2; shot c-after-settings
   alive
   keys 12 KEYCODE_DPAD_UP 0.3; sleep 2
@@ -161,7 +161,7 @@ else
   tap Channels; sleep 2; shot sports-channels; key KEYCODE_BACK; sleep 1; tap "Arsenal v Real Madrid"; sleep 4; shot sports-picked; key KEYCODE_BACK; sleep 2; shot after-sports-more
   tap Settings; sleep 2; shot settings
   gfx_start; for _ in 1 2 3; do swipe $((SW / 2)) $((SH * 3 / 4)) $((SW / 2)) $((SH / 4)) 350; sleep 0.8; done; gfx_end settings
-  tap Player; sleep 2; shot settings-player
+  tap Watching; sleep 2; shot settings-player
   # (10.7) A setting's choices in the sheet from the bottom, one picked; the search of the settings.
   tap "Picture size"; sleep 2; shot settings-sheet; tap Zoom; sleep 2; shot settings-sheet-picked
   tap "Player buttons"; sleep 2; shot settings-player-buttons; key KEYCODE_BACK; sleep 1

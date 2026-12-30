@@ -2,6 +2,7 @@ package app.falak.player.screens
 
 import android.view.KeyEvent
 import app.falak.player.data.Kind
+import app.falak.player.data.Program
 import app.falak.player.ui.LibraryViewModel
 import app.falak.player.ui.Screen
 import org.junit.Test
@@ -80,4 +81,53 @@ class TabletGuideGroupsScreens : GuideGroupsShots() {
         open(vm)
         shoot("tablet-12-guide-group")
     }
+}
+
+/** (12.0) A channel of short shows: they share boxes with a name, and OK lists them. */
+abstract class ShortShowsShots : GuideGroupsShots() {
+    protected fun look(vm: LibraryViewModel, name: String, shoot: (String) -> Unit) {
+        val sports = vm.index.groupsOf(Kind.LIVE).getValue("Sports")
+        val now = System.currentTimeMillis()
+        val from = now - now % 3_600_000L - 3_600_000L
+        val guide = sampleGuide(vm.index.live).toMutableMap()
+        // Ten minutes each for a day on the first; a few minutes of news between long programmes on the second.
+        guide[sports[0].epgKey] = (0 until 120).map { i -> Program(from + i * 600_000L, from + (i + 1) * 600_000L, "Cartoon tale ${i + 1}", "") }
+        guide[sports[1].epgKey] = (0 until 20).flatMap { i ->
+            val t = from + i * 3_600_000L
+            listOf(Program(t, t + 2_700_000L, "The long programme", ""), Program(t + 2_700_000L, t + 3_120_000L, "Weather", ""), Program(t + 3_120_000L, t + 3_600_000L, "Headlines", ""))
+        }
+        app.repo.showGuideForTest(guide)
+        vm.guideGroup = "Sports"
+        vm.screen = Screen.GUIDE
+        pause(900)
+        shoot("$name-12-guide-short-shows")
+    }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class TvShortShowsScreens : ShortShowsShots() {
+    @Test @Config(qualifiers = TV)
+    fun shows() { remote(); walk() }
+
+    private fun walk() = mainScreens("tv") { vm, shoot ->
+        look(vm, "tv", shoot)
+        shownActivity!!.window.decorView.requestFocus(android.view.View.FOCUS_DOWN)
+        repeat(3) { press(KeyEvent.KEYCODE_DPAD_DOWN) }
+        // (From wherever it landed: to the first channel's box that is on now.)
+        repeat(3) { press(KeyEvent.KEYCODE_DPAD_UP) }
+        press(KeyEvent.KEYCODE_DPAD_DOWN)
+        shoot("tv-12-guide-short-shows-remote")
+        vm.openSection(app.falak.player.ui.Section.LIVE)
+        vm.openGroup(app.falak.player.ui.Section.LIVE, "Sports")
+        pause()
+        shoot("tv-12-classic-short-shows")
+    }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class PhoneShortShowsScreens : ShortShowsShots() {
+    @Test @Config(qualifiers = app.falak.player.screens.ScreenshotBase.PHONE)
+    fun shows() = mainScreens("phone") { vm, shoot -> look(vm, "phone", shoot) }
 }
