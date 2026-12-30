@@ -1,0 +1,66 @@
+### classic-phone-scroll
+  Total frames rendered: 45
+  Janky frames: 44 (97.78%)
+  50th percentile: 200ms
+  90th percentile: 550ms
+  99th percentile: 1050ms
+  stalls: 1, 46 frames skipped, biggest 46 (~768 ms)
+  == classic-phone-scroll: main thread busy (>100 ms at a time) for about 8600 ms, 430 samples
+    318 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    36 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+    15 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    9 × LineBreaker.nComputeLineBreaks:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+    8 × AndroidComposeView.handleMotionEvent-8iAsVTc:20  <-  (not the app's code)
+    6 × DisplayEventReceiver.nativeGetLatestVsyncEventData:-2  <-  (not the app's code)
+    3 × Thread.nativeCreate:-2  <-  ThemeKt$rememberDarkTheme$dark$2$1.invokeSuspend:68
+    3 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+    3 × Object.wait:-2  <-  LibraryViewModel.<init>:378
+    2 × Thread.nativeCreate:-2  <-  LibraryScreenKt$LibraryScreen$result$3$1.invokeSuspend:148
+    1 × Intrinsics.areEqual:1  <-  CardsKt.PosterCard-UcWoP3I:276
+    1 × Object.wait:-2  <-  (not the app's code)
+    1 × RealImageLoader.<init>:57  <-  FalakApp.newImageLoader:137
+    1 × FunctionReferenceImpl.<init>:1  <-  (not the app's code)
+    1 × AspectRatioElement.create:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+### classic-search
+  Total frames rendered: 8
+  Janky frames: 8 (100.00%)
+  50th percentile: 250ms
+  90th percentile: 450ms
+  99th percentile: 450ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == classic-search: main thread busy (>100 ms at a time) for about 480 ms, 24 samples
+    22 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+    1 × BinderProxy.transactNative:-2  <-  (not the app's code)
+### cinema-phone-scroll
+  Total frames rendered: 45
+  Janky frames: 45 (100.00%)
+  50th percentile: 200ms
+  90th percentile: 350ms
+  99th percentile: 700ms
+  stalls: 1, 36 frames skipped, biggest 36 (~601 ms)
+  == cinema-phone-scroll: main thread busy (>100 ms at a time) for about 5620 ms, 281 samples
+    195 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    28 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+    22 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    4 × BinderProxy.transactNative:-2  <-  AutoSync.<init>:21
+    2 × LineBreaker.nComputeLineBreaks:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+    2 × BinderProxy.transactNative:-2  <-  MainActivity$onCreate$3$1$1$1.invokeSuspend:44
+    2 × DisplayEventReceiver.nativeGetLatestVsyncEventData:-2  <-  (not the app's code)
+    1 × Object.wait:-2  <-  (not the app's code)
+    1 × Intrinsics.checkNotNull:0  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+    1 × HardwareRenderer.nInitDisplayInfo:-2  <-  (not the app's code)
+    1 × Typeface.nativeCreateFromArray:-2  <-  GridKt$$ExternalSyntheticLambda7.invoke:2641
+    1 × Paint.nGetRunCharacterAdvance:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+    1 × Log.println_native:-2  <-  (not the app's code)
+    1 × SlotWriter.rawUpdate:1  <-  ShellKt$AppShell$2$1$1.invoke:583
+    1 × NodeCoordinator.headNode:1  <-  TabBarKt$$ExternalSyntheticLambda1.invoke:339
+### cinema-search
+  Total frames rendered: 7
+  Janky frames: 7 (100.00%)
+  50th percentile: 117ms
+  90th percentile: 150ms
+  99th percentile: 150ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == cinema-search: main thread busy (>100 ms at a time) for about 60 ms, 3 samples
+    3 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)

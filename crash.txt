@@ -1,0 +1,6 @@
+[17:58:12] crash check (phone, Android 14)
+[17:58:20] app running as pid 5751; sending it SIGABRT
+[17:58:26] after the signal: 5751 (was 5751)
+[17:58:26] crash part of the system log: 0 lines, 0 from the crash dump
+[17:58:36] crash report on the next start (0 lines):
+[17:58:36] RESULT: !! the report has no crash details
