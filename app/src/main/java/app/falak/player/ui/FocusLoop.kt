@@ -23,8 +23,10 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
 /**
@@ -105,13 +107,19 @@ fun Modifier.gridRemote(remote: GridRemote, state: LazyGridState, count: Int, ar
             try {
                 if (to == 0 && down) state.scrollToItem(0)
                 var tries = 0
-                while (tries++ < 6) {
+                while (tries++ < 10) {
                     val now = state.layoutInfo.visibleItemsInfo
                     if (now.isEmpty() || now.any { it.index == to }) break
                     val row = now.first().size.height + state.layoutInfo.mainAxisItemSpacing
                     val rows = if (to > now.last().index) to / columns - now.last().index / columns else to / columns - now.first().index / columns
                     // (As far as it takes for the row to be there; the card taking the remote does the rest.)
-                    state.animateScrollBy(row.toFloat() * rows, tween(140, easing = LinearEasing))
+                    try {
+                        state.animateScrollBy(row.toFloat() * rows, tween(140, easing = LinearEasing))
+                    } catch (e: CancellationException) {
+                        // (Another press: that one's turn. The grid bringing the last card into view: once more.)
+                        coroutineContext.ensureActive()
+                        withFrameNanos { }
+                    }
                 }
                 repeat(6) {
                     withFrameNanos { }
