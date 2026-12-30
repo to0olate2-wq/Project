@@ -87,19 +87,7 @@ fun LivePreviewPane(
     val current = Epg.current(programs, now)
     val next = Epg.next(programs, now)
     // The picture: after a moment on the same channel; at once gone when the remote moves on.
-    var playing by remember { mutableStateOf<Channel?>(null) }
-    LaunchedEffect(ch.id, active, livePreview) {
-        if (!active || !livePreview) {
-            playing = null
-            return@LaunchedEffect
-        }
-        if (playing?.id == ch.id) return@LaunchedEffect
-        playing = null
-        delay(PREVIEW_DWELL_MS)
-        playing = ch
-    }
-    // One small picture at a time.
-    LaunchedEffect(playing) { if (playing != null) MiniPlayerState.close() }
+    var playing by rememberSmallPicture(ch, active && livePreview, PREVIEW_DWELL_MS)
     val watch: () -> Unit = {
         // Let go of the preview's connection before the player makes its own.
         playing = null
@@ -208,19 +196,8 @@ fun LivePreviewPane(
 /** (11.4) A channel's picture on a page of rows: its logo, then the channel playing small after a moment on it ([active]). */
 @Composable
 internal fun CornerPicture(vm: LibraryViewModel, ch: Channel, active: Boolean, livePreview: Boolean, onOpen: () -> Unit, modifier: Modifier) {
-    var playing by remember { mutableStateOf<Channel?>(null) }
     // (What was left playing small stays: this one waits until it is closed.)
-    val mini by MiniPlayerState.request.collectAsStateWithLifecycle()
-    LaunchedEffect(ch.id, active && mini == null, livePreview) {
-        if (!active || mini != null || !livePreview) {
-            playing = null
-            return@LaunchedEffect
-        }
-        if (playing?.id == ch.id) return@LaunchedEffect
-        playing = null
-        delay(PREVIEW_DWELL_MS)
-        playing = ch
-    }
+    var playing by rememberSmallPicture(ch, active && livePreview, PREVIEW_DWELL_MS, waits = true)
     Box(modifier.clip(RoundedCornerShape(12.dp)).background(Ink3), contentAlignment = Alignment.Center) {
         val shown = playing
         if (shown != null && shown.id == ch.id) {
@@ -265,21 +242,11 @@ fun LivePeekHead(
     modifier: Modifier = Modifier,
     /** 8.59, a phone: the picture across the width on top, what's on under it. */
     compact: Boolean = false,
+    /** What was left playing small stays until it is closed (see [rememberSmallPicture]). */
+    waits: Boolean = false,
 ) {
     val timeFormat = rememberTimeFormat()
-    var playing by remember { mutableStateOf<Channel?>(null) }
-    LaunchedEffect(ch?.id, active, livePreview) {
-        if (ch == null || !active || !livePreview) {
-            playing = null
-            return@LaunchedEffect
-        }
-        if (playing?.id == ch.id) return@LaunchedEffect
-        playing = null
-        delay(PREVIEW_DWELL_MS)
-        playing = ch
-    }
-    // One small picture at a time.
-    LaunchedEffect(playing) { if (playing != null) MiniPlayerState.close() }
+    var playing by rememberSmallPicture(ch, active && livePreview, PREVIEW_DWELL_MS, waits)
     val picture: @Composable (Modifier) -> Unit = { m ->
         Box(m.clip(RoundedCornerShape(if (compact) 16.dp else 12.dp)).background(Color.Black)) {
             val shown = playing

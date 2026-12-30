@@ -1628,10 +1628,25 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   shape "A" of the pictures, the row alone over a clear picture), TV only:** `ui/PlayerLastChannels.kt`
   (`LastChannelsRow`, views; `openLastChannels`, `pickLastChannel`), `data/LastChannels.kt` (which channels, ten at most, and the
   list ▲ ▼ go on in; `LastChannelsTest`). ▶ on a live channel opens it in every look, starting on the channel before this one (▶ OK =
-  back to it); ▲ = the controls (Classic and Grid had them on ▶), Back / ▼ closes, 8 s without a key too; any other key closes it
+  back to it); ▲ = the controls, Back / ▼ closes, 8 s without a key too; any other key closes it
   and does its job; no other channel yet = the controls, as before. **It must cost nothing while closed** (the owner): made at the
   first ▶, emptied on closing, no playing pictures, nothing asked of the provider, never Android's focus. A channel reached with the
   channel keys counts as watched after 10 s of playing (`noteRecent`; TV only; before, it never did). Tests: `LastChannelsScreens`.
+
+- **11.9 (the owner: "why isn't every look the same: OK opens the player, Right the last channels"; and "Back from a live
+  channel must not mix channels, or Home's channel with the one open"):** (1) **One remote in every look** (a TV's live channel, the
+  controls hidden): OK = the controls, ◀ = the channel list, ▶ = the last channels, ▲ ▼ = the next channel. Classic and Grid had
+  the list on OK since 8.60. (2) **One small picture at a time.** Classic's Home and groups page went on playing beside the channel
+  just left (the mini player): `rememberSmallPicture` (GuidePreview.kt) is the one rule for every page's own picture (the mini
+  player comes first; Home, Sports and Cinema's Live TV wait until it is closed, a list takes over once the remote moves on), and
+  `SmallPictures` stops any other as one starts and all as the full player opens (another channel's kept the provider's
+  connection until the page was out of sight). A closing player lets go in `onPause`, before the page under it starts its picture.
+  A picture whose turn comes while its page isn't in front (RESUMED) is held until it is: Classic's Home follows the channel
+  watched last, so its picture started under the full player, after the page's ON_STOP, and played on unseen (the owner saw it:
+  the same channel on Home and full screen; the emulator counted two streams of it all the while).
+  A new page with a picture uses `rememberSmallPicture`, never its own timer. Tests: `SmallPictureTest`, `LastChannelsScreens`;
+  `tools/device/onepicture.sh` counts the streams open at the made-up provider (`server.py`: `/streams`, `PACE=1` = a channel sent
+  at its own speed).
 
 - **The GitHub page (README, Dec 2026; the owner: pictures in the light theme, every feature covered):** its pictures
   (`docs/images/`) are real screens from the screen tests, drawn on the branch `readme-light` (never merge it: the theme is

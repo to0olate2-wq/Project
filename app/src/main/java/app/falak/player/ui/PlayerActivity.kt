@@ -558,6 +558,7 @@ class PlayerActivity : ComponentActivity() {
         NoPicture.init(this)
         // The mini player (and Listen mode) let go of their stream before this one connects.
         MiniPlayerState.close()
+        SmallPictures.stop()
         // (11.3: it saves how far it got as it lets go.)
         app.falak.player.ListenService.handBack("")
         // A sleep timer that ran out while nothing was playing is over.
@@ -1186,6 +1187,9 @@ class PlayerActivity : ComponentActivity() {
 
     override fun onPause() {
         super.onPause()
+        // (11.9) Closing: its stream is let go now, not when it is gone from the screen. The page under it starts its
+        // small picture before that, and both played (and asked the provider) at once.
+        if (isFinishing && !listening && ::playerView.isInitialized) releasePlayer()
         // The screen turned off: Listen mode carries the sound on.
         if (!listening && !inPip && !screenOn()) startListening()
     }
@@ -1833,9 +1837,9 @@ class PlayerActivity : ComponentActivity() {
                         swallowUpKey = event.keyCode
                         return true
                     } else if (!controlsShown && event.repeatCount == 0) {
-                        // The Classic look (8.60, TiviMate-like): OK on a live channel opens the channel list;
-                        // Right brings up the controls. Otherwise OK always brings up the controls.
-                        if (live && tvLayout && repo.state.value.settings.appLook.let { it == "classic" || it == "grid" }) openBrowser() else playerView.showController()
+                        // (11.9, the owner: the same in every look) OK: the controls. (Left: the channel list;
+                        // Right: the channels watched last. Classic and Grid had the list on OK.)
+                        playerView.showController()
                         swallowUpKey = event.keyCode
                         return true
                     }
@@ -1848,18 +1852,13 @@ class PlayerActivity : ComponentActivity() {
                 KeyEvent.KEYCODE_LAST_CHANNEL -> { if (event.repeatCount == 0) recallPrevious(); return true }
                 // Films and episodes: left/right jump 10 s per press, faster while held; the jump
                 // happens once you stop pressing, so it is quick and precise.
-                // Live channels: Left opens the channel list (Right brings up the controls).
+                // Live channels: Left opens the channel list, Right (TV) the channels watched last.
                 KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> if (live && !controlsShown && event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
                     if (event.repeatCount == 0) openBrowser()
                     swallowUpKey = event.keyCode
                     return true
                 } else if (live && !controlsShown && event.repeatCount == 0 && event.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && openLastChannels()) {
                     // (11.8) Right on a live channel (TV): the channels watched last; none yet: the controls, as before.
-                    swallowUpKey = event.keyCode
-                    return true
-                } else if (live && !controlsShown && tvLayout && repo.state.value.settings.appLook.let { it == "classic" || it == "grid" }) {
-                    // (Classic) Right on a live channel: the controls (OK opened the list).
-                    if (event.repeatCount == 0) playerView.showController()
                     swallowUpKey = event.keyCode
                     return true
                 } else if (!controlsShown && canSeek()) {

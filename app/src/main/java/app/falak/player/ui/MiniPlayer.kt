@@ -76,6 +76,9 @@ object MiniPlayerState {
         val takeFocus: Boolean = true,
     ) {
         val channel: Channel get() = list[index]
+
+        /** When it was left playing small (see [rememberSmallPicture]). */
+        val at = android.os.SystemClock.uptimeMillis()
     }
 
     val request = MutableStateFlow<Request?>(null)
@@ -290,6 +293,7 @@ internal fun BoxScope.MiniPlayer(r: MiniPlayerState.Request, onOpen: () -> Unit,
                     onOpen,
                     Modifier.fillMaxSize(),
                     onPlayer = { MiniPlayerState.player = it },
+                    mini = true,
                 )
             } else {
                 CircularProgressIndicator(color = Signal, strokeWidth = 2.dp, modifier = Modifier.align(Alignment.Center))

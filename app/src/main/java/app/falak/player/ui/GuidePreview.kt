@@ -39,6 +39,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
@@ -150,6 +151,8 @@ internal fun PreviewPicture(
     onOpen: () -> Unit,
     modifier: Modifier,
     onPlayer: ((Player?) -> Unit)? = null,
+    /** The mini player's picture (left playing small), not a page's own. */
+    mini: Boolean = false,
 ) {
     val context = LocalContext.current
     val repo = remember { (context.applicationContext as FalakApp).repo }
@@ -182,6 +185,7 @@ internal fun PreviewPicture(
         onPlayer?.invoke(exo)
         onDispose {
             onPlayer?.invoke(null)
+            SmallPictures.gone(exo)
             exo.removeListener(listener)
             repo.previewOpen = false
             app.falak.player.OfflineCenter.streaming(exo, false)
@@ -217,6 +221,8 @@ internal fun PreviewPicture(
     }
     // Sent to the background (Home pressed, full player opened): stop the sound and the download.
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    // (11.9) Its turn came while this page was no longer in front: it waits for it (see below).
+    val held = remember { booleanArrayOf(false) }
     DisposableEffect(lifecycle, exo) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
@@ -227,10 +233,22 @@ internal fun PreviewPicture(
                     PreviewPlayers.drop()
                 }
                 // Back from the full player that took this picture's player: a new one plays the channel again.
-                Lifecycle.Event.ON_START -> if (PreviewHandoff.isGone(exo)) {
+                // (11.9) The channel left just now plays small in its corner: this page's picture waits.
+                Lifecycle.Event.ON_START -> if (!mini && MiniPlayerState.request.value != null) {
+                    Unit
+                } else if (PreviewHandoff.isGone(exo)) {
                     exo = PreviewPlayers.take(context)
                 } else if (exo.mediaItemCount > 0) {
                     app.falak.player.OfflineCenter.streaming(exo, true)
+                    SmallPictures.playing(exo)
+                    held[0] = false
+                    exo.prepare()
+                    exo.playWhenReady = true
+                }
+                Lifecycle.Event.ON_RESUME -> if (held[0] && (mini || MiniPlayerState.request.value == null) && !PreviewHandoff.isGone(exo)) {
+                    held[0] = false
+                    app.falak.player.OfflineCenter.streaming(exo, true)
+                    SmallPictures.playing(exo)
                     exo.prepare()
                     exo.playWhenReady = true
                 }
@@ -256,6 +274,17 @@ internal fun PreviewPicture(
         // (9.3) Opened as the full player opens it (ExoBuild.source), so the full player can go on with it.
         val source = ExoBuild.source(data, url, ch.name, sniffHolder.sniffer).second
         shownUrl = url
+        // (11.9, the owner: the same channel on Home and full screen) Classic's Home follows the channel watched last, so
+        // opening one changed its picture just as the player covered the page: it started under it, after the page's
+        // "stop", and played on unseen, with a connection of its own. Only the page in front starts a picture.
+        if (!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+            held[0] = true
+            exo.playWhenReady = false
+            exo.setMediaSource(source)
+            return@LaunchedEffect
+        }
+        held[0] = false
+        SmallPictures.playing(exo)
         exo.setMediaSource(source)
         exo.prepare()
         exo.playWhenReady = true
@@ -293,6 +322,67 @@ internal fun PreviewPicture(
         // A tap on the picture opens it full screen (not a focus stop for the remote).
         Box(Modifier.fillMaxSize().pointerInput(onOpen) { detectTapGestures { onOpen() } })
     }
+}
+
+/**
+ * (11.9, the owner: Back from a live channel, and another one played with it) One small picture at a time, whoever
+ * shows it: the last one started plays, and none once the full player opens. Main thread only.
+ */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal object SmallPictures {
+    private val on = LinkedHashSet<Player>()
+
+    /** [p] starts: any other stops (its provider's connection is free at once). */
+    fun playing(p: Player) {
+        stop(except = p)
+        on += p
+    }
+
+    /** [p]'s picture is no longer shown. */
+    fun gone(p: Player) {
+        on -= p
+    }
+
+    /** Stops them all but [except] (and one the full player took over: that is its own now). */
+    fun stop(except: Player? = null) {
+        on.filter { it !== except && !PreviewHandoff.isGone(it) }.forEach { runCatching { it.stop() } }
+    }
+}
+
+/**
+ * The channel a page's own small picture plays, or null: [ch] after [dwellMs] on it while [active]. (11.9: one rule for
+ * every page; each had its own, and Classic's Home went on playing beside the channel just left.)
+ *
+ * What was left playing small in the corner (the mini player) comes first. It stays until it is closed ([waits]), or
+ * until the remote (a phone: a tap) picks another channel here: then this one plays and the corner's goes.
+ */
+@Composable
+internal fun rememberSmallPicture(ch: Channel?, active: Boolean, dwellMs: Long, waits: Boolean = false): androidx.compose.runtime.MutableState<Channel?> {
+    val tv = isTv()
+    val playing = remember { mutableStateOf<Channel?>(null) }
+    val mini by MiniPlayerState.request.collectAsStateWithLifecycle()
+    val here = ch?.id?.takeIf { active }
+    // What this page stood on as the corner's picture came.
+    val stood = remember { arrayOfNulls<String>(1) }
+    LaunchedEffect(mini) {
+        if (mini == null) return@LaunchedEffect
+        playing.value = null
+        stood[0] = here
+    }
+    LaunchedEffect(here, mini == null) {
+        if (ch == null || here == null) {
+            playing.value = null
+            return@LaunchedEffect
+        }
+        if (playing.value?.id == here) return@LaunchedEffect
+        playing.value = null
+        val corner = mini
+        if (corner != null && (waits || here == stood[0] || (tv && NavKeys.lastAt <= corner.at))) return@LaunchedEffect
+        kotlinx.coroutines.delay(dwellMs)
+        MiniPlayerState.close()
+        playing.value = ch
+    }
+    return playing
 }
 
 /**
@@ -497,6 +587,9 @@ internal object PreviewHandoff {
     /** Copies [id]'s small picture if it is the one playing, then [then] with where it was in the window (or null). */
     fun grab(id: String, then: (android.graphics.Rect?) -> Unit) {
         val l = live?.takeIf { it.channelId == id && it.player.playbackState == Player.STATE_READY }
+        // (11.9) Another channel's picture on the page stops now: it kept the provider's connection until the page was
+        // out of sight, while the full player was already asking for its own.
+        SmallPictures.stop(except = l?.player)
         if (l == null) {
             then(null)
             return

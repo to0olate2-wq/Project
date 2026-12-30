@@ -363,6 +363,12 @@ object AppChanges {
             "On a TV, press Right while you watch a live channel: the channels you watched last come up at the bottom, starting on " +
                 "the one before this. OK plays it, and Up from there opens the player's buttons.",
         ),
+        Change(
+            "11.9",
+            "The same remote in every look",
+            "Watching a live channel on a TV, whatever the look: OK opens the player's buttons, Left the channel list, Right your " +
+                "last channels, and Up and Down change the channel.",
+        ),
     )
 
     /** Versions before 8.27 didn't note which one was opened last: taken as this one. */

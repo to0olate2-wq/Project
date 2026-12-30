@@ -38,7 +38,7 @@ Every look comes in a light and a dark theme and seven colours, and the menu sta
 - **A small picture** plays when you stop on a channel, and goes full screen without opening the channel again.
 - **TV guide**: a timeline of every channel, from your provider or from XMLTV links you add. Free guides fill in
   channels that have none, and the app checks for programmes that belong to another channel.
-- **The channel list while you watch**: hold ▲ or ▼, or press OK in Classic and Grid. Typing a number works too.
+- **The channel list while you watch**: press ◀, or hold ▲ or ▼. Typing a number works too.
 - **Up to four channels at once**, with the sound of the one you choose.
 - **A Sports page**: the matches on now, later today and tomorrow, picked out of the guide, each with every channel showing it; follow your teams, watch from the start, record, or put two matches side by side.
 - **Films on now**, picked out of the guide.
