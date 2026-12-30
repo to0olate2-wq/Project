@@ -203,6 +203,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
     // isn't offered there.
     val gridHere = tvLayout && isGrid()
     val phoneHere = isPhone()
+    val isTablet = isTablet()
     val twoPane = false
     // (TV: a page is always open on the right; the first until another is picked.)
     val page = vm.settingsPage ?: if (twoPane) {
@@ -1234,7 +1235,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             }
         }
         }
-        SettingsPage.PLAYER_BUTTONS -> playerButtonsPage(vm, s.playerButtonsOff, tvLayout, focusAt("first"))
+        SettingsPage.PLAYER_BUTTONS -> playerButtonsPage(vm, s.playerButtonsOff, tvLayout, isTablet, focusAt("first"))
         SettingsPage.REMINDERS -> {
             remindersPage(vm, state, focusAt("first"), notificationsOff) { addAlertWord = true }
         }
@@ -3331,7 +3332,8 @@ internal fun ChoicePanel(title: String, short: String?, oneAnswer: Boolean, onCl
         onDismissRequest = onClose,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
     ) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {
+        // (12.0: a tablet has these panels too: a tap beside one closes it.)
+        Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { onClose() } }, contentAlignment = Alignment.CenterEnd) {
             val shape = RoundedCornerShape(16.dp)
             Column(
                 Modifier
@@ -3341,6 +3343,7 @@ internal fun ChoicePanel(title: String, short: String?, oneAnswer: Boolean, onCl
                     .clip(shape)
                     .background(Ink2)
                     .border(1.dp, Hairline, shape)
+                    .pointerInput(Unit) { detectTapGestures { } }
                     .onPreviewKeyEvent { e ->
                         if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft) {
                             onClose()
