@@ -5,6 +5,7 @@ import app.falak.player.data.Kind
 import app.falak.player.data.Program
 import app.falak.player.ui.LibraryViewModel
 import app.falak.player.ui.Screen
+import app.falak.player.ui.Section
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -118,8 +119,8 @@ class TvShortShowsScreens : ShortShowsShots() {
         repeat(3) { press(KeyEvent.KEYCODE_DPAD_UP) }
         press(KeyEvent.KEYCODE_DPAD_DOWN)
         shoot("tv-12-guide-short-shows-remote")
-        vm.openSection(app.falak.player.ui.Section.LIVE)
-        vm.openGroup(app.falak.player.ui.Section.LIVE, "Sports")
+        vm.openSection(Section.LIVE)
+        vm.openGroup(Section.LIVE, "Sports")
         pause()
         shoot("tv-12-classic-short-shows")
     }
@@ -128,6 +129,6 @@ class TvShortShowsScreens : ShortShowsShots() {
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PhoneShortShowsScreens : ShortShowsShots() {
-    @Test @Config(qualifiers = app.falak.player.screens.ScreenshotBase.PHONE)
+    @Test @Config(qualifiers = ScreenshotBase.PHONE)
     fun shows() = mainScreens("phone") { vm, shoot -> look(vm, "phone", shoot) }
 }
