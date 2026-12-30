@@ -78,28 +78,47 @@ object BenchRemote : Application.ActivityLifecycleCallbacks {
         val a = shown ?: return@onMain Look(null, emptyList(), false, false)
         val found = mutableListOf<RootForTest>()
         roots(a.window.decorView, found)
-        var on: SemanticsNode? = null
         val all = mutableListOf<Spot>()
-        for (r in found) for (n in r.semanticsOwner.getAllSemanticsNodes(mergingEnabled = true, skipDeactivatedNodes = true)) {
-            val focus = n.config.getOrNull(SemanticsProperties.Focused) ?: continue
-            if (n.config.getOrNull(SemanticsActions.RequestFocus) == null) continue
-            val at = n.positionInWindow
-            val s = Spot(nameOf(n), at.x, at.y, at.x + n.size.width, at.y + n.size.height)
-            all += s
-            if (focus) on = n
-        }
+        var on: Spot? = null
         var up = false
         var down = false
-        var p = on?.parent
-        while (p != null) {
-            p.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange)?.let {
-                if (it.value() > 0.5f) up = true
-                if (it.value() < it.maxValue() - 0.5f) down = true
+        for (r in found) {
+            val view = r as View
+            // Where the remote is, as Compose itself says (a card that is one element for screen readers has no "focused").
+            val box = android.graphics.Rect(-1, -1, -1, -1)
+            view.getFocusedRect(box)
+            val here = view.hasFocus() && box.left != -1 && !(box.width() >= view.width && box.height() >= view.height)
+            val nodes = r.semanticsOwner.getAllSemanticsNodes(mergingEnabled = true, skipDeactivatedNodes = true)
+            var nearest: SemanticsNode? = null
+            var best = Float.MAX_VALUE
+            for (n in nodes) {
+                val at = n.positionInRoot
+                val w = n.size.width.toFloat()
+                val h = n.size.height.toFloat()
+                if (w <= 0 || h <= 0) continue
+                val press = n.config.getOrNull(SemanticsActions.OnClick) != null || n.config.getOrNull(SemanticsActions.RequestFocus) != null
+                // (Cards: a name and nothing else, see LightSemantics.)
+                val card = !press && n.config.getOrNull(SemanticsProperties.ContentDescription) != null && n.children.isEmpty() && w > 150 && h > 60
+                if (press || card) all += Spot(nameOf(n), at.x, at.y, at.x + w, at.y + h)
+                if (here) {
+                    val off = kotlin.math.abs(at.x + w / 2 - box.exactCenterX()) + kotlin.math.abs(at.y + h / 2 - box.exactCenterY()) +
+                        kotlin.math.abs(w - box.width()) + kotlin.math.abs(h - box.height())
+                    if (off < best && (press || card)) { best = off; nearest = n }
+                }
             }
-            p = p.parent
+            if (!here) continue
+            val name = nearest?.takeIf { best < 260 }?.let { nameOf(it) } ?: "?"
+            on = Spot(name, box.left.toFloat(), box.top.toFloat(), box.right.toFloat(), box.bottom.toFloat())
+            var p = nearest?.parent
+            while (p != null) {
+                p.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange)?.let {
+                    if (it.value() > 0.5f) up = true
+                    if (it.value() < it.maxValue() - 0.5f) down = true
+                }
+                p = p.parent
+            }
         }
-        val n = on
-        Look(n?.let { m -> val at = m.positionInWindow; Spot(nameOf(m), at.x, at.y, at.x + m.size.width, at.y + m.size.height) }, all, up, down)
+        Look(on, all, up, down)
     }
 
     private val trail = ArrayDeque<String>()
@@ -152,7 +171,9 @@ object BenchRemote : Application.ActivityLifecycleCallbacks {
                     ?: before.all.firstOrNull { it.b <= f.t + 12 && it.b > 8 }?.let { "$it is above" }
                 else -> null
             }
-            if (more != null) fault("STUCK", "${trail.last()} on $f does nothing, $more")
+            // (The last thing in a list, with only its padding under it, is its end.)
+            val end = more == "the list goes on" && code == KeyEvent.KEYCODE_DPAD_DOWN && f.b > height * 0.8f
+            if (more != null && !end) fault("STUCK", "${trail.last()} on $f does nothing, $more")
         } else if ((code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT) && kotlin.math.abs(z.mid - f.mid) > maxOf(z.b - z.t, f.b - f.t)) {
             fault("SIDE JUMP", "${trail.last()}: $f → $z")
         }
@@ -247,14 +268,16 @@ object BenchRemote : Application.ActivityLifecycleCallbacks {
         val end = System.currentTimeMillis() + 90_000
         while (System.currentTimeMillis() < end && (shown !is MainActivity || onMain { vm().index.all.isEmpty() || vm().index.waiting })) Thread.sleep(1_000)
         Thread.sleep(12_000)
-        for ((name, s) in listOf("Films" to Section.MOVIES, "Series" to Section.SERIES)) {
+        for ((name, s) in listOf("Films" to Section.MOVIES, "Series" to Section.SERIES, "Home" to Section.HOME, "Live TV" to Section.LIVE)) {
+            if (grid && s == Section.HOME) continue
             where = "$look $name"
             if (!toSection(name, s, grid)) {
                 fault("NOT OPENED", "the menu has no way to $name, the remote is on ${look().on}")
                 onMain { vm().openSection(s) }
                 Thread.sleep(3_000)
             }
-            page("$look $name", 45, 7)
+            page("$look $name", if (s.kind == null || s == Section.LIVE) 20 else 45, 7)
+            if (s == Section.HOME || s == Section.LIVE) continue
             // A card, its page, and back: the same card.
             repeat(if (grid) 0 else 40) { if ((look().on?.b ?: 0f) >= height * 0.17f) { send(U); Thread.sleep(300) } }
             if (grid) { send(R); Thread.sleep(500) }
