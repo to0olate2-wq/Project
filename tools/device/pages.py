@@ -177,6 +177,15 @@ def seed(look):
     time.sleep(45)
 
 
+def look(name):
+    """Another look, the app opened afresh (a running one only comes to the front)."""
+    time.sleep(2)
+    sh("am force-stop " + PKG)
+    sh("am start -W -n %s/.BenchSeedActivity --es look %s" % (PKG, name))
+    time.sleep(25)
+    shot("look-" + name)
+
+
 def back(times=1, wait=1.5):
     key(*["BACK"] * times, wait=wait)
 
@@ -237,7 +246,7 @@ def remote():
     back(2, 2)
     go("SETTINGS:FAMILY:", 3); remote_to("group", "DPAD_DOWN"); say("        remote on: " + focused()[:80]); shot("tv-family")
     go("RECORDINGS", 3); shot("tv-recordings"); go("FAVORITES", 3); shot("tv-favorites"); go("RECENT", 3); shot("tv-recent")
-    sh("am start -W -n %s/.BenchSeedActivity --es look cinema" % PKG); time.sleep(20)
+    look("cinema")
     go("LIVE", 5); shot("tv-cinema-live")
     if remote_to("Find a group", "DPAD_DOWN", 4) or remote_to("Find a group", "DPAD_RIGHT", 4):
         key("DPAD_CENTER", wait=3); check("cinema: Find a group, no keyboard over it", "Choose a group", "Edit groups"); say("        remote on: " + focused()[:80])
@@ -248,8 +257,8 @@ def remote():
 
 
 def everything():
-    look = "classic" if TV else "cinema"
-    seed(look)
+    first = "classic" if TV else "cinema"
+    seed(first)
     check("the lists open", "Watch / Play / Up next / Continue / Favorite / Top 10")
     for where, want in (
         ("LIVE", "Entertainment / All channels / groups"), ("MOVIES", "All films / Top 10 / film"), ("SERIES", "All series / series"),
@@ -273,12 +282,12 @@ def everything():
     ):
         go("SETTINGS:%s:" % page, 3)
         check("Settings page %s" % page, want)
-    guide(look)
+    guide(first)
     if TV:
         for other in ("cinema", "grid"):
-            sh("am start -W -n %s/.BenchSeedActivity --es look %s" % (PKG, other)); time.sleep(20)
+            look(other)
             guide(other)
-        sh("am start -W -n %s/.BenchSeedActivity --es look classic" % PKG); time.sleep(20)
+        look("classic")
     player()
     remote() if TV else hand()
 
@@ -297,14 +306,15 @@ def player():
                  else {"channels": (.075, .965), "subtitles": (.185, .965), "record": (.295, .965), "star": (.4525, .0877)})
 
         def button(name):
+            time.sleep(7)  # (the controls from the last one gone: the first tap brings them)
             sh("input tap %d %d; sleep 0.8; input tap %d %d" % (wide // 2, tall // 3, spots[name][0] * wide, spots[name][1] * tall))
             time.sleep(2)
         button("subtitles"); check("player: Subtitles opens its panel", "Subtitle"); back()
         button("channels"); check("player: Channels opens the list", "Entertainment 2"); back()
         button("star"); shot("player-star")
-        button("record"); check("player: Record asks for how long", "Record / record")
-        if tap("Until I stop", 6) or tap("until", 6):
-            shot("player-recording"); time.sleep(15); button("record"); shot("player-record-again"); tap("Stop", 4); shot("player-record-stopped")
+        button("record"); check("player: Record asks for how long", "For 1 hour")
+        if tap("For 1 hour", 6):
+            shot("player-recording"); time.sleep(15); button("record"); shot("player-record-again"); tap("Stop recording", 4); shot("player-record-stopped")
         for _ in range(3):
             if "PlayerActivity" not in front():
                 break

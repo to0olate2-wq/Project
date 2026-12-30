@@ -48,6 +48,7 @@ class TvGuideGroupsScreens : GuideGroupsShots() {
         open(vm)
         shoot("tv-12-guide-group")
         // Down into the rows, then Left: past the channel's name the groups open.
+        shownActivity!!.window.decorView.requestFocus(android.view.View.FOCUS_DOWN)
         repeat(4) { press(KeyEvent.KEYCODE_DPAD_DOWN) }
         var tries = 0
         while (ShadowDialog.getLatestDialog()?.isShowing != true && tries++ < 10) press(KeyEvent.KEYCODE_DPAD_LEFT)
