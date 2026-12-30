@@ -260,6 +260,13 @@ internal fun PlayerActivity.openLastChannels(): Boolean {
     return true
 }
 
+/** The remote on the strip's first card, as soon as it has its place on the screen (Android refuses it before). */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.focusLastStrip(tries: Int) {
+    if (lastStrip?.takeFocus() == true) return
+    if (tries <= 0) pausePill.requestFocus() else handler.postDelayed({ focusLastStrip(tries - 1) }, 16)
+}
+
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.fillStrip() {
     val s = lastStrip ?: return

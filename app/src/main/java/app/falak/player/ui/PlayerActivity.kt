@@ -790,7 +790,7 @@ class PlayerActivity : ComponentActivity() {
             gravity = Gravity.CENTER_VERTICAL
             clipToPadding = false
             clipChildren = false
-            val side = dp(if (tvLayout) 40 else if (tablet) 24 else 8)
+            val side = dp(if (big) 40 else 8)
             setPadding(side, 0, side, 0)
             addView(left, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             addView(android.widget.Space(this@PlayerActivity), LinearLayout.LayoutParams(0, 1, 1f))

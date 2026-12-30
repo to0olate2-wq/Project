@@ -688,7 +688,10 @@ internal fun PlayerActivity.onControlsShown() {
     if (tvLayout && !drawerOpen()) {
         playerView.post {
             // (12.0) ▶: the channels watched last, under the buttons.
-            if (toStrip && lastStrip?.takeFocus() == true) return@post
+            if (toStrip) {
+                focusLastStrip(tries = 12)
+                return@post
+            }
             val bar = playerView.findViewById<View>(androidx.media3.ui.R.id.exo_progress)
             if (canSeek() && bar != null && bar.visibility == View.VISIBLE) bar.requestFocus() else pausePill.requestFocus()
         }
