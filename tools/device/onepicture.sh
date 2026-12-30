@@ -37,15 +37,29 @@ for look in classic cinema grid; do
   key KEYCODE_CHANNEL_UP; step channel-61 16
   key KEYCODE_BACK; step back-small-in-corner 10
   key KEYCODE_BACK; step corner-closed 8
-  # From the page itself: down into it, OK on what is there.
-  key KEYCODE_DPAD_DOWN; sleep 1; key KEYCODE_DPAD_DOWN; step down-in-the-page 5
-  key KEYCODE_DPAD_CENTER; step opened-from-the-page 12
-  key KEYCODE_BACK; step back-again 10
-  key KEYCODE_BACK; step corner-closed-again 8
+  if [ $look = classic ]; then
+    # Home's list: another channel than the one playing in Home's picture; then Watch: the same one.
+    key KEYCODE_DPAD_DOWN; step down-in-the-list 3
+    key KEYCODE_DPAD_CENTER; step another-from-home 12
+    key KEYCODE_BACK; step back-from-another 10
+    key KEYCODE_BACK; step corner-closed-2 8
+    key KEYCODE_DPAD_UP; sleep 1; key KEYCODE_DPAD_UP; sleep 1; key KEYCODE_DPAD_UP; step up-in-home 4
+    key KEYCODE_DPAD_DOWN; step on-watch 3
+    key KEYCODE_DPAD_CENTER; step same-from-home 12
+    key KEYCODE_BACK; step back-from-same 10
+    key KEYCODE_BACK; step corner-closed-3 8
+  fi
   # Live TV: a picture on the page, a channel, back, and on in the list.
   if [ $look != grid ]; then
     for _ in 1 2 3 4 5; do key KEYCODE_DPAD_UP; sleep 0.4; done; key KEYCODE_DPAD_RIGHT; step live-tv 6
-    key KEYCODE_DPAD_DOWN; sleep 1; key KEYCODE_DPAD_CENTER; step live-ok-1 8
+    key KEYCODE_DPAD_DOWN; sleep 1; [ $look = cinema ] && key KEYCODE_DPAD_LEFT; step live-page 6
+    key KEYCODE_DPAD_CENTER; step live-ok-1 10
+  fi
+  if [ $look = cinema ]; then
+    key KEYCODE_BACK; step live-back 10; key KEYCODE_BACK; step live-corner-closed 8
+    key KEYCODE_HOME; step app-left 4
+    adb logcat -d -v epoch > "$OUT/log-$NAME-$look.txt"; echo "crashes: $(grep -c 'FATAL EXCEPTION' "$OUT/log-$NAME-$look.txt")" | tee -a "$OUT/open-$NAME.txt"
+    continue
   fi
   key KEYCODE_DPAD_DOWN; step live-down 6
   key KEYCODE_DPAD_CENTER; step live-ok-2 10

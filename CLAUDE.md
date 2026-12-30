@@ -1641,6 +1641,9 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   player comes first; Home, Sports and Cinema's Live TV wait until it is closed, a list takes over once the remote moves on), and
   `SmallPictures` stops any other as one starts and all as the full player opens (another channel's kept the provider's
   connection until the page was out of sight). A closing player lets go in `onPause`, before the page under it starts its picture.
+  A picture whose turn comes while its page isn't in front (RESUMED) is held until it is: Classic's Home follows the channel
+  watched last, so its picture started under the full player, after the page's ON_STOP, and played on unseen (the owner saw it:
+  the same channel on Home and full screen; the emulator counted two streams of it all the while).
   A new page with a picture uses `rememberSmallPicture`, never its own timer. Tests: `SmallPictureTest`, `LastChannelsScreens`;
   `tools/device/onepicture.sh` counts the streams open at the made-up provider (`server.py`: `/streams`, `PACE=1` = a channel sent
   at its own speed).
