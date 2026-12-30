@@ -514,7 +514,7 @@ private fun LiveShelf(
     onLongPress: ((Channel) -> Unit)? = null,
     onSeeAll: (() -> Unit)?,
 ) {
-    Shelf(title, onSeeAll = onSeeAll, key = key, channels = list) {
+    Shelf(title, onSeeAll = onSeeAll, key = key, channels = list, seeAllHeight = 112.dp) {
         items(list, key = { it.id }) { ch ->
             ChannelCard(
                 ch, Epg.current(epg[ch.epgKey], now), now, onClick = { onPlay(list, ch) },

@@ -7,6 +7,8 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.foundation.focusGroup
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
@@ -110,7 +112,12 @@ internal fun TitleStage(
         ) {
             val scope = androidx.compose.runtime.rememberCoroutineScope()
             // (12.0) A group of its own: Down from Back or Search goes into it (below).
-            Box(Modifier.fillMaxSize().focusRequester(page).focusGroup()) { content(
+            // (Left or Right past the last button stays there: it went up to Search.)
+            Box(
+                Modifier.fillMaxSize().focusRequester(page).focusProperties {
+                    onExit = { if (requestedFocusDirection == FocusDirection.Left || requestedFocusDirection == FocusDirection.Right) cancelFocusChange() }
+                }.focusGroup(),
+            ) { content(
                 TitleStageInfo(tv, portrait, art, toTop = {
                     if (list.firstVisibleItemIndex != 0 || list.firstVisibleItemScrollOffset != 0) {
                         scope.launch { list.animateScrollToItem(0) }

@@ -32,12 +32,14 @@ class BenchSeedActivity : Activity() {
             repo.addPlaylist(Playlist("bench", "Test server", SourceType.XTREAM, server, user, pass, "", ""))
         }
         repo.updateSettings { s ->
-            s.copy(seenVersion = BuildConfig.VERSION_NAME).let { if (look != null) it.copy(appLook = look) else it }
+            s.copy(seenVersion = if (intent.getBooleanExtra("news", false)) "11.9" else BuildConfig.VERSION_NAME).let { if (look != null) it.copy(appLook = look) else it }
                 // (8.68) `--ez tidy true`: Tidy channel list's clean names on (the owner has it on).
                 // (10.8) `--es addons "link link"`: Stremio-style add-ons, already added.
                 .let { s2 -> intent.getStringExtra("addons")?.let { s2.copy(addons = it.split(' ').filter(String::isNotBlank)) } ?: s2 }
                 .let { if (intent.hasExtra("tidy")) it.copy(cleanNames = intent.getBooleanExtra("tidy", false)) else it }
         }
+        // (12.0) `--es remote cinema`: (`--ez news true`: with What's new to show) the remote walked through Films and Series (BenchRemote).
+        intent.getStringExtra("remote")?.let { BenchRemote.start(application, it, intent.getBooleanExtra("news", false)) }
         startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
         finish()
     }
