@@ -38,6 +38,8 @@ class BenchSeedActivity : Activity() {
                 .let { s2 -> intent.getStringExtra("addons")?.let { s2.copy(addons = it.split(' ').filter(String::isNotBlank)) } ?: s2 }
                 .let { if (intent.hasExtra("tidy")) it.copy(cleanNames = intent.getBooleanExtra("tidy", false)) else it }
         }
+        // (12.0) `--es remote cinema`: the remote walked through Films and Series (BenchRemote).
+        intent.getStringExtra("remote")?.let { BenchRemote.start(application, it) }
         startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
         finish()
     }
