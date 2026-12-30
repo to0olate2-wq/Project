@@ -47,6 +47,10 @@ class Chrome {
 /** The page's bars; null where they never hide (TVs, tablets). */
 val LocalChrome = staticCompositionLocalOf<Chrome?> { null }
 
+/** (12.0) A tablet: Android itself says how wide the screen is (600 dp or more on its narrow side; an 11-inch one has 800). */
+@Composable
+fun isTablet(): Boolean = !isTv() && LocalConfiguration.current.smallestScreenWidthDp >= 600
+
 /** A phone (not a TV, not a tablet): where the bars make way. */
 @Composable
 fun isPhone(): Boolean = !isTv() && LocalConfiguration.current.smallestScreenWidthDp < 600

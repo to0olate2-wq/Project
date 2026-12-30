@@ -345,6 +345,7 @@ fun GuideFixDialog(vm: LibraryViewModel, ch: Channel, onDismiss: () -> Unit) {
                     when (current) {
                         null -> "Now: matched automatically"
                         "" -> "Now: no guide (hidden by you)"
+                        app.falak.player.data.GuideFix.PROVIDER -> "Now: what your provider says (picked by you)"
                         else -> "Now: you picked “${all.firstOrNull { it.id == current }?.name ?: current}”"
                     },
                     color = Muted,

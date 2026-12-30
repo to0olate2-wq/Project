@@ -1871,7 +1871,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             while (true) {
                 val p = playlist
                 val age = p?.let { repo.guideAgeMs(it.id) }
-                if (p != null && age != null && age > GUIDE_QUIET_REFRESH_MS && guideJob?.isActive != true) loadGuide(force = true)
+                if (p != null && age != null && (age > GUIDE_QUIET_REFRESH_MS || repo.guideWanted(p.id)) && guideJob?.isActive != true) loadGuide(force = true)
                 delay(15 * 60_000L)
             }
         }
@@ -2263,6 +2263,11 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         // (8.99) A hint in the player ("SETTINGS:SUBTITLE_STYLE:inTime"): that setting.
         if (where.startsWith("SETTINGS:")) {
             SettingsLinks.decode(where)?.let { openSettingsAt(it) } ?: run { screen = Screen.SETTINGS }
+            return
+        }
+        // (12.0) The player's "Wrong TV guide?" → "Look for it by name".
+        if (where.startsWith("FIXGUIDE:")) {
+            guideFixFor = index.byId[where.substringAfter(':')]
             return
         }
         when (where) {

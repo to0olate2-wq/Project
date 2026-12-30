@@ -816,7 +816,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         item {
             ClickRow(
                 "Player buttons",
-                PlayerButtons.summary(s.playerButtonsOff, tvLayout) + " · which buttons the player has",
+                PlayerButtons.summary(s.playerButtonsOff, tvLayout, isTablet()) + " · which buttons the player has",
                 focusAt(SettingsPage.PLAYER_BUTTONS.name),
                 arrow = true,
             ) { openPage(SettingsPage.PLAYER_BUTTONS) }
@@ -2871,7 +2871,7 @@ internal fun ChoiceSheet(title: String, words: String, oneAnswer: Boolean, onClo
 }
 
 /** (10.7) Settings → Player → Player buttons: a switch per button, how the row looks, and the default. */
-private fun LazyListScope.playerButtonsPage(vm: LibraryViewModel, off: List<String>, tv: Boolean, first: Modifier) {
+private fun LazyListScope.playerButtonsPage(vm: LibraryViewModel, off: List<String>, tv: Boolean, tablet: Boolean, first: Modifier) {
     item(key = "look") {
         Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
             Text(
@@ -2880,10 +2880,10 @@ private fun LazyListScope.playerButtonsPage(vm: LibraryViewModel, off: List<Stri
                 color = Muted,
             )
             Spacer(Modifier.height(10.dp))
-            PlayerButtonsLook(off, tv)
+            PlayerButtonsLook(off, tv, tablet)
         }
     }
-    PlayerButtons.groups(tv).forEachIndexed { g, (heading, buttons) ->
+    PlayerButtons.groups(tv, tablet).forEachIndexed { g, (heading, buttons) ->
         item(key = "h$g") { SectionTitle(heading, first = g == 0) }
         items(buttons.size, key = { "b$g|" + buttons[it].key }) { i ->
             val b = buttons[i]
@@ -2907,22 +2907,22 @@ private fun LazyListScope.playerButtonsPage(vm: LibraryViewModel, off: List<Stri
 /** The player's buttons as they will look: the ones left on, in their order (Pause always). */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun PlayerButtonsLook(off: List<String>, tv: Boolean) {
+private fun PlayerButtonsLook(off: List<String>, tv: Boolean, tablet: Boolean) {
     val shape = RoundedCornerShape(16.dp)
     Column(
         Modifier.fillMaxWidth().clip(shape).background(Color(0xFF0B0A09)).border(1.dp, Hairline, shape).padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text("HOW THE PLAYER LOOKS", fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, letterSpacing = 1.sp, color = Color(0xFF8C857B))
-        val groups = PlayerButtons.groups(tv)
+        val groups = PlayerButtons.groups(tv, tablet).filter { g -> g.second.none { it.key == PlayerButtons.LAST } }
         // A phone's top row stands above the one under the seek bar.
-        val rows = if (tv) listOf(groups.flatMap { it.second }) else groups.map { it.second }.reversed()
+        val rows = if (tv || tablet) listOf(groups.flatMap { it.second }) else groups.map { it.second }.reversed()
         rows.forEachIndexed { r, buttons ->
             androidx.compose.foundation.layout.FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                if (tv && r == 0) ButtonLook(R.drawable.exo_styled_controls_pause)
+                if ((tv || tablet) && r == 0) ButtonLook(R.drawable.exo_styled_controls_pause)
                 buttons.filter { it.key !in off }.forEach { ButtonLook(playerButtonIcon(it.key, tv)) }
             }
         }
@@ -2946,6 +2946,8 @@ private fun playerButtonIcon(key: String, tv: Boolean): Int = when (key) {
     PlayerButtons.NEXT -> R.drawable.exo_styled_controls_next
     PlayerButtons.RECORD -> R.drawable.ic_pl_record
     PlayerButtons.TWO -> R.drawable.ic_pl_two
+    PlayerButtons.GUIDE -> R.drawable.ic_pl_guide_fix
+    PlayerButtons.LAST -> R.drawable.ic_nav_recent
     PlayerButtons.HOP -> R.drawable.ic_pl_hop
     PlayerButtons.LIVE -> R.drawable.ic_pl_live
     PlayerButtons.FAVORITE -> R.drawable.ic_pl_star_outline

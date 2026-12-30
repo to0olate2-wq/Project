@@ -34,6 +34,9 @@ object ShortEpg {
             .toString()
     }
 
+    /** (12.0) The link for all the provider has on that channel (days, not the next six programmes): GuideFix. */
+    fun tableFor(streamUrl: String): String? = urlFor(streamUrl)?.replace("action=get_short_epg", "action=get_simple_data_table")?.removeSuffix("&limit=6")
+
     /** The programmes of a get_short_epg answer (titles and stories come base64-encoded), in time order. */
     fun parse(json: String, shiftMs: Long = 0): List<Program> {
         val root = runCatching { Json.parseToJsonElement(json) }.getOrNull() as? JsonObject ?: return emptyList()
@@ -120,7 +123,8 @@ class GuideWithShort(
             keep: Set<String> = emptySet(),
         ) {
             short.entries.removeAll { (key, list) ->
-                list.none { it.stop > now } || (key !in keep && full[key]?.any { now >= it.start && now < it.stop } == true)
+                // (12.0: an empty list kept on top = "no guide", picked in the player.)
+                (list.none { it.stop > now } && !(list.isEmpty() && key in keep)) || (key !in keep && full[key]?.any { now >= it.start && now < it.stop } == true)
             }
         }
     }

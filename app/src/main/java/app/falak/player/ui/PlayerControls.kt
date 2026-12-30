@@ -208,8 +208,7 @@ internal fun PlayerActivity.openDrawer(
     gone: (() -> Unit)? = null,
 ) {
     if (inPip || !drawerReady) return
-    closeLastChannels()
-    if (tvLayout) {
+    if (big) {
         playerView.controllerShowTimeoutMs = 0
         if (playerView.useController) playerView.showController()
     } else {
@@ -269,13 +268,13 @@ internal fun PlayerActivity.pill(label: String, icon: Int, onClick: () -> Unit):
     contentDescription = label
     // Icons only (8.42); a TV shows the name under the remote (applyIconLabels).
     text = ""
-    setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) 15f else 13f)
+    setTextSize(TypedValue.COMPLEX_UNIT_SP, if (big) 15f else 13f)
     typeface = ResourcesCompat.getFont(this@pill, R.font.inter_medium)
     setTextColor(contentColors())
     setSingleLine()
     includeFontPadding = false
     gravity = Gravity.CENTER
-    val size = dp(if (tvLayout) 20 else 17)
+    val size = dp(if (big) 20 else 17)
     ResourcesCompat.getDrawable(resources, icon, theme)?.mutate()?.let {
         it.setBounds(0, 0, size, size)
         setCompoundDrawablesRelative(it, null, null, null)
@@ -286,7 +285,7 @@ internal fun PlayerActivity.pill(label: String, icon: Int, onClick: () -> Unit):
     // Glass ("C": TV 8.55, phones 8.56).
     background = glassBackground(oval = false, rest = true)
     // As wide as it is tall (44 dp on TV, 40 on phones).
-    val side = dp(if (tvLayout) 12 else 11)
+    val side = dp(if (big) 12 else 11)
     setPadding(side, 0, side, 0)
     isFocusable = true
     isClickable = true
@@ -311,7 +310,12 @@ internal fun PlayerActivity.leftGroup(): List<TextView> =
 /** (8.71) The row's buttons on the right: a TV has the star, Search and the tools here; phones keep theirs at the top. */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.rightGroup(): List<TextView> =
-    if (tvLayout) listOf(favButton, searchButton, handoffButton, speedButton) + settingIcons() else listOf(handoffButton, speedButton)
+    when {
+        tvLayout -> listOf(guideButton, favButton, searchButton, handoffButton, speedButton) + settingIcons()
+        // (12.0) A tablet: the phone's own tools (Cast, the lock) in the same row, none at the top.
+        tablet -> listOf(guideButton, favButton, searchButton, castButton, handoffButton, speedButton, lockButton) + settingIcons()
+        else -> listOf(guideButton, handoffButton, speedButton)
+    }
 
 /** The ones set once: icons (phones at the top right, TV at the end of the row). */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
@@ -328,6 +332,7 @@ internal fun PlayerActivity.buttonKey(b: TextView): String? = when (b) {
     nextButton -> PlayerButtons.NEXT
     recordButton -> PlayerButtons.RECORD
     twoButton -> PlayerButtons.TWO
+    guideButton -> PlayerButtons.GUIDE
     hopButton -> PlayerButtons.HOP
     liveButton -> PlayerButtons.LIVE
     favButton -> PlayerButtons.FAVORITE
@@ -376,8 +381,8 @@ internal fun PlayerActivity.applyButtonChoice() {
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.pillParams() =
     // Phones (8.42): 40 dp tall, tighter, so the row reads as one bar (still a finger's size across).
-    LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(if (tvLayout) 44 else 40))
-        .apply { setMargins(dp(if (tvLayout) 6 else 4), 0, dp(if (tvLayout) 6 else 4), 0) }
+    LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(if (big) 44 else 40))
+        .apply { dp(if (tvLayout) 6 else if (tablet) 3 else 4).let { setMargins(it, 0, it, 0) } }
 
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.setPillLabel(b: TextView, label: String) {
@@ -405,10 +410,10 @@ internal fun PlayerActivity.applyIconLabels() {
         }
         if (b.text?.toString() == text) continue
         b.text = text
-        b.compoundDrawablePadding = if (text.isEmpty()) 0 else dp(if (tvLayout) 8 else 6)
+        b.compoundDrawablePadding = if (text.isEmpty()) 0 else dp(if (big) 8 else 6)
         // Icon only: as wide as it is tall (44 dp on TV, 40 on phones).
-        val side = if (text.isEmpty()) dp(if (tvLayout) 12 else 11) else dp(if (tvLayout) 16 else 12)
-        b.setPadding(side, 0, if (text.isEmpty()) side else dp(if (tvLayout) 18 else 14), 0)
+        val side = if (text.isEmpty()) dp(if (big) 12 else 11) else dp(if (big) 16 else 12)
+        b.setPadding(side, 0, if (text.isEmpty()) side else dp(if (big) 18 else 14), 0)
     }
 }
 
@@ -433,7 +438,7 @@ internal fun PlayerActivity.buildTopBar(): LinearLayout = LinearLayout(this).app
     clipChildren = false
     clockPill = TextView(this@buildTopBar).apply {
         setTextColor(Color.WHITE)
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) 17f else 13f)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, if (big) 17f else 13f)
         typeface = ResourcesCompat.getFont(this@buildTopBar, R.font.inter_medium)
         fontFeatureSettings = "tnum"
         setSingleLine()
@@ -442,10 +447,20 @@ internal fun PlayerActivity.buildTopBar(): LinearLayout = LinearLayout(this).app
             setColor(0x730D0C0B)
             setStroke(dp(1), 0x2EF3EEE6)
         }
-        setPadding(dp(if (tvLayout) 16 else 12), dp(if (tvLayout) 7 else 5), dp(if (tvLayout) 16 else 12), dp(if (tvLayout) 7 else 5))
+        setPadding(dp(if (big) 16 else 12), dp(if (big) 7 else 5), dp(if (big) 16 else 12), dp(if (big) 7 else 5))
     }
     if (tvLayout) {
         addView(clockPill, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.END })
+    } else if (tablet) {
+        // (12.0) A tablet: the TV's top, and the way out at the left (it has no remote with a Back key).
+        val row = LinearLayout(this@buildTopBar).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        addChosen(row, homeButton, pillParams().apply { marginStart = 0 })
+        row.addView(android.widget.Space(this@buildTopBar), LinearLayout.LayoutParams(0, 1, 1f))
+        row.addView(clockPill, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     } else {
         val row = LinearLayout(this@buildTopBar).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -489,7 +504,7 @@ internal fun PlayerActivity.buildInfoBlock() {
     val sans = ResourcesCompat.getFont(this, R.font.inter_medium)
     kickerView = TextView(this).apply {
         setTextColor(accentInt)
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) 15f else 12f)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, if (big) 15f else 12f)
         typeface = ResourcesCompat.getFont(this@buildInfoBlock, R.font.inter_semibold)
         letterSpacing = 0.12f
         setSingleLine()
@@ -497,7 +512,7 @@ internal fun PlayerActivity.buildInfoBlock() {
     }
     titleView = TextView(this).apply {
         setTextColor(Color.WHITE)
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) 34f else 22f)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, if (big) 34f else 22f)
         typeface = ResourcesCompat.getFont(this@buildInfoBlock, R.font.lora_bold)
         maxLines = 1
         ellipsize = android.text.TextUtils.TruncateAt.END
@@ -505,7 +520,7 @@ internal fun PlayerActivity.buildInfoBlock() {
     }
     subLineView = TextView(this).apply {
         setTextColor(0xFFD9D2C7.toInt())
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) 17f else 13f)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, if (big) 17f else 13f)
         typeface = sans
         maxLines = 1
         ellipsize = android.text.TextUtils.TruncateAt.END
@@ -517,7 +532,7 @@ internal fun PlayerActivity.buildInfoBlock() {
         addView(kickerView)
         addView(titleView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         addView(subLineView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(2) })
-        addView(badgesRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(if (tvLayout) 10 else 6) })
+        addView(badgesRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(if (big) 10 else 6) })
     }
 }
 
@@ -532,7 +547,7 @@ internal fun PlayerActivity.setBadges(labels: List<String>) {
             TextView(this).apply {
                 text = l
                 setTextColor(Color.WHITE)
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) 13f else 11f)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, if (big) 13f else 11f)
                 typeface = ResourcesCompat.getFont(this@setBadges, R.font.inter_medium)
                 background = GradientDrawable().apply {
                     cornerRadius = dp(8).toFloat()
@@ -627,15 +642,18 @@ internal fun PlayerActivity.drawerOpen() = drawerReady && drawer.isOpen
 /** (8.71) TV: the Pause button says what it does ("Pause" while playing, "Play" when paused). */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.updatePausePill() {
-    if (!pausePillReady || !tvLayout) return
+    if (!pausePillReady || !big) return
     val p = player ?: playerView.player
     val playing = p != null && p.playWhenReady && p.playbackState != Player.STATE_ENDED
     val word = if (playing) "Pause" else "Play"
-    if (pausePill.text?.toString() == word) return
-    pausePill.text = word
+    // (A tablet held upright: its icon only, or the row is wider than the screen.)
+    val said = if (tablet && root.width in 1 until root.height) "" else word
+    if (pausePill.text?.toString() == said && pausePill.contentDescription == word) return
+    pausePill.text = said
     pausePill.contentDescription = word
     setPillIcon(pausePill, if (playing) R.drawable.exo_styled_controls_pause else R.drawable.exo_styled_controls_play)
-    pausePill.compoundDrawablePadding = dp(10)
+    pausePill.compoundDrawablePadding = if (said.isEmpty()) 0 else dp(10)
+    pausePill.setPadding(dp(if (said.isEmpty()) 12 else 18), 0, dp(if (said.isEmpty()) 12 else 22), 0)
 }
 
 /** "1 h 32 min", "54 min". */
@@ -659,14 +677,18 @@ internal fun PlayerActivity.appendClock(text: SpannableStringBuilder, now: Long)
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.onControlsShown() {
     bannerView.visibility = View.GONE
-    closeLastChannels()
     hidePausePage()
     updateTopBar()
     updatePausePill()
+    val toStrip = stripWanted
+    stripWanted = false
+    updateLastStrip(now = toStrip)
     // (8.71) TV: a film's controls come up with the remote on the time bar (◀ ▶ = 10 s, held = faster,
     // ▼ = the buttons); a live channel's on the Pause button (▲ ▼ still change the channel).
     if (tvLayout && !drawerOpen()) {
         playerView.post {
+            // (12.0) ▶: the channels watched last, under the buttons.
+            if (toStrip && lastStrip?.takeFocus() == true) return@post
             val bar = playerView.findViewById<View>(androidx.media3.ui.R.id.exo_progress)
             if (canSeek() && bar != null && bar.visibility == View.VISIBLE) bar.requestFocus() else pausePill.requestFocus()
         }
@@ -674,8 +696,8 @@ internal fun PlayerActivity.onControlsShown() {
     // Clear of a phone's camera cut-out (the picture goes under it).
     val cut = androidx.core.view.ViewCompat.getRootWindowInsets(root)
         ?.getInsets(WindowInsetsCompat.Type.displayCutout())
-    val side = dp(if (tvLayout) 48 else 12)
-    topBar.setPadding(side + (cut?.left ?: 0), dp(if (tvLayout) 28 else 10) + (cut?.top ?: 0), side + (cut?.right ?: 0), 0)
+    val side = dp(if (big) 48 else 12)
+    topBar.setPadding(side + (cut?.left ?: 0), dp(if (big) 28 else 10) + (cut?.top ?: 0), side + (cut?.right ?: 0), 0)
 }
 
 /**
@@ -685,7 +707,7 @@ internal fun PlayerActivity.onControlsShown() {
  */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.attachToolbar() {
-    val rowHeight = dp(if (tvLayout) 68 else 60)
+    val rowHeight = dp(if (big) 68 else 60)
     val controls = playerView.findViewById<FrameLayout>(androidx.media3.ui.R.id.exo_controller)
     if (controls != null) {
         // No slide-away animation: the row and the bars above it disappear together.
@@ -696,6 +718,12 @@ internal fun PlayerActivity.attachToolbar() {
         val pad = (rowHeight - dp(48)).coerceAtLeast(0)
         controls.clipToPadding = false
         controls.setPadding(0, 0, 0, pad)
+        controlsBox = controls
+        controlsPad = pad
+        // A phone turned while the buttons are up: the strip shows only upright.
+        playerView.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or, ob ->
+            if ((r - l != or - ol || b - t != ob - ot) && lastStrip != null && playerView.isControllerFullyVisible) handler.post { updateLastStrip() }
+        }
         controls.addView(
             toolbar,
             FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, rowHeight, Gravity.BOTTOM)
@@ -874,7 +902,7 @@ internal fun PlayerActivity.updateFavButton() {
 
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.setPillIcon(b: TextView, icon: Int) {
-    val size = dp(if (tvLayout) 20 else 18)
+    val size = dp(if (big) 20 else 18)
     ResourcesCompat.getDrawable(resources, icon, theme)?.mutate()?.let {
         it.setBounds(0, 0, size, size)
         b.setCompoundDrawablesRelative(it, null, null, null)
@@ -909,9 +937,9 @@ internal fun PlayerActivity.tidyMediaControls(controls: FrameLayout) {
     val duration = controls.findViewById<TextView>(androidx.media3.ui.R.id.exo_duration)
     controls.findViewById<View>(androidx.media3.ui.R.id.exo_bottom_bar)?.let { (it.parent as? ViewGroup)?.removeView(it) }
     // (8.71) The bar from the left edge, "23:16 / 54:10" at its right end.
-    val side = dp(if (tvLayout) 36 else 8)
+    val side = dp(if (big) 36 else 8)
     // (Wider with large text: "1:32:00" broke into two lines.)
-    val timeWidth = (dp(if (tvLayout) 200 else 124) * resources.configuration.fontScale.coerceIn(1f, 1.5f)).toInt()
+    val timeWidth = (dp(if (big) 200 else 124) * resources.configuration.fontScale.coerceIn(1f, 1.5f)).toInt()
     controls.findViewById<View>(androidx.media3.ui.R.id.exo_progress)?.let { bar ->
         (bar.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
             lp.leftMargin = side
@@ -925,7 +953,7 @@ internal fun PlayerActivity.tidyMediaControls(controls: FrameLayout) {
     liveBar = LiveTimeline(this, onSeek = { behind -> shiftToBehind(behind) }, onLive = { shiftToLive() }).apply {
         accent = accentInt
         visibility = View.GONE
-        val pad = dp(if (tvLayout) 40 else 20)
+        val pad = dp(if (big) 40 else 20)
         setPadding(pad, 0, pad, 0)
     }
     controls.addView(liveBar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48), Gravity.BOTTOM).apply { bottomMargin = dp(52) })
@@ -938,7 +966,7 @@ internal fun PlayerActivity.tidyMediaControls(controls: FrameLayout) {
         if (label == null) continue
         (label.parent as? ViewGroup)?.removeView(label)
         label.setTextColor(if (i == 0) 0xF2FFFFFF.toInt() else 0xFFA59D92.toInt())
-        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) 16f else 12f)
+        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (big) 16f else 12f)
         label.typeface = ResourcesCompat.getFont(this, R.font.inter_medium)
         label.fontFeatureSettings = "tnum"
         label.setPadding(0, 0, 0, 0)
@@ -947,7 +975,7 @@ internal fun PlayerActivity.tidyMediaControls(controls: FrameLayout) {
             times.addView(TextView(this).apply {
                 text = " / "
                 setTextColor(0xFFA59D92.toInt())
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) 16f else 12f)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, if (big) 16f else 12f)
             })
         }
         times.addView(label)
@@ -958,8 +986,8 @@ internal fun PlayerActivity.tidyMediaControls(controls: FrameLayout) {
     (infoBlock.parent as? ViewGroup)?.removeView(infoBlock)
     controls.addView(infoBlock, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.START).apply {
         bottomMargin = dp(52 + 44)
-        leftMargin = dp(if (tvLayout) 48 else 20)
-        rightMargin = dp(if (tvLayout) 48 else 20)
+        leftMargin = dp(if (big) 48 else 20)
+        rightMargin = dp(if (big) 48 else 20)
     })
 }
 

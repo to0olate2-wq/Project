@@ -1,8 +1,8 @@
 package app.falak.player.data
 
 /**
- * (11.8, the owner asked for it, as TiviMate has) The channels watched last, for the row at the foot of a TV's
- * picture ([app.falak.player.ui.LastChannelsRow]). No Android in it: LastChannelsTest.
+ * (11.8, the owner asked for it, as TiviMate has) The channels watched last, for the line under the player's
+ * buttons ([app.falak.player.ui.LastChannelsStrip]). No Android in it: LastChannelsTest.
  */
 object LastChannels {
     /** At most this many cards. */

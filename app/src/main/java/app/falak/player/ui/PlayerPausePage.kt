@@ -77,13 +77,13 @@ internal fun PlayerActivity.showPausePage() {
     fun text(t: String, sp: Float, color: Int, font: Int = R.font.inter_medium, lines: Int = 1) = TextView(this).apply {
         text = t
         setTextColor(color)
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) sp else sp * 0.62f)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, if (big) sp else sp * 0.62f)
         typeface = ResourcesCompat.getFont(this@showPausePage, font)
         maxLines = lines
         ellipsize = android.text.TextUtils.TruncateAt.END
         setShadowLayer(dp(6).toFloat(), 0f, 0f, 0x99000000.toInt())
     }
-    fun gap(d: Int) = android.widget.Space(this).also { col.addView(it, LinearLayout.LayoutParams(1, dp(if (tvLayout) d else d * 2 / 3))) }
+    fun gap(d: Int) = android.widget.Space(this).also { col.addView(it, LinearLayout.LayoutParams(1, dp(if (big) d else d * 2 / 3))) }
     val buttons = ArrayList<TextView>()
     if (live) {
         val programs = repo.epg.value[ch.epgKey]
@@ -143,7 +143,7 @@ internal fun PlayerActivity.showPausePage() {
                         setColor(0x660D0C0B)
                         setStroke(dp(1), 0x33F3EEE6)
                     }
-                    setPadding(dp(if (tvLayout) 16 else 10), dp(if (tvLayout) 7 else 4), dp(if (tvLayout) 16 else 10), dp(if (tvLayout) 7 else 4))
+                    setPadding(dp(if (big) 16 else 10), dp(if (big) 7 else 4), dp(if (big) 16 else 10), dp(if (big) 7 else 4))
                 }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(8) })
             })
         }
@@ -163,15 +163,15 @@ internal fun PlayerActivity.showPausePage() {
     if (buttons.isNotEmpty()) {
         gap(30)
         col.addView(LinearLayout(this).apply {
-            for (b in buttons) addView(b, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(if (tvLayout) 48 else 40)).apply { marginEnd = dp(12) })
+            for (b in buttons) addView(b, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(if (big) 48 else 40)).apply { marginEnd = dp(12) })
         })
     }
     pauseButtons = buttons
     pauseAt = 0
     markPauseButtons()
     page.addView(col, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL or Gravity.START).apply {
-        val side = dp(if (tvLayout) 48 else 24)
-        setMargins(side, dp(if (tvLayout) 80 else 40), (root.width * 0.42f).toInt().coerceAtLeast(side), dp(if (tvLayout) 60 else 30))
+        val side = dp(if (big) 48 else 24)
+        setMargins(side, dp(if (big) 80 else 40), (root.width * 0.42f).toInt().coerceAtLeast(side), dp(if (big) 60 else 30))
     })
     // The clock pill stays at the top right.
     val clock = TextView(this).apply {
@@ -183,7 +183,7 @@ internal fun PlayerActivity.showPausePage() {
         setPadding(clockPill.paddingLeft, clockPill.paddingTop, clockPill.paddingRight, clockPill.paddingBottom)
     }
     page.addView(clock, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply {
-        setMargins(0, dp(if (tvLayout) 28 else 12), dp(if (tvLayout) 48 else 16), 0)
+        setMargins(0, dp(if (big) 28 else 12), dp(if (big) 48 else 16), 0)
     })
     if (page.visibility != View.VISIBLE) {
         page.alpha = 0f
@@ -197,11 +197,11 @@ internal fun PlayerActivity.showPausePage() {
 internal fun PlayerActivity.pauseButton(label: String, icon: Int, action: () -> Unit) = TextView(this).apply {
     text = label
     tag = action
-    setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tvLayout) 17f else 14f)
+    setTextSize(TypedValue.COMPLEX_UNIT_SP, if (big) 17f else 14f)
     typeface = ResourcesCompat.getFont(this@pauseButton, R.font.inter_semibold)
     gravity = Gravity.CENTER
     setSingleLine()
-    val size = dp(if (tvLayout) 20 else 16)
+    val size = dp(if (big) 20 else 16)
     ResourcesCompat.getDrawable(resources, icon, theme)?.mutate()?.let {
         it.setBounds(0, 0, size, size)
         setCompoundDrawablesRelative(it, null, null, null)
