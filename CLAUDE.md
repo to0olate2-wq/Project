@@ -11,6 +11,9 @@ The owner is not a developer: reply briefly, in plain words, answer first. This 
 - **User count** is always on. Never add a Settings option for it.
 - **Sync is Wi-Fi linking only** (owner's choice, 8.2): no Google sign-in or cloud. Everything syncs;
   playlist passwords are copied over Wi-Fi too. The TV gets playlists sent from the phone.
+- **No change may cost speed or memory of old things** (the owner, 30 Dec 2026): not how fast the app opens, plays or moves, and
+  nothing the person had set, saved, watched or picked. New fields get defaults that keep the old behaviour; a moved setting
+  keeps its value; check both before a release (`[device]` runs against the last version, an old state file read by the new one).
 - "Make no mistake": check the change, let CI's tests pass, confirm the release is published, and
   say plainly what has **not** been tried on a real phone or TV (nothing is device-tested here).
 
@@ -1647,6 +1650,13 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   A new page with a picture uses `rememberSmallPicture`, never its own timer. Tests: `SmallPictureTest`, `LastChannelsScreens`;
   `tools/device/onepicture.sh` counts the streams open at the made-up provider (`server.py`: `/streams`, `PACE=1` = a channel sent
   at its own speed).
+
+- **12.0 (the owner: "in the TV guide, once I open a channel of a group I can't pick the other groups"):** the small picture
+  took the place of the days and groups. The guide's group is one button now (`GroupPill`), there with a channel playing small
+  too; it opens `GroupFinderDialog`, as Left on a channel's name does on a TV (every look). `ui/TypeBox.kt`: a box to type in
+  is a button for a TV's remote until OK (`rememberTypeBox`, `typeBox`, `typeField`): "Choose a group" opened with the keyboard over
+  its groups. **Use it for any new text box on a TV page.** `[device] [pages]` = `tools/device/pages.py`: does things on each page
+  and reads the answer off the screen, on the phone, TV and (new) 11-inch tablet emulators.
 
 - **The GitHub page (README, Dec 2026; the owner: pictures in the light theme, every feature covered):** its pictures
   (`docs/images/`) are real screens from the screen tests, drawn on the branch `readme-light` (never merge it: the theme is
