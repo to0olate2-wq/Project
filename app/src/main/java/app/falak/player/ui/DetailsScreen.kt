@@ -1,5 +1,10 @@
 package app.falak.player.ui
 
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.Key
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -203,7 +208,11 @@ fun DetailsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
             }
             if (more.isNotEmpty()) {
                 item(key = "more") {
-                    Box(Modifier.padding(horizontal = pageMargin() - 4.dp)) {
+                    // (12.0) The page's last row: Down stays on its film (the remote went to the far end of the row).
+                    Box(
+                        Modifier.padding(horizontal = pageMargin() - 4.dp)
+                            .onPreviewKeyEvent { stage.tv && it.type == KeyEventType.KeyDown && it.key == Key.DirectionDown },
+                    ) {
                         Shelf("More like this") {
                             items(more, key = { it.id }) { other ->
                                 PosterCard(other, state.progress[progressKey(me, other.id)], onClick = { vm.openDetails(other) })

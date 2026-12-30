@@ -2,7 +2,6 @@ package app.falak.player.ui
 
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.Key
@@ -114,15 +113,8 @@ internal fun TitleStage(
             val scope = androidx.compose.runtime.rememberCoroutineScope()
             // (12.0) A group of its own: Down from Back or Search goes into it (below).
             // (Left or Right past the last button stays there: it went up to Search.)
-            // Down on the page's last row stays: with nothing below, the remote was taken in again from the page's edge,
-            // at the far end of the same row.
-            val remote = androidx.compose.ui.platform.LocalFocusManager.current
             Box(
-                Modifier.fillMaxSize().onKeyEvent { e ->
-                    if (!tv || e.type != KeyEventType.KeyDown || e.key != Key.DirectionDown) return@onKeyEvent false
-                    remote.moveFocus(FocusDirection.Down)
-                    true
-                }.focusRequester(page).focusProperties {
+                Modifier.fillMaxSize().focusRequester(page).focusProperties {
                     onExit = { if (requestedFocusDirection == FocusDirection.Left || requestedFocusDirection == FocusDirection.Right) cancelFocusChange() }
                 }.focusGroup(),
             ) { content(
