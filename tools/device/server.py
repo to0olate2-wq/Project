@@ -22,6 +22,7 @@ MEDIA = sys.argv[1] if len(sys.argv) > 1 else "media"
 PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 8080
 HOST = "http://10.0.2.2:%d" % PORT  # the emulator's name for this machine
 PICS = 60
+STREAMS = {}  # the live channels being sent now, by connection
 
 LIVE_GROUPS = ["##### UK #####", "UK | Entertainment", "UK | Sports", "UK | News", "UK | Kids", "UK | Movies",
                "AR | News", "AR | Sports", "AR | Drama", "AR | Kids", "AR: Movies", "FR | Cinema", "FR | Sport",
@@ -291,6 +292,9 @@ class Handler(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
         path = u.path
+        if path == "/streams":
+            # (onepicture.sh) The live channels being sent now (PACE only).
+            return self.send_bytes((" ".join(str(i) for i in STREAMS.values()) + "\n").encode(), "text/plain")
         if path.endswith("player_api.php"):
             if q.get("username") != "u" or q.get("password") != "p":
                 return self.send_json({"user_info": {"auth": 0}})
@@ -329,7 +333,7 @@ class Handler(BaseHTTPRequestHandler):
             if kind == "live" and sid % 25 == 0 and os.path.isdir(os.path.join(MEDIA, "hls")):
                 return self.send_bytes(hls_master(sid), "application/vnd.apple.mpegurl")
             if kind == "live" and os.environ.get("PACE"):
-                return self.send_live(os.path.join(MEDIA, "live-small.ts" if sid % 2 else "live.ts"))
+                return self.send_live(sid, os.path.join(MEDIA, "live-small.ts" if sid % 2 else "live.ts"))
             if kind == "live":
                 return self.send_file(os.path.join(MEDIA, "live-small.ts" if sid % 2 and os.path.exists(os.path.join(MEDIA, "live-small.ts")) else "live.ts"), "video/mp2t", ranges=False)
             name = "film-hevc.mkv" if ext == "mkv" else "film.mp4"
@@ -343,14 +347,15 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def send_live(self, fn):
-        """As a real channel: joined anywhere, half a second at once, then at its own speed."""
+    def send_live(self, sid, fn):
+        """As a real channel: joined anywhere, half a second at once, then at its own speed (PACE=1)."""
         import random
         size = os.path.getsize(fn)
         rate = size / 600.0
         self.send_response(200)
         self.send_header("Content-Type", "video/mp2t")
         self.end_headers()
+        STREAMS[id(self)] = sid
         try:
             with open(fn, "rb") as f:
                 f.seek(random.randrange(int(size * 0.7) // 188) * 188)
@@ -366,6 +371,8 @@ class Handler(BaseHTTPRequestHandler):
                     time.sleep(0.04)
         except OSError:
             pass
+        finally:
+            STREAMS.pop(id(self), None)
 
     def send_file(self, fn, ctype, ranges=True):
         if not os.path.exists(fn):
