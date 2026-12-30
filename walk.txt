@@ -1,0 +1,97 @@
+[18:31:29] form tv, screen 1920x1080, big playlist
+Success
+[18:32:21] ready after 34486 ms (wall clock): playlist ready: downloaded in 28039 ms, lists made in 6069 ms, 238276 items, heap 78 of 576 MB
+[18:32:43] stalls in the first 20 s: 1 stalls, 81 frames skipped in all, biggest 81 frames (~1352 ms)
+[18:32:44] garbage collection (first open): 57 collections, 24749 ms in all, 5 waits for a blocking GC
+[18:32:46]   hot: == first-open: main thread busy (>100 ms at a time) for about 2920 ms, 146 samples
+[18:32:46]   hot:   79 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+[18:32:46]   hot:   45 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+[18:32:46]   hot:   7 × Intrinsics.areEqual:1  <-  ArtKey.equals:16
+[18:32:46]   hot:   3 × Typeface.nativeCreateFromArray:-2  <-  GridKt$$ExternalSyntheticLambda7.invoke:2641
+[18:32:46]   hot:   3 × BinderProxy.transactNative:-2  <-  (not the app's code)
+[18:32:46]   hot:   1 × Boolean.booleanValue:132  <-  ClassicVodKt$$ExternalSyntheticLambda0.invoke:592
+[18:32:46]   hot:   1 × PersistentHashMapBaseIterator.hasNext:1  <-  MarqueeBrowseKt.MarqueeStage:162
+[18:32:46]   hot:   1 × ComposerImpl.startRestartGroup:1  <-  CardsKt.PosterCard-UcWoP3I:657
+[18:32:46]   hot:   1 × PatternNative.openMatcherImpl:-2  <-  MarqueeBrowseKt.rememberMarqueeFeatured$lambda$5$shows:35
+[18:32:46]   hot:   1 × GraphicsLayerV29.<init>:32  <-  (not the app's code)
+[18:32:46]   hot:   1 × Paint.nInit:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+[18:32:46]   hot:   1 × HardwareRenderer.nNotifyFramePending:-2  <-  OfflineWorker$$ExternalSyntheticLambda0.invoke:362
+[18:32:46]   hot:   1 × SlotTableKt.search:1  <-  WordsKt.Text--4IGK_g:28
+[18:32:46]   hot:   1 × Reference.getReferent:-2  <-  (not the app's code)
+[18:32:46] shot 01-first-open
+  [home] Total frames rendered: 196
+  [home] Janky frames: 196 (100.00%)
+  [home] 90th percentile: 250ms
+  [home] Number Slow UI thread: 112
+[18:33:25] stalls opening Films: 0 stalls, 0 frames skipped in all, biggest 0 frames (~0 ms)
+[18:33:25] shot 02-films
+[18:33:32] stalls opening Live TV: 0 stalls, 0 frames skipped in all, biggest 0 frames (~0 ms)
+[18:33:32] shot 03-live
+[18:33:39] ready after 5003 ms (wall clock): playlist ready: saved copy read in 1651 ms, lists made in 2674 ms, 238276 items, heap 101 of 576 MB
+[18:33:54] stalls in the first 15 s (opening 1): 2 stalls, 86 frames skipped in all, biggest 47 frames (~784 ms)
+[18:33:54] garbage collection (opening 1): 7 collections, 3561 ms in all, 1 waits for a blocking GC
+[18:33:55]   hot: == opening-1: main thread busy (>100 ms at a time) for about 1960 ms, 98 samples
+[18:33:55]   hot:   59 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+[18:33:55]   hot:   22 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+[18:33:55]   hot:   7 × BinderProxy.transactNative:-2  <-  (not the app's code)
+[18:33:55]   hot:   1 × SpanStyle.<init>:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+[18:33:55]   hot:   1 × ArrayDeque.getSize:1  <-  (not the app's code)
+[18:33:55]   hot:   1 × ArraysKt.fill:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+[18:33:55]   hot:   1 × PathParserKt.drawArc:287  <-  (not the app's code)
+[18:33:55]   hot:   1 × ViewRootImpl.<init>:765  <-  (not the app's code)
+[18:33:55]   hot:   1 × SlotWriter.groupIndexToAddress:1  <-  WordsKt.Words-fLXpl1I:42
+[18:33:55]   hot:   1 × RoomOpenHelper.<init>:1  <-  (not the app's code)
+[18:33:55]   hot:   1 × Message.recycleUnchecked:327  <-  (not the app's code)
+[18:33:55]   hot:   1 × LayoutNodeSubcompositionsState$Scope.layout:41  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+[18:33:55]   hot:   1 × SnapshotKt.currentSnapshot:1  <-  LibraryViewModel.getSection:3
+[18:33:56] shot 04-reopen
+[18:34:03] ready after 5126 ms (wall clock): playlist ready: saved copy read in 1503 ms, lists made in 2985 ms, 238276 items, heap 108 of 576 MB
+[18:34:18] stalls in the first 15 s (opening 2): 2 stalls, 88 frames skipped in all, biggest 49 frames (~818 ms)
+[18:34:18] garbage collection (opening 2): 7 collections, 4283 ms in all, 1 waits for a blocking GC
+[18:34:19]   hot: == opening-2: main thread busy (>100 ms at a time) for about 1880 ms, 94 samples
+[18:34:19]   hot:   57 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+[18:34:19]   hot:   26 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+[18:34:19]   hot:   2 × BinderProxy.transactNative:-2  <-  (not the app's code)
+[18:34:19]   hot:   1 × BufferedReader.readLine:400  <-  SunTimes.table:87
+[18:34:19]   hot:   1 × AssetManager.nativeAssetRead:-2  <-  GridKt$$ExternalSyntheticLambda7.invoke:2641
+[18:34:19]   hot:   1 × Canvas.nGetClipBounds:-2  <-  (not the app's code)
+[18:34:19]   hot:   1 × ComposerKt.findLocation:1  <-  SpotlightKt$$ExternalSyntheticLambda10.invoke:268
+[18:34:19]   hot:   1 × SlotWriter.getCapacity:1  <-  CardsKt.PosterCard-UcWoP3I:546
+[18:34:19]   hot:   1 × DiscoverUiKt$rememberSports$list$2$1.invokeSuspend:68  <-  DiscoverUiKt$rememberSports$list$2$1.invokeSuspend:68
+[18:34:19]   hot:   1 × Intrinsics.areEqual:9  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1157
+[18:34:19]   hot:   1 × Intrinsics.checkNotNullParameter:1  <-  BrandKt$$ExternalSyntheticLambda3.invoke:6
+[18:34:19]   hot:   1 × SlotWriter.insertSlots:1  <-  CardsKt.PosterCard-UcWoP3I:1249
+[18:34:26] ready after 4432 ms (wall clock): playlist ready: saved copy read in 949 ms, lists made in 2697 ms, 238276 items, heap 94 of 576 MB
+[18:34:41] stalls in the first 15 s (opening 3): 2 stalls, 93 frames skipped in all, biggest 53 frames (~885 ms)
+[18:34:41] garbage collection (opening 3): 6 collections, 2985 ms in all, 1 waits for a blocking GC
+[18:34:42]   hot: == opening-3: main thread busy (>100 ms at a time) for about 2140 ms, 107 samples
+[18:34:42]   hot:   64 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+[18:34:42]   hot:   33 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+[18:34:42]   hot:   1 × AssetManager.nativeAssetRead:-2  <-  GridKt$$ExternalSyntheticLambda7.invoke:2641
+[18:34:42]   hot:   1 × ArrayList.add:467  <-  SunTimes.table$lambda$4$lambda$2$lambda$1:15
+[18:34:42]   hot:   1 × Wrapper_androidKt.setContent:89  <-  (not the app's code)
+[18:34:42]   hot:   1 × Integer.hashCode:982  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+[18:34:42]   hot:   1 × Insets$Api29Impl.getContentCaptureSession:1  <-  ThemeKt$openOnRest$1$1.invoke:108
+[18:34:42]   hot:   1 × BaseRecordingCanvas.nDrawBitmap:-2  <-  (not the app's code)
+[18:34:42]   hot:   1 × Trace.endSection:299  <-  (not the app's code)
+[18:34:42]   hot:   1 × TweenSpec.<init>:8  <-  ThemeKt.cardFocus:69
+[18:34:42]   hot:   1 × LocaleList.getDefault:494  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+[18:34:42]   hot:   1 × Color.getColorSpace-impl:9  <-  BrandKt$$ExternalSyntheticLambda11.invoke:129
+[18:34:42] waiting 90 s for the background work, then a heap dump
+File: /data/local/tmp/app.hprof
+
+Exception occurred while executing 'dumpheap':
+java.lang.SecurityException: Process not debuggable: ProcessRecord{8153c48 5395:app.falak.player/u0a76}
+	at com.android.server.am.ActivityManagerService.dumpHeap(ActivityManagerService.java:18605)
+	at com.android.server.am.ActivityManagerShellCommand.runDumpHeap(ActivityManagerShellCommand.java:962)
+	at com.android.server.am.ActivityManagerShellCommand.onCommand(ActivityManagerShellCommand.java:207)
+	at android.os.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:98)
+	at android.os.ShellCommand.exec(ShellCommand.java:44)
+	at com.android.server.am.ActivityManagerService.onShellCommand(ActivityManagerService.java:10523)
+	at android.os.Binder.shellCommand(Binder.java:929)
+	at android.os.Binder.onTransact(Binder.java:813)
+	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:5027)
+	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2883)
+	at android.os.Binder.execTransactInternal(Binder.java:1159)
+	at android.os.Binder.execTransact(Binder.java:1123)
+heap dump: 0 bytes

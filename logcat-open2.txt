@@ -1,0 +1,368 @@
+--------- beginning of main
+12-30 18:33:54.576  5088  5088 I FalakHot: == opening-1: main thread busy (>100 ms at a time) for about 1960 ms, 98 samples
+12-30 18:33:54.577  5088  5088 I FalakHot:   59 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-30 18:33:54.577  5088  5088 I FalakHot:   22 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+12-30 18:33:54.577  5088  5088 I FalakHot:   7 × BinderProxy.transactNative:-2  <-  (not the app's code)
+12-30 18:33:54.577  5088  5088 I FalakHot:   1 × SpanStyle.<init>:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+12-30 18:33:54.577  5088  5088 I FalakHot:   1 × ArrayDeque.getSize:1  <-  (not the app's code)
+12-30 18:33:54.577  5088  5088 I FalakHot:   1 × ArraysKt.fill:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+12-30 18:33:54.577  5088  5088 I FalakHot:   1 × PathParserKt.drawArc:287  <-  (not the app's code)
+12-30 18:33:54.577  5088  5088 I FalakHot:   1 × ViewRootImpl.<init>:765  <-  (not the app's code)
+12-30 18:33:54.577  5088  5088 I FalakHot:   1 × SlotWriter.groupIndexToAddress:1  <-  WordsKt.Words-fLXpl1I:42
+12-30 18:33:54.577  5088  5088 I FalakHot:   1 × RoomOpenHelper.<init>:1  <-  (not the app's code)
+12-30 18:33:54.577  5088  5088 I FalakHot:   1 × Message.recycleUnchecked:327  <-  (not the app's code)
+12-30 18:33:54.577  5088  5088 I FalakHot:   1 × LayoutNodeSubcompositionsState$Scope.layout:41  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+12-30 18:33:54.577  5088  5088 I FalakHot:   1 × SnapshotKt.currentSnapshot:1  <-  LibraryViewModel.getSection:3
+12-30 18:33:54.577  5231  5233 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-30 18:33:55.647   997  4741 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.auth.account.be.legacy.AuthCronService started execution. cause:4 exec_start_elapsed_seconds: 172 [CONTEXT service_id=218 ]
+12-30 18:33:55.693  2080  2354 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-30 18:33:55.680  2080  2080 W Binder:2080_5: type=1400 audit(0.0:167): avc: denied { read } for name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=8433 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-30 18:33:55.693  2080  2354 E libc    : Access denied finding property "service.adb.tls.port"
+12-30 18:33:55.695   283  4509 D goldfish-address-space: claimShared: Ask to claim region [0x3f8000000 0x3f87e9000]
+12-30 18:33:55.688  2080  2080 W Binder:2080_5: type=1400 audit(0.0:168): avc: denied { read } for name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=8291 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-30 18:33:55.708   159   159 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-30 18:33:55.709  5243  5243 I Gralloc4: mapper 4.x is not supported
+12-30 18:33:55.712  5243  5243 D HostConnection: createUnique: call
+12-30 18:33:55.713  5243  5243 D HostConnection: HostConnection::get() New Host Connection established 0xf2fc08d0, tid 5243
+12-30 18:33:55.713  5243  5243 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-30 18:33:55.713  5243  5243 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f7ffe000 size 0x2000
+12-30 18:33:55.721  5243  5243 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-30 18:33:55.802   997  1692 W GLSUser : [AppCertManager] Failed to get security token.
+12-30 18:33:55.802   997  1692 W GLSUser : java.io.IOException: Invalid scope
+12-30 18:33:55.802   997  1692 W GLSUser : 	at xom.d(:com.google.android.gms@223616104@22.36.16 (180706-476895098):22)
+12-30 18:33:55.802   997  1692 W GLSUser : 	at xom.c(:com.google.android.gms@223616104@22.36.16 (180706-476895098):8)
+12-30 18:33:55.802   997  1692 W GLSUser : 	at jpp.b(:com.google.android.gms@223616104@22.36.16 (180706-476895098):14)
+12-30 18:33:55.802   997  1692 W GLSUser : 	at jpn.b(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-30 18:33:55.802   997  1692 W GLSUser : 	at jpi.a(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-30 18:33:55.802   997  1692 W GLSUser : 	at jpl.a(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-30 18:33:55.802   997  1692 W GLSUser : 	at hob.call(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+12-30 18:33:55.802   997  1692 W GLSUser : 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-30 18:33:55.802   997  1692 W GLSUser : 	at oiz.c(:com.google.android.gms@223616104@22.36.16 (180706-476895098):6)
+12-30 18:33:55.802   997  1692 W GLSUser : 	at oiz.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):7)
+12-30 18:33:55.802   997  1692 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-30 18:33:55.802   997  1692 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-30 18:33:55.802   997  1692 W GLSUser : 	at ooc.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-30 18:33:55.802   997  1692 W GLSUser : 	at java.lang.Thread.run(Thread.java:923)
+12-30 18:33:55.857   997  1692 E GmsTaskScheduler: sendWakeUpEvent called on SchedulerClientBroadcastStrategy
+12-30 18:33:55.858   997  1692 W GLSUser : [AppCertManager] IOException while requesting key: 
+12-30 18:33:55.858   997  1692 W GLSUser : java.io.IOException: Invalid device key response.
+12-30 18:33:55.858   997  1692 W GLSUser : 	at jpp.b(:com.google.android.gms@223616104@22.36.16 (180706-476895098):30)
+12-30 18:33:55.858   997  1692 W GLSUser : 	at jpn.b(:com.google.android.gms@223616104@22.36.16 (180706-476895098):2)
+12-30 18:33:55.858   997  1692 W GLSUser : 	at jpi.a(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-30 18:33:55.858   997  1692 W GLSUser : 	at jpl.a(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-30 18:33:55.858   997  1692 W GLSUser : 	at hob.call(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+12-30 18:33:55.858   997  1692 W GLSUser : 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-30 18:33:55.858   997  1692 W GLSUser : 	at oiz.c(:com.google.android.gms@223616104@22.36.16 (180706-476895098):6)
+12-30 18:33:55.858   997  1692 W GLSUser : 	at oiz.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):7)
+12-30 18:33:55.858   997  1692 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-30 18:33:55.858   997  1692 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-30 18:33:55.858   997  1692 W GLSUser : 	at ooc.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-30 18:33:55.858   997  1692 W GLSUser : 	at java.lang.Thread.run(Thread.java:923)
+12-30 18:33:55.860   997  5219 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.auth.account.be.legacy.AuthCronService finished executing. cause:4 result: 3 elapsed_millis: 215 uptime_millis: 215 exec_start_elapsed_seconds: 172 [CONTEXT service_id=218 ]
+12-30 18:33:55.873   997  4741 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.clearcut.uploader.QosUploaderService started execution. cause:5 exec_start_elapsed_seconds: 172 [CONTEXT service_id=218 ]
+--------- beginning of system
+12-30 18:33:55.883   471  1274 I ActivityManager: Force stopping app.falak.player appid=10076 user=0: from pid 5249
+12-30 18:33:55.883   471  1274 I ActivityManager: Killing 5088:app.falak.player/u0a76 (adj 0): stop app.falak.player due to from pid 5249
+12-30 18:33:55.887   471  1274 W ActivityTaskManager: Force removing ActivityRecord{99fecb3 u0 app.falak.player/.ui.MainActivity t6 f}}: app died, no saved state
+12-30 18:33:55.889   285   349 W EmuHWC2 : No layers, exit, buffer 0x0
+12-30 18:33:55.891   471  1274 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:55.891   471  1274 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:55.891   471  1274 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:55.891   471  1274 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:55.891   471  1274 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:55.891   471  1274 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:55.891   471  1274 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:55.891   471  1274 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:55.891   471  1274 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:55.891   471  1274 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:55.891   471  1274 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:55.891   471  1274 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:55.891   471  1274 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:55.891   471  1274 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:55.891   471  1274 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:55.891   471  1274 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:55.891   471  1274 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:55.891   471  1274 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:55.891   471  1274 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:55.891   471  1274 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:55.894  5249  5251 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-30 18:33:55.900   997  5219 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.clearcut.uploader.QosUploaderService finished executing. cause:5 result: 1 elapsed_millis: 31 uptime_millis: 31 exec_start_elapsed_seconds: 172 [CONTEXT service_id=218 ]
+12-30 18:33:55.905   285   349 W EmuHWC2 : No layers, exit, buffer 0x0
+12-30 18:33:55.919  1322  5254 E ActivityThread: Failed to find provider info for tvlauncher.mic
+12-30 18:33:55.922   285   349 W EmuHWC2 : No layers, exit, buffer 0x0
+12-30 18:33:55.924   283  4509 D goldfish-address-space: claimShared: Ask to claim region [0x3f8000000 0x3f87e9000]
+12-30 18:33:55.924  1322  1322 W HomeController: onResume: List view global layout completed.
+12-30 18:33:55.925   283   309 D goldfish-address-space: claimShared: Ask to claim region [0x3f8fd2000 0x3f97bb000]
+12-30 18:33:55.932   471  1417 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=33, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&FOREGROUND Uid: 10076 AdministratorUids: [] RequestorUid: 10076 RequestorPackageName: app.falak.player] ], android.os.BinderProxy@d931938)
+12-30 18:33:55.936   264   264 I Zygote  : Process 5088 exited due to signal 9 (Killed)
+12-30 18:33:55.938   471   510 I libprocessgroup: Successfully killed process cgroup uid 10076 pid 5088 in 51ms
+12-30 18:33:55.939   471   502 W ActivityManager: setHasOverlayUi called on unknown pid: 5088
+12-30 18:33:55.940   285   349 W EmuHWC2 : No layers, exit, buffer 0x0
+12-30 18:33:55.942   283   309 D goldfish-address-space: claimShared: Ask to claim region [0x3f87e9000 0x3f8fd2000]
+12-30 18:33:55.942   997  4741 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.clearcut.uploader.QosUploaderService started execution. cause:5 exec_start_elapsed_seconds: 172 [CONTEXT service_id=218 ]
+12-30 18:33:55.955   285   349 W EmuHWC2 : No layers, exit, buffer 0x0
+12-30 18:33:55.958  1025  1025 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3466 
+12-30 18:33:55.958  1025  1025 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():2045 
+12-30 18:33:55.958  1025  1025 I DeviceUnlockedTag: DeviceUnlockedTag.notifyDeviceLockStatusChanged():38 Notify device unlocked.
+12-30 18:33:55.985   997  4742 W Brotli  : Brotli not supported for Android TVs
+12-30 18:33:56.127  4700  4739 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10056; state: ENABLED
+12-30 18:33:56.310   997  4742 I CCTUploader: Failed to get auth token for log sources [[OPA_TV, CLEARCUT_FUNNEL]] because the account doesn't exist on the device.
+12-30 18:33:56.387   997  4742 W Brotli  : Brotli not supported for Android TVs
+12-30 18:33:56.616   997  4742 W Brotli  : Brotli not supported for Android TVs
+12-30 18:33:56.852   997  4742 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.clearcut.uploader.QosUploaderService finished executing. cause:5 result: 1 elapsed_millis: 933 uptime_millis: 933 exec_start_elapsed_seconds: 172 [CONTEXT service_id=218 ]
+12-30 18:33:56.923   997  5219 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.chimera.container.ConfigService started execution. cause:5 exec_start_elapsed_seconds: 173 [CONTEXT service_id=218 ]
+12-30 18:33:56.925  3842  3871 I ChimeraConfigurator: Starting update, reason: 1 urgentFeatures: 
+12-30 18:33:57.033  3842  3871 I ChimeraConfigurator: Update complete: success
+12-30 18:33:57.036  3842  3871 I GmsModuleFndr: Beginning GMS chimera module scan
+12-30 18:33:57.038  3842  3871 I ModuleSetMgr: Computing pending module set with APKs: [[PgsReleaseUnwrapped:272540070000700], [AdsFdrDynamite.integ:222508000100000], [Cronetdynamite:223616180706], [Dynamiteloader:223616180006], [Dynamitemodulesa:223616180006], [Dynamitemodulesc:223616180006], [Googlecertificates:223616180006], [Mapsdynamite:223616180006], [Measurementdynamite:223616180006]]
+12-30 18:33:57.050  3842  3871 I ModuleSetMgr: Pending container module APKs: []
+12-30 18:33:57.050  3842  3871 I ModuleSetMgr: Pending non-container module APKs: []
+12-30 18:33:57.109  3842  3871 I ChimeraConfigService: (REDACTED) Scheduling checkin every %s seconds, with flex of %s seconds
+12-30 18:33:57.138   997  5219 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.chimera.container.ConfigService finished executing. cause:5 result: 1 elapsed_millis: 229 uptime_millis: 229 exec_start_elapsed_seconds: 173 [CONTEXT service_id=218 ]
+12-30 18:33:58.008   471  3812 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=app.falak.player/.ui.MainActivity} from uid 2000
+12-30 18:33:58.019   471   502 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10076; state: DISABLED
+12-30 18:33:58.019   471   509 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10076; state: ENABLED
+12-30 18:33:58.041   283   309 D goldfish-address-space: claimShared: Ask to claim region [0x3f97bb000 0x3f9fa4000]
+12-30 18:33:58.067  5268  5270 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-30 18:33:58.097   264   264 D Zygote  : Forked child process 5272
+12-30 18:33:58.097   471   509 W ActivityManager: Slow operation: 79ms so far, now at startProcess: returned from zygote!
+12-30 18:33:58.098   471   509 W ActivityManager: Slow operation: 79ms so far, now at startProcess: done updating battery stats
+12-30 18:33:58.098   471   509 W ActivityManager: Slow operation: 79ms so far, now at startProcess: building log message
+12-30 18:33:58.098   471   509 I ActivityManager: Start proc 5272:app.falak.player/u0a76 for pre-top-activity {app.falak.player/app.falak.player.ui.MainActivity}
+12-30 18:33:58.098   471   509 W ActivityManager: Slow operation: 79ms so far, now at startProcess: starting to update pids map
+12-30 18:33:58.098   471   509 W ActivityManager: Slow operation: 79ms so far, now at startProcess: done updating pids map
+12-30 18:33:58.110  5272  5272 W pp.falak.playe: Unexpected CPU variant for X86 using defaults: x86
+12-30 18:33:58.130  5272  5272 E pp.falak.playe: Not starting debugger since process cannot load the jdwp agent.
+12-30 18:33:58.133   471  4468 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:58.133   471  4468 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:58.133   471  4468 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:58.133   471  4468 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:58.133   471  4468 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:58.133   471  4468 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:58.133   471  4468 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:58.133   471  4468 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:58.133   471  4468 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:58.133   471  4468 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:58.133   471  4468 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:58.133   471  4468 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:58.133   471  4468 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:58.133   471  4468 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:58.133   471  4468 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:58.133   471  4468 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:58.133   471  4468 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:58.133   471  4468 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:58.133   471  4468 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:58.133   471  4468 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-30 18:33:58.192  5272  5272 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-30 18:33:58.192  5272  5272 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-30 18:33:58.222   283   309 D goldfish-address-space: claimShared: Ask to claim region [0x3f9fa4000 0x3fa78d000]
+12-30 18:33:58.251  5272  5272 D WM-WrkMgrInitializer: Initializing WorkManager with default configuration.
+12-30 18:33:58.254  5272  5272 I TetheringManager: registerTetheringEventCallback:app.falak.player
+12-30 18:33:58.255  5272  5272 D WM-PackageManagerHelper: Skipping component enablement for androidx.work.impl.background.systemjob.SystemJobService
+12-30 18:33:58.255  5272  5272 D WM-Schedulers: Created SystemJobScheduler and enabled SystemJobService
+12-30 18:33:58.290  5272  5272 I FalakStep: app started
+12-30 18:33:58.349  5272  5294 D WM-ForceStopRunnable: The default process name was not specified.
+12-30 18:33:58.349  5272  5294 D WM-ForceStopRunnable: Performing cleanup operations.
+12-30 18:33:58.352  5272  5313 D libEGL  : loaded /vendor/lib/egl/libEGL_emulation.so
+12-30 18:33:58.352  5272  5313 D libEGL  : loaded /vendor/lib/egl/libGLESv1_CM_emulation.so
+12-30 18:33:58.354  5272  5313 D libEGL  : loaded /vendor/lib/egl/libGLESv2_emulation.so
+12-30 18:33:58.407  5272  5294 D WM-ForceStopRunnable: Application was force-stopped, rescheduling.
+12-30 18:33:58.446  5272  5272 I FalakStep: app in front
+12-30 18:33:58.472  5272  5294 D WM-PackageManagerHelper: Skipping component enablement for androidx.work.impl.background.systemalarm.RescheduleReceiver
+12-30 18:33:58.579  5272  5309 D HostConnection: HostConnection::get() New Host Connection established 0xf0182700, tid 5309
+12-30 18:33:58.584  5272  5309 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-30 18:33:58.588   159   159 I hwservicemanager: getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device manifest.
+12-30 18:33:58.608  5272  5309 D EGL_emulation: eglCreateContext: 0xf0197620: maj 3 min 0 rcv 3
+12-30 18:33:58.617  5272  5309 D EGL_emulation: eglMakeCurrent: 0xf0197620: ver 3 0 (tinfo 0xf04f55d0) (first time)
+12-30 18:33:58.663   283   309 D goldfish-address-space: claimShared: Ask to claim region [0x3f87e9000 0x3f8fd2000]
+12-30 18:33:58.664   159   159 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-30 18:33:58.665  5272  5309 I Gralloc4: mapper 4.x is not supported
+12-30 18:33:58.665  5272  5309 D HostConnection: createUnique: call
+12-30 18:33:58.665  5272  5309 D HostConnection: HostConnection::get() New Host Connection established 0xf01980a0, tid 5309
+12-30 18:33:58.666  5272  5309 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-30 18:33:58.666  5272  5309 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f7ffe000 size 0x2000
+12-30 18:33:58.694  5272  5309 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-30 18:33:58.695   283   309 D goldfish-address-space: claimShared: Ask to claim region [0x3fa78d000 0x3faf76000]
+12-30 18:33:58.696   283   309 D goldfish-address-space: claimShared: Ask to claim region [0x3faf76000 0x3fb75f000]
+12-30 18:33:59.071  3842  3920 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-30 18:33:59.130  5272  5309 I OpenGLRenderer: Davey! duration=874ms; Flags=1, IntendedVsync=174628635903, Vsync=174845302561, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=174846174743, AnimationStart=174846176034, PerformTraversalsStart=174846222904, DrawStart=175071235907, SyncQueued=175074954253, SyncStart=175076009779, IssueDrawCommandsStart=175076043689, SwapBuffers=175444989792, FrameCompleted=175504225405, DequeueBufferDuration=24607, QueueBufferDuration=227167, GpuCompleted=0, 
+12-30 18:33:59.136   997  1541 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 536)
+12-30 18:33:59.136   997  1541 W GmsClient: IGmsServiceBroker.getService failed
+12-30 18:33:59.136   997  1541 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-30 18:33:59.136   997  1541 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+12-30 18:33:59.136   997  1541 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+12-30 18:33:59.136   997  1541 W GmsClient: 	at nut.fj(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-30 18:33:59.136   997  1541 W GmsClient: 	at nsz.s(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+12-30 18:33:59.136   997  1541 W GmsClient: 	at ncr.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-30 18:33:59.136   997  1541 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-30 18:33:59.136   997  1541 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-30 18:33:59.136   997  1541 W GmsClient: 	at zla.hP(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-30 18:33:59.136   997  1541 W GmsClient: 	at zla.dispatchMessage(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+12-30 18:33:59.136   997  1541 W GmsClient: 	at android.os.Looper.loop(Looper.java:223)
+12-30 18:33:59.136   997  1541 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-30 18:33:59.137   471   507 D ArtManagerInternalImpl: /data/misc/iorapd/app.falak.player/999999/app.falak.player.ui.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-30 18:33:59.149  5272  5272 I FalakStep: screen library · home · TV
+12-30 18:33:59.150  5272  5272 I Choreographer: Skipped 39 frames!  The application may be doing too much work on its main thread.
+12-30 18:33:59.166  1025  1025 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3466 
+12-30 18:33:59.166  1025  1025 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():2045 
+12-30 18:33:59.166  1025  1025 I DeviceUnlockedTag: DeviceUnlockedTag.notifyDeviceLockStatusChanged():38 Notify device unlocked.
+12-30 18:33:59.215   997  2796 I FontLog : Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-30 18:33:59.215   997  2796 I FontLog : Query [emojicompat-emoji-font] resolved to {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-30 18:33:59.219   997  2796 I FontLog : Fetch {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-30 18:33:59.225   471   507 I ActivityTaskManager: Displayed app.falak.player/.ui.MainActivity: +1s126ms
+12-30 18:33:59.225   997  1133 I FontLog : Pulling font file for id = 5, cache size = 4 [CONTEXT service_id=132 ]
+12-30 18:33:59.227   997  1133 I FontLog : Pulling font file for id = 5, cache size = 4 [CONTEXT service_id=132 ]
+12-30 18:33:59.442  1322  1322 E Clearcut-EventLogger: Unexpected log parameter tray_notification_count
+12-30 18:34:00.062   471  1113 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-30 18:34:01.004  4784  4796 W System  : A resource failed to call close. 
+12-30 18:34:01.004  4784  4796 W SQLiteConnectionPool: A SQLiteConnection object for database '/data/user/0/com.android.vending/databases/resource_data.db' was leaked!  Please fix your application to end transactions in progress properly and to close the database when it is no longer needed.
+12-30 18:34:01.004  4784  4796 W System  : A resource failed to call close. 
+12-30 18:34:01.004  4784  4796 W System  : A resource failed to call close. 
+12-30 18:34:01.004  4784  4796 W SQLiteConnectionPool: A SQLiteConnection object for database '/data/user/0/com.android.vending/databases/installer_data_v2.db' was leaked!  Please fix your application to end transactions in progress properly and to close the database when it is no longer needed.
+12-30 18:34:01.004  4784  4796 W System  : A resource failed to call close. 
+12-30 18:34:01.004  4784  4796 W System  : A resource failed to call close. 
+12-30 18:34:01.004  4784  4796 W SQLiteConnectionPool: A SQLiteConnection object for database '/data/user/0/com.android.vending/databases/resource_data.db' was leaked!  Please fix your application to end transactions in progress properly and to close the database when it is no longer needed.
+12-30 18:34:01.004  4784  4796 W System  : A resource failed to call close. 
+12-30 18:34:02.033  5272  5284 I pp.falak.playe: Background young concurrent copying GC freed 1908087(100MB) AllocSpace objects, 17(508KB) LOS objects, 22% free, 83MB/107MB, paused 166us total 1.923s
+12-30 18:34:02.923  5272  5272 I FalakTiming: lists: names kept read 106 ms, unique ids 294 ms, tidy names 362 ms, tidy merge 1774 ms, tidy 2136 ms, groups 87 ms, copies 0 ms, lists 318 ms, top 10 0 ms, back on the main thread 39 ms
+12-30 18:34:02.924  5272  5272 I FalakStep: playlist ready: saved copy read in 1503 ms, lists made in 2985 ms, 238276 items, heap 108 of 576 MB
+12-30 18:34:02.924  5272  5272 I FalakTiming: playlist ready: saved copy read in 1503 ms, lists made in 2985 ms, 238276 items, heap 108 of 576 MB
+12-30 18:34:02.924  5272  5272 I FalakSlow: The Player 11.9 · Android 11 (SDK 30) · Google AOSP TV on x86
+12-30 18:34:02.924  5272  5272 I FalakSlow: 
+12-30 18:34:02.924  5272  5272 I FalakSlow: Slow to open a playlist: 4 s from its saved copy
+12-30 18:34:02.924  5272  5272 I FalakSlow: playlist ready: saved copy read in 1503 ms, lists made in 2985 ms, 238276 items, heap 108 of 576 MB
+12-30 18:34:02.924  5272  5272 I FalakSlow: Making the lists: names kept read 106 ms, unique ids 294 ms, tidy names 362 ms, tidy merge 1774 ms, tidy 2136 ms, groups 87 ms, copies 0 ms, lists 318 ms, top 10 0 ms, back on the main thread 39 ms
+12-30 18:34:02.924  5272  5272 I FalakSlow: Playlist: XTREAM · 10081 channels, 183600 films, 20400 series · groups 211/120/60
+12-30 18:34:02.924  5272  5272 I FalakSlow: Tidy names true, merge true, own order false, own names 0
+12-30 18:34:02.924  5272  5272 I FalakSlow: Device: 2 cores, x86, 32-bit app
+12-30 18:34:02.924  5272  5272 I FalakSlow: 
+12-30 18:34:03.015   471   622 D ConnectivityService: NetReassign [no changes]
+12-30 18:34:03.072   159   159 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.allocator@4.0::IAllocator/default in either framework or device manifest.
+12-30 18:34:03.072  5272  5355 W Gralloc4: allocator 3.x is not supported
+12-30 18:34:03.073   283   309 D goldfish-address-space: claimShared: Ask to claim region [0x3fb75f000 0x3fb7b4000]
+12-30 18:34:03.163   283   309 D goldfish-address-space: claimShared: Ask to claim region [0x3fb7b4000 0x3fbb38000]
+12-30 18:34:03.177  5272  5293 I pp.falak.playe: Waiting for a blocking GC ProfileSaver
+12-30 18:34:03.185  5272  5358 D HostConnection: HostConnection::get() New Host Connection established 0xf0188580, tid 5358
+12-30 18:34:03.192  5272  5358 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-30 18:34:03.196  5272  5358 D EGL_emulation: eglCreateContext: 0xf01889e0: maj 3 min 0 rcv 3
+12-30 18:34:03.200  5272  5358 D EGL_emulation: eglMakeCurrent: 0xf01889e0: ver 3 0 (tinfo 0x69bc7af0) (first time)
+12-30 18:34:03.434  5272  5355 D HostConnection: HostConnection::get() New Host Connection established 0xf0188740, tid 5355
+12-30 18:34:03.435  5272  5354 D HostConnection: HostConnection::get() New Host Connection established 0xf0188b30, tid 5354
+12-30 18:34:03.522  5272  5355 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-30 18:34:03.531  5272  5354 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-30 18:34:03.589   283   309 D goldfish-address-space: claimShared: Ask to claim region [0x3fbb38000 0x3fbb8d000]
+12-30 18:34:03.737   283   309 D goldfish-address-space: claimShared: Ask to claim region [0x3fbb8d000 0x3fbbe2000]
+12-30 18:34:03.806  5272  5309 I OpenGLRenderer: Davey! duration=917ms; Flags=0, IntendedVsync=179261815889, Vsync=179295149221, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=179298700763, AnimationStart=179298701594, PerformTraversalsStart=179345351232, DrawStart=179345387595, SyncQueued=179448897148, SyncStart=179449421876, IssueDrawCommandsStart=179449508555, SwapBuffers=180175976337, FrameCompleted=180179839548, DequeueBufferDuration=73899, QueueBufferDuration=286025, GpuCompleted=0, 
+12-30 18:34:03.887   283   309 D goldfish-address-space: claimShared: Ask to claim region [0x3fbbe2000 0x3fbc37000]
+12-30 18:34:03.890   283   309 D goldfish-address-space: claimShared: Ask to claim region [0x3fbc37000 0x3fbc8c000]
+12-30 18:34:03.898   283   309 D goldfish-address-space: claimShared: Ask to claim region [0x3fbc8c000 0x3fbce1000]
+12-30 18:34:03.903   997  4742 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.checkin.CheckinService started execution. cause:4 exec_start_elapsed_seconds: 180 [CONTEXT service_id=218 ]
+12-30 18:34:03.905   997  5219 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.checkin.CheckinService finished executing. cause:4 result: 3 elapsed_millis: 11 uptime_millis: 11 exec_start_elapsed_seconds: 180 [CONTEXT service_id=218 ]
+12-30 18:34:03.908   283   309 D goldfish-address-space: claimShared: Ask to claim region [0x3fbce1000 0x3fbd36000]
+12-30 18:34:03.918  5272  5272 I Choreographer: Skipped 49 frames!  The application may be doing too much work on its main thread.
+12-30 18:34:03.926  5272  5361 D ProfileInstaller: Skipping profile installation for app.falak.player
+12-30 18:34:03.940  5272  5284 I pp.falak.playe: Background concurrent copying GC freed 1378848(43MB) AllocSpace objects, 4(76KB) LOS objects, 22% free, 84MB/108MB, paused 23.903ms total 1.375s
+12-30 18:34:03.947  5272  5293 I pp.falak.playe: WaitForGcToComplete blocked ProfileSaver on ClassLinker for 769.406ms
+12-30 18:34:04.099  5272  5283 I pp.falak.playe: JIT allocated 52KB for compiled code of void app.falak.player.ui.LibraryScreenKt.LibraryScreen(app.falak.player.ui.LibraryViewModel, app.falak.player.data.AppState, kotlin.jvm.functions.Function2, androidx.compose.runtime.ComposerImpl, int)
+12-30 18:34:04.100  5272  5283 I pp.falak.playe: Compiler allocated 9716KB to compile void app.falak.player.ui.LibraryScreenKt.LibraryScreen(app.falak.player.ui.LibraryViewModel, app.falak.player.data.AppState, kotlin.jvm.functions.Function2, androidx.compose.runtime.ComposerImpl, int)
+12-30 18:34:04.175  3842  3920 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-30 18:34:04.205   997  1541 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 536)
+12-30 18:34:04.206   997  1541 W GmsClient: IGmsServiceBroker.getService failed
+12-30 18:34:04.206   997  1541 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-30 18:34:04.206   997  1541 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+12-30 18:34:04.206   997  1541 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+12-30 18:34:04.206   997  1541 W GmsClient: 	at nut.fj(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-30 18:34:04.206   997  1541 W GmsClient: 	at nsz.s(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+12-30 18:34:04.206   997  1541 W GmsClient: 	at ncr.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-30 18:34:04.206   997  1541 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-30 18:34:04.206   997  1541 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-30 18:34:04.206   997  1541 W GmsClient: 	at zla.hP(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-30 18:34:04.206   997  1541 W GmsClient: 	at zla.dispatchMessage(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+12-30 18:34:04.206   997  1541 W GmsClient: 	at android.os.Looper.loop(Looper.java:223)
+12-30 18:34:04.206   997  1541 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-30 18:34:04.362  5272  5284 I pp.falak.playe: Background young concurrent copying GC freed 383248(17MB) AllocSpace objects, 13(260KB) LOS objects, 7% free, 100MB/108MB, paused 44us total 111.921ms
+12-30 18:34:04.813  5272  5284 I pp.falak.playe: Background concurrent copying GC freed 1867026(41MB) AllocSpace objects, 4(864KB) LOS objects, 19% free, 100MB/124MB, paused 44us total 174.129ms
+12-30 18:34:05.094  5272  5272 I FalakTiming: copies and Top 10 (kept) in 2171 ms
+12-30 18:34:05.142   283   309 D goldfish-address-space: claimShared: Ask to claim region [0x3fbd36000 0x3fbd8b000]
+12-30 18:34:05.142   283  4509 D goldfish-address-space: claimShared: Ask to claim region [0x3fbd8b000 0x3fbde0000]
+12-30 18:34:05.192   283  4509 D goldfish-address-space: claimShared: Ask to claim region [0x3fbde0000 0x3fbe35000]
+12-30 18:34:05.210   283  4509 D goldfish-address-space: claimShared: Ask to claim region [0x3fbe35000 0x3fbe8a000]
+12-30 18:34:05.286   283  4509 D goldfish-address-space: claimShared: Ask to claim region [0x3fbe8a000 0x3fbedf000]
+12-30 18:34:05.488  5272  5284 I pp.falak.playe: Background young concurrent copying GC freed 604611(19MB) AllocSpace objects, 8(160KB) LOS objects, 7% free, 115MB/124MB, paused 1.949ms total 304.866ms
+12-30 18:34:05.595  1855  3199 I katniss_search_WorkerManager: dispose()
+12-30 18:34:05.722  5272  5284 I pp.falak.playe: Background concurrent copying GC freed 1377608(48MB) AllocSpace objects, 3(60KB) LOS objects, 17% free, 112MB/136MB, paused 18us total 220.831ms
+12-30 18:34:05.748  5272  5272 I FalakTiming: search list ready in 654 ms
+12-30 18:34:07.297  5272  5284 I pp.falak.playe: Background concurrent copying GC freed 1298748(40MB) AllocSpace objects, 0(0B) LOS objects, 18% free, 103MB/127MB, paused 17us total 174.015ms
+12-30 18:34:09.221  3842  3920 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-30 18:34:09.230   997  1541 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 536)
+12-30 18:34:09.230   997  1541 W GmsClient: IGmsServiceBroker.getService failed
+12-30 18:34:09.230   997  1541 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-30 18:34:09.230   997  1541 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+12-30 18:34:09.230   997  1541 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+12-30 18:34:09.230   997  1541 W GmsClient: 	at nut.fj(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-30 18:34:09.230   997  1541 W GmsClient: 	at nsz.s(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+12-30 18:34:09.230   997  1541 W GmsClient: 	at ncr.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-30 18:34:09.230   997  1541 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-30 18:34:09.230   997  1541 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-30 18:34:09.230   997  1541 W GmsClient: 	at zla.hP(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-30 18:34:09.230   997  1541 W GmsClient: 	at zla.dispatchMessage(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+12-30 18:34:09.230   997  1541 W GmsClient: 	at android.os.Looper.loop(Looper.java:223)
+12-30 18:34:09.230   997  1541 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-30 18:34:10.514   283  4509 D goldfish-address-space: claimShared: Ask to claim region [0x3f8fd2000 0x3f9356000]
+12-30 18:34:10.581  5272  5358 D HostConnection: HostConnection::get() New Host Connection established 0xf0188580, tid 5358
+12-30 18:34:10.613  5272  5358 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-30 18:34:10.620  5272  5358 D EGL_emulation: eglCreateContext: 0xf0189000: maj 3 min 0 rcv 3
+12-30 18:34:10.623  5272  5358 D EGL_emulation: eglMakeCurrent: 0xf0189000: ver 3 0 (tinfo 0x69bc7af0) (first time)
+12-30 18:34:14.239  3842  3920 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-30 18:34:14.248   997  1541 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 536)
+12-30 18:34:14.248   997  1541 W GmsClient: IGmsServiceBroker.getService failed
+12-30 18:34:14.248   997  1541 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-30 18:34:14.248   997  1541 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+12-30 18:34:14.248   997  1541 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+12-30 18:34:14.248   997  1541 W GmsClient: 	at nut.fj(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-30 18:34:14.248   997  1541 W GmsClient: 	at nsz.s(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+12-30 18:34:14.248   997  1541 W GmsClient: 	at ncr.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-30 18:34:14.248   997  1541 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-30 18:34:14.248   997  1541 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-30 18:34:14.248   997  1541 W GmsClient: 	at zla.hP(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-30 18:34:14.248   997  1541 W GmsClient: 	at zla.dispatchMessage(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+12-30 18:34:14.248   997  1541 W GmsClient: 	at android.os.Looper.loop(Looper.java:223)
+12-30 18:34:14.248   997  1541 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-30 18:34:15.903   452   452 E netmgr  : qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:network' service: Invalid argument
+12-30 18:34:15.903   452   452 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+12-30 18:34:15.903   458   458 E wifi_forwarder: qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:wififorward' service: Invalid argument
+12-30 18:34:15.903   458   458 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+12-30 18:34:17.567   283  4509 D goldfish-address-space: claimShared: Ask to claim region [0x3f9356000 0x3f96da000]
+12-30 18:34:17.613  5272  5358 D HostConnection: HostConnection::get() New Host Connection established 0xf0188580, tid 5358
+12-30 18:34:17.650  5272  5358 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-30 18:34:17.800  5272  5358 D EGL_emulation: eglCreateContext: 0xf01889e0: maj 3 min 0 rcv 3
+12-30 18:34:17.924  5272  5358 D EGL_emulation: eglMakeCurrent: 0xf01889e0: ver 3 0 (tinfo 0x69bc7af0) (first time)
+12-30 18:34:18.457  5272  5272 I FalakHot: == opening-2: main thread busy (>100 ms at a time) for about 1880 ms, 94 samples
+12-30 18:34:18.457  5272  5272 I FalakHot:   57 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-30 18:34:18.457  5272  5272 I FalakHot:   26 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+12-30 18:34:18.457  5272  5272 I FalakHot:   2 × BinderProxy.transactNative:-2  <-  (not the app's code)
+12-30 18:34:18.457  5272  5272 I FalakHot:   1 × BufferedReader.readLine:400  <-  SunTimes.table:87
+12-30 18:34:18.457  5272  5272 I FalakHot:   1 × AssetManager.nativeAssetRead:-2  <-  GridKt$$ExternalSyntheticLambda7.invoke:2641
+12-30 18:34:18.457  5272  5272 I FalakHot:   1 × Canvas.nGetClipBounds:-2  <-  (not the app's code)
+12-30 18:34:18.457  5272  5272 I FalakHot:   1 × ComposerKt.findLocation:1  <-  SpotlightKt$$ExternalSyntheticLambda10.invoke:268
+12-30 18:34:18.457  5272  5272 I FalakHot:   1 × SlotWriter.getCapacity:1  <-  CardsKt.PosterCard-UcWoP3I:546
+12-30 18:34:18.457  5272  5272 I FalakHot:   1 × DiscoverUiKt$rememberSports$list$2$1.invokeSuspend:68  <-  DiscoverUiKt$rememberSports$list$2$1.invokeSuspend:68
+12-30 18:34:18.457  5272  5272 I FalakHot:   1 × Intrinsics.areEqual:9  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1157
+12-30 18:34:18.457  5272  5272 I FalakHot:   1 × Intrinsics.checkNotNullParameter:1  <-  BrandKt$$ExternalSyntheticLambda3.invoke:6
+12-30 18:34:18.457  5272  5272 I FalakHot:   1 × SlotWriter.insertSlots:1  <-  CardsKt.PosterCard-UcWoP3I:1249
+12-30 18:34:18.460  5374  5376 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-30 18:34:19.277  3842  3920 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-30 18:34:19.286   997  1541 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 536)
+12-30 18:34:19.286   997  1541 W GmsClient: IGmsServiceBroker.getService failed
+12-30 18:34:19.286   997  1541 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-30 18:34:19.286   997  1541 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+12-30 18:34:19.286   997  1541 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+12-30 18:34:19.286   997  1541 W GmsClient: 	at nut.fj(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-30 18:34:19.286   997  1541 W GmsClient: 	at nsz.s(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+12-30 18:34:19.286   997  1541 W GmsClient: 	at ncr.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+12-30 18:34:19.286   997  1541 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-30 18:34:19.286   997  1541 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-30 18:34:19.286   997  1541 W GmsClient: 	at zla.hP(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+12-30 18:34:19.286   997  1541 W GmsClient: 	at zla.dispatchMessage(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+12-30 18:34:19.286   997  1541 W GmsClient: 	at android.os.Looper.loop(Looper.java:223)
+12-30 18:34:19.286   997  1541 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
