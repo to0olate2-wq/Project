@@ -10,7 +10,8 @@ mkdir -p "$OUT"
 [ "$FORM" = tv ] || { echo "a TV's remote only" > "$OUT/summary.txt"; exit 0; }
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -G 16M
-for look in ${LOOKS:-cinema classic grid}; do
+for turn in grid1 grid2 cinema1 grid3 classic1 grid4 grid5 cinema2 classic2 grid6; do
+  look=${turn%[0-9]}
   adb uninstall $PKG > /dev/null 2>&1; adb install -r -g "$APK" | tail -1
   adb logcat -c
   adb shell am start -W -n $PKG/.BenchSeedActivity --es server http://10.0.2.2:8080 --es user u --es pass p --es look $look --es remote $look --ez news true > /dev/null
@@ -24,6 +25,6 @@ for look in ${LOOKS:-cinema classic grid}; do
     grep -q "DONE $look\|FATAL EXCEPTION" "$OUT/remote-$look.txt" && break
     sleep 0.4
   done
-  { echo "== $look"; grep "RESULT\|FATAL\|the walk stopped" "$OUT/remote-$look.txt"; grep -o "\(STUCK\|LOST\|MOVED BY ITSELF\|SIDE JUMP\|FAR\|OFF SCREEN\|NOT ON IT\|NOT THE SAME CARD\|NOT OPENED\) in .*" "$OUT/remote-$look.txt"; } >> "$OUT/summary.txt"
+  { echo "== $turn"; grep "what.s new\|closed\|RESULT\|FATAL\|the walk stopped" "$OUT/remote-$look.txt"; grep -o "\(STUCK\|LOST\|MOVED BY ITSELF\|SIDE JUMP\|FAR\|OFF SCREEN\|NOT ON IT\|NOT THE SAME CARD\|NOT OPENED\) in .*" "$OUT/remote-$look.txt"; } >> "$OUT/summary.txt"
 done
 cat "$OUT/summary.txt"
