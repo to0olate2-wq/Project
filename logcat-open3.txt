@@ -1,0 +1,260 @@
+--------- beginning of system
+12-30 18:35:11.329   519  2474 D CompatibilityChangeReporter: Compat change id reported: 161252188; UID 10192; state: DISABLED
+12-30 18:35:11.329   519  2474 W ActivityTaskManager: callingPackage for (uid=2000, pid=6890) has no WPC
+12-30 18:35:11.330   519  2474 D CompatibilityChangeReporter: Compat change id reported: 265464455; UID 10192; state: DISABLED
+12-30 18:35:11.330   519  2474 D CompatibilityChangeReporter: Compat change id reported: 265452344; UID 10192; state: DISABLED
+12-30 18:35:11.330   519  2474 D CompatibilityChangeReporter: Compat change id reported: 266124927; UID 10192; state: DISABLED
+12-30 18:35:11.330   519  2474 D CompatibilityChangeReporter: Compat change id reported: 265451093; UID 10192; state: DISABLED
+12-30 18:35:11.330   519  2474 D CompatibilityChangeReporter: Compat change id reported: 265456536; UID 10192; state: DISABLED
+12-30 18:35:11.330   519  2474 D CompatibilityChangeReporter: Compat change id reported: 255940284; UID 10192; state: DISABLED
+12-30 18:35:11.330   519  2474 D CompatibilityChangeReporter: Compat change id reported: 236283604; UID 10192; state: DISABLED
+12-30 18:35:11.330   519  2474 D CompatibilityChangeReporter: Compat change id reported: 263959004; UID 10192; state: DISABLED
+12-30 18:35:11.330   519  2474 D CompatibilityChangeReporter: Compat change id reported: 264304459; UID 10192; state: DISABLED
+12-30 18:35:11.330   519  2474 D CompatibilityChangeReporter: Compat change id reported: 264301586; UID 10192; state: DISABLED
+12-30 18:35:11.330   519  2474 D CompatibilityChangeReporter: Compat change id reported: 254631730; UID 10192; state: DISABLED
+12-30 18:35:11.330   519  2474 D CompatibilityChangeReporter: Compat change id reported: 273509367; UID 10192; state: DISABLED
+12-30 18:35:11.330   519  2474 D CompatibilityChangeReporter: Compat change id reported: 263259275; UID 10192; state: DISABLED
+12-30 18:35:11.330   519  2474 D CompatibilityChangeReporter: Compat change id reported: 174042980; UID 10192; state: DISABLED
+12-30 18:35:11.330   519  2474 D CompatibilityChangeReporter: Compat change id reported: 174042936; UID 10192; state: DISABLED
+12-30 18:35:11.330   519  2474 D CompatibilityChangeReporter: Compat change id reported: 181136395; UID 10192; state: DISABLED
+12-30 18:35:11.330   519  2474 D CompatibilityChangeReporter: Compat change id reported: 194480991; UID 10192; state: ENABLED
+12-30 18:35:11.341   519  2474 D CompatibilityChangeReporter: Compat change id reported: 184838306; UID 10192; state: DISABLED
+12-30 18:35:11.341   519  2474 D CompatibilityChangeReporter: Compat change id reported: 185004937; UID 10192; state: DISABLED
+12-30 18:35:11.342   519  2474 D CompatibilityChangeReporter: Compat change id reported: 205907456; UID 10192; state: ENABLED
+12-30 18:35:11.348   519  2474 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=app.falak.player/.ui.MainActivity} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-30 18:35:11.349   519   541 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10192; state: DISABLED
+12-30 18:35:11.350   519   549 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10192; state: ENABLED
+--------- beginning of main
+12-30 18:35:11.361   337   337 D Zygote  : Forked child process 6894
+12-30 18:35:11.361   519   549 I ActivityManager: Start proc 6894:app.falak.player/u0a192 for next-top-activity {app.falak.player/app.falak.player.ui.MainActivity}
+--------- beginning of kernel
+12-30 18:35:11.570     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6893 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-30 18:35:11.388   836   871 W Looper  : Slow delivery took 43ms wmshell.main h=android.os.Handler c=com.android.wm.shell.bubbles.BubbleController$BubblesImpl$$ExternalSyntheticLambda5@7a1938c m=0
+12-30 18:35:11.388   836   871 V WindowManagerShell: Transition requested: android.os.BinderProxy@508aad5 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=app.falak.player/.ui.MainActivity } baseActivity=ComponentInfo{app.falak.player/app.falak.player.ui.MainActivity} topActivity=ComponentInfo{app.falak.player/app.falak.player.ui.MainActivity} origActivity=null realActivity=ComponentInfo{app.falak.player/app.falak.player.ui.MainActivity} numActivities=1 lastActiveTime=240915 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@e7bd2ea} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{ff849db app.falak.player.ui.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-30 18:35:11.389   836   901 D SplashScreenView: Build android.window.SplashScreenView{d9a5c78 V.E...... ......ID 0,0-0,0}
+12-30 18:35:11.389   836   901 D SplashScreenView: Icon: view: android.widget.ImageView{fb61f51 V.ED..... ......I. 0,0-0,0 #10204f0 android:id/splashscreen_icon_view} drawable: com.android.wm.shell.startingsurface.SplashscreenIconDrawableFactory$ImmobileIconDrawable@7bc33b6 size: 420
+12-30 18:35:11.389   836   901 D SplashScreenView: Branding: view: android.view.View{7a7a8b7 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-30 18:35:11.398   519  2458 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10192; state: DISABLED
+12-30 18:35:11.398   519  2458 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 10192; state: DISABLED
+12-30 18:35:11.425  6894  6894 I pp.falak.player: Using CollectorTypeCC GC.
+12-30 18:35:11.426  6894  6894 W pp.falak.player: Unexpected CPU variant for x86: x86_64.
+12-30 18:35:11.426  6894  6894 W pp.falak.player: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-30 18:35:11.428  6894  6894 E pp.falak.player: Not starting debugger since process cannot load the jdwp agent.
+12-30 18:35:11.432   519   541 D OomAdjuster: Not killing cached processes
+12-30 18:35:11.434   519   602 D CompatibilityChangeReporter: Compat change id reported: 265195908; UID 10192; state: ENABLED
+12-30 18:35:11.439   400   400 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-30 18:35:11.453   519  2474 D CoreBackPreview: Window{a845a1b u0 Splash Screen app.falak.player}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@8847cf7, mPriority=0, mIsAnimationCallback=false}
+12-30 18:35:11.456   836   871 W Looper  : Slow dispatch took 67ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda1@cc6789 m=0
+12-30 18:35:11.456   836   871 W Looper  : Drained
+12-30 18:35:11.463  6894  6894 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10192; state: ENABLED
+12-30 18:35:11.463  6894  6894 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10192; state: ENABLED
+12-30 18:35:11.464   519  2474 D CompatibilityChangeReporter: Compat change id reported: 170503758; UID 10192; state: ENABLED
+12-30 18:35:11.471  6894  6894 D nativeloader: Configuring clns-6 for other apk /data/app/~~vm8ZOyMM3zcnMInRBYZgiw==/app.falak.player-4NeUWIYa3uMTpE4_tLipmQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~vm8ZOyMM3zcnMInRBYZgiw==/app.falak.player-4NeUWIYa3uMTpE4_tLipmQ==/lib/x86_64:/data/app/~~vm8ZOyMM3zcnMInRBYZgiw==/app.falak.player-4NeUWIYa3uMTpE4_tLipmQ==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/app.falak.player
+12-30 18:35:11.475  6894  6894 V GraphicsEnvironment: Currently set values for:
+12-30 18:35:11.475  6894  6894 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-30 18:35:11.475  6894  6894 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-30 18:35:11.475  6894  6894 V GraphicsEnvironment: ANGLE GameManagerService for app.falak.player: false
+12-30 18:35:11.476  6894  6894 V GraphicsEnvironment: app.falak.player is not listed in per-application setting
+12-30 18:35:11.478  6894  6894 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-30 18:35:11.480  6894  6894 D WM-WrkMgrInitializer: Initializing WorkManager with default configuration.
+12-30 18:35:11.526  6894  6894 D WM-PackageManagerHelper: Skipping component enablement for androidx.work.impl.background.systemjob.SystemJobService
+12-30 18:35:11.526  6894  6894 D WM-Schedulers: Created SystemJobScheduler and enabled SystemJobService
+12-30 18:35:11.572  6894  6913 D WM-ForceStopRunnable: The default process name was not specified.
+12-30 18:35:11.572  6894  6913 D WM-ForceStopRunnable: Performing cleanup operations.
+12-30 18:35:11.579  6894  6913 D CompatibilityChangeReporter: Compat change id reported: 160794467; UID 10192; state: ENABLED
+12-30 18:35:11.583  6894  6913 D WM-ForceStopRunnable: Application was force-stopped, rescheduling.
+12-30 18:35:11.583   519  2162 W ActivityTaskManager: takeTaskSnapshot: taskId=11 not found or not visible
+12-30 18:35:11.602  6894  6913 D WM-PackageManagerHelper: Skipping component enablement for androidx.work.impl.background.systemalarm.RescheduleReceiver
+12-30 18:35:11.604   519  2162 D CompatibilityChangeReporter: Compat change id reported: 161145287; UID 10192; state: ENABLED
+12-30 18:35:11.612   519   538 V WindowManager: Sent Transition #12 createdAt=12-30 18:35:11.331 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=app.falak.player/.ui.MainActivity } baseActivity=ComponentInfo{app.falak.player/app.falak.player.ui.MainActivity} topActivity=ComponentInfo{app.falak.player/app.falak.player.ui.MainActivity} origActivity=null realActivity=ComponentInfo{app.falak.player/app.falak.player.ui.MainActivity} numActivities=1 lastActiveTime=240915 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{39d7efc Task{a693c1e #11 type=standard A=10192:app.falak.player}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{9a80985 app.falak.player.ui.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-30 18:35:11.612   519   538 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-30 18:35:11.612   519   538 V WindowManager:     info={id=12 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{39d7efc Task{a693c1e #11 type=standard A=10192:app.falak.player}}} m=OPEN f=NONE leash=Surface(name=Task=11)/@0x9eae8ce sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{549a4a6 Task{fb44cc7 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x7642f1a sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-30 18:35:11.616   836   871 V WindowManagerShell: onTransitionReady android.os.BinderProxy@508aad5: {id=12 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@4db5fcb} m=OPEN f=NONE leash=Surface(name=Task=11)/@0x176f7bc sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@a99d3a8} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x68af345 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-30 18:35:11.617   836   871 V WindowManagerShell: Playing animation for (#12)android.os.BinderProxy@508aad5@0
+12-30 18:35:11.617   836   871 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@5bc7d3e
+12-30 18:35:11.617   836   871 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@b5e679f
+12-30 18:35:11.618   836   871 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@ebec0ec
+12-30 18:35:11.618   836   871 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@8883cb5
+12-30 18:35:11.618   836   871 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+12-30 18:35:11.618   836   871 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@d7f2f4a
+12-30 18:35:11.618   836   871 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@ccbdebb
+12-30 18:35:11.618   836   871 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@4cffd8
+12-30 18:35:11.619   836   871 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=12 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@4db5fcb} m=OPEN f=NONE leash=Surface(name=Task=11)/@0x176f7bc sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@a99d3a8} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x68af345 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-30 18:35:11.619   836   871 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@a4dddac, appThread = android.app.IApplicationThread$Stub$Proxy@bb9fa75, debugName = LauncherToDream }}
+12-30 18:35:11.619   836   871 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@3fd7a0a, appThread = android.app.IApplicationThread$Stub$Proxy@bd8327b, debugName = QuickstepLaunchHome }}
+12-30 18:35:11.619  6894  6894 I FalakStep: app started
+12-30 18:35:11.621   836   871 V WindowManagerShell:  Delegate animation for #12 to null
+12-30 18:35:11.621   836   871 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@6d04d6d
+12-30 18:35:11.621   836   871 V WindowManagerShell: start default transition animation, info = {id=12 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@4db5fcb} m=OPEN f=NONE leash=Surface(name=Task=11)/@0x176f7bc sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@a99d3a8} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x68af345 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-30 18:35:11.621   836   871 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@696f666 animAttr=0x13 type=OPEN isEntrance=false
+12-30 18:35:11.622   836   871 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@50c12f2 animAttr=0x12 type=OPEN isEntrance=true
+12-30 18:35:11.623   836   871 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@6d04d6d
+12-30 18:35:11.629   519  2162 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 6894
+12-30 18:35:11.654  6894  6932 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-30 18:35:11.655  6894  6932 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-30 18:35:11.658  6894  6932 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-30 18:35:11.663  6894  6894 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-30 18:35:11.663  6894  6894 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-30 18:35:11.663  6894  6894 I FalakStep: app in front
+12-30 18:35:11.665  6894  6894 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10192; state: DISABLED
+12-30 18:35:11.665  6894  6894 W OpenGLRenderer: Unknown dataspace 0
+12-30 18:35:11.695   519  2162 D CoreBackPreview: Window{349217e u0 app.falak.player/app.falak.player.ui.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@1c101fb, mPriority=0, mIsAnimationCallback=false}
+12-30 18:35:11.860  6894  6931 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-30 18:35:11.917   836   895 W Looper  : Slow delivery took 47ms wmshell.anim h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@bac7989 m=0
+12-30 18:35:11.920   836   895 W Looper  : Drained
+12-30 18:35:11.920   836   871 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#12)android.os.BinderProxy@508aad5@0
+12-30 18:35:11.925   836   871 V WindowManagerShell: Track 0 became idle
+12-30 18:35:11.928   836   871 V WindowManagerShell: All active transition animations finished
+12-30 18:35:11.951   519   538 V WindowManager: Finish Transition #12: created at 12-30 18:35:11.331 collect-started=1.469ms request-sent=15.721ms started=100.168ms ready=115.779ms sent=279.026ms finished=590.187ms
+12-30 18:35:12.112     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-30 18:35:12.133     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6938 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-30 18:35:12.069   136   136 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-30 18:35:12.072  6894  6931 I Gralloc4: mapper 4.x is not supported
+12-30 18:35:12.289   836   836 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-30 18:35:12.739     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6946 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-30 18:35:12.674   519   538 I ActivityTaskManager: Displayed app.falak.player/.ui.MainActivity for user 0: +1s322ms
+12-30 18:35:12.678  6894  6908 I OpenGLRenderer: Davey! duration=1083ms; Flags=1, FrameTimelineVsyncId=25253, IntendedVsync=241138279810, Vsync=241238279806, InputEventId=0, HandleInputStart=241241289555, AnimationStart=241241289921, PerformTraversalsStart=241241306065, DrawStart=241714000201, FrameDeadline=241154946476, FrameInterval=241241233294, FrameStartTime=16666666, SyncQueued=241722276742, SyncStart=241723196483, IssueDrawCommandsStart=241724085488, SwapBuffers=242132912326, FrameCompleted=242222215538, DequeueBufferDuration=4084, QueueBufferDuration=201762, GpuCompleted=242222215538, SwapBuffersCompleted=242213429153, DisplayPresentTime=16496969387776, CommandSubmissionCompleted=242132912326, 
+12-30 18:35:12.680  6894  6894 I FalakStep: screen library · home · phone
+12-30 18:35:12.682  6894  6894 I Choreographer: Skipped 59 frames!  The application may be doing too much work on its main thread.
+12-30 18:35:12.690  1087  2166 D OneSearchSuggestProvider: Shut down the binder channel
+12-30 18:35:12.691  1087  1130 I ImeTracker: com.google.android.apps.nexuslauncher:60eb28d8: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-30 18:35:12.693  1087  1130 I ImeTracker: com.google.android.apps.nexuslauncher:60eb28d8: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-30 18:35:12.694  1087  1680 I IPCThreadState: oneway function results for code 2 on binder at 0x7406d4a6d0b0 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-30 18:35:12.700  1733  4906 I PBSessionCacheImpl: Deleted sessionId[7623613259249469] from persistence.
+12-30 18:35:12.702  1020  1312 D BtGatt.ScanManager: uid 10131 isForeground true scanMode 1
+12-30 18:35:12.702  1020  1312 D BtGatt.ScanManager: uid 10131 isForeground true scanMode -1
+12-30 18:35:12.702  1020  1312 D BtGatt.ScanManager: uid 10131 isForeground true scanMode -1
+12-30 18:35:12.711  1733  2773 W SearchServiceCore: Abort, client detached.
+12-30 18:35:12.798  1020  1312 D BtGatt.ScanManager: uid 10131 isForeground true scanMode 1
+12-30 18:35:12.799  1020  1312 D BtGatt.ScanManager: uid 10131 isForeground true scanMode -1
+12-30 18:35:12.799  1020  1312 D BtGatt.ScanManager: uid 10131 isForeground true scanMode -1
+12-30 18:35:12.799  6035  6220 I FontLog : Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-30 18:35:12.799  6035  6220 I FontLog : Query [emojicompat-emoji-font] resolved to {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-30 18:35:12.821  6035  6220 I FontLog : Fetch {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-30 18:35:12.929  6035  6045 I FontLog : Pulling font file for id = 5, cache size = 5 [CONTEXT service_id=132 ]
+12-30 18:35:12.934  6035  6045 I FontLog : Pulling font file for id = 5, cache size = 5 [CONTEXT service_id=132 ]
+12-30 18:35:13.181   836   900 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@1cfd542
+12-30 18:35:13.181   519  2474 D CoreBackPreview: Window{a845a1b u0 Splash Screen app.falak.player EXITING}: Setting back callback null
+12-30 18:35:13.182   519  2458 W InputManager-JNI: Input channel object 'a845a1b Splash Screen app.falak.player (client)' was disposed without first being removed with the input manager!
+12-30 18:35:13.376     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6954 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-30 18:35:14.047     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6957 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-30 18:35:13.888   519  3317 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-30 18:35:13.951  6894  6931 D EGL_emulation: app_time_stats: avg=106.48ms min=45.72ms max=245.85ms count=12
+12-30 18:35:14.669     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6960 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-30 18:35:14.985  6894  6931 D EGL_emulation: app_time_stats: avg=63.94ms min=44.11ms max=83.89ms count=15
+12-30 18:35:15.303     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6964 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-30 18:35:15.293   836   836 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-30 18:35:15.850     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6967 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-30 18:35:16.007  6894  6931 D EGL_emulation: app_time_stats: avg=65.40ms min=35.53ms max=94.71ms count=15
+12-30 18:35:16.482     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6970 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-30 18:35:16.732  6894  6903 I pp.falak.player: Background concurrent copying GC freed 1406178(57MB) AllocSpace objects, 15(476KB) LOS objects, 24% free, 75MB/99MB, paused 125us,18us total 3.300s
+12-30 18:35:17.066     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6973 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-30 18:35:17.027  6894  6931 D EGL_emulation: app_time_stats: avg=63.77ms min=41.25ms max=79.04ms count=15
+12-30 18:35:17.701     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6976 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-30 18:35:17.652  6894  6979 D ProfileInstaller: Skipping profile installation for app.falak.player
+12-30 18:35:18.035  6894  6931 D EGL_emulation: app_time_stats: avg=63.90ms min=37.35ms max=96.86ms count=15
+12-30 18:35:18.047   519   609 D ActivityManager: freezing 3951 com.google.android.rkpdapp
+12-30 18:35:18.334     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6980 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-30 18:35:18.269  6894  6894 I FalakTiming: lists: names kept read 388 ms, unique ids 46 ms, tidy names 158 ms, tidy merge 3880 ms, tidy 4038 ms, groups 170 ms, copies 0 ms, lists 835 ms, top 10 0 ms, back on the main thread 106 ms
+12-30 18:35:18.295   836   836 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-30 18:35:18.335  6894  6894 I FalakStep: playlist ready: saved copy read in 1023 ms, lists made in 5651 ms, 238276 items, heap 95 of 576 MB
+12-30 18:35:18.335  6894  6894 I FalakTiming: playlist ready: saved copy read in 1023 ms, lists made in 5651 ms, 238276 items, heap 95 of 576 MB
+12-30 18:35:18.336  6894  6894 I FalakSlow: The Player 11.9 · Android 14 (SDK 34) · Google sdk_gphone64_x86_64
+12-30 18:35:18.337  6894  6894 I FalakSlow: 
+12-30 18:35:18.337  6894  6894 I FalakSlow: Slow to open a playlist: 6 s from its saved copy
+12-30 18:35:18.337  6894  6894 I FalakSlow: playlist ready: saved copy read in 1023 ms, lists made in 5651 ms, 238276 items, heap 95 of 576 MB
+12-30 18:35:18.337  6894  6894 I FalakSlow: Making the lists: names kept read 388 ms, unique ids 46 ms, tidy names 158 ms, tidy merge 3880 ms, tidy 4038 ms, groups 170 ms, copies 0 ms, lists 835 ms, top 10 0 ms, back on the main thread 106 ms
+12-30 18:35:18.337  6894  6894 I FalakSlow: Playlist: XTREAM · 10081 channels, 183600 films, 20400 series · groups 211/120/60
+12-30 18:35:18.337  6894  6894 I FalakSlow: Tidy names true, merge true, own order false, own names 0
+12-30 18:35:18.337  6894  6894 I FalakSlow: Device: 2 cores, x86_64, 64-bit app
+12-30 18:35:18.337  6894  6894 I FalakSlow: 
+12-30 18:35:18.395   519   769 D ConnectivityService: NetReassign [no changes] [c 0] [a 1] [i 0]
+12-30 18:35:18.418   519   609 D ActivityManager: freezing 3265 com.google.android.gms.unstable
+12-30 18:35:18.429  6894  6988 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-30 18:35:18.634   158  6855 I keystore2: system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-30 18:35:18.918     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6989 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-30 18:35:18.839  6894  6903 I pp.falak.player: Background young concurrent copying GC freed 883938(27MB) AllocSpace objects, 3(60KB) LOS objects, 17% free, 82MB/99MB, paused 173us,36us total 428.630ms
+12-30 18:35:18.868   836   836 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-30 18:35:18.892   836   906 D EGL_emulation: app_time_stats: avg=18777.60ms min=18777.60ms max=18777.60ms count=1
+12-30 18:35:19.037  1020  1312 D BtGatt.ScanManager: uid 10131 isForeground true scanMode 1
+12-30 18:35:19.037  1020  1312 D BtGatt.ScanManager: uid 10131 isForeground true scanMode -1
+12-30 18:35:19.037  1020  1312 D BtGatt.ScanManager: uid 10131 isForeground true scanMode -1
+12-30 18:35:19.079  6894  6931 D EGL_emulation: app_time_stats: avg=202.67ms min=52.72ms max=728.67ms count=5
+12-30 18:35:19.080  6894  6894 I Choreographer: Skipped 33 frames!  The application may be doing too much work on its main thread.
+12-30 18:35:19.142  6894  6910 I OpenGLRenderer: Davey! duration=833ms; Flags=0, FrameTimelineVsyncId=26453, IntendedVsync=247821612876, Vsync=247904946206, InputEventId=0, HandleInputStart=247907882848, AnimationStart=247907883788, PerformTraversalsStart=247928872174, DrawStart=247928908631, FrameDeadline=247938279538, FrameInterval=247907874734, FrameStartTime=16666666, SyncQueued=248012402019, SyncStart=248012413996, IssueDrawCommandsStart=248012559861, SwapBuffers=248521971488, FrameCompleted=248655134708, DequeueBufferDuration=5100, QueueBufferDuration=361032, GpuCompleted=248655134708, SwapBuffersCompleted=248648097817, DisplayPresentTime=0, CommandSubmissionCompleted=248521971488, 
+12-30 18:35:19.144   519   609 D ActivityManager: freezing 4214 com.google.android.apps.messaging
+12-30 18:35:19.466  6894  6903 I pp.falak.player: Background young concurrent copying GC freed 237961(9165KB) AllocSpace objects, 4(80KB) LOS objects, 0% free, 101MB/101MB, paused 60us,288us total 382.621ms
+12-30 18:35:19.691  6894  6903 I pp.falak.player: Background concurrent copying GC freed 547890(19MB) AllocSpace objects, 3(60KB) LOS objects, 20% free, 92MB/116MB, paused 26us,12us total 217.854ms
+12-30 18:35:20.369     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-30 18:35:20.211  6894  6894 I FalakTiming: copies and Top 10 (kept) in 1877 ms
+12-30 18:35:20.386  6894  6931 D EGL_emulation: app_time_stats: avg=320.71ms min=55.71ms max=852.58ms count=4
+12-30 18:35:20.767  6894  6903 I pp.falak.player: Background concurrent copying GC freed 1417522(49MB) AllocSpace objects, 8(160KB) LOS objects, 17% free, 116MB/140MB, paused 53us,20us total 597.125ms
+12-30 18:35:20.882  6894  6894 I FalakTiming: search list ready in 670 ms
+12-30 18:35:21.215   519  2458 D OomAdjuster: Not killing cached processes
+12-30 18:35:21.879  6894  6903 I pp.falak.player: NativeAlloc concurrent copying GC freed 1471638(43MB) AllocSpace objects, 0(0B) LOS objects, 18% free, 104MB/128MB, paused 31us,27us total 156.367ms
+12-30 18:35:22.731  6894  6931 D EGL_emulation: app_time_stats: avg=466.75ms min=74.70ms max=1875.82ms count=5
+12-30 18:35:22.788  6894  6903 I pp.falak.player: Background concurrent copying GC freed 1202261(36MB) AllocSpace objects, 0(0B) LOS objects, 20% free, 92MB/116MB, paused 24us,11us total 146.421ms
+12-30 18:35:23.591  1733  2773 I WorkerManager: dispose()
+12-30 18:35:23.591  1733  2773 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-30 18:35:24.501   519   609 D ActivityManager: freezing 6130 com.google.android.gms
+12-30 18:35:25.611  6894  6931 D EGL_emulation: app_time_stats: avg=2879.52ms min=2879.52ms max=2879.52ms count=1
+12-30 18:35:27.857   519  2458 D OomAdjuster: Not killing cached processes
+12-30 18:35:28.105   519  2458 D ConnectivityService: requestNetwork for uid/pid:10128/2880 activeRequest: null callbackRequest: 153 [NetworkRequest [ REQUEST id=154, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10128 RequestorUid: 10128 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-30 18:35:28.107   519   762 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=154, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10128 RequestorUid: 10128 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-30 18:35:28.107   519   762 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=154, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10128 RequestorUid: 10128 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-30 18:35:28.107   519   762 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=154, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10128 RequestorUid: 10128 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-30 18:35:28.109   519   769 D ConnectivityService: NetReassign [154 : null → 100] [c 0] [a 1] [i 2]
+12-30 18:35:28.109   519   762 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=154, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10128 RequestorUid: 10128 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-30 18:35:28.110  2880  2880 I DialerConstellationSyncWorker: com.android.dialer.businessvoice.control.worker.ConstellationSyncWorker.startWork:66 starting work
+12-30 18:35:28.110  2880  3062 I DialerCountryCodeProvider: com.android.dialer.businessvoice.verifiedcall.impl.i18n.CountryCodeProvider.getSimCountryCodeInternal:85 returning Redacted-2-chars
+12-30 18:35:28.111  2880  3062 I DialerCachedVerifiedNumberProvider: com.android.dialer.businessvoice.verifiedcall.impl.constellation.CachedVerifiedNumberProvider.refreshConstellationInfo:190 Retrieving constellation info and refreshing the cache.
+12-30 18:35:28.114   519  1928 D ActivityManager: sync unfroze 6130 com.google.android.gms for 6
+12-30 18:35:28.128  6130  6130 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.constellation.service.START pkg=com.google.android.gms }
+12-30 18:35:28.128  6130  6130 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.constellation.service.START pkg=com.google.android.gms }
+12-30 18:35:28.157  6130  6130 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-30 18:35:28.157  6130  6130 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-30 18:35:28.158  6130  6130 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-30 18:35:28.160  6130  6347 E constellation: [api_verify_phone_operation] Failed to generate Client Signature
+12-30 18:35:28.160  6130  6347 E constellation: acwp: Stored private key deleted
+12-30 18:35:28.160  6130  6347 E constellation: 	at acos.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-30 18:35:28.160  6130  6347 E constellation: 	at acos.d(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-30 18:35:28.160  6130  6347 E constellation: 	at acoa.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
+12-30 18:35:28.160  6130  6347 E constellation: 	at acoa.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):12)
+12-30 18:35:28.160  6130  6347 E constellation: 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-30 18:35:28.160  6130  6347 E constellation: 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-30 18:35:28.160  6130  6347 E constellation: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-30 18:35:28.160  6130  6347 E constellation: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-30 18:35:28.160  6130  6347 E constellation: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-30 18:35:28.160  6130  6347 E constellation: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-30 18:35:28.160  6130  6347 E constellation: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-30 18:35:28.160  6130  6347 E constellation: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-30 18:35:28.160  6130  6347 E constellation: 	at java.lang.Thread.run(Thread.java:1012)
+12-30 18:35:28.160  2880  3077 W DialerVerifiedNumberProvider: com.android.dialer.businessvoice.verifiedcall.impl.constellation.VerifiedNumberProvider.lambda$getConstellationResponse$1:155 Failed to get constellation token.
+12-30 18:35:28.160  2880  3077 W DialerVerifiedNumberProvider: nkq: 5004: 
+12-30 18:35:28.160  2880  3077 W DialerVerifiedNumberProvider: 	at nov.au(PG:1)
+12-30 18:35:28.160  2880  3077 W DialerVerifiedNumberProvider: 	at nnf.g(PG:2)
+12-30 18:35:28.160  2880  3077 W DialerVerifiedNumberProvider: 	at npo.a(Unknown Source:2)
+12-30 18:35:28.160  2880  3077 W DialerVerifiedNumberProvider: 	at npy.dm(PG:9)
+12-30 18:35:28.160  2880  3077 W DialerVerifiedNumberProvider: 	at ncz.onTransact(PG:4)
+12-30 18:35:28.160  2880  3077 W DialerVerifiedNumberProvider: 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-30 18:35:28.160  2880  3077 W DialerVerifiedNumberProvider: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-30 18:35:28.167  2880  3077 W DialerConstellationSyncWorker: com.android.dialer.businessvoice.control.worker.ConstellationSyncWorker.lambda$syncConstellation$2:110 Constellation api request failed, status code: 5004
+12-30 18:35:28.168  2880  3063 I WM-WorkerWrapper: Worker result RETRY for Work [ id=94447b36-8fab-4e7c-9418-f6ba73149375, tags={ com.google.apps.tiktok.contrib.work.TikTokListenableWorker, TikTokWorker#com.android.dialer.businessvoice.control.worker.ConstellationSyncWorker } ]
+12-30 18:35:28.866   836   836 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-30 18:35:32.635  6894  6931 D EGL_emulation: app_time_stats: avg=1169.49ms min=80.14ms max=6351.09ms count=6
+12-30 18:35:33.941     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6998 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-30 18:35:33.959     0     0 I logd    : logdr: UID=2000 GID=2000 PID=7001 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-30 18:35:33.972     0     0 I logd    : logdr: UID=2000 GID=2000 PID=7004 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-30 18:35:33.802   519  2474 I ActivityManager: Broadcasting: Intent { act=app.falak.player.BENCH_HOT flg=0x400000 (has extras) }
+12-30 18:35:33.802   519   548 D OomAdjuster: Not killing cached processes
+12-30 18:35:33.803   519  2474 I ActivityManager: Enqueued broadcast Intent { act=app.falak.player.BENCH_HOT flg=0x400000 (has extras) }: 0
+12-30 18:35:33.803  6894  6894 I FalakHot: == opening-3: main thread busy (>100 ms at a time) for about 2320 ms, 116 samples
+12-30 18:35:33.803  6894  6894 I FalakHot:   74 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+12-30 18:35:33.803  6894  6894 I FalakHot:   37 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+12-30 18:35:33.803  6894  6894 I FalakHot:   1 × SnapshotStateKt__SnapshotFlowKt$collectAsState$1$1.invoke:1  <-  (not the app's code)
+12-30 18:35:33.803  6894  6894 I FalakHot:   1 × SnapshotIdSet.<init>:1  <-  ClassicVodKt$$ExternalSyntheticLambda0.invoke:638
+12-30 18:35:33.803  6894  6894 I FalakHot:   1 × GraphicsLayerV29.setClip:1  <-  (not the app's code)
+12-30 18:35:33.803  6894  6894 I FalakHot:   1 × Bitmap.createBitmap:1196  <-  (not the app's code)
+12-30 18:35:33.803  6894  6894 I FalakHot:   1 × CancellableContinuationImpl.resumeWith:1  <-  BrandKt$$ExternalSyntheticLambda4.invoke:1372
+12-30 18:35:33.804   519   538 I ActivityManager: Broadcast completed: result=0
+12-30 18:35:35.013     0     0 I logd    : logdr: UID=2000 GID=2000 PID=7012 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns

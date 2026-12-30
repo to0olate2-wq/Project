@@ -1,0 +1,84 @@
+[18:31:53] form phone, screen 1080x2400, big playlist
+Success
+[18:33:29] ready after 80545 ms (wall clock): playlist ready: downloaded in 55347 ms, lists made in 24476 ms, 238276 items, heap 105 of 576 MB
+[18:33:49] stalls in the first 20 s: 2 stalls, 158 frames skipped in all, biggest 126 frames (~2104 ms)
+[18:33:50] garbage collection (first open): 108 collections, 94014 ms in all, 1 waits for a blocking GC
+[18:33:51]   hot: == first-open: main thread busy (>100 ms at a time) for about 11720 ms, 586 samples
+[18:33:51]   hot:   451 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+[18:33:51]   hot:   45 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+[18:33:51]   hot:   25 × BinderProxy.transactNative:-2  <-  (not the app's code)
+[18:33:51]   hot:   7 × LineBreaker.nComputeLineBreaks:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+[18:33:51]   hot:   5 × DisplayEventReceiver.nativeGetLatestVsyncEventData:-2  <-  (not the app's code)
+[18:33:51]   hot:   2 × BinderProxy.transactNative:-2  <-  MainActivity$onCreate$3$1$1$1.invokeSuspend:44
+[18:33:51]   hot:   2 × DisplayEventReceiver.nativeScheduleVsync:-2  <-  CardsKt$$ExternalSyntheticLambda14.invoke:2105
+[18:33:51]   hot:   2 × CoroutineDispatcher.get:1  <-  (not the app's code)
+[18:33:51]   hot:   2 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+[18:33:51]   hot:   2 × BufferedChannel.expandBuffer:1  <-  (not the app's code)
+[18:33:51]   hot:   1 × Object.wait:-2  <-  (not the app's code)
+[18:33:51]   hot:   1 × ArrayDeque.getSize:1  <-  (not the app's code)
+[18:33:51]   hot:   1 × TextKt$$ExternalSyntheticLambda5.invoke:150  <-  (not the app's code)
+[18:33:51]   hot:   1 × Recomposer$join$2.invokeSuspend:1  <-  OfflineWorker$$ExternalSyntheticLambda0.invoke:536
+[18:33:51]   hot:   1 × ScatterMapKt.loadedCapacity:1  <-  CardsKt$$ExternalSyntheticLambda14.invoke:2105
+[18:33:52] shot 01-first-open
+  [home] Total frames rendered: 1
+  [home] Janky frames: 1 (100.00%)
+  [home] 90th percentile: 65ms
+  [home] Number Slow UI thread: 0
+no element: Films
+[18:34:04] stalls opening Films: 0 stalls, 0 frames skipped in all, biggest 0 frames (~0 ms)
+[18:34:04] shot 02-films
+no element: Live
+[18:34:10] stalls opening Live TV: 0 stalls, 0 frames skipped in all, biggest 0 frames (~0 ms)
+[18:34:11] shot 03-live
+[18:34:26] ready after 12360 ms (wall clock): playlist ready: saved copy read in 5470 ms, lists made in 6067 ms, 238276 items, heap 79 of 576 MB
+[18:34:41] stalls in the first 15 s (opening 1): 2 stalls, 90 frames skipped in all, biggest 50 frames (~835 ms)
+[18:34:41] garbage collection (opening 1): 24 collections, 10484 ms in all, 0 waits for a blocking GC
+[18:34:42]   hot: == opening-1: main thread busy (>100 ms at a time) for about 2840 ms, 142 samples
+[18:34:42]   hot:   93 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+[18:34:42]   hot:   25 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+[18:34:42]   hot:   4 × DisplayEventReceiver.nativeGetLatestVsyncEventData:-2  <-  (not the app's code)
+[18:34:42]   hot:   3 × LayoutNode.isAttached:1  <-  ClassicVodKt$$ExternalSyntheticLambda0.invoke:260
+[18:34:42]   hot:   3 × BinderProxy.transactNative:-2  <-  (not the app's code)
+[18:34:42]   hot:   1 × CompositionImpl.recordReadOf:1  <-  MainActivity$onCreate$3.invoke:1307
+[18:34:42]   hot:   1 × DisplayEventReceiver$VsyncEventData.copyFrom:220  <-  (not the app's code)
+[18:34:42]   hot:   1 × LayoutNodeSubcompositionsState$$ExternalSyntheticLambda0.transform:1  <-  CastPlace.getValueFromNanos:22
+[18:34:42]   hot:   1 × DispatchedContinuation.<init>:1  <-  (not the app's code)
+[18:34:42]   hot:   1 × LineBreaker.nComputeLineBreaks:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+[18:34:42]   hot:   1 × AssetManager.nativeAssetRead:-2  <-  GridKt$$ExternalSyntheticLambda7.invoke:2641
+[18:34:42]   hot:   1 × DisplayEventReceiver$VsyncEventData$FrameTimeline.copyFrom:172  <-  (not the app's code)
+[18:34:42]   hot:   1 × ViewGroup.dispatchGetDisplayList:4510  <-  (not the app's code)
+[18:34:42]   hot:   1 × MeasurePassDelegate.measure-BRTryo0:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+[18:34:42]   hot:   1 × DrawScope.getSize-NH-jbRc:1  <-  (not the app's code)
+[18:34:43] shot 04-reopen
+[18:34:53] ready after 7216 ms (wall clock): playlist ready: saved copy read in 1876 ms, lists made in 4965 ms, 238276 items, heap 115 of 576 MB
+[18:35:08] stalls in the first 15 s (opening 2): 2 stalls, 92 frames skipped in all, biggest 58 frames (~968 ms)
+[18:35:08] garbage collection (opening 2): 8 collections, 5698 ms in all, 0 waits for a blocking GC
+[18:35:09]   hot: == opening-2: main thread busy (>100 ms at a time) for about 2600 ms, 130 samples
+[18:35:09]   hot:   81 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+[18:35:09]   hot:   38 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+[18:35:09]   hot:   1 × BaseRecordingCanvas.nDrawTextRun:-2  <-  (not the app's code)
+[18:35:09]   hot:   1 × Expect_jvmKt.currentThreadId:1  <-  (not the app's code)
+[18:35:09]   hot:   1 × Paint.setShader:1290  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+[18:35:09]   hot:   1 × IntObjectMap.get:1  <-  PlacesKt.PageMemory:242
+[18:35:09]   hot:   1 × SemanticsModifierKt.semantics:1  <-  ShellKt.BarTab-0vH8DBg:354
+[18:35:09]   hot:   1 × Parcel.nativeFreeBuffer:-2  <-  (not the app's code)
+[18:35:09]   hot:   1 × BinderProxy.transactNative:-2  <-  MainActivity$onCreate$3$1$4$1.invokeSuspend:16
+[18:35:09]   hot:   1 × CrossfadeKt.Crossfade:6  <-  TitlePageKt$TitleStage$1.invoke:357
+[18:35:09]   hot:   1 × FocusRestorerKt.focusRequester:1  <-  CardsKt.comeBackHere:138
+[18:35:09]   hot:   1 × Unsafe.putReferenceVolatile:-2  <-  BrandKt$$ExternalSyntheticLambda4.invoke:1212
+[18:35:09]   hot:   1 × Snapshot.getSnapshotId:1  <-  ClassicVodKt$$ExternalSyntheticLambda0.invoke:260
+[18:35:18] ready after 7378 ms (wall clock): playlist ready: saved copy read in 1023 ms, lists made in 5651 ms, 238276 items, heap 95 of 576 MB
+[18:35:33] stalls in the first 15 s (opening 3): 2 stalls, 92 frames skipped in all, biggest 59 frames (~985 ms)
+[18:35:33] garbage collection (opening 3): 7 collections, 5229 ms in all, 0 waits for a blocking GC
+[18:35:35]   hot: == opening-3: main thread busy (>100 ms at a time) for about 2320 ms, 116 samples
+[18:35:35]   hot:   74 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+[18:35:35]   hot:   37 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+[18:35:35]   hot:   1 × SnapshotStateKt__SnapshotFlowKt$collectAsState$1$1.invoke:1  <-  (not the app's code)
+[18:35:35]   hot:   1 × SnapshotIdSet.<init>:1  <-  ClassicVodKt$$ExternalSyntheticLambda0.invoke:638
+[18:35:35]   hot:   1 × GraphicsLayerV29.setClip:1  <-  (not the app's code)
+[18:35:35]   hot:   1 × Bitmap.createBitmap:1196  <-  (not the app's code)
+[18:35:35]   hot:   1 × CancellableContinuationImpl.resumeWith:1  <-  BrandKt$$ExternalSyntheticLambda4.invoke:1372
+[18:35:35] waiting 90 s for the background work, then a heap dump
+File: /data/local/tmp/app.hprof
+Waiting for dump to finish...
+heap dump: 192088441 bytes
