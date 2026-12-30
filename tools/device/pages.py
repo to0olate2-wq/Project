@@ -56,6 +56,14 @@ def nodes():
                     if len(b) == 4 and b[2] > b[0] and b[3] > b[1]:
                         words = " ".join(w for w in (e.get("text", ""), e.get("content-desc", "")) if w)
                         out.append((words, (b[0] + b[2]) // 2, (b[1] + b[3]) // 2, e.get("focused") == "true", e.get("class", ""), b))
+                # (The emulator's own home screen or services slow to answer: their window over the app is sent away.)
+                slow = [x for x in out if "isn't responding" in x[0] and "The Player" not in x[0]]
+                close = [x for x in out if x[0] in ("Close app", "Wait")]
+                if slow and close:
+                    say("        (%s)" % slow[0][0])
+                    sh("input tap %d %d" % (close[0][1], close[0][2]))
+                    time.sleep(2)
+                    continue
                 return out
             except ET.ParseError:
                 pass
@@ -277,7 +285,7 @@ def everything():
                 failed.append("Back from " + where)
     for page, want in (
         ("APPEARANCE", "Theme"), ("PLAYBACK", "Picture size"), ("SOUND", "Subtitle"), ("PLAYLISTS", "guide"), ("RECORDINGS", "Record"),
-        ("FAMILY", "Profile"), ("DEVICES", "backup"), ("ABOUT", "Version / version / 12."), ("MY_PLAYLISTS", "Test server"), ("ADDONS", "Add-on / add-on"),
+        ("FAMILY", "Profile"), ("DEVICES", "backup"), ("ABOUT", "What's wrong"), ("MY_PLAYLISTS", "Test server"), ("ADDONS", "Add-on / add-on"),
         ("SUBTITLE_STYLE", "Size / size"), ("REMINDERS", "Reminder / reminder"), ("CONNECTION", "Check the connection"), ("PLAYER_BUTTONS", "When there are some to choose"),
     ):
         go("SETTINGS:%s:" % page, 3)
@@ -322,7 +330,8 @@ def player():
     else:
         key("DPAD_CENTER", wait=1.5); shot("player-controls"); key("BACK", wait=1.5)
         key("DPAD_LEFT", wait=2); check("player: Left opens the channel list", "Entertainment"); key("BACK", wait=1.5)
-        key("CHANNEL_UP", wait=14); key("DPAD_RIGHT", wait=2); shot("player-last-channels"); key("BACK", wait=1.5)
+        key("CHANNEL_UP", wait=14); key("DPAD_RIGHT", wait=2); shot("player-last-channels")
+        key("DPAD_LEFT", wait=0.3); key("BACK", wait=1.5)  # (the controls hide by themselves while the picture is taken)
         playing("the player is still open", wait=1)
         # Record: the third button after Pause (channels, subtitles, record).
         key("DPAD_CENTER", wait=1); key("DPAD_RIGHT", "DPAD_RIGHT", "DPAD_RIGHT", "DPAD_CENTER", wait=0.4); time.sleep(1.5)

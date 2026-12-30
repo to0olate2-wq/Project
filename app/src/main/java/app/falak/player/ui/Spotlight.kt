@@ -1,5 +1,11 @@
 package app.falak.player.ui
 
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.focusGroup
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -116,7 +122,15 @@ fun CinemaPanel(
             // In the playlist (not something only remembered from Continue watching): it has a page and can go on a list.
             val known = vm.index.byId.containsKey(ch.id)
             // 8.55 (the owner picked "C"): Play keeps its word (white since 11.2), the others are round glass icons.
-            Row(Modifier.padding(start = 4.dp, bottom = HOME_BUTTONS_BOTTOM), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            // (12.0) From the menu or from the rows the remote comes onto Play, not onto whichever button is straight under it
+            // (the heart, under "Films").
+            val main = remember { FocusRequester() }
+            Row(
+                Modifier.padding(start = 4.dp, bottom = HOME_BUTTONS_BOTTOM).focusProperties {
+                    onEnter = { if (requestedFocusDirection == FocusDirection.Down || requestedFocusDirection == FocusDirection.Up) main.requestFocus() }
+                }.focusGroup(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
+            ) {
                 PaperButton(
                     when {
                         ch.kind == Kind.LIVE -> "Watch"
@@ -124,7 +138,7 @@ fun CinemaPanel(
                         else -> "Play"
                     },
                     Icons.Filled.PlayArrow,
-                    Modifier.comeBackHere(HERO_ROW, ch.id, also = back),
+                    Modifier.focusRequester(main).comeBackHere(HERO_ROW, ch.id, also = back),
                 ) {
                     tap?.invoke(HERO_ROW, ch.id)
                     onPrimary(ch)
