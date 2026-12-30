@@ -1,10 +1,5 @@
 package app.falak.player.ui
 
-import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.Key
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -191,31 +186,27 @@ fun DetailsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
             }
             // 8.34: the other films of its collection ("Toy Story 2" on Toy Story's page).
             val collection = collectionNow
-            if (collection != null) {
+            val others = if (collection == null) emptyList() else {
                 val same = vm.index.copiesOf(ch).mapTo(HashSet()) { it.id } + ch.id
-                val others = collection.films.filter { it.id !in same && it.group !in excluded }
-                if (others.isNotEmpty()) {
-                    item(key = "collection") {
-                        Box(Modifier.padding(horizontal = pageMargin() - 4.dp)) {
+                collection.films.filter { it.id !in same && it.group !in excluded }
+            }
+            // (12.0) Both rows are one item: a row made only as Down is pressed isn't in its place yet, and the remote went to the
+            // card at its far end (seen on the TV emulator).
+            if (others.isNotEmpty() || more.isNotEmpty()) {
+                item(key = "films") {
+                    Column(Modifier.padding(horizontal = pageMargin() - 4.dp)) {
+                        if (collection != null && others.isNotEmpty()) {
                             Shelf(collection.name + " collection") {
                                 items(others, key = { it.id }) { other ->
                                     PosterCard(other, state.progress[progressKey(me, other.id)], onClick = { vm.openDetails(other) })
                                 }
                             }
                         }
-                    }
-                }
-            }
-            if (more.isNotEmpty()) {
-                item(key = "more") {
-                    // (12.0) The page's last row: Down stays on its film (the remote went to the far end of the row).
-                    Box(
-                        Modifier.padding(horizontal = pageMargin() - 4.dp)
-                            .onPreviewKeyEvent { stage.tv && it.type == KeyEventType.KeyDown && it.key == Key.DirectionDown },
-                    ) {
-                        Shelf("More like this") {
-                            items(more, key = { it.id }) { other ->
-                                PosterCard(other, state.progress[progressKey(me, other.id)], onClick = { vm.openDetails(other) })
+                        if (more.isNotEmpty()) {
+                            Shelf("More like this") {
+                                items(more, key = { it.id }) { other ->
+                                    PosterCard(other, state.progress[progressKey(me, other.id)], onClick = { vm.openDetails(other) })
+                                }
                             }
                         }
                     }
