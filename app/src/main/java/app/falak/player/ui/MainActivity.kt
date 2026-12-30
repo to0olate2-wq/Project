@@ -195,7 +195,7 @@ class MainActivity : ComponentActivity() {
                         LaunchedEffect(picking) { if (picking) MiniPlayerState.close() }
                         // Sidebar look: the menu stays beside the lists and the pages opened from them
                         // (a rail on the left, or a bar along the bottom of a phone held upright).
-                        val shell = if (picking) ShellMode.NONE else shellMode(vm.playlist != null, vm.screen, tv, maxWidth, grid = isGrid())
+                        val shell = if (picking) ShellMode.NONE else shellMode(vm.playlist != null, vm.screen, tv, maxWidth, grid = isGrid(), tablet = isTablet())
                         // Kids mode on: who's watching, each time the app opens (nothing else on screen meanwhile).
                         if (picking) {
                             ProfilePicker(vm, state, onBack = { vm.confirmExit = true })

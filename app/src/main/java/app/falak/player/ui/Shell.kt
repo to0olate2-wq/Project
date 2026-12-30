@@ -88,8 +88,8 @@ val BAR_HEIGHT = 56.dp
 val SHELL_SCREENS: Set<Screen> = setOf(Screen.LIBRARY, Screen.MORE, Screen.RECORDINGS, Screen.DOWNLOADS, Screen.NOTICES, Screen.SPORTS) + SETTINGS_SCREENS
 
 /** The menu for [screen]: none before a playlist is open, or on full-screen pages. */
-fun shellMode(hasPlaylist: Boolean, screen: Screen, tv: Boolean, width: Dp, grid: Boolean = false): ShellMode = when {
-    !hasPlaylist || screen !in SHELL_SCREENS -> ShellMode.NONE
+fun shellMode(hasPlaylist: Boolean, screen: Screen, tv: Boolean, width: Dp, grid: Boolean = false, tablet: Boolean = false): ShellMode = when {
+    !hasPlaylist || screen !in SHELL_SCREENS && !(tablet && screen in TABLET_SCREENS) -> ShellMode.NONE
     // (9.8) The Grid look's lists on a TV: no menu along the top; Left opens the groups, then the menu (Grid.kt).
     tv && grid && screen == Screen.LIBRARY -> ShellMode.NONE
     // TVs (8.42; the owner: the menu "up, not down or on the side", icons only): every look uses the menu along
@@ -176,7 +176,7 @@ fun AppShell(vm: LibraryViewModel, state: AppState, mode: ShellMode, content: @C
             ShellMode.RAIL -> if (phone) {
                 PhoneRail(vm, state, Modifier.align(Alignment.CenterStart).fillMaxHeight())
             } else {
-                ShellRail(vm, state, Modifier.align(Alignment.CenterStart).fillMaxHeight())
+                TabletRail(vm, state, Modifier.align(Alignment.CenterStart).fillMaxHeight())
             }
             ShellMode.BAR -> BottomBar(
                 vm, state,
@@ -280,34 +280,6 @@ private fun PhoneRail(vm: LibraryViewModel, state: AppState, modifier: Modifier)
         }
         Box(Modifier.width(1.dp).fillMaxHeight().background(Hairline))
     }
-}
-
-@Composable
-private fun ShellRail(vm: LibraryViewModel, state: AppState, modifier: Modifier) {
-    val sections = rememberSections(vm, state)
-    val screen = vm.screen
-    val current = vm.section.takeIf { it in sections } ?: sections.firstOrNull()
-    val recordingNow = rememberRecordings().any { it.state == RecState.RECORDING }
-    val hasLive = vm.index.live.isNotEmpty()
-    SideRail(
-        sections = sections,
-        selected = if (screen == Screen.LIBRARY) current else null,
-        hasGuide = hasLive,
-        onSelect = { s -> vm.openSection(s) },
-        onGuide = { vm.openFromMenu(Screen.GUIDE) },
-        // (8.61: Playlists and Add-ons are in Settings now.)
-        onPlaylists = null,
-        onSettings = { vm.openFromMenu(Screen.SETTINGS) },
-        settingsOpen = screen in SETTINGS_SCREENS,
-        // Recordings: live channels to record, and never in the Kids profile.
-        onRecordings = if (hasLive && !vm.kidsActive) ({ vm.openFromMenu(Screen.RECORDINGS) }) else null,
-        recordingsOpen = screen == Screen.RECORDINGS,
-        recordingNow = recordingNow,
-        // Add-ons: GitHub version only, never in the Kids profile.
-        onAddons = null,
-        addonsOpen = screen == Screen.ADDONS,
-        modifier = modifier,
-    )
 }
 
 // ---------- the bottom bar (phones held upright) ----------
@@ -433,7 +405,7 @@ internal fun BarTab(
 
 /** Three dots side by side: More. */
 @Composable
-private fun MoreDots(tint: Color, side: androidx.compose.ui.unit.Dp = 22.dp) {
+internal fun MoreDots(tint: Color, side: androidx.compose.ui.unit.Dp = 22.dp) {
     Canvas(Modifier.size(side)) {
         val r = size.minDimension / 11f
         val y = size.height / 2f

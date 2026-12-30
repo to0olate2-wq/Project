@@ -58,6 +58,8 @@ internal class TitleStageInfo(
     val art: Dp,
     /** TV: back to the top of the page, so the name shows again when the remote comes back to the buttons. */
     val toTop: () -> Unit = {},
+    /** (12.0) A tablet on its side: the title has the left half, something else the right one. */
+    val half: Boolean = false,
 )
 
 /** The picture of a film or a series behind its page, the page over it, and Back at the top left. */
@@ -72,6 +74,8 @@ internal fun TitleStage(
     onBack: () -> Unit,
     /** Back on a dark round of its own, so it reads over the words that scroll under it (10.8, Stremio's titles). */
     disc: Boolean = false,
+    /** (12.0) The picture behind the left part only, this much of the width (the series page of a tablet on its side). */
+    left: Float = 1f,
     content: @Composable (TitleStageInfo) -> Unit,
 ) {
     val tv = isTv()
@@ -95,7 +99,7 @@ internal fun TitleStage(
             },
             scrolls = !tv,
             full = tv,
-            modifier = Modifier.fillMaxWidth().height(art),
+            modifier = Modifier.fillMaxWidth(left).height(art),
         )
         // (8.54) Seen on the TV emulator: Compose on a TV moves what the remote is on to 30% of the list's
         // height, so Play (inside the page's first item) scrolled the name and kicker off the top. Here the
@@ -110,7 +114,7 @@ internal fun TitleStage(
                     if (list.firstVisibleItemIndex != 0 || list.firstVisibleItemScrollOffset != 0) {
                         scope.launch { list.animateScrollToItem(0) }
                     }
-                }),
+                }, half = left < 1f),
             ) }
         }
         // (Over the page, so it is there however far the page has scrolled.)
@@ -200,8 +204,8 @@ internal fun TitleHead(
             story()
         } else {
             // Clear of Back; the words keep to the left of the picture.
-            Spacer(Modifier.height(if (stage.tv) 60.dp else 56.dp))
-            Column(Modifier.fillMaxWidth(if (stage.tv) 0.56f else 0.6f)) {
+            Spacer(Modifier.height(if (stage.tv) 60.dp else if (stage.half) stage.art * 0.34f else 56.dp))
+            Column(Modifier.fillMaxWidth(if (stage.tv) 0.56f else if (stage.half) 1f else 0.6f)) {
                 names()
                 if (!plot.isNullOrBlank()) Spacer(Modifier.height(12.dp))
                 story()

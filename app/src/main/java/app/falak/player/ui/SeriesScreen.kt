@@ -2,6 +2,9 @@
 
 package app.falak.player.ui
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -64,6 +67,9 @@ import app.falak.player.data.Watch
 import app.falak.player.data.progressKey
 import app.falak.player.repo
 
+/** How much of a tablet's width the series' own part has (its episodes have the rest). */
+private const val TITLE_SIDE = 0.5f
+
 @Composable
 fun SeriesScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, Channel) -> Unit) {
     val p = vm.playlist ?: return
@@ -102,83 +108,83 @@ fun SeriesScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, 
     LaunchedEffect(show.id, next != null) { if (next != null && !returning) runCatching { playFocus.requestFocus() } }
 
     val cover = info?.cover?.takeIf { it.isNotBlank() } ?: show.logo
-    TitleStage(info?.backdrop, cover, show.name, list, onBack = { vm.leaveTitle() }) { stage ->
+    // (12.0) A tablet on its side: the story and buttons at the left, the seasons and episodes at the right.
+    val screen = androidx.compose.ui.platform.LocalConfiguration.current
+    val beside = isTablet() && screen.screenWidthDp >= 1000 && screen.screenWidthDp > screen.screenHeightDp
+    TitleStage(info?.backdrop, cover, show.name, list, onBack = { vm.leaveTitle() }, left = if (beside) TITLE_SIDE else 1f) { stage ->
         // (TV: the episodes keep to the left, the picture in view beside them.)
         val column = Modifier.padding(horizontal = pageMargin()).widthIn(max = if (stage.tv) 600.dp else 760.dp).fillMaxWidth()
-        LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 24.dp)) {
-            item(key = "head") {
-                TitleHead(
-                    stage,
-                    kicker = show.group.ifBlank { "Series" },
-                    name = show.name,
-                    meta = listOfNotNull(
-                        info?.year?.takeIf { it.isNotBlank() },
-                        scores ?: ratingLabel(info?.rating?.takeIf { it.isNotBlank() } ?: show.rating),
-                        info?.seasons?.size?.takeIf { it > 0 }?.let { "$it season" + if (it == 1) "" else "s" },
-                    ).joinToString("  ·  "),
-                    genre = info?.genre,
-                    plot = info?.plot,
-                ) {
-                    ButtonRow(stage.tv) {
-                        if (next != null) {
-                            PaperButton(
-                                when {
-                                    last == null -> "Play"
-                                    !lastDone -> "Resume"
-                                    after != null -> "Next episode"
-                                    else -> "Watch again" // (11.3: the last one there is, seen to the end)
-                                },
-                                Icons.Filled.PlayArrow,
-                                Modifier.focusRequester(playFocus),
-                            ) { onPlay(all, next) }
-                        }
-                        // Follow: What's new (and a notification) when new episodes come out.
-                        // (10.5, the owner: crowded) a phone: round buttons beside Play (their names read out).
-                        val round = !stage.tv
-                        if (show.seriesId.isNotEmpty()) {
-                            val following = state.followed[p.id].orEmpty().any { it.seriesId == show.seriesId }
-                            if (round) {
-                                GlassButton(null, if (following) Icons.Filled.Check else Icons.Filled.Add, label = if (following) "Following" else "Follow") {
-                                    vm.toggleFollow(show, all.size)
-                                }
-                            } else {
-                                GhostButton(if (following) "Following" else "Follow", if (following) Icons.Filled.Check else Icons.Filled.Add) {
-                                    vm.toggleFollow(show, all.size)
-                                }
+        val head: @Composable () -> Unit = {
+            TitleHead(
+                stage,
+                kicker = show.group.ifBlank { "Series" },
+                name = show.name,
+                meta = listOfNotNull(
+                    info?.year?.takeIf { it.isNotBlank() },
+                    scores ?: ratingLabel(info?.rating?.takeIf { it.isNotBlank() } ?: show.rating),
+                    info?.seasons?.size?.takeIf { it > 0 }?.let { "$it season" + if (it == 1) "" else "s" },
+                ).joinToString("  ·  "),
+                genre = info?.genre,
+                plot = info?.plot,
+            ) {
+                ButtonRow(stage.tv) {
+                    if (next != null) {
+                        PaperButton(
+                            when {
+                                last == null -> "Play"
+                                !lastDone -> "Resume"
+                                after != null -> "Next episode"
+                                else -> "Watch again" // (11.3: the last one there is, seen to the end)
+                            },
+                            Icons.Filled.PlayArrow,
+                            Modifier.focusRequester(playFocus),
+                        ) { onPlay(all, next) }
+                    }
+                    // Follow: What's new (and a notification) when new episodes come out.
+                    // (10.5, the owner: crowded) a phone: round buttons beside Play (their names read out).
+                    val round = !stage.tv
+                    if (show.seriesId.isNotEmpty()) {
+                        val following = state.followed[p.id].orEmpty().any { it.seriesId == show.seriesId }
+                        if (round) {
+                            GlassButton(null, if (following) Icons.Filled.Check else Icons.Filled.Add, label = if (following) "Following" else "Follow") {
+                                vm.toggleFollow(show, all.size)
                             }
-                        }
-                        if (vm.index.byId.containsKey(show.id)) {
-                            val isFav = show.id in state.favorites[me].orEmpty() || state.favLists[me].orEmpty().any { show.id in it.ids }
-                            if (round) {
-                                GlassButton(null, if (isFav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, label = if (isFav) "In my list" else "My list") {
-                                    vm.onStar(show)
-                                }
-                            } else {
-                                GhostButton(if (isFav) "In my list" else "My list", if (isFav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder) {
-                                    vm.onStar(show)
-                                }
+                        } else {
+                            GhostButton(if (following) "Following" else "Follow", if (following) Icons.Filled.Check else Icons.Filled.Add) {
+                                vm.toggleFollow(show, all.size)
                             }
                         }
                     }
-                    // Which episode the button plays.
-                    if (next != null && last != null) {
-                        Text(next.name, style = MaterialTheme.typography.bodySmall, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
-                    }
-                    // 8.34: the same series listed again (another language or quality).
-                    // (11.4) A TV: under the episodes, with the cast. The remote went through both to reach the first episode.
-                    if (!stage.tv) VersionChips(vm, show, excluded) { other -> vm.openSeries(other, instead = true) }
-                }
-            }
-            val credits: () -> Unit = {
-                info?.cast?.takeIf { it.isNotBlank() }?.let { cast ->
-                    item(key = "credits") {
-                        Column(Modifier.padding(horizontal = pageMargin()).padding(top = 16.dp).widthIn(max = 760.dp)) {
-                            CastNames(vm, "Cast", app.falak.player.data.People.castNames(cast))
+                    if (vm.index.byId.containsKey(show.id)) {
+                        val isFav = show.id in state.favorites[me].orEmpty() || state.favLists[me].orEmpty().any { show.id in it.ids }
+                        if (round) {
+                            GlassButton(null, if (isFav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, label = if (isFav) "In my list" else "My list") {
+                                vm.onStar(show)
+                            }
+                        } else {
+                            GhostButton(if (isFav) "In my list" else "My list", if (isFav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder) {
+                                vm.onStar(show)
+                            }
                         }
                     }
                 }
+                // Which episode the button plays.
+                if (next != null && last != null) {
+                    Text(next.name, style = MaterialTheme.typography.bodySmall, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
+                }
+                // 8.34: the same series listed again (another language or quality).
+                // (11.4) A TV: under the episodes, with the cast. The remote went through both to reach the first episode.
+                if (!stage.tv) VersionChips(vm, show, excluded) { other -> vm.openSeries(other, instead = true) }
             }
-            if (!stage.tv) credits()
+        }
+        val credits: @Composable () -> Unit = {
+            info?.cast?.takeIf { it.isNotBlank() }?.let { cast ->
+                Column(Modifier.padding(horizontal = pageMargin()).padding(top = 16.dp).widthIn(max = 760.dp)) {
+                    CastNames(vm, "Cast", app.falak.player.data.People.castNames(cast))
+                }
+            }
+        }
+        val episodes: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
             when {
                 info == null && vm.seriesError == null -> item(key = "loading") {
                     Column(column.padding(top = 22.dp)) {
@@ -243,8 +249,25 @@ fun SeriesScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, 
                     }
                 }
             }
+        }
+        if (beside) {
+            Row(Modifier.fillMaxSize()) {
+                Column(Modifier.fillMaxWidth(TITLE_SIDE).fillMaxHeight().verticalScroll(rememberScrollState())) {
+                    head()
+                    credits()
+                    Spacer(Modifier.height(24.dp))
+                }
+                Box(Modifier.width(1.dp).fillMaxHeight().background(Hairline))
+                LazyColumn(Modifier.weight(1f).fillMaxHeight(), state = list, contentPadding = PaddingValues(top = 48.dp, bottom = 24.dp)) { episodes() }
+            }
+            return@TitleStage
+        }
+        LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 24.dp)) {
+            item(key = "head") { head() }
+            if (!stage.tv && !info?.cast.isNullOrBlank()) item(key = "credits") { credits() }
+            episodes()
             if (stage.tv) {
-                credits()
+                if (!info?.cast.isNullOrBlank()) item(key = "credits") { credits() }
                 item(key = "versions") { Box(column) { VersionChips(vm, show, excluded) { other -> vm.openSeries(other, instead = true) } } }
             }
         }
