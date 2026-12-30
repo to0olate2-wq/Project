@@ -1665,6 +1665,11 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
     `[device] [remote]` = `tools/device/remote.sh` + `BenchRemote` (bench build): real arrow keys through Films, Series, a group, a film,
     a series, Home and Live TV in each look; after each key it asks Compose where the remote is and says STUCK / LOST / MOVED BY ITSELF /
     SIDE JUMP, with a picture. Run it after any change to focus.
+    Also found by it: **on a TV "See all" is the last thing in a row** (`Shelf`, `seeAllHeight`), not in its heading: Up from any card went to it,
+    at the far right, first. **Any grid on a TV needs `gridRemote` / `gridCard`** (FocusLoop.kt): a lazy grid's row off the screen doesn't exist for
+    Compose, and Down went from every column to the next row's first card. Left/Right never leave a page for the menu
+    along the top (its `onEnter`) or a title page's buttons for Search (`onExit`); `HomeScroller.pin` looks again until the row is in place;
+    Classic's films: Right = the title's Play, Left there = that title.
   - **Last channels under the player's buttons** (`LastChannelsStrip`, was 11.8's row over the picture): TV, tablet and a phone upright, live and
     one picture only; made when the buttons first come up, cards remade only for other channels (`set`), filled after the first frame. ▶ on a TV =
     the buttons with the remote on the first card (`stripWanted` → `focusLastStrip`). `placeControls(room)` lifts Media3's controls.

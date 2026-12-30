@@ -478,7 +478,7 @@ fun Shelf(
 private fun SeeAllTile(row: String, height: Dp, onClick: () -> Unit) {
     val shape = RoundedCornerShape(8.dp)
     Box(
-        Modifier.width(120.dp).height(height).comeBackHere(row, SEE_ALL).cardFocus(shape).clip(shape).background(Ink2).clickable(onClick = onClick),
+        Modifier.width(120.dp).height(height).comeBackHere(row, SEE_ALL).cardFocus(shape).clip(shape).background(Ink2).border(1.dp, Hairline, shape).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { Text("See all  →", fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Paper, maxLines = 1, softWrap = false) }
 }
