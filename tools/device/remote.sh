@@ -14,7 +14,7 @@ for look in ${LOOKS:-cinema classic grid}; do
   adb uninstall $PKG > /dev/null 2>&1; adb install -r -g "$APK" | tail -1
   adb logcat -c
   adb shell am start -W -n $PKG/.BenchSeedActivity --es server http://10.0.2.2:8080 --es user u --es pass p --es look $look --es remote $look > /dev/null
-  end=$((SECONDS + 1260)); seen=0
+  end=$((SECONDS + 1020)); seen=0
   while [ $SECONDS -lt $end ]; do
     adb logcat -d -v time -s FalakRemote AndroidRuntime:E > "$OUT/remote-$look.txt"
     n=$(grep -c "SHOT " "$OUT/remote-$look.txt")

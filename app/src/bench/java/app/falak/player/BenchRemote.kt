@@ -131,7 +131,7 @@ object BenchRemote : Application.ActivityLifecycleCallbacks {
     private fun press(code: Int, say: Boolean = false): Look {
         val before = look()
         send(code)
-        Thread.sleep(650)
+        Thread.sleep(520)
         val after = look()
         Thread.sleep(350)
         val later = look()
@@ -178,14 +178,14 @@ object BenchRemote : Application.ActivityLifecycleCallbacks {
         Log.i(TAG, "== $name")
         var last: Spot? = look().on
         var still = 0
-        for (i in 0 until 34) {
+        for (i in 0 until 24) {
             val now = press(D, say = true).on
             if (now != null && now.same(last)) still++ else still = 0
             last = now
             if (still >= 2) break
         }
         still = 0
-        for (i in 0 until 40) {
+        for (i in 0 until 26) {
             val now = press(U, say = true).on
             if (now != null && now.same(last)) still++ else still = 0
             last = now
@@ -254,7 +254,7 @@ object BenchRemote : Application.ActivityLifecycleCallbacks {
                 onMain { vm().openSection(s) }
                 Thread.sleep(3_000)
             }
-            page("$look $name", 60, 7)
+            page("$look $name", 45, 7)
             // A card, its page, and back: the same card.
             repeat(if (grid) 0 else 40) { if ((look().on?.b ?: 0f) >= height * 0.17f) { send(U); Thread.sleep(300) } }
             if (grid) { send(R); Thread.sleep(500) }
@@ -268,7 +268,7 @@ object BenchRemote : Application.ActivityLifecycleCallbacks {
                 val screen = onMain { vm().screen }
                 Log.i(TAG, "  OK on $card → $screen, on ${look().on}")
                 if (screen == Screen.DETAILS || screen == Screen.SERIES) {
-                    if (round == 0) page("$look ${if (s == Section.MOVIES) "film" else "series"} page", 25, 3) else repeat(4) { press(D) }
+                    if (round == 0) page("$look ${if (s == Section.MOVIES) "film" else "series"} page", 14, 3) else repeat(4) { press(D) }
                     // (A page opened from here, an actor or another film: all the way back.)
                     for (i in 0 until 8) {
                         if (onMain { vm().screen } == Screen.LIBRARY) break
@@ -293,7 +293,7 @@ object BenchRemote : Application.ActivityLifecycleCallbacks {
             val group = onMain { vm().index.groupsOf(s.kind!!).keys.elementAt(1) }
             onMain { vm().openGroup(s, group, true) }
             Thread.sleep(3_500)
-            page("$look $name, group $group", 40, 11)
+            page("$look $name, group $group", 25, 11)
             onMain { vm().openGroup(s, null) }
             Thread.sleep(2_000)
         }
