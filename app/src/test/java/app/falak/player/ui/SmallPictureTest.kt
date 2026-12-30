@@ -49,7 +49,7 @@ class SmallPictureTest {
         }
     }
 
-    private fun wait(ms: Long = 1_500L) {
+    private fun later(ms: Long = 1_500L) {
         compose.mainClock.advanceTimeBy(ms)
         compose.waitForIdle()
     }
@@ -71,34 +71,34 @@ class SmallPictureTest {
     @Test
     fun homeWaitsUntilTheCornersIsClosed() {
         page(waits = true)
-        wait()
+        later()
         assertEquals("a", shown?.id)
         backFrom(b)
         assertNull("Home's picture beside the channel just left", shown)
         // The channel watched last is Home's from now on: still not beside it.
         compose.runOnUiThread { on = b }
-        wait(5_000)
+        later(5_000)
         assertNull(shown)
         assertNotNull(MiniPlayerState.request.value)
         compose.runOnUiThread { MiniPlayerState.close() }
-        wait()
+        later()
         assertEquals("b", shown?.id)
     }
 
     @Test
     fun aListTakesOverOnceTheRemoteMovesOn() {
         page(waits = false)
-        wait()
+        later()
         backFrom(b)
-        wait(5_000)
+        later(5_000)
         assertNull("the list's picture came back by itself", shown)
         assertNotNull(MiniPlayerState.request.value)
         // The list goes to the channel watched last by itself: that is no pick.
         compose.runOnUiThread { on = b }
-        wait(5_000)
+        later(5_000)
         assertNull(shown)
         remoteTo(ch("c"))
-        wait()
+        later()
         assertEquals("c", shown?.id)
         assertNull("the corner's went on beside it", MiniPlayerState.request.value)
     }
@@ -106,16 +106,16 @@ class SmallPictureTest {
     @Test
     fun sameChannelLeftAndOnHome() {
         page(waits = true)
-        wait()
+        later()
         backFrom(a)
-        wait(5_000)
+        later(5_000)
         assertNull("the same channel twice", shown)
     }
 
     @Test
     fun notActiveNothingPlays() {
         page(waits = false)
-        wait()
+        later()
         compose.runOnUiThread { active = false }
         compose.waitForIdle()
         assertNull(shown)
