@@ -1,0 +1,9 @@
+----- last lines -----
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:testPlayDebugUnitTest FAILED
+* Exception is:
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:testPlayDebugUnitTest'.
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+Caused by: org.gradle.api.tasks.testing.TestExecutionException: No tests found for given includes: [app.falak.player.data.LastChannelsTest](--tests filter)
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+BUILD FAILED in 1m 39s
