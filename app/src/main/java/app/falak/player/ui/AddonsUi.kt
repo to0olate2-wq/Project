@@ -408,6 +408,7 @@ private fun AddonDiscover(m: AddonsModel, r: AddonsModel.Row) = StremioReturn(m)
             }
         }
         val err = m.discoverError
+        val remote = rememberGridRemote()
         when {
             titles.isEmpty() && m.discoverLoading -> StremioNote("Loading…")
             titles.isEmpty() && err != null -> {
@@ -418,14 +419,14 @@ private fun AddonDiscover(m: AddonsModel, r: AddonsModel.Row) = StremioReturn(m)
             else -> androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
                 columns = androidx.compose.foundation.lazy.grid.GridCells.Adaptive(if (isTv()) 132.dp else 104.dp),
                 state = grid,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().gridRemote(remote, grid, titles.size),
                 contentPadding = PaddingValues(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 32.dp),
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 items(titles.size, key = { titles[it].type + "|" + titles[it].id }) { i ->
                     val item = titles[i]
-                    AddonPoster(m, item, wide = true)
+                    Box(Modifier.gridCard(remote, i)) { AddonPoster(m, item, wide = true) }
                 }
                 if (m.discoverLoading || err != null) {
                     item(key = "__more", span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {

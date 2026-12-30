@@ -40,8 +40,11 @@ object BenchRemote : Application.ActivityLifecycleCallbacks {
     @Volatile
     private var shown: Activity? = null
 
-    private class Spot(val name: String, val l: Float, val t: Float, val r: Float, val b: Float) {
-        fun same(o: Spot?) = o != null && name == o.name && kotlin.math.abs(l - o.l) < 6 && kotlin.math.abs(t - o.t) < 6
+    @Volatile
+    private var lists: MainActivity? = null
+
+    private class Spot(val name: String, val l: Float, val t: Float, val r: Float, val b: Float, /** How far the lists around it are scrolled (rows stop at the same place on the page). */ val scrolled: Float = 0f) {
+        fun same(o: Spot?) = o != null && name == o.name && kotlin.math.abs(scrolled - o.scrolled) < 6 && kotlin.math.abs(l - o.l) < 6 && kotlin.math.abs(t - o.t) < 6
         val mid get() = (t + b) / 2
         override fun toString() = "“$name” (${l.toInt()},${t.toInt()} ${(r - l).toInt()}x${(b - t).toInt()})"
     }
@@ -111,15 +114,17 @@ object BenchRemote : Application.ActivityLifecycleCallbacks {
             }
             if (!here) continue
             val name = nearest?.takeIf { best < 260 }?.let { nameOf(it) } ?: "?"
-            on = Spot(name, box.left.toFloat(), box.top.toFloat(), box.right.toFloat(), box.bottom.toFloat())
+            var scrolled = 0f
             var p = nearest?.parent
             while (p != null) {
                 p.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange)?.let {
+                    scrolled += it.value()
                     if (it.value() > 0.5f) up = true
                     if (it.value() < it.maxValue() - 0.5f) down = true
                 }
                 p = p.parent
             }
+            on = Spot(name, box.left.toFloat(), box.top.toFloat(), box.right.toFloat(), box.bottom.toFloat(), scrolled)
         }
         Look(on, all, up, down)
     }
@@ -177,7 +182,9 @@ object BenchRemote : Application.ActivityLifecycleCallbacks {
             // (The last thing in a list, with only its padding under it, is its end.)
             val end = more == "the list goes on" && code == KeyEvent.KEYCODE_DPAD_DOWN && f.b > height * 0.8f
             if (more != null && !end) fault("STUCK", "${trail.last()} on $f does nothing, $more")
-        } else if ((code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT) && kotlin.math.abs(z.mid - f.mid) > maxOf(z.b - z.t, f.b - f.t)) {
+        } else if ((code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT) && kotlin.math.abs(z.mid - f.mid) > maxOf(z.b - z.t, f.b - f.t) &&
+            // (Classic: a title and its own buttons beside the list.)
+            z.name !in OWN && f.name !in OWN) {
             fault("SIDE JUMP", "${trail.last()}: $f → $z")
         }
         // On the screen, and near where it was: Up and Down don't send it across the page.
@@ -189,6 +196,7 @@ object BenchRemote : Application.ActivityLifecycleCallbacks {
     }
 
     private val width get() = shown?.resources?.displayMetrics?.widthPixels ?: 1920
+    private val OWN = setOf("Play", "Resume", "Episodes", "More info", "My list")
     private const val U = KeyEvent.KEYCODE_DPAD_UP
     private const val D = KeyEvent.KEYCODE_DPAD_DOWN
     private const val L = KeyEvent.KEYCODE_DPAD_LEFT
@@ -249,7 +257,7 @@ object BenchRemote : Application.ActivityLifecycleCallbacks {
         Log.i(TAG, "  ended on ${look().on}, $faults faults so far, $keys keys")
     }
 
-    private fun vm(): LibraryViewModel = ViewModelProvider(shown as MainActivity)[LibraryViewModel::class.java]
+    private fun vm(): LibraryViewModel = ViewModelProvider(lists!!)[LibraryViewModel::class.java]
 
     /** Up to the menu and along it to [name], as a person does; resting there opens it. */
     private fun toSection(name: String, s: Section, grid: Boolean): Boolean {
@@ -315,6 +323,7 @@ object BenchRemote : Application.ActivityLifecycleCallbacks {
                 val card = look().on
                 send(KeyEvent.KEYCODE_DPAD_CENTER)
                 Thread.sleep(4_500)
+                for (i in 0 until 4) if (shown !is MainActivity) { send(KeyEvent.KEYCODE_BACK); Thread.sleep(1_500) }
                 val screen = onMain { vm().screen }
                 Log.i(TAG, "  OK on $card → $screen, on ${look().on}")
                 if (screen == Screen.DETAILS || screen == Screen.SERIES) {
@@ -350,7 +359,7 @@ object BenchRemote : Application.ActivityLifecycleCallbacks {
         Log.i(TAG, "RESULT $look: $faults faults in $keys keys")
     }
 
-    override fun onActivityResumed(activity: Activity) { shown = activity }
+    override fun onActivityResumed(activity: Activity) { shown = activity; if (activity is MainActivity) lists = activity }
     override fun onActivityPaused(activity: Activity) = Unit
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
     override fun onActivityStarted(activity: Activity) = Unit

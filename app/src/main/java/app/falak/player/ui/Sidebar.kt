@@ -949,17 +949,17 @@ fun ChannelGrid(
         return
     }
     // The remote goes round: down on the last row comes back to the first channel.
-    val loop = rememberFocusLoop()
+    val remote = rememberGridRemote()
     LazyVerticalGrid(
         columns = GridCells.Adaptive(if (isTv()) 210.dp else 160.dp),
         state = state,
-        modifier = modifier.focusLoop(loop, state, list.size),
+        modifier = modifier.gridRemote(remote, state, list.size, around = true),
         contentPadding = PaddingValues(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 32.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         itemsIndexed(list, key = { _, ch -> ch.id }) { i, ch ->
-            Box(Modifier.loopItem(loop, i)) {
+            Box(Modifier.gridCard(remote, i)) {
                 ChannelCard(
                     ch, if (ch.kind == Kind.LIVE) Epg.current(epg[ch.epgKey], now) else null, now,
                     onClick = { onOpen(ch) }, width = null, onLongClick = { onLongPress(ch) },

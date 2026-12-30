@@ -1,5 +1,8 @@
 package app.falak.player.ui
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.runtime.Composable
@@ -10,6 +13,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -19,6 +23,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -55,21 +60,82 @@ fun Modifier.focusLoop(loop: FocusLoop, state: LazyListState, count: Int, up: Bo
     }
 }
 
-/** On a grid: down on the last row goes back to the first item. */
+/**
+ * (12.0, the owner: "the remote moves oddly in films and series, goes to odd places"; measured on the TV emulator) A grid under
+ * a remote. A row that isn't on the screen yet doesn't exist for Compose: Down made only its first card, and the remote went
+ * from any column to the first one, row after row. Here Down and Up keep their column: the next row is brought in first,
+ * then its card in the same column gets the remote. Presses that come quicker than that are counted on, none is lost.
+ * Nothing on phones.
+ */
+class GridRemote {
+    /** The card the remote is on, and the one it is on its way to (-1: none). */
+    internal var at = -1
+    internal var to = -1
+    internal var going: Job? = null
+
+    /** One for each card on the screen, used again as cards come and go (never this many at once). */
+    private val cards = Array(96) { FocusRequester() }
+
+    internal fun card(index: Int) = cards[index % cards.size]
+}
+
 @Composable
-fun Modifier.focusLoop(loop: FocusLoop, state: LazyGridState, count: Int): Modifier {
+fun rememberGridRemote(): GridRemote = remember { GridRemote() }
+
+/** On the grid; [around]: down on the last row goes back to the first card. */
+@Composable
+fun Modifier.gridRemote(remote: GridRemote, state: LazyGridState, count: Int, around: Boolean = false): Modifier {
+    if (!isTv()) return this
     val scope = rememberCoroutineScope()
     return onPreviewKeyEvent { e ->
-        if (e.type != KeyEventType.KeyDown || e.key != Key.DirectionDown || count < 2) return@onPreviewKeyEvent false
-        val info = state.layoutInfo.visibleItemsInfo
-        val last = info.lastOrNull() ?: return@onPreviewKeyEvent false
-        // The last row is on screen and the remote is in it.
-        if (last.index != count - 1) return@onPreviewKeyEvent false
-        val lastRow = info.filter { it.row == last.row }.minOf { it.index }
-        if (loop.focused < lastRow) return@onPreviewKeyEvent false
-        loop.target = 0
-        scope.launch { state.scrollToItem(0) }
+        val down = e.key == Key.DirectionDown
+        if (e.type != KeyEventType.KeyDown || !(down || e.key == Key.DirectionUp)) return@onPreviewKeyEvent false
+        val shown = state.layoutInfo.visibleItemsInfo
+        val from = if (remote.to >= 0) remote.to else remote.at
+        val columns = shown.maxOfOrNull { it.column + 1 } ?: return@onPreviewKeyEvent false
+        if (from !in 0 until count) return@onPreviewKeyEvent false
+        val to = GridSteps.next(from, down, columns, count, around)
+        if (to < 0) return@onPreviewKeyEvent remote.to >= 0
+        // Its row is there already: Compose finds the card under this one itself.
+        if (remote.to < 0 && to != 0 && shown.any { it.index == to }) return@onPreviewKeyEvent false
+        remote.to = to
+        remote.going?.cancel()
+        remote.going = scope.launch {
+            try {
+                if (to == 0 && down) state.scrollToItem(0)
+                var tries = 0
+                while (tries++ < 6) {
+                    val now = state.layoutInfo.visibleItemsInfo
+                    if (now.isEmpty() || now.any { it.index == to }) break
+                    val row = now.first().size.height + state.layoutInfo.mainAxisItemSpacing
+                    val rows = if (to > now.last().index) to / columns - now.last().index / columns else to / columns - now.first().index / columns
+                    // (As far as it takes for the row to be there; the card taking the remote does the rest.)
+                    state.animateScrollBy(row.toFloat() * rows, tween(140, easing = LinearEasing))
+                }
+                repeat(6) {
+                    withFrameNanos { }
+                    if (runCatching { remote.card(to).requestFocus() }.isSuccess) return@launch
+                }
+            } finally {
+                if (remote.going == coroutineContext[Job]) remote.to = -1
+            }
+        }
         true
+    }
+}
+
+/** On each card of the grid. */
+@Composable
+fun Modifier.gridCard(remote: GridRemote, index: Int): Modifier =
+    if (!isTv()) this else onFocusChanged { if (it.hasFocus) remote.at = index }.focusRequester(remote.card(index))
+
+internal object GridSteps {
+    /** The card one row down or up from [from] in the same column (the last one where the last row is shorter); -1: none. */
+    fun next(from: Int, down: Boolean, columns: Int, count: Int, around: Boolean): Int = when {
+        columns < 1 || from !in 0 until count -> -1
+        !down -> if (from >= columns) from - columns else -1
+        from / columns < (count - 1) / columns -> minOf(from + columns, count - 1)
+        else -> if (around && count > 1) 0 else -1
     }
 }
 

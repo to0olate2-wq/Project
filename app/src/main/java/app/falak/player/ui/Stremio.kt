@@ -641,15 +641,18 @@ private fun PortalMine(m: AddonsModel, saved: List<AddonItem>) {
         Inset { StremioNote("Nothing in your list yet. Open a film or series and choose My list.") }
         return
     }
+    val grid = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+    val remote = rememberGridRemote()
     CompositionLocalProvider(LocalPosterCaptions provides true) {
         androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
             columns = androidx.compose.foundation.lazy.grid.GridCells.Adaptive(if (isTv()) 126.dp else 104.dp),
-            modifier = Modifier.fillMaxSize(),
+            state = grid,
+            modifier = Modifier.fillMaxSize().gridRemote(remote, grid, saved.size),
             contentPadding = PaddingValues(start = pageMargin(), end = pageMargin(), top = 10.dp, bottom = BAR_HEIGHT + 28.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            items(saved.size, key = { saved[it].type + "|" + saved[it].id }) { i -> AddonPoster(m, saved[i], wide = true) }
+            items(saved.size, key = { saved[it].type + "|" + saved[it].id }) { i -> Box(Modifier.gridCard(remote, i)) { AddonPoster(m, saved[i], wide = true) } }
         }
     }
 }

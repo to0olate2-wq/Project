@@ -44,7 +44,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items as gridItems
+import androidx.compose.foundation.lazy.grid.itemsIndexed as gridItemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
@@ -1411,15 +1411,16 @@ private fun CollectionGrid(
     modifier: Modifier,
     onOpen: (app.falak.player.data.Collections.Collection) -> Unit,
 ) {
+    val remote = rememberGridRemote()
     LazyVerticalGrid(
         columns = GridCells.Adaptive(100.dp),
         state = state,
-        modifier = modifier,
+        modifier = modifier.gridRemote(remote, state, list.size),
         contentPadding = PaddingValues(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 32.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        gridItems(list, key = { "c:" + it.name }) { c -> CollectionCard(c, onClick = { onOpen(c) }, width = null) }
+        gridItemsIndexed(list, key = { _, c -> "c:" + c.name }) { i, c -> Box(Modifier.gridCard(remote, i)) { CollectionCard(c, onClick = { onOpen(c) }, width = null) } }
     }
 }
 
@@ -1440,6 +1441,7 @@ private fun PosterGrid(
         Box(modifier, contentAlignment = Alignment.Center) { Text("Nothing here yet", color = Muted) }
         return
     }
+    val remote = rememberGridRemote()
     LazyVerticalGrid(
         // The Sidebar look fits more, smaller posters per row (with their details underneath).
         columns = GridCells.Adaptive(
@@ -1451,14 +1453,14 @@ private fun PosterGrid(
             },
         ),
         state = state,
-        modifier = modifier,
+        modifier = modifier.gridRemote(remote, state, list.size),
         contentPadding = PaddingValues(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 32.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        gridItems(list, key = { it.id }) { ch ->
+        gridItemsIndexed(list, key = { _, ch -> ch.id }) { i, ch ->
             PosterCard(
-                ch, progress[progressKey(playlistId, ch.id)], onClick = { onOpen(ch) }, width = null,
+                ch, progress[progressKey(playlistId, ch.id)], onClick = { onOpen(ch) }, modifier = Modifier.gridCard(remote, i), width = null,
                 focusMe = ch.id == focusId, onLongClick = { onLongPress(ch) },
             )
         }
