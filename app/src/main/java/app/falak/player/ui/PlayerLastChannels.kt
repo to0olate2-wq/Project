@@ -92,10 +92,19 @@ class LastChannelsStrip(private val context: Context, private val big: Boolean) 
         for ((i, c) in cards.withIndex()) {
             c.box.id = View.generateViewId()
             c.box.nextFocusDownId = c.box.id
+            // (The whole card, clear of the screen's edge.)
+            c.box.setOnFocusChangeListener { box, on -> if (on) view.post { bring(box) } }
             if (i == 0) c.box.nextFocusLeftId = c.box.id
             if (i == cards.size - 1) c.box.nextFocusRightId = c.box.id
         }
         view.scrollTo(0, 0)
+    }
+
+    private fun bring(box: View) {
+        val side = view.paddingLeft
+        val from = side + box.left - view.scrollX
+        val to = side + box.right - view.scrollX
+        if (from < side) view.smoothScrollBy(from - side, 0) else if (to > view.width - side) view.smoothScrollBy(to - (view.width - side), 0)
     }
 
     fun clear() {

@@ -20,6 +20,9 @@ abstract class LastChannelsBase : ScreenshotBase() {
         settle()
     }
 
+    private fun cardsOf(s: app.falak.player.ui.LastChannelsStrip): List<android.view.View> =
+        (s.view.getChildAt(0) as android.view.ViewGroup).let { r -> (0 until r.childCount).map { r.getChildAt(it) } }
+
     protected fun onNow(p: PlayerActivity) = p.queue[p.index]
 
     protected fun walk(look: String) {
@@ -54,10 +57,15 @@ abstract class LastChannelsBase : ScreenshotBase() {
         player.key(KeyEvent.KEYCODE_DPAD_RIGHT, 12)
         check(strip.at == 9) { "$look: stopped at ${strip.at}" }
         shoot("tv-last-channels-$look-end")
-        // Up: the buttons above it; the channel is the same.
-        player.key(KeyEvent.KEYCODE_DPAD_UP)
-        check(strip.at == -1 && player.playerView.isControllerFullyVisible) { "$look: Up didn't go to the buttons" }
-        check(onNow(player).id == start.id) { "$look: Up changed the channel" }
+        // Up: the buttons above it (Android itself moves the remote there); Down and past the ends: nowhere.
+        val card = checkNotNull(player.currentFocus) { "$look: the remote is on nothing" }
+        val above = card.focusSearch(android.view.View.FOCUS_UP)
+        check(above != null && above !== card && above.isShown && above.top >= 0 && above !in cardsOf(strip)) { "$look: Up goes to $above" }
+        check(card.focusSearch(android.view.View.FOCUS_DOWN).let { it == null || it === card }) { "$look: Down leaves the line" }
+        // And down from the buttons, onto the line.
+        check(player.pausePill.focusSearch(android.view.View.FOCUS_DOWN) in cardsOf(strip)) { "$look: Down from Pause goes to ${player.pausePill.focusSearch(android.view.View.FOCUS_DOWN)}" }
+        player.pausePill.requestFocus()
+        check(onNow(player).id == start.id) { "$look: the channel changed" }
         // Back hides the controls and the strip with them; the player stays.
         player.key(KeyEvent.KEYCODE_BACK)
         check(!player.playerView.isControllerFullyVisible && !player.isFinishing) { "$look: Back" }
