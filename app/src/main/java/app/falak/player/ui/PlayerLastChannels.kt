@@ -1,12 +1,13 @@
 package app.falak.player.ui
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.StateListDrawable
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
-import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -23,22 +24,19 @@ import app.falak.player.data.Channel
 import app.falak.player.data.Epg
 import app.falak.player.data.Kind
 import app.falak.player.data.LastChannels
-import app.falak.player.data.Program
 import app.falak.player.data.mine
 import app.falak.player.repo
 
 /**
- * (11.8, the owner: "the last few channels at the bottom, press one and it opens", shape A of the pictures) TV: ▶ on a
- * live channel brings up a row of the channels watched last, over the picture, which stays clear. It starts on the one
- * before this (▶ then OK goes back to it); OK plays, ▲ the controls, Back or ▼ closes, and it goes by itself.
+ * The channels watched last, one low line under the player's buttons on a live channel (12.0, the owner: "under the
+ * control buttons, small, and it mustn't lag"; in 11.8 it was a row of its own over the picture, on ▶). It comes and goes
+ * with the buttons, and ▶ on a TV opens them with the remote on it, on the channel before this one: ▶ OK goes back to it.
  *
- * Nothing of it exists until it is asked for: made at the first ▶, emptied when it closes, no pictures playing, no
- * questions to the provider (what's on comes from the guide already here). It never takes Android's focus, so the
- * controls and lists behind it are as they were: [handleKey] moves the light card itself.
+ * Nothing of it exists until the buttons first come up on a live channel; the cards are made again only when the channels
+ * have changed, after the buttons are on the screen. No pictures play in it and the provider is asked nothing (what's on
+ * comes from the guide already here).
  */
-class LastChannelsRow(private val context: Context) {
-    class Card(val ch: Channel, val now: Program?)
-
+class LastChannelsStrip(private val context: Context, private val big: Boolean) {
     private fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), context.resources.displayMetrics).toInt()
 
     private val sans = ResourcesCompat.getFont(context, R.font.inter_medium)
@@ -46,230 +44,250 @@ class LastChannelsRow(private val context: Context) {
 
     private val row = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
-        setPadding(dp(SIDE), 0, dp(SIDE), 0)
+        gravity = Gravity.CENTER_VERTICAL
+        clipToPadding = false
+        clipChildren = false
     }
-    private val scroller = HorizontalScrollView(context).apply {
+
+    val view = HorizontalScrollView(context).apply {
         isHorizontalScrollBarEnabled = false
         isFocusable = false
         overScrollMode = View.OVER_SCROLL_NEVER
-        addView(row, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        clipToPadding = false
+        val side = dp(if (big) 46 else 12)
+        setPadding(side, 0, side, 0)
+        contentDescription = "Last channels"
+        addView(row, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        setOnScrollChangeListener { _, _, _, _, _ -> onMoved() }
     }
 
-    val view: LinearLayout = LinearLayout(context).apply {
-        orientation = LinearLayout.VERTICAL
-        visibility = View.GONE
-        background = GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, intArrayOf(0xE6080706.toInt(), 0x99080706.toInt(), 0x00080706))
-        setPadding(0, dp(56), 0, dp(27))
-        val top = LinearLayout(context).apply {
-            gravity = Gravity.BOTTOM
-            setPadding(dp(SIDE), 0, dp(SIDE), dp(12))
-            addView(words("Last channels", 16f, Color.WHITE, bold = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            addView(words("OK play  ·  ▲ controls  ·  Back close", 13f, 0xFFD9D2C7.toInt()))
+    /** [LastChannelsStrip.HEIGHT] dp and the room around it. */
+    val room: Int get() = dp(HEIGHT + UNDER)
+    val height: Int get() = dp(HEIGHT)
+    val under: Int get() = dp(UNDER)
+
+    private class Card(val ch: Channel, val box: View, val on: TextView)
+
+    private var cards: List<Card> = emptyList()
+    private val logos = ArrayList<coil.request.Disposable>()
+
+    val names: List<String> get() = cards.map { it.ch.name }
+
+    /** The card under the remote (-1: none). */
+    val at: Int get() = cards.indexOfFirst { it.box.isFocused }
+
+    var onPick: (Channel) -> Unit = {}
+    var onMoved: () -> Unit = {}
+
+    /** The cards for [list]; made again only when these are other channels, else only what's on now changes. */
+    fun set(list: List<Channel>, onNow: (Channel) -> String) {
+        if (list.size == cards.size && list.indices.all { list[it] === cards[it].ch || list[it] == cards[it].ch }) {
+            for (c in cards) say(c.on, onNow(c.ch))
+            return
         }
-        addView(top, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        addView(scroller, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        clear()
+        cards = list.map { ch -> make(ch, onNow(ch)) }
+        for (c in cards) row.addView(c.box, LinearLayout.LayoutParams(dp(if (big) 176 else 158), dp(HEIGHT)).apply { marginEnd = dp(8) })
+        // (The remote stays on the line at its ends: Right on the last one isn't a button of the row above.)
+        for ((i, c) in cards.withIndex()) {
+            c.box.id = View.generateViewId()
+            c.box.nextFocusDownId = c.box.id
+            // (The whole card, clear of the screen's edge.)
+            c.box.setOnFocusChangeListener { box, on -> if (on) view.post { bring(box) } }
+            if (i == 0) c.box.nextFocusLeftId = c.box.id
+            if (i == cards.size - 1) c.box.nextFocusRightId = c.box.id
+        }
+        view.scrollTo(0, 0)
     }
 
-    private fun words(t: String, size: Float, colour: Int, bold: Boolean = false) = TextView(context).apply {
+    private fun bring(box: View) {
+        val side = view.paddingLeft
+        val from = side + box.left - view.scrollX
+        val to = side + box.right - view.scrollX
+        if (from < side) view.smoothScrollBy(from - side, 0) else if (to > view.width - side) view.smoothScrollBy(to - (view.width - side), 0)
+    }
+
+    fun clear() {
+        logos.forEach { it.dispose() }
+        logos.clear()
+        row.removeAllViews()
+        cards = emptyList()
+    }
+
+    /** The remote on the first card: the channel before this one. */
+    fun takeFocus(): Boolean {
+        view.scrollTo(0, 0)
+        return cards.firstOrNull()?.box?.requestFocus() == true
+    }
+
+    private fun say(v: TextView, words: String) {
+        if (v.text?.toString() == words) return
+        v.text = words
+        v.visibility = if (words.isEmpty()) View.GONE else View.VISIBLE
+    }
+
+    private fun colours(rest: Int, lit: Int) = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_focused), intArrayOf()), intArrayOf(lit, rest))
+
+    private fun words(t: String, size: Float, colours: ColorStateList, bold: Boolean = false) = TextView(context).apply {
         text = t
-        setTextColor(colour)
+        isDuplicateParentStateEnabled = true
+        setTextColor(colours)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
         typeface = if (bold) sansBold else sans
         setSingleLine()
         ellipsize = TextUtils.TruncateAt.END
         includeFontPadding = false
+        textAlignment = View.TEXT_ALIGNMENT_VIEW_START
     }
 
-    private class Drawn(val card: Card, val box: View, val name: TextView, val on: TextView?, val line: AlongLine?, val initials: TextView)
-
-    private var drawn: List<Drawn> = emptyList()
-    private val logos = ArrayList<coil.request.Disposable>()
-
-    /** The card under the remote. */
-    var at = 0
-        private set
-
-    val isOpen: Boolean get() = view.visibility == View.VISIBLE
-    val names: List<String> get() = drawn.map { it.card.ch.name }
-
-    var onPick: (Channel) -> Unit = {}
-    var onControls: () -> Unit = {}
-    var onClose: () -> Unit = {}
-
-    fun show(cards: List<Card>, nowMs: Long) {
-        empty()
-        drawn = cards.map { c ->
-            make(c, nowMs).also { row.addView(it.box, LinearLayout.LayoutParams(dp(CARD), dp(84)).apply { marginEnd = dp(GAP) }) }
+    private fun make(ch: Channel, now: String): Card {
+        val name = words(ch.name, if (big) 14f else 13f, colours(Color.WHITE, INK), bold = true)
+        val on = words("", if (big) 12f else 11f, colours(0xFFCFC8BD.toInt(), 0xFF4B453D.toInt()))
+        say(on, now)
+        on.visibility = if (now.isEmpty()) View.GONE else View.VISIBLE
+        val initials = words(initialsOf(ch.name), 12f, colours(Color.WHITE, INK), bold = true).apply {
+            gravity = Gravity.CENTER
+            textAlignment = View.TEXT_ALIGNMENT_GRAVITY
         }
-        at = 0
-        scroller.scrollTo(0, 0)
-        drawn.forEachIndexed { i, d -> light(d, i == 0) }
-        view.visibility = View.VISIBLE
-        view.bringToFront()
-    }
-
-    fun hide() {
-        if (!isOpen) return
-        view.visibility = View.GONE
-        empty()
-    }
-
-    private fun empty() {
-        logos.forEach { it.dispose() }
-        logos.clear()
-        row.removeAllViews()
-        drawn = emptyList()
-    }
-
-    /** The remote while the row is open: true when the key was for it. Any other key closes it and does its own job. */
-    fun handleKey(event: KeyEvent): Boolean {
-        if (!isOpen) return false
-        val down = event.action == KeyEvent.ACTION_DOWN
-        when (event.keyCode) {
-            KeyEvent.KEYCODE_DPAD_LEFT -> if (down) move(-1)
-            KeyEvent.KEYCODE_DPAD_RIGHT -> if (down) move(1)
-            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER ->
-                if (down && event.repeatCount == 0) drawn.getOrNull(at)?.let { onPick(it.card.ch) }
-            KeyEvent.KEYCODE_DPAD_UP -> if (down && event.repeatCount == 0) onControls()
-            KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_ESCAPE -> if (down && event.repeatCount == 0) onClose()
-            else -> return false
-        }
-        return true
-    }
-
-    private fun move(by: Int) {
-        val to = (at + by).coerceIn(0, (drawn.size - 1).coerceAtLeast(0))
-        if (to == at) return
-        light(drawn[at], false)
-        at = to
-        light(drawn[to], true)
-        // Three cards stay in view before it, as far as there are any.
-        scroller.smoothScrollTo(((to - 3).coerceAtLeast(0)) * dp(CARD + GAP), 0)
-    }
-
-    private fun light(d: Drawn, on: Boolean) {
-        d.box.isSelected = on
-        (d.box.background as GradientDrawable).apply {
-            setColor(if (on) LIT else 0xD91B1917.toInt())
-            setStroke(dp(1), if (on) LIT else 0x2EFFFFFF)
-        }
-        d.name.setTextColor(if (on) INK else Color.WHITE)
-        d.on?.setTextColor(if (on) 0xFF4B453D.toInt() else 0xFFCFC8BD.toInt())
-        d.initials.setTextColor(if (on) INK else Color.WHITE)
-        d.line?.lit(on)
-    }
-
-    private fun make(c: Card, nowMs: Long): Drawn {
-        val name = words(c.ch.name, 14f, Color.WHITE, bold = true).apply { textAlignment = View.TEXT_ALIGNMENT_VIEW_START }
-        val on = c.now?.let { p -> words(p.title, 13f, Color.WHITE).apply { textAlignment = View.TEXT_ALIGNMENT_VIEW_START } }
-        val line = c.now?.let { p ->
-            AlongLine(context, ((nowMs - p.start).toFloat() / (p.stop - p.start).coerceAtLeast(1)).coerceIn(0f, 1f))
-        }
-        val initials = words(initialsOf(c.ch.name), 16f, Color.WHITE, bold = true).apply { gravity = Gravity.CENTER }
         val logo = ImageView(context).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
-        val url = c.ch.shownLogo
+        val url = ch.shownLogo
         if (url.isNotBlank()) {
             logos += coil.Coil.imageLoader(context).enqueue(
-                coil.request.ImageRequest.Builder(context).data(url).size(dp(46))
+                coil.request.ImageRequest.Builder(context).data(url).size(dp(30))
                     .target(onSuccess = { logo.setImageDrawable(it); initials.visibility = View.GONE }).build(),
             )
         }
         val box = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            background = GradientDrawable().apply { cornerRadius = dp(12).toFloat() }
-            setPadding(dp(12), 0, dp(12), 0)
-            contentDescription = listOfNotNull(c.ch.name, c.now?.title).joinToString(", ")
+            isFocusable = true
+            isClickable = true
+            background = StateListDrawable().apply {
+                fun shape(fill: Int, edge: Int) = GradientDrawable().apply {
+                    cornerRadius = dp(12).toFloat()
+                    setColor(fill)
+                    setStroke(dp(1), edge)
+                }
+                addState(intArrayOf(android.R.attr.state_focused), shape(LIT, LIT))
+                addState(intArrayOf(android.R.attr.state_pressed), shape(0x66F3EEE6, 0x66F3EEE6))
+                addState(intArrayOf(), shape(0xB31B1917.toInt(), 0x2EFFFFFF))
+            }
+            setPadding(dp(8), 0, dp(10), 0)
+            contentDescription = ch.name
             addView(
                 FrameLayout(context).apply {
+                    isDuplicateParentStateEnabled = true
                     addView(initials, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
                     addView(logo, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
                 },
-                LinearLayout.LayoutParams(dp(46), dp(46)),
+                LinearLayout.LayoutParams(dp(30), dp(30)),
             )
             addView(
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
+                    isDuplicateParentStateEnabled = true
                     addView(name, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-                    if (on != null) addView(on, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(4) })
-                    if (line != null) addView(line, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(3)).apply { topMargin = dp(7) })
+                    addView(on, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(3) })
                 },
-                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(10) },
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(8) },
             )
+            setOnClickListener { onPick(ch) }
         }
-        return Drawn(c, box, name, on, line, initials)
-    }
-
-    /** How far the programme on now is. */
-    private class AlongLine(context: Context, private val done: Float) : View(context) {
-        private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-        private var on = false
-        fun lit(on: Boolean) {
-            this.on = on
-            invalidate()
-        }
-        override fun onDraw(canvas: android.graphics.Canvas) {
-            val r = height / 2f
-            paint.color = if (on) 0x26000000 else 0x38FFFFFF
-            canvas.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), r, r, paint)
-            paint.color = if (on) INK else Color.WHITE
-            if (done > 0f) canvas.drawRoundRect(0f, 0f, (width * done).coerceAtLeast(r * 2), height.toFloat(), r, r, paint)
-        }
+        return Card(ch, box, on)
     }
 
     private companion object {
-        const val SIDE = 48
-        const val CARD = 207
-        const val GAP = 12
+        const val HEIGHT = 46
+        const val UNDER = 14
         val LIT = 0xFFF3EEE6.toInt()
         val INK = 0xFF12100E.toInt()
     }
 }
 
-/** ▶ on a live channel (TV): the row, or false when there is no other channel to show. */
+/** The channels to show under the buttons now; empty: none, or no place for them. */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.lastChannels(): List<Channel> {
+    if (inPip || dual != null || !onLive || controlsBox == null) return emptyList()
+    // A phone on its side has no height for it: the buttons, the bar and the name fill it.
+    if (!big && root.width > root.height) return emptyList()
+    if (app.falak.player.data.PlayerButtons.LAST in repo.state.value.settings.playerButtonsOff) return emptyList()
+    val pl = playlistHere ?: return emptyList()
+    val st = repo.state.value
+    return LastChannels.pick(st.recents[st.mine(pl.id)].orEmpty(), repo.currentIndex.byId, queue.getOrNull(index), repo.excludedGroups)
+}
+
+/** The strip as it should be, with the buttons on the screen: its room under them at once, its cards right after ([now]: at once). */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.updateLastStrip(now: Boolean = false) {
+    val box = controlsBox ?: return
+    val list = lastChannels()
+    handler.removeCallbacks(fillLastStrip)
+    if (list.isEmpty()) {
+        lastStrip?.view?.visibility = View.GONE
+        placeControls(0)
+        return
+    }
+    val s = lastStrip ?: LastChannelsStrip(this, big).also { made ->
+        made.onPick = { pickLastChannel(it) }
+        // (A finger moving along it keeps the buttons on the screen.)
+        made.onMoved = { if (!tvLayout && playerView.isControllerFullyVisible) playerView.showController() }
+        box.addView(made.view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, made.height, Gravity.BOTTOM))
+        lastStrip = made
+    }
+    placeControls(s.room)
+    (s.view.layoutParams as FrameLayout.LayoutParams).let {
+        it.bottomMargin = s.under - box.paddingBottom
+        s.view.layoutParams = it
+    }
+    s.view.visibility = View.VISIBLE
+    if (now) fillLastStrip.run() else handler.post(fillLastStrip)
+}
+
+/** The buttons, the bar and the name stand [room] px higher (the strip under them). */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.placeControls(room: Int) {
+    val box = controlsBox ?: return
+    val pad = controlsPad + room
+    if (box.paddingBottom == pad) return
+    box.setPadding(box.paddingLeft, box.paddingTop, box.paddingRight, pad)
+    // (The dark behind the buttons goes on under the strip.)
+    box.findViewById<View>(androidx.media3.ui.R.id.exo_controls_background)?.let { v ->
+        (v.layoutParams as? ViewGroup.MarginLayoutParams)?.let {
+            it.bottomMargin = -pad
+            v.layoutParams = it
+        }
+    }
+}
+
+/** ▶ on a live channel (TV): the buttons with the remote on the strip; false when there is no other channel to show. */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.openLastChannels(): Boolean {
-    if (!tvLayout || inPip || dual != null || !onLive) return false
-    val pl = playlistHere ?: return false
-    val st = repo.state.value
-    val found = LastChannels.pick(st.recents[st.mine(pl.id)].orEmpty(), repo.currentIndex.byId, queue.getOrNull(index), repo.excludedGroups)
-    if (found.isEmpty()) return false
-    val r = lastRow ?: LastChannelsRow(this).also { made ->
-        made.onPick = { pickLastChannel(it) }
-        made.onControls = {
-            closeLastChannels()
-            playerView.showController()
-        }
-        made.onClose = { closeLastChannels() }
-        root.addView(made.view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
-        lastRow = made
-    }
-    val now = System.currentTimeMillis()
-    val guide = repo.epg.value
-    bannerView.visibility = View.GONE
-    r.show(found.map { LastChannelsRow.Card(it, Epg.current(guide[it.epgKey], now)) }, now)
-    keepLastChannels()
-    FreezeWatch.note("last channels opened (${found.size})")
+    if (!tvLayout || lastChannels().isEmpty()) return false
+    stripWanted = true
+    playerView.showController()
+    FreezeWatch.note("last channels opened")
     return true
 }
 
-/** It goes by itself a while after the last key. */
+/** The remote on the strip's first card, as soon as it has its place on the screen (Android refuses it before). */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
-internal fun PlayerActivity.keepLastChannels() {
-    handler.removeCallbacks(hideLastRow)
-    handler.postDelayed(hideLastRow, 8_000)
+internal fun PlayerActivity.focusLastStrip(tries: Int) {
+    if (lastStrip?.takeFocus() == true) return
+    if (tries <= 0) pausePill.requestFocus() else handler.postDelayed({ focusLastStrip(tries - 1) }, 16)
 }
 
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
-internal fun PlayerActivity.closeLastChannels() {
-    val r = lastRow ?: return
-    handler.removeCallbacks(hideLastRow)
-    r.hide()
+internal fun PlayerActivity.fillStrip() {
+    val s = lastStrip ?: return
+    val list = lastChannels()
+    val now = System.currentTimeMillis()
+    val guide = repo.epg.value
+    s.set(list) { ch -> Epg.current(guide[ch.epgKey], now)?.title.orEmpty() }
 }
 
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.pickLastChannel(ch: Channel) {
-    closeLastChannels()
+    playerView.hideController()
     if (ch.id == queue.getOrNull(index)?.id) return
     val group = repo.currentIndex.groupsOf(Kind.LIVE)[ch.group]?.takeIf { ch.group !in repo.excludedGroups }
     val (list, at) = LastChannels.listFor(ch, queue, previous?.first, group)

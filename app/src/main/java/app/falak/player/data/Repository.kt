@@ -483,6 +483,8 @@ class Repository(private val context: Context) {
         File(cacheDir, "$id.copies").delete()
         guideStatsFile(id).delete()
         guideFixesFile(id).delete()
+        guidePicksFile(id).delete()
+        picksMemo = null
         tidyNamesFile(id).delete()
         portalExtrasFile(id).delete()
         portals.remove(id)
@@ -508,6 +510,8 @@ class Repository(private val context: Context) {
             File(cacheDir, "$id.guide.json").delete()
             File(cacheDir, "$id.guide.bin").delete()
             guideFixesFile(id).delete()
+            guidePicksFile(id).delete()
+            picksMemo = null
         }
     }
 
@@ -1270,10 +1274,15 @@ class Repository(private val context: Context) {
             val overrides = _state.value.settings.guideOverrides[p.id].orEmpty()
             guideFixesFor = p.id
             // (11.3) A guide just picked by hand: what the provider said for that channel is off it.
+            // (12.0) A guide picked in the player keeps its programmes on top until a new guide has them (see GuideFix).
+            var kept = guidePicks(p.id)
             for (k in overrides.keys) {
+                if (k in kept.byKey) continue
                 shortGuides.remove(k)
                 providerOnly.remove(k)
             }
+            putPicksOnTop(kept, p.epgShiftMinutes)
+            @Suppress("NAME_SHADOWING") val force = force || kept.reload
             // (8.95) What the last check against the provider learnt: pairings never to make again, source times.
             var fixes = readGuideFixes(p.id)
             if (fixes.sourceShift.isNotEmpty()) {
@@ -1366,7 +1375,7 @@ class Repository(private val context: Context) {
                     stats += GuideSourceStat("portal", "Your portal's guide", true, 0, 0, ok = false)
                 }
                 if (merged.isEmpty() && sources.isEmpty() && failed.isNotEmpty()) return@withContext nothingCame()
-                if (merged.isEmpty() && sources.isEmpty()) return@withContext "This portal sends no TV guide. Add one in Settings → Channels & TV guide."
+                if (merged.isEmpty() && sources.isEmpty()) return@withContext "This portal sends no TV guide. Add one in Settings → Playlists & channels."
             }
             // The first guide with data is the yardstick the later ones are checked against.
             var reference = ""
@@ -1472,6 +1481,13 @@ class Repository(private val context: Context) {
                 for ((url, fetch) in picks.zip(more)) take(url, fetch, auto = true)
             }
             }
+            // (12.0) "What my provider says", picked in the player: that channel's own list, for the days it gives.
+            for (ch in channels.filter { it.kind == Kind.LIVE && overrides[it.epgKey] == GuideFix.PROVIDER }.distinctBy { it.epgKey }.take(CHECK_MAX)) {
+                val link = ShortEpg.tableFor(ch.url) ?: continue
+                val list = fromProvider(askShort(link, p.userAgent.ifBlank { DEFAULT_UA })).filter { it.stop > now - 4 * 3_600_000L }
+                val shift = p.epgShiftMinutes * 60_000L
+                if (list.isNotEmpty()) merged[ch.epgKey] = if (shift == 0L) list else list.map { it.copy(start = it.start - shift, stop = it.stop - shift) }
+            }
             // (9.5) Only free guides were tried and none had these channels: nothing to save or show.
             if (freeOnly && merged.isEmpty() && (failed.isEmpty() || !hadGuide)) return@withContext NO_GUIDE
             // (8.95) Checked against the provider's own word, then saved as checked.
@@ -1528,12 +1544,127 @@ class Repository(private val context: Context) {
                 if (written) file.delete() // (11.3) no room for the new one: the old one is still there
                 null
             }
+            // (12.0) The choices this guide knows about need nothing on top any more.
+            kept = guidePicks(p.id)
+            val done = kept.byKey.keys.filter { k -> overrides[k] == "" || !merged[k].isNullOrEmpty() }
+            if (written && (done.isNotEmpty() || kept.reload)) {
+                keepPicks(p.id, GuideFix.Kept(kept.byKey - done.toSet()))
+                for (k in done) {
+                    shortGuides.remove(k)
+                    providerOnly.remove(k)
+                }
+            }
             if (merged.isNotEmpty() && (hadGuide || shown != null)) {
                 setRawGuide(shown ?: merged)
                 publishGuide(p.epgShiftMinutes)
             }
             guideStatus(GuideCache(now, emptyMap(), result.matched, result.total)) + checkNote + couldnt()
         }
+
+    // ---- (12.0) the guide picked in the player (GuideFix) ----
+
+    private fun guidePicksFile(playlistId: String) = File(context.filesDir, "$playlistId.guidepicks.json")
+
+    @Volatile private var picksMemo: Pair<String, GuideFix.Kept>? = null
+
+    private fun guidePicks(playlistId: String): GuideFix.Kept {
+        picksMemo?.takeIf { it.first == playlistId }?.let { return it.second }
+        val f = guidePicksFile(playlistId)
+        val k = if (f.exists()) runCatching { GuideFix.read(f.readText()) }.getOrDefault(GuideFix.Kept()) else GuideFix.Kept()
+        picksMemo = playlistId to k
+        return k
+    }
+
+    private fun keepPicks(playlistId: String, k: GuideFix.Kept) {
+        picksMemo = playlistId to k
+        val f = guidePicksFile(playlistId)
+        if (k.byKey.isEmpty() && !k.reload) f.delete() else runCatching { f.writeText(GuideFix.write(k)) }
+    }
+
+    private fun putPicksOnTop(k: GuideFix.Kept, shiftMinutes: Int) {
+        val shift = shiftMinutes * 60_000L
+        for ((key, list) in k.byKey) {
+            providerOnly += key
+            shortGuides[key] = if (shift == 0L) list else list.map { it.copy(start = it.start + shift, stop = it.stop + shift) }
+        }
+    }
+
+    /** The playlist whose guide is shown (a guide picked in the player is kept under it). */
+    private val guidePlaylist: Playlist? get() = guideFixesFor?.let { id -> _state.value.playlists.firstOrNull { it.id == id } } ?: currentPlaylist
+
+    /** What was picked for [ch]: a guide channel's id, [GuideFix.PROVIDER], "" for no guide, null: matched by itself. */
+    fun guidePickOf(ch: Channel): String? = guidePlaylist?.let { _state.value.settings.guideOverrides[it.id]?.get(ch.epgKey) }
+
+    /**
+     * (12.0) Looks for [ch]'s right guide: the provider's own list first, then the guide channels with names like its own,
+     * each guide file read once for those few channels only (at background priority: the channel plays on). [onFound] gets
+     * all there is so far, each time there is more.
+     */
+    suspend fun findGuides(ch: Channel, onFound: (List<GuideFix.Offer>) -> Unit) = withContext(guideWork) {
+        val p = guidePlaylist ?: return@withContext
+        val now = System.currentTimeMillis()
+        val ua = p.userAgent.ifBlank { DEFAULT_UA }
+        val shift = p.epgShiftMinutes * 60_000L
+        val found = ArrayList<GuideFix.Offer>()
+        ShortEpg.tableFor(ch.url)?.let { link ->
+            var list = fromProvider(askShort(link, ua))
+            if (list.isEmpty()) list = ShortEpg.urlFor(ch.url)?.let { fromProvider(askShort(it, ua)) }.orEmpty()
+            coroutineContext.ensureActive()
+            if (list.isNotEmpty()) {
+                val own = list.filter { it.stop > now - 3_600_000L }.map { if (shift == 0L) it else it.copy(start = it.start - shift, stop = it.stop - shift) }
+                found += GuideFix.Offer(GuideFix.PROVIDER, ch.name, "Your provider", own)
+                onFound(found.toList())
+            }
+        }
+        val near = GuideFix.rank(ch, guideChannels, 10)
+        val links = _guideStats.value.associateBy({ sourceLabel(it.url) }, { it.url })
+        for ((source, some) in near.groupBy { it.source }.entries.take(3)) {
+            val url = links[source]?.takeIf { it.startsWith("http") } ?: continue
+            coroutineContext.ensureActive()
+            // Each guide channel as a channel of its own, pointed at it by hand: only these are kept as the file is read.
+            val stand = some.mapIndexed { i, g -> Channel(id = "fix$i", name = "", group = "", url = "", kind = Kind.LIVE, tvgId = "fix$i") to g }
+            val matcher = GuideMatcher(stand.map { it.first }, stand.associate { (c, g) -> c.epgKey to g.id })
+            val job = coroutineContext[kotlinx.coroutines.Job]
+            val part = try {
+                http.newCall(Request.Builder().url(url).header("User-Agent", ua).build()).execute().use { res ->
+                    val body = res.body
+                    if (!res.isSuccessful || body == null) null
+                    else Epg.parse(body.byteStream(), matcher, now, source = source, shiftMs = (p.epgSourceShift[url] ?: 0) * 60_000L) { job?.isActive == false }
+                }
+            } catch (e: GuideCut) {
+                e.part
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                app.falak.player.data.Caught.note("looking for a channel's guide", e)
+                null
+            } ?: continue
+            coroutineContext.ensureActive()
+            for ((c, g) in stand) part.programs[c.epgKey]?.takeIf { it.isNotEmpty() }?.let { found += GuideFix.Offer(g.id, g.name, source, it.toList()) }
+            onFound(found.toList())
+        }
+    }
+
+    /** (12.0) [ch] shows this guide from now on ([offer] null: no guide); [undo]: matched by itself again. */
+    suspend fun pickGuide(ch: Channel, offer: GuideFix.Offer?, undo: Boolean = false) = withContext(Dispatchers.Default) {
+        val p = guidePlaylist ?: return@withContext
+        val key = ch.epgKey
+        val before = guidePicks(p.id)
+        setGuideOverride(p.id, key, if (undo) null else offer?.guideId.orEmpty())
+        if (undo) {
+            keepPicks(p.id, GuideFix.Kept(before.byKey - key, reload = true))
+            shortGuides.remove(key)
+            providerOnly.remove(key)
+        } else {
+            val now = System.currentTimeMillis()
+            keepPicks(p.id, GuideFix.Kept(before.byKey + (key to offer?.programs.orEmpty().filter { it.stop > now - 3_600_000L }), before.reload))
+            putPicksOnTop(guidePicks(p.id), p.epgShiftMinutes)
+        }
+        publishShort()
+    }
+
+    /** (12.0) A choice was undone: the guide is read again at the next look (LibraryViewModel.keepGuideFresh). */
+    fun guideWanted(playlistId: String): Boolean = guidePicks(playlistId).reload
 
     private fun guideFixesFile(playlistId: String) = File(context.filesDir, "$playlistId.guidefix.json")
 
@@ -1673,6 +1804,7 @@ class Repository(private val context: Context) {
 
     /** Hand-picks the guide channel for a playlist channel; null = automatic, "" = no guide. */
     fun setGuideOverride(playlistId: String, key: String, guideId: String?) = updateSettings { s ->
+        guidePicks(playlistId).let { k -> if (key in k.byKey) keepPicks(playlistId, GuideFix.Kept(k.byKey - key, k.reload)) }
         val cur = s.guideOverrides[playlistId].orEmpty()
         val next = if (guideId == null) cur - key else cur + (key to guideId)
         s.copy(guideOverrides = s.guideOverrides + (playlistId to next))

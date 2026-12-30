@@ -345,6 +345,7 @@ fun GuideFixDialog(vm: LibraryViewModel, ch: Channel, onDismiss: () -> Unit) {
                     when (current) {
                         null -> "Now: matched automatically"
                         "" -> "Now: no guide (hidden by you)"
+                        app.falak.player.data.GuideFix.PROVIDER -> "Now: what your provider says (picked by you)"
                         else -> "Now: you picked “${all.firstOrNull { it.id == current }?.name ?: current}”"
                     },
                     color = Muted,
@@ -353,7 +354,7 @@ fun GuideFixDialog(vm: LibraryViewModel, ch: Channel, onDismiss: () -> Unit) {
                 Spacer(Modifier.height(8.dp))
                 if (all.isEmpty()) {
                     HintText(
-                        "No guide is loaded yet. Wait for the guide to finish loading, or add guide sources in Settings → Channels & TV guide.",
+                        "No guide is loaded yet. Wait for the guide to finish loading, or add guide sources in Settings → Playlists & channels.",
                         onOpen = { t ->
                             onDismiss()
                             vm.openSettingsAt(t)

@@ -128,11 +128,13 @@ class FocusLoopTest {
     @Test
     fun gridComesBackToTheFirstFromTheLastRow() {
         compose.setContent {
-            val loop = rememberFocusLoop()
-            val state = rememberLazyGridState()
-            LazyVerticalGrid(GridCells.Fixed(3), Modifier.size(300.dp, 600.dp).focusLoop(loop, state, 7), state = state) {
-                itemsIndexed((0 until 7).toList()) { i, _ ->
-                    Box(Modifier.size(100.dp, 60.dp).loopItem(loop, i).testTag("cell$i").focusable())
+            androidx.compose.runtime.CompositionLocalProvider(LocalIsTv provides true) {
+                val remote = rememberGridRemote()
+                val state = rememberLazyGridState()
+                LazyVerticalGrid(GridCells.Fixed(3), Modifier.size(300.dp, 600.dp).gridRemote(remote, state, 7, around = true), state = state) {
+                    itemsIndexed((0 until 7).toList()) { i, _ ->
+                        Box(Modifier.size(100.dp, 60.dp).gridCard(remote, i).testTag("cell$i").focusable())
+                    }
                 }
             }
         }
@@ -145,6 +147,50 @@ class FocusLoopTest {
         compose.onNodeWithTag("cell6").performKeyInput { pressKey(Key.DirectionDown) }
         compose.waitForIdle()
         compose.onNodeWithTag("cell0").assertIsFocused()
+    }
+
+    /** (12.0) A row that isn't on the screen yet: the same column there (it was always the row's first card). */
+    @Test
+    fun gridKeepsItsColumn() {
+        val remote = GridRemote()
+        val state = androidx.compose.foundation.lazy.grid.LazyGridState()
+        compose.setContent {
+            androidx.compose.runtime.CompositionLocalProvider(LocalIsTv provides true) {
+                LazyVerticalGrid(GridCells.Fixed(3), Modifier.size(300.dp, 130.dp).gridRemote(remote, state, 32), state = state) {
+                    itemsIndexed((0 until 32).toList()) { i, _ ->
+                        Box(Modifier.size(100.dp, 130.dp).gridCard(remote, i).testTag("cell$i").focusable())
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+        compose.onNodeWithTag("cell2").requestFocus()
+        for (row in 1..9) {
+            compose.onNodeWithTag("cell${row * 3 - 1}").performKeyInput { pressKey(Key.DirectionDown) }
+            compose.waitForIdle()
+            compose.onNodeWithTag("cell${row * 3 + 2}").assertIsFocused()
+        }
+        // The last row is one short.
+        compose.onNodeWithTag("cell29").performKeyInput { pressKey(Key.DirectionDown) }
+        compose.waitForIdle()
+        compose.onNodeWithTag("cell31").assertIsFocused()
+        for (row in 9 downTo 5) {
+            compose.onNodeWithTag("cell${row * 3 + 4}").performKeyInput { pressKey(Key.DirectionUp) }
+            compose.waitForIdle()
+            compose.onNodeWithTag("cell${row * 3 + 1}").assertIsFocused()
+        }
+        // Pressed quickly: each press counts.
+        compose.onNodeWithTag("cell16").performKeyInput {
+            pressKey(Key.DirectionUp)
+            pressKey(Key.DirectionUp)
+            pressKey(Key.DirectionUp)
+        }
+        compose.waitForIdle()
+        val seen = state.layoutInfo.visibleItemsInfo.joinToString { "${it.index}@${it.offset.y}" }
+        val on = (0 until 32).filter { i ->
+            compose.onAllNodes(androidx.compose.ui.test.hasTestTag("cell$i") and androidx.compose.ui.test.isFocused()).fetchSemanticsNodes().isNotEmpty()
+        }
+        check(on == listOf(7)) { "the remote is on $on (noted ${remote.at}, going to ${remote.to}), the grid shows $seen" }
     }
 
     /**

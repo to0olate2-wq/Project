@@ -72,7 +72,7 @@ The app only makes network connections needed for what you ask it to do:
   you entered for it. How that provider handles data is governed by its own policy.
 - **Series you follow.** To see whether new episodes came out, the app asks your provider about the series you follow: at
   most every 6 hours while the app is open and, on phones and tablets, once a day while it is closed. The request
-  is the one made when you open the series' page. Turning off *Tell me what's new* (Settings → Channels & TV guide) or
+  is the one made when you open the series' page. Turning off *Tell me what's new* (Settings → Playlists & channels) or
   unfollowing them stops the daily one.
 - **Pictures in your playlist.** Channel logos and posters are loaded from the addresses given in
   your playlist.
@@ -81,7 +81,7 @@ The app only makes network connections needed for what you ask it to do:
   list channels, films and series, play them, and play past programmes it recorded (catch-up).
 - **TV guide sources.** If you add a TV guide (XMLTV) source, or pick one of the suggested free
   sources (epgshare01.online), the app downloads the guide from that address. Unless you turn off
-  "Add free guides by themselves" (Settings → Channels & TV guide), the app also downloads up to
+  "Add free guides by themselves" (Settings → Playlists & channels), the app also downloads up to
   three of those free guides by itself for channels your provider's guide leaves empty. After each
   guide download it asks your Xtream provider what is on up to 30 of your channels, and
   what is on the channel you open (the request the app already made for channels without a guide), to check the guide. Nothing is sent
@@ -89,7 +89,7 @@ The app only makes network connections needed for what you ask it to do:
 - **Film and series details** (Cinemeta, v3-cinemeta.strem.io, and its posters at
   images.metahub.space). To show IMDb ratings, the *Popular now* rows, and to find the IMDb number
   of a film or series in your playlist, the app sends the title's name (and year) or IMDb number.
-- **Skip intro and credits** (on unless you turn it off in Settings → Player). When a film or episode
+- **Skip intro and credits** (on unless you turn it off in Settings → Watching). When a film or episode
   starts, its IMDb number, season and episode number are sent to introdb.app to learn where its
   intro and credits are.
 - **Actors and *Because you watched*** (Wikidata, Wikipedia and Wikimedia Commons). When you open
@@ -99,7 +99,7 @@ The app only makes network connections needed for what you ask it to do:
   mobile data; nothing is looked up in kids mode.
 - **Check the connection** (only when you press it). The app downloads a test file from Cloudflare
   (speed.cloudflare.com) to measure your internet speed, then asks your provider and one channel.
-- **Blocked server names** (Settings → Player → Connection; *Automatic* unless you change it). When
+- **Blocked server names** (Settings → Fix a problem & help → Connection; *Automatic* unless you change it). When
   your internet provider can't find a server's name (or answers with a blocked address), the app asks
   Cloudflare (1.1.1.1) and then Google (8.8.8.8) for it, privately over HTTPS. Only the server's name
   is sent. With *Always private*, every name is asked of them first; with *Off*, never.
@@ -124,7 +124,7 @@ The app only makes network connections needed for what you ask it to do:
   into captions on your device, as it plays; nothing you watch or hear is sent anywhere. The first
   time, the app downloads the speech model it needs (about 71 MB, the Kroko-ASR model by Banafo)
   from Hugging Face (huggingface.co), which, like any website, receives your IP address. You can
-  remove it in Settings → Sound & subtitles.
+  remove it in Settings → Watching → Sound & subtitles.
 - **Another player app** (only if you choose *Another app* as the player). The stream's link, its
   name and the provider's User-Agent and Referer are handed to the app you pick, under its policy.
 - **Backup file** (only when you make one). Everything that syncs, logins and passwords included,

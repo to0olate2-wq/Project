@@ -21,17 +21,20 @@ import org.robolectric.annotation.GraphicsMode
 class TvSettingsLinkScreens : ScreenshotBase() {
     @Test @Config(qualifiers = TV)
     fun tvSettingsLinks() = mainScreens("tv") { vm, shoot ->
-        open(vm, ::drawFrame, "Settings → Channels & TV guide → Show & hide groups", SettingsPage.PLAYLISTS, "groups")
+        open(vm, ::drawFrame, "Settings → Playlists & channels → Show & hide groups", SettingsPage.PLAYLISTS, "groups")
         shoot("tv-settings-link-1-groups")
-        open(vm, ::drawFrame, "Settings → Devices & backup → Phone remote", SettingsPage.DEVICES, "remote")
+        open(vm, ::drawFrame, "Settings → Family & devices → Phone remote", SettingsPage.DEVICES, "remote")
         shoot("tv-settings-link-2-far-down")
-        open(vm, ::drawFrame, "Settings → Sound & subtitles → Subtitle style → In time with the speech", SettingsPage.SUBTITLE_STYLE, "inTime")
+        open(vm, ::drawFrame, "Settings → Watching → Sound & subtitles → Subtitle style → In time with the speech", SettingsPage.SUBTITLE_STYLE, "inTime")
         shoot("tv-settings-link-3-subpage")
-        open(vm, ::drawFrame, "Settings → Player → Connection → Check the connection", SettingsPage.CONNECTION, "first")
+        open(vm, ::drawFrame, "Settings → Fix a problem & help → Connection → Check the connection", SettingsPage.CONNECTION, "first")
         shoot("tv-settings-link-4-connection")
         // (11.3) A page alone: its first row takes the remote.
-        open(vm, ::drawFrame, "Settings → Channels & TV guide", SettingsPage.PLAYLISTS, SettingsPage.PLAYLISTS.name)
+        open(vm, ::drawFrame, "Settings → Playlists & channels", SettingsPage.PLAYLISTS, SettingsPage.PLAYLISTS.name)
         shoot("tv-settings-link-5-page")
+        // (12.0) One under "More settings": they open for it.
+        open(vm, ::drawFrame, "Settings → Playlists & channels → Clean channel names", SettingsPage.PLAYLISTS, "cleanNames")
+        shoot("tv-settings-link-6-more")
     }
 }
 
@@ -40,9 +43,9 @@ class TvSettingsLinkScreens : ScreenshotBase() {
 class PhoneSettingsLinkScreens : ScreenshotBase() {
     @Test @Config(qualifiers = PHONE)
     fun phoneSettingsLinks() = mainScreens("phone") { vm, shoot ->
-        open(vm, ::drawFrame, "Settings → Help and about → What changed in this version", SettingsPage.ABOUT, "changes")
+        open(vm, ::drawFrame, "Settings → Fix a problem & help → What changed in this version", SettingsPage.ABOUT, "changes")
         shoot("phone-settings-link-1-setting")
-        open(vm, ::drawFrame, "Settings → Channels & TV guide", SettingsPage.PLAYLISTS, SettingsPage.PLAYLISTS.name)
+        open(vm, ::drawFrame, "Settings → Playlists & channels", SettingsPage.PLAYLISTS, SettingsPage.PLAYLISTS.name)
         shoot("phone-settings-link-2-page")
     }
 }

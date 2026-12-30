@@ -56,6 +56,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
@@ -128,23 +130,21 @@ private val HUB_KEYS: Set<String> = SettingsPage.entries.filter { it.parent == n
 
 /** The pages of Settings, each opened from the list on its first page. */
 enum class SettingsPage(val title: String) {
-    // Fewer, clearer groups (8.31; the owner: "arrange it in a proper smaller group").
+    // (12.0, the owner: "make Settings simpler, it feels like a maze") Five pages on the first one; the others are opened
+    // from them, and what few people need is under "More settings" at the end of a page.
+    PLAYLISTS("Playlists & channels"),
     APPEARANCE("Look & start"),
-    PLAYBACK("Player"),
+    PLAYBACK("Watching"),
+    DEVICES("Family & devices"),
+    ABOUT("Fix a problem & help"),
     SOUND("Sound & subtitles"),
-    PLAYLISTS("Channels & TV guide"),
     RECORDINGS("Recordings & reminders"),
     FAMILY("Profiles & parental control"),
-    DEVICES("Devices & backup"),
-    ABOUT("Help and about"),
-    // 8.63 (the owner: the new rows "not following the other settings pattern"): pages of their own, shown as
-    // the remote rests on them like the others.
-    MY_PLAYLISTS("Playlists"),
+    MY_PLAYLISTS("Your playlists"),
     ADDONS("Add-ons"),
     SUBTITLE_STYLE("Subtitle style"),
     REMINDERS("Reminders & alerts"),
-    // 8.98 (the owner): the Player page's connection settings, which few people need, on a page of their own
-    // opened from Player (the TV's list of pages has no room for another without scrolling).
+    // 8.98 (the owner): the connection's settings, which few people need.
     CONNECTION("Connection"),
     // 10.7 (the owner): which buttons the player has.
     PLAYER_BUTTONS("Player buttons"),
@@ -153,11 +153,17 @@ enum class SettingsPage(val title: String) {
     /** A page opened from another page (Back goes there), not from the list. */
     val parent: SettingsPage?
         get() = when (this) {
+            SOUND, RECORDINGS, PLAYER_BUTTONS -> PLAYBACK
+            FAMILY -> DEVICES
+            MY_PLAYLISTS, ADDONS -> PLAYLISTS
             SUBTITLE_STYLE -> SOUND
             REMINDERS -> RECORDINGS
-            CONNECTION, PLAYER_BUTTONS -> PLAYBACK
+            CONNECTION -> ABOUT
             else -> null
         }
+
+    /** The first-page entry it is under. */
+    val door: SettingsPage get() = parent?.door ?: this
 }
 
 @Composable
@@ -203,10 +209,12 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
     // isn't offered there.
     val gridHere = tvLayout && isGrid()
     val phoneHere = isPhone()
-    val twoPane = false
+    val isTablet = isTablet()
+    // (12.0) A tablet on its side has the room for both: the five pages at the left, the open one beside them.
+    val twoPane = isTablet && androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 840
     // (TV: a page is always open on the right; the first until another is picked.)
     val page = vm.settingsPage ?: if (twoPane) {
-        vm.settingsFocus?.let { k -> SettingsPage.entries.firstOrNull { it.name == k && it.parent == null } } ?: SettingsPage.APPEARANCE
+        vm.settingsFocus?.let { k -> SettingsPage.entries.firstOrNull { it.name == k && it.parent == null } } ?: SettingsPage.PLAYLISTS
     } else {
         null
     }
@@ -228,27 +236,25 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
     var foundPage by rememberSaveable { mutableStateOf<String?>(null) }
     var searchedFor by rememberSaveable { mutableStateOf("") }
     var searchedOn by rememberSaveable { mutableStateOf<String?>(null) }
+    // (12.0) The line of "What's wrong?" that opened a setting: Back returns to it.
+    var fixRow by rememberSaveable { mutableStateOf<String?>(null) }
+    // (12.0) The page whose "More settings" are shown.
+    var moreFor by rememberSaveable { mutableStateOf("") }
     // (10.9) Each page's scroll, while Settings is open: back from a page (or from Recordings, Profiles…) the row
     // pressed is where it was.
     val uid = LocalPlaceUid.current
     val listName = { p: SettingsPage? -> "settings|$uid|${p?.name}|" }
     val back: () -> Unit = {
         when {
-            twoPane && panelFocused && page != null && page.parent != null -> {
-                vm.settingsFocus = page.name
-                vm.settingsPage = page.parent
-                nav.wantPanel = true
-            }
-            twoPane && panelFocused && page != null -> runCatching { hubFocus[page.name]?.requestFocus() }
-            twoPane -> vm.closePage()
             // (10.9) Opened by the search: its results again; from Recordings' own button: Recordings again.
             page != null && foundPage == page.name -> {
                 vm.settingsPage = SettingsPage.entries.firstOrNull { it.name == searchedOn }
                 query = searchedFor
                 foundPage = null
+                vm.settingsFocus = fixRow
             }
             page != null && page == vm.settingsEntry && vm.hasBehind -> vm.back()
-            page != null -> {
+            page != null && (!twoPane || page.parent != null) -> {
                 vm.settingsFocus = page.name
                 vm.settingsPage = page.parent
             }
@@ -266,6 +272,18 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             panelTick++
         }
     }
+    // (12.0) "What's wrong?": the setting that fixes it, lit on its page; Back returns to the question.
+    val fix: (String, SettingsPage, String) -> Unit = { row, target, setting ->
+        searchedFor = ""
+        searchedOn = page?.name
+        foundPage = target.name
+        fixRow = row
+        vm.settingsEntry = null
+        vm.listToTop(listName(target))
+        vm.openSettingsAt(SettingsTarget(target, FOUND + setting, setting))
+    }
+    // A setting a hint, the search or "What's wrong?" leads to may be under "More settings": they open.
+    val moreOpen = moreFor == page?.name || vm.settingsFlash.let { it != null && it != "first" && it != page?.name } || choicePanelForTest != null
     // A page of its own (Profiles, Phone remote…): Back from there comes back to this row.
     val go: (String, () -> Unit) -> Unit = { key, action -> vm.settingsFocus = key; action() }
     val index = vm.index
@@ -318,6 +336,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         // (8.99) Opened by a "Settings → …" hint: find that setting, put the remote on it, light it once.
         val flash = vm.settingsFlash
         if (flash != null) {
+            if (flash != "first" && flash != page?.name) moreFor = page?.name.orEmpty()
             nav.started = true
             nav.wantPanel = false
             try {
@@ -372,138 +391,71 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
     // The list of pages: each with what's set now. (10.5) Made once as entries: a phone shows them as rows, a TV as
     // tiles (the owner picked tiles for the TV's first page of Settings, each page then fills the screen).
     val recs = app.falak.player.record.RecordCenter.book.collectAsState().value.recordings
-    val hubEntries = buildList {
-        val theme = when (s.themeMode) {
-            "light" -> "Light"
-            "dark" -> "Dark"
-            else -> "Automatic"
-        }
-        add(
-            HubEntry(
-                SettingsPage.APPEARANCE, "Look & start",
-                "$theme theme · ${when (s.appLook) { "classic" -> "Classic"; "grid" -> "Grid"; else -> "Cinema" }} look" +
-                    if (gridHere) "" else " · Opens on ${if (s.startOn == "live") "Live TV" else "Home"}",
-            ) { ThemeGlyph(Paper) },
-        )
-        val engine = app.falak.player.player.Engine.of(s.player)?.short ?: "Automatic player"
-        val picture = listOf("Fit", "Fill", "Zoom").getOrElse(s.aspect) { "Fit" }
-        add(
-            HubEntry(
-                SettingsPage.PLAYBACK, "Player",
-                "$engine · Picture: $picture · ${if (s.autoNextEpisode) "Auto next episode" else "Next episode by hand"}",
-            ) { HubIcon(painterResource(R.drawable.ic_pl_player)) },
-        )
-        val night = when (s.nightSound) {
-            "on" -> "always"
-            "off" -> "off"
-            else -> "automatic"
-        }
-        val audio = LANGUAGES.firstOrNull { it.first == s.audioLang }?.second ?: "Default"
-        add(
-            HubEntry(
-                SettingsPage.SOUND, "Sound & subtitles",
-                "Night sound $night · Audio: $audio · " + when (s.subtitleMode) {
-                    "always" -> "Subtitles always"
-                    "off" -> "Subtitles when you choose them"
-                    else -> "Subtitles when needed"
-                },
-            ) { HubIcon(painterResource(R.drawable.ic_pl_audio)) },
-        )
-        val refresh = when (s.autoRefreshHours) {
-            0 -> "never"
-            24 -> "daily"
-            else -> "every ${s.autoRefreshHours} h"
-        }
-        add(
-            HubEntry(
-                SettingsPage.PLAYLISTS, "Channels & TV guide",
-                "Refresh $refresh · What's new alerts ${if (s.notifyNew) "on" else "off"}" +
-                    (if (p != null && p.epgShiftMinutes != 0) " · Guide ${formatShift(p.epgShiftMinutes)}" else "") +
-                    when {
-                        !Addons.enabled || vm.kidsActive || s.addons.isEmpty() -> ""
-                        s.addons.size == 1 -> " · 1 add-on"
-                        else -> " · ${s.addons.size} add-ons"
-                    },
-            ) { HubIcon(painterResource(R.drawable.ic_nav_guide)) },
-        )
-        val saved = recs.count { it.state == app.falak.player.record.RecState.DONE }
-        val planned = recs.count { it.state == app.falak.player.record.RecState.SCHEDULED || it.state == app.falak.player.record.RecState.RECORDING }
-        add(
-            HubEntry(
-                SettingsPage.RECORDINGS, "Recordings & reminders",
-                listOf(
-                    if (s.liveBuffer == "on") "Pause & rewind on" else "Pause & rewind off",
-                    when (saved) {
-                        0 -> "No recordings"
-                        1 -> "1 recording"
-                        else -> "$saved recordings"
-                    },
-                    if (planned > 0) "$planned planned" else null,
-                    state.reminders.count { it.start > System.currentTimeMillis() }.let { n -> if (n > 0) "$n reminder" + (if (n > 1) "s" else "") else null },
-                ).filterNotNull().joinToString(" · "),
-            ) { HubIcon(painterResource(R.drawable.ic_pl_record)) },
-        )
-        add(
-            HubEntry(
-                SettingsPage.FAMILY, "Profiles & parental control",
-                listOf(
-                    if (s.profilesOn) "Profiles on" else "Profiles off",
-                    if (pinSet) "PIN on" else "No PIN",
-                    if (s.kidsMode) "Kids mode on" else "Kids mode off",
-                ).joinToString(" · "),
-                gapBefore = true,
-            ) { HubIcon(rememberVectorPainter(Icons.Outlined.Face)) },
-        )
-        val linked = state.sync.key.isNotEmpty()
-        add(
-            HubEntry(
-                SettingsPage.DEVICES, "Devices & backup",
-                (if (linked && s.syncOn) "Sync on" else "Sync off") + " · " + when (state.remotes.size) {
-                    0 -> "No phone paired"
-                    1 -> "1 phone paired"
-                    else -> "${state.remotes.size} phones paired"
-                },
-            ) { PhoneGlyph(Paper) },
-        )
-        // 8.61 (the owner: "Playlist and add-on should be inside the settings"); 8.62: with Profiles and
-        // Devices & backup, above Help and about.
-        val names = state.playlists.map { it.name }
-        add(
-            HubEntry(
-                SettingsPage.MY_PLAYLISTS, "Playlists",
-                when (names.size) {
-                    0 -> "Add a playlist"
-                    1 -> names[0] + " · Add, edit or remove"
-                    else -> "${names.size} playlists · ${p?.name ?: names[0]} open"
-                },
-            ) { HubIcon(painterResource(R.drawable.ic_nav_playlists)) },
-        )
-        if (Addons.enabled && !vm.kidsActive) {
-            add(
-                HubEntry(
-                    SettingsPage.ADDONS, "Add-ons",
-                    when (s.addons.size) {
-                        0 -> "Films and series from Stremio-style add-ons"
-                        1 -> "Stremio · 1 add-on"
-                        else -> "Stremio · ${s.addons.size} add-ons"
-                    },
-                ) { HubIcon(painterResource(R.drawable.ic_nav_addons)) },
-            )
-        }
-        add(
-            HubEntry(
-                SettingsPage.ABOUT, "Help and about",
-                "The Player ${BuildConfig.VERSION_NAME} (build ${BuildConfig.VERSION_CODE})" + if (Updater.enabled) " · Check for updates" else "",
-                gapBefore = true,
-            ) { HubIcon(rememberVectorPainter(Icons.Outlined.Info)) },
-        )
+    val engine = app.falak.player.player.Engine.of(s.player)?.short ?: "Automatic player"
+    val picture = listOf("Fit", "Fill", "Zoom").getOrElse(s.aspect) { "Fit" }
+    val soundWords = when (s.subtitleMode) {
+        "always" -> "Subtitles always"
+        "off" -> "Subtitles when you choose them"
+        else -> "Subtitles when needed"
+    } + " · Night sound " + when (s.nightSound) {
+        "on" -> "always"
+        "off" -> "off"
+        else -> "automatic"
     }
+    val saved = recs.count { it.state == app.falak.player.record.RecState.DONE }
+    val planned = recs.count { it.state == app.falak.player.record.RecState.SCHEDULED || it.state == app.falak.player.record.RecState.RECORDING }
+    val recordWords = listOfNotNull(
+        if (s.liveBuffer == "on") "Pause & rewind on" else "Pause & rewind off",
+        when (saved) {
+            0 -> "No recordings"
+            1 -> "1 recording"
+            else -> "$saved recordings"
+        },
+        if (planned > 0) "$planned planned" else null,
+        state.reminders.count { it.start > System.currentTimeMillis() }.let { n -> if (n > 0) "$n reminder" + (if (n > 1) "s" else "") else null },
+    ).joinToString(" · ")
+    val familyWords = listOf(
+        if (s.profilesOn) "Profiles on" else "Profiles off",
+        if (pinSet) "PIN on" else "No PIN",
+        if (s.kidsMode) "Kids mode on" else "Kids mode off",
+    ).joinToString(" · ")
+    val hubEntries = listOf(
+        HubEntry(
+            SettingsPage.PLAYLISTS, "Playlists & channels",
+            when (state.playlists.size) {
+                0 -> "Add a playlist"
+                1 -> state.playlists[0].name
+                else -> "${state.playlists.size} playlists"
+            } + " · Groups · TV guide" + if (Addons.enabled && !vm.kidsActive) " · Add-ons" else "",
+        ) { HubIcon(painterResource(R.drawable.ic_nav_playlists)) },
+        HubEntry(
+            SettingsPage.APPEARANCE, "Look & start",
+            when (s.themeMode) {
+                "light" -> "Light"
+                "dark" -> "Dark"
+                else -> "Automatic"
+            } + " theme · ${when (s.appLook) { "classic" -> "Classic"; "grid" -> "Grid"; else -> "Cinema" }} look" +
+                if (gridHere) "" else " · Opens on ${if (s.startOn == "live") "Live TV" else "Home"}",
+        ) { ThemeGlyph(Paper) },
+        HubEntry(
+            SettingsPage.PLAYBACK, "Watching",
+            "Sound, subtitles, recording · $engine · Picture: $picture",
+        ) { HubIcon(painterResource(R.drawable.ic_pl_player)) },
+        HubEntry(
+            SettingsPage.DEVICES, "Family & devices",
+            "$familyWords · " + (if (state.sync.key.isNotEmpty() && s.syncOn) "Sync on" else "Sync off"),
+        ) { PhoneGlyph(Paper) },
+        HubEntry(
+            SettingsPage.ABOUT, "Fix a problem & help",
+            "A channel stops · No sound · Guide wrong · The Player ${BuildConfig.VERSION_NAME}",
+        ) { HubIcon(rememberVectorPainter(Icons.Outlined.Info)) },
+    )
     val hubItems: LazyListScope.() -> Unit = {
         item { Spacer(Modifier.height(6.dp)) }
         hubEntries.forEach { e ->
             if (e.gapBefore) item { HubGap() }
             item(key = e.page.name) {
-                HubRow(e.icon, e.title, e.summary, hubAt(e.page.name)) { openPage(e.page) }
+                HubRow(e.icon, e.title, e.summary, hubAt(e.page.name), selected = twoPane && page?.door == e.page) { query = ""; openPage(e.page) }
             }
         }
     }
@@ -613,18 +565,6 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             }
         }
 
-        item {
-            val context = androidx.compose.ui.platform.LocalContext.current
-            val detected = remember(context) { detectTv(context) }
-            ChoiceBlock("Screen", "TV: made for the remote, big screen and slideshow. Phone & tablet: made for touch.", null) {
-                ChipFlow {
-                    TagChip("Automatic (${if (detected) "TV" else "phone"})", s.layout == "auto") { vm.updateSettings { it.copy(layout = "auto") } }
-                    TagChip("TV", s.layout == "tv") { vm.updateSettings { it.copy(layout = "tv") } }
-                    TagChip("Phone & tablet", s.layout == "phone") { vm.updateSettings { it.copy(layout = "phone") } }
-                }
-            }
-        }
-
         if (!gridHere) item {
             ClickRow(
                 "Home rows",
@@ -632,14 +572,6 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 else "${HomeRows.shown(s).size} of ${HomeRows.ALL.size} rows shown, in your order",
                 focusAt("homeRows"),
             ) { homeRowsOpen = true }
-        }
-        item {
-            SwitchRow(
-                "Ambient screen",
-                "A clock and slideshow when the app sits idle",
-                s.ambient,
-                more = "After 5 minutes with nothing pressed, or 90 seconds with a video paused.",
-            ) { vm.updateSettings { it.copy(ambient = !it.ambient) } }
         }
         item { SectionTitle("When the app opens") }
         item {
@@ -692,58 +624,91 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 vm.updateSettings { it.copy(startLastChannel = !it.startLastChannel) }
             }
         }
-        if (!gridHere) item {
-            ChoiceBlock("Open on", "The page a playlist opens on, on this device", null) {
-                ChipFlow {
-                    TagChip("Home", s.startOn != "live") { vm.updateSettings { it.copy(startOn = "home") } }
-                    TagChip("Live TV", s.startOn == "live") { vm.updateSettings { it.copy(startOn = "live") } }
+        item(key = "more") { MoreRow(moreOpen, "Page to open on · Screen · Ambient screen", focusAt("more")) { moreFor = if (moreOpen) "" else SettingsPage.APPEARANCE.name } }
+        if (moreOpen) {
+            if (!gridHere) item {
+                ChoiceBlock("Open on", "The page a playlist opens on, on this device", null) {
+                    ChipFlow {
+                        TagChip("Home", s.startOn != "live") { vm.updateSettings { it.copy(startOn = "home") } }
+                        TagChip("Live TV", s.startOn == "live") { vm.updateSettings { it.copy(startOn = "live") } }
+                    }
                 }
             }
-        }
 
-        if (tvLayout) {
+            if (tvLayout) {
+                item {
+                    val allowed = remember(page, resumed) { app.falak.player.record.StartWithTv.allowed(appContext) }
+                    val askOverlay = {
+                        val opened = app.falak.player.record.StartWithTv.askIntent(appContext).any { intent ->
+                            runCatching { appContext.startActivity(intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
+                        }
+                        if (!opened) {
+                            android.widget.Toast.makeText(
+                                appContext,
+                                "Allow it in the TV's Settings → Apps → Special app access → Display over other apps",
+                                android.widget.Toast.LENGTH_LONG,
+                            ).show()
+                        }
+                    }
+                    Column {
+                        SwitchRow(
+                            "Open when the TV starts",
+                            when {
+                                !s.startOnBoot -> "Off: The Player opens when you choose it"
+                                !allowed -> "Needs “Display over other apps” allowed for The Player"
+                                else -> "Opens by itself when the TV starts or wakes"
+                            },
+                            s.startOnBoot,
+                            focusAt("boot"),
+                        ) {
+                            val on = !s.startOnBoot
+                            vm.updateSettings { it.copy(startOnBoot = on) }
+                            if (on && !allowed) askOverlay()
+                        }
+                        if (s.startOnBoot && !allowed) {
+                            ClickRow("Allow “Display over other apps”", "Android lets an app open by itself only with this allowed") { askOverlay() }
+                        }
+                    }
+                }
+            }
+
             item {
-                val allowed = remember(page, resumed) { app.falak.player.record.StartWithTv.allowed(appContext) }
-                val askOverlay = {
-                    val opened = app.falak.player.record.StartWithTv.askIntent(appContext).any { intent ->
-                        runCatching { appContext.startActivity(intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
-                    }
-                    if (!opened) {
-                        android.widget.Toast.makeText(
-                            appContext,
-                            "Allow it in the TV's Settings → Apps → Special app access → Display over other apps",
-                            android.widget.Toast.LENGTH_LONG,
-                        ).show()
+                val context = androidx.compose.ui.platform.LocalContext.current
+                val detected = remember(context) { detectTv(context) }
+                ChoiceBlock("Screen", "TV: made for the remote, big screen and slideshow. Phone & tablet: made for touch.", null) {
+                    ChipFlow {
+                        TagChip("Automatic (${if (detected) "TV" else "phone"})", s.layout == "auto") { vm.updateSettings { it.copy(layout = "auto") } }
+                        TagChip("TV", s.layout == "tv") { vm.updateSettings { it.copy(layout = "tv") } }
+                        TagChip("Phone & tablet", s.layout == "phone") { vm.updateSettings { it.copy(layout = "phone") } }
                     }
                 }
-                Column {
-                    SwitchRow(
-                        "Open when the TV starts",
-                        when {
-                            !s.startOnBoot -> "Off: The Player opens when you choose it"
-                            !allowed -> "Needs “Display over other apps” allowed for The Player"
-                            else -> "Opens by itself when the TV starts or wakes"
-                        },
-                        s.startOnBoot,
-                        focusAt("boot"),
-                    ) {
-                        val on = !s.startOnBoot
-                        vm.updateSettings { it.copy(startOnBoot = on) }
-                        if (on && !allowed) askOverlay()
-                    }
-                    if (s.startOnBoot && !allowed) {
-                        ClickRow("Allow “Display over other apps”", "Android lets an app open by itself only with this allowed") { askOverlay() }
-                    }
-                }
+            }
+            item {
+                SwitchRow(
+                    "Ambient screen",
+                    "A clock and slideshow when the app sits idle",
+                    s.ambient,
+                    more = "After 5 minutes with nothing pressed, or 90 seconds with a video paused.",
+                ) { vm.updateSettings { it.copy(ambient = !it.ambient) } }
             }
         }
         }
 
         SettingsPage.PLAYBACK -> {
-        item { SectionTitle("Which player", first = true) }
-        item { PlayerChoice(vm, s.player, focusAt("first")) }
-
-        item { SectionTitle("Picture") }
+        item {
+            ClickRow("Sound & subtitles", soundWords, focusAt(SettingsPage.SOUND.name), arrow = true) { openPage(SettingsPage.SOUND) }
+        }
+        item {
+            ClickRow("Recordings & reminders", recordWords, focusAt(SettingsPage.RECORDINGS.name), arrow = true) { openPage(SettingsPage.RECORDINGS) }
+        }
+        item {
+            ClickRow(
+                "Player buttons",
+                PlayerButtons.summary(s.playerButtonsOff, tvLayout, isTablet()) + " · which buttons the player has",
+                focusAt(SettingsPage.PLAYER_BUTTONS.name),
+                arrow = true,
+            ) { openPage(SettingsPage.PLAYER_BUTTONS) }
+        }
         item {
             ChoiceBlock("Picture size", "How the video fills the screen", "A size picked in the player stays with that channel, film or series. This one is for all the others.") {
                 ChipFlow {
@@ -753,40 +718,6 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 }
             }
         }
-
-        item {
-            val context = androidx.compose.ui.platform.LocalContext.current
-            val view = androidx.compose.ui.platform.LocalView.current
-            if (remember(context) { detectTv(context) }) {
-                val rates = remember(view) { FrameRateMatch.offeredRates(view.display) }
-                ChoiceBlock(
-                    "Match frame rate",
-                    if (rates.size > 1) {
-                        "The TV takes the video's own rate, so motion is smooth"
-                    } else {
-                        "This screen runs at one rate only" + (rates.firstOrNull()?.let { " (${FrameRateMatch.label(it)} Hz)" } ?: "") + ": nothing to switch"
-                    },
-                    if (rates.size > 1) {
-                        "24, 25, 50 or 60 Hz, with no judder. The screen goes dark for a moment when it switches. " +
-                            "This TV offers ${rates.joinToString(", ") { FrameRateMatch.label(it) }} Hz." +
-                            if (android.os.Build.VERSION.SDK_INT >= 31) " If it never switches, set the box's “Match content frame rate” to Always." else ""
-                    } else {
-                        null
-                    },
-                ) {
-                    // One rate only: nothing to choose.
-                    if (rates.size > 1) {
-                        ChipFlow {
-                            listOf("off" to "Off", "vod" to "Films & series", "all" to "Always").forEach { (key, label) ->
-                                TagChip(label, s.frameRate == key) { vm.updateSettings { it.copy(frameRate = key) } }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        item { SectionTitle("Watching") }
         item {
             SwitchRow(
                 "Play the next episode automatically",
@@ -794,48 +725,6 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 s.autoNextEpisode,
                 more = "10 seconds into the credits. OK plays it at once; Back keeps watching this one.",
             ) { vm.updateSettings { it.copy(autoNextEpisode = !it.autoNextEpisode) } }
-        }
-        // 8.45: what the player's information shows.
-        item {
-            ChoiceBlock(
-                "What the player shows",
-                "When you change channel, and with the controls",
-                "The channel's or title's name always shows.",
-                oneAnswer = false,
-                value = "${PlayerInfo.CHOICES.count { it.first in s.playerInfo }} of ${PlayerInfo.CHOICES.size}",
-            ) {
-                ChipFlow {
-                    PlayerInfo.CHOICES.forEach { (key, label) ->
-                        TagChip(label, key in s.playerInfo) {
-                            vm.updateSettings { it.copy(playerInfo = PlayerInfo.toggled(it.playerInfo, key)) }
-                        }
-                    }
-                }
-            }
-        }
-        item {
-            ClickRow(
-                "Player buttons",
-                PlayerButtons.summary(s.playerButtonsOff, tvLayout) + " · which buttons the player has",
-                focusAt(SettingsPage.PLAYER_BUTTONS.name),
-                arrow = true,
-            ) { openPage(SettingsPage.PLAYER_BUTTONS) }
-        }
-        item {
-            ChoiceBlock(
-                "Ask “Still watching?”",
-                "After this long with nothing pressed",
-                "With no answer in a minute the player stops (a live channel lets go of your provider's connection). This device only.",
-                focusAt("stillWatching"),
-            ) {
-                ChipFlow {
-                    listOf(0, 2, 3, 4).forEach { h ->
-                        TagChip(if (h == 0) "Never" else "$h hours", s.stillWatchingHours == h) {
-                            vm.updateSettings { it.copy(stillWatchingHours = h) }
-                        }
-                    }
-                }
-            }
         }
         item {
             SwitchRow(
@@ -856,15 +745,6 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 more = if (tvLayout) "OK on it goes back to full screen, Back closes it. Hold OK on it to move it." else "Tap it for full screen; × closes it. Drag it anywhere.",
             ) { vm.updateSettings { it.copy(miniPlayer = !it.miniPlayer) } }
         }
-        if (tvLayout) {
-            item {
-                SwitchRow(
-                    "Live preview",
-                    "In Live TV, the channel the remote rests on plays small beside the list",
-                    s.livePreview,
-                ) { vm.updateSettings { it.copy(livePreview = !it.livePreview) } }
-            }
-        }
         // Phones and tablets: sound in the background (a TV keeps the picture on screen anyway).
         item {
             val context = androidx.compose.ui.platform.LocalContext.current
@@ -877,22 +757,93 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 ) { vm.updateSettings { it.copy(listenMode = !it.listenMode) } }
             }
         }
-        item {
-            ClickRow(
-                "Connection & troubleshooting",
-                "Check the connection · blocked server names · buffer",
-                focusAt(SettingsPage.CONNECTION.name),
-                arrow = true,
-            ) { openPage(SettingsPage.CONNECTION) }
-        }
-        if (app.falak.player.torrent.Torrents.available) {
+        item(key = "more") { MoreRow(moreOpen, "Video player · What the player shows · Still watching?", focusAt("more")) { moreFor = if (moreOpen) "" else SettingsPage.PLAYBACK.name } }
+        if (moreOpen) {
+            item { PlayerChoice(vm, s.player, focusAt("player")) }
+
             item {
-                SwitchRow(
-                    "Ask before torrents use mobile data",
-                    "A torrent film can use several gigabytes",
-                    !s.torrentOnData,
-                    more = "Off: it starts on mobile data without asking.",
-                ) { vm.updateSettings { it.copy(torrentOnData = !it.torrentOnData) } }
+                val context = androidx.compose.ui.platform.LocalContext.current
+                val view = androidx.compose.ui.platform.LocalView.current
+                if (remember(context) { detectTv(context) }) {
+                    val rates = remember(view) { FrameRateMatch.offeredRates(view.display) }
+                    ChoiceBlock(
+                        "Match frame rate",
+                        if (rates.size > 1) {
+                            "The TV takes the video's own rate, so motion is smooth"
+                        } else {
+                            "This screen runs at one rate only" + (rates.firstOrNull()?.let { " (${FrameRateMatch.label(it)} Hz)" } ?: "") + ": nothing to switch"
+                        },
+                        if (rates.size > 1) {
+                            "24, 25, 50 or 60 Hz, with no judder. The screen goes dark for a moment when it switches. " +
+                                "This TV offers ${rates.joinToString(", ") { FrameRateMatch.label(it) }} Hz." +
+                                if (android.os.Build.VERSION.SDK_INT >= 31) " If it never switches, set the box's “Match content frame rate” to Always." else ""
+                        } else {
+                            null
+                        },
+                    ) {
+                        // One rate only: nothing to choose.
+                        if (rates.size > 1) {
+                            ChipFlow {
+                                listOf("off" to "Off", "vod" to "Films & series", "all" to "Always").forEach { (key, label) ->
+                                    TagChip(label, s.frameRate == key) { vm.updateSettings { it.copy(frameRate = key) } }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            // 8.45: what the player's information shows.
+            item {
+                ChoiceBlock(
+                    "What the player shows",
+                    "When you change channel, and with the controls",
+                    "The channel's or title's name always shows.",
+                    oneAnswer = false,
+                    value = "${PlayerInfo.CHOICES.count { it.first in s.playerInfo }} of ${PlayerInfo.CHOICES.size}",
+                ) {
+                    ChipFlow {
+                        PlayerInfo.CHOICES.forEach { (key, label) ->
+                            TagChip(label, key in s.playerInfo) {
+                                vm.updateSettings { it.copy(playerInfo = PlayerInfo.toggled(it.playerInfo, key)) }
+                            }
+                        }
+                    }
+                }
+            }
+            item {
+                ChoiceBlock(
+                    "Ask “Still watching?”",
+                    "After this long with nothing pressed",
+                    "With no answer in a minute the player stops (a live channel lets go of your provider's connection). This device only.",
+                    focusAt("stillWatching"),
+                ) {
+                    ChipFlow {
+                        listOf(0, 2, 3, 4).forEach { h ->
+                            TagChip(if (h == 0) "Never" else "$h hours", s.stillWatchingHours == h) {
+                                vm.updateSettings { it.copy(stillWatchingHours = h) }
+                            }
+                        }
+                    }
+                }
+            }
+            if (tvLayout) {
+                item {
+                    SwitchRow(
+                        "Live preview",
+                        "In Live TV, the channel the remote rests on plays small beside the list",
+                        s.livePreview,
+                    ) { vm.updateSettings { it.copy(livePreview = !it.livePreview) } }
+                }
+            }
+            if (app.falak.player.torrent.Torrents.available) {
+                item {
+                    SwitchRow(
+                        "Ask before torrents use mobile data",
+                        "A torrent film can use several gigabytes",
+                        !s.torrentOnData,
+                        more = "Off: it starts on mobile data without asking.",
+                    ) { vm.updateSettings { it.copy(torrentOnData = !it.torrentOnData) } }
+                }
             }
         }
         }
@@ -1004,34 +955,58 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         }
 
         SettingsPage.SOUND -> {
-        item { SectionTitle("Sound", first = true) }
+
+        item { SectionTitle("Subtitles", first = true) }
         item {
-            // Sound timing (8.29): also in the player (Player → Sound timing), where it can be heard.
-            val inStep = app.falak.player.player.SoundTiming.label(s.audioDelayMs)
+            // (11.7, the owner: on from the start, in the device's own language.)
             ChoiceBlock(
-                "Sound timing",
-                inStep + " · for sound out of step with the picture",
-                "A soundbar often makes the sound late: move it earlier. Easiest to set while watching: in the player, " +
-                    "Player → Sound timing. This device only.",
-                focusAt("soundTiming"),
-                oneAnswer = false,
-                value = if (s.audioDelayMs == 0) "In step" else inStep,
+                "Show subtitles automatically",
+                when (s.subtitleMode) {
+                    "always" -> "Whenever there are subtitles or captions"
+                    "off" -> "Turn them on with the player's Subtitles button"
+                    else -> "In your language, when the sound isn't in it"
+                },
+                "What you pick in the player always comes first.",
             ) {
                 ChipFlow {
-                    TagChip("− 50 ms", false) { vm.updateSettings { it.copy(audioDelayMs = app.falak.player.player.SoundTiming.clamp(it.audioDelayMs - 50)) } }
-                    TagChip("In step", s.audioDelayMs == 0) { vm.updateSettings { it.copy(audioDelayMs = 0) } }
-                    TagChip("+ 50 ms", false) { vm.updateSettings { it.copy(audioDelayMs = app.falak.player.player.SoundTiming.clamp(it.audioDelayMs + 50)) } }
+                    listOf("needed" to "When needed", "always" to "Always", "off" to "Off").forEach { (key, label) ->
+                        TagChip(label, s.subtitleMode == key) { vm.updateSettings { it.copy(subtitleShow = key) } }
+                    }
+                }
+            }
+        }
+        if (s.subtitleMode != "off") {
+            item {
+                LanguageRow("Subtitle language", null, s.subtitleLang) { code ->
+                    vm.updateSettings { it.copy(subtitleLang = code) }
                 }
             }
         }
         item {
-            SwitchRow(
-                "Even out volume between channels",
-                "Quiet channels up, loud ones down",
-                s.levelVolume,
-                focusAt("first"),
-                more = "Not for Dolby sound sent on to a receiver.",
-            ) { vm.updateSettings { it.copy(levelVolume = !it.levelVolume) } }
+            ClickRow(
+                "Subtitle style",
+                listOf(
+                    SubtitleStyle.SIZES[s.subSize.coerceIn(0, 3)],
+                    if (s.subColor == "yellow") "Yellow" else "White",
+                    if (s.subEdge == "outline") "Outline" else "Dark box",
+                ).joinToString(" · "),
+                focusAt(SettingsPage.SUBTITLE_STYLE.name),
+                arrow = true,
+            ) { openPage(SettingsPage.SUBTITLE_STYLE) }
+        }
+        item {
+            ClickRow(
+                title = "Online subtitles (OpenSubtitles.com)",
+                subtitle = if (s.osApiKey.isBlank()) "Find subtitles for movies and episodes that have none · tap to set up"
+                else "On" + if (s.osUser.isNotBlank()) " · signed in as ${s.osUser}" else " · not signed in (fewer downloads per day)",
+                modifier = focusAt("online"),
+            ) { editSubs = true }
+        }
+        item { SectionTitle("Sound") }
+        item {
+            LanguageRow("Preferred audio language", "When a channel or video has several audio tracks", s.audioLang) { code ->
+                vm.updateSettings { it.copy(audioLang = code) }
+            }
         }
         item {
             val context = androidx.compose.ui.platform.LocalContext.current
@@ -1060,117 +1035,96 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             }
         }
         item {
-            LanguageRow("Preferred audio language", "When a channel or video has several audio tracks", s.audioLang) { code ->
-                vm.updateSettings { it.copy(audioLang = code) }
-            }
-        }
-        item {
             SwitchRow(
-                "Software audio decoding",
-                "Turn on if some channels or films play without sound",
-                s.softwareAudio,
-                more = "Usually Dolby or DTS sound on TV boxes.",
-            ) { vm.updateSettings { it.copy(softwareAudio = !it.softwareAudio) } }
+                "Even out volume between channels",
+                "Quiet channels up, loud ones down",
+                s.levelVolume,
+                focusAt("volume"),
+                more = "Not for Dolby sound sent on to a receiver.",
+            ) { vm.updateSettings { it.copy(levelVolume = !it.levelVolume) } }
         }
-
-        item { SectionTitle("Subtitles") }
-        item {
-            // (11.7, the owner: on from the start, in the device's own language.)
-            ChoiceBlock(
-                "Show subtitles automatically",
-                when (s.subtitleMode) {
-                    "always" -> "Whenever there are subtitles or captions"
-                    "off" -> "Turn them on with the player's Subtitles button"
-                    else -> "In your language, when the sound isn't in it"
-                },
-                "What you pick in the player always comes first.",
-            ) {
-                ChipFlow {
-                    listOf("needed" to "When needed", "always" to "Always", "off" to "Off").forEach { (key, label) ->
-                        TagChip(label, s.subtitleMode == key) { vm.updateSettings { it.copy(subtitleShow = key) } }
+        item(key = "more") { MoreRow(moreOpen, "Sound timing · No sound · Same subtitles everywhere", focusAt("more")) { moreFor = if (moreOpen) "" else SettingsPage.SOUND.name } }
+        if (moreOpen) {
+            item {
+                // Sound timing (8.29): also in the player (Player → Sound timing), where it can be heard.
+                val inStep = app.falak.player.player.SoundTiming.label(s.audioDelayMs)
+                ChoiceBlock(
+                    "Sound timing",
+                    inStep + " · for sound out of step with the picture",
+                    "A soundbar often makes the sound late: move it earlier. Easiest to set while watching: in the player, " +
+                        "Player → Sound timing. This device only.",
+                    focusAt("soundTiming"),
+                    oneAnswer = false,
+                    value = if (s.audioDelayMs == 0) "In step" else inStep,
+                ) {
+                    ChipFlow {
+                        TagChip("− 50 ms", false) { vm.updateSettings { it.copy(audioDelayMs = app.falak.player.player.SoundTiming.clamp(it.audioDelayMs - 50)) } }
+                        TagChip("In step", s.audioDelayMs == 0) { vm.updateSettings { it.copy(audioDelayMs = 0) } }
+                        TagChip("+ 50 ms", false) { vm.updateSettings { it.copy(audioDelayMs = app.falak.player.player.SoundTiming.clamp(it.audioDelayMs + 50)) } }
                     }
                 }
             }
-        }
-        if (s.subtitleMode != "off") {
             item {
-                LanguageRow("Subtitle language", null, s.subtitleLang) { code ->
-                    vm.updateSettings { it.copy(subtitleLang = code) }
-                }
+                SwitchRow(
+                    "Software audio decoding",
+                    "Turn on if some channels or films play without sound",
+                    s.softwareAudio,
+                    more = "Usually Dolby or DTS sound on TV boxes.",
+                ) { vm.updateSettings { it.copy(softwareAudio = !it.softwareAudio) } }
             }
-        }
-        // (11.7, the owner: "always choose the subtitles and language I picked".)
-        item {
-            val kept = rememberKeptTracks(app.falak.player.player.TrackMemory.ALL_LIVE)
-            SwitchRow(
-                "Same subtitles and audio on all channels",
-                if (!s.sameTracksLive) "Off: each channel keeps its own"
-                else "On: " + (kept ?: "your last pick in the player"),
-                s.sameTracksLive,
-                more = "On, every channel uses the subtitles and the audio language you picked last on any channel, where it has them.",
-            ) { vm.updateSettings { it.copy(sameTracksLive = !it.sameTracksLive) } }
-        }
-        item {
-            val kept = rememberKeptTracks(app.falak.player.player.TrackMemory.ALL_VOD)
-            SwitchRow(
-                "Same subtitles and audio on all films and series",
-                if (!s.sameTracksVod) "Off: each title keeps its own"
-                else "On: " + (kept ?: "your last pick in the player"),
-                s.sameTracksVod,
-                more = "On, every film and episode uses the subtitles and the audio language you picked last on any of them, where it has them.",
-            ) { vm.updateSettings { it.copy(sameTracksVod = !it.sameTracksVod) } }
-        }
-        item {
-            ClickRow(
-                "Subtitle style",
-                listOf(
-                    SubtitleStyle.SIZES[s.subSize.coerceIn(0, 3)],
-                    if (s.subColor == "yellow") "Yellow" else "White",
-                    if (s.subEdge == "outline") "Outline" else "Dark box",
-                ).joinToString(" · "),
-                focusAt(SettingsPage.SUBTITLE_STYLE.name),
-                arrow = true,
-            ) { openPage(SettingsPage.SUBTITLE_STYLE) }
-        }
-        item {
-            ClickRow(
-                title = "Online subtitles (OpenSubtitles.com)",
-                subtitle = if (s.osApiKey.isBlank()) "Find subtitles for movies and episodes that have none · tap to set up"
-                else "On" + if (s.osUser.isNotBlank()) " · signed in as ${s.osUser}" else " · not signed in (fewer downloads per day)",
-                modifier = focusAt("online"),
-            ) { editSubs = true }
-        }
-        // Auto captions: the speech model's state; turned on per channel from the player's Subtitles button.
-        item {
-            val context = androidx.compose.ui.platform.LocalContext.current
-            LaunchedEffect(Unit) { app.falak.player.player.SpeechModel.refresh(context) }
-            val speech by app.falak.player.player.SpeechModel.state.collectAsState()
-            val model = app.falak.player.player.SpeechModel
-            ClickRow(
-                "Auto captions (English · beta)",
-                when (val st = speech) {
-                    is app.falak.player.player.SpeechModel.State.Ready ->
-                        "Ready on this device (${model.SIZE_LABEL}) · select to remove"
-                    is app.falak.player.player.SpeechModel.State.Downloading ->
-                        "Downloading the speech model… ${(st.fraction * 100).toInt()}%"
-                    is app.falak.player.player.SpeechModel.State.Failed ->
-                        "Couldn't download the speech model: ${st.message}. Select to try again."
-                    else ->
-                        "For English channels with none · select to download (${model.SIZE_LABEL})"
-                },
-                more = when (speech) {
-                    is app.falak.player.player.SpeechModel.State.Ready ->
-                        "Turn them on for a live channel with its Subtitles button; channels with captions of their own keep " +
-                            "those. ${model.CREDIT}"
-                    is app.falak.player.player.SpeechModel.State.Downloading, is app.falak.player.player.SpeechModel.State.Failed -> null
-                    else ->
-                        "Made on this device: nothing is sent anywhere. Turn them on with the Subtitles button on a live channel."
-                },
-            ) {
-                when (speech) {
-                    is app.falak.player.player.SpeechModel.State.Ready -> removeSpeech = true
-                    is app.falak.player.player.SpeechModel.State.Downloading -> Unit
-                    else -> model.download(context, (context.applicationContext as app.falak.player.FalakApp).repo.http)
+            // (11.7, the owner: "always choose the subtitles and language I picked".)
+            item {
+                val kept = rememberKeptTracks(app.falak.player.player.TrackMemory.ALL_LIVE)
+                SwitchRow(
+                    "Same subtitles and audio on all channels",
+                    if (!s.sameTracksLive) "Off: each channel keeps its own"
+                    else "On: " + (kept ?: "your last pick in the player"),
+                    s.sameTracksLive,
+                    more = "On, every channel uses the subtitles and the audio language you picked last on any channel, where it has them.",
+                ) { vm.updateSettings { it.copy(sameTracksLive = !it.sameTracksLive) } }
+            }
+            item {
+                val kept = rememberKeptTracks(app.falak.player.player.TrackMemory.ALL_VOD)
+                SwitchRow(
+                    "Same subtitles and audio on all films and series",
+                    if (!s.sameTracksVod) "Off: each title keeps its own"
+                    else "On: " + (kept ?: "your last pick in the player"),
+                    s.sameTracksVod,
+                    more = "On, every film and episode uses the subtitles and the audio language you picked last on any of them, where it has them.",
+                ) { vm.updateSettings { it.copy(sameTracksVod = !it.sameTracksVod) } }
+            }
+            // Auto captions: the speech model's state; turned on per channel from the player's Subtitles button.
+            item {
+                val context = androidx.compose.ui.platform.LocalContext.current
+                LaunchedEffect(Unit) { app.falak.player.player.SpeechModel.refresh(context) }
+                val speech by app.falak.player.player.SpeechModel.state.collectAsState()
+                val model = app.falak.player.player.SpeechModel
+                ClickRow(
+                    "Auto captions (English · beta)",
+                    when (val st = speech) {
+                        is app.falak.player.player.SpeechModel.State.Ready ->
+                            "Ready on this device (${model.SIZE_LABEL}) · select to remove"
+                        is app.falak.player.player.SpeechModel.State.Downloading ->
+                            "Downloading the speech model… ${(st.fraction * 100).toInt()}%"
+                        is app.falak.player.player.SpeechModel.State.Failed ->
+                            "Couldn't download the speech model: ${st.message}. Select to try again."
+                        else ->
+                            "For English channels with none · select to download (${model.SIZE_LABEL})"
+                    },
+                    more = when (speech) {
+                        is app.falak.player.player.SpeechModel.State.Ready ->
+                            "Turn them on for a live channel with its Subtitles button; channels with captions of their own keep " +
+                                "those. ${model.CREDIT}"
+                        is app.falak.player.player.SpeechModel.State.Downloading, is app.falak.player.player.SpeechModel.State.Failed -> null
+                        else ->
+                            "Made on this device: nothing is sent anywhere. Turn them on with the Subtitles button on a live channel."
+                    },
+                ) {
+                    when (speech) {
+                        is app.falak.player.player.SpeechModel.State.Ready -> removeSpeech = true
+                        is app.falak.player.player.SpeechModel.State.Downloading -> Unit
+                        else -> model.download(context, (context.applicationContext as app.falak.player.FalakApp).repo.http)
+                    }
                 }
             }
         }
@@ -1234,54 +1188,24 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             }
         }
         }
-        SettingsPage.PLAYER_BUTTONS -> playerButtonsPage(vm, s.playerButtonsOff, tvLayout, focusAt("first"))
+        SettingsPage.PLAYER_BUTTONS -> playerButtonsPage(vm, s.playerButtonsOff, tvLayout, isTablet, focusAt("first"))
         SettingsPage.REMINDERS -> {
             remindersPage(vm, state, focusAt("first"), notificationsOff) { addAlertWord = true }
         }
 
         SettingsPage.PLAYLISTS -> {
-        item { SectionTitle("Channel list", first = true) }
         item {
-            SwitchRow(
-                "Clean channel names",
-                "“AR: MBC 1 FHD ᴴᴰ” shows as “MBC 1”",
-                s.cleanNames,
-                focusAt("cleanNames"),
-                more = "With a small FHD mark beside it. The guide, favorites and search work as before.",
-            ) { vm.updateSettings { it.copy(cleanNames = !it.cleanNames) } }
+            ClickRow(
+                "Your playlists",
+                when (state.playlists.size) {
+                    0 -> "Add a playlist"
+                    1 -> state.playlists[0].name + " · add, edit or remove"
+                    else -> "${state.playlists.size} playlists · ${p?.name ?: state.playlists[0].name} open"
+                },
+                focusAt(SettingsPage.MY_PLAYLISTS.name),
+                arrow = true,
+            ) { openPage(SettingsPage.MY_PLAYLISTS) }
         }
-        item {
-            SwitchRow(
-                "Merge duplicate channels",
-                "A channel listed in several qualities shows once",
-                s.mergeDuplicates,
-                more = "The best one plays, and a lighter one takes over by itself if it keeps stopping to load. " +
-                    "Versions in other languages stay apart.",
-            ) { vm.updateSettings { it.copy(mergeDuplicates = !it.mergeDuplicates) } }
-        }
-        item {
-            SwitchRow(
-                "Group folders",
-                "“UK | Sports” and “UK | News” go in one “UK” folder",
-                s.groupFolders,
-                more = "Live TV: groups whose names start the same way share a folder. Turn off to see every group in one list.",
-            ) { vm.updateSettings { it.copy(groupFolders = !it.groupFolders) } }
-        }
-        item {
-            val hiddenNow = remember(state.dead) { state.dead.values.sumOf { app.falak.player.data.DeadChannels.hidden(it, System.currentTimeMillis()).size } }
-            SwitchRow(
-                "Hide channels that don't work",
-                "Left out of Live TV for a week" + if (hiddenNow > 0) " · hidden now: $hiddenNow" else "",
-                s.hideDead,
-                more = "A channel that can't be opened leaves the rows and lists, then shows again to be tried. " +
-                    "Favorites and the search still have it.",
-            ) { vm.updateSettings { it.copy(hideDead = !it.hideDead) } }
-            if (hiddenNow > 0) {
-                TextButton(onClick = { vm.forgetDeadChannels() }) { Text("Show them all again") }
-            }
-        }
-
-        item { SectionTitle("Your playlists") }
         if (p != null) {
             item {
                 ClickRow("Show & hide groups", "Hide groups you never watch, or bring them back", focusAt("groups"), arrow = true) {
@@ -1311,23 +1235,20 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                     ClickRow("Subscription", line) { vm.checkAccount(force = true) }
                 }
             }
-            // Provider report card: how the service has done on this device this week.
+        }
+        // Add-ons (GitHub version, not in the Kids profile), on a page of their own.
+        if (Addons.enabled && !vm.kidsActive) {
             item {
-                val context = androidx.compose.ui.platform.LocalContext.current
-                // A small file (two weeks of hourly figures), read when the page opens.
-                val report = remember(p.id, serviceReport) {
-                    runCatching {
-                        app.falak.player.data.ServiceReport.summary(
-                            app.falak.player.data.ServiceLogStore.read(context.filesDir, p.id),
-                            System.currentTimeMillis(),
-                        )
-                    }.getOrNull()
-                }
                 ClickRow(
-                    "Service report",
-                    report?.let { app.falak.player.data.ServiceReport.line(it) } ?: "How your provider has done this week",
-                    focusAt("service"),
-                ) { serviceReport = true }
+                    "Add-ons",
+                    when (s.addons.size) {
+                        0 -> "Films and series from Stremio-style add-ons"
+                        1 -> "Stremio · 1 add-on"
+                        else -> "Stremio · ${s.addons.size} add-ons"
+                    },
+                    focusAt(SettingsPage.ADDONS.name),
+                    arrow = true,
+                ) { openPage(SettingsPage.ADDONS) }
             }
         }
         item {
@@ -1359,24 +1280,6 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 ) {
                     ask.launch(android.Manifest.permission.POST_NOTIFICATIONS)
                 }
-            }
-        }
-
-        // Add-ons (GitHub version, not in the Kids profile): with the playlists, as on the Playlists page.
-        if (Addons.enabled && !vm.kidsActive) {
-            item {
-                SectionTitle("Add-ons")
-                LaunchedEffect(s.addons) { vm.addons.readNames(s.addons) }
-            }
-            if (s.addons.isNotEmpty()) {
-                item(key = "stremio") { ClickRow("Stremio", stremioLine(s, vm.addons), arrow = true) { vm.openStremio() } }
-            }
-            item {
-                ClickRow(
-                    "Add an add-on",
-                    "Films, series, sources and subtitles from Stremio-style add-ons, all inside Stremio.",
-                    focusAt("addons"),
-                ) { addingAddon = true }
             }
         }
 
@@ -1414,12 +1317,75 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                     vm.loadGuide(force = true, delayMs = 1_500)
                 }
             }
+        }
+        item(key = "more") { MoreRow(moreOpen, "Clean names · Merge duplicates · Folders · Guide time", focusAt("more")) { moreFor = if (moreOpen) "" else SettingsPage.PLAYLISTS.name } }
+        if (moreOpen) {
             item {
-                ClickRow(
-                    "Guide time correction",
-                    if (p.epgShiftMinutes == 0) "Off · for guides that show programmes too early or too late"
-                    else "${formatShift(p.epgShiftMinutes)} · tap to change",
-                ) { guideShift = true }
+                SwitchRow(
+                    "Clean channel names",
+                    "“AR: MBC 1 FHD ᴴᴰ” shows as “MBC 1”",
+                    s.cleanNames,
+                    focusAt("cleanNames"),
+                    more = "With a small FHD mark beside it. The guide, favorites and search work as before.",
+                ) { vm.updateSettings { it.copy(cleanNames = !it.cleanNames) } }
+            }
+            item {
+                SwitchRow(
+                    "Merge duplicate channels",
+                    "A channel listed in several qualities shows once",
+                    s.mergeDuplicates,
+                    more = "The best one plays, and a lighter one takes over by itself if it keeps stopping to load. " +
+                        "Versions in other languages stay apart.",
+                ) { vm.updateSettings { it.copy(mergeDuplicates = !it.mergeDuplicates) } }
+            }
+            item {
+                SwitchRow(
+                    "Group folders",
+                    "“UK | Sports” and “UK | News” go in one “UK” folder",
+                    s.groupFolders,
+                    more = "Live TV: groups whose names start the same way share a folder. Turn off to see every group in one list.",
+                ) { vm.updateSettings { it.copy(groupFolders = !it.groupFolders) } }
+            }
+            item {
+                val hiddenNow = remember(state.dead) { state.dead.values.sumOf { app.falak.player.data.DeadChannels.hidden(it, System.currentTimeMillis()).size } }
+                SwitchRow(
+                    "Hide channels that don't work",
+                    "Left out of Live TV for a week" + if (hiddenNow > 0) " · hidden now: $hiddenNow" else "",
+                    s.hideDead,
+                    more = "A channel that can't be opened leaves the rows and lists, then shows again to be tried. " +
+                        "Favorites and the search still have it.",
+                ) { vm.updateSettings { it.copy(hideDead = !it.hideDead) } }
+                if (hiddenNow > 0) {
+                    TextButton(onClick = { vm.forgetDeadChannels() }) { Text("Show them all again") }
+                }
+            }
+            if (p != null) {
+                // Provider report card: how the service has done on this device this week.
+                item {
+                    val context = androidx.compose.ui.platform.LocalContext.current
+                    // A small file (two weeks of hourly figures), read when the page opens.
+                    val report = remember(p.id, serviceReport) {
+                        runCatching {
+                            app.falak.player.data.ServiceReport.summary(
+                                app.falak.player.data.ServiceLogStore.read(context.filesDir, p.id),
+                                System.currentTimeMillis(),
+                            )
+                        }.getOrNull()
+                    }
+                    ClickRow(
+                        "Service report",
+                        report?.let { app.falak.player.data.ServiceReport.line(it) } ?: "How your provider has done this week",
+                        focusAt("service"),
+                    ) { serviceReport = true }
+                }
+                item {
+                    ClickRow(
+                        "Guide time correction",
+                        if (p.epgShiftMinutes == 0) "Off · for guides that show programmes too early or too late"
+                        else "${formatShift(p.epgShiftMinutes)} · tap to change",
+                        focusAt("guideTime"),
+                    ) { guideShift = true }
+                }
             }
         }
         }
@@ -1548,23 +1514,8 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         }
 
         SettingsPage.DEVICES -> {
-        // A backup file (8.28): everything that syncs, kept wherever the person likes (Files, Drive…). 9.0: a
-        // password can lock it (BackupUi.kt, shared with Your devices).
         item {
-            var note by remember { mutableStateOf<String?>(null) }
-            val backup = rememberBackup { note = it }
-            Column {
-                ClickRow(
-                    "Save a backup file",
-                    "Playlists, favorites and settings, in one file you keep",
-                    focusAt("backup"),
-                    more = "Playlists with their logins, favorites, lists, where you left films, add-ons and settings. You can lock it with a password.",
-                ) { backup.save() }
-                ClickRow("Restore from a backup file", "Brings back what the file has; what you changed here since stays", focusAt("restore")) {
-                    backup.restore()
-                }
-                note?.let { Text(it, fontFamily = Sans, fontSize = 13.sp, color = Muted, modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp)) }
-            }
+            ClickRow("Profiles & parental control", familyWords, focusAt(SettingsPage.FAMILY.name), arrow = true) { openPage(SettingsPage.FAMILY) }
         }
         item {
             ClickRow(
@@ -1611,6 +1562,24 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                     else s.keyActions.entries.joinToString(" · ") { (k, v) -> "${KeyActions.keyName(k.toIntOrNull() ?: 0)}: ${KeyActions.label(v)}" },
                     focusAt("keys"),
                 ) { remoteButtonsOpen = true }
+            }
+        }
+        // A backup file (8.28): everything that syncs, kept wherever the person likes (Files, Drive…). 9.0: a
+        // password can lock it (BackupUi.kt, shared with Your devices).
+        item {
+            var note by remember { mutableStateOf<String?>(null) }
+            val backup = rememberBackup { note = it }
+            Column {
+                ClickRow(
+                    "Save a backup file",
+                    "Playlists, favorites and settings, in one file you keep",
+                    focusAt("backup"),
+                    more = "Playlists with their logins, favorites, lists, where you left films, add-ons and settings. You can lock it with a password.",
+                ) { backup.save() }
+                ClickRow("Restore from a backup file", "Brings back what the file has; what you changed here since stays", focusAt("restore")) {
+                    backup.restore()
+                }
+                note?.let { Text(it, fontFamily = Sans, fontSize = 13.sp, color = Muted, modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp)) }
             }
         }
         }
@@ -1753,20 +1722,53 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             ) { vm.openStremio() }
         }
         item {
+            ClickRow(
+                "Add an add-on",
+                "Films, series, sources and subtitles from Stremio-style add-ons, all inside Stremio.",
+                focusAt("addons"),
+            ) { addingAddon = true }
+        }
+        item {
             ClickRow("Add, switch off or remove add-ons", "On Stremio's own Add-ons page", arrow = true) { vm.openStremio(manage = true) }
         }
         }
         SettingsPage.ABOUT -> {
-        // The guide to the main buttons, and what changed in this version (8.27): shown over the lists.
+        item { SectionTitle("What's wrong?", first = true) }
         item {
-            ClickRow("Show the guide again", "A short walk through the main buttons", focusAt("guide")) {
-                vm.updateSettings { it.copy(tourDue = true) }
-                vm.navigate("HOME")
+            ClickRow("A channel stops or won't open", "Check the connection · blocked server names · buffer", focusAt(SettingsPage.CONNECTION.name), arrow = true) { openPage(SettingsPage.CONNECTION) }
+        }
+        item {
+            ClickRow("No sound", "Some channels or films play without sound", focusAt("fixSound"), arrow = true) { fix("fixSound", SettingsPage.SOUND, "Software audio decoding") }
+        }
+        item {
+            ClickRow("Black picture or green lines", "Play with the other video player", focusAt("fixPicture"), arrow = true) { fix("fixPicture", SettingsPage.PLAYBACK, "Video player") }
+        }
+        item {
+            ClickRow("The TV guide is wrong or empty", "Other guides, or the calendar button while you watch the channel", focusAt("fixGuide"), arrow = true) { fix("fixGuide", SettingsPage.PLAYLISTS, "Guide sources") }
+        }
+        item {
+            ClickRow("Sound or subtitles out of step", "Move the sound a little earlier or later", focusAt("fixStep"), arrow = true) { fix("fixStep", SettingsPage.SOUND, "Sound timing") }
+        }
+        item { SectionTitle("Help") }
+        if (Updater.enabled) {
+            item {
+                ClickRow(
+                    title = if (vm.updateChecking) "Checking…" else "Check for updates",
+                    subtitle = "Looks for a newer version of The Player",
+                    modifier = focusAt("update"),
+                ) { vm.checkForUpdates(manual = true) }
             }
         }
         item {
             ClickRow("What changed in this version", "Where the big changes are", focusAt("changes")) {
                 vm.changesAgain = true
+                vm.navigate("HOME")
+            }
+        }
+        // The guide to the main buttons, and what changed in this version (8.27): shown over the lists.
+        item {
+            ClickRow("Show the guide again", "A short walk through the main buttons", focusAt("guide")) {
+                vm.updateSettings { it.copy(tourDue = true) }
                 vm.navigate("HOME")
             }
         }
@@ -1776,6 +1778,12 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 ClickRow("What's new", "New channels, films and series in your playlists", focusAt("news"), arrow = true) {
                     go("news") { vm.screen = Screen.NOTICES }
                 }
+            }
+        }
+        item {
+            val uri = androidx.compose.ui.platform.LocalUriHandler.current
+            ClickRow("Privacy policy", "What the app keeps, and what it never sends", focusAt("privacy")) {
+                runCatching { uri.openUri(PRIVACY_URL) }
             }
         }
         item {
@@ -1798,22 +1806,58 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 )
             }
         }
-        if (Updater.enabled) {
-            item {
-                ClickRow(
-                    title = if (vm.updateChecking) "Checking…" else "Check for updates",
-                    subtitle = "Looks for a newer version of The Player",
-                    modifier = focusAt("first"),
-                ) { vm.checkForUpdates(manual = true) }
+        }
+        }
+    }
+
+    // What the search of the settings found.
+    val searchItems: LazyListScope.() -> Unit = {
+        // (11.3) Not one that isn't on its page now (it opened the page with nothing lit).
+        val here = SettingsSearch.Here(
+            playlist = p != null, account = vm.accountReadable || vm.account != null, alarmsOff = alarmsOff,
+            phone = phoneHere, updates = Updater.enabled, kids = vm.kidsActive,
+        )
+        val found = SettingsSearch.find(query, tv = false) { e ->
+            SettingsSearch.there(e, here) && when (e.page) {
+                SettingsPage.ADDONS -> Addons.enabled && !vm.kidsActive
+                else -> (e.title != "Add an add-on" || Addons.enabled) &&
+                    (e.title != "Ask before torrents use mobile data" || app.falak.player.torrent.Torrents.available) &&
+                    (e.title != "City" || app.falak.player.data.PrayerCities.of(java.util.TimeZone.getDefault().id).isNotEmpty())
             }
         }
-        item {
-            val uri = androidx.compose.ui.platform.LocalUriHandler.current
-            ClickRow("Privacy policy", "What the app keeps, and what it never sends", focusAt("privacy")) {
-                runCatching { uri.openUri(PRIVACY_URL) }
+        if (found.isEmpty()) item(key = "settings-none") { Note("No setting found for “${query.trim()}”.") }
+        items(found, key = { "f|" + it.page.name + "|" + it.title + it.wholePage }) { e ->
+            ClickRow(e.title, if (e.wholePage) "Page" else "in " + e.page.title, arrow = true) {
+                searchedFor = query
+                searchedOn = page?.name
+                foundPage = e.page.name
+                fixRow = null
+                vm.settingsEntry = null
+                query = ""
+                vm.listToTop(listName(e.page))
+                if (e.wholePage) {
+                    vm.settingsFocus = null
+                    vm.settingsPage = e.page
+                } else {
+                    // A setting that shows only once another is set: that one.
+                    val missing = when (e.after) {
+                        "Set a PIN" -> !pinSet
+                        "Kids mode" -> !s.kidsMode
+                        "Pause & rewind live TV" -> s.liveBuffer != "on"
+                        "Show subtitles automatically" -> s.subtitleMode == "off"
+                        else -> false
+                    }
+                    val name = when {
+                        missing -> e.after!!
+                        e.title == "Set a PIN" && pinSet -> "Change or remove PIN"
+                        // (11.3) It is on the Prayer times page: that row.
+                        e.title == "City" -> "Prayer times"
+                        else -> e.title
+                    }
+                    val target = SettingsTarget(e.page, FOUND + name, name)
+                    vm.openSettingsAt(target)
+                }
             }
-        }
-        }
         }
     }
 
@@ -1850,55 +1894,39 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             }
         }
     } else if (twoPane) {
-        // TV: the list on the left, the page on the right.
-        Column(Modifier.fillMaxSize().padding(horizontal = if (shell == ShellMode.TOP) TV_SAFE_SIDE - 4.dp else if (shell == ShellMode.RAIL) 28.dp else pageMargin())) {
-            // (8.76, the owner: the sizes felt off on the TV) a slimmer heading, a narrower list with shorter
-            // lines, so all ten pages show without scrolling on a 960 × 540 dp screen under the menu.
-            Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    "Settings",
-                    fontFamily = Serif,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 20.sp,
-                    color = Paper,
-                    modifier = Modifier.weight(1f),
-                )
-                // (10.3) With the menu along the top, the time is in the menu (one place on every page).
-                if (shell != ShellMode.TOP) Clock()
+        // (12.0) A tablet on its side: the pages at the left with their search, the open one at the right.
+        Row(Modifier.fillMaxSize().padding(horizontal = pageMargin())) {
+            LazyColumn(Modifier.width(330.dp).fillMaxHeight(), contentPadding = PaddingValues(bottom = 32.dp)) {
+                item(key = "settings-head") { Box(Modifier.padding(horizontal = 4.dp)) { PageHeader("Settings", onBack = { if (query.isNotEmpty()) query = "" else vm.closePage() }, search = false) } }
+                item(key = "settings-search") { SettingsSearchBox(query) { query = it; vm.listToTop(listName(page) + "?") } }
+                hubItems()
             }
-            Row(Modifier.fillMaxSize()) {
-                LazyColumn(
-                    Modifier.width(264.dp).fillMaxHeight(),
-                    contentPadding = PaddingValues(bottom = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(1.dp),
-                ) { hubItems() }
-                Spacer(Modifier.width(16.dp))
-                Box(Modifier.width(1.dp).fillMaxHeight().background(Hairline))
-                Spacer(Modifier.width(24.dp))
-                Box(Modifier.weight(1f).fillMaxHeight().onFocusChanged { panelFocused = it.hasFocus }) {
-                    key(page) {
-                        val shown = page ?: SettingsPage.APPEARANCE
-                        LazyColumn(
-                            Modifier.fillMaxHeight().widthIn(max = 760.dp).fillMaxWidth(),
-                            state = pageList,
-                            contentPadding = PaddingValues(bottom = 32.dp),
-                        ) {
-                            item {
-                                if (shown.parent != null) {
-                                    Box(Modifier.padding(horizontal = 4.dp)) { PageHeader(shown.title, onBack = back) }
-                                } else {
-                                    Text(
-                                        shown.title,
-                                        fontFamily = Serif,
-                                        fontWeight = FontWeight.SemiBold,
-                                        fontSize = 20.sp,
-                                        color = Paper,
-                                        modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 4.dp),
-                                    )
-                                }
+            Spacer(Modifier.width(20.dp))
+            Box(Modifier.width(1.dp).fillMaxHeight().background(Hairline))
+            Spacer(Modifier.width(24.dp))
+            Box(Modifier.weight(1f).fillMaxHeight().onFocusChanged { panelFocused = it.hasFocus }) {
+                key(page) {
+                    val shown = page ?: SettingsPage.PLAYLISTS
+                    LazyColumn(
+                        Modifier.fillMaxHeight().widthIn(max = 760.dp).fillMaxWidth(),
+                        state = pageList,
+                        contentPadding = PaddingValues(bottom = 32.dp),
+                    ) {
+                        item {
+                            if (query.isBlank() && shown.parent != null) {
+                                Box(Modifier.padding(horizontal = 4.dp)) { PageHeader(shown.title, onBack = back, search = false) }
+                            } else {
+                                Text(
+                                    if (query.isBlank()) shown.title else "Search",
+                                    fontFamily = Serif,
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 24.sp,
+                                    color = Paper,
+                                    modifier = Modifier.padding(start = 4.dp, top = 14.dp, bottom = 8.dp),
+                                )
                             }
-                            pageItems(shown)
                         }
+                        if (query.isBlank()) pageItems(shown) else searchItems()
                     }
                 }
             }
@@ -1916,52 +1944,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 if (query.isBlank()) {
                     if (page == null) hubItems() else pageItems(page)
                 } else {
-                    // (11.3) Not one that isn't on its page now (it opened the page with nothing lit).
-                    val here = SettingsSearch.Here(
-                        playlist = p != null, account = vm.accountReadable || vm.account != null, alarmsOff = alarmsOff,
-                        phone = phoneHere, updates = Updater.enabled, kids = vm.kidsActive,
-                    )
-                    val found = SettingsSearch.find(query, tv = false) { e ->
-                        SettingsSearch.there(e, here) && when (e.page) {
-                            SettingsPage.ADDONS -> Addons.enabled && !vm.kidsActive
-                            else -> (e.title != "Add an add-on" || Addons.enabled) &&
-                                (e.title != "Ask before torrents use mobile data" || app.falak.player.torrent.Torrents.available) &&
-                                (e.title != "City" || app.falak.player.data.PrayerCities.of(java.util.TimeZone.getDefault().id).isNotEmpty())
-                        }
-                    }
-                    if (found.isEmpty()) item(key = "settings-none") { Note("No setting found for “${query.trim()}”.") }
-                    items(found, key = { "f|" + it.page.name + "|" + it.title + it.wholePage }) { e ->
-                        ClickRow(e.title, if (e.wholePage) "Page" else "in " + e.page.title, arrow = true) {
-                            searchedFor = query
-                            searchedOn = page?.name
-                            foundPage = e.page.name
-                            vm.settingsEntry = null
-                            query = ""
-                            vm.listToTop(listName(e.page))
-                            if (e.wholePage) {
-                                vm.settingsFocus = null
-                                vm.settingsPage = e.page
-                            } else {
-                                // A setting that shows only once another is set: that one.
-                                val missing = when (e.after) {
-                                    "Set a PIN" -> !pinSet
-                                    "Kids mode" -> !s.kidsMode
-                                    "Pause & rewind live TV" -> s.liveBuffer != "on"
-                                    "Show subtitles automatically" -> s.subtitleMode == "off"
-                                    else -> false
-                                }
-                                val name = when {
-                                    missing -> e.after!!
-                                    e.title == "Set a PIN" && pinSet -> "Change or remove PIN"
-                                    // (11.3) It is on the Prayer times page: that row.
-                                    e.title == "City" -> "Prayer times"
-                                    else -> e.title
-                                }
-                                val target = SettingsTarget(e.page, FOUND + name, name)
-                                vm.openSettingsAt(target)
-                            }
-                        }
-                    }
+                    searchItems()
                 }
             }
         }
@@ -2870,8 +2853,24 @@ internal fun ChoiceSheet(title: String, words: String, oneAnswer: Boolean, onClo
     }
 }
 
-/** (10.7) Settings → Player → Player buttons: a switch per button, how the row looks, and the default. */
-private fun LazyListScope.playerButtonsPage(vm: LibraryViewModel, off: List<String>, tv: Boolean, first: Modifier) {
+/** (12.0) The end of a page: what few people need, shown in place. [names]: a few of them. */
+@Composable
+private fun MoreRow(open: Boolean, names: String, modifier: Modifier, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(8.dp)
+    Row(
+        modifier.fillMaxWidth().padding(top = 10.dp).focusRing(shape).clip(shape).clickable(onClick = onClick).padding(vertical = 12.dp, horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(if (open) "Fewer settings" else "More settings", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = Paper)
+            if (!open) Text(names, style = MaterialTheme.typography.bodySmall, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Icon(if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = Faint)
+    }
+}
+
+/** (10.7) Settings → Watching → Player buttons: a switch per button, how the row looks, and the default. */
+private fun LazyListScope.playerButtonsPage(vm: LibraryViewModel, off: List<String>, tv: Boolean, tablet: Boolean, first: Modifier) {
     item(key = "look") {
         Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
             Text(
@@ -2880,10 +2879,10 @@ private fun LazyListScope.playerButtonsPage(vm: LibraryViewModel, off: List<Stri
                 color = Muted,
             )
             Spacer(Modifier.height(10.dp))
-            PlayerButtonsLook(off, tv)
+            PlayerButtonsLook(off, tv, tablet)
         }
     }
-    PlayerButtons.groups(tv).forEachIndexed { g, (heading, buttons) ->
+    PlayerButtons.groups(tv, tablet).forEachIndexed { g, (heading, buttons) ->
         item(key = "h$g") { SectionTitle(heading, first = g == 0) }
         items(buttons.size, key = { "b$g|" + buttons[it].key }) { i ->
             val b = buttons[i]
@@ -2907,22 +2906,22 @@ private fun LazyListScope.playerButtonsPage(vm: LibraryViewModel, off: List<Stri
 /** The player's buttons as they will look: the ones left on, in their order (Pause always). */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun PlayerButtonsLook(off: List<String>, tv: Boolean) {
+private fun PlayerButtonsLook(off: List<String>, tv: Boolean, tablet: Boolean) {
     val shape = RoundedCornerShape(16.dp)
     Column(
         Modifier.fillMaxWidth().clip(shape).background(Color(0xFF0B0A09)).border(1.dp, Hairline, shape).padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text("HOW THE PLAYER LOOKS", fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, letterSpacing = 1.sp, color = Color(0xFF8C857B))
-        val groups = PlayerButtons.groups(tv)
+        val groups = PlayerButtons.groups(tv, tablet).filter { g -> g.second.none { it.key == PlayerButtons.LAST } }
         // A phone's top row stands above the one under the seek bar.
-        val rows = if (tv) listOf(groups.flatMap { it.second }) else groups.map { it.second }.reversed()
+        val rows = if (tv || tablet) listOf(groups.flatMap { it.second }) else groups.map { it.second }.reversed()
         rows.forEachIndexed { r, buttons ->
             androidx.compose.foundation.layout.FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                if (tv && r == 0) ButtonLook(R.drawable.exo_styled_controls_pause)
+                if ((tv || tablet) && r == 0) ButtonLook(R.drawable.exo_styled_controls_pause)
                 buttons.filter { it.key !in off }.forEach { ButtonLook(playerButtonIcon(it.key, tv)) }
             }
         }
@@ -2946,6 +2945,8 @@ private fun playerButtonIcon(key: String, tv: Boolean): Int = when (key) {
     PlayerButtons.NEXT -> R.drawable.exo_styled_controls_next
     PlayerButtons.RECORD -> R.drawable.ic_pl_record
     PlayerButtons.TWO -> R.drawable.ic_pl_two
+    PlayerButtons.GUIDE -> R.drawable.ic_pl_guide_fix
+    PlayerButtons.LAST -> R.drawable.ic_nav_recent
     PlayerButtons.HOP -> R.drawable.ic_pl_hop
     PlayerButtons.LIVE -> R.drawable.ic_pl_live
     PlayerButtons.FAVORITE -> R.drawable.ic_pl_star_outline
@@ -3289,7 +3290,8 @@ private class HubEntry(
 @Composable
 private fun HubTiles(entries: List<HubEntry>, focusFor: (String) -> Modifier, onOpen: (SettingsPage) -> Unit) {
     androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
-        columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(4),
+        // (12.0) Five large tiles, three and two.
+        columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(3),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
         contentPadding = PaddingValues(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 24.dp),
@@ -3301,19 +3303,19 @@ private fun HubTiles(entries: List<HubEntry>, focusFor: (String) -> Modifier, on
             Column(
                 focusFor(e.page.name)
                     .fillMaxWidth()
-                    .height(112.dp.withText(1.6f))
+                    .height(146.dp.withText(1.6f))
                     .focusRing(shape)
                     .clip(shape)
                     .background(Ink2)
                     .border(1.dp, Hairline, shape)
                     .clickable { onOpen(e.page) }
-                    .padding(horizontal = 16.dp, vertical = 11.dp),
+                    .padding(horizontal = 20.dp, vertical = 16.dp),
             ) {
-                Box(Modifier.size(24.dp), contentAlignment = Alignment.CenterStart) { e.icon() }
-                Spacer(Modifier.height(6.dp))
+                Box(Modifier.size(28.dp), contentAlignment = Alignment.CenterStart) { e.icon() }
+                Spacer(Modifier.height(10.dp))
                 // (11.1) The whole name, on two lines when it needs them; what is set there takes the lines left.
-                Text(e.title, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 18.sp, color = Paper, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(e.summary, fontFamily = Sans, fontSize = 11.sp, lineHeight = 14.sp, color = Muted, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
+                Text(e.title, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, lineHeight = 22.sp, color = Paper, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(e.summary, fontFamily = Sans, fontSize = 12.sp, lineHeight = 16.sp, color = Muted, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
             }
         }
     }
@@ -3329,7 +3331,8 @@ internal fun ChoicePanel(title: String, short: String?, oneAnswer: Boolean, onCl
         onDismissRequest = onClose,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
     ) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {
+        // (12.0: a tablet has these panels too: a tap beside one closes it.)
+        Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { onClose() } }, contentAlignment = Alignment.CenterEnd) {
             val shape = RoundedCornerShape(16.dp)
             Column(
                 Modifier
@@ -3339,6 +3342,7 @@ internal fun ChoicePanel(title: String, short: String?, oneAnswer: Boolean, onCl
                     .clip(shape)
                     .background(Ink2)
                     .border(1.dp, Hairline, shape)
+                    .pointerInput(Unit) { detectTapGestures { } }
                     .onPreviewKeyEvent { e ->
                         if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft) {
                             onClose()

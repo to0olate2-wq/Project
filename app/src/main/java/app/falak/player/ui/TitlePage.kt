@@ -1,5 +1,15 @@
 package app.falak.player.ui
 
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.foundation.focusGroup
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.derivedStateOf
@@ -50,6 +60,8 @@ internal class TitleStageInfo(
     val art: Dp,
     /** TV: back to the top of the page, so the name shows again when the remote comes back to the buttons. */
     val toTop: () -> Unit = {},
+    /** (12.0) A tablet on its side: the title has the left half, something else the right one. */
+    val half: Boolean = false,
 )
 
 /** The picture of a film or a series behind its page, the page over it, and Back at the top left. */
@@ -64,14 +76,18 @@ internal fun TitleStage(
     onBack: () -> Unit,
     /** Back on a dark round of its own, so it reads over the words that scroll under it (10.8, Stremio's titles). */
     disc: Boolean = false,
+    /** (12.0) The picture behind the left part only, this much of the width (the series page of a tablet on its side). */
+    left: Float = 1f,
     content: @Composable (TitleStageInfo) -> Unit,
 ) {
     val tv = isTv()
+    val page = remember { FocusRequester() }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val portrait = !tv && maxWidth < 600.dp && maxHeight > maxWidth
         val art = when {
             tv -> maxHeight
             portrait -> minOf(maxHeight * 0.52f, maxWidth * 1.25f)
+            left < 1f -> maxHeight * 0.62f
             else -> maxHeight * 0.8f
         }
         MarqueeBackdrop(
@@ -80,13 +96,13 @@ internal fun TitleStage(
             name = name,
             list = list,
             mode = when {
-                portrait -> ArtMode.PORTRAIT
+                portrait || left < 1f -> ArtMode.PORTRAIT
                 tv -> ArtMode.BAND
                 else -> ArtMode.POSTER
             },
             scrolls = !tv,
             full = tv,
-            modifier = Modifier.fillMaxWidth().height(art),
+            modifier = Modifier.fillMaxWidth(left).height(art),
         )
         // (8.54) Seen on the TV emulator: Compose on a TV moves what the remote is on to 30% of the list's
         // height, so Play (inside the page's first item) scrolled the name and kicker off the top. Here the
@@ -95,23 +111,35 @@ internal fun TitleStage(
             androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides PlainScroll,
         ) {
             val scope = androidx.compose.runtime.rememberCoroutineScope()
-            content(
+            // (12.0) A group of its own: Down from Back or Search goes into it (below).
+            // (Left or Right past the last button stays there: it went up to Search.)
+            Box(
+                Modifier.fillMaxSize().focusRequester(page).focusProperties {
+                    onExit = { if (requestedFocusDirection == FocusDirection.Left || requestedFocusDirection == FocusDirection.Right) cancelFocusChange() }
+                }.focusGroup(),
+            ) { content(
                 TitleStageInfo(tv, portrait, art, toTop = {
                     if (list.firstVisibleItemIndex != 0 || list.firstVisibleItemScrollOffset != 0) {
                         scope.launch { list.animateScrollToItem(0) }
                     }
-                }),
-            )
+                }, half = left < 1f),
+            ) }
         }
         // (Over the page, so it is there however far the page has scrolled.)
         // (11.4) The page's name slid along under the arrow. A TV has them at the top of the page only (its remote has a
         // Back key); a phone has the arrow on a round of its own once the page has moved.
+        // (12.0, the owner: "the remote stays stuck at the top and doesn't come down"; the emulator: Up from Play lands on
+        // Search, and Down did nothing there.) Compose looks for what is below by whole lists first, and the page's list
+        // starts above these two (they stand on it), so it never counted as below. Down goes into the page by hand.
+        val down = Modifier.onPreviewKeyEvent { e ->
+            e.type == KeyEventType.KeyDown && e.key == Key.DirectionDown && runCatching { page.requestFocus() }.isSuccess
+        }
         val atTop by remember(list) { derivedStateOf { list.firstVisibleItemIndex == 0 && list.firstVisibleItemScrollOffset < 24 } }
-        if (!tv || atTop) IconButton(onClick = onBack, modifier = Modifier.padding(start = pageMargin() - 12.dp, top = 6.dp).then(if (!tv && (disc || !atTop)) Modifier.background(Ink.copy(alpha = 0.6f), CircleShape) else Modifier)) {
+        if (!tv || atTop) IconButton(onClick = onBack, modifier = down.padding(start = pageMargin() - 12.dp, top = 6.dp).then(if (!tv && (disc || !atTop)) Modifier.background(Ink.copy(alpha = 0.6f), CircleShape) else Modifier)) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Paper)
         }
         // The search of everything, opposite Back (8.48).
-        if (!tv || atTop) SearchAnywhereButton(Modifier.align(Alignment.TopEnd).padding(end = pageMargin() - 12.dp, top = 6.dp))
+        if (!tv || atTop) SearchAnywhereButton(down.align(Alignment.TopEnd).padding(end = pageMargin() - 12.dp, top = 6.dp))
     }
 }
 
@@ -184,8 +212,8 @@ internal fun TitleHead(
             story()
         } else {
             // Clear of Back; the words keep to the left of the picture.
-            Spacer(Modifier.height(if (stage.tv) 60.dp else 56.dp))
-            Column(Modifier.fillMaxWidth(if (stage.tv) 0.56f else 0.6f)) {
+            Spacer(Modifier.height(if (stage.tv) 60.dp else if (stage.half) stage.art * 0.42f else 56.dp))
+            Column(Modifier.fillMaxWidth(if (stage.tv) 0.56f else if (stage.half) 1f else 0.6f)) {
                 names()
                 if (!plot.isNullOrBlank()) Spacer(Modifier.height(12.dp))
                 story()

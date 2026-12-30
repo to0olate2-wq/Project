@@ -634,7 +634,7 @@ data class Settings(
     val softwareAudio: Boolean = false,
     val preferHls: Boolean = false,
     val openLast: Boolean = true,
-    /** (8.95) Free guides added by themselves for channels without one (Settings → Channels & TV guide). */
+    /** (8.95) Free guides added by themselves for channels without one (Settings → Playlists & channels). */
     val autoGuides: Boolean = true,
     /** (8.92) "last" / "ask" / "this" (see StartPlaylist); "" = as [openLast] says. This device's. */
     val openWith: String = "",
@@ -735,7 +735,7 @@ data class Settings(
     val cinemaTabs: List<String> = emptyList(),
     /** (8.77) The TV menu, arranged (empty = as it comes; see ui/TvMenu.kt); every look's since 10.3. */
     val cinemaMenu: List<String> = emptyList(),
-    /** (10.7) The player's buttons turned off (Settings → Player → Player buttons, see [PlayerButtons]), this device's. */
+    /** (10.7) The player's buttons turned off (Settings → Watching → Player buttons, see [PlayerButtons]), this device's. */
     val playerButtonsOff: List<String> = emptyList(),
     /** Live TV: groups whose names start the same way ("UK | Sports", "UK | News") fold into folders (8.20). */
     val groupFolders: Boolean = true,

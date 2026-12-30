@@ -704,19 +704,21 @@ private fun ClassicGuideRow(
             val paper = Paper
             val ink = Ink
             val dark = LocalPalette.current.dark
-            val shownProgs = remember(Same(programs), windowStart) { programs.orEmpty().filter { it.stop > windowStart && it.start < end } }
+            val shownProgs = remember(Same(programs), windowStart) { app.falak.player.data.ShortShows.cells(programs.orEmpty().filter { it.stop > windowStart && it.start < end }) }
             val density = LocalDensity.current
             if (shownProgs.isEmpty()) {
                 Box(Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)).background(tint(0.04f)).padding(horizontal = 12.dp), contentAlignment = Alignment.CenterStart) {
                     Text("No programme information", fontFamily = Sans, fontSize = 13.sp, color = Faint, maxLines = 1)
                 }
             }
-            shownProgs.forEach { prog ->
-                val from = ((prog.start.coerceAtLeast(windowStart) - windowStart).toFloat() / WINDOW_MS)
-                val to = ((prog.stop.coerceAtMost(end) - windowStart).toFloat() / WINDOW_MS)
+            // (12.0) Short programmes one after another share a box, named after the one on now (ShortShows).
+            shownProgs.forEach { cell ->
+                val prog = cell.named(now)
+                val from = ((cell.start.coerceAtLeast(windowStart) - windowStart).toFloat() / WINDOW_MS)
+                val to = ((cell.stop.coerceAtMost(end) - windowStart).toFloat() / WINDOW_MS)
                 val x = (gridWidth - 8.dp) * from
                 val w = ((gridWidth - 8.dp) * (to - from) - 4.dp).coerceAtLeast(2.dp)
-                val onNow = prog.start <= now && prog.stop > now
+                val onNow = cell.start <= now && cell.stop > now
                 val cellShape = RoundedCornerShape(8.dp)
                 Box(
                     Modifier
@@ -741,7 +743,7 @@ private fun ClassicGuideRow(
                 ) {
                     if (with(density) { w.toPx() } > 24f) {
                         Text(
-                            prog.title,
+                            if (cell.several) "${prog.title}  ·  ${cell.programs.size} short shows" else prog.title,
                             fontFamily = Sans,
                             fontWeight = if (onNow && lit) FontWeight.SemiBold else FontWeight.Medium,
                             fontSize = 14.sp,

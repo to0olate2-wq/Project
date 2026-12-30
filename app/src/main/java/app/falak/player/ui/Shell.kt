@@ -88,8 +88,8 @@ val BAR_HEIGHT = 56.dp
 val SHELL_SCREENS: Set<Screen> = setOf(Screen.LIBRARY, Screen.MORE, Screen.RECORDINGS, Screen.DOWNLOADS, Screen.NOTICES, Screen.SPORTS) + SETTINGS_SCREENS
 
 /** The menu for [screen]: none before a playlist is open, or on full-screen pages. */
-fun shellMode(hasPlaylist: Boolean, screen: Screen, tv: Boolean, width: Dp, grid: Boolean = false): ShellMode = when {
-    !hasPlaylist || screen !in SHELL_SCREENS -> ShellMode.NONE
+fun shellMode(hasPlaylist: Boolean, screen: Screen, tv: Boolean, width: Dp, grid: Boolean = false, tablet: Boolean = false): ShellMode = when {
+    !hasPlaylist || screen !in SHELL_SCREENS && !(tablet && screen in TABLET_SCREENS) -> ShellMode.NONE
     // (9.8) The Grid look's lists on a TV: no menu along the top; Left opens the groups, then the menu (Grid.kt).
     tv && grid && screen == Screen.LIBRARY -> ShellMode.NONE
     // TVs (8.42; the owner: the menu "up, not down or on the side", icons only): every look uses the menu along
@@ -176,7 +176,7 @@ fun AppShell(vm: LibraryViewModel, state: AppState, mode: ShellMode, content: @C
             ShellMode.RAIL -> if (phone) {
                 PhoneRail(vm, state, Modifier.align(Alignment.CenterStart).fillMaxHeight())
             } else {
-                ShellRail(vm, state, Modifier.align(Alignment.CenterStart).fillMaxHeight())
+                TabletRail(vm, state, Modifier.align(Alignment.CenterStart).fillMaxHeight())
             }
             ShellMode.BAR -> BottomBar(
                 vm, state,
@@ -280,34 +280,6 @@ private fun PhoneRail(vm: LibraryViewModel, state: AppState, modifier: Modifier)
         }
         Box(Modifier.width(1.dp).fillMaxHeight().background(Hairline))
     }
-}
-
-@Composable
-private fun ShellRail(vm: LibraryViewModel, state: AppState, modifier: Modifier) {
-    val sections = rememberSections(vm, state)
-    val screen = vm.screen
-    val current = vm.section.takeIf { it in sections } ?: sections.firstOrNull()
-    val recordingNow = rememberRecordings().any { it.state == RecState.RECORDING }
-    val hasLive = vm.index.live.isNotEmpty()
-    SideRail(
-        sections = sections,
-        selected = if (screen == Screen.LIBRARY) current else null,
-        hasGuide = hasLive,
-        onSelect = { s -> vm.openSection(s) },
-        onGuide = { vm.openFromMenu(Screen.GUIDE) },
-        // (8.61: Playlists and Add-ons are in Settings now.)
-        onPlaylists = null,
-        onSettings = { vm.openFromMenu(Screen.SETTINGS) },
-        settingsOpen = screen in SETTINGS_SCREENS,
-        // Recordings: live channels to record, and never in the Kids profile.
-        onRecordings = if (hasLive && !vm.kidsActive) ({ vm.openFromMenu(Screen.RECORDINGS) }) else null,
-        recordingsOpen = screen == Screen.RECORDINGS,
-        recordingNow = recordingNow,
-        // Add-ons: GitHub version only, never in the Kids profile.
-        onAddons = null,
-        addonsOpen = screen == Screen.ADDONS,
-        modifier = modifier,
-    )
 }
 
 // ---------- the bottom bar (phones held upright) ----------
@@ -433,7 +405,7 @@ internal fun BarTab(
 
 /** Three dots side by side: More. */
 @Composable
-private fun MoreDots(tint: Color, side: androidx.compose.ui.unit.Dp = 22.dp) {
+internal fun MoreDots(tint: Color, side: androidx.compose.ui.unit.Dp = 22.dp) {
     Canvas(Modifier.size(side)) {
         val r = size.minDimension / 11f
         val y = size.height / 2f
@@ -459,6 +431,8 @@ fun MoreScreen(vm: LibraryViewModel, state: AppState) {
     val unread = state.notices.count { !it.read }
     val hasLive = vm.index.live.isNotEmpty()
     val kids = vm.kidsActive
+    // (12.0) A tablet's menu has these beside the page already.
+    val inMenu = isTablet()
     var secondScreen by remember { mutableStateOf(SecondScreenTest.answer != null) }
     if (secondScreen) SecondScreenDialog(vm) { secondScreen = false }
     // A page opened from here: Back there comes back here.
@@ -476,17 +450,17 @@ fun MoreScreen(vm: LibraryViewModel, state: AppState) {
             }
         }
         // Search from here too (8.48): Home's search, through everything.
-        item(key = "search") { MoreRow(painterResource(R.drawable.ic_nav_search), "Search") { vm.openSearch() } }
-        if (Section.FAVORITES in sections) {
+        if (!inMenu) item(key = "search") { MoreRow(painterResource(R.drawable.ic_nav_search), "Search") { vm.openSearch() } }
+        if (Section.FAVORITES in sections && !inMenu) {
             item(key = "fav") {
                 MoreRow(rememberVectorPainter(Icons.Outlined.Star), "Favorites & lists", count = favCount) { vm.openListOver(Section.FAVORITES, null) }
             }
         }
-        if (hasLive) {
+        if (hasLive && !inMenu) {
             item(key = "guide") { MoreRow(painterResource(R.drawable.ic_nav_guide), "TV guide") { open(Screen.GUIDE) } }
         }
         // (11.3) The day's matches (a tab for them is off until "Arrange tab bar" adds it).
-        if (hasLive && !kids) {
+        if (hasLive && !kids && !inMenu) {
             item(key = "sports") { MoreRow(painterResource(R.drawable.ic_nav_sports), "Sports") { open(Screen.SPORTS) } }
         }
         if (Section.RECENT in sections) {
@@ -528,8 +502,8 @@ fun MoreScreen(vm: LibraryViewModel, state: AppState) {
                 MoreRow(painterResource(R.drawable.ic_pl_tv), "Second screen", detail = "What the TV plays, and its remote") { secondScreen = true }
             }
         }
-        item(key = "gap") { Spacer(Modifier.height(14.dp)) }
-        item(key = "settings") { MoreRow(rememberVectorPainter(Icons.Outlined.Settings), "Settings") { open(Screen.SETTINGS) } }
+        if (!inMenu) item(key = "gap") { Spacer(Modifier.height(14.dp)) }
+        if (!inMenu) item(key = "settings") { MoreRow(rememberVectorPainter(Icons.Outlined.Settings), "Settings") { open(Screen.SETTINGS) } }
     }
 }
 

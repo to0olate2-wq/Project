@@ -512,7 +512,7 @@ fun PageHeader(
         }
         Row(Modifier.offset(x = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             actions()
-            if (search && LocalShell.current != ShellMode.TOP) SearchAnywhereButton()
+            if (search && LocalShell.current != ShellMode.TOP && !(LocalShell.current == ShellMode.RAIL && isTablet())) SearchAnywhereButton()
         }
     }
 }

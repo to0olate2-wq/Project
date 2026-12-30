@@ -84,7 +84,7 @@ internal object TvMenu {
 
     /**
      * The menu as it comes, the same in every look (10.3). (9.7, the owner OK'd it: 12 icons were too many) Recently watched, Recordings,
-     * What's new and Update playlist are left out (Home's rows, Settings → Recordings & reminders, Settings → Help
+     * What's new and Update playlist are left out (Home's rows, Settings → Watching → Recordings & reminders, Settings → Help
      * and about, Settings → Playlists have them); "Arrange the menu" puts them back. Playlists and Downloads show
      * only when there is something behind them (two playlists or more, a download). (11.7) Sports is a page now, after Live TV.
      */

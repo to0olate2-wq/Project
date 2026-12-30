@@ -28,7 +28,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Settings → Player → Check the connection (8.31): three checks one after another, each shown as it
+ * Settings → Watching → Check the connection (8.31): three checks one after another, each shown as it
  * finishes, then which part is the slow one. On mobile data the internet test is smaller (5 MB).
  */
 @Composable

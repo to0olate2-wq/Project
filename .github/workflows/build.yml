@@ -480,6 +480,12 @@ jobs:
             target: android-tv
             arch: x86
             profile: tv_1080p
+          # (12.0) An 11-inch tablet (the owner has one): 1280 x 800 dp on its side.
+          - form: tablet
+            api: 34
+            target: google_apis
+            arch: x86_64
+            profile: pixel_tablet
     steps:
       - uses: actions/checkout@v4
 
@@ -549,8 +555,10 @@ jobs:
           # the big playlist in both looks (moving, previews, searching) with where the main thread was busy.
           # [zap] (11.0): zap.sh, changing channels between two picture sizes, and a channel with two qualities.
           # [back] (11.7): comeback.sh, leaving the app and coming back by its icon.
+          # [remote] (12.0): remote.sh, the arrows through Films and Series in each look, looking for a stuck remote.
+          # [pages] (12.0): pages.py, what each page is for, tried and read off the screen.
           # [stremio] (10.8): stremio.sh, Stremio with made-up add-ons from server.py.
-          script: LOOK=${{ contains(github.event.head_commit.message, '[classic]') && 'classic' || 'cinema' }} bash tools/device/${{ contains(github.event.head_commit.message, '[smooth]') && 'smooth' || contains(github.event.head_commit.message, '[stremio]') && 'stremio' || contains(github.event.head_commit.message, '[zap]') && 'zap' || contains(github.event.head_commit.message, '[back]') && 'comeback' || ((contains(github.event.head_commit.message, '[big]') || contains(github.event.head_commit.message, '[huge]')) && 'timing' || 'walk') }}.sh ${{ matrix.form }} app/build/outputs/apk/github/bench/app-github-bench.apk out-${{ matrix.form }}; bash tools/device/crash.sh ${{ matrix.form }} out-${{ matrix.form }}
+          script: ${{ contains(github.event.head_commit.message, '[pages]') && format('python3 tools/device/pages.py {0} app/build/outputs/apk/github/bench/app-github-bench.apk out-{0}; true ||', matrix.form) || '' }} LOOK=${{ contains(github.event.head_commit.message, '[classic]') && 'classic' || 'cinema' }} bash tools/device/${{ contains(github.event.head_commit.message, '[smooth]') && 'smooth' || contains(github.event.head_commit.message, '[stremio]') && 'stremio' || contains(github.event.head_commit.message, '[zap]') && 'zap' || contains(github.event.head_commit.message, '[back]') && 'comeback' || contains(github.event.head_commit.message, '[remote]') && 'remote' || ((contains(github.event.head_commit.message, '[big]') || contains(github.event.head_commit.message, '[huge]')) && 'timing' || 'walk') }}.sh ${{ matrix.form }} app/build/outputs/apk/github/bench/app-github-bench.apk out-${{ matrix.form }}; bash tools/device/crash.sh ${{ matrix.form }} out-${{ matrix.form }}
 
       # Also on a branch (device-phone / device-tv): the artifacts' storage can't be reached from every place
       # the results are read from.

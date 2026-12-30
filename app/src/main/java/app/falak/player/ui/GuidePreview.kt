@@ -2,6 +2,7 @@ package app.falak.player.ui
 
 import android.view.ViewGroup
 import androidx.compose.foundation.background
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -76,11 +77,13 @@ fun GuidePreviewPane(
     now: Long,
     onOpen: () -> Unit,
 ) {
-    val tv = isTv()
+    // (12.0) A tablet has a TV's room: a larger picture with its words and a button beside it.
+    val tablet = isTablet()
+    val tv = isTv() || tablet
     val timeFormat = rememberTimeFormat()
     val current = programs?.firstOrNull { now >= it.start && now < it.stop }
     val next = programs?.firstOrNull { it.start >= (current?.stop ?: now) }
-    val height: Dp = if (tv) 168.dp else 124.dp
+    val height: Dp = if (tablet) 216.dp else if (tv) 168.dp else 124.dp
     Row(
         Modifier.fillMaxWidth().height(height).padding(vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -131,7 +134,8 @@ fun GuidePreviewPane(
                 }
             }
             Spacer(Modifier.weight(1f))
-            Text(
+            if (tablet) PaperButton("Watch", androidx.compose.material.icons.Icons.Filled.PlayArrow, onClick = onOpen)
+            else Text(
                 if (tv) "Press OK again for full screen · Back to stop" else "Tap again for full screen",
                 fontFamily = Sans,
                 fontSize = 11.sp,

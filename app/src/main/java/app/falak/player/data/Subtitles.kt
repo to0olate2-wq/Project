@@ -63,7 +63,7 @@ class OpenSubtitles(private val http: OkHttpClient, private val apiKey: String, 
             params.forEach { (k, v) -> addQueryParameter(k, v) }
         }.build()
         http.newCall(request(url.toString()).build()).execute().use { res ->
-            if (res.code == 401 || res.code == 403) throw IOException("OpenSubtitles rejected the API key. Check it in Settings → Sound & subtitles → Online subtitles.")
+            if (res.code == 401 || res.code == 403) throw IOException("OpenSubtitles rejected the API key. Check it in Settings → Watching → Sound & subtitles → Online subtitles.")
             if (!res.isSuccessful) throw IOException("Subtitle search failed (HTTP ${res.code})")
             val root = Json.parseToJsonElement(res.body?.string().orEmpty()) as? JsonObject ?: return emptyList()
             val data = root["data"] as? JsonArray ?: return emptyList()
@@ -85,7 +85,7 @@ class OpenSubtitles(private val http: OkHttpClient, private val apiKey: String, 
     private class Login(val who: String, val token: String)
 
     /** The download was refused for the login. */
-    private class Refused : IOException("Log in to OpenSubtitles in Settings → Sound & subtitles → Online subtitles to download subtitles")
+    private class Refused : IOException("Log in to OpenSubtitles in Settings → Watching → Sound & subtitles → Online subtitles to download subtitles")
 
     /** Downloads the subtitle file (SRT) into [dir] and returns it. */
     fun download(result: SubtitleResult, dir: File): File {

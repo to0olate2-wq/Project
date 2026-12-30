@@ -422,6 +422,7 @@ class PlayerActivity : ComponentActivity() {
     /** Where each picture is (left, top, right, bottom), main first, for taps. */
     internal val rects = Array(MAX_SCREENS) { IntArray(4) }
     internal lateinit var twoButton: TextView
+    internal lateinit var guideButton: TextView
     internal lateinit var dualFrame: View
     internal val dualLabels = ArrayList<TextView>()
     internal lateinit var dualHint: TextView
@@ -599,6 +600,7 @@ class PlayerActivity : ComponentActivity() {
             "phone" -> false
             else -> detectTv(this)
         }
+        tablet = !tvLayout && resources.configuration.smallestScreenWidthDp >= 600
 
         root = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
         playerView = PlayerView(this).apply {
@@ -662,7 +664,7 @@ class PlayerActivity : ComponentActivity() {
             bannerView,
             FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.START)
                 // (11.1) On a TV on the same edges as the name and the buttons under the picture.
-                .apply { if (tvLayout) setMargins(dp(48), dp(27), dp(48), dp(27)) else setMargins(dp(24), dp(24), dp(24), dp(24)) },
+                .apply { if (big) setMargins(dp(48), dp(27), dp(48), dp(27)) else setMargins(dp(24), dp(24), dp(24), dp(24)) },
         )
 
         messageView = TextView(this).apply {
@@ -710,6 +712,8 @@ class PlayerActivity : ComponentActivity() {
         browseButton = pill("Channels", R.drawable.ic_pl_channels) { openBrowser() }
         // Live TV: a second channel beside this one.
         twoButton = pill("Two screens", R.drawable.ic_pl_two) { startPickingSecond() }.apply { visibility = View.GONE }
+        // (12.0) The guide shows another channel's programmes: find the right one and keep it.
+        guideButton = pill("Wrong TV guide", R.drawable.ic_pl_guide_fix) { showGuideFix() }.apply { visibility = View.GONE }
         // Watching a show from its start: back to the live channel.
         // (Or, paused or rewound on a live channel: back to what's on now.)
         liveButton = pill("Back to live", R.drawable.ic_pl_live) {
@@ -772,9 +776,9 @@ class PlayerActivity : ComponentActivity() {
                 addChosen(this, b, pillParams())
             }
         }
-        val left = group((if (tvLayout) listOf(pausePill) else emptyList()) + leftGroup())
+        val left = group((if (big) listOf(pausePill) else emptyList()) + leftGroup())
         val right = group(rightGroup())
-        if (tvLayout) {
+        if (big) {
             // The Pause button: a pill with its word, white under the remote.
             pausePill.setPadding(dp(18), 0, dp(22), 0)
             pausePill.compoundDrawablePadding = dp(10)
@@ -786,7 +790,7 @@ class PlayerActivity : ComponentActivity() {
             gravity = Gravity.CENTER_VERTICAL
             clipToPadding = false
             clipChildren = false
-            val side = dp(if (tvLayout) 40 else 8)
+            val side = dp(if (big) 40 else 8)
             setPadding(side, 0, side, 0)
             addView(left, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             addView(android.widget.Space(this@PlayerActivity), LinearLayout.LayoutParams(0, 1, 1f))
@@ -1203,7 +1207,6 @@ class PlayerActivity : ComponentActivity() {
         typed.setLength(0)
         if (::numberView.isInitialized) numberView.visibility = View.GONE
         repo.tvRow?.let { w -> runCatching { w() } }
-        closeLastChannels()
         rememberPlayedFrom()
         cast?.let { c -> runCatching { c.sessionManager.removeSessionManagerListener(castListener, com.google.android.gms.cast.framework.CastSession::class.java) } }
         if (!listening && !inPip && !screenOn()) startListening()
@@ -1670,15 +1673,6 @@ class PlayerActivity : ComponentActivity() {
         }
         // A key held after it did its job (e.g. OK held to add a screen): its repeats go nowhere.
         if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount > 0 && event.keyCode == swallowUpKey) return true
-        // (11.8) The row of the channels watched last has the remote while it is open; a key that isn't for it
-        // closes it (but the volume's) and does its own job.
-        lastRow?.takeIf { it.isOpen }?.let { r ->
-            if (r.handleKey(event)) {
-                if (event.action == KeyEvent.ACTION_DOWN) if (r.isOpen) keepLastChannels() else swallowUpKey = event.keyCode
-                return true
-            }
-            if (event.action == KeyEvent.ACTION_DOWN && !KeyActions.isVolume(event.keyCode)) closeLastChannels()
-        }
         // Stopped by the sleep timer: OK carries on.
         if (sleptByTimer && event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0 && !menuOpen && !browserOpen && !styleOpen &&
             (event.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || event.keyCode == KeyEvent.KEYCODE_ENTER || event.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER)
@@ -1858,7 +1852,8 @@ class PlayerActivity : ComponentActivity() {
                     swallowUpKey = event.keyCode
                     return true
                 } else if (live && !controlsShown && event.repeatCount == 0 && event.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && openLastChannels()) {
-                    // (11.8) Right on a live channel (TV): the channels watched last; none yet: the controls, as before.
+                    // (11.8) Right on a live channel (TV): the channels watched last, under the buttons since 12.0; none yet:
+                    // the controls, as before.
                     swallowUpKey = event.keyCode
                     return true
                 } else if (!controlsShown && canSeek()) {
@@ -2165,6 +2160,16 @@ class PlayerActivity : ComponentActivity() {
     internal var tvLayout = false
 
     /**
+     * (12.0, the owner: "the buttons on the tablet are tiny and split in two halves, make them exactly like the TV's") A
+     * tablet has the TV's look: the same sizes, all the buttons in one row under the bar. A finger does here what a phone's
+     * does (the middle buttons stay, for the next channel and Pause).
+     */
+    internal var tablet = false
+
+    /** The large look of the controls: a TV's and a tablet's. */
+    internal val big: Boolean get() = tvLayout || tablet
+
+    /**
      * The player turns with the phone the way the phone's own rotate setting says (Auto-rotate in
      * quick settings; with it off, Android offers a small rotate button when the phone is turned).
      * 8.10: the player's own Rotation button went (an old choice of it is no longer used).
@@ -2247,7 +2252,7 @@ class PlayerActivity : ComponentActivity() {
             // Five seconds without a key or a touch: the controls go and the page about what's paused comes. (11.3: not
             // over the caption style panel, nor in the way of the sleep timer's or a prayer's own message.)
             val quiet = android.os.SystemClock.elapsedRealtime() - lastTouchMs
-            if (quiet < PAUSE_PAGE_MS || drawerOpen() || browserOpen || menuOpen || styleOpen || lastRow?.isOpen == true || sleptByTimer || prayerPaused) {
+            if (quiet < PAUSE_PAGE_MS || drawerOpen() || browserOpen || menuOpen || styleOpen || sleptByTimer || prayerPaused) {
                 handler.postDelayed(this, 1_000)
                 return
             }
@@ -2587,7 +2592,7 @@ class PlayerActivity : ComponentActivity() {
     internal var wasReady = false
     internal val stalls = ArrayDeque<Long>()
 
-    // ---- service report (Settings → Channels & TV guide) ----
+    // ---- service report (Settings → Playlists & channels) ----
 
     /** When the live channel being started was chosen (elapsedRealtime); 0 once it plays or fails. */
     internal var serviceStartAt = 0L
@@ -2652,11 +2657,16 @@ class PlayerActivity : ComponentActivity() {
     // ---- Home's "For this hour" ----
 
     /** The live channel still playing two minutes on: noted on this device (never sent anywhere). */
-    /** (11.8) The channels watched last, at the foot of the picture (TV); made when first asked for. */
-    internal var lastRow: LastChannelsRow? = null
-    internal val hideLastRow = Runnable { closeLastChannels() }
+    /** (12.0) The channels watched last, under the buttons; made when they first come up on a live channel. */
+    internal var lastStrip: LastChannelsStrip? = null
+    internal val fillLastStrip = Runnable { fillStrip() }
+    /** ▶ (TV): the buttons come up with the remote on the strip. */
+    internal var stripWanted = false
+    /** Media3's controls, and the room under them for our own row of buttons (see attachToolbar, placeControls). */
+    internal var controlsBox: FrameLayout? = null
+    internal var controlsPad = 0
 
-    /** (11.8) TV: a channel reached with the channel keys counts as watched last once it has played a while. */
+    /** (11.8) A channel reached with the channel keys counts as watched last once it has played a while. */
     internal val noteRecent = object : Runnable {
         override fun run() {
             val ch = queue.getOrNull(index)

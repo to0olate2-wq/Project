@@ -7,6 +7,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +24,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.foundation.lazy.LazyRow
@@ -55,9 +57,15 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -76,8 +84,12 @@ import coil.compose.AsyncImage
 import app.falak.player.data.AppState
 import app.falak.player.data.Catchup
 import app.falak.player.data.Channel
+import app.falak.player.data.GuideCell
+import app.falak.player.data.ShortShows
+import app.falak.player.data.GroupFolders
 import app.falak.player.data.Kind
 import app.falak.player.data.Program
+import app.falak.player.data.mine
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
@@ -92,7 +104,8 @@ private val ChannelColumn = 150.dp
  * (9.5) Phones upright: the channels took 150 dp of a 411 dp screen, so programmes were cut ("Th", "Na"). There the
  * column is narrower (a smaller logo, the name on two lines), the rows lower, and each programme says its times.
  */
-private val PhoneChannelColumn = 104.dp
+// (12.0: 104 dp broke "Entertainment" in two.)
+private val PhoneChannelColumn = 114.dp
 private val PhoneRowHeight = 56.dp
 private const val HALF_HOUR = 30 * 60_000L
 
@@ -157,8 +170,21 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
         }
     }
     val guided = guidedOrNull.orEmpty()
-    val guideGroups = remember(guided) { guided.mapTo(LinkedHashSet()) { it.group }.toList() }
-    val channels = remember(guided, group) { if (group == null) guided else guided.filter { it.group == group } }
+    // (12.0, the owner: with a channel open in the guide there was no way to another group.) The groups are one button that
+    // is always there, over the picture too, and opens the same list to choose from as Live TV's.
+    val guideGroups = remember(guided) { guided.groupBy { it.group } }
+    val tree = remember(guideGroups, state.settings.groupFolders) {
+        val names = guideGroups.keys.toList()
+        if (state.settings.groupFolders) GroupFolders.build(names) else GroupFolders.flat(names)
+    }
+    val recentIds = vm.playlist?.let { state.recents[state.mine(it.id)] }.orEmpty()
+    val lately = remember(recentIds, vm.index, guideGroups) {
+        recentIds.asSequence().mapNotNull { vm.index.byId[it] }.filter { it.kind == Kind.LIVE && it.group in guideGroups }.map { it.group }.distinct().take(4).toList()
+    }
+    var choosing by remember { mutableStateOf(false) }
+    // Counts the groups picked here: a TV's remote goes to the first channel of the one picked.
+    var picked by remember { mutableIntStateOf(0) }
+    val channels = remember(guided, group) { if (group == null) guided else guideGroups[group].orEmpty() }
     val hScroll = rememberScrollState()
     val density = LocalDensity.current
     // (8.82) The part of the day the rows draw programmes for: what is in view and a screen's width on each side,
@@ -208,6 +234,8 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
         java.text.SimpleDateFormat(if (android.text.format.DateFormat.is24HourFormat(guideContext)) "HH:mm" else "h:mm", app.falak.player.data.AppDates.locale)
     }
     var details by remember { mutableStateOf<Pair<Channel, Program>?>(null) }
+    // (12.0) A box of several short programmes that was pressed: their list.
+    var several by remember { mutableStateOf<Pair<Channel, GuideCell>?>(null) }
     // The channel playing small above the guide (picking it again opens it full screen) and the
     // programme search (null = closed). Kept in the view model so tests can set them up.
     val preview = vm.guidePreview
@@ -251,7 +279,7 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
     }
 
     Column(Modifier.fillMaxSize().padding(horizontal = pageMargin())) {
-        PageHeader(if (group != null) "TV Guide · $group" else "TV Guide", onBack = back, search = false) {
+        PageHeader("TV Guide", onBack = back, search = false) {
             IconButton(onClick = { vm.guideSearch = if (searching) null else "" }) {
                 Icon(if (searching) Icons.Outlined.Close else Icons.Outlined.Search, contentDescription = "Search programmes", tint = Paper)
             }
@@ -261,7 +289,7 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
         }
         if (vm.guideLoading) BusyLine(Modifier.fillMaxWidth())
         if (vm.guideStatus.isNotEmpty()) {
-            // (8.99) "Add one in Settings → Channels & TV guide": a button that opens it.
+            // (8.99) "Add one in Settings → Playlists & channels": a button that opens it.
             HintText(
                 vm.guideStatus,
                 onOpen = { vm.openSettingsAt(it) },
@@ -295,29 +323,25 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
                 onAlert = { vm.toggleAlertWord(query) },
             )
         } else {
-            // While previewing, the picture takes the place of the day and group row.
-            // (10.5, the owner: crowded) the days and the groups in one row (they were two), a thin line between.
-            if (preview == null) LazyRow(
-                Modifier.fillMaxWidth().padding(vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                items(((-replayDays)..1).toList(), key = { "d:$it" }) { d ->
-                    TagChip(
-                        when (d) {
-                            0 -> "Today"
-                            -1 -> "Yesterday"
-                            1 -> "Tomorrow"
-                            else -> java.text.SimpleDateFormat("EEE d", app.falak.player.data.AppDates.locale)
-                                .format(Date(System.currentTimeMillis() + d * 86_400_000L))
-                        },
-                        d == day,
-                    ) { day = d }
+            // (10.5, the owner: crowded) one row: the group the guide shows, then the days, a thin line between.
+            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (guideGroups.size > 1 || group != null) {
+                    GroupPill(if (group == null) "All channels" else tree.title(group), channels.size, if (phoneGuide) 200.dp else 340.dp) { choosing = true }
+                    Box(Modifier.padding(horizontal = 12.dp).width(1.dp).height(22.dp).background(Hairline))
                 }
-                if (guideGroups.size > 1) {
-                    item(key = "__line") { Box(Modifier.padding(horizontal = 4.dp).width(1.dp).height(22.dp).background(Hairline)) }
-                    item(key = "__all") { TagChip("All · ${guided.size}", group == null) { vm.guideGroup = null } }
-                    items(guideGroups, key = { "g:$it" }) { g -> TagChip(g, group == g) { vm.guideGroup = g; vm.listToTop("guide|$g|") } }
+                LazyRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    items(((-replayDays)..1).toList(), key = { "d:$it" }) { d ->
+                        TagChip(
+                            when (d) {
+                                0 -> "Today"
+                                -1 -> "Yesterday"
+                                1 -> "Tomorrow"
+                                else -> java.text.SimpleDateFormat("EEE d", app.falak.player.data.AppDates.locale)
+                                    .format(Date(System.currentTimeMillis() + d * 86_400_000L))
+                            },
+                            d == day,
+                        ) { day = d }
+                    }
                 }
             }
 
@@ -363,7 +387,7 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
                             PaperButton("Show all channels with a guide") { vm.guideGroup = null }
                         }
                         else -> HintText(
-                            "No guide information yet. Add guide sources in Settings → Channels & TV guide.",
+                            "No guide information yet. Add guide sources in Settings → Playlists & channels.",
                             // (The line above may have its button already.)
                             onOpen = if (SettingsLinks.find(vm.guideStatus).isEmpty()) ({ t -> vm.openSettingsAt(t) }) else null,
                             color = Muted,
@@ -397,6 +421,14 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
                     goTo = null
                     vm.returnFocus = null
                 }
+                // TV: a group picked here: its first channel.
+                LaunchedEffect(picked) {
+                    if (picked == 0 || !tv) return@LaunchedEffect
+                    rows.scrollToItem(0)
+                    goTo = channels.firstOrNull()?.let { ReturnFocus(null, it.id) }
+                    delay(2_500)
+                    goTo = null
+                }
                 CompositionLocalProvider(LocalReturnFocus provides goTo) {
                 LazyColumn(Modifier.fillMaxSize().focusLoop(loop, rows, channels.size), state = rows, contentPadding = PaddingValues(bottom = 24.dp)) {
                     itemsIndexed(channels, key = { _, ch -> ch.id }) { i, ch ->
@@ -413,14 +445,17 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
                                 previewing = preview?.id == ch.id,
                                 onChannel = { pick(channels, ch) },
                                 onChannelLong = { vm.listSheetFor = ch },
+                                onLeft = if (tv && (guideGroups.size > 1 || group != null)) ({ choosing = true }) else null,
                                 onProgram = { prog ->
                                     // On now: preview first, full screen on the second press.
                                     val live = now >= prog.start && now < prog.stop
                                     if (live) pick(channels, ch) else details = ch to prog
                                 },
                                 onProgramLong = { prog -> details = ch to prog },
+                                onSeveral = { cell -> several = ch to cell },
                                 reminded = remindedAt[ch.id].orEmpty(),
                                 compactTimes = if (phoneGuide) shortTimes else null,
+                                cellTimes = shortTimes,
                                 onRemote = if (tv) ({ vm.noteCard(GUIDE_PLACE, null, ch.id); seen?.invoke(null, ch.id) }) else null,
                             )
                         }
@@ -429,6 +464,32 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
                 }
             }
         }
+    }
+
+    several?.let { (ch, cell) ->
+        ShortShowsList(ch, cell, now, timeFormat, remindedAt[ch.id].orEmpty(), onClose = { several = null }) { prog ->
+            several = null
+            // (As its own box: on now, the channel; else what can be done with it: a reminder, a recording, a replay.)
+            if (now >= prog.start && now < prog.stop) pick(channels, ch) else details = ch to prog
+        }
+    }
+    if (choosing) {
+        GroupFinderDialog(
+            guideGroups, tree, guided.size, 0, group, emptySet(), lately,
+            onPick = { g ->
+                choosing = false
+                vm.guideGroup = g
+                vm.listToTop("guide|$g|")
+                picked++
+            },
+            onOptions = {},
+            onManage = {
+                choosing = false
+                vm.guidePreview = null
+                vm.screen = Screen.GROUPS
+            },
+            onDismiss = { choosing = false },
+        )
     }
 
     details?.let { (ch, prog) ->
@@ -478,6 +539,24 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
     }
 }
 
+/** The group a page shows, with how many channels it has: opens the list to choose another. [most]: its width at most. */
+@Composable
+internal fun GroupPill(name: String, count: Int, most: Dp, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(50)
+    Row(
+        Modifier
+            .widthIn(max = most)
+            .focusRing(shape)
+            .glass(shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(name, color = Paper, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+        Text("  ${countLabel(count)}  ▾", color = Muted, fontFamily = Sans, fontSize = 13.sp, maxLines = 1, softWrap = false)
+    }
+}
+
 /** The channel the remote was on in the guide (see `vm.cardAt`). */
 internal const val GUIDE_PLACE = "guide"
 
@@ -500,12 +579,18 @@ private fun GuideRow(
     onChannelLong: () -> Unit,
     onProgram: (Program) -> Unit,
     onProgramLong: (Program) -> Unit,
+    /** (12.0) A box of several short programmes: their list. */
+    onSeveral: (GuideCell) -> Unit,
     /** Start times of this channel's programmes with a reminder. */
     reminded: Set<Long> = emptySet(),
     /** (9.5) A phone: the narrow layout, each programme with its times in this format. */
     compactTimes: java.text.DateFormat? = null,
+    /** The times in a box of several (a TV's boxes have none otherwise: the hours are along the top). */
+    cellTimes: java.text.DateFormat,
     /** (10.9) TV: the remote is on this row. */
     onRemote: (() -> Unit)? = null,
+    /** (12.0) TV: Left on the channel's name, the first thing in the row (the groups, as in Live TV). */
+    onLeft: (() -> Unit)? = null,
 ) {
     val compact = compactTimes != null
     val colors = MaterialTheme.colorScheme
@@ -524,12 +609,18 @@ private fun GuideRow(
                 .width(if (compact) PhoneChannelColumn else ChannelColumn)
                 .fillMaxHeight()
                 .then(if (onRemote != null && !onNow) Modifier.comeBackHere(null, ch.id) else Modifier)
+                .then(
+                    if (onLeft == null) Modifier else Modifier.onPreviewKeyEvent { e ->
+                        if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft) { onLeft(); true } else false
+                    },
+                )
                 .focusRing(cellShape)
                 .panel(cellShape, raised = true)
                 .then(if (previewing) Modifier.border(1.5.dp, Paper, cellShape) else Modifier)
                 .combinedClickable(onClick = onChannel, onLongClick = onChannelLong)
                 .oneNode(ch.name)
-                .padding(if (compact) 5.dp else 6.dp),
+                // (12.0) A name on two lines and its replay under it: the replay was cut.
+                .padding(horizontal = if (compact) 5.dp else 6.dp, vertical = if (ch.hasCatchup) 2.dp else if (compact) 5.dp else 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.size(if (compact) 26.dp else 36.dp, if (compact) 22.dp else 28.dp), contentAlignment = Alignment.Center) {
@@ -552,7 +643,7 @@ private fun GuideRow(
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (ch.hasCatchup) {
-                    Text("⟲ ${ch.catchupDays}d replay", style = MaterialTheme.typography.labelSmall, color = Signal)
+                    Text(if (compact) "⟲ ${ch.catchupDays}d" else "⟲ ${ch.catchupDays}d replay", style = MaterialTheme.typography.labelSmall, color = Signal)
                 }
             }
         }
@@ -574,18 +665,21 @@ private fun GuideRow(
                 // Only the programmes in [shownPx], and one more on each side, so the remote moving Left or Right
                 // always finds the next one (the row then scrolls and the next ones are made).
                 val density = LocalDensity.current
-                val first = inWindow.indexOfFirst { with(density) { xOf(minOf(it.stop, windowEnd), windowStart).roundToPx() } >= shownPx.first }
-                val last = inWindow.indexOfLast { with(density) { xOf(maxOf(it.start, windowStart), windowStart).roundToPx() } <= shownPx.last }
+                // (12.0) Short programmes one after another share a box (ShortShows): alone they had no room for a name.
+                val cells = remember(Same(programs), windowStart, windowEnd) { ShortShows.cells(inWindow) }
+                val first = cells.indexOfFirst { with(density) { xOf(minOf(it.stop, windowEnd), windowStart).roundToPx() } >= shownPx.first }
+                val last = cells.indexOfLast { with(density) { xOf(maxOf(it.start, windowStart), windowStart).roundToPx() } <= shownPx.last }
                 val made = if (first < 0 || last < 0 || first > last) {
-                    if (first >= 0) inWindow.subList(maxOf(0, first - 1), minOf(inWindow.size, first + 1))
-                    else inWindow.takeLast(1)
+                    if (first >= 0) cells.subList(maxOf(0, first - 1), minOf(cells.size, first + 1))
+                    else cells.takeLast(1)
                 } else {
-                    inWindow.subList(maxOf(0, first - 1), minOf(inWindow.size, last + 2))
+                    cells.subList(maxOf(0, first - 1), minOf(cells.size, last + 2))
                 }
-                for (prog in made) {
-                    key(prog.start, prog.stop, prog.title) {
-                        val start = maxOf(prog.start, windowStart)
-                        val end = minOf(prog.stop, windowEnd)
+                for (cell in made) {
+                    key(cell.start, cell.stop, cell.programs.first().title) {
+                        val prog = cell.named(now)
+                        val start = maxOf(cell.start, windowStart)
+                        val end = minOf(cell.stop, windowEnd)
                         val live = now >= prog.start && now < prog.stop
                         val shape = RoundedCornerShape(8.dp)
                         val cellX = xOf(start, windowStart)
@@ -602,8 +696,8 @@ private fun GuideRow(
                                 .background(
                                     if (live) Paper.copy(alpha = 0.13f) else Ink2,
                                 )
-                                .combinedClickable(onClick = { onProgram(prog) }, onLongClick = { onProgramLong(prog) })
-                                .oneNode(prog.title)
+                                .combinedClickable(onClick = { if (cell.several) onSeveral(cell) else onProgram(prog) }, onLongClick = { if (cell.several) onSeveral(cell) else onProgramLong(prog) })
+                                .oneNode(if (cell.several) "${prog.title}, ${cell.programs.size} short shows" else prog.title)
                                 // (11.3) A quarter of an hour had no name at all: it has room for one with less around it.
                                 .padding(horizontal = if (cellWidth < 74.dp) 4.dp else 8.dp, vertical = 6.dp),
                         ) {
@@ -624,7 +718,7 @@ private fun GuideRow(
                                     }
                                 },
                             ) {
-                                val bell = prog.start in reminded
+                                val bell = cell.programs.any { it.start in reminded }
                                 val weight = if (live) FontWeight.SemiBold else FontWeight.Normal
                                 val pad = if (cellWidth < 74.dp) 4.dp else 8.dp
                                 val whole = (if (Catchup.canReplay(ch, prog, now) && !live) "⟲ " else "") + prog.title
@@ -636,14 +730,20 @@ private fun GuideRow(
                                         style = MaterialTheme.typography.bodySmall,
                                         fontWeight = weight,
                                         // (Its first word alone is too long for the cell: one line of it, cut with dots.)
-                                        maxLines = if (compact || name == null) 1 else 2,
+                                        maxLines = if (compact || name == null || cell.several) 1 else 2,
                                         softWrap = name != null,
                                         overflow = TextOverflow.Ellipsis,
                                     )
                                 }
-                                if (compactTimes != null) {
+                                if (cell.several || compactTimes != null) {
+                                    val f = compactTimes ?: cellTimes
                                     Text(
-                                        "${compactTimes.format(Date(prog.start))}–${compactTimes.format(Date(prog.stop))}",
+                                        when {
+                                            // (On now: until when; the box goes on past it.)
+                                            cell.several && live -> "until ${f.format(Date(prog.stop))} · ${cell.programs.size} short shows"
+                                            cell.several -> "${cell.programs.size} short shows · ${f.format(Date(cell.start))}–${f.format(Date(cell.stop))}"
+                                            else -> "${f.format(Date(prog.start))}–${f.format(Date(prog.stop))}"
+                                        },
                                         style = MaterialTheme.typography.labelSmall,
                                         color = colors.onSurfaceVariant,
                                         maxLines = 1,
@@ -686,4 +786,61 @@ private fun cellTitle(title: String, room: androidx.compose.ui.unit.Dp, weight: 
 internal fun rememberTimeFormat(): java.text.DateFormat {
     val context = LocalContext.current
     return remember(context) { app.falak.player.data.AppDates.time(context) }
+}
+
+/**
+ * (12.0) The short programmes in one box of the guide, each with its time: from the right on a TV or a tablet, from the
+ * bottom on a phone. The one on now is lit and has the remote; those over are dim.
+ */
+@Composable
+private fun ShortShowsList(
+    ch: Channel,
+    cell: GuideCell,
+    now: Long,
+    times: java.text.DateFormat,
+    reminded: Set<Long>,
+    onClose: () -> Unit,
+    onPick: (Program) -> Unit,
+) {
+    val words = "${cell.programs.size} short shows · ${times.format(Date(cell.start))} – ${times.format(Date(cell.stop))}"
+    val start = remember(cell) { cell.programs.indexOfFirst { it.stop > System.currentTimeMillis() }.coerceAtLeast(0) }
+    val lines: @Composable () -> Unit = {
+        val first = remember { androidx.compose.ui.focus.FocusRequester() }
+        LaunchedEffect(Unit) {
+            repeat(8) {
+                delay(40)
+                if (runCatching { first.requestFocus() }.isSuccess) return@LaunchedEffect
+            }
+        }
+        cell.programs.forEachIndexed { i, prog ->
+            val shape = RoundedCornerShape(12.dp)
+            val live = now >= prog.start && now < prog.stop
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .then(if (i == start) Modifier.focusRequester(first) else Modifier)
+                    .focusRing(shape)
+                    .clip(shape)
+                    .then(if (live) Modifier.background(Paper.copy(alpha = GLASS_LIT_FILL)) else Modifier)
+                    .combinedClickable(onClick = { onPick(prog) })
+                    .padding(horizontal = 12.dp, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(times.format(Date(prog.start)), fontFamily = Sans, fontSize = 13.sp, color = if (live) Signal else Muted, maxLines = 1, modifier = Modifier.width(76.dp))
+                Text(
+                    prog.title,
+                    fontFamily = Sans,
+                    fontWeight = if (live) FontWeight.SemiBold else FontWeight.Normal,
+                    fontSize = 15.sp,
+                    color = if (prog.stop <= now) Faint else Paper,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                if (prog.start in reminded) Icon(Icons.Outlined.Notifications, contentDescription = "Reminder set", tint = Paper, modifier = Modifier.padding(start = 8.dp).size(16.dp))
+            }
+        }
+    }
+    if (isPhone()) ChoiceSheet(ch.name, words, oneAnswer = false, onClose = onClose, content = lines)
+    else ChoicePanel(ch.name, words, oneAnswer = false, onClose = onClose, content = lines)
 }

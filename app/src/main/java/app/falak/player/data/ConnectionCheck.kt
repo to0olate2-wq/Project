@@ -4,7 +4,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 
 /**
- * Settings → Player → Check the connection (8.31; the owner picked it from what other apps have):
+ * Settings → Watching → Check the connection (8.31; the owner picked it from what other apps have):
  * how fast this device's internet is, whether the provider answers and how quickly, and how fast a
  * channel comes from it. Then one plain line on which part is the slow one.
  */

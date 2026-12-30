@@ -224,6 +224,7 @@ internal fun PlayerActivity.addScreen(list: List<Channel>, at: Int) {
         playerView.useController = false
         bannerView.visibility = View.GONE
         twoButton.visibility = View.GONE
+        guideButton.visibility = View.GONE
         updateHopButton()
         updateHandoffButton()
     }
@@ -261,6 +262,7 @@ internal fun PlayerActivity.endDual(keep: Int = heard, replay: Boolean = true) {
         // (11.3) One picture again: its own buttons come back (they waited for the next channel).
         queue.getOrNull(index)?.let {
             twoButton.visibility = if (it.kind == Kind.LIVE && !it.id.startsWith("cu:")) View.VISIBLE else View.GONE
+            guideButton.visibility = if (canFixGuide(it)) View.VISIBLE else View.GONE
         }
         updateHopButton()
         updateHandoffButton()
@@ -278,6 +280,7 @@ internal fun PlayerActivity.endDual(keep: Int = heard, replay: Boolean = true) {
     } else {
         queue.getOrNull(index)?.let {
             twoButton.visibility = if (it.kind == Kind.LIVE && !it.id.startsWith("cu:")) View.VISIBLE else View.GONE
+            guideButton.visibility = if (canFixGuide(it)) View.VISIBLE else View.GONE
             updateHopButton()
             updateHandoffButton()
             showBanner(it)

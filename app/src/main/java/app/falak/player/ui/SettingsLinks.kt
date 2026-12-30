@@ -41,9 +41,9 @@ object SettingsLinks {
     const val ARROW = " → "
     private const val START = "Settings → "
 
-    /** Pages by the names hints use (their titles, and the row that opens a page of its own). */
+    /** Pages by the names hints use (their titles). */
     private val PAGE_NAMES: List<Pair<String, SettingsPage>> =
-        SettingsPage.entries.map { it.title to it } + ("Connection & troubleshooting" to SettingsPage.CONNECTION)
+        SettingsPage.entries.map { it.title to it }
 
     /**
      * The settings a hint can name, on each page, with the focus key their row has in SettingsScreen. Keep these in
@@ -58,6 +58,7 @@ object SettingsLinks {
             "Arrange the menu" to "arrange",
         ),
         SettingsPage.PLAYBACK to listOf(
+            "Video player" to "player",
             "Still watching?" to "stillWatching",
             "Ask “Still watching?”" to "stillWatching",
             "Skip intro and credits buttons" to "skips",
@@ -77,7 +78,7 @@ object SettingsLinks {
             "Show & hide groups" to "groups",
             "Guide sources" to "guideSources",
             "Add free guides by themselves" to "autoGuides",
-            "Add an add-on" to "addons",
+            "Guide time correction" to "guideTime",
         ),
         SettingsPage.FAMILY to listOf(
             "Profiles" to "profiles",
@@ -90,7 +91,7 @@ object SettingsLinks {
             "Phone remote" to "remote",
         ),
         SettingsPage.ABOUT to listOf(
-            "Check for updates" to "first",
+            "Check for updates" to "update",
             "Show the guide again" to "guide",
             "What changed in this version" to "changes",
         ),
@@ -114,7 +115,7 @@ object SettingsLinks {
         return out
     }
 
-    /** The hint starting with "Settings → " at the start of [path] ("Settings → Player → Connection"). */
+    /** The hint starting with "Settings → " at the start of [path] ("Settings → Fix a problem & help → Connection"). */
     fun target(path: String): SettingsTarget? = read(path, if (path.startsWith(START)) START.length else 0)?.second
 
     /** The player's "SETTINGS:PAGE:key" back into a target (null: Settings' first page). */
@@ -140,7 +141,7 @@ object SettingsLinks {
                 .maxByOrNull { it.first.length }
             val row = page?.let { p -> ROWS[p].orEmpty().filter { named(text, i, it.first) }.maxByOrNull { it.first.length } }
             when {
-                // The longer name wins ("Connection & troubleshooting" over a setting called "Connection").
+                // The longer name wins ("Player buttons" over a setting called "Player").
                 nextPage != null && (row == null || nextPage.first.length >= row.first.length) -> {
                     page = nextPage.second
                     label = nextPage.first

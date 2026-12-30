@@ -19,6 +19,11 @@ class PlayerButtonsTest {
         val phone = PlayerButtons.groups(false).flatMap { it.second }.map { it.key }
         assertTrue(PlayerButtons.LOCK in phone && PlayerButtons.LOCK !in tv)
         assertTrue(PlayerButtons.HOME in phone && PlayerButtons.HOME !in tv)
+        // (12.0) A tablet: a phone's buttons, laid out as a TV's.
+        val tablet = PlayerButtons.groups(false, tablet = true).flatMap { it.second }.map { it.key }
+        assertEquals(phone.toSet(), tablet.toSet())
+        assertEquals(tablet.size, tablet.distinct().size)
+        for (all in listOf(tv, phone)) assertTrue(PlayerButtons.GUIDE in all && PlayerButtons.LAST in all)
         assertEquals(tv.size, tv.distinct().size)
         assertEquals(phone.size, phone.distinct().size)
         assertEquals("All shown", PlayerButtons.summary(emptyList(), true))

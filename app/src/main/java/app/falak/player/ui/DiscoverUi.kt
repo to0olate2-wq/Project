@@ -115,7 +115,7 @@ fun SportsShelf(vm: LibraryViewModel, state: AppState, matches: List<Sports.Matc
     if (matches.isEmpty()) return
     val context = LocalContext.current
     var choose by remember { mutableStateOf<Sports.Match?>(null) }
-    Shelf("Sports on now & today", key = "sports", onSeeAll = { vm.screen = Screen.SPORTS }) {
+    Shelf("Sports on now & today", key = "sports", onSeeAll = { vm.screen = Screen.SPORTS }, seeAllHeight = 124.dp) {
         items(matches.take(30), key = { "m:" + it.key }) { m ->
             MatchCard(
                 m, now, matchReminded(state, vm.playlist?.id, m),

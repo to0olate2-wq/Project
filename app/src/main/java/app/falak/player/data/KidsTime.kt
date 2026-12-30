@@ -24,7 +24,7 @@ data class KidsShare(
 )
 
 /**
- * Kids screen time (Settings → Profiles & parental control, with kids mode on): how long the Kids
+ * Kids screen time (Settings → Family & devices → Profiles & parental control, with kids mode on): how long the Kids
  * profile may watch each day, and a bedtime until the morning. When time is up the film or episode
  * on finishes if it ends soon (a live programme the same), then playing stops with a friendly
  * page; a grown-up's PIN adds time. Counted while something plays in the Kids profile.

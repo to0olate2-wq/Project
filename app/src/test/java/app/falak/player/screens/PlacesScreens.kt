@@ -57,6 +57,8 @@ abstract class PlacesShots : ScreenshotBase() {
         back()
         same("Back to the page it is under", SettingsPage.SOUND, vm.settingsPage)
         back()
+        same("Back to the page that is under", SettingsPage.PLAYBACK, vm.settingsPage)
+        back()
         same("Back to the list of settings", Screen.SETTINGS to null, vm.screen to vm.settingsPage)
         back()
         same("Back to the group", Triple(Screen.LIBRARY, Section.LIVE, "Sports"), Triple(vm.screen, vm.section, vm.group))

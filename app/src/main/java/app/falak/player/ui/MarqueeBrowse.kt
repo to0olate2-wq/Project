@@ -118,7 +118,8 @@ private fun marqueeFraction(height: Dp, section: Section? = null, portrait: Bool
     tv -> 1f
     // A phone on its side (8.38): less picture, so the first row shows under it.
     height < 480.dp -> 0.7f
-    section == Section.HOME -> 0.6f
+    // (12.0: Films and Series on a tablet too: "Up next" was cut under a picture that tall.)
+    section == Section.HOME || height >= 640.dp -> 0.6f
     else -> 0.74f
 }
 

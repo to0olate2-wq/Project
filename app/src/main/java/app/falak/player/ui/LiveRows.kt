@@ -158,7 +158,7 @@ internal fun LiveRows(
         }
         if (folder == null && favShown.isNotEmpty()) {
             item(key = "fav") {
-                Shelf("Favorites", onSeeAll = { onGroup(FAV_FILTER) }, key = LIVE_FAV_ROW, count = countLabel(favorites.size), channels = favorites) {
+                Shelf("Favorites", onSeeAll = { onGroup(FAV_FILTER) }, key = LIVE_FAV_ROW, count = countLabel(favorites.size), channels = favorites, seeAllHeight = width * 9f / 16f) {
                     items(favShown, key = { it.id }) { ch -> card(ch, favorites) }
                 }
             }
@@ -257,11 +257,12 @@ private fun GroupRow(
         count = if (locked) null else countLabel(all.size),
         channels = all,
         locked = locked,
+        seeAllHeight = null,
     ) {
         items(shown, key = { it.id }) { ch -> card(ch, all) }
         if (closed || all.size > shown.size) {
             item(key = "__all") {
-                OpenTile(if (locked) "Locked" else if (closed) "Open" else "See all ${countLabel(all.size)}", width) { onGroup(name) }
+                OpenTile(name, if (locked) "Locked" else if (closed) "Open" else "See all ${countLabel(all.size)}", width) { onGroup(name) }
             }
         }
     }
@@ -269,11 +270,11 @@ private fun GroupRow(
 
 /** A tile the size of a channel's that opens the whole group. */
 @Composable
-private fun OpenTile(text: String, width: Dp, onClick: () -> Unit) {
+private fun OpenTile(row: String, text: String, width: Dp, onClick: () -> Unit) {
     val shape = RoundedCornerShape(8.dp)
     Column(Modifier.width(width)) {
         Box(
-            Modifier.fillMaxWidth().aspectRatio(16f / 9f).cardFocus(shape).clip(shape).background(Ink2).clickable(onClick = onClick),
+            Modifier.fillMaxWidth().aspectRatio(16f / 9f).comeBackHere(row, SEE_ALL).cardFocus(shape).clip(shape).background(Ink2).clickable(onClick = onClick),
             contentAlignment = Alignment.Center,
         ) {
             Text(

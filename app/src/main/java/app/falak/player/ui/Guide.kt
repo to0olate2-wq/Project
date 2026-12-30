@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -62,6 +63,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 
 /*
  * The welcome page, the guide over the app's buttons, and what changed in an update (8.27; the
@@ -139,7 +141,7 @@ object Guide {
             "While you watch",
             (if (tv) "Up and Down change the channel, OK shows the buttons. " else "The house at the top of the player takes you straight back to Home. ") +
                 "\"Skip intro\" shows while an intro plays: press it to skip, or let it play. " +
-                "You can see this guide again in Settings → Help and about.",
+                "You can see this guide again in Settings → Fix a problem & help.",
         ),
     )
 }
@@ -156,7 +158,7 @@ fun Modifier.guideAnchor(key: String): Modifier = composed {
 
 /**
  * The guide running now, over everything (nothing when none is). (8.99) A step whose words name a setting
- * ("Settings → Help and about") has a button that ends the guide and opens it ([onSetting]).
+ * ("Settings → Fix a problem & help") has a button that ends the guide and opens it ([onSetting]).
  */
 @Composable
 fun GuideOverlay(onSetting: (SettingsTarget) -> Unit = {}) {
@@ -171,9 +173,21 @@ fun GuideOverlay(onSetting: (SettingsTarget) -> Unit = {}) {
     val open = remember { FocusRequester() }
     val link = remember(step) { SettingsLinks.find(step.text).firstOrNull()?.target }
     BackHandler { Guide.finish() }
+    // (12.0) The remote is on Next, and stays in the card: the page under it still opening took it for a card or a group
+    // of its own.
+    var inCard by remember { mutableStateOf(false) }
     LaunchedEffect(i) {
         delay(60)
         runCatching { next.requestFocus() }
+    }
+    // (One watch for as long as the card is there. Started again at each change of [inCard], it missed the page taking the
+    // remote in the same moment the card got it: seen once on the TV emulator, in Grid.)
+    LaunchedEffect(Unit) {
+        while (true) {
+            androidx.compose.runtime.snapshotFlow { inCard }.first { !it }
+            delay(80)
+            if (!inCard) runCatching { next.requestFocus() }
+        }
     }
     val pad = with(density) { 6.dp.toPx() }
     val hole = step.keys.firstNotNullOfOrNull { Guide.anchors[it] }?.translate(-origin)?.inflate(pad)
@@ -182,6 +196,7 @@ fun GuideOverlay(onSetting: (SettingsTarget) -> Unit = {}) {
         Modifier
             .fillMaxSize()
             .onGloballyPositioned { origin = it.positionInRoot() }
+            .onFocusChanged { inCard = it.hasFocus }
             .pointerInput(i) { detectTapGestures { Guide.next() } }
             // The remote stays in the card: Left is Skip, Right is Next; Up is the setting's button (when the step has
             // one), Down leaves it.

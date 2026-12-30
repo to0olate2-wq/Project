@@ -11,6 +11,9 @@ The owner is not a developer: reply briefly, in plain words, answer first. This 
 - **User count** is always on. Never add a Settings option for it.
 - **Sync is Wi-Fi linking only** (owner's choice, 8.2): no Google sign-in or cloud. Everything syncs;
   playlist passwords are copied over Wi-Fi too. The TV gets playlists sent from the phone.
+- **No change may cost speed or memory of old things** (the owner, 30 Dec 2026): not how fast the app opens, plays or moves, and
+  nothing the person had set, saved, watched or picked. New fields get defaults that keep the old behaviour; a moved setting
+  keeps its value; check both before a release (`[device]` runs against the last version, an old state file read by the new one).
 - "Make no mistake": check the change, let CI's tests pass, confirm the release is published, and
   say plainly what has **not** been tried on a real phone or TV (nothing is device-tested here).
 
@@ -1647,6 +1650,45 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   A new page with a picture uses `rememberSmallPicture`, never its own timer. Tests: `SmallPictureTest`, `LastChannelsScreens`;
   `tools/device/onepicture.sh` counts the streams open at the made-up provider (`server.py`: `/streams`, `PACE=1` = a channel sent
   at its own speed).
+
+- **12.0 (the owner: "in the TV guide, once I open a channel of a group I can't pick the other groups"):** the small picture
+  took the place of the days and groups. The guide's group is one button now (`GroupPill`), there with a channel playing small
+  too; it opens `GroupFinderDialog`, as Left on a channel's name does on a TV (every look). `ui/TypeBox.kt`: a box to type in
+  is a button for a TV's remote until OK (`rememberTypeBox`, `typeBox`, `typeField`): "Choose a group" opened with the keyboard over
+  its groups. **Use it for any new text box on a TV page.** `[device] [pages]` = `tools/device/pages.py`: does things on each page
+  and reads the answer off the screen, on the phone, TV and (new) 11-inch tablet emulators.
+  Also in 12.0 (the owner saw pictures of each and said yes; the report button he took back: **no "report a channel"**):
+  - **The remote stuck at the top of a film's and a series' page** (the owner; found by `[device] [remote]`): Up from Play lands on Back or
+    Search, which stand over the page's list, and Down did nothing. **Compose's arrow search weighs whole focus groups (a list)
+    by their own rectangle first**: a list that starts above the element isn't "below" it. `TitleStage` sends Down into the page by
+    hand (its content is one `focusGroup` with a requester). Anything focusable drawn over a full-height list needs the same.
+    `[device] [remote]` = `tools/device/remote.sh` + `BenchRemote` (bench build): real arrow keys through Films, Series, a group, a film,
+    a series, Home and Live TV in each look; after each key it asks Compose where the remote is and says STUCK / LOST / MOVED BY ITSELF /
+    SIDE JUMP, with a picture. Run it after any change to focus.
+    Also found by it: **on a TV "See all" is the last thing in a row** (`Shelf`, `seeAllHeight`), not in its heading: Up from any card went to it,
+    at the far right, first. **Any grid on a TV needs `gridRemote` / `gridCard`** (FocusLoop.kt): a lazy grid's row off the screen doesn't exist for
+    Compose, and Down went from every column to the next row's first card. Left/Right never leave a page for the menu
+    along the top (its `onEnter`) or a title page's buttons for Search (`onExit`); `HomeScroller.pin` looks again until the row is in place;
+    Classic's films: Right = the title's Play, Left there = that title.
+  - **Last channels under the player's buttons** (`LastChannelsStrip`, was 11.8's row over the picture): TV, tablet and a phone upright, live and
+    one picture only; made when the buttons first come up, cards remade only for other channels (`set`), filled after the first frame. ▶ on a TV =
+    the buttons with the remote on the first card (`stripWanted` → `focusLastStrip`). `placeControls(room)` lifts Media3's controls.
+    Can be turned off with the other buttons (`PlayerButtons.LAST`).
+  - **"Wrong TV guide?"** (`PlayerGuideFix.kt`, `data/GuideFix.kt`, `PlayerButtons.GUIDE`): `Repository.findGuides` asks the provider's table and
+    reads the guides once for the channels with names like this one, at background priority, only when pressed; `pickGuide` keeps the choice as
+    `Settings.guideOverrides` (as by hand before; `@provider` = the provider's own table) and its programmes in `<id>.guidepicks.json`
+    until the next guide has them.
+  - **Short programmes** (< 20 min, one after another) share a box of about an hour in the guide, Classic's Live TV and Grid: `ShortShows.cells`;
+    a box of several opens `ShortShowsList`.
+  - **Settings in five pages** (`SettingsPage.parent` / `door`): Playlists & channels, Look & start, Watching, Family & devices, Fix a problem & help;
+    the others are opened from them. What few people need is under "More settings" (`MoreRow`, `moreFor`); a hint or a search that leads there
+    opens it. **A new setting: under "More settings" unless most people need it.** "What's wrong?" lines lead to the setting that fixes it (`fix`).
+  - **What's new / the guide** start only with the lists in front (RESUMED, no player on its way, window focus), keep the remote in the card, and
+    put it back where it was (`vm.remoteBack`).
+  - **Tablets** (`isTablet()`: smallest width ≥ 600 dp, not a TV; by itself, **no setting and not a look**), `ui/Tablet.kt`: `TabletRail` (names, on
+    `TABLET_SCREENS` too; no top bar but while searching), `TabletLive` (groups | channels | the one picked and what's next; upright the
+    picture on top), a category beside its posters, a series in two halves (`TITLE_SIDE`), Settings in two panes, a larger picture in the guide.
+    The player has the TV's sizes and one row of buttons (`tablet`, `big = tvLayout || tablet`); what only a remote does stays `tvLayout`.
 
 - **The GitHub page (README, Dec 2026; the owner: pictures in the light theme, every feature covered):** its pictures
   (`docs/images/`) are real screens from the screen tests, drawn on the branch `readme-light` (never merge it: the theme is

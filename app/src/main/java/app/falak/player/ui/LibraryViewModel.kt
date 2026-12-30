@@ -508,6 +508,12 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         if (cardLeft != card.row to card.id) rested[page] = Rest(card, scrolls.where(page), frontOf(page)?.let { scrolls.where(it) })
     }
 
+    /** (12.0) TV: What's new or the guide over the lists has closed: the remote where it was, [toMenu] or on its card. */
+    fun remoteBack(toMenu: Boolean) {
+        val card = listsPage?.let { cards[it] }
+        if (toMenu || card == null) MenuFocus.bringUp() else returnFocus = card.copy(at = System.currentTimeMillis())
+    }
+
     /** TV: Back or the Menu key, which bring the remote to the menu from where it is, passing nothing. */
     fun stayedHere() {
         if (screen != Screen.LIBRARY || menuFrom != null) return
@@ -837,7 +843,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         repo.addonSubPick = pick?.let { videoId to it }
     }
 
-    /** Settings → Help and about → What changed in this version: its guide, once the lists are on screen. */
+    /** Settings → Fix a problem & help → What changed in this version: its guide, once the lists are on screen. */
     var changesAgain by mutableStateOf(false)
 
     /** Settings: the channels hidden because they didn't work are all shown again. */
@@ -1317,7 +1323,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: Exception) {
                 updateProgress = null
                 updateMessage = "The update didn't download: ${e.message}. Check the internet and try again " +
-                    "(Settings → Help and about → Check for updates)."
+                    "(Settings → Fix a problem & help → Check for updates)."
             }
         }
     }
@@ -1871,7 +1877,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             while (true) {
                 val p = playlist
                 val age = p?.let { repo.guideAgeMs(it.id) }
-                if (p != null && age != null && age > GUIDE_QUIET_REFRESH_MS && guideJob?.isActive != true) loadGuide(force = true)
+                if (p != null && age != null && (age > GUIDE_QUIET_REFRESH_MS || repo.guideWanted(p.id)) && guideJob?.isActive != true) loadGuide(force = true)
                 delay(15 * 60_000L)
             }
         }
@@ -1976,7 +1982,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         screen = Screen.PLAYLISTS
     }
 
-    /** (8.93) The switcher's "Manage playlists": Settings → Playlists. */
+    /** (8.93) The switcher's "Manage playlists": Settings → Playlists & channels → Your playlists. */
     fun managePlaylists() {
         switcherOpen = false
         settingsPage = SettingsPage.MY_PLAYLISTS
@@ -2263,6 +2269,11 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         // (8.99) A hint in the player ("SETTINGS:SUBTITLE_STYLE:inTime"): that setting.
         if (where.startsWith("SETTINGS:")) {
             SettingsLinks.decode(where)?.let { openSettingsAt(it) } ?: run { screen = Screen.SETTINGS }
+            return
+        }
+        // (12.0) The player's "Wrong TV guide?" → "Look for it by name".
+        if (where.startsWith("FIXGUIDE:")) {
+            guideFixFor = index.byId[where.substringAfter(':')]
             return
         }
         when (where) {

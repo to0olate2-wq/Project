@@ -84,7 +84,6 @@ internal fun PlayerActivity.openBrowser(forChannel: Channel? = null) {
     browserFocusId = forChannel?.id
     val groups = browserGroupsFor(ch)
     if (groups.isEmpty()) return
-    closeLastChannels()
     browserGroups = groups
     FreezeWatch.note("channel list opened (${groups.size} groups, ${groups.values.sumOf { it.size }} items)")
     handler.removeCallbacks(hideBrowserView)

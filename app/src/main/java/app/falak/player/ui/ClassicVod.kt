@@ -1,5 +1,10 @@
 package app.falak.player.ui
 
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.Key
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -93,6 +98,13 @@ internal fun ClassicVodPage(
         delay(400)
         vm.loadHeroArt(listOf(ch), series = true)
     }
+    // (12.0, the owner: the remote went to odd places) Right on a title goes to its Play, Left there back to that title: by
+    // where they are on the screen, Right went up to Sort (or the menu) and Left to whatever line was beside the button.
+    val play = remember { androidx.compose.ui.focus.FocusRequester() }
+    val line = remember { androidx.compose.ui.focus.FocusRequester() }
+    fun toward(key: Key, to: androidx.compose.ui.focus.FocusRequester) = Modifier.onPreviewKeyEvent { e ->
+        e.type == KeyEventType.KeyDown && e.key == key && runCatching { to.requestFocus() }.isSuccess
+    }
     Column(modifier) {
         ClassicCategoryRow(vm.rowState(if (series) Section.SERIES else Section.MOVIES, "\u0000categories"), series, groups, total, favorites, selected, onSelect, locked, onOptions, onManage)
         Spacer(Modifier.height(12.dp))
@@ -109,17 +121,19 @@ internal fun ClassicVodPage(
                 }
                 LazyColumn(
                     state = rows,
-                    modifier = Modifier.fillMaxWidth().weight(1f).clip(shape).background(Ink2).border(1.dp, Hairline, shape),
+                    modifier = Modifier.fillMaxWidth().weight(1f).then(toward(Key.DirectionRight, play))
+                        // (Nothing at its left: it went up to Sort.)
+                        .onPreviewKeyEvent { it.type == KeyEventType.KeyDown && it.key == Key.DirectionLeft }.clip(shape).background(Ink2).border(1.dp, Hairline, shape),
                     contentPadding = PaddingValues(vertical = 4.dp),
                 ) {
                     items(list, key = { it.id }) { ch ->
-                        ClassicTitleLine(ch, vm.heroInfo[ch.id], watched(ch), ch.id == shown?.id, ch.id == focusId, { focused = ch; seen?.invoke(null, ch.id) }, { onLongPress(ch) }) { onOpen(ch) }
+                        ClassicTitleLine(ch, vm.heroInfo[ch.id], watched(ch), ch.id == shown?.id, line.takeIf { ch.id == shown?.id }, ch.id == focusId, { focused = ch; seen?.invoke(null, ch.id) }, { onLongPress(ch) }) { onOpen(ch) }
                     }
                 }
             }
             Spacer(Modifier.width(22.dp))
             if (shown != null) {
-                ClassicTitlePane(shown, vm.heroInfo[shown.id], series, onOpen, onPlay, onLongPress, Modifier.weight(1f).fillMaxHeight())
+                ClassicTitlePane(shown, vm.heroInfo[shown.id], series, onOpen, onPlay, onLongPress, toward(Key.DirectionLeft, line).focusRequester(play), Modifier.weight(1f).fillMaxHeight())
             } else {
                 Spacer(Modifier.weight(1f))
             }
@@ -183,7 +197,7 @@ private fun ClassicCategoryRow(
 
 @Composable
 @OptIn(ExperimentalFoundationApi::class)
-private fun ClassicTitleLine(ch: Channel, info: VodInfo?, watch: Watch?, current: Boolean, focusMe: Boolean, onFocus: () -> Unit, onLongClick: () -> Unit, onClick: () -> Unit) {
+private fun ClassicTitleLine(ch: Channel, info: VodInfo?, watch: Watch?, current: Boolean, here: androidx.compose.ui.focus.FocusRequester?, focusMe: Boolean, onFocus: () -> Unit, onLongClick: () -> Unit, onClick: () -> Unit) {
     val focus = remember { androidx.compose.ui.focus.FocusRequester() }
     LaunchedEffect(focusMe) {
         if (focusMe) {
@@ -206,6 +220,7 @@ private fun ClassicTitleLine(ch: Channel, info: VodInfo?, watch: Watch?, current
             .padding(horizontal = 6.dp, vertical = 1.dp)
             .onFocusChanged { if (it.isFocused) onFocus() }
             .focusRequester(focus)
+            .then(if (here != null) Modifier.focusRequester(here) else Modifier)
             .focusRing(shape)
             .clip(shape)
             .pickedLine(current, shape)
@@ -254,7 +269,7 @@ private fun ClassicTitleLine(ch: Channel, info: VodInfo?, watch: Watch?, current
 }
 
 @Composable
-private fun ClassicTitlePane(ch: Channel, info: VodInfo?, series: Boolean, onOpen: (Channel) -> Unit, onPlay: (Channel) -> Unit, onList: (Channel) -> Unit, modifier: Modifier) {
+private fun ClassicTitlePane(ch: Channel, info: VodInfo?, series: Boolean, onOpen: (Channel) -> Unit, onPlay: (Channel) -> Unit, onList: (Channel) -> Unit, first: Modifier, modifier: Modifier) {
     Row(modifier) {
         // (9.5) 30 dp narrower than before: the TV's safe area took that much, and "More" was cut.
         Box(Modifier.width(180.dp).height(270.dp).clip(RoundedCornerShape(8.dp)).background(Ink3)) {
@@ -299,9 +314,9 @@ private fun ClassicTitlePane(ch: Channel, info: VodInfo?, series: Boolean, onOpe
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (series) {
-                    PaperButton("Episodes", Icons.Filled.PlayArrow) { onOpen(ch) }
+                    PaperButton("Episodes", Icons.Filled.PlayArrow, first) { onOpen(ch) }
                 } else {
-                    PaperButton("Play", Icons.Filled.PlayArrow) { onPlay(ch) }
+                    PaperButton("Play", Icons.Filled.PlayArrow, first) { onPlay(ch) }
                     // (Round, as in Cinema: 11.3 put My list beside it, and there is no room for both words.)
                     GlassButton(null, Icons.Outlined.Info, label = "Info") { onOpen(ch) }
                 }

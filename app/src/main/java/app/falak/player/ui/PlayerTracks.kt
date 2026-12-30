@@ -410,7 +410,7 @@ internal fun PlayerActivity.searchOnlineSubtitles() {
     val s = repo.state.value.settings
     val ch = queue.getOrNull(index) ?: return
     if (s.osApiKey.isBlank()) {
-        // (8.99) Straight to the setting (Settings → Sound & subtitles → Online subtitles, lit); Back comes back here.
+        // (8.99) Straight to the setting (Settings → Watching → Sound & subtitles → Online subtitles, lit); Back comes back here.
         toast("Add your free OpenSubtitles API key, then press Back to come back to this")
         leaveTo(SettingsTarget(SettingsPage.SOUND, "online", "Online subtitles").encode())
         return

@@ -41,6 +41,9 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
@@ -202,6 +205,12 @@ fun TopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modifier
             androidx.compose.runtime.CompositionLocalProvider(LocalMenuItemWidth provides itemW) {
             Row(
                 Modifier
+                    // (12.0, found on the TV emulator) Left or Right past the end of a row on the page went up here: the
+                    // menu is only reached by Up (or Back).
+                    .focusProperties {
+                        onEnter = { if (requestedFocusDirection == FocusDirection.Left || requestedFocusDirection == FocusDirection.Right) cancelFocusChange() }
+                    }
+                    .focusGroup()
                     .onFocusChanged {
                         // (10.9) Where the page was as the remote came up: Back from Settings goes there, not to the
                         // last section it passed on the way.

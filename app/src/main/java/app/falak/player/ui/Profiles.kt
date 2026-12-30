@@ -527,7 +527,7 @@ fun ProfilesScreen(vm: LibraryViewModel, state: AppState) {
                 }
                 if (s.kidsMode) {
                     ProfileRow(
-                        "Kids", Amber, "Kids mode (Settings → Profiles & parental control)", kids = true,
+                        "Kids", Amber, "Kids mode (Settings → Family & devices → Profiles & parental control)", kids = true,
                         avatar = avatarOf(state, KIDS_PROFILE), onPicture = { picturing = KIDS_PROFILE },
                     )
                 }

@@ -12,12 +12,12 @@ class SettingsLinksTest {
 
     @Test
     fun aPageItsSettingAndAPageOpenedFromAnother() {
-        assertEquals(SettingsTarget(SettingsPage.PLAYLISTS, null, "Channels & TV guide"), one("Add guide sources in Settings → Channels & TV guide."))
-        assertEquals(SettingsTarget(SettingsPage.PLAYLISTS, "groups", "Show & hide groups"), one("Settings → Channels & TV guide → Show & hide groups."))
-        assertEquals(SettingsTarget(SettingsPage.CONNECTION, null, "Connection"), one("Settings → Player → Connection."))
-        assertEquals(SettingsTarget(SettingsPage.CONNECTION, "first", "Check the connection"), one("Settings → Player → Connection → Check the connection measures"))
-        assertEquals(SettingsTarget(SettingsPage.SUBTITLE_STYLE, "inTime", "In time with the speech"), one("(Settings → Sound & subtitles → Subtitle style → In time with the speech)"))
-        assertEquals(SettingsTarget(SettingsPage.ABOUT, "first", "Check for updates"), one("try again (Settings → Help and about → Check for updates)."))
+        assertEquals(SettingsTarget(SettingsPage.PLAYLISTS, null, "Playlists & channels"), one("Add guide sources in Settings → Playlists & channels."))
+        assertEquals(SettingsTarget(SettingsPage.PLAYLISTS, "groups", "Show & hide groups"), one("Settings → Playlists & channels → Show & hide groups."))
+        assertEquals(SettingsTarget(SettingsPage.CONNECTION, null, "Connection"), one("Settings → Fix a problem & help → Connection."))
+        assertEquals(SettingsTarget(SettingsPage.CONNECTION, "first", "Check the connection"), one("Settings → Fix a problem & help → Connection → Check the connection measures"))
+        assertEquals(SettingsTarget(SettingsPage.SUBTITLE_STYLE, "inTime", "In time with the speech"), one("(Settings → Watching → Sound & subtitles → Subtitle style → In time with the speech)"))
+        assertEquals(SettingsTarget(SettingsPage.ABOUT, "update", "Check for updates"), one("try again (Settings → Fix a problem & help → Check for updates)."))
         assertEquals(SettingsTarget(SettingsPage.APPEARANCE, "openLast", "When the app opens"), one("Change this in Settings → Look & start → When the app opens"))
     }
 
@@ -31,10 +31,10 @@ class SettingsLinksTest {
 
     @Test
     fun twoHintsAndNoneThatIsNotOurs() {
-        val both = SettingsLinks.find("Later: Settings → Add-ons, or Settings → Channels & TV guide.")
+        val both = SettingsLinks.find("Later: Settings → Playlists & channels → Add-ons, or Settings → Playlists & channels.")
         assertEquals(listOf(SettingsPage.ADDONS, SettingsPage.PLAYLISTS), both.map { it.target.page })
-        // "Settings → Playlists and Settings → Add-ons": "and" after a name doesn't spoil it.
-        assertEquals(2, SettingsLinks.find("Settings → Playlists and Settings → Add-ons sit with Profiles").size)
+        // "and" after a name doesn't spoil it.
+        assertEquals(2, SettingsLinks.find("Settings → Look & start and Settings → Watching → Player buttons").size)
         // The TV's own settings, and old names, aren't buttons.
         assertTrue(SettingsLinks.find("Allow it in the TV's Settings → Apps → Special app access").isEmpty())
         assertTrue(SettingsLinks.find("tap one in Settings → Profiles to change it").isEmpty())
@@ -46,7 +46,7 @@ class SettingsLinksTest {
         val t = SettingsTarget(SettingsPage.SOUND, "online", "Online subtitles")
         assertEquals("SETTINGS:SOUND:online", t.encode())
         assertEquals(t, SettingsLinks.decode(t.encode()))
-        assertEquals(SettingsTarget(SettingsPage.DEVICES, null, "Devices & backup"), SettingsLinks.decode("SETTINGS:DEVICES"))
+        assertEquals(SettingsTarget(SettingsPage.DEVICES, null, "Family & devices"), SettingsLinks.decode("SETTINGS:DEVICES"))
         assertNull(SettingsLinks.decode("SETTINGS:NOPE"))
     }
 

@@ -4,7 +4,7 @@ import android.content.Context
 
 /**
  * The picture sizes (0 Fit, 1 Fill, 2 Zoom) picked in the player, each kept for the channel, film or series it
- * was picked on (11.5). Whatever has none plays in the size of Settings → Player → Picture size. Kept on this
+ * was picked on (11.5). Whatever has none plays in the size of Settings → Watching → Picture size. Kept on this
  * device; the 1,000 most recent.
  */
 class PictureSizes(context: Context) {

@@ -193,7 +193,9 @@ fun SidebarFrame(
     // (9.8) The Grid look's lists on a TV have no menu along the top and no bar of their own either (Grid.kt): the
     // bar only while searching, as under the top menu.
     val gridTv = tv && isGrid() && shell == ShellMode.NONE
-    val bare = topMenu || gridTv
+    // (12.0) A tablet's menu has your picture, Search and More with names: the bar only while searching, as on a TV.
+    val tabletMenu = shell == ShellMode.RAIL && !phoneSide
+    val bare = topMenu || gridTv || tabletMenu
     val searching = bare && (cinemaSearchOpen || vm.query.isNotEmpty())
     BackHandler(enabled = bare && cinemaSearchOpen && vm.query.isEmpty()) { cinemaSearchOpen = false }
     // TV: the page's name (a greeting on Home) at the top left; the search is a box beside it.
@@ -262,185 +264,10 @@ fun SidebarFrame(
     }
 }
 
-// ---------- slim side rail (TV, tablets, phones on their side) ----------
+// ---------- side rail (tablets with names, phones on their side) ----------
 
 @Composable
-internal fun railWidth(): Dp = if (isTv()) 76.dp else 64.dp
-
-/**
- * Icons only, so the page gets the width: the sections in the middle, then the guide and
- * Recordings; the playlist and Settings at the bottom. Where you are is orange with a mark at the
- * edge; the one the remote is on turns white. TV: while the remote is on the rail it opens over
- * the page's edge with each icon's name (the page itself doesn't move).
- */
-@Composable
-fun SideRail(
-    sections: List<Section>,
-    /** The section open (null: a page such as Settings is open instead). */
-    selected: Section?,
-    hasGuide: Boolean,
-    onSelect: (Section) -> Unit,
-    onGuide: () -> Unit,
-    onPlaylists: (() -> Unit)?,
-    onSettings: () -> Unit,
-    modifier: Modifier = Modifier,
-    settingsOpen: Boolean = false,
-    /** The Recordings page (null: no button, e.g. no live channels or the Kids profile). */
-    onRecordings: (() -> Unit)? = null,
-    recordingsOpen: Boolean = false,
-    /** Something is being recorded: a red dot on Recordings. */
-    recordingNow: Boolean = false,
-    /** The Add-ons page (null: no button: the Play version, or the Kids profile). */
-    onAddons: (() -> Unit)? = null,
-    addonsOpen: Boolean = false,
-) {
-    val tv = isTv()
-    val closed = railWidth()
-    // 8.61 (the owner picked "icons only"): the rail no longer opens over the page with the names; on a TV the
-    // name of the icon under the remote shows as a small label beside it, and a section opens when the remote
-    // rests on it after Up / Down (never when the focus only lands on the rail).
-    val open = false
-    Row(modifier.width(closed).background(Ink2).notesUpDown()) {
-        // Short screens (a phone on its side): the icons shrink so every one stays in view.
-        BoxWithConstraints(Modifier.weight(1f).fillMaxHeight()) {
-            val slots = sections.size + (if (hasGuide) 1 else 0) + (if (onRecordings != null) 1 else 0) + (if (onAddons != null) 1 else 0) + (if (onPlaylists != null) 2 else 1)
-            val fixed = (if (tv) 20 + 32 + 14 + 16 else 14 + 28 + 10 + 10) + 9
-            // A phone on its side: closer together and a little smaller, so all of them fit.
-            val gap = if (maxHeight < 480.dp) 4.dp else 6.dp
-            val fit = (maxHeight - fixed.dp - gap * (slots + 1)) / slots
-            // (24 dp at the least on phones: with every section, Add-ons included, a phone on its side has 11.)
-            val box = fit.coerceIn(if (tv) 32.dp else 24.dp, if (tv) 46.dp else 44.dp)
-            // Everything keeps its place from the left edge, so nothing moves when the rail opens.
-            val brand = if (tv) 32.dp else 28.dp
-            Column(Modifier.fillMaxSize()) {
-                Spacer(Modifier.height(if (tv) 20.dp else 14.dp))
-                Box(Modifier.padding(start = (closed - brand) / 2)) { BrandMark(brand) }
-                Spacer(Modifier.height(if (tv) 14.dp else 10.dp))
-                Column(
-                    Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(gap, Alignment.CenterVertically),
-                ) {
-                    sections.forEach { s -> RailIcon(navIcon(s), navLabel(s), s == selected, box, closed, open, opensOnRest = tv) { onSelect(s) } }
-                    if (hasGuide) RailIcon(rememberVectorPainter(Icons.Outlined.DateRange), "TV guide", false, box, closed, open, onClick = onGuide)
-                    if (onRecordings != null) {
-                        RailIcon(painterResource(R.drawable.ic_pl_record), "Recordings", recordingsOpen, box, closed, open, dot = recordingNow, onClick = onRecordings)
-                    }
-                    if (onAddons != null) RailIcon(painterResource(R.drawable.ic_nav_addons), "Add-ons", addonsOpen, box, closed, open, onClick = onAddons)
-                }
-                Column(verticalArrangement = Arrangement.spacedBy(gap)) {
-                    // A short rule sets the playlist and Settings apart from the sections.
-                    Box(Modifier.padding(start = (closed - 24.dp) / 2, top = 4.dp, bottom = 4.dp).width(24.dp).height(1.dp).background(Hairline))
-                    if (onPlaylists != null) RailIcon(painterResource(R.drawable.ic_nav_playlists), "Playlists", false, box, closed, open, onClick = onPlaylists)
-                    RailIcon(rememberVectorPainter(Icons.Outlined.Settings), "Settings", settingsOpen, box, closed, open, onClick = onSettings)
-                }
-                Spacer(Modifier.height(if (tv) 16.dp else 10.dp))
-            }
-        }
-        Box(Modifier.width(1.dp).fillMaxHeight().background(Hairline))
-    }
-}
-
-/** The rail's width on a TV while the remote is on it (icons with their names). */
-private val RAIL_OPEN = 212.dp
-
-/**
- * One button of the rail: a square icon ([closedWidth] wide rail), or with the rail [open] the
- * icon and its name. Closed, the name is only read out by TalkBack.
- */
-@Composable
-private fun RailIcon(
-    icon: Painter,
-    label: String,
-    selected: Boolean,
-    box: Dp,
-    closedWidth: Dp,
-    open: Boolean,
-    dot: Boolean = false,
-    /** A section (TV): opens when the remote rests on it after Up / Down. */
-    opensOnRest: Boolean = false,
-    onClick: () -> Unit,
-) {
-    var focused by remember { mutableStateOf(false) }
-    val tv = isTv()
-    val shape = RoundedCornerShape(box * 0.3f)
-    val bg by animateColorAsState(
-        when {
-            focused -> Paper
-            selected -> Signal.copy(alpha = 0.16f)
-            else -> Color.Transparent
-        },
-        tween(150),
-        label = "railIconBg",
-    )
-    val tint = when {
-        focused -> Ink
-        selected -> Signal
-        else -> Muted
-    }
-    val side = (closedWidth - box) / 2
-    // (Where the guide points at it: the icon's square at the rail's edge.)
-    Box(Modifier.fillMaxWidth()) {
-        Box(Modifier.padding(start = side).size(box).guideAnchor(label))
-        // The section you're in: a short mark on the rail's edge.
-        if (selected) {
-            Box(
-                Modifier
-                    .align(Alignment.CenterStart)
-                    .width(3.dp)
-                    .height(22.dp)
-                    .clip(RoundedCornerShape(topEnd = 3.dp, bottomEnd = 3.dp))
-                    .background(Paper),
-            )
-        }
-        Row(
-            Modifier
-                .padding(start = side)
-                // (Always a width, never a different kind of size: the button keeps the remote's focus as the rail opens.)
-                .width(if (open) RAIL_OPEN - side * 2 else box)
-                .height(box)
-                .onFocusChanged { focused = it.isFocused }
-                .openOnRest(opensOnRest && !selected, moved = NavKeys::upDown, onOpen = onClick)
-                .clip(shape)
-                .background(bg)
-                // TalkBack says which page is open.
-                .semantics { this.selected = selected }
-                .clickable(onClick = onClick),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(Modifier.size(box), contentAlignment = Alignment.Center) {
-                Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size((box * 0.52f).coerceIn(18.dp, 24.dp)))
-                if (dot) {
-                    Box(
-                        Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(top = box * 0.2f, end = box * 0.2f)
-                            .size(7.dp)
-                            .clip(androidx.compose.foundation.shape.CircleShape)
-                            .background(Signal),
-                    )
-                }
-            }
-            // (8.63, the owner: no names beside the icons; TalkBack still reads them.)
-            if (open) {
-                Text(
-                    label,
-                    fontFamily = Sans,
-                    fontSize = 15.sp,
-                    fontWeight = if (selected || focused) FontWeight.SemiBold else FontWeight.Medium,
-                    color = when {
-                        focused -> Ink
-                        selected -> Paper
-                        else -> Muted
-                    },
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Clip,
-                    modifier = Modifier.padding(start = 4.dp, end = 12.dp),
-                )
-            }
-        }
-    }
-}
+internal fun railWidth(): Dp = if (isTablet()) 88.dp else 64.dp
 
 // ---------- menu items (the rail, the player's Menu) ----------
 
@@ -1122,17 +949,17 @@ fun ChannelGrid(
         return
     }
     // The remote goes round: down on the last row comes back to the first channel.
-    val loop = rememberFocusLoop()
+    val remote = rememberGridRemote()
     LazyVerticalGrid(
         columns = GridCells.Adaptive(if (isTv()) 210.dp else 160.dp),
         state = state,
-        modifier = modifier.focusLoop(loop, state, list.size),
+        modifier = modifier.gridRemote(remote, state, list.size, around = true),
         contentPadding = PaddingValues(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 32.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         itemsIndexed(list, key = { _, ch -> ch.id }) { i, ch ->
-            Box(Modifier.loopItem(loop, i)) {
+            Box(Modifier.gridCard(remote, i)) {
                 ChannelCard(
                     ch, if (ch.kind == Kind.LIVE) Epg.current(epg[ch.epgKey], now) else null, now,
                     onClick = { onOpen(ch) }, width = null, onLongClick = { onLongPress(ch) },

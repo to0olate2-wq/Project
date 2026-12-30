@@ -1,6 +1,8 @@
 package app.falak.player.ui
 
+import kotlinx.coroutines.ensureActive
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -438,13 +440,19 @@ fun Shelf(
     channels: List<Channel>? = null,
     /** (11.6) A group behind the PIN: a lock before its name. */
     locked: Boolean = false,
+    /** (12.0) TV: how tall "See all" is at the end of the row (as its cards; null: the row has a tile of its own). */
+    seeAllHeight: Dp? = 180.dp,
     content: LazyListScope.() -> Unit,
 ) {
+    // (12.0, the owner: "the remote moves oddly in films and series, goes to odd places"; found on the TV emulator) Up from
+    // any card of a row went to "See all" at the far right, the only thing above it on the page, and the next Up came down
+    // on a card at the right, row after row. On a TV it is the last thing in the row now; Up and Down go from row to row.
+    val tv = isTv()
     val scroller = LocalHomeScroller.current
     // On Home, Films and Series the row keeps its place while the page is away.
     val rowState = LocalRowStates.current?.invoke(key) ?: androidx.compose.foundation.lazy.rememberLazyListState()
     Column(Modifier.fillMaxWidth().pinToTop().padding(top = 22.dp)) {
-        SectionHeader(title, onSeeAll, count, row = key, locked = locked)
+        SectionHeader(title, onSeeAll.takeIf { !tv }, count, row = key, locked = locked)
         // The page itself scrolls whole rows into place (see HomeScroller); the row keeps the
         // normal sideways behaviour.
         CompositionLocalProvider(
@@ -456,10 +464,24 @@ fun Shelf(
                 state = rowState,
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 contentPadding = PaddingValues(horizontal = 4.dp, vertical = 10.dp),
-                content = content,
-            )
+            ) {
+                content()
+                if (tv && onSeeAll != null && seeAllHeight != null) {
+                    item(key = SEE_ALL) { SeeAllTile(key, seeAllHeight, onSeeAll) }
+                }
+            }
         }
     }
+}
+
+/** (12.0) TV: the end of a row, everything that is in it. */
+@Composable
+private fun SeeAllTile(row: String, height: Dp, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(8.dp)
+    Box(
+        Modifier.width(120.dp).height(height).comeBackHere(row, SEE_ALL).cardFocus(shape).clip(shape).background(Ink2).border(1.dp, Hairline, shape).clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { Text("See all  →", fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Paper, maxLines = 1, softWrap = false) }
 }
 
 /**
@@ -490,17 +512,29 @@ class HomeScroller(
     fun pin(target: Array<LayoutCoordinates?>) {
         pinning?.cancel()
         pinning = scope.launch {
-            repeat(4) {
+            // (12.0, seen on the TV emulator: after nine quick presses the row with the remote was left under the edge of the
+            // screen, and the next one too.) The glide can be cut off by the list's own answer to the focus, and a row only
+            // just made isn't in its place yet: looked at again until the row is where it belongs, or the page is at its end.
+            var tries = 0
+            var there = 0
+            while (tries++ < 12 && there < 2) {
                 withFrameNanos { }
                 val me = target[0]
                 val port = viewport
-                if (me != null && port != null && me.isAttached && port.isAttached) {
-                    val delta = port.localPositionOf(me, Offset.Zero).y
+                if (me == null || port == null || !me.isAttached || !port.isAttached) continue
+                val delta = port.localPositionOf(me, Offset.Zero).y
+                if (kotlin.math.abs(delta) <= 1f) {
+                    there++
+                    continue
+                }
+                there = 0
+                try {
                     // A quick, even glide (8.48): the default spring took longer to settle on TV boxes.
-                    if (kotlin.math.abs(delta) > 1f) {
-                        state.animateScrollBy(delta, androidx.compose.animation.core.tween(PIN_MS, easing = androidx.compose.animation.core.FastOutSlowInEasing))
-                    }
-                    return@launch
+                    val moved = state.animateScrollBy(delta, androidx.compose.animation.core.tween(PIN_MS, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+                    if (kotlin.math.abs(moved) < 1f) return@launch
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    // (Another row took the remote: that one's turn. Another scroll came in: once more.)
+                    coroutineContext.ensureActive()
                 }
             }
         }
