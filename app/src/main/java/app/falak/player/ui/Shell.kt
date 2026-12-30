@@ -431,6 +431,8 @@ fun MoreScreen(vm: LibraryViewModel, state: AppState) {
     val unread = state.notices.count { !it.read }
     val hasLive = vm.index.live.isNotEmpty()
     val kids = vm.kidsActive
+    // (12.0) A tablet's menu has these beside the page already.
+    val inMenu = isTablet()
     var secondScreen by remember { mutableStateOf(SecondScreenTest.answer != null) }
     if (secondScreen) SecondScreenDialog(vm) { secondScreen = false }
     // A page opened from here: Back there comes back here.
@@ -448,17 +450,17 @@ fun MoreScreen(vm: LibraryViewModel, state: AppState) {
             }
         }
         // Search from here too (8.48): Home's search, through everything.
-        item(key = "search") { MoreRow(painterResource(R.drawable.ic_nav_search), "Search") { vm.openSearch() } }
-        if (Section.FAVORITES in sections) {
+        if (!inMenu) item(key = "search") { MoreRow(painterResource(R.drawable.ic_nav_search), "Search") { vm.openSearch() } }
+        if (Section.FAVORITES in sections && !inMenu) {
             item(key = "fav") {
                 MoreRow(rememberVectorPainter(Icons.Outlined.Star), "Favorites & lists", count = favCount) { vm.openListOver(Section.FAVORITES, null) }
             }
         }
-        if (hasLive) {
+        if (hasLive && !inMenu) {
             item(key = "guide") { MoreRow(painterResource(R.drawable.ic_nav_guide), "TV guide") { open(Screen.GUIDE) } }
         }
         // (11.3) The day's matches (a tab for them is off until "Arrange tab bar" adds it).
-        if (hasLive && !kids) {
+        if (hasLive && !kids && !inMenu) {
             item(key = "sports") { MoreRow(painterResource(R.drawable.ic_nav_sports), "Sports") { open(Screen.SPORTS) } }
         }
         if (Section.RECENT in sections) {
@@ -500,8 +502,8 @@ fun MoreScreen(vm: LibraryViewModel, state: AppState) {
                 MoreRow(painterResource(R.drawable.ic_pl_tv), "Second screen", detail = "What the TV plays, and its remote") { secondScreen = true }
             }
         }
-        item(key = "gap") { Spacer(Modifier.height(14.dp)) }
-        item(key = "settings") { MoreRow(rememberVectorPainter(Icons.Outlined.Settings), "Settings") { open(Screen.SETTINGS) } }
+        if (!inMenu) item(key = "gap") { Spacer(Modifier.height(14.dp)) }
+        if (!inMenu) item(key = "settings") { MoreRow(rememberVectorPainter(Icons.Outlined.Settings), "Settings") { open(Screen.SETTINGS) } }
     }
 }
 

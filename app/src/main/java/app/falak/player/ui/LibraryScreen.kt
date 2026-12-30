@@ -697,7 +697,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                 if (visible != null) ChannelList(
                                     list = list, favIds = favSet, epg = epg, now = now, state = rowsAt,
                                     progress = state.progress, playlistId = state.mine(p.id),
-                                    onOpen = { ch -> if (one?.id == ch.id && picked != null) openItem(ch) else vm.peekAt[key] = ch.id },
+                                    onOpen = { ch -> if (one?.id == ch.id) openItem(ch) else vm.peekAt[key] = ch.id },
                                     onFav = { ch -> vm.onStar(ch) }, onLongPress = { ch -> vm.listSheetFor = ch },
                                     focusId = focusId, modifier = Modifier.weight(1f).fillMaxWidth(),
                                     peek = true, peekCompact = true, shownId = one?.id,
@@ -1122,7 +1122,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                             } else PosterGrid(
                                                 list, gridAt, state.progress, me, focusId, openItem,
                                                 { ch -> vm.listSheetFor = ch }, Modifier.weight(1f).fillMaxWidth(),
-                                                minCell = if (roomy) 150.dp else 128.dp,
+                                                minCell = if (roomy) 150.dp else 116.dp,
                                             )
                                         }
                                     }

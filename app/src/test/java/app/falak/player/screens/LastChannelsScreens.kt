@@ -22,9 +22,13 @@ abstract class LastChannelsBase : ScreenshotBase() {
 
     protected fun onNow(p: PlayerActivity) = p.queue[p.index]
 
-    protected fun walk(look: String) = playerSteps(tv = true, settings = { it.copy(appLook = look) }) { player, shoot ->
-        // (A remote's keys: without this the window counts as touched, and no button takes the focus.)
+    protected fun walk(look: String) {
+        // (A remote's keys: before the player opens, or its window counts as touched and no button takes the focus.)
         androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
+        steps(look)
+    }
+
+    private fun steps(look: String) = playerSteps(tv = true, settings = { it.copy(appLook = look) }) { player, shoot ->
         val live = app.repo.currentIndex.all.filter { it.kind == Kind.LIVE }
         val pl = app.repo.state.value.playlists.first().id
         val start = onNow(player)

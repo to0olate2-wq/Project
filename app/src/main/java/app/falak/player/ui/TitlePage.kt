@@ -85,6 +85,7 @@ internal fun TitleStage(
         val art = when {
             tv -> maxHeight
             portrait -> minOf(maxHeight * 0.52f, maxWidth * 1.25f)
+            left < 1f -> maxHeight * 0.62f
             else -> maxHeight * 0.8f
         }
         MarqueeBackdrop(
@@ -93,7 +94,7 @@ internal fun TitleStage(
             name = name,
             list = list,
             mode = when {
-                portrait -> ArtMode.PORTRAIT
+                portrait || left < 1f -> ArtMode.PORTRAIT
                 tv -> ArtMode.BAND
                 else -> ArtMode.POSTER
             },
@@ -204,7 +205,7 @@ internal fun TitleHead(
             story()
         } else {
             // Clear of Back; the words keep to the left of the picture.
-            Spacer(Modifier.height(if (stage.tv) 60.dp else if (stage.half) stage.art * 0.34f else 56.dp))
+            Spacer(Modifier.height(if (stage.tv) 60.dp else if (stage.half) stage.art * 0.42f else 56.dp))
             Column(Modifier.fillMaxWidth(if (stage.tv) 0.56f else if (stage.half) 1f else 0.6f)) {
                 names()
                 if (!plot.isNullOrBlank()) Spacer(Modifier.height(12.dp))
