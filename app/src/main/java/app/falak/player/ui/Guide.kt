@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 
 /*
  * The welcome page, the guide over the app's buttons, and what changed in an update (8.27; the
@@ -179,10 +180,13 @@ fun GuideOverlay(onSetting: (SettingsTarget) -> Unit = {}) {
         delay(60)
         runCatching { next.requestFocus() }
     }
-    LaunchedEffect(inCard) {
-        while (!inCard) {
+    // (One watch for as long as the card is there. Started again at each change of [inCard], it missed the page taking the
+    // remote in the same moment the card got it: seen once on the TV emulator, in Grid.)
+    LaunchedEffect(Unit) {
+        while (true) {
+            androidx.compose.runtime.snapshotFlow { inCard }.first { !it }
             delay(80)
-            runCatching { next.requestFocus() }
+            if (!inCard) runCatching { next.requestFocus() }
         }
     }
     val pad = with(density) { 6.dp.toPx() }
