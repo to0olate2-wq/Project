@@ -57,7 +57,7 @@ abstract class LastChannelsBase : ScreenshotBase() {
         player.key(KeyEvent.KEYCODE_DPAD_RIGHT, 12)
         check(strip.at == 9) { "$look: stopped at ${strip.at}" }
         // Up: the buttons above it (Android itself moves the remote there); Down and past the ends: nowhere.
-        val card = checkNotNull(player.currentFocus) { "$look: the remote is on nothing" }
+        val card = checkNotNull(player.window.decorView.findFocus()) { "$look: the remote is on nothing" }
         val above = card.focusSearch(android.view.View.FOCUS_UP)
         check(above != null && above !== card && above.isShown && above.top >= 0 && above !in cardsOf(strip)) { "$look: Up goes to $above" }
         check(card.focusSearch(android.view.View.FOCUS_DOWN).let { it == null || it === card }) { "$look: Down leaves the line" }

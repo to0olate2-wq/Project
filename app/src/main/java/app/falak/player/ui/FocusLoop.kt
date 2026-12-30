@@ -92,8 +92,9 @@ fun Modifier.gridRemote(remote: GridRemote, state: LazyGridState, count: Int, ar
         if (e.type != KeyEventType.KeyDown || !(down || e.key == Key.DirectionUp)) return@onPreviewKeyEvent false
         val shown = state.layoutInfo.visibleItemsInfo
         val from = if (remote.to >= 0) remote.to else remote.at
-        val columns = shown.maxOfOrNull { it.column + 1 } ?: return@onPreviewKeyEvent false
-        if (from !in 0 until count) return@onPreviewKeyEvent false
+        // (Not from the cards on the screen: a short last row alone there has fewer.)
+        val columns = state.layoutInfo.maxSpan
+        if (shown.isEmpty() || from !in 0 until count) return@onPreviewKeyEvent false
         val to = GridSteps.next(from, down, columns, count, around)
         if (to < 0) return@onPreviewKeyEvent remote.to >= 0
         // Its row is there already: Compose finds the card under this one itself.
