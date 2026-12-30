@@ -56,7 +56,6 @@ abstract class LastChannelsBase : ScreenshotBase() {
         // To the end and no further.
         player.key(KeyEvent.KEYCODE_DPAD_RIGHT, 12)
         check(strip.at == 9) { "$look: stopped at ${strip.at}" }
-        shoot("tv-last-channels-$look-end")
         // Up: the buttons above it (Android itself moves the remote there); Down and past the ends: nowhere.
         val card = checkNotNull(player.currentFocus) { "$look: the remote is on nothing" }
         val above = card.focusSearch(android.view.View.FOCUS_UP)
@@ -64,6 +63,7 @@ abstract class LastChannelsBase : ScreenshotBase() {
         check(card.focusSearch(android.view.View.FOCUS_DOWN).let { it == null || it === card }) { "$look: Down leaves the line" }
         // And down from the buttons, onto the line.
         check(player.pausePill.focusSearch(android.view.View.FOCUS_DOWN) in cardsOf(strip)) { "$look: Down from Pause goes to ${player.pausePill.focusSearch(android.view.View.FOCUS_DOWN)}" }
+        shoot("tv-last-channels-$look-end")
         player.pausePill.requestFocus()
         check(onNow(player).id == start.id) { "$look: the channel changed" }
         // Back hides the controls and the strip with them; the player stays.
