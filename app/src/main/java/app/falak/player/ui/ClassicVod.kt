@@ -121,7 +121,9 @@ internal fun ClassicVodPage(
                 }
                 LazyColumn(
                     state = rows,
-                    modifier = Modifier.fillMaxWidth().weight(1f).then(toward(Key.DirectionRight, play)).clip(shape).background(Ink2).border(1.dp, Hairline, shape),
+                    modifier = Modifier.fillMaxWidth().weight(1f).then(toward(Key.DirectionRight, play))
+                        // (Nothing at its left: it went up to Sort.)
+                        .onPreviewKeyEvent { it.type == KeyEventType.KeyDown && it.key == Key.DirectionLeft }.clip(shape).background(Ink2).border(1.dp, Hairline, shape),
                     contentPadding = PaddingValues(vertical = 4.dp),
                 ) {
                     items(list, key = { it.id }) { ch ->
