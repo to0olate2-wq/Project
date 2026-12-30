@@ -432,6 +432,32 @@ internal fun GroupFinderDialog(
     val names = remember(groups, own) { own.keys + groups.keys }.toList()
     val found = remember(names, typed) { GroupFolders.find(names, typed) }
     val tv = isTv()
+    val box = rememberTypeBox()
+    // (12.0) A TV: the remote starts on the group that is open (the keyboard was up over the groups, and the remote in it).
+    val list = androidx.compose.foundation.lazy.rememberLazyListState()
+    val first = remember { androidx.compose.ui.focus.FocusRequester() }
+    val recent = remember(lately, groups) { lately.filter { it in groups } }
+    if (tv) LaunchedEffect(Unit) {
+        val keys = buildList {
+            if (recent.isNotEmpty()) { add(""); addAll(recent.map { "" }); add("") }
+            add(null)
+            if (favorites > 0) add(FAV_FILTER)
+            addAll(own.keys)
+            for (e in tree.entries) when (e) {
+                is GroupFolders.Leaf -> add(e.group)
+                is GroupFolders.Folder -> { add(""); if (e.name in open) addAll(e.groups.map { it.group }) }
+            }
+        }
+        val at = keys.indexOf(selected).takeIf { it >= 0 } ?: keys.indexOf(null)
+        repeat(12) {
+            kotlinx.coroutines.delay(60)
+            if (list.layoutInfo.visibleItemsInfo.none { it.index == at }) runCatching { list.scrollToItem((at - 2).coerceAtLeast(0)) }
+            if (runCatching { first.requestFocus() }.isSuccess) return@LaunchedEffect
+        }
+    }
+    // (The line it starts on: "All channels" when the group open isn't in the list any more.)
+    val start = selected.takeIf { it == null || it == FAV_FILTER || it in own || it in groups }
+    fun at(g: String?): Modifier = if (tv && g == start) Modifier.focusRequester(first) else Modifier
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(
             (if (tv) Modifier.width(440.dp) else Modifier.fillMaxWidth(0.94f))
@@ -443,7 +469,7 @@ internal fun GroupFinderDialog(
             Text("Choose a group", fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, color = Paper)
             Spacer(Modifier.height(10.dp))
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(Ink3).padding(start = 12.dp, end = 4.dp),
+                Modifier.fillMaxWidth().typeBox(box, RoundedCornerShape(8.dp)).clip(RoundedCornerShape(8.dp)).background(Ink3).padding(start = 12.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(Icons.Outlined.Search, contentDescription = null, tint = Muted, modifier = Modifier.size(18.dp))
@@ -456,7 +482,7 @@ internal fun GroupFinderDialog(
                         singleLine = true,
                         textStyle = TextStyle(color = Paper, fontFamily = Sans, fontSize = 14.sp),
                         cursorBrush = SolidColor(Signal),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().typeField(box),
                     )
                 }
                 if (typed.isNotEmpty()) {
@@ -466,10 +492,9 @@ internal fun GroupFinderDialog(
                 }
             }
             Spacer(Modifier.height(8.dp))
-            LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(bottom = 12.dp)) {
+            LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = list, contentPadding = PaddingValues(bottom = 12.dp)) {
                 when {
                     typed.isBlank() -> {
-                        val recent = lately.filter { it in groups }
                         if (recent.isNotEmpty()) {
                             item(key = "__lately") { Box(Modifier.padding(top = 6.dp, bottom = 4.dp)) { Kicker("Lately") } }
                             items(recent, key = { "l:$it" }) { g ->
@@ -477,12 +502,12 @@ internal fun GroupFinderDialog(
                             }
                             item(key = "__every") { Box(Modifier.padding(top = 12.dp, bottom = 4.dp)) { Kicker("Every group") } }
                         }
-                        item(key = "__all") { GroupLine("All channels", total, selected == null, false, {}) { onPick(null) } }
+                        item(key = "__all") { GroupLine("All channels", total, selected == null, false, {}, modifier = at(null)) { onPick(null) } }
                         if (favorites > 0) {
-                            item(key = "__fav") { GroupLine("★ Favorites", favorites, selected == FAV_FILTER, false, {}) { onPick(FAV_FILTER) } }
+                            item(key = "__fav") { GroupLine("★ Favorites", favorites, selected == FAV_FILTER, false, {}, modifier = at(FAV_FILTER)) { onPick(FAV_FILTER) } }
                         }
-                        items(own.keys.toList(), key = { "g:$it" }) { g -> GroupLine(g, own[g]?.size ?: 0, selected == g, false, {}) { onPick(g) } }
-                        groupTree(tree, groups, selected, locked, open, { open = if (it in open) open - it else open + it }, onPick, onOptions)
+                        items(own.keys.toList(), key = { "g:$it" }) { g -> GroupLine(g, own[g]?.size ?: 0, selected == g, false, {}, modifier = at(g)) { onPick(g) } }
+                        groupTree(tree, groups, selected, locked, open, { open = if (it in open) open - it else open + it }, onPick, onOptions, picked = if (tv && start != null) first else null)
                     }
                     found.isEmpty() -> item(key = "__none") {
                         Text("No group has “${typed.trim()}” in its name.", fontFamily = Sans, fontSize = 14.sp, color = Muted, modifier = Modifier.padding(top = 12.dp))

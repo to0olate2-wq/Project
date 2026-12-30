@@ -196,8 +196,9 @@ def guide(look):
                     break
                 key("DPAD_LEFT")
         check("%s: Left past the channel's name opens the groups" % look, "Choose a group")
-        key("DPAD_DOWN", "DPAD_DOWN", "DPAD_DOWN", "DPAD_DOWN"); one = focused(); say("        picked: " + one[:80])
-        key("DPAD_CENTER", wait=3)
+        shot("guide-groups"); say("        remote on: " + focused()[:80])
+        remote_to("| Sport", "DPAD_DOWN"); say("        picked: " + focused()[:80])
+        key("DPAD_CENTER", wait=4)
         check("%s: the group picked shows, the channel still plays small" % look, "TV Guide", "Press OK again / Tap again", no=("Choose a group", "All channels"))
         say("        remote on: " + focused()[:80])
         key("DPAD_CENTER", wait=4); key("DPAD_CENTER", wait=1)
@@ -226,6 +227,26 @@ def guide(look):
     back(2)
 
 
+def remote():
+    """What a remote does: Live TV's groups and a group's channels, the group finder, a film and a series, the pages of groups."""
+    go("LIVE", 5); shot("tv-live"); key("DPAD_DOWN"); say("        remote on: " + focused()[:80])
+    key("DPAD_CENTER", wait=4); shot("tv-live-2"); say("        remote on: " + focused()[:80])
+    go("MOVIES", 5); key("DPAD_DOWN", wait=1); say("        remote on: " + focused()[:80]); key("DPAD_CENTER", wait=5); shot("tv-film")
+    back(2, 2)
+    go("SERIES", 5); key("DPAD_DOWN", wait=1); key("DPAD_CENTER", wait=5); shot("tv-series")
+    back(2, 2)
+    go("SETTINGS:FAMILY:", 3); remote_to("group", "DPAD_DOWN"); say("        remote on: " + focused()[:80]); shot("tv-family")
+    go("RECORDINGS", 3); shot("tv-recordings"); go("FAVORITES", 3); shot("tv-favorites"); go("RECENT", 3); shot("tv-recent")
+    sh("am start -W -n %s/.BenchSeedActivity --es look cinema" % PKG); time.sleep(20)
+    go("LIVE", 5); shot("tv-cinema-live")
+    if remote_to("Find a group", "DPAD_DOWN", 4) or remote_to("Find a group", "DPAD_RIGHT", 4):
+        key("DPAD_CENTER", wait=3); check("cinema: Find a group, no keyboard over it", "Choose a group", "Edit groups"); say("        remote on: " + focused()[:80])
+        remote_to("Edit groups", "DPAD_DOWN", 30); key("DPAD_CENTER", wait=3); check("Edit groups", "hidden / Hide")
+        for _ in range(6):
+            key("DPAD_DOWN")
+        shot("tv-edit-groups-down"); say("        remote on: " + focused()[:80])
+
+
 def everything():
     look = "classic" if TV else "cinema"
     seed(look)
@@ -248,7 +269,7 @@ def everything():
     for page, want in (
         ("APPEARANCE", "Theme"), ("PLAYBACK", "Picture size"), ("SOUND", "Subtitle"), ("PLAYLISTS", "guide"), ("RECORDINGS", "Record"),
         ("FAMILY", "Profile"), ("DEVICES", "backup"), ("ABOUT", "Version / version / 12."), ("MY_PLAYLISTS", "Test server"), ("ADDONS", "Add-on / add-on"),
-        ("SUBTITLE_STYLE", "Size / size"), ("REMINDERS", "Reminder / reminder"), ("CONNECTION", "Check the connection"), ("PLAYER_BUTTONS", "Record"),
+        ("SUBTITLE_STYLE", "Size / size"), ("REMINDERS", "Reminder / reminder"), ("CONNECTION", "Check the connection"), ("PLAYER_BUTTONS", "When there are some to choose"),
     ):
         go("SETTINGS:%s:" % page, 3)
         check("Settings page %s" % page, want)
@@ -259,8 +280,7 @@ def everything():
             guide(other)
         sh("am start -W -n %s/.BenchSeedActivity --es look classic" % PKG); time.sleep(20)
     player()
-    if not TV:
-        hand()
+    remote() if TV else hand()
 
 
 def player():
@@ -268,29 +288,36 @@ def player():
     channel(5)
     playing("a channel plays", wait=12)
     if not TV:
+        # (By their places: the controls are gone before uiautomator has read them.)
         w = list(map(int, re.findall(r"\d+", sh("wm size"))[-2:]))
         wide = max(w) if "landscape" in FORM or FORM == "tablet" else min(w)
         tall = min(w) if wide == max(w) else max(w)
 
-        def up():
-            if find("Audio") is None:
-                sh("input tap %d %d" % (wide // 2, tall // 2)); time.sleep(1)
-        for button, want in (("Subtitles", "Subtitle"), ("Audio", "Audio"), ("Channels", "Entertainment")):
-            up()
-            if tap(button, 2):
-                check("player: %s" % button, want)
-                back()
-        up(); tap("Favorites", 1.5); up(); shot("player-star")
-        up()
-        if tap("Record", 3):
-            shot("player-record")
-        back(2, 2)
+        spots = ({"channels": (.0237, .967), "subtitles": (.0607, .967), "record": (.0976, .967), "star": (.815, .045)} if FORM == "tablet"
+                 else {"channels": (.075, .965), "subtitles": (.185, .965), "record": (.295, .965), "star": (.4525, .0877)})
+
+        def button(name):
+            sh("input tap %d %d; sleep 0.8; input tap %d %d" % (wide // 2, tall // 3, spots[name][0] * wide, spots[name][1] * tall))
+            time.sleep(2)
+        button("subtitles"); check("player: Subtitles opens its panel", "Subtitle"); back()
+        button("channels"); check("player: Channels opens the list", "Entertainment 2"); back()
+        button("star"); shot("player-star")
+        button("record"); check("player: Record asks for how long", "Record / record")
+        if tap("Until I stop", 6) or tap("until", 6):
+            shot("player-recording"); time.sleep(15); button("record"); shot("player-record-again"); tap("Stop", 4); shot("player-record-stopped")
+        for _ in range(3):
+            if "PlayerActivity" not in front():
+                break
+            back(1, 2)
     else:
-        key("DPAD_CENTER", wait=1.5); shot("player-controls"); say("        remote on: " + focused()[:80])
-        key("BACK", wait=1)
+        key("DPAD_CENTER", wait=1.5); shot("player-controls"); key("BACK", wait=1.5)
         key("DPAD_LEFT", wait=2); check("player: Left opens the channel list", "Entertainment"); key("BACK", wait=1.5)
-        key("CHANNEL_UP", wait=14); key("DPAD_RIGHT", wait=2); shot("player-last-channels"); key("BACK", wait=1)
-        back(2, 2)
+        key("CHANNEL_UP", wait=14); key("DPAD_RIGHT", wait=2); shot("player-last-channels"); key("BACK", wait=1.5)
+        playing("the player is still open", wait=1)
+        # Record: the third button after Pause (channels, subtitles, record).
+        key("DPAD_CENTER", wait=1); key("DPAD_RIGHT", "DPAD_RIGHT", "DPAD_RIGHT", "DPAD_CENTER", wait=0.4); time.sleep(1.5)
+        shot("player-record"); key("DPAD_CENTER", wait=12); shot("player-recording")
+        back(3, 2)
     time.sleep(2)
     say("        in front after Back: " + front())
     if TV:
@@ -300,7 +327,9 @@ def player():
 def hand():
     """What a finger does: a film saved and played, a series' episode, a group of each kind, a long press, the search."""
     go("MOVIES")
-    tap("Search", 2); x = [q for q in nodes() if q[4].endswith("EditText")]
+    x = [q for q in nodes() if q[4].endswith("EditText")]
+    if not x:
+        tap("Search", 2); x = [q for q in nodes() if q[4].endswith("EditText")]
     if x:
         sh("input tap %d %d" % (x[0][1], x[0][2])); time.sleep(1)
     sh("input text matrix"); time.sleep(4); check("search finds a film", "Matrix")
@@ -312,17 +341,15 @@ def hand():
         failed.append("a film's Play")
     playing("a film plays", wait=14); back(2, 2); shot("after-film"); back()
     go("DOWNLOADS"); shot("downloads-now")
-    go("SERIES"); shot("series"); tap("See all", 4); shot("series-group")
-    x = [q for q in nodes() if re.search(r"(?i)season|series|show", q[0]) and q[2] > 600]
-    if x:
-        sh("input tap %d %d" % (x[0][1], x[0][2])); time.sleep(5)
-    shot("series-page")
-    if tap("Episode 1", 0) or tap("Play", 0):
+    go("SERIES"); shot("series"); tap("Episodes", 6)
+    check("a series' page", "Season 1 / Episode 1")
+    if tap("Play", 0) or tap("Episode 1", 0):
         playing("an episode plays", wait=14); back(2, 2)
     back()
     go("LIVE"); shot("live"); tap("All channels", 4); check("every channel listed", "Entertainment 1")
     tap("Entertainment 2", 3, hold=True); check("a long press on a channel opens its window", "Favorites / list / Hide / Edit"); back()
-    tap("▾", 2); check("Live TV's groups open", "Choose a group / Every group / Favorites"); back()
+    tap("▾", 2) or tap("Find a group", 2); check("Live TV's groups open", "Choose a group / Every group / Favorites"); back()
+    go("LIVE"); go("FAVORITES"); check("the channel starred is in Favorites", "Entertainment 1")
     go("RECORDINGS"); check("the recording made is listed", "Entertainment")
     go("HOME"); shot("home-at-the-end")
 

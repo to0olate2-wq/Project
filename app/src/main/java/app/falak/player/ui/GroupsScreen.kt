@@ -121,8 +121,9 @@ fun GroupsScreen(vm: LibraryViewModel, state: AppState) {
             if (!first) TagChip("↕ Arrange order", false) { vm.openArrange(kind, null) }
         }
         Spacer(Modifier.height(12.dp))
+        val box = rememberTypeBox()
         Row(
-            Modifier.fillMaxWidth().panel(RoundedCornerShape(8.dp)).padding(horizontal = 14.dp, vertical = 11.dp),
+            Modifier.fillMaxWidth().typeBox(box, RoundedCornerShape(8.dp)).panel(RoundedCornerShape(8.dp)).padding(horizontal = 14.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(Icons.Outlined.Search, contentDescription = null, tint = Muted, modifier = Modifier.size(18.dp))
@@ -135,7 +136,7 @@ fun GroupsScreen(vm: LibraryViewModel, state: AppState) {
                     singleLine = true,
                     textStyle = TextStyle(color = Paper, fontFamily = Sans, fontSize = 14.sp),
                     cursorBrush = SolidColor(Signal),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().typeField(box),
                 )
             }
         }

@@ -18,6 +18,9 @@ abstract class GuideGroupsShots : ScreenshotBase() {
         waitFor { System.currentTimeMillis() > until }
     }
 
+    /** The remote, not a finger (rows can't take the focus in touch mode). */
+    protected fun remote() = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
+
     protected fun open(vm: LibraryViewModel) {
         vm.guideGroup = "Sports"
         vm.guidePreview = vm.index.groupsOf(Kind.LIVE).getValue("Sports").first()
@@ -39,7 +42,9 @@ abstract class GuideGroupsShots : ScreenshotBase() {
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class TvGuideGroupsScreens : GuideGroupsShots() {
     @Test @Config(qualifiers = TV)
-    fun groups() = mainScreens("tv") { vm, shoot ->
+    fun groups() { remote(); walk() }
+
+    private fun walk() = mainScreens("tv") { vm, shoot ->
         open(vm)
         shoot("tv-12-guide-group")
         // Down into the rows, then Left: past the channel's name the groups open.

@@ -101,7 +101,8 @@ private val ChannelColumn = 150.dp
  * (9.5) Phones upright: the channels took 150 dp of a 411 dp screen, so programmes were cut ("Th", "Na"). There the
  * column is narrower (a smaller logo, the name on two lines), the rows lower, and each programme says its times.
  */
-private val PhoneChannelColumn = 104.dp
+// (12.0: 104 dp broke "Entertainment" in two.)
+private val PhoneChannelColumn = 114.dp
 private val PhoneRowHeight = 56.dp
 private const val HALF_HOUR = 30 * 60_000L
 
@@ -600,7 +601,8 @@ private fun GuideRow(
                 .then(if (previewing) Modifier.border(1.5.dp, Paper, cellShape) else Modifier)
                 .combinedClickable(onClick = onChannel, onLongClick = onChannelLong)
                 .oneNode(ch.name)
-                .padding(if (compact) 5.dp else 6.dp),
+                // (12.0) A name on two lines and its replay under it: the replay was cut.
+                .padding(horizontal = if (compact) 5.dp else 6.dp, vertical = if (ch.hasCatchup) 2.dp else if (compact) 5.dp else 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.size(if (compact) 26.dp else 36.dp, if (compact) 22.dp else 28.dp), contentAlignment = Alignment.Center) {
@@ -623,7 +625,7 @@ private fun GuideRow(
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (ch.hasCatchup) {
-                    Text("⟲ ${ch.catchupDays}d replay", style = MaterialTheme.typography.labelSmall, color = Signal)
+                    Text(if (compact) "⟲ ${ch.catchupDays}d" else "⟲ ${ch.catchupDays}d replay", style = MaterialTheme.typography.labelSmall, color = Signal)
                 }
             }
         }
