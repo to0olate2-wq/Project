@@ -493,7 +493,7 @@ jobs:
           # (Only on this branch: several versions, each saying when a channel is opened and its picture is there.)
           mkdir -p apks
           git fetch -q --unshallow origin 2>/dev/null || true
-          for v in 11.8:faccfab 11.9:bdb4f72e2bf9bf7c5aeb0ddfed38e0f9cf0b2bb5; do
+          for v in 11.8:faccfab 11.9:e32f0cf9d7b50c5d5375cd0ba27e6e0251cb4c93; do
             git worktree add -q --detach "/tmp/v" "${v#*:}"
             python3 tools/device/livetime_patch.py /tmp/v
             (cd /tmp/v && chmod +x gradlew && ./gradlew assembleGithubBench --no-daemon -q 2>&1 | grep -E 'error|e: |FAILED' | head -20)
