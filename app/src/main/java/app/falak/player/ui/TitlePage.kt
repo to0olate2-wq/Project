@@ -1,5 +1,13 @@
 package app.falak.player.ui
 
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.foundation.focusGroup
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.derivedStateOf
@@ -67,6 +75,7 @@ internal fun TitleStage(
     content: @Composable (TitleStageInfo) -> Unit,
 ) {
     val tv = isTv()
+    val page = remember { FocusRequester() }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val portrait = !tv && maxWidth < 600.dp && maxHeight > maxWidth
         val art = when {
@@ -95,23 +104,30 @@ internal fun TitleStage(
             androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides PlainScroll,
         ) {
             val scope = androidx.compose.runtime.rememberCoroutineScope()
-            content(
+            // (12.0) A group of its own: Down from Back or Search goes into it (below).
+            Box(Modifier.fillMaxSize().focusRequester(page).focusGroup()) { content(
                 TitleStageInfo(tv, portrait, art, toTop = {
                     if (list.firstVisibleItemIndex != 0 || list.firstVisibleItemScrollOffset != 0) {
                         scope.launch { list.animateScrollToItem(0) }
                     }
                 }),
-            )
+            ) }
         }
         // (Over the page, so it is there however far the page has scrolled.)
         // (11.4) The page's name slid along under the arrow. A TV has them at the top of the page only (its remote has a
         // Back key); a phone has the arrow on a round of its own once the page has moved.
+        // (12.0, the owner: "the remote stays stuck at the top and doesn't come down"; the emulator: Up from Play lands on
+        // Search, and Down did nothing there.) Compose looks for what is below by whole lists first, and the page's list
+        // starts above these two (they stand on it), so it never counted as below. Down goes into the page by hand.
+        val down = Modifier.onPreviewKeyEvent { e ->
+            e.type == KeyEventType.KeyDown && e.key == Key.DirectionDown && runCatching { page.requestFocus() }.isSuccess
+        }
         val atTop by remember(list) { derivedStateOf { list.firstVisibleItemIndex == 0 && list.firstVisibleItemScrollOffset < 24 } }
-        if (!tv || atTop) IconButton(onClick = onBack, modifier = Modifier.padding(start = pageMargin() - 12.dp, top = 6.dp).then(if (!tv && (disc || !atTop)) Modifier.background(Ink.copy(alpha = 0.6f), CircleShape) else Modifier)) {
+        if (!tv || atTop) IconButton(onClick = onBack, modifier = down.padding(start = pageMargin() - 12.dp, top = 6.dp).then(if (!tv && (disc || !atTop)) Modifier.background(Ink.copy(alpha = 0.6f), CircleShape) else Modifier)) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Paper)
         }
         // The search of everything, opposite Back (8.48).
-        if (!tv || atTop) SearchAnywhereButton(Modifier.align(Alignment.TopEnd).padding(end = pageMargin() - 12.dp, top = 6.dp))
+        if (!tv || atTop) SearchAnywhereButton(down.align(Alignment.TopEnd).padding(end = pageMargin() - 12.dp, top = 6.dp))
     }
 }
 
