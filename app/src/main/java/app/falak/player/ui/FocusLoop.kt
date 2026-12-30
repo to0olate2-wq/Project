@@ -74,6 +74,7 @@ class GridRemote {
     internal var at = -1
     internal var to = -1
     internal var going: Job? = null
+    internal var turn = 0
 
     /** One for each card on the screen, used again as cards come and go (never this many at once). */
     private val cards = Array(96) { FocusRequester() }
@@ -101,8 +102,10 @@ fun Modifier.gridRemote(remote: GridRemote, state: LazyGridState, count: Int, ar
         if (to < 0) return@onPreviewKeyEvent remote.to >= 0
         // Its row is there already: Compose finds the card under this one itself.
         if (remote.to < 0 && to != 0 && shown.any { it.index == to }) return@onPreviewKeyEvent false
-        remote.to = to
+        // (Which press it is: one that was cut off mustn't take back where the next one is going.)
+        val turn = ++remote.turn
         remote.going?.cancel()
+        remote.to = to
         remote.going = scope.launch {
             try {
                 if (to == 0 && down) state.scrollToItem(0)
@@ -126,7 +129,7 @@ fun Modifier.gridRemote(remote: GridRemote, state: LazyGridState, count: Int, ar
                     if (runCatching { remote.card(to).requestFocus() }.getOrDefault(false)) return@launch
                 }
             } finally {
-                if (remote.going == coroutineContext[Job]) remote.to = -1
+                if (remote.turn == turn) remote.to = -1
             }
         }
         true
