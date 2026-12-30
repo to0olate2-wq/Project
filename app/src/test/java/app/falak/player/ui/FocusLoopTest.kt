@@ -152,10 +152,10 @@ class FocusLoopTest {
     /** (12.0) A row that isn't on the screen yet: the same column there (it was always the row's first card). */
     @Test
     fun gridKeepsItsColumn() {
+        val remote = GridRemote()
+        val state = androidx.compose.foundation.lazy.grid.LazyGridState()
         compose.setContent {
             androidx.compose.runtime.CompositionLocalProvider(LocalIsTv provides true) {
-                val remote = rememberGridRemote()
-                val state = rememberLazyGridState()
                 LazyVerticalGrid(GridCells.Fixed(3), Modifier.size(300.dp, 130.dp).gridRemote(remote, state, 32), state = state) {
                     itemsIndexed((0 until 32).toList()) { i, _ ->
                         Box(Modifier.size(100.dp, 130.dp).gridCard(remote, i).testTag("cell$i").focusable())
@@ -186,6 +186,7 @@ class FocusLoopTest {
             pressKey(Key.DirectionUp)
         }
         compose.waitForIdle()
+        check(remote.at == 7) { "on ${remote.at}, going to ${remote.to}, the grid at ${state.firstVisibleItemIndex} + ${state.firstVisibleItemScrollOffset}" }
         compose.onNodeWithTag("cell7").assertIsFocused()
     }
 

@@ -123,7 +123,7 @@ fun Modifier.gridRemote(remote: GridRemote, state: LazyGridState, count: Int, ar
                 }
                 repeat(6) {
                     withFrameNanos { }
-                    if (runCatching { remote.card(to).requestFocus() }.isSuccess) return@launch
+                    if (runCatching { remote.card(to).requestFocus() }.getOrDefault(false)) return@launch
                 }
             } finally {
                 if (remote.going == coroutineContext[Job]) remote.to = -1
