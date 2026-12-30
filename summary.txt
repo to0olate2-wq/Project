@@ -1,0 +1,123 @@
+### classic-groups-fast
+  Total frames rendered: 493
+  Janky frames: 493 (100.00%)
+  50th percentile: 81ms
+  90th percentile: 117ms
+  99th percentile: 150ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  search list ready in 3129 ms
+  == classic-groups-fast: main thread busy (>100 ms at a time) for about 1820 ms, 91 samples
+    48 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    26 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+    4 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+    3 × Resources.hasOverrideDisplayAdjustments:2093  <-  (not the app's code)
+    2 × Reference.getReferent:-2  <-  (not the app's code)
+    1 × PathParserKt.toPath:538  <-  (not the app's code)
+    1 × Expect_jvmKt.currentThreadId:1  <-  (not the app's code)
+    1 × LayoutNodeLayoutDelegate.getOuterCoordinator:7  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1157
+    1 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    1 × HardwareRenderer.nSetLightGeometry:-2  <-  (not the app's code)
+    1 × BrandKt$$ExternalSyntheticLambda4.invoke:1  <-  BrandKt$$ExternalSyntheticLambda4.invoke:1
+    1 × LibraryScreenKt$LibraryScreen$16.<init>:1  <-  LibraryScreenKt$LibraryScreen$16.<init>:1
+    1 × BinderProxy.transactNative:-2  <-  MainActivity$onCreate$3$1$1$1.invokeSuspend:44
+### classic-groups-preview
+  Total frames rendered: 227
+  Janky frames: 227 (100.00%)
+  50th percentile: 81ms
+  90th percentile: 109ms
+  99th percentile: 150ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == classic-groups-preview: main thread busy (>100 ms at a time) for about 300 ms, 15 samples
+    13 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+    1 × Timeline$Window.isLive:1  <-  (not the app's code)
+### classic-channels-fast
+  Total frames rendered: 232
+  Janky frames: 232 (100.00%)
+  50th percentile: 61ms
+  90th percentile: 93ms
+  99th percentile: 133ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == classic-channels-fast: main thread busy (>100 ms at a time) for about 180 ms, 9 samples
+    7 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × ThreadLocal.get:160  <-  (not the app's code)
+    1 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+### classic-channels-preview
+  Total frames rendered: 339
+  Janky frames: 339 (100.00%)
+  50th percentile: 73ms
+  90th percentile: 97ms
+  99th percentile: 125ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == classic-channels-preview: main thread busy (>100 ms at a time) for about 140 ms, 7 samples
+    7 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+### classic-all-fast
+  Total frames rendered: 267
+  Janky frames: 267 (100.00%)
+  50th percentile: 61ms
+  90th percentile: 89ms
+  99th percentile: 150ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == classic-all-fast: main thread busy (>100 ms at a time) for about 240 ms, 12 samples
+    12 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+### classic-search
+  Total frames rendered: 108
+  Janky frames: 108 (100.00%)
+  50th percentile: 89ms
+  90th percentile: 125ms
+  99th percentile: 150ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == classic-search: main thread busy (>100 ms at a time) for about 320 ms, 16 samples
+    14 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × Maps.getLast:19  <-  (not the app's code)
+    1 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+### cinema-home
+  Total frames rendered: 275
+  Janky frames: 275 (100.00%)
+  50th percentile: 109ms
+  90th percentile: 250ms
+  99th percentile: 250ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == cinema-home: main thread busy (>100 ms at a time) for about 6620 ms, 331 samples
+    289 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    32 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+    2 × Message.recycleUnchecked:327  <-  (not the app's code)
+    1 × MeasureScope.layout:0  <-  (not the app's code)
+    1 × BackHandlerKt$BackHandler$2$1$invoke$$inlined$onDispose$1.dispose:273  <-  (not the app's code)
+    1 × Snapshot.<init>:1  <-  (not the app's code)
+    1 × AtomicReferenceFieldUpdater$AtomicReferenceFieldUpdaterImpl.get:447  <-  ClassicVodKt$$ExternalSyntheticLambda0.invoke:260
+    1 × Boolean.booleanValue:132  <-  SidebarKt$$ExternalSyntheticLambda22.invoke:93
+    1 × View.getParent:16393  <-  MainActivity.dispatchKeyEvent:202
+    1 × NodeCoordinator.getLayoutNode:1  <-  ArrangeUiKt$$ExternalSyntheticLambda3.invoke:517
+    1 × Intrinsics.checkNotNullParameter:1  <-  ClassicVodKt$$ExternalSyntheticLambda0.invoke:260
+### cinema-live
+  Total frames rendered: 343
+  Janky frames: 343 (100.00%)
+  50th percentile: 73ms
+  90th percentile: 97ms
+  99th percentile: 150ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == cinema-live: main thread busy (>100 ms at a time) for about 160 ms, 8 samples
+    8 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+### cinema-films
+  Total frames rendered: 355
+  Janky frames: 355 (100.00%)
+  50th percentile: 65ms
+  90th percentile: 93ms
+  99th percentile: 125ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == cinema-films: main thread busy (>100 ms at a time) for about 160 ms, 8 samples
+    5 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × JobSupport.get:1  <-  (not the app's code)
+    1 × Object.wait:-2  <-  ClassicVodKt$$ExternalSyntheticLambda0.invoke:260
+    1 × Transition$TransitionAnimationState.updateAnimation:141  <-  (not the app's code)
+### cinema-search
+  Total frames rendered: 3
+  Janky frames: 3 (100.00%)
+  50th percentile: 36ms
+  90th percentile: 36ms
+  99th percentile: 36ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == cinema-search: main thread busy (>100 ms at a time) for about 80 ms, 4 samples
+    3 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+    1 × BinderProxy.transactNative:-2  <-  (not the app's code)

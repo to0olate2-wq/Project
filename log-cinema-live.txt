@@ -1,0 +1,591 @@
+--------- beginning of main
+12-30 18:09:08.876  7941  7954 I pp.falak.playe: Background concurrent copying GC freed 1286477(39MB) AllocSpace objects, 0(0B) LOS objects, 17% free, 112MB/136MB, paused 18us total 183.552ms
+12-30 18:09:09.593  7941  7954 I pp.falak.playe: Background concurrent copying GC freed 1226462(37MB) AllocSpace objects, 0(0B) LOS objects, 17% free, 112MB/136MB, paused 17us total 223.006ms
+12-30 18:09:11.669   284   315 D goldfish-address-space: claimShared: Ask to claim region [0x3fc7ea000 0x3fcfd3000]
+12-30 18:09:11.674   160   160 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-30 18:09:11.675  8484  8484 I Gralloc4: mapper 4.x is not supported
+12-30 18:09:11.678  8484  8484 D HostConnection: createUnique: call
+12-30 18:09:11.679  8484  8484 D HostConnection: HostConnection::get() New Host Connection established 0xf5640710, tid 8484
+12-30 18:09:11.679  8484  8484 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-30 18:09:11.679  8484  8484 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f7ffe000 size 0x2000
+12-30 18:09:11.686  8484  8484 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-30 18:09:11.870  8494  8494 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 18:09:11.871  8494  8494 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-30 18:09:11.871  8494  8494 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-30 18:09:11.871  8494  8494 I AndroidRuntime: Using default boot image
+12-30 18:09:11.871  8494  8494 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-30 18:09:11.871  8494  8494 I AndroidRuntime: Leaving lock profiling enabled
+12-30 18:09:11.871  8494  8494 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-30 18:09:11.868  8494  8494 W app_process: type=1400 audit(0.0:825): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:11.868  8494  8494 I chatty  : uid=2000(shell) app_process identical 2 lines
+12-30 18:09:11.868  8494  8494 W app_process: type=1400 audit(0.0:828): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:11.900  8494  8494 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-30 18:09:11.900  8494  8494 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-30 18:09:11.902  8494  8494 W app_process: Unexpected CPU variant for X86 using defaults: x86
+12-30 18:09:11.902  8494  8494 I app_process: The ClassLoaderContext is a special shared library.
+12-30 18:09:11.908  8494  8494 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-30 18:09:11.909  8494  8494 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-30 18:09:11.914  8494  8494 D AndroidRuntime: Shutting down VM
+12-30 18:09:12.042   421   421 E netmgr  : qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:network' service: Invalid argument
+12-30 18:09:12.042   421   421 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+12-30 18:09:12.048   443   443 E wifi_forwarder: qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:wififorward' service: Invalid argument
+12-30 18:09:12.048   443   443 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+12-30 18:09:12.871  8507  8507 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 18:09:12.872  8507  8507 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-30 18:09:12.872  8507  8507 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-30 18:09:12.872  8507  8507 I AndroidRuntime: Using default boot image
+12-30 18:09:12.868  8507  8507 W app_process: type=1400 audit(0.0:829): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:12.881  8507  8507 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-30 18:09:12.881  8507  8507 I AndroidRuntime: Leaving lock profiling enabled
+12-30 18:09:12.882  8507  8507 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-30 18:09:12.868  8507  8507 W app_process: type=1400 audit(0.0:830): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:12.880  8507  8507 W app_process: type=1400 audit(0.0:832): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:12.910  8507  8507 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-30 18:09:12.910  8507  8507 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-30 18:09:12.912  8507  8507 W app_process: Unexpected CPU variant for X86 using defaults: x86
+12-30 18:09:12.912  8507  8507 I app_process: The ClassLoaderContext is a special shared library.
+12-30 18:09:12.917  8507  8507 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-30 18:09:12.919  8507  8507 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-30 18:09:12.923  8507  8507 D AndroidRuntime: Shutting down VM
+12-30 18:09:13.898  8520  8520 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 18:09:13.899  8520  8520 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-30 18:09:13.899  8520  8520 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-30 18:09:13.899  8520  8520 I AndroidRuntime: Using default boot image
+12-30 18:09:13.899  8520  8520 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-30 18:09:13.899  8520  8520 I AndroidRuntime: Leaving lock profiling enabled
+12-30 18:09:13.899  8520  8520 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-30 18:09:13.896  8520  8520 W app_process: type=1400 audit(0.0:833): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:13.896  8520  8520 I chatty  : uid=2000(shell) app_process identical 2 lines
+12-30 18:09:13.896  8520  8520 W app_process: type=1400 audit(0.0:836): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:13.928  8520  8520 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-30 18:09:13.928  8520  8520 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-30 18:09:13.929  8520  8520 W app_process: Unexpected CPU variant for X86 using defaults: x86
+12-30 18:09:13.930  8520  8520 I app_process: The ClassLoaderContext is a special shared library.
+12-30 18:09:13.935  8520  8520 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-30 18:09:13.937  8520  8520 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-30 18:09:13.941  8520  8520 D AndroidRuntime: Shutting down VM
+12-30 18:09:14.034   284   315 D goldfish-address-space: claimShared: Ask to claim region [0x3fbf2e000 0x3fbf3e000]
+12-30 18:09:14.053  7941  8021 D HostConnection: HostConnection::get() New Host Connection established 0xf452ca10, tid 8021
+12-30 18:09:14.072  7941  8021 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-30 18:09:14.073  7941  8021 D EGL_emulation: eglCreateContext: 0xf452d030: maj 3 min 0 rcv 3
+12-30 18:09:14.075  7941  8021 D EGL_emulation: eglMakeCurrent: 0xf452d030: ver 3 0 (tinfo 0x6c127ad0) (first time)
+12-30 18:09:14.181   284   315 D goldfish-address-space: claimShared: Ask to claim region [0x3fbf3e000 0x3fbf4a000]
+12-30 18:09:14.214   284   321 D goldfish-address-space: claimShared: Ask to claim region [0x3fbf4a000 0x3fbf56000]
+12-30 18:09:14.235   284   315 D goldfish-address-space: claimShared: Ask to claim region [0x3fbf56000 0x3fbf62000]
+12-30 18:09:14.298   284   315 D goldfish-address-space: claimShared: Ask to claim region [0x3fbf62000 0x3fbf6e000]
+12-30 18:09:14.303   284   315 D goldfish-address-space: claimShared: Ask to claim region [0x3fbec3000 0x3fbedc000]
+12-30 18:09:14.934  8533  8533 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 18:09:14.935  8533  8533 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-30 18:09:14.935  8533  8533 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-30 18:09:14.935  8533  8533 I AndroidRuntime: Using default boot image
+12-30 18:09:14.935  8533  8533 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-30 18:09:14.935  8533  8533 I AndroidRuntime: Leaving lock profiling enabled
+12-30 18:09:14.935  8533  8533 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-30 18:09:14.936  8533  8533 W app_process: Could not reserve sentinel fault page
+12-30 18:09:14.932  8533  8533 W app_process: type=1400 audit(0.0:837): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:14.932  8533  8533 I chatty  : uid=2000(shell) app_process identical 2 lines
+12-30 18:09:14.932  8533  8533 W app_process: type=1400 audit(0.0:840): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:14.964  8533  8533 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-30 18:09:14.964  8533  8533 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-30 18:09:14.966  8533  8533 W app_process: Unexpected CPU variant for X86 using defaults: x86
+12-30 18:09:14.966  8533  8533 I app_process: The ClassLoaderContext is a special shared library.
+12-30 18:09:14.971  8533  8533 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-30 18:09:14.973  8533  8533 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-30 18:09:14.976  8533  8533 D AndroidRuntime: Shutting down VM
+12-30 18:09:15.214   284   315 D goldfish-address-space: claimShared: Ask to claim region [0x3fbedc000 0x3fbef5000]
+12-30 18:09:15.978  8546  8546 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 18:09:15.979  8546  8546 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-30 18:09:15.979  8546  8546 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-30 18:09:15.979  8546  8546 I AndroidRuntime: Using default boot image
+12-30 18:09:15.979  8546  8546 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-30 18:09:15.979  8546  8546 I AndroidRuntime: Leaving lock profiling enabled
+12-30 18:09:15.979  8546  8546 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-30 18:09:15.980  8546  8546 W app_process: Could not reserve sentinel fault page
+12-30 18:09:15.976  8546  8546 W app_process: type=1400 audit(0.0:841): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:15.976  8546  8546 I chatty  : uid=2000(shell) app_process identical 2 lines
+12-30 18:09:15.976  8546  8546 W app_process: type=1400 audit(0.0:844): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:16.008  8546  8546 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-30 18:09:16.008  8546  8546 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-30 18:09:16.010  8546  8546 W app_process: Unexpected CPU variant for X86 using defaults: x86
+12-30 18:09:16.010  8546  8546 I app_process: The ClassLoaderContext is a special shared library.
+12-30 18:09:16.015  8546  8546 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-30 18:09:16.017  8546  8546 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-30 18:09:16.022  8546  8546 D AndroidRuntime: Shutting down VM
+12-30 18:09:16.210   284   315 D goldfish-address-space: claimShared: Ask to claim region [0x3fbef5000 0x3fbf01000]
+12-30 18:09:16.212   284   315 D goldfish-address-space: claimShared: Ask to claim region [0x3fb996000 0x3fb9a2000]
+12-30 18:09:16.243   284   315 D goldfish-address-space: claimShared: Ask to claim region [0x3fb9a2000 0x3fb9ae000]
+12-30 18:09:16.272   284   315 D goldfish-address-space: claimShared: Ask to claim region [0x3fb9ae000 0x3fb9ba000]
+12-30 18:09:16.278   284   315 D goldfish-address-space: claimShared: Ask to claim region [0x3fb9ba000 0x3fb9c6000]
+12-30 18:09:16.335   284   315 D goldfish-address-space: claimShared: Ask to claim region [0x3fb9c6000 0x3fb9d2000]
+12-30 18:09:16.433  7941  7941 I ExoPlayerImpl: Init 4b2605b [AndroidXMedia3/1.11.1] [generic_x86, AOSP TV on x86, Google, 30]
+12-30 18:09:16.434  7941  7941 I DefaultRenderersFactory: Loaded FfmpegAudioRenderer.
+12-30 18:09:16.439   475  2433 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-30 18:09:16.439   475  2433 I chatty  : uid=1000(system) Binder:475_18 identical 2 lines
+12-30 18:09:16.439   475  2433 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-30 18:09:16.865  8567  8567 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 18:09:16.897  8567  8567 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-30 18:09:16.898  8567  8567 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-30 18:09:16.898  8567  8567 I AndroidRuntime: Using default boot image
+12-30 18:09:16.916  8567  8567 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-30 18:09:16.916  8567  8567 I AndroidRuntime: Leaving lock profiling enabled
+12-30 18:09:16.916  8567  8567 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-30 18:09:16.860  8567  8567 W app_process: type=1400 audit(0.0:845): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:17.040  8567  8567 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-30 18:09:17.040  8567  8567 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-30 18:09:17.043  8567  8567 W app_process: Unexpected CPU variant for X86 using defaults: x86
+12-30 18:09:17.043  8567  8567 I app_process: The ClassLoaderContext is a special shared library.
+12-30 18:09:16.896  8567  8567 W app_process: type=1400 audit(0.0:846): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:17.079  8567  8567 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-30 18:09:17.093  8567  8567 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-30 18:09:17.261  8567  8567 D AndroidRuntime: Shutting down VM
+12-30 18:09:18.096  8580  8580 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 18:09:18.109  8580  8580 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-30 18:09:18.109  8580  8580 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-30 18:09:18.109  8580  8580 I AndroidRuntime: Using default boot image
+12-30 18:09:18.109  8580  8580 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-30 18:09:18.109  8580  8580 I AndroidRuntime: Leaving lock profiling enabled
+12-30 18:09:18.110  8580  8580 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-30 18:09:18.157  8580  8580 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-30 18:09:18.157  8580  8580 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-30 18:09:18.160  8580  8580 W app_process: Unexpected CPU variant for X86 using defaults: x86
+12-30 18:09:18.160  8580  8580 I app_process: The ClassLoaderContext is a special shared library.
+12-30 18:09:18.096  8580  8580 W app_process: type=1400 audit(0.0:849): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:18.169  8580  8580 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-30 18:09:18.108  8580  8580 W app_process: type=1400 audit(0.0:850): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:18.108  8580  8580 W app_process: type=1400 audit(0.0:851): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:18.214  8580  8580 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-30 18:09:18.108  8580  8580 W app_process: type=1400 audit(0.0:852): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:18.374  8580  8580 D AndroidRuntime: Shutting down VM
+12-30 18:09:19.305  8593  8593 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 18:09:19.325  8593  8593 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-30 18:09:19.325  8593  8593 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-30 18:09:19.325  8593  8593 I AndroidRuntime: Using default boot image
+12-30 18:09:19.325  8593  8593 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-30 18:09:19.325  8593  8593 I AndroidRuntime: Leaving lock profiling enabled
+12-30 18:09:19.325  8593  8593 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-30 18:09:19.308  8593  8593 W app_process: type=1400 audit(0.0:853): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:19.324  8593  8593 I chatty  : uid=2000(shell) app_process identical 2 lines
+12-30 18:09:19.324  8593  8593 W app_process: type=1400 audit(0.0:856): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:19.428  8593  8593 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-30 18:09:19.428  8593  8593 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-30 18:09:19.444   475  4923 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-30 18:09:19.444   475  4923 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-30 18:09:19.449  8593  8593 W app_process: Unexpected CPU variant for X86 using defaults: x86
+12-30 18:09:19.450  8593  8593 I app_process: The ClassLoaderContext is a special shared library.
+12-30 18:09:19.461  8593  8593 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-30 18:09:19.498  8593  8593 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-30 18:09:19.602  8593  8593 D AndroidRuntime: Shutting down VM
+12-30 18:09:20.422  8606  8606 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 18:09:20.428  8606  8606 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-30 18:09:20.428  8606  8606 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-30 18:09:20.428  8606  8606 I AndroidRuntime: Using default boot image
+12-30 18:09:20.428  8606  8606 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-30 18:09:20.428  8606  8606 I AndroidRuntime: Leaving lock profiling enabled
+12-30 18:09:20.428  8606  8606 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-30 18:09:20.424  8606  8606 W app_process: type=1400 audit(0.0:857): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:20.424  8606  8606 I chatty  : uid=2000(shell) app_process identical 2 lines
+12-30 18:09:20.424  8606  8606 W app_process: type=1400 audit(0.0:860): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:20.520  8606  8606 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-30 18:09:20.520  8606  8606 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-30 18:09:20.553  8606  8606 W app_process: Unexpected CPU variant for X86 using defaults: x86
+12-30 18:09:20.554  8606  8606 I app_process: The ClassLoaderContext is a special shared library.
+12-30 18:09:20.678  8606  8606 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-30 18:09:20.685  8606  8606 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-30 18:09:20.861  8606  8606 D AndroidRuntime: Shutting down VM
+12-30 18:09:21.620  8619  8619 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 18:09:21.662  8619  8619 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-30 18:09:21.662  8619  8619 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-30 18:09:21.662  8619  8619 I AndroidRuntime: Using default boot image
+12-30 18:09:21.665  8619  8619 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-30 18:09:21.665  8619  8619 I AndroidRuntime: Leaving lock profiling enabled
+12-30 18:09:21.624  8619  8619 W app_process: type=1400 audit(0.0:861): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:21.665  8619  8619 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-30 18:09:21.660  8619  8619 W app_process: type=1400 audit(0.0:862): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:21.772  8619  8619 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-30 18:09:21.772  8619  8619 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-30 18:09:21.660  8619  8619 W app_process: type=1400 audit(0.0:863): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:21.774  8619  8619 W app_process: Unexpected CPU variant for X86 using defaults: x86
+12-30 18:09:21.775  8619  8619 I app_process: The ClassLoaderContext is a special shared library.
+12-30 18:09:21.782  8619  8619 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-30 18:09:21.788  8619  8619 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-30 18:09:21.664  8619  8619 W app_process: type=1400 audit(0.0:864): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:21.905  8619  8619 D AndroidRuntime: Shutting down VM
+12-30 18:09:22.848  8632  8632 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 18:09:22.860  8632  8632 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-30 18:09:22.860  8632  8632 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-30 18:09:22.860  8632  8632 I AndroidRuntime: Using default boot image
+12-30 18:09:22.860  8632  8632 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-30 18:09:22.860  8632  8632 I AndroidRuntime: Leaving lock profiling enabled
+12-30 18:09:22.861  8632  8632 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-30 18:09:22.848  8632  8632 W app_process: type=1400 audit(0.0:865): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:22.856  8632  8632 I chatty  : uid=2000(shell) app_process identical 1 line
+12-30 18:09:22.856  8632  8632 W app_process: type=1400 audit(0.0:867): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:22.925  8632  8632 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-30 18:09:22.925  8632  8632 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-30 18:09:22.928  8632  8632 W app_process: Unexpected CPU variant for X86 using defaults: x86
+12-30 18:09:22.928  8632  8632 I app_process: The ClassLoaderContext is a special shared library.
+12-30 18:09:22.945  8632  8632 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-30 18:09:22.856  8632  8632 W app_process: type=1400 audit(0.0:868): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:22.952  8632  8632 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-30 18:09:23.117  8632  8632 D AndroidRuntime: Shutting down VM
+12-30 18:09:23.922  7941  8561 I VideoCapabilities: Unsupported profile 4 for video/mp4v-es
+12-30 18:09:23.970   273   445 E android.hardware.audio.service.ranchu: device/generic/goldfish/audio/primary_device.cpp:getParameters:234 failure: Result::NOT_SUPPORTED
+12-30 18:09:23.973  7941  8561 E libc    : Access denied finding property "vendor.display-size"
+12-30 18:09:24.042  7941  8649 I OMXClient: IOmx service obtained
+12-30 18:09:24.046   405   934 I OMXMaster: makeComponentInstance(OMX.google.h264.decoder) in android.hardwar process
+12-30 18:09:24.048  7941  8648 D SurfaceUtils: connecting to surface 0xeee4b068, reason connectToSurface
+12-30 18:09:24.048  7941  8648 I MediaCodec: [OMX.google.h264.decoder] setting surface generation to 8131585
+12-30 18:09:24.048  7941  8648 D SurfaceUtils: disconnecting from surface 0xeee4b068, reason connectToSurface(reconnect)
+12-30 18:09:24.048  7941  8648 D SurfaceUtils: connecting to surface 0xeee4b068, reason connectToSurface(reconnect)
+12-30 18:09:24.049   405   934 E OMXNodeInstance: getExtensionIndex(0xe75c17b0:google.h264.decoder, OMX.google.android.index.enableAndroidNativeBuffers) ERROR: UnsupportedIndex(0x8000101a)
+12-30 18:09:24.049  7941  8649 E ACodec  : [OMX.google.h264.decoder] setPortMode on output to DynamicANWBuffer failed w/ err -1010
+12-30 18:09:24.049   405   934 E OMXNodeInstance: getParameter(0xe75c17b0:google.h264.decoder, ??(0x6f600011)) ERROR: UnsupportedIndex(0x8000101a)
+12-30 18:09:24.049   405   934 W OMXNodeInstance: [0xe75c17b0:google.h264.decoder] component does not support metadata mode; using fallback
+12-30 18:09:24.050   405   934 D SoftVideoDecoderOMXComponent: Color Aspects preference: 1 
+12-30 18:09:24.058   405   934 E OMXNodeInstance: setConfig(0xe75c17b0:google.h264.decoder, ConfigPriority(0x6f800002)) ERROR: UnsupportedIndex(0x8000101a)
+12-30 18:09:24.058  7941  8649 I ACodec  : codec does not support config priority (err -1010)
+12-30 18:09:24.058   405   934 E OMXNodeInstance: getConfig(0xe75c17b0:google.h264.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: UnsupportedIndex(0x8000101a)
+12-30 18:09:24.058   405   934 E OMXNodeInstance: getConfig(0xe75c17b0:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
+12-30 18:09:24.065   393   393 W ResourceManagerService: Ignoring request to add new resource entry with value <= 0
+12-30 18:09:24.070  7941  8653 I OMXClient: IOmx service obtained
+12-30 18:09:24.071   405   405 I OMXMaster: makeComponentInstance(OMX.google.aac.decoder) in android.hardwar process
+12-30 18:09:24.071   405  8651 D SoftVideoDecoderOMXComponent: Color Aspects preference: 1 
+12-30 18:09:24.073   405   934 E OMXNodeInstance: getConfig(0xe75c17b0:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
+12-30 18:09:24.081   405   934 E OMXNodeInstance: setConfig(0xe75c12e0:google.aac.decoder, ConfigPriority(0x6f800002)) ERROR: Undefined(0x80001001)
+12-30 18:09:24.082  7941  8653 I ACodec  : codec does not support config priority (err -2147483648)
+12-30 18:09:24.082   405   934 E OMXNodeInstance: setConfig(0xe75c12e0:google.aac.decoder, ConfigOperatingRate(0x6f800003)) ERROR: Undefined(0x80001001)
+12-30 18:09:24.082  7941  8653 I ACodec  : codec does not support config operating rate (err -2147483648)
+12-30 18:09:24.089   405   934 E OMXNodeInstance: getConfig(0xe75c12e0:google.aac.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+12-30 18:09:24.089   405   934 D SoftAAC2: get OMX_IndexParamAudioAndroidAacDrcPresentation
+12-30 18:09:24.116  8645  8645 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 18:09:24.128   405  8654 I SoftAAC2: Reconfiguring decoder: 0->48000 Hz, 0->1 channels
+12-30 18:09:24.128   405   934 D SoftAAC2: get OMX_IndexParamAudioAndroidAacDrcPresentation
+12-30 18:09:24.158  8645  8645 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-30 18:09:24.158  8645  8645 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-30 18:09:24.158  8645  8645 I AndroidRuntime: Using default boot image
+12-30 18:09:24.158  8645  8645 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-30 18:09:24.158  8645  8645 I AndroidRuntime: Leaving lock profiling enabled
+12-30 18:09:24.158  8645  8645 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-30 18:09:24.210   333   968 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000008) and output flags (00000002)
+12-30 18:09:24.210   333   968 D AudioFlinger: Client defaulted notificationFrames to 12000 for frameCount 24000
+12-30 18:09:24.210   333   968 D AF::TrackHandle: OpPlayAudio: track:61 usage:1 not muted
+12-30 18:09:24.212   475   952 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-30 18:09:24.212   475   952 I chatty  : uid=1000(system) Binder:475_7 identical 2 lines
+12-30 18:09:24.212   475   952 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-30 18:09:24.263  7941  8648 D MediaCodec: [OMX.google.h264.decoder] setting dataspace on output surface to #103
+12-30 18:09:24.116  8645  8645 W app_process: type=1400 audit(0.0:869): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:24.152  8645  8645 W app_process: type=1400 audit(0.0:870): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:24.268   284   315 D goldfish-address-space: claimShared: Ask to claim region [0x3fb567000 0x3fb5bc000]
+12-30 18:09:24.335  7941  8648 D SoftwareRenderer: setting dataspace on output surface to #103
+12-30 18:09:24.152  8645  8645 W app_process: type=1400 audit(0.0:871): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:24.431   333   968 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-30 18:09:24.431   333   968 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-30 18:09:24.432   475  3584 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-30 18:09:24.437  7941  8561 W SpeakerLayoutUtil: Built-in speaker's getSpeakerLayoutChannelMask not usable, defaulting to stereo.
+12-30 18:09:24.467  7941  8561 D AudioTrack: getTimestamp_l(21): device stall time corrected using current time 384803593852
+12-30 18:09:24.468   284   315 D goldfish-address-space: claimShared: Ask to claim region [0x3fb3be000 0x3fb413000]
+12-30 18:09:24.523   284   315 D goldfish-address-space: claimShared: Ask to claim region [0x3fb413000 0x3fb468000]
+12-30 18:09:24.152  8645  8645 W app_process: type=1400 audit(0.0:872): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:24.678   284   315 D goldfish-address-space: claimShared: Ask to claim region [0x3fb468000 0x3fb4bd000]
+12-30 18:09:24.709  8645  8645 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-30 18:09:24.709  8645  8645 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-30 18:09:24.711  8645  8645 W app_process: Unexpected CPU variant for X86 using defaults: x86
+12-30 18:09:24.711  8645  8645 I app_process: The ClassLoaderContext is a special shared library.
+12-30 18:09:24.716  8645  8645 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-30 18:09:24.718  8645  8645 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-30 18:09:24.730  8645  8645 D AndroidRuntime: Shutting down VM
+12-30 18:09:24.757   333   434 D AudioFlinger: mixer(0xf65ee030) throttle end: throttle time(143)
+12-30 18:09:24.776   284   315 D goldfish-address-space: claimShared: Ask to claim region [0x3fb4bd000 0x3fb512000]
+12-30 18:09:24.908   405   405 E OMXNodeInstance: setConfig(0xe75c17b0:google.h264.decoder, ConfigOperatingRate(0x6f800003)) ERROR: UnsupportedIndex(0x8000101a)
+12-30 18:09:24.908  7941  8649 I ACodec  : codec does not support config operating rate (err -1010)
+12-30 18:09:24.991   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:25.522   273  1936 I chatty  : uid=1041(audioserver) HwBinder:273_3 identical 24 lines
+12-30 18:09:25.537   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:25.565  8708  8708 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 18:09:25.566  8708  8708 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-30 18:09:25.566  8708  8708 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-30 18:09:25.566  8708  8708 I AndroidRuntime: Using default boot image
+12-30 18:09:25.566  8708  8708 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-30 18:09:25.566  8708  8708 I AndroidRuntime: Leaving lock profiling enabled
+12-30 18:09:25.566  8708  8708 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-30 18:09:25.567  8708  8708 W app_process: Could not reserve sentinel fault page
+12-30 18:09:25.564  8708  8708 W app_process: type=1400 audit(0.0:873): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:25.564  8708  8708 I chatty  : uid=2000(shell) app_process identical 1 line
+12-30 18:09:25.564  8708  8708 W app_process: type=1400 audit(0.0:875): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:25.610  8708  8708 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-30 18:09:25.610  8708  8708 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-30 18:09:25.613  8708  8708 W app_process: Unexpected CPU variant for X86 using defaults: x86
+12-30 18:09:25.613  8708  8708 I app_process: The ClassLoaderContext is a special shared library.
+12-30 18:09:25.564  8708  8708 W app_process: type=1400 audit(0.0:876): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:25.620  8708  8708 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-30 18:09:25.622  8708  8708 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-30 18:09:25.625  8708  8708 D AndroidRuntime: Shutting down VM
+12-30 18:09:25.635   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:26.344   273  1936 I chatty  : uid=1041(audioserver) HwBinder:273_3 identical 29 lines
+12-30 18:09:26.368   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:26.380  8754  8754 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 18:09:26.380  8754  8754 W app_process: type=1400 audit(0.0:877): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:26.382  8754  8754 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-30 18:09:26.382  8754  8754 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-30 18:09:26.382  8754  8754 I AndroidRuntime: Using default boot image
+12-30 18:09:26.380  8754  8754 W app_process: type=1400 audit(0.0:878): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:26.400  8754  8754 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-30 18:09:26.400  8754  8754 I AndroidRuntime: Leaving lock profiling enabled
+12-30 18:09:26.400  8754  8754 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-30 18:09:26.401  8754  8754 W app_process: Could not reserve sentinel fault page
+12-30 18:09:26.406   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:26.422   273  1936 I chatty  : uid=1041(audioserver) HwBinder:273_3 identical 1 line
+12-30 18:09:26.453   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:26.457  8754  8754 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-30 18:09:26.457  8754  8754 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-30 18:09:26.459  8754  8754 W app_process: Unexpected CPU variant for X86 using defaults: x86
+12-30 18:09:26.459  8754  8754 I app_process: The ClassLoaderContext is a special shared library.
+12-30 18:09:26.466  8754  8754 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-30 18:09:26.468  8754  8754 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-30 18:09:26.471  8754  8754 D AndroidRuntime: Shutting down VM
+12-30 18:09:26.476   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:27.158   273  1936 I chatty  : uid=1041(audioserver) HwBinder:273_3 identical 29 lines
+12-30 18:09:27.180   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:27.185  8804  8804 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 18:09:27.200  8804  8804 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-30 18:09:27.201  8804  8804 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-30 18:09:27.201  8804  8804 I AndroidRuntime: Using default boot image
+12-30 18:09:27.201  8804  8804 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-30 18:09:27.201  8804  8804 I AndroidRuntime: Leaving lock profiling enabled
+12-30 18:09:27.201  8804  8804 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-30 18:09:27.215   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:27.220   475  3584 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-30 18:09:27.184  8804  8804 W app_process: type=1400 audit(0.0:881): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:27.200  8804  8804 W app_process: type=1400 audit(0.0:882): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:27.234   333   434 D AudioFlinger: mixer(0xf65ee030) throttle end: throttle time(1899)
+12-30 18:09:27.235  8804  8804 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-30 18:09:27.235  8804  8804 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-30 18:09:27.238  8804  8804 W app_process: Unexpected CPU variant for X86 using defaults: x86
+12-30 18:09:27.238  8804  8804 I app_process: The ClassLoaderContext is a special shared library.
+12-30 18:09:27.200  8804  8804 W app_process: type=1400 audit(0.0:883): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:27.247  8804  8804 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-30 18:09:27.249  8804  8804 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-30 18:09:27.251  8804  8804 D AndroidRuntime: Shutting down VM
+12-30 18:09:27.200  8804  8804 W app_process: type=1400 audit(0.0:884): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:27.259  8804  8818 W app_process: Thread attaching while runtime is shutting down: Binder:8804_1
+12-30 18:09:27.259  8804  8818 I AndroidRuntime: NOTE: attach of thread 'Binder:8804_1' failed
+12-30 18:09:27.260   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:27.260   333   434 D AudioFlinger: mixer(0xf65ee030) throttle end: throttle time(5)
+12-30 18:09:27.274   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:27.944   273  1936 I chatty  : uid=1041(audioserver) HwBinder:273_3 identical 28 lines
+12-30 18:09:27.965   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:27.974  8838  8838 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 18:09:27.984  8838  8838 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-30 18:09:27.992  8838  8838 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-30 18:09:27.992  8838  8838 I AndroidRuntime: Using default boot image
+12-30 18:09:27.992  8838  8838 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-30 18:09:27.992  8838  8838 I AndroidRuntime: Leaving lock profiling enabled
+12-30 18:09:27.993  8838  8838 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-30 18:09:28.005   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:28.020   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:27.972  8838  8838 W app_process: type=1400 audit(0.0:885): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:28.031   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:28.040  8838  8838 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-30 18:09:28.040  8838  8838 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-30 18:09:28.043  8838  8838 W app_process: Unexpected CPU variant for X86 using defaults: x86
+12-30 18:09:28.043  8838  8838 I app_process: The ClassLoaderContext is a special shared library.
+12-30 18:09:28.054  8838  8838 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-30 18:09:28.057   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:28.057  8838  8838 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-30 18:09:28.064  8838  8838 D AndroidRuntime: Shutting down VM
+12-30 18:09:28.091   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:28.722   273  1936 I chatty  : uid=1041(audioserver) HwBinder:273_3 identical 29 lines
+12-30 18:09:28.758   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:28.777  8871  8871 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 18:09:28.781   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:28.788  8871  8871 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-30 18:09:28.788  8871  8871 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-30 18:09:28.788  8871  8871 I AndroidRuntime: Using default boot image
+12-30 18:09:28.788  8871  8871 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-30 18:09:28.788  8871  8871 I AndroidRuntime: Leaving lock profiling enabled
+12-30 18:09:28.788  8871  8871 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-30 18:09:28.790  8871  8871 W app_process: Could not reserve sentinel fault page
+12-30 18:09:28.805   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:28.776  8871  8871 W app_process: type=1400 audit(0.0:889): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:28.784  8871  8871 I chatty  : uid=2000(shell) app_process identical 2 lines
+12-30 18:09:28.784  8871  8871 W app_process: type=1400 audit(0.0:892): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:28.838  8871  8871 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-30 18:09:28.839  8871  8871 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-30 18:09:28.840  8871  8871 W app_process: Unexpected CPU variant for X86 using defaults: x86
+12-30 18:09:28.841  8871  8871 I app_process: The ClassLoaderContext is a special shared library.
+12-30 18:09:28.846  8871  8871 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-30 18:09:28.849   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:28.851  8871  8871 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-30 18:09:28.861  8871  8871 D AndroidRuntime: Shutting down VM
+12-30 18:09:28.872   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:28.894   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:28.897   284   315 D goldfish-address-space: claimShared: Ask to claim region [0x3fb9d2000 0x3fb9de000]
+12-30 18:09:28.917   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:28.928   273  1936 I chatty  : uid=1041(audioserver) HwBinder:273_3 identical 1 line
+12-30 18:09:28.940   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:28.951  7941  8021 D HostConnection: HostConnection::get() New Host Connection established 0xf452c8c0, tid 8021
+12-30 18:09:28.959  7941  8021 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-30 18:09:28.960  7941  8021 D EGL_emulation: eglCreateContext: 0xf452b740: maj 3 min 0 rcv 3
+12-30 18:09:28.961  7941  8021 D EGL_emulation: eglMakeCurrent: 0xf452b740: ver 3 0 (tinfo 0x6c127ad0) (first time)
+12-30 18:09:28.991   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:28.991   284   315 D goldfish-address-space: claimShared: Ask to claim region [0x3fb9de000 0x3fb9ea000]
+12-30 18:09:29.003   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:29.014   273  1936 I chatty  : uid=1041(audioserver) HwBinder:273_3 identical 1 line
+12-30 18:09:29.027   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:29.072   333   434 D AudioFlinger: mixer(0xf65ee030) throttle end: throttle time(1406)
+12-30 18:09:29.078   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:29.117  7941  8892 D HostConnection: HostConnection::get() New Host Connection established 0xf4529440, tid 8892
+12-30 18:09:29.130  7941  8892 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-30 18:09:29.131  7941  8892 D EGL_emulation: eglCreateContext: 0xf4508580: maj 3 min 0 rcv 3
+12-30 18:09:29.133  7941  8892 D EGL_emulation: eglMakeCurrent: 0xf4508580: ver 3 0 (tinfo 0x79e8fcb0) (first time)
+12-30 18:09:29.135  7941  8892 E EGL_emulation: eglQueryContext 32c0  EGL_BAD_ATTRIBUTE
+12-30 18:09:29.135  7941  8892 E EGL_emulation: tid 8892: eglQueryContext(2019): error 0x3004 (EGL_BAD_ATTRIBUTE)
+12-30 18:09:29.137  7941  8648 D SurfaceUtils: connecting to surface 0xeee49738, reason connectToSurface
+12-30 18:09:29.137  7941  8648 I MediaCodec: [OMX.google.h264.decoder] setting surface generation to 8131586
+12-30 18:09:29.137  7941  8648 D SurfaceUtils: disconnecting from surface 0xeee49738, reason connectToSurface(reconnect)
+12-30 18:09:29.137  7941  8648 D SurfaceUtils: connecting to surface 0xeee49738, reason connectToSurface(reconnect)
+12-30 18:09:29.138  7941  8648 D SurfaceUtils: disconnecting from surface 0xeee4b068, reason disconnectFromSurface
+12-30 18:09:29.145   284   315 D goldfish-address-space: claimShared: Ask to claim region [0x3fa783000 0x3fa79c000]
+12-30 18:09:29.153   333   434 D AudioFlinger: mixer(0xf65ee030) throttle end: throttle time(11)
+12-30 18:09:29.221  7941  8648 D SurfaceUtils: disconnecting from surface 0xeee49738, reason disconnectFromSurface
+12-30 18:09:29.226   333   434 D AudioFlinger: mixer(0xf65ee030) throttle end: throttle time(19)
+12-30 18:09:29.228   333   424 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-30 18:09:29.228   333   424 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-30 18:09:29.229   475  4923 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-30 18:09:29.386   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:29.894   273  1936 I chatty  : uid=1041(audioserver) HwBinder:273_3 identical 10 lines
+12-30 18:09:29.919   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:29.934  8897  8897 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 18:09:29.935  8897  8897 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-30 18:09:29.935  8897  8897 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-30 18:09:29.935  8897  8897 I AndroidRuntime: Using default boot image
+12-30 18:09:29.935  8897  8897 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-30 18:09:29.935  8897  8897 I AndroidRuntime: Leaving lock profiling enabled
+12-30 18:09:29.935  8897  8897 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-30 18:09:29.936  8897  8897 W app_process: Could not reserve sentinel fault page
+12-30 18:09:29.932  8897  8897 W app_process: type=1400 audit(0.0:893): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:29.949   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:29.932  8897  8897 W app_process: type=1400 audit(0.0:894): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:29.932  8897  8897 I chatty  : uid=2000(shell) app_process identical 1 line
+12-30 18:09:29.932  8897  8897 W app_process: type=1400 audit(0.0:896): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:29.964  8897  8897 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-30 18:09:29.964  8897  8897 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-30 18:09:29.966  8897  8897 W app_process: Unexpected CPU variant for X86 using defaults: x86
+12-30 18:09:29.967  8897  8897 I app_process: The ClassLoaderContext is a special shared library.
+12-30 18:09:29.972  8897  8897 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-30 18:09:29.974  8897  8897 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-30 18:09:29.977  8897  8897 D AndroidRuntime: Shutting down VM
+12-30 18:09:29.978   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:30.146   273  1936 I chatty  : uid=1041(audioserver) HwBinder:273_3 identical 4 lines
+12-30 18:09:30.184   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:30.224   284   315 D goldfish-address-space: claimShared: Ask to claim region [0x3fa79c000 0x3fa7a8000]
+12-30 18:09:30.226   284   321 D goldfish-address-space: claimShared: Ask to claim region [0x3fa7a8000 0x3fa7c1000]
+12-30 18:09:30.228   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:30.284   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:30.286   284   321 D goldfish-address-space: claimShared: Ask to claim region [0x3fa7c1000 0x3fa7cd000]
+12-30 18:09:30.294   284   321 D goldfish-address-space: claimShared: Ask to claim region [0x3fa7cd000 0x3fa7d9000]
+12-30 18:09:30.331   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:30.337   284   315 D goldfish-address-space: claimShared: Ask to claim region [0x3fa7d9000 0x3fa7e5000]
+12-30 18:09:30.413   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:30.543   273  1936 I chatty  : uid=1041(audioserver) HwBinder:273_3 identical 3 lines
+12-30 18:09:30.587   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:30.596  2476  2476 I chromium: [2476:2476:INFO:metrics_stat_logger.cc(55)] Metrics stat for the past 60 secs : total=0
+12-30 18:09:30.629   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:30.759   273  1936 I chatty  : uid=1041(audioserver) HwBinder:273_3 identical 4 lines
+12-30 18:09:30.785   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:30.814  2476  2541 I chromium: [2476:2541:INFO:wifi_proximity.cc(177)] Request scan.
+12-30 18:09:30.824   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:30.875   273  1936 I chatty  : uid=1041(audioserver) HwBinder:273_3 identical 2 lines
+12-30 18:09:30.914   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:30.935  8911  8911 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 18:09:30.936  8911  8911 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-30 18:09:30.936  8911  8911 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-30 18:09:30.936  8911  8911 I AndroidRuntime: Using default boot image
+12-30 18:09:30.932  8911  8911 W app_process: type=1400 audit(0.0:897): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:30.948  8911  8911 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-30 18:09:30.948  8911  8911 I AndroidRuntime: Leaving lock profiling enabled
+12-30 18:09:30.948  8911  8911 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-30 18:09:30.950  8911  8911 W app_process: Could not reserve sentinel fault page
+12-30 18:09:30.932  8911  8911 W app_process: type=1400 audit(0.0:898): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:30.944  8911  8911 W app_process: type=1400 audit(0.0:900): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:30.979   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:30.982  8911  8911 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-30 18:09:30.982  8911  8911 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-30 18:09:30.984  8911  8911 W app_process: Unexpected CPU variant for X86 using defaults: x86
+12-30 18:09:30.984  8911  8911 I app_process: The ClassLoaderContext is a special shared library.
+12-30 18:09:30.989  8911  8911 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-30 18:09:30.991  8911  8911 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-30 18:09:30.994  8911  8911 D AndroidRuntime: Shutting down VM
+12-30 18:09:31.010   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:31.119   273  1936 I chatty  : uid=1041(audioserver) HwBinder:273_3 identical 2 lines
+12-30 18:09:31.158   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:31.197   284   315 D goldfish-address-space: claimShared: Ask to claim region [0x3fa7e5000 0x3fa7fe000]
+12-30 18:09:31.222   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:31.235   284   315 D goldfish-address-space: claimShared: Ask to claim region [0x3fa7fe000 0x3fa80a000]
+12-30 18:09:31.248   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:31.277   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:31.279   284   315 D goldfish-address-space: claimShared: Ask to claim region [0x3fa80a000 0x3fa816000]
+12-30 18:09:31.315   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:31.325   284   315 D goldfish-address-space: claimShared: Ask to claim region [0x3fa816000 0x3fa822000]
+12-30 18:09:31.401   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:31.416   284   315 D goldfish-address-space: claimShared: Ask to claim region [0x3fa822000 0x3fa82e000]
+12-30 18:09:31.419   284   321 D goldfish-address-space: claimShared: Ask to claim region [0x3fa82e000 0x3fa83a000]
+12-30 18:09:31.489   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:31.909   273  1936 I chatty  : uid=1041(audioserver) HwBinder:273_3 identical 7 lines
+12-30 18:09:31.935   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:31.953  8924  8924 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 18:09:31.954  8924  8924 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-30 18:09:31.954  8924  8924 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-30 18:09:31.954  8924  8924 I AndroidRuntime: Using default boot image
+12-30 18:09:31.954  8924  8924 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-30 18:09:31.954  8924  8924 I AndroidRuntime: Leaving lock profiling enabled
+12-30 18:09:31.954  8924  8924 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-30 18:09:31.952  8924  8924 W app_process: type=1400 audit(0.0:901): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:31.968   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:31.952  8924  8924 W app_process: type=1400 audit(0.0:902): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:31.952  8924  8924 I chatty  : uid=2000(shell) app_process identical 1 line
+12-30 18:09:31.952  8924  8924 W app_process: type=1400 audit(0.0:904): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8327 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-30 18:09:31.983  8924  8924 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-30 18:09:31.983  8924  8924 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-30 18:09:31.985  8924  8924 W app_process: Unexpected CPU variant for X86 using defaults: x86
+12-30 18:09:31.985  8924  8924 I app_process: The ClassLoaderContext is a special shared library.
+12-30 18:09:31.990  8924  8924 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-30 18:09:31.992  8924  8924 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-30 18:09:31.996  8924  8924 D AndroidRuntime: Shutting down VM
+12-30 18:09:31.998   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:32.150   273  1936 I chatty  : uid=1041(audioserver) HwBinder:273_3 identical 4 lines
+12-30 18:09:32.177   273  1936 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
+12-30 18:09:32.226   475   954 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-30 18:09:32.277   284   321 D goldfish-address-space: claimShared: Ask to claim region [0x3fa83a000 0x3fa846000]
+12-30 18:09:32.322   284   315 D goldfish-address-space: claimShared: Ask to claim region [0x3fa846000 0x3fa852000]
+12-30 18:09:32.490   284   315 D goldfish-address-space: claimShared: Ask to claim region [0x3fa852000 0x3fa85e000]
+12-30 18:09:32.569   284   315 D goldfish-address-space: claimShared: Ask to claim region [0x3fa85e000 0x3fa877000]
+12-30 18:09:32.596   282   319 I WVCdm   : [cdm_engine.cpp(114):OpenSession] Opening session
+12-30 18:09:32.596   282   319 D WVCdm   : [crypto_session.cpp(714):Open] Opening crypto session: requested_security_level = Default
+12-30 18:09:32.599   282   319 I WVCdm   : [cdm_engine.cpp(148):OpenSession] New session ID: sid8
+12-30 18:09:32.599   282   319 I WVCdm   : [cdm_engine.cpp(871):QueryOemCryptoSessionId] Querying OEMCrypto Session ID: session_id = sid8
+12-30 18:09:32.603   282   319 I WVCdm   : [cdm_engine.cpp(194):CloseSession] Closing session: session_id = sid8
+12-30 18:09:32.603  2476  2560 I cr_ClientAuthCredsWidevine: ensureProvisioned: already provisioned, nothing more to do.
+12-30 18:09:32.605   282   282 I WVCdm   : [cdm_engine.cpp(911):GetProvisioningRequest] Getting provisioning request
+12-30 18:09:32.605   282   282 D WVCdm   : [crypto_session.cpp(714):Open] Opening crypto session: requested_security_level = Default
+12-30 18:09:32.721  2476  2560 D cr_ClientAuthCredsWidevine: [ClientAuthCredsWidevine.java:276] PostRequest:https://www.googleapis.com/certificateprovisioning/v1/devicecertificates/create?key=AIzaSyB-5OLKTx2iU5mko18DfdwK5611JIjbUhE&signedRequest=CugYEgSufTsYGhMIARIPY2FzdC5nb29nbGUuY29tKqgYCgx3aWRldmluZS5jb20SEFFDT-KkTHY7zCyCai1u-aca8BVXn0jvXOZUhYwkahg0QowB1dlcEr3H5fKSK1z6F_w_6cDL68Bptw60lgTCGitD_vBXM2FiabRFpbgCoVs3N-bEEwIMNEepV2LZ7MXJUypleFSBavt1DhWpVW5x1dilKbJWDF_D58WrqSvm3ZAOy7kTkUEzbdZaz5bt8idvI-WVnvbKjIM2j5r3D2UeHJNurYDbK6tvx2wVqVm-9O5SWUYQKFcHSYJSoJUec-hGNRU1e7VmZ3UZii9qnTnXDEOv7gnkM1AFduVlZHkdkGxoIF-L0TC4uPrXTvx5bYHoV36goNJd3GWiPHI4NaUFYrVfnt-4Mlp_geqJq-vG3Kb4PN7O0bsrYl0SeNxZbp34SNV673KJdPw-G9eiei-vUC8XVn00lCwRS65Anxb9w476DG836ssf0B9tD_8Bh0lMnJi9zf395Fg0Eq_Ob2hVlNsEDqXsmBCYXFlK6LrMmwramRscFFwLI7tY6gRsJcUKbTJvhJdfl0DxCNpLU4vRc7K_oZ5tYh9H5kO4E6RUp-cuTlLmRwjEi6C5XICf1f4maCmTFy-B87_Xe2s9aNsvcybBKYPU9M2fuFTV10IS-APuA3M8EPh0qeN9JzWHhX0RNQ6K7vCBkUtzjcdMYrSLyb5vW5aAw7YQZFU_Dik1vyFAIqpqGvcBscJorpZEcQD7lmoUOFYkdN0wXh0r9aRiBbcQzNnl1kO1xy4elrTbzoQo0fDhdZ6-sOt_ydki-i1VzRi89kqK3RnUlj9kPqLbLjUyXWaqxVqW_LfzZoRPsW__jmmVtVpv-C2pygsxTixdG_WWY-q2lnyTnS2r6isbLjlZs2XaePoeLXIJBYrLgY2Zv1K2nLG3nJ1fFxjU_wjCyQwqOtLek9FJw6oUiMVLrokiDqqSVCs9FEz5BhAu6XNA_f5mGAmLcCFWi8EJDSsjJ3ZGPmjaPiCeNRQeZOLADPtfiJPKo2RO_-iiOeNBj6DIRn0hp96GXCcMxnkh-adiXxLgoluJ0YvozJgh2ekIEdr5OnExOJHtibRiiL7xRdsuwFH3qNVEzCd1qfcCRsmDsCFdqFTCdK70Xtl5uZhNk0O32j2AmlhbsG-I6igIxTHh9SFSIUrwvcHeZoTKoIzM5UUgWSDNaSlyBhc1XeoRlZNDppJILi-sLHIWckMnJvBarVIi7s13BGmnSKTuzYYWdNie_3Viks5YUtTIDxgPaum0aXfFef7TQIUTqU-rURX4zRZk53mwWIy_BKf1FneHFE2EXe9jNXG28YfFuqkxXVaau7-Op9DKRmlOt4t3y-Cni55bagOB2nlkrVf5BJr5hD_fTrhpgnC-65-QjYjojowd9O6cIuZPoAnQdIISHB-koSzHcaE29kqYhl2rX_ptHELDzAd-q-VVmMEnGHIfhcqGpHdvmr-V7ddST3hXR615XyGFeHxK6U1Aum5LJ9CjlvKlkSP8FcKadz_3PJnwSUPz2kO5fpwATG8IrQJaY-tWm0tbBHX7AMoUGmLUQnrAazxotxTGp9MSdUIkVh9ljHuNcPf4hzHYgbUIZ8JTEtpDepHWTcjEOTkTycfM0Ae1bhKP95Ej6pKvlAWtXcjJXBTpbWlqsdSLzBq_oN0Y2IC6cmw0ZFSMm1cvVh4fAM06zdPzrAinyzrMiDUG0O6vxgtGuCYL8lWEoSvFhIqtrYros-JAiL3lFXck3LAJA1dH2X3OT-_Am-yaFPBduX45RoFikzRxjDPJgcQxjpptjU9JZcLhfpfDhtmdAP7dxdk3GHZQmq96NVMpx7HRUCtWCdolAJpTd6w712WS05gXD5CW0YhJ9Vu4pM-Yzk23qps5aM13kMVRDbV6CyAceyMLr7V0FjbAzyRJWMgffbzQwnLR1yLNYdZunwVP2cwie1FL9sNCGQhIy9KiaEibV5dvVaMyZ4C-LWEjQc8oo42aodfxW0Ps1ejzngnHB-k8DgwF0etMz1SMXCR3h1va2Y6V0wN0ESTLKpgee24x8sY_KduteSi1rLX7syLj3kgLMtJ1aXVavrcyxB0W-zQAKT1bPFgAHMMKH3kyouZp_5J8_96Bt9bpgfbuqolu1D8uW0w-H3JSOIhThBM4faoj9IY6N-4OioE5YBvuxR_Ev_NffY3HrcbdFO6zI__xM6GgW3GxxRotLHbe7mR5Ew5AuwJqghDFqo_eMT87qsw5ywJZp8cmOzxsKIdHlE-verl6SaQU3w_iHu90ttXWrFzCc8MtXrj0FYQfWsfjLWYwPzc3jM3gVSEUjpvUD5VGb88zR3tBLqL5km8Ulzjud-zLOt919f3u3iE47ZhNiNLC3_c-OooyzItEc8Ira1RRPdFpNqm8SHPUOl1LEWfIHIDM4sqR7gDFjp_ORnuEfAM4IH_jzuqVJKypkxyThBRPZp5reYSk6ZgxFKpTASAvWCUygO60YWJbhNh9Wg-jQjvDfPDqRvEBvyGO9GvAfx65QMvp6j4R_p_SMEErKIVZ0IICb9Zwskz_mpSZ6NIAeRN2AHOoQ3XPFq4eAW6nMBcgBn98noDfu-Jx4xaQ57WZNOLmMmgvYZ76bT44CJTnKNZJUp65Cd1P8Dfv1MGYS7q6uW5QoLzr_dUn14UzkTT3NhbW0lOJniJlywqcu6zT9ofNse4TBforN-yvE_BQCvoD82SgNCBMIEE2-kJ797w-__c5SYTryfIaH0H49sBz0CUF1kq3SgtHm8ATlqm2TJUvGXgrlR4DJ95qrJEwh30ZlOHCeRtBrrA5Ha3P-mNvQEoBBoNDnT3ceqVkci-G7inchu9qqdLbAEMMoMuSqKw4XrF758oVQO-x9ZO2FM9q-eRtTckcIaFSFkdvPNHZOQ-uVk4DF8i801M44oc3hCrfFgfi5QPKV6cZpenA2XtxPkm089sV1XI2uqEVw7zi-2ZO1ZjXiyzyiX5MXhKQFFS7609nZpv3XqrvFd5_k1kg3QhncF2cNY7PC3JcMx57qp-KNcPwjtlmSVPkwRQig4JjGL7gSUODpOOUStTi_ZJeF-AZtc72TKhNdAUEJKl4cXBt9t80oiJGgnx6OtgrFqJ2PXNET2gRNRuWY31wI4o08kZC7fC_odk769waRqXs5tTpwMv5Mqp7z9L9_oUvJDSgdPGBOihyIxfw30gVEXzdcwi9PzRFBpYssk4XV7X3yimF-Eqq10dWtFwF6MboYumn6gcgE0ej7Oj7SB4u-2kMd9SU5-DmSAmHrqZqCyna3aUy4CvX3cbcLrqzC5ULIaT6pGJjb2U02fPPwP-Uam6O7YH8Iq1h1xGCKw3Bq58kg48543N_RcvPbBkJmDbi-pFpiRD-QV9Ol4WfetxUqIDbrGfe9IdDEbvaJcWbILCDLPceq1BGAq9oMhYNp6agLLcEiAFl7D393v8WBs81DprVROvJes_ajqavUOeIjX-41pK5PweIRVQMAa1jZUkWd7yFXVGcTeNKHQaViisgcoiJWp3Xmr_yibK-zZKEenKDs8uRxwOh9KPKwiUXHjFjX7x8baGj9HG9sd8Srs-Zroajkh9tDfZK7xnxVoSi-itHMIYo8RGfU8z7lPVW7DaHB6Jr3ZYVOL8PFWRX0YGnALbtYYUBPwuF-MuXLfrbOhHklZe6yIzG0HEns3tA3mjS4JIfdr7_-3JwPn_vggeUoUrSOphG20sK-hzBAWcyHH3NT60MZ4iW8aSp0KLTJgomOHy9zwjmPWzgNsISNWLSpswgJnG4di_Tc33yX91qIhD_SjbS3u77CXv7FAArzRPxKoACg-
+12-30 18:09:32.818  2476  2560 E cr_ClientAuthCredsWidevine: Server returned HTTP error code 401
+12-30 18:09:32.818  2476  2560 E cr_ClientAuthCredsWidevine: attemptCredsProvisioning. Received null response.
+12-30 18:09:32.818  2476  2560 I cr_ClientAuthCredsProvisioning: ClientAuthCredsProvisioning. Next attempt(secs): 60
+12-30 18:09:34.024  7941  7941 I FalakHot: == cinema-live: main thread busy (>100 ms at a time) for about 160 ms, 8 samples
+12-30 18:09:34.024  7941  7941 I FalakHot:   8 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+--------- beginning of system
+12-30 18:09:34.069   475  3584 I ActivityManager: Killing 1630:com.android.providers.calendar/u0a31 (adj 985): empty #17
+12-30 18:09:34.075   475  3584 I ActivityManager: Killing 2047:com.google.android.youtube.tv.recommendations/u0a61 (adj 985): empty #18
+12-30 18:09:34.083  8941  8943 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-30 18:09:34.084   265   265 I Zygote  : Process 1630 exited due to signal 9 (Killed)
+12-30 18:09:34.088   265   265 I Zygote  : Process 2047 exited due to signal 9 (Killed)
+12-30 18:09:34.088   475  3584 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=18, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10061 AdministratorUids: [] RequestorUid: 10061 RequestorPackageName: com.google.android.youtube.tv] ], android.os.BinderProxy@201216f)
+12-30 18:09:34.088   475  4923 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=20, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&FOREGROUND Uid: 10061 AdministratorUids: [] RequestorUid: 10061 RequestorPackageName: com.google.android.youtube.tv] ], android.os.BinderProxy@d853e7c)
+12-30 18:09:34.088   475  4923 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=19, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10061 AdministratorUids: [] RequestorUid: 10061 RequestorPackageName: com.google.android.youtube.tv] ], android.os.BinderProxy@aad9305)
+12-30 18:09:34.089   475   626 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=18, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10061 AdministratorUids: [] RequestorUid: 10061 RequestorPackageName: com.google.android.youtube.tv] ] (release request)
+12-30 18:09:34.089   475   626 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=19, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10061 AdministratorUids: [] RequestorUid: 10061 RequestorPackageName: com.google.android.youtube.tv] ] (release request)
+12-30 18:09:34.120   475   514 I libprocessgroup: Successfully killed process cgroup uid 10031 pid 1630 in 47ms
+12-30 18:09:34.120   475   514 I libprocessgroup: Successfully killed process cgroup uid 10061 pid 2047 in 0ms
+12-30 18:09:35.212   160   160 E SELinux : avc:  denied  { find } for interface=android.hardware.memtrack::IMemtrack sid=u:r:gmscore_app:s0:c512,c768 pid=4089 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:hal_memtrack_hwservice:s0 tclass=hwservice_manager permissive=0
+12-30 18:09:35.212  4089  8949 E memtrack: Couldn't load memtrack module
