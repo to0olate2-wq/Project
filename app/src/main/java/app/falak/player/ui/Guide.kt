@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -171,9 +172,18 @@ fun GuideOverlay(onSetting: (SettingsTarget) -> Unit = {}) {
     val open = remember { FocusRequester() }
     val link = remember(step) { SettingsLinks.find(step.text).firstOrNull()?.target }
     BackHandler { Guide.finish() }
+    // (12.0) The remote is on Next, and stays in the card: the page under it still opening took it for a card or a group
+    // of its own.
+    var inCard by remember { mutableStateOf(false) }
     LaunchedEffect(i) {
         delay(60)
         runCatching { next.requestFocus() }
+    }
+    LaunchedEffect(inCard) {
+        while (!inCard) {
+            delay(80)
+            runCatching { next.requestFocus() }
+        }
     }
     val pad = with(density) { 6.dp.toPx() }
     val hole = step.keys.firstNotNullOfOrNull { Guide.anchors[it] }?.translate(-origin)?.inflate(pad)
@@ -182,6 +192,7 @@ fun GuideOverlay(onSetting: (SettingsTarget) -> Unit = {}) {
         Modifier
             .fillMaxSize()
             .onGloballyPositioned { origin = it.positionInRoot() }
+            .onFocusChanged { inCard = it.hasFocus }
             .pointerInput(i) { detectTapGestures { Guide.next() } }
             // The remote stays in the card: Left is Skip, Right is Next; Up is the setting's button (when the step has
             // one), Down leaves it.

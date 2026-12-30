@@ -508,6 +508,12 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         if (cardLeft != card.row to card.id) rested[page] = Rest(card, scrolls.where(page), frontOf(page)?.let { scrolls.where(it) })
     }
 
+    /** (12.0) TV: What's new or the guide over the lists has closed: the remote where it was, [toMenu] or on its card. */
+    fun remoteBack(toMenu: Boolean) {
+        val card = listsPage?.let { cards[it] }
+        if (toMenu || card == null) MenuFocus.bringUp() else returnFocus = card.copy(at = System.currentTimeMillis())
+    }
+
     /** TV: Back or the Menu key, which bring the remote to the menu from where it is, passing nothing. */
     fun stayedHere() {
         if (screen != Screen.LIBRARY || menuFrom != null) return

@@ -351,17 +351,27 @@ class MainActivity : ComponentActivity() {
                     val listsShown = vm.screen == Screen.LIBRARY && vm.playlist != null && !vm.startingUp && !vm.kidsActive &&
                         !(vm.choosingProfile && vm.profilesWanted(state)) && vm.offerGroupsFor == null && !vm.groupsFirstTime
                     val onTv = isTv()
-                    LaunchedEffect(listsShown, state.settings.tourDue, state.settings.seenVersion, vm.changesAgain) {
-                        if (!Guide.auto || !listsShown || Guide.steps != null) return@LaunchedEffect
+                    // (12.0, the owner: on the TV the remote wasn't on it, and where is it when the app opens on the last
+                    // channel?) Only with the lists really in front: not under the player that is about to open or is open.
+                    val inFront by androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
+                    val listsInFront = listsShown && vm.autoPlay == null && inFront == androidx.lifecycle.Lifecycle.State.RESUMED
+                    LaunchedEffect(listsInFront, state.settings.tourDue, state.settings.seenVersion, vm.changesAgain) {
+                        if (!Guide.auto || !listsInFront || Guide.steps != null) return@LaunchedEffect
                         val current = BuildConfig.VERSION_NAME
                         val s = vm.state.value.settings
                         if (!s.tourDue && s.seenVersion == current && !vm.changesAgain) return@LaunchedEffect
                         // The pages settle and the buttons say where they are.
                         kotlinx.coroutines.delay(1_200)
+                        // (The player on its way, or a window over the page: after them. Leaving the lists ends this wait.)
+                        if (android.os.Build.FINGERPRINT != "robolectric") while (fromPlayer || !hasWindowFocus()) kotlinx.coroutines.delay(300)
                         val now = vm.state.value.settings
+                        // Where the remote was, for when it closes: a card, or the menu.
+                        val inMenu = MenuFocus.inMenu
+                        val remoteBack = { if (onTv) vm.remoteBack(inMenu) }
                         when {
                             now.tourDue -> Guide.start(Guide.tour(onTv)) {
                                 vm.updateSettings { it.copy(tourDue = false, seenVersion = current) }
+                                remoteBack()
                             }
                             vm.changesAgain || now.seenVersion != current -> {
                                 val again = vm.changesAgain
@@ -380,8 +390,10 @@ class MainActivity : ComponentActivity() {
                                     Guide.start(
                                         listOf(GuideStep(emptyList(), "What's new in $version", "A few things work differently now. Here's where.")) +
                                             notes.map { GuideStep(it.keys, it.title, it.text) },
-                                        seen,
-                                    )
+                                    ) {
+                                        seen()
+                                        remoteBack()
+                                    }
                                 }
                             }
                         }

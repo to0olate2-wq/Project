@@ -369,6 +369,24 @@ object AppChanges {
             "Watching a live channel on a TV, whatever the look: OK opens the player's buttons, Left the channel list, Right your " +
                 "last channels, and Up and Down change the channel.",
         ),
+        Change(
+            "12.0",
+            "Your last channels, under the buttons",
+            "Watching a live channel, the player's buttons come with the channels you watched last under them. On a TV, Right still " +
+                "goes straight there: Right, then OK, plays the channel before this one.",
+        ),
+        Change(
+            "12.0",
+            "The TV guide says something else?",
+            "While you watch a live channel, the calendar button in the player shows what the other guides say is on now. Pick what " +
+                "you see on the screen: the channel keeps that guide.",
+        ),
+        Change(
+            "12.0",
+            "Settings, in five parts",
+            "Each page starts with what most people need, and \"More settings\" at its end has the rest. Nothing you had set has changed.",
+            keys = listOf("Settings"),
+        ),
     )
 
     /** Versions before 8.27 didn't note which one was opened last: taken as this one. */

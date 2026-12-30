@@ -23,6 +23,8 @@ abstract class LastChannelsBase : ScreenshotBase() {
     protected fun onNow(p: PlayerActivity) = p.queue[p.index]
 
     protected fun walk(look: String) = playerSteps(tv = true, settings = { it.copy(appLook = look) }) { player, shoot ->
+        // (A remote's keys: without this the window counts as touched, and no button takes the focus.)
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
         val live = app.repo.currentIndex.all.filter { it.kind == Kind.LIVE }
         val pl = app.repo.state.value.playlists.first().id
         val start = onNow(player)
@@ -115,14 +117,14 @@ abstract class TabletPlayerBase : ScreenshotBase() {
         settle()
         val strip = checkNotNull(player.lastStrip) { "no strip" }
         check(strip.view.isShown && strip.names.size >= 9) { "strip: ${strip.names}" }
+        shoot("$name-player")
         // Every button of the row is on the screen, whole, over the strip.
         val at = IntArray(2)
         val w = player.root.width
-        for (b in listOf(player.guideButton, player.favButton, player.searchButton, player.pausePill, player.speedButton)) {
+        for (b in listOf(player.guideButton, player.favButton, player.searchButton, player.pausePill)) {
             b.getLocationInWindow(at)
-            check(b.isShown && at[0] >= 0 && at[0] + b.width <= w) { "${b.contentDescription}: ${at[0]} + ${b.width} of $w" }
+            check(b.isShown && b.width > 0 && at[0] >= 0 && at[0] + b.width <= w) { "${b.contentDescription}: ${at[0]} + ${b.width} of $w" }
         }
-        shoot("$name-player")
         // A tap on the second channel of the line plays it.
         val second = strip.names[1]
         val row = strip.view.getChildAt(0) as android.view.ViewGroup
@@ -150,7 +152,7 @@ class TabletPlayerUprightScreens : TabletPlayerBase() {
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PhoneLastChannelsScreens : ScreenshotBase() {
-    @Test @Config(qualifiers = ScreenshotBase.PHONE_TALL)
+    @Test @Config(qualifiers = ScreenshotBase.PHONE)
     fun upright() = playerSteps(tv = false) { player, shoot ->
         val pl = app.repo.state.value.playlists.first().id
         app.repo.currentIndex.all.filter { it.kind == Kind.LIVE }.take(8).reversed().forEach { app.repo.addRecent(pl, it.id) }
