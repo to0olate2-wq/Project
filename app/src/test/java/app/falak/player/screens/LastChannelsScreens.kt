@@ -69,6 +69,13 @@ abstract class LastChannelsBase : ScreenshotBase() {
         val at = player.index
         player.key(KeyEvent.KEYCODE_CHANNEL_UP)
         check(!row.isOpen && player.index == (at + 1) % player.queue.size) { "$look: CH+ with the row open" }
+        // (11.9) The same remote in every look: OK the controls, Left the channel list.
+        player.playerView.hideController()
+        player.key(KeyEvent.KEYCODE_DPAD_CENTER)
+        check(player.playerView.isControllerFullyVisible && !player.browserOpen) { "$look: OK didn't open the controls" }
+        player.playerView.hideController()
+        player.key(KeyEvent.KEYCODE_DPAD_LEFT)
+        check(player.browserOpen && !player.playerView.isControllerFullyVisible) { "$look: Left didn't open the channel list" }
     }
 }
 

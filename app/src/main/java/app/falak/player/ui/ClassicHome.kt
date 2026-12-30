@@ -220,14 +220,7 @@ private fun ClassicNowPlaying(
     val context = LocalContext.current
     val timeFormat = rememberTimeFormat()
     val playHere = tv || remember { !onMobileData(context) }
-    var playing by remember { mutableStateOf<Channel?>(null) }
-    LaunchedEffect(ch?.id, livePreview, playHere) {
-        playing = null
-        if (ch == null || !livePreview || !playHere) return@LaunchedEffect
-        delay(1_200L)
-        playing = ch
-    }
-    LaunchedEffect(playing) { if (playing != null) MiniPlayerState.close() }
+    var playing by rememberSmallPicture(ch, active = livePreview && playHere, dwellMs = 1_200L, waits = true)
     val shape = RoundedCornerShape(8.dp)
     val picture: @Composable (Modifier) -> Unit = { m ->
         Box(m.clip(shape).background(Color.Black).border(1.dp, Hairline, shape)) {

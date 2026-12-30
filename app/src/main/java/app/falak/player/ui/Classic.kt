@@ -133,6 +133,8 @@ internal fun ClassicGroupsPage(
                 now = now,
                 active = playHere,
                 livePreview = livePreview,
+                // (A phone: its channel is the one watched last, which changes by itself on coming back.)
+                waits = !tv,
                 onOpen = { onPlay(shownCh) },
                 modifier = m,
                 compact = true,
@@ -470,18 +472,7 @@ private fun ClassicHead(
     grid: Boolean = false,
     onOpen: () -> Unit,
 ) {
-    var playing by remember { mutableStateOf<Channel?>(null) }
-    LaunchedEffect(ch?.id, active, livePreview) {
-        if (ch == null || !active || !livePreview) {
-            playing = null
-            return@LaunchedEffect
-        }
-        if (playing?.id == ch.id) return@LaunchedEffect
-        playing = null
-        delay(CLASSIC_DWELL_MS)
-        playing = ch
-    }
-    LaunchedEffect(playing) { if (playing != null) MiniPlayerState.close() }
+    var playing by rememberSmallPicture(ch, active && livePreview, CLASSIC_DWELL_MS)
     val timeFormat = rememberTimeFormat()
     val picture: @Composable () -> Unit = {
         // (11.1) As tall as the row at the ordinary text size; with larger text only the words get more room.
