@@ -368,7 +368,7 @@ abstract class AuditBase : ScreenshotBase() {
             repeat(4) {
                 repeat(3) { window()?.dismiss() }
                 open()
-                repeat(6) { settle(); Thread.sleep(60) }
+                repeat(6) { settle(); Thread.sleep(60); frame() }
                 pressable(long).takeIf { l -> l.any { it.first !in MENU } }?.let { return it }
             }
             return emptyList()
@@ -380,13 +380,19 @@ abstract class AuditBase : ScreenshotBase() {
         var here = where()
         for (label in labels.take(most)) {
             repeat(3) { window()?.dismiss() }
-            if (where() != here) { page(); here = where() } else settle()
+            if (where() != here) { page(); here = where() } else { settle(); frame() }
             val press = pressable(long).firstOrNull { it.first == label }?.second
             if (press == null) { said("$prefix: $label isn't there"); page(); here = where(); continue }
             runCatching { press() }.onFailure { said("$prefix: $label threw $it") }
-            repeat(3) { settle(); Thread.sleep(40) }
+            repeat(3) { settle(); Thread.sleep(40); frame() }
             if (window() != null) take("$prefix-win-" + label.lowercase().replace(Regex("[^a-z0-9]+"), "-").take(34).trim('-').ifEmpty { "x" + label.hashCode() })
         }
+    }
+
+    /** Draws the page (and an open window) away from sight: a page that is only waited for isn't laid out here. */
+    private fun frame() {
+        val views = listOfNotNull(shownActivity?.window?.decorView, window()?.window?.decorView).filter { it.width > 0 && it.height > 0 }
+        for (v in views) runCatching { v.draw(android.graphics.Canvas(Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888))) }
     }
 
     private val MENU = setOf("Back", "Home", "Live", "Live TV", "Films", "Series", "More", "Playlists", "Search", "TV guide", "Settings", "Sports", "Favorites", "Me", "", "Search anywhere", "All groups")
