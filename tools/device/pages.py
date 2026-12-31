@@ -328,7 +328,7 @@ def player():
                 break
             back(1, 2)
     else:
-        key("DPAD_CENTER", wait=1.5); shot("player-controls"); key("BACK", wait=1.5)
+        key("DPAD_CENTER", wait=1.5); shot("player-controls"); time.sleep(6)  # (they hide by themselves: a Back sent just after would leave the player)
         key("DPAD_LEFT", wait=2); check("player: Left opens the channel list", "Entertainment"); key("BACK", wait=1.5)
         key("CHANNEL_UP", wait=14); key("DPAD_RIGHT", wait=2); shot("player-last-channels")
         key("DPAD_LEFT", wait=0.3); key("BACK", wait=1.5)  # (the controls hide by themselves while the picture is taken)
