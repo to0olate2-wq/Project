@@ -373,6 +373,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         resume.clear()
         pages.clear()
         peekAt.clear()
+        glassOn = null
         keptValues.clear()
         lastListed = null
         classicRest = null
@@ -479,6 +480,12 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Phones: the channel in the picture above a list, by list. */
     val peekAt = androidx.compose.runtime.mutableStateMapOf<String, String>()
+
+    /** (12.1, Glass) What Home starts with: the film or episode being watched, else the last channel. */
+    var homeHero by mutableStateOf<Channel?>(null)
+
+    /** (12.1, a phone's Glass look) The channel on Live TV's picture, whatever group is open under it. */
+    var glassOn by mutableStateOf<String?>(null)
 
     // TV: the card or row the remote was on last, by page.
     private val cards = LinkedHashMap<String, ReturnFocus>()
@@ -3008,7 +3015,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         renameAddressNamedPlaylists()
         // The looks that are gone (Spotlight 8.60, Aura 9.7; the owner: "from its roots"): a device still on one
         // gets the look new installs get there, Classic on a TV, Cinema on a phone.
-        if (state.value.settings.appLook !in setOf("cinema", "classic", "grid")) {
+        if (state.value.settings.appLook !in setOf("cinema", "classic", "grid", "glass")) {
             val look = if (detectTv(getApplication())) "classic" else "cinema"
             updateSettings { it.copy(appLook = look) }
         }

@@ -304,11 +304,12 @@ internal fun LazyListScope.homeRows(home: HomeData, skip: Set<String> = emptySet
             "continue" -> if (home.upNext.isNotEmpty()) {
                 item(key = "continue") {
                     val tv = isTv()
+                    val glass = isGlass()
                     // (TV: right under the spotlight.)
                     Box(Modifier.padding(top = if (tv) 10.dp else 16.dp)) {
                         ContinueRow(
                             home.upNext, vm.heroArt, state.progress, me,
-                            title = UP_NEXT,
+                            title = if (glass) "Yours" else UP_NEXT,
                             width = upNextWidth(tv),
                             onRemove = { vm.removeFromContinue(it) },
                         ) { ch ->
@@ -453,13 +454,19 @@ fun HomeContent(
 ) {
     val p = vm.playlist ?: return
     val home = rememberHomeData(vm, state, p, locked, epg, now, onPlay)
+    // (12.1) Glass: Home starts with what you were watching, and its rows with "Yours".
+    val glass = isGlass()
+    if (glass) {
+        val first = home.continueWatching.firstOrNull() ?: home.upNext.firstOrNull()
+        LaunchedEffect(first) { vm.homeHero = first }
+    }
     // The featured titles: only what you can see (never hidden, locked or adult groups).
     val hero = rememberMarqueeFeatured(vm, Section.HOME, locked)
     val continueWatching = home.continueWatching
     LaunchedEffect(hero, continueWatching) { vm.loadHeroArt(hero + continueWatching) }
-    HomeFromTopInNewLook(vm, "cinema")
+    HomeFromTopInNewLook(vm, if (glass) "glass" else "cinema")
 
-    MarqueePage(vm, Section.HOME, hero, onPlay) {
+    MarqueePage(vm, Section.HOME, hero, onPlay, watch = if (glass) ({ ch -> state.progress[progressKey(home.me, ch.id)] }) else null) {
         homeRows(home)
         // A new playlist with no films and nothing watched yet: say what will appear here.
         if (hero.isEmpty() && home.empty) {

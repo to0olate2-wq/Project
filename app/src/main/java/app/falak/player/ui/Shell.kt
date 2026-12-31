@@ -184,7 +184,13 @@ fun AppShell(vm: LibraryViewModel, state: AppState, mode: ShellMode, content: @C
                     // (10.7, seen on the phone emulator: its top edge stayed in sight behind Android's own bar.)
                     .graphicsLayer { alpha = (1f - barGone / (BAR_HEIGHT + BAR_FLOAT)).coerceIn(0f, 1f) },
             )
-            ShellMode.TOP -> TopMenu(vm, state, Modifier.align(Alignment.TopCenter))
+            ShellMode.TOP -> {
+                // (12.1) Glass: on the lists the menu shows only while the remote is in it (or the guide points at it).
+                val away = isGlass() && vm.screen == Screen.LIBRARY && !MenuFocus.inMenu && vm.query.isEmpty() && !cinemaSearchOpen && Guide.steps == null
+                val seen by androidx.compose.animation.core.animateFloatAsState(if (away) 0f else 1f, androidx.compose.animation.core.tween(180), label = "glassMenu")
+                TopMenu(vm, state, Modifier.align(Alignment.TopCenter).graphicsLayer { alpha = seen })
+                if (isGlass() && vm.screen == Screen.LIBRARY) GlassTopHint(away)
+            }
             ShellMode.NONE -> Unit
         }
     }

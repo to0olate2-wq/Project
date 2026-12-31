@@ -731,6 +731,8 @@ data class Settings(
      * TV starts in Classic (9.3).
      */
     val appLook: String = "cinema",
+    /** (12.1) The Glass look on a TV: how see-through its lists are over the channel, "light", "medium" or "dark". This device's. */
+    val glassLevel: String = "medium",
     /** (8.76) The phone bar's tabs, "Arrange tab bar" ([BarTabs] keys; empty = the usual ones); every look's since 10.3. */
     val cinemaTabs: List<String> = emptyList(),
     /** (8.77) The TV menu, arranged (empty = as it comes; see ui/TvMenu.kt); every look's since 10.3. */

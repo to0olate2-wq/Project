@@ -140,7 +140,7 @@ class MainActivity : ComponentActivity() {
             val state by vm.state.collectAsStateWithLifecycle()
             val s = state.settings
             val dark = rememberDarkTheme(s.themeMode)
-            FalakTheme(dark, s.layout, accent = s.accent, classic = s.appLook == "classic", grid = s.appLook == "grid") {
+            FalakTheme(dark, s.layout, accent = s.accent, classic = s.appLook == "classic", grid = s.appLook == "grid", glass = s.appLook == "glass") {
                 // (10.8) Stremio's pages are dark in every theme, to the screen's edges.
                 val stremio = vm.screen == Screen.ADDONS
                 val dark = dark || stremio
@@ -302,7 +302,9 @@ class MainActivity : ComponentActivity() {
                         SubscriptionCard(subscriptionNote) { vm.hideAccountNote() }
                         // Back from a live channel: it carries on small in a corner (Settings → Mini player).
                         val mini by MiniPlayerState.request.collectAsStateWithLifecycle()
-                        mini?.takeIf { !picking }?.let { m ->
+                        // (12.1) Glass: on its Live TV page the channel goes on in the page's own picture (rememberStagePicture).
+                        val onStage = isGlass() && s.livePreview && vm.screen == Screen.LIBRARY && vm.section == Section.LIVE && vm.query.isBlank() && !cinemaSearchOpen
+                        mini?.takeIf { !picking && !onStage }?.let { m ->
                             if (m.playlistId != vm.playlist?.id) {
                                 // Another playlist opened meanwhile: its channel isn't this one's.
                                 LaunchedEffect(m) { MiniPlayerState.close() }

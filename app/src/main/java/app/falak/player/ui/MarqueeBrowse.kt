@@ -88,6 +88,7 @@ import app.falak.player.data.Channel
 import app.falak.player.data.Kind
 import app.falak.player.repo
 import app.falak.player.data.mine
+import app.falak.player.data.Watch
 import app.falak.player.data.progressKey
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
@@ -130,6 +131,9 @@ private fun marqueeFraction(height: Dp, section: Section? = null, portrait: Bool
 @Composable
 fun rememberMarqueeFeatured(vm: LibraryViewModel, section: Section, excluded: Set<String>): List<Channel> {
     val index = vm.index
+    // (12.1) Glass: Home starts with what you were watching.
+    val watching = vm.homeHero?.takeIf { section == Section.HOME && isGlass() && it.group !in excluded }
+    if (watching != null) return remember(watching) { listOf(watching) }
     return remember(index, excluded, section) {
         fun shows(ch: Channel) = ch.logo.isNotBlank() && (excluded.isEmpty() || ch.group !in excluded) && !ADULT_GROUP.containsMatchIn(ch.group)
         when (section) {
@@ -483,35 +487,31 @@ fun MarqueeBrowse(
     val sheet: (Channel) -> Unit = { ch -> vm.listSheetFor = ch }
 
     val tv = isTv()
-    MarqueePage(vm, section, featured, onPlay) {
-        item(key = "groups") {
-            GroupPicker(
-                all = if (films) "All films" else "All series",
-                // (Each film once, as the list of them all shows them.)
-                total = allCount,
-                groups = groups,
-                locked = locked,
-                onGroup = onGroup,
-                onOptions = onGroupOptions,
-            )
-        }
+    // (12.1) Glass: what you were watching, then what's new, then the Top 10 (the owner's order); a phone's groups are the
+    // tabs over the page (LibraryScreen), a TV's its first line.
+    val glass = isGlass()
+    val continueRow: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
         if (continueOfKind.isNotEmpty()) {
             item(key = "continue") {
                 Box(Modifier.padding(top = if (tv) 10.dp else 16.dp)) {
                     ContinueRow(
                         continueOfKind, vm.heroArt, state.progress, me,
-                        title = UP_NEXT,
+                        title = if (glass) "Continue watching" else UP_NEXT,
                         width = upNextWidth(tv),
                         onRemove = { vm.removeFromContinue(it) },
                     ) { ch -> onPlay(listOf(ch), ch) }
                 }
             }
         }
+    }
+    val topRow: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
         if (top.size >= 3) {
             item(key = "top") {
                 RankShelf(if (films) "Top 10 films on your playlist" else "Top 10 series on your playlist", top, watched, { ch -> onOpen(top, ch) }, sheet)
             }
         }
+    }
+    val popularRow: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
         if (popular.isNotEmpty()) {
             item(key = "popular") {
                 Shelf(if (films) "Popular films now" else "Popular series now") {
@@ -519,6 +519,8 @@ fun MarqueeBrowse(
                 }
             }
         }
+    }
+    val becauseRow: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
         if (because != null) {
             item(key = "because") {
                 val (src, list) = because
@@ -527,6 +529,8 @@ fun MarqueeBrowse(
                 }
             }
         }
+    }
+    val collectionsRow: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
         if (collections.isNotEmpty()) {
             item(key = "collections") {
                 Shelf("Collections") {
@@ -539,6 +543,8 @@ fun MarqueeBrowse(
                 }
             }
         }
+    }
+    val newRow: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
         if (newOfKind.isNotEmpty()) {
             item(key = "new") {
                 Shelf(if (films) "New films" else "New series", onSeeAll = { vm.sort = Sort.NEWEST; onGroup(null) }) {
@@ -546,12 +552,54 @@ fun MarqueeBrowse(
                 }
             }
         }
+    }
+    val favRow: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
         if (favOfKind.isNotEmpty()) {
             item(key = "fav") {
                 Shelf(if (films) "Your favorite films" else "Your favorite series") {
                     items(favOfKind, key = { it.id }) { ch -> PosterCard(ch, watched(ch), onClick = { onOpen(favOfKind, ch) }, onLongClick = { sheet(ch) }) }
                 }
             }
+        }
+    }
+    MarqueePage(vm, section, featured, onPlay, hero = tv || !glass) {
+        if (glass && tv) item(key = "groups") {
+            val tabs = remember(groups, locked, films) {
+                glassTabs(listOf(GlassTab(FOR_YOU, "For you"), GlassTab(ALL_FILTER, if (films) "All films" else "All series")), groups.keys, emptyList(), locked, null, { it }, most = 60)
+            }
+            GlassTabs(
+                tabs, FOR_YOU, onAll = null,
+                onPick = { g -> if (g == ALL_FILTER) onGroup(null) else if (g != FOR_YOU) onGroup(g) },
+                onOptions = { g -> if (g != ALL_FILTER && g != FOR_YOU) onGroupOptions(g) },
+                modifier = Modifier.pinToTop(), side = 0.dp,
+            )
+        } else if (!glass) item(key = "groups") {
+            GroupPicker(
+                all = if (films) "All films" else "All series",
+                // (Each film once, as the list of them all shows them.)
+                total = allCount,
+                groups = groups,
+                locked = locked,
+                onGroup = onGroup,
+                onOptions = onGroupOptions,
+            )
+        }
+        if (glass) {
+            continueRow()
+            newRow()
+            topRow()
+            popularRow()
+            becauseRow()
+            favRow()
+            collectionsRow()
+        } else {
+            continueRow()
+            topRow()
+            popularRow()
+            becauseRow()
+            collectionsRow()
+            newRow()
+            favRow()
         }
         items(groupRows, key = { "g:" + it.first }) { (name, list) ->
             Shelf(name, onSeeAll = { onGroup(name) }) {
@@ -578,6 +626,8 @@ fun MarqueePage(
     hero: Boolean = true,
     /** TV, Live TV (11.4): what is at the top right, beside the words about the channel: its picture. (Channel, the remote is on the page.) */
     beside: (@Composable (Channel, Boolean, Modifier) -> Unit)? = null,
+    /** (12.1, Glass) How far a title was watched: what was started says "Resume" and how long is left. */
+    watch: ((Channel) -> Watch?)? = null,
     rows: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
 ) {
     val tv = isTv()
@@ -669,7 +719,7 @@ fun MarqueePage(
                     Box(Modifier.fillMaxWidth()) {
                         val about = panelSpot ?: item
                         if (beside != null && about != null) beside(about, spot != null && here, Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 4.dp))
-                        CinemaPanel(vm, about, onPrimary, onFocus = { heroFocused = it }, short = !hero)
+                        CinemaPanel(vm, about, onPrimary, onFocus = { heroFocused = it }, short = !hero, watch = about?.let { watch?.invoke(it) })
                     }
                     LazyColumn(
                         Modifier.weight(1f).fillMaxWidth().onPlaced { scroller?.viewport = it },
@@ -700,6 +750,7 @@ fun MarqueePage(
                                     compact = section == Section.HOME && (stage?.height ?: 0.dp) >= 480.dp,
                                     onCurrent = { vm.marqueeIndex[section] = it },
                                     tight = (stage?.height ?: 0.dp) < 480.dp,
+                                    watch = watch?.invoke(item),
                                 )
                             } else {
                                 PhoneHero(
@@ -712,6 +763,8 @@ fun MarqueePage(
                                     onPrimary = onPrimary,
                                     onDetails = { ch -> vm.openDetails(ch) },
                                     onList = { ch -> vm.listSheetFor = ch },
+                                    watch = watch?.invoke(item),
+                                    known = vm.index.byId.containsKey(item.id),
                                 )
                             }
                         }
@@ -777,6 +830,10 @@ private fun PhoneHero(
     onDetails: (Channel) -> Unit,
     /** The Cinema look: a My list button too (the buttons then have no icons but Play's, to fit). */
     onList: ((Channel) -> Unit)? = null,
+    /** (12.1, Glass) Started before: "Continue", how far it is, and Resume with how long is left. */
+    watch: Watch? = null,
+    /** It is in the playlist: it has a page and can go on a list (not an episode, or one only remembered). */
+    known: Boolean = true,
 ) {
     val swipe = with(LocalDensity.current) { 56.dp.toPx() }
     val shown by rememberUpdatedState(current)
@@ -815,6 +872,8 @@ private fun PhoneHero(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Kicker(
                             when {
+                                startedOf(watch) -> "Continue"
+                                ch.kind == Kind.LIVE -> "Last channel"
                                 ch.isNew() && ch.isSeriesFolder -> "New series"
                                 ch.isNew() -> "New film"
                                 ch.isSeriesFolder -> "Series"
@@ -854,13 +913,16 @@ private fun PhoneHero(
                     }
                 }
             }
+            if (watch != null && startedOf(watch)) {
+                Box(Modifier.padding(top = 12.dp).width(200.dp).height(3.dp).thinProgress(watch.pos.toFloat() / watch.dur, Signal))
+            }
             Spacer(Modifier.height(14.dp))
             // The buttons stay put while the titles change; they act on the one shown.
             // 8.56 (the owner picked "C" for phones): Play keeps its word (white since 11.2), the others are round glass icons.
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-                PaperButton(if (item.isSeriesFolder) "Episodes" else "Play", Icons.Filled.PlayArrow) { onPrimary(item) }
-                if (!item.isSeriesFolder) GlassButton(null, Icons.Outlined.Info, label = "More info") { onDetails(item) }
-                if (onList != null) GlassButton(null, Icons.Filled.FavoriteBorder, label = "My list") { onList(item) }
+                PaperButton(resumeWords(watch) ?: if (item.isSeriesFolder) "Episodes" else if (item.kind == Kind.LIVE) "Watch" else "Play", Icons.Filled.PlayArrow) { onPrimary(item) }
+                if (!item.isSeriesFolder && item.kind != Kind.LIVE && known) GlassButton(null, Icons.Outlined.Info, label = "More info") { onDetails(item) }
+                if (onList != null && known) GlassButton(null, Icons.Filled.FavoriteBorder, label = "My list") { onList(item) }
             }
             if (count > 1) {
                 Spacer(Modifier.height(12.dp))
@@ -898,6 +960,8 @@ private fun MarqueeHero(
     onCurrent: ((Int) -> Unit)? = null,
     /** A phone on its side (8.38): the name on one line, the story on one, less space between. */
     tight: Boolean = false,
+    /** (12.1, Glass) Started before: its button says Resume and how long is left. */
+    watch: Watch? = null,
 ) {
     val tv = isTv()
     val tap = LocalCardTap.current

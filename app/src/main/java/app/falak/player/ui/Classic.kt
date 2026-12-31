@@ -428,7 +428,7 @@ internal fun ClassicLive(
 
 /** "3 that didn't work are hidden · Show", over the channels; Left goes to the groups from here too. */
 @Composable
-private fun DeadLine(count: Int, shown: Boolean, takeFocus: Boolean, onLeft: () -> Unit, onClick: () -> Unit) {
+internal fun DeadLine(count: Int, shown: Boolean, takeFocus: Boolean, onLeft: () -> Unit, onClick: () -> Unit) {
     val focus = remember { FocusRequester() }
     // (Nothing else to stand on where every channel of the group is left out.)
     LaunchedEffect(takeFocus) {
@@ -457,7 +457,7 @@ private fun DeadLine(count: Int, shown: Boolean, takeFocus: Boolean, onLeft: () 
     )
 }
 
-private val CHANNEL_CELL = 250.dp
+internal val CHANNEL_CELL = 250.dp
 
 @Composable
 private fun ClassicHead(
@@ -599,7 +599,7 @@ private val CLASSIC_HEAD = 138.dp
 /** One channel and its programmes over the window; the one the remote is on (or shown above) is lit glass. */
 @Composable
 @OptIn(ExperimentalFoundationApi::class)
-private fun ClassicGuideRow(
+internal fun ClassicGuideRow(
     number: Int,
     ch: Channel,
     programs: List<Program>?,
@@ -615,6 +615,8 @@ private fun ClassicGuideRow(
     onLeft: () -> Unit,
     modifier: Modifier,
     grid: Boolean = false,
+    /** (12.1) Glass: what starts later says when, in front of its name. */
+    times: java.text.DateFormat? = null,
 ) {
     val focus = remember { FocusRequester() }
     var focused by remember { mutableStateOf(false) }
@@ -742,8 +744,9 @@ private fun ClassicGuideRow(
                     contentAlignment = Alignment.CenterStart,
                 ) {
                     if (with(density) { w.toPx() } > 24f) {
+                        val at = times?.takeIf { cell.start > now }?.format(Date(cell.start))?.let { "$it  " }.orEmpty()
                         Text(
-                            if (cell.several) "${prog.title}  ·  ${cell.programs.size} short shows" else prog.title,
+                            at + if (cell.several) "${prog.title}  ·  ${cell.programs.size} short shows" else prog.title,
                             fontFamily = Sans,
                             fontWeight = if (onNow && lit) FontWeight.SemiBold else FontWeight.Medium,
                             fontSize = 14.sp,

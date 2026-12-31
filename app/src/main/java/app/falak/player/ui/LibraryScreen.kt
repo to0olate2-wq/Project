@@ -158,6 +158,11 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     // the groups and the menu open over it from the left ([gridPanel], Grid.kt).
     val tvForm = isTv()
     val gridTv = isGrid() && tvForm
+    // (12.1) The Glass look (Glass.kt): Live TV is one page over the channel playing, Films and Series have the groups as tabs.
+    val glass = isGlass()
+    val glassLive = glass && section == Section.LIVE && vm.query.isBlank()
+    val glassVod = glass && (section == Section.MOVIES || section == Section.SERIES) && vm.query.isBlank()
+    val stage = remember { GlassStage() }
     // (12.0) A tablet: Live TV's groups beside their channels, a category beside its posters (Tablet.kt), in every look.
     val tablet = isTablet()
     val tabletLive = tablet && section == Section.LIVE && vm.query.isBlank()
@@ -249,7 +254,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     }
     // (11.3) Classic's and Grid's lists of groups: what Cinema's Live TV has as rows, as lines under Favorites, while there
     // is something in them. Sports and films as there: not in the Kids profile, never from a hidden, locked or adult group.
-    val ownLines = (classic || tablet) && kind == Kind.LIVE
+    val ownLines = (classic || tablet || glass) && kind == Kind.LIVE
     val sportsNow = if (ownLines && !vm.kidsActive) rememberSports(vm, epg, now, excluded) else emptyList()
     val filmsNow = if (ownLines && !vm.kidsActive) rememberFilmsOnNow(vm, epg, now, excluded) else emptyList()
     val liveOwn: Map<String, List<Channel>> = remember(ownLines, recentIds, oftenIds, index, excluded, sportsNow, filmsNow) {
@@ -271,8 +276,15 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     // (11.3) One of the app's own groups that isn't there (its last film was finished, or another look was chosen since):
     // as if none was picked. It was an empty page.
     val asked = vm.group?.takeUnless { it in OWN_GROUPS && it !in groupMap && it !in liveOwn }
+    // (12.1) Glass's Live TV opens on the group of the channel watched last, else your favorites, else everything.
+    val glassStart = remember(glassLive, p.id, index) {
+        if (!glassLive) null else {
+            val last = state.lastLive[me]?.let { index.byId[it] }?.group?.takeIf { it in plainGroups && it !in excluded }
+            last ?: if (favIds.any { id -> index.byId[id]?.let { it.kind == Kind.LIVE && it.group !in excluded } == true }) FAV_FILTER else ALL_FILTER
+        }
+    }
     val group = if (showGroups) {
-        asked ?: if (tabletLive) ALL_FILTER else if (gridList) (if (gridContinue.isNotEmpty()) CONTINUE_GROUP else ALL_FILTER) else null
+        asked ?: glassStart ?: if (tabletLive) ALL_FILTER else if (gridList) (if (gridContinue.isNotEmpty()) CONTINUE_GROUP else ALL_FILTER) else null
     } else {
         null
     }
@@ -291,7 +303,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     val visibleTotal = remember(plainGroups) { plainGroups.values.sumOf { it.size } }
     // (11.3) Live TV as a grid is Cinema's: on a TV Classic and Grid have their own page of programmes, which it took away.
     val ownLivePage = classic && tvForm
-    val gridView = section.name in state.settings.gridSections && !(section == Section.LIVE && ownLivePage)
+    val gridView = section.name in state.settings.gridSections && !(section == Section.LIVE && (ownLivePage || glass))
     // Live TV for a big playlist (GroupsUi.kt): the groups folded into folders, a window to find one
     // by typing, and the groups watched lately for the short chip row.
     val liveTree = remember(groupMap, state.settings.groupFolders, kind) {
@@ -311,7 +323,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
         val shown = mineFav.mapTo(HashSet()) { it.id }
         oftenIds.mapNotNull { index.byId[it] }.filter { it.kind == Kind.LIVE && it.group !in excluded && it.id !in shown }.take(6)
     }
-    val mineShown = section == Section.LIVE && !gridView && group == ALL_FILTER && q.isEmpty() && (mineFav.isNotEmpty() || mineOften.isNotEmpty())
+    val mineShown = section == Section.LIVE && !gridView && !glass && group == ALL_FILTER && q.isEmpty() && (mineFav.isNotEmpty() || mineOften.isNotEmpty())
     // With a search: every match in the section (all of them from Home), best first (see
     // SearchIndex), and the best five for the row under the search box.
     // Channels that didn't work lately are left out of Live TV's rows and lists (8.24, see DeadChannels);
@@ -402,7 +414,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     val focusId = vm.focusId
     // Back on the lists: the remote goes back to the card it came from (TV; see ReturnFocus).
     LaunchedEffect(vm.listsShownAgain) { vm.onLibraryShown(placeKey) }
-    val posters = isVod && (gridTv || gridView && !(classic && isTv()))
+    val posters = isVod && (gridTv || glass || gridView && !(classic && isTv()))
     LaunchedEffect(vm.firstOf, result) {
         val wanted = vm.firstOf ?: return@LaunchedEffect
         val r = result?.takeIf { it.key == placeKey } ?: return@LaunchedEffect
@@ -414,6 +426,8 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
     }
     LaunchedEffect(focusId, visible) {
         val id = focusId ?: return@LaunchedEffect
+        // (12.1) A phone's Glass category starts with a title across the page.
+        val lead = if (glassVod && !tvForm) 1 else 0
         // Home, the search's page and the Films, Series and Live TV front pages put the remote back themselves.
         if (landing != null || liveFront || target.first == Section.HOME) {
             vm.focusId = null
@@ -430,8 +444,8 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
         repeat(2) { androidx.compose.runtime.withFrameNanos { } }
         if (posters || section == Section.LIVE && gridView) {
             val grid = vm.gridState(placeKey)
-            val seen = grid.layoutInfo.visibleItemsInfo.any { it.index == idx && it.offset.y + it.size.height / 2 in grid.layoutInfo.viewportStartOffset..grid.layoutInfo.viewportEndOffset }
-            if (!seen) grid.scrollToItem(idx)
+            val seen = grid.layoutInfo.visibleItemsInfo.any { it.index == idx + lead && it.offset.y + it.size.height / 2 in grid.layoutInfo.viewportStartOffset..grid.layoutInfo.viewportEndOffset }
+            if (!seen) grid.scrollToItem(idx + lead)
         } else {
             val rows = vm.listState(placeKey)
             val row = idx + (if (mineShown) 1 else 0)
@@ -499,7 +513,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
         MenuFocus.gridMenu = key
         onDispose { if (MenuFocus.gridMenu === key) MenuFocus.gridMenu = null }
     }
-    BackHandler(enabled = searchOn || vm.hasBehind || (if (tabletLive) false else if (classic) vm.group != null else group != null) || (liveFront && vm.liveFolder != null) || (!gridTv && section != Section.HOME && Section.HOME in sections)) {
+    BackHandler(enabled = searchOn || vm.hasBehind || (if (tabletLive || glassLive) false else if (classic) vm.group != null else group != null) || (liveFront && vm.liveFolder != null) || (!gridTv && section != Section.HOME && Section.HOME in sections)) {
         when {
             // "See all" from the results: back to them (over the section that was open), search kept.
             searchOn && vm.searchFromHome -> {
@@ -509,7 +523,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
             searchOn -> vm.query = ""
             // (10.9) Opened from a row of Home, or from More: back there.
             vm.hasBehind -> vm.back()
-            group != null && !tabletLive -> {
+            group != null && !tabletLive && !glassLive -> {
                 // (10.9) The front page again, with the remote on what it was opened from: a chip, a collection, "See all".
                 val card = if (gridTv || !tvForm) null else vm.frontCard(section)
                 // The Films or Series front page again, with the remote on the chip picked.
@@ -644,7 +658,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                         }
                     },
                     label = "section",
-                    modifier = Modifier.fillMaxSize().padding(top = 8.dp),
+                    modifier = Modifier.fillMaxSize().padding(top = if (glassLive && !tvForm) 0.dp else 8.dp),
                 ) { (shown, noQuery) ->
                     // (10.9) This page's own list and its scroll; the page fading away keeps what it had.
                     val held = remember { arrayOfNulls<Listed>(1) }
@@ -664,6 +678,121 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                         HomeContent(vm, state, excluded, epg, now, onPlay)
                     } else if (shown == Section.HOME) {
                         ComeBackCards(vm) { SearchResults(vm, state, q, visible, excluded, epg, now, openFrom, rowsAt) }
+                    } else if (glass && noQuery && shown == Section.LIVE) {
+                        // (12.1) Glass: one page, whatever the group (it is a tab).
+                        val own = remember(liveOwn, favOfKind.isEmpty()) {
+                            listOfNotNull(
+                                if (favOfKind.isNotEmpty()) GlassTab(FAV_FILTER, "Favorites") else null,
+                                if (RECENT_LIVE_GROUP in liveOwn) GlassTab(RECENT_LIVE_GROUP, "Recently watched") else null,
+                                if (SPORTS_GROUP in liveOwn) GlassTab(SPORTS_GROUP, "Sports today", press = true) else null,
+                                if (FILMS_NOW_GROUP in liveOwn) GlassTab(FILMS_NOW_GROUP, "Films on now") else null,
+                                if (OFTEN_GROUP in liveOwn) GlassTab(OFTEN_GROUP, "Often on now") else null,
+                            )
+                        }
+                        val open = group ?: ALL_FILTER
+                        val tabs = remember(own, groupMap, latelyGroups, locked, liveTree, open in groupMap, open.takeIf { it in groupMap }) {
+                            glassTabs(own + GlassTab(ALL_FILTER, "All channels"), groupMap.keys, latelyGroups, locked, open, { if (it == REPLAY_GROUP) "Replay" else liveTree.title(it) })
+                        }
+                        val pick: (String) -> Unit = { g -> if (g == ALL_FILTER) selectGroup(null) else selectGroup(g) }
+                        if (tvForm) GlassLive(
+                            vm, stage, visible, tabs, open, favSet, epg, now, rowsAt,
+                            livePreview = state.settings.livePreview, level = state.settings.glassLevel,
+                            lastId = lastId, focusId = focusId,
+                            onGroup = pick,
+                            // (The remote stays on the tabs: its list comes under them.)
+                            onGroupRest = { g -> vm.openGroup(Section.LIVE, g) },
+                            onOpen = openItem, onLongPress = { ch -> vm.listSheetFor = ch },
+                            onGroups = { gridPanel = GridPanel.GROUPS },
+                            onOptions = groupOptions,
+                            dead = deadHere, deadShown = showDead, onDead = { showDead = !showDead },
+                            covered = gridPanel != GridPanel.NONE,
+                        ) else {
+                            val tapped = vm.peekAt[key]
+                            LaunchedEffect(tapped) { if (tapped != null) vm.glassOn = tapped }
+                            GlassPhoneLive(
+                                vm, visible, tabs, open, favSet, epg, now, rowsAt,
+                                livePreview = state.settings.livePreview,
+                                pickedId = tapped ?: vm.glassOn ?: lastId, tapped = tapped != null,
+                                onPick = { ch ->
+                                    vm.glassOn = ch.id
+                                    vm.peekAt[key] = ch.id
+                                },
+                                onGroup = pick,
+                                onOpen = { ch -> openFrom(if (list.any { it.id == ch.id }) list else index.groupsOf(Kind.LIVE)[ch.group].orEmpty().ifEmpty { listOf(ch) }, ch) },
+                                onLongPress = { ch -> vm.listSheetFor = ch },
+                                onGroups = { groupFinderOpen = true },
+                                onOptions = groupOptions,
+                                onGuide = { vm.screen = Screen.GUIDE },
+                                onSearch = { vm.openSearch() },
+                                onStar = { ch -> vm.onStar(ch) },
+                                dead = deadHere, deadShown = showDead, onDead = { showDead = !showDead },
+                            )
+                        }
+                    } else if (glass && !tvForm && noQuery && (shown == Section.MOVIES || shown == Section.SERIES)) {
+                        // (12.1) Glass on a phone: "For you" and the categories as tabs, over the page itself.
+                        val films = shown == Section.MOVIES
+                        val open = group ?: FOR_YOU
+                        val tabs = remember(films, groupMap, locked, open, favOfKind.isEmpty()) {
+                            val first = listOfNotNull(
+                                GlassTab(FOR_YOU, "For you"),
+                                if (favOfKind.isNotEmpty()) GlassTab(FAV_FILTER, "Favorites") else null,
+                                GlassTab(ALL_FILTER, if (films) "All films" else "All series"),
+                                if (open.startsWith(COLLECTION_FILTER)) GlassTab(open, open.removePrefix(COLLECTION_FILTER)) else null,
+                            )
+                            glassTabs(first, groupMap.keys, emptyList(), locked, open, { it }, most = 60)
+                        }
+                        Column(Modifier.fillMaxSize()) {
+                            GlassTabs(
+                                tabs, open, onAll = { groupFinderOpen = true },
+                                onPick = { g -> if (g == FOR_YOU) vm.openGroup(shown, null) else if (g == ALL_FILTER) selectGroup(null) else selectGroup(g) },
+                                onOptions = groupOptions, side = 0.dp,
+                            )
+                            if (group == null) MarqueeBrowse(
+                                vm, state, shown, groupMap, excluded, locked,
+                                onOpen = openFrom, onPlay = onPlay, onGroup = selectGroup, onGroupOptions = groupOptions,
+                            ) else if (visible != null) GlassCategory(
+                                vm, tabs.firstOrNull { it.key == open }?.label ?: open, list, gridAt, state.progress, me, series = !films,
+                                sorts = sorts, sort = sort,
+                                onOpen = openItem,
+                                onPlay = { ch -> if (ch.isSeriesFolder) vm.openSeries(ch) else onPlay(listOf(ch), ch) },
+                                onLongPress = { ch -> vm.listSheetFor = ch },
+                                modifier = Modifier.weight(1f).fillMaxWidth().padding(top = 8.dp),
+                            )
+                        }
+                    } else if (glass && tvForm && noQuery && group != null && (shown == Section.MOVIES || shown == Section.SERIES)) {
+                        // (12.1) Glass on a TV: the category's title and its groups over the picture of the one the remote is on.
+                        val films = shown == Section.MOVIES
+                        val open = group
+                        val tabs = remember(films, groupMap, locked, open, favOfKind.isEmpty()) {
+                            val first = listOfNotNull(
+                                GlassTab(FOR_YOU, "For you"),
+                                if (favOfKind.isNotEmpty()) GlassTab(FAV_FILTER, "Favorites") else null,
+                                GlassTab(ALL_FILTER, if (films) "All films" else "All series"),
+                                if (open.startsWith(COLLECTION_FILTER)) GlassTab(open, open.removePrefix(COLLECTION_FILTER)) else null,
+                            )
+                            glassTabs(first, groupMap.keys, emptyList(), locked, open, { it }, most = 60)
+                        }
+                        var spot by remember(key) { mutableStateOf<Channel?>(null) }
+                        val head = spot ?: list.firstOrNull()
+                        LaunchedEffect(head) { if (head != null) vm.spotlight[shown] = head }
+                        Column(Modifier.fillMaxSize()) {
+                            if (head != null) GridTitleHead(
+                                vm, head, state.progress[progressKey(me, head.id)],
+                                kicker = "${tabs.firstOrNull { it.key == open }?.label.orEmpty()} · ${countLabel(list.size)}",
+                                series = !films, clock = false,
+                            ) { if (sorts.size > 1) SortMenu(sorts, sort) { vm.sort = it } }
+                            GlassTabs(
+                                tabs, open, onAll = null,
+                                onPick = { g -> if (g == FOR_YOU) vm.openGroup(shown, null) else if (g == ALL_FILTER) selectGroup(null) else selectGroup(g) },
+                                onOptions = groupOptions, side = 0.dp,
+                            )
+                            CompositionLocalProvider(LocalSpotlight provides { ch, _ -> spot = ch }, LocalPosterCaptions provides false) {
+                                if (visible != null) PosterGrid(
+                                    list, gridAt, state.progress, me, focusId, openItem,
+                                    { ch -> vm.listSheetFor = ch }, Modifier.weight(1f).fillMaxWidth(),
+                                )
+                            }
+                        }
                     } else if (tablet && noQuery && shown == Section.LIVE) {
                         val picked = vm.peekAt[key]
                         val wanted = picked ?: lastId
@@ -1261,12 +1390,24 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
         }
     }
 
-    SidebarFrame(vm, state, p, section, landing, excluded, hasDownloads = !vm.kidsActive && downloads.isNotEmpty()) { m -> Body(m) }
+    SidebarFrame(
+        vm, state, p, section,
+        // (12.1) Glass: a TV's categories have the picture behind them too; a phone's Films and Series start with their rows.
+        if (glassVod) section.takeIf { tvForm } else landing,
+        excluded, hasDownloads = !vm.kidsActive && downloads.isNotEmpty(),
+        behind = if (glassLive && tvForm) ({ GlassBackdrop(vm, stage, state.settings.glassLevel) }) else null,
+        full = glassLive && !tvForm,
+    ) { m -> Body(m) }
 
     // (9.8) The Grid look on a TV: the groups (Live TV) and the menu over the page, from the left.
     val panel = if (gridPanelForTest != GridPanel.NONE) gridPanelForTest else gridPanel
-    if (gridTv && panel != GridPanel.NONE) {
-        val close = { gridPanel = GridPanel.NONE; gridPanelForTest = GridPanel.NONE }
+    if ((gridTv || glassLive && tvForm) && panel != GridPanel.NONE) {
+        val close = {
+            gridPanel = GridPanel.NONE
+            gridPanelForTest = GridPanel.NONE
+            // (12.1) Glass: the remote goes back to the channel it left.
+            if (glassLive) vm.focusId = stage.about?.id
+        }
         if (section == Section.LIVE) {
             GridGroupsPanel(
                 groupMap, liveTree, visibleTotal, favOfKind.size, pickedGroup, locked,
@@ -1299,13 +1440,13 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
         GroupMenu(vm, kind, g) { groupMenu = null }
     }
 
-    if (groupFinderOpen && kind == Kind.LIVE) {
+    if (groupFinderOpen && (kind == Kind.LIVE || glassVod)) {
         GroupFinderDialog(
             groupMap, liveTree, visibleTotal, favOfKind.size, pickedGroup, locked, latelyGroups,
             onPick = { g ->
                 groupFinderOpen = false
                 // (Classic's page of groups: back from it, the remote is on this one.)
-                if (g != SPORTS_GROUP) vm.classicLiveGroup = g
+                if (g != SPORTS_GROUP && kind == Kind.LIVE) vm.classicLiveGroup = g
                 selectGroup(g)
             },
             onOptions = { g ->
@@ -1319,6 +1460,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                 vm.screen = Screen.GROUPS
             },
             onDismiss = { groupFinderOpen = false },
+            all = when (kind) { Kind.MOVIE -> "All films"; Kind.SERIES -> "All series"; else -> "All channels" },
             own = liveOwn,
         )
     }

@@ -402,6 +402,21 @@ internal fun LookOption(label: String, about: String, selected: Boolean, look: S
                         repeat(3) { Box(Modifier.weight(1f).fillMaxHeight().clip(block).background(Ink)) }
                     }
                 }
+            } else if (look == "glass") {
+                // Glass (12.1): the picture is the whole box, a name over it and a see-through list at its foot.
+                Box(Modifier.fillMaxSize().clip(block).background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(Signal.copy(alpha = 0.75f), Amber.copy(alpha = 0.45f), Ink)))) {
+                    Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(5.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Box(Modifier.width(46.dp).height(6.dp).clip(block).background(Color.White))
+                        Column(Modifier.fillMaxWidth().clip(block).background(Color.Black.copy(alpha = 0.5f)).padding(4.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            repeat(3) { i ->
+                                Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Box(Modifier.width(12.dp).height(6.dp).clip(block).background(Color.White.copy(alpha = 0.35f)))
+                                    Box(Modifier.weight(1f).height(6.dp).clip(block).background(Color.White.copy(alpha = if (i == 1) 0.95f else 0.25f)))
+                                }
+                            }
+                        }
+                    }
+                }
             } else {
                 // Classic (8.60; its menu is along the top since 8.73): a picture and what's on, the guide's rows under it.
                 // (11.3) Grid's own drawing: no menu, what's on at the left and the picture at the right.

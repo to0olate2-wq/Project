@@ -251,6 +251,8 @@ internal fun GridTitleHead(
     modifier: Modifier = Modifier,
     /** Under the order and the time (beside them it took the title's room). */
     under: @Composable () -> Unit = {},
+    /** (12.1, Glass) The time is the page's own already. */
+    clock: Boolean = true,
     trailing: @Composable () -> Unit,
 ) {
     LaunchedEffect(ch.id) {
@@ -285,7 +287,7 @@ internal fun GridTitleHead(
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 trailing()
-                Clock(Modifier.padding(start = 16.dp))
+                if (clock) Clock(Modifier.padding(start = 16.dp))
             }
             under()
         }

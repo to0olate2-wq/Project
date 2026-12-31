@@ -177,6 +177,10 @@ fun SidebarFrame(
     excluded: Set<String>,
     /** There are downloads: a button for their page in the top bar. */
     hasDownloads: Boolean = false,
+    /** (12.1, Glass) Behind everything on the page: the channel playing (TV). */
+    behind: (@Composable () -> Unit)? = null,
+    /** (12.1, Glass) A phone's Live TV: no bar of its own (but while searching), and the page from edge to edge. */
+    full: Boolean = false,
     body: @Composable (Modifier) -> Unit,
 ) {
     val tv = isTv()
@@ -195,7 +199,7 @@ fun SidebarFrame(
     val gridTv = tv && isGrid() && shell == ShellMode.NONE
     // (12.0) A tablet's menu has your picture, Search and More with names: the bar only while searching, as on a TV.
     val tabletMenu = shell == ShellMode.RAIL && !phoneSide
-    val bare = topMenu || gridTv || tabletMenu
+    val bare = topMenu || gridTv || tabletMenu || full
     val searching = bare && (cinemaSearchOpen || vm.query.isNotEmpty())
     BackHandler(enabled = bare && cinemaSearchOpen && vm.query.isEmpty()) { cinemaSearchOpen = false }
     // TV: the page's name (a greeting on Home) at the top left; the search is a box beside it.
@@ -213,9 +217,10 @@ fun SidebarFrame(
     CompositionLocalProvider(LocalCardDetails provides true) {
         // The Films and Series pages' picture goes behind the top bar too.
         // (While the Cinema look's search box is open the page has no picture: it would sit under the box.)
+        if (!searching) behind?.invoke()
         MarqueeStage(vm, if (searching) null else landing, excluded, Modifier.fillMaxSize()) {
             // (9.5) TV: the page's own 4 dp inside make the safe area's 48 dp.
-            Column(Modifier.fillMaxSize().padding(horizontal = if (tv) TV_SAFE_SIDE - 4.dp else 16.dp).padding(top = if (topMenu) TOP_MENU_HEIGHT else if (gridTv) TV_SAFE_TOP else 0.dp)) {
+            Column(Modifier.fillMaxSize().padding(horizontal = if (tv) TV_SAFE_SIDE - 4.dp else if (full && !searching) 0.dp else 16.dp).padding(top = if (topMenu) TOP_MENU_HEIGHT else if (gridTv) TV_SAFE_TOP else 0.dp)) {
                 // Phones (8.38): the bar slides away while the page is scrolled down ([Chrome]), never
                 // while something is typed in it.
                 val chrome = LocalChrome.current

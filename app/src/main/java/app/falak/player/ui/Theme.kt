@@ -238,9 +238,19 @@ private fun typeFor(Serif: FontFamily) = Typography().let { t ->
 }
 
 @Composable
-fun FalakTheme(dark: Boolean = true, layout: String = "auto", accent: String = "orange", classic: Boolean = false, grid: Boolean = false, content: @Composable () -> Unit) {
+fun FalakTheme(dark: Boolean = true, layout: String = "auto", accent: String = "orange", classic: Boolean = false, grid: Boolean = false, glass: Boolean = false, content: @Composable () -> Unit) {
     // (9.8) The Grid look is Classic's, with its own Live TV, Films and Series on a TV ([isGrid]).
     val classic = classic || grid
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val tv = when (layout) {
+        "tv" -> true
+        "phone" -> false
+        else -> remember(context) { detectTv(context) }
+    }
+    // (12.1) Glass is for phones and TVs (a tablet has its own pages, Tablet.kt: Cinema's there). On a TV it is always
+    // dark: its lists are glass over the channel playing.
+    val glass = glass && (tv || androidx.compose.ui.platform.LocalConfiguration.current.smallestScreenWidthDp < 600)
+    val dark = dark || glass && tv
     // (Remembered: a new palette each time would redraw every page.)
     // (8.75) Each look its own ground: Classic cool slate, Cinema warm.
     val palette = remember(dark, accent, classic) {
@@ -250,17 +260,11 @@ fun FalakTheme(dark: Boolean = true, layout: String = "auto", accent: String = "
         }.withAccent(Accents.of(accent))
     }
     val scheme = remember(palette) { schemeFor(palette) }
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val tv = when (layout) {
-        "tv" -> true
-        "phone" -> false
-        else -> remember(context) { detectTv(context) }
-    }
     // (8.74) Always left to right: the app is in English, and its remote keys (Left = the groups, the menu…)
     // match the screen only that way. A device in Arabic used to mirror every page. Arabic names still read
     // right to left inside their own text.
     CompositionLocalProvider(
-        LocalPalette provides palette, LocalIsTv provides tv, LocalClassic provides classic, LocalGrid provides grid,
+        LocalPalette provides palette, LocalIsTv provides tv, LocalClassic provides classic, LocalGrid provides grid, LocalGlass provides glass,
         androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
     ) {
         val type = remember(classic) { typeFor(if (classic) Sans else Lora) }
@@ -345,6 +349,16 @@ val LocalGrid = staticCompositionLocalOf { false }
 @Composable
 @ReadOnlyComposable
 fun isGrid(): Boolean = LocalGrid.current
+
+/**
+ * The Glass look (12.1; the owner saw the pictures and asked for it as a look of its own): the picture is the screen, the lists
+ * are see-through glass over it. Everything it doesn't replace is Cinema's. False on tablets. See `ui/Glass.kt`.
+ */
+val LocalGlass = staticCompositionLocalOf { false }
+
+@Composable
+@ReadOnlyComposable
+fun isGlass(): Boolean = LocalGlass.current
 
 /**
  * Many Android TV boxes don't report themselves as televisions, so also look for the TV
