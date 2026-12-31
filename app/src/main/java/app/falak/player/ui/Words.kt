@@ -128,8 +128,11 @@ private fun Words(
                 (from < 0f || from > result.size.width * 0.2f || result.getLineRight(last) > result.size.width + 0.5f)
             // (Wider again, as when the screen turns: the whole name is tried first.)
             val room = result.layoutInput.constraints.maxWidth
-            val wider = room > fit.room && fit.room > 0
+            // (12.2) Twice at most: where a page measures its texts in two widths at every frame, the whole name came back each
+            // time, was cut again, and was never drawn (an Arabic group's name was missing in Arrange groups).
+            val wider = room > fit.room && fit.room > 0 && fit.again < 2
             fit.room = room
+            if (wider && laid != text) fit.again++
             val name = laid.trimEnd('\u200F', '…', ' ')
             val end = result.getLineEnd(last, visibleEnd = true)
             val kept = if (end < name.length) end - 1 else minOf(name.length - 1, name.length * 85 / 100)
@@ -183,5 +186,6 @@ private const val DOTS = "…\u200F"
 private class FittedName(text: String) {
     val shown = mutableStateOf(text)
     var room = 0
+    var again = 0
     var wrong = false
 }
