@@ -418,7 +418,7 @@ fun SidebarTopBar(
         // results, so Down from it lands on the first result (from the right it reached "See all").
         val boxLeft = tv && !tools && title != null
         if (title != null) {
-            Column((if (boxLeft) Modifier else Modifier.weight(1f)).padding(end = if (boxLeft) 24.dp else 16.dp)) {
+            Column((if (boxLeft) Modifier else Modifier.weight(1f)).padding(start = if (tv) 4.dp else 0.dp, end = if (boxLeft) 24.dp else 16.dp)) {
                 Text(title, fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 24.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (subtitle != null) Text(subtitle, fontFamily = Sans, fontSize = 13.sp, color = Faint, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -657,10 +657,11 @@ fun FilterChips(
     onManage: () -> Unit,
 ) {
     val names = remember(groups) { groups.keys.toList() }
+    val edge = rowEdge()
     LazyRow(
-        Modifier.fillMaxWidth().padding(bottom = 10.dp),
+        Modifier.toEdges(edge).fillMaxWidth().padding(bottom = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        contentPadding = PaddingValues(horizontal = 2.dp),
+        contentPadding = PaddingValues(horizontal = 2.dp + edge),
     ) {
         item(key = "__all") { CountChip("All", total, selected == null) { onSelect(null) } }
         if (favorites > 0) {
@@ -744,7 +745,8 @@ fun ContinueRow(
             LocalBringIntoViewSpec provides (scroller?.inner ?: LocalBringIntoViewSpec.current),
             LocalRow provides title,
         ) {
-            LazyRow(state = rowState, horizontalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp)) {
+            val edge = rowEdge()
+            LazyRow(Modifier.toEdges(edge), state = rowState, horizontalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(horizontal = 4.dp + edge, vertical = 4.dp)) {
                 items(items, key = { "cw:" + it.id }) { ch ->
                     ContinueCard(
                         ch, art[ch.id], progress[progressKey(playlistId, ch.id)], width ?: if (tv) 320.dp else 270.dp,

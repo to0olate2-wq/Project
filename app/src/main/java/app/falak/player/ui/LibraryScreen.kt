@@ -476,9 +476,12 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
         if (section != lastSection) {
             val seeAll = vm.searchFromHome && section == vm.seeAllSection
             val backFromSeeAll = !vm.searchFromHome && section == vm.seeAllFrom
-            if (vm.query.isNotEmpty() && !seeAll && !backFromSeeAll && section != Section.HOME) {
-                vm.query = ""
-                vm.searchFromHome = false
+            if (!seeAll && !backFromSeeAll && section != Section.HOME) {
+                if (vm.query.isNotEmpty()) {
+                    vm.query = ""
+                    vm.searchFromHome = false
+                }
+                // (12.2) Its box too, with nothing typed in it: it stayed open over the next pages.
                 cinemaSearchOpen = false
             }
             if (!vm.searchFromHome) vm.seeAllFrom = null
@@ -723,7 +726,8 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                 onGroups = { groupFinderOpen = true },
                                 onOptions = groupOptions,
                                 onGuide = { vm.screen = Screen.GUIDE },
-                                onSearch = { vm.openSearch() },
+                                // (12.2) Here, not on Home: Back from the search is Live TV again (it left the app).
+                                onSearch = { cinemaSearchOpen = true },
                                 onStar = { ch -> vm.onStar(ch) },
                                 dead = deadHere, deadShown = showDead, onDead = { showDead = !showDead },
                             )

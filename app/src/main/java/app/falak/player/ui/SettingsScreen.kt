@@ -39,7 +39,6 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -115,6 +114,7 @@ import app.falak.player.player.SubtitleStyle
 import app.falak.player.player.CaptionLayout
 import app.falak.player.player.CaptionText
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /** Public privacy policy (also linked from the Google Play listing). */
 const val PRIVACY_URL = "https://github.com/to0olate2-wq/Project/blob/main/PRIVACY.md"
@@ -390,7 +390,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
 
     // The list of pages: each with what's set now. (10.5) Made once as entries: a phone shows them as rows, a TV as
     // tiles (the owner picked tiles for the TV's first page of Settings, each page then fills the screen).
-    val recs = app.falak.player.record.RecordCenter.book.collectAsState().value.recordings
+    val recs = app.falak.player.record.RecordCenter.book.collectAsStateWithLifecycle().value.recordings
     val engine = app.falak.player.player.Engine.of(s.player)?.short ?: "Automatic player"
     val picture = listOf("Fit", "Fill", "Zoom").getOrElse(s.aspect) { "Fit" }
     val soundWords = when (s.subtitleMode) {
@@ -898,7 +898,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         }
         item { SectionTitle("Recordings") }
         item {
-            val recs = app.falak.player.record.RecordCenter.book.collectAsState().value.recordings
+            val recs = app.falak.player.record.RecordCenter.book.collectAsStateWithLifecycle().value.recordings
             ClickRow(
                 "Recordings",
                 recs.size.let { n -> if (n == 0) "Record from the player (Record), a channel's long-press or the TV guide" else "What's recording, planned and saved" },
@@ -1118,7 +1118,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             item {
                 val context = androidx.compose.ui.platform.LocalContext.current
                 LaunchedEffect(Unit) { app.falak.player.player.SpeechModel.refresh(context) }
-                val speech by app.falak.player.player.SpeechModel.state.collectAsState()
+                val speech by app.falak.player.player.SpeechModel.state.collectAsStateWithLifecycle()
                 val model = app.falak.player.player.SpeechModel
                 ClickRow(
                     "Auto captions (English · beta)",
@@ -2485,7 +2485,7 @@ private fun formatShift(minutes: Int): String {
  */
 @Composable
 private fun GuideSourcesDialog(vm: LibraryViewModel, p: app.falak.player.data.Playlist, handPicked: Int, onDismiss: () -> Unit) {
-    val stats by vm.guideStats.collectAsState()
+    val stats by vm.guideStats.collectAsStateWithLifecycle()
     var custom by remember { mutableStateOf("") }
     val extras = p.extraEpg.distinct()
     val suggestions = vm.guideSuggestions.filter { it.source.url !in extras && stats.none { s -> s.auto && s.url == it.source.url } }
@@ -2493,7 +2493,7 @@ private fun GuideSourcesDialog(vm: LibraryViewModel, p: app.falak.player.data.Pl
         onDismissRequest = onDismiss,
         title = { Text("Guide sources") },
         text = {
-            Column(Modifier.heightIn(max = 460.dp).verticalScroll(androidx.compose.foundation.rememberScrollState())) {
+            Column(Modifier.heightIn(max = windowRoom(460.dp)).verticalScroll(androidx.compose.foundation.rememberScrollState())) {
                 if (vm.guideStatus.isNotEmpty()) {
                     Text(vm.guideStatus, style = MaterialTheme.typography.bodySmall, color = Muted)
                     Spacer(Modifier.height(10.dp))

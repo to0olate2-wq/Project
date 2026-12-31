@@ -16,7 +16,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
@@ -35,13 +34,14 @@ import app.falak.player.data.Ramadan
 import app.falak.player.data.RamadanCalendar
 import app.falak.player.repo
 import kotlinx.coroutines.delay
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /** This year's Ramadan and where today stands, kept up to date each minute; null outside it or when off. */
 @Composable
 fun rememberRamadan(): Pair<Ramadan.Span, Ramadan.Phase>? {
     val context = LocalContext.current
     val repo = context.repo
-    val state by repo.state.collectAsState()
+    val state by repo.state.collectAsStateWithLifecycle()
     val s = state.settings
     var now by remember { mutableLongStateOf(RamadanNow.now()) }
     LaunchedEffect(Unit) {
@@ -97,7 +97,7 @@ fun ramadanAmbientLine(): String? {
 fun RamadanSettings(vm: LibraryViewModel) {
     val context = LocalContext.current
     val repo = context.repo
-    val state by repo.state.collectAsState()
+    val state by repo.state.collectAsStateWithLifecycle()
     val s = state.settings
     val tv = isTv()
     val now = System.currentTimeMillis()

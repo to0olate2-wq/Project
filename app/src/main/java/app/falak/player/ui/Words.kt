@@ -19,6 +19,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.layout
@@ -164,6 +165,11 @@ private fun hasArabic(text: String): Boolean = text.any { it in '\u0590'..'\u08F
 @Composable
 @ReadOnlyComposable
 internal fun Dp.withText(most: Float = 1.3f): Dp = this * LocalDensity.current.fontScale.coerceIn(1f, most)
+
+/** (12.2) The height of what scrolls in a window: [most], less on a screen as low as a TV's, where windows ran from edge to edge. */
+@Composable
+@ReadOnlyComposable
+internal fun windowRoom(most: Dp): Dp = minOf(most, (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.62f).dp)
 
 /** Writing with no room to grow: the device's text size counts only up to [scale]. */
 @Composable

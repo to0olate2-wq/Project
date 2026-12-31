@@ -52,6 +52,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.sp
 import app.falak.player.data.Channel
 import app.falak.player.data.Program
@@ -427,6 +428,20 @@ fun minutesLeft(p: Program, now: Long): String {
     return if (m >= 60) "${m / 60}h ${m % 60}m left" else "${m}m left"
 }
 
+/**
+ * (12.2) A row on a phone or a tablet runs to the edges of the screen (the page's margin is inside it): its last card was cut
+ * off [side] before the edge, as if something stood there.
+ */
+internal fun Modifier.toEdges(side: Dp): Modifier = if (side <= 0.dp) this else layout { measurable, constraints ->
+    val px = side.roundToPx()
+    val p = measurable.measure(if (constraints.hasBoundedWidth) constraints.copy(minWidth = 0, maxWidth = constraints.maxWidth + 2 * px) else constraints)
+    layout((p.width - 2 * px).coerceIn(constraints.minWidth, constraints.maxWidth), p.height) { p.place(-px, 0) }
+}
+
+/** How far [toEdges] goes: the page's margin where there is touch, nothing on a TV. */
+@Composable
+internal fun rowEdge(): Dp = if (isTv()) 0.dp else 16.dp
+
 /** A titled horizontal shelf. */
 @Composable
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
@@ -460,10 +475,12 @@ fun Shelf(
             LocalRow provides key,
             LocalRowChannels provides channels,
         ) {
+            val edge = rowEdge()
             LazyRow(
+                Modifier.toEdges(edge),
                 state = rowState,
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
-                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 10.dp),
+                contentPadding = PaddingValues(horizontal = 4.dp + edge, vertical = 10.dp),
             ) {
                 content()
                 if (tv && onSeeAll != null && seeAllHeight != null) {
