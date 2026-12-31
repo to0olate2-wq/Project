@@ -166,7 +166,7 @@ fun HomeRowsDialog(vm: LibraryViewModel, state: AppState, onDismiss: () -> Unit)
                         ) {
                             Tick(on)
                             Spacer(Modifier.width(12.dp))
-                            Text(HomeRows.label(key), fontFamily = Sans, fontSize = 15.sp, color = if (on) Paper else Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(HomeRows.label(key), fontFamily = Sans, fontSize = 15.sp, color = if (on) Paper else Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                         // (12.2) Arrows, as in Arrange groups: the two words left no room for the row's own name on a phone.
                         val round = androidx.compose.foundation.shape.CircleShape
