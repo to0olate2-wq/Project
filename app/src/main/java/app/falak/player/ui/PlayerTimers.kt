@@ -20,7 +20,7 @@ import app.falak.player.ui.PlayerActivity.Companion.STILL_ANSWER_S
 internal fun PlayerActivity.ambientTick() {
     val p = player
     val resting = p != null && !p.playWhenReady && p.playbackState != Player.STATE_IDLE && p.playbackState != Player.STATE_ENDED &&
-        !browserOpen && !menuOpen && !styleOpen && upNext == null && !inPip
+        !browserOpen && !menuOpen && !styleOpen && !drawerOpen() && upNext == null && !inPip
     pausedSecs = if (resting) pausedSecs + 1 else 0
     // (11.3) Playing again some other way (a headset's button, back from Home): the pictures go.
     if (!resting && ambientOn) ambientOn = false

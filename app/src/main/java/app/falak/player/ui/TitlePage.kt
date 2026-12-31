@@ -96,7 +96,8 @@ internal fun TitleStage(
             name = name,
             list = list,
             mode = when {
-                portrait || left < 1f -> ArtMode.PORTRAIT
+                // (12.2) Beside its episodes: the wide picture whole across the top; the poster fills it only when there is no other.
+                portrait || (left < 1f && wide.isNullOrBlank()) -> ArtMode.PORTRAIT
                 tv -> ArtMode.BAND
                 else -> ArtMode.POSTER
             },

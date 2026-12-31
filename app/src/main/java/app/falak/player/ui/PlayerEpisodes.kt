@@ -203,6 +203,8 @@ internal fun PlayerActivity.seriesTick() {
     }
     if (upNext?.id != next.id) {
         upNext = next
+        // (12.2) An episode that ended brings the player's buttons up by itself: the card is what it is about.
+        if (ended) playerView.hideController()
         upNextLabel = episodeLabel(next)
         // (Shown early because you skipped the credits before: it only offers. The countdown is
         // for the last stretch, as it was: left alone, the credits play on.)

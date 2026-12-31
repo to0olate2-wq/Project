@@ -85,6 +85,8 @@ internal fun PlayerActivity.openBrowser(forChannel: Channel? = null) {
     val groups = browserGroupsFor(ch)
     if (groups.isEmpty()) return
     browserGroups = groups
+    // (12.2) One at a time: the panel on the right gives way to it.
+    if (drawerOpen()) drawer.close()
     FreezeWatch.note("channel list opened (${groups.size} groups, ${groups.values.sumOf { it.size }} items)")
     handler.removeCallbacks(hideBrowserView)
     // The controls stay away while browsing (they would also pull the remote's focus to themselves).

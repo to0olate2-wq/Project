@@ -277,12 +277,16 @@ class MainActivity : ComponentActivity() {
                         Box(Modifier.fillMaxSize().padding(bottom = if (shell == ShellMode.BAR) BAR_HEIGHT else 0.dp)) {
                         // Prayer time reminder (Settings → Prayer times), over whatever is on screen.
                         val prayer by app.falak.player.PrayerAlerts.current.collectAsStateWithLifecycle()
-                        PrayerBanner(prayer, paused = false) { app.falak.player.PrayerAlerts.dismiss() }
+                        // (12.2) One under the other, and only when nothing else has the screen: not over the guide's cards, the
+                        // playlist panel, or a page that asks who is watching. They wait, and come once it is closed.
+                        val free = !picking && !vm.choosingPlaylist && !vm.startingUp && Guide.steps == null && !vm.switcherOpen
+                        NoticeStack {
+                        PrayerBanner(prayer.takeIf { free }, paused = false) { app.falak.player.PrayerAlerts.dismiss() }
                         // A programme reminder or alert word: "Watch now" plays the channel.
                         val alert by app.falak.player.ProgramAlerts.current.collectAsStateWithLifecycle()
                         // (11.3: not over "Who's watching?": it could open a channel before anyone is chosen.)
                         ProgramAlertCard(
-                            alert.takeIf { !picking },
+                            alert.takeIf { free },
                             keysHint = false,
                             onWatch = { a ->
                                 app.falak.player.ProgramAlerts.dismiss()
@@ -293,13 +297,14 @@ class MainActivity : ComponentActivity() {
                         )
                         // Subscription watch: ending within a week, once a day on the lists (a reminder comes first).
                         val subscriptionNote = vm.account
-                            ?.takeIf { vm.screen == Screen.LIBRARY && !vm.accountNoteHidden && alert == null && !vm.kidsActive && !vm.choosingProfile }
+                            ?.takeIf { free && vm.screen == Screen.LIBRARY && !vm.accountNoteHidden && alert == null && !vm.kidsActive && !vm.choosingProfile }
                             ?.let { a ->
                                 val format = app.falak.player.data.AppDates.date(this@MainActivity)
                                 app.falak.player.data.Accounts.warning(a, System.currentTimeMillis(), { format.format(java.util.Date(it)) })
                                     ?.let { w -> if (state.playlists.size > 1) "${vm.playlist?.name.orEmpty()}: $w" else w }
                             }
                         SubscriptionCard(subscriptionNote) { vm.hideAccountNote() }
+                        }
                         // Back from a live channel: it carries on small in a corner (Settings → Mini player).
                         val mini by MiniPlayerState.request.collectAsStateWithLifecycle()
                         // (12.1) Glass: on its Live TV page the channel goes on in the page's own picture (rememberStagePicture).
@@ -469,12 +474,34 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                     }
-                    UpdateDialogs(vm)
+                    // (12.2) An update found by the app itself waits for a quiet moment on the lists: its window came up over
+                    // whatever was open (another window, the keyboard, "Who's watching?", What's new).
+                    var offerUpdate by remember { mutableStateOf(false) }
+                    LaunchedEffect(vm.update, vm.updateAsked) {
+                        offerUpdate = false
+                        if (vm.update == null) return@LaunchedEffect
+                        if (!vm.updateAsked && android.os.Build.FINGERPRINT != "robolectric") {
+                            while (!quietOnLists()) kotlinx.coroutines.delay(700)
+                        }
+                        offerUpdate = true
+                    }
+                    UpdateDialogs(vm, offerUpdate)
                     LaunchedEffect(Unit) { vm.checkForUpdates(manual = false) }
                 }
                 }
             }
         }
+    }
+
+    /** Nothing in front of the lists: no window, card, guide or keyboard, and nobody typing (for windows that come by themselves). */
+    private fun quietOnLists(): Boolean {
+        val s = vm.state.value.settings
+        return hasWindowFocus() && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) && !fromPlayer &&
+            vm.screen == Screen.LIBRARY && vm.playlist != null && !vm.startingUp && !vm.loading && !vm.kidsActive &&
+            !(vm.choosingProfile && vm.profilesWanted(vm.state.value)) && !vm.choosingPlaylist && vm.offerGroupsFor == null &&
+            Guide.steps == null && !s.tourDue && s.seenVersion == BuildConfig.VERSION_NAME && !vm.switcherOpen && !ambient &&
+            app.falak.player.ProgramAlerts.current.value == null && app.falak.player.PrayerAlerts.current.value == null &&
+            vm.query.isBlank() && !cinemaSearchOpen && !vm.searchFocused && !keyboardUp()
     }
 
     /** Set when we open the player, so coming back from it isn't taken for a return to the app. */
@@ -821,8 +848,8 @@ private val ASKED_FOR = listOf(
 )
 
 @Composable
-private fun UpdateDialogs(vm: LibraryViewModel) {
-    vm.update?.let { info ->
+private fun UpdateDialogs(vm: LibraryViewModel, offer: Boolean) {
+    vm.update?.takeIf { offer }?.let { info ->
         AlertDialog(
             onDismissRequest = { vm.dismissUpdate() },
             title = { Text("Update available") },
