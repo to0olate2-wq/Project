@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.TextUnitType
 import app.falak.player.ProgramAlerts
+import app.falak.player.data.Account
 import app.falak.player.data.Channel
 import app.falak.player.data.mine
 import app.falak.player.data.Kind
@@ -317,6 +318,18 @@ abstract class AuditBase : ScreenshotBase() {
                 player.previewBanner()
                 shoot("55-banner")
             }
+            player.previewDrawer("none")
+            player.previewUpNext(app.repo.currentIndex.movies.first())
+            shoot("57-upnext")
+            player.previewDrawer("subs")
+            shoot("57-upnext-panel")
+            player.previewPrayer()
+            ProgramAlerts.showForTest(app.repo.currentIndex.live[2].let { ProgramAlert("sample", it.id, it.name, showNames!![2], System.currentTimeMillis() - 60_000, System.currentTimeMillis() + 5_400_000) })
+            shoot("58-cards-panel")
+            player.previewDrawer("none")
+            shoot("58-cards")
+            ProgramAlerts.dismiss()
+            PrayerAlerts.dismiss()
             player.streamInfoForTest()
             shoot("56-stream-info")
         }
@@ -391,7 +404,7 @@ abstract class AuditBase : ScreenshotBase() {
                     val now = System.currentTimeMillis()
                     ProgramAlerts.showForTest(ProgramAlert(vm.playlist!!.id, live[1].id, live[1].name, showNames!![2], now, now + 5_400_000))
                     PrayerAlerts.showForTest(PrayerAlerts.Alert("Maghrib", "18:02", now))
-                    vm.showAccountForTest(app.falak.player.data.Account(expires = now + 3 * 86_400_000L))
+                    vm.showAccountForTest(Account(expires = now + 3 * 86_400_000L))
                     shoot("61-cards-together")
                     MiniPlayerState.show(live, 1, "", vm.playlist!!.id)
                     shoot("61-cards-and-mini")
