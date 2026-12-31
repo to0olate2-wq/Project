@@ -390,7 +390,8 @@ internal fun MarqueeBackdrop(
                                 modifier = Modifier
                                     .align(Alignment.TopEnd)
                                     .padding(top = h * 0.2f, end = 48.dp)
-                                    .height(h * 0.62f)
+                                    // (12.2) A tall place (a tablet held upright): it ends over the words, which ran across its foot.
+                                    .height(h * (if (w < h * 1.5f) 0.47f else 0.62f))
                                     .aspectRatio(2f / 3f)
                                     .clip(RoundedCornerShape(8.dp)),
                             )
@@ -1077,7 +1078,7 @@ private fun MarqueeHero(
                         fontSize = if (tight) 26.sp else if (compact) 36.sp else if (tv) 44.sp else 32.sp,
                         lineHeight = if (tight) 30.sp else if (compact) 40.sp else if (tv) 48.sp else 36.sp,
                         color = Paper,
-                        maxLines = if (compact || tight) 1 else 2,
+                        maxLines = if (tight || compact && tv) 1 else 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                     val meta = listOfNotNull(
