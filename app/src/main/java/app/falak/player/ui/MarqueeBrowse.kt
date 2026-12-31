@@ -281,7 +281,7 @@ internal fun MarqueeBackdrop(
         val w = maxWidth
         // (12.2) A place taller than a wide picture is (a tablet held upright): the picture whole across the top, the
         // words under it. (Only with a wide picture; a poster alone stands at the right, beside the words.)
-        val stands = mode == ArtMode.POSTER && !full && !backdrop.isNullOrBlank() && w < h * 1.5f
+        val stands = mode == ArtMode.POSTER && !full && !backdrop.isNullOrBlank() && w < h * 1.7f
         val fadePx = with(LocalDensity.current) { (h * 0.7f).toPx() }.coerceAtLeast(1f)
         // Where the picture starts fading into the page (a channel's tile sits whole above it).
         val fadeFrom = when (mode) {
@@ -405,6 +405,7 @@ internal fun MarqueeBackdrop(
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.22f to Color.Transparent, 0.62f to Ink.copy(alpha = 0.94f))))
             } else if (stands) {
                 Box(Modifier.fillMaxSize().background(barShade(0.12f, 0.24f)))
+                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.42f to Color.Transparent, 0.86f to Ink.copy(alpha = 0.94f))))
             } else {
                 // Dark on the left for the words, and at the top for the bars.
                 // (11.1) By day the words are dark, so the pale side reaches past the last button.

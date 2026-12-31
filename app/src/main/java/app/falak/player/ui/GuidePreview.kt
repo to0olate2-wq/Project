@@ -106,8 +106,10 @@ fun GuidePreviewPane(
                 fontFamily = Serif,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = if (tv) 21.sp else 16.sp,
+                lineHeight = if (tv) 27.sp else 20.sp,
                 color = Paper,
-                maxLines = 1,
+                // (12.2) A phone has little width beside the picture: two lines, or a name was three letters and dots.
+                maxLines = if (tv) 1 else 2,
                 overflow = TextOverflow.Ellipsis,
             )
             if (current != null) {
@@ -117,7 +119,7 @@ fun GuidePreviewPane(
                     fontWeight = FontWeight.SemiBold,
                     fontSize = if (tv) 15.sp else 13.sp,
                     color = Paper,
-                    maxLines = 1,
+                    maxLines = if (tv) 1 else 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
@@ -135,7 +137,7 @@ fun GuidePreviewPane(
             }
             Spacer(Modifier.weight(1f))
             if (tablet) PaperButton("Watch", androidx.compose.material.icons.Icons.Filled.PlayArrow, onClick = onOpen)
-            else Text(
+            else if (tv || androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 360) Text(
                 if (tv) "Press OK again for full screen · Back to stop" else "Tap again for full screen",
                 fontFamily = Sans,
                 fontSize = 11.sp,

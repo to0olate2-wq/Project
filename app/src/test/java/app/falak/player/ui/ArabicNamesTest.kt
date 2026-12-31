@@ -80,4 +80,34 @@ class ArabicNamesTest {
         compose.waitForIdle()
         assertEquals(names[0], last!!.layoutInput.text.text)
     }
+
+    /** (12.2) A group's name was missing on a page: every width, in a row that gives it what is left, bold too. It ends in its place. */
+    @Test
+    fun everyWidth() {
+        val last = java.util.TreeMap<String, TextLayoutResult>()
+        val tries = HashMap<String, Int>()
+        compose.setContent {
+            androidx.compose.foundation.lazy.LazyColumn(Modifier.width(400.dp)) {
+                for ((n, name) in names.withIndex()) for (size in listOf(12, 13, 15)) item {
+                    Column {
+                        for (w in 60..300) androidx.compose.foundation.layout.Row(Modifier.width(w.dp)) {
+                            val key = "$n $size ${1000 + w}"
+                            Text(
+                                name, fontFamily = Sans, fontSize = size.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                fontWeight = if (size == 15) androidx.compose.ui.text.font.FontWeight.Medium else null,
+                                modifier = Modifier.weight(1f),
+                                onTextLayout = { last[key] = it; tries[key] = (tries[key] ?: 0) + 1 },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+        val bad = last.filter { (_, r) -> r.isLineEllipsized(0) && (r.getLineRight(0) > r.size.width + 0.5f || r.getLineLeft(0) < 0f || r.getLineLeft(0) > r.size.width * 0.2f) }
+        val said = bad.entries.take(12).joinToString("\n") { (k, r) ->
+            "$k: \"${r.layoutInput.text.text}\" ${r.getLineLeft(0)}..${r.getLineRight(0)} of ${r.size.width}, end ${r.getLineEnd(0)} / ${r.getLineEnd(0, true)}, tried ${tries[k]}, room ${r.layoutInput.constraints}"
+        }
+        assertTrue("${bad.size} of ${last.size} wrong\n$said", bad.isEmpty())
+    }
 }

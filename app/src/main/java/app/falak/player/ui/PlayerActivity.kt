@@ -177,6 +177,9 @@ class PlayerActivity : ComponentActivity() {
     internal lateinit var subLineView: TextView
     internal lateinit var badgesRow: LinearLayout
     internal lateinit var infoBlock: LinearLayout
+
+    /** The buttons at the right end of the row. */
+    internal var rightTools: View? = null
     internal lateinit var drawer: PlayerDrawer
     /** (10.7) Each button's holder in its row, by its [app.falak.player.data.PlayerButtons] name (gone when turned off). */
     internal val buttonHolders = HashMap<String, View>()
@@ -784,6 +787,7 @@ class PlayerActivity : ComponentActivity() {
         }
         val left = group((if (big) listOf(pausePill) else emptyList()) + leftGroup())
         val right = group(rightGroup())
+        rightTools = right
         if (big) {
             // The Pause button: a pill with its word, white under the remote.
             pausePill.setPadding(dp(18), 0, dp(22), 0)
@@ -796,8 +800,8 @@ class PlayerActivity : ComponentActivity() {
             gravity = Gravity.CENTER_VERTICAL
             clipToPadding = false
             clipChildren = false
-            val side = dp(if (big) 40 else 8)
-            setPadding(side, 0, side, 0)
+            // (12.2) The first button stands under the name and the home button: it began 8 dp before them on a TV, 5 on a phone.
+            setPadding(dp(if (big) 48 else 13), 0, dp(if (big) 40 else 8), 0)
             addView(left, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             addView(android.widget.Space(this@PlayerActivity), LinearLayout.LayoutParams(0, 1, 1f))
             addView(right, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(24) })
@@ -819,6 +823,7 @@ class PlayerActivity : ComponentActivity() {
             root.addView(d.view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             d.onClosed = {
                 drawerShown = false
+                controlsBesidePanel(false)
                 playerView.controllerShowTimeoutMs = 3500
                 if (!locked && (playerView.isControllerFullyVisible || !tvLayout)) playerView.showController()
             }

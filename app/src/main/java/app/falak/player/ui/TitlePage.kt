@@ -83,9 +83,13 @@ internal fun TitleStage(
     val tv = isTv()
     val page = remember { FocusRequester() }
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val portrait = !tv && maxWidth < 600.dp && maxHeight > maxWidth
+        // (12.2) A tablet held upright: the wide picture whole across the top and the words under it, as on a phone; a poster
+        // alone at the right of the words, no longer behind the episodes.
+        val upright = !tv && left == 1f && maxWidth >= 600.dp && maxHeight > maxWidth
+        val portrait = !tv && maxWidth < 600.dp && maxHeight > maxWidth || upright && !wide.isNullOrBlank()
         val art = when {
             tv -> maxHeight
+            upright -> if (wide.isNullOrBlank()) maxHeight * 0.44f else minOf(maxHeight * 0.45f, maxWidth * 0.64f)
             portrait -> minOf(maxHeight * 0.52f, maxWidth * 1.25f)
             left < 1f -> maxHeight * 0.62f
             else -> maxHeight * 0.8f
@@ -97,7 +101,7 @@ internal fun TitleStage(
             list = list,
             mode = when {
                 // (12.2) Beside its episodes: the wide picture whole across the top; the poster fills it only when there is no other.
-                portrait || (left < 1f && wide.isNullOrBlank()) -> ArtMode.PORTRAIT
+                !upright && portrait || (left < 1f && wide.isNullOrBlank()) -> ArtMode.PORTRAIT
                 tv -> ArtMode.BAND
                 else -> ArtMode.POSTER
             },

@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
@@ -463,7 +464,7 @@ internal fun GroupFinderDialog(
     fun at(g: String?): Modifier = if (tv && g == start) Modifier.focusRequester(first) else Modifier
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(
-            (if (tv) Modifier.width(440.dp) else Modifier.fillMaxWidth(0.94f))
+            (if (tv) Modifier.width(440.dp) else Modifier.fillMaxWidth(0.94f).widthIn(max = 520.dp))
                 .fillMaxHeight(0.88f)
                 .clip(RoundedCornerShape(16.dp))
                 .background(Ink2)
