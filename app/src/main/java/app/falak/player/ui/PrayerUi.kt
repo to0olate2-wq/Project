@@ -13,7 +13,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -79,13 +79,13 @@ internal fun CrescentIcon(color: Color, size: androidx.compose.ui.unit.Dp) {
  * chosen, it says the video paused and OK continues (the player handles the keys).
  */
 @Composable
-fun BoxScope.PrayerBanner(alert: PrayerAlerts.Alert?, paused: Boolean, onDismiss: () -> Unit) {
+fun ColumnScope.PrayerBanner(alert: PrayerAlerts.Alert?, paused: Boolean, onDismiss: () -> Unit) {
     val tv = isTv()
     AnimatedVisibility(
         visible = alert != null,
         enter = slideInVertically(tween(320)) { -it } + fadeIn(tween(220)),
         exit = slideOutVertically(tween(240)) { -it } + fadeOut(tween(180)),
-        modifier = Modifier.align(Alignment.TopCenter).padding(top = if (tv) 24.dp else 12.dp),
+        modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 12.dp),
     ) {
         val a = alert ?: return@AnimatedVisibility
         val shape = RoundedCornerShape(50)

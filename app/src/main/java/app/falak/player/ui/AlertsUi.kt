@@ -11,9 +11,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -51,12 +53,22 @@ import app.falak.player.data.ProgramAlert
 import kotlinx.coroutines.delay
 
 /**
+ * (12.2, the owner: "windows come up over each other") Where the cards that come by themselves stand: one under the other
+ * along the top, in one order (a prayer, a reminder, the subscription). Each was put in the same place by itself, so a
+ * reminder at prayer time lay over the prayer's line.
+ */
+@Composable
+fun BoxScope.NoticeStack(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(modifier.align(Alignment.TopCenter).fillMaxWidth().padding(top = if (isTv()) 12.dp else 0.dp), content = content)
+}
+
+/**
  * A reminder coming up: what, where and when, with "Watch now". On the lists it takes the remote's
  * focus (Back closes it); in the player the player handles the keys ([keysHint]: OK watches, Back
  * closes), and touch works everywhere.
  */
 @Composable
-fun BoxScope.ProgramAlertCard(
+fun ColumnScope.ProgramAlertCard(
     alert: ProgramAlert?,
     keysHint: Boolean,
     onWatch: (ProgramAlert) -> Unit,
@@ -72,8 +84,8 @@ fun BoxScope.ProgramAlertCard(
         enter = slideInVertically(tween(320)) { -it } + fadeIn(tween(220)),
         exit = slideOutVertically(tween(240)) { -it } + fadeOut(tween(180)),
         modifier = Modifier
-            .align(if (tv) Alignment.TopEnd else Alignment.TopCenter)
-            .padding(top = if (tv) 24.dp else 12.dp, end = if (tv) 28.dp else 12.dp, start = if (tv) 0.dp else 12.dp),
+            .align(if (tv) Alignment.End else Alignment.CenterHorizontally)
+            .padding(top = 12.dp, end = if (tv) TV_SAFE_SIDE else 12.dp, start = if (tv) 0.dp else 12.dp),
     ) {
         val a = alert ?: return@AnimatedVisibility
         val now by produceState(System.currentTimeMillis(), a.key) {
@@ -190,7 +202,7 @@ const val SWITCH_SECONDS = 10
  * ended), over the lists. "OK" puts it away until tomorrow.
  */
 @Composable
-fun BoxScope.SubscriptionCard(text: String?, onDismiss: () -> Unit) {
+fun ColumnScope.SubscriptionCard(text: String?, onDismiss: () -> Unit) {
     val tv = isTv()
     if (text != null) BackHandler { onDismiss() }
     AnimatedVisibility(
@@ -198,8 +210,8 @@ fun BoxScope.SubscriptionCard(text: String?, onDismiss: () -> Unit) {
         enter = slideInVertically(tween(320)) { -it } + fadeIn(tween(220)),
         exit = slideOutVertically(tween(240)) { -it } + fadeOut(tween(180)),
         modifier = Modifier
-            .align(if (tv) Alignment.TopEnd else Alignment.TopCenter)
-            .padding(top = if (tv) 24.dp else 12.dp, end = if (tv) 28.dp else 12.dp, start = if (tv) 0.dp else 12.dp),
+            .align(if (tv) Alignment.End else Alignment.CenterHorizontally)
+            .padding(top = 12.dp, end = if (tv) TV_SAFE_SIDE else 12.dp, start = if (tv) 0.dp else 12.dp),
     ) {
         val message = text ?: return@AnimatedVisibility
         val shape = RoundedCornerShape(16.dp)

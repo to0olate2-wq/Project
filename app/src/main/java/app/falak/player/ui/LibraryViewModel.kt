@@ -1242,7 +1242,12 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     var updateChecking by mutableStateOf(false)
         private set
 
+    /** (12.2) "Check for updates" was pressed: what it finds is shown at once. */
+    var updateAsked by mutableStateOf(false)
+        private set
+
     fun checkForUpdates(manual: Boolean) {
+        updateAsked = manual
         if (!Updater.enabled || updateChecking) return
         val prefs = getApplication<Application>().getSharedPreferences("updates", 0)
         val now = System.currentTimeMillis()

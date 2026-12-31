@@ -41,6 +41,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -79,6 +80,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -276,11 +278,18 @@ internal fun MarqueeBackdrop(
     val context = LocalContext.current
     BoxWithConstraints(modifier) {
         val h = maxHeight
+        val w = maxWidth
+        // (12.2) A place taller than a wide picture is (a tablet held upright): the picture whole across the top, the
+        // words under it. (Only with a wide picture; a poster alone stands at the right, beside the words.)
+        val stands = mode == ArtMode.POSTER && !full && !backdrop.isNullOrBlank() && w < h * 1.5f
         val fadePx = with(LocalDensity.current) { (h * 0.7f).toPx() }.coerceAtLeast(1f)
         // Where the picture starts fading into the page (a channel's tile sits whole above it).
         val fadeFrom = when (mode) {
             ArtMode.LOGO -> 0.64f
             ArtMode.PORTRAIT -> 0.5f
+            // (12.2, the owner, on a tablet: "the film's picture doesn't show whole") The poster ended below where the
+            // fade began, so its lower half was lost: now it ends above it. A wide picture fades by itself (WholeArt).
+            ArtMode.POSTER -> if (full) 0.45f else 0.86f
             else -> 0.45f
         }
         Box(
@@ -343,6 +352,7 @@ internal fun MarqueeBackdrop(
                             alignment = BiasAlignment(0f, -0.5f),
                             modifier = Modifier.fillMaxSize(),
                         )
+                        !wide.isNullOrBlank() && m == ArtMode.POSTER && !full -> WholeArt(wide, w, h)
                         !wide.isNullOrBlank() -> AsyncImage(
                             model = wide,
                             contentDescription = null,
@@ -392,6 +402,8 @@ internal fun MarqueeBackdrop(
                 // Dark at the top for the bar, and under the name and buttons.
                 Box(Modifier.fillMaxSize().background(barShade(0.12f, 0.24f)))
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.22f to Color.Transparent, 0.62f to Ink.copy(alpha = 0.94f))))
+            } else if (stands) {
+                Box(Modifier.fillMaxSize().background(barShade(0.12f, 0.24f)))
             } else {
                 // Dark on the left for the words, and at the top for the bars.
                 // (11.1) By day the words are dark, so the pale side reaches past the last button.
@@ -407,6 +419,36 @@ internal fun MarqueeBackdrop(
             }
         }
     }
+}
+
+/**
+ * (12.2) Tablets and phones on their side: a wide picture shown whole, never cut to the shape of its place. In a wide
+ * place it stands at the right, as tall as the place, its left edge fading under the words; in a tall one across the top.
+ */
+@Composable
+private fun BoxScope.WholeArt(url: String, width: Dp, height: Dp) {
+    // Its own shape once it is here (nearly all are 16:9).
+    var shape by remember(url) { mutableFloatStateOf(16f / 9f) }
+    val w = minOf(width, height * shape)
+    val beside = w < width
+    AsyncImage(
+        model = url,
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        onSuccess = { s ->
+            val size = s.painter.intrinsicSize
+            if (size.isSpecified && size.width > 0f && size.height > 0f) shape = (size.width / size.height).coerceIn(1.2f, 2.4f)
+        },
+        modifier = Modifier
+            .align(Alignment.TopEnd)
+            .size(w, w / shape)
+            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+            .drawWithContent {
+                drawContent()
+                if (beside) drawRect(Brush.horizontalGradient(0f to Color.Transparent, 0.35f to Color.Black), blendMode = BlendMode.DstIn)
+                drawRect(Brush.verticalGradient(0.7f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+            },
+    )
 }
 
 /**

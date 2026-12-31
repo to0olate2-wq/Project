@@ -220,7 +220,11 @@ internal fun PlayerActivity.openDrawer(
         queue.getOrNull(index)?.name?.takeIf { it.isNotBlank() },
         rows.firstOrNull { it.checked }?.label,
     ).joinToString("  ·  ")
+    // (12.2) One at a time: the channel list, the caption styles and the paused page give way to it.
+    if (browserOpen) closeBrowser()
+    hidePausePage()
     drawer.show(title, rows, back, under, focusAt, note, gone)
+    drawerShown = true
 }
 
 /** (8.71) Picture size in the panel: Fit, Fill, Zoom; (11.5) for what plays, or for everything. */
@@ -736,6 +740,7 @@ internal fun PlayerActivity.attachToolbar() {
         // (Phones: the lock is in the top group since 8.42; it was alone at the left edge.)
         playerView.setControllerVisibilityListener(
             PlayerView.ControllerVisibilityListener { visibility ->
+                controlsUp = visibility == View.VISIBLE
                 fitLoadingToControls()
                 if (visibility == View.VISIBLE) onControlsShown()
             },
@@ -750,6 +755,7 @@ internal fun PlayerActivity.attachToolbar() {
             PlayerView.ControllerVisibilityListener { visibility ->
                 toolbar.visibility = if (inPip) View.GONE else visibility
                 topBar.visibility = if (inPip) View.GONE else visibility
+                controlsUp = visibility == View.VISIBLE
                 fitLoadingToControls()
                 if (visibility == View.VISIBLE) onControlsShown()
             },

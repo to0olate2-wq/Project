@@ -29,6 +29,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import app.falak.player.PrayerAlerts
 import app.falak.player.ProgramAlerts
 import app.falak.player.player.PictureSizes
@@ -38,6 +39,7 @@ import app.falak.player.player.SleepTimer
 import app.falak.player.player.SpeechModel
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.unit.dp
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -298,6 +300,10 @@ class PlayerActivity : ComponentActivity() {
 
     // In-player channel & group browser
     internal var browserOpen by mutableStateOf(false)
+
+    /** (12.2) The panel on the right is open / the player's buttons are up: the cards over the picture keep clear of them. */
+    internal var drawerShown by mutableStateOf(false)
+    internal var controlsUp by mutableStateOf(false)
     /** The list of groups is showing beside the channels. */
     internal var browserShowGroups by mutableStateOf(false)
     internal var browserGroups by mutableStateOf<Map<String, List<Channel>>>(emptyMap())
@@ -812,6 +818,7 @@ class PlayerActivity : ComponentActivity() {
         drawer = PlayerDrawer(this, tvLayout, accentInt).also { d ->
             root.addView(d.view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             d.onClosed = {
+                drawerShown = false
                 playerView.controllerShowTimeoutMs = 3500
                 if (!locked && (playerView.isControllerFullyVisible || !tvLayout)) playerView.showController()
             }
@@ -1000,31 +1007,49 @@ class PlayerActivity : ComponentActivity() {
             setContent {
                 val app by repo.state.collectAsState()
                 FalakTheme(dark = true, layout = app.settings.layout, accent = app.settings.accent) {
-                    androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
-                        SkipIntroButton(skipIntroShown && upNext == null, skipLabel) { skipIntro() }
-                        val offer = startOverOffer
-                        StartOverButton(
-                            visible = offer != null && dual == null,
-                            title = offer?.second?.title.orEmpty(),
-                            minutes = offer?.let { ((System.currentTimeMillis() - it.second.start) / 60_000L).toInt() } ?: 0,
-                        ) { startOver() }
-                        UpNextCard(upNext, upNextLabel, upNextSecs, onPlay = { playUpNext() }, onHide = { dismissUpNext() })
-                        val prayer by PrayerAlerts.current.collectAsState()
-                        PrayerBanner(prayer, paused = prayerPaused) { endPrayerPause(resume = false) }
-                        // A programme reminder (not for the channel already on screen).
-                        val alert by ProgramAlerts.current.collectAsState()
-                        val reminderSwitch by remember {
-                            repo.state.map { it.settings.reminderSwitch }.distinctUntilChanged()
-                        }.collectAsState(true)
-                        ProgramAlertCard(
-                            alert?.takeIf { it.channelId != currentChannelId },
-                            keysHint = true,
-                            onWatch = { watchAlert(it) },
-                            onDismiss = { ProgramAlerts.dismiss() },
-                            // Not while several screens play (switching would end them), and (11.4) only from a live channel: a
-                            // film, an episode, a recording or a replayed programme is only asked about, never stopped.
-                            autoSwitch = reminderSwitch && dual == null && onLive,
+                    androidx.compose.foundation.layout.BoxWithConstraints(androidx.compose.ui.Modifier.fillMaxSize()) {
+                        // (12.2, the owner: "windows come up over each other") Beside the panel and the channel list, never over or
+                        // under them; on a narrow screen, which the panel takes whole, after it. The corner's buttons go while
+                        // the player's own are up in the same place (OK never reached them then); a phone's "Skip" stands over
+                        // the time bar and the name.
+                        val onSide = maxWidth > maxHeight
+                        val roomBeside = maxWidth >= 640.dp
+                        val covered = (drawerShown && !roomBeside) || (browserOpen && !onSide)
+                        val sides = androidx.compose.ui.Modifier.padding(
+                            start = if (browserOpen && onSide) BrowserLayout.panelWidthDp(tvLayout, browserShowGroups).dp else 0.dp,
+                            end = if (drawerShown && roomBeside) (if (tvLayout) 420 else 352).dp else 0.dp,
                         )
+                        androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().then(sides)) {
+                            val lift = if (!controlsUp) 0.dp else 24.dp + (if (onSide) 0 else (infoBlock.height / resources.displayMetrics.density).toInt()).dp
+                            androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().padding(bottom = lift)) {
+                                SkipIntroButton(skipIntroShown && upNext == null && !covered && !(controlsUp && big), skipLabel) { skipIntro() }
+                            }
+                            val offer = startOverOffer.takeIf { !covered && !controlsUp }
+                            StartOverButton(
+                                visible = offer != null && dual == null,
+                                title = offer?.second?.title.orEmpty(),
+                                minutes = offer?.let { ((System.currentTimeMillis() - it.second.start) / 60_000L).toInt() } ?: 0,
+                            ) { startOver() }
+                            UpNextCard(upNext.takeIf { !covered && !controlsUp }, upNextLabel, upNextSecs, onPlay = { playUpNext() }, onHide = { dismissUpNext() })
+                        }
+                        NoticeStack(sides) {
+                            val prayer by PrayerAlerts.current.collectAsState()
+                            PrayerBanner(prayer.takeIf { !(drawerShown && !roomBeside) }, paused = prayerPaused) { endPrayerPause(resume = false) }
+                            // A programme reminder (not for the channel already on screen).
+                            val alert by ProgramAlerts.current.collectAsState()
+                            val reminderSwitch by remember {
+                                repo.state.map { it.settings.reminderSwitch }.distinctUntilChanged()
+                            }.collectAsState(true)
+                            ProgramAlertCard(
+                                alert?.takeIf { it.channelId != currentChannelId && !(drawerShown && !roomBeside) },
+                                keysHint = true,
+                                onWatch = { watchAlert(it) },
+                                onDismiss = { ProgramAlerts.dismiss() },
+                                // Not while several screens play (switching would end them), and (11.4) only from a live channel: a
+                                // film, an episode, a recording or a replayed programme is only asked about, never stopped.
+                                autoSwitch = reminderSwitch && dual == null && onLive,
+                            )
+                        }
                         // Paused for a while: the ambient screen, over everything.
                         if (ambientOn) AmbientScreen(ambientSlides, paused = queue.getOrNull(index)?.name) { hideAmbient() }
                     }
