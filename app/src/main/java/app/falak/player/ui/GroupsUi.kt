@@ -368,10 +368,11 @@ internal fun GroupBar(
     val shown = remember(selected, lately, groups) {
         (listOfNotNull(selected?.takeIf { it in groups }) + lately.filter { it in groups }).distinct()
     }
+    val edge = rowEdge()
     LazyRow(
-        Modifier.fillMaxWidth().padding(bottom = 10.dp),
+        Modifier.toEdges(edge).fillMaxWidth().padding(bottom = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        contentPadding = PaddingValues(horizontal = 2.dp),
+        contentPadding = PaddingValues(horizontal = 2.dp + edge),
     ) {
         item(key = "__find") { FindChip(RoundedCornerShape(8.dp), onFind) }
         item(key = "__all") { CountChip("All", total, selected == null) { onSelect(null) } }

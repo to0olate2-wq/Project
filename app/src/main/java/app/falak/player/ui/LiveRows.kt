@@ -211,12 +211,13 @@ private fun LiveChips(
     val scroller = LocalHomeScroller.current
     val rowState = LocalRowStates.current?.invoke(GROUP_ROW) ?: rememberLazyListState()
     CompositionLocalProvider(LocalBringIntoViewSpec provides (scroller?.inner ?: LocalBringIntoViewSpec.current)) {
+        val edge = rowEdge()
         LazyRow(
-            Modifier.fillMaxWidth().pinToTop().padding(top = 6.dp),
+            Modifier.toEdges(edge).fillMaxWidth().pinToTop().padding(top = 6.dp),
             state = rowState,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp),
+            contentPadding = PaddingValues(horizontal = 4.dp + edge, vertical = 4.dp),
         ) {
             item(key = "__all") {
                 TagChip("All channels · ${countLabel(total)}", false, modifier = Modifier.comeBackHere(GROUP_ROW, ALL_CHIP), onClick = onAll)

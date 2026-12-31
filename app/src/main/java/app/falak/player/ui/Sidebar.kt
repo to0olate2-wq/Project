@@ -657,10 +657,11 @@ fun FilterChips(
     onManage: () -> Unit,
 ) {
     val names = remember(groups) { groups.keys.toList() }
+    val edge = rowEdge()
     LazyRow(
-        Modifier.fillMaxWidth().padding(bottom = 10.dp),
+        Modifier.toEdges(edge).fillMaxWidth().padding(bottom = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        contentPadding = PaddingValues(horizontal = 2.dp),
+        contentPadding = PaddingValues(horizontal = 2.dp + edge),
     ) {
         item(key = "__all") { CountChip("All", total, selected == null) { onSelect(null) } }
         if (favorites > 0) {
@@ -744,7 +745,8 @@ fun ContinueRow(
             LocalBringIntoViewSpec provides (scroller?.inner ?: LocalBringIntoViewSpec.current),
             LocalRow provides title,
         ) {
-            LazyRow(state = rowState, horizontalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp)) {
+            val edge = rowEdge()
+            LazyRow(Modifier.toEdges(edge), state = rowState, horizontalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(horizontal = 4.dp + edge, vertical = 4.dp)) {
                 items(items, key = { "cw:" + it.id }) { ch ->
                     ContinueCard(
                         ch, art[ch.id], progress[progressKey(playlistId, ch.id)], width ?: if (tv) 320.dp else 270.dp,

@@ -77,7 +77,7 @@ fun ChannelEditDialog(vm: LibraryViewModel, ch: Channel, onDismiss: () -> Unit) 
         onDismissRequest = onDismiss,
         title = { Text("Rename or change logo", fontFamily = Serif) },
         text = {
-            Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState())) {
+            Column(Modifier.heightIn(max = windowRoom(460.dp)).verticalScroll(rememberScrollState())) {
                 AsyncImage(
                     model = logo.trim().ifBlank { original.logo }.ifBlank { null },
                     contentDescription = null,
@@ -143,7 +143,7 @@ fun HomeRowsDialog(vm: LibraryViewModel, state: AppState, onDismiss: () -> Unit)
         onDismissRequest = onDismiss,
         title = { Text("Home rows", fontFamily = Serif) },
         text = {
-            Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState())) {
+            Column(Modifier.heightIn(max = windowRoom(480.dp)).verticalScroll(rememberScrollState())) {
                 Text("Tick the rows Home shows; Up and Down move them. Rows with nothing in them stay hidden.", fontFamily = Sans, fontSize = 13.sp, color = Muted)
                 Spacer(Modifier.height(8.dp))
                 val hidden = HomeRows.hidden(s)
@@ -194,7 +194,7 @@ fun RemoteButtonsDialog(vm: LibraryViewModel, state: AppState, onDismiss: () -> 
         onDismissRequest = { if (listening) listening = false else onDismiss() },
         title = { Text(if (picking != null) "${KeyActions.keyName(picking!!)} button" else "Remote buttons", fontFamily = Serif) },
         text = {
-            Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState())) {
+            Column(Modifier.heightIn(max = windowRoom(480.dp)).verticalScroll(rememberScrollState())) {
                 val key = picking
                 when {
                     key != null -> {

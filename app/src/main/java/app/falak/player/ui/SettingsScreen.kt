@@ -2493,7 +2493,7 @@ private fun GuideSourcesDialog(vm: LibraryViewModel, p: app.falak.player.data.Pl
         onDismissRequest = onDismiss,
         title = { Text("Guide sources") },
         text = {
-            Column(Modifier.heightIn(max = 460.dp).verticalScroll(androidx.compose.foundation.rememberScrollState())) {
+            Column(Modifier.heightIn(max = windowRoom(460.dp)).verticalScroll(androidx.compose.foundation.rememberScrollState())) {
                 if (vm.guideStatus.isNotEmpty()) {
                     Text(vm.guideStatus, style = MaterialTheme.typography.bodySmall, color = Muted)
                     Spacer(Modifier.height(10.dp))

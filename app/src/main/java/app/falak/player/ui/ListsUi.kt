@@ -73,7 +73,7 @@ fun ItemSheet(vm: LibraryViewModel, state: AppState, ch: Channel, orderInList: S
         onDismissRequest = onDismiss,
         title = { Text(ch.name, fontFamily = Serif, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         text = {
-            Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState())) {
+            Column(Modifier.heightIn(max = windowRoom(460.dp)).verticalScroll(rememberScrollState())) {
                 // (11.4) Recording before the lists and the order: it is what a channel is held for with something on.
                 if (ch.kind == Kind.LIVE && !vm.kidsActive) {
                     SheetLine("Record…") {
@@ -226,9 +226,11 @@ private fun InlineField(value: String, hint: String, modifier: Modifier = Modifi
 /** Chips across the top of Favorites: Favorites, your lists, and "New list". Long-press a list to edit it. */
 @Composable
 fun ListChips(lists: List<FavList>, favCount: Int, selected: String, onSelect: (String) -> Unit, onEdit: (FavList) -> Unit, onNew: () -> Unit) {
+    val edge = rowEdge()
     LazyRow(
-        Modifier.fillMaxWidth().padding(bottom = 8.dp),
+        Modifier.toEdges(edge).fillMaxWidth().padding(bottom = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = edge),
     ) {
         item(key = DEFAULT_LIST) { TagChip("Favorites · $favCount", selected == DEFAULT_LIST) { onSelect(DEFAULT_LIST) } }
         items(lists, key = { it.id }) { l ->
