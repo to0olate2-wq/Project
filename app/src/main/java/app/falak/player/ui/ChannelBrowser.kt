@@ -76,6 +76,7 @@ import androidx.compose.runtime.withFrameNanos
  * (above it on a phone held upright).
  */
 object BrowserLayout {
+    // (12.2) [tv]: a TV or a tablet; a tablet had a phone's narrow list, with half of each programme's name.
     // (10.5, the owner: "change where the list opens and its size") narrower, on the left.
     fun channelsWidthDp(tv: Boolean): Int = if (tv) 360 else 300
     fun groupsWidthDp(tv: Boolean): Int = if (tv) 220 else 150
@@ -163,8 +164,9 @@ fun ChannelBrowser(
         // Tapping the picture (outside the list) closes the browser.
         BoxWithConstraints(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { onClose() } }) {
             val portrait = maxHeight > maxWidth
+            val tablet = isTablet()
             val top = if (portrait) maxWidth * 9f / 16f else 0.dp
-            val groupsWidth = (if (portrait) BrowserLayout.PORTRAIT_GROUPS_DP else BrowserLayout.groupsWidthDp(tv)).dp
+            val groupsWidth = (if (portrait) BrowserLayout.PORTRAIT_GROUPS_DP else BrowserLayout.groupsWidthDp(tv || tablet)).dp
             val panelShape = RoundedCornerShape(if (tv) 26.dp else 20.dp)
             val edge = if (tv) 24.dp else 12.dp
             Row(
@@ -246,7 +248,7 @@ fun ChannelBrowser(
                 // Channels of the selected group
                 Column(
                     Modifier
-                        .then(if (portrait) Modifier.weight(1f) else Modifier.width(BrowserLayout.channelsWidthDp(tv).dp))
+                        .then(if (portrait) Modifier.weight(1f) else Modifier.width(BrowserLayout.channelsWidthDp(tv || tablet).dp))
                         .fillMaxHeight()
                         .padding(top = 16.dp),
                 ) {
@@ -397,6 +399,7 @@ fun ChannelBrowser(
                                 Column(Modifier.weight(1f)) {
                                     Text(ch.name, fontFamily = Sans, fontWeight = FontWeight.Medium, fontSize = 14.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     if (prog != null) {
+                                        val length = (prog.stop - prog.start).coerceAtLeast(1L).toFloat()
                                         // (10.5) What's on and how far it is, on one line.
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Text(
@@ -408,10 +411,17 @@ fun ChannelBrowser(
                                                 overflow = TextOverflow.Ellipsis,
                                                 modifier = Modifier.weight(1f, fill = false),
                                             )
-                                            val length = (prog.stop - prog.start).coerceAtLeast(1L).toFloat()
-                                            Spacer(Modifier.width(8.dp))
-                                            Box(Modifier.width(44.dp).height(3.dp).clip(RoundedCornerShape(4.dp)).background(Hairline)) {
-                                                Box(Modifier.fillMaxWidth(((now - prog.start) / length).coerceIn(0f, 1f)).height(3.dp).background(Along))
+                                            if (tv) {
+                                                Spacer(Modifier.width(8.dp))
+                                                Box(Modifier.width(44.dp).height(3.dp).clip(RoundedCornerShape(4.dp)).background(Hairline)) {
+                                                    Box(Modifier.fillMaxWidth(((now - prog.start) / length).coerceIn(0f, 1f)).height(3.dp).background(Along))
+                                                }
+                                            }
+                                        }
+                                        // (12.2) With a finger the line stands under the name: beside it, it took half of the name's room.
+                                        if (!tv) {
+                                            Box(Modifier.padding(top = 4.dp).fillMaxWidth().height(2.dp).clip(RoundedCornerShape(4.dp)).background(Hairline)) {
+                                                Box(Modifier.fillMaxWidth(((now - prog.start) / length).coerceIn(0f, 1f)).height(2.dp).background(Along))
                                             }
                                         }
                                     }

@@ -1021,7 +1021,7 @@ class PlayerActivity : ComponentActivity() {
                         val roomBeside = maxWidth >= 640.dp
                         val covered = (drawerShown && !roomBeside) || (browserOpen && !onSide)
                         val sides = androidx.compose.ui.Modifier.padding(
-                            start = if (browserOpen && onSide) BrowserLayout.panelWidthDp(tvLayout, browserShowGroups).dp else 0.dp,
+                            start = if (browserOpen && onSide) BrowserLayout.panelWidthDp(tvLayout || tablet, browserShowGroups).dp else 0.dp,
                             end = if (drawerShown && roomBeside) (if (tvLayout) 420 else 352).dp else 0.dp,
                         )
                         androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().then(sides)) {
