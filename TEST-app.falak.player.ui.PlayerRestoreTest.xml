@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.ui.PlayerRestoreTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-31T21:57:37" hostname="ip-10-0-133-108" time="3.356">
+  <properties/>
+  <testcase name="aRebuiltPlayerKeepsTheItemAndThePause" classname="app.falak.player.ui.PlayerRestoreTest" time="3.216"/>
+  <testcase name="savesAndReadsBack" classname="app.falak.player.ui.PlayerRestoreTest" time="0.05"/>
+  <testcase name="nothingSavedIsNothing" classname="app.falak.player.ui.PlayerRestoreTest" time="0.041"/>
+  <testcase name="keepsTheChannelsAroundTheOnePlaying" classname="app.falak.player.ui.PlayerRestoreTest" time="0.048"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

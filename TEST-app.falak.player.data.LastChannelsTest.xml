@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.data.LastChannelsTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-31T21:10:29" hostname="ip-10-0-133-108" time="0.03">
+  <properties/>
+  <testcase name="hiddenAndLockedGroupsStayOut" classname="app.falak.player.data.LastChannelsTest" time="0.027"/>
+  <testcase name="theOneBeforeThisComesFirst" classname="app.falak.player.data.LastChannelsTest" time="0.001"/>
+  <testcase name="theChannelKeysGoOnInTheListItIsIn" classname="app.falak.player.data.LastChannelsTest" time="0.0"/>
+  <testcase name="aGrownUpChannelShowsOnlyBesideAnother" classname="app.falak.player.data.LastChannelsTest" time="0.001"/>
+  <testcase name="tenAtMost" classname="app.falak.player.data.LastChannelsTest" time="0.0"/>
+  <testcase name="onlyLiveChannelsStillInThePlaylist" classname="app.falak.player.data.LastChannelsTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

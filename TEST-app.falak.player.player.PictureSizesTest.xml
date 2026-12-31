@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.player.PictureSizesTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-31T21:11:09" hostname="ip-10-0-133-108" time="3.998">
+  <properties/>
+  <testcase name="theOldestGoWhenThereAreMany" classname="app.falak.player.player.PictureSizesTest" time="3.927"/>
+  <testcase name="eachKeepsItsOwn" classname="app.falak.player.player.PictureSizesTest" time="0.04"/>
+  <testcase name="aReplayIsItsChannels" classname="app.falak.player.player.PictureSizesTest" time="0.03"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
