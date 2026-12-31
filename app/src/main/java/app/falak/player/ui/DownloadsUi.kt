@@ -32,7 +32,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,6 +55,7 @@ import app.falak.player.data.OfflineItem
 import app.falak.player.data.OfflineState
 import app.falak.player.data.Repository
 import coil.compose.AsyncImage
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /*
  * Downloads: a Download button on a film's page and beside each episode (and "Download season"),
@@ -65,9 +65,9 @@ import coil.compose.AsyncImage
 /** Every download, kept up to date as they move. */
 @Composable
 fun rememberDownloads(): List<OfflineItem> {
-    val items by OfflineCenter.items.collectAsState()
+    val items by OfflineCenter.items.collectAsStateWithLifecycle()
     // "Waits while you watch" comes and goes with the player.
-    OfflineCenter.watching.collectAsState().value
+    OfflineCenter.watching.collectAsStateWithLifecycle().value
     return items
 }
 
@@ -325,7 +325,7 @@ fun SeasonDelete(vm: LibraryViewModel, episodes: List<Channel>) {
 /** Home: what's saved on this device, to watch without internet. */
 @Composable
 fun DownloadsShelf(vm: LibraryViewModel, items: List<OfflineItem>, onPlay: (List<Channel>, Channel) -> Unit) {
-    val state by vm.state.collectAsState()
+    val state by vm.state.collectAsStateWithLifecycle()
     val done = shownDownloads(vm, state, items.filter { it.state == OfflineState.DONE }).asReversed()
     if (done.isEmpty()) return
     Shelf("Downloads", onSeeAll = { vm.screen = Screen.DOWNLOADS }) {

@@ -30,7 +30,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,6 +59,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /*
  * Recordings: Record in the player, on a channel's long-press and in the TV guide (a programme,
@@ -70,13 +70,13 @@ import java.util.Locale
 /** Every recording, kept up to date. */
 @Composable
 fun rememberRecordings(): List<Recording> {
-    val book by RecordCenter.book.collectAsState()
+    val book by RecordCenter.book.collectAsStateWithLifecycle()
     return book.recordings
 }
 
 @Composable
 private fun rememberRules(): List<SeriesRule> {
-    val book by RecordCenter.book.collectAsState()
+    val book by RecordCenter.book.collectAsStateWithLifecycle()
     return book.rules
 }
 
@@ -173,7 +173,7 @@ fun RecordingsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channe
     var confirm by remember { mutableStateOf<Recording?>(null) }
     // Phones (8.36): a long press on a saved one offers Save to gallery and Delete.
     var options by remember { mutableStateOf<Recording?>(null) }
-    val gallery by app.falak.player.record.GallerySave.state.collectAsState()
+    val gallery by app.falak.player.record.GallerySave.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var waitingFor by remember { mutableStateOf<Recording?>(null) }
     val askStorage = androidx.activity.compose.rememberLauncherForActivityResult(
@@ -679,7 +679,7 @@ fun RecordChannelDialog(vm: LibraryViewModel, ch: Channel, epg: Map<String, List
     val prog = remember(ch.id) { epg[ch.epgKey]?.firstOrNull { now >= it.start && now < it.stop } }
     val next = remember(ch.id) { epg[ch.epgKey]?.firstOrNull { it.start > now } }
     // (8.74, lint) Followed, not read once: the window shows the setting as it is now.
-    val recordLate = vm.state.collectAsState().value.settings.recordLate
+    val recordLate = vm.state.collectAsStateWithLifecycle().value.settings.recordLate
     val late = recordLate.coerceIn(0, 60) * 60_000L
     fun done(r: Recording?) {
         // 9.0: said when the planned recordings go over Android 15's 6 hours a day in the background.
@@ -735,7 +735,7 @@ fun GuideRecordActions(vm: LibraryViewModel, ch: Channel, prog: Program, now: Lo
     val saving = all.filter { it.channelId == ch.id && it.progStart == prog.start && it.replay }
         .let { l -> l.firstOrNull { it.state == RecState.RECORDING } ?: l.firstOrNull { it.state == RecState.DONE } ?: l.firstOrNull() }
     val rule = rules.firstOrNull { it.channelId == ch.id && app.falak.player.record.RecordRules.matches(it, prog) }
-    val epg = vm.epg.collectAsState().value
+    val epg = vm.epg.collectAsStateWithLifecycle().value
     fun say(text: String) = android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_SHORT).show()
     // 9.0: Android 15+ stops background recording after about 6 hours a day; said as more is planned.
     fun sayWithLimit(text: String, r: Recording?) =

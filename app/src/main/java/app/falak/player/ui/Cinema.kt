@@ -170,7 +170,8 @@ fun TopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modifier
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // (8.91) The same room on both sides, so the menu sits in the middle of the screen whatever is on the right.
-        val side = 110.dp
+        // (12.2) Just the time's own room: the rest goes to the buttons, whose names touched their edges.
+        val side = 88.dp
         Box(Modifier.width(side), contentAlignment = Alignment.CenterStart) { ProfileCorner(vm, state, 38.dp) }
         Box(Modifier.weight(1f).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
             // 8.49: the remote resting on a section opens it; coming up from the page lands on the one open.

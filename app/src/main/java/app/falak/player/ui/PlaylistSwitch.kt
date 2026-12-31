@@ -36,7 +36,6 @@ import androidx.compose.material.icons.outlined.Face
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -71,6 +70,7 @@ import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /**
  * (8.92) Several playlists, the owner's picks from the sketches: the "Which playlist?" page as the app opens
@@ -554,7 +554,7 @@ fun ManagePlaylistRow(
 /** "Remove … ?" (the same words as the Playlists page's). */
 @Composable
 private fun RemovePlaylistDialog(vm: LibraryViewModel, p: Playlist, onClose: () -> Unit) {
-    val state by vm.state.collectAsState()
+    val state by vm.state.collectAsStateWithLifecycle()
     val partOf = state.playlists.filter { it.isCombined && p.id in it.sources }.map { it.name }
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onClose,
