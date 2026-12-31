@@ -553,7 +553,11 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
             // (10.5, the owner: moving between pages easier) TV: Back first brings the remote up to the menu (onto
             // this page's icon); Back again goes Home.
             MenuFocus.bringUp() -> Unit
-            else -> vm.section = Section.HOME
+            else -> {
+                vm.section = Section.HOME
+                // (12.2) The remote is in the menu: onto Home too (it stayed lit on the page just left).
+                if (MenuFocus.inMenu) MenuFocus.asked++
+            }
         }
     }
 

@@ -22,6 +22,8 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.TextButton
@@ -144,7 +146,7 @@ fun HomeRowsDialog(vm: LibraryViewModel, state: AppState, onDismiss: () -> Unit)
         title = { Text("Home rows", fontFamily = Serif) },
         text = {
             Column(Modifier.heightIn(max = windowRoom(480.dp)).verticalScroll(rememberScrollState())) {
-                Text("Tick the rows Home shows; Up and Down move them. Rows with nothing in them stay hidden.", fontFamily = Sans, fontSize = 13.sp, color = Muted)
+                Text("Tick the rows Home shows; the arrows move them. Rows with nothing in them stay hidden.", fontFamily = Sans, fontSize = 13.sp, color = Muted)
                 Spacer(Modifier.height(8.dp))
                 val hidden = HomeRows.hidden(s)
                 order.forEachIndexed { i, key ->
@@ -166,9 +168,14 @@ fun HomeRowsDialog(vm: LibraryViewModel, state: AppState, onDismiss: () -> Unit)
                             Spacer(Modifier.width(12.dp))
                             Text(HomeRows.label(key), fontFamily = Sans, fontSize = 15.sp, color = if (on) Paper else Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
-                        TagChip("Up", false) { if (i > 0) vm.updateSettings { HomeRows.movedSettings(it, key, -1) } }
-                        Spacer(Modifier.width(6.dp))
-                        TagChip("Down", false) { if (i < order.lastIndex) vm.updateSettings { HomeRows.movedSettings(it, key, 1) } }
+                        // (12.2) Arrows, as in Arrange groups: the two words left no room for the row's own name on a phone.
+                        val round = androidx.compose.foundation.shape.CircleShape
+                        androidx.compose.material3.IconButton(onClick = { if (i > 0) vm.updateSettings { HomeRows.movedSettings(it, key, -1) } }, modifier = Modifier.focusRing(round)) {
+                            Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "Up", tint = if (i > 0) Paper else Faint)
+                        }
+                        androidx.compose.material3.IconButton(onClick = { if (i < order.lastIndex) vm.updateSettings { HomeRows.movedSettings(it, key, 1) } }, modifier = Modifier.focusRing(round)) {
+                            Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Down", tint = if (i < order.lastIndex) Paper else Faint)
+                        }
                     } }
                 }
             }
