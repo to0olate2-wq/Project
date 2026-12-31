@@ -134,7 +134,8 @@ abstract class AuditBase : ScreenshotBase() {
                 val l = res.firstOrNull()
                 val s = l?.layoutInput?.text?.text.orEmpty()
                 if (l != null && s.isNotBlank()) {
-                    val p = n.positionInRoot
+                    // (A text with its button's padding on itself: the words stand in the middle of the element.)
+                    val p = n.positionInRoot + androidx.compose.ui.geometry.Offset((n.size.width - l.size.width) / 2f, (n.size.height - l.size.height) / 2f)
                     val size = l.layoutInput.style.fontSize.let { if (it.type == TextUnitType.Sp) it.value else 0f }
                     val px = with(density) { l.layoutInput.style.fontSize.toPx() }
                     var left = Float.MAX_VALUE; var right = 0f
@@ -271,7 +272,7 @@ abstract class AuditBase : ScreenshotBase() {
     /** Settings and the other pages. */
     protected fun pages(prefix: String, tv: Boolean, look: String, theme: String = "dark", font: Float = 1f) {
         RuntimeEnvironment.setFontScale(font)
-        mainScreens(if (tv) "tv" else "phone", theme = theme, watching = true, reminder = true) { vm, take ->
+        mainScreens(if (tv) "tv" else "phone", theme = theme, watching = true) { vm, take ->
             readAll()
             val shoot: (String) -> Unit = { n -> take("$prefix-$n") }
             vm.updateSettings { it.copy(appLook = look) }
@@ -364,14 +365,15 @@ abstract class AuditBase : ScreenshotBase() {
         while (i < most) {
             repeat(3) { window()?.dismiss() }
             open()
-            settle()
+            repeat(4) { settle(); Thread.sleep(40) }
             val all = pressable(long)
             if (i >= all.size) return
             val (label, press) = all[i]
             i++
             if (!seen.add(label)) continue
             runCatching { press() }
-            settle()
+            repeat(3) { settle(); Thread.sleep(40) }
+            println("AUDIT $prefix $i/${all.size} ${label.take(40)} ${window() != null}")
             if (window() != null) take("$prefix-win-" + label.lowercase().replace(Regex("[^a-z0-9]+"), "-").take(34).trim('-').ifEmpty { "x$i" })
         }
     }

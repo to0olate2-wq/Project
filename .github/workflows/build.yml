@@ -37,7 +37,7 @@ jobs:
         if: always()
         run: |
           mkdir -p app/build/screens
-          { grep -E "^e: " audit.log | head -40; grep -E "STARTED|PASSED|FAILED|SKIPPED|Exception|Error:|at app\.falak|Caused by" audit.log | tail -120; } > app/build/screens/log-${{ matrix.part }}.txt || true
+          { grep -E "^e: " audit.log | head -40; grep -E "AUDIT|STARTED|PASSED|FAILED|SKIPPED|Exception|Error:|at app\.falak|Caused by" audit.log | tail -400; } > app/build/screens/log-${{ matrix.part }}.txt || true
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "audit-${{ matrix.part }}", path: "app/build/screens", if-no-files-found: ignore }
