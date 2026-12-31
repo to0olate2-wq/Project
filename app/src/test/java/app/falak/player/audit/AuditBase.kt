@@ -369,8 +369,14 @@ abstract class AuditBase : ScreenshotBase() {
         while (i < most) {
             repeat(3) { window()?.dismiss() }
             open()
-            repeat(4) { settle(); Thread.sleep(40) }
+            repeat(if (i == 0) 8 else 3) { settle(); Thread.sleep(if (i == 0) 150 else 40) }
+            if (i == 0) take("$prefix-page")
             val all = pressable(long)
+            if (i == 0) {
+                val top = shownActivity?.window?.decorView
+                val rs = top?.let { roots(it) }.orEmpty()
+                said("$prefix: ${rs.size} roots, " + rs.joinToString { r -> runCatching { (r as RootForTest).semanticsOwner.getAllSemanticsNodes(mergingEnabled = false).let { n -> "${n.size} nodes, ${n.count { x -> x.config.getOrNull(SemanticsActions.OnClick) != null }} press" } }.getOrElse { it.toString() } } + ", window ${window()}")
+            }
             if (i >= all.size) { said("$prefix end $i/${all.size}"); return }
             val (label, press) = all[i]
             i++
