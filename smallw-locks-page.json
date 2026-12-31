@@ -1,0 +1,17 @@
+{"width":720,"height":1480,"density":2.0,"font":1.0,"items":[
+{"k":"b","w":0,"t":"Back","x":16.0,"y":20.0,"r":96.0,"b":100.0},
+{"k":"t","w":0,"t":"Locked groups","x":108.0,"y":27.92,"r":397.78125,"b":67.4,"sx":108.0,"sy":16.0,"sr":398.0,"sb":72.0,"sp":21.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"t","w":0,"t":"Family links","x":108.0,"y":79.24,"r":239.53125,"b":101.8,"sx":108.0,"sy":72.0,"sr":240.0,"sb":105.0,"sp":12.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"Ticked groups need the PIN before they open. Adult groups are locked anyway.","x":32.0,"y":147.76,"r":668.6719,"b":208.2,"sx":32.0,"sy":140.0,"sr":688.0,"sb":212.0,"sp":13.0,"lines":2,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Lock adult groups automatically","x":32.0,"y":232.0,"r":688.0,"b":381.0},
+{"k":"t","w":0,"t":"Lock adult groups automatically","x":60.0,"y":260.8,"r":509.09375,"b":289.0,"sx":60.0,"sy":252.0,"sr":510.0,"sb":293.0,"sp":15.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"Groups named XXX, Adult or 18+, in every playlist","x":60.0,"y":300.24,"r":467.95312,"b":356.8,"sx":60.0,"sy":293.0,"sr":532.0,"sb":361.0,"sp":12.0,"lines":2,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"Find a group","x":116.0,"y":455.28,"r":284.53516,"b":481.6,"sx":116.0,"sy":447.0,"sr":285.0,"sb":486.0,"sp":14.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"","x":116.0,"y":447.0,"r":660.0,"b":481.0},
+{"k":"t","w":0,"t":"0 of 0 locked","x":32.0,"y":566.76,"r":195.0,"b":591.2,"sx":32.0,"sy":561.0,"sr":414.0,"sb":592.0,"sp":13.0,"lines":1,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"None","x":414.0,"y":532.0,"r":563.0,"b":620.0},
+{"k":"t","w":0,"t":"None","x":450.0,"y":564.8,"r":527.0,"b":593.0,"sx":450.0,"sy":556.0,"sr":527.0,"sb":597.0,"sp":15.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"b","w":0,"t":"All","x":579.0,"y":532.0,"r":688.0,"b":620.0},
+{"k":"t","w":0,"t":"All","x":615.0,"y":564.8,"r":652.0,"b":593.0,"sx":615.0,"sy":556.0,"sr":652.0,"sb":597.0,"sp":15.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"b","w":0,"t":"More","x":44.0,"y":1376.0,"r":676.0,"b":1472.0}
+]}

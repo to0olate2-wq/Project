@@ -1,0 +1,14 @@
+{"width":720,"height":1480,"density":2.0,"font":1.0,"items":[
+{"k":"b","w":0,"t":"Back","x":16.0,"y":20.0,"r":96.0,"b":100.0},
+{"k":"t","w":0,"t":"Groups for kids","x":108.0,"y":27.92,"r":415.2422,"b":67.4,"sx":108.0,"sy":16.0,"sr":416.0,"sb":72.0,"sp":21.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"t","w":0,"t":"Family links","x":108.0,"y":79.24,"r":239.53125,"b":101.8,"sx":108.0,"sy":72.0,"sr":240.0,"sb":105.0,"sp":12.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"The Kids profile shows only the ticked groups. Settings and the other pages need the PIN.","x":32.0,"y":147.76,"r":598.625,"b":208.2,"sx":32.0,"sy":140.0,"sr":688.0,"sb":212.0,"sp":13.0,"lines":2,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"Find a group","x":116.0,"y":286.28,"r":284.53516,"b":312.6,"sx":116.0,"sy":278.0,"sr":285.0,"sb":317.0,"sp":14.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"","x":116.0,"y":278.0,"r":660.0,"b":312.0},
+{"k":"t","w":0,"t":"0 of 0 for kids","x":32.0,"y":397.76,"r":206.0,"b":422.2,"sx":32.0,"sy":392.0,"sr":414.0,"sb":423.0,"sp":13.0,"lines":1,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"None","x":414.0,"y":363.0,"r":563.0,"b":451.0},
+{"k":"t","w":0,"t":"None","x":450.0,"y":395.8,"r":527.0,"b":424.0,"sx":450.0,"sy":387.0,"sr":527.0,"sb":428.0,"sp":15.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"b","w":0,"t":"All","x":579.0,"y":363.0,"r":688.0,"b":451.0},
+{"k":"t","w":0,"t":"All","x":615.0,"y":395.8,"r":652.0,"b":424.0,"sx":615.0,"sy":387.0,"sr":652.0,"sb":428.0,"sp":15.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"b","w":0,"t":"More","x":44.0,"y":1376.0,"r":676.0,"b":1472.0}
+]}

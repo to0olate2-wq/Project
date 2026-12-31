@@ -1,0 +1,11 @@
+tvw-sound: 25 to press: Show subtitles automatic | Subtitle language | Subtitle style | Online subtitles (OpenSu | Preferred audio language | Night sound | Even out volume between  | Fewer settings | Sound timing | Software audio decoding | Same subtitles and audio | Same subtitles and audio | Auto captions (English ·
+tvw-recordings: 22 to press: Pause & rewind live TV | How far back | Recordings | Save recordings to | Start early, end late | Allow alarms & reminders | Reminders & alerts | Prayer times | Watch now | Close
+tvw-recordings: How far back isn't there
+tvw-recordings: Close isn't there
+tvw-family: 15 to press: Profiles | Set a PIN | Kids mode
+tvw-my_playlists: 17 to press: Add a playlist | H | FI | FL | Add-ons and combined pla
+tvw-addons: 8 to press: Open Stremio | Add an add-on | Add, switch off or remov
+tvw-subtitle_style: 11 to press: Size | Text color | Background | Position | Lines | In time with the speech
+tvw-reminders: 8 to press: Nature Hour  ✕ | + Add alert word | Switch to the channel wh
+tvw-connection: 10 to press: Check the connection | Blocked server names | Larger buffer | Smooth interlaced channe | Prefer HLS for Xtream li
+tvw-player_buttons: 25 to press: Channels | Subtitles | Audio | From the start | Episodes | Next episode | Record | Two screens | Back in… | Back to live | Wrong TV guide | Favorite | Play on the phone | Speed | Picture size | Sleep | Player | Last channels | Default buttons

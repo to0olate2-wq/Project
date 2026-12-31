@@ -1,0 +1,14 @@
+smallw-playlists: 12 to press: Add playlist | Devices | FILE | Edit | Remove | XTREAM | M3U
+smallw-groups: 6 to press: ↕ Arrange order | Show all | Hide all
+smallw-notices: 5 to press: Clear | Open Home to watch them
+smallw-notices: Open Home to watch them isn't there
+smallw-recordings: 4 to press: All | Recording settings
+smallw-downloads: 4 to press: ✓ Wi-Fi only | Delete when watched
+smallw-profiles: 3 to press: Profiles
+smallw-sync: 3 to press: Start sharing
+smallw-locks: 6 to press: Lock adult groups automa | None | All
+smallw-kids: 5 to press: None | All
+smallw-prayer: 14 to press: Off | Reminder | Reminder and pause | Automatic (Muslim World  | UAE (Awqaf) | Umm al-Qura (Makkah) | Egyptian Authority | Karachi | North America (ISNA) | Qatar | Kuwait | Turkey (Diyanet)
+smallw-remote: 0 to press: 
+smallw-sports: 5 to press: All | My teams | TV guide settings
+smallw-sports: TV guide settings isn't there

@@ -1,0 +1,3 @@
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+TvWindows2 > audit STARTED
+TvWindows2 > audit PASSED

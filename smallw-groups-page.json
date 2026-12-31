@@ -1,0 +1,15 @@
+{"width":720,"height":1480,"density":2.0,"font":1.0,"items":[
+{"k":"b","w":0,"t":"Back","x":16.0,"y":20.0,"r":96.0,"b":100.0},
+{"k":"t","w":0,"t":"Show & hide groups","x":108.0,"y":27.92,"r":501.20312,"b":67.4,"sx":108.0,"sy":16.0,"sr":502.0,"sb":72.0,"sp":21.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"t","w":0,"t":"Family links","x":108.0,"y":79.24,"r":239.53125,"b":101.8,"sx":108.0,"sy":72.0,"sr":240.0,"sb":105.0,"sp":12.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"↕ Arrange order","x":32.0,"y":140.0,"r":291.0,"b":212.0},
+{"k":"t","w":0,"t":"↕ Arrange order","x":60.0,"y":165.76,"r":262.72266,"b":190.2,"sx":60.0,"sy":158.0,"sr":263.0,"sb":194.0,"sp":13.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"t","w":0,"t":"Find a group","x":116.0,"y":266.28,"r":284.53516,"b":292.6,"sx":116.0,"sy":258.0,"sr":285.0,"sb":297.0,"sp":14.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"","x":116.0,"y":258.0,"r":660.0,"b":292.0},
+{"k":"t","w":0,"t":"0 of 0 hidden","x":32.0,"y":377.76,"r":196.0,"b":402.2,"sx":32.0,"sy":372.0,"sr":299.0,"sb":403.0,"sp":13.0,"lines":1,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Show all","x":299.0,"y":343.0,"r":492.0,"b":431.0},
+{"k":"t","w":0,"t":"Show all","x":335.0,"y":375.8,"r":455.5039,"b":404.0,"sx":335.0,"sy":367.0,"sr":456.0,"sb":408.0,"sp":15.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"b","w":0,"t":"Hide all","x":508.0,"y":343.0,"r":688.0,"b":431.0},
+{"k":"t","w":0,"t":"Hide all","x":544.0,"y":375.8,"r":652.0,"b":404.0,"sx":544.0,"sy":367.0,"sr":652.0,"sb":408.0,"sp":15.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"b","w":0,"t":"More","x":44.0,"y":1376.0,"r":676.0,"b":1472.0}
+]}

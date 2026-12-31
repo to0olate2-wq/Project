@@ -1,0 +1,9 @@
+tvw-playlists: 25 to press: Your playlists | Show & hide groups | Refresh playlist automat | Tell me what's new | Guide sources | Add free guides by thems | Fewer settings | Clean channel names | Merge duplicate channels | Group folders | Hide channels that don't | Service report | Guide time correction
+tvw-appearance: 38 to press: Aa | Orange, chosen | Red | Pink | Purple | Blue | Teal | Green | Cinema | Classic | Glass | Grid | See-through lists | Arrange the menu | Home rows | Playlist | Start with the last chan | Fewer settings | Open on | Open when the TV starts | Screen | Ambient screen | Watch now | Close
+tvw-appearance: See-through lists isn't there
+tvw-appearance: Home rows isn't there
+tvw-appearance: Open on isn't there
+tvw-appearance: Close isn't there
+tvw-playback: 25 to press: Sound & subtitles | Recordings & reminders | Player buttons | Picture size | Play the next episode au | Skip intro and credits b | Mini player | Listen mode | Fewer settings | Video player | What the player shows | Ask “Still watching?” | Live preview
+tvw-devices: 19 to press: Profiles & parental cont | Your devices | Sync with my devices | Phone remote | Remote buttons | Save a backup file | Restore from a backup fi
+tvw-about: 21 to press: A channel stops or won't | No sound | Black picture or green l | The TV guide is wrong or | Sound or subtitles out o | What changed in this ver | Show the guide again | What's new | Privacy policy

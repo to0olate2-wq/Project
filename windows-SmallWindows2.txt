@@ -1,0 +1,13 @@
+smallw-sound: 25 to press: Show subtitles automatic | Subtitle language | Subtitle style | Online subtitles (OpenSu | Preferred audio language | Night sound | Even out volume between  | Quiet channels up, loud  | Fewer settings | Sound timing | Software audio decoding | Turn on if some channels | Same subtitles and audio | On: your last pick in th | Same subtitles and audio | Auto captions (English · | For English channels wit
+smallw-sound: For English channels with none · select to download (71 MB) isn't there
+smallw-recordings: 18 to press: Pause & rewind live TV | Pause and rewind up to 3 | How far back | Recordings | Save recordings to | Start early, end late | Allow alarms & reminders | Reminders & alerts | Prayer times | Watch now | Close
+smallw-recordings: Pause and rewind up to 30 minutes isn't there
+smallw-recordings: How far back isn't there
+smallw-recordings: Close isn't there
+smallw-family: 11 to press: Profiles | Set a PIN | Kids mode | Adds a Kids profile you 
+smallw-my_playlists: 12 to press: Add a playlist | H | FI | FL | Add-ons and combined pla
+smallw-addons: 10 to press: Open Stremio | Add an add-on | Add, switch off or remov
+smallw-subtitle_style: 14 to press: Size | Text color | Background | Position | Lines | In time with the speech | Each word shows as it's 
+smallw-reminders: 12 to press: Cancel | Nature Hour  ✕ | + Add alert word | Switch to the channel wh | After a 10-second countd
+smallw-connection: 14 to press: Check the connection | Your internet's speed an | Blocked server names | Larger buffer | Smooth interlaced channe | Removes the comb-like li | Prefer HLS for Xtream li
+smallw-player_buttons: 30 to press: Channels | Subtitles | Audio | From the start | Episodes | Next episode | Record | Two screens | Back in… | Back to live | Wrong TV guide | Play on the TV | Speed | Favorite | Cast | Picture size | Sleep | Lock the screen | Player | Last channels | Default buttons

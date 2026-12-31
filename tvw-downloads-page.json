@@ -1,0 +1,19 @@
+{"width":1920,"height":1080,"density":2.0,"font":1.0,"items":[
+{"k":"b","w":0,"t":"Back","x":80.0,"y":208.0,"r":160.0,"b":288.0},
+{"k":"t","w":0,"t":"Downloads","x":172.0,"y":231.92,"r":391.66406,"b":271.4,"sx":172.0,"sy":220.0,"sr":392.0,"sb":276.0,"sp":21.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"b","w":0,"t":"✓ Wi-Fi only","x":96.0,"y":308.0,"r":319.0,"b":380.0},
+{"k":"t","w":0,"t":"✓ Wi-Fi only","x":124.0,"y":334.28,"r":290.23438,"b":360.6,"sx":124.0,"sy":325.0,"sr":291.0,"sb":363.0,"sp":14.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"b","w":0,"t":"Delete when watched","x":335.0,"y":308.0,"r":678.0,"b":380.0},
+{"k":"t","w":0,"t":"Delete when watched","x":363.0,"y":333.28,"r":649.4258,"b":359.6,"sx":363.0,"sy":325.0,"sr":650.0,"sb":363.0,"sp":14.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"t","w":0,"t":"0 MB free  ·  Downloads use Wi-Fi only","x":96.0,"y":408.28,"r":615.4414,"b":434.6,"sx":96.0,"sy":400.0,"sr":616.0,"sb":438.0,"sp":14.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"Nothing downloaded yet","x":705.0,"y":567.44,"r":1215.1484,"b":608.8,"sx":705.0,"sy":554.0,"sr":1216.0,"sb":614.0,"sp":22.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"t","w":0,"t":"On a film's page, or beside an episode, tap Download to watch it later without internet.","x":531.0,"y":638.28,"r":1389.0,"b":703.6,"sx":500.0,"sy":630.0,"sr":1420.0,"sb":708.0,"sp":14.0,"lines":2,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Me","x":96.0,"y":78.0,"r":172.0,"b":154.0},
+{"k":"b","w":0,"t":"Playlists","x":728.0,"y":58.0,"r":880.0,"b":174.0},
+{"k":"t","w":0,"t":"Playlists","x":757.0,"y":132.24,"r":851.5078,"b":154.8,"sx":757.0,"sy":126.0,"sr":852.0,"sb":158.0,"sp":12.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"b","w":0,"t":"Search","x":884.0,"y":58.0,"r":1036.0,"b":174.0},
+{"k":"t","w":0,"t":"Search","x":920.0,"y":132.24,"r":1000.77734,"b":154.8,"sx":920.0,"sy":126.0,"sr":1001.0,"sb":158.0,"sp":12.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"b","w":0,"t":"Settings","x":1040.0,"y":58.0,"r":1192.0,"b":174.0},
+{"k":"t","w":0,"t":"Settings","x":1069.0,"y":132.24,"r":1162.332,"b":154.8,"sx":1069.0,"sy":126.0,"sr":1163.0,"sb":158.0,"sp":12.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"t","w":0,"t":"10:02 PM","x":1686.0,"y":104.8,"r":1824.0,"b":133.0,"sx":1686.0,"sy":98.0,"sr":1824.0,"sb":134.0,"sp":15.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400}
+]}

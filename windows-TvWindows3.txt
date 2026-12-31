@@ -1,0 +1,15 @@
+tvw-playlists: 12 to press: Devices | Add playlist | FILE | Edit | Remove | XTREAM | M3U
+tvw-playlists: FILE isn't there
+tvw-groups: 10 to press: ↕ Arrange order | Find a group | Show all | Hide all
+tvw-notices: 8 to press: Clear | Open Home to watch them
+tvw-notices: Open Home to watch them isn't there
+tvw-recordings: 6 to press: All | Recording settings
+tvw-downloads: 7 to press: ✓ Wi-Fi only | Delete when watched
+tvw-profiles: 6 to press: Profiles
+tvw-sync: 6 to press: Start sharing
+tvw-locks: 10 to press: Lock adult groups automa | Find a group | None | All
+tvw-kids: 9 to press: Find a group | None | All
+tvw-prayer: 8 to press: Off | Reminder | Reminder and pause
+tvw-remote: 0 to press: 
+tvw-sports: 7 to press: All | My teams | TV guide settings
+tvw-sports: TV guide settings isn't there

@@ -1,0 +1,3 @@
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+SmallWindows0 > audit STARTED
+SmallWindows0 > audit PASSED

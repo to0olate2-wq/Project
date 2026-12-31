@@ -1,0 +1,18 @@
+{"width":720,"height":1480,"density":2.0,"font":1.5,"items":[
+{"k":"b","w":0,"t":"Back","x":16.0,"y":32.0,"r":96.0,"b":112.0},
+{"k":"t","w":0,"t":"What's new","x":108.0,"y":26.779999,"r":397.52734,"b":76.6,"sx":108.0,"sy":12.0,"sr":398.0,"sb":83.0,"sp":21.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"t","w":0,"t":"New in your playlists","x":108.0,"y":93.36,"r":458.9453,"b":127.2,"sx":108.0,"sy":83.0,"sr":459.0,"sb":132.0,"sp":12.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Clear","x":552.0,"y":25.0,"r":712.0,"b":120.0},
+{"k":"t","w":0,"t":"Clear","x":576.0,"y":55.44,"r":687.4297,"b":96.8,"sx":576.0,"sy":41.0,"sr":688.0,"sb":104.0,"sp":14.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"t","w":0,"t":"New in Home","x":64.0,"y":202.48,"r":369.7461,"b":247.6,"sx":64.0,"sy":188.0,"sr":465.0,"sb":254.0,"sp":18.0,"lines":1,"ell":false,"over":false,"face":"other","weight":600},
+{"k":"t","w":0,"t":"20 min ago","x":465.0,"y":207.36,"r":656.0,"b":241.2,"sx":465.0,"sy":197.0,"sr":656.0,"sb":246.0,"sp":12.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"3 new films · 2 new channels","x":64.0,"y":275.44,"r":465.41406,"b":376.8,"sx":64.0,"sy":262.0,"sr":656.0,"sb":382.0,"sp":14.0,"lines":2,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Open Home to watch them","x":64.0,"y":406.0,"r":656.0,"b":566.0},
+{"k":"t","w":0,"t":"Open Home to watch them","x":100.0,"y":437.7,"r":551.08203,"b":542.0,"sx":100.0,"sy":424.0,"sr":620.0,"sb":548.0,"sp":15.0,"lines":2,"ell":false,"over":false,"face":"Inter","weight":500},
+{"k":"t","w":0,"t":"New in Home","x":64.0,"y":672.48,"r":369.7461,"b":717.6,"sx":64.0,"sy":658.0,"sr":507.0,"sb":724.0,"sp":18.0,"lines":1,"ell":false,"over":false,"face":"other","weight":600},
+{"k":"t","w":0,"t":"26 h ago","x":507.0,"y":677.36,"r":656.0,"b":711.2,"sx":507.0,"sy":667.0,"sr":656.0,"sb":716.0,"sp":12.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"4 new series","x":64.0,"y":745.44,"r":329.89453,"b":786.8,"sx":64.0,"sy":732.0,"sr":330.0,"sb":792.0,"sp":14.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Open Home to watch them","x":64.0,"y":816.0,"r":656.0,"b":976.0},
+{"k":"t","w":0,"t":"Open Home to watch them","x":100.0,"y":847.7,"r":551.08203,"b":952.0,"sx":100.0,"sy":834.0,"sr":620.0,"sb":958.0,"sp":15.0,"lines":2,"ell":false,"over":false,"face":"Inter","weight":500},
+{"k":"b","w":0,"t":"More","x":44.0,"y":1376.0,"r":676.0,"b":1472.0}
+]}

@@ -1,0 +1,13 @@
+{"width":720,"height":1480,"density":2.0,"font":1.0,"items":[
+{"k":"b","w":0,"t":"Back","x":16.0,"y":20.0,"r":96.0,"b":100.0},
+{"k":"t","w":0,"t":"Sports","x":108.0,"y":43.92,"r":237.70703,"b":83.4,"sx":108.0,"sy":32.0,"sr":238.0,"sb":88.0,"sp":21.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"b","w":0,"t":"All","x":32.0,"y":120.0,"r":121.0,"b":192.0},
+{"k":"t","w":0,"t":"All","x":60.0,"y":145.76,"r":93.0,"b":170.2,"sx":60.0,"sy":138.0,"sr":93.0,"sb":174.0,"sp":13.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"b","w":0,"t":"My teams","x":137.0,"y":120.0,"r":316.0,"b":192.0},
+{"k":"t","w":0,"t":"My teams","x":165.0,"y":145.76,"r":287.1797,"b":170.2,"sx":165.0,"sy":138.0,"sr":288.0,"sb":174.0,"sp":13.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"t","w":0,"t":"No matches in your TV guide","x":83.0,"y":321.44,"r":689.0,"b":362.8,"sx":58.0,"sy":308.0,"sr":663.0,"sb":368.0,"sp":22.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"t","w":0,"t":"This page is made from the TV guide of the sports channels you can see. With no guide for them there is nothing to list.","x":45.0,"y":392.28,"r":675.0,"b":496.6,"sx":32.0,"sy":384.0,"sr":688.0,"sb":501.0,"sp":14.0,"lines":3,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"TV guide settings","x":197.0,"y":533.0,"r":523.0,"b":621.0},
+{"k":"t","w":0,"t":"TV guide settings","x":233.0,"y":565.8,"r":486.16406,"b":594.0,"sx":233.0,"sy":557.0,"sr":487.0,"sb":598.0,"sp":15.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"b","w":0,"t":"More","x":44.0,"y":1376.0,"r":676.0,"b":1472.0}
+]}

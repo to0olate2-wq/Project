@@ -1,0 +1,19 @@
+{"width":1920,"height":1080,"density":2.0,"font":1.0,"items":[
+{"k":"t","w":0,"t":"Sports","x":96.0,"y":233.48,"r":243.66406,"b":278.6,"sx":96.0,"sy":219.0,"sr":244.0,"sb":285.0,"sp":24.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"b","w":0,"t":"All","x":292.0,"y":216.0,"r":382.0,"b":288.0},
+{"k":"t","w":0,"t":"All","x":320.0,"y":241.28,"r":354.0,"b":267.6,"sx":320.0,"sy":233.0,"sr":354.0,"sb":271.0,"sp":14.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"b","w":0,"t":"My teams","x":398.0,"y":216.0,"r":586.0,"b":288.0},
+{"k":"t","w":0,"t":"My teams","x":426.0,"y":241.28,"r":557.1914,"b":267.6,"sx":426.0,"sy":233.0,"sr":558.0,"sb":271.0,"sp":14.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"t","w":0,"t":"No matches in your TV guide","x":1219.0,"y":425.44,"r":1825.0,"b":466.8,"sx":658.0,"sy":412.0,"sr":1263.0,"sb":472.0,"sp":22.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"t","w":0,"t":"This page is made from the TV guide of the sports channels you can see. With no guide for them there is nothing to list.","x":472.0,"y":496.28,"r":1448.0,"b":561.6,"sx":440.0,"sy":488.0,"sr":1480.0,"sb":566.0,"sp":14.0,"lines":2,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"TV guide settings","x":797.0,"y":598.0,"r":1123.0,"b":686.0},
+{"k":"t","w":0,"t":"TV guide settings","x":833.0,"y":630.8,"r":1086.1641,"b":659.0,"sx":833.0,"sy":622.0,"sr":1087.0,"sb":663.0,"sp":15.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"b","w":0,"t":"Me","x":96.0,"y":78.0,"r":172.0,"b":154.0},
+{"k":"b","w":0,"t":"Playlists","x":728.0,"y":58.0,"r":880.0,"b":174.0},
+{"k":"t","w":0,"t":"Playlists","x":757.0,"y":132.24,"r":851.5078,"b":154.8,"sx":757.0,"sy":126.0,"sr":852.0,"sb":158.0,"sp":12.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"b","w":0,"t":"Search","x":884.0,"y":58.0,"r":1036.0,"b":174.0},
+{"k":"t","w":0,"t":"Search","x":920.0,"y":132.24,"r":1000.77734,"b":154.8,"sx":920.0,"sy":126.0,"sr":1001.0,"sb":158.0,"sp":12.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"b","w":0,"t":"Settings","x":1040.0,"y":58.0,"r":1192.0,"b":174.0},
+{"k":"t","w":0,"t":"Settings","x":1069.0,"y":132.24,"r":1162.332,"b":154.8,"sx":1069.0,"sy":126.0,"sr":1163.0,"sb":158.0,"sp":12.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"t","w":0,"t":"10:03 PM","x":1686.0,"y":104.8,"r":1824.0,"b":133.0,"sx":1686.0,"sy":98.0,"sr":1824.0,"sb":134.0,"sp":15.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400}
+]}

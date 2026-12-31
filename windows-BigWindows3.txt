@@ -1,0 +1,14 @@
+bigw-playlists: 12 to press: Add playlist | Devices | FILE | Edit | Remove | XTREAM | M3U
+bigw-groups: 6 to press: ↕ Arrange order | Show all | Hide all
+bigw-notices: 5 to press: Clear | Open Home to watch them
+bigw-notices: Open Home to watch them isn't there
+bigw-recordings: 4 to press: All | Recording settings
+bigw-downloads: 4 to press: ✓ Wi-Fi only | Delete when watched
+bigw-profiles: 3 to press: Profiles
+bigw-sync: 0 to press: 
+bigw-locks: 6 to press: Lock adult groups automa | None | All
+bigw-kids: 5 to press: None | All
+bigw-prayer: 5 to press: Off | Reminder | Reminder and pause
+bigw-remote: 0 to press: 
+bigw-sports: 5 to press: All | My teams | TV guide settings
+bigw-sports: TV guide settings isn't there
