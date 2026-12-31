@@ -26,6 +26,10 @@ class TileWordsTest {
         assertEquals(listOf("ATLAS NEWS", "BEIN 1", "BEIN 2", "BEIN 3"), list.map { shared.of(it) })
     }
 
+    @Test fun longWordsAreCut() {
+        assertEquals("ENTERTAI. 1", TileWords.of(listOf(ch("UK | Entertainment 1"))).of(ch("UK | Entertainment 1")))
+    }
+
     @Test fun sameWordSameColour() {
         assertEquals(TileWords.colour("GOLF", 8), TileWords.colour("GOLF", 8))
         listOf("GOLF", "F1", "أخبار", "").forEach { assert(TileWords.colour(it, 8) in 0..7) }

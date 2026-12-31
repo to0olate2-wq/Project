@@ -44,7 +44,7 @@ else
   gfx_start; for _ in 1 2 3 4; do swipe $((SW / 2)) $((SH * 3 / 4)) $((SW / 2)) $((SH / 2)) 300; sleep 0.8; done; shot scrolled; for _ in 1 2 3 4; do swipe $((SW / 2)) $((SH / 2)) $((SW / 2)) $((SH * 3 / 4)) 300; sleep 0.8; done; gfx_end live
   tap "All groups"; sleep 2; shot groups; key KEYCODE_BACK; sleep 1
   tap "Full screen"; sleep 8; shot full-screen; streams full; key KEYCODE_BACK; sleep 6; shot back; streams back
-  tap Search; sleep 3; shot search; key KEYCODE_BACK; sleep 1; key KEYCODE_BACK; sleep 2
+  tap Search; sleep 3; shot search; key KEYCODE_BACK; sleep 2
   tap Films; sleep 4; shot films; for _ in 1 2; do swipe $((SW / 2)) $((SH * 3 / 4)) $((SW / 2)) $((SH / 3)) 300; sleep 0.8; done; shot films-scrolled
   for _ in 1 2 3; do swipe $((SW / 2)) $((SH / 3)) $((SW / 2)) $((SH * 3 / 4)) 300; sleep 0.8; done
   tap "All films"; sleep 4; shot all-films; tap Play; sleep 50; shot film-playing; key KEYCODE_BACK; sleep 3; shot film-back; key KEYCODE_BACK; sleep 2; shot films-again

@@ -249,6 +249,7 @@ private fun MarqueeBackdropFor(vm: LibraryViewModel, section: Section, excluded:
         // TV: the spotlight stays put, so its picture does too.
         scrolls = !tv,
         full = tv,
+        middle = portrait,
         modifier = modifier,
     )
 }
@@ -268,6 +269,8 @@ internal fun MarqueeBackdrop(
     scrolls: Boolean,
     /** The Cinema look on a TV: the picture covers the whole screen, the rows over its lower part. */
     full: Boolean = false,
+    /** (12.1) A channel's logo in the middle of the page's width (a phone held upright), not at its right. */
+    middle: Boolean = false,
     modifier: Modifier,
 ) {
     val context = LocalContext.current
@@ -309,9 +312,9 @@ internal fun MarqueeBackdrop(
                             // Logos are small and often see-through: on a tile, clear of the bar above it.
                             Box(
                                 Modifier
-                                    .align(Alignment.TopEnd)
-                                    .padding(top = 74.dp, end = 40.dp)
-                                    .height(118.dp)
+                                    .align(if (middle) Alignment.TopCenter else Alignment.TopEnd)
+                                    .padding(top = if (middle) 104.dp else 74.dp, end = if (middle) 0.dp else 40.dp)
+                                    .height(if (middle) 146.dp else 118.dp)
                                     .aspectRatio(16f / 9f)
                                     .clip(RoundedCornerShape(12.dp))
                                     .background(Ink3),

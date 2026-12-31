@@ -72,16 +72,19 @@ object TileWords {
 
     private fun label(name: String, common: Set<String>): String? {
         val all = words(name)
-        val own = all.filter { it !in common }.ifEmpty { all.takeLast(1) }
+        val own = all.filter { it !in common }.ifEmpty { all.takeLast(1) }.map(::short)
         if (own.isEmpty()) return null
         // (A number alone says little: its company's name with it.)
         if (own.size == 1 && own[0].all { it.isDigit() } && all.size > 1) {
-            val named = all.first() + " " + own[0]
-            return if (named.length <= 13) named else own[0]
+            return short(all.first()) + " " + own[0]
         }
-        val two = own.take(2).joinToString(" ")
-        return if (two.length <= 13) two else own.first()
+        return own.take(2).joinToString(" ")
     }
+
+    /** A word that fits across a tile (each has a line of its own when they don't fit on one). */
+    private fun short(w: String): String = if (w.length <= LONGEST) w else w.take(LONGEST - 1) + "."
+
+    private const val LONGEST = 9
 
     /** Which of [colours] a tile saying [word] has: the same word, the same colour. */
     fun colour(word: String, colours: Int): Int = Math.floorMod(word.fold(7) { h, c -> h * 31 + c.code }, colours)

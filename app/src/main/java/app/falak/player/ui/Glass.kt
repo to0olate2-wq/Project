@@ -723,6 +723,12 @@ private fun GlassPicture(
 ) {
     var player by remember { mutableStateOf<Player?>(null) }
     LaunchedEffect(player, glassMuted) { player?.volume = if (glassMuted) 0f else 1f }
+    // Watched here as in the full player: the phone's screen stays on while it plays.
+    val view = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.DisposableEffect(view, playing != null) {
+        view.keepScreenOn = playing != null
+        onDispose { view.keepScreenOn = false }
+    }
     val step by rememberUpdatedState(onStep)
     val open by rememberUpdatedState(onOpen)
     val swipe = with(LocalDensity.current) { 56.dp.toPx() }
@@ -856,16 +862,16 @@ private fun GlassRow(
         val tile = RoundedCornerShape(8.dp)
         if (word != null) {
             Box(
-                Modifier.size(width = 64.dp, height = 44.dp).clip(tile).background(TILES[TileWords.colour(word, TILES.size)]).padding(horizontal = 3.dp),
+                Modifier.size(width = 72.dp, height = 46.dp).clip(tile).background(TILES[TileWords.colour(word, TILES.size)]).padding(horizontal = 3.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    word, fontFamily = Sans, fontWeight = FontWeight.Bold, fontSize = (if (word.length <= 6) 13 else 11).sp.atMost(1.15f), lineHeight = 13.sp, color = Color.White,
+                    word, fontFamily = Sans, fontWeight = FontWeight.Bold, fontSize = (if (word.split(' ').maxOf { it.length } <= 6) 13 else 11).sp.atMost(1f), lineHeight = 14.sp.atMost(1f), color = Color.White,
                     textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
             }
         } else {
-            Box(Modifier.size(width = 64.dp, height = 44.dp).clip(tile).background(Ink3), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(width = 72.dp, height = 46.dp).clip(tile).background(Ink3), contentAlignment = Alignment.Center) {
                 LogoOr(url = ch.shownLogo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(5.dp)) { Initials(ch.name, 13.sp) }
             }
         }
@@ -994,9 +1000,12 @@ internal fun resumeWords(w: Watch?): String? =
 internal fun BoxScope.GlassTopHint(shown: Boolean) {
     val alpha by animateFloatAsState(if (shown) 1f else 0f, tween(180), label = "glassHint")
     if (alpha <= 0.01f) return
-    Box(Modifier.align(Alignment.TopEnd).padding(top = TV_SAFE_TOP, end = TV_SAFE_SIDE).height(58.dp).alpha(alpha), contentAlignment = Alignment.CenterEnd) { Clock() }
+    Box(Modifier.align(Alignment.TopEnd).padding(top = TV_SAFE_TOP, end = TV_SAFE_SIDE).height(58.dp).alpha(alpha), contentAlignment = Alignment.CenterEnd) {
+        Clock(Modifier.offset(x = 10.dp).background(Ink.copy(alpha = 0.4f), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 4.dp))
+    }
     Text(
-        "▲ Menu", fontFamily = Sans, fontSize = 12.sp, color = Faint,
-        modifier = Modifier.align(Alignment.TopCenter).padding(top = TV_SAFE_TOP).alpha(alpha),
+        "▲ Menu", fontFamily = Sans, fontSize = 12.sp, color = Muted,
+        modifier = Modifier.align(Alignment.TopCenter).padding(top = TV_SAFE_TOP - 6.dp).alpha(alpha)
+            .background(Ink.copy(alpha = 0.4f), RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 5.dp),
     )
 }
