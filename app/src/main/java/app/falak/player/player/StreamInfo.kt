@@ -149,7 +149,7 @@ object StreamInfo {
             audioCodec(audioMime),
             channels(channels),
             if (sampleRate > 0) "${sampleRate / 1000.0} kHz".replace(".0 kHz", " kHz") else null,
-            audioLang?.takeIf { it.isNotBlank() && it != "und" }?.let { java.util.Locale(it).getDisplayLanguage(java.util.Locale.ENGLISH).ifBlank { it } },
+            audioLang?.takeIf { it.isNotBlank() && it != "und" }?.let { app.falak.player.data.languageNameOf(it, java.util.Locale.ENGLISH) },
         )
         if (sound.isNotEmpty()) out += "Sound" to sound.joinToString(" · ")
         rate(declaredBps)?.let { out += "Stream's rate" to it }

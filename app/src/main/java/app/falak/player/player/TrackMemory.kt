@@ -1,6 +1,8 @@
 package app.falak.player.player
 
 import android.content.Context
+import app.falak.player.data.languageNameOf
+import app.falak.player.data.localeOf
 import java.util.Locale
 
 /**
@@ -88,7 +90,7 @@ object TrackMatch {
             "arb" -> "ara"
             else -> code
         }
-        if (c.length == 3) c else Locale(c).isO3Language.ifEmpty { null }
+        if (c.length == 3) c else localeOf(c).isO3Language.ifEmpty { null }
     } catch (e: Exception) {
         null
     }
@@ -158,13 +160,13 @@ object TrackMatch {
 
     /** Two-letter code → its English name in small letters. */
     private val languages: Map<String, String> by lazy {
-        Locale.getISOLanguages().filter { it.length == 2 }.associateWith { Locale(it).getDisplayLanguage(Locale.ENGLISH).lowercase(Locale.ROOT) }
+        Locale.getISOLanguages().filter { it.length == 2 }.associateWith { languageNameOf(it, Locale.ENGLISH).lowercase(Locale.ROOT) }
     }
 
     /** "ara" → "ar"; null when it is no language's code. */
     private fun twoLetters(code: String): String? {
         val three = iso3(code) ?: return null
-        return languages.keys.firstOrNull { l -> runCatching { Locale(l).isO3Language }.getOrNull() == three }
+        return languages.keys.firstOrNull { l -> runCatching { localeOf(l).isO3Language }.getOrNull() == three }
     }
 
     private fun saysLanguage(name: String): Boolean {
@@ -175,7 +177,7 @@ object TrackMatch {
     /** "Arabic", "Track 2" or null (nothing picked, or off) for a remembered value. */
     fun shown(value: String?): String? = when {
         value == null || value == "off" || value == "auto" -> null
-        value.startsWith("lang:") -> value.removePrefix("lang:").substringBefore('-').let { Locale(twoLetters(it) ?: it).getDisplayLanguage(Locale.ENGLISH) }
+        value.startsWith("lang:") -> value.removePrefix("lang:").substringBefore('-').let { languageNameOf(twoLetters(it) ?: it, Locale.ENGLISH) }
         else -> value.removePrefix("name:")
     }
 
@@ -184,8 +186,8 @@ object TrackMatch {
         val code = lang.lowercase(Locale.ROOT).substringBefore('-').substringBefore('_')
         val three = iso3(code)
         // Names come from the two-letter code ("eng" alone isn't known everywhere).
-        val two = if (code.length == 2) code else Locale.getISOLanguages().firstOrNull { l -> runCatching { Locale(l).isO3Language }.getOrNull() == three }
-        val name = two?.let { Locale(it).getDisplayLanguage(Locale.ENGLISH).lowercase(Locale.ROOT) }?.takeIf { it.isNotBlank() && it != two }
+        val two = if (code.length == 2) code else Locale.getISOLanguages().firstOrNull { l -> runCatching { localeOf(l).isO3Language }.getOrNull() == three }
+        val name = two?.let { languageNameOf(it, Locale.ENGLISH).lowercase(Locale.ROOT) }?.takeIf { it.isNotBlank() && it != two }
         return listOfNotNull(name, three, two, code.takeIf { it.length >= 2 }).distinct()
     }
 }

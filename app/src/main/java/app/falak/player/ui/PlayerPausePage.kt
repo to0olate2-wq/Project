@@ -177,7 +177,7 @@ internal fun PlayerActivity.showPausePage() {
     val clock = TextView(this).apply {
         text = clockPill.text
         setTextColor(Color.WHITE)
-        textSize = clockPill.textSize / resources.displayMetrics.scaledDensity
+        setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, clockPill.textSize)
         typeface = clockPill.typeface
         background = clockPill.background?.constantState?.newDrawable()?.mutate()
         setPadding(clockPill.paddingLeft, clockPill.paddingTop, clockPill.paddingRight, clockPill.paddingBottom)

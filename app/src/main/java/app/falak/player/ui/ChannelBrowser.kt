@@ -34,7 +34,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -260,7 +260,7 @@ fun ChannelBrowser(
                                     .padding(start = 4.dp, end = 12.dp, top = 5.dp, bottom = 5.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Icon(Icons.Filled.KeyboardArrowLeft, contentDescription = null, tint = Muted, modifier = Modifier.size(18.dp))
+                                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null, tint = Muted, modifier = Modifier.size(18.dp))
                                 Text("Groups", fontFamily = Sans, fontSize = 12.sp, color = Muted)
                             }
                             Spacer(Modifier.width(10.dp))
