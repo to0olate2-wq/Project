@@ -373,6 +373,12 @@ fun SidebarTopBar(
     var open by remember { mutableStateOf(false) }
     var hadFocus by remember { mutableStateOf(false) }
     val folded = folding && !open && query.isEmpty()
+    // (12.2) Another page of the lists: an empty box folds back (it stayed open, its cursor in it, page after page).
+    val openedOn = remember { arrayOf(scope) }
+    LaunchedEffect(scope) {
+        if (openedOn[0] != scope && query.isEmpty() && !focusSearch) open = false
+        openedOn[0] = scope
+    }
     // TV (8.63; the emulator check: Classic opened on Home with the remote in the box and the keyboard up): the
     // box is a button for the remote; OK (or a search asked for) puts the cursor in it and brings the keyboard.
     // Passing over it never opens the keyboard.
