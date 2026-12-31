@@ -186,7 +186,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
     var homeRowsOpen by remember { mutableStateOf(false) }
     var remoteButtonsOpen by remember { mutableStateOf(false) }
     // Coming back from Android's settings (overlay, alarms): what they allow is read again.
-    var resumed by remember { mutableStateOf(0) }
+    var resumed by remember { mutableIntStateOf(0) }
     androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
         resumed++
         onPauseOrDispose { }
@@ -2823,7 +2823,7 @@ internal fun ChoiceSheet(title: String, words: String, oneAnswer: Boolean, onClo
     ) {
         val up = remember { Animatable(0f) }
         LaunchedEffect(Unit) { up.animateTo(1f, androidx.compose.animation.core.tween(180)) }
-        var pulled by remember { mutableStateOf(0f) }
+        var pulled by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
         val far = with(androidx.compose.ui.platform.LocalDensity.current) { 90.dp.toPx() }
         val tall = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp * 0.88f
         Box(
@@ -3020,7 +3020,7 @@ internal var settingsQueryForTest: String? = null
 @Composable
 internal fun ServiceReportDialog(p: app.falak.player.data.Playlist, onDismiss: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    var round by remember { mutableStateOf(0) }
+    var round by remember { mutableIntStateOf(0) }
     val s = remember(p.id, round) {
         app.falak.player.data.ServiceReport.summary(app.falak.player.data.ServiceLogStore.read(context.filesDir, p.id), System.currentTimeMillis())
     }
