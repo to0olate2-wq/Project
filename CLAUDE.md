@@ -1708,6 +1708,23 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   - Tests: `GlassScreens.kt`, `TileWordsTest`; emulators: `[device] [glass]` = `tools/device/glass.sh` (then the remote walk in Glass).
   Offered for later: Left/Right held in the guide = a day (TiviMate), search showing programmes about to start (iMPlayer).
 
+- **12.2 (the owner: "the writing doesn't fit its buttons… windows come up over each other… check everything"; on a tablet the
+  film's picture on Home wasn't whole):** every page drawn again with long and Arabic names on nine screen shapes, each text's and
+  button's place measured (branches `audit12` / `audit13`, never merged). What a later change must keep:
+  - **A line's height goes with its letters** (`Text`, Words.kt: `LINE` × the size when no `lineHeight` is given; it was the page's 24 sp for
+    every small text) and no letters are stretched (`typeFor`: `letterSpacing` 0; Material's body text has 0.5 sp). Small buttons take
+    `Modifier.tall()` (36 dp, the words in the middle), never a height that comes from the letters' line.
+  - **Cards that come by themselves stand in `NoticeStack`**, one under the other (a prayer, a reminder, the subscription), on the
+    lists and in the player; they wait for the guide's cards, the playlist panel, "Who's watching?" and any open window
+    (`free` in MainActivity). An update the app found itself waits for `quietOnLists`; one asked for shows at once.
+  - Player: `drawerShown` / `controlsUp` keep Skip, From the start, Up next and the cards beside the panel and the channel list, and
+    out of the way of the buttons; panel, channel list and caption styles are one at a time.
+  - **Pictures whole on tablets and phones on their side** (`WholeArt`; a poster alone ends over the fade and the words). A film's page
+    on a tablet held upright has the picture on top, the words under it.
+  - Rows run to the edges of the screen where there is touch (`toEdges(rowEdge())`): a new row uses it.
+  - MainActivity handles a changed theme, text size, language or keyboard itself (manifest `configChanges`), as the player does.
+  - `localeOf` / `languageNameOf` (data/Locales.kt) for language codes, not `Locale(code)`.
+
 - **The GitHub page (README, Dec 2026; the owner: pictures in the light theme, every feature covered):** its pictures
   (`docs/images/`) are real screens from the screen tests, drawn on the branch `readme-light` (never merge it: the theme is
   forced to light; the channels' logos, programmes, playing pictures and posters come from `tools/readme/art.py`: made-up
