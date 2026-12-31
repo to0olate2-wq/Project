@@ -84,7 +84,7 @@ object TileWords {
     /** A word that fits across a tile (each has a line of its own when they don't fit on one). */
     private fun short(w: String): String = if (w.length <= LONGEST) w else w.take(LONGEST - 1) + "."
 
-    private const val LONGEST = 9
+    private const val LONGEST = 8
 
     /** Which of [colours] a tile saying [word] has: the same word, the same colour. */
     fun colour(word: String, colours: Int): Int = Math.floorMod(word.fold(7) { h, c -> h * 31 + c.code }, colours)
