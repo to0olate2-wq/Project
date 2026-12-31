@@ -363,30 +363,33 @@ abstract class AuditBase : ScreenshotBase() {
     }
 
     /** Presses everything on the page [open] brings, one after another, and draws each window that comes up. */
-    protected fun windows(prefix: String, take: (String) -> Unit, long: Boolean = false, most: Int = 60, open: () -> Unit) {
-        val seen = HashSet<String>()
-        var i = 0
-        while (i < most) {
-            repeat(3) { window()?.dismiss() }
-            open()
-            repeat(if (i == 0) 8 else 3) { settle(); Thread.sleep(if (i == 0) 150 else 40) }
-            if (i == 0) take("$prefix-page")
-            val all = pressable(long)
-            if (i == 0) {
-                val top = shownActivity?.window?.decorView
-                val rs = top?.let { roots(it) }.orEmpty()
-                said("$prefix: ${rs.size} roots, " + rs.joinToString { r -> runCatching { (r as RootForTest).semanticsOwner.getAllSemanticsNodes(mergingEnabled = false).let { n -> "${n.size} nodes, ${n.count { x -> x.config.getOrNull(SemanticsActions.OnClick) != null }} press" } }.getOrElse { it.toString() } } + ", window ${window()}")
+    protected fun windows(prefix: String, take: (String) -> Unit, long: Boolean = false, most: Int = 60, where: () -> Any? = { null }, open: () -> Unit) {
+        fun page(): List<Pair<String, () -> Unit>> {
+            repeat(4) {
+                repeat(3) { window()?.dismiss() }
+                open()
+                repeat(6) { settle(); Thread.sleep(60) }
+                pressable(long).takeIf { l -> l.any { it.first !in MENU } }?.let { return it }
             }
-            if (i >= all.size) { said("$prefix end $i/${all.size}"); return }
-            val (label, press) = all[i]
-            i++
-            if (!seen.add(label)) continue
-            runCatching { press() }
+            return emptyList()
+        }
+        val first = page()
+        take("$prefix-page")
+        val labels = first.map { it.first }.distinct().filter { it !in MENU }
+        said("$prefix: ${first.size} to press: " + labels.joinToString(" | ") { it.take(24) })
+        var here = where()
+        for (label in labels.take(most)) {
+            repeat(3) { window()?.dismiss() }
+            if (where() != here) { page(); here = where() } else settle()
+            val press = pressable(long).firstOrNull { it.first == label }?.second
+            if (press == null) { said("$prefix: $label isn't there"); page(); here = where(); continue }
+            runCatching { press() }.onFailure { said("$prefix: $label threw $it") }
             repeat(3) { settle(); Thread.sleep(40) }
-            said("$prefix $i/${all.size} ${label.take(40)} ${window() != null}")
-            if (window() != null) take("$prefix-win-" + label.lowercase().replace(Regex("[^a-z0-9]+"), "-").take(34).trim('-').ifEmpty { "x$i" })
+            if (window() != null) take("$prefix-win-" + label.lowercase().replace(Regex("[^a-z0-9]+"), "-").take(34).trim('-').ifEmpty { "x" + label.hashCode() })
         }
     }
+
+    private val MENU = setOf("Back", "Home", "Live", "Live TV", "Films", "Series", "More", "Playlists", "Search", "TV guide", "Settings", "Sports", "Favorites", "Me", "", "Search anywhere", "All groups")
 
     /** Every window over the lists, the pages and the settings. */
     protected fun windowsOfPages(prefix: String, tv: Boolean, look: String, theme: String = "dark", font: Float = 1f, part: Int) {
@@ -424,16 +427,16 @@ abstract class AuditBase : ScreenshotBase() {
                     ProgramAlerts.dismiss()
                     PrayerAlerts.dismiss()
                     vm.section = Section.HOME
-                    windows("$prefix-home", take, long = true, most = 14) { clear(); vm.screen = Screen.LIBRARY; vm.section = Section.HOME }
+                    windows("$prefix-home", take, long = true, most = 14, where = { vm.screen to vm.section }) { clear(); vm.screen = Screen.LIBRARY; vm.section = Section.HOME }
                 }
                 1 -> SettingsPage.entries.take(5).forEach { page ->
-                    windows("$prefix-${page.name.lowercase()}", take) { clear(); vm.screen = Screen.LIBRARY; vm.screen = Screen.SETTINGS; vm.settingsPage = page }
+                    windows("$prefix-${page.name.lowercase()}", take, where = { vm.screen to vm.settingsPage }) { clear(); vm.screen = Screen.LIBRARY; vm.screen = Screen.SETTINGS; vm.settingsPage = page }
                 }
                 2 -> SettingsPage.entries.drop(5).forEach { page ->
-                    windows("$prefix-${page.name.lowercase()}", take) { clear(); vm.screen = Screen.LIBRARY; vm.screen = Screen.SETTINGS; vm.settingsPage = page }
+                    windows("$prefix-${page.name.lowercase()}", take, where = { vm.screen to vm.settingsPage }) { clear(); vm.screen = Screen.LIBRARY; vm.screen = Screen.SETTINGS; vm.settingsPage = page }
                 }
                 else -> for (s in listOf(Screen.PLAYLISTS, Screen.GROUPS, Screen.NOTICES, Screen.RECORDINGS, Screen.DOWNLOADS, Screen.PROFILES, Screen.SYNC, Screen.LOCKS, Screen.KIDS, Screen.PRAYER, Screen.REMOTE, Screen.SPORTS)) {
-                    windows("$prefix-${s.name.lowercase()}", take, most = 30) { clear(); vm.screen = Screen.LIBRARY; vm.screen = s }
+                    windows("$prefix-${s.name.lowercase()}", take, most = 30, where = { vm.screen }) { clear(); vm.screen = Screen.LIBRARY; vm.screen = s }
                 }
             }
             settingsMoreForTest = false
