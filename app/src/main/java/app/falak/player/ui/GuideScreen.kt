@@ -551,7 +551,8 @@ internal fun GroupPill(name: String, count: Int, most: Dp, onClick: () -> Unit) 
             .focusRing(shape)
             .glass(shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 7.dp),
+            .tall()
+            .padding(horizontal = 14.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(name, color = Paper, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))

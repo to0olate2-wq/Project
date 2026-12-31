@@ -218,7 +218,6 @@ private fun schemeFor(p: Palette): androidx.compose.material3.ColorScheme {
         onError = if (p.dark) Color.Black else Color.White,
     )
 }
-
 private fun typeFor(Serif: FontFamily) = Typography().let { t ->
     t.copy(
         displaySmall = t.displaySmall.copy(fontFamily = Serif, fontWeight = FontWeight.SemiBold),
@@ -226,14 +225,14 @@ private fun typeFor(Serif: FontFamily) = Typography().let { t ->
         headlineMedium = t.headlineMedium.copy(fontFamily = Serif, fontWeight = FontWeight.SemiBold),
         headlineSmall = t.headlineSmall.copy(fontFamily = Serif, fontWeight = FontWeight.SemiBold),
         titleLarge = t.titleLarge.copy(fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 21.sp),
-        titleMedium = t.titleMedium.copy(fontFamily = Sans, fontWeight = FontWeight.SemiBold),
-        titleSmall = t.titleSmall.copy(fontFamily = Sans, fontWeight = FontWeight.Medium),
-        bodyLarge = t.bodyLarge.copy(fontFamily = Sans),
-        bodyMedium = t.bodyMedium.copy(fontFamily = Sans),
-        bodySmall = t.bodySmall.copy(fontFamily = Sans),
-        labelLarge = t.labelLarge.copy(fontFamily = Sans, fontWeight = FontWeight.Medium),
-        labelMedium = t.labelMedium.copy(fontFamily = Sans, fontWeight = FontWeight.Medium),
-        labelSmall = t.labelSmall.copy(fontFamily = Sans, fontWeight = FontWeight.Medium),
+        titleMedium = t.titleMedium.copy(fontFamily = Sans, letterSpacing = 0.sp, fontWeight = FontWeight.SemiBold),
+        titleSmall = t.titleSmall.copy(fontFamily = Sans, letterSpacing = 0.sp, fontWeight = FontWeight.Medium),
+        bodyLarge = t.bodyLarge.copy(fontFamily = Sans, letterSpacing = 0.sp),
+        bodyMedium = t.bodyMedium.copy(fontFamily = Sans, letterSpacing = 0.sp),
+        bodySmall = t.bodySmall.copy(fontFamily = Sans, letterSpacing = 0.sp),
+        labelLarge = t.labelLarge.copy(fontFamily = Sans, letterSpacing = 0.sp, fontWeight = FontWeight.Medium),
+        labelMedium = t.labelMedium.copy(fontFamily = Sans, letterSpacing = 0.sp, fontWeight = FontWeight.Medium),
+        labelSmall = t.labelSmall.copy(fontFamily = Sans, letterSpacing = 0.sp, fontWeight = FontWeight.Medium),
     )
 }
 

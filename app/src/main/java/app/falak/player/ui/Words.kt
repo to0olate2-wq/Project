@@ -55,6 +55,10 @@ internal fun Text(
     // (11.4) Read from across the room: a TV's small writing is a little larger ([forTv]).
     val asked = if (fontSize.isSp) fontSize else style.fontSize
     val bigger = if (isTv() && asked.isSp) forTv(asked.value) else 0f
+    // (12.2, the owner: "the writing doesn't fit its buttons") A size of its own and no line height: every such text, from
+    // the 11 sp of a badge up, took the page's 24 sp lines. A small badge stood as tall as it was wide, the words of a
+    // button floated in it, and two lines of small writing were a line apart. The line goes with the size now.
+    val lineHeight = if (!lineHeight.isSp && fontSize.isSp) (fontSize.value * LINE).sp else lineHeight
     if (bigger > 0f) {
         val high = if (lineHeight.isSp) lineHeight else style.lineHeight
         Words(
@@ -68,6 +72,9 @@ internal fun Text(
         )
     }
 }
+
+/** A line's height for its letters' size, where the text doesn't say. */
+internal const val LINE = 1.36f
 
 /** What a size of 13 sp or less is on a TV (0: as it is). Half the words of a page were 12 sp or smaller there. */
 private fun forTv(sp: Float): Float = when {

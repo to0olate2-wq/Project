@@ -453,6 +453,7 @@ fun ProfileButton(state: AppState, kids: Boolean, onClick: () -> Unit) {
                 .clip(shape)
                 .background(Signal)
                 .clickable(onClick = onClick)
+                .tall(32.dp)
                 .padding(horizontal = 12.dp, vertical = 5.dp),
         )
         return

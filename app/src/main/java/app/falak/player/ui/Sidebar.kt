@@ -590,7 +590,8 @@ internal fun SortMenu(sorts: List<Sort>, sort: Sort, onSort: (Sort) -> Unit) {
                 .background(Ink.copy(alpha = 0.7f))
                 .border(1.dp, Hairline, shape)
                 .clickable { open = true }
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .tall()
+                .padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(painterResource(R.drawable.ic_sort), contentDescription = "Sort", tint = Muted, modifier = Modifier.size(16.dp))
@@ -689,7 +690,8 @@ internal fun CountChip(label: String, count: Int?, selected: Boolean, locked: Bo
             .clip(shape)
             .pickedChip(selected, shape)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .padding(horizontal = 13.dp, vertical = 8.dp),
+            .tall()
+            .padding(horizontal = 14.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (locked) LockMark()

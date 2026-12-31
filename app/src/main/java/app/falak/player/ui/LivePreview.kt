@@ -425,6 +425,7 @@ fun PeekBar(
                 .focusRing(shape)
                 .clip(shape)
                 .then(if (onGroups != null) Modifier.clickable(onClick = onGroups) else Modifier)
+                .tall()
                 .padding(horizontal = 10.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -472,6 +473,7 @@ private fun PeekSegment(label: String, selected: Boolean, onClick: () -> Unit) {
             .clip(shape)
             .background(if (selected) tint(0.16f) else Color.Transparent)
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .tall(32.dp)
+            .padding(horizontal = 12.dp, vertical = 5.dp),
     )
 }

@@ -340,7 +340,8 @@ internal fun GroupColumn(
                     .focusRing(RoundedCornerShape(8.dp))
                     .clip(RoundedCornerShape(8.dp))
                     .clickable { onManage() }
-                    .padding(horizontal = 13.dp, vertical = 8.dp),
+                    .tall(40.dp)
+                    .padding(horizontal = 13.dp, vertical = 6.dp),
             )
         }
     }
@@ -394,7 +395,7 @@ internal fun GroupBar(
 @Composable
 internal fun FindChip(shape: androidx.compose.ui.graphics.Shape, onFind: () -> Unit) {
     Row(
-        Modifier.focusRing(shape).clip(shape).border(1.dp, Muted, shape).clickable(onClick = onFind).padding(horizontal = 12.dp, vertical = 8.dp),
+        Modifier.focusRing(shape).clip(shape).border(1.dp, Muted, shape).clickable(onClick = onFind).tall().padding(horizontal = 14.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(Icons.Outlined.Search, contentDescription = null, tint = Paper, modifier = Modifier.size(15.dp))
@@ -533,7 +534,8 @@ internal fun GroupFinderDialog(
                             .focusRing(RoundedCornerShape(8.dp))
                             .clip(RoundedCornerShape(8.dp))
                             .clickable(onClick = onManage)
-                            .padding(horizontal = 13.dp, vertical = 8.dp),
+                            .tall(40.dp)
+                            .padding(horizontal = 13.dp, vertical = 6.dp),
                     )
                 }
             }

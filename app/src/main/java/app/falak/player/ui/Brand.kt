@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -356,6 +357,9 @@ internal fun OutlinePill(text: String, icon: androidx.compose.ui.graphics.painte
     }
 }
 
+/** (12.2) At least [min] tall, what is in it in the middle: small buttons are one height, not their letters' height and some. */
+internal fun Modifier.tall(min: Dp = 36.dp): Modifier = this.heightIn(min = min).wrapContentHeight(Alignment.CenterVertically)
+
 /** Filter chip: outline, or filled paper when selected. Long-press for options. */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
@@ -390,14 +394,23 @@ fun TagChip(
         label = "chipBg",
     )
     val edge by animateColorAsState(paper.copy(alpha = if (selected) 0.8f else GLASS_EDGE), tween(220), label = "chipEdge")
-    val chip = modifier
-        .focusRing(shape)
-        .clip(shape)
-        .background(fill)
-        .border(if (selected) 1.5.dp else 1.dp, edge, shape)
-        .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-        .padding(horizontal = 14.dp, vertical = 7.dp)
-    val words: @Composable (Modifier) -> Unit = { m ->
+    // (12.2) One height for every chip, its words in the middle of it whatever their letters.
+    Row(
+        modifier
+            .focusRing(shape)
+            .clip(shape)
+            .background(fill)
+            .border(if (selected) 1.5.dp else 1.dp, edge, shape)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .heightIn(min = 36.dp)
+            .padding(horizontal = 14.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        if (icon != null) {
+            Icon(icon, contentDescription = null, tint = paper, modifier = Modifier.size(15.dp))
+            Spacer(Modifier.width(6.dp))
+        }
         Text(
             text,
             color = paper,
@@ -405,17 +418,8 @@ fun TagChip(
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
             fontSize = 13.sp,
             maxLines = 1,
-            modifier = m,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
         )
-    }
-    if (icon == null) {
-        words(chip)
-    } else {
-        Row(chip, verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, contentDescription = null, tint = paper, modifier = Modifier.size(15.dp))
-            Spacer(Modifier.width(6.dp))
-            words(Modifier)
-        }
     }
 }
 
@@ -454,7 +458,8 @@ fun SectionHeader(title: String, onSeeAll: (() -> Unit)? = null, count: String? 
                     .focusRing(RoundedCornerShape(8.dp))
                     .clip(RoundedCornerShape(8.dp))
                     .clickable(onClick = onSeeAll)
-                    .padding(horizontal = 6.dp, vertical = 4.dp),
+                    .tall(32.dp)
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
             )
         }
     }
