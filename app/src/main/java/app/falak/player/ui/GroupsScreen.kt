@@ -32,6 +32,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,8 +66,8 @@ fun GroupsScreen(vm: LibraryViewModel, state: AppState) {
     }
     val index = vm.index
     val kinds = remember(index) { Kind.entries.filter { index.groupsOf(it).isNotEmpty() } }
-    var kind by remember { mutableStateOf(kinds.firstOrNull() ?: Kind.LIVE) }
-    var query by remember { mutableStateOf("") }
+    var kind by rememberSaveable { mutableStateOf(kinds.firstOrNull() ?: Kind.LIVE) }
+    var query by rememberSaveable { mutableStateOf("") }
     val hidden = state.settings.hiddenGroups[p.id].orEmpty().toSet()
     // (11.3) Live TV's "Replay" is the app's own group: hidden from its menu, it could never be brought back.
     val groups = remember(index, kind) {

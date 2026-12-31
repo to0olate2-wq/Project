@@ -506,7 +506,7 @@ object Addons {
     private val CODES: Map<String, String> by lazy {
         val out = HashMap<String, String>()
         for (two in java.util.Locale.getISOLanguages()) {
-            val l = java.util.Locale(two)
+            val l = localeOf(two)
             runCatching { l.isO3Language }.getOrNull()?.let { if (it.length == 3 && it !in out) out[it] = two }
             val name = l.getDisplayLanguage(java.util.Locale.ENGLISH).lowercase(java.util.Locale.ROOT)
             if (name.length > 3 && name !in out) out[name] = two
@@ -528,7 +528,7 @@ object Addons {
     fun langName(lang: String): String {
         val code = langCode(lang)
         if (code.isEmpty()) return "Unknown"
-        val name = java.util.Locale(code).getDisplayLanguage(java.util.Locale.ENGLISH)
+        val name = languageNameOf(code, java.util.Locale.ENGLISH)
         return if (name.isBlank() || name.equals(code, ignoreCase = true)) lang.trim() else name
     }
 
