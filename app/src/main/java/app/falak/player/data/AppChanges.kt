@@ -387,6 +387,13 @@ object AppChanges {
             "Each page starts with what most people need, and \"More settings\" at its end has the rest. Nothing you had set has changed.",
             keys = listOf("Settings"),
         ),
+        Change(
+            "12.1",
+            "A new look: Glass",
+            "The channel fills the screen and the lists are see-through over it; on a phone, Live TV is one page with the channel on top. " +
+                "Your look stays as it is: pick Glass in Settings → Look & start → Look.",
+            keys = listOf("Settings", "More"),
+        ),
     )
 
     /** Versions before 8.27 didn't note which one was opened last: taken as this one. */

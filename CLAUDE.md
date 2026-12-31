@@ -1690,6 +1690,24 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
     picture on top), a category beside its posters, a series in two halves (`TITLE_SIDE`), Settings in two panes, a larger picture in the guide.
     The player has the TV's sizes and one row of buttons (`tablet`, `big = tvLayout || tablet`); what only a remote does stays `tvLayout`.
 
+- **12.1, the Glass look (the owner saw pictures of "the picture is the screen, the lists come over it and go away" and asked for it "as a
+  new look I pick myself"; once he is happy with it the other looks are to go, so new design work goes here first),
+  `ui/Glass.kt`:** `Settings.appLook` "glass", `isGlass()` / `LocalGlass` (false on tablets: Cinema there); everything it doesn't
+  replace is Cinema's. Nobody is moved to it. **TV is always dark in it** (FalakTheme).
+  - **TV:** the menu along the top shows only while the remote is in it (AppShell; else `GlassTopHint`: "▲ Menu" and the time). Live TV =
+    `GlassLive` over `GlassBackdrop` (drawn by `SidebarFrame(behind = …)`, full screen, `PreviewPicture(bare = true)`): `rememberStagePicture`
+    keeps the last channel playing until the remote has rested 1 s on another one, and takes what the closing player left (there is no
+    mini player on this page: `onStage` in MainActivity). Rows = `ClassicGuideRow(grid = true, times = …)`. Left = `GridGroupsPanel`. Groups are
+    tabs (`GlassTabs`, `glassTabs`): resting on one opens it and the remote stays, OK goes to its first channel. It opens on the group of the
+    channel watched last. Settings → Look & start → "See-through lists" (`Settings.glassLevel`, this device's).
+  - **Phone:** `GlassPhoneLive`: picture edge to edge (swipe = next channel, sound off, full screen), what's on, tabs (swipe the list = next
+    group), rows; `TileWords`: channels that share a logo (or have none) get a coloured tile with the words that tell them apart.
+    `vm.glassOn` = the channel on the picture, whatever group is under it. No time left on the rows (the owner).
+  - **Films and Series:** "For you" = Continue watching, New, Top 10, then the rest (his order; `MarqueeBrowse`), categories as tabs; a phone's
+    category = `GlassCategory`. **Home** starts with what you were watching (`vm.homeHero`, "Resume · N min left"), its first row is "Yours".
+  - Tests: `GlassScreens.kt`, `TileWordsTest`; emulators: `[device] [glass]` = `tools/device/glass.sh` (then the remote walk in Glass).
+  Offered for later: Left/Right held in the guide = a day (TiviMate), search showing programmes about to start (iMPlayer).
+
 - **The GitHub page (README, Dec 2026; the owner: pictures in the light theme, every feature covered):** its pictures
   (`docs/images/`) are real screens from the screen tests, drawn on the branch `readme-light` (never merge it: the theme is
   forced to light; the channels' logos, programmes, playing pictures and posters come from `tools/readme/art.py`: made-up

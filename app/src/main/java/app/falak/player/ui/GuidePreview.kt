@@ -157,6 +157,10 @@ internal fun PreviewPicture(
     onPlayer: ((Player?) -> Unit)? = null,
     /** The mini player's picture (left playing small), not a page's own. */
     mini: Boolean = false,
+    /** (12.1, Glass) Behind a page: the picture alone, no "loading" ring or words over it, and nothing to tap. */
+    bare: Boolean = false,
+    /** (12.1) What stands in the picture's place until its first frame (it was black). */
+    cover: (@Composable () -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val repo = remember { (context.applicationContext as FalakApp).repo }
@@ -310,6 +314,8 @@ internal fun PreviewPicture(
             onRelease = { it.player = null },
             modifier = Modifier.fillMaxSize(),
         )
+        if (cover != null && (status == PreviewStatus.LOADING || bare && status == PreviewStatus.FAILED)) cover()
+        if (bare) return@Box
         when (status) {
             PreviewStatus.LOADING -> CircularProgressIndicator(color = Signal, strokeWidth = 2.dp)
             PreviewStatus.FAILED -> Text(
@@ -406,6 +412,8 @@ internal object PreviewPlayers {
         main.removeCallbacks(releaseSpare)
         spare?.let {
             spare = null
+            // (12.1: a phone's Glass page can play without sound; the next picture has it again.)
+            it.volume = 1f
             return it
         }
         // (9.3) Built as the full player builds its own (ExoBuild), so opening the channel full screen can go on with
@@ -581,6 +589,7 @@ internal object PreviewHandoff {
         if (l.url.isEmpty() || exo.playerError != null) return null
         letGoAll()
         gone += exo
+        exo.volume = 1f
         PreviewPlayers.forget(exo)
         handed = Handed(l.channelId, exo, l.url, made.chain, made.load, made.recipe, holder.sniffer, holder, meter)
         mainHandler.removeCallbacks(expire)

@@ -44,6 +44,7 @@ import app.falak.player.data.Epg
 import app.falak.player.data.Kind
 import app.falak.player.data.Program
 import app.falak.player.data.VodInfo
+import app.falak.player.data.Watch
 import kotlinx.coroutines.delay
 
 /*
@@ -91,6 +92,8 @@ fun CinemaPanel(
     modifier: Modifier = Modifier,
     /** Live TV's front page (11.4): less tall, so the first row of channels is whole under it, with its names and programmes. */
     short: Boolean = false,
+    /** (12.1, Glass) How far [ch] was watched: "Continue", and Resume with how long is left. */
+    watch: Watch? = null,
 ) {
     val epg by vm.epg.collectAsStateWithLifecycle()
     val now by produceState(System.currentTimeMillis()) {
@@ -113,7 +116,7 @@ fun CinemaPanel(
                     if (item.kind == Kind.LIVE) {
                         LiveSpot(item, epg[item.epgKey], now)
                     } else {
-                        TitleSpot(item, vm.heroInfo[item.id])
+                        TitleSpot(item, vm.heroInfo[item.id], watch.takeIf { item.id == ch.id })
                     }
                 }
             }
@@ -135,6 +138,7 @@ fun CinemaPanel(
                     when {
                         ch.kind == Kind.LIVE -> "Watch"
                         ch.isSeriesFolder -> "Episodes"
+                        startedOf(watch) -> resumeWords(watch).orEmpty()
                         else -> "Play"
                     },
                     Icons.Filled.PlayArrow,
@@ -200,11 +204,12 @@ private fun LiveSpot(ch: Channel, guide: List<Program>?, now: Long) {
 }
 
 @Composable
-private fun TitleSpot(ch: Channel, details: VodInfo?) {
+private fun TitleSpot(ch: Channel, details: VodInfo?, watch: Watch? = null) {
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Kicker(
                 when {
+                    startedOf(watch) -> "Continue"
                     ch.isNew() && ch.kind == Kind.SERIES -> "New series"
                     ch.isNew() -> "New film"
                     ch.kind == Kind.SERIES -> "Series"
@@ -227,6 +232,9 @@ private fun TitleSpot(ch: Channel, details: VodInfo?) {
         ).joinToString("   ·   ")
         Spacer(Modifier.height(4.dp))
         SpotLine(meta.ifEmpty { " " })
+        if (watch != null && startedOf(watch)) {
+            Box(Modifier.padding(top = 9.dp).width(280.dp).height(3.dp).thinProgress(watch.pos.toFloat() / watch.dur, Signal))
+        }
         details?.plot?.takeIf { it.isNotBlank() }?.let { plot ->
             Spacer(Modifier.height(6.dp))
             Text(plot, fontFamily = Sans, fontSize = 14.sp, lineHeight = 20.sp, color = Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)

@@ -424,6 +424,7 @@ internal fun GroupFinderDialog(
     onDismiss: () -> Unit,
     /** The app's own lines (see [GroupColumn]). */
     own: Map<String, List<Channel>> = emptyMap(),
+    all: String = "All channels",
 ) {
     val typed = groupFinderTyped
     // (Opened afresh each time; a screen test types into it before it opens.)
@@ -502,7 +503,7 @@ internal fun GroupFinderDialog(
                             }
                             item(key = "__every") { Box(Modifier.padding(top = 12.dp, bottom = 4.dp)) { Kicker("Every group") } }
                         }
-                        item(key = "__all") { GroupLine("All channels", total, selected == null, false, {}, modifier = at(null)) { onPick(null) } }
+                        item(key = "__all") { GroupLine(all, total, selected == null, false, {}, modifier = at(null)) { onPick(null) } }
                         if (favorites > 0) {
                             item(key = "__fav") { GroupLine("★ Favorites", favorites, selected == FAV_FILTER, false, {}, modifier = at(FAV_FILTER)) { onPick(FAV_FILTER) } }
                         }

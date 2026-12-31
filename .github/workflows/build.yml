@@ -529,7 +529,7 @@ jobs:
         run: |
           # [big] (8.57): a big provider, and timing.sh instead of the walk. [huge] (8.67): ~300,000 items, the
           # size of the owner's playlist (it took ~36 s to open on his Formuler).
-          SCALE=${{ contains(github.event.head_commit.message, '[owner]') && '43' || ((contains(github.event.head_commit.message, '[huge]') || contains(github.event.head_commit.message, '[smooth]')) && '34' || (contains(github.event.head_commit.message, '[big]') && '8' || '1')) }} nohup python3 tools/device/server.py media 8080 > server.log 2>&1 &
+          PACE=${{ contains(github.event.head_commit.message, '[glass]') && '1' || '' }} SCALE=${{ contains(github.event.head_commit.message, '[owner]') && '43' || ((contains(github.event.head_commit.message, '[huge]') || contains(github.event.head_commit.message, '[smooth]')) && '34' || (contains(github.event.head_commit.message, '[big]') && '8' || '1')) }} nohup python3 tools/device/server.py media 8080 > server.log 2>&1 &
           sleep 10
           curl -s "http://127.0.0.1:8080/player_api.php?username=u&password=p" | head -c 120; echo
 
@@ -556,9 +556,10 @@ jobs:
           # [zap] (11.0): zap.sh, changing channels between two picture sizes, and a channel with two qualities.
           # [back] (11.7): comeback.sh, leaving the app and coming back by its icon.
           # [remote] (12.0): remote.sh, the arrows through Films and Series in each look, looking for a stuck remote.
+          # [glass] (12.1): glass.sh, the Glass look: the channel behind the list, full screen and back, swipes on a phone.
           # [pages] (12.0): pages.py, what each page is for, tried and read off the screen.
           # [stremio] (10.8): stremio.sh, Stremio with made-up add-ons from server.py.
-          script: ${{ contains(github.event.head_commit.message, '[pages]') && format('python3 tools/device/pages.py {0} app/build/outputs/apk/github/bench/app-github-bench.apk out-{0}; true ||', matrix.form) || '' }} LOOK=${{ contains(github.event.head_commit.message, '[classic]') && 'classic' || 'cinema' }} bash tools/device/${{ contains(github.event.head_commit.message, '[smooth]') && 'smooth' || contains(github.event.head_commit.message, '[stremio]') && 'stremio' || contains(github.event.head_commit.message, '[zap]') && 'zap' || contains(github.event.head_commit.message, '[back]') && 'comeback' || contains(github.event.head_commit.message, '[remote]') && 'remote' || ((contains(github.event.head_commit.message, '[big]') || contains(github.event.head_commit.message, '[huge]')) && 'timing' || 'walk') }}.sh ${{ matrix.form }} app/build/outputs/apk/github/bench/app-github-bench.apk out-${{ matrix.form }}; bash tools/device/crash.sh ${{ matrix.form }} out-${{ matrix.form }}
+          script: ${{ contains(github.event.head_commit.message, '[pages]') && format('python3 tools/device/pages.py {0} app/build/outputs/apk/github/bench/app-github-bench.apk out-{0}; true ||', matrix.form) || '' }} LOOK=${{ contains(github.event.head_commit.message, '[classic]') && 'classic' || 'cinema' }} bash tools/device/${{ contains(github.event.head_commit.message, '[smooth]') && 'smooth' || contains(github.event.head_commit.message, '[stremio]') && 'stremio' || contains(github.event.head_commit.message, '[zap]') && 'zap' || contains(github.event.head_commit.message, '[back]') && 'comeback' || contains(github.event.head_commit.message, '[remote]') && 'remote' || contains(github.event.head_commit.message, '[glass]') && 'glass' || ((contains(github.event.head_commit.message, '[big]') || contains(github.event.head_commit.message, '[huge]')) && 'timing' || 'walk') }}.sh ${{ matrix.form }} app/build/outputs/apk/github/bench/app-github-bench.apk out-${{ matrix.form }}; bash tools/device/crash.sh ${{ matrix.form }} out-${{ matrix.form }}
 
       # Also on a branch (device-phone / device-tv): the artifacts' storage can't be reached from every place
       # the results are read from.

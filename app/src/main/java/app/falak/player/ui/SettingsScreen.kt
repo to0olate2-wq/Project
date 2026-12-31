@@ -434,7 +434,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 "light" -> "Light"
                 "dark" -> "Dark"
                 else -> "Automatic"
-            } + " theme · ${when (s.appLook) { "classic" -> "Classic"; "grid" -> "Grid"; else -> "Cinema" }} look" +
+            } + " theme · ${when (s.appLook) { "classic" -> "Classic"; "grid" -> "Grid"; "glass" -> "Glass"; else -> "Cinema" }} look" +
                 if (gridHere) "" else " · Opens on ${if (s.startOn == "live") "Live TV" else "Home"}",
         ) { ThemeGlyph(Paper) },
         HubEntry(
@@ -521,22 +521,31 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         item {
             PictureChoice(
                 "Look",
-                when (s.appLook) { "classic" -> "Classic"; "grid" -> "Grid"; else -> "Cinema" },
+                when (s.appLook) { "classic" -> "Classic"; "grid" -> "Grid"; "glass" -> "Glass"; else -> "Cinema" },
                 "Changes the menu and the Live TV, Films and Series pages on this device.",
                 focusAt("look"),
             ) {
                 // (8.76) The boxes are one size (the owner: they grew with their words): as tall as the tallest.
-                Row(Modifier.fillMaxWidth().widthIn(max = if (tvLayout) 660.dp else 440.dp).height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.fillMaxWidth().widthIn(max = if (tvLayout) 860.dp else 440.dp).height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     LookOption(
                         "Cinema",
                         "A big picture, a big Up next row.",
-                        s.appLook != "classic" && s.appLook != "grid", look = "cinema", Modifier.weight(1f).fillMaxHeight(),
+                        s.appLook !in setOf("classic", "grid", "glass"), look = "cinema", Modifier.weight(1f).fillMaxHeight(),
                     ) { vm.updateSettings { it.copy(appLook = "cinema") } }
                     LookOption(
                         "Classic",
                         "Channels and their programmes, plain lists.",
                         s.appLook == "classic", look = "classic", Modifier.weight(1f).fillMaxHeight(),
                     ) { vm.updateSettings { it.copy(appLook = "classic") } }
+                    // (12.1, the owner OK'd the pictures and asked for it as a look he picks) Not on a tablet, which has
+                    // pages of its own.
+                    if (tvLayout || phoneHere) {
+                        LookOption(
+                            "Glass",
+                            if (tvLayout) "The channel plays behind see-through lists. Always dark." else "The channel on top, everything in one page.",
+                            s.appLook == "glass", look = "glass", Modifier.weight(1f).fillMaxHeight(),
+                        ) { vm.updateSettings { it.copy(appLook = "glass") } }
+                    }
                     // (9.8, the owner OK'd the pictures) TiviMate's way of working under our own name. TV only
                     // (9.9, the owner: on a phone it was Classic, so it isn't offered there).
                     if (tvLayout) {
@@ -545,6 +554,18 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                             "Opens on the guide; Left for groups and the menu.",
                             s.appLook == "grid", look = "grid", Modifier.weight(1f).fillMaxHeight(),
                         ) { vm.updateSettings { it.copy(appLook = "grid") } }
+                    }
+                }
+            }
+        }
+        // (12.1) Glass on a TV: how much of the channel shows through its lists.
+        if (tvLayout && s.appLook == "glass") {
+            item {
+                ChoiceBlock("See-through lists", "How much of the channel shows through Live TV's list", "Dark is the easiest to read over a bright picture.", focusAt("glassLevel")) {
+                    ChipFlow {
+                        listOf("light" to "Light", "medium" to "Medium", "dark" to "Dark").forEach { (key, name) ->
+                            TagChip(name, s.glassLevel == key) { vm.updateSettings { it.copy(glassLevel = key) } }
+                        }
                     }
                 }
             }
