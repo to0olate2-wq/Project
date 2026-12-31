@@ -225,6 +225,15 @@ internal fun PlayerActivity.openDrawer(
     hidePausePage()
     drawer.show(title, rows, back, under, focusAt, note, gone)
     drawerShown = true
+    controlsBesidePanel(true)
+}
+
+/** (12.2) What stands under the panel is not drawn while it is open: its ends showed round the panel's edge. */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.controlsBesidePanel(open: Boolean) {
+    val a = if (open) 0f else 1f
+    rightTools?.alpha = a
+    if (big) clockPill.alpha = a
 }
 
 /** (8.71) Picture size in the panel: Fit, Fill, Zoom; (11.5) for what plays, or for everything. */
@@ -962,7 +971,8 @@ internal fun PlayerActivity.tidyMediaControls(controls: FrameLayout) {
     liveBar = LiveTimeline(this, onSeek = { behind -> shiftToBehind(behind) }, onLive = { shiftToLive() }).apply {
         accent = accentInt
         visibility = View.GONE
-        val pad = dp(if (big) 40 else 20)
+        // (12.2) Level with the name and the buttons, and inside the panel's edge.
+        val pad = dp(if (big) 48 else 20)
         setPadding(pad, 0, pad, 0)
     }
     controls.addView(liveBar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48), Gravity.BOTTOM).apply { bottomMargin = dp(52) })
@@ -995,7 +1005,7 @@ internal fun PlayerActivity.tidyMediaControls(controls: FrameLayout) {
     (infoBlock.parent as? ViewGroup)?.removeView(infoBlock)
     controls.addView(infoBlock, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.START).apply {
         bottomMargin = dp(52 + 44)
-        leftMargin = dp(if (big) 48 else 20)
+        leftMargin = dp(if (big) 48 else 18)
         rightMargin = dp(if (big) 48 else 20)
     })
 }
