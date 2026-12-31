@@ -1406,7 +1406,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
             gridPanel = GridPanel.NONE
             gridPanelForTest = GridPanel.NONE
             // (12.1) Glass: the remote goes back to the channel it left.
-            if (glassLive) vm.focusId = stage.about?.id
+            if (glassLive && vm.firstOf == null) vm.focusId = stage.about?.id
         }
         if (section == Section.LIVE) {
             GridGroupsPanel(

@@ -264,7 +264,7 @@ internal fun GridTitleHead(
         Column(Modifier.weight(1f).padding(end = 16.dp)) {
             Text(kicker.uppercase(), fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, letterSpacing = 1.6.sp, color = Signal, maxLines = 1)
             Text(
-                ch.name, fontFamily = Serif, fontWeight = FontWeight.Bold, fontSize = 26.sp, color = Paper, maxLines = 1,
+                ch.name, fontFamily = Serif, fontWeight = FontWeight.Bold, fontSize = 26.sp, lineHeight = 31.sp, color = Paper, maxLines = 1,
                 overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp),
             )
             val left = watch?.takeIf { it.dur > 0 && it.pos > 0 && !it.done }?.let { ((it.dur - it.pos) / 60_000L).coerceAtLeast(1) }
@@ -280,7 +280,7 @@ internal fun GridTitleHead(
             if (meta.isNotEmpty()) Text(meta, fontFamily = Sans, fontSize = 14.sp, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
             val plot = info?.plot.orEmpty()
             if (plot.isNotBlank()) {
-                Text(plot, fontFamily = Sans, fontSize = 14.sp, lineHeight = 19.sp, color = Muted, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+                Text(plot, fontFamily = Sans, fontSize = 14.sp, lineHeight = 19.sp, color = Muted, maxLines = if (clock) 2 else 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
             }
         }
         // (11.3) The time, as on every other page: Grid's have no menu along the top to show it.

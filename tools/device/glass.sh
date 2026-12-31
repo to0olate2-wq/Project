@@ -8,8 +8,10 @@ DIR=$(cd "$(dirname "$0")" && pwd)
 # (walk.sh's own steps: shot, key, swipe, frames…)
 eval "$(sed -n '/^FORM=/,/^START=/p' "$DIR/walk.sh")"
 streams() { log "  [$1] channels open: $(curl -s -m 2 http://127.0.0.1:8080/streams)"; }
+# (Another app's "isn't responding" window covered the whole first walk on the phone.)
+adb shell settings put global hide_error_dialogs 1
 adb shell am start -W -n $PKG/.BenchSeedActivity --es server http://10.0.2.2:8080 --es user u --es pass p --es look glass | tee -a "$OUT/walk.txt"
-sleep 40; shot start; alive
+sleep 40; [ "$FORM" = phone ] && tap Wait; sleep 1; shot start; alive
 if [ "$FORM" = tv ]; then
   keys 3 KEYCODE_DPAD_UP 0.5; shot menu
   keys 2 KEYCODE_DPAD_DOWN 0.7; sleep 1; shot home-rows
@@ -52,3 +54,6 @@ else
 fi
 alive
 eval "$(sed -n '/^adb shell dumpsys meminfo/,$p' "$DIR/walk.sh")"
+# Then the arrows through every page of it, looking for a stuck or lost remote (remote.sh; TV only).
+[ "$FORM" = tv ] && LOOKS=glass bash "$DIR/remote.sh" tv "$APK" "$OUT/remote"
+exit 0

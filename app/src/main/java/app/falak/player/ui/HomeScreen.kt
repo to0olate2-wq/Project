@@ -459,6 +459,13 @@ fun HomeContent(
     if (glass) {
         val first = home.continueWatching.firstOrNull() ?: home.upNext.firstOrNull()
         LaunchedEffect(first) { vm.homeHero = first }
+        // A page left at its top stays there when "Yours" comes as its first row (the list held on to the row that was first).
+        val page = vm.marqueeStateFor(Section.HOME)
+        LaunchedEffect(first != null) {
+            if (first != null && page.firstVisibleItemIndex == 1 && page.firstVisibleItemScrollOffset == 0) page.scrollToItem(0)
+        }
+        // It starts with what you were watching, not with the card the remote was on last time.
+        if (isTv()) LaunchedEffect(Unit) { if (MenuFocus.inMenu) vm.spotlight.remove(Section.HOME) }
     }
     // The featured titles: only what you can see (never hidden, locked or adult groups).
     val hero = rememberMarqueeFeatured(vm, Section.HOME, locked)

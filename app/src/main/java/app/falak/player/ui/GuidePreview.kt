@@ -159,6 +159,8 @@ internal fun PreviewPicture(
     mini: Boolean = false,
     /** (12.1, Glass) Behind a page: the picture alone, no "loading" ring or words over it, and nothing to tap. */
     bare: Boolean = false,
+    /** (12.1) What stands in the picture's place until its first frame (it was black). */
+    cover: (@Composable () -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val repo = remember { (context.applicationContext as FalakApp).repo }
@@ -312,6 +314,7 @@ internal fun PreviewPicture(
             onRelease = { it.player = null },
             modifier = Modifier.fillMaxSize(),
         )
+        if (cover != null && (status == PreviewStatus.LOADING || bare && status == PreviewStatus.FAILED)) cover()
         if (bare) return@Box
         when (status) {
             PreviewStatus.LOADING -> CircularProgressIndicator(color = Signal, strokeWidth = 2.dp)

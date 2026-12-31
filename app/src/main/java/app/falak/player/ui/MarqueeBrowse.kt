@@ -571,7 +571,7 @@ fun MarqueeBrowse(
                 tabs, FOR_YOU, onAll = null,
                 onPick = { g -> if (g == ALL_FILTER) onGroup(null) else if (g != FOR_YOU) onGroup(g) },
                 onOptions = { g -> if (g != ALL_FILTER && g != FOR_YOU) onGroupOptions(g) },
-                modifier = Modifier.pinToTop(), side = 0.dp,
+                modifier = Modifier.pinToTop(), side = 0.dp, comeBack = true,
             )
         } else if (!glass) item(key = "groups") {
             GroupPicker(

@@ -188,6 +188,14 @@ fun AppShell(vm: LibraryViewModel, state: AppState, mode: ShellMode, content: @C
                 // (12.1) Glass: on the lists the menu shows only while the remote is in it (or the guide points at it).
                 val away = isGlass() && vm.screen == Screen.LIBRARY && !MenuFocus.inMenu && vm.query.isEmpty() && !cinemaSearchOpen && Guide.steps == null
                 val seen by androidx.compose.animation.core.animateFloatAsState(if (away) 0f else 1f, androidx.compose.animation.core.tween(180), label = "glassMenu")
+                // (Over the channel playing: a shade of the page behind the names.)
+                if (isGlass() && vm.screen == Screen.LIBRARY && vm.section == Section.LIVE) {
+                    val ink = Ink
+                    Box(
+                        Modifier.align(Alignment.TopCenter).fillMaxWidth().height(TOP_MENU_HEIGHT + 50.dp).graphicsLayer { alpha = seen }
+                            .background(androidx.compose.ui.graphics.Brush.verticalGradient(0f to ink.copy(alpha = 0.92f), 0.6f to ink.copy(alpha = 0.8f), 1f to androidx.compose.ui.graphics.Color.Transparent)),
+                    )
+                }
                 TopMenu(vm, state, Modifier.align(Alignment.TopCenter).graphicsLayer { alpha = seen })
                 if (isGlass() && vm.screen == Screen.LIBRARY) GlassTopHint(away)
             }

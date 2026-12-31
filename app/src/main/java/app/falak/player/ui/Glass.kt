@@ -178,6 +178,14 @@ internal fun rememberStagePicture(vm: LibraryViewModel, ch: Channel?, on: Boolea
 internal fun GlassBackdrop(vm: LibraryViewModel, stage: GlassStage, level: String) {
     val ink = Ink
     val dark = glassAlpha(level)
+    // Until a channel's picture comes: its logo on a quiet ground.
+    val quiet: @Composable (Channel?) -> Unit = { ch ->
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Ink3, ink)))) {
+            if (ch != null) Box(Modifier.align(Alignment.TopEnd).padding(top = 116.dp, end = 74.dp).size(width = 250.dp, height = 120.dp), contentAlignment = Alignment.Center) {
+                LogoOr(url = ch.shownLogo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize()) { Initials(ch.name, 54.sp) }
+            }
+        }
+    }
     Box(Modifier.fillMaxSize()) {
         val playing = stage.playing
         if (playing != null) {
@@ -187,26 +195,21 @@ internal fun GlassBackdrop(vm: LibraryViewModel, stage: GlassStage, level: Strin
                 onOpen = {},
                 modifier = Modifier.fillMaxSize().background(Color.Black),
                 bare = true,
+                cover = { quiet(playing) },
             )
         } else {
-            val ch = stage.about
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Ink3, ink))))
-            if (ch != null) {
-                Box(Modifier.align(Alignment.TopEnd).padding(top = 116.dp, end = 74.dp).size(width = 250.dp, height = 120.dp), contentAlignment = Alignment.Center) {
-                    LogoOr(url = ch.shownLogo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize()) { Initials(ch.name, 54.sp) }
-                }
-            }
+            quiet(stage.about)
         }
         // Under the words and the list only: the rest of the picture stays as it is.
         Box(
             Modifier.fillMaxSize().background(
                 Brush.verticalGradient(
-                    0f to ink.copy(alpha = 0.32f), 0.2f to Color.Transparent, 0.34f to Color.Transparent,
-                    0.55f to ink.copy(alpha = 0.3f + dark * 0.4f), 1f to ink.copy(alpha = 0.4f + dark * 0.5f),
+                    0f to ink.copy(alpha = 0.6f), 0.17f to Color.Transparent, 0.24f to Color.Transparent,
+                    0.44f to ink.copy(alpha = 0.36f + dark * 0.4f), 1f to ink.copy(alpha = 0.44f + dark * 0.5f),
                 ),
             ),
         )
-        Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to ink.copy(alpha = 0.5f), 0.5f to Color.Transparent)))
+        Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to ink.copy(alpha = 0.62f), 0.55f to Color.Transparent)))
     }
 }
 
@@ -252,14 +255,19 @@ internal fun GlassTabs(
     onOptions: ((String) -> Unit)? = null,
     side: androidx.compose.ui.unit.Dp = 16.dp,
     onHere: (Boolean) -> Unit = {},
+    /** A TV's front page of films or series: back from a group, the remote goes to its name here. */
+    comeBack: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val tv = isTv()
     val row = rememberLazyListState()
     val at = tabs.indexOfFirst { it.key == selected }
     val open = remember { FocusRequester() }
+    val back = if (comeBack) LocalReturnFocus.current?.takeIf { it.row == GROUP_ROW }?.id else null
     LaunchedEffect(selected, tabs.size) {
-        if (at < 0) return@LaunchedEffect
+        // (Its name has to be there to take the remote.)
+        if (back != null) row.scrollToItem((tabs.indexOfFirst { tabCard(it.key) == back } - 1).coerceAtLeast(0))
+        if (at < 0 || back != null) return@LaunchedEffect
         withFrameNanos { }
         val info = row.layoutInfo
         val seen = info.visibleItemsInfo.any { it.index == at && it.offset >= 0 && it.offset + it.size <= info.viewportEndOffset }
@@ -302,6 +310,7 @@ internal fun GlassTabs(
                     Modifier
                         .height(40.dp.withText())
                         .then(if (picked) Modifier.focusRequester(open) else Modifier)
+                        .then(if (comeBack) Modifier.comeBackHere(GROUP_ROW, tabCard(t.key)) else Modifier)
                         .then(if (tv && onRest != null) Modifier.openOnRest(!picked && !t.press && !t.locked) { onRest(t.key) } else Modifier)
                         .onFocusChanged { focused = it.isFocused }
                         .drawBehind {
@@ -339,6 +348,9 @@ internal fun GlassTabs(
         }
     }
 }
+
+/** What a name on the front page is known by for coming back to it (as the other looks' chips). */
+private fun tabCard(key: String): String = if (key == ALL_FILTER) ALL_CHIP else key
 
 /** How long the remote rests on a channel before it plays behind the page. */
 private const val GLASS_REST_MS = 1_000L
@@ -719,13 +731,10 @@ private fun GlassPicture(
             PreviewPicture(
                 playing, playing.userAgent.ifBlank { vm.playlist?.userAgent.orEmpty() }, onOpen = {}, modifier = Modifier.fillMaxSize(),
                 onPlayer = { player = it },
+                cover = { GlassCover(playing) },
             )
         } else if (shown != null) {
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF2B2826), Color(0xFF141211)))), contentAlignment = Alignment.Center) {
-                LogoOr(url = shown.shownLogo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth(0.36f).fillMaxHeight(0.4f)) {
-                    Text(initialsOf(shown.name), fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 34.sp, color = OnBlack.copy(alpha = 0.7f))
-                }
-            }
+            GlassCover(shown)
         }
         Box(
             Modifier
@@ -754,6 +763,16 @@ private fun GlassPicture(
             Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(3.dp).background(Color.White.copy(alpha = 0.2f))) {
                 Box(Modifier.fillMaxWidth(done).fillMaxHeight().background(Signal))
             }
+        }
+    }
+}
+
+/** In the picture's place until it comes: the channel's logo. */
+@Composable
+private fun GlassCover(ch: Channel) {
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF2B2826), Color(0xFF141211)))), contentAlignment = Alignment.Center) {
+        LogoOr(url = ch.shownLogo, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth(0.36f).fillMaxHeight(0.4f)) {
+            Text(initialsOf(ch.name), fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 34.sp, color = OnBlack.copy(alpha = 0.7f))
         }
     }
 }
