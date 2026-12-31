@@ -346,6 +346,10 @@ abstract class AuditBase : ScreenshotBase() {
 
     private fun window(): android.app.Dialog? = org.robolectric.shadows.ShadowDialog.getLatestDialog()?.takeIf { it.isShowing }
 
+    private fun said(line: String) {
+        File(File(System.getProperty("screens.dir") ?: "build/screens").apply { mkdirs() }, "windows-${javaClass.simpleName}.txt").appendText(line + "\n")
+    }
+
     /** The things on the page that can be pressed: their names and what pressing (or holding) them does. */
     private fun pressable(long: Boolean): List<Pair<String, () -> Unit>> {
         val top = shownActivity?.window?.decorView ?: return emptyList()
@@ -367,13 +371,13 @@ abstract class AuditBase : ScreenshotBase() {
             open()
             repeat(4) { settle(); Thread.sleep(40) }
             val all = pressable(long)
-            if (i >= all.size) return
+            if (i >= all.size) { said("$prefix end $i/${all.size}"); return }
             val (label, press) = all[i]
             i++
             if (!seen.add(label)) continue
             runCatching { press() }
             repeat(3) { settle(); Thread.sleep(40) }
-            println("AUDIT $prefix $i/${all.size} ${label.take(40)} ${window() != null}")
+            said("$prefix $i/${all.size} ${label.take(40)} ${window() != null}")
             if (window() != null) take("$prefix-win-" + label.lowercase().replace(Regex("[^a-z0-9]+"), "-").take(34).trim('-').ifEmpty { "x$i" })
         }
     }

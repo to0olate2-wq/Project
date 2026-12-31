@@ -31,6 +31,7 @@ jobs:
           chmod +x gradlew
           # The part's share of the audit's classes.
           classes=$(grep -hoE '^class \w+ : AuditBase' app/src/test/java/app/falak/player/audit/*.kt | awk '{print $2}' | awk -v p=${{ matrix.part }} 'NR % 12 == p % 12')
+          case "${{ github.event.head_commit.message }}" in *windows]*) classes=$(grep -hoE '^class \w*Windows\w* : AuditBase' app/src/test/java/app/falak/player/audit/*.kt | awk '{print $2}' | awk -v p=${{ matrix.part }} 'NR % 12 == p % 12');; esac
           picks=(); for c in $classes; do picks+=(--tests "*.$c"); done
           ./gradlew testPlayDebugUnitTest "${picks[@]}" --no-daemon --stacktrace 2>&1 | tee audit.log | tail -40
       - name: Keep the log
