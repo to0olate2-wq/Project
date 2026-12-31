@@ -751,6 +751,7 @@ fun MarqueePage(
                                     onCurrent = { vm.marqueeIndex[section] = it },
                                     tight = (stage?.height ?: 0.dp) < 480.dp,
                                     watch = watch?.invoke(item),
+                                    known = vm.index.byId.containsKey(item.id),
                                 )
                             } else {
                                 PhoneHero(
@@ -920,7 +921,12 @@ private fun PhoneHero(
             // The buttons stay put while the titles change; they act on the one shown.
             // 8.56 (the owner picked "C" for phones): Play keeps its word (white since 11.2), the others are round glass icons.
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-                PaperButton(resumeWords(watch) ?: if (item.isSeriesFolder) "Episodes" else if (item.kind == Kind.LIVE) "Watch" else "Play", Icons.Filled.PlayArrow) { onPrimary(item) }
+                PaperButton(
+                    // (A narrow phone has no room for how long is left beside the two round buttons: the line over them says how far.)
+                    resumeWords(watch)?.let { if (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 360) "Resume" else it }
+                        ?: if (item.isSeriesFolder) "Episodes" else if (item.kind == Kind.LIVE) "Watch" else "Play",
+                    Icons.Filled.PlayArrow,
+                ) { onPrimary(item) }
                 if (!item.isSeriesFolder && item.kind != Kind.LIVE && known) GlassButton(null, Icons.Outlined.Info, label = "More info") { onDetails(item) }
                 if (onList != null && known) GlassButton(null, Icons.Filled.FavoriteBorder, label = "My list") { onList(item) }
             }
@@ -962,6 +968,7 @@ private fun MarqueeHero(
     tight: Boolean = false,
     /** (12.1, Glass) Started before: its button says Resume and how long is left. */
     watch: Watch? = null,
+    known: Boolean = true,
 ) {
     val tv = isTv()
     val tap = LocalCardTap.current
@@ -1004,6 +1011,8 @@ private fun MarqueeHero(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Kicker(
                             when {
+                                startedOf(watch) -> "Continue"
+                                ch.kind == Kind.LIVE -> "Last channel"
                                 ch.isNew() && ch.isSeriesFolder -> "New series"
                                 ch.isNew() -> "New film"
                                 ch.isSeriesFolder -> "Series"
@@ -1045,14 +1054,14 @@ private fun MarqueeHero(
             Spacer(Modifier.height(if (tight) 10.dp else 16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 PaperButton(
-                    if (item.isSeriesFolder) "Episodes" else "Play",
+                    resumeWords(watch) ?: if (item.isSeriesFolder) "Episodes" else if (item.kind == Kind.LIVE) "Watch" else "Play",
                     Icons.Filled.PlayArrow,
                     Modifier.comeBackHere(HERO_ROW, item.id, also = back),
                 ) {
                     tap?.invoke(HERO_ROW, item.id)
                     onPrimary(item)
                 }
-                if (!item.isSeriesFolder) {
+                if (!item.isSeriesFolder && item.kind != Kind.LIVE && known) {
                     GhostButton("More info", Icons.Outlined.Info) {
                         tap?.invoke(HERO_ROW, item.id)
                         onDetails(item)

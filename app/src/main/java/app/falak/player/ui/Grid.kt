@@ -264,7 +264,7 @@ internal fun GridTitleHead(
         Column(Modifier.weight(1f).padding(end = 16.dp)) {
             Text(kicker.uppercase(), fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, letterSpacing = 1.6.sp, color = Signal, maxLines = 1)
             Text(
-                ch.name, fontFamily = Sans, fontWeight = FontWeight.Bold, fontSize = 26.sp, color = Paper, maxLines = 1,
+                ch.name, fontFamily = Serif, fontWeight = FontWeight.Bold, fontSize = 26.sp, color = Paper, maxLines = 1,
                 overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp),
             )
             val left = watch?.takeIf { it.dur > 0 && it.pos > 0 && !it.done }?.let { ((it.dur - it.pos) / 60_000L).coerceAtLeast(1) }

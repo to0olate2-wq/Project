@@ -779,7 +779,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                             if (head != null) GridTitleHead(
                                 vm, head, state.progress[progressKey(me, head.id)],
                                 kicker = "${tabs.firstOrNull { it.key == open }?.label.orEmpty()} · ${countLabel(list.size)}",
-                                series = !films, clock = false,
+                                series = !films, modifier = Modifier.padding(start = 4.dp), clock = false,
                             ) { if (sorts.size > 1) SortMenu(sorts, sort) { vm.sort = it } }
                             GlassTabs(
                                 tabs, open, onAll = null,

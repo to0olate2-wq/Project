@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -265,7 +266,8 @@ internal fun GlassTabs(
         if (!seen) row.animateScrollToItem((at - 1).coerceAtLeast(0))
     }
     Row(
-        modifier.fillMaxWidth().height(44.dp.withText()).onFocusChanged { onHere(it.hasFocus) }.padding(start = side),
+        // (Without the button in front the first name stands where the page's other words do.)
+        modifier.fillMaxWidth().height(44.dp.withText()).onFocusChanged { onHere(it.hasFocus) }.padding(start = side).offset(x = if (onAll == null) (-8).dp else 0.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val shape = RoundedCornerShape(12.dp)
@@ -440,7 +442,7 @@ internal fun GlassLive(
                 if (it) started = true
             },
         ) {
-            Text("◀ All groups     ▲ Menu", fontFamily = Sans, fontSize = 12.sp, color = Muted, maxLines = 1, softWrap = false)
+            Text("◀ All groups", fontFamily = Sans, fontSize = 12.sp, color = Muted, maxLines = 1, softWrap = false, modifier = Modifier.padding(start = 18.dp))
         }
         if (dead > 0) DeadLine(dead, deadShown, takeFocus = list != null && rows.isEmpty() && !covered, onLeft = toGroups, onClick = onDead)
         Spacer(Modifier.height(8.dp))
@@ -466,7 +468,10 @@ internal fun GlassLive(
                     )
                 }
             }
-            BoxWithConstraints(Modifier.fillMaxWidth().height(GLASS_ROW * GLASS_ROWS)) {
+            // (A short group is a short piece of glass: more of the picture. While a group is read, the last one's height.)
+            val high = remember { intArrayOf(GLASS_ROWS) }
+            if (list != null) high[0] = rows.size.coerceIn(1, GLASS_ROWS)
+            BoxWithConstraints(Modifier.fillMaxWidth().height(GLASS_ROW * high[0])) {
                 val gridWidth = maxWidth - CHANNEL_CELL
                 if (rows.isEmpty()) {
                     if (list != null) Text("No channels here", color = Muted, modifier = Modifier.align(Alignment.Center))
@@ -679,7 +684,7 @@ internal fun GlassPhoneLive(
                 picture(Modifier.fillMaxWidth().aspectRatio(16f / 9f))
                 GlassNow(shown, rows, epg, now, favIds, onStar)
             }
-            Column(Modifier.weight(1f).fillMaxHeight(), content = under)
+            Column(Modifier.weight(1f).fillMaxHeight().padding(top = 6.dp, end = 8.dp), content = under)
         }
     } else {
         Column(Modifier.fillMaxSize()) {
@@ -902,8 +907,10 @@ internal fun GlassCategory(
             Column {
                 GlassTitle(top, vm.heroInfo[top.id], vm.heroArt[top.id], progress[progressKey(me, top.id)], series, onPlay = { onPlay(top) }, onOpen = { onOpen(top) })
                 Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(title, fontFamily = Serif, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                    Text("  ${countLabel(list.size)}", fontFamily = Sans, fontSize = 13.sp, color = Faint, maxLines = 1, softWrap = false, modifier = Modifier.weight(1f))
+                    Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                        Text(title, fontFamily = Serif, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                        Text("  ${countLabel(list.size)}", fontFamily = Sans, fontSize = 13.sp, color = Faint, maxLines = 1, softWrap = false)
+                    }
                     if (sorts.size > 1) SortMenu(sorts, sort) { vm.sort = it }
                 }
             }
@@ -926,7 +933,8 @@ private fun GlassTitle(
     onOpen: () -> Unit,
 ) {
     val shape = RoundedCornerShape(16.dp)
-    Box(Modifier.fillMaxWidth().height(250.dp.withText()).clip(shape).background(Ink3).clickable(onClick = onOpen)) {
+    val short = LocalConfiguration.current.screenHeightDp < 480
+    Box(Modifier.fillMaxWidth().height((if (short) 170.dp else 250.dp).withText()).clip(shape).background(Ink3).clickable(onClick = onOpen)) {
         AsyncImage(
             model = art?.takeIf { it.isNotBlank() } ?: ch.logo, contentDescription = null, contentScale = ContentScale.Crop,
             alignment = BiasAlignment(0f, -0.4f), modifier = Modifier.fillMaxSize(),
