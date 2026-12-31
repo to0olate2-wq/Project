@@ -134,7 +134,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     var settingsLinkReached by mutableStateOf<String?>(null)
 
     /** (8.99) Counts hints opened, so one opened while Settings already shows that page is still found and lit. */
-    var settingsFlashTick by mutableStateOf(0)
+    var settingsFlashTick by androidx.compose.runtime.mutableIntStateOf(0)
         private set
 
     /**
@@ -1646,7 +1646,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** When the open playlist was downloaded (epoch ms). */
-    var loadedAt by mutableStateOf(0L)
+    var loadedAt by androidx.compose.runtime.mutableLongStateOf(0L)
         private set
     /** A quiet refresh is running; the lists stay usable. */
     var refreshing by mutableStateOf(false)
@@ -2467,7 +2467,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     private var shortcutWaiting: String? = null
 
     /** Counts the times the search box was asked for (the search shortcut): the box takes it. */
-    var searchAsked by mutableStateOf(0)
+    var searchAsked by androidx.compose.runtime.mutableIntStateOf(0)
 
     /**
      * Search from any page (8.48): Home's search, which looks through every channel, film and

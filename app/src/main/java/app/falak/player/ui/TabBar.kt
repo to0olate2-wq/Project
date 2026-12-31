@@ -302,8 +302,8 @@ fun ArrangeBarDialog(vm: LibraryViewModel, state: AppState, onDismiss: () -> Uni
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     bar.forEachIndexed { i, tab ->
-                        var dx by remember(tab, bar) { mutableStateOf(0f) }
-                        var dy by remember(tab, bar) { mutableStateOf(0f) }
+                        var dx by remember(tab, bar) { androidx.compose.runtime.mutableFloatStateOf(0f) }
+                        var dy by remember(tab, bar) { androidx.compose.runtime.mutableFloatStateOf(0f) }
                         var lifted by remember(tab, bar) { mutableStateOf(false) }
                         Column(
                             Modifier

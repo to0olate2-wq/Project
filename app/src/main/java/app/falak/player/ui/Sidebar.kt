@@ -815,7 +815,7 @@ private fun FinishCard(width: Dp, onClick: () -> Unit) {
 @Composable
 internal fun FinishDialog(items: List<Channel>, progress: Map<String, Watch>, playlistId: String, onDismiss: () -> Unit, onOpen: (Channel) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    var minutes by remember { mutableStateOf(60) }
+    var minutes by remember { androidx.compose.runtime.mutableIntStateOf(60) }
     val byId = remember(items) { items.associateBy { it.id } }
     val picks = remember(progress, playlistId, minutes, byId) {
         app.falak.player.data.Finish.fits(progress, playlistId, minutes).mapNotNull { p -> byId[p.id]?.let { it to p } }
