@@ -525,35 +525,24 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 "Changes the menu and the Live TV, Films and Series pages on this device.",
                 focusAt("look"),
             ) {
-                // (8.76) The boxes are one size (the owner: they grew with their words): as tall as the tallest.
-                Row(Modifier.fillMaxWidth().widthIn(max = if (tvLayout) 860.dp else 440.dp).height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    LookOption(
-                        "Cinema",
-                        "A big picture, a big Up next row.",
-                        s.appLook !in setOf("classic", "grid", "glass"), look = "cinema", Modifier.weight(1f).fillMaxHeight(),
-                    ) { vm.updateSettings { it.copy(appLook = "cinema") } }
-                    LookOption(
-                        "Classic",
-                        "Channels and their programmes, plain lists.",
-                        s.appLook == "classic", look = "classic", Modifier.weight(1f).fillMaxHeight(),
-                    ) { vm.updateSettings { it.copy(appLook = "classic") } }
-                    // (12.1, the owner OK'd the pictures and asked for it as a look he picks) Not on a tablet, which has
-                    // pages of its own.
-                    if (tvLayout || phoneHere) {
-                        LookOption(
-                            "Glass",
-                            if (tvLayout) "The channel plays behind see-through lists. Always dark." else "The channel on top, everything in one page.",
-                            s.appLook == "glass", look = "glass", Modifier.weight(1f).fillMaxHeight(),
-                        ) { vm.updateSettings { it.copy(appLook = "glass") } }
+                // (12.1, the owner OK'd the pictures and asked for it as a look he picks) Glass: not on a tablet, which has pages of
+                // its own. (9.8, 9.9) Grid, TiviMate's way of working under our own name: TV only.
+                val looks = listOfNotNull(
+                    Triple("cinema", "Cinema", "A big picture, a big Up next row."),
+                    Triple("classic", "Classic", "Channels and their programmes, plain lists."),
+                    Triple("glass", "Glass", if (tvLayout) "The channel plays behind see-through lists. Always dark." else "The channel on top, everything in one page.")
+                        .takeIf { tvLayout || phoneHere },
+                    Triple("grid", "Grid", "Opens on the guide; Left for groups and the menu.").takeIf { tvLayout },
+                )
+                val now = s.appLook.takeIf { it in setOf("classic", "grid", "glass") } ?: "cinema"
+                if (phoneHere) {
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        for ((key, name, about) in looks) LookOption(name, about, now == key, key, Modifier.fillMaxWidth(), line = true) { vm.updateSettings { it.copy(appLook = key) } }
                     }
-                    // (9.8, the owner OK'd the pictures) TiviMate's way of working under our own name. TV only
-                    // (9.9, the owner: on a phone it was Classic, so it isn't offered there).
-                    if (tvLayout) {
-                        LookOption(
-                            "Grid",
-                            "Opens on the guide; Left for groups and the menu.",
-                            s.appLook == "grid", look = "grid", Modifier.weight(1f).fillMaxHeight(),
-                        ) { vm.updateSettings { it.copy(appLook = "grid") } }
+                } else {
+                    // (8.76) The boxes are one size (the owner: they grew with their words): as tall as the tallest.
+                    Row(Modifier.fillMaxWidth().widthIn(max = if (tvLayout) 860.dp else 440.dp).height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        for ((key, name, about) in looks) LookOption(name, about, now == key, key, Modifier.weight(1f).fillMaxHeight()) { vm.updateSettings { it.copy(appLook = key) } }
                     }
                 }
             }
@@ -2039,10 +2028,11 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    OutlinedTextField(key, { key = it.trim() }, label = { Text("API key") }, singleLine = true)
-                    OutlinedTextField(user, { user = it.trim() }, label = { Text("Username (optional)") }, singleLine = true)
+                    OutlinedTextField(key, { key = it.trim() }, label = { Text("API key") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(user, { user = it.trim() }, label = { Text("Username (optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(
                         pass, { pass = it }, label = { Text("Password (optional)") }, singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
                         visualTransformation = PasswordVisualTransformation(),
                     )
                 }
@@ -2369,7 +2359,7 @@ private fun ThemeOption(label: String, selected: Boolean, palettes: List<Palette
         Row(Modifier.fillMaxWidth().height(60.dp).clip(RoundedCornerShape(8.dp))) {
             palettes.forEach { p ->
                 Box(Modifier.weight(1f).fillMaxHeight().background(p.ink).padding(8.dp)) {
-                    Text("Aa", fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, color = p.paper)
+                    Text("Aa", fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = if (palettes.size > 1) 15.sp.atMost(1.1f) else 18.sp.atMost(1.2f), color = p.paper, maxLines = 1, softWrap = false)
                     Box(
                         Modifier
                             .align(Alignment.BottomEnd)
