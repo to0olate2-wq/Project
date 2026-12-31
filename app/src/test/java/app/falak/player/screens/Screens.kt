@@ -360,7 +360,7 @@ abstract class ScreenshotBase {
                     ),
                 ),
                 // Two films part-watched, for "Continue watching".
-                progress = if (!watching) emptyMap() else films.take(2).withIndex().associate { (i, title) ->
+                progress = if (!watching) emptyMap() else filmNames.take(2).withIndex().associate { (i, title) ->
                     val id = stableId("$title|http://127.0.0.1:1/movie/u/p/$i.mp4")
                     progressKey(p.id, id) to Watch(pos = (20 + i * 25) * 60_000L, dur = 110 * 60_000L)
                 },
@@ -384,7 +384,7 @@ abstract class ScreenshotBase {
                             NoticeGroup(Kind.MOVIE, "Drama", 1),
                             NoticeGroup(Kind.LIVE, "Sports", 2),
                         ),
-                        items = films.take(3).withIndex().map { (i, t) -> stableId("$t|http://127.0.0.1:1/movie/u/p/$i.mp4") } +
+                        items = filmNames.take(3).withIndex().map { (i, t) -> stableId("$t|http://127.0.0.1:1/movie/u/p/$i.mp4") } +
                             listOf(liveId("Arena Live"), liveId("Fairway Golf")),
                     ),
                     Notice(
@@ -419,7 +419,12 @@ abstract class ScreenshotBase {
         }
         val dir = File(System.getProperty("screens.dir") ?: "build/screens").apply { mkdirs() }
         File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        val open = dv?.takeIf { it.width > 0 && it.height > 0 }
+        drawn(root, open, ((root.width - (open?.width ?: 0)) / 2f), ((root.height - (open?.height ?: 0)) / 2f), bmp, File(dir, "$name.json"))
     }
+
+    /** (The audit) A picture was drawn: [dialog] stands at [dx], [dy] over the page. */
+    protected open fun drawn(root: android.view.View, dialog: android.view.View?, dx: Float, dy: Float, bmp: Bitmap, out: File) = Unit
 
     private fun idle(ms: Long) {
         val looper = shadowOf(Looper.getMainLooper())
@@ -456,7 +461,7 @@ abstract class ScreenshotBase {
         else -> plain
     }
 
-    private val liveGroups = linkedMapOf(
+    protected open val liveGroups: Map<String, List<String>> = linkedMapOf(
         "News" to listOf("Atlas News", "Meridian 24", "Harbor News", "Northwind World", "Civic Report"),
         "Sports" to listOf("Pulse Sports 1", "Pulse Sports 2", "Arena Live", "Fairway Golf", "Racing Line"),
         "Kids" to listOf("Little Comet", "Doodle TV", "Paper Planes"),
@@ -471,7 +476,7 @@ abstract class ScreenshotBase {
         ),
     )
 
-    private val films = listOf(
+    protected open val filmNames: List<String> = listOf(
         "The Long Harbour", "Northern Lights", "Paper Kites", "Glass Orchard",
         "Midnight Ferry", "Copper Valley", "Salt Road", "The Quiet Year",
     )
@@ -480,7 +485,7 @@ abstract class ScreenshotBase {
         0xFFB07A2A.toInt(), 0xFF3A6E7A.toInt(), 0xFF7A2F5D.toInt(), 0xFF4D6B2F.toInt(),
     )
 
-    private val seriesTitles = listOf("Harbour Lights", "The Orchard Years", "Signal Point", "Winter Court")
+    protected open val seriesTitles: List<String> = listOf("Harbour Lights", "The Orchard Years", "Signal Point", "Winter Court")
     private val ramadanSeries = listOf("Desert Lanterns", "قمر الحارة", "The Spice Road", "دروب الرمال", "Night Market")
 
     /**
@@ -514,7 +519,7 @@ abstract class ScreenshotBase {
         }
         if (!liveOnly) {
             val ratings = listOf("7.8", "8.4", "6.9", "7.2", "8.1", "5.9", "7.5", "6.4")
-            for ((i, title) in films.withIndex()) {
+            for ((i, title) in filmNames.withIndex()) {
                 val url = "http://127.0.0.1:1/movie/u/p/$i.mp4"
                 out += Channel(
                     id = stableId("$title|$url"), name = title, group = filmGroup(i), url = url,
@@ -578,7 +583,7 @@ abstract class ScreenshotBase {
                 }
             }
         }
-        if (!liveOnly) for ((i, title) in films.withIndex()) {
+        if (!liveOnly) for ((i, title) in filmNames.withIndex()) {
             val poster = image(dir, "poster-$i.png", 300, 450, palette[(i + 3) % palette.size], title, round = false)
             val group = filmGroup(i)
             append("#EXTINF:-1 tvg-logo=\"file://${poster.path}\" group-title=\"$group\",$title\n")
@@ -596,14 +601,14 @@ abstract class ScreenshotBase {
                 tvgId = slug(name), logo = if (logo.exists()) "file://${logo.path}" else "",
             )
         }
-        for ((i, title) in films.withIndex()) {
+        for ((i, title) in filmNames.withIndex()) {
             out += Channel(id = "film$i", name = title, group = "Drama", url = "http://127.0.0.1:1/movie/u/p/$i.mp4", kind = Kind.MOVIE)
         }
         return out
     }
 
     protected fun sampleGuide(live: List<Channel>): Map<String, List<Program>> {
-        val shows = listOf(
+        val shows = showNames ?: listOf(
             "Morning Edition", "World Today", "The Big Match", "Highlights", "Nature Hour", "Ocean Life",
             "Studio Session", "Evening Report", "Cartoon Club", "Inside Story", "Late Review", "Weekend Live",
         )
@@ -635,7 +640,9 @@ abstract class ScreenshotBase {
     /** The id the M3U parser gives a sample live channel. */
     private fun liveId(name: String) = stableId("$name|http://127.0.0.1:1/live/${slug(name)}.m3u8")
 
-    private fun slug(s: String) = s.lowercase().replace(Regex("[^a-z0-9]+"), ".").trim('.')
+    protected open val showNames: List<String>? = null
+
+    private fun slug(s: String) = (if (s.any { it.code > 127 }) "x" + Integer.toHexString(s.hashCode()) + "." else "") + s.lowercase().replace(Regex("[^a-z0-9]+"), ".").trim('.')
     private fun initials(s: String) = s.split(' ').filter { it.isNotEmpty() && it[0].isLetter() }.take(2).joinToString("") { it.take(1) }
 
     /** A simple generated logo (round = rounded square with initials) or poster (gradient + title). */

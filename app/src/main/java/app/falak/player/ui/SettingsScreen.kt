@@ -283,7 +283,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         vm.openSettingsAt(SettingsTarget(target, FOUND + setting, setting))
     }
     // A setting a hint, the search or "What's wrong?" leads to may be under "More settings": they open.
-    val moreOpen = moreFor == page?.name || vm.settingsFlash.let { it != null && it != "first" && it != page?.name } || choicePanelForTest != null
+    val moreOpen = moreFor == page?.name || vm.settingsFlash.let { it != null && it != "first" && it != page?.name } || choicePanelForTest != null || settingsMoreForTest
     // A page of its own (Profiles, Phone remote…): Back from there comes back to this row.
     val go: (String, () -> Unit) -> Unit = { key, action -> vm.settingsFocus = key; action() }
     val index = vm.index
@@ -3015,6 +3015,7 @@ private fun SettingsSearchBox(query: String, onQuery: (String) -> Unit) {
 
 /** Screen tests: what is typed in a phone's search of the settings. */
 internal var settingsQueryForTest: String? = null
+internal var settingsMoreForTest by mutableStateOf(false)
 
 /** The provider report card in full: the week's figures, the slow times, the channels that didn't play. */
 @Composable
