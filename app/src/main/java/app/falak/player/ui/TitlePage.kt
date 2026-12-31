@@ -169,14 +169,16 @@ internal fun TitleHead(
             Modifier.height(if (stage.tv) 84.dp else 72.dp).widthIn(max = 340.dp),
             alignment = Alignment.BottomStart,
         ) {
+            // (12.2) A long name in smaller letters, so its own page shows it whole (a TV cut it after two lines).
+            val long = name.length > 38
             Text(
                 name,
                 fontFamily = Serif,
                 fontWeight = FontWeight.Bold,
-                fontSize = if (stage.tv) 40.sp else if (stage.portrait) 30.sp else 32.sp,
-                lineHeight = if (stage.tv) 46.sp else if (stage.portrait) 35.sp else 38.sp,
+                fontSize = if (stage.tv) (if (long) 30.sp else 40.sp) else if (stage.portrait) (if (long) 26.sp else 30.sp) else if (long) 27.sp else 32.sp,
+                lineHeight = if (stage.tv) (if (long) 36.sp else 46.sp) else if (stage.portrait) (if (long) 31.sp else 35.sp) else if (long) 33.sp else 38.sp,
                 color = Paper,
-                maxLines = if (stage.tv) 2 else 3,
+                maxLines = if (stage.tv && !long) 2 else 3,
                 overflow = TextOverflow.Ellipsis,
             )
         }

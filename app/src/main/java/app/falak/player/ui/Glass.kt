@@ -1003,9 +1003,11 @@ internal fun BoxScope.GlassTopHint(shown: Boolean) {
     Box(Modifier.align(Alignment.TopEnd).padding(top = TV_SAFE_TOP, end = TV_SAFE_SIDE).height(58.dp).alpha(alpha), contentAlignment = Alignment.CenterEnd) {
         Clock(Modifier.offset(x = 10.dp).background(Ink.copy(alpha = 0.4f), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 4.dp))
     }
-    Text(
-        "▲ Menu", fontFamily = Sans, fontSize = 12.sp, color = Muted,
-        modifier = Modifier.align(Alignment.TopCenter).padding(top = TV_SAFE_TOP - 6.dp).alpha(alpha)
-            .background(Ink.copy(alpha = 0.4f), RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 5.dp),
-    )
+    // (12.2) On the time's own line.
+    Box(Modifier.align(Alignment.TopCenter).padding(top = TV_SAFE_TOP).height(58.dp).alpha(alpha), contentAlignment = Alignment.Center) {
+        Text(
+            "▲ Menu", fontFamily = Sans, fontSize = 12.sp, color = Muted,
+            modifier = Modifier.background(Ink.copy(alpha = 0.4f), RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 5.dp),
+        )
+    }
 }

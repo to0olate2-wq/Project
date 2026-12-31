@@ -418,7 +418,7 @@ fun SidebarTopBar(
         // results, so Down from it lands on the first result (from the right it reached "See all").
         val boxLeft = tv && !tools && title != null
         if (title != null) {
-            Column((if (boxLeft) Modifier else Modifier.weight(1f)).padding(end = if (boxLeft) 24.dp else 16.dp)) {
+            Column((if (boxLeft) Modifier else Modifier.weight(1f)).padding(start = if (tv) 4.dp else 0.dp, end = if (boxLeft) 24.dp else 16.dp)) {
                 Text(title, fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 24.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (subtitle != null) Text(subtitle, fontFamily = Sans, fontSize = 13.sp, color = Faint, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
