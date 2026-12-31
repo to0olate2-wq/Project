@@ -1,0 +1,7 @@
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+PhoneCinemaLists > audit STARTED
+PhoneCinemaLists > audit PASSED
+PlayerSmallSideLive > audit STARTED
+PlayerSmallSideLive > audit PASSED
+TvPages > audit STARTED
+TvPages > audit PASSED

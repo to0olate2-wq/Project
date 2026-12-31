@@ -1,0 +1,18 @@
+{"width":1480,"height":720,"density":2.0,"font":1.0,"items":[
+{"k":"b","w":0,"t":"Back","x":160.0,"y":20.0,"r":232.0,"b":100.0},
+{"k":"t","w":0,"t":"Reminders & alerts","x":244.0,"y":43.92,"r":622.45703,"b":83.4,"sx":244.0,"sy":32.0,"sr":623.0,"sb":88.0,"sp":21.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"t","w":0,"t":"Search settings","x":252.0,"y":153.28,"r":458.125,"b":179.6,"sx":252.0,"sy":145.0,"sr":459.0,"sb":184.0,"sp":14.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"","x":252.0,"y":145.0,"r":1432.0,"b":179.0},
+{"k":"t","w":0,"t":"COMING UP","x":168.0,"y":250.72,"r":321.59998,"b":271.4,"sx":168.0,"sy":244.0,"sr":323.0,"sb":274.0,"sp":11.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"Nothing coming up. In the TV guide, pick a programme that hasn't started yet and choose “Remind me”, or add alert words below.","x":168.0,"y":310.76,"r":1436.7539,"b":373.2,"sx":168.0,"sy":302.0,"sr":1440.0,"sb":378.0,"sp":13.0,"lines":2,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"ALERT WORDS","x":168.0,"y":452.72,"r":358.64453,"b":473.4,"sx":168.0,"sy":446.0,"sr":360.0,"sb":476.0,"sp":11.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"Any programme with these words in its name comes up as a reminder, on the channels you can see. The TV guide's search can add one too (“Alert me”).","x":168.0,"y":512.76,"r":1392.7305,"b":575.2,"sx":168.0,"sy":504.0,"sr":1440.0,"sb":580.0,"sp":13.0,"lines":2,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"+ Add alert word","x":168.0,"y":608.0,"r":432.0,"b":680.0},
+{"k":"t","w":0,"t":"+ Add alert word","x":196.0,"y":633.76,"r":403.3164,"b":658.2,"sx":196.0,"sy":626.0,"sr":404.0,"sb":662.0,"sp":13.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"b","w":0,"t":"Me","x":29.0,"y":24.0,"r":97.0,"b":92.0},
+{"k":"b","w":0,"t":"Home","x":19.0,"y":134.0,"r":107.0,"b":222.0},
+{"k":"b","w":0,"t":"Live","x":19.0,"y":248.0,"r":107.0,"b":336.0},
+{"k":"b","w":0,"t":"Films","x":19.0,"y":362.0,"r":107.0,"b":450.0},
+{"k":"b","w":0,"t":"Series","x":19.0,"y":476.0,"r":107.0,"b":564.0},
+{"k":"b","w":0,"t":"More","x":19.0,"y":590.0,"r":107.0,"b":678.0}
+]}

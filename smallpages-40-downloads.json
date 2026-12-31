@@ -1,0 +1,17 @@
+{"width":640,"height":4800,"density":2.0,"font":1.0,"items":[
+{"k":"b","w":0,"t":"Back","x":16.0,"y":20.0,"r":96.0,"b":100.0},
+{"k":"t","w":0,"t":"Downloads","x":108.0,"y":43.92,"r":327.66406,"b":83.4,"sx":108.0,"sy":32.0,"sr":328.0,"sb":88.0,"sp":21.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"b","w":0,"t":"Search","x":544.0,"y":20.0,"r":624.0,"b":100.0},
+{"k":"b","w":0,"t":"✓ Wi-Fi only","x":32.0,"y":120.0,"r":247.0,"b":192.0},
+{"k":"t","w":0,"t":"✓ Wi-Fi only","x":60.0,"y":146.76,"r":218.21484,"b":171.2,"sx":60.0,"sy":138.0,"sr":219.0,"sb":174.0,"sp":13.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"b","w":0,"t":"Delete when watched","x":263.0,"y":120.0,"r":590.0,"b":192.0},
+{"k":"t","w":0,"t":"Delete when watched","x":291.0,"y":145.76,"r":561.46875,"b":170.2,"sx":291.0,"sy":138.0,"sr":562.0,"sb":174.0,"sp":13.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"t","w":0,"t":"0 MB free  ·  Downloads use Wi-Fi only","x":32.0,"y":219.76,"r":506.48438,"b":244.2,"sx":32.0,"sy":212.0,"sr":507.0,"sb":248.0,"sp":13.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"Nothing downloaded yet","x":65.0,"y":377.44,"r":575.14844,"b":418.8,"sx":65.0,"sy":364.0,"sr":576.0,"sb":424.0,"sp":22.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"t","w":0,"t":"On a film's page, or beside an episode, tap Download to watch it later without internet.","x":33.0,"y":448.28,"r":607.0,"b":513.6,"sx":32.0,"sy":440.0,"sr":608.0,"sb":518.0,"sp":14.0,"lines":2,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Home","x":44.0,"y":4696.0,"r":148.0,"b":4792.0},
+{"k":"b","w":0,"t":"Live","x":156.0,"y":4696.0,"r":260.0,"b":4792.0},
+{"k":"b","w":0,"t":"Films","x":268.0,"y":4696.0,"r":372.0,"b":4792.0},
+{"k":"b","w":0,"t":"Series","x":380.0,"y":4696.0,"r":484.0,"b":4792.0},
+{"k":"b","w":0,"t":"More","x":492.0,"y":4696.0,"r":596.0,"b":4792.0}
+]}

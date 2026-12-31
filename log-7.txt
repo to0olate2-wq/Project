@@ -1,0 +1,7 @@
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+PlayerUpLive > audit STARTED
+PlayerUpLive > audit PASSED
+SmallPages > audit STARTED
+SmallPages > audit PASSED
+TvClassicLists > audit STARTED
+TvClassicLists > audit PASSED

@@ -1,0 +1,17 @@
+{"width":640,"height":4800,"density":2.0,"font":1.0,"items":[
+{"k":"b","w":0,"t":"Back","x":16.0,"y":20.0,"r":96.0,"b":100.0},
+{"k":"t","w":0,"t":"Recordings","x":108.0,"y":27.92,"r":329.8203,"b":67.4,"sx":108.0,"sy":16.0,"sr":330.0,"sb":72.0,"sp":21.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"t","w":0,"t":"This device · 0 MB free","x":108.0,"y":79.24,"r":373.1328,"b":101.8,"sx":108.0,"sy":72.0,"sr":374.0,"sb":105.0,"sp":12.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Search","x":544.0,"y":20.0,"r":624.0,"b":100.0},
+{"k":"b","w":0,"t":"All","x":32.0,"y":132.0,"r":121.0,"b":204.0},
+{"k":"t","w":0,"t":"All","x":60.0,"y":157.76,"r":93.0,"b":182.2,"sx":60.0,"sy":150.0,"sr":93.0,"sb":186.0,"sp":13.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"b","w":0,"t":"Recording settings","x":137.0,"y":132.0,"r":427.0,"b":204.0},
+{"k":"t","w":0,"t":"Recording settings","x":165.0,"y":157.76,"r":398.42578,"b":182.2,"sx":165.0,"sy":150.0,"sr":399.0,"sb":186.0,"sp":13.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"t","w":0,"t":"Nothing recorded yet","x":97.0,"y":333.44,"r":542.6172,"b":374.8,"sx":97.0,"sy":320.0,"sr":543.0,"sb":380.0,"sp":22.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"t","w":0,"t":"While watching a live channel, choose Record. In the TV guide, pick a programme to record it, or every episode of a series. Past programmes with a replay can be saved too.","x":35.0,"y":404.28,"r":605.0,"b":586.6,"sx":32.0,"sy":396.0,"sr":608.0,"sb":591.0,"sp":14.0,"lines":5,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Home","x":44.0,"y":4696.0,"r":148.0,"b":4792.0},
+{"k":"b","w":0,"t":"Live","x":156.0,"y":4696.0,"r":260.0,"b":4792.0},
+{"k":"b","w":0,"t":"Films","x":268.0,"y":4696.0,"r":372.0,"b":4792.0},
+{"k":"b","w":0,"t":"Series","x":380.0,"y":4696.0,"r":484.0,"b":4792.0},
+{"k":"b","w":0,"t":"More","x":492.0,"y":4696.0,"r":596.0,"b":4792.0}
+]}

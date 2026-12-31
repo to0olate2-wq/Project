@@ -1,0 +1,16 @@
+{"width":1480,"height":720,"density":2.0,"font":1.0,"items":[
+{"k":"b","w":0,"t":"Settings","x":1372.0,"y":44.0,"r":1452.0,"b":124.0},
+{"k":"t","w":0,"t":"The ","x":44.0,"y":228.88159,"r":142.30078,"b":276.032,"sx":44.0,"sy":214.0,"sr":143.0,"sb":283.0,"sp":25.080002,"lines":1,"ell":false,"over":true,"face":"other","weight":500},
+{"k":"t","w":0,"t":"Player","x":143.0,"y":210.76,"r":368.94922,"b":282.2,"sx":143.0,"sy":188.0,"sr":369.0,"sb":292.0,"sp":38.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"t","w":0,"t":"Live TV, films and series from your own playlists.","x":44.0,"y":318.84,"r":809.35547,"b":350.8,"sx":44.0,"sy":308.0,"sr":810.0,"sb":355.0,"sp":17.0,"lines":1,"ell":false,"over":true,"face":"other","weight":500},
+{"k":"b","w":0,"t":"Add playlist","x":44.0,"y":415.0,"r":730.0,"b":503.0},
+{"k":"t","w":0,"t":"Add playlist","x":521.0,"y":447.8,"r":695.0,"b":476.0,"sx":325.0,"sy":439.0,"sr":498.0,"sb":480.0,"sp":15.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"b","w":0,"t":"Devices","x":750.0,"y":415.0,"r":1436.0,"b":503.0},
+{"k":"t","w":0,"t":"Devices","x":1059.0,"y":447.8,"r":1174.4297,"b":476.0,"sx":1059.0,"sy":439.0,"sr":1175.0,"sb":480.0,"sp":15.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"t","w":0,"t":"YOUR PLAYLISTS","x":44.0,"y":557.72,"r":271.02576,"b":578.4,"sx":44.0,"sy":551.0,"sr":273.0,"sb":581.0,"sp":11.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"b","w":0,"t":"FILE","x":44.0,"y":603.0,"r":1436.0,"b":684.0},
+{"k":"t","w":0,"t":"FILE","x":52.0,"y":674.72,"r":104.0,"b":695.4,"sx":52.0,"sy":670.0,"sr":220.0,"sb":684.0,"sp":11.0,"lines":1,"ell":false,"over":false,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"Home","x":220.0,"y":649.4,"r":332.0,"b":687.0,"sx":220.0,"sy":637.0,"sr":332.0,"sb":684.0,"sp":20.0,"lines":1,"ell":false,"over":true,"face":"other","weight":600},
+{"k":"b","w":0,"t":"Edit","x":1244.0,"y":643.0,"r":1324.0,"b":684.0},
+{"k":"b","w":0,"t":"Remove","x":1340.0,"y":643.0,"r":1420.0,"b":684.0}
+]}

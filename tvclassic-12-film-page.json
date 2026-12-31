@@ -1,0 +1,22 @@
+{"width":1920,"height":1080,"density":2.0,"font":1.0,"items":[
+{"k":"t","w":0,"t":"DRAMA","x":96.0,"y":126.24,"r":197.8,"b":148.8,"sx":96.0,"sy":120.0,"sr":199.0,"sb":152.0,"sp":12.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"EN - The Long Harbour: The Return of the Lighthouse Keeper (2023) EXTENDED 4K HDR DV","x":96.0,"y":177.6,"r":1032.6875,"b":378.0,"sx":96.0,"sy":164.0,"sr":1064.0,"sb":380.0,"sp":30.0,"lines":3,"ell":false,"over":false,"face":"Inter","weight":700},
+{"k":"t","w":0,"t":"★ 7.8","x":96.0,"y":401.28,"r":169.8711,"b":427.6,"sx":96.0,"sy":392.0,"sr":170.0,"sb":432.0,"sp":14.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Resume 20:00","x":96.0,"y":468.0,"r":430.0,"b":556.0},
+{"k":"t","w":0,"t":"Resume 20:00","x":1.07374182E9,"y":500.8,"r":1.07374208E9,"b":529.0,"sx":180.0,"sy":492.0,"sr":394.0,"sb":533.0,"sp":15.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"b","w":0,"t":"Start over","x":450.0,"y":468.0,"r":711.0,"b":556.0},
+{"k":"t","w":0,"t":"Start over","x":534.0,"y":500.8,"r":674.51953,"b":529.0,"sx":534.0,"sy":492.0,"sr":675.0,"sb":533.0,"sp":15.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"b","w":0,"t":"My list","x":731.0,"y":468.0,"r":946.0,"b":556.0},
+{"k":"t","w":0,"t":"My list","x":815.0,"y":500.8,"r":909.20703,"b":529.0,"sx":815.0,"sy":492.0,"sr":910.0,"sb":533.0,"sp":15.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"b","w":0,"t":"Download","x":966.0,"y":468.0,"r":1231.0,"b":556.0},
+{"k":"t","w":0,"t":"Download","x":1050.0,"y":500.8,"r":1194.7969,"b":529.0,"sx":1050.0,"sy":492.0,"sr":1195.0,"sb":533.0,"sp":15.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500},
+{"k":"t","w":0,"t":"More like this","x":96.0,"y":641.92,"r":369.21875,"b":681.4,"sx":96.0,"sy":630.0,"sr":370.0,"sb":686.0,"sp":21.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"b","w":0,"t":"Up","x":96.0,"y":706.0,"r":336.0,"b":1066.0},
+{"k":"t","w":0,"t":"Up","x":96.0,"y":1084.76,"r":131.0,"b":1109.2,"sx":96.0,"sy":1078.0,"sr":131.0,"sb":1080.0,"sp":13.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"AR - ليلة في القاهرة Midnight in Cairo 1080p","x":364.0,"y":706.0,"r":604.0,"b":1066.0},
+{"k":"t","w":0,"t":"AR - ليلة في القاهرة Midnight in Cairo 1080p","x":364.0,"y":1081.76,"r":593.0,"b":1106.2,"sx":364.0,"sy":1073.0,"sr":604.0,"sb":1080.0,"sp":13.0,"lines":1,"ell":true,"over":true,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Salt Road","x":632.0,"y":706.0,"r":872.0,"b":1066.0},
+{"k":"t","w":0,"t":"Salt Road","x":632.0,"y":1084.76,"r":750.2578,"b":1109.2,"sx":632.0,"sy":1078.0,"sr":751.0,"sb":1080.0,"sp":13.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Back","x":80.0,"y":20.0,"r":160.0,"b":100.0},
+{"k":"b","w":0,"t":"Search","x":1760.0,"y":20.0,"r":1840.0,"b":100.0}
+]}
