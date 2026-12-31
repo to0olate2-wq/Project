@@ -1372,7 +1372,7 @@ private fun AddPlaylistDialog(
 private fun MoreOptions(onOpen: () -> Unit) {
     val shape = RoundedCornerShape(50)
     Row(
-        Modifier.focusRing(shape).clip(shape).clickable(onClick = onOpen).padding(horizontal = 10.dp, vertical = 9.dp),
+        Modifier.focusRing(shape).clip(shape).clickable(onClick = onOpen).tall(40.dp).padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text("More options", fontFamily = Sans, fontWeight = FontWeight.Medium, fontSize = 14.sp, color = Muted)

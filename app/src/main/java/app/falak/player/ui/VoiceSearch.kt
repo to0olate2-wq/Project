@@ -94,6 +94,7 @@ fun VoiceButtons(lang: String, onSpeak: () -> Unit, onLanguage: () -> Unit) {
                 .background(if (focused) Paper else Ink3, shape)
                 .border(1.dp, if (focused) Paper else Hairline, shape)
                 .clickable(interactionSource = interaction, indication = null, onClick = onLanguage)
+                .tall(26.dp)
                 .padding(horizontal = 8.dp, vertical = 3.dp),
             contentAlignment = Alignment.Center,
         ) {
