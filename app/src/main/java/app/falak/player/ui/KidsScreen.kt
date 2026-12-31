@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -162,8 +163,8 @@ private fun GroupPickerPage(
     }
     val index = vm.index
     val kinds = remember(index) { Kind.entries.filter { index.groupsOf(it).isNotEmpty() } }
-    var kind by remember { mutableStateOf(kinds.firstOrNull() ?: Kind.LIVE) }
-    var query by remember { mutableStateOf("") }
+    var kind by rememberSaveable { mutableStateOf(kinds.firstOrNull() ?: Kind.LIVE) }
+    var query by rememberSaveable { mutableStateOf("") }
     val groups = index.groupsOf(kind)
     val names = remember(groups, query) {
         // Suggested groups come first.

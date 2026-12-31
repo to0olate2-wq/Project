@@ -54,6 +54,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -131,7 +132,8 @@ fun GuideScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, C
             value = System.currentTimeMillis()
         }
     }
-    var day by remember { mutableIntStateOf(0) }
+    // (12.2) Kept while another page is over the guide (a film from it, Settings).
+    var day by rememberSaveable { mutableIntStateOf(0) }
     // (11.3) Counts the returns to the guide that found "now" gone from view: the hours shown start afresh then.
     var hoursAnew by remember { mutableIntStateOf(0) }
     val windowStart = remember(day, hoursAnew) {
