@@ -293,6 +293,7 @@ abstract class AuditBase : ScreenshotBase() {
             }
             vm.openArrange(Kind.LIVE, null)
             shoot("41-arrange")
+            shoot("42-arrange-later")
             settingsMoreForTest = false
         }
     }
