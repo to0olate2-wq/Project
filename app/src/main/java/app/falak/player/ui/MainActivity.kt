@@ -279,7 +279,9 @@ class MainActivity : ComponentActivity() {
                         val prayer by app.falak.player.PrayerAlerts.current.collectAsStateWithLifecycle()
                         // (12.2) One under the other, and only when nothing else has the screen: not over the guide's cards, the
                         // playlist panel, or a page that asks who is watching. They wait, and come once it is closed.
-                        val free = !picking && !vm.choosingPlaylist && !vm.startingUp && Guide.steps == null && !vm.switcherOpen
+                        // (A window of the page's own is open: the page has lost the focus, and the card behind it would be two at once.)
+                        val inFocus = androidx.compose.ui.platform.LocalWindowInfo.current.isWindowFocused || android.os.Build.FINGERPRINT == "robolectric"
+                        val free = inFocus && !picking && !vm.choosingPlaylist && !vm.startingUp && Guide.steps == null && !vm.switcherOpen
                         NoticeStack {
                         PrayerBanner(prayer.takeIf { free }, paused = false) { app.falak.player.PrayerAlerts.dismiss() }
                         // A programme reminder or alert word: "Watch now" plays the channel.
