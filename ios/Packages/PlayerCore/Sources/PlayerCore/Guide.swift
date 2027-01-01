@@ -146,6 +146,11 @@ public struct ParsedGuide: Sendable {
 public enum Epg {
     /// Reads an XMLTV file (plain or .gz) and returns the programmes of matched channels. [shiftMs] corrects guides with a wrong time zone.
     public static func parse(file: URL, matcher: GuideMatcher, now: Int64, shiftMs: Int64 = 0) throws -> ParsedGuide {
+        try opened(file) { run($0, matcher: matcher, now: now, shiftMs: shiftMs) }
+    }
+
+    /// An XMLTV file (plain or .gz), ready to be read by [read].
+    static func opened<T>(_ file: URL, _ read: (XMLParser) throws -> T) throws -> T {
         var url = file
         var temp: URL?
         if try GZip.isGzip(file) {
@@ -156,7 +161,9 @@ public enum Epg {
         }
         defer { if let temp { try? FileManager.default.removeItem(at: temp) } }
         guard let parser = XMLParser(contentsOf: url) else { throw LoadError.empty("The guide file can't be read") }
-        return run(parser, matcher: matcher, now: now, shiftMs: shiftMs)
+        parser.shouldProcessNamespaces = false
+        parser.shouldResolveExternalEntities = false
+        return try read(parser)
     }
 
     static func run(_ parser: XMLParser, matcher: GuideMatcher, now: Int64, shiftMs: Int64) -> ParsedGuide {

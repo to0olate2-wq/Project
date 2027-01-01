@@ -82,7 +82,7 @@ struct ElsewhereRow: View {
             HStack(spacing: 12) {
                 Logo(url: channel.logo, name: channel.name, wide: channel.kind == .live)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(channel.name).lineLimit(1)
+                    Text(channel.shownName).lineLimit(1)
                     Text([what, channel.group].filter { !$0.isEmpty }.joined(separator: " · "))
                         .font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
                 }

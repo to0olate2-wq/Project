@@ -109,7 +109,7 @@ extension PlayerScreen {
 
     /// The programme on a channel, or the film's name.
     var headline: String {
-        current.kind == .live ? (library.nowPlaying(current)?.title ?? current.name) : current.name
+        current.kind == .live ? (library.nowPlaying(current)?.title ?? current.name) : current.shownName
     }
 
     /// "Sport 1 · FHD · 38 min left", "2025 · 1 h 52 min".

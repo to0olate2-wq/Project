@@ -165,6 +165,16 @@ final class DownloadCenter {
         pump()
     }
 
+    /// A playlist's login was changed: its downloads go on with the new one, also those the old one made fail.
+    func loginChanged() {
+        for i in items.indices where items[i].state != .done && Library.shared.movedLink(items[i]) != nil {
+            if items[i].state == .running { stop(items[i].id) }
+            if items[i].state != .paused { items[i].state = .queued; items[i].note = "" }
+        }
+        save(force: true)
+        pump()
+    }
+
     /// Stops it if it's downloading and removes it, file and all.
     func delete(_ id: String) {
         guard let gone = item(id) else { return }
@@ -228,6 +238,13 @@ final class DownloadCenter {
         guard session != nil, !watching else { return }
         if Prefs.shared.settings.downloadWifiOnly && !onWifi { return }
         guard let next = Offline.next(items), !settling.contains(next.id), let i = items.firstIndex(where: { $0.id == next.id }) else { return }
+        if let now = Library.shared.movedLink(next) {
+            // The playlist's password (or server) changed since: what was kept asks with the old one, so it starts over.
+            items[i].url = now
+            items[i].done = 0
+            try? FileManager.default.removeItem(at: resumeFile(next.id))
+            return pump()
+        }
         let task: URLSessionDownloadTask
         let session: URLSession = plain.contains(next.id) ? plainSession : self.session
         if let data = try? Data(contentsOf: resumeFile(next.id)) {

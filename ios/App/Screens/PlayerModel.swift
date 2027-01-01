@@ -45,6 +45,15 @@ class PlayerModel: NSObject, ObservableObject {
     /// The picture's size, for "FHD" beside the channel's name.
     @Published var pictureSize: CGSize = .zero
     let clock = PlayerClock()
+    /// Where its sound, subtitles and picture size are remembered (this channel, film or series).
+    var memoryKey = ""
+    /// 0 Fit, 1 Stretch, 2 Zoom.
+    var aspect: Int { min(max(PictureSize.of(memoryKey), 0), 2) }
+    func setAspect(_ size: Int) {
+        PictureSize.set(memoryKey, size)
+        fitPicture()
+        objectWillChange.send()
+    }
     /// What the lock screen and Control Center show while it plays.
     var title = ""
     var live = false
@@ -293,7 +302,6 @@ final class AppleModel: PlayerModel {
     private let player: AVPlayer
     private let item: AVPlayerItem
     private let layerView = PaneVideo.AVSurface()
-    private let memoryKey: String
     private let startAt: Int64
     /// Where it was when it closed, its length (ms) and whether it played to the end.
     var stopped: (Int64, Int64, Bool) -> Void = { _, _, _ in }
@@ -326,16 +334,18 @@ final class AppleModel: PlayerModel {
         item.externalMetadata = meta
         player = AVPlayer(playerItem: item)
         player.allowsExternalPlayback = true
-        memoryKey = TrackMemory.key(channel)
         self.startAt = startAt
         super.init()
+        memoryKey = TrackMemory.key(channel)
         self.title = title
         live = channel.kind == .live
         // The sound and subtitles last chosen for this series or channel come first (as with VLC), then Settings.
-        let kept = TrackMemory.get(memoryKey)
-        let audioLang = kept.audio.flatMap(TrackMemory.language) ?? prefs.audioLang
+        let kept = TrackMemory.wanted(memoryKey, live: live)
+        // (Kept from VLC's player it is a track's name, which mostly says its language.)
+        func lang(_ k: String) -> String? { TrackMemory.language(k) ?? trackLanguage(k) }
+        let audioLang = kept.audio.flatMap(lang) ?? prefs.audioLang
         let subtitleLang: String? = kept.subtitle == "-" ? nil
-            : (kept.subtitle.flatMap(TrackMemory.language) ?? (live ? TrackMemory.lately.flatMap { $0 == "any" ? nil : $0 } : nil)
+            : (kept.subtitle.flatMap(lang) ?? (live ? TrackMemory.lately.flatMap { $0 == "any" ? nil : $0 } : nil)
                 ?? (prefs.subtitlesOn ? prefs.subtitleLang : nil))
         if !audioLang.isEmpty {
             player.setMediaSelectionCriteria(
@@ -367,8 +377,8 @@ final class AppleModel: PlayerModel {
                 MainActor.assumeIsolated {
                     guard let self, self.settled else { return }
                     self.readPicked()
-                    let item = self.item, key = self.memoryKey
-                    Task { @MainActor in await TrackMemory.remember(item, key: key) }
+                    let item = self.item, key = self.memoryKey, live = self.live
+                    Task { @MainActor in await TrackMemory.remember(item, key: key, live: live) }
                 }
             },
             center.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: item, queue: .main) { [weak self] _ in
@@ -540,7 +550,7 @@ final class AppleModel: PlayerModel {
     }
 
     override func fitPicture() {
-        layerView.playerLayer.videoGravity = [AVLayerVideoGravity.resizeAspect, .resize, .resizeAspectFill][min(max(Prefs.shared.settings.aspect, 0), 2)]
+        layerView.playerLayer.videoGravity = [AVLayerVideoGravity.resizeAspect, .resize, .resizeAspectFill][aspect]
     }
 
     override func smallWindow() {

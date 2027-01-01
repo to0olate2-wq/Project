@@ -150,6 +150,7 @@ struct SettingsPageView: View {
     @Environment(Library.self) private var library
     @Environment(Prefs.self) private var prefs
     /// Live TV's muted picture of the channel you stop on (it uses the subscription's connection and data).
+    @AppStorage("sameTracks") private var sameTracks = true
     @AppStorage("livePreview") private var livePreview = true
     @AppStorage("miniLook") private var miniLook = "bar"
     @AppStorage("livePreviewMobile") private var livePreviewMobile = false
@@ -206,8 +207,8 @@ struct SettingsPageView: View {
             }
             .pickerStyle(.segmented)
         }
-        SettingBox(title: "Picture", note: "How a picture that isn't the screen's shape is shown.") {
-            PictureChoice(value: settings.aspect, choices: [(0, "Fit"), (1, "Stretch"), (2, "Zoom")]) { v in
+        SettingBox(title: "Picture", note: "How a picture that isn't the screen's shape is shown. In the player you can pick another for one channel or film.") {
+            PictureChoice(value: Binding(get: { prefs.settings.aspect }, set: { PictureSize.everywhere($0) }), choices: [(0, "Fit"), (1, "Stretch"), (2, "Zoom")]) { v in
                 switch v {
                 case 0: Scene().frame(width: 62)
                 case 1: Scene()
@@ -246,6 +247,8 @@ struct SettingsPageView: View {
                 Divider()
                 SettingMenu(title: "Language", value: settings.subtitleLang, choices: PLAYER_LANGUAGES.map { ($0.code, $0.name) })
             }
+            Divider()
+            SettingToggle(title: "Same choice everywhere", note: "Subtitles or sound picked in the player go for every channel, or for every film and series.", on: $sameTracks)
             Divider()
             SettingLink(title: "Online subtitles", note: "From OpenSubtitles.com, with your own free key.",
                         value: prefs.settings.osApiKey.isEmpty ? "Off" : "On") { OnlineSubtitlesView() }
@@ -311,7 +314,7 @@ struct SettingsPageView: View {
                         choices: [(0, "Off"), (15, "15 minutes"), (30, "30 minutes"), (60, "1 hour"), (120, "2 hours")])
         }
         SettingBox(title: "The lists") {
-            SettingToggle(title: "Tidy channel names", note: "\"AR: MBC 1 FHD\" shows as \"MBC 1\".", on: settings.cleanNames)
+            SettingToggle(title: "Tidy names", note: "\"AR: MBC 1 FHD\" shows as \"MBC 1\". Films and series too.", on: settings.cleanNames)
             Divider()
             SettingToggle(title: "One entry per channel", note: "Several qualities show once, and the best plays.", on: settings.mergeDuplicates)
             Divider()
@@ -403,6 +406,8 @@ struct SettingsPageView: View {
                 .pickerStyle(.segmented)
         }
         SettingBox {
+            SettingLink(title: "Home rows", note: "Put them in your order, and hide the ones you don't want.") { HomeRowsPage() }
+            Divider()
             SettingLink(title: "Tab bar", note: "Put the buttons at the bottom in your order.") { TabBarSettings() }
         }
     }

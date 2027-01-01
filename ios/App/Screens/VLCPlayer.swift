@@ -117,14 +117,11 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
         return Int64(t) + Int64(since * 1000) - Int64(player.currentVideoSubTitleDelay / 1000)
     }
 
-    /// Where the tracks picked by hand are remembered (this channel, film or series).
-    private var memoryKey = ""
-
     /// Picked by hand: used now and remembered for next time.
     override func pickAudio(_ i: Int32) {
         pickedAudio = true
         setAudio(i)
-        TrackMemory.save(memoryKey, audio: name(of: i, in: audioTracks), subtitle: nil)
+        TrackMemory.save(memoryKey, audio: name(of: i, in: audioTracks), subtitle: nil, live: live)
     }
 
     override func pickSubtitle(_ i: Int32) {
@@ -132,7 +129,7 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
         setSubtitle(i)
         let name = name(of: i, in: subtitleTracks)
         wantedSubtitle = i == -1 ? "-" : name
-        TrackMemory.save(memoryKey, audio: nil, subtitle: i == -1 ? "-" : name)
+        TrackMemory.save(memoryKey, audio: nil, subtitle: i == -1 ? "-" : name, live: live)
         if live { TrackMemory.lately = i == -1 ? nil : trackLanguage(name) ?? "any" }
     }
 
@@ -308,9 +305,9 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
     /// The iPhone was turned, or a panel opened beside the picture.
     private func turned(_ v: UIView) {
         fitSubtitles(in: v.bounds.size)
-        own?.canvas.fill = prefs.aspect
+        own?.canvas.fill = aspect
         own?.canvas.picture = player.videoSize
-        if prefs.aspect != 0, v.bounds.size != fittedBox { fitPicture() }
+        if aspect != 0, v.bounds.size != fittedBox { fitPicture() }
         let size = player.videoSize
         if size != pictureSize { pictureSize = size }
     }
@@ -319,8 +316,8 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
         guard let v = screen, v.bounds.width > 0, v.bounds.height > 0 else { return }
         fittedBox = v.bounds.size
         let ratio = "\(Int(v.bounds.width)):\(Int(v.bounds.height))"
-        player.videoAspectRatio = prefs.aspect == 1 ? strdup(ratio) : nil
-        player.videoCropGeometry = prefs.aspect == 2 ? strdup(ratio) : nil
+        player.videoAspectRatio = aspect == 1 ? strdup(ratio) : nil
+        player.videoCropGeometry = aspect == 2 ? strdup(ratio) : nil
     }
 
     private func setAudio(_ i: Int32) { player.currentAudioTrackIndex = i; audioTrack = i }
@@ -331,7 +328,7 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
         if i >= 0, let own, !own.broken, n.hasPrefix("DVB subtitles") {
             ownTrack = i
             if player.currentVideoSubTitleIndex != -1 { player.currentVideoSubTitleIndex = -1 }
-            own.canvas.fill = prefs.aspect
+            own.canvas.fill = aspect
             own.canvas.picture = player.videoSize
             own.show(n, nth: subtitleTracks.prefix { $0.id != i }.filter { $0.name == n }.count)
         } else {
@@ -413,7 +410,7 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
 
     /// Once it plays: the picture size and the audio and subtitle languages picked in Settings.
     private func settle() {
-        if prefs.aspect != 0 { fitPicture() }
+        if aspect != 0 { fitPicture() }
         readTracks()
         choose()
         if let v = screen { fitSubtitles(in: v.bounds.size) }
@@ -425,10 +422,13 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
     /// The tracks to use, asked again whenever more of them come in, until one is picked by hand. Tracks picked by
     /// hand last time on this channel, film or series come back first (as Android's), then Settings' languages.
     private func choose() {
-        let kept = TrackMemory.get(memoryKey)
+        let kept = TrackMemory.wanted(memoryKey, live: live)
         func find(_ kept: String, _ list: [PlayerTrack]) -> PlayerTrack? {
             if let lang = TrackMemory.language(kept) { return list.first { trackMatches($0.name, language: lang) } }
-            return list.first { $0.name == kept }
+            if let t = list.first(where: { $0.name == kept }) { return t }
+            // Picked on another channel or film: the same language there, whatever the track is called.
+            guard let lang = trackLanguage(kept) else { return nil }
+            return list.first { trackLanguage($0.name) == lang }
         }
         if !pickedAudio {
             if let a = kept.audio, let t = find(a, audioTracks) {
@@ -499,13 +499,42 @@ enum TrackMemory {
         return (v[0].isEmpty ? nil : v[0], v[1].isEmpty ? nil : v[1])
     }
 
+    /// What is picked on one channel goes for every channel, and on a film or a series for all of them (Ahmed picked it
+    /// from a list, Jan 2027; Android's 11.7). Off: each keeps its own.
+    static var same: Bool {
+        get { UserDefaults.standard.object(forKey: "sameTracks") as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: "sameTracks") }
+    }
+
+    private static func everywhere(_ live: Bool) -> String { live ? "*live" : "*vod" }
+
+    /// The sound and subtitles to begin with: the last pick anywhere, else this one's own from before.
+    static func wanted(_ key: String, live: Bool) -> (audio: String?, subtitle: String?) {
+        let own = get(key)
+        guard same else { return own }
+        let all = get(everywhere(live))
+        return (all.audio ?? own.audio, all.subtitle ?? own.subtitle)
+    }
+
+    /// Settings' own languages were changed: they count again, not what was picked in the player before.
+    static func settingsChanged() {
+        for live in [true, false] { clear(everywhere(live)) }
+        lately = nil
+    }
+
+    private static func clear(_ key: String) {
+        var all = UserDefaults.standard.dictionary(forKey: store) as? [String: [String]] ?? [:]
+        guard all.removeValue(forKey: key) != nil else { return }
+        UserDefaults.standard.set(all, forKey: store)
+    }
+
     /// A language kept from Apple's player ("lang:ar"), as a language code; nil for a VLC track's name.
     static func language(_ kept: String) -> String? {
         kept.hasPrefix("lang:") ? String(kept.dropFirst(5)) : nil
     }
 
     /// Apple's player: what was picked in its sound and subtitle menu, kept by language for next time.
-    @MainActor static func remember(_ item: AVPlayerItem, key: String) async {
+    @MainActor static func remember(_ item: AVPlayerItem, key: String, live: Bool) async {
         let asset = item.asset
         let selection = item.currentMediaSelection
         var audio: String?, subtitle: String?
@@ -520,11 +549,16 @@ enum TrackMemory {
                 subtitle = "-"
             }
         }
-        if audio != nil || subtitle != nil { save(key, audio: audio, subtitle: subtitle) }
+        if audio != nil || subtitle != nil { save(key, audio: audio, subtitle: subtitle, live: live) }
     }
 
-    static func save(_ key: String, audio: String?, subtitle: String?) {
+    static func save(_ key: String, audio: String?, subtitle: String?, live: Bool) {
         guard !key.isEmpty else { return }
+        put(key, audio: audio, subtitle: subtitle)
+        if same { put(everywhere(live), audio: audio, subtitle: subtitle) }
+    }
+
+    private static func put(_ key: String, audio: String?, subtitle: String?) {
         var all = UserDefaults.standard.dictionary(forKey: store) as? [String: [String]] ?? [:]
         var v = all[key] ?? ["", "", ""]
         if let audio { v[0] = audio }
@@ -534,7 +568,7 @@ enum TrackMemory {
         all[key] = v
         if all.count > 400 {
             let oldest = all.sorted { (Int64($0.value.last ?? "") ?? 0) < (Int64($1.value.last ?? "") ?? 0) }.prefix(all.count - 400)
-            for (k, _) in oldest { all[k] = nil }
+            for (k, _) in oldest where !k.hasPrefix("*") { all[k] = nil }
         }
         UserDefaults.standard.set(all, forKey: store)
     }

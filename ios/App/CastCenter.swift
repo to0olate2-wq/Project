@@ -95,7 +95,7 @@ final class CastCenter {
         info.streamType = live ? .live : .buffered
         info.contentType = CastLinks.contentType(link)
         let meta = GCKMediaMetadata(metadataType: live ? .generic : .movie)
-        meta.setString(ch.name, forKey: kGCKMetadataKeyTitle)
+        meta.setString(ch.shownName, forKey: kGCKMetadataKeyTitle)
         if ch.logo.hasPrefix("http"), let logo = URL(string: ch.logo) {
             meta.addImage(GCKImage(url: logo, width: 480, height: 270))
         }

@@ -129,7 +129,7 @@ struct NLHero: View {
         ZStack(alignment: regular ? .leading : .bottom) {
             Color.black
             Color.clear.overlay {
-                RemoteImage(url: ch.logo, points: 500) { DrawnPoster(name: ch.name) }
+                RemoteImage(url: ch.logo, points: 500) { DrawnPoster(name: ch.shownName) }
             }
             .blur(radius: regular ? 40 : 0)
             .opacity(regular ? 0.6 : 1)
@@ -142,7 +142,7 @@ struct NLHero: View {
             if regular {
                 HStack(alignment: .center, spacing: 28) {
                     Color.clear.frame(width: flat ? 150 : 220, height: flat ? 225 : 330)
-                        .overlay { RemoteImage(url: ch.logo, points: 330) { DrawnPoster(name: ch.name) } }
+                        .overlay { RemoteImage(url: ch.logo, points: 330) { DrawnPoster(name: ch.shownName) } }
                         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                         .shadow(color: .black.opacity(0.5), radius: 18, y: 8)
                     words(ch, align: .leading)
@@ -167,7 +167,7 @@ struct NLHero: View {
                 .padding(.horizontal, 8).padding(.vertical, 4)
                 .background(Theme.accent, in: Capsule())
             TileButton(channel: ch, playing: $playing) {
-                Text(ch.name)
+                Text(ch.shownName)
                     .font(.system(size: 32, weight: .heavy))
                     .multilineTextAlignment(align == .center ? .center : .leading)
                     .lineLimit(2).minimumScaleFactor(0.6)
@@ -262,7 +262,7 @@ struct GroupTile: View {
             HStack(spacing: -22) {
                 ForEach(Array(three.enumerated()), id: \.element.id) { i, ch in
                     Color.clear.frame(width: 48, height: 72)
-                        .overlay { RemoteImage(url: ch.logo, points: 72) { DrawnPoster(name: ch.name) } }
+                        .overlay { RemoteImage(url: ch.logo, points: 72) { DrawnPoster(name: ch.shownName) } }
                         .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                         .rotationEffect(.degrees(Double(i - 1) * 8))
                         .shadow(color: .black.opacity(0.35), radius: 4)

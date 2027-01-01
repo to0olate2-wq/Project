@@ -58,7 +58,7 @@ enum QuickActions {
         func add(_ ch: Channel, _ subtitle: String, _ icon: String) {
             guard seen.insert(ch.id).inserted else { return }
             items.append(UIApplicationShortcutItem(
-                type: play, localizedTitle: ch.name, localizedSubtitle: subtitle,
+                type: play, localizedTitle: ch.shownName, localizedSubtitle: subtitle,
                 icon: UIApplicationShortcutIcon(systemImageName: icon), userInfo: ["id": ch.id as NSString]))
         }
         if let last = lib.recents(.live).first { add(last, "Last channel", "clock.arrow.circlepath") }
@@ -93,7 +93,7 @@ enum Spotlight {
         let list = (lib.favorites(.live) + lib.recents(.live)).filter { seen.insert($0.id).inserted }.prefix(60)
         let items = list.map { ch -> CSSearchableItem in
             let a = CSSearchableItemAttributeSet(contentType: .content)
-            a.title = ch.name
+            a.title = ch.shownName
             a.contentDescription = ch.group.isEmpty ? "Live channel" : "Live channel · \(ch.group)"
             a.keywords = [ch.group, "TV", "live"].filter { !$0.isEmpty }
             return CSSearchableItem(uniqueIdentifier: ch.id, domainIdentifier: domain, attributeSet: a)

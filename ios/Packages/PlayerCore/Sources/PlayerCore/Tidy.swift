@@ -157,6 +157,10 @@ public enum Tidy {
     private static let PREFIX = Pattern(
         #"^\s*(?:[\[(|]\s*[A-Z]{2,3}(?:[ /-][A-Z]{2,3})?\s*[\])|]|[A-Z]{2,3}(?:[ /-][A-Z]{2,3})?\s*(?:[|:▎┃•]|\s[-–—]))\s*[|:▎┃•\-–—]*\s*"#
     )
+    // ...and a language written out ("KANNADA: UDAYA MOVIES"), with a colon or a bar only.
+    private static let LANGUAGE = Pattern(
+        #"^\s*[\[(|]?\s*(?:KANNADA|HINDI|TAMIL|TELUGU|MALAYALAM|MARATHI|BENGALI|BANGLA|PUNJABI|GUJARATI|URDU|ARABIC|ENGLISH|FRENCH|GERMAN|SPANISH|ITALIAN|PORTUGUESE|TURKISH|PERSIAN|KURDISH|RUSSIAN|POLISH|GREEK|ALBANIAN)\s*[\])]?\s*[|:▎┃]+\s*(?=\S)"#
+    )
     private static let QUALITY_WORD = Pattern(
         #"(?i)(?<![\p{L}\p{N}])(fhd|uhd|hd|sd|4k|8k|hevc|h\.?26[45]|1080[pi]?|720p|2160p|50 ?fps|60 ?fps|hq|lq|hdr|full ?hd|ultra ?hd|backup)(?![\p{L}\p{N}])"#
     )
@@ -172,7 +176,7 @@ public enum Tidy {
 
     /// "AR: MBC 1 FHD ᴴᴰ" → "MBC 1"; "|UK| BBC One (Backup)" → "BBC One". Never empty.
     public static func cleanName(_ raw: String) -> String {
-        var t = PREFIX.replace(raw, with: "")
+        var t = PREFIX.replace(LANGUAGE.replace(raw, with: ""), with: "")
         t = SUPERSCRIPT.replace(t, with: " ")
         t = TAG_BRACKET.replace(t, with: " ")
         t = QUALITY_WORD.replace(t, with: " ")

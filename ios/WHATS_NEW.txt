@@ -1,3 +1,11 @@
+Subtitles or sound picked in the player now go for every channel, or for every film and series. Settings, Subtitles & sound turns that off.
+Wrong TV guide? In the player's More: see what other guides say is on now, tap the one on your screen, and the channel keeps it.
+Fit, Stretch or Zoom is kept for each channel, film and series, with a button to use it for everything.
+A reminder changes to its channel by itself after ten seconds, unless you touch Stay here. During a film or a recording it only asks.
+Closed by the phone in the background, the app opens again where you were: the tab, the page, and what was playing.
+Films and series have clean names too: "AR-IN-S - Ek Villain Returns" is "Ek Villain Returns". Settings, Live TV, Tidy names.
+Settings, Look, Home rows: put Home's rows in your order and hide the ones you don't want.
+Downloads go on by themselves after the playlist's password or server changes.
 Sports today in Live TV: the day's matches from your TV guide, the one you touch playing at the top. Touch a channel under the picture to watch the same match there, or a later match to be reminded five minutes before.
 Home shows the matches as cards; See all opens Sports today.
 A new first page, the app's mark as it opens, and it fills up while a playlist comes in.

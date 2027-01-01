@@ -20,11 +20,17 @@ final class ShortGuide {
         #if DEBUG
         if DemoData.on { return }
         #endif
-        guard ch.kind == .live, Library.shared.guide[ch.epgKey]?.isEmpty ?? true,
+        guard ch.kind == .live, Library.shared.pickedGuide(ch) != "", Library.shared.guide[ch.epgKey]?.isEmpty ?? true,
               nowMs() - (asked[ch.id] ?? 0) > 15 * 60_000, Self.url(for: ch.url) != nil else { return }
         asked[ch.id] = nowMs()
         waiting.append(ch)
         pump()
+    }
+
+    /// Picked by hand as the channel's guide ("Wrong TV guide?").
+    func put(_ ch: Channel, _ list: [Program]) {
+        programs[ch.id] = list
+        asked[ch.id] = nowMs()
     }
 
     private func pump() {
@@ -57,7 +63,7 @@ final class ShortGuide {
         }
     }
 
-    private static func fetch(_ ch: Channel) async -> [Program] {
+    static func fetch(_ ch: Channel) async -> [Program] {
         guard let url = url(for: ch.url) else { return [] }
         var req = URLRequest(url: url, timeoutInterval: 10)
         if !ch.userAgent.isEmpty { req.setValue(ch.userAgent, forHTTPHeaderField: "User-Agent") }

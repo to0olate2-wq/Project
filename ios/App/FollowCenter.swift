@@ -84,7 +84,13 @@ final class NotificationTaps: NSObject, UNUserNotificationCenterDelegate {
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         let info = response.notification.request.content.userInfo
         if let channel = info["channel"] as? String {
-            await MainActor.run { Library.shared.play(id: channel) }
+            let playlist = info["playlist"] as? String
+            await MainActor.run {
+                let library = Library.shared
+                // A reminder set in another playlist: that one opens first.
+                if let playlist, playlist != library.currentId, let p = library.playlists.first(where: { $0.id == playlist }) { library.open(p) }
+                library.play(id: channel)
+            }
             return
         }
         guard let id = info["series"] as? String else { return }
@@ -103,7 +109,14 @@ final class NotificationTaps: NSObject, UNUserNotificationCenterDelegate {
     /// Shown even while the app is open.
     func userNotificationCenter(_ center: UNUserNotificationCenter,
                                 willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-        [.banner, .sound, .list]
+        let content = notification.request.content
+        // A programme starts on a channel while the app is open: a card of our own, which changes to it by itself.
+        if let channel = content.userInfo["channel"] as? String, let start = content.userInfo["start"] as? Int64 {
+            let playlist = content.userInfo["playlist"] as? String, title = content.title
+            let taken = await MainActor.run { ReminderCard.shared.came(channel: channel, playlist: playlist, title: title, startsIn: start - nowMs()) }
+            if taken { return [.sound, .list] }
+        }
+        return [.banner, .sound, .list]
     }
 }
 

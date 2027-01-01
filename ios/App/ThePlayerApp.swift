@@ -52,6 +52,7 @@ struct ThePlayerApp: App {
         .onChange(of: phase) { _, now in
             if now == .active {
                 LocalStream.shared.wake()
+                LastPlace.forget()
                 SoundWatch.shared.back()
                 MiniPlayer.shared.appBack()
                 AutoSync.shared.start()
@@ -67,6 +68,7 @@ struct ThePlayerApp: App {
                 }
             }
             if now == .background {
+                LastPlace.save(library)
                 MiniPlayer.shared.appLeft()
                 AutoSync.shared.stop()
                 CloudSync.shared.leave()

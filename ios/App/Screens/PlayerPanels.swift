@@ -197,6 +197,7 @@ extension PlayerScreen {
                     }
                 }
             } label: { OptionLabel("Come back in…", "arrow.uturn.backward.circle") }
+            OptionRow("Wrong TV guide?", "calendar.badge.exclamationmark") { fixingGuide = true }
         }
         if !tall && current.kind != .live && hasEpisodes {
             OptionRow("Episodes", "list.bullet") { panel = .episodes }
@@ -206,9 +207,12 @@ extension PlayerScreen {
                         value: sleep.endsAt.map { "Stops at \($0.formatted(date: .omitted, time: .shortened))" } ?? "Off")
         }
         OptionTitle("Picture")
-        OptionPick(["Fit", "Stretch", "Zoom"], Prefs.shared.settings.aspect) { i in
-            Prefs.shared.settings.aspect = i
-            m.fitPicture()
+        OptionPick(PictureSize.names, m.aspect) { m.setAspect($0) }
+        if m.aspect != Prefs.shared.settings.aspect {
+            OptionRow("Use \(PictureSize.names[m.aspect]) for everything", "checkmark.rectangle.stack") {
+                PictureSize.everywhere(m.aspect)
+                m.setAspect(m.aspect)
+            }
         }
         OptionTitle("About this stream")
         if let ms = PlayState.startedIn { OptionValue("Started in", String(format: "%.1f s", Double(ms) / 1000)) }
@@ -278,6 +282,7 @@ struct SubtitleOptions: View {
         .frame(minHeight: 50)
         Toggle(isOn: Binding(get: { prefs.settings.subtitlesOn }, set: { on in
             prefs.settings.subtitlesOn = on
+            TrackMemory.settingsChanged()
             if on { useWanted() }
         })) { Text("Always start with subtitles") }
             .tint(Theme.accent).frame(minHeight: 50)
@@ -285,7 +290,7 @@ struct SubtitleOptions: View {
             HStack {
                 Text("Language")
                 Spacer()
-                Picker("Language", selection: Binding(get: { prefs.settings.subtitleLang }, set: { prefs.settings.subtitleLang = $0; useWanted() })) {
+                Picker("Language", selection: Binding(get: { prefs.settings.subtitleLang }, set: { prefs.settings.subtitleLang = $0; TrackMemory.settingsChanged(); useWanted() })) {
                     ForEach(PLAYER_LANGUAGES, id: \.code) { l in Text(l.name).tag(l.code) }
                 }
                 .tint(.white)

@@ -101,6 +101,12 @@ struct BrowseView: View {
                 path.append(ask.group)
             }
         }
+        // The page open when iOS closed the app.
+        .onChange(of: library.wantedPage, initial: true) { _, w in
+            guard let w, w.tab == RootView.tag(kind == .live ? PhoneTabs.live : kind == .movie ? PhoneTabs.movies : PhoneTabs.series) else { return }
+            library.wantedPage = nil
+            if w.title.kind == .movie { path.append(FilmLink(film: w.title)) } else { path.append(w.title) }
+        }
         // "See all" of Home's matches.
         .onChange(of: library.wantedSports, initial: true) { _, want in
             guard kind == .live, want else { return }
@@ -887,10 +893,10 @@ struct ChannelRow: View {
     private var row: some View {
         HStack(spacing: 12) {
             Logo(url: channel.logo.isEmpty ? (library.guideLogos[channel.epgKey] ?? "") : channel.logo,
-                 name: channel.name, wide: channel.kind == .live)
+                 name: channel.shownName, wide: channel.kind == .live)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
-                    Text(channel.name).font(.body.weight(.semibold)).lineLimit(1)
+                    Text(channel.shownName).font(.body.weight(.semibold)).lineLimit(1)
                     if let q = channel.tidyQuality {
                         Text(q).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
                             .padding(.horizontal, 4).padding(.vertical, 1)
@@ -1042,9 +1048,9 @@ struct FinishView: View {
                     }
                 } label: {
                     HStack(spacing: 12) {
-                        Logo(url: ch.logo, name: ch.name, wide: false)
+                        Logo(url: ch.logo, name: ch.shownName, wide: false)
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(ch.name).lineLimit(2)
+                            Text(ch.shownName).lineLimit(2)
                             Text("\(TimeLeft.words(w.dur - w.pos)) left").font(.subheadline).foregroundStyle(.secondary)
                             ProgressView(value: w.fraction).tint(Theme.accent)
                         }

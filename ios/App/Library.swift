@@ -33,6 +33,8 @@ final class Library {
     var wantedTab: Int?
     /// A series asked for from outside (a "new episode" notification), by its series id.
     var wantedSeries: String?
+    /// A film's or series' page to open again (LastPlace).
+    var wantedPage: WantedPage?
     /// A playlist file opened with The Player, waiting to be added.
     var openedFile: URL?
     private(set) var playlists: [Playlist] = []
@@ -446,6 +448,7 @@ final class Library {
     /// The guide file's programmes for a channel, or else what the provider's short guide said for it.
     private func programs(_ ch: Channel) -> [Program]? {
         if let g = guide[ch.epgKey], !g.isEmpty { return g }
+        if pickedGuide(ch) == "" { return nil } // "show no guide"
         return ShortGuide.shared.programs[ch.id]
     }
     func scheduleFor(key: String) -> [Program]? { guide[key] }
@@ -720,7 +723,10 @@ final class Library {
         savePlaylists()
         let reached = old.type != changed.type || old.url != changed.url || old.username != changed.username
             || old.password != changed.password || old.mac != changed.mac || old.userAgent != changed.userAgent
-        if reached { Saved(dir: dir, id: old.id).remove() }
+        if reached {
+            Saved(dir: dir, id: old.id).remove()
+            DownloadCenter.shared.loginChanged()
+        }
         if currentId == changed.id { open(changed, refresh: reached) }
     }
 
@@ -1373,6 +1379,62 @@ final class Library {
         guideRead = (p.id, kept.savedAt, kept.from)
     }
 
+    // MARK: "Wrong TV guide?"
+
+    /// The guide picked by hand for a channel: nil = automatic, "" = none.
+    func pickedGuide(_ ch: Channel) -> String? {
+        guard let id = currentId else { return nil }
+        return Prefs.shared.settings.guideOverrides[id]?[ch.epgKey]
+    }
+
+    /// Looks for the guide channels like [ch]: the provider's own word first, then the guide files, one after another.
+    func findGuides(_ ch: Channel, _ found: @escaping ([GuideFix.Offer]) -> Void) async {
+        guard let p = current else { return }
+        var all: [GuideFix.Offer] = []
+        #if DEBUG
+        if DemoData.on { found(DemoData.guideOffers(ch)); return }
+        #endif
+        let own = await ShortGuide.fetch(ch)
+        if !own.isEmpty { all.append(.init(guideId: GuideFix.provider, name: ch.name, programs: own)); found(all) }
+        for url in Combined.guideLinks(epgUrls[p.id] ?? "", extra: p.extraEpg).prefix(4) where !Task.isCancelled {
+            let got = (try? await loader.guidesLike(ch, url: url, shiftMinutes: p.epgShiftMinutes + (p.epgSourceShift[url] ?? 0), userAgent: p.userAgent)) ?? []
+            if !got.isEmpty { all += got; found(all) }
+        }
+    }
+
+    /// [ch] shows this guide from now on (nil: none).
+    func pickGuide(_ ch: Channel, _ o: GuideFix.Offer?) {
+        guard let p = current else { return }
+        Prefs.shared.settings.guideOverrides[p.id, default: [:]][ch.epgKey] = o?.guideId ?? ""
+        let provider = o?.guideId == GuideFix.provider
+        guide[ch.epgKey] = provider ? nil : o?.programs
+        if provider, let o { ShortGuide.shared.put(ch, o.programs) }
+        keepGuide(p)
+    }
+
+    /// Matched by itself again: the guides are read once more.
+    func unpickGuide(_ ch: Channel) {
+        guard let p = current else { return }
+        Prefs.shared.settings.guideOverrides[p.id]?[ch.epgKey] = nil
+        guide[ch.epgKey] = nil
+        ShortGuide.shared.want(ch)
+        let links = Combined.guideLinks(epgUrls[p.id] ?? "", extra: p.extraEpg)
+        if !links.isEmpty { loadGuide(p, urls: links, again: true) }
+    }
+
+    private func keepGuide(_ p: Playlist) {
+        guard let r = guideRead, r.id == p.id else { return }
+        let pack = GuidePack(programs: guide, logos: guideLogos, savedAt: r.at, from: r.from), file = guideFile(p.id)
+        Task.detached(priority: .utility) { try? pack.encoded().write(to: file, options: .atomic) }
+    }
+
+    /// A download's address with the login its playlist has now, when that changed.
+    func movedLink(_ d: OfflineItem) -> String? {
+        guard let p = playlists.first(where: { $0.id == d.playlistId }) else { return nil }
+        guard let src = p.isCombined ? Combined.sourceFor(p, id: d.id, playlists) : p, let api = loader.xtream(for: src) else { return nil }
+        return Offline.moved(d.url, to: api, server: src.type == .xtream)
+    }
+
     private func guideFile(_ id: String) -> URL { dir.appendingPathComponent("\(id).tpguide") }
     /// Whose guide is on the screen, when it was read and from which links.
     @ObservationIgnored private var guideRead: (id: String, at: Int64, from: String)?
@@ -1403,6 +1465,7 @@ final class Library {
         if !again, let g = guideRead, g.id == p.id, g.from == from, nowMs() - g.at < Self.guideFresh { planRecordings(); return }
         guard guideLoading != p.id + from else { return }
         guideLoading = p.id + from
+        let picked = Prefs.shared.settings.guideOverrides[p.id] ?? [:]
         let file = guideFile(p.id)
         // After what's on screen: reading a big guide must not slow a channel that is starting.
         Task(priority: .utility) {
@@ -1411,7 +1474,7 @@ final class Library {
             var logos: [String: String] = [:]
             var whole = true
             for url in urls {
-                guard let g = try? await loader.guide(url: url, channels: live, shiftMinutes: p.epgShiftMinutes + (p.epgSourceShift[url] ?? 0),
+                guard let g = try? await loader.guide(url: url, channels: live, overrides: picked, shiftMinutes: p.epgShiftMinutes + (p.epgSourceShift[url] ?? 0),
                                                       userAgent: p.userAgent),
                       p.id == currentId else { whole = false; continue }
                 // The guide is extra: channels play without it, so a link that fails is passed over.
@@ -1425,6 +1488,8 @@ final class Library {
             }
             guard p.id == currentId, !programs.isEmpty else { return }
             if whole || guideRead?.id != p.id {
+                // A guide picked while this one was being read: its programmes stay, and the next reading has them.
+                for key in (Prefs.shared.settings.guideOverrides[p.id] ?? [:]).keys where picked[key] == nil { programs[key] = guide[key] }
                 guide = programs
                 guideLogos = logos
                 let at = nowMs()

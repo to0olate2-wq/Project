@@ -14,10 +14,13 @@ final class Prefs {
         didSet {
             if settings != oldValue {
                 if settings.listsDiffer(oldValue) { settingsVersion &+= 1 }
+                if settings.cleanNames != oldValue.cleanNames { Channel.tidiesTitles = settings.cleanNames; tidiesNames = settings.cleanNames }
                 save()
             }
         }
     }
+    /// Settings → Live TV → Tidy names: the pages are made again when it changes.
+    private(set) var tidiesNames = true
     /// Goes up with each change that shows or hides groups: the lists are made again then. (Any change did it before:
     /// a subtitle size or a learned intro made every list of 100,000 titles again while the screen waited.)
     private(set) var settingsVersion = 0
@@ -94,6 +97,8 @@ final class Prefs {
                 settings.subtitleLang = firstSubtitleLanguage(Locale.preferredLanguages, region: Locale.current.region?.identifier)
             }
         }
+        Channel.tidiesTitles = settings.cleanNames
+        tidiesNames = settings.cleanNames
         let known = settings.profiles.contains { $0.id == activeProfile } || (settings.kidsMode && activeProfile == KIDS_PROFILE)
         if !known { activeProfile = "" }
         askWho = settings.kidsMode || (settings.profilesOn && !settings.profiles.isEmpty)

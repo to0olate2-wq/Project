@@ -82,6 +82,19 @@ public struct OfflineItem: Codable, Hashable, Identifiable, Sendable {
 
 /// Android's rules for downloads.
 public enum Offline {
+    private static let withLogin = Pattern(#"^https?://[^?#]+?/(movie|series)/([^/?#]+)/([^/?#]+)/([^/?#]+)((?:[?#].*)?)$"#, caseInsensitive: true)
+
+    /// A download's address with the login its playlist has now: a password (or a server) changed since then would
+    /// otherwise refuse every film still waiting. [server]: the address is the playlist's own, so a new server counts
+    /// too (a link's films can be on other servers). Nil when nothing in it changed.
+    public static func moved(_ url: String, to api: XtreamAPI, server: Bool) -> String? {
+        guard !api.user.isEmpty, let m = withLogin.first(in: url) else { return nil }
+        let sameLogin = m.group(2) == pathSegment(api.user) && m.group(3) == pathSegment(api.pass)
+        if sameLogin && !server { return nil }
+        let now = api.prefix(m.group(1).lowercased()) + "/" + m.group(4) + m.group(5)
+        return now == url ? nil : now
+    }
+
     /// A file name from an id ("m123" → "m123"; anything odd becomes "_").
     public static func safeName(_ id: String) -> String {
         // Counted in UTF-16 units, as Kotlin does, so both apps name the same download the same way.

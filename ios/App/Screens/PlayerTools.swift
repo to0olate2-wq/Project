@@ -102,9 +102,12 @@ extension PlayerScreen {
             if m.audioTracks.isEmpty { Text("The sound shows here once it starts").font(.footnote).foregroundStyle(PlayerStyle.quiet).padding(.horizontal, 6) }
         case .picture:
             ForEach([(0, "Fit"), (1, "Stretch"), (2, "Zoom")], id: \.0) { v, name in
-                chip(name, on: Prefs.shared.settings.aspect == v) {
-                    Prefs.shared.settings.aspect = v
-                    m.fitPicture()
+                chip(name, on: m.aspect == v) { m.setAspect(v); chosen() }
+            }
+            if m.aspect != Prefs.shared.settings.aspect {
+                chip("\(PictureSize.names[m.aspect]) for everything", on: false, symbol: "checkmark.rectangle.stack") {
+                    PictureSize.everywhere(m.aspect)
+                    m.setAspect(m.aspect)
                     chosen()
                 }
             }
@@ -236,7 +239,7 @@ extension PlayerScreen {
 
     private func value(_ b: PlayerButton) -> String {
         switch b {
-        case .picture: ["Fit", "Stretch", "Zoom"][min(max(Prefs.shared.settings.aspect, 0), 2)]
+        case .picture: PictureSize.names[m.aspect]
         case .sleep: sleep.endsAt.map { $0.formatted(date: .omitted, time: .shortened) } ?? "Off"
         default: ""
         }

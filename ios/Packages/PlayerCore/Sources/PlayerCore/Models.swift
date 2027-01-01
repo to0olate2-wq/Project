@@ -144,6 +144,18 @@ public struct Channel: Codable, Hashable, Identifiable, Sendable {
     /// Tidy channel list: the guide key of the provider's own name, kept when the name shown is cleaned. Not saved.
     public var guideKey: String? { get { box.guideKey } set { own(); box.guideKey = newValue } }
     /// Tidy channel list: the cleaned-away name's quality ("FHD"), shown as a small mark. Not saved.
+    /// The name to write on the screen: a film's or a series' without the provider's codes around it (the channels' are
+    /// tidied with their list). [name] itself stays as sent: copies, searches and what is remembered go by it.
+    public var shownName: String {
+        switch kind {
+        case .live: return name
+        case .movie: return Self.tidiesTitles ? Versions.shown(name) : name
+        case .series: return Self.tidiesTitles && isSeriesFolder ? Versions.shown(name) : name
+        }
+    }
+    /// Settings → Live TV → Tidy names.
+    nonisolated(unsafe) public static var tidiesTitles = true
+
     public var tidyQuality: String? { get { box.tidyQuality } set { own(); box.tidyQuality = newValue } }
 
     public init(

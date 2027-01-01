@@ -34,6 +34,10 @@ public enum TitleMatch {
     private static let trailTag = Pattern(
         #"[\s\-|•]*[\[(]?\b(4k|8k|uhd|fhd|hd|sd|hevc|x265|x264|h\.?26[45]|2160p|1080p|720p|480p|multi|multisub|subs?|dub(bed)?|vf|vostfr|vost|hdr10?|dv|imax|remastered|extended)\b[\])]?\s*$"#,
         caseInsensitive: true)
+    // (For what is written on the screen: words a real name can end with go only in brackets.)
+    private static let shownTag = Pattern(
+        #"(?:[\s\-|•]*[\[(](?:4k|8k|uhd|fhd|hd|sd|hevc|x26[45]|h\.?26[45]|\d{3,4}p|multi|multisub|subs?|dub(?:bed)?|vf|vostfr|vost|hdr(?:10)?|dv|imax|remastered|extended)[\])]|[\s\-|•]+(?:4k|8k|uhd|fhd|hd|sd|hevc|x26[45]|h\.?26[45]|\d{3,4}p|multisub|vostfr|hdr(?:10)?))\s*$"#,
+        caseInsensitive: true)
     private static let yearInBrackets = Pattern(#"[(\[]\s*((?:19|20)\d{2})\s*[)\]]"#)
     private static let yearAnywhere = Pattern(#"(?<!\d)((?:19|20)\d{2})(?!\d)"#)
 
@@ -86,6 +90,21 @@ public enum TitleMatch {
         let afterDot = word.split(separator: ".", omittingEmptySubsequences: false).last.map(String.init) ?? word
         return tags.contains(word) || tags.contains(afterDot)
     }
+
+    /// "Dune 4K HDR" → "Dune": the quality words at a name's end, gone.
+    static func withoutEndTags(_ name: String) -> String {
+        var s = name
+        for _ in 0..<4 {
+            if !endsWithTag(s) { break }
+            let cut = shownTag.replace(s, with: "")
+            if cut == s || cut.trimmed.isEmpty { break }
+            s = cut
+        }
+        return s
+    }
+
+    /// "|AR| Dune", "[EN] Dune" → "Dune".
+    static func withoutBracketLead(_ s: String) -> String { leadMark(s, bracket: true) ? leadBracket.replace(s, with: "") : s }
 
     /// Whether the lead patterns could match: a bracket first ([bracket]) or two capitals (or 4K / 8K).
     static func leadMark(_ s: String, bracket: Bool) -> Bool {
@@ -162,10 +181,65 @@ public enum Versions {
         guard markThenSpace(name), let m = lead.first(in: name) else { return name }
         let words = m.group(1).split(whereSeparator: { "-+/_ ".contains($0) }).map(String.init)
         let tags = !words.isEmpty && words.allSatisfy { w in
-            tagWords.contains(w.uppercased()) || ((2...3).contains(w.count) && w.allSatisfy { $0.isUppercase })
+            tagWords.contains(w.uppercased()) || ((words.count > 1 ? 1...3 : 2...3).contains(w.count) && w.allSatisfy { $0.isUppercase })
         }
         let end = m.m.range.location + m.m.range.length
         return tags && end < name.length16 ? name.suffix16(from: end) : name
+    }
+
+    /// Languages and countries as providers write them before a name. (For what is shown only these go: "CSI - Miami" stays.)
+    private static let codes: Set<String> = [
+        "AR", "EN", "FR", "DE", "ES", "IT", "PT", "TR", "NL", "PL", "RU", "GR", "RO", "AL", "SE", "NO", "DK", "FI", "HU", "CZ", "BG", "HR", "RS", "IL",
+        "IN", "PK", "IR", "KU", "JP", "KR", "CN", "TH", "PH", "BR", "MX", "US", "UK", "GB", "CA", "AU", "EG", "SA", "AE", "MA", "DZ", "TN", "LB", "SY", "IQ",
+        "KSA", "UAE", "USA", "ENG", "ARA", "ARB", "FRA", "GER", "DEU", "ITA", "SPA", "ESP", "POR", "TUR", "HIN", "IND", "PAK", "URD", "PER", "KUR", "LAT", "EX",
+    ]
+    private static let yearAtEnd = Pattern(#"\s*[(\[]\s*((?:19|20)\d{2})\s*[)\]]\s*$"#)
+
+    private final class Shown: @unchecked Sendable {
+        let lock = NSLock()
+        var names: [String: String] = [:]
+    }
+    private static let shownNames = Shown()
+
+    /// A film's or series' name as the pages write it: "AR-IN-S - Ek Villain Returns (2022) 4K" → "Ek Villain Returns
+    /// (2022)". Worked out as it is shown (and kept), so a playlist opens no slower for it. Never empty.
+    public static func shown(_ raw: String) -> String {
+        shownNames.lock.lock()
+        let kept = shownNames.names[raw]
+        shownNames.lock.unlock()
+        if let kept { return kept }
+        let name = makeShown(raw)
+        shownNames.lock.lock()
+        if shownNames.names.count > 6_000 { shownNames.names.removeAll() }
+        shownNames.names[raw] = name
+        shownNames.lock.unlock()
+        return name
+    }
+
+    private static func makeShown(_ raw: String) -> String {
+        var s = raw.trimmed
+        for _ in 0..<3 {
+            let before = s
+            s = TitleMatch.withoutBracketLead(s)
+            if markThenSpace(s), let m = lead.first(in: s) {
+                let words = m.group(1).split(whereSeparator: { "-+/_ ".contains($0) }).map(String.init)
+                let end = m.m.range.location + m.m.range.length
+                let known = words.contains { codes.contains($0) || tagWords.contains($0.uppercased()) }
+                let all = words.allSatisfy { codes.contains($0) || tagWords.contains($0.uppercased()) || ($0.count == 1 && words.count > 1 && $0.allSatisfy(\.isUppercase)) }
+                let rest = end < s.length16 ? s.suffix16(from: end) : ""
+                // ("IT - Chapter Two" is the film's own name.)
+                if known, all, !rest.trimmed.isEmpty, !(words == ["IT"] && rest.lowercased().hasPrefix("chapter")) { s = rest }
+            }
+            if s == before { break }
+        }
+        s = TitleMatch.withoutEndTags(s)
+        if let y = yearAtEnd.first(in: s) {
+            let name = TitleMatch.withoutEndTags(String(s[..<y.range.lowerBound])).trimmed
+            if !name.isEmpty { s = "\(name) (\(y.group(1)))" }
+        }
+        if TitleMatch.oddSpaces(s) { s = s.split(whereSeparator: \.isWhitespace).joined(separator: " ") }
+        s = s.trimmed.trimmed("-|:•·").trimmed
+        return s.isEmpty ? raw.trimmed : s
     }
 
     /// One of the lead marks followed by a space somewhere in [s].

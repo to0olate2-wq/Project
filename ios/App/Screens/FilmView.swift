@@ -38,7 +38,7 @@ struct FilmView: View {
                         }
                         .clipped()
                     LinearGradient(colors: [.clear, .clear, Color(.systemBackground)], startPoint: .top, endPoint: .bottom)
-                    Text(film.name).font(.system(size: 34, weight: .heavy)).multilineTextAlignment(.center)
+                    Text(film.shownName).font(.system(size: 34, weight: .heavy)).multilineTextAlignment(.center)
                         .lineLimit(3).minimumScaleFactor(0.6)
                         .frame(maxWidth: .infinity)
                         .padding(.horizontal, 24)
@@ -73,6 +73,8 @@ struct FilmView: View {
         .ignoresSafeArea(edges: .top)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
+        .onAppear { LastPlace.opened(film) }
+        .onDisappear { LastPlace.closed(film) }
         .task(id: film.id) {
             info = await library.filmInfo(film)
             loaded = true

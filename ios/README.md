@@ -168,3 +168,12 @@ Signing, TestFlight and the App Store need the owner's Apple Developer account a
 - **The mark** (`Opening.swift`; he picked 12A, 13, 14): a drawing of the logo, never a picture. `OpeningCover` at each start (under a second,
   over the page that gets ready beneath it, moved by Core Animation so a busy main thread doesn't show), `WelcomeView` plays the
   same with SwiftUI, `FillingMark` is the loading page. He said drawn landscapes look made by AI: don't bring such pictures back.
+- **Ten things Android had** (Ahmed picked them from a list, Jan 1 2027; all but Sports and the last channels, which wait for his picture):
+  `TrackMemory.same` ("*live" / "*vod" hold the last pick; a change in Settings' own languages clears them), `PictureSize` (per channel, film or
+  series, by `TrackMemory.key`; the rest follow `settings.aspect`), `Channel.shownName` (films and series cleaned as they are written, `Versions.shown`;
+  `name` stays as sent, so copies, searches and what's remembered don't change), `GuideFix` + `WrongGuideView` (`settings.guideOverrides`, this
+  iPhone's own, given to the next guide's `GuideMatcher`; "@provider" = the short guide), `ReminderCard` (a window of its own over the player;
+  `ReminderRule`: counts ten seconds, only asks over a film, a recording or several screens), `LastPlace` (written on going to the background, read
+  once at the next start, half an hour at most), `HomeRows` + `HomeRowsPage`, `Offline.moved` (a waiting download takes the playlist's login of
+  today and starts over). Each build keeps its dSYM for 90 days (`dSYM-<run>`), to read that build's crash reports with.
+

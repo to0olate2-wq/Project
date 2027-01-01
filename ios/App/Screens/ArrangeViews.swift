@@ -23,8 +23,8 @@ struct ArrangeView: View {
                     } else {
                         ForEach(items) { ch in
                             HStack(spacing: 12) {
-                                Logo(url: ch.logo, name: ch.name, wide: ch.kind == .live)
-                                Text(ch.name).lineLimit(1)
+                                Logo(url: ch.logo, name: ch.shownName, wide: ch.kind == .live)
+                                Text(ch.shownName).lineLimit(1)
                             }
                         }
                         .onMove { items.move(fromOffsets: $0, toOffset: $1); moved = true }

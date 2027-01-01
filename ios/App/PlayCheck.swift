@@ -36,6 +36,12 @@ enum PlayCheck {
             ?? Channel(id: "check1", name: "Test", group: "Checks", url: url, kind: kind)
         ch.url = url
         library.requested = ch
+        if UserDefaults.standard.bool(forKey: "remindTest"), let other = library.items(.live).last(where: { $0.id != ch.id && library.nowPlaying($0) != nil }) {
+            Task {
+                try? await Task.sleep(for: .seconds(8))
+                _ = ReminderCard.shared.came(channel: other.id, playlist: nil, title: library.nowPlaying(other)?.title ?? "A match", startsIn: 0)
+            }
+        }
     }
 
     static func started(_ ch: Channel, _ with: String, _ holder: PlayerHolder) {

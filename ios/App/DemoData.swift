@@ -235,6 +235,17 @@ enum DemoData {
         return out
     }
 
+    /// Made-up answers for "Wrong TV guide?".
+    static func guideOffers(_ ch: Channel) -> [GuideFix.Offer] {
+        let now = nowMs(), hour: Int64 = 3_600_000
+        func one(_ id: String, _ name: String, _ title: String, _ next: String) -> GuideFix.Offer {
+            .init(guideId: id, name: name, programs: [Program(start: now - hour / 2, stop: now + hour / 2, title: title),
+                                                      Program(start: now + hour / 2, stop: now + hour, title: next)])
+        }
+        return [one(GuideFix.provider, ch.name, "The Night Ferry", "Late Debate"), one("a.ae", "\(ch.name) AE", "Harbour Quiz", "News"),
+                one("b.uk", "\(ch.name) +1", "Garden Stories", "Weather")]
+    }
+
     /// A made-up series page, for "-openSeries" (and "-demoFollow" follows it).
     static func seriesInfo(_ show: Channel) -> SeriesInfo {
         let names = ["Arrival", "The Bridge", "Low Tide", "Old Friends", "The Storm", "Home"]

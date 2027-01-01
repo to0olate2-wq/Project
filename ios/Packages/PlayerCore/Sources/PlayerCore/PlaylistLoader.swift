@@ -173,4 +173,15 @@ public struct PlaylistLoader: Sendable {
                           shiftMs: Int64(shiftMinutes) * 60_000)
         }.value
     }
+
+    /// "Wrong TV guide?": one guide source read for the channels with names like [ch]'s.
+    public func guidesLike(_ ch: Channel, url: String, shiftMinutes: Int = 0, userAgent: String = "") async throws -> [GuideFix.Offer] {
+        guard let u = URL(string: url.trimmingCharacters(in: .whitespacesAndNewlines)) else { return [] }
+        let file = try await http.download(u, userAgent: userAgent)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let now = nowMs()
+        return try await Task.detached(priority: .utility) {
+            try GuideFix.look(file: file, for: ch, now: now, shiftMs: Int64(shiftMinutes) * 60_000)
+        }.value
+    }
 }

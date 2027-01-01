@@ -80,6 +80,7 @@ struct PlayerScreen: View {
     /// Subtitles found online, drawn over the picture.
     @State var subs = SubtitleState()
     @State var findingSubs = false
+    @State var fixingGuide = false
     @State private var touches = 0
     @State var chrome = true
     /// Paused for five seconds with no touch: a page about what's paused (Android 8.71, NuvioTV).
@@ -110,6 +111,8 @@ struct PlayerScreen: View {
         #if DEBUG
         _panel = State(initialValue: UserDefaults.standard.string(forKey: "openPanel").flatMap(PlayerPanel.init(rawValue:)))
         _strip = State(initialValue: UserDefaults.standard.bool(forKey: "openStrip"))
+        _fixingGuide = State(initialValue: UserDefaults.standard.bool(forKey: "fixGuide"))
+        if UserDefaults.standard.bool(forKey: "zoomTest") { PictureSize.set(TrackMemory.key(channel), 2) }
         _tool = State(initialValue: UserDefaults.standard.string(forKey: "openTool").flatMap(PlayerTool.init(rawValue:)))
         #endif
         _current = State(initialValue: channel)
@@ -161,6 +164,7 @@ struct PlayerScreen: View {
             } message: {
                 Text("It stops in a minute if nobody answers.")
             }
+            .sheet(isPresented: $fixingGuide) { WrongGuideView(channel: current) }
             .sheet(isPresented: $findingSubs) {
                 SubtitleSearchView(channel: current, subs: subs)
                     .presentationDetents([.medium, .large])
@@ -552,11 +556,13 @@ struct PlayerScreen: View {
             .onDisappear {
                 LiveCaptions.shared.stop()
                 LivePreviewGate.shared.playersOpen = max(0, LivePreviewGate.shared.playersOpen - 1)
+                if LivePreviewGate.shared.playersOpen == 0 { LastPlace.playing = nil; ReminderCard.shared.several = false }
                 DownloadCenter.shared.streaming(MiniPlayer.shared.on || SmallWindow.shared.on)
                 stopShift()
                 if turned { ScreenTurn.to(.portrait) }
             }
-            .onChange(of: current.id, initial: true) { ShortGuide.shared.want(current) }
+            .onChange(of: current.id, initial: true) { ShortGuide.shared.want(current); LastPlace.playing = current }
+            .onChange(of: multi != nil, initial: true) { _, on in ReminderCard.shared.several = on }
             // Downloads wait while the provider streams (many allow one stream at once).
             .onChange(of: current.url, initial: true) { _, url in DownloadCenter.shared.streaming(!url.hasPrefix("file:")) }
             .onChange(of: (resolved?.id ?? "") + (useVLC ? "~vlc" : ""), initial: true) { _, _ in
@@ -843,7 +849,7 @@ struct PlayerScreen: View {
         VStack(alignment: .leading, spacing: 10) {
             Text(Prefs.shared.settings.autoNextEpisode ? "Next episode in \(max(comingIn, 1))" : "Next episode").font(.caption).monospacedDigit()
                 .foregroundStyle(.secondary)
-            Text(next.name).font(.headline).lineLimit(2)
+            Text(next.shownName).font(.headline).lineLimit(2)
             HStack {
                 Button("Play now") { switchTo(next) }.buttonStyle(.borderedProminent)
                 Button("Cancel") { coming = nil }.buttonStyle(.bordered)
@@ -1076,7 +1082,7 @@ struct PlayerScreen: View {
             if floating, let appleURL {
                 var source = ch
                 source.url = appleURL
-                let m = AppleModel(channel: source, title: item.name, subtitle: library.nowPlaying(item)?.title, startAt: 0)
+                let m = AppleModel(channel: source, title: item.shownName, subtitle: library.nowPlaying(item)?.title, startAt: 0)
                 m.smallWhenReady = true
                 m.gaveUp = { backFromSmall("This channel can't go in a small window.") }
                 m.smallEnded = { _ in backFromSmall(nil) }
@@ -1095,7 +1101,7 @@ struct PlayerScreen: View {
                 return m
             }
             #endif
-            let m = AppleModel(channel: ch, title: item.name, subtitle: library.nowPlaying(item)?.title, startAt: at)
+            let m = AppleModel(channel: ch, title: item.shownName, subtitle: library.nowPlaying(item)?.title, startAt: at)
             m.step = hop
             m.picture = item.logo
             m.stopped = done
@@ -1106,7 +1112,7 @@ struct PlayerScreen: View {
 
     var title: String {
         if current.kind == .live, let now = library.nowPlaying(current) { return "\(current.name) · \(now.title)" }
-        return current.name
+        return current.shownName
     }
 
     /// Prayer times (Settings): a note at each prayer, and with "pause", what's playing pauses.
@@ -1527,7 +1533,7 @@ private struct PausePage: View {
             LinearGradient(colors: [.clear, .black.opacity(0.85)], startPoint: .top, endPoint: .bottom)
             VStack(alignment: .leading, spacing: 8) {
                 Text("Paused").font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.75))
-                Text(now?.title ?? channel.name).font(.largeTitle.bold()).lineLimit(2).minimumScaleFactor(0.6)
+                Text(now?.title ?? channel.shownName).font(.largeTitle.bold()).lineLimit(2).minimumScaleFactor(0.6)
                 let meta = [info?.year ?? "", info?.genre ?? "", info.map { $0.rating.isEmpty ? "" : "★ \($0.rating)" } ?? ""]
                     .filter { !$0.isEmpty }.joined(separator: "  ·  ")
                 if !meta.isEmpty { Text(meta).font(.subheadline).foregroundStyle(.white.opacity(0.8)) }

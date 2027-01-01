@@ -74,6 +74,11 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var arranged: [String: Arrangement] = [:]
     /// playlistId -> channel id -> its name or picture changed by hand.
     public var channelEdits: [String: [String: ChannelEdit]] = [:]
+    /// playlistId -> guide key -> the guide channel picked by hand ("Wrong TV guide?").
+    public var guideOverrides: [String: [String: String]] = [:]
+    /// Home's rows in your own order (empty: the app's own), and the ones hidden.
+    public var homeOrder: [String] = []
+    public var homeHidden: [String] = []
     /// playlistId -> the series followed for new episodes.
     public var followed: [String: [FollowedSeries]] = [:]
     /// OpenSubtitles.com: the person's own free API key, and their username (the password is kept in the Keychain).
@@ -134,7 +139,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         case kidsMode, kidsGroups, kidsDailyMinutes, kidsBedtime, kidsWakeUp, unlockWithFaceID, intros
         case osApiKey, osUser, subSize, subColor, subEdge, followed, arranged, channelEdits, hideDead, dead, prayerMode, prayerMethod, prayerAsr
         case ramadanMode, ramadanDates, suhoorReminder
-        case startOn, phoneTabs, mainAvatar, kidsAvatar, appLook, homePins, liveBuffer, liveBufferMinutes, nightSound, alertWords
+        case guideOverrides, homeOrder, homeHidden, startOn, phoneTabs, mainAvatar, kidsAvatar, appLook, homePins, liveBuffer, liveBufferMinutes, nightSound, alertWords
     }
 
     /// Missing or unreadable fields keep their defaults, so an older or newer copy always reads.
@@ -189,6 +194,9 @@ public struct AppSettings: Codable, Equatable, Sendable {
         if ![0, 30, 60].contains(suhoorReminder) { suhoorReminder = 0 }
         dead = v(.dead, d.dead)
         channelEdits = v(.channelEdits, d.channelEdits)
+        guideOverrides = v(.guideOverrides, d.guideOverrides)
+        homeOrder = v(.homeOrder, d.homeOrder)
+        homeHidden = v(.homeHidden, d.homeHidden)
         osApiKey = v(.osApiKey, d.osApiKey)
         osUser = v(.osUser, d.osUser)
         subSize = min(max(v(.subSize, d.subSize), 0), 3)
@@ -284,6 +292,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         arranged[playlistId] = nil
         dead[playlistId] = nil
         channelEdits[playlistId] = nil
+        guideOverrides[playlistId] = nil
     }
 
     private static func toggled(_ list: [String]?, _ g: String, _ on: Bool) -> [String]? {
@@ -352,7 +361,8 @@ public func subtitleToShow(_ names: [String], kept: String?, lately: String?, wa
         let lang = kept.hasPrefix("lang:") ? String(kept.dropFirst(5).prefix(2)) : trackLanguage(kept)
         if let lang, let i = langs.firstIndex(of: lang) { return i }
         if lang == nil, let unnamed { return unnamed }
-        if live && names.count == 1 { return 0 }
+        // (A pick goes for the other channels too: never another language.)
+        if live && names.count == 1 && langs[0] == nil { return 0 }
     }
     if live, let lately {
         if let i = langs.firstIndex(of: lately) { return i }

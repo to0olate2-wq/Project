@@ -68,16 +68,18 @@ enum SettingsPage: String, CaseIterable, Identifiable {
         ("Subtitles", "captions language arabic text", .subtitles),
         ("How subtitles look", "size colour color yellow box outline font", .subtitles),
         ("Online subtitles", "opensubtitles key", .subtitles),
+        ("Same choice everywhere", "subtitles sound audio remember every channel film", .subtitles),
         ("Audio language", "sound dub track", .subtitles),
         ("Night sound", "compressor quiet loud volume", .subtitles),
         ("Live picture on top", "preview small picture mobile data", .live),
         ("Pause and rewind live TV", "timeshift buffer", .live),
-        ("Tidy channel names", "clean", .live),
+        ("Tidy names", "clean channel film series codes", .live),
         ("One entry per channel", "duplicates quality merge", .live),
         ("Hide channels that don't work", "dead broken", .live),
         ("Choose what to see", "hidden groups show hide bring back filter countries films series live", .live),
         ("Forget what I usually watch", "habits hour", .live),
         ("Recordings", "record", .downloads),
+        ("Home rows", "arrange order hide shelves", .look),
         ("Downloads", "offline films", .downloads),
         ("Download on Wi-Fi only", "mobile data", .downloads),
         ("Light or Dark", "appearance theme mode", .look),
@@ -116,6 +118,7 @@ struct SettingsView: View {
     @State private var query = ""
     /// Screenshots open a page with "-settingsPage player", or one of these.
     @State private var opened = UserDefaults.standard.string(forKey: "settingsPage").flatMap(SettingsPage.init)
+    @State private var showHomeRows = UserDefaults.standard.string(forKey: "settingsPage") == "homeRows"
     @State private var showButtons = UserDefaults.standard.string(forKey: "settingsPage") == "buttons"
     @State private var showDevices = UserDefaults.standard.bool(forKey: "showDevices")
     @State private var showCloud = UserDefaults.standard.bool(forKey: "showCloud")
@@ -145,6 +148,7 @@ struct SettingsView: View {
             }
             .navigationDestination(for: SettingsPage.self) { SettingsPageView(page: $0) }
             .navigationDestination(item: $opened) { SettingsPageView(page: $0) }
+            .navigationDestination(isPresented: $showHomeRows) { HomeRowsPage() }
             .navigationDestination(isPresented: $showButtons) { PlayerButtonsPage() }
             .navigationDestination(isPresented: $showDevices) { DevicesView() }
             .navigationDestination(isPresented: $showSharing) { SharingView() }
@@ -166,6 +170,7 @@ struct SettingsView: View {
         }
         .onChange(of: prefs.settings.cleanNames) { library.retidy() }
         .onChange(of: prefs.settings.mergeDuplicates) { library.retidy() }
+        .onChange(of: prefs.settings.subtitleLang + prefs.settings.audioLang + "\(prefs.settings.subtitlesOn)") { TrackMemory.settingsChanged() }
     }
 
     @ViewBuilder private var front: some View {

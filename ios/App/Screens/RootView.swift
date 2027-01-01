@@ -14,6 +14,7 @@ struct RootView: View {
 
     private static var startTab: Int {
         let d = UserDefaults.standard
+        if d.object(forKey: "tab") == nil, let p = LastPlace.start { return p.tab }
         if d.object(forKey: "tab") == nil { return tag(PhoneTabs.start(Prefs.shared.settings.startOn)) }
         let t = d.integer(forKey: "tab")
         return [0, 1, 2, 4, 5, 6, 7].contains(t) ? t : 5
@@ -63,6 +64,8 @@ struct RootView: View {
                 let tags = now.map(Self.tag)
                 if !tags.contains(tab) { tab = tags.first ?? 5 }
             }
+            .onChange(of: tab, initial: true) { _, t in LastPlace.tab = t }
+            .task { if let p = LastPlace.start { await LastPlace.restore(p, library) } }
             .onChange(of: library.wantedTab) { _, t in
                 if let t { tab = t; library.wantedTab = nil }
             }
@@ -113,6 +116,7 @@ struct RootView: View {
             TabView(selection: $tab) {
                 ForEach(bar, id: \.self) { t in
                     screen(t)
+                        .id(prefs.tidiesNames)
                         .miniBar(tab == Self.tag(t) && miniLook != "window")
                         .tabItem { Label(PhoneTabs.label(t), systemImage: PhoneTabs.icon(t)) }
                         .tag(Self.tag(t))

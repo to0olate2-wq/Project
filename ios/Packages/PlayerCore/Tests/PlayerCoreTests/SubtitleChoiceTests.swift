@@ -19,6 +19,22 @@ final class SubtitleChoiceTests: XCTestCase {
         XCTAssertEqual(subtitleToShow(two, kept: "lang:en-US", lately: nil, wanted: "", live: false), 1)
     }
 
+    func testAPickElsewhereNeverBringsAnotherLanguage() {
+        XCTAssertEqual(subtitleToShow(["Track 1 - [French]"], kept: "Track 1 - [Arabic]", lately: nil, wanted: "ar", live: true), nil)
+        XCTAssertEqual(subtitleToShow(["Track 1"], kept: "Track 1 - [Arabic]", lately: nil, wanted: "", live: true), 0)
+        XCTAssertEqual(subtitleToShow(two, kept: "lang:ar", lately: nil, wanted: "en", live: false), 0)
+    }
+
+    func testAReminderNeverCutsAFilm() {
+        let film = Channel(id: "f", name: "F", group: "", url: "u", kind: .movie), a = Channel(id: "a", name: "A", group: "", url: "u", kind: .live)
+        XCTAssertEqual(ReminderRule.of(channel: "b", playing: nil, recording: false, several: false), .count)
+        XCTAssertEqual(ReminderRule.of(channel: "b", playing: a, recording: false, several: false), .count)
+        XCTAssertEqual(ReminderRule.of(channel: "a", playing: a, recording: false, several: false), .nothing)
+        XCTAssertEqual(ReminderRule.of(channel: "b", playing: film, recording: false, several: false), .ask)
+        XCTAssertEqual(ReminderRule.of(channel: "b", playing: a, recording: true, several: false), .ask)
+        XCTAssertEqual(ReminderRule.of(channel: "b", playing: a, recording: false, several: true), .ask)
+    }
+
     func testAnotherChannelFollowsTheLastPick() {
         XCTAssertEqual(subtitleToShow(two, kept: nil, lately: "ar", wanted: "", live: true), 0)
         XCTAssertEqual(subtitleToShow(["Track 1"], kept: nil, lately: "ar", wanted: "", live: true), 0)

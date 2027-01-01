@@ -143,6 +143,7 @@ enum SelfTest {
         t = await wait(25) { screen?.current.id == third.id && moving() }
         say(t != nil, "a reminder's channel opens in the player that is open")
 
+        let place = await januarys(library)
         await channelSubtitles(library)
 
         // MARK: What the iPhone does to the sound, and to an app put to sleep
@@ -187,12 +188,25 @@ enum SelfTest {
         small.close()
         say(!small.on, "the bar closed")
         await pause(3)
+        if let place {
+            await LastPlace.restore(place, library)
+            t = await wait(25) { screen?.current.id == place.playing?.id && moving() }
+            say(t != nil, "opened again after iOS closed it: the channel that was on", "\(t ?? -1) ms")
+            screen?.close()
+            screen = nil
+            await pause(2)
+            small.close()
+            await pause(3)
+        }
 
         // MARK: Films and series
         library.request(film)
         t = await wait(25) { moving() }
         say(t != nil, "a film plays", "\(t ?? -1) ms")
         await pause(3)
+        let asked = ReminderCard.shared.came(channel: library.items(.live)[0].id, playlist: nil, title: "Test match", startsIn: 0)
+        say(asked && ReminderCard.shared.ask?.counts == false, "a reminder during a film only asks")
+        ReminderCard.shared.stay()
         if let m = screen?.holder.model {
             say(m.subtitleTracks.count >= 2 && !m.audioTracks.isEmpty, "its subtitles and sound are listed", m.subtitleTracks.map(\.label).joined(separator: ", "))
             m.seek(ms: 60_000)
@@ -380,12 +394,37 @@ enum SelfTest {
     }
     #endif
 
+    /// The picture's size kept for one channel, the reminder that changes channel, and where the app was left.
+    private static func januarys(_ library: Library) async -> LastPlace.Place? {
+        let live = library.items(.live)
+        guard let m = screen?.holder.model, let first = live.first, let here = screen?.current.id else { return nil }
+        m.setAspect(2)
+        say(m.aspect == 2 && Prefs.shared.settings.aspect == 0 && PictureSize.of(TrackMemory.key(first)) == 0, "Zoom on one channel leaves the others as they were")
+        PictureSize.everywhere(0)
+        m.setAspect(0)
+        let same = ReminderCard.shared.came(channel: here, playlist: nil, title: "Test match", startsIn: 0)
+        let shown = ReminderCard.shared.came(channel: first.id, playlist: nil, title: "Test match", startsIn: 0)
+        say(!same && shown && ReminderCard.shared.ask?.counts == true, "a reminder shows its card, and none for the channel that is on")
+        ReminderCard.shared.stay()
+        await pause(1)
+        say(ReminderCard.shared.ask == nil && screen?.current.id == here, "Stay here stays")
+        _ = ReminderCard.shared.came(channel: first.id, playlist: nil, title: "Test match", startsIn: 0)
+        await pause(8)
+        let early = screen?.current.id == here
+        let t = await wait(25) { screen?.current.id == first.id && moving() }
+        say(early && t != nil, "left alone, it changes to its channel after ten seconds", "\((t ?? -8_001) + 8_000) ms")
+        LastPlace.save(library)
+        let place = LastPlace.read()
+        say(place?.playing?.id == first.id && place?.tab == LastPlace.tab && LastPlace.read() == nil, "where the app was left is kept, once")
+        return place
+    }
+
     /// Subtitles inside a live channel: listed, picked, there again on coming back, and by themselves on the next one.
     private static func channelSubtitles(_ library: Library) async {
         let live = library.items(.live)
         func arabic() -> Bool { screen?.holder.model.subtitleTracks.first { $0.id == screen?.holder.model.subtitleTrack }.map { trackLanguage($0.name) == "ar" } ?? false }
         func said() -> String { (screen?.holder.model.subtitleTracks.map(\.name).joined(separator: ", ") ?? "") + " · in use \(screen?.holder.model.subtitleTrack ?? -9)" }
-        TrackMemory.lately = nil
+        TrackMemory.settingsChanged()
         library.play(id: live[1].id)
         _ = await wait(25) { screen?.current.id == live[1].id && moving() }
         var t = await wait(10) { (screen?.holder.model.subtitleTracks.count ?? 0) >= 2 }
@@ -435,7 +474,7 @@ enum SelfTest {
         screen?.holder.model.pickSubtitle(-1)
         await pause(3)
         say(screen?.holder.model.subtitleTrack == -1, "off stays off", said())
-        TrackMemory.lately = nil
+        TrackMemory.settingsChanged()
         library.play(id: live[2].id)
         _ = await wait(25) { screen?.current.id == live[2].id && moving() }
     }

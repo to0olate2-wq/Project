@@ -38,6 +38,8 @@ struct SeriesView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
         .task(id: series.id) { await load() }
+        .onAppear { LastPlace.opened(series) }
+        .onDisappear { LastPlace.closed(series) }
     }
 
     /// The wide picture when the provider has one, as on a film's page.
@@ -50,10 +52,10 @@ struct SeriesView: View {
         VStack(spacing: 14) {
             ZStack(alignment: .bottom) {
                 Color.clear.frame(height: 460)
-                    .overlay { RemoteImage(url: picture, points: 460) { DrawnPoster(name: series.name) } }
+                    .overlay { RemoteImage(url: picture, points: 460) { DrawnPoster(name: series.shownName) } }
                     .clipped()
                 LinearGradient(colors: [.clear, .clear, Color(.systemBackground)], startPoint: .top, endPoint: .bottom)
-                Text(series.name).font(.system(size: 34, weight: .heavy)).multilineTextAlignment(.center)
+                Text(series.shownName).font(.system(size: 34, weight: .heavy)).multilineTextAlignment(.center)
                     .lineLimit(3).minimumScaleFactor(0.6)
                     .padding(.horizontal, 24)
             }

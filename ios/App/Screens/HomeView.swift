@@ -63,6 +63,7 @@ struct HomeView: View {
     /// The page comes in steps as the app opens: the picture first, the shelves a frame later.
     @State private var step = 0
     @State private var rows = ForYouRows.shared
+    @State private var filmsOn: [OnNow] = []
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -79,6 +80,14 @@ struct HomeView: View {
         .environment(\.openGuide) { ch in path.append(GuideFor(channel: ch)) }
         .task(id: "\(library.currentId ?? "")|\(library.channels.count)|\(playing == nil)|\(prefs.activeProfile)") { await rows.update(library) }
         .fullScreenCover(item: $playing) { ch in PlayerScreen(channel: ch) }
+        .modifier(SportsKept())
+        .background { FilmsOnTV(films: $filmsOn) }
+        // The page open when iOS closed the app.
+        .onChange(of: library.wantedPage, initial: true) { _, w in
+            guard let w, w.tab == RootView.tag(PhoneTabs.home) else { return }
+            library.wantedPage = nil
+            if w.title.kind == .movie { path.append(FilmLink(film: w.title)) } else { path.append(w.title) }
+        }
     }
 
     private var page: some View {
@@ -175,7 +184,7 @@ struct HomeView: View {
         if !kids { SubscriptionNote() }
         #if DEBUG
         // The screenshots: the matches first.
-        if UserDefaults.standard.bool(forKey: "homeAtSports") { OnTVShelves(playing: $playing) }
+        if UserDefaults.standard.bool(forKey: "homeAtSports") { sportsShelf }
         #endif
         if ramadan != nil {
             RamadanCard()
@@ -190,61 +199,8 @@ struct HomeView: View {
                 ForEach(ramadanTitles) { ch in PosterTile(channel: ch, playing: $playing) }
             }
         }
-        if !going.isEmpty {
-            HomeShelf(title: "Continue watching") {
-                ForEach(going.prefix(20), id: \.0.id) { ch, w in UpNextCard(channel: ch, watch: w, playing: $playing) }
-            }
-        }
-        if !kids, let b = rows.because {
-            BecauseRow(watched: b.watched, titles: b.titles, playing: $playing)
-        }
-        if !kids, rows.popular.count >= 5 {
-            TopTenRow(title: "Popular now", items: Array(rows.popular.prefix(10)), playing: $playing)
-        }
-        if !hour.isEmpty {
-            HomeShelf(title: "For this hour") {
-                ForEach(hour) { ch in LiveTile(channel: ch, playing: $playing) }
-            }
-        }
-        if !kids {
-            OnTVShelves(playing: $playing)
-        }
-        if !kids, let pid = library.currentId {
-            ForEach(prefs.settings.pinnedGroups(pid), id: \.1) { kind, group in
-                let items = library.openItems(kind, group)
-                if !items.isEmpty {
-                    HomeShelf(title: group, all: items.count > 12 ? HomeAll(kind: kind, shelf: .group(group)) : nil) {
-                        ForEach(items.prefix(12)) { ch in
-                            if kind == .live { LiveTile(channel: ch, playing: $playing) } else { PosterTile(channel: ch, playing: $playing) }
-                        }
-                    }
-                }
-            }
-        }
-        if !favLive.isEmpty {
-            HomeShelf(title: "Favourite channels", all: favLive.count > 8 ? HomeAll(kind: .live, shelf: .favorites) : nil) {
-                ForEach(favLive.prefix(12)) { ch in LiveTile(channel: ch, playing: $playing) }
-            }
-        }
-        if !recentLive.isEmpty {
-            HomeShelf(title: "Recently watched", all: recentLive.count > 8 ? HomeAll(kind: .live, shelf: .recent) : nil) {
-                ForEach(recentLive.prefix(12)) { ch in LiveTile(channel: ch, playing: $playing) }
-            }
-        }
-        if !newFilms.isEmpty {
-            HomeShelf(title: "New films") {
-                ForEach(newFilms) { ch in PosterTile(channel: ch, playing: $playing) }
-            }
-        }
-        if !newSeries.isEmpty {
-            HomeShelf(title: "New series") {
-                ForEach(newSeries) { ch in PosterTile(channel: ch, playing: $playing) }
-            }
-        }
-        if !favVod.isEmpty {
-            HomeShelf(title: "Favourite films & series") {
-                ForEach(favVod) { ch in PosterTile(channel: ch, playing: $playing) }
-            }
+        ForEach(HomeRows.order(prefs.settings.homeOrder).filter { !prefs.settings.homeHidden.contains($0) }, id: \.self) { r in
+            row(r, going: going, hour: hour)
         }
         if going.isEmpty && hour.isEmpty && favLive.isEmpty && recentLive.isEmpty && newFilms.isEmpty && newSeries.isEmpty
             && favVod.isEmpty && ramadan == nil {
@@ -258,6 +214,88 @@ struct HomeView: View {
             }
         }
     }
+
+    /// One of Home's rows, in the order picked in Settings.
+    @ViewBuilder private func row(_ name: String, going: [(Channel, Watch)], hour: [Channel]) -> some View {
+        switch name {
+        case "continue", "because", "popular", "hour": forYou(name, going: going, hour: hour)
+        case "sports": if !prefs.kidsActive { sportsShelf }
+        case "films":
+            if !prefs.kidsActive, !filmsOn.isEmpty {
+                HomeShelf(title: "Films on TV now") { ForEach(filmsOn) { m in OnTVTile(item: m, playing: $playing) } }
+            }
+        case "pinned": pinned
+        default: lists(name)
+        }
+    }
+
+    @ViewBuilder private var sportsShelf: some View {
+        let sports = SportsBoard.shared.today(library)
+        if !sports.isEmpty {
+            HomeShelf(title: "Sports today", more: seesAllSports ? { library.wantedSports = true; library.wantedTab = RootView.tag(PhoneTabs.live) } : nil) {
+                ForEach(sports.prefix(20)) { m in MatchCard(match: m, playing: $playing) }
+            }
+        }
+    }
+
+    /// Live TV, where all of them are, stands on the tab bar.
+    private var seesAllSports: Bool { !library.isOff(.live) && PhoneTabs.of(prefs.settings.phoneTabs).contains(PhoneTabs.live) }
+
+    @ViewBuilder private func forYou(_ name: String, going: [(Channel, Watch)], hour: [Channel]) -> some View {
+        switch name {
+        case "continue":
+            if !going.isEmpty {
+                HomeShelf(title: "Continue watching") {
+                    ForEach(going.prefix(20), id: \.0.id) { ch, w in UpNextCard(channel: ch, watch: w, playing: $playing) }
+                }
+            }
+        case "because":
+            if !prefs.kidsActive, let b = rows.because { BecauseRow(watched: b.watched, titles: b.titles, playing: $playing) }
+        case "popular":
+            if !prefs.kidsActive, rows.popular.count >= 5 {
+                TopTenRow(title: "Popular now", items: Array(rows.popular.prefix(10)), playing: $playing)
+            }
+        default:
+            if !hour.isEmpty { HomeShelf(title: "For this hour") { ForEach(hour) { ch in LiveTile(channel: ch, playing: $playing) } } }
+        }
+    }
+
+    @ViewBuilder private var pinned: some View {
+        if !prefs.kidsActive, let pid = library.currentId {
+            ForEach(prefs.settings.pinnedGroups(pid), id: \.1) { kind, group in
+                let items = library.openItems(kind, group)
+                if !items.isEmpty {
+                    HomeShelf(title: group, all: items.count > 12 ? HomeAll(kind: kind, shelf: .group(group)) : nil) {
+                        ForEach(items.prefix(12)) { ch in
+                            if kind == .live { LiveTile(channel: ch, playing: $playing) } else { PosterTile(channel: ch, playing: $playing) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private func lists(_ name: String) -> some View {
+        switch name {
+        case "favorites": liveShelf("Favourite channels", library.favorites(.live), .favorites)
+        case "recent": liveShelf("Recently watched", library.recents(.live), .recent)
+        case "newFilms": posters("New films", library.newest(.movie))
+        case "newSeries": posters("New series", library.newest(.series))
+        default: posters("Favourite films & series", library.favorites(.movie) + library.favorites(.series))
+        }
+    }
+
+    @ViewBuilder private func liveShelf(_ title: String, _ items: [Channel], _ shelf: Shelf) -> some View {
+        if !items.isEmpty {
+            HomeShelf(title: title, all: items.count > 8 ? HomeAll(kind: .live, shelf: shelf) : nil) {
+                ForEach(items.prefix(12)) { ch in LiveTile(channel: ch, playing: $playing) }
+            }
+        }
+    }
+
+    @ViewBuilder private func posters(_ title: String, _ items: [Channel]) -> some View {
+        if !items.isEmpty { HomeShelf(title: title) { ForEach(items) { ch in PosterTile(channel: ch, playing: $playing) } } }
+    }
 }
 
 /// "Because you watched …": the poster of what was watched, and what the playlist has that is most like it.
@@ -270,12 +308,12 @@ struct BecauseRow: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 11) {
                 Color.clear.frame(width: 34, height: 50)
-                    .overlay { RemoteImage(url: watched.logo, points: 50) { DrawnPoster(name: watched.name) } }
+                    .overlay { RemoteImage(url: watched.logo, points: 50) { DrawnPoster(name: watched.shownName) } }
                     .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Because you watched").font(.footnote).foregroundStyle(.secondary)
-                    Text(Versions.title(watched.name).0).font(.title3.bold()).lineLimit(1)
+                    Text(watched.shownName).font(.title3.bold()).lineLimit(1)
                 }
             }
             .padding(.horizontal, 16)
@@ -419,14 +457,14 @@ struct UpNextCard: View {
                 }
                 .frame(width: 260, height: 146)
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                Text(channel.name)
+                Text(channel.shownName)
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(1)
                     .frame(width: 260, alignment: .leading)
             }
             .contentShape(Rectangle())
         }
-        .accessibilityLabel(channel.name)
+        .accessibilityLabel(channel.shownName)
     }
 
     private var leftText: String? {
@@ -457,7 +495,7 @@ struct PosterTile: View {
                         .aspectRatio(116.0 / 172.0, contentMode: .fit)
                         .frame(width: fill ? nil : width)
                         .overlay {
-                            RemoteImage(url: channel.logo, points: fill ? 160 : 180) { DrawnPoster(name: channel.name) }
+                            RemoteImage(url: channel.logo, points: fill ? 160 : 180) { DrawnPoster(name: channel.shownName) }
                         }
                         .overlay(alignment: .topLeading) {
                             RatingBadge(rating: channel.rating)
@@ -473,7 +511,7 @@ struct PosterTile: View {
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.quaternary, lineWidth: 0.5))
                 if named {
-                    Text(channel.name)
+                    Text(channel.shownName)
                         .font(.footnote.weight(.medium))
                         .lineLimit(2)
                         .frame(width: fill ? nil : width, alignment: .leading)
@@ -482,7 +520,7 @@ struct PosterTile: View {
             }
             .contentShape(Rectangle())
         }
-        .accessibilityLabel(channel.name)
+        .accessibilityLabel(channel.shownName)
     }
 }
 
@@ -496,7 +534,7 @@ struct LiveTile: View {
         TileButton(channel: channel, playing: $playing) {
             square
         }
-        .accessibilityLabel(channel.name)
+        .accessibilityLabel(channel.shownName)
     }
 
     private var logo: String { channel.logo.isEmpty ? (library.guideLogos[channel.epgKey] ?? "") : channel.logo }
@@ -508,14 +546,14 @@ struct LiveTile: View {
                 LinearGradient(colors: [Artwork.hue(channel.name).0, Artwork.hue(channel.name).1],
                                startPoint: .topLeading, endPoint: .bottomTrailing)
                 RemoteImage(url: logo, points: 120, fit: true) {
-                    Text(Artwork.initials(channel.name)).font(.system(size: 30, weight: .heavy, design: .rounded))
+                    Text(Artwork.initials(channel.shownName)).font(.system(size: 30, weight: .heavy, design: .rounded))
                         .foregroundStyle(.white)
                 }
                 .padding(18)
             }
             .frame(width: 108, height: 108)
             .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-            Text(channel.name).font(.caption.weight(.semibold)).lineLimit(1)
+            Text(channel.shownName).font(.caption.weight(.semibold)).lineLimit(1)
             if let now = library.nowPlaying(channel) {
                 Text(now.title).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                 let len = Double(now.stop - now.start)
@@ -549,38 +587,21 @@ struct AccountButton: View {
 
 /// Matches and races today, and films on TV now, from the TV guide (as Android's sports hub and "Films on now").
 /// Worked out away from the screen, again every few minutes and when the guide changes.
-private struct OnTVShelves: View {
-    @Binding var playing: Channel?
+private struct FilmsOnTV: View {
+    @Binding var films: [OnNow]
     @Environment(Library.self) private var library
-    @State private var films: [OnNow] = []
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 300)) { t in
-            VStack(alignment: .leading, spacing: 28) {
-                let sports = SportsBoard.shared.today(library)
-                if !sports.isEmpty {
-                    HomeShelf(title: "Sports today", more: seesAll ? { library.wantedSports = true; library.wantedTab = RootView.tag(PhoneTabs.live) } : nil) {
-                        ForEach(sports.prefix(20)) { m in MatchCard(match: m, playing: $playing) }
-                    }
+            Color.clear
+                .task(id: "\(library.currentId ?? "")|\(library.guide.count)|\(library.items(.live).count)|\(Int(t.date.timeIntervalSince1970 / 300))") {
+                    let live = library.items(.live)
+                    let guide = library.guide
+                    let now = nowMs()
+                    films = await Task.detached(priority: .utility) { FilmsOnNow.find(live, guide, now: now, limit: 20) }.value
                 }
-                if !films.isEmpty {
-                    HomeShelf(title: "Films on TV now") {
-                        ForEach(films) { m in OnTVTile(item: m, playing: $playing) }
-                    }
-                }
-            }
-            .task(id: "\(library.currentId ?? "")|\(library.guide.count)|\(library.items(.live).count)|\(Int(t.date.timeIntervalSince1970 / 300))") {
-                let live = library.items(.live)
-                let guide = library.guide
-                let now = nowMs()
-                films = await Task.detached(priority: .utility) { FilmsOnNow.find(live, guide, now: now, limit: 20) }.value
-            }
         }
-        .modifier(SportsKept())
     }
-
-    /// Live TV, where all of them are, stands on the tab bar.
-    private var seesAll: Bool { !library.isOff(.live) && PhoneTabs.of(Prefs.shared.settings.phoneTabs).contains(PhoneTabs.live) }
 }
 
 /// A film on TV: what it is, when, and where; tapping plays the first channel showing it.
