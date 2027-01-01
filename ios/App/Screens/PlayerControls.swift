@@ -33,7 +33,7 @@ extension PlayerScreen {
             // Darker under the names and the bar, so a subtitle of the film's own doesn't show through them.
             LinearGradient(colors: [.clear, .black.opacity(0.86), .black.opacity(0.92)], startPoint: .top, endPoint: .bottom)
                 .opacity(tall && tool != nil ? 0 : 1)
-                .frame(height: tall ? 58 : (panel == nil && !strip ? 112 : 64))
+                .frame(height: tall ? 58 : strip ? 210 : panel == nil ? 112 : 64)
                 .frame(maxHeight: .infinity, alignment: .bottom)
                 .allowsHitTesting(false)
             if !gaveUp && !away && problem == nil && !strip && !(tool != nil && (tall || tool == .more || tool == .about)) { middle(m, tall: tall, waiting: waiting) }

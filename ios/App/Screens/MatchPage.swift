@@ -246,9 +246,9 @@ struct MatchPage: View {
                     let sel = live && ch.id == on?.id
                     Button { if live { done(.top(ch)) } } label: {
                         Text(names[n]).font(.system(size: 14, weight: .semibold)).lineLimit(1)
-                            .foregroundStyle(sel ? Color(.systemBackground) : .primary)
+                            .foregroundStyle(sel ? Color(.systemBackground) : Color(.label))
                             .padding(.horizontal, 14).frame(height: 34)
-                            .background(sel ? Color.primary : Color(.tertiarySystemFill), in: Capsule())
+                            .background { Capsule().fill(sel ? Color(.label) : Color(.tertiarySystemFill)) }
                             .padding(.vertical, 5).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain).allowsHitTesting(live)
