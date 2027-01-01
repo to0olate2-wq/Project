@@ -52,7 +52,7 @@ fun BoxScope.UpNextCard(next: Channel?, label: String, seconds: Int?, onPlay: ()
         visible = next != null,
         enter = slideInHorizontally(tween(320)) { it / 3 } + fadeIn(tween(220)),
         exit = slideOutHorizontally(tween(240)) { it / 3 } + fadeOut(tween(180)),
-        modifier = Modifier.align(Alignment.BottomEnd).padding(end = if (tv) 40.dp else 16.dp, bottom = if (tv) 120.dp else 96.dp),
+        modifier = Modifier.align(Alignment.BottomEnd).padding(end = if (tv) TV_SAFE_SIDE else 16.dp, bottom = if (tv) 104.dp else 96.dp),
     ) {
         val ep = next ?: return@AnimatedVisibility
         val shape = RoundedCornerShape(16.dp)
@@ -129,7 +129,7 @@ fun BoxScope.SkipIntroButton(visible: Boolean, label: String = "Skip intro", onS
         visible = visible,
         enter = fadeIn(tween(200)),
         exit = fadeOut(tween(200)),
-        modifier = Modifier.align(Alignment.BottomEnd).padding(end = if (tv) 40.dp else 16.dp, bottom = if (tv) 120.dp else 96.dp),
+        modifier = Modifier.align(Alignment.BottomEnd).padding(end = if (tv) TV_SAFE_SIDE else 16.dp, bottom = if (tv) 120.dp else 96.dp),
     ) {
         val pill = RoundedCornerShape(50)
         Row(
@@ -156,7 +156,7 @@ fun BoxScope.StartOverButton(visible: Boolean, title: String, minutes: Int, onSt
         visible = visible,
         enter = fadeIn(tween(200)),
         exit = fadeOut(tween(200)),
-        modifier = Modifier.align(Alignment.BottomEnd).padding(end = if (tv) 40.dp else 16.dp, bottom = if (tv) 120.dp else 96.dp),
+        modifier = Modifier.align(Alignment.BottomEnd).padding(end = if (tv) TV_SAFE_SIDE else 16.dp, bottom = if (tv) 120.dp else 96.dp),
     ) {
         val pill = RoundedCornerShape(50)
         Row(
