@@ -4,7 +4,8 @@ start, for ONE connection at a time (the next is refused until a second after th
 of one connection does), and a film with subtitles inside it. Every request is written to provider.log."""
 import datetime, http.server, json, os, re, sys, threading, time
 
-from teletext_ts import teletext
+from captions_ts import captions
+from teletext_ts import crc, teletext
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "testmedia")
 LIVE = open(os.path.join(HERE, "live.ts"), "rb").read()
@@ -12,6 +13,37 @@ LIVE = open(os.path.join(HERE, "live.ts"), "rb").read()
 SUBS = open(os.path.join(HERE, "live-subs.ts"), "rb").read()
 # The sixth has them as a teletext page.
 TEXT = teletext(SUBS)
+# The fifth has closed captions, hidden in its picture.
+HIDDEN = captions(SUBS)
+
+
+def later(src, seconds):
+    """Lists its subtitles only after a while, as when a programme with some begins, and as a kind players have no word for."""
+    d, P = bytearray(src), 188
+    for i in range(0, len(d), P):
+        if (d[i + 1] & 0x1F) << 8 | d[i + 2] != 0x1000 or not d[i + 1] & 0x40:
+            continue
+        s = i + 5 + d[i + 4]
+        n = (d[s + 1] & 15) << 8 | d[s + 2]
+        k, end, streams = s + 12 + ((d[s + 10] & 15) << 8 | d[s + 11]), s + 3 + n - 4, b""
+        head = bytes(d[s:k])
+        while k < end:
+            m = 5 + ((d[k + 3] & 15) << 8 | d[k + 4])
+            one = bytearray(d[k:k + m])
+            q = one.find(b"\x59", 5) if one[0] == 6 else -1
+            if q >= 0: one[q + 5] = 0x15
+            if q < 0 or i >= len(d) * seconds / 120: streams += bytes(one)
+            k += m
+        new = bytearray(head + streams)
+        new[1], new[2] = new[1] & 0xF0 | (len(new) + 1) >> 8, (len(new) + 1) & 255
+        new[5] = new[5] & 0xC1 | (4 if i < len(d) * seconds / 120 else 6)
+        new += crc(new)
+        d[s:i + P] = new + b"\xFF" * (i + P - s - len(new))
+    return bytes(d)
+
+
+# The seventh's begin later.
+LATER = later(SUBS, 20)
 FILMS = {".mkv": (open(os.path.join(HERE, "film.mkv"), "rb").read(), "video/x-matroska"),
          ".mp4": (open(os.path.join(HERE, "film.mp4"), "rb").read(), "video/mp4")}
 SECONDS = 120.0
@@ -193,6 +225,7 @@ class H(http.server.BaseHTTPRequestHandler):
                 self.send_header("Content-Type", "video/mp2t")
                 self.end_headers()
                 data = SUBS if re.search(r"/[24](\.ts)?$", self.path) else TEXT if re.search(r"/6(\.ts)?$", self.path) else LIVE
+                data = HIDDEN if re.search(r"/5(\.ts)?$", self.path) else LATER if re.search(r"/7(\.ts)?$", self.path) else data
                 began, at, rate = time.time(), 0, len(data) / SECONDS
                 while at < len(data) and time.time() >= cut_until:
                     upto = min(int((time.time() - began + BURST) * rate), len(data))

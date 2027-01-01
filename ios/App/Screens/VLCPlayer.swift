@@ -355,7 +355,8 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
 
     private func setSubtitle(_ i: Int32) {
         let n = name(of: i, in: subtitleTracks)
-        if i >= 0, let own, !own.broken, n.hasPrefix("DVB subtitles") || n.hasPrefix("Teletext subtitles") {
+        // (Everything but teletext's other pages, which aren't subtitles. What can't be read after all goes to VLC.)
+        if i >= 0, let own, !own.lost(i), !n.hasPrefix("Teletext") || n.hasPrefix("Teletext subtitles") {
             ownTrack = i
             if player.currentVideoSubTitleIndex != -1 { player.currentVideoSubTitleIndex = -1 }
             own.canvas.fill = aspect
@@ -382,8 +383,14 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
             if type == VLCMediaTracksInformationTypeAudio { out.append(("Sound", name)) }
         }
         // (Who draws them tells why a channel's picture stutters with them on: VLC does it again with every frame.)
-        if live, subtitleTrack >= 0 { out.append(("Subtitles", ownTrack != nil ? "Drawn by the app" : "Drawn by VLC")) }
+        if live, subtitleTrack >= 0 { out.append(("Subtitles", ownTrack != nil ? "Drawn by the app" : "Drawn by VLC (\(whyVLC))")) }
         return out
+    }
+
+    private var whyVLC: String {
+        let n = name(of: subtitleTrack, in: subtitleTracks)
+        if own == nil { return player.media?.url?.pathExtension.lowercased() == "m3u8" ? "HLS" : "no buffer" }
+        return own?.lost(subtitleTrack) == true ? "\(own?.why ?? ""): \(n)" : n
     }
 
     /// Playing speed (films and episodes).

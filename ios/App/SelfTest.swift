@@ -470,7 +470,7 @@ enum SelfTest {
         await pause(14)
         var ages: [Int64] = []
         for _ in 0 ..< 12 { await pause(0.5); if let a = now()?.subtitleAge { ages.append(a) } }
-        say(now()?.own?.broken == false && now()?.player.currentVideoSubTitleIndex == -1 && ages.count > 9 && ages.allSatisfy { $0 > -400 && $0 < 2_600 },
+        say(now()?.own?.why == "" && now()?.player.currentVideoSubTitleIndex == -1 && ages.count > 9 && ages.allSatisfy { $0 > -400 && $0 < 2_600 },
             "a channel whose clock begins anew keeps its subtitles drawn by the app",
             "VLC's clock \(then), 20 s later \(now()?.player.time.intValue ?? -1); ms after each began: \(ages.map(String.init).joined(separator: " "))")
         // Teletext subtitles.
@@ -484,6 +484,28 @@ enum SelfTest {
         for _ in 0 ..< 12 { await pause(0.5); if let a = now()?.subtitleAge { ages.append(a) } }
         say(t != nil && now()?.player.currentVideoSubTitleIndex == -1 && ages.count > 9 && ages.allSatisfy { $0 > -400 && $0 < 2_600 },
             "teletext subtitles are drawn by the app too", "\(names); \(now()?.own?.canvas.page?.lines.map(\.text).joined(separator: " / ") ?? "nothing"); \(ages.map(String.init).joined(separator: " "))")
+        // Closed captions, hidden in the picture.
+        func drawnByApp(_ i: Int, _ prefix: String, _ what: String) async {
+            library.play(id: live[i].id)
+            _ = await wait(25) { screen?.current.id == live[i].id && moving() }
+            let listed = await wait(35) { screen?.holder.model.subtitleTracks.contains { $0.name.hasPrefix(prefix) } ?? false }
+            let names = said()
+            if let x = screen?.holder.model.subtitleTracks.first(where: { $0.name.hasPrefix(prefix) }) { screen?.holder.model.pickSubtitle(x.id) }
+            let up = await wait(12) { now()?.own?.canvas.page?.isEmpty == false }
+            var ages: [Int64] = []
+            for _ in 0 ..< 12 { await pause(0.5); if let a = now()?.subtitleAge { ages.append(a) } }
+            let words = now()?.own?.canvas.page?.lines.map(\.text).joined(separator: " / ") ?? "nothing"
+            let who = now()?.streamInfo.last { $0.0 == "Subtitles" }?.1 ?? "none"
+            say(up != nil && now()?.player.currentVideoSubTitleIndex == -1 && ages.count > 9 && ages.allSatisfy { $0 > -400 && $0 < 2_600 }, what,
+                "listed in \(listed ?? -1) ms: \(names); \(words); \(who); \(ages.map(String.init).joined(separator: " "))")
+        }
+        await drawnByApp(4, "Closed captions 1", "closed captions are drawn by the app too")
+        await drawnByApp(6, "Track", "subtitles a channel lists only later, of a kind VLC has no name for")
+        // With pause and rewind off, they still are.
+        Prefs.shared.settings.liveBuffer = "off"
+        await drawnByApp(3, "DVB subtitles", "with pause and rewind off, subtitles are still drawn by the app")
+        say(screen?.shift != nil && screen?.shift?.rewinds == false, "and going back isn't offered then")
+        Prefs.shared.settings.liveBuffer = "on"
         TrackMemory.settingsChanged()
         library.play(id: live[1].id)
         _ = await wait(25) { screen?.current.id == live[1].id && moving() }

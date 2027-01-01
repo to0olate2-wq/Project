@@ -603,16 +603,21 @@ final class Timeshift {
     /// When the part the player opened at was live (what's showing = this + the player's position).
     private(set) var openedAt = nowMs()
 
-    private init(capture: LiveCapture) { self.capture = capture }
+    /// Going back in it is offered. With that off in Settings the channel still comes through here, a minute of it kept:
+    /// its subtitles are read from the buffer, and drawn by VLC its picture stutters.
+    let rewinds: Bool
 
-    /// Starts reading [ch] into a buffer (Settings: pause and rewind on, a direct web stream that isn't HLS). A channel
-    /// being recorded is watched from the recording's own connection, whatever the setting.
+    private init(capture: LiveCapture, rewinds: Bool) { self.capture = capture; self.rewinds = rewinds }
+
+    /// Starts reading [ch] into a buffer (a direct web stream that isn't HLS). A channel being recorded is watched from
+    /// the recording's own connection.
     static func open(_ ch: Channel) -> Timeshift? {
         let s = Prefs.shared.settings
-        guard ch.kind == .live, LiveShare.takes(ch.url), s.liveBuffer == "on" || LiveShare.has(ch.url) else { return nil }
+        guard ch.kind == .live, LiveShare.takes(ch.url) else { return nil }
+        let rewinds = s.liveBuffer == "on" || LiveShare.has(ch.url), recorded = LiveShare.has(ch.url)
         let c = LiveShare.open(ch.url, userAgent: ch.userAgent, referrer: ch.referrer)
-        c.keepMs = Int64(max(s.liveBufferMinutes, 1)) * 60_000
-        return Timeshift(capture: c)
+        if s.liveBuffer == "on" { c.keepMs = Int64(max(s.liveBufferMinutes, 1)) * 60_000 } else if !recorded { c.keepMs = 60_000 }
+        return Timeshift(capture: c, rewinds: rewinds)
     }
 
     /// Buffers left by a run that was closed suddenly go.

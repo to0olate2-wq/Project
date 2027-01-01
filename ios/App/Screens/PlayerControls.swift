@@ -131,7 +131,7 @@ extension PlayerScreen {
 
     private func middle(_ m: PlayerModel, tall: Bool, waiting: Bool) -> some View {
         // A channel read into the buffer goes back and ahead like a film.
-        let steps = current.kind == .live ? shift != nil : m.seekable
+        let steps = current.kind == .live ? shift?.rewinds == true : m.seekable
         let arrows = current.kind == .live && siblings.count > 1
         return HStack(spacing: arrows && steps ? (tall ? 4 : 26) : (tall ? 40 : 60)) {
             if arrows { big("backward.end.fill", "Previous channel") { step(-1) } }
@@ -168,7 +168,7 @@ extension PlayerScreen {
 
     @ViewBuilder private func bar(_ m: PlayerModel, tall: Bool) -> some View {
         if current.kind == .live {
-            LiveBar(channel: current, shift: shift, go: { goTo($0) }, live: { goLive() })
+            LiveBar(channel: current, shift: shift?.rewinds == true ? shift : nil, go: { goTo($0) }, live: { goLive() })
                 .padding(.horizontal, tall ? 8 : 0)
         } else if m.seekable {
             FilmBar(model: m, clock: m.clock).padding(.horizontal, tall ? 8 : 0)

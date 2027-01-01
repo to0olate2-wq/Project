@@ -160,7 +160,7 @@ jobs:
               grep -q "keeps the films" "$BOX/Documents/selftest.txt" 2>/dev/null && { sample ThePlayer 12 -mayDie > first-channel.txt 2>/dev/null; break; }
               sleep 0.5
             done ) &
-          for n in $(seq 1 ${NOSELF:-150}); do
+          for n in $(seq 1 ${NOSELF:-210}); do
             sleep 5
             grep -q "the whole test ran\|^FAIL  add an"  "$BOX/Documents/selftest.txt" 2>/dev/null && break
             # Run away with the memory, it would take the whole Mac with it (Dec 27: the runner was lost).
@@ -268,6 +268,7 @@ jobs:
           WAIT=9 shot p65-search-others -demo YES -demoArt YES -tab 4 -searchFor road -demoElsewhere YES
           PLAYWAIT=20 played p97-teletext -playURL http://127.0.0.1:8090/live/u/p/6.ts -pickSubtitle 3
           PLAYWAIT=24 played p97-teletext-wide -playURL http://127.0.0.1:8090/live/u/p/6.ts -pickSubtitle 3 -turn YES
+          PLAYWAIT=20 played p97-captions -playURL http://127.0.0.1:8090/live/u/p/5.ts -pickSubtitle 3
           PLAYWAIT=20 played p69-channel-subtitles -playURL http://127.0.0.1:8090/live/u/p/2.ts -pickSubtitle 1
           PLAYWAIT=20 played p70-channel-subtitles-wide -playURL http://127.0.0.1:8090/live/u/p/2.ts -pickSubtitle 2 -turn YES
           WAIT=9 shot p71-icloud -demo YES -tab 3 -showCloud YES

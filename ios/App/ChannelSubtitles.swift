@@ -2,7 +2,7 @@
 import PlayerCore
 import UIKit
 
-/// A live channel's own subtitles, pictures (DVB) or a teletext page, read from the buffer the channel is in and drawn over
+/// A live channel's own subtitles, pictures (DVB), a teletext page or closed captions, read from the buffer the channel is in and drawn over
 /// its picture, once each time they change. VLC gives the whole subtitle to the graphics chip again with every frame, 50 times a second:
 /// the picture stuttered whenever they were on (Ahmed, Dec 28). What can't be read here VLC still draws.
 @MainActor
@@ -12,7 +12,9 @@ final class ChannelSubtitles {
     var gaveUp: () -> Void = {}
     /// The channel's time now, in ms from where it was opened, as VLC counts it (with the delay set by hand taken off).
     var time: () -> Int64 = { 0 }
-    private(set) var broken = false
+    /// Why not, for "About this stream".
+    private(set) var why = ""
+    private var failedOn: Int32?
     private let reading: Reading
     private var work: Task<Void, Never>?
     private var pages: [Reading.Page] = []
@@ -34,8 +36,8 @@ final class ChannelSubtitles {
 
     /// [id]: VLC's number for the track.
     func show(_ name: String, nth: Int, id: Int32) {
-        guard !broken else { return }
         on = true
+        failedOn = id
         pages = []
         canvas.clear()
         reading.want(name, nth: nth, id: Int(id))
@@ -48,6 +50,9 @@ final class ChannelSubtitles {
             }
         }
     }
+
+    /// Couldn't be read the last time.
+    func lost(_ id: Int32) -> Bool { !why.isEmpty && failedOn == id }
 
     func hide() {
         on = false
@@ -65,9 +70,9 @@ final class ChannelSubtitles {
 
     private func tick() {
         let now = time()
-        if reading.lost {
+        if let reason = reading.lost {
             hide()
-            broken = true
+            why = reason
             gaveUp()
             return
         }
@@ -101,7 +106,7 @@ private final class Reading: @unchecked Sendable {
     private var turn = 0
     private var ready: [Page] = []
     private var now: Int64 = 0
-    private var failed = false
+    private var failed: String?
     private var stopped = false
 
     init(ring: TsRing, start: Int64) {
@@ -110,10 +115,10 @@ private final class Reading: @unchecked Sendable {
         Task.detached(priority: .utility) { [self] in await run() }
     }
 
-    var lost: Bool { lock.withLock { failed } }
+    var lost: String? { lock.withLock { failed } }
     func stop() { lock.withLock { stopped = true } }
     func rest() { lock.withLock { name = nil; turn += 1; ready = [] } }
-    func want(_ n: String, nth k: Int, id i: Int) { lock.withLock { name = n; nth = k; id = i; turn += 1; ready = [] } }
+    func want(_ n: String, nth k: Int, id i: Int) { lock.withLock { name = n; nth = k; id = i; turn += 1; ready = []; failed = nil } }
     func take(now t: Int64) -> [Page] { lock.withLock { now = t; defer { ready = [] }; return ready } }
 
     private func run() async {
@@ -121,7 +126,14 @@ private final class Reading: @unchecked Sendable {
         var head = DvbReader(), at = start
         while !(head.known && head.first != nil) {
             if lock.withLock({ stopped }) { return }
-            guard at - start < 6 << 20, let got = try? ring.read(at, max: 128 << 10, waitMs: 0) else { lock.withLock { failed = true }; return }
+            guard at - start < 12 << 20, let got = try? ring.read(at, max: 128 << 10, waitMs: 0) else {
+                // (Told whenever one is asked for.)
+                while !lock.withLock({ stopped }) {
+                    lock.withLock { if name != nil { failed = head.known ? "no clock" : "no tables" } }
+                    try? await Task.sleep(for: .milliseconds(200))
+                }
+                return
+            }
             if got.isEmpty { try? await Task.sleep(for: .milliseconds(150)); continue }
             _ = head.feed(got)
             at += Int64(got.count)
@@ -129,6 +141,8 @@ private final class Reading: @unchecked Sendable {
         let began = ring.timeAt(start) ?? nowMs()
         var reader = head, mine = -1, pos = at, waiting = 0
         var before: DvbPage?
+        /// Not in the channel's tables as they were: looked for as far as they come now, and this much longer.
+        var looking: Int64?
         /// Reads on from [p]: the clock there is found again (it can have begun anew in between).
         func go(to p: Int64) { pos = p; reader.moved(to: (ring.timeAt(p) ?? nowMs()) - began); before = nil }
         while true {
@@ -137,11 +151,15 @@ private final class Reading: @unchecked Sendable {
             guard let n else { try? await Task.sleep(for: .milliseconds(200)); continue }
             if t != mine {
                 mine = t
-                guard let track = DvbReader.track(n, nth: k, id: i, in: reader.tracks) else { lock.withLock { failed = true }; return }
                 reader.wanted = nil
-                reader.wanted = track
+                reader.wanted = reader.track(n, nth: k, id: i)
+                looking = reader.wanted == nil ? nowMs() + 10_000 : nil
                 // From a little before what is on the screen: the subtitle that is up now came then.
                 go(to: max(ring.offsetAt(began + now - 12_000), start))
+            }
+            if let end = looking, nowMs() > end {
+                lock.withLock { if turn == t { failed = "not in its tables"; name = nil } }
+                continue
             }
             let got: Data?
             do { got = try ring.read(pos, max: 256 << 10, waitMs: 0) } catch { go(to: ring.offsetAt(0)); continue }
@@ -149,7 +167,13 @@ private final class Reading: @unchecked Sendable {
             if got.isEmpty { try? await Task.sleep(for: .milliseconds(120)); continue }
             let arrived = (ring.timeAt(pos) ?? nowMs()) - began
             var pages: [Page] = []
-            for p in reader.feed(got) {
+            let came = reader.feed(got)
+            if looking != nil {
+                // (A channel lists its subtitles when a programme with some begins: they weren't there when it was opened.)
+                reader.wanted = reader.track(n, nth: k, id: i)
+                if reader.wanted != nil { looking = nil }
+            }
+            for p in came {
                 guard let when = reader.since(p.pts) else { continue }
                 // (Many channels send the one that is up again every second, for whoever just came.)
                 let same = before.map { $0.looks(like: p) } ?? false
@@ -157,7 +181,7 @@ private final class Reading: @unchecked Sendable {
                 before = p
             }
             // Teletext in letters the app doesn't know: VLC's.
-            if reader.foreign { lock.withLock { failed = true }; return }
+            if reader.foreign { lock.withLock { if turn == t { failed = "its letters"; name = nil } }; continue }
             pos += Int64(got.count)
             guard let last = pages.last else { continue }
             // Their time has nothing to do with when they came: the clock is looked for again there.

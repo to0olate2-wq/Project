@@ -430,7 +430,7 @@ struct PlayerScreen: View {
         }
         let side = x < width * 0.33 ? -1 : (x > width * 0.67 ? 1 : 0)
         let now = Date()
-        let canJump = current.kind == .live ? shift != nil : holder.model.seekable
+        let canJump = current.kind == .live ? shift?.rewinds == true : holder.model.seekable
         if side != 0, side == lastTap.side, canJump, now.timeIntervalSince(lastTap.at) < 0.35 {
             chrome = lastTap.chrome
             lastTap.at = now
@@ -457,7 +457,7 @@ struct PlayerScreen: View {
 
     func jump(_ seconds: Int) {
         if current.kind != .live { holder.model.jump(Int64(seconds)); return }
-        guard let shift else { return }
+        guard let shift, shift.rewinds else { return }
         goTo(shift.openedAt + max(PlayState.position() ?? 0, 0) + Int64(seconds) * 1000)
     }
 
@@ -816,7 +816,7 @@ struct PlayerScreen: View {
         // (Through the buffer a refusal is asked again at once, so only the other ways wait for the mini player's connection.)
         if afterMini {
             afterMini = false
-            if current.kind != .live || Prefs.shared.settings.liveBuffer == "off" { try? await Task.sleep(for: .milliseconds(700)) }
+            if current.kind != .live { try? await Task.sleep(for: .milliseconds(700)) }
         }
         do {
             let r = try await library.playable(current)

@@ -172,9 +172,9 @@ extension PlayerScreen {
         HStack {
             Text(name)
             Spacer(minLength: 12)
-            Text(value).foregroundStyle(PlayerStyle.quiet).lineLimit(1).minimumScaleFactor(0.7)
+            Text(value).foregroundStyle(PlayerStyle.quiet).lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.trailing)
         }
-        .font(.footnote.weight(.medium)).padding(.horizontal, 14).frame(height: 31)
+        .font(.footnote.weight(.medium)).padding(.horizontal, 14).frame(minHeight: 31)
         .accessibilityElement(children: .combine)
     }
 

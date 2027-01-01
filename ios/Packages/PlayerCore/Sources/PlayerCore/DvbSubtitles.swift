@@ -352,6 +352,8 @@ public struct DvbReader: Sendable {
         public var page: Int, more: Int
         /// A teletext page ([more]: its magazine), not pictures.
         public var teletext = false
+        /// Closed captions, hidden in the picture: which ([page]: 1 to 4), and how the picture is coded.
+        public var captions: CaptionDecoder.Kind?
     }
 
     public private(set) var tracks: [Track] = []
@@ -370,6 +372,14 @@ public struct DvbReader: Sendable {
     private var messageNeed = 0
     private var decoder = DvbDecoder(page: 1, more: 1)
     private var words: TeletextDecoder?
+    private var captions: CaptionDecoder?
+    /// The channel's picture: where captions are.
+    private var picture: (pid: Int, kind: CaptionDecoder.Kind)?
+    /// Captions come in the order pictures are sent, and show in the order they are seen.
+    private var early: [(pts: Int64, pairs: [CaptionDecoder.Pair])] = []
+    /// Bytes since the tables with no clock where they say it is, and where there is one after all.
+    private var clockless = 0
+    private var otherClock: Int?
     /// The channel's clock as it came last, and how far that is from where this began (90,000ths of a second). A channel
     /// whose clock begins anew (the provider opened it again, or its film started over) goes on from where it was.
     private var last: Int64?
@@ -384,13 +394,16 @@ public struct DvbReader: Sendable {
     private mutating func begin() {
         decoder = DvbDecoder(page: wanted?.page ?? 1, more: wanted?.more ?? 1)
         words = wanted.flatMap { $0.teletext ? TeletextDecoder(magazine: $0.more, page: $0.page) : nil }
+        captions = wanted.flatMap { $0.captions == nil ? nil : CaptionDecoder(number: $0.page) }
         message = []
+        early = []
     }
 
     /// The next bytes are from another place, about [ms] after where this began.
     public mutating func moved(to ms: Int64) {
         pending = []
         message = []
+        early = []
         last = nil
         expected = ms
     }
@@ -436,23 +449,34 @@ public struct DvbReader: Sendable {
         var p = i + 4
         if control & 2 != 0 {
             let n = Int(pending[i + 4])
-            if pid == clockPid, n >= 7, pending[i + 5] & 0x10 != 0 {
+            let timed = n >= 7 && pending[i + 5] & 0x10 != 0
+            // (Some providers' tables name a stream that has no clock: then the first one that has.)
+            if timed, known, first == nil, otherClock == nil, pid != clockPid, clockless > 512 << 10 { otherClock = pid }
+            if timed, pid == otherClock ?? clockPid {
                 clock(Int64(pending[i + 6]) << 25 | Int64(pending[i + 7]) << 17 | Int64(pending[i + 8]) << 9 | Int64(pending[i + 9]) << 1 | Int64(pending[i + 10] >> 7))
             }
             p += 1 + n
         }
+        if known, first == nil { clockless += TsProbe.packet }
         let end = i + TsProbe.packet
         guard control & 1 != 0, p < end else { return }
-        if pid == 0, pmtPid < 0 {
+        if pid == 0 {
             guard starts else { return }
             let s = p + 1 + Int(pending[p])
             guard s + 12 <= end, pending[s] == 0 else { return }
             var k = s + 8
             let last = min(s + 3 + (Int(pending[s + 1] & 0x0F) << 8 | Int(pending[s + 2])) - 4, end)
+            var new = -1
             while k + 4 <= last {
-                if pending[k] != 0 || pending[k + 1] != 0 { pmtPid = Int(pending[k + 2] & 0x1F) << 8 | Int(pending[k + 3]); return }
+                if pending[k] != 0 || pending[k + 1] != 0 {
+                    let at = Int(pending[k + 2] & 0x1F) << 8 | Int(pending[k + 3])
+                    if at == pmtPid { return }
+                    if new < 0 { new = at }
+                }
                 k += 4
             }
+            // (The provider can go on with the channel from another place, whose tables are elsewhere.)
+            if new >= 0 { pmtPid = new; tablesNeed = 0; otherClock = nil }
         } else if pid == pmtPid {
             if starts {
                 let s = p + 1 + Int(pending[p])
@@ -480,6 +504,7 @@ public struct DvbReader: Sendable {
     private mutating func whole(_ out: inout [DvbPage]) {
         let m = message
         message = []
+        if let kind = wanted?.captions { hidden(m, kind, &out); return }
         guard m.count > 14, m[0] == 0, m[1] == 0, m[2] == 1, m[3] == 0xBD else { return }
         let timed = m[7] & 0x80 != 0
         // (Teletext may come without its time: it's for now, as far as what the player reads ahead.)
@@ -494,15 +519,41 @@ public struct DvbReader: Sendable {
         out.append(page)
     }
 
+    private static func time(_ m: [UInt8], _ i: Int) -> Int64 {
+        var t = Int64(m[i] & 0x0E) << 29 | Int64(m[i + 1]) << 22 | Int64(m[i + 2] & 0xFE) << 14
+        t |= Int64(m[i + 3]) << 7 | Int64(m[i + 4] >> 1)
+        return t
+    }
+
+    /// One picture, with the captions in it.
+    private mutating func hidden(_ m: [UInt8], _ kind: CaptionDecoder.Kind, _ out: inout [DvbPage]) {
+        guard m.count > 19, m[0] == 0, m[1] == 0, m[2] == 1, m[3] & 0xF0 == 0xE0 else { return }
+        let pairs = CaptionDecoder.pairs(in: m, from: 9 + Int(m[8]), kind)
+        guard m[7] & 0x80 != 0 else {
+            // (A picture's second half can come without a time: it is the first's.)
+            if let n = early.indices.last { early[n].pairs += pairs }
+            return
+        }
+        let shows = Self.time(m, 9), sent = m[7] & 0x40 != 0 ? Self.time(m, 14) : shows
+        if !pairs.isEmpty { early.append((shows, pairs)) }
+        // What is seen before this one was sent is all here.
+        let ready = early.filter { Self.apart($0.pts, sent) <= 0 }.enumerated()
+            .sorted { (Self.apart($0.element.pts, sent), $0.offset) < (Self.apart($1.element.pts, sent), $1.offset) }
+        early.removeAll { Self.apart($0.pts, sent) <= 0 || Self.apart($0.pts, sent) > 900_000 }
+        for e in ready { if let page = captions?.take(e.element.pairs, pts: e.element.pts) { out.append(page) } }
+    }
+
     private mutating func listed(_ t: [UInt8]) {
         guard t.count > 16, t[0] == 2 else { return }
         clockPid = Int(t[8] & 0x1F) << 8 | Int(t[9])
         var k = 12 + (Int(t[10] & 0x0F) << 8 | Int(t[11])), found: [Track] = []
+        var seen: (Int, CaptionDecoder.Kind)?
         let end = t.count - 4
         while k + 5 <= end {
             let pid = Int(t[k + 1] & 0x1F) << 8 | Int(t[k + 2]), n = Int(t[k + 3] & 0x0F) << 8 | Int(t[k + 4])
             var q = k + 5
             let stop = min(q + n, end)
+            if let kind = Self.pictures[t[k]], seen == nil { seen = (pid, kind) }
             while q + 2 <= stop {
                 let len = Int(t[q + 1])
                 if t[k] == 0x06, t[q] == 0x59 {
@@ -530,7 +581,18 @@ public struct DvbReader: Sendable {
             k += 5 + n
         }
         known = true
+        if let seen { picture = seen }
         if found != tracks { tracks = found }
+    }
+    private static let pictures: [UInt8: CaptionDecoder.Kind] = [0x01: .mpeg2, 0x02: .mpeg2, 0x1B: .h264, 0x24: .h265]
+
+    /// The one VLC lists as [name], with VLC's number for it; nil when the channel's tables don't have it (yet).
+    public func track(_ name: String, nth: Int, id: Int?) -> Track? {
+        if name.hasPrefix("Closed captions") {
+            guard let picture, let n = name.dropFirst(15).split(separator: " ").first.flatMap({ Int($0) }), (1 ... 4).contains(n) else { return nil }
+            return Track(pid: picture.pid, language: "", hardOfHearing: false, page: n, more: 0, captions: picture.kind)
+        }
+        return Self.track(name, nth: nth, id: id, in: tracks)
     }
 
     /// The one VLC lists as [name] ("DVB subtitles - [Arabic]"), the [nth] of those that are called the same.
@@ -538,15 +600,18 @@ public struct DvbReader: Sendable {
     public static func track(_ name: String, nth: Int, id: Int? = nil, in all: [Track]) -> Track? {
         let text = name.hasPrefix("Teletext")
         var tracks = all.filter { $0.teletext == text }
-        if let id, case let here = tracks.filter({ $0.pid == id & 0x1FFF }), !here.isEmpty { tracks = here }
-        if tracks.count == 1, id != nil { return tracks[0] }
+        if let id {
+            // Found by its number, whatever VLC calls it: a kind it has no word for is only "Track 3 - [Arabic]".
+            tracks = tracks.filter { $0.pid == id & 0x1FFF }
+            if tracks.count < 2 { return tracks.first }
+        }
         let deaf = name.lowercased().contains("hearing")
         // (A language the app doesn't know by name, or none: among the others like that.)
         let lang = trackLanguage(name)
         let same = tracks.filter { trackLanguage("[\($0.language)]") == lang }
         let kind = same.filter { $0.hardOfHearing == deaf }
         let list = kind.isEmpty ? same : kind
-        return list.indices.contains(nth) ? list[nth] : list.first
+        return list.indices.contains(nth) ? list[nth] : list.first ?? (id == nil ? nil : tracks.first)
     }
 
     /// How far [pts] is from where this began, in ms (the clock starts again every 26 hours).

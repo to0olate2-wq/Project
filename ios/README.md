@@ -91,8 +91,15 @@ Signing, TestFlight and the App Store need the owner's Apple Developer account a
   (`ownTrack`). It stuttered still (Jan 1 2027): VLC took over on teletext, on a channel whose clock began anew (the provider
   opened it again: `DvbReader.clock` and `VLCModel.hear` now both go on from where they were) and on languages without a
   name (now found by VLC's track number, which has the stream's in it). Teletext is read by `TeletextDecoder` (western
-  letters and Polish) and written in Settings' letters. What VLC still draws: channels without the buffer (Settings: pause and
-  rewind off, or HLS), closed captions (never picked by themselves), teletext in other alphabets. Stream info says which.
+  letters and Polish) and written in Settings' letters. (Captions are never picked by themselves.)
+  **It stuttered still on Ahmed's iPhone with 167, "Drawn by VLC" (Jan 1 2027).** So now: closed captions are read too
+  (`CaptionDecoder`: CEA-608 out of H.264/H.265/MPEG-2 pictures, put in the order they are seen); any track VLC lists is
+  looked for by its number, whatever its name (a kind VLC has no word for is only "Track 3 - [Arabic]"); one the channel's tables
+  didn't have when it was opened is looked for 10 s more (`looking`), and a failure is for that track, not the channel; the
+  tables may move, and the clock may be on another stream than they say; with pause and rewind off the channel still goes
+  through the buffer, a minute of it (`Timeshift.rewinds` false: nothing offered). Left to VLC: HLS, a channel the buffer
+  couldn't open, teletext in other alphabets and its pages that aren't subtitles. "About this stream" says why in brackets.
+  Test channels: 5 captions (`scripts/captions_ts.py`), 7 subtitles listed after 20 s, of a kind without a name.
   Test: channel 6 (`scripts/teletext_ts.py`). The test channel is made by
   `scripts/make-subs-ts.py` (each subtitle names its second, the picture has the time on it).
 - **A channel's subtitles:** `subtitleToShow` (core) decides: this channel's own choice, else the language picked last on
