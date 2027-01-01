@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.data.EventNamesTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2027-01-01T15:41:34" hostname="runnervmdxvd2" time="0.126">
+  <properties/>
+  <testcase name="cleanedNames" classname="app.falak.player.data.EventNamesTest" time="0.055"/>
+  <testcase name="onTheSportsPage" classname="app.falak.player.data.EventNamesTest" time="0.039"/>
+  <testcase name="theSidesInTheWaysProvidersWriteThem" classname="app.falak.player.data.EventNamesTest" time="0.017"/>
+  <testcase name="namesThatAreNoMatch" classname="app.falak.player.data.EventNamesTest" time="0.001"/>
+  <testcase name="whoseTimeFromTheGuideOnThePage" classname="app.falak.player.data.EventNamesTest" time="0.005"/>
+  <testcase name="whoseTimeLearnedFromTheGuide" classname="app.falak.player.data.EventNamesTest" time="0.0"/>
+  <testcase name="aTimeThatSaysWhoseItIs" classname="app.falak.player.data.EventNamesTest" time="0.005"/>
+  <testcase name="aTimeIsNeverGuessed" classname="app.falak.player.data.EventNamesTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
