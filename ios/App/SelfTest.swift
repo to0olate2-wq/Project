@@ -204,8 +204,8 @@ enum SelfTest {
         t = await wait(25) { moving() }
         say(t != nil, "a film plays", "\(t ?? -1) ms")
         await pause(3)
-        let asked = ReminderCard.shared.came(channel: library.items(.live)[0].id, playlist: nil, title: "Test match", startsIn: 0)
-        say(asked && ReminderCard.shared.ask?.counts == false, "a reminder during a film only asks")
+        let cardShown = ReminderCard.shared.came(channel: library.items(.live)[0].id, playlist: nil, title: "Test match", startsIn: 0)
+        say(cardShown && ReminderCard.shared.ask?.counts == false, "a reminder during a film only asks")
         ReminderCard.shared.stay()
         if let m = screen?.holder.model {
             say(m.subtitleTracks.count >= 2 && !m.audioTracks.isEmpty, "its subtitles and sound are listed", m.subtitleTracks.map(\.label).joined(separator: ", "))
