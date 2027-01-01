@@ -1741,6 +1741,22 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
     stars, lists, reminders and half-watched films were saved by it: every value must still be there. Run it before each release.**
   - A tablet held upright: the title's words start at the whole picture's foot (`MarqueeStageInfo.whole`, `HERO_WORDS`).
 
+- **12.4, a channel in the corner (the owner saw TiviMate 6 has it in a comparison of store apps, then pictures: "great, do it"),
+  `player/ScreenLayouts.kt` (numbers only, tested), `player/ScreenSets.kt` (SharedPreferences "screens", this device's), `PlayerMultiView`:**
+  Two screens: "Corner" (one full, the other small; how a TV starts) or "Side by side" (how phones and tablets start); three or four:
+  "Same size" or "One big". `bigAt` = the picture that is big, `heard` as before. OK on a TV opens the "Screens" panel (swap, change the
+  channel, layout, add, save, one screen); the remote's Menu key still goes straight to the channel list. Touch: drag the small one to any
+  corner, double-tap it to swap. A phone upright has them one above the other whatever was picked.
+  - **Which of two overlapping pictures is in front is settled as its surface is made** (`DualPane.putOver`: the SurfaceView out and in
+    again with `setZOrderMediaOverlay`), and the big one's view has to come before the small one's (`stackPictures`). A decoder can fail as it
+    loses its surface (the tablet emulator's did): both players start the same address again (`notTheStream`, `restackedAt`), never VLC.
+    VLC's picture can't lie over another: swapping changes the channels instead. The small picture's corners are square (a surface's are).
+  - Saved sets are per playlist and profile, named from a list (a remote is no keyboard); "Two screens" shows them when there are any, else
+    the channel list straight away as before. Channels of locked or hidden groups don't open from a set.
+  - `[device] [screens]` = `pages.py … screens`: two real channels over each other, swapped, moved, saved, four of them.
+  The comparison itself (1 Jan 2027, PDF in the chat); proposed after it and waiting for his word: matches read from event channels' names,
+  tidying recordings (several at once, sorting, old ones deleted), a PIN at the start, a day at a time in the guide, a replay's time moved.
+
 - **The GitHub page (README, Dec 2026; the owner: pictures in the light theme, every feature covered):** its pictures
   (`docs/images/`) are real screens from the screen tests, drawn on the branch `readme-light` (never merge it: the theme is
   forced to light; the channels' logos, programmes, playing pictures and posters come from `tools/readme/art.py`: made-up
