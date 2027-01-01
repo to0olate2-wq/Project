@@ -111,7 +111,10 @@ object Tidy {
         return list.map { ch ->
             if (ch.kind != Kind.LIVE) return@map ch
             val c = clean(ch.name)
-            if (c.display == ch.name) ch else ch.tidied(c.display, c.quality)
+            if (c.display == ch.name) ch else {
+                EventNames.cleaned(c.display, ch.name)
+                ch.tidied(c.display, c.quality)
+            }
         }
     }
 

@@ -337,7 +337,8 @@ fun MatchCard(
         ) {
             LogoOr(ch.shownLogo, ch.name, ContentScale.Fit, Modifier.align(Alignment.Center).fillMaxSize(0.5f)) {
                 Text(
-                    ch.name,
+                    // (12.5) A channel named after the match: only the rest of its name ("PPV 02"), the match is under the card.
+                    if (m.fromName && m.beside.isNotEmpty()) m.beside else ch.name,
                     fontFamily = Serif,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 16.sp,

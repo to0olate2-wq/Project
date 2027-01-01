@@ -338,6 +338,26 @@ object RecordCenter {
 
     fun deleteMany(ids: Collection<String>) = ids.forEach { delete(it) }
 
+    /** (12.5) Kept: not deleted by itself. */
+    fun keep(id: String, on: Boolean) = update(id) { it.copy(keep = on) }
+
+    /** (12.5) The saved ones that would go with [days] chosen. */
+    fun olderThan(days: Int): List<Recording> = oldRecordings(_book.value.recordings, days, System.currentTimeMillis()).filterNot { driveMissing(it) }
+
+    /**
+     * (12.5) Settings → Recordings: the ones older than the days chosen go (nothing while it is off). Not one whose drive is out:
+     * its file couldn't be deleted with it. Called as the app starts and as the Recordings page opens, when nothing plays them.
+     */
+    fun dropOld() {
+        if (!ready) return
+        val days = app.repo.state.value.settings.recordKeepDays
+        if (days <= 0) return
+        worker.execute {
+            val old = olderThan(days)
+            if (old.isNotEmpty()) deleteMany(old.map { it.id })
+        }
+    }
+
     /** A recording as something the player plays (the file; one still being made, as it grows). */
     fun playable(r: Recording): Channel? {
         val f = r.file.takeIf { it.isNotBlank() }?.let(::File)?.takeIf { it.exists() && it.length() > 0 } ?: return null
@@ -635,6 +655,7 @@ object RecordCenter {
             (it.state == RecState.SCHEDULED && it.start <= now && it.stop > now) || it.state == RecState.RECORDING
         }
         if (due) kick() else planAlarm()
+        dropOld()
     }
 
     /** Settings → Recordings: the folder is changed. */

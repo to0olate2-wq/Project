@@ -922,6 +922,35 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             }
         }
         item {
+            // (12.5) Off until switched on; what would go at once is said first.
+            var ask by remember { mutableStateOf<Int?>(null) }
+            val set: (Int) -> Unit = { days ->
+                vm.updateSettings { it.copy(recordKeepDays = days) }
+                app.falak.player.record.RecordCenter.dropOld()
+            }
+            fun old(days: Int) = app.falak.player.record.RecordCenter.olderThan(days)
+            ChoiceBlock(
+                "Delete old recordings", "Saved ones go by themselves when they are this old", modifier = focusAt("recordKeepDays"),
+                more = "Hold a recording (long-press on a phone) and choose Keep: that one is never deleted by itself. Planned ones aren't touched.",
+            ) {
+                ChipFlow {
+                    listOf(0, 7, 14, 30, 60, 90).forEach { d ->
+                        TagChip(if (d == 0) "Never" else "After $d days", s.recordKeepDays == d) { if (old(d).isEmpty()) set(d) else ask = d }
+                    }
+                }
+            }
+            ask?.let { days ->
+                val gone = old(days)
+                ConfirmDeleteMany(
+                    title = "Delete recordings after $days days?",
+                    text = "${gone.size} saved already (${app.falak.player.OfflineCenter.sizeLabel(gone.sumOf { it.size })}) " +
+                        (if (gone.size == 1) "is" else "are") + " older than that and will be deleted now.",
+                    confirm = "Delete them",
+                    onConfirm = { set(days) },
+                ) { ask = null }
+            }
+        }
+        item {
             ChoiceBlock("Start early, end late", "For recordings from the guide: shows rarely run to the minute", null, oneAnswer = false, value = "${s.recordEarly} min · ${s.recordLate} min") {
                 Kicker("Early", color = Muted)
                 Spacer(Modifier.height(4.dp))

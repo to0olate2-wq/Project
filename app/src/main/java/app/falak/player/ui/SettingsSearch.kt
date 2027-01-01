@@ -106,6 +106,7 @@ object SettingsSearch {
         Entry("How far back", SettingsPage.RECORDINGS, "timeshift rewind minutes", after = "Pause & rewind live TV"),
         Entry("Recordings", SettingsPage.RECORDINGS, "record saved planned تسجيلات"),
         Entry("Save recordings to", SettingsPage.RECORDINGS, "usb folder storage memory card مكان"),
+        Entry("Delete old recordings", SettingsPage.RECORDINGS, "clean storage space auto remove days حذف القديم تسجيلات مساحة"),
         Entry("Start early, end late", SettingsPage.RECORDINGS, "record minutes padding"),
         Entry("Allow alarms & reminders", SettingsPage.RECORDINGS, "permission on time"),
         Entry("Reminders & alerts", SettingsPage.RECORDINGS, "alert words match تذكير تنبيه"),

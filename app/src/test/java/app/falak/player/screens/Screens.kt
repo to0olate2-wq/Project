@@ -455,6 +455,9 @@ abstract class ScreenshotBase {
     /** A big playlist's way of naming groups ("UK | News", "AR | Kids"), for Live TV's folders. */
     protected var groupPrefixes = false
 
+    /** (12.5) Channels named after what they show, in a group of their own. */
+    protected var eventNames: List<String> = emptyList()
+
     /** 8.34: a film listed three times, a collection, and matches in the sports channels' guide. */
     protected var discoverSample = false
 
@@ -520,6 +523,10 @@ abstract class ScreenshotBase {
                     logo = "file://" + File(dir, "logo-$key.png").path, tvgId = key,
                 )
             }
+        }
+        for (name in eventNames) {
+            val url = "http://127.0.0.1:1/live/${stableId(name)}.m3u8"
+            out += Channel(id = stableId("$name|$url"), name = name, group = "Match events", url = url)
         }
         if (!liveOnly) {
             val ratings = listOf("7.8", "8.4", "6.9", "7.2", "8.1", "5.9", "7.5", "6.4")
@@ -1826,7 +1833,7 @@ class PhoneCaptionSettingsScreens : ScreenshotBase() {
 // ---- 8.8: the menu stays (rail on TV, bar on phones), Settings beside its list, live preview, recordings as cards, the live bar ----
 
 /** Recordings of every kind, for the Recordings page (nothing is recorded). */
-private fun sampleRecordings(): RecordBook {
+internal fun sampleRecordings(): RecordBook {
     val now = System.currentTimeMillis()
     fun rec(id: String, title: String, channel: String, state: RecState, start: Long, minutes: Int, replay: Boolean = false, note: String = "") =
         Recording(

@@ -126,4 +126,35 @@ class RecordRulesTest {
         // Made before 11.3: its group isn't known.
         assertFalse(recordingLocked(r, s, unlocked = false))
     }
+
+    /** 12.5: only what is saved, old and not kept goes by itself, and nothing until that is switched on. */
+    @Test
+    fun oldOnesGo() {
+        val day = 86_400_000L
+        val now = t0 + 100 * day
+        fun old(id: String, days: Int, state: RecState = RecState.DONE) = rec(id, now - days * day, now - days * day + min, state)
+        val all = listOf(
+            old("new", 2), old("old", 40), old("kept", 40).copy(keep = true), old("failed", 40, RecState.FAILED),
+            old("planned", 40), old("now", 40, RecState.RECORDING),
+        ).map { if (it.id == "planned") it.copy(state = RecState.SCHEDULED) else it }
+        assertEquals(listOf("old", "failed"), oldRecordings(all, 30, now).map { it.id })
+        assertTrue(oldRecordings(all, 0, now).isEmpty())
+        assertTrue(oldRecordings(all, 60, now).isEmpty())
+        // The day it ended counts, and a clock gone back (a box without one of its own) deletes nothing.
+        assertTrue(oldRecordings(all, 30, t0).isEmpty())
+        assertEquals(0, Settings().recordKeepDays)
+    }
+
+    @Test
+    fun theOrdersOfTheSaved() {
+        val all = listOf(
+            rec("b", t0, t0 + min, RecState.DONE).copy(title = "beta", size = 5),
+            rec("a", t0 + 5 * min, t0 + 6 * min, RecState.DONE).copy(title = "Alpha", size = 1),
+            rec("c", t0 + 2 * min, t0 + 3 * min, RecState.DONE).copy(title = "Gamma", size = 9),
+        )
+        fun order(s: RecSort) = s.of(all).joinToString("") { it.id }
+        assertEquals(listOf("acb", "bca", "cba", "abc"), RecSort.entries.map { order(it) })
+        assertEquals(RecSort.NEWEST, RecSort.from(""))
+        assertEquals(RecSort.NAME, RecSort.from("NAME"))
+    }
 }

@@ -2,10 +2,12 @@ package app.falak.player.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
@@ -22,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -29,6 +32,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -48,6 +53,7 @@ import app.falak.player.data.Catchup
 import app.falak.player.data.Channel
 import app.falak.player.data.Kind
 import app.falak.player.data.Program
+import app.falak.player.record.RecSort
 import app.falak.player.record.RecState
 import app.falak.player.record.RecordCenter
 import app.falak.player.record.Recording
@@ -156,6 +162,9 @@ private fun AlarmNote() {
     }
 }
 
+/** Screen tests: the recordings picked to delete together. */
+internal var recordSelectForTest by mutableStateOf<Set<String>?>(null)
+
 /** What's recording, planned and saved: play, stop, cancel, delete; the series being recorded. */
 @Composable
 fun RecordingsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, Channel) -> Unit) {
@@ -206,7 +215,39 @@ fun RecordingsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channe
     val now = all.filter { it.state == RecState.RECORDING }
     val planned = all.filter { it.state == RecState.SCHEDULED }.sortedBy { it.start }
     val saved = all.filter { it.state == RecState.DONE || it.state == RecState.FAILED }
-        .sortedByDescending { it.recordedAt }
+        .let { list -> RecSort.from(state.settings.recordSort).of(list) }
+    // (12.5) Several picked at once, to delete them together.
+    var selecting by rememberSaveable { mutableStateOf(false) }
+    var chosen by remember { mutableStateOf(emptySet<String>()) }
+    var sorting by remember { mutableStateOf(false) }
+    val firstCard = remember { androidx.compose.ui.focus.FocusRequester() }
+    val selectChip = remember { androidx.compose.ui.focus.FocusRequester() }
+    if (saved.isEmpty() && selecting) selecting = false
+    fun select(on: Boolean, with: String? = null) {
+        selecting = on
+        chosen = setOfNotNull(with)
+    }
+    // A TV: the chips change under the remote, so it goes on to the first recording, and back to where it was.
+    var selected by remember { mutableStateOf(selecting) }
+    LaunchedEffect(selecting) {
+        if (selected == selecting) return@LaunchedEffect
+        selected = selecting
+        if (!tv) return@LaunchedEffect
+        repeat(6) {
+            kotlinx.coroutines.delay(60)
+            if (runCatching { (if (selecting) firstCard else selectChip).requestFocus() }.isSuccess) return@LaunchedEffect
+        }
+    }
+    BackHandler(enabled = selecting) { select(false) }
+    var testing by remember { mutableStateOf(false) }
+    LaunchedEffect(recordSelectForTest) {
+        val asked = recordSelectForTest
+        if (asked == null && !testing) return@LaunchedEffect
+        testing = asked != null
+        selecting = testing
+        chosen = asked.orEmpty()
+    }
+    LaunchedEffect(Unit) { RecordCenter.dropOld() }
     // (11.3) The last one of the kind picked was stopped or deleted: everything again, not an empty page.
     val filter = when (picked) {
         RecFilter.NOW -> picked.takeIf { now.isNotEmpty() }
@@ -215,7 +256,7 @@ fun RecordingsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channe
         RecFilter.SERIES -> picked.takeIf { rules.isNotEmpty() }
         RecFilter.ALL -> picked
     } ?: RecFilter.ALL
-    fun shows(f: RecFilter) = filter == RecFilter.ALL || filter == f
+    fun shows(f: RecFilter) = if (selecting) f == RecFilter.SAVED else filter == RecFilter.ALL || filter == f
     // (11.3) Which saved ones are on a drive that isn't connected (looked at now and then, off the main thread).
     val away by androidx.compose.runtime.produceState(emptySet<String>(), saved) {
         while (true) {
@@ -257,6 +298,10 @@ fun RecordingsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channe
         } else {
             PageHeader("Recordings", onBack = back, subtitle = storage)
         }
+        val savedChips: @Composable () -> Unit = {
+            TagChip("Select", false, modifier = Modifier.focusRequester(selectChip)) { select(true) }
+            if (saved.size > 1) TagChip(RecSort.from(state.settings.recordSort).label + " ▾", false) { sorting = true }
+        }
         // TV: the chips wrap; phones: one row that scrolls sideways.
         val chipRow: @Composable (@Composable () -> Unit) -> Unit = { chips ->
             if (tv) {
@@ -268,19 +313,25 @@ fun RecordingsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channe
                 ) { chips() }
             }
         }
-        chipRow {
+        if (selecting) chipRow {
+            val picks = saved.filter { it.id in chosen }
+            TagChip("Done", false) { select(false) }
+            if (picks.size < saved.size) TagChip("Select all", false) { chosen = saved.mapTo(HashSet()) { it.id } } else TagChip("Select none", false) { chosen = emptySet() }
+            if (picks.isNotEmpty()) TagChip("Delete ${picks.size} · ${OfflineCenter.sizeLabel(picks.sumOf { it.size })}", false) { confirmAll = true }
+        } else chipRow {
             TagChip("All", filter == RecFilter.ALL) { picked = RecFilter.ALL }
             if (now.isNotEmpty()) TagChip("Recording now  ${now.size}", filter == RecFilter.NOW) { picked = RecFilter.NOW }
             if (planned.isNotEmpty()) TagChip("Planned  ${planned.size}", filter == RecFilter.PLANNED) { picked = RecFilter.PLANNED }
             if (saved.isNotEmpty()) TagChip("Saved  ${saved.size}", filter == RecFilter.SAVED) { picked = RecFilter.SAVED }
             if (rules.isNotEmpty()) TagChip("Series  ${rules.size}", filter == RecFilter.SERIES) { picked = RecFilter.SERIES }
+            // (With touch they stand over the recordings themselves: this row goes on past the edge there.)
+            if (tv && saved.isNotEmpty() && shows(RecFilter.SAVED)) savedChips()
             if (behindPin > 0) TagChip("Locked  $behindPin", false) { askPin = true }
             TagChip("Recording settings", false) {
                 vm.openSettingsPage(SettingsPage.RECORDINGS)
             }
-            if (saved.isNotEmpty()) TagChip("Delete all saved", false) { confirmAll = true }
         }
-        if (planned.isNotEmpty() || rules.isNotEmpty()) AlarmNote()
+        if (!selecting && (planned.isNotEmpty() || rules.isNotEmpty())) AlarmNote()
         if (all.isEmpty() && rules.isEmpty()) {
             Column(Modifier.fillMaxWidth().padding(top = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(if (behindPin > 0) "Behind the PIN" else "Nothing recorded yet", fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 22.sp, color = Paper)
@@ -319,27 +370,48 @@ fun RecordingsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channe
                 }
                 if (shows(RecFilter.SAVED) && saved.isNotEmpty()) {
                     item(key = "h-saved") {
-                        Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Kicker("Saved", color = Muted)
-                            Spacer(Modifier.width(12.dp))
-                            Text(
-                                if (tv) "Hold OK on one to delete it" else "Long-press one to save it to your gallery or delete it",
-                                fontFamily = Sans,
-                                fontSize = 12.sp,
-                                color = Faint,
-                            )
+                        val touch = !tv && !selecting
+                        Column {
+                            if (touch) Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Kicker("Saved", color = Muted)
+                                Spacer(Modifier.weight(1f))
+                                savedChips()
+                            }
+                            Row(Modifier.padding(top = if (touch) 0.dp else 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                if (!touch) {
+                                    Kicker("Saved", color = Muted)
+                                    Spacer(Modifier.width(12.dp))
+                                }
+                                Text(
+                                    when {
+                                        selecting -> if (tv) "OK picks one, Back ends" else "Tap the ones to delete"
+                                        state.settings.recordKeepDays > 0 -> "Deleted after ${state.settings.recordKeepDays} days, except the ones you keep"
+                                        tv -> "Hold OK on one for more"
+                                        else -> "Long-press one for more"
+                                    },
+                                    fontFamily = Sans,
+                                    fontSize = 12.sp,
+                                    color = Faint,
+                                )
+                            }
                         }
                     }
+                    val firstId = saved.first().id
                     items(saved.chunked(columns), key = { row -> "saved:" + row.first().id }) { row ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                             row.forEach { r ->
                                 SavedCard(
                                     r,
                                     away = r.id in away,
-                                    onPlay = if (r.state == RecState.DONE) ({ play(r) }) else null,
+                                    picked = if (selecting) r.id in chosen else null,
+                                    onPlay = when {
+                                        selecting -> ({ chosen = if (r.id in chosen) chosen - r.id else chosen + r.id })
+                                        r.state == RecState.DONE -> ({ play(r) })
+                                        else -> null
+                                    },
                                     onDelete = { confirm = r },
-                                    onHold = if (!tv && r.state == RecState.DONE) ({ options = r }) else ({ confirm = r }),
-                                    modifier = Modifier.weight(1f),
+                                    onHold = if (selecting) ({ chosen = if (r.id in chosen) chosen - r.id else chosen + r.id }) else ({ options = r }),
+                                    modifier = Modifier.weight(1f).then(if (r.id == firstId) Modifier.focusRequester(firstCard) else Modifier),
                                 )
                             }
                             repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
@@ -396,26 +468,52 @@ fun RecordingsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channe
                         color = Muted,
                     )
                     Spacer(Modifier.height(14.dp))
-                    TagChip("Save to gallery", false) {
-                        options = null
-                        saveToGallery(r)
+                    if (!tv && r.state == RecState.DONE) {
+                        TagChip("Save to gallery", false) {
+                            options = null
+                            saveToGallery(r)
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            "A copy goes to Movies › The Player on this phone. It stays there if you delete it here or remove the app.",
+                            fontFamily = Sans,
+                            fontSize = 12.sp,
+                            color = Faint,
+                        )
+                        Spacer(Modifier.height(14.dp))
                     }
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        "A copy goes to Movies › The Player on this phone. It stays there if you delete it here or remove the app.",
-                        fontFamily = Sans,
-                        fontSize = 12.sp,
-                        color = Faint,
-                    )
-                    Spacer(Modifier.height(14.dp))
-                    TagChip("Delete", false) {
-                        options = null
-                        confirm = r
+                    ChipFlow {
+                        TagChip("Delete", false) {
+                            options = null
+                            confirm = r
+                        }
+                        if (saved.size > 1) TagChip("Select several", false) {
+                            options = null
+                            select(true, with = r.id)
+                        }
+                        // (Only where something would delete it.)
+                        if (r.state == RecState.DONE && (r.keep || state.settings.recordKeepDays > 0)) {
+                            TagChip(if (r.keep) "Kept" else "Keep", r.keep) {
+                                options = null
+                                RecordCenter.keep(r.id, !r.keep)
+                            }
+                        }
                     }
                 }
             },
             confirmButton = { TextButton(onClick = { options = null }) { Text("Close") } },
         )
+    }
+    if (sorting) {
+        ChoiceWindow("Order", "How the saved ones are listed.", onDismiss = { sorting = false }) { first ->
+            val at = RecSort.from(state.settings.recordSort)
+            RecSort.entries.forEach { by ->
+                TagChip(by.label, by == at, modifier = if (by == at) first else Modifier) {
+                    sorting = false
+                    vm.updateSettings { it.copy(recordSort = if (by == RecSort.NEWEST) "" else by.name) }
+                }
+            }
+        }
     }
     stopRule?.let { rule ->
         AlertDialog(
@@ -427,12 +525,17 @@ fun RecordingsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channe
         )
     }
     if (confirmAll) {
-        val done = saved
+        val picks = saved.filter { it.id in chosen }
+        val out = picks.count { it.id in away }
         ConfirmDeleteMany(
-            title = "Delete all saved recordings?",
-            text = "All ${done.size} (${OfflineCenter.sizeLabel(done.sumOf { it.size })}) will be removed from this device. Recordings under way and planned ones stay.",
-            confirm = "Delete all",
-            onConfirm = { RecordCenter.deleteMany(done.map { it.id }) },
+            title = if (picks.size == 1) "Delete 1 recording?" else "Delete ${picks.size} recordings?",
+            text = OfflineCenter.sizeLabel(picks.filterNot { it.id in away }.sumOf { it.size }) + " will be removed from this device." +
+                if (out > 0) " $out on a drive that isn't connected go from this list only: their files stay on it." else "",
+            confirm = "Delete",
+            onConfirm = {
+                RecordCenter.deleteMany(picks.map { it.id })
+                select(false)
+            },
         ) { confirmAll = false }
     }
 }
@@ -564,7 +667,23 @@ private fun RecordingNowCard(r: Recording, tv: Boolean, onWatch: () -> Unit, onS
     }
 }
 
-/** A saved recording as a card: OK (a tap) plays it; holding it deletes. */
+/** A circle in the corner of what can be picked: empty, or with a tick. */
+@Composable
+private fun PickMark(on: Boolean, modifier: Modifier) {
+    val round = androidx.compose.foundation.shape.CircleShape
+    val white = androidx.compose.ui.graphics.Color.White
+    Box(
+        modifier
+            .size(24.dp)
+            .background(if (on) white else androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.5f), round)
+            .border(1.5.dp, white, round),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (on) androidx.compose.material3.Icon(Icons.Filled.Check, contentDescription = "Picked", tint = androidx.compose.ui.graphics.Color.Black, modifier = Modifier.size(16.dp))
+    }
+}
+
+/** A saved recording as a card: OK (a tap) plays it; holding it shows what can be done with it. */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun SavedCard(
@@ -574,6 +693,8 @@ private fun SavedCard(
     onHold: () -> Unit = onDelete,
     /** The drive it's on isn't connected. */
     away: Boolean = false,
+    /** Several being picked (12.5): this one is or isn't; null = not now. */
+    picked: Boolean? = null,
     modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(12.dp)
@@ -582,6 +703,7 @@ private fun SavedCard(
         modifier
             .focusRing(shape)
             .clip(shape)
+            .pickedLine(picked == true, shape)
             .combinedClickable(onClick = { onPlay?.invoke() ?: onDelete() }, onLongClick = onHold)
             .padding(4.dp),
     ) {
@@ -589,6 +711,8 @@ private fun SavedCard(
             if (r.replay) {
                 CardBadge("Replay", Paper, Modifier.align(Alignment.TopStart).padding(6.dp))
             }
+            if (picked != null) PickMark(picked, Modifier.align(Alignment.TopEnd).padding(6.dp))
+            else if (r.keep) CardBadge("Kept", Paper, Modifier.align(Alignment.TopEnd).padding(6.dp))
             if (!failed) {
                 Text(
                     lengthLabel(recordedLength(r)),
@@ -609,7 +733,7 @@ private fun SavedCard(
             if (failed) r.note.ifBlank { "Couldn't record" } else if (away) RecordCenter.NO_DRIVE else r.channelName + " · " + whenLabel(r.progStart.takeIf { it > 0 } ?: r.startedAt.takeIf { it > 0 } ?: r.start),
             fontFamily = Sans,
             fontSize = 12.sp,
-            color = if (failed || away) Amber else Faint,
+            color = if (failed || away) Amber else if (picked == true) Muted else Faint,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

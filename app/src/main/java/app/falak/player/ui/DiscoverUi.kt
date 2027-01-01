@@ -46,7 +46,7 @@ fun rememberSports(vm: LibraryViewModel, epg: Map<String, List<Program>>, now: L
         value = withContext(BackgroundPass.dispatcher) {
             runCatching {
                 val live = index.live.filter { (excluded.isEmpty() || it.group !in excluded) && !ADULT_GROUP.containsMatchIn(it.group) }
-                Sports.find(live, epg, System.currentTimeMillis())
+                Sports.find(live, epg, System.currentTimeMillis(), listAt = vm.listAt())
             }.getOrDefault(emptyList())
         }
     }

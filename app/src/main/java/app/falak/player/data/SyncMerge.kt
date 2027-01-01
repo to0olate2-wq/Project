@@ -106,7 +106,7 @@ object SyncMerge {
         "downloadWifiOnly", "downloadDeleteWatched", "kidsMode", "syncOn", "askedNotify",
         "hiddenGroups", "guideOverrides", "lockedGroups", "kidsGroups",
         // 8.7: the buffer, recordings' folder, starting with the TV and the remote's buttons are this device's.
-        "liveBuffer", "liveBufferMinutes", "recordDir", "startOnBoot", "keyActions",
+        "liveBuffer", "liveBufferMinutes", "recordDir", "recordKeepDays", "recordSort", "startOnBoot", "keyActions",
         // 8.8: the TV's live preview.
         "livePreview",
         // 8.29: sound timing depends on this device's speakers.
