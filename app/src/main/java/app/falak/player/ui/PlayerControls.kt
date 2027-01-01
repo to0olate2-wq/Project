@@ -235,7 +235,11 @@ internal fun PlayerActivity.controlsBesidePanel(open: Boolean) {
     // (12.3) On a tablet it is only as tall as its rows: what it doesn't reach stays.
     fun under(v: View?) = open && v != null && (tvLayout || topOf(v) < drawer.foot)
     rightTools?.let { it.alpha = if (under(it)) 0f else 1f }
-    if (!big) return
+    if (!big) {
+        // (12.3) A phone: the controls stepped aside, and stay away if something brings them up meanwhile (a pause does).
+        for (v in listOfNotNull(playerView.findViewById<View>(androidx.media3.ui.R.id.exo_controller), toolbar, topBar)) v.alpha = if (open) 0f else 1f
+        return
+    }
     // (12.3) See-through now: what runs on under the panel (the time bar, a long row, the last channels) ends at its edge.
     val edge = if (open) root.width - drawer.room - dp(8) else 0
     val at = IntArray(2)

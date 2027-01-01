@@ -7,6 +7,8 @@ import app.falak.player.data.Kind
 import app.falak.player.data.ProgramAlert
 import app.falak.player.ui.ALL_FILTER
 import app.falak.player.ui.choicePanelForTest
+import app.falak.player.ui.closeCaptionStyle
+import app.falak.player.ui.dismissUpNext
 import app.falak.player.ui.groupFinderOpen
 import app.falak.player.ui.LibraryViewModel
 import app.falak.player.ui.Screen
@@ -107,16 +109,18 @@ abstract class BaBase : AuditBase() {
         p.previewDrawer("subs"); shoot("subs")
         p.previewDrawer("size"); shoot("size")
         p.previewDrawer("sleep"); shoot("sleep")
-        p.previewDrawer("none"); shoot("after")
+        p.drawer.close(); shoot("after")
         p.previewPrayer()
         val ch = app.repo.currentIndex.live[1]
         ProgramAlerts.showForTest(ProgramAlert("sample", ch.id, ch.name, showNames!![2], System.currentTimeMillis() - 60_000, System.currentTimeMillis() + 5_400_000))
         p.previewUpNext(app.repo.currentIndex.movies.first())
-        p.previewDrawer("subs"); shoot("all")
-        p.previewDrawer("none")
+        p.previewDrawer("size"); shoot("all")
+        p.drawer.close(); shoot("notices")
+        p.playerView.hideController(); settle()
         p.previewBanner(); shoot("banner")
-        p.previewCaptionStyle(); shoot("style")
+        p.previewCaptionStyle(); shoot("style"); p.closeCaptionStyle()
         ProgramAlerts.dismiss(); PrayerAlerts.dismiss()
+        p.dismissUpNext(); p.previewBanner(); shoot("banner-alone")
     }
 }
 
@@ -190,4 +194,10 @@ class BaWPh : BaBase() {
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class BaWPhL : BaBase() {
     @Test @Config(qualifiers = "w411dp-h891dp-port-xxhdpi") fun ba() = windowsOf("wphl", false, "light", "calm")
+}
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class BaListTv : BaBase() {
+    @Test @Config(qualifiers = "w960dp-h540dp-land-xhdpi") fun ba() = listOf_("ltv", tv = true)
 }

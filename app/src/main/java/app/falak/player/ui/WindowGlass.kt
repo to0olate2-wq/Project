@@ -47,7 +47,7 @@ object WindowGlass {
     fun overPicture(clear: Boolean) = if (clear) 0.66f else 0.84f
 
     /** How solid it is over the app's pages. */
-    fun overPage(clear: Boolean) = if (clear) 0.86f else 0.95f
+    fun overPage(clear: Boolean) = if (clear) 0.9f else 0.97f
 
     /** The same over the picture, for the player's own (non-Compose) views. */
     fun pictureInk(clear: Boolean): Int = INK.copy(alpha = overPicture(clear)).toArgb()
@@ -64,11 +64,18 @@ internal val LocalClearWindows = staticCompositionLocalOf { false }
 /** What stands behind the windows here is the playing picture (the player), not the app's pages. */
 internal val LocalOverPicture = staticCompositionLocalOf { false }
 
+/** Under the windows here stand words and buttons (a phone's controls are up): hardly anything comes through. */
+internal val LocalOverControls = staticCompositionLocalOf { false }
+
 /** A window that is always dark: notices, and everything over the playing picture. */
 @Composable
 internal fun Modifier.windowGlass(shape: Shape = WindowGlass.CARD, edge: Color = WindowGlass.EDGE): Modifier {
     val clear = LocalClearWindows.current
-    val alpha = if (LocalOverPicture.current) WindowGlass.overPicture(clear) else WindowGlass.overPage(clear)
+    val alpha = when {
+        LocalOverControls.current -> WindowGlass.overPage(false)
+        LocalOverPicture.current -> WindowGlass.overPicture(clear)
+        else -> WindowGlass.overPage(clear)
+    }
     return this.clip(shape).background(WindowGlass.INK.copy(alpha = alpha), shape).border(1.dp, edge, shape)
 }
 

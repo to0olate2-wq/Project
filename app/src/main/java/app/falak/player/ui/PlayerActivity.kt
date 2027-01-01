@@ -1002,7 +1002,9 @@ class PlayerActivity : ComponentActivity() {
                         // the time bar and the name.
                         val onSide = maxWidth > maxHeight
                         val roomBeside = maxWidth >= 640.dp
-                        val covered = (drawerShown && !roomBeside) || (browserOpen && !onSide)
+                        // (12.3: nor over the caption styles or the menu; they wait for those to close.)
+                        val window = styleOpen || menuOpen
+                        val covered = window || (drawerShown && !roomBeside) || (browserOpen && !onSide)
                         val sides = androidx.compose.ui.Modifier.padding(
                             start = if (browserOpen && onSide) BrowserLayout.panelWidthDp(tvLayout || tablet, browserShowGroups).dp else 0.dp,
                             end = if (drawerShown && roomBeside) (if (tvLayout) 420 else 352).dp else 0.dp,
@@ -1020,16 +1022,20 @@ class PlayerActivity : ComponentActivity() {
                             ) { startOver() }
                             UpNextCard(upNext.takeIf { !covered && !controlsUp }, upNextLabel, upNextSecs, onPlay = { playUpNext() }, onHide = { dismissUpNext() })
                         }
-                        NoticeStack(sides) {
+                        // (12.3) A phone's controls have no room beside a notice: it hides them where it stands.
+                        androidx.compose.runtime.CompositionLocalProvider(LocalOverControls provides (controlsUp && !big)) { NoticeStack(sides) {
                             val prayer by PrayerAlerts.current.collectAsState()
-                            PrayerBanner(prayer.takeIf { !(drawerShown && !roomBeside) }, paused = prayerPaused) { endPrayerPause(resume = false) }
+                            val noticed = prayer != null || ProgramAlerts.current.collectAsState().value.let { it != null && it.channelId != currentChannelId }
+                            // (12.3) The channel's banner is in the same corner: one of them at a time.
+                            androidx.compose.runtime.SideEffect { bannerView.alpha = if (noticed) 0f else 1f }
+                            PrayerBanner(prayer.takeIf { !window && !(drawerShown && !roomBeside) }, paused = prayerPaused) { endPrayerPause(resume = false) }
                             // A programme reminder (not for the channel already on screen).
                             val alert by ProgramAlerts.current.collectAsState()
                             val reminderSwitch by remember {
                                 repo.state.map { it.settings.reminderSwitch }.distinctUntilChanged()
                             }.collectAsState(true)
                             ProgramAlertCard(
-                                alert?.takeIf { it.channelId != currentChannelId && !(drawerShown && !roomBeside) },
+                                alert?.takeIf { it.channelId != currentChannelId && !window && !(drawerShown && !roomBeside) },
                                 keysHint = true,
                                 onWatch = { watchAlert(it) },
                                 onDismiss = { ProgramAlerts.dismiss() },
@@ -1037,7 +1043,7 @@ class PlayerActivity : ComponentActivity() {
                                 // film, an episode, a recording or a replayed programme is only asked about, never stopped.
                                 autoSwitch = reminderSwitch && dual == null && onLive,
                             )
-                        }
+                        } }
                         // Paused for a while: the ambient screen, over everything.
                         if (ambientOn) AmbientScreen(ambientSlides, paused = queue.getOrNull(index)?.name) { hideAmbient() }
                     }
