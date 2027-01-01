@@ -41,6 +41,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -79,6 +80,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -276,11 +278,18 @@ internal fun MarqueeBackdrop(
     val context = LocalContext.current
     BoxWithConstraints(modifier) {
         val h = maxHeight
+        val w = maxWidth
+        // (12.2) A place taller than a wide picture is (a tablet held upright): the picture whole across the top, the
+        // words under it. (Only with a wide picture; a poster alone stands at the right, beside the words.)
+        val stands = mode == ArtMode.POSTER && !full && !backdrop.isNullOrBlank() && w < h * 1.7f
         val fadePx = with(LocalDensity.current) { (h * 0.7f).toPx() }.coerceAtLeast(1f)
         // Where the picture starts fading into the page (a channel's tile sits whole above it).
         val fadeFrom = when (mode) {
             ArtMode.LOGO -> 0.64f
             ArtMode.PORTRAIT -> 0.5f
+            // (12.2, the owner, on a tablet: "the film's picture doesn't show whole") The poster ended below where the
+            // fade began, so its lower half was lost: now it ends above it. A wide picture fades by itself (WholeArt).
+            ArtMode.POSTER -> if (full) 0.45f else 0.86f
             else -> 0.45f
         }
         Box(
@@ -343,6 +352,7 @@ internal fun MarqueeBackdrop(
                             alignment = BiasAlignment(0f, -0.5f),
                             modifier = Modifier.fillMaxSize(),
                         )
+                        !wide.isNullOrBlank() && m == ArtMode.POSTER && !full -> WholeArt(wide, w, h)
                         !wide.isNullOrBlank() -> AsyncImage(
                             model = wide,
                             contentDescription = null,
@@ -380,7 +390,8 @@ internal fun MarqueeBackdrop(
                                 modifier = Modifier
                                     .align(Alignment.TopEnd)
                                     .padding(top = h * 0.2f, end = 48.dp)
-                                    .height(h * 0.62f)
+                                    // (12.2) A tall place (a tablet held upright): it ends over the words, which ran across its foot.
+                                    .height(h * (if (w < h * 1.5f) 0.47f else 0.62f))
                                     .aspectRatio(2f / 3f)
                                     .clip(RoundedCornerShape(8.dp)),
                             )
@@ -392,6 +403,9 @@ internal fun MarqueeBackdrop(
                 // Dark at the top for the bar, and under the name and buttons.
                 Box(Modifier.fillMaxSize().background(barShade(0.12f, 0.24f)))
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.22f to Color.Transparent, 0.62f to Ink.copy(alpha = 0.94f))))
+            } else if (stands) {
+                Box(Modifier.fillMaxSize().background(barShade(0.12f, 0.24f)))
+                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.42f to Color.Transparent, 0.86f to Ink.copy(alpha = 0.94f))))
             } else {
                 // Dark on the left for the words, and at the top for the bars.
                 // (11.1) By day the words are dark, so the pale side reaches past the last button.
@@ -407,6 +421,36 @@ internal fun MarqueeBackdrop(
             }
         }
     }
+}
+
+/**
+ * (12.2) Tablets and phones on their side: a wide picture shown whole, never cut to the shape of its place. In a wide
+ * place it stands at the right, as tall as the place, its left edge fading under the words; in a tall one across the top.
+ */
+@Composable
+private fun BoxScope.WholeArt(url: String, width: Dp, height: Dp) {
+    // Its own shape once it is here (nearly all are 16:9).
+    var shape by remember(url) { mutableFloatStateOf(16f / 9f) }
+    val w = minOf(width, height * shape)
+    val beside = w < width
+    AsyncImage(
+        model = url,
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        onSuccess = { s ->
+            val size = s.painter.intrinsicSize
+            if (size.isSpecified && size.width > 0f && size.height > 0f) shape = (size.width / size.height).coerceIn(1.2f, 2.4f)
+        },
+        modifier = Modifier
+            .align(Alignment.TopEnd)
+            .size(w, w / shape)
+            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+            .drawWithContent {
+                drawContent()
+                if (beside) drawRect(Brush.horizontalGradient(0f to Color.Transparent, 0.35f to Color.Black), blendMode = BlendMode.DstIn)
+                drawRect(Brush.verticalGradient(0.7f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+            },
+    )
 }
 
 /**
@@ -1035,7 +1079,7 @@ private fun MarqueeHero(
                         fontSize = if (tight) 26.sp else if (compact) 36.sp else if (tv) 44.sp else 32.sp,
                         lineHeight = if (tight) 30.sp else if (compact) 40.sp else if (tv) 48.sp else 36.sp,
                         color = Paper,
-                        maxLines = if (compact || tight) 1 else 2,
+                        maxLines = if (tight || compact && tv) 1 else 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                     val meta = listOfNotNull(
@@ -1146,11 +1190,12 @@ private fun GroupPicker(
     val scroller = LocalHomeScroller.current
     val rowState = LocalRowStates.current?.invoke(GROUP_ROW) ?: androidx.compose.foundation.lazy.rememberLazyListState()
     CompositionLocalProvider(LocalBringIntoViewSpec provides (scroller?.inner ?: LocalBringIntoViewSpec.current)) {
+        val edge = rowEdge()
         LazyRow(
-            Modifier.fillMaxWidth().pinToTop().padding(top = 6.dp),
+            Modifier.toEdges(edge).fillMaxWidth().pinToTop().padding(top = 6.dp),
             state = rowState,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp),
+            contentPadding = PaddingValues(horizontal = 4.dp + edge, vertical = 4.dp),
         ) {
             item(key = "__all") {
                 TagChip("$all · ${countLabel(total)}", false, modifier = Modifier.comeBackHere(GROUP_ROW, ALL_CHIP)) { onGroup(null) }

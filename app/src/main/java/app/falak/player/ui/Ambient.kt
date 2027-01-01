@@ -127,7 +127,7 @@ fun AmbientScreen(slides: List<AmbientSlide>, paused: String?, onExit: () -> Uni
         Column(
             Modifier
                 .align(Alignment.BottomStart)
-                .offset(x = dx, y = dy)
+                .offset { androidx.compose.ui.unit.IntOffset(dx.roundToPx(), dy.roundToPx()) }
                 .padding(start = if (tv) 64.dp else 24.dp, bottom = if (tv) 56.dp else 32.dp, end = 24.dp)
                 .fillMaxWidth(if (tv) 0.5f else 0.9f),
         ) {

@@ -373,6 +373,12 @@ fun SidebarTopBar(
     var open by remember { mutableStateOf(false) }
     var hadFocus by remember { mutableStateOf(false) }
     val folded = folding && !open && query.isEmpty()
+    // (12.2) Another page of the lists: an empty box folds back (it stayed open, its cursor in it, page after page).
+    val openedOn = remember { arrayOf(scope) }
+    LaunchedEffect(scope) {
+        if (openedOn[0] != scope && query.isEmpty() && !focusSearch) open = false
+        openedOn[0] = scope
+    }
     // TV (8.63; the emulator check: Classic opened on Home with the remote in the box and the keyboard up): the
     // box is a button for the remote; OK (or a search asked for) puts the cursor in it and brings the keyboard.
     // Passing over it never opens the keyboard.
@@ -418,7 +424,7 @@ fun SidebarTopBar(
         // results, so Down from it lands on the first result (from the right it reached "See all").
         val boxLeft = tv && !tools && title != null
         if (title != null) {
-            Column((if (boxLeft) Modifier else Modifier.weight(1f)).padding(end = if (boxLeft) 24.dp else 16.dp)) {
+            Column((if (boxLeft) Modifier else Modifier.weight(1f)).padding(start = if (tv) 4.dp else 0.dp, end = if (boxLeft) 24.dp else 16.dp)) {
                 Text(title, fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 24.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (subtitle != null) Text(subtitle, fontFamily = Sans, fontSize = 13.sp, color = Faint, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -590,7 +596,8 @@ internal fun SortMenu(sorts: List<Sort>, sort: Sort, onSort: (Sort) -> Unit) {
                 .background(Ink.copy(alpha = 0.7f))
                 .border(1.dp, Hairline, shape)
                 .clickable { open = true }
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .tall()
+                .padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(painterResource(R.drawable.ic_sort), contentDescription = "Sort", tint = Muted, modifier = Modifier.size(16.dp))
@@ -656,10 +663,11 @@ fun FilterChips(
     onManage: () -> Unit,
 ) {
     val names = remember(groups) { groups.keys.toList() }
+    val edge = rowEdge()
     LazyRow(
-        Modifier.fillMaxWidth().padding(bottom = 10.dp),
+        Modifier.toEdges(edge).fillMaxWidth().padding(bottom = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        contentPadding = PaddingValues(horizontal = 2.dp),
+        contentPadding = PaddingValues(horizontal = 2.dp + edge),
     ) {
         item(key = "__all") { CountChip("All", total, selected == null) { onSelect(null) } }
         if (favorites > 0) {
@@ -689,7 +697,8 @@ internal fun CountChip(label: String, count: Int?, selected: Boolean, locked: Bo
             .clip(shape)
             .pickedChip(selected, shape)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .padding(horizontal = 13.dp, vertical = 8.dp),
+            .tall()
+            .padding(horizontal = 14.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (locked) LockMark()
@@ -742,7 +751,8 @@ fun ContinueRow(
             LocalBringIntoViewSpec provides (scroller?.inner ?: LocalBringIntoViewSpec.current),
             LocalRow provides title,
         ) {
-            LazyRow(state = rowState, horizontalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp)) {
+            val edge = rowEdge()
+            LazyRow(Modifier.toEdges(edge), state = rowState, horizontalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(horizontal = 4.dp + edge, vertical = 4.dp)) {
                 items(items, key = { "cw:" + it.id }) { ch ->
                     ContinueCard(
                         ch, art[ch.id], progress[progressKey(playlistId, ch.id)], width ?: if (tv) 320.dp else 270.dp,
@@ -811,7 +821,7 @@ private fun FinishCard(width: Dp, onClick: () -> Unit) {
 @Composable
 internal fun FinishDialog(items: List<Channel>, progress: Map<String, Watch>, playlistId: String, onDismiss: () -> Unit, onOpen: (Channel) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    var minutes by remember { mutableStateOf(60) }
+    var minutes by remember { androidx.compose.runtime.mutableIntStateOf(60) }
     val byId = remember(items) { items.associateBy { it.id } }
     val picks = remember(progress, playlistId, minutes, byId) {
         app.falak.player.data.Finish.fits(progress, playlistId, minutes).mapNotNull { p -> byId[p.id]?.let { it to p } }

@@ -122,7 +122,8 @@ private fun AssistChip(text: String, tag: String?, modifier: Modifier = Modifier
             .clip(shape)
             .border(1.dp, Paper.copy(alpha = if (quiet) 0.14f else 0.26f), shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 13.dp, vertical = 7.dp),
+            .tall()
+            .padding(horizontal = 14.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (tag != null) {

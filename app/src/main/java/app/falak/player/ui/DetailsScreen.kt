@@ -129,7 +129,8 @@ fun DetailsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                 ) {
                     ButtonRow(stage.tv) {
                         PaperButton(
-                            if (resume != null) "Resume ${formatClock(resume.pos)}" else "Play",
+                            // (12.2) A narrow phone: the word alone, or the last button went to a line of its own.
+                            if (resume == null) "Play" else if (androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp / it.fontScale } < 350f) "Resume" else "Resume ${formatClock(resume.pos)}",
                             Icons.Filled.PlayArrow,
                             Modifier.focusRequester(playFocus),
                         ) { onPlay(listOf(ch), ch) }

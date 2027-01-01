@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
@@ -340,7 +341,8 @@ internal fun GroupColumn(
                     .focusRing(RoundedCornerShape(8.dp))
                     .clip(RoundedCornerShape(8.dp))
                     .clickable { onManage() }
-                    .padding(horizontal = 13.dp, vertical = 8.dp),
+                    .tall(40.dp)
+                    .padding(horizontal = 13.dp, vertical = 6.dp),
             )
         }
     }
@@ -367,10 +369,11 @@ internal fun GroupBar(
     val shown = remember(selected, lately, groups) {
         (listOfNotNull(selected?.takeIf { it in groups }) + lately.filter { it in groups }).distinct()
     }
+    val edge = rowEdge()
     LazyRow(
-        Modifier.fillMaxWidth().padding(bottom = 10.dp),
+        Modifier.toEdges(edge).fillMaxWidth().padding(bottom = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        contentPadding = PaddingValues(horizontal = 2.dp),
+        contentPadding = PaddingValues(horizontal = 2.dp + edge),
     ) {
         item(key = "__find") { FindChip(RoundedCornerShape(8.dp), onFind) }
         item(key = "__all") { CountChip("All", total, selected == null) { onSelect(null) } }
@@ -394,7 +397,7 @@ internal fun GroupBar(
 @Composable
 internal fun FindChip(shape: androidx.compose.ui.graphics.Shape, onFind: () -> Unit) {
     Row(
-        Modifier.focusRing(shape).clip(shape).border(1.dp, Muted, shape).clickable(onClick = onFind).padding(horizontal = 12.dp, vertical = 8.dp),
+        Modifier.focusRing(shape).clip(shape).border(1.dp, Muted, shape).clickable(onClick = onFind).tall().padding(horizontal = 14.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(Icons.Outlined.Search, contentDescription = null, tint = Paper, modifier = Modifier.size(15.dp))
@@ -461,7 +464,7 @@ internal fun GroupFinderDialog(
     fun at(g: String?): Modifier = if (tv && g == start) Modifier.focusRequester(first) else Modifier
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(
-            (if (tv) Modifier.width(440.dp) else Modifier.fillMaxWidth(0.94f))
+            (if (tv) Modifier.width(440.dp) else Modifier.fillMaxWidth(0.94f).widthIn(max = 520.dp))
                 .fillMaxHeight(0.88f)
                 .clip(RoundedCornerShape(16.dp))
                 .background(Ink2)
@@ -533,7 +536,8 @@ internal fun GroupFinderDialog(
                             .focusRing(RoundedCornerShape(8.dp))
                             .clip(RoundedCornerShape(8.dp))
                             .clickable(onClick = onManage)
-                            .padding(horizontal = 13.dp, vertical = 8.dp),
+                            .tall(40.dp)
+                            .padding(horizontal = 13.dp, vertical = 6.dp),
                     )
                 }
             }

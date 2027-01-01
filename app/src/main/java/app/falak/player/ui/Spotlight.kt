@@ -74,7 +74,7 @@ fun Modifier.spotlights(ch: Channel): Modifier {
 val HOME_HEAD = 212.dp
 val HOME_BUTTONS_BOTTOM = 6.dp
 val CINEMA_PANEL = HOME_HEAD
-internal val LIVE_PANEL = 182.dp
+internal val LIVE_PANEL = 190.dp
 
 /**
  * The Cinema look, TV: what the spotlight says about [ch] (the card the remote is on, or the

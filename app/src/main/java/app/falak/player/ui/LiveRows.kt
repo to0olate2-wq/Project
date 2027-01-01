@@ -30,7 +30,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -51,6 +50,7 @@ import app.falak.player.data.Epg
 import app.falak.player.data.GroupFolders
 import app.falak.player.data.Program
 import app.falak.player.data.isDividerName
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /*
  * Live TV's front page (8.21; the owner showed another app's page and asked for Live TV "matching
@@ -101,7 +101,7 @@ internal fun LiveRows(
         }
     }
     val favShown = remember(favorites) { favorites.take(ROW_MAX) }
-    val appState by vm.state.collectAsState()
+    val appState by vm.state.collectAsStateWithLifecycle()
     // (Hidden and locked groups' channels stay out of it.)
     val notShown = remember(groups, locked, vm.index) { vm.index.groupsOf(app.falak.player.data.Kind.LIVE).keys.filterTo(HashSet()) { it !in groups } + locked }
     val sports = if (vm.kidsActive) emptyList() else rememberSports(vm, epg, now, notShown)
@@ -211,12 +211,13 @@ private fun LiveChips(
     val scroller = LocalHomeScroller.current
     val rowState = LocalRowStates.current?.invoke(GROUP_ROW) ?: rememberLazyListState()
     CompositionLocalProvider(LocalBringIntoViewSpec provides (scroller?.inner ?: LocalBringIntoViewSpec.current)) {
+        val edge = rowEdge()
         LazyRow(
-            Modifier.fillMaxWidth().pinToTop().padding(top = 6.dp),
+            Modifier.toEdges(edge).fillMaxWidth().pinToTop().padding(top = 6.dp),
             state = rowState,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp),
+            contentPadding = PaddingValues(horizontal = 4.dp + edge, vertical = 4.dp),
         ) {
             item(key = "__all") {
                 TagChip("All channels · ${countLabel(total)}", false, modifier = Modifier.comeBackHere(GROUP_ROW, ALL_CHIP), onClick = onAll)

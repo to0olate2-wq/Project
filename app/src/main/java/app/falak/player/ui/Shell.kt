@@ -61,6 +61,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.offset
+import androidx.compose.ui.layout.layout
 import app.falak.player.R
 import app.falak.player.data.AppState
 import app.falak.player.data.mine
@@ -154,20 +156,26 @@ fun AppShell(vm: LibraryViewModel, state: AppState, mode: ShellMode, content: @C
     // 8.59 (the device check): while the keyboard is up the bar went over the results just above it: away then.
     @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
     val keyboard = phone && WindowInsets.isImeVisible
-    val barGone by androidx.compose.animation.core.animateDpAsState(
+    // (12.2) Read only while placing and drawing: the shell was composed again at every frame of the bar's slide.
+    val barGone = androidx.compose.animation.core.animateDpAsState(
         // (8.56: the floating bar reaches BAR_FLOAT higher, its fade too.)
         if (phone && mode == ShellMode.BAR && (chrome.hidden || keyboard)) BAR_HEIGHT + BAR_FLOAT else 0.dp,
         label = "barGone",
     )
     val start = if (mode == ShellMode.RAIL) railWidth() else 0.dp
-    val bottom = if (mode == ShellMode.BAR) (BAR_HEIGHT - barGone).coerceAtLeast(0.dp) else 0.dp
+    val barRoom = if (mode == ShellMode.BAR) Modifier.layout { measurable, constraints ->
+        val b = (BAR_HEIGHT - barGone.value).coerceAtLeast(0.dp).roundToPx()
+        val p = measurable.measure(constraints.offset(vertical = -b))
+        layout(p.width, (p.height + b).coerceIn(constraints.minHeight, constraints.maxHeight)) { p.place(0, 0) }
+    } else Modifier
     // The menu along the top: the lists draw their picture behind it (and leave its room themselves).
     val top = if (mode == ShellMode.TOP && vm.screen != Screen.LIBRARY) TOP_MENU_HEIGHT else 0.dp
     Box(Modifier.fillMaxSize()) {
         Box(
             Modifier
                 .fillMaxSize()
-                .padding(start = start, top = top, bottom = bottom)
+                .padding(start = start, top = top)
+                .then(barRoom)
                 .then(if (phone) Modifier.nestedScroll(chrome.connection) else Modifier),
         ) {
             CompositionLocalProvider(LocalShell provides mode, LocalChrome provides (if (phone) chrome else null)) { content() }
@@ -180,9 +188,9 @@ fun AppShell(vm: LibraryViewModel, state: AppState, mode: ShellMode, content: @C
             }
             ShellMode.BAR -> BottomBar(
                 vm, state,
-                Modifier.align(Alignment.BottomCenter).fillMaxWidth().offset(y = barGone)
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().offset { androidx.compose.ui.unit.IntOffset(0, barGone.value.roundToPx()) }
                     // (10.7, seen on the phone emulator: its top edge stayed in sight behind Android's own bar.)
-                    .graphicsLayer { alpha = (1f - barGone / (BAR_HEIGHT + BAR_FLOAT)).coerceIn(0f, 1f) },
+                    .graphicsLayer { alpha = (1f - barGone.value / (BAR_HEIGHT + BAR_FLOAT)).coerceIn(0f, 1f) },
             )
             ShellMode.TOP -> {
                 // (12.1) Glass: on the lists the menu shows only while the remote is in it (or the guide points at it).

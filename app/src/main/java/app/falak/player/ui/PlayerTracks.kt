@@ -159,13 +159,13 @@ internal fun PlayerActivity.pickVlcSubtitle() {
 
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.languageName(code: String): String? =
-    code.takeIf { it.isNotBlank() && it != "und" }?.let { java.util.Locale(it).displayLanguage.replaceFirstChar(Char::uppercase) }
+    code.takeIf { it.isNotBlank() && it != "und" }?.let { app.falak.player.data.languageNameOf(it).replaceFirstChar(Char::uppercase) }
 
 /** Names that say what a track really is (CC vs DVB subtitles), with the language. */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.trackLabel(f: androidx.media3.common.Format): String {
     val lang = f.language?.takeIf { it.isNotBlank() && it != "und" }
-        ?.let { java.util.Locale(it).displayLanguage.replaceFirstChar(Char::uppercase) }
+        ?.let { app.falak.player.data.languageNameOf(it).replaceFirstChar(Char::uppercase) }
     return when (f.sampleMimeType) {
         MimeTypes.APPLICATION_CEA608 -> buildString {
             append("Closed captions")

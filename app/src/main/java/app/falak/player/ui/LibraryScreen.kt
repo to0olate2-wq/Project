@@ -476,9 +476,12 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
         if (section != lastSection) {
             val seeAll = vm.searchFromHome && section == vm.seeAllSection
             val backFromSeeAll = !vm.searchFromHome && section == vm.seeAllFrom
-            if (vm.query.isNotEmpty() && !seeAll && !backFromSeeAll && section != Section.HOME) {
-                vm.query = ""
-                vm.searchFromHome = false
+            if (!seeAll && !backFromSeeAll && section != Section.HOME) {
+                if (vm.query.isNotEmpty()) {
+                    vm.query = ""
+                    vm.searchFromHome = false
+                }
+                // (12.2) Its box too, with nothing typed in it: it stayed open over the next pages.
                 cinemaSearchOpen = false
             }
             if (!vm.searchFromHome) vm.seeAllFrom = null
@@ -550,7 +553,11 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
             // (10.5, the owner: moving between pages easier) TV: Back first brings the remote up to the menu (onto
             // this page's icon); Back again goes Home.
             MenuFocus.bringUp() -> Unit
-            else -> vm.section = Section.HOME
+            else -> {
+                vm.section = Section.HOME
+                // (12.2) The remote is in the menu: onto Home too (it stayed lit on the page just left).
+                if (MenuFocus.inMenu) MenuFocus.asked++
+            }
         }
     }
 
@@ -723,7 +730,8 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                                 onGroups = { groupFinderOpen = true },
                                 onOptions = groupOptions,
                                 onGuide = { vm.screen = Screen.GUIDE },
-                                onSearch = { vm.openSearch() },
+                                // (12.2) Here, not on Home: Back from the search is Live TV again (it left the app).
+                                onSearch = { cinemaSearchOpen = true },
                                 onStar = { ch -> vm.onStar(ch) },
                                 dead = deadHere, deadShown = showDead, onDead = { showDead = !showDead },
                             )

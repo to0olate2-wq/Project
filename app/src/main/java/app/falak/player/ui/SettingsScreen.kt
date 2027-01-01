@@ -39,7 +39,6 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -115,6 +114,7 @@ import app.falak.player.player.SubtitleStyle
 import app.falak.player.player.CaptionLayout
 import app.falak.player.player.CaptionText
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /** Public privacy policy (also linked from the Google Play listing). */
 const val PRIVACY_URL = "https://github.com/to0olate2-wq/Project/blob/main/PRIVACY.md"
@@ -186,7 +186,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
     var homeRowsOpen by remember { mutableStateOf(false) }
     var remoteButtonsOpen by remember { mutableStateOf(false) }
     // Coming back from Android's settings (overlay, alarms): what they allow is read again.
-    var resumed by remember { mutableStateOf(0) }
+    var resumed by remember { mutableIntStateOf(0) }
     androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
         resumed++
         onPauseOrDispose { }
@@ -390,7 +390,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
 
     // The list of pages: each with what's set now. (10.5) Made once as entries: a phone shows them as rows, a TV as
     // tiles (the owner picked tiles for the TV's first page of Settings, each page then fills the screen).
-    val recs = app.falak.player.record.RecordCenter.book.collectAsState().value.recordings
+    val recs = app.falak.player.record.RecordCenter.book.collectAsStateWithLifecycle().value.recordings
     val engine = app.falak.player.player.Engine.of(s.player)?.short ?: "Automatic player"
     val picture = listOf("Fit", "Fill", "Zoom").getOrElse(s.aspect) { "Fit" }
     val soundWords = when (s.subtitleMode) {
@@ -525,35 +525,24 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                 "Changes the menu and the Live TV, Films and Series pages on this device.",
                 focusAt("look"),
             ) {
-                // (8.76) The boxes are one size (the owner: they grew with their words): as tall as the tallest.
-                Row(Modifier.fillMaxWidth().widthIn(max = if (tvLayout) 860.dp else 440.dp).height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    LookOption(
-                        "Cinema",
-                        "A big picture, a big Up next row.",
-                        s.appLook !in setOf("classic", "grid", "glass"), look = "cinema", Modifier.weight(1f).fillMaxHeight(),
-                    ) { vm.updateSettings { it.copy(appLook = "cinema") } }
-                    LookOption(
-                        "Classic",
-                        "Channels and their programmes, plain lists.",
-                        s.appLook == "classic", look = "classic", Modifier.weight(1f).fillMaxHeight(),
-                    ) { vm.updateSettings { it.copy(appLook = "classic") } }
-                    // (12.1, the owner OK'd the pictures and asked for it as a look he picks) Not on a tablet, which has
-                    // pages of its own.
-                    if (tvLayout || phoneHere) {
-                        LookOption(
-                            "Glass",
-                            if (tvLayout) "The channel plays behind see-through lists. Always dark." else "The channel on top, everything in one page.",
-                            s.appLook == "glass", look = "glass", Modifier.weight(1f).fillMaxHeight(),
-                        ) { vm.updateSettings { it.copy(appLook = "glass") } }
+                // (12.1, the owner OK'd the pictures and asked for it as a look he picks) Glass: not on a tablet, which has pages of
+                // its own. (9.8, 9.9) Grid, TiviMate's way of working under our own name: TV only.
+                val looks = listOfNotNull(
+                    Triple("cinema", "Cinema", "A big picture, a big Up next row."),
+                    Triple("classic", "Classic", "Channels and their programmes, plain lists."),
+                    Triple("glass", "Glass", if (tvLayout) "The channel plays behind see-through lists. Always dark." else "The channel on top, everything in one page.")
+                        .takeIf { tvLayout || phoneHere },
+                    Triple("grid", "Grid", "Opens on the guide; Left for groups and the menu.").takeIf { tvLayout },
+                )
+                val now = s.appLook.takeIf { it in setOf("classic", "grid", "glass") } ?: "cinema"
+                if (phoneHere) {
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        for ((key, name, about) in looks) LookOption(name, about, now == key, key, Modifier.fillMaxWidth(), line = true) { vm.updateSettings { it.copy(appLook = key) } }
                     }
-                    // (9.8, the owner OK'd the pictures) TiviMate's way of working under our own name. TV only
-                    // (9.9, the owner: on a phone it was Classic, so it isn't offered there).
-                    if (tvLayout) {
-                        LookOption(
-                            "Grid",
-                            "Opens on the guide; Left for groups and the menu.",
-                            s.appLook == "grid", look = "grid", Modifier.weight(1f).fillMaxHeight(),
-                        ) { vm.updateSettings { it.copy(appLook = "grid") } }
+                } else {
+                    // (8.76) The boxes are one size (the owner: they grew with their words): as tall as the tallest.
+                    Row(Modifier.fillMaxWidth().widthIn(max = if (tvLayout) 860.dp else 440.dp).height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        for ((key, name, about) in looks) LookOption(name, about, now == key, key, Modifier.weight(1f).fillMaxHeight()) { vm.updateSettings { it.copy(appLook = key) } }
                     }
                 }
             }
@@ -898,7 +887,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
         }
         item { SectionTitle("Recordings") }
         item {
-            val recs = app.falak.player.record.RecordCenter.book.collectAsState().value.recordings
+            val recs = app.falak.player.record.RecordCenter.book.collectAsStateWithLifecycle().value.recordings
             ClickRow(
                 "Recordings",
                 recs.size.let { n -> if (n == 0) "Record from the player (Record), a channel's long-press or the TV guide" else "What's recording, planned and saved" },
@@ -1118,7 +1107,7 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
             item {
                 val context = androidx.compose.ui.platform.LocalContext.current
                 LaunchedEffect(Unit) { app.falak.player.player.SpeechModel.refresh(context) }
-                val speech by app.falak.player.player.SpeechModel.state.collectAsState()
+                val speech by app.falak.player.player.SpeechModel.state.collectAsStateWithLifecycle()
                 val model = app.falak.player.player.SpeechModel
                 ClickRow(
                     "Auto captions (English · beta)",
@@ -2039,10 +2028,11 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    OutlinedTextField(key, { key = it.trim() }, label = { Text("API key") }, singleLine = true)
-                    OutlinedTextField(user, { user = it.trim() }, label = { Text("Username (optional)") }, singleLine = true)
+                    OutlinedTextField(key, { key = it.trim() }, label = { Text("API key") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(user, { user = it.trim() }, label = { Text("Username (optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(
                         pass, { pass = it }, label = { Text("Password (optional)") }, singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
                         visualTransformation = PasswordVisualTransformation(),
                     )
                 }
@@ -2369,7 +2359,7 @@ private fun ThemeOption(label: String, selected: Boolean, palettes: List<Palette
         Row(Modifier.fillMaxWidth().height(60.dp).clip(RoundedCornerShape(8.dp))) {
             palettes.forEach { p ->
                 Box(Modifier.weight(1f).fillMaxHeight().background(p.ink).padding(8.dp)) {
-                    Text("Aa", fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, color = p.paper)
+                    Text("Aa", fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = if (palettes.size > 1) 15.sp.atMost(1.1f) else 18.sp.atMost(1.2f), color = p.paper, maxLines = 1, softWrap = false)
                     Box(
                         Modifier
                             .align(Alignment.BottomEnd)
@@ -2485,7 +2475,7 @@ private fun formatShift(minutes: Int): String {
  */
 @Composable
 private fun GuideSourcesDialog(vm: LibraryViewModel, p: app.falak.player.data.Playlist, handPicked: Int, onDismiss: () -> Unit) {
-    val stats by vm.guideStats.collectAsState()
+    val stats by vm.guideStats.collectAsStateWithLifecycle()
     var custom by remember { mutableStateOf("") }
     val extras = p.extraEpg.distinct()
     val suggestions = vm.guideSuggestions.filter { it.source.url !in extras && stats.none { s -> s.auto && s.url == it.source.url } }
@@ -2493,7 +2483,7 @@ private fun GuideSourcesDialog(vm: LibraryViewModel, p: app.falak.player.data.Pl
         onDismissRequest = onDismiss,
         title = { Text("Guide sources") },
         text = {
-            Column(Modifier.heightIn(max = 460.dp).verticalScroll(androidx.compose.foundation.rememberScrollState())) {
+            Column(Modifier.heightIn(max = windowRoom(460.dp)).verticalScroll(androidx.compose.foundation.rememberScrollState())) {
                 if (vm.guideStatus.isNotEmpty()) {
                     Text(vm.guideStatus, style = MaterialTheme.typography.bodySmall, color = Muted)
                     Spacer(Modifier.height(10.dp))
@@ -2823,7 +2813,7 @@ internal fun ChoiceSheet(title: String, words: String, oneAnswer: Boolean, onClo
     ) {
         val up = remember { Animatable(0f) }
         LaunchedEffect(Unit) { up.animateTo(1f, androidx.compose.animation.core.tween(180)) }
-        var pulled by remember { mutableStateOf(0f) }
+        var pulled by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
         val far = with(androidx.compose.ui.platform.LocalDensity.current) { 90.dp.toPx() }
         val tall = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp * 0.88f
         Box(
@@ -3020,7 +3010,7 @@ internal var settingsQueryForTest: String? = null
 @Composable
 internal fun ServiceReportDialog(p: app.falak.player.data.Playlist, onDismiss: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    var round by remember { mutableStateOf(0) }
+    var round by remember { mutableIntStateOf(0) }
     val s = remember(p.id, round) {
         app.falak.player.data.ServiceReport.summary(app.falak.player.data.ServiceLogStore.read(context.filesDir, p.id), System.currentTimeMillis())
     }

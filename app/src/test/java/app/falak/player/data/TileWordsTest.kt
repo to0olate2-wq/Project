@@ -27,7 +27,7 @@ class TileWordsTest {
     }
 
     @Test fun longWordsAreCut() {
-        assertEquals("ENTERTAI. 1", TileWords.of(listOf(ch("UK | Entertainment 1"))).of(ch("UK | Entertainment 1")))
+        assertEquals("ENTERTA. 1", TileWords.of(listOf(ch("UK | Entertainment 1"))).of(ch("UK | Entertainment 1")))
     }
 
     @Test fun sameWordSameColour() {

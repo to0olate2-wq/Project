@@ -83,9 +83,13 @@ internal fun TitleStage(
     val tv = isTv()
     val page = remember { FocusRequester() }
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val portrait = !tv && maxWidth < 600.dp && maxHeight > maxWidth
+        // (12.2) A tablet held upright: the wide picture whole across the top and the words under it, as on a phone; a poster
+        // alone at the right of the words, no longer behind the episodes.
+        val upright = !tv && left == 1f && maxWidth >= 600.dp && maxHeight > maxWidth
+        val portrait = !tv && maxWidth < 600.dp && maxHeight > maxWidth || upright && !wide.isNullOrBlank()
         val art = when {
             tv -> maxHeight
+            upright -> if (wide.isNullOrBlank()) maxHeight * 0.44f else minOf(maxHeight * 0.45f, maxWidth * 0.64f)
             portrait -> minOf(maxHeight * 0.52f, maxWidth * 1.25f)
             left < 1f -> maxHeight * 0.62f
             else -> maxHeight * 0.8f
@@ -96,7 +100,8 @@ internal fun TitleStage(
             name = name,
             list = list,
             mode = when {
-                portrait || left < 1f -> ArtMode.PORTRAIT
+                // (12.2) Beside its episodes: the wide picture whole across the top; the poster fills it only when there is no other.
+                !upright && portrait || (left < 1f && wide.isNullOrBlank()) -> ArtMode.PORTRAIT
                 tv -> ArtMode.BAND
                 else -> ArtMode.POSTER
             },
@@ -168,14 +173,16 @@ internal fun TitleHead(
             Modifier.height(if (stage.tv) 84.dp else 72.dp).widthIn(max = 340.dp),
             alignment = Alignment.BottomStart,
         ) {
+            // (12.2) A long name in smaller letters, so its own page shows it whole (a TV cut it after two lines).
+            val long = name.length > 38
             Text(
                 name,
                 fontFamily = Serif,
                 fontWeight = FontWeight.Bold,
-                fontSize = if (stage.tv) 40.sp else if (stage.portrait) 30.sp else 32.sp,
-                lineHeight = if (stage.tv) 46.sp else if (stage.portrait) 35.sp else 38.sp,
+                fontSize = if (stage.tv) (if (long) 30.sp else 40.sp) else if (stage.portrait) (if (long) 26.sp else 30.sp) else if (long) 27.sp else 32.sp,
+                lineHeight = if (stage.tv) (if (long) 36.sp else 46.sp) else if (stage.portrait) (if (long) 31.sp else 35.sp) else if (long) 33.sp else 38.sp,
                 color = Paper,
-                maxLines = if (stage.tv) 2 else 3,
+                maxLines = if (stage.tv && !long) 2 else 3,
                 overflow = TextOverflow.Ellipsis,
             )
         }

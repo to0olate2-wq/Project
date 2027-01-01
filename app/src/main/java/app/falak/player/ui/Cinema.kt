@@ -170,7 +170,8 @@ fun TopMenu(vm: LibraryViewModel, state: AppState, modifier: Modifier = Modifier
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // (8.91) The same room on both sides, so the menu sits in the middle of the screen whatever is on the right.
-        val side = 110.dp
+        // (12.2) Just the time's own room: the rest goes to the buttons, whose names touched their edges.
+        val side = 88.dp
         Box(Modifier.width(side), contentAlignment = Alignment.CenterStart) { ProfileCorner(vm, state, 38.dp) }
         Box(Modifier.weight(1f).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
             // 8.49: the remote resting on a section opens it; coming up from the page lands on the one open.
@@ -372,20 +373,18 @@ private fun MenuTool(
 
 /** Settings → Appearance → Look: one of the two looks, with a small drawing of it. */
 @Composable
-internal fun LookOption(label: String, about: String, selected: Boolean, look: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun LookOption(
+    label: String, about: String, selected: Boolean, look: String, modifier: Modifier = Modifier,
+    /** (12.2) A phone: the drawing at the left and the words beside it (three side by side broke their words in two). */
+    line: Boolean = false,
+    onClick: () -> Unit,
+) {
     val cinema = look == "cinema"
     val shape = RoundedCornerShape(12.dp)
     val block = RoundedCornerShape(4.dp)
-    Column(
-        modifier
-            .focusRing(shape)
-            .clip(shape)
-            .border(if (selected) 2.dp else 1.dp, if (selected) Paper else Hairline, shape)
-            .clickable(onClick = onClick)
-            .padding(8.dp),
-    ) {
+    val drawing: @Composable () -> Unit = {
         Box(
-            Modifier.fillMaxWidth().height(84.dp).clip(RoundedCornerShape(8.dp))
+            (if (line) Modifier.width(124.dp) else Modifier.fillMaxWidth()).height(84.dp).clip(RoundedCornerShape(8.dp))
                 .then(
                     Modifier.background(if (cinema) Ink3 else Ink2),
                 )
@@ -447,9 +446,30 @@ internal fun LookOption(label: String, about: String, selected: Boolean, look: S
                 }
             }
         }
-        Spacer(Modifier.height(8.dp))
-        Text(label, fontFamily = Sans, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = if (selected) Paper else Muted, maxLines = 1, modifier = Modifier.padding(start = 2.dp))
-        Text(about, fontFamily = Sans, fontSize = 12.sp, lineHeight = 16.sp, color = Muted, minLines = 2, modifier = Modifier.padding(start = 2.dp, top = 2.dp))
+    }
+    val name = @Composable { Text(label, fontFamily = Sans, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = if (selected) Paper else Muted, maxLines = 1, modifier = Modifier.padding(start = 2.dp)) }
+    val frame = modifier
+        .focusRing(shape)
+        .clip(shape)
+        .border(if (selected) 2.dp else 1.dp, if (selected) Paper else Hairline, shape)
+        .clickable(onClick = onClick)
+        .padding(8.dp)
+    if (line) {
+        Row(frame, verticalAlignment = Alignment.CenterVertically) {
+            drawing()
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                name()
+                Text(about, fontFamily = Sans, fontSize = 13.sp, lineHeight = 18.sp, color = Muted, modifier = Modifier.padding(start = 2.dp, top = 2.dp))
+            }
+        }
+    } else {
+        Column(frame) {
+            drawing()
+            Spacer(Modifier.height(8.dp))
+            name()
+            Text(about, fontFamily = Sans, fontSize = 12.sp, lineHeight = 16.sp, color = Muted, minLines = 2, modifier = Modifier.padding(start = 2.dp, top = 2.dp))
+        }
     }
 }
 
