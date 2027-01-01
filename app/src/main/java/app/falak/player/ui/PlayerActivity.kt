@@ -1053,7 +1053,7 @@ class PlayerActivity : ComponentActivity() {
                             val prayer by PrayerAlerts.current.collectAsState()
                             val noticed = prayer != null || ProgramAlerts.current.collectAsState().value.let { it != null && it.channelId != currentChannelId }
                             // (12.3) The channel's banner is in the same corner: one of them at a time.
-                            androidx.compose.runtime.SideEffect { bannerView.alpha = if (noticed) 0f else 1f }
+                            androidx.compose.runtime.SideEffect { bannerView.alpha = if (noticed) 0f else 1f; dualHint.alpha = if (noticed && smallOn) 0f else 1f }
                             PrayerBanner(prayer.takeIf { !window && !(drawerShown && !roomBeside) }, paused = prayerPaused) { endPrayerPause(resume = false) }
                             // A programme reminder (not for the channel already on screen).
                             val alert by ProgramAlerts.current.collectAsState()

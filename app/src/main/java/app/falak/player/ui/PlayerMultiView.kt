@@ -438,14 +438,15 @@ internal fun PlayerActivity.layoutDual(w: Int, h: Int) {
     val pad = dp(if (over && !smallHeard) 1 else 4)
     (dualFrame.background as? GradientDrawable)?.setStroke(dp(if (over && !smallHeard) 1 else 3), if (over && !smallHeard) 0x66FFFFFF else Color.WHITE)
     placeIn(dualFrame, intArrayOf(framed[0] - pad, framed[1] - pad, framed[2] + pad, framed[3] + pad), w, h)
-    dualFrame.visibility = if (showing) View.VISIBLE else View.GONE
+    // (Nor through the panel's glass.)
+    dualFrame.visibility = if (showing && !(drawerShown && framed[2] > w - drawer.room)) View.VISIBLE else View.GONE
     dualLabels.forEachIndexed { i, label ->
         val rect = r.getOrNull(i) ?: none
         val lp = label.layoutParams as FrameLayout.LayoutParams
         lp.leftMargin = rect[0] + dp(10)
         // A picture reaching the bottom of the screen (three or four screens) has its name at its top:
         // the keys' hint (TV) and the buttons (phone) sit along the bottom and covered it.
-        if (h - rect[3] < dp(120) && rect[1] > dp(40)) {
+        if (h - rect[3] < dp(120) && rect[1] > dp(40) && !(oneBigOn && i != bigAt)) {
             lp.gravity = Gravity.TOP or Gravity.START
             lp.topMargin = rect[1] + dp(10)
             lp.bottomMargin = 0
@@ -635,7 +636,7 @@ internal fun PlayerActivity.showScreenLayouts(fromScreens: Boolean = true, back:
         }
         rows += PlayerDrawer.Row("Same size", checked = moreLayout != ScreenLayouts.BIG, icon = R.drawable.ic_pl_four, keepOpen = true) { pick(ScreenLayouts.GRID, 0) }
         rows += PlayerDrawer.Row(
-            "One big", if (tvLayout) "The others beside it" else "The others beside it, with the screen on its side",
+            "One big", if (root.width > root.height) null else "Turn the screen on its side",
             checked = moreLayout == ScreenLayouts.BIG, icon = R.drawable.ic_pl_one_big, keepOpen = true,
         ) { pick(ScreenLayouts.BIG, 1) }
     } else {
@@ -647,7 +648,7 @@ internal fun PlayerActivity.showScreenLayouts(fromScreens: Boolean = true, back:
         }
         rows += PlayerDrawer.Row("Side by side", checked = twoLayout != ScreenLayouts.CORNER, icon = R.drawable.ic_pl_two, keepOpen = true) { pick(ScreenLayouts.SIDE, 0) }
         rows += PlayerDrawer.Row(
-            "Corner", if (tvLayout) "One full, the other small" else "One full, the other small, with the screen on its side",
+            "Corner", if (root.width > root.height) null else "Turn the screen on its side",
             checked = twoLayout == ScreenLayouts.CORNER, icon = R.drawable.ic_pl_corner, keepOpen = true,
         ) { pick(ScreenLayouts.CORNER, 1) }
         if (twoLayout == ScreenLayouts.CORNER) {
@@ -824,14 +825,20 @@ internal fun PlayerActivity.updateDualLabels() {
     if (dual == null || dualLabels.isEmpty()) return
     val now = System.currentTimeMillis()
     val epg = repo.epg.value
-    fun line(ch: Channel?, isHeard: Boolean): String {
+    fun line(ch: Channel?): String {
         if (ch == null) return ""
         val on = epg[ch.epgKey]?.firstOrNull { now >= it.start && now < it.stop }?.title
-        return (if (isHeard) "🔊  " else "") + ch.name + (on?.let { "  ·  $it" } ?: "")
+        return ch.name + (on?.let { "  ·  $it" } ?: "")
     }
     val shown = channelsOnScreen()
     dualLabels.forEachIndexed { i, label ->
-        label.text = line(shown.getOrNull(i), i == heard)
+        label.text = line(shown.getOrNull(i))
+        // (12.4) A line icon, as everywhere else.
+        val sound = if (i == heard) ResourcesCompat.getDrawable(resources, R.drawable.ic_pl_sound, theme)?.mutate() else null
+        sound?.setTint(Color.WHITE)
+        sound?.setBounds(0, 0, dp(if (tvLayout) 18 else 16), dp(if (tvLayout) 18 else 16))
+        label.setCompoundDrawablesRelative(sound, null, null, null)
+        label.compoundDrawablePadding = dp(7)
         label.alpha = if (i == heard) 1f else 0.75f
     }
 }

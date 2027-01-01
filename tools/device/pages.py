@@ -2,7 +2,7 @@
 """Tries what each page of the app is for, on an emulator, and says what didn't answer (12.0; the owner: "see if the rest of
 the app works, on the phone and the TV").
 
-  python3 pages.py phone|tablet|tv <apk> <out dir>
+  python3 pages.py phone|tablet|tv <apk> <out dir> [screens]     (screens: only several channels at once, 12.4)
 
 walk.sh looks at how pages draw; this one does things and reads the screen after each (uiautomator): a page opened shows
 what it should, Back returns, a group can be changed, a star stays. Each line of checks.txt is OK or FAILED, with the
@@ -297,6 +297,7 @@ def everything():
             guide(other)
         look("classic")
     player()
+    screens()
     remote() if TV else hand()
 
 
@@ -343,6 +344,72 @@ def player():
         back()
 
 
+def screens():
+    """(12.4) Two channels, one in the corner of the other: both pictures seen, swapped, moved, saved, opened again; then four."""
+    w = list(map(int, re.findall(r"\d+", sh("wm size"))[-2:]))
+    wide, tall = (max(w), min(w)) if FORM == "tablet" else (min(w), max(w))
+
+    def two_button():
+        if TV:
+            time.sleep(5)
+            key("DPAD_CENTER", wait=1); key("DPAD_RIGHT", "DPAD_RIGHT", "DPAD_RIGHT", "DPAD_RIGHT", "DPAD_CENTER", wait=0.4)
+        else:
+            time.sleep(7)
+            x, y = (.274, .957) if FORM == "tablet" else (.405, .965)
+            sh("input tap %d %d; sleep 0.8; input tap %d %d" % (wide // 2, tall // 3, x * wide, y * tall))
+        time.sleep(3)
+
+    def one_more(down, name):
+        if TV:
+            key(*["DPAD_DOWN"] * down, wait=0.5); key("DPAD_CENTER", wait=9)
+        else:
+            tap(name, 9)
+
+    channel(4)
+    playing("screens: the first channel", wait=14)
+    two_button(); shot("screens-pick")
+    one_more(1, "Entertainment 7")
+    playing("screens: two channels", wait=1)
+    if FORM == "phone":
+        sh("settings put system accelerometer_rotation 0; settings put system user_rotation 1"); time.sleep(5)
+        playing("screens: the phone on its side", wait=1)
+    if TV:
+        key("DPAD_CENTER", wait=2); check("screens: OK opens what can be done", "Swap the two pictures", "Save these screens")
+        key("DPAD_CENTER", wait=4); playing("screens: swapped", wait=1)
+        time.sleep(8); shot("screens-swapped-names-gone")
+        key("DPAD_RIGHT", wait=2); shot("screens-small-heard")
+        key("DPAD_UP", wait=8); shot("screens-small-zapped")
+        key("DPAD_CENTER", wait=2); press("Layout"); check("screens: the layouts", "Side by side", "Top left")
+        press("Top left"); shot("screens-top-left"); key("DPAD_UP", "DPAD_UP", "DPAD_UP", "DPAD_UP"); shot("screens-layout-up")
+        press("Side by side"); shot("screens-side"); press("Corner"); back()
+        press("Save these screens"); check("screens: names to save under", "Matches"); press("Matches")
+        shot("screens-saved"); time.sleep(6)
+    else:
+        sh("input tap %d %d" % (max(wide, tall) // 4, min(wide, tall) // 2)); time.sleep(1)
+        tap("Layout", 2); check("screens: the layouts", "Side by side", "Corner"); tap("Corner", 2); shot("screens-corner-panel")
+        back(); time.sleep(2); playing("screens: the corner", wait=1)
+        sw, sh_ = max(wide, tall), min(wide, tall)
+        adb("shell", "input swipe %d %d %d %d 700" % (sw * .88, sh_ * .24, sw * .12, sh_ * .8)); time.sleep(1.5); shot("screens-dragged")
+        adb("shell", "input tap %d %d; input tap %d %d" % ((sw * .14, sh_ * .78) * 2)); time.sleep(4); shot("screens-double-tapped")
+    key("BACK", wait=5)
+    playing("screens: Back is one screen", wait=1)
+    if TV:
+        two_button(); check("screens: the set saved is there", "Matches", "Remove saved screens")
+        key("DPAD_CENTER", wait=11); playing("screens: the set opened", wait=1)
+        for i in (3, 2):
+            key("DPAD_CENTER", wait=2); press("Add a screen", wait=3); one_more(i, "")
+        playing("screens: four", wait=2)
+        key("DPAD_CENTER", wait=2); press("Layout"); press("One big"); back(2, 1); playing("screens: one big", wait=3)
+        key("DPAD_RIGHT", "DPAD_DOWN", wait=1); key("DPAD_CENTER", wait=2); press("Make this one"); playing("screens: another one big", wait=4)
+        key("BACK", wait=6); playing("screens: and one again", wait=1)
+    else:
+        sh("settings put system user_rotation 0")
+    for _ in range(3):
+        if "PlayerActivity" not in front():
+            break
+        back(1, 2)
+
+
 def hand():
     """What a finger does: a film saved and played, a series' episode, a group of each kind, a long press, the search."""
     go("MOVIES")
@@ -373,7 +440,11 @@ def hand():
     go("HOME"); shot("home-at-the-end")
 
 
-everything()
+if "screens" in sys.argv[4:]:
+    seed("cinema")
+    screens()
+else:
+    everything()
 crash = adb("logcat", "-b", "crash", "-d")
 open(os.path.join(OUT, "crash.txt"), "w").write(crash)
 log = adb("logcat", "-d")
