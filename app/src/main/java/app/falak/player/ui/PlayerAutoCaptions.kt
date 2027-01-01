@@ -256,6 +256,7 @@ internal fun PlayerActivity.captionSample(): Pair<String, Boolean>? = when {
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.showCaptionStyle() {
     if (inPip || styleOpen || menuOpen || browserOpen) return
+    drawer.close()
     handler.removeCallbacks(hideBrowserView)
     playerView.hideController()
     playerView.useController = false
