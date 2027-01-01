@@ -11,10 +11,10 @@ import androidx.media3.exoplayer.video.MediaCodecVideoRenderer
 /**
  * (11.0) ExoPlayer's picture, with a new decoder whenever the picture's size changes, and for every new 4K stream.
  *
- * The owner's Formuler (HiSilicon chip) crashed 6 to 8 seconds after going from a 4K channel to a 1080p one: the app's
+ * The owner's Formuler (a Realtek chip; taken for HiSilicon's until 12.6) crashed 6 to 8 seconds after going from a 4K channel to a 1080p one: the app's
  * memory had been written over, in a different place each time, once with 0xEB, white in a video picture. ExoPlayer
  * keeps the decoder from one channel to the next when the kind of video is the same; other devices are known to break
- * up the picture then too (ExoPlayer issue 5483). Only used where [PlayableVideo.hisilicon]; between two ordinary
+ * up the picture then too (ExoPlayer issue 5483). Only used where [PlayableVideo.freshDecoder]; between two ordinary
  * channels of the same size nothing changes. After a 4K decoder closes, the next one waits [REST_MS] for the chip to
  * let go of its pictures.
  */

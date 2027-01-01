@@ -273,7 +273,7 @@ class PlayerActivity : ComponentActivity() {
             initializationDurationMs: Long,
         ) {
             videoDecoder = decoderName
-            FreezeWatch.note("video decoder opened: $decoderName")
+            FreezeWatch.note("video decoder opened: $decoderName" + if (app.falak.player.player.PlayableVideo.freshDecoder) " (a new one for each size)" else "")
         }
 
         override fun onVideoDecoderReleased(eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, decoderName: String) {
@@ -1238,11 +1238,17 @@ class PlayerActivity : ComponentActivity() {
         runCatching { PlayerRestore.save(outState, queue, index, repo.currentPlaylist?.id, repo.currentSeries, position, paused) }
     }
 
+    /** (12.6) Closing: its stream is let go and what is kept is kept (see letGo). */
+    internal var lettingGo = false
+
     override fun onPause() {
         super.onPause()
         // (11.9) Closing: its stream is let go now, not when it is gone from the screen. The page under it starts its
         // small picture before that, and both played (and asked the provider) at once.
-        if (isFinishing && !listening && ::playerView.isInitialized) releasePlayer()
+        // (12.6, the owner: it hangs again and again) Only let go, not taken apart: that waits for the decoder on the main
+        // thread, and the lists behind couldn't even show until it was done. ExoPlayer stops on its own thread, the decoder
+        // with it, so there is nothing left to wait for when onStop takes the player apart.
+        if (isFinishing && !listening && ::playerView.isInitialized) letGo()
         // The screen turned off: Listen mode carries the sound on.
         if (!listening && !inPip && !screenOn()) startListening()
     }

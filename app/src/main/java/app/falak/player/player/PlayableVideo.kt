@@ -26,6 +26,24 @@ object PlayableVideo {
         }.getOrDefault(false)
     }
 
+    /**
+     * (12.6) Boxes that get a new decoder for another picture size and for each 4K stream ([FreshDecoder]): HiSilicon's and
+     * Realtek's. The owner's Formuler Z11 Pro MAX is the second (its 11.2 report names the decoder; 11.0 took it for the
+     * first by a name in the system, so nothing of 11.0 ever ran on it and it went on crashing after a 4K channel).
+     */
+    val freshDecoder: Boolean by lazy {
+        hisilicon || runCatching {
+            (MediaCodecUtil.getDecoderInfos(MimeTypes.VIDEO_H264, false, false) + MediaCodecUtil.getDecoderInfos(MimeTypes.VIDEO_H265, false, false))
+                .any { needsFresh(it.name) }
+        }.getOrDefault(false)
+    }
+
+    /** By the decoder's own name ("OMX.realtek.video.decoder", "c2.rtk.avc.decoder", "OMX.hisi.video.decoder.avc"). */
+    internal fun needsFresh(decoder: String): Boolean {
+        val n = decoder.lowercase(java.util.Locale.ROOT)
+        return "hisi" in n || "realtek" in n || ".rtk" in n || ".rtd" in n
+    }
+
     /** The screen's longer side in pixels as it is set now (0: not known). */
     fun screenLong(context: Context): Int =
         runCatching { Util.getCurrentDisplayModeSize(context).let { maxOf(it.x, it.y) } }.getOrDefault(0)
