@@ -367,6 +367,7 @@ def screens():
 
     channel(6)
     playing("screens: the first channel", wait=14)
+    words()  # (the emulator's own "isn't responding" window goes)
     two_button(); shot("screens-pick")
     one_more(1, "Entertainment 3")
     playing("screens: two channels", wait=1)
@@ -380,8 +381,8 @@ def screens():
         key("DPAD_RIGHT", wait=2); shot("screens-small-heard")
         key("DPAD_UP", wait=8); shot("screens-small-zapped")
         key("DPAD_CENTER", wait=2); press("Layout"); check("screens: the layouts", "Side by side", "Top left")
-        press("Top left"); shot("screens-top-left"); key("DPAD_UP", "DPAD_UP", "DPAD_UP", "DPAD_UP"); shot("screens-layout-up")
-        press("Side by side"); shot("screens-side"); press("Corner"); back()
+        press("Top left"); shot("screens-top-left")
+        press("Side by side", "DPAD_UP"); shot("screens-side"); press("Corner"); back()
         press("Save these screens"); check("screens: names to save under", "Matches"); press("Matches")
         shot("screens-saved"); time.sleep(6)
     else:
@@ -394,6 +395,7 @@ def screens():
     key("BACK", wait=5)
     playing("screens: Back is one screen", wait=1)
     if TV:
+        back(1, 2); channel(6); time.sleep(12)
         two_button(); check("screens: the set saved is there", "Matches", "Remove saved screens")
         key("DPAD_CENTER", wait=11); playing("screens: the set opened", wait=1)
         for i in (3, 2):

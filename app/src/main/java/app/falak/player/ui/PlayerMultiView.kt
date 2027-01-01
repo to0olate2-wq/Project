@@ -290,6 +290,7 @@ internal fun PlayerActivity.endDual(keep: Int = heard, replay: Boolean = true) {
         }
         updateHopButton()
         updateHandoffButton()
+        updateRecordButton()
         return
     }
     if (keptChannel != null && list != null) {
@@ -307,6 +308,7 @@ internal fun PlayerActivity.endDual(keep: Int = heard, replay: Boolean = true) {
             guideButton.visibility = if (canFixGuide(it)) View.VISIBLE else View.GONE
             updateHopButton()
             updateHandoffButton()
+            updateRecordButton() // (12.4: it stayed away until the next channel)
             showBanner(it)
         }
     }
@@ -526,6 +528,7 @@ internal fun PlayerActivity.stackPictures() {
     panes.forEachIndexed { i, d -> d.setOver(over && bigAt != i + 1) }
     if (mainSmall == mainOver) return
     mainOver = mainSmall
+    restackedAt = android.os.SystemClock.elapsedRealtime()
     (playerView.videoSurfaceView as? android.view.SurfaceView)?.let { DualPane.putOver(it, mainSmall) }
     panes.firstOrNull()?.container?.let { c ->
         val lp = c.layoutParams
@@ -792,18 +795,30 @@ internal fun PlayerActivity.fit16x9(l: Int, t: Int, r: Int, b: Int): IntArray {
     }
 }
 
+/** From [at] in [list], the next channel that way that isn't in one of the other pictures (12.4: two of them showed the same one). */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+private fun PlayerActivity.nextFree(list: List<Channel>, at: Int, delta: Int): Int {
+    val others = channelsOnScreen().filterIndexed { i, _ -> i != heard }.mapNotNullTo(HashSet()) { it?.id }
+    var i = at
+    repeat(MAX_SCREENS) {
+        i = (i + delta).mod(list.size)
+        if (list[i].id !in others) return i
+    }
+    return (at + delta).mod(list.size)
+}
+
 /** The next or previous channel in the picture being steered. */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.dualZap(delta: Int) {
     if (dual == null) return
     val steered = heardPane
     if (steered != null) {
-        steered.zap(delta)
+        if (steered.list.size > 1) steered.play(steered.list, nextFree(steered.list, steered.index, delta))
     } else {
         if (queue.size < 2) return
         saveProgress()
         rememberPrevious()
-        index = (index + delta).mod(queue.size)
+        index = nextFree(queue, index, delta)
         retried = false
         resumePositionMs = C.TIME_UNSET
         playCurrent(showInfo = false)

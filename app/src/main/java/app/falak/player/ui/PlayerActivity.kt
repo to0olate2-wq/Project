@@ -462,6 +462,9 @@ class PlayerActivity : ComponentActivity() {
     /** The main picture lies over the others (it is the small one). */
     internal var mainOver = false
 
+    /** When its picture's surface was last made again for that. */
+    internal var restackedAt = 0L
+
     /** The names and how-to are shown (with one picture full they go after a few seconds). */
     internal var dualTold = false
 
@@ -1432,6 +1435,12 @@ class PlayerActivity : ComponentActivity() {
             // doesn't work, the buffer kept).
             if (internetWait.explains(error.errorCode)) {
                 waitForInternet(ch)
+                return
+            }
+            // (12.4) The screens just changed places and the decoder lost its surface: the same again, once (not VLC).
+            if (exo != null && android.os.SystemClock.elapsedRealtime() - restackedAt < 5_000L && DualPane.notTheStream(error)) {
+                restackedAt = 0L
+                p.prepare()
                 return
             }
             // Through the buffer it didn't work: the channel plays directly, as before.
