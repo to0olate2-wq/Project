@@ -1,0 +1,5 @@
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+BaNextTv > ba STARTED
+BaNextTv > ba PASSED
+BaTab > ba STARTED
+BaTab > ba PASSED

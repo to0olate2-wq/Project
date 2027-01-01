@@ -1,0 +1,3 @@
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+BaPhoneCinema > ba STARTED
+BaPhoneCinema > ba PASSED
