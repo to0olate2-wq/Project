@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.data.ShortShowsTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2027-01-01T16:25:30" hostname="runnervmdxvd2" time="0.036">
+  <properties/>
+  <testcase name="ordinaryChannelsAreAsTheyWere" classname="app.falak.player.data.ShortShowsTest" time="0.019"/>
+  <testcase name="aRunOfShortOnesIsOneBox" classname="app.falak.player.data.ShortShowsTest" time="0.001"/>
+  <testcase name="longRunsAreAboutAnHourEach" classname="app.falak.player.data.ShortShowsTest" time="0.014"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

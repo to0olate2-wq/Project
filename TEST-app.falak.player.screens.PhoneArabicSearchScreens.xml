@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.screens.PhoneArabicSearchScreens" tests="1" skipped="0" failures="0" errors="0" timestamp="2027-01-01T16:30:28" hostname="runnervmdxvd2" time="8.699">
+  <properties/>
+  <testcase name="phoneArabicSearch" classname="app.falak.player.screens.PhoneArabicSearchScreens" time="8.699"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
