@@ -347,6 +347,9 @@ object Sports {
         return VERSUS.containsMatchIn(t) || EVENT.containsMatchIn(t) || LIVE.containsMatchIn(t)
     }
 
+    /** No word in it says it's talk about a match, a repeat or a summary (12.5, for the names of channels). */
+    fun mayBeLive(text: String): Boolean = text.length in 5..120 && !NOT_LIVE.containsMatchIn(text)
+
     /** The name to show ("LIVE: Arsenal v Chelsea" → "Arsenal v Chelsea"). */
     fun display(title: String): String = LIVE_WORD.replace(title.trim(), "").trim().ifEmpty { title.trim() }
 
@@ -363,13 +366,21 @@ object Sports {
         private val programs: List<Program> = emptyList(),
         val read: MatchWords.Reading? = null,
         val again: Boolean = false,
+        /**
+         * (12.5) Read from a channel's name, which doesn't say whose time it is (or gives none): the time as it is written there
+         * ("" for none). [start] means nothing then. Null: its times are known.
+         */
+        val written: String? = null,
+        /** (12.5) No guide has it: only channels' names do. */
+        val fromName: Boolean = false,
     ) {
+        /** On now. One whose time isn't known can always be opened, so it counts ([written] tells them apart). */
         fun live(now: Long) = now in start until stop
 
         /** The match as [ch]'s own guide has it (its times can differ by some minutes from another's). */
         fun on(ch: Channel): Program = programs.getOrNull(channels.indexOfFirst { it.id == ch.id }) ?: program
 
-        val key: String get() = "$title|$start"
+        val key: String get() = if (written != null) "$title|name" else "$title|$start"
     }
 
     private val SHARP = listOf(
@@ -412,9 +423,20 @@ object Sports {
         return yes
     }
 
-    /** On now, then the next [aheadMs] (18 hours), soonest first; [limit] at most. */
-    fun find(live: List<Channel>, epg: Map<String, List<Program>>, now: Long, aheadMs: Long = 18 * 3_600_000L, limit: Int = 60): List<Match> {
-        if (epg.isEmpty()) return emptyList()
+    /** Groups of channels named after what they show. */
+    private val EVENTS = Regex("(?i)(\\bppv\\b|\\bevents?\\b|\\bmatch(?:es|day)?\\b|\\bfixtures?\\b|مباريات|مباراة|أحداث|احداث)")
+    private val eventGroups = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
+
+    /**
+     * On now, then the next [aheadMs] (18 hours), soonest first; [limit] at most. (12.5) [listAt]: when the channels' names were
+     * read from the provider; with it, matches written in the names of channels are found too ([EventNames]). [untimed]: also those
+     * whose time isn't known, at the end.
+     */
+    fun find(
+        live: List<Channel>, epg: Map<String, List<Program>>, now: Long, aheadMs: Long = 18 * 3_600_000L, limit: Int = 60,
+        listAt: Long = 0L, untimed: Boolean = false,
+    ): List<Match> {
+        if (epg.isEmpty() && listAt <= 0) return emptyList()
         class On(val ch: Channel, val p: Program)
         class Found(val read: MatchWords.Reading, val on: ArrayList<On>)
         val byName = LinkedHashMap<String, ArrayList<Found>>()
@@ -422,10 +444,14 @@ object Sports {
         // When each was first on, over or not: the ones that come round again are repeats.
         val first = HashMap<String, Long>()
         val until = now + aheadMs
+        // (12.5) Channels whose name is a match.
+        val named = ArrayList<Pair<Channel, EventNames.Event>>()
         for (ch in live) {
             if (ch.kind != Kind.LIVE) continue
             // (The guide first: a channel without one needs no looking at its name.)
-            val progs = epg[ch.epgKey] ?: continue
+            val progs = epg[ch.epgKey]
+            if (listAt > 0) event(ch, sportsChannels)?.let { named += ch to it }
+            if (progs == null) continue
             if (!sportsChannels.getOrPut(ch.group) { SPORTS.containsMatchIn(ch.group) } && !named(ch.name)) continue
             for (p in progs) {
                 if (p.start > until) break
@@ -438,6 +464,43 @@ object Sports {
                 val there = same.firstOrNull { f -> kotlin.math.abs(f.on.first().p.start - p.start) <= SAME_START_MS }
                 if (there != null) there.on += On(ch, p) else {
                     same += Found(MatchWords.read(p.title, p.desc, ch.name + " " + ch.group), arrayListOf(On(ch, p)))
+                }
+            }
+        }
+        // (12.5) Those join the guide's: the same match, or one of its own.
+        val loose = LinkedHashMap<String, ArrayList<Pair<Channel, EventNames.Event>>>()
+        val fromNames = HashSet<Found>()
+        if (named.isNotEmpty()) {
+            val ids = named.map { MatchWords.name(it.second.title) }
+            // Whose time the names give, learned from the matches the guide has too.
+            val shift = EventNames.offset(
+                named.indices.mapNotNull { i ->
+                    val inGuide = byName[ids[i]]?.singleOrNull() ?: return@mapNotNull null
+                    named[i].second.gap(inGuide.on.first().p.start)?.let { ids[i] to it }
+                }.distinctBy { it.first }.map { it.second },
+            )
+            for (i in named.indices) {
+                val (ch, e) = named[i]
+                val name = ids[i]
+                val there = byName[name]
+                val start = e.start(listAt, shift)
+                // (In the guide with its time: that one holds.)
+                val same = there?.let { l -> if (start == null) l.singleOrNull() else l.minByOrNull { kotlin.math.abs(it.on.first().p.start - start) }?.takeIf { kotlin.math.abs(it.on.first().p.start - start) <= 90 * 60_000L } }
+                if (same != null) {
+                    if (same.on.none { it.ch.id == ch.id }) same.on += On(ch, same.on.first().p)
+                    continue
+                }
+                val read = MatchWords.read(e.title, e.rest, ch.name + " " + ch.group)
+                if (start != null) {
+                    val stop = start + (e.lengthMs.takeIf { it in 30 * 60_000L..12 * 3_600_000L } ?: EventNames.length(read.kind))
+                    if (stop <= now || start > until) continue
+                    val f = Found(read, arrayListOf(On(ch, Program(start, stop, e.title, ""))))
+                    fromNames += f
+                    byName.getOrPut(name) { ArrayList(1) } += f
+                } else if (untimed && now - listAt < EventNames.DAY) {
+                    // A date that isn't today (or the day beside it, whose clock it is isn't known): not now.
+                    if (e.day >= 0 && kotlin.math.abs(e.day + 12 * 3_600_000L - now) > 36 * 3_600_000L) continue
+                    loose.getOrPut(name) { ArrayList(1) } += ch to e
                 }
             }
         }
@@ -457,9 +520,27 @@ object Sports {
             // between two sides that was on earlier the same day and isn't called live.)
             val since = start - (first[name] ?: start)
             val again = read.teams != null && since > SAME_START_MS && since < REPEAT_WITHIN_MS && f.on.none { LIVE.containsMatchIn(it.p.title) }
-            out += Match(read.title, start, on.maxOf { it.p.stop }, on.map { it.ch }, on.first().p, on.map { it.p }, read, again)
+            out += Match(read.title, start, on.maxOf { it.p.stop }, on.map { it.ch }, on.first().p, on.map { it.p }, read, again, fromName = f in fromNames)
         }
-        return out.sortedWith(compareBy<Match>({ !it.live(now) }, { it.start }, { it.title })).take(limit)
+        val timed = out.sortedWith(compareBy<Match>({ !it.live(now) }, { it.start }, { it.title })).take(limit)
+        if (loose.isEmpty()) return timed
+        return timed + loose.values.map { l ->
+            val (ch, e) = l.first()
+            val p = Program(now, Long.MAX_VALUE, e.title, "")
+            Match(
+                e.title, 0L, Long.MAX_VALUE, l.map { it.first }.distinctBy { it.id }.sortedByDescending { clearness(it) }, p, emptyList(),
+                MatchWords.read(e.title, e.rest, ch.name + " " + ch.group), written = e.written, fromName = true,
+            )
+        }.sortedWith(compareBy({ it.written!!.isEmpty() }, { it.written!!.padStart(12) }, { it.title })).take(limit)
+    }
+
+    /** The match [ch] is named after, when it is a channel for sports or events and not one of films. */
+    private fun event(ch: Channel, sportsGroups: HashMap<String, Boolean>): EventNames.Event? {
+        val e = EventNames.read(ch.name) ?: return null
+        val sports = sportsGroups.getOrPut(ch.group) { SPORTS.containsMatchIn(ch.group) } || named(ch.name)
+        val events = eventGroups.getOrPut(ch.group) { EVENTS.containsMatchIn(ch.group) } || EVENTS.containsMatchIn(ch.name)
+        if (!sports && !events && (e.clock < 0 || !e.sure)) return null
+        return e.takeUnless { FilmsOnNow.isFilmChannel(ch) }
     }
 }
 

@@ -47,6 +47,8 @@ data class Recording(
     val addedAt: Long = 0,
     /** (11.3) The channel's group, to keep it behind the PIN with its group; "" for those made before. */
     val group: String = "",
+    /** (12.5) Kept: never deleted by itself, however old. */
+    val keep: Boolean = false,
 ) {
     /** "this programme", for keeping a series rule from planning it twice. */
     val slot: String get() = "$channelId|${if (progStart > 0) progStart else start}"
@@ -59,6 +61,29 @@ internal fun recordingLocked(r: Recording, s: Settings, unlocked: Boolean): Bool
 
 /** When it was recorded (what the saved ones are listed by). */
 internal val Recording.recordedAt: Long get() = startedAt.takeIf { it > 0 } ?: start
+
+/** (12.5) The orders of the saved ones. */
+enum class RecSort(val label: String) {
+    NEWEST("Newest first"), OLDEST("Oldest first"), LARGEST("Largest first"), NAME("By name");
+
+    fun of(list: List<Recording>): List<Recording> = when (this) {
+        NEWEST -> list.sortedByDescending { it.recordedAt }
+        OLDEST -> list.sortedBy { it.recordedAt }
+        LARGEST -> list.sortedByDescending { it.size }
+        NAME -> list.sortedWith(compareBy<Recording, String>(String.CASE_INSENSITIVE_ORDER) { it.title.trim() }.thenByDescending { it.recordedAt })
+    }
+
+    companion object {
+        fun from(name: String): RecSort = entries.firstOrNull { it.name == name } ?: NEWEST
+    }
+}
+
+/** (12.5) The saved ones that are more than [days] days old and not kept; none for 0. Never one planned or being made. */
+internal fun oldRecordings(list: List<Recording>, days: Int, now: Long): List<Recording> {
+    if (days <= 0) return emptyList()
+    val before = now - days * 86_400_000L
+    return list.filter { (it.state == RecState.DONE || it.state == RecState.FAILED) && !it.keep && maxOf(it.recordedAt, it.endedAt).let { t -> t in 1 until before } }
+}
 
 /** (11.3) [name] in at most [maxBytes] bytes: a file name's limit is in bytes (255), and a letter can take 3 or 4 of them. */
 internal fun fitName(name: String, maxBytes: Int = 200): String {

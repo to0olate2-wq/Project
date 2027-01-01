@@ -58,6 +58,13 @@ def live_streams():
                         "added": str(now - sid * 600), "category_id": str(gi + 1), "tv_archive": 1 if sid % 7 == 0 else 0,
                         "tv_archive_duration": 3 if sid % 7 == 0 else 0})
             sid += 1
+    # (12.5) Channels named after what they show, with no guide: on now, later, and with a time that doesn't say whose it is.
+    at = lambda h: time.strftime("%Y-%m-%d %H:%M", time.gmtime(now + h * 3600))
+    for k, name in enumerate(["PPV 01 | Arsenal vs Chelsea", "PPV 02 | Stonebridge vs Marlow Town @ %s GMT" % at(-0.95), "PPV 03 | Northgate vs Ferry Rovers @ %s GMT" % at(5),
+                              "PPV 04 | Delta Hawks @ Summit Wolves 19:30", "PPV 05 | No event"]):
+        out.append({"num": sid, "name": name, "stream_type": "live", "stream_id": sid, "stream_icon": "", "epg_channel_id": "",
+                    "added": str(now - sid * 600), "category_id": str(LIVE_GROUPS.index("US | Sports") + 1), "tv_archive": 0, "tv_archive_duration": 0})
+        sid += 1
     return out
 
 

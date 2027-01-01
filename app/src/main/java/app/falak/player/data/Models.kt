@@ -790,6 +790,10 @@ data class Settings(
     /** Recordings from the guide start this many minutes early and end this many late (shows rarely run to the minute). */
     val recordEarly: Int = 2,
     val recordLate: Int = 5,
+    /** (12.5) Saved recordings older than this many days are deleted by themselves, except the ones kept; 0 = never (until switched on). */
+    val recordKeepDays: Int = 0,
+    /** (12.5) The order of the saved recordings ([app.falak.player.record.RecSort]); "" = newest first. */
+    val recordSort: String = "",
     /** TVs: open The Player when the TV starts (off unless switched on). */
     val startOnBoot: Boolean = false,
     /** Home's rows in the order chosen (see HomeRows); empty = the usual order. */

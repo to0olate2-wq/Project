@@ -2415,6 +2415,12 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     /** (8.93) When [p]'s saved copy was written (0 = none). */
     fun savedCopyAt(p: Playlist): Long = repo.savedCopyAt(p)
 
+    /** (12.5) When the open playlist's names were read from the provider, for the matches written in them (0 = not known). */
+    fun listAt(): Long = listAtForTest ?: playlist?.let { runCatching { repo.savedCopyAt(it) }.getOrNull() } ?: 0L
+
+    /** Screen tests: no copy is saved there. */
+    internal var listAtForTest: Long? = null
+
     /** (8.93) Settings → Playlists: the playlist whose Remove was pressed (its window is up). */
     var removeAsked by mutableStateOf<String?>(null)
 

@@ -96,6 +96,9 @@ internal var sportsWindowForTest by mutableStateOf("")
 private const val ALL_SPORTS = ""
 private const val MY_TEAMS = "mine"
 
+/** (12.5) The part of the page for matches that only a channel's name has. */
+private const val ON_EVENT_CHANNELS = "On event channels"
+
 /** The first moment of the day [days] after [now]'s. */
 internal fun dayStart(now: Long, days: Int): Long = Calendar.getInstance().run {
     timeInMillis = now
@@ -110,10 +113,13 @@ internal fun dayStart(now: Long, days: Int): Long = Calendar.getInstance().run {
 /** The page's parts: what each is called, and its matches. */
 internal fun sportsParts(matches: List<Sports.Match>, now: Long): List<Pair<String, List<Sports.Match>>> {
     val tomorrow = dayStart(now, 1)
+    val (named, timed) = matches.partition { it.written != null }
     return listOf(
-        "Live now" to matches.filter { it.live(now) },
-        "Later today" to matches.filter { !it.live(now) && it.start < tomorrow },
-        "Tomorrow" to matches.filter { !it.live(now) && it.start >= tomorrow },
+        "Live now" to timed.filter { it.live(now) },
+        "Later today" to timed.filter { !it.live(now) && it.start < tomorrow },
+        "Tomorrow" to timed.filter { !it.live(now) && it.start >= tomorrow },
+        // (12.5) Written in the channel's name without saying whose time it is: never worked out, only shown.
+        ON_EVENT_CHANNELS to named,
     ).filter { it.second.isNotEmpty() }
 }
 
@@ -128,7 +134,7 @@ private fun rememberSportsDays(vm: LibraryViewModel, now: Long, excluded: Set<St
             runCatching {
                 val at = System.currentTimeMillis()
                 val live = index.live.filter { (excluded.isEmpty() || it.group !in excluded) && !ADULT_GROUP.containsMatchIn(it.group) }
-                Sports.find(live, epg, at, dayStart(at, 2) - at, 300)
+                Sports.find(live, epg, at, dayStart(at, 2) - at, 300, listAt = vm.listAt(), untimed = true)
             }.getOrDefault(emptyList())
         }
     }
@@ -225,7 +231,9 @@ fun SportsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, 
             !r.replay && (r.state == RecState.SCHEDULED || r.state == RecState.RECORDING) &&
                 m.channels.any { it.id == r.channelId && m.on(it).start == r.progStart }
         }
-        val replayOn = if (!live) null else (listOf(ch) + channelsOf(m)).firstOrNull { Catchup.canReplay(it, m.on(it), now) }
+        // (Nothing says when it starts or ends: it can only be opened.)
+        val timed = m.written == null
+        val replayOn = if (!live || !timed) null else (listOf(ch) + channelsOf(m)).firstOrNull { Catchup.canReplay(it, m.on(it), now) }
         return MatchDo(
             watch = { play(m, ch) },
             fromStart = replayOn?.let { c ->
@@ -241,7 +249,7 @@ fun SportsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, 
             },
             remind = { openMatch(vm, m, now, context, onPlay) },
             reminded = matchReminded(state, p.id, m),
-            record = {
+            record = if (!timed) null else ({
                 val r = planned
                 when {
                     r == null -> {
@@ -261,7 +269,7 @@ fun SportsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, 
                     r.state == RecState.RECORDING -> RecordCenter.stop(r.id)
                     else -> RecordCenter.cancel(r.id)
                 }
-            },
+            }),
             recording = planned?.state,
             add = if (live && ownPlayer && liveNow.any { it.key != m.key }) ({ addTo = m to ch }) else null,
         )
@@ -387,7 +395,7 @@ fun SportsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>, 
 
 /** A list to choose from: at the right on a TV, from the bottom on a phone (as a setting's choices). */
 @Composable
-private fun ChoiceWindow(title: String, words: String, onDismiss: () -> Unit, lines: @Composable (Modifier) -> Unit) {
+internal fun ChoiceWindow(title: String, words: String, onDismiss: () -> Unit, lines: @Composable (Modifier) -> Unit) {
     if (!isTv()) {
         ChoiceSheet(title, words, true, onDismiss) { lines(Modifier) }
         return
@@ -512,8 +520,11 @@ private fun MatchRow(
     var on by remember { mutableStateOf(false) }
     val lit = tv && on
     val live = m.live(now)
-    val at = if (live) "LIVE" else hourMinute(m.start)
-    val words = matchWords(m)
+    val own = m.written
+    val at = if (own != null) own.substringAfterLast(' ').takeIf { ':' in it } ?: "–" else if (live) "LIVE" else hourMinute(m.start)
+    // (Its date beside the other words: the time has little room.)
+    val words = listOf(matchWords(m), own.orEmpty().substringBeforeLast(' ', if (own.orEmpty().contains(':')) "" else own.orEmpty()))
+        .filter { it.isNotEmpty() }.joinToString(" · ")
     val right = when {
         reminded -> "Reminder on"
         mine -> "My team"
@@ -529,7 +540,7 @@ private fun MatchRow(
             fontFamily = Sans,
             fontWeight = FontWeight.SemiBold,
             fontSize = 13.sp,
-            color = if (lit) Ink else if (live) Signal else Paper.copy(alpha = 0.85f),
+            color = if (lit) Ink else if (live && own == null) Signal else Paper.copy(alpha = 0.85f),
             maxLines = 1,
             softWrap = false,
             modifier = w,
@@ -641,6 +652,9 @@ internal fun startsIn(ms: Long): String {
 /** "Football · Premier League · 8:00 PM–10:00 PM". */
 @Composable
 private fun matchLine(m: Sports.Match, ch: Channel, now: Long): String {
+    m.written?.let { own ->
+        return listOf(matchWords(m), if (own.isEmpty()) "The channel gives no time" else "$own, as the channel writes it").filter { it.isNotEmpty() }.joinToString(" · ")
+    }
     // (As this channel has it: another may start or end it later.)
     val times = m.on(ch).let { hourMinute(it.start) + "–" + hourMinute(it.stop) }
     val day = if (!m.live(now) && m.start >= dayStart(now, 1)) "Tomorrow $times" else times
@@ -791,7 +805,7 @@ private fun MatchCardLarge(
     onChannels: () -> Unit,
 ) {
     val shape = RoundedCornerShape(16.dp)
-    val live = m.live(now)
+    val live = m.live(now) && m.written == null
     Column(Modifier.fillMaxWidth().clip(shape).background(Ink2).border(1.dp, Hairline, shape)) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val tall = minOf(maxWidth * 9f / 16f, 220.dp)
@@ -828,7 +842,7 @@ private fun MatchCardLarge(
 private fun NoMatches(vm: LibraryViewModel, filter: String) {
     Column(Modifier.fillMaxWidth().padding(top = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
-            if (filter == MY_TEAMS) "None of your teams plays until tomorrow" else "No matches in your TV guide",
+            if (filter == MY_TEAMS) "None of your teams plays until tomorrow" else "No matches found",
             fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 22.sp, color = Paper, textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(8.dp))
@@ -840,7 +854,7 @@ private fun NoMatches(vm: LibraryViewModel, filter: String) {
             )
         } else {
             Text(
-                "This page is made from the TV guide of the sports channels you can see. With no guide for them there is nothing to list.",
+                "This page is made from the TV guide of the sports channels you can see, and from channels named after a match. There are none of either now.",
                 fontFamily = Sans, fontSize = 14.sp, color = Muted, textAlign = TextAlign.Center, modifier = words,
             )
             Spacer(Modifier.height(16.dp))

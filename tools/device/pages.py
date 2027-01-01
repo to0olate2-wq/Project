@@ -299,6 +299,7 @@ def everything():
     player()
     screens()
     remote() if TV else hand()
+    tidy()
 
 
 def player():
@@ -412,6 +413,33 @@ def screens():
         back(1, 2)
 
 
+def tidy():
+    """(12.5) The matches written in channels' names, and the recordings picked and deleted together."""
+    go("SPORTS", 8)
+    check("Sports has the match only a channel's name says", "Stonebridge")
+    if not TV:
+        tap("Stonebridge", 3); check("sports: picked, it can be watched", "Watch")
+        if tap("Watch", 0):
+            playing("sports: the channel named after it plays", wait=12); back(1, 2)
+    go("RECORDINGS", 4); shot("recordings-before")
+    if find("Stop"):
+        (press if TV else tap)("Stop", wait=5)
+    check("the recording made is listed", "Entertainment / Programme", "Select")
+    if TV:
+        if remote_to("Select", "DPAD_UP", 6) or remote_to("Select", "DPAD_RIGHT", 6):
+            key("DPAD_CENTER", wait=2)
+        say("        remote on: " + focused()[:80]); key("DPAD_CENTER", wait=1)
+        check("recordings: one picked by OK", "Delete 1", "Done"); remote_to("Delete 1", "DPAD_UP", 4) or remote_to("Delete 1", "DPAD_RIGHT", 6)
+        key("DPAD_CENTER", wait=2); check("recordings: asked before deleting", "Delete 1 recording"); shot("recordings-delete")
+        press("Delete", "DPAD_RIGHT", 3, 4)
+    else:
+        tap("Select", 2); tap("Select all", 2); check("recordings: all picked", "Delete", "Done"); tap("Delete", 2)
+        check("recordings: asked before deleting", "recording", "Keep"); x = [q for q in nodes() if q[0] == "Delete"]
+        if x:
+            sh("input tap %d %d" % (x[-1][1], x[-1][2])); time.sleep(4)
+    check("recordings: deleted, the page out of picking", "Recordings", no=("Delete 1",))
+
+
 def hand():
     """What a finger does: a film saved and played, a series' episode, a group of each kind, a long press, the search."""
     go("MOVIES")
@@ -438,7 +466,6 @@ def hand():
     tap("Entertainment 2", 3, hold=True); check("a long press on a channel opens its window", "Favorites / list / Hide / Edit"); back()
     tap("▾", 2) or tap("Find a group", 2); check("Live TV's groups open", "Choose a group / Every group / Favorites"); back()
     go("LIVE"); go("FAVORITES"); check("the channel starred is in Favorites", "Entertainment 1")
-    go("RECORDINGS"); check("the recording made is listed", "Entertainment")
     go("HOME"); shot("home-at-the-end")
 
 
