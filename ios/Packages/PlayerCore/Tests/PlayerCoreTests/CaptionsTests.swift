@@ -86,6 +86,13 @@ final class CaptionsTests: XCTestCase {
         XCTAssertEqual(DvbReader.track("Track 3 - [Arabic]", nth: 0, id: 0x102, in: t)?.pid, 0x102)
         XCTAssertEqual(DvbReader.track("Track 4", nth: 0, id: 0x103, in: t)?.pid, 0x103)
         XCTAssertNil(DvbReader.track("DVB subtitles - [Arabic]", nth: 0, id: 0x140, in: t))
+        // Two languages in one stream: VLC gives the second a number that says nothing.
+        let one = [DvbReader.Track(pid: 0x102, language: "ara", hardOfHearing: false, page: 1, more: 1),
+                   DvbReader.Track(pid: 0x102, language: "eng", hardOfHearing: false, page: 2, more: 2)]
+        XCTAssertEqual(DvbReader.track("DVB subtitles - [Arabic]", nth: 0, id: 0x102, in: one)?.page, 1)
+        XCTAssertEqual(DvbReader.track("DVB subtitles - [English]", nth: 0, id: 5, in: one)?.page, 2)
+        XCTAssertEqual(DvbReader.track("Track 4 - [English]", nth: 0, id: 5, in: one)?.page, 2)
+        XCTAssertNil(DvbReader.track("DVB subtitles - [French]", nth: 0, id: 5, in: one))
     }
 
     /// The provider goes on with the channel from elsewhere, its tables under another number; and tables that name a stream

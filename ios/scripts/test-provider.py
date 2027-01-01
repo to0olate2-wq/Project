@@ -18,7 +18,7 @@ HIDDEN = captions(SUBS)
 
 
 def later(src, seconds):
-    """Lists its subtitles only after a while, as when a programme with some begins, and as a kind players have no word for."""
+    """Lists its Arabic subtitles only after a while, as when a programme with some begins, and as a kind players have no word for."""
     d, P = bytearray(src), 188
     for i in range(0, len(d), P):
         if (d[i + 1] & 0x1F) << 8 | d[i + 2] != 0x1000 or not d[i + 1] & 0x40:
@@ -30,7 +30,7 @@ def later(src, seconds):
         while k < end:
             m = 5 + ((d[k + 3] & 15) << 8 | d[k + 4])
             one = bytearray(d[k:k + m])
-            q = one.find(b"\x59", 5) if one[0] == 6 else -1
+            q = one.find(b"\x59", 5) if one[0] == 6 and b"ara" in one else -1
             if q >= 0: one[q + 5] = 0x15
             if q < 0 or i >= len(d) * seconds / 120: streams += bytes(one)
             k += m
@@ -42,8 +42,8 @@ def later(src, seconds):
     return bytes(d)
 
 
-# The seventh's begin later.
-LATER = later(SUBS, 20)
+# The seventh's Arabic is of a kind without a name, and the eighth's begins later too.
+NAMELESS, LATER = later(SUBS, 0), later(SUBS, 20)
 FILMS = {".mkv": (open(os.path.join(HERE, "film.mkv"), "rb").read(), "video/x-matroska"),
          ".mp4": (open(os.path.join(HERE, "film.mp4"), "rb").read(), "video/mp4")}
 SECONDS = 120.0
@@ -225,7 +225,7 @@ class H(http.server.BaseHTTPRequestHandler):
                 self.send_header("Content-Type", "video/mp2t")
                 self.end_headers()
                 data = SUBS if re.search(r"/[24](\.ts)?$", self.path) else TEXT if re.search(r"/6(\.ts)?$", self.path) else LIVE
-                data = HIDDEN if re.search(r"/5(\.ts)?$", self.path) else LATER if re.search(r"/7(\.ts)?$", self.path) else data
+                data = HIDDEN if re.search(r"/5(\.ts)?$", self.path) else NAMELESS if re.search(r"/7(\.ts)?$", self.path) else LATER if re.search(r"/8(\.ts)?$", self.path) else data
                 began, at, rate = time.time(), 0, len(data) / SECONDS
                 while at < len(data) and time.time() >= cut_until:
                     upto = min(int((time.time() - began + BURST) * rate), len(data))

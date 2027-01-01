@@ -600,10 +600,14 @@ public struct DvbReader: Sendable {
     public static func track(_ name: String, nth: Int, id: Int? = nil, in all: [Track]) -> Track? {
         let text = name.hasPrefix("Teletext")
         var tracks = all.filter { $0.teletext == text }
+        var stream = false
         if let id {
-            // Found by its number, whatever VLC calls it: a kind it has no word for is only "Track 3 - [Arabic]".
-            tracks = tracks.filter { $0.pid == id & 0x1FFF }
-            if tracks.count < 2 { return tracks.first }
+            // Found by its number, which is its stream's, whatever VLC calls it: a kind it has no word for is only
+            // "Track 3 - [Arabic]". The second language in one stream gets a small number of its own: found by its name.
+            let here = tracks.filter { $0.pid == id & 0x1FFF }
+            if here.count == 1 { return here[0] }
+            stream = !here.isEmpty
+            if stream { tracks = here } else if id >= 0x100 { return nil }
         }
         let deaf = name.lowercased().contains("hearing")
         // (A language the app doesn't know by name, or none: among the others like that.)
@@ -611,7 +615,7 @@ public struct DvbReader: Sendable {
         let same = tracks.filter { trackLanguage("[\($0.language)]") == lang }
         let kind = same.filter { $0.hardOfHearing == deaf }
         let list = kind.isEmpty ? same : kind
-        return list.indices.contains(nth) ? list[nth] : list.first ?? (id == nil ? nil : tracks.first)
+        return list.indices.contains(nth) ? list[nth] : list.first ?? (stream || (id != nil && tracks.count == 1) ? tracks.first : nil)
     }
 
     /// How far [pts] is from where this began, in ms (the clock starts again every 26 hours).

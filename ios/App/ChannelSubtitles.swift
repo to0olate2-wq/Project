@@ -158,6 +158,9 @@ private final class Reading: @unchecked Sendable {
                 go(to: max(ring.offsetAt(began + now - 12_000), start))
             }
             if let end = looking, nowMs() > end {
+                // (By its name alone, at the last.)
+                reader.wanted = reader.track(n, nth: k, id: nil)
+                if reader.wanted != nil { looking = nil; continue }
                 lock.withLock { if turn == t { failed = "not in its tables"; name = nil } }
                 continue
             }
