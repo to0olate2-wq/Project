@@ -199,7 +199,7 @@ internal fun BoxScope.MiniPlayer(r: MiniPlayerState.Request, onOpen: () -> Unit,
         Modifier
             .width(miniWidth)
             .clip(shape)
-            .background(Color(0xFF141210))
+            .background(WindowGlass.INK.copy(alpha = WindowGlass.overPage(LocalClearWindows.current)))
             .border(
                 if (focused || moving) 2.dp else 1.dp,
                 when {

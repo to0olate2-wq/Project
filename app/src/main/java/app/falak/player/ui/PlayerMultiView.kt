@@ -46,10 +46,7 @@ internal fun PlayerActivity.createDualViews() {
         typeface = ResourcesCompat.getFont(this@createDualViews, R.font.inter_medium)
         setSingleLine()
         ellipsize = android.text.TextUtils.TruncateAt.END
-        background = GradientDrawable().apply {
-            cornerRadius = dp(8).toFloat()
-            setColor(0xCC111010.toInt())
-        }
+        background = glassBox(8)
         setPadding(dp(12), dp(7), dp(12), dp(7))
         visibility = View.GONE
     }
@@ -64,11 +61,7 @@ internal fun PlayerActivity.createDualViews() {
         typeface = ResourcesCompat.getFont(this@createDualViews, R.font.inter_medium)
         gravity = Gravity.CENTER
         text = dualHintText()
-        background = GradientDrawable().apply {
-            cornerRadius = dp(22).toFloat()
-            setColor(0xE6111010.toInt())
-            setStroke(dp(1), 0x26FFFFFF)
-        }
+        background = glassBox(22)
         setPadding(dp(22), dp(11), dp(22), dp(11))
         visibility = View.GONE
     }

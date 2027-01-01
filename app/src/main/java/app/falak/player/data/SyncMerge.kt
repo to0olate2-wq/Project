@@ -114,7 +114,7 @@ object SyncMerge {
         // 8.15: the page a playlist opens on (a TV may open on Live TV, the phone on Home).
         "startOn",
         // 8.18: the look (a TV may be on Classic, the phone on Cinema).
-        "appLook", "glassLevel",
+        "appLook", "glassLevel", "windowGlass",
         // 8.76: the phone bar and the TV menu.
         "cinemaTabs",
         "cinemaMenu",

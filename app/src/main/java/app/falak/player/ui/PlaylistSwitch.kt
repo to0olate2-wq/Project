@@ -364,13 +364,14 @@ fun PlaylistSwitcher(vm: LibraryViewModel, state: AppState, onDismiss: () -> Uni
             contentAlignment = if (tv) Alignment.CenterEnd else Alignment.BottomCenter,
         ) {
             val panel = if (tv) {
-                Modifier.width(440.dp).fillMaxHeight().background(Ink).border(1.dp, Hairline).padding(horizontal = 24.dp, vertical = 28.dp)
+                // (12.3) The same panel as the settings' lists and the player's: it stood at the very edge, square.
+                Modifier.padding(top = 24.dp, bottom = 24.dp, end = TV_SAFE_SIDE - 12.dp).width(420.dp).fillMaxHeight()
+                    .pageWindow(WindowGlass.PANEL).padding(horizontal = 20.dp, vertical = 24.dp)
             } else {
                 Modifier
                     .fillMaxWidth()
                     .widthIn(max = 560.dp)
-                    .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-                    .background(Ink)
+                    .pageWindow(RoundedCornerShape(topStart = WindowGlass.PANEL_CORNER_DP.dp, topEnd = WindowGlass.PANEL_CORNER_DP.dp))
                     .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 20.dp)
             }
             Column(panel.pointerInput(Unit) { detectTapGestures { } }) {
@@ -556,7 +557,7 @@ fun ManagePlaylistRow(
 private fun RemovePlaylistDialog(vm: LibraryViewModel, p: Playlist, onClose: () -> Unit) {
     val state by vm.state.collectAsStateWithLifecycle()
     val partOf = state.playlists.filter { it.isCombined && p.id in it.sources }.map { it.name }
-    androidx.compose.material3.AlertDialog(
+    AlertDialog(
         onDismissRequest = onClose,
         title = { Text("Remove ${p.name}?") },
         text = {

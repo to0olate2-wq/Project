@@ -68,7 +68,7 @@ fun PlayerMenu(open: Boolean, nowPlaying: String?, places: List<MenuPlace>, onPi
                 Modifier
                     .width(if (tv) 300.dp else 260.dp)
                     .fillMaxHeight()
-                    .background(Ink2)
+                    .windowGlass(androidx.compose.ui.graphics.RectangleShape)
                     .pointerInput(Unit) { detectTapGestures { } },
             ) {
             Column(

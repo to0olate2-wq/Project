@@ -103,6 +103,13 @@ fun currentAccentKey(): String {
     return Accents.ALL.firstOrNull { it.dark == signal || it.light == signal }?.key ?: "orange"
 }
 
+/** (12.3) The quiet words of the windows over the playing picture: a step brighter, as the picture comes through behind them. */
+private fun Palette.overPicture(clear: Boolean) = Palette(
+    name, dark, ink, ink2, ink3, hairline, paper,
+    muted = if (clear) Color(0xFFE0D9CE) else muted, faint = Color(WindowGlass.quietInk(clear)),
+    signal = signal, amber = amber, grain = grain,
+)
+
 /** This palette with [a] as its accent (the same palette for Orange). */
 fun Palette.withAccent(a: Accent): Palette =
     if (a.key == "orange") this else Palette(name, dark, ink, ink2, ink3, hairline, paper, muted, faint, if (dark) a.dark else a.light, amber, grain)
@@ -237,7 +244,7 @@ private fun typeFor(Serif: FontFamily) = Typography().let { t ->
 }
 
 @Composable
-fun FalakTheme(dark: Boolean = true, layout: String = "auto", accent: String = "orange", classic: Boolean = false, grid: Boolean = false, glass: Boolean = false, content: @Composable () -> Unit) {
+fun FalakTheme(dark: Boolean = true, layout: String = "auto", accent: String = "orange", classic: Boolean = false, grid: Boolean = false, glass: Boolean = false, clearWindows: Boolean? = null, overPicture: Boolean? = null, content: @Composable () -> Unit) {
     // (9.8) The Grid look is Classic's, with its own Live TV, Films and Series on a TV ([isGrid]).
     val classic = classic || grid
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -252,11 +259,13 @@ fun FalakTheme(dark: Boolean = true, layout: String = "auto", accent: String = "
     val dark = dark || glass && tv
     // (Remembered: a new palette each time would redraw every page.)
     // (8.75) Each look its own ground: Classic cool slate, Cinema warm.
-    val palette = remember(dark, accent, classic) {
+    val lit = overPicture == true
+    val clearer = clearWindows == true
+    val palette = remember(dark, accent, classic, lit, clearer) {
         when {
             classic -> if (dark) ClassicDarkPalette else ClassicLightPalette
             else -> if (dark) DarkPalette else LightPalette
-        }.withAccent(Accents.of(accent))
+        }.withAccent(Accents.of(accent)).let { if (lit) it.overPicture(clearer) else it }
     }
     val scheme = remember(palette) { schemeFor(palette) }
     // (8.74) Always left to right: the app is in English, and its remote keys (Left = the groups, the menu…)
@@ -264,6 +273,8 @@ fun FalakTheme(dark: Boolean = true, layout: String = "auto", accent: String = "
     // right to left inside their own text.
     CompositionLocalProvider(
         LocalPalette provides palette, LocalIsTv provides tv, LocalClassic provides classic, LocalGrid provides grid, LocalGlass provides glass,
+        // (12.3) The windows' glass; a theme inside another one (a notice's buttons) keeps what is round it.
+        LocalClearWindows provides (clearWindows ?: LocalClearWindows.current), LocalOverPicture provides (overPicture ?: LocalOverPicture.current),
         androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
     ) {
         val type = remember(classic) { typeFor(if (classic) Sans else Lora) }

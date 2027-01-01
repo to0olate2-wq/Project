@@ -110,7 +110,7 @@ internal fun GridGroupsPanel(
                 Modifier
                     .width(GRID_GROUPS_WIDTH)
                     .fillMaxHeight()
-                    .background(Ink2)
+                    .background(pageWindowColor())
                     .padding(start = 16.dp, end = 12.dp, top = 24.dp, bottom = 12.dp)
                     .onPreviewKeyEvent { e ->
                         if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
@@ -162,7 +162,7 @@ internal fun GridMenuPanel(vm: LibraryViewModel, state: AppState, modifier: Modi
     }
     Column(
         modifier
-            .background(Ink)
+            .background(Ink.copy(alpha = WindowGlass.overPage(LocalClearWindows.current)))
             .padding(horizontal = 12.dp, vertical = 22.dp)
             .onPreviewKeyEvent { e ->
                 if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionRight) { onClose(); true } else false

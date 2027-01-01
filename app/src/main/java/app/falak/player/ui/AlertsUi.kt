@@ -7,8 +7,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.ColumnScope
@@ -36,7 +34,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -123,9 +120,7 @@ fun ColumnScope.ProgramAlertCard(
         Column(
             Modifier
                 .widthIn(max = if (tv) 420.dp else 520.dp)
-                .clip(shape)
-                .background(Color(0xFF141210))
-                .border(1.dp, Color.White.copy(alpha = 0.14f), shape)
+                .windowGlass(shape)
                 .padding(horizontal = 18.dp, vertical = 14.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -224,9 +219,7 @@ fun ColumnScope.SubscriptionCard(text: String?, onDismiss: () -> Unit) {
         Column(
             Modifier
                 .widthIn(max = if (tv) 420.dp else 520.dp)
-                .clip(shape)
-                .background(Color(0xFF141210))
-                .border(1.dp, Color.White.copy(alpha = 0.14f), shape)
+                .windowGlass(shape)
                 .padding(horizontal = 18.dp, vertical = 14.dp),
         ) {
             Text(

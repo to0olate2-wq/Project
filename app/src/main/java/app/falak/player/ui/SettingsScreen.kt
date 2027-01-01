@@ -58,7 +58,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -543,6 +542,20 @@ fun SettingsScreen(vm: LibraryViewModel, state: AppState) {
                     // (8.76) The boxes are one size (the owner: they grew with their words): as tall as the tallest.
                     Row(Modifier.fillMaxWidth().widthIn(max = if (tvLayout) 860.dp else 440.dp).height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         for ((key, name, about) in looks) LookOption(name, about, now == key, key, Modifier.weight(1f).fillMaxHeight()) { vm.updateSettings { it.copy(appLook = key) } }
+                    }
+                }
+            }
+        }
+        // (12.3, the owner picked both, the calm one at first) One line beside the look: the glass of every window.
+        item {
+            ChoiceBlock(
+                "Windows", "How see-through the app's windows are",
+                "The player's lists, the questions and the notices. Calm is the easiest to read over a bright picture; Clear shows more of what plays.",
+                focusAt("windowGlass"),
+            ) {
+                ChipFlow {
+                    listOf(WindowGlass.CALM to "Calm", WindowGlass.CLEAR to "Clear").forEach { (key, name) ->
+                        TagChip(name, WindowGlass.isClear(s.windowGlass) == (key == WindowGlass.CLEAR)) { vm.updateSettings { it.copy(windowGlass = key) } }
                     }
                 }
             }
@@ -2827,9 +2840,7 @@ internal fun ChoiceSheet(title: String, words: String, oneAnswer: Boolean, onClo
                     .fillMaxWidth()
                     .heightIn(max = tall)
                     .graphicsLayer { translationY = (1f - up.value) * size.height + pulled }
-                    .clip(shape)
-                    .background(Ink2)
-                    .border(1.dp, Hairline, shape)
+                    .pageWindow(shape)
                     .pointerInput(Unit) { detectTapGestures { } }
                     .navigationBarsPadding()
                     .padding(horizontal = 12.dp),
@@ -3344,15 +3355,13 @@ internal fun ChoicePanel(title: String, short: String?, oneAnswer: Boolean, onCl
     ) {
         // (12.0: a tablet has these panels too: a tap beside one closes it.)
         Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { onClose() } }, contentAlignment = Alignment.CenterEnd) {
-            val shape = RoundedCornerShape(16.dp)
+            val shape = WindowGlass.PANEL
             Column(
                 Modifier
                     .padding(top = 24.dp, bottom = 24.dp, end = TV_SAFE_SIDE - 12.dp)
                     .width(340.dp)
                     .fillMaxHeight()
-                    .clip(shape)
-                    .background(Ink2)
-                    .border(1.dp, Hairline, shape)
+                    .pageWindow(shape)
                     .pointerInput(Unit) { detectTapGestures { } }
                     .onPreviewKeyEvent { e ->
                         if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft) {

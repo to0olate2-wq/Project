@@ -12,7 +12,6 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -167,7 +166,7 @@ fun ChannelBrowser(
             val tablet = isTablet()
             val top = if (portrait) maxWidth * 9f / 16f else 0.dp
             val groupsWidth = (if (portrait) BrowserLayout.PORTRAIT_GROUPS_DP else BrowserLayout.groupsWidthDp(tv || tablet)).dp
-            val panelShape = RoundedCornerShape(if (tv) 26.dp else 20.dp)
+            val panelShape = WindowGlass.PANEL
             val edge = if (tv) 24.dp else 12.dp
             Row(
                 Modifier
@@ -179,9 +178,7 @@ fun ChannelBrowser(
                                 .align(Alignment.CenterStart)
                                 .padding(top = edge, bottom = edge, start = edge)
                                 .fillMaxHeight()
-                                .clip(panelShape)
-                                .background(Color(0xE6201E1C), panelShape)
-                                .border(1.dp, Paper.copy(alpha = 0.18f), panelShape)
+                                .windowGlass(panelShape)
                         },
                     )
                     .pointerInput(Unit) { detectTapGestures { } },

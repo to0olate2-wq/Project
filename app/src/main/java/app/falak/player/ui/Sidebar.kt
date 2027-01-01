@@ -777,7 +777,7 @@ fun ContinueRow(
 /** Hold OK / a long press on something started: "Remove from Continue watching?" (one question in every look, 11.3). */
 @Composable
 internal fun RemoveDialog(ch: Channel, title: String, onDismiss: () -> Unit, onRemove: () -> Unit) {
-    androidx.compose.material3.AlertDialog(
+    AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Remove from $title?") },
         text = { Text("“${ch.name}” leaves this row and counts as watched.") },
@@ -828,7 +828,7 @@ internal fun FinishDialog(items: List<Channel>, progress: Map<String, Watch>, pl
     }
     val clock = remember(context) { app.falak.player.data.AppDates.time(context) }
     val now = remember(minutes) { System.currentTimeMillis() }
-    androidx.compose.material3.AlertDialog(
+    AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("What can I finish?") },
         text = {

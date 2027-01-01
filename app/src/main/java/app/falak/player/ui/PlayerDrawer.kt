@@ -30,8 +30,12 @@ import app.falak.player.R
  *
  * (11.6) The questions and figures too (Record, "Back in…", Cast, Stream info, Sound timing, "Still watching?"…): they
  * were windows of Android's own, another look on every device. [show]'s note is words over the rows (or on their own).
+ *
+ * (12.3, the owner) The glass of every other window ([WindowGlass]; nothing of the controls is drawn behind it, see
+ * `controlsBesidePanel`), and on phones and tablets as tall as its rows: three of them stood on a screen-high empty panel.
+ * On a TV it keeps the screen's height, so its place stays the expected one (10.7).
  */
-class PlayerDrawer(private val context: Context, private val tv: Boolean, private val accent: Int = 0xFFFF5A36.toInt()) {
+class PlayerDrawer(private val context: Context, private val tv: Boolean, private val accent: Int = 0xFFFF5A36.toInt(), private val clear: () -> Boolean = { false }) {
 
     class Row(
         val label: String,
@@ -46,6 +50,9 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
         val keepOpen: Boolean = false,
         val action: () -> Unit,
     )
+
+    /** How wide it stands, its right margin with it (px). */
+    val room: Int get() = dp(if (tv) 372 + 48 else 340 + 12)
 
     private fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), context.resources.displayMetrics).toInt()
 
@@ -69,7 +76,6 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
 
     /** What plays, and the choice in use. */
     private val under = TextView(context).apply {
-        setTextColor(QUIET)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tv) 13f else 12f)
         typeface = sans
         setSingleLine()
@@ -89,7 +95,6 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
 
     /** TV: what the remote does here. */
     private val hint = TextView(context).apply {
-        setTextColor(QUIET)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
         typeface = sans
         maxLines = 2
@@ -119,15 +124,16 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
         addView(content, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     }
 
+    private val glass = GradientDrawable().apply {
+        cornerRadius = dp(WindowGlass.PANEL_CORNER_DP).toFloat()
+        setColor(WindowGlass.pictureInk(clear()))
+        setStroke(dp(1), WindowGlass.edgeInk)
+    }
+
     private val panel = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         isClickable = true // taps inside don't close it
-        background = GradientDrawable().apply {
-            cornerRadius = dp(if (tv) 26 else 20).toFloat()
-            // Solid: it stands over the clock and the buttons, which showed faintly behind its words.
-            setColor(0xFF1E1C1A.toInt())
-            setStroke(dp(1), 0x2EF3EEE6)
-        }
+        background = glass
         val pad = dp(if (tv) 12 else 10)
         setPadding(pad, dp(if (tv) 18 else 12), pad, dp(if (tv) 26 else 8))
         val texts = LinearLayout(context).apply {
@@ -153,11 +159,12 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
     }
 
     init {
-        val lp = FrameLayout.LayoutParams(dp(if (tv) 372 else 340), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.TOP or Gravity.END)
+        val lp = FrameLayout.LayoutParams(dp(if (tv) 372 else 340), if (tv) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END)
         // (TV: the safe area, 27 dp and 48 dp.)
         // (11.1) Down past the buttons, which stood out under its edge; its writing stays inside the safe area.
         if (tv) lp.setMargins(0, dp(27), dp(48), dp(8)) else lp.setMargins(dp(12), dp(12), dp(12), dp(12))
         view.addView(panel, lp)
+        panel.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> if (isOpen) onPlaced?.invoke() }
     }
 
     private fun line() = View(context).apply { setBackgroundColor(0x24F3EEE6) }
@@ -168,6 +175,9 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
     private var gone: (() -> Unit)? = null
     private var rowViews: List<View> = emptyList()
 
+    /** The quiet words' colour on the glass as it is now. */
+    private var quiet = WindowGlass.quietInk(false)
+
     /** The row the remote is on, kept here too: a row that lost the focus to something behind the panel is not forgotten. */
     private var current = 0
 
@@ -176,6 +186,12 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
         rowViews.indexOf(row).takeIf { it >= 0 }?.let { current = it }
         if (!row.requestFocus() && tv) row.requestFocusFromTouch()
     }
+
+    /** Told when the panel has its size (the controls it stands over go by it). */
+    var onPlaced: (() -> Unit)? = null
+
+    /** Where it ends, down the screen (px). */
+    val foot: Int get() = panel.bottom
 
     /** Called when the panel closes (the player gives the controls their usual timeout back). */
     var onClosed: (() -> Unit)? = null
@@ -198,6 +214,11 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
         /** Called once this list is closed, or another one takes its place (the same one shown again isn't another). */
         gone: (() -> Unit)? = null,
     ) {
+        // (Picked in Settings meanwhile, or not: the glass as it is now.)
+        quiet = WindowGlass.quietInk(clear())
+        glass.setColor(WindowGlass.pictureInk(clear()))
+        under.setTextColor(quiet)
+        hint.setTextColor(quiet)
         val before = this.gone
         this.gone = gone
         if (before != null && before !== gone) before()
@@ -335,7 +356,7 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
             addView(TextView(context).apply {
                 text = r.label
                 isDuplicateParentStateEnabled = true
-                setTextColor(words(if (r.muted) QUIET else Color.WHITE, DARK))
+                setTextColor(words(if (r.muted) quiet else Color.WHITE, DARK))
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tv) 18f else 15f)
                 typeface = if (r.checked) sansBold else sans
                 maxLines = 2
@@ -345,7 +366,7 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
                 addView(TextView(context).apply {
                     text = s
                     isDuplicateParentStateEnabled = true
-                    setTextColor(words(QUIET, DARK_QUIET))
+                    setTextColor(words(quiet, DARK_QUIET))
                     setTextSize(TypedValue.COMPLEX_UNIT_SP, if (tv) 13f else 12f)
                     typeface = sans
                     setSingleLine()
@@ -363,7 +384,7 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
             addView(TextView(context).apply {
                 text = end
                 isDuplicateParentStateEnabled = true
-                setTextColor(if (r.trailing == null && r.checked) words(accent, DARK) else words(QUIET, DARK_QUIET))
+                setTextColor(if (r.trailing == null && r.checked) words(accent, DARK) else words(quiet, DARK_QUIET))
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, if (r.trailing != null) (if (tv) 16f else 13f) else (if (tv) 22f else 18f))
                 typeface = sans
             }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(12) })
@@ -381,7 +402,6 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
     )
 
     private companion object {
-        val QUIET = 0xFFA59D92.toInt()
         val DARK = 0xFF171513.toInt()
         val DARK_QUIET = 0xFF5E574E.toInt()
     }

@@ -466,8 +466,7 @@ internal fun GroupFinderDialog(
         Column(
             (if (tv) Modifier.width(440.dp) else Modifier.fillMaxWidth(0.94f).widthIn(max = 520.dp))
                 .fillMaxHeight(0.88f)
-                .clip(RoundedCornerShape(16.dp))
-                .background(Ink2)
+                .pageWindow()
                 .padding(16.dp),
         ) {
             Text("Choose a group", fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, color = Paper)

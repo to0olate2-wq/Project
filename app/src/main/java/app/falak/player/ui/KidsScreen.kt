@@ -363,7 +363,7 @@ fun KidsTimePage(block: app.falak.player.data.KidsTime.Block, state: AppState, o
         )
     }
     if (choosing) {
-        androidx.compose.material3.AlertDialog(
+        AlertDialog(
             onDismissRequest = { choosing = false },
             title = { Text("More time today") },
             text = {

@@ -659,12 +659,7 @@ class PlayerActivity : ComponentActivity() {
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
             setLineSpacing(0f, 1.2f)
-            // Falak glass: night→violet gradient with a thin light edge
-            background = GradientDrawable().apply {
-                cornerRadius = dp(10).toFloat()
-                setColor(0xE6111010.toInt())
-                setStroke(dp(1), 0x26FFFFFF)
-            }
+            background = glassBox(16)
             typeface = ResourcesCompat.getFont(this@PlayerActivity, R.font.inter_medium)
             setPadding(dp(20), dp(14), dp(22), dp(14))
             visibility = View.GONE
@@ -680,10 +675,7 @@ class PlayerActivity : ComponentActivity() {
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
             gravity = Gravity.CENTER
-            background = GradientDrawable().apply {
-                cornerRadius = dp(12).toFloat()
-                setColor(0xCC000000.toInt())
-            }
+            background = glassBox(16)
             setPadding(dp(20), dp(14), dp(20), dp(14))
             visibility = View.GONE
         }
@@ -698,11 +690,7 @@ class PlayerActivity : ComponentActivity() {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
             setLineSpacing(0f, 1.1f)
             gravity = Gravity.END
-            background = GradientDrawable().apply {
-                cornerRadius = dp(10).toFloat()
-                setColor(0xE6111010.toInt())
-                setStroke(dp(1), 0x26FFFFFF)
-            }
+            background = glassBox(16)
             typeface = ResourcesCompat.getFont(this@PlayerActivity, R.font.inter_medium)
             setPadding(dp(20), dp(12), dp(20), dp(12))
             visibility = View.GONE
@@ -819,8 +807,9 @@ class PlayerActivity : ComponentActivity() {
             addOnLayoutChangeListener { _, l, _, r, _, ol, _, or, _ -> if (r - l != or - ol) post { fitPills() } }
         }
         buildInfoBlock()
-        drawer = PlayerDrawer(this, tvLayout, accentInt).also { d ->
+        drawer = PlayerDrawer(this, tvLayout, accentInt) { clearWindows }.also { d ->
             root.addView(d.view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            d.onPlaced = { controlsBesidePanel(true) }
             d.onClosed = {
                 drawerShown = false
                 controlsBesidePanel(false)
@@ -855,10 +844,7 @@ class PlayerActivity : ComponentActivity() {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
             gravity = Gravity.CENTER
             typeface = ResourcesCompat.getFont(this@PlayerActivity, R.font.inter_semibold)
-            background = GradientDrawable().apply {
-                cornerRadius = dp(14).toFloat()
-                setColor(0xD9111010.toInt())
-            }
+            background = glassBox(16)
             setPadding(dp(26), dp(14), dp(26), dp(14))
             visibility = View.GONE
         }
@@ -881,10 +867,7 @@ class PlayerActivity : ComponentActivity() {
         levelView = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            background = GradientDrawable().apply {
-                cornerRadius = dp(14).toFloat()
-                setColor(0xD9111010.toInt())
-            }
+            background = glassBox(16)
             setPadding(dp(24), dp(12), dp(24), dp(14))
             visibility = View.GONE
             addView(levelLabel, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -1011,7 +994,7 @@ class PlayerActivity : ComponentActivity() {
             descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
             setContent {
                 val app by repo.state.collectAsState()
-                FalakTheme(dark = true, layout = app.settings.layout, accent = app.settings.accent) {
+                FalakTheme(dark = true, layout = app.settings.layout, accent = app.settings.accent, clearWindows = WindowGlass.isClear(app.settings.windowGlass), overPicture = true) {
                     androidx.compose.foundation.layout.BoxWithConstraints(androidx.compose.ui.Modifier.fillMaxSize()) {
                         // (12.2, the owner: "windows come up over each other") Beside the panel and the channel list, never over or
                         // under them; on a narrow screen, which the panel takes whole, after it. The corner's buttons go while
@@ -1019,7 +1002,9 @@ class PlayerActivity : ComponentActivity() {
                         // the time bar and the name.
                         val onSide = maxWidth > maxHeight
                         val roomBeside = maxWidth >= 640.dp
-                        val covered = (drawerShown && !roomBeside) || (browserOpen && !onSide)
+                        // (12.3: nor over the caption styles or the menu; they wait for those to close.)
+                        val window = styleOpen || menuOpen
+                        val covered = window || (drawerShown && !roomBeside) || (browserOpen && !onSide)
                         val sides = androidx.compose.ui.Modifier.padding(
                             start = if (browserOpen && onSide) BrowserLayout.panelWidthDp(tvLayout || tablet, browserShowGroups).dp else 0.dp,
                             end = if (drawerShown && roomBeside) (if (tvLayout) 420 else 352).dp else 0.dp,
@@ -1037,16 +1022,20 @@ class PlayerActivity : ComponentActivity() {
                             ) { startOver() }
                             UpNextCard(upNext.takeIf { !covered && !controlsUp }, upNextLabel, upNextSecs, onPlay = { playUpNext() }, onHide = { dismissUpNext() })
                         }
-                        NoticeStack(sides) {
+                        // (12.3) A phone's controls have no room beside a notice: it hides them where it stands.
+                        androidx.compose.runtime.CompositionLocalProvider(LocalOverControls provides (controlsUp && !big)) { NoticeStack(sides) {
                             val prayer by PrayerAlerts.current.collectAsState()
-                            PrayerBanner(prayer.takeIf { !(drawerShown && !roomBeside) }, paused = prayerPaused) { endPrayerPause(resume = false) }
+                            val noticed = prayer != null || ProgramAlerts.current.collectAsState().value.let { it != null && it.channelId != currentChannelId }
+                            // (12.3) The channel's banner is in the same corner: one of them at a time.
+                            androidx.compose.runtime.SideEffect { bannerView.alpha = if (noticed) 0f else 1f }
+                            PrayerBanner(prayer.takeIf { !window && !(drawerShown && !roomBeside) }, paused = prayerPaused) { endPrayerPause(resume = false) }
                             // A programme reminder (not for the channel already on screen).
                             val alert by ProgramAlerts.current.collectAsState()
                             val reminderSwitch by remember {
                                 repo.state.map { it.settings.reminderSwitch }.distinctUntilChanged()
                             }.collectAsState(true)
                             ProgramAlertCard(
-                                alert?.takeIf { it.channelId != currentChannelId && !(drawerShown && !roomBeside) },
+                                alert?.takeIf { it.channelId != currentChannelId && !window && !(drawerShown && !roomBeside) },
                                 keysHint = true,
                                 onWatch = { watchAlert(it) },
                                 onDismiss = { ProgramAlerts.dismiss() },
@@ -1054,7 +1043,7 @@ class PlayerActivity : ComponentActivity() {
                                 // film, an episode, a recording or a replayed programme is only asked about, never stopped.
                                 autoSwitch = reminderSwitch && dual == null && onLive,
                             )
-                        }
+                        } }
                         // Paused for a while: the ambient screen, over everything.
                         if (ambientOn) AmbientScreen(ambientSlides, paused = queue.getOrNull(index)?.name) { hideAmbient() }
                     }
@@ -1073,7 +1062,7 @@ class PlayerActivity : ComponentActivity() {
                     repo.currentPlaylist?.let { app.favorites[app.mine(it.id)] }.orEmpty().toHashSet()
                 }
                 // Over the picture the channel list is always dark, whatever the time of day.
-                FalakTheme(dark = true, layout = app.settings.layout, accent = app.settings.accent) {
+                FalakTheme(dark = true, layout = app.settings.layout, accent = app.settings.accent, clearWindows = WindowGlass.isClear(app.settings.windowGlass), overPicture = true) {
                     ChannelBrowser(
                         open = browserOpen,
                         showGroups = browserShowGroups,
@@ -1167,6 +1156,7 @@ class PlayerActivity : ComponentActivity() {
         super.onStart()
         onScreen = true
         // (Settings may have been open meanwhile.)
+        renewGlass()
         applyButtonChoice()
         handingOff = false
         cast?.let { c ->
@@ -2264,6 +2254,25 @@ class PlayerActivity : ComponentActivity() {
     // ---- player controls: layout & the remote's highlight ----
 
     /** The accent colour picked in Settings (8.45), for the player's own views. */
+    /** (12.3) The windows' glass is the clearer one. */
+    internal val clearWindows: Boolean get() = WindowGlass.isClear(repo.state.value.settings.windowGlass)
+
+    private val glassBoxes = ArrayList<GradientDrawable>()
+
+    /** (12.3) What a message, the banner or a figure over the picture stands on: the same glass as every window. */
+    internal fun glassBox(corner: Int): GradientDrawable = GradientDrawable().apply {
+        cornerRadius = dp(corner).toFloat()
+        setColor(WindowGlass.pictureInk(clearWindows))
+        setStroke(dp(1), WindowGlass.edgeInk)
+        glassBoxes += this
+    }
+
+    /** Back from Settings: the glass picked there. */
+    internal fun renewGlass() {
+        val ink = WindowGlass.pictureInk(clearWindows)
+        glassBoxes.forEach { it.setColor(ink) }
+    }
+
     internal val accentInt: Int get() = Accents.of(repo.state.value.settings.accent).darkArgb.toInt()
 
     // ---- (8.71) the page shown while paused ----

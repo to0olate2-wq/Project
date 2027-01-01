@@ -31,6 +31,7 @@ object SettingsSearch {
         Entry("Theme", SettingsPage.APPEARANCE, "dark light night mode automatic sun داكن فاتح ثيم"),
         Entry("Colour", SettingsPage.APPEARANCE, "color accent orange لون"),
         Entry("Look", SettingsPage.APPEARANCE, "cinema classic grid glass layout style شكل لوك"),
+        Entry("Windows", SettingsPage.APPEARANCE, "glass transparent transparency see-through calm clear شفاف شفافية النوافذ"),
         Entry("See-through lists", SettingsPage.APPEARANCE, "glass transparent transparency شفاف شفافية", On.TV, after = "Look"),
         Entry("Arrange tab bar", SettingsPage.APPEARANCE, "bottom bar menu buttons icons order شريط ازرار ترتيب", On.PHONE),
         Entry("Arrange the menu", SettingsPage.APPEARANCE, "top menu order قائمة ترتيب", On.TV),

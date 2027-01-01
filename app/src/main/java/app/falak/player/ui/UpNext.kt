@@ -52,16 +52,14 @@ fun BoxScope.UpNextCard(next: Channel?, label: String, seconds: Int?, onPlay: ()
         visible = next != null,
         enter = slideInHorizontally(tween(320)) { it / 3 } + fadeIn(tween(220)),
         exit = slideOutHorizontally(tween(240)) { it / 3 } + fadeOut(tween(180)),
-        modifier = Modifier.align(Alignment.BottomEnd).padding(end = if (tv) 40.dp else 16.dp, bottom = if (tv) 120.dp else 96.dp),
+        modifier = Modifier.align(Alignment.BottomEnd).padding(end = if (tv) TV_SAFE_SIDE else 16.dp, bottom = if (tv) 104.dp else 96.dp),
     ) {
         val ep = next ?: return@AnimatedVisibility
         val shape = RoundedCornerShape(16.dp)
         Column(
             Modifier
                 .width(if (tv) 430.dp else 310.dp)
-                .clip(shape)
-                .background(Color(0xF0141210))
-                .border(1.dp, Color.White.copy(alpha = 0.12f), shape)
+                .windowGlass(shape)
                 .padding(14.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -131,14 +129,12 @@ fun BoxScope.SkipIntroButton(visible: Boolean, label: String = "Skip intro", onS
         visible = visible,
         enter = fadeIn(tween(200)),
         exit = fadeOut(tween(200)),
-        modifier = Modifier.align(Alignment.BottomEnd).padding(end = if (tv) 40.dp else 16.dp, bottom = if (tv) 120.dp else 96.dp),
+        modifier = Modifier.align(Alignment.BottomEnd).padding(end = if (tv) TV_SAFE_SIDE else 16.dp, bottom = if (tv) 120.dp else 96.dp),
     ) {
         val pill = RoundedCornerShape(50)
         Row(
             Modifier
-                .clip(pill)
-                .background(Color(0xE6141210))
-                .border(1.5.dp, Color.White.copy(alpha = 0.85f), pill)
+                .windowGlass(pill, edge = Color.White.copy(alpha = 0.85f))
                 .clickable(onClick = onSkip)
                 .padding(horizontal = 18.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -160,14 +156,12 @@ fun BoxScope.StartOverButton(visible: Boolean, title: String, minutes: Int, onSt
         visible = visible,
         enter = fadeIn(tween(200)),
         exit = fadeOut(tween(200)),
-        modifier = Modifier.align(Alignment.BottomEnd).padding(end = if (tv) 40.dp else 16.dp, bottom = if (tv) 120.dp else 96.dp),
+        modifier = Modifier.align(Alignment.BottomEnd).padding(end = if (tv) TV_SAFE_SIDE else 16.dp, bottom = if (tv) 120.dp else 96.dp),
     ) {
         val pill = RoundedCornerShape(50)
         Row(
             Modifier
-                .clip(pill)
-                .background(Color(0xE6141210))
-                .border(1.5.dp, Color.White.copy(alpha = 0.85f), pill)
+                .windowGlass(pill, edge = Color.White.copy(alpha = 0.85f))
                 .clickable(onClick = onStart)
                 .padding(horizontal = 18.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,

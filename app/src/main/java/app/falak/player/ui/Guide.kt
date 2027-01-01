@@ -4,7 +4,6 @@ import android.view.KeyEvent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -231,12 +230,11 @@ fun GuideOverlay(onSetting: (SettingsTarget) -> Unit = {}) {
         val cardW = with(density) { minOf(380.dp.toPx(), w - 32.dp.toPx()) }
         val gap = with(density) { 14.dp.toPx() }
         val edge = with(density) { 16.dp.toPx() }
-        val shape = RoundedCornerShape(12.dp)
+        val shape = WindowGlass.CARD
         androidx.compose.ui.layout.Layout(content = { Column(
             Modifier
                 .width(with(density) { cardW.toDp() })
-                .background(Ink2, shape)
-                .border(1.dp, Hairline, shape)
+                .pageWindow(shape)
                 // (A tap on the card isn't a tap beside it.)
                 .pointerInput(Unit) { detectTapGestures { } }
                 .padding(18.dp),
