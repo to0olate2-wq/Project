@@ -1,0 +1,9 @@
+{"width":2560,"height":1600,"density":2.0,"font":1.0,"items":[
+{"k":"b","w":0,"t":"Show player controls","x":0.0,"y":0.0,"r":2560.0,"b":1600.0},
+{"k":"t","w":0,"t":"UP NEXT  ·  S1 E3","x":2168.0,"y":1141.72,"r":2389.5288,"b":1162.4,"sx":2168.0,"sy":1126.0,"sr":2391.0,"sb":1174.0,"sp":11.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":700},
+{"k":"t","w":0,"t":"EN - The Long Harbour: The Return of the Lighthouse Keeper (2023) EXTENDED 4K HDR DV","x":2168.0,"y":1192.8,"r":2492.2148,"b":1269.0,"sx":2168.0,"sy":1180.0,"sr":2500.0,"sb":1276.0,"sp":15.0,"lines":2,"ell":true,"over":true,"face":"Inter","weight":600},
+{"k":"b","w":0,"t":"Playing in 8","x":1936.0,"y":1300.0,"r":2207.0,"b":1380.0},
+{"k":"t","w":0,"t":"Playing in 8","x":2012.0,"y":1329.28,"r":2177.5352,"b":1355.6,"sx":2012.0,"sy":1316.0,"sr":2179.0,"sb":1364.0,"sp":14.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"b","w":0,"t":"Keep watching","x":2223.0,"y":1300.0,"r":2489.0,"b":1380.0},
+{"k":"t","w":0,"t":"Keep watching","x":2251.0,"y":1329.28,"r":2459.621,"b":1355.6,"sx":2251.0,"sy":1316.0,"sr":2461.0,"sb":1364.0,"sp":14.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400}
+]}
