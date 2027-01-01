@@ -1735,6 +1735,8 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   a playing picture on these devices.
   - `PlayerDrawer` is see-through, so nothing may be drawn behind it: `controlsBesidePanel` ends the time bar, rows and name at its edge
     (`clipBounds`, run again as the panel gets its size). On phones and tablets it is as tall as its rows; on a TV the screen's height (10.7).
+  - Speed: CI's machines differ by half (12.3 measured 45 % slower once, the same as 12.2 the next time): push the last version and the
+    new one to two branches with `[device] [smooth]` at the same time, twice when they differ.
   - A tablet held upright: the title's words start at the whole picture's foot (`MarqueeStageInfo.whole`, `HERO_WORDS`).
 
 - **The GitHub page (README, Dec 2026; the owner: pictures in the light theme, every feature covered):** its pictures
