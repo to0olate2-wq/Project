@@ -21,6 +21,9 @@ import app.falak.player.R
 import app.falak.player.data.Channel
 import app.falak.player.data.Kind
 import app.falak.player.data.Repository
+import app.falak.player.data.mine
+import app.falak.player.player.ScreenLayouts
+import app.falak.player.player.ScreenSet
 import app.falak.player.repo
 import app.falak.player.ui.PlayerActivity.Companion.MAX_SCREENS
 
@@ -80,6 +83,21 @@ internal fun PlayerActivity.createDualViews() {
         object : android.view.GestureDetector.SimpleOnGestureListener() {
             override fun onDown(e: android.view.MotionEvent): Boolean = true
 
+            // (12.4) The small picture follows the finger, and stays in the corner it is let go nearest to.
+            override fun onScroll(e1: android.view.MotionEvent?, e2: android.view.MotionEvent, distanceX: Float, distanceY: Float): Boolean {
+                val from = e1 ?: return false
+                if (!smallOn || e2.pointerCount > 1) return false
+                val home = ScreenLayouts.small(root.width, root.height, smallCorner, smallSide(), smallEdge())
+                if (smallDragged == null && !inRect(home, from)) return false
+                val w = home[2] - home[0]
+                val h = home[3] - home[1]
+                val l = (home[0] + e2.x - from.x).toInt().coerceIn(0, (root.width - w).coerceAtLeast(0))
+                val t = (home[1] + e2.y - from.y).toInt().coerceIn(0, (root.height - h).coerceAtLeast(0))
+                smallDragged = intArrayOf(l, t, l + w, t + h)
+                applyVideoArea()
+                return true
+            }
+
             override fun onSingleTapConfirmed(e: android.view.MotionEvent): Boolean {
                 val at = pictureAt(e)
                 if (at >= 0 && at != heard) {
@@ -92,7 +110,8 @@ internal fun PlayerActivity.createDualViews() {
 
             override fun onDoubleTap(e: android.view.MotionEvent): Boolean {
                 val at = pictureAt(e)
-                if (at >= 0) endDual(keep = at)
+                // (12.4) The small one comes to the front; the full one goes back to one screen.
+                if (at >= 0 && (smallOn || oneBigOn) && at != bigAt) makeBig(at) else if (at >= 0) endDual(keep = at)
                 return true
             }
         },
@@ -100,7 +119,10 @@ internal fun PlayerActivity.createDualViews() {
     touchLayer = View(this).apply {
         visibility = View.GONE
         isFocusable = false
-        setOnTouchListener { _, e -> taps.onTouchEvent(e) }
+        setOnTouchListener { _, e ->
+            val up = e.actionMasked == android.view.MotionEvent.ACTION_UP || e.actionMasked == android.view.MotionEvent.ACTION_CANCEL
+            taps.onTouchEvent(e).also { if (up) dropSmall() }
+        }
     }
     root.addView(touchLayer, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     // Phones and tablets: a channel list for the picture being heard, and a clear way out.
@@ -110,8 +132,9 @@ internal fun PlayerActivity.createDualViews() {
         visibility = View.GONE
         val channels = pill("Channels", R.drawable.ic_pl_channels) { openBrowserForDual() }
         addScreenButton = pill("Add", R.drawable.ic_pl_two) { startPickingSecond() }
+        val layout = pill("Layout", R.drawable.ic_pl_corner) { showScreenLayouts(fromScreens = false) }
         val exit = pill("One screen", R.drawable.ic_pl_close) { endDual() }
-        for (b in listOf(channels, addScreenButton, exit)) {
+        for (b in listOf(channels, layout, addScreenButton, exit)) {
             addView(b, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42)).apply { setMargins(dp(6), 0, dp(6), 0) })
         }
     }
@@ -213,6 +236,8 @@ internal fun PlayerActivity.addScreen(list: List<Channel>, at: Int) {
     panes += d
     if (first) {
         heard = 0
+        bigAt = 0
+        if (!layoutsTaken) takeScreenLayouts()
         playerView.hideController()
         playerView.useController = false
         bannerView.visibility = View.GONE
@@ -224,7 +249,7 @@ internal fun PlayerActivity.addScreen(list: List<Channel>, at: Int) {
     d.play(list, at)
     dualChanged()
     showDualHint()
-    FreezeWatch.note("screens: ${panes.size + 1}")
+    FreezeWatch.note("screens: ${panes.size + 1} ${if (panes.size == 1) twoLayout else moreLayout}")
 }
 
 /**
@@ -245,6 +270,12 @@ internal fun PlayerActivity.endDual(keep: Int = heard, replay: Boolean = true) {
     panes.clear()
     updatePipParams()
     heard = 0
+    bigAt = 0
+    lastSmall = -1
+    smallDragged = null
+    dualTold = false
+    layoutsTaken = false
+    stackPictures()
     handler.removeCallbacks(hideDualHint)
     for (v in listOf(dualFrame, dualHint, touchLayer, dualBar) + dualLabels) v.visibility = View.GONE
     playerView.useController = !inPip
@@ -286,6 +317,8 @@ internal fun PlayerActivity.endDual(keep: Int = heard, replay: Boolean = true) {
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.dualChanged() {
     if (heard > panes.size) heard = 0
+    if (bigAt > panes.size) bigAt = 0
+    if (heard != bigAt) lastSmall = heard
     applyDualVolume()
     applyVideoArea()
     updateDualLabels()
@@ -309,10 +342,12 @@ internal fun PlayerActivity.dualHintText(): String {
     val more = panes.size < MAX_SCREENS - 1
     return if (tvLayout) {
         if (panes.size <= 1) {
-            "◀ ▶  choose the sound     ▲ ▼  change channel     OK  channel list" + (if (more) "     hold OK  add a screen" else "") + "     BACK  one screen"
+            "◀ ▶  choose the sound     ▲ ▼  change channel     OK  screens     BACK  one screen"
         } else {
-            "◀ ▶ ▲ ▼  choose the sound     CH+ CH−  change channel     OK  channel list" + (if (more) "     hold OK  add a screen" else "") + "     BACK  one screen"
+            "◀ ▶ ▲ ▼  choose the sound     CH+ CH−  change channel     OK  screens" + (if (more) "     hold OK  add a screen" else "") + "     BACK  one screen"
         }
+    } else if (smallOn) {
+        "Drag the small picture to any corner · double-tap it to make it the big one"
     } else {
         "Tap a picture for its sound · double-tap for full screen"
     }
@@ -321,17 +356,25 @@ internal fun PlayerActivity.dualHintText(): String {
 /** Which picture a touch is on (0 = main), or −1. */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.pictureAt(e: android.view.MotionEvent): Int {
+    // (The small one lies over the big one.)
+    if (smallOn && inRect(rects[1 - bigAt], e)) return 1 - bigAt
     for (i in 0..panes.size) if (inRect(rects[i], e)) return i
     return -1
 }
 
 /**
- * Two pictures side by side (one above the other on an upright phone); three or four in a
- * 2×2 grid. The heard one is framed.
+ * Two pictures side by side (one above the other on an upright phone) or, since 12.4, one full with the other small in
+ * its corner; three or four in a 2×2 grid, or one big with the others beside it ([ScreenLayouts]). The heard one is framed.
  */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.layoutDual(w: Int, h: Int) {
     if (w == 0 || h == 0) return
+    // VLC's picture can't be put over another one: with it the main one is the big one.
+    if (vlc != null && smallOn) bigAt = 0
+    stackPictures()
+    val over = smallOn
+    // The panel on the right covers that side: the small one waits on the other.
+    val corner = if (drawerShown && ScreenLayouts.atRight(smallCorner)) ScreenLayouts.mirrored(smallCorner) else smallCorner
     val gap = dp(if (tvLayout) 16 else 6)
     val none = intArrayOf(0, 0, 0, 0)
     val n = panes.size + 1
@@ -346,6 +389,11 @@ internal fun PlayerActivity.layoutDual(w: Int, h: Int) {
             val l = (panel + dp(if (tvLayout) 24 else 12) + gap).coerceAtMost(w - dp(120))
             fit16x9(l, gap, w - gap, h - gap)
         }
+    } else if (over) {
+        r[bigAt] = intArrayOf(0, 0, w, h)
+        r[1 - bigAt] = smallDragged ?: ScreenLayouts.small(w, h, corner, smallSide(), smallEdge())
+    } else if (oneBigOn) {
+        ScreenLayouts.oneBig(n, bigAt, w, h, gap).copyInto(r)
     } else if (n == 2 && h > w) {
         val ph = w * 9 / 16
         val top = ((h - 2 * ph - gap) / 2).coerceAtLeast(0)
@@ -377,13 +425,19 @@ internal fun PlayerActivity.layoutDual(w: Int, h: Int) {
     for (i in 0 until MAX_SCREENS) rects[i] = r.getOrNull(i) ?: none
     for (v in listOfNotNull<View>(playerView, vlcLayout, messageView)) placeIn(v, r[0], w, h)
     panes.forEachIndexed { i, d -> placeIn(d.container, r[i + 1], w, h) }
-    playerView.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
-    vlc?.setScale(0)
+    // (The full one in the size picked for the channel, as on its own.)
+    val own = over && bigAt == 0
+    playerView.resizeMode = if (own) resizeModes[aspect] else AspectRatioFrameLayout.RESIZE_MODE_FIT
+    vlc?.setScale(if (own) aspect else 0)
     val heardRect = r[heard.coerceIn(0, n - 1)]
     val showing = !browserOpen
     // The frame sits just outside the heard picture.
-    val pad = dp(4)
-    placeIn(dualFrame, intArrayOf(heardRect[0] - pad, heardRect[1] - pad, heardRect[2] + pad, heardRect[3] + pad), w, h)
+    // (One full: the small one always has its edge, a bright one when it is heard; a frame round the screen says nothing.)
+    val smallHeard = over && heard != bigAt
+    val framed = if (over) r[1 - bigAt] else heardRect
+    val pad = dp(if (over && !smallHeard) 1 else 4)
+    (dualFrame.background as? GradientDrawable)?.setStroke(dp(if (over && !smallHeard) 1 else 3), if (over && !smallHeard) 0x66FFFFFF else Color.WHITE)
+    placeIn(dualFrame, intArrayOf(framed[0] - pad, framed[1] - pad, framed[2] + pad, framed[3] + pad), w, h)
     dualFrame.visibility = if (showing) View.VISIBLE else View.GONE
     dualLabels.forEachIndexed { i, label ->
         val rect = r.getOrNull(i) ?: none
@@ -400,12 +454,316 @@ internal fun PlayerActivity.layoutDual(w: Int, h: Int) {
             lp.topMargin = 0
             lp.bottomMargin = (h - rect[3]) + dp(10)
         }
+        if (over && i == bigAt) {
+            // The full one's name: on the small one's edge of the screen, at the other side (the buttons or keys are opposite).
+            val bottom = ScreenLayouts.atBottom(corner)
+            val margin = dp(if (tvLayout) 27 else 16) + (h - w * 9 / 16).coerceAtLeast(0) / 2
+            lp.gravity = (if (bottom) Gravity.BOTTOM else Gravity.TOP) or (if (ScreenLayouts.atRight(corner)) Gravity.START else Gravity.END)
+            lp.leftMargin = smallSide()
+            lp.rightMargin = smallSide()
+            lp.topMargin = margin
+            lp.bottomMargin = margin
+        } else {
+            lp.rightMargin = 0
+        }
         label.layoutParams = lp
-        label.maxWidth = (rect[2] - rect[0] - dp(20)).coerceAtLeast(dp(80))
-        label.visibility = if (showing && rect[2] > rect[0]) View.VISIBLE else View.GONE
+        label.maxWidth = (if (over && i == bigAt) w - (framed[2] - framed[0]) - 3 * smallSide() else rect[2] - rect[0] - dp(20)).coerceAtLeast(dp(80))
+        // Nothing written shows through the panel; over a full picture the names go after a few seconds.
+        val covered = drawerShown && ((over && i == bigAt) || rect[2] > w - drawer.room)
+        label.visibility = if (showing && rect[2] > rect[0] && !covered && (!over || dualTold || drawerShown)) View.VISIBLE else View.GONE
     }
     touchLayer.visibility = if (showing && !tvLayout) View.VISIBLE else View.GONE
-    dualBar.visibility = if (showing && !tvLayout) View.VISIBLE else View.GONE
+    if (drawerShown) dualHint.visibility = View.GONE
+    dualBar.visibility = if (showing && !tvLayout && !drawerShown && (!over || dualTold)) View.VISIBLE else View.GONE
+    // The keys and buttons at the edge the small one isn't on.
+    val top = over && ScreenLayouts.atBottom(corner)
+    for ((v, margin) in listOf(dualHint to dp(if (tvLayout) 28 else 76), dualBar to dp(20))) {
+        val lp = v.layoutParams as FrameLayout.LayoutParams
+        val gravity = (if (top) Gravity.TOP else Gravity.BOTTOM) or Gravity.CENTER_HORIZONTAL
+        if (lp.gravity == gravity) continue
+        lp.gravity = gravity
+        lp.topMargin = if (top) margin else 0
+        lp.bottomMargin = if (top) 0 else margin
+        v.layoutParams = lp
+    }
+}
+
+/** Two screens, one of them full with the other small in its corner. (A phone upright has them one above the other.) */
+internal val PlayerActivity.smallOn: Boolean
+    @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+    get() = panes.size == 1 && twoLayout == ScreenLayouts.CORNER && !browserOpen && root.width > root.height
+
+/** Three or four, one of them big. */
+internal val PlayerActivity.oneBigOn: Boolean
+    @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+    get() = panes.size >= 2 && moreLayout == ScreenLayouts.BIG && !browserOpen && root.width > root.height
+
+/** How far the small picture is from the screen's side, and from the big picture's top or bottom (TV: the safe area). */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.smallSide(): Int = dp(if (tvLayout) 48 else if (tablet) 24 else 16)
+
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.smallEdge(): Int = dp(if (tvLayout) 27 else if (tablet) 24 else 16)
+
+/** The layouts kept on this device. */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.takeScreenLayouts() {
+    twoLayout = screenSets.two
+    moreLayout = screenSets.more
+    smallCorner = screenSets.corner
+    layoutsTaken = true
+}
+
+/**
+ * The small picture's own layer over the big one's, and the big one's window first (what is drawn later clears what is
+ * under it). Only when it changes: a picture's surface is made again for it.
+ */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.stackPictures() {
+    val over = smallOn
+    val mainSmall = over && bigAt != 0
+    panes.forEachIndexed { i, d -> d.setOver(over && bigAt != i + 1) }
+    if (mainSmall == mainOver) return
+    mainOver = mainSmall
+    (playerView.videoSurfaceView as? android.view.SurfaceView)?.let { DualPane.putOver(it, mainSmall) }
+    panes.firstOrNull()?.container?.let { c ->
+        val lp = c.layoutParams
+        root.removeView(c)
+        root.addView(c, root.indexOfChild(playerView) + if (mainSmall) 0 else 1, lp)
+    }
+}
+
+/** The picture [at] becomes the big one, and the one heard. */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.makeBig(at: Int) {
+    if (at == bigAt || at !in 0..panes.size) return
+    FreezeWatch.note("screens: picture $at made big")
+    if (vlc != null && smallOn) {
+        // VLC's picture stays where it is: the two change channels instead.
+        val d = panes.first()
+        val other = d.list
+        val otherAt = d.index
+        if (other.isEmpty()) return
+        d.play(queue, index)
+        playOnMain(other, otherAt)
+        heard = 0
+    } else {
+        bigAt = at
+        heard = at
+    }
+    dualChanged()
+    showDualHint()
+}
+
+/** [list]'s channel [at] in the main picture. */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+private fun PlayerActivity.playOnMain(list: List<Channel>, at: Int) {
+    saveProgress()
+    rememberPrevious()
+    queue = list
+    repo.playQueue = list
+    index = at
+    retried = false
+    resumePositionMs = C.TIME_UNSET
+    playCurrent(showInfo = false)
+}
+
+/** A finger let the small picture go: it stays in the nearest corner. */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+private fun PlayerActivity.dropSmall() {
+    val at = smallDragged ?: return
+    smallDragged = null
+    smallCorner = ScreenLayouts.nearest((at[0] + at[2]) / 2, (at[1] + at[3]) / 2, root.width, root.height)
+    screenSets.corner = smallCorner
+    applyVideoArea()
+    showDualHint()
+}
+
+/** The names and keys have been up long enough. */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.endDualHint() {
+    dualHint.visibility = View.GONE
+    dualTold = false
+    if (smallOn) applyVideoArea()
+}
+
+// ---- the panel about the screens (12.4) ----
+
+/** What plays in them, for the line under a heading. */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+private fun PlayerActivity.screensLine(): String = channelsOnScreen().mapNotNull { it?.name }.joinToString(" + ")
+
+/** OK with several screens on: everything that can be done with them. */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.showScreens(focusAt: Int = 0) {
+    if (dual == null) return
+    val layout = when {
+        panes.size >= 2 -> if (moreLayout == ScreenLayouts.BIG) "One big" else "Same size"
+        else -> if (twoLayout == ScreenLayouts.CORNER) "Corner" else "Side by side"
+    }
+    val rows = ArrayList<PlayerDrawer.Row>()
+    if (smallOn) rows += PlayerDrawer.Row("Swap the two pictures", icon = R.drawable.ic_pl_swap) { makeBig(1 - bigAt) }
+    if (oneBigOn && heard != bigAt) rows += PlayerDrawer.Row("Make this one the big one", icon = R.drawable.ic_pl_swap) { makeBig(heard) }
+    rows += PlayerDrawer.Row("Change the channel", icon = R.drawable.ic_pl_channels, more = true) { openBrowserForDual() }
+    val layoutAt = rows.size
+    rows += PlayerDrawer.Row("Layout", trailing = "$layout  ›", icon = R.drawable.ic_pl_corner, keepOpen = true) { showScreenLayouts(back = layoutAt) }
+    rows += PlayerDrawer.Row("") {}
+    if (panes.size < MAX_SCREENS - 1) rows += PlayerDrawer.Row("Add a screen", icon = R.drawable.ic_pl_two, more = true) { startPickingSecond() }
+    if (setScope() != null) {
+        val saveAt = rows.count { it.label.isNotEmpty() }
+        rows += PlayerDrawer.Row("Save these screens", icon = R.drawable.ic_pl_save, more = true, keepOpen = true) { showSaveScreens(saveAt) }
+    }
+    rows += PlayerDrawer.Row("One screen", icon = R.drawable.ic_pl_close) { endDual() }
+    openDrawer("Screens", rows, focusAt = focusAt, about = screensLine())
+}
+
+/** How they stand: kept for the next time too. */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.showScreenLayouts(fromScreens: Boolean = true, back: Int = 0, focusAt: Int = -1) {
+    if (dual == null) return
+    val rows = ArrayList<PlayerDrawer.Row>()
+    fun again(at: Int) {
+        applyVideoArea()
+        showScreenLayouts(fromScreens, back, at)
+    }
+    if (panes.size >= 2) {
+        fun pick(layout: String, at: Int) {
+            moreLayout = layout
+            screenSets.more = layout
+            bigAt = if (layout == ScreenLayouts.BIG) heard else 0
+            again(at)
+        }
+        rows += PlayerDrawer.Row("Same size", checked = moreLayout != ScreenLayouts.BIG, icon = R.drawable.ic_pl_four, keepOpen = true) { pick(ScreenLayouts.GRID, 0) }
+        rows += PlayerDrawer.Row(
+            "One big", if (tvLayout) "The others beside it" else "The others beside it, with the screen on its side",
+            checked = moreLayout == ScreenLayouts.BIG, icon = R.drawable.ic_pl_one_big, keepOpen = true,
+        ) { pick(ScreenLayouts.BIG, 1) }
+    } else {
+        fun pick(layout: String, at: Int) {
+            twoLayout = layout
+            screenSets.two = layout
+            bigAt = if (layout == ScreenLayouts.CORNER) heard else 0
+            again(at)
+        }
+        rows += PlayerDrawer.Row("Side by side", checked = twoLayout != ScreenLayouts.CORNER, icon = R.drawable.ic_pl_two, keepOpen = true) { pick(ScreenLayouts.SIDE, 0) }
+        rows += PlayerDrawer.Row(
+            "Corner", if (tvLayout) "One full, the other small" else "One full, the other small, with the screen on its side",
+            checked = twoLayout == ScreenLayouts.CORNER, icon = R.drawable.ic_pl_corner, keepOpen = true,
+        ) { pick(ScreenLayouts.CORNER, 1) }
+        if (twoLayout == ScreenLayouts.CORNER) {
+            rows += PlayerDrawer.Row("") {}
+            listOf("Bottom right", "Bottom left", "Top right", "Top left").forEachIndexed { i, name ->
+                rows += PlayerDrawer.Row(name, checked = smallCorner == i, keepOpen = true) {
+                    smallCorner = i
+                    screenSets.corner = i
+                    again(2 + i)
+                }
+            }
+        }
+    }
+    openDrawer("Layout", rows, back = if (fromScreens) ({ showScreens(back) }) else null, focusAt = focusAt, about = screensLine())
+}
+
+/** Whose sets these are: the playlist's, for the profile watching. Null: nothing to save them under. */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+private fun PlayerActivity.setScope(): String? = (playlistHere ?: repo.currentPlaylist)?.let { repo.state.value.mine(it.id) }
+
+/** A name for the set, picked rather than typed (a remote is no keyboard). */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+private fun PlayerActivity.showSaveScreens(back: Int) {
+    val scope = setScope() ?: return
+    val order = listOf(bigAt) + (0..panes.size).filter { it != bigAt }
+    val channels = channelsOnScreen().let { on -> order.mapNotNull { on.getOrNull(it) } }
+    if (channels.size < 2) return
+    val items = channels.map { ScreenSet.Item(it.id, it.name) }
+    val names = listOf(channels.joinToString(" + ") { it.name }) + listOf("Matches", "News", "Films", "Kids", "Morning", "Evening").map { screenSets.freeName(scope, it) }
+    val rows = names.map { name ->
+        PlayerDrawer.Row(name) {
+            val layout = if (channels.size == 2) twoLayout else moreLayout
+            screenSets.save(ScreenSet(name, scope, items, layout, smallCorner))
+            FreezeWatch.note("screens saved (${items.size})")
+            Toast.makeText(this, "Saved: open them from Two screens in the player", Toast.LENGTH_LONG).show()
+        }
+    }
+    openDrawer("Save as", rows, back = { showScreens(back) }, about = "${channels.size} channels")
+}
+
+/** A set's channels that are here and may be shown now (a locked or hidden group's aren't). */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+private fun PlayerActivity.channelsOf(set: ScreenSet): List<Channel> {
+    val idx = repo.currentIndex
+    val shut = repo.excludedGroups
+    return set.channels.mapNotNull { item ->
+        val ch = idx.byId[item.id]?.takeIf { it.name == item.name } ?: idx.live.firstOrNull { it.name == item.name } ?: idx.byId[item.id]
+        ch?.takeIf { it.kind == Kind.LIVE && it.group !in shut }
+    }.distinctBy { it.id }
+}
+
+/** "Two screens" in the player: the saved sets when there are any, else the channel list straight away as always. */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.openTwoScreens(focusAt: Int = 1) {
+    val sets = setScope()?.let { screenSets.of(it) }.orEmpty().map { it to channelsOf(it) }.filter { it.second.size > 1 }
+    if (sets.isEmpty() || dual != null) {
+        startPickingSecond()
+        return
+    }
+    val rows = ArrayList<PlayerDrawer.Row>()
+    rows += PlayerDrawer.Row("Add a channel", icon = R.drawable.ic_pl_two, more = true) { startPickingSecond() }
+    rows += PlayerDrawer.Row("") {}
+    for ((set, channels) in sets) {
+        rows += PlayerDrawer.Row(
+            set.name, channels.joinToString(" + ") { it.name }.takeIf { it != set.name },
+            trailing = "${channels.size}", icon = setIcon(set),
+        ) { openSet(set, channels) }
+    }
+    rows += PlayerDrawer.Row("") {}
+    val removeAt = rows.count { it.label.isNotEmpty() }
+    rows += PlayerDrawer.Row("Remove saved screens", muted = true, more = true, keepOpen = true, icon = R.drawable.ic_pl_remove) { showRemoveSets(sets.map { it.first }, removeAt) }
+    openDrawer("Two screens", rows, focusAt = focusAt)
+}
+
+private fun setIcon(set: ScreenSet): Int = when (set.layout) {
+    ScreenLayouts.CORNER -> R.drawable.ic_pl_corner
+    ScreenLayouts.BIG -> R.drawable.ic_pl_one_big
+    ScreenLayouts.GRID -> R.drawable.ic_pl_four
+    else -> R.drawable.ic_pl_two
+}
+
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+private fun PlayerActivity.showRemoveSets(sets: List<ScreenSet>, back: Int) {
+    val rows = sets.map { set ->
+        PlayerDrawer.Row(set.name, "${set.channels.size} channels", icon = setIcon(set), keepOpen = true) {
+            screenSets.remove(set)
+            val left = sets - set
+            if (left.isEmpty()) drawer.close() else showRemoveSets(left, back - 1)
+        }
+    }
+    openDrawer("Remove which?", rows, back = { openTwoScreens(back) }, about = "The channels themselves stay")
+}
+
+/** The set's channels, as they stood when they were saved. */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+private fun PlayerActivity.openSet(set: ScreenSet, channels: List<Channel>) {
+    if (dual != null || inPip || channels.size < 2) return
+    if (castingTo != null) {
+        Toast.makeText(this, "Several screens play on this device only: stop casting first", Toast.LENGTH_LONG).show()
+        return
+    }
+    FreezeWatch.note("saved screens opened (${channels.size})")
+    takeScreenLayouts()
+    when (set.layout) {
+        ScreenLayouts.SIDE, ScreenLayouts.CORNER -> twoLayout = set.layout
+        ScreenLayouts.GRID, ScreenLayouts.BIG -> moreLayout = set.layout
+    }
+    smallCorner = set.corner.coerceIn(0, 3)
+    // Each keeps its group's list, so the channel keys go on from it.
+    fun inGroup(ch: Channel): Pair<List<Channel>, Int> {
+        val group = repo.currentIndex.groupsOf(Kind.LIVE)[ch.group].orEmpty()
+        val at = group.indexOfFirst { it.id == ch.id }
+        return if (at >= 0) group to at else listOf(ch) to 0
+    }
+    if (queue.getOrNull(index)?.id != channels[0].id) inGroup(channels[0]).let { (list, at) -> playOnMain(list, at) }
+    for (ch in channels.drop(1).take(MAX_SCREENS - 1)) inGroup(ch).let { (list, at) -> addScreen(list, at) }
 }
 
 /** A view filling [r] (left, top, right, bottom) of a [w]×[h] screen; an empty [r] hides it. */
@@ -481,8 +839,11 @@ internal fun PlayerActivity.updateDualLabels() {
 /** How to use several screens, for a few seconds. */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.showDualHint() {
-    if (dual == null || browserOpen) return
+    if (dual == null || browserOpen || drawerShown) return
+    dualHint.text = dualHintText()
     dualHint.visibility = View.VISIBLE
+    dualTold = true
+    if (smallOn) applyVideoArea()
     handler.removeCallbacks(hideDualHint)
     handler.postDelayed(hideDualHint, 5_000)
 }

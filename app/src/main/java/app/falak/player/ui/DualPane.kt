@@ -80,6 +80,14 @@ internal class DualPane(
         private set
     val channel: Channel? get() = list.getOrNull(index)
 
+    /** (12.4) Its picture lies over another one's (the small one in a corner). */
+    fun setOver(on: Boolean) {
+        if (on == over) return
+        over = on
+        (view.videoSurfaceView as? android.view.SurfaceView)?.let { putOver(it, on) }
+    }
+
+    private var over = false
     private var player: ExoPlayer? = null
     private var retried = false
     private var url = ""
@@ -210,6 +218,20 @@ internal class DualPane(
         message.text = text.orEmpty()
         message.visibility = if (text == null) View.GONE else View.VISIBLE
         onChange()
+    }
+
+    companion object {
+        /**
+         * Which of two pictures lying over each other is in front is settled as a picture's surface is made: it is made
+         * again here (the sound goes on meanwhile).
+         */
+        fun putOver(picture: android.view.SurfaceView, on: Boolean) {
+            val parent = picture.parent as? ViewGroup
+            val at = parent?.indexOfChild(picture) ?: -1
+            if (at >= 0) parent?.removeViewAt(at)
+            picture.setZOrderMediaOverlay(on)
+            if (at >= 0) parent?.addView(picture, at)
+        }
     }
 
     /** Screenshot tests: a stand-in player and channel, no network. */

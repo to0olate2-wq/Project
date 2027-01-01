@@ -394,6 +394,13 @@ object AppChanges {
                 "Your look stays as it is: pick Glass in Settings → Look & start → Look.",
             keys = listOf("Settings", "More"),
         ),
+        Change(
+            "12.4",
+            "A second channel in the corner",
+            "With two channels on, one can fill the screen with the other small in its corner. On a TV, OK now opens what you can do with them: " +
+                "swap the two, change a channel, pick the layout, or save them to open together next time from \"Two screens\". " +
+                "On a phone or tablet, tap Layout and drag the small one to any corner.",
+        ),
     )
 
     /** Versions before 8.27 didn't note which one was opened last: taken as this one. */
