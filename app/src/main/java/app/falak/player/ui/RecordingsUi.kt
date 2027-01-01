@@ -298,6 +298,10 @@ fun RecordingsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channe
         } else {
             PageHeader("Recordings", onBack = back, subtitle = storage)
         }
+        val savedChips: @Composable () -> Unit = {
+            TagChip("Select", false, modifier = Modifier.focusRequester(selectChip)) { select(true) }
+            if (saved.size > 1) TagChip(RecSort.from(state.settings.recordSort).label + " ▾", false) { sorting = true }
+        }
         // TV: the chips wrap; phones: one row that scrolls sideways.
         val chipRow: @Composable (@Composable () -> Unit) -> Unit = { chips ->
             if (tv) {
@@ -320,10 +324,8 @@ fun RecordingsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channe
             if (planned.isNotEmpty()) TagChip("Planned  ${planned.size}", filter == RecFilter.PLANNED) { picked = RecFilter.PLANNED }
             if (saved.isNotEmpty()) TagChip("Saved  ${saved.size}", filter == RecFilter.SAVED) { picked = RecFilter.SAVED }
             if (rules.isNotEmpty()) TagChip("Series  ${rules.size}", filter == RecFilter.SERIES) { picked = RecFilter.SERIES }
-            if (saved.isNotEmpty() && shows(RecFilter.SAVED)) {
-                TagChip("Select", false, modifier = Modifier.focusRequester(selectChip)) { select(true) }
-                if (saved.size > 1) TagChip(RecSort.from(state.settings.recordSort).label + " ▾", false) { sorting = true }
-            }
+            // (With touch they stand over the recordings themselves: this row goes on past the edge there.)
+            if (tv && saved.isNotEmpty() && shows(RecFilter.SAVED)) savedChips()
             if (behindPin > 0) TagChip("Locked  $behindPin", false) { askPin = true }
             TagChip("Recording settings", false) {
                 vm.openSettingsPage(SettingsPage.RECORDINGS)
@@ -368,9 +370,18 @@ fun RecordingsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channe
                 }
                 if (shows(RecFilter.SAVED) && saved.isNotEmpty()) {
                     item(key = "h-saved") {
-                        Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        val touch = !tv && !selecting
+                        Column {
+                        if (touch) Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Kicker("Saved", color = Muted)
-                            Spacer(Modifier.width(12.dp))
+                            Spacer(Modifier.weight(1f))
+                            savedChips()
+                        }
+                        Row(Modifier.padding(top = if (touch) 0.dp else 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            if (!touch) {
+                                Kicker("Saved", color = Muted)
+                                Spacer(Modifier.width(12.dp))
+                            }
                             Text(
                                 when {
                                     selecting -> if (tv) "OK picks one, Back ends" else "Tap the ones to delete"
@@ -382,6 +393,7 @@ fun RecordingsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channe
                                 fontSize = 12.sp,
                                 color = Faint,
                             )
+                        }
                         }
                     }
                     val firstId = saved.first().id
@@ -721,7 +733,7 @@ private fun SavedCard(
             if (failed) r.note.ifBlank { "Couldn't record" } else if (away) RecordCenter.NO_DRIVE else r.channelName + " · " + whenLabel(r.progStart.takeIf { it > 0 } ?: r.startedAt.takeIf { it > 0 } ?: r.start),
             fontFamily = Sans,
             fontSize = 12.sp,
-            color = if (failed || away) Amber else Faint,
+            color = if (failed || away) Amber else if (picked == true) Muted else Faint,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

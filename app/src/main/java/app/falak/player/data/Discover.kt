@@ -373,6 +373,8 @@ object Sports {
         val written: String? = null,
         /** (12.5) No guide has it: only channels' names do. */
         val fromName: Boolean = false,
+        /** (12.5) The rest of that name ("PPV 03"), to tell which channel it is without the match's name again. */
+        val beside: String = "",
     ) {
         /** On now. One whose time isn't known can always be opened, so it counts ([written] tells them apart). */
         fun live(now: Long) = now in start until stop
@@ -469,7 +471,7 @@ object Sports {
         }
         // (12.5) Those join the guide's: the same match, or one of its own.
         val loose = LinkedHashMap<String, ArrayList<Pair<Channel, EventNames.Event>>>()
-        val fromNames = HashSet<Found>()
+        val fromNames = HashMap<Found, String>()
         if (named.isNotEmpty()) {
             val ids = named.map { MatchWords.name(it.second.title) }
             // Whose time the names give, learned from the matches the guide has too.
@@ -495,7 +497,7 @@ object Sports {
                     val stop = start + (e.lengthMs.takeIf { it in 30 * 60_000L..12 * 3_600_000L } ?: EventNames.length(read.kind))
                     if (stop <= now || start > until) continue
                     val f = Found(read, arrayListOf(On(ch, Program(start, stop, e.title, ""))))
-                    fromNames += f
+                    fromNames[f] = e.rest
                     byName.getOrPut(name) { ArrayList(1) } += f
                 } else if (untimed && now - listAt < EventNames.DAY) {
                     // A date that isn't today (or the day beside it, whose clock it is isn't known): not now.
@@ -520,7 +522,7 @@ object Sports {
             // between two sides that was on earlier the same day and isn't called live.)
             val since = start - (first[name] ?: start)
             val again = read.teams != null && since > SAME_START_MS && since < REPEAT_WITHIN_MS && f.on.none { LIVE.containsMatchIn(it.p.title) }
-            out += Match(read.title, start, on.maxOf { it.p.stop }, on.map { it.ch }, on.first().p, on.map { it.p }, read, again, fromName = f in fromNames)
+            out += Match(read.title, start, on.maxOf { it.p.stop }, on.map { it.ch }, on.first().p, on.map { it.p }, read, again, fromName = f in fromNames, beside = fromNames[f].orEmpty())
         }
         val timed = out.sortedWith(compareBy<Match>({ !it.live(now) }, { it.start }, { it.title })).take(limit)
         if (loose.isEmpty()) return timed
@@ -529,7 +531,7 @@ object Sports {
             val p = Program(now, Long.MAX_VALUE, e.title, "")
             Match(
                 e.title, 0L, Long.MAX_VALUE, l.map { it.first }.distinctBy { it.id }.sortedByDescending { clearness(it) }, p, emptyList(),
-                MatchWords.read(e.title, e.rest, ch.name + " " + ch.group), written = e.written, fromName = true,
+                MatchWords.read(e.title, e.rest, ch.name + " " + ch.group), written = e.written, fromName = true, beside = e.rest,
             )
         }.sortedWith(compareBy({ it.written!!.isEmpty() }, { it.written!!.padStart(12) }, { it.title })).take(limit)
     }

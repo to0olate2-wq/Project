@@ -49,7 +49,7 @@ abstract class TwelveFiveBase : SportsBase() {
         val one = book.recordings.first()
         val more = listOf("Cup Final" to "Pulse Sports 1", "Harbour Lights" to "Civic Report", "Quiet Coast" to "Wild Earth", "Morning Show" to "Atlas News")
             .mapIndexed { i, (title, channel) ->
-                one.copy(id = "m$i", title = title, channelName = channel, size = (i + 1) * 900L * 1024 * 1024, startedAt = one.startedAt - (i + 6) * 86_400_000L, progStart = one.progStart - (i + 6) * 86_400_000L, keep = i == 0)
+                one.copy(id = "m$i", title = title, channelName = channel, size = (i + 1) * 900L * 1024 * 1024, startedAt = one.startedAt - (i + 6) * 86_400_000L, endedAt = one.endedAt - (i + 6) * 86_400_000L - i * 7 * 60_000L, progStart = one.progStart - (i + 6) * 86_400_000L, keep = i == 0)
             }
         RecordCenter.showForTest(book.copy(recordings = book.recordings + more))
     }

@@ -572,7 +572,7 @@ private fun MatchRow(
             // (A phone has no room for the right-hand words beside the time: they are here.)
             val under = if (tv) words else listOf(words, right).filter { it.isNotEmpty() }.joinToString(" · ")
             Text(
-                under.ifEmpty { m.channels.first().name },
+                under.ifEmpty { m.beside.ifEmpty { if (m.fromName) m.channels.first().group else m.channels.first().name } },
                 fontFamily = Sans,
                 fontSize = 12.sp,
                 color = quiet,
