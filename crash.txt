@@ -1,0 +1,8 @@
+[18:47:58] crash check (tv, Android 11)
+[18:48:06] app running as pid 8548; sending it SIGABRT
+[18:48:12] after the signal: 8548 (was 8548)
+[18:48:12] crash part of the system log: 0 lines, 0 from the crash dump
+[18:48:22] crash report on the next start (2 lines):
+--------- beginning of system
+--------- beginning of main
+[18:48:22] RESULT: !! the report has no crash details

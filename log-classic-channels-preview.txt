@@ -1,0 +1,301 @@
+--------- beginning of main
+01-01 18:43:11.046  5871  6039 I Finsky  : [345] Successfully collected the device disk space info.
+01-01 18:43:12.354  3237  3237 I FalakHot: == classic-channels-fast: main thread busy (>100 ms at a time) for about 420 ms, 21 samples
+01-01 18:43:12.354  3237  3237 I FalakHot:   19 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-01 18:43:12.354  3237  3237 I FalakHot:   1 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+01-01 18:43:12.354  3237  3237 I FalakHot:   1 × Trace.traceEnd:215  <-  (not the app's code)
+01-01 18:43:12.356  6385  6387 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+01-01 18:43:12.927  5871  6039 I Finsky  : [345] Successfully collected the device disk space info.
+01-01 18:43:13.228  5871  6039 I chatty  : uid=10056(com.android.vending) BlockingExecuto identical 2 lines
+01-01 18:43:13.783  5871  6039 I Finsky  : [345] Successfully collected the device disk space info.
+01-01 18:43:13.932  5066  5066 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.measurement.START pkg=com.google.android.gms }
+01-01 18:43:13.936  5871  6039 I Finsky  : [345] Successfully collected the device disk space info.
+01-01 18:43:14.245  1013  5897 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.icing.indexapi.OneoffRebuildIndexService started execution. cause:4 exec_start_elapsed_seconds: 227 [CONTEXT service_id=218 ]
+01-01 18:43:14.266  1013  5896 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.icing.indexapi.OneoffRebuildIndexService finished executing. cause:4 result: 1 elapsed_millis: 25 uptime_millis: 25 exec_start_elapsed_seconds: 227 [CONTEXT service_id=218 ]
+01-01 18:43:14.330  5871  5871 I Finsky  : [2] SCH: job service start with id 9219.
+01-01 18:43:14.423  6405  6405 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 18:43:14.438  6405  6405 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+01-01 18:43:14.438  6405  6405 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+01-01 18:43:14.438  6405  6405 I AndroidRuntime: Using default boot image
+01-01 18:43:14.438  6405  6405 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+01-01 18:43:14.438  6405  6405 I AndroidRuntime: Leaving lock profiling enabled
+01-01 18:43:14.438  6405  6405 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+01-01 18:43:14.440  6405  6405 W app_process: Could not reserve sentinel fault page
+01-01 18:43:14.495  5871  5952 I Finsky  : [318] SCH: Satisfied jobs for 9219 are: 12-1
+01-01 18:43:14.496  5871  6055 I Finsky  : [353] SCH: Job 12-1 starting
+01-01 18:43:14.497  5871  5871 I Finsky  : [2] WM::SCH: Logging work start for 12-1
+01-01 18:43:14.497  5871  5871 I Finsky  : [2] [ContentSync] job started
+01-01 18:43:14.565  6405  6405 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+01-01 18:43:14.566  6405  6405 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+01-01 18:43:14.569  6405  6405 W app_process: Unexpected CPU variant for X86 using defaults: x86
+01-01 18:43:14.601  6405  6405 I app_process: The ClassLoaderContext is a special shared library.
+01-01 18:43:14.667  6405  6405 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+01-01 18:43:14.673  6405  6405 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-01 18:43:14.703  5871  6039 I Finsky  : [345] Successfully collected the device disk space info.
+01-01 18:43:14.704  5066  6369 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+01-01 18:43:14.420  6405  6405 W app_process: type=1400 audit(0.0:339): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=309 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-01 18:43:14.786   283   304 D goldfish-address-space: claimShared: Ask to claim region [0x3f9170000 0x3f917e000]
+01-01 18:43:14.824  6405  6405 D AndroidRuntime: Shutting down VM
+01-01 18:43:14.851  1013  1561 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 536)
+01-01 18:43:14.852  1013  1561 W GmsClient: IGmsServiceBroker.getService failed
+01-01 18:43:14.852  1013  1561 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+01-01 18:43:14.852  1013  1561 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+01-01 18:43:14.852  1013  1561 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+01-01 18:43:14.852  1013  1561 W GmsClient: 	at nut.fj(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+01-01 18:43:14.852  1013  1561 W GmsClient: 	at nsz.s(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+01-01 18:43:14.852  1013  1561 W GmsClient: 	at ncr.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+01-01 18:43:14.852  1013  1561 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:938)
+01-01 18:43:14.852  1013  1561 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+01-01 18:43:14.852  1013  1561 W GmsClient: 	at zla.hP(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+01-01 18:43:14.852  1013  1561 W GmsClient: 	at zla.dispatchMessage(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+01-01 18:43:14.852  1013  1561 W GmsClient: 	at android.os.Looper.loop(Looper.java:223)
+01-01 18:43:14.852  1013  1561 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+01-01 18:43:14.897   283   304 D goldfish-address-space: claimShared: Ask to claim region [0x3f917e000 0x3f9181000]
+01-01 18:43:14.432  6405  6405 W app_process: type=1400 audit(0.0:340): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=309 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-01 18:43:15.110  5871  5891 I android.vendin: Background young concurrent copying GC freed 47278(2624KB) AllocSpace objects, 3(120KB) LOS objects, 48% free, 9466KB/17MB, paused 14.302ms total 43.214ms
+01-01 18:43:14.432  6405  6405 W app_process: type=1400 audit(0.0:341): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=309 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-01 18:43:15.116  5871  6039 I Finsky  : [345] Successfully collected the device disk space info.
+01-01 18:43:14.436  6405  6405 W app_process: type=1400 audit(0.0:342): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=309 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-01 18:43:15.148  5871  6039 I Finsky  : [345] Successfully collected the device disk space info.
+01-01 18:43:15.151  5871  5871 W Finsky  : [2] STU: Failed to get storage stats for package 'com.google.android.adbd' (1601: Error getting stats: android.content.pm.PackageManager.NameNotFoundException)
+01-01 18:43:15.151  5871  5871 W Finsky  : [2] STU: Failed to get storage stats for package 'com.google.android.resolv' (1601: Error getting stats: android.content.pm.PackageManager.NameNotFoundException)
+01-01 18:43:15.153  5871  5871 W Finsky  : [2] STU: Failed to get storage stats for package 'com.google.android.conscrypt' (1601: Error getting stats: android.content.pm.PackageManager.NameNotFoundException)
+01-01 18:43:15.153  5871  5871 W Finsky  : [2] STU: Failed to get storage stats for package 'com.google.android.media' (1601: Error getting stats: android.content.pm.PackageManager.NameNotFoundException)
+01-01 18:43:15.155  5871  5871 W Finsky  : [2] STU: Failed to get storage stats for package 'com.google.android.tzdata2' (1601: Error getting stats: android.content.pm.PackageManager.NameNotFoundException)
+01-01 18:43:15.157  5871  5871 W Finsky  : [2] STU: Failed to get storage stats for package 'com.google.android.permission' (1601: Error getting stats: android.content.pm.PackageManager.NameNotFoundException)
+01-01 18:43:15.158  5871  5871 W Finsky  : [2] STU: Failed to get storage stats for package 'com.google.android.neuralnetworks' (1601: Error getting stats: android.content.pm.PackageManager.NameNotFoundException)
+01-01 18:43:15.159  5871  5871 W Finsky  : [2] STU: Failed to get storage stats for package 'com.google.android.ipsec' (1601: Error getting stats: android.content.pm.PackageManager.NameNotFoundException)
+01-01 18:43:15.163  5871  5871 W Finsky  : [2] STU: Failed to get storage stats for package 'com.google.android.sdkext' (1601: Error getting stats: android.content.pm.PackageManager.NameNotFoundException)
+01-01 18:43:15.164  5871  5871 W Finsky  : [2] STU: Failed to get storage stats for package 'com.google.android.wifi' (1601: Error getting stats: android.content.pm.PackageManager.NameNotFoundException)
+01-01 18:43:15.165  5871  5871 W Finsky  : [2] STU: Failed to get storage stats for package 'com.google.android.tethering' (1601: Error getting stats: android.content.pm.PackageManager.NameNotFoundException)
+01-01 18:43:15.166  5871  5871 W Finsky  : [2] STU: Failed to get storage stats for package 'com.google.android.extservices' (1601: Error getting stats: android.content.pm.PackageManager.NameNotFoundException)
+01-01 18:43:15.172  5871  5871 W Finsky  : [2] STU: Failed to get storage stats for package 'com.google.android.os.statsd' (1601: Error getting stats: android.content.pm.PackageManager.NameNotFoundException)
+01-01 18:43:15.175  5871  5871 W Finsky  : [2] STU: Failed to get storage stats for package 'com.google.android.media.swcodec' (1601: Error getting stats: android.content.pm.PackageManager.NameNotFoundException)
+01-01 18:43:15.180  5871  5871 W Finsky  : [2] STU: Failed to get storage stats for package 'com.google.android.mediaprovider' (1601: Error getting stats: android.content.pm.PackageManager.NameNotFoundException)
+01-01 18:43:15.182  5871  5871 E Finsky  : [2] [Counters] attempted to use a non-positive increment for: 9200
+01-01 18:43:15.182  5871  5871 I Finsky  : [2] App states replicator found 3 unowned apps
+01-01 18:43:15.189  5871  5921 I Finsky  : [304] Completed 0 account content syncs with 0 successful.
+01-01 18:43:15.189  5871  5871 I Finsky  : [2] [ContentSync] Installation state replication succeeded.
+01-01 18:43:15.189  5871  5871 I Finsky  : [2] SCH: jobFinished: 12-1. TimeElapsed: 693ms.
+01-01 18:43:15.190  5871  5871 I Finsky  : [2] WM::SCH: Logging work end for 12-1
+01-01 18:43:15.199  5871  5917 I Finsky  : [301] SCH: Scheduling phonesky job Id: 1-1337, CT: 1798828980943, Constraints: [{ L: 43024111, D: 86224111, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+01-01 18:43:15.199  5871  5917 I Finsky  : [301] SCH: Scheduling phonesky job Id: 10-4, CT: 1798828980855, Constraints: [{ L: 1200000, D: 86400000, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+01-01 18:43:15.199  5871  5917 I Finsky  : [301] SCH: Scheduling phonesky job Id: 10-11, CT: 1798828980855, Constraints: [{ L: 600000, D: 86400000, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+01-01 18:43:15.199  5871  5917 I Finsky  : [301] SCH: Scheduling phonesky job Id: 10-26, CT: 1798828980856, Constraints: [{ L: 600000, D: 86400000, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+01-01 18:43:15.199  5871  5917 I Finsky  : [301] SCH: Scheduling phonesky job Id: 10-93, CT: 1798828980857, Constraints: [{ L: 300000, D: 86400000, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+01-01 18:43:15.199  5871  5917 I Finsky  : [301] SCH: Scheduling phonesky job Id: 10-101, CT: 1798828980857, Constraints: [{ L: 60000, D: 86400000, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+01-01 18:43:15.199  5871  5917 I Finsky  : [301] SCH: Scheduling phonesky job Id: 10-123, CT: 1798828980857, Constraints: [{ L: 600000, D: 86400000, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+01-01 18:43:15.200  5871  5922 I Finsky  : [305] SCH: Scheduling 1 system job(s)
+01-01 18:43:15.200  5871  5922 I Finsky  : [305] SCH: Scheduling system job Id: 9228, L: 45657, D: 86209854, C: false, I: false, N: 1
+01-01 18:43:15.203  5871  6055 I Finsky  : [353] SCH: job service finished with id 9219.
+01-01 18:43:15.231  5871  6039 I Finsky  : [345] Successfully collected the device disk space info.
+01-01 18:43:15.240  5871  6039 I Finsky  : [345] Successfully collected the device disk space info.
+01-01 18:43:15.295  5871  6014 I Finsky  : [341] Successfully collected the device disk space info.
+01-01 18:43:15.295  5871  6039 I Finsky  : [345] Successfully collected the device disk space info.
+01-01 18:43:15.385  5871  6039 I chatty  : uid=10056(com.android.vending) BlockingExecuto identical 3 lines
+01-01 18:43:15.405  5871  6039 I Finsky  : [345] Successfully collected the device disk space info.
+01-01 18:43:17.467  6422  6422 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 18:43:17.488  6422  6422 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+01-01 18:43:17.488  6422  6422 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+01-01 18:43:17.488  6422  6422 I AndroidRuntime: Using default boot image
+01-01 18:43:17.488  6422  6422 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+01-01 18:43:17.488  6422  6422 I AndroidRuntime: Leaving lock profiling enabled
+01-01 18:43:17.489  6422  6422 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+01-01 18:43:17.476  6422  6422 W app_process: type=1400 audit(0.0:343): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=309 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-01 18:43:17.628  6422  6422 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+01-01 18:43:17.628  6422  6422 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+01-01 18:43:17.631  6422  6422 W app_process: Unexpected CPU variant for X86 using defaults: x86
+01-01 18:43:17.631  6422  6422 I app_process: The ClassLoaderContext is a special shared library.
+01-01 18:43:17.646  6422  6422 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+01-01 18:43:17.484  6422  6422 W app_process: type=1400 audit(0.0:344): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=309 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-01 18:43:17.708  6422  6422 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-01 18:43:17.484  6422  6422 W app_process: type=1400 audit(0.0:345): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=309 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-01 18:43:17.484  6422  6422 W app_process: type=1400 audit(0.0:346): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=309 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-01 18:43:17.786  1159  1159 D RetryBindingHandler: Handle WHAT_RETRY_GET_LOCAL_CLOUDCAST_SERVICE_INFO message
+01-01 18:43:17.787   283   304 D goldfish-address-space: claimShared: Ask to claim region [0x3f9181000 0x3f918f000]
+01-01 18:43:17.791  2399  2399 E cr_LocalGrpcAuthService: Calling package not allowed.
+01-01 18:43:17.791  1159  1159 E LocalGrpcAuthClientImpl: invalid message
+01-01 18:43:17.791  1159  1159 D RetryBindingHandler: retry get auth info
+01-01 18:43:17.791  1159  1159 D RetryBindingHandler: send message in 128000 ms
+01-01 18:43:17.791  1159  1159 E cr_AssistantManagerInternal$AssistantLocalGrpcAuthCallback: the port or token cannot be retrieved from local grpc client
+01-01 18:43:17.888  6422  6422 D AndroidRuntime: Shutting down VM
+01-01 18:43:17.899   283   304 D goldfish-address-space: claimShared: Ask to claim region [0x3f918f000 0x3f9192000]
+01-01 18:43:18.259  3237  3247 I pp.falak.playe: Background concurrent copying GC freed 950796(32MB) AllocSpace objects, 123(2716KB) LOS objects, 18% free, 105MB/129MB, paused 19us total 400.401ms
+01-01 18:43:19.776  1159  3636 D BindingManager: with
+01-01 18:43:19.779  2399  2399 W cr_GrpcIpcUidPolicy: Signaure hash T3FWTW4FrfZGfnxVLvvYYYrf02Ws4NZTsvI808lwDxA= not in whitelisted signatures
+01-01 18:43:19.779  2399  2399 E cr_GrpcIpcUidPolicy: Unauthorized access attempt from com.google.android.katniss
+01-01 18:43:19.779  2399  2399 E cr_GrpcIpcSocketService: Calling package not allowed.
+01-01 18:43:19.779  1159  1159 E GrpcIpcSocketClientImpl: invalid message
+01-01 18:43:19.784  1159  3636 E native  : E0000 00:00:1798828999.784438    3636 grpc_ipc_socket_client.cc:77] Error for usonia-ipc-socket
+01-01 18:43:19.784  1159  3636 E native  : E0000 00:00:1798828999.784485    3636 android_grpc_builder.cc:149] Could not get a socket for binder:com.google.android.apps.mediashell:usonia-ipc-socket
+01-01 18:43:19.784  1159  3636 E native  : E0000 00:00:1798828999.784503    3636 grpc_manager_impl.cc:634] GRPC[uri=]: Grpc cannot connect to host {UNDEFINED}
+01-01 18:43:19.784  1159  3636 E native  : E0000 00:00:1798828999.784515    3636 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-01 18:43:19.784  1159  3636 W native  : W0000 00:00:1798828999.784524    3636 grpc_auth_manager_with_grpc_ipc.cc:65] IPC for Auth.AuthReadyStreaming closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-01 18:43:19.784  1159  3636 E native  : E0000 00:00:1798828999.784569    3636 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-01 18:43:19.784  1159  3636 W native  : W0000 00:00:1798828999.784576    3636 distributed_service_discovery_with_grpc_ipc.cc:150] IPC for DistributedServiceDiscovery.AddService closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-01 18:43:19.784  1159  3636 E native  : E0000 00:00:1798828999.784585    3636 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-01 18:43:19.784  1159  3636 W native  : W0000 00:00:1798828999.784592    3636 distributed_service_discovery_with_grpc_ipc.cc:64] IPC for DistributedServiceDiscovery.UpdateObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-01 18:43:19.784  1159  3636 E native  : E0000 00:00:1798828999.784601    3636 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-01 18:43:19.784  1159  3636 W native  : W0000 00:00:1798828999.784607    3636 distributed_service_discovery_with_grpc_ipc.cc:251] IPC for DistributedServiceDiscovery.GetIamMode closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-01 18:43:19.784  1159  3636 E native  : E0000 00:00:1798828999.784616    3636 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-01 18:43:19.784  1159  3636 W native  : W0000 00:00:1798828999.784623    3636 metrics_recorder_with_grpc_ipc.cc:164] IPC for MetricsRecorder.RecordMetrics closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-01 18:43:19.784  1159  3636 E native  : E0000 00:00:1798828999.784632    3636 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-01 18:43:19.784  1159  3636 W native  : W0000 00:00:1798828999.784638    3636 synchronous_sound_player_with_grpc_ipc.cc:173] IPC for SynchronousSoundPlayer.UpdateSound closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-01 18:43:19.784  1159  3636 E native  : E0000 00:00:1798828999.784647    3636 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-01 18:43:19.784  1159  3636 E native  : E0000 00:00:1798828999.784653    3636 ipc_common.h:486] Error in fetching local device info: [error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-01 18:43:19.784  1159  3636 E native  : E0000 00:00:1798828999.784662    3636 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-01 18:43:19.784  1159  3636 W native  : W0000 00:00:1798828999.784669    3636 directory_service_with_grpc_ipc.cc:123] IPC for DirectoryService.ObserveCommonTime closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-01 18:43:19.784  1159  3636 E native  : E0000 00:00:1798828999.784678    3636 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-01 18:43:19.784  1159  3636 E native  : E0000 00:00:1798828999.784685    3636 directory_service_with_grpc_ipc.cc:277] IPC for DirectoryService.UpdateStateObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-01 18:43:19.785  1159  3636 E native  : E0000 00:00:1798828999.785555    3636 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-01 18:43:19.785  1159  3636 E native  : E0000 00:00:1798828999.785569    3636 directory_service_with_grpc_ipc.cc:378] IPC for DirectoryService.UpdateMessageObservers closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-01 18:43:19.785  1159  3636 E native  : E0000 00:00:1798828999.785578    3636 grpc_manager_impl.cc:782] GRPC[uri=]: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-01 18:43:19.785  1159  3636 W native  : W0000 00:00:1798828999.785585    3636 state_manager_with_grpc_ipc.cc:74] IPC for StateManager.ReceiveStateUpdates closed: status=[error_code=RESOURCE_EXHAUSTED, error_message=Cannot create a channel. Call to binder:com.google.android.apps.mediashell:usonia-ipc-socket ignored.]
+01-01 18:43:19.885  5066  6369 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+01-01 18:43:19.943  1013  1561 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 536)
+01-01 18:43:19.943  1013  1561 W GmsClient: IGmsServiceBroker.getService failed
+01-01 18:43:19.943  1013  1561 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+01-01 18:43:19.943  1013  1561 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+01-01 18:43:19.943  1013  1561 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+01-01 18:43:19.943  1013  1561 W GmsClient: 	at nut.fj(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+01-01 18:43:19.943  1013  1561 W GmsClient: 	at nsz.s(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+01-01 18:43:19.943  1013  1561 W GmsClient: 	at ncr.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+01-01 18:43:19.943  1013  1561 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:938)
+01-01 18:43:19.943  1013  1561 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+01-01 18:43:19.943  1013  1561 W GmsClient: 	at zla.hP(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+01-01 18:43:19.943  1013  1561 W GmsClient: 	at zla.dispatchMessage(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+01-01 18:43:19.943  1013  1561 W GmsClient: 	at android.os.Looper.loop(Looper.java:223)
+01-01 18:43:19.943  1013  1561 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+01-01 18:43:20.222  5066  5066 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.safetynet.service.START pkg=com.google.android.gms }
+01-01 18:43:20.735  6436  6436 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 18:43:20.737  6436  6436 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+01-01 18:43:20.737  6436  6436 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+01-01 18:43:20.737  6436  6436 I AndroidRuntime: Using default boot image
+01-01 18:43:20.737  6436  6436 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+01-01 18:43:20.737  6436  6436 I AndroidRuntime: Leaving lock profiling enabled
+01-01 18:43:20.738  6436  6436 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+01-01 18:43:20.732  6436  6436 W app_process: type=1400 audit(0.0:347): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=309 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-01 18:43:20.732  6436  6436 W app_process: type=1400 audit(0.0:348): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=309 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-01 18:43:21.079  6436  6436 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+01-01 18:43:21.079  6436  6436 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+01-01 18:43:21.089  6436  6436 W app_process: Unexpected CPU variant for X86 using defaults: x86
+01-01 18:43:21.089  6436  6436 I app_process: The ClassLoaderContext is a special shared library.
+01-01 18:43:20.732  6436  6436 W app_process: type=1400 audit(0.0:349): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=309 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-01 18:43:20.732  6436  6436 W app_process: type=1400 audit(0.0:350): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=309 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-01 18:43:21.277  6436  6436 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+01-01 18:43:21.280  6436  6436 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-01 18:43:21.344   283   304 D goldfish-address-space: claimShared: Ask to claim region [0x3f9192000 0x3f91a0000]
+01-01 18:43:21.366  3237  3596 D HostConnection: HostConnection::get() New Host Connection established 0xf2dfd410, tid 3596
+01-01 18:43:21.369  3237  3596 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+01-01 18:43:21.371  3237  3596 D EGL_emulation: eglCreateContext: 0xf2dfdf00: maj 3 min 0 rcv 3
+01-01 18:43:21.372  3237  3596 D EGL_emulation: eglMakeCurrent: 0xf2dfdf00: ver 3 0 (tinfo 0xb741b5d0) (first time)
+01-01 18:43:21.434  6436  6436 D AndroidRuntime: Shutting down VM
+01-01 18:43:21.441   283   304 D goldfish-address-space: claimShared: Ask to claim region [0x3f9019000 0x3f901c000]
+01-01 18:43:24.066  6450  6450 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 18:43:24.078  6450  6450 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+01-01 18:43:24.078  6450  6450 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+01-01 18:43:24.078  6450  6450 I AndroidRuntime: Using default boot image
+01-01 18:43:24.078  6450  6450 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+01-01 18:43:24.078  6450  6450 I AndroidRuntime: Leaving lock profiling enabled
+01-01 18:43:24.078  6450  6450 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+01-01 18:43:24.203  6450  6450 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+01-01 18:43:24.203  6450  6450 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+01-01 18:43:24.212  6450  6450 W app_process: Unexpected CPU variant for X86 using defaults: x86
+01-01 18:43:24.223  6450  6450 I app_process: The ClassLoaderContext is a special shared library.
+01-01 18:43:24.236  6450  6450 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+01-01 18:43:24.064  6450  6450 W app_process: type=1400 audit(0.0:351): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=309 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-01 18:43:24.251  6450  6450 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-01 18:43:24.076  6450  6450 W app_process: type=1400 audit(0.0:352): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=309 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-01 18:43:24.076  6450  6450 I chatty  : uid=2000(shell) app_process identical 1 line
+01-01 18:43:24.076  6450  6450 W app_process: type=1400 audit(0.0:354): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=309 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-01 18:43:24.347   283   304 D goldfish-address-space: claimShared: Ask to claim region [0x3f91a0000 0x3f91ae000]
+01-01 18:43:24.384  6450  6450 D AndroidRuntime: Shutting down VM
+01-01 18:43:24.493   283   304 D goldfish-address-space: claimShared: Ask to claim region [0x3f902a000 0x3f902d000]
+01-01 18:43:24.972  5066  5720 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+01-01 18:43:24.981  1013  1561 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 536)
+01-01 18:43:24.981  1013  1561 W GmsClient: IGmsServiceBroker.getService failed
+01-01 18:43:24.981  1013  1561 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+01-01 18:43:24.981  1013  1561 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+01-01 18:43:24.981  1013  1561 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+01-01 18:43:24.981  1013  1561 W GmsClient: 	at nut.fj(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+01-01 18:43:24.981  1013  1561 W GmsClient: 	at nsz.s(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+01-01 18:43:24.981  1013  1561 W GmsClient: 	at ncr.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+01-01 18:43:24.981  1013  1561 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:938)
+01-01 18:43:24.981  1013  1561 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+01-01 18:43:24.981  1013  1561 W GmsClient: 	at zla.hP(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+01-01 18:43:24.981  1013  1561 W GmsClient: 	at zla.dispatchMessage(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+01-01 18:43:24.981  1013  1561 W GmsClient: 	at android.os.Looper.loop(Looper.java:223)
+01-01 18:43:24.981  1013  1561 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+01-01 18:43:27.243  6464  6464 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 18:43:27.250  6464  6464 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+01-01 18:43:27.250  6464  6464 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+01-01 18:43:27.250  6464  6464 I AndroidRuntime: Using default boot image
+01-01 18:43:27.251  6464  6464 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+01-01 18:43:27.251  6464  6464 I AndroidRuntime: Leaving lock profiling enabled
+01-01 18:43:27.251  6464  6464 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+01-01 18:43:27.256  6464  6464 W app_process: Could not reserve sentinel fault page
+01-01 18:43:27.240  6464  6464 W app_process: type=1400 audit(0.0:355): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=309 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-01 18:43:27.248  6464  6464 I chatty  : uid=2000(shell) app_process identical 2 lines
+01-01 18:43:27.248  6464  6464 W app_process: type=1400 audit(0.0:358): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=309 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-01 18:43:27.376  6464  6464 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+01-01 18:43:27.376  6464  6464 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+01-01 18:43:27.383  6464  6464 W app_process: Unexpected CPU variant for X86 using defaults: x86
+01-01 18:43:27.383  6464  6464 I app_process: The ClassLoaderContext is a special shared library.
+01-01 18:43:27.399  6464  6464 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+01-01 18:43:27.403  6464  6464 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-01 18:43:27.492   283   304 D goldfish-address-space: claimShared: Ask to claim region [0x3f91ae000 0x3f91bc000]
+01-01 18:43:27.526  6464  6464 D AndroidRuntime: Shutting down VM
+01-01 18:43:27.629   283   304 D goldfish-address-space: claimShared: Ask to claim region [0x3f903b000 0x3f903e000]
+01-01 18:43:30.046  5066  5720 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+01-01 18:43:30.091  1013  1561 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 536)
+01-01 18:43:30.117  1013  1561 W GmsClient: IGmsServiceBroker.getService failed
+01-01 18:43:30.117  1013  1561 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+01-01 18:43:30.117  1013  1561 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+01-01 18:43:30.117  1013  1561 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+01-01 18:43:30.117  1013  1561 W GmsClient: 	at nut.fj(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+01-01 18:43:30.117  1013  1561 W GmsClient: 	at nsz.s(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+01-01 18:43:30.117  1013  1561 W GmsClient: 	at ncr.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+01-01 18:43:30.117  1013  1561 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:938)
+01-01 18:43:30.117  1013  1561 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+01-01 18:43:30.117  1013  1561 W GmsClient: 	at zla.hP(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+01-01 18:43:30.117  1013  1561 W GmsClient: 	at zla.dispatchMessage(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+01-01 18:43:30.117  1013  1561 W GmsClient: 	at android.os.Looper.loop(Looper.java:223)
+01-01 18:43:30.117  1013  1561 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+01-01 18:43:30.337  6478  6478 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 18:43:30.356  6478  6478 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+01-01 18:43:30.361  6478  6478 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+01-01 18:43:30.361  6478  6478 I AndroidRuntime: Using default boot image
+01-01 18:43:30.361  6478  6478 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+01-01 18:43:30.361  6478  6478 I AndroidRuntime: Leaving lock profiling enabled
+01-01 18:43:30.361  6478  6478 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+01-01 18:43:30.336  6478  6478 W app_process: type=1400 audit(0.0:359): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=309 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-01 18:43:30.360  6478  6478 I chatty  : uid=2000(shell) app_process identical 2 lines
+01-01 18:43:30.360  6478  6478 W app_process: type=1400 audit(0.0:362): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=309 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-01 18:43:30.549  6478  6478 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+01-01 18:43:30.549  6478  6478 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+01-01 18:43:30.552  6478  6478 W app_process: Unexpected CPU variant for X86 using defaults: x86
+01-01 18:43:30.553  6478  6478 I app_process: The ClassLoaderContext is a special shared library.
+01-01 18:43:30.600  6478  6478 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+01-01 18:43:30.636  6478  6478 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-01 18:43:30.791   283   304 D goldfish-address-space: claimShared: Ask to claim region [0x3f91bc000 0x3f91ca000]
+01-01 18:43:30.827  6478  6478 D AndroidRuntime: Shutting down VM
+01-01 18:43:30.851   283   304 D goldfish-address-space: claimShared: Ask to claim region [0x3f904c000 0x3f904f000]
+01-01 18:43:34.423  3237  3237 I FalakHot: == classic-channels-preview: main thread busy (>100 ms at a time) for about 80 ms, 4 samples
+01-01 18:43:34.423  3237  3237 I FalakHot:   3 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-01 18:43:34.423  3237  3237 I FalakHot:   1 × Choreographer$CallbackQueue.extractDueCallbacksLocked:985  <-  (not the app's code)
+01-01 18:43:34.425  6496  6498 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+01-01 18:43:35.155  5066  6369 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.auth.cryptauth.cryptauthservice.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+01-01 18:43:35.203  1013  1561 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 536)
+01-01 18:43:35.233  1013  1561 W GmsClient: IGmsServiceBroker.getService failed
+01-01 18:43:35.233  1013  1561 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+01-01 18:43:35.233  1013  1561 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+01-01 18:43:35.233  1013  1561 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+01-01 18:43:35.233  1013  1561 W GmsClient: 	at nut.fj(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+01-01 18:43:35.233  1013  1561 W GmsClient: 	at nsz.s(:com.google.android.gms@223616104@22.36.16 (180706-476895098):13)
+01-01 18:43:35.233  1013  1561 W GmsClient: 	at ncr.run(:com.google.android.gms@223616104@22.36.16 (180706-476895098):5)
+01-01 18:43:35.233  1013  1561 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:938)
+01-01 18:43:35.233  1013  1561 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+01-01 18:43:35.233  1013  1561 W GmsClient: 	at zla.hP(:com.google.android.gms@223616104@22.36.16 (180706-476895098):0)
+01-01 18:43:35.233  1013  1561 W GmsClient: 	at zla.dispatchMessage(:com.google.android.gms@223616104@22.36.16 (180706-476895098):11)
+01-01 18:43:35.233  1013  1561 W GmsClient: 	at android.os.Looper.loop(Looper.java:223)
+01-01 18:43:35.233  1013  1561 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
