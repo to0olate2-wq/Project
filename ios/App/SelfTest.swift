@@ -529,10 +529,10 @@ enum SelfTest {
         }
         // Followed, a team's matches are My teams'; beside each other, two play at once.
         let words = Prefs.shared.settings.alertWords
-        MyTeams.toggle("Harbour", library)
+        MyTeams.toggle("Harbour", library, tells: false)
         let mine = SportsFilter.shown(SportsBoard.shared.all(library), SportsFilter.teams)
         say(MyTeams.has("Harbour") && !mine.isEmpty && mine.allSatisfy { $0.title.contains("Harbour") }, "a team followed has its matches under My teams", "\(mine.count)")
-        MyTeams.toggle("Harbour", library)
+        MyTeams.toggle("Harbour", library, tells: false)
         say(Prefs.shared.settings.alertWords == words, "and not any more once it isn't")
         library.wantedTab = 5
         UserDefaults.standard.removeObject(forKey: "liveGroup")

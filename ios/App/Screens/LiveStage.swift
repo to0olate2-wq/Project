@@ -301,7 +301,7 @@ struct LiveStage: View {
     private func under(_ ch: Channel?, _ match: OnNow?) -> String {
         guard let ch else { return "" }
         guard let match else { return subtitle(for: ch) }
-        return ch.name.capitalizedIfShouting + " · " + MatchTime.left(match)
+        return MatchTime.left(match) + " · " + ch.name.capitalizedIfShouting
     }
 
     /// "Evening Match · 38 min left" when the guide has it; else "UK · SKY CINEMA" (the country, then the group).

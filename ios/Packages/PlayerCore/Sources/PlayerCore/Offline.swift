@@ -52,7 +52,7 @@ public struct OfflineItem: Codable, Hashable, Identifiable, Sendable {
 
     /// What to call it on its own: a film's name, or "Harbour Lights · S1 · E3".
     public var title: String {
-        show.isEmpty ? name : [show, episodeMark].filter { !$0.isEmpty }.joined(separator: " · ")
+        show.isEmpty ? channel.shownName : [Channel.tidiesTitles ? Versions.shown(show) : show, episodeMark].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     /// The item as a playable channel.

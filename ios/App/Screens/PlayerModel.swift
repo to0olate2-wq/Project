@@ -377,8 +377,8 @@ final class AppleModel: PlayerModel {
                 MainActor.assumeIsolated {
                     guard let self, self.settled else { return }
                     self.readPicked()
-                    let item = self.item, key = self.memoryKey, live = self.live
-                    Task { @MainActor in await TrackMemory.remember(item, key: key, live: live) }
+                    let item = self.item, key = self.memoryKey
+                    Task { @MainActor in await TrackMemory.remember(item, key: key) }
                 }
             },
             center.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: item, queue: .main) { [weak self] _ in
@@ -518,12 +518,15 @@ final class AppleModel: PlayerModel {
         guard let g = audible, let o = g.options[safe: Int(i)] else { return }
         item.select(o, in: g)
         audioTrack = i
+        if let lang = o.extendedLanguageTag ?? o.locale?.identifier { TrackMemory.save(memoryKey, audio: "lang:" + lang, subtitle: nil, live: live) }
     }
 
     override func pickSubtitle(_ i: Int32) {
         guard let g = legible else { return }
         item.select(i < 0 ? nil : g.options[safe: Int(i)], in: g)
         subtitleTrack = i
+        let lang = g.options[safe: Int(i)].flatMap { $0.extendedLanguageTag ?? $0.locale?.identifier }
+        if i < 0 || lang != nil { TrackMemory.save(memoryKey, audio: nil, subtitle: i < 0 ? "-" : "lang:" + (lang ?? ""), live: live) }
         if live { TrackMemory.lately = i < 0 ? nil : g.options[safe: Int(i)]?.extendedLanguageTag.map { String($0.prefix(2)) } ?? "any" }
     }
 

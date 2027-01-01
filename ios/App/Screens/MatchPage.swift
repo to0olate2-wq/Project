@@ -62,10 +62,11 @@ struct SportsChips: View {
 enum MyTeams {
     static func has(_ side: String) -> Bool { MatchWords.follows(side, Prefs.shared.settings.alertWords) }
 
-    static func toggle(_ side: String, _ library: Library) {
+    static func toggle(_ side: String, _ library: Library, tells: Bool = true) {
         let prefs = Prefs.shared
         if has(side) { prefs.settings.alertWords = MatchWords.without(side, prefs.settings.alertWords) } else { prefs.settings.alertWords.append(MatchWords.team(side)) }
         let words = prefs.settings.alertWords
+        guard tells else { return }
         Task {
             _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
             await ProgramAlerts.schedule(library, words: words)
@@ -270,8 +271,8 @@ private struct SecondMatch: View {
                 ForEach(others) { m in
                     Button { pick(m) } label: {
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(m.title).font(.headline).foregroundStyle(.primary).lineLimit(2)
-                            Text(MatchTime.channels(m, library) + " · " + MatchTime.left(m)).font(.subheadline).foregroundStyle(.secondary)
+                            Text(m.title).font(.headline).foregroundStyle(Color.primary).lineLimit(2)
+                            Text(MatchTime.channels(m, library) + " · " + MatchTime.left(m)).font(.subheadline).foregroundStyle(Color.secondary)
                         }
                     }
                 }

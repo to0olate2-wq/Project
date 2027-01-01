@@ -56,11 +56,11 @@ struct WrongGuideView: View {
     private func row(_ o: GuideFix.Offer, _ now: Int64) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             if let p = o.now(now) {
-                Text(p.title).font(.headline).foregroundStyle(.primary).lineLimit(2)
+                Text(p.title).font(.headline).foregroundStyle(Color.primary).lineLimit(2)
                 Text("\(clock(p.start)) – \(clock(p.stop))" + (o.next(now).map { " · then \($0.title)" } ?? ""))
-                    .font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                    .font(.subheadline).foregroundStyle(Color.secondary).lineLimit(1)
             }
-            Text(o.guideId == GuideFix.provider ? "Your provider" : o.name).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            Text(o.guideId == GuideFix.provider ? "Your provider" : o.name).font(.caption).foregroundStyle(Color.secondary).lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())

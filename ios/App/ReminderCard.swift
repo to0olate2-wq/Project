@@ -31,7 +31,7 @@ final class ReminderCard {
             waiting[id]?.cancel()
             waiting[id] = Task { [weak self] in
                 try? await Task.sleep(for: .milliseconds(ms))
-                guard !Task.isCancelled, UIApplication.shared.applicationState == .active else { return }
+                guard !Task.isCancelled, UIApplication.shared.applicationState != .background else { return }
                 _ = self?.show(ch, title)
             }
             return false
@@ -43,7 +43,7 @@ final class ReminderCard {
         let recording = RecordCenter.shared.book.recordings.contains { $0.state == .recording }
         let rule = ReminderRule.of(channel: ch.id, playing: LastPlace.playing, recording: recording, several: several)
         if rule == .nothing { return false }
-        guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first(where: { $0.activationState == .foregroundActive }) else { return false }
+        guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first(where: { $0.activationState == .foregroundActive || $0.activationState == .foregroundInactive }) else { return false }
         ask = Ask(channel: ch, title: title, counts: rule == .count)
         left = ReminderRule.seconds
         if window == nil {
@@ -65,7 +65,7 @@ final class ReminderCard {
                 if Task.isCancelled { return }
                 self?.left -= 1
             }
-            if rule == .count, UIApplication.shared.applicationState == .active { self?.watch() } else { self?.stay() }
+            if rule == .count, UIApplication.shared.applicationState != .background { self?.watch() } else { self?.stay() }
         }
         return true
     }

@@ -533,8 +533,9 @@ enum TrackMemory {
         kept.hasPrefix("lang:") ? String(kept.dropFirst(5)) : nil
     }
 
-    /// Apple's player: what was picked in its sound and subtitle menu, kept by language for next time.
-    @MainActor static func remember(_ item: AVPlayerItem, key: String, live: Bool) async {
+    /// Apple's player: the sound and subtitles in use, kept by language for this channel or film only (what is picked by
+    /// hand is saved where it's picked; the player also changes them by itself).
+    @MainActor static func remember(_ item: AVPlayerItem, key: String) async {
         let asset = item.asset
         let selection = item.currentMediaSelection
         var audio: String?, subtitle: String?
@@ -549,7 +550,7 @@ enum TrackMemory {
                 subtitle = "-"
             }
         }
-        if audio != nil || subtitle != nil { save(key, audio: audio, subtitle: subtitle, live: live) }
+        if audio != nil || subtitle != nil { put(key, audio: audio, subtitle: subtitle) }
     }
 
     static func save(_ key: String, audio: String?, subtitle: String?, live: Bool) {

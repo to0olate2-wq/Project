@@ -67,9 +67,9 @@ enum LastPlace {
         // An episode isn't in the lists; its series is.
         if let now = library.channel(id: was.id) {
             guard library.isShown(now) else { return }
-            library.request(now)
+            library.request(DownloadCenter.shared.playable(now))
         } else if was.kind == .series, library.items(.series).contains(where: { $0.seriesId == was.seriesId && library.isShown($0) }) {
-            library.request(was)
+            library.request(DownloadCenter.shared.playable(was))
         }
     }
 }
