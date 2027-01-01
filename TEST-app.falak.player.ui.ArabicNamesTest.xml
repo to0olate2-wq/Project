@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.ui.ArabicNamesTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2027-01-01T17:34:24" hostname="runnervmdxvd2" time="5.228">
+  <properties/>
+  <testcase name="widerAgain" classname="app.falak.player.ui.ArabicNamesTest" time="4.27"/>
+  <testcase name="oneLine" classname="app.falak.player.ui.ArabicNamesTest" time="0.281"/>
+  <testcase name="oneLineLarge" classname="app.falak.player.ui.ArabicNamesTest" time="0.169"/>
+  <testcase name="everyWidth" classname="app.falak.player.ui.ArabicNamesTest" time="0.361"/>
+  <testcase name="twoLines" classname="app.falak.player.ui.ArabicNamesTest" time="0.144"/>
+  <system-out><![CDATA[ARABIC scale 1.0 lines 1: tries at most 1, on average 1.0
+ARABIC scale 1.5 lines 1: tries at most 1, on average 1.0
+ARABIC scale 1.0 lines 2: tries at most 1, on average 1.0
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
