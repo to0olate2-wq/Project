@@ -254,6 +254,15 @@ abstract class ScreenshotBase {
         idle(600)
     }
 
+    /** [n] screens in an open player, with stand-in pictures. */
+    protected fun severalScreens(activity: PlayerActivity, n: Int, heardAt: Int = 0) {
+        val live = app.repo.playQueue
+        activity.previewScreens(
+            StandIn(true, live[2].name), listOf(6, 9, 4).take(n - 1).map { StandIn(true, live[it].name) to live[it] }, heardAt,
+        )
+        settle()
+    }
+
     /** The activity [mainScreens] shows. */
     protected var shownActivity: Activity? = null
 

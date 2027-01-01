@@ -22,12 +22,6 @@ abstract class CornerBase : ScreenshotBase() {
         settle()
     }
 
-    protected fun PlayerActivity.screens(n: Int, heardAt: Int = 0) {
-        val live = app.repo.playQueue
-        previewScreens(StandIn(true, queue[index].name), listOf(6, 9, 4).take(n - 1).map { StandIn(true, live[it].name) to live[it] }, heardAt)
-        settle()
-    }
-
     protected fun remote() = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
     protected fun width(r: IntArray) = r[2] - r[0]
 }
@@ -39,7 +33,7 @@ class TvCornerScreens : CornerBase() {
     fun tvCorner() {
         remote()
         playerSteps(tv = true) { p, shoot ->
-            p.screens(2)
+            severalScreens(p, 2)
             val w = p.root.width
             check(width(p.rects[0]) == w && width(p.rects[1]) in w / 5..w / 3) { "the corner isn't how a TV starts: ${p.rects.map { it.toList() }}" }
             shoot("tv-corner")
@@ -96,7 +90,7 @@ class TvOneBigScreens : CornerBase() {
         remote()
         playerSteps(tv = true) { p, shoot ->
             p.screenSets.more = ScreenLayouts.BIG
-            p.screens(4)
+            severalScreens(p, 4)
             check(width(p.rects[0]) > 2 * width(p.rects[2])) { "none is big" }
             shoot("tv-one-big")
             p.key(KeyEvent.KEYCODE_DPAD_RIGHT)
@@ -116,7 +110,7 @@ class TvOneBigScreens : CornerBase() {
 class PhoneCornerScreens : CornerBase() {
     @Test @Config(qualifiers = PHONE_LAND)
     fun phoneCorner() = playerSteps(tv = false) { p, shoot ->
-        p.screens(2)
+        severalScreens(p, 2)
         check(width(p.rects[0]) == width(p.rects[1])) { "a phone starts side by side" }
         p.showScreenLayouts(fromScreens = false)
         settle()
@@ -149,7 +143,7 @@ class TabletCornerScreens : CornerBase() {
     @Test @Config(qualifiers = "w1280dp-h800dp-land-hdpi")
     fun tabletCorner() = playerSteps(tv = false) { p, shoot ->
         p.screenSets.two = ScreenLayouts.CORNER
-        p.screens(2)
+        severalScreens(p, 2)
         shoot("tablet-corner")
         p.showScreenLayouts(fromScreens = false)
         settle()
