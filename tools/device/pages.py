@@ -365,10 +365,10 @@ def screens():
         else:
             tap(name, 9)
 
-    channel(4)
+    channel(6)
     playing("screens: the first channel", wait=14)
     two_button(); shot("screens-pick")
-    one_more(1, "Entertainment 7")
+    one_more(1, "Entertainment 3")
     playing("screens: two channels", wait=1)
     if FORM == "phone":
         sh("settings put system accelerometer_rotation 0; settings put system user_rotation 1"); time.sleep(5)
