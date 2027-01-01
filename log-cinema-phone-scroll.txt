@@ -1,0 +1,224 @@
+--------- beginning of system
+01-01 18:40:45.863   517  2279 D ActivityManager: freezer override set to true
+01-01 18:40:45.863   517  2279 D ActivityManager: sync unfroze 1354 com.android.cellbroadcastreceiver for 19
+01-01 18:40:45.863   517  2279 D ActivityManager: sync unfroze 1101 com.android.bluetooth for 19
+01-01 18:40:45.863   517  2279 D ActivityManager: sync unfroze 1968 com.android.keychain for 19
+01-01 18:40:45.863   517  2279 D ActivityManager: sync unfroze 2325 com.android.localtransport for 19
+01-01 18:40:45.864   517  2279 D ActivityManager: sync unfroze 1454 com.android.carrierconfig for 19
+01-01 18:40:45.864   517  2279 D ActivityManager: sync unfroze 1744 com.android.printspooler for 19
+01-01 18:40:45.864   517  2279 D ActivityManager: sync unfroze 1756 com.google.android.googlesdksetup for 19
+01-01 18:40:45.864   517  2279 D ActivityManager: sync unfroze 2721 com.android.carrierdefaultapp for 19
+01-01 18:40:45.864   517  2279 D ActivityManager: sync unfroze 2996 com.google.android.webview:webview_service for 19
+01-01 18:40:45.864   517  2279 D ActivityManager: sync unfroze 3503 com.google.android.onetimeinitializer for 19
+01-01 18:40:45.864   517  2279 D ActivityManager: sync unfroze 3553 com.android.camera2 for 19
+01-01 18:40:45.864   517  2279 D ActivityManager: sync unfroze 3033 com.android.imsserviceentitlement for 19
+01-01 18:40:45.864   517  2279 D ActivityManager: sync unfroze 3586 com.android.dynsystem for 19
+01-01 18:40:45.864   517  2279 D ActivityManager: sync unfroze 3616 com.android.dynsystem:dynsystem for 19
+01-01 18:40:45.864   517  2279 D ActivityManager: sync unfroze 2352 com.android.providers.calendar for 19
+01-01 18:40:45.864   517  2279 D ActivityManager: sync unfroze 3241 com.android.externalstorage for 19
+01-01 18:40:45.864   517  2279 D ActivityManager: sync unfroze 4184 com.android.emergency for 19
+01-01 18:40:45.864   517  2279 D ActivityManager: sync unfroze 3471 com.android.traceur for 19
+01-01 18:40:45.865   517  2279 D ActivityManager: sync unfroze 1306 com.google.android.cellbroadcastreceiver for 19
+01-01 18:40:45.865   517  2279 D ActivityManager: sync unfroze 4232 com.google.android.healthconnect.controller for 19
+01-01 18:40:45.867   517  2279 D ActivityManager: sync unfroze 3831 com.google.android.rkpdapp for 19
+01-01 18:40:45.867   517  2279 D ActivityManager: sync unfroze 2715 com.google.android.apps.wallpaper for 19
+01-01 18:40:45.868   517  2279 D ActivityManager: sync unfroze 1740 com.google.android.apps.youtube.music for 19
+01-01 18:40:45.868   517  2279 D ActivityManager: sync unfroze 5518 com.google.android.webview for 19
+01-01 18:40:45.869   517  2279 D ActivityManager: sync unfroze 4246 com.google.android.marvin.talkback for 19
+01-01 18:40:45.869   517  2279 D ActivityManager: sync unfroze 3797 com.google.android.projection.gearhead:shared for 19
+01-01 18:40:45.870   517  2279 D ActivityManager: sync unfroze 2506 com.google.android.deskclock for 19
+01-01 18:40:45.870   517  2279 D ActivityManager: sync unfroze 2904 com.android.chrome for 19
+01-01 18:40:45.870   517  2279 D ActivityManager: sync unfroze 2660 com.google.android.tts for 19
+01-01 18:40:45.870   517  2279 D ActivityManager: sync unfroze 1900 com.google.android.partnersetup for 19
+01-01 18:40:45.870   517  2279 D ActivityManager: sync unfroze 5154 com.google.android.googlequicksearchbox for 19
+01-01 18:40:45.870   517  2279 D ActivityManager: sync unfroze 1813 com.google.android.youtube for 19
+01-01 18:40:45.870   517  2279 D ActivityManager: sync unfroze 3852 com.google.android.gm for 19
+01-01 18:40:45.870   517  2279 D ActivityManager: sync unfroze 3356 com.google.android.documentsui for 19
+01-01 18:40:45.871   517  2279 D ActivityManager: sync unfroze 3018 com.google.android.gms.unstable for 19
+01-01 18:40:45.871   517  2279 D ActivityManager: sync unfroze 2139 com.google.android.as.oss for 19
+01-01 18:40:45.871   517  2279 D ActivityManager: sync unfroze 837 com.google.android.permissioncontroller for 19
+01-01 18:40:45.878   517  2279 D ActivityManager: freezer override set to false
+--------- beginning of main
+01-01 18:40:45.882  5880  5880 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.phenotype.service.START pkg=com.google.android.gms }
+01-01 18:40:45.939  1096  1096 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=1200.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=186096, downTime=186096, deviceId=-1, source=0x1002, displayId=0, eventId=-43418325 }
+01-01 18:40:45.959  6189  6189 D CompatibilityChangeReporter: Compat change id reported: 289878283; UID 10192; state: ENABLED
+01-01 18:40:45.979  1740  2626 W YouTubeMusic: Could not register for notifications with InnerTube: 
+01-01 18:40:45.979  1740  2626 W YouTubeMusic: abqx: zvm: Precondition check failed.
+01-01 18:40:45.979  1740  2626 W YouTubeMusic: 	at abqn.apply(Unknown Source:4)
+01-01 18:40:45.979  1740  2626 W YouTubeMusic: 	at yyi.r(PG:5)
+01-01 18:40:45.979  1740  2626 W YouTubeMusic: 	at yyi.b(PG:2)
+01-01 18:40:45.979  1740  2626 W YouTubeMusic: 	at abqp.d(PG:4)
+01-01 18:40:45.979  1740  2626 W YouTubeMusic: 	at agsb.c(PG:63)
+01-01 18:40:45.979  1740  2626 W YouTubeMusic: 	at agsb.i(PG:4)
+01-01 18:40:45.979  1740  2626 W YouTubeMusic: 	at agsb.c(PG:92)
+01-01 18:40:45.979  1740  2626 W YouTubeMusic: 	at agsb.j(PG:38)
+01-01 18:40:45.979  1740  2626 W YouTubeMusic: 	at agsb.d(PG:3)
+01-01 18:40:45.979  1740  2626 W YouTubeMusic: 	at agrz.run(Unknown Source:2)
+01-01 18:40:45.979  1740  2626 W YouTubeMusic: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+01-01 18:40:45.979  1740  2626 W YouTubeMusic: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+01-01 18:40:45.979  1740  2626 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-01 18:40:45.979  1740  2626 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-01 18:40:45.979  1740  2626 W YouTubeMusic: 	at smg.run(PG:2)
+01-01 18:40:45.979  1740  2626 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+01-01 18:40:45.979  1740  2626 W YouTubeMusic: 	at snu.run(PG:5)
+01-01 18:40:45.979  1740  2626 W YouTubeMusic: Caused by: zvm: Precondition check failed.
+01-01 18:40:45.979  1740  2626 W YouTubeMusic: 	at abpb.e(PG:5)
+01-01 18:40:45.979  1740  2626 W YouTubeMusic: 	at zhp.f(PG:1)
+01-01 18:40:45.979  1740  2626 W YouTubeMusic: 	at zhp.e(PG:1)
+01-01 18:40:45.979  1740  2626 W YouTubeMusic: 	at zgl.run(PG:19)
+01-01 18:40:45.979  1740  2626 W YouTubeMusic: 	at aosb.run(PG:3)
+01-01 18:40:45.979  1740  2626 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-01 18:40:45.979  1740  2626 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-01 18:40:45.979  1740  2626 W YouTubeMusic: 	at yxr.run(PG:11)
+01-01 18:40:45.979  1740  2626 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+01-01 18:40:45.979  1740  2626 W YouTubeMusic: Caused by: efc
+01-01 18:40:45.979  1740  2626 W YouTubeMusic: 	at zgl.run(PG:13)
+01-01 18:40:45.979  1740  2626 W YouTubeMusic: 	... 5 more
+01-01 18:40:46.032  6189  6225 D EGL_emulation: app_time_stats: avg=2898.59ms min=184.58ms max=5612.61ms count=2
+01-01 18:40:46.322  1096  1096 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=400.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=186481, downTime=186096, deviceId=-1, source=0x1002, displayId=0, eventId=-66348692 }
+01-01 18:40:47.095  6189  6225 D EGL_emulation: app_time_stats: avg=116.18ms min=73.98ms max=185.03ms count=9
+01-01 18:40:47.095  1096  1096 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=1200.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=187255, downTime=187255, deviceId=-1, source=0x1002, displayId=0, eventId=-101171861 }
+01-01 18:40:47.394  4203  4203 I BugleDataModel: ActionExecutorImpl: Timestamp for ACTION_EXECUTE_QUEUED_CountryCodeDetectorAction elapsedRealTime: 187554 currentTimeMillis: 1798828847393
+01-01 18:40:47.394  4203  4203 I BugleDataModel: ActionExecutorImpl: Timestamp for ACTION_EXECUTE_QUEUED_SelfParticipantsRefreshAction elapsedRealTime: 187555 currentTimeMillis: 1798828847394
+01-01 18:40:47.398  4203  4789 I BugleDataModel: ActionExecutorImpl: Timestamp for ACTION_BACKGROUND_QUEUED_CountryCodeDetectorAction elapsedRealTime: 187558 currentTimeMillis: 1798828847398
+01-01 18:40:47.398  4203  4789 I BugleDataModel: ActionExecutorImpl: Timestamp for ACTION_BACKGROUND_QUEUED_SelfParticipantsRefreshAction elapsedRealTime: 187559 currentTimeMillis: 1798828847398
+01-01 18:40:47.399  4203  4792 I Bugle   : CountryCodeDetector: updateMainDeviceCountry from default subscription network country. detected country: us
+01-01 18:40:47.400  4203  4792 I BugleDataModel: ActionExecutorImpl: Timestamp for ACTION_RESPONSE_QUEUED_CountryCodeDetectorAction elapsedRealTime: 187561 currentTimeMillis: 1798828847400
+01-01 18:40:47.401  4203  4792 I BugleDataModel: ParticipantRefresh: ContactContentObserver created
+01-01 18:40:47.402  4203  4792 I BugleDataModel: ParticipantFullRefresh: Start participant refresh. refreshMode: SELF_ONLY
+01-01 18:40:47.406  4203  4792 I BugleDataModel: SelfParticipantsData#refreshSelfParticipantList([1])
+01-01 18:40:47.413  1096  1096 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=400.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=187574, downTime=187255, deviceId=-1, source=0x1002, displayId=0, eventId=-1021822839 }
+01-01 18:40:47.423  4203  4792 I BugleDataModel: SelfParticipantsData#findSelfParticipantForSim cant find self by serial for sub=1
+01-01 18:40:47.564  5920  5920 I NearbySharing: SharingTileService destroyed [CONTEXT service_id=194 ]
+01-01 18:40:47.569  4203  4792 I BugleDataModel: SelfParticipantsData: insertSelfParticipant. participantId: 2, selfParticipantId: 2, subId: 1
+01-01 18:40:47.597  4203  4792 I Bugle   : CountryCodeDetector: updateMainDeviceCountry from default subscription network country. detected country: us
+01-01 18:40:47.622  4203  4792 I BugleDataModel: SubscriptionsTracker bindToTrackingMap bound participants: [ParticipantId=1 subId=-1, ParticipantId=2 subId=1]
+01-01 18:40:47.662  4203  4792 I BugleDataModel: ParticipantFullRefresh: Number of participants refreshed: 2
+01-01 18:40:47.676  4203  4792 I BugleDataModel: ActionExecutorImpl: Timestamp for ACTION_RESPONSE_QUEUED_SelfParticipantsRefreshAction elapsedRealTime: 187837 currentTimeMillis: 1798828847676
+01-01 18:40:47.687  4203  4273 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+01-01 18:40:47.694  1560  1570 D StrictMode: StrictMode policy violation: android.os.strictmode.SqliteObjectLeakedViolation: Finalizing a Cursor that has not been deactivated or closed. database = /data/user/0/com.android.providers.contacts/databases/contacts2.db, table = raw_contacts, query = SELECT contacts_view._id AS _id, contacts_view.display_name AS display_name, contacts_view.photo_thumb_uri AS photo_thumb_uri, data1 AS number, data2 AS type, data3 AS label, contacts_view.lookup AS lookup FROM raw_contacts JOIN view_contacts as contacts_view ON (contacts_view._id = raw_contacts.contact_id) JOIN (SELECT data_id,normalized_number FROM phone_lookup WHERE (phone_lookup.min_match = '7654321')) AS lookup ON lookup.data_id=data._id JOIN data ON data.raw_contact_id=raw_contacts._id WHERE (PHONE_NUMBERS_EQUAL(data.data1, '+15551234567', 0, 7)) ORDER BY  length(lookup.normalized_number) DESC
+01-01 18:40:47.694  1560  1570 D StrictMode: 	at android.os.StrictMode.onSqliteObjectLeaked(StrictMode.java:2222)
+01-01 18:40:47.694  1560  1570 D StrictMode: 	at android.database.sqlite.SQLiteCursor.finalize(SQLiteCursor.java:282)
+01-01 18:40:47.694  1560  1570 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.doFinalize(Daemons.java:339)
+01-01 18:40:47.694  1560  1570 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.processReference(Daemons.java:324)
+01-01 18:40:47.694  1560  1570 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:300)
+01-01 18:40:47.694  1560  1570 D StrictMode: 	at java.lang.Daemons$Daemon.run(Daemons.java:145)
+01-01 18:40:47.694  1560  1570 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
+01-01 18:40:47.695  1560  1570 D StrictMode: StrictMode policy violation: android.os.strictmode.LeakedClosableViolation: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+01-01 18:40:47.695  1560  1570 D StrictMode: 	at android.os.StrictMode$AndroidCloseGuardReporter.report(StrictMode.java:1994)
+01-01 18:40:47.695  1560  1570 D StrictMode: 	at dalvik.system.CloseGuard.warnIfOpen(CloseGuard.java:336)
+01-01 18:40:47.695  1560  1570 D StrictMode: 	at android.database.AbstractCursor.finalize(AbstractCursor.java:531)
+01-01 18:40:47.695  1560  1570 D StrictMode: 	at android.database.sqlite.SQLiteCursor.finalize(SQLiteCursor.java:291)
+01-01 18:40:47.695  1560  1570 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.doFinalize(Daemons.java:339)
+01-01 18:40:47.695  1560  1570 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.processReference(Daemons.java:324)
+01-01 18:40:47.695  1560  1570 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:300)
+01-01 18:40:47.695  1560  1570 D StrictMode: 	at java.lang.Daemons$Daemon.run(Daemons.java:145)
+01-01 18:40:47.695  1560  1570 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
+01-01 18:40:47.695  1560  1570 D StrictMode: Caused by: java.lang.Throwable: Explicit termination method 'AbstractCursor.close' not called
+01-01 18:40:47.695  1560  1570 D StrictMode: 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
+01-01 18:40:47.695  1560  1570 D StrictMode: 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
+01-01 18:40:47.695  1560  1570 D StrictMode: 	at android.database.AbstractCursor.<init>(AbstractCursor.java:227)
+01-01 18:40:47.695  1560  1570 D StrictMode: 	at android.database.AbstractWindowedCursor.<init>(AbstractWindowedCursor.java:39)
+01-01 18:40:47.695  1560  1570 D StrictMode: 	at android.database.sqlite.SQLiteCursor.<init>(SQLiteCursor.java:98)
+01-01 18:40:47.695  1560  1570 D StrictMode: 	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:52)
+01-01 18:40:47.695  1560  1570 D StrictMode: 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1714)
+01-01 18:40:47.695  1560  1570 D StrictMode: 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:592)
+01-01 18:40:47.695  1560  1570 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.doQuery(ContactsProvider2.java:7543)
+01-01 18:40:47.695  1560  1570 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryLocal(ContactsProvider2.java:7249)
+01-01 18:40:47.695  1560  1570 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryCorpLookupIfNecessary(ContactsProvider2.java:7728)
+01-01 18:40:47.695  1560  1570 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryLookupEnterprise(ContactsProvider2.java:7867)
+01-01 18:40:47.695  1560  1570 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryPhoneLookupEnterprise(ContactsProvider2.java:7838)
+01-01 18:40:47.695  1560  1570 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryLocal(ContactsProvider2.java:7172)
+01-01 18:40:47.695  1560  1570 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryDirectoryIfNecessary(ContactsProvider2.java:5883)
+01-01 18:40:47.695  1560  1570 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryInternal(ContactsProvider2.java:5728)
+01-01 18:40:47.695  1560  1570 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.query(ContactsProvider2.java:5673)
+01-01 18:40:47.695  1560  1570 D StrictMode: 	at android.content.ContentProvider.query(ContentProvider.java:1692)
+01-01 18:40:47.695  1560  1570 D StrictMode: 	at android.content.ContentProvider$Transport.query(ContentProvider.java:292)
+01-01 18:40:47.695  1560  1570 D StrictMode: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:107)
+01-01 18:40:47.695  1560  1570 D StrictMode: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+01-01 18:40:47.695  1560  1570 D StrictMode: 	at android.os.Binder.execTransact(Binder.java:1275)
+01-01 18:40:47.739   517   608 D ActivityManager: freezing 1520 com.google.android.apps.wellbeing
+01-01 18:40:47.739   517   608 D ActivityManager: freezing 3688 com.google.android.configupdater
+01-01 18:40:47.739   517   608 D ActivityManager: freezing 1936 android.process.media
+01-01 18:40:47.740   517   608 D ActivityManager: freezing 1045 com.android.settings
+01-01 18:40:47.919   835   835 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+01-01 18:40:48.183  1096  1096 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=1200.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=188344, downTime=188344, deviceId=-1, source=0x1002, displayId=0, eventId=-317181401 }
+01-01 18:40:48.272  6189  6225 D EGL_emulation: app_time_stats: avg=229.00ms min=109.82ms max=615.52ms count=5
+01-01 18:40:48.513  1096  1096 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=400.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=188674, downTime=188344, deviceId=-1, source=0x1002, displayId=0, eventId=-517185131 }
+01-01 18:40:49.276  1096  1096 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=1200.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=189436, downTime=189436, deviceId=-1, source=0x1002, displayId=0, eventId=-759723259 }
+01-01 18:40:49.358  6189  6225 D EGL_emulation: app_time_stats: avg=179.60ms min=78.38ms max=544.05ms count=6
+01-01 18:40:49.361  6189  6189 D CompatibilityChangeReporter: Compat change id reported: 171228096; UID 10192; state: ENABLED
+01-01 18:40:49.669  1096  1096 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=400.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=189829, downTime=189436, deviceId=-1, source=0x1002, displayId=0, eventId=-46918827 }
+01-01 18:40:49.763   517  2279 D OomAdjuster: Not killing cached processes
+01-01 18:40:49.764  4203  4203 I BugleDataModel: ActionExecutorImpl: Timestamp for ACTION_EXECUTE_QUEUED_GenericWorkerQueueAction elapsedRealTime: 189925 currentTimeMillis: 1798828849764
+01-01 18:40:49.766  4203  4783 I BugleDataModel: ActionExecutorImpl: Timestamp for ACTION_BACKGROUND_QUEUED_GenericWorkerQueueAction elapsedRealTime: 189927 currentTimeMillis: 1798828849766
+01-01 18:40:49.776  4203  4789 I BugleJobs: GenericWorkerQueueAction: Work found
+01-01 18:40:49.780  4203  4783 I BugleJobs: GenericWorkerQueueAction: Rescheduling immediately to continue processing since we didn't yet reach the end.
+01-01 18:40:49.798  4203  4789 I BugleDataModel: ActionExecutorImpl: Timestamp for ACTION_RESPONSE_QUEUED_GenericWorkerQueueAction elapsedRealTime: 189958 currentTimeMillis: 1798828849798
+01-01 18:40:49.813  4203  4203 I BugleDataModel: ActionExecutorImpl: Timestamp for ACTION_EXECUTE_QUEUED_GenericWorkerQueueAction elapsedRealTime: 189973 currentTimeMillis: 1798828849813
+01-01 18:40:49.813  4203  4783 I BugleDataModel: ActionExecutorImpl: Timestamp for ACTION_BACKGROUND_QUEUED_GenericWorkerQueueAction elapsedRealTime: 189974 currentTimeMillis: 1798828849813
+01-01 18:40:49.844  4203  4792 I BugleJobs: GenericWorkerQueueAction: Bailing early, no work found, no failed work found
+01-01 18:40:49.849  4203  4792 I BugleDataModel: ActionExecutorImpl: Timestamp for ACTION_RESPONSE_QUEUED_GenericWorkerQueueAction elapsedRealTime: 190009 currentTimeMillis: 1798828849849
+01-01 18:40:49.916  4203  4288 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+01-01 18:40:49.938  5920  6400 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+--------- beginning of kernel
+01-01 18:40:50.324     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+01-01 18:40:50.073  5920  6400 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+01-01 18:40:50.088  5920  6400 I GmsDebugLogger: [73] 1801
+01-01 18:40:50.090  5920  6400 W ZappDownloader: No successful module downloads for requested features [vision.ocr].
+01-01 18:40:50.090  5920  6400 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+01-01 18:40:50.095  5920  6400 W ChimeraConfigService: Retry attempt was throttled. [CONTEXT service_id=264 ]
+01-01 18:40:50.095  5920  6400 I GmsDebugLogger: [83] 1 [vision.ocr]
+01-01 18:40:50.096  5920  6399 W Vision  : Request for optional module download of ocr failed. Request again.
+01-01 18:40:50.096  5920  6399 W Vision  : Would have logged:
+01-01 18:40:50.096  5920  6399 W Vision  : # dsae@37884fe7
+01-01 18:40:50.096  5920  6399 I Vision  : Schedule retrying download ocr at 190257 with backoff 40 seconds
+01-01 18:40:50.110  1743  1743 I BgTaskExecutorImpl: Starting EXCLUSIVE background task INTERNAL_PERIODIC_TASK_SYNC.
+01-01 18:40:50.133  1743  1743 I BgTaskExecutorImpl: Starting PERIODIC background task FETCH_SCHEDULED_BUBBLES.
+01-01 18:40:50.136  1743  1743 I BgTaskExecutorImpl: Starting PERIODIC background task LEGACY_NOW_SYNC.
+01-01 18:40:50.145  1743  2120 I A       : #fetchAndUpdateConfigurationInternal
+01-01 18:40:50.147  1743  2416 W SearchServiceCore: Abort, client detached.
+01-01 18:40:50.147  1743  2416 W SearchServiceCore: Abort, client detached.
+01-01 18:40:50.153  1743  2416 W SearchServiceCore: Abort, client detached.
+01-01 18:40:50.153  1743  1743 I BgTaskExecutorImpl: Starting PERIODIC background task DOODLE_SCHEDULE_SYNC_TASK.
+01-01 18:40:50.158  1743  1743 I BgTaskExecutorImpl: Starting PERIODIC background task PCP_V1_BACKGROUND_REFRESH.
+01-01 18:40:50.163  1743  2416 W SearchServiceCore: Abort, client detached.
+01-01 18:40:50.168   517  2279 W JobScheduler: Job didn't exist in JobStore: fdae324 #u0a132/-49 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+01-01 18:40:50.169  1743  2416 W SearchServiceCore: Abort, client detached.
+01-01 18:40:50.169  1743  6341 E PCP.BackgroundTask: Missing PCP TNG entry point binding, or zero state response to PCP is not enabled.
+01-01 18:40:50.409  6189  6225 D EGL_emulation: app_time_stats: avg=129.69ms min=74.96ms max=229.41ms count=8
+01-01 18:40:50.529   517  2279 D WifiNl80211Manager: Scan result ready event
+01-01 18:40:50.529   517  2279 D WifiNative: Scan result ready event
+01-01 18:40:50.559  1096  1096 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=1200.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=190720, downTime=190720, deviceId=-1, source=0x1002, displayId=0, eventId=-1056308863 }
+01-01 18:40:50.949  1096  1096 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=1280.0, y[0]=400.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=191110, downTime=190720, deviceId=-1, source=0x1002, displayId=0, eventId=-972200212 }
+01-01 18:40:50.951  5880  5880 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.phenotype.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+01-01 18:40:51.456  6189  6225 D EGL_emulation: app_time_stats: avg=129.74ms min=87.54ms max=181.73ms count=8
+01-01 18:40:51.466   835   835 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+01-01 18:40:52.594   517  1414 I ActivityManager: Broadcasting: Intent { act=app.falak.player.BENCH_HOT flg=0x400000 (has extras) }
+01-01 18:40:52.595  6189  6225 D EGL_emulation: app_time_stats: avg=378.95ms min=75.14ms max=964.08ms count=3
+01-01 18:40:52.596   517  1414 I ActivityManager: Enqueued broadcast Intent { act=app.falak.player.BENCH_HOT flg=0x400000 (has extras) }: 0
+01-01 18:40:52.596  6189  6189 I FalakHot: == cinema-phone-scroll: main thread busy (>100 ms at a time) for about 5940 ms, 297 samples
+01-01 18:40:52.596  6189  6189 I FalakHot:   218 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-01 18:40:52.596  6189  6189 I FalakHot:   26 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+01-01 18:40:52.596  6189  6189 I FalakHot:   6 × BinderProxy.transactNative:-2  <-  (not the app's code)
+01-01 18:40:52.596  6189  6189 I FalakHot:   4 × AssetManager.nativeAssetRead:-2  <-  SunTimes.table:87
+01-01 18:40:52.596  6189  6189 I FalakHot:   3 × BinderProxy.transactNative:-2  <-  MainActivity$onCreate$3$1$1$1.invokeSuspend:44
+01-01 18:40:52.596  6189  6189 I FalakHot:   3 × DisplayEventReceiver.nativeGetLatestVsyncEventData:-2  <-  (not the app's code)
+01-01 18:40:52.596  6189  6189 I FalakHot:   3 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+01-01 18:40:52.596  6189  6189 I FalakHot:   3 × AssetManager.nativeOpenNonAsset:-2  <-  BrandKt.Backdrop:92
+01-01 18:40:52.596  6189  6189 I FalakHot:   2 × AssetManager.nativeOpenNonAssetFd:-2  <-  GridKt$$ExternalSyntheticLambda7.invoke:2653
+01-01 18:40:52.596  6189  6189 I FalakHot:   1 × PopupLayout$2.<init>:1  <-  (not the app's code)
+01-01 18:40:52.596  6189  6189 I FalakHot:   1 × BinderProxy.transactNative:-2  <-  ThemeKt.detectTv:36
+01-01 18:40:52.596  6189  6189 I FalakHot:   1 × AbstractSharedFlow.freeSlot:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+01-01 18:40:52.596  6189  6189 I FalakHot:   1 × MutableObjectList$ObjectListMutableList.size:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+01-01 18:40:52.596  6189  6189 I FalakHot:   1 × ThreadLocalEventLoop.<clinit>:6  <-  LibraryViewModel.<init>:792
+01-01 18:40:52.596  6189  6189 I FalakHot:   1 × LineBreaker.nComputeLineBreaks:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+01-01 18:40:52.596   517   539 I ActivityManager: Broadcast completed: result=0
+01-01 18:40:53.572   517   608 D ActivityManager: freezing 5553 com.google.android.settings.intelligence
+01-01 18:40:53.617   517  2279 D ActivityManager: freezer override set to true
+01-01 18:40:53.617   517  2279 D ActivityManager: sync unfroze 1045 com.android.settings for 19
+01-01 18:40:53.618   517  2279 D ActivityManager: sync unfroze 1936 android.process.media for 19
+01-01 18:40:53.618   517  2279 D ActivityManager: sync unfroze 3688 com.google.android.configupdater for 19
+01-01 18:40:53.618   517  2279 D ActivityManager: sync unfroze 1520 com.google.android.apps.wellbeing for 19
+01-01 18:40:53.618   517  2279 D ActivityManager: sync unfroze 5553 com.google.android.settings.intelligence for 19
+01-01 18:40:53.622   517  2279 D ActivityManager: freezer override set to false

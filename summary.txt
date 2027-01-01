@@ -1,0 +1,67 @@
+### classic-phone-scroll
+  Total frames rendered: 32
+  Janky frames: 32 (100.00%)
+  50th percentile: 200ms
+  90th percentile: 450ms
+  99th percentile: 750ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == classic-phone-scroll: main thread busy (>100 ms at a time) for about 11280 ms, 564 samples
+    455 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    43 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+    16 × DisplayEventReceiver.nativeGetLatestVsyncEventData:-2  <-  (not the app's code)
+    15 × Object.wait:-2  <-  (not the app's code)
+    7 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    2 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+    1 × RenderNode.nCreate:-2  <-  ShellKt$$ExternalSyntheticLambda12.invoke:65
+    1 × StateFlowImpl.getValue:1  <-  OfflineWorker$$ExternalSyntheticLambda0.invoke:536
+    1 × OffsetKt.getRowColumnParentData:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+    1 × Thread.nativeGetStatus:-2  <-  ThemeKt$rememberDarkTheme$dark$2$1.invokeSuspend:68
+    1 × SlotWriter.rawUpdate:1  <-  ArrangeUiKt$GroupMenu$2.invoke:3049
+    1 × LineBreaker.nComputeLineBreaks:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+    1 × GridKt$$ExternalSyntheticLambda7.<init>:1  <-  GridKt$$ExternalSyntheticLambda7.<init>:1
+    1 × OfflineWorker$$ExternalSyntheticLambda0.<init>:1  <-  OfflineWorker$$ExternalSyntheticLambda0.<init>:1
+    1 × ShellKt$$ExternalSyntheticLambda12.<init>:1  <-  ShellKt$$ExternalSyntheticLambda12.<init>:1
+### classic-search
+  Total frames rendered: 10
+  Janky frames: 10 (100.00%)
+  50th percentile: 117ms
+  90th percentile: 150ms
+  99th percentile: 150ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  search list ready in 887 ms
+  == classic-search: main thread busy (>100 ms at a time) for about 120 ms, 6 samples
+    3 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    1 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+    1 × IntStack.<init>:1  <-  SeriesScreenKt$SeriesScreen$4$$ExternalSyntheticLambda2.invoke:639
+    1 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+### cinema-phone-scroll
+  Total frames rendered: 40
+  Janky frames: 40 (100.00%)
+  50th percentile: 200ms
+  90th percentile: 300ms
+  99th percentile: 350ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == cinema-phone-scroll: main thread busy (>100 ms at a time) for about 5940 ms, 297 samples
+    218 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    26 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+    6 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    4 × AssetManager.nativeAssetRead:-2  <-  SunTimes.table:87
+    3 × BinderProxy.transactNative:-2  <-  MainActivity$onCreate$3$1$1$1.invokeSuspend:44
+    3 × DisplayEventReceiver.nativeGetLatestVsyncEventData:-2  <-  (not the app's code)
+    3 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+    3 × AssetManager.nativeOpenNonAsset:-2  <-  BrandKt.Backdrop:92
+    2 × AssetManager.nativeOpenNonAssetFd:-2  <-  GridKt$$ExternalSyntheticLambda7.invoke:2653
+    1 × PopupLayout$2.<init>:1  <-  (not the app's code)
+    1 × BinderProxy.transactNative:-2  <-  ThemeKt.detectTv:36
+    1 × AbstractSharedFlow.freeSlot:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1051
+    1 × MutableObjectList$ObjectListMutableList.size:1  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+    1 × ThreadLocalEventLoop.<clinit>:6  <-  LibraryViewModel.<init>:792
+    1 × LineBreaker.nComputeLineBreaks:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+### cinema-search
+  Total frames rendered: 5
+  Janky frames: 5 (100.00%)
+  50th percentile: 121ms
+  90th percentile: 250ms
+  99th percentile: 250ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == cinema-search: main thread busy (>100 ms at a time) for about 0 ms, 0 samples
