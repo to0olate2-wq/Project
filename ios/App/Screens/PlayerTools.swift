@@ -239,7 +239,7 @@ extension PlayerScreen {
 
     private func value(_ b: PlayerButton) -> String {
         switch b {
-        case .picture: PictureSize.names[m.aspect]
+        case .picture: PictureSize.names[holder.model.aspect]
         case .sleep: sleep.endsAt.map { $0.formatted(date: .omitted, time: .shortened) } ?? "Off"
         default: ""
         }

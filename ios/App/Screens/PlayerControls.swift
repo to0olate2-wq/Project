@@ -43,7 +43,7 @@ extension PlayerScreen {
                 Spacer(minLength: 0)
                 if let tool, !strip { toolView(tool, m, tall: tall).padding(.bottom, tall ? 2 : 8) }
                 if strip && !tall {
-                    ChannelStrip(source: $source, startGroup: startGroup, current: current) { pick($0, from: $1) }
+                    ChannelStrip(source: $source, startGroup: startGroup, current: current, pick: { pick($0, from: $1) }, pickLast: pickLast)
                 } else if !gaveUp && !away && !(tall && tool != nil) {
                     bar(m, tall: tall)
                     if !tall && panel == nil { actions(m).padding(.top, 6) }

@@ -222,6 +222,15 @@ jobs:
           played p92-reminder-film -playURL http://127.0.0.1:8090/movie/u/p/1.mkv -playKind film -remindTest YES
           played p93-more-zoom -playURL http://127.0.0.1:8090/live/u/p/1.ts -openPanel more -zoomTest YES
           WAIT=12 shot p94-home -demo YES -demoArt YES -noHero YES
+          # Sports complete (15B) and the last channels (16).
+          for look in dark light; do
+            WAIT=13 shot p95-sports-$look -demo YES -demoArt YES -tab 0 -liveGroup "✦ Sports today" -themeMode $look
+            WAIT=15 shot p95-match-$look -demo YES -demoArt YES -tab 0 -liveGroup "✦ Sports today" -themeMode $look -matchPage now
+          done
+          WAIT=15 shot p95-match-later -demo YES -demoArt YES -tab 0 -liveGroup "✦ Sports today" -matchPage later
+          WAIT=13 shot p95-teams -demo YES -demoArt YES -tab 0 -liveGroup "✦ Sports today" -sportsFilter teams
+          played p96-last-upright -playURL http://127.0.0.1:8090/live/u/p/1.ts
+          played p96-last-wide -playURL http://127.0.0.1:8090/live/u/p/1.ts -keepButtons YES -turn YES -openStrip YES
           if [ -n "$ONLY" ] && [[ p87-x =~ $ONLY ]]; then
             limit 60 xcrun simctl ui "$DEV" content_size accessibility-large || true
             WAIT=13 shot p87-sports-large -demo YES -demoArt YES -tab 0 -liveGroup "✦ Sports today"

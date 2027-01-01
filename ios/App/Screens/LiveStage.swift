@@ -155,23 +155,28 @@ struct LiveStage: View {
     @State private var kept = StagePages()
     /// The channels come a frame after the picture at the top, the first time the page opens.
     @State private var rows = false
+    /// Sports: which matches the list shows, and the match whose page is open.
+    @AppStorage("sportsFilter") private var filter = SportsFilter.all
+    @State private var matchOpen: OnNow?
+    @State private var matchAsk: MatchAsk?
 
     var body: some View {
         let page = kept.page(ctx, library)
         let sections = page.sections
         // Sports today: the matches are the rows, and the page works the same way.
         let sports = ctx.chosen == LiveGroups.sports
-        let matches = sports ? SportsBoard.shared.today(library) : []
+        let matches = sports ? SportsBoard.shared.all(library) : []
         let top = focused ?? (sports ? SportsBoard.first(matches, library) : lastWatchedHere(page.ids) ?? sections.first?.1.first)
         let match = sports ? top.flatMap { SportsBoard.showing($0, matches) } : nil
         GeometryReader { g in
             VStack(spacing: 0) {
                 StageHero(channel: top, color: topColor(top, sections), preview: preview, safeTop: g.safeAreaInsets.top, size: g.size,
-                          title: match?.title, subtitle: under(top, match)) { play(top) }
+                          title: match?.title, subtitle: under(top, match), more: match.map { m in { matchOpen = m } }) { play(top) }
                 if let match, let top, match.channels.count > 1 {
                     MatchChannels(match: match, on: top) { ch in withAnimation(.snappy) { focused = ch } }
                 }
                 StageBar(ctx: ctx, openSearch: openSearch)
+                if sports, !matches.isEmpty { SportsChips(matches: matches, filter: $filter) }
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 8) {
                         ForEach(Array((rows ? sections : []).enumerated()), id: \.offset) { i, part in
@@ -188,7 +193,7 @@ struct LiveStage: View {
                         }
                         if sports {
                             if rows {
-                                MatchList(matches: matches, top: match, playing: top) { ch in
+                                MatchList(all: matches, top: match, filter: filter, open: { matchOpen = $0 }, playing: top) { ch in
                                     if ch.id == top?.id { play(ch) } else { withAnimation(.snappy) { focused = ch } }
                                 }
                             }
@@ -205,6 +210,10 @@ struct LiveStage: View {
             .ignoresSafeArea(edges: .top)
         }
         .toolbar(.hidden, for: .navigationBar)
+        .sheet(item: $matchOpen, onDismiss: doAsked) { m in
+            MatchPage(match: m, on: m.id == match?.id ? top : nil,
+                      others: matches.filter { $0.id != m.id && $0.live(nowMs()) }) { matchAsk = $0 }
+        }
         .task {
             guard !rows else { return }
             try? await Task.sleep(for: .milliseconds(20))
@@ -245,6 +254,15 @@ struct LiveStage: View {
             }
             #if DEBUG
             SelfTest.stage = (preview, { ch in withAnimation(.snappy) { focused = ch } })
+            // "-matchPage now" or "later": a match's own page, for the pictures.
+            if let w = UserDefaults.standard.string(forKey: "matchPage") {
+                Task {
+                    try? await Task.sleep(for: .seconds(4))
+                    let all = SportsBoard.shared.all(library)
+                    if w == "now", let side = all.first.flatMap({ Sports.sides($0.title) })?.0, !MyTeams.has(side) { Prefs.shared.settings.alertWords.append(side) }
+                    matchOpen = all.first { $0.live(nowMs()) == (w == "now") }
+                }
+            }
             // "-stageOpen YES": the picture at the top is tapped once it has been playing for a while.
             if UserDefaults.standard.bool(forKey: "stageOpen") {
                 Task {
@@ -253,6 +271,18 @@ struct LiveStage: View {
                 }
             }
             #endif
+        }
+    }
+
+    /// What was touched on a match's page, now that it has closed.
+    private func doAsked() {
+        guard let a = matchAsk else { return }
+        matchAsk = nil
+        switch a {
+        case let .top(ch): withAnimation(.snappy) { focused = ch }
+        case let .watch(ch): play(ch)
+        case let .fromStart(ch): preview.stop(); playing = ch
+        case let .both(a, b): preview.stop(); PlayerScreen.beside = b; playing = a
         }
     }
 
@@ -350,6 +380,8 @@ private struct StageHero: View {
     /// What stands in place of the channel's name: the match it shows.
     var title: String? = nil
     let subtitle: String
+    /// The match's own page.
+    var more: (() -> Void)? = nil
     let watch: () -> Void
     @Environment(Library.self) private var library
 
@@ -401,18 +433,21 @@ private struct StageHero: View {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 8) {
                             Text(title ?? channel.name.capitalizedIfShouting).font(.system(size: 21, weight: .heavy)).tracking(-0.3).lineLimit(1).minimumScaleFactor(0.7)
-                            Text("LIVE").font(.system(size: 11, weight: .heavy)).foregroundStyle(.white).fixedSize()
-                                .padding(.horizontal, 7).padding(.vertical, 3)
-                                .background(Color(red: 1, green: 0.23, blue: 0.19), in: RoundedRectangle(cornerRadius: 6))
-                            if let q = channel.tidyQuality {
+                            // (A match's name needs the room: its mark stands on the line under it.)
+                            if title == nil { LiveMark() }
+                            if title == nil, let q = channel.tidyQuality {
                                 Text(q).font(.system(size: 11, weight: .bold)).foregroundStyle(.secondary).fixedSize()
                             }
                         }
-                        if !subtitle.isEmpty { Text(subtitle).font(.system(size: 14)).foregroundStyle(.secondary).lineLimit(1) }
+                        HStack(spacing: 7) {
+                            if title != nil { LiveMark() }
+                            if !subtitle.isEmpty { Text(subtitle).font(.system(size: 14)).foregroundStyle(.secondary).lineLimit(1) }
+                        }
                     }
                     Spacer(minLength: 4)
                     Button { preview.toggleMute() } label: { BarCircle(symbol: preview.muted ? "speaker.slash" : "speaker.wave.2") }
                         .accessibilityLabel(preview.muted ? "Sound on" : "Sound off")
+                    if let more { Button(action: more) { BarCircle(symbol: "ellipsis") }.accessibilityLabel("More about this match") }
                     Button(action: watch) { BarCircle(symbol: "arrow.up.left.and.arrow.down.right") }.accessibilityLabel("Full screen")
                 }
                 .buttonStyle(.plain)
@@ -434,7 +469,7 @@ private struct BarCircle: View {
 }
 
 /// The one line of controls: the group with its flag (opens countries and categories), Favourites, search.
-private struct StageBar: View {
+struct StageBar: View {
     let ctx: LiveContext
     let openSearch: () -> Void
     @Environment(Library.self) private var library
@@ -455,7 +490,7 @@ private struct StageBar: View {
                     } else {
                         FolderBadge(code: folder.isEmpty ? "Other" : folder)
                     }
-                    Text(fav ? "Favourites" : sports ? "Sports today" : Self.short(ctx.chosen, folder: folder).capitalizedIfShouting)
+                    Text(fav ? "Favourites" : sports ? "Sports" : Self.short(ctx.chosen, folder: folder).capitalizedIfShouting)
                         .font(.system(size: 20, weight: .semibold)).tracking(-0.3).lineLimit(1)
                     Image(systemName: "chevron.down").font(.system(size: 15, weight: .semibold)).foregroundStyle(.secondary)
                 }
@@ -466,7 +501,7 @@ private struct StageBar: View {
             if let guide = ctx.openGuide {
                 Button(action: guide) { BarCircle(symbol: "calendar.day.timeline.left") }.buttonStyle(.plain).accessibilityLabel("TV guide")
             }
-            if library.favorites(.live).count > 0 {
+            if library.favorites(.live).count > 0, !sports {
                 Button { ctx.pick(fav ? (LiveGroups.recent.first ?? "") : "★") } label: {
                     BarCircle(symbol: fav ? "star.fill" : "star", color: fav ? .yellow : .primary)
                 }

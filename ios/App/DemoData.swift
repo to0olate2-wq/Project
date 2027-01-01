@@ -216,14 +216,14 @@ enum DemoData {
         var out: [String: [Program]] = [:]
         // Made-up matches for the sports channels (beIN Sports 1 and 2 show the same one now).
         let matches = ["LIVE: Harbour City v Riverside", "Football Tonight", "Northfield v Eastport", "Grand Prix Qualifying",
-                       "Sports News", "Westbrook v Lakeside"]
+                       "Sports News", "Westbrook v Lakeside", "Basketball: Northgate v Summit"]
         // One channel has no guide at all, as many do.
         for (i, ch) in channels.enumerated() where ch.kind == .live && !ch.name.hasPrefix("روتانا") && !ch.id.hasPrefix("p") {
             let sports = Sports.isSportsChannel(ch)
             let k = sports && ch.name.hasPrefix("beIN") ? 0 : i
             var t = start - Int64(k % 4) * 15 * 60_000
             var list: [Program] = []
-            for j in 0..<16 {
+            for j in 0..<40 {
                 let len = Int64(30 + (k + j) % 4 * 30) * 60_000
                 let title = sports ? matches[(k + j + 4) % matches.count] : shows[(i + j) % shows.count]
                 list.append(Program(start: t, stop: t + len, title: title, desc: "A made-up programme for the demo.",

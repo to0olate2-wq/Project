@@ -168,7 +168,7 @@ Signing, TestFlight and the App Store need the owner's Apple Developer account a
 - **The mark** (`Opening.swift`; he picked 12A, 13, 14): a drawing of the logo, never a picture. `OpeningCover` at each start (under a second,
   over the page that gets ready beneath it, moved by Core Animation so a busy main thread doesn't show), `WelcomeView` plays the
   same with SwiftUI, `FillingMark` is the loading page. He said drawn landscapes look made by AI: don't bring such pictures back.
-- **Ten things Android had** (Ahmed picked them from a list, Jan 1 2027; all but Sports and the last channels, which wait for his picture):
+- **Ten things Android had** (Ahmed picked them from a list, Jan 1 2027; Sports and the last channels below):
   `TrackMemory.same` ("*live" / "*vod" hold the last pick; a change in Settings' own languages clears them), `PictureSize` (per channel, film or
   series, by `TrackMemory.key`; the rest follow `settings.aspect`), `Channel.shownName` (films and series cleaned as they are written, `Versions.shown`;
   `name` stays as sent, so copies, searches and what's remembered don't change), `GuideFix` + `WrongGuideView` (`settings.guideOverrides`, this
@@ -176,4 +176,8 @@ Signing, TestFlight and the App Store need the owner's Apple Developer account a
   `ReminderRule`: counts ten seconds, only asks over a film, a recording or several screens), `LastPlace` (written on going to the background, read
   once at the next start, half an hour at most), `HomeRows` + `HomeRowsPage`, `Offline.moved` (a waiting download takes the playlist's login of
   today and starts over). Each build keeps its dSYM for 90 days (`dSYM-<run>`), to read that build's crash reports with.
-
+- **Sports complete and the last channels** (he picked 15B and 16 from pictures, Jan 1 2027): `MatchPage.swift` (`SportsFilter`, `SportsChips`, `MyTeams`: a
+  followed team is one of `settings.alertWords`, as on Android; `MatchPage` with `MatchAsk`, done once the sheet has closed; `PlayerScreen.beside` opens two
+  at once), `MatchWords` in the core (which sport), `SportsBoard.all` (until tomorrow ends; `today` = Home's 18 hours). Player: `LastChannelsRow` over the
+  upright list, `ChannelStrip` sideways with "Last channels | the list's own", `SourceTitle` / `SourceSheet` instead of the chips upright. A channel passed over
+  with a swipe counts as watched after 10 s (`switchTo(passing:)`).

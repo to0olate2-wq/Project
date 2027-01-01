@@ -29,7 +29,10 @@ final class SportsBoard {
         let live = library.items(.live)
         let guide = library.guide
         let now = nowMs()
-        let found = await Task.detached(priority: .utility) { Sports.find(live, guide, now: now, limit: 80) }.value
+        // Until tomorrow ends.
+        let day = Calendar.current.startOfDay(for: Date())
+        let ahead = Int64(((Calendar.current.date(byAdding: .day, value: 2, to: day) ?? Date()).timeIntervalSinceNow) * 1000)
+        let found = await Task.detached(priority: .utility) { Sports.find(live, guide, now: now, ahead: ahead, limit: 200) }.value
         guard key == Self.key(library) else { return }
         made = key
         matches = found
@@ -41,8 +44,11 @@ final class SportsBoard {
         #endif
     }
 
-    /// What isn't over yet, on now first.
-    func today(_ library: Library) -> [OnNow] {
+    /// The next 18 hours' (Home's row), on now first.
+    func today(_ library: Library) -> [OnNow] { all(library).filter { $0.start < nowMs() + 18 * 3_600_000 } }
+
+    /// What isn't over yet, until tomorrow ends, on now first.
+    func all(_ library: Library) -> [OnNow] {
         _ = library.minute
         let now = nowMs()
         let left = matches.filter { $0.stop > now }
@@ -67,7 +73,7 @@ final class SportsBoard {
         m.channels.first { library.isFavorite($0) } ?? m.channels[0]
     }
 
-    private static func program(_ m: OnNow) -> Program { Program(start: m.start, stop: m.stop, title: m.title) }
+    static func program(_ m: OnNow) -> Program { Program(start: m.start, stop: m.stop, title: m.title) }
 
     func isReminded(_ m: OnNow) -> Bool {
         let p = Self.program(m)
@@ -211,8 +217,12 @@ extension MatchChannels {
 
 /// The rows: on now, then later today.
 struct MatchList: View {
-    let matches: [OnNow]
+    let all: [OnNow]
     let top: OnNow?
+    /// "all", "teams" or a sport.
+    let filter: String
+    /// Opens a match's own page.
+    let open: (OnNow) -> Void
     /// The channel at the top.
     let playing: Channel?
     /// Plays a channel on top; the one already there opens full screen.
@@ -221,10 +231,17 @@ struct MatchList: View {
 
     var body: some View {
         let now = nowMs()
+        let matches = SportsFilter.shown(all, filter)
         let on = matches.filter { $0.live(now) }, later = matches.filter { !$0.live(now) }
+        let midnight = Int64((Calendar.current.startOfDay(for: Date()).timeIntervalSince1970 + 86_400) * 1000)
         if matches.isEmpty {
-            if SportsBoard.shared.ready {
-                ContentUnavailableView("No matches today", systemImage: "soccerball",
+            if filter == SportsFilter.teams {
+                ContentUnavailableView("No team of yours plays", systemImage: "star",
+                                       description: Text("Open a match with ⋯, or hold your finger on one in the list, and touch Follow beside a team. Its matches show here, and you're told when they start."))
+            } else if !all.isEmpty {
+                ContentUnavailableView("None of this sport", systemImage: "soccerball", description: Text("Your TV guide has no more of it until tomorrow ends."))
+            } else if SportsBoard.shared.ready {
+                ContentUnavailableView("No matches today or tomorrow", systemImage: "soccerball",
                                        description: Text("Your TV guide has none on the sports channels you can see."))
             } else {
                 WaitingView(text: "Looking through the TV guide…").padding(.top, 40)
@@ -233,17 +250,24 @@ struct MatchList: View {
         if !on.isEmpty {
             heading("On now", first: true)
             ForEach(on) { m in
-                MatchRow(match: m, on: m.id == top?.id) {
+                MatchRow(match: m, on: m.id == top?.id, open: { open(m) }) {
                     // The match already on top goes full screen on the channel it's being watched on.
                     if m.id == top?.id, let ch = watched(m) { watch(ch) } else { watch(SportsBoard.best(m, library)) }
                 }
             }
         }
-        if !later.isEmpty {
+        let today = later.filter { $0.start < midnight }, tomorrow = later.filter { $0.start >= midnight }
+        if !today.isEmpty {
             heading("Later", first: on.isEmpty)
-            ForEach(later) { m in MatchRow(match: m, on: false) { SportsBoard.shared.remind(m, library) } }
+            ForEach(today) { m in coming(m) }
+        }
+        if !tomorrow.isEmpty {
+            heading("Tomorrow", first: on.isEmpty && today.isEmpty)
+            ForEach(tomorrow) { m in coming(m) }
         }
     }
+
+    private func coming(_ m: OnNow) -> some View { MatchRow(match: m, on: false, open: { open(m) }) { SportsBoard.shared.remind(m, library) } }
 
     private func watched(_ m: OnNow) -> Channel? { playing.flatMap { p in m.channels.first { $0.id == p.id } } }
 
@@ -288,6 +312,8 @@ enum MatchTime {
 private struct MatchRow: View {
     let match: OnNow
     let on: Bool
+    /// The match's own page: a finger held on the row.
+    let open: () -> Void
     let tap: () -> Void
     @Environment(Library.self) private var library
     @Environment(\.colorScheme) private var scheme
@@ -310,6 +336,11 @@ private struct MatchRow: View {
         }
         .buttonStyle(.plain)
         .sensoryFeedback(.selection, trigger: reminded)
+        .contextMenu {
+            Button(action: open) { Label("More about this match", systemImage: "info.circle") }
+            if !live { Button { SportsBoard.shared.remind(match, library) } label: { Label(reminded ? "Take the reminder off" : "Remind me", systemImage: reminded ? "bell.slash" : "bell") } }
+        }
+        .accessibilityAction(named: "More about this match", open)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(MatchTime.said(match, library, above: on, reminded: reminded))
         .accessibilityHint(MatchTime.hint(live: live, above: on, reminded: reminded))
@@ -379,6 +410,7 @@ private struct MatchRow: View {
             if first { SideMark(letters: s.letters, color: Color(s.color), size: 34 * k) }
             Text(s.name).font(.system(size: 15 * k, weight: .bold)).lineLimit(2).minimumScaleFactor(0.8)
                 .multilineTextAlignment(first ? .leading : .trailing)
+            if MatchWords.follows(s.name, Prefs.shared.settings.alertWords) { Image(systemName: "star.fill").font(.system(size: 11 * k)).foregroundStyle(.yellow) }
             if !first { SideMark(letters: s.letters, color: Color(s.color), size: 34 * k) }
         }
         .frame(maxWidth: .infinity, alignment: first ? .leading : .trailing)
@@ -507,7 +539,7 @@ struct SportsTile: View {
             HStack(spacing: 13) {
                 Image(systemName: "soccerball").font(.system(size: 26)).foregroundStyle(Theme.accent)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Sports today").font(.system(size: 17, weight: .bold))
+                    Text("Sports").font(.system(size: 17, weight: .bold))
                     Text(all.isEmpty ? "Matches from your TV guide" : "\(live) on now · \(all.count - live) later").font(.system(size: 13)).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)

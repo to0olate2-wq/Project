@@ -36,6 +36,13 @@ enum ChannelSource: Hashable {
         case .lately: "Lately"
         }
     }
+
+    /// Over a list: "UK| SPORTS" is "Sports channels".
+    @MainActor var title: String {
+        guard case let .group(g) = self, !g.isEmpty else { return name == "All" ? "All channels" : name }
+        let short = StageBar.short(g, folder: LiveGroups.folder(g)).capitalizedIfShouting
+        return short.lowercased().contains("channel") || short.count > 18 ? short : short + " channels"
+    }
 }
 
 // MARK: Under the picture, and the open list
@@ -72,6 +79,7 @@ extension PlayerScreen {
                 .padding(.horizontal, 16)
                 fourButtons.padding(.horizontal, 10)
                 if current.kind == .live {
+                    LastChannelsRow(current: current) { pickLast($0) }
                     ChannelRows(source: $source, startGroup: startGroup, current: current) { pick($0, from: $1) }
                 } else {
                     ScrollView {
@@ -585,7 +593,7 @@ struct ChannelRows: View {
     var body: some View {
         let list = source.channels(library)
         VStack(spacing: 10) {
-            SourceChips(source: $source, startGroup: startGroup)
+            if small { SourceChips(source: $source, startGroup: startGroup) } else { SourceTitle(source: $source, startGroup: startGroup) }
             ScrollViewReader { reader in
                 ScrollView {
                     LazyVStack(spacing: 6) {
@@ -656,61 +664,188 @@ private struct ProgressLine: View {
     }
 }
 
-/// The channels in cards along the picture's foot, after a swipe up.
+/// The channels watched last, without the one on now (Ahmed picked 16 from pictures, Jan 1 2027; TiviMate and Android have it).
+enum LastChannels {
+    @MainActor static func of(_ current: Channel, _ library: Library) -> [Channel] {
+        // (A grown-up group's channel isn't shown to whoever holds the phone, unless one is on now.)
+        let grownUp = isAdultGroup(current.group)
+        return Array(library.recents(.live).filter { $0.id != current.id && !$0.isSeparator && (grownUp || !isAdultGroup($0.group)) }.prefix(10))
+    }
+}
+
+/// A channel in a row that goes sideways: its tile with how far the programme is, and the programme's name under it.
+private struct SideCard: View {
+    let channel: Channel
+    let index: Int
+    let look: ChannelsLook
+    let on: Bool
+    let tap: () -> Void
+    @Environment(Library.self) private var library
+
+    var body: some View {
+        let now = library.nowPlaying(channel)
+        Button(action: tap) {
+            VStack(alignment: .leading, spacing: 6) {
+                ChannelTile(channel: channel, index: index, look: look)
+                    .frame(width: 108, height: 62)
+                    .overlay(alignment: .bottom) { if let now { ProgressLine(from: now.start, to: now.stop, color: .white) } }
+                    .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+                    .overlay { if on { RoundedRectangle(cornerRadius: 15, style: .continuous).strokeBorder(.white, lineWidth: 2.5).padding(-3) } }
+                Text(now?.title ?? channel.name).font(.system(size: 12.5)).foregroundStyle(.white.opacity(0.8)).lineLimit(1)
+                    .frame(width: 108, alignment: .leading)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .shortGuide(channel)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(channel.name + (now.map { ", now \($0.title)" } ?? "") + (on ? ", playing" : ""))
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// Upright, over the list: the last channels.
+struct LastChannelsRow: View {
+    let current: Channel
+    let pick: (Channel) -> Void
+    @Environment(Library.self) private var library
+
+    var body: some View {
+        let list = LastChannels.of(current, library)
+        if !list.isEmpty {
+            VStack(alignment: .leading, spacing: 9) {
+                Text("Last channels").font(.system(size: 17, weight: .bold)).padding(.horizontal, 16).accessibilityAddTraits(.isHeader)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    LazyHStack(alignment: .top, spacing: 10) {
+                        ForEach(Array(list.enumerated()), id: \.element.id) { i, ch in
+                            SideCard(channel: ch, index: i + 4, look: ChannelsLook.of(list), on: false) { pick(ch) }
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                }
+                .frame(height: 86)
+            }
+        }
+    }
+}
+
+/// The list's group by name, touched to choose another.
+struct SourceTitle: View {
+    @Binding var source: ChannelSource
+    let startGroup: String
+    @State private var choosing = false
+
+    var body: some View {
+        Button { choosing = true } label: {
+            HStack(spacing: 6) {
+                Text(source.title).font(.system(size: 17, weight: .bold)).lineLimit(1)
+                Image(systemName: "chevron.down").font(.system(size: 13, weight: .bold)).foregroundStyle(PlayerStyle.quiet)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 16).frame(minHeight: 30).contentShape(Rectangle())
+        }
+        .accessibilityHint("Shows another group's channels")
+        .sheet(isPresented: $choosing) { SourceSheet(source: $source, startGroup: startGroup) }
+    }
+}
+
+private struct SourceSheet: View {
+    @Binding var source: ChannelSource
+    let startGroup: String
+    @Environment(Library.self) private var library
+    @Environment(\.dismiss) private var dismiss
+    @State private var words = ""
+
+    var body: some View {
+        // (Groups behind the PIN aren't named here until it's given.)
+        let groups = library.groups(.live).filter { (!library.isLocked($0) || Prefs.shared.unlocked) && (words.isBlank || $0.localizedCaseInsensitiveContains(words)) }
+        NavigationStack {
+            List {
+                if words.isBlank {
+                    Section {
+                        if !startGroup.isEmpty { row(.group(startGroup), "play.tv") }
+                        if !library.favorites(.live).isEmpty { row(.favourites, "star.fill") }
+                    }
+                }
+                Section("Groups") { ForEach(groups, id: \.self) { row(.group($0), nil) } }
+            }
+            .searchable(text: $words, placement: .navigationBarDrawer(displayMode: .always), prompt: "Find a group")
+            .navigationTitle("Channels")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+        }
+        .presentationDetents([.medium, .large])
+        .environment(\.colorScheme, .dark)
+    }
+
+    private func row(_ s: ChannelSource, _ symbol: String?) -> some View {
+        Button { source = s; dismiss() } label: {
+            HStack {
+                if let symbol { Label(s.name, systemImage: symbol) } else { Text(s.name) }
+                Spacer()
+                if s == source { Image(systemName: "checkmark").foregroundStyle(Theme.accent) }
+            }
+            .contentShape(Rectangle())
+        }
+        .foregroundStyle(.primary)
+        .buttonStyle(.plain)
+    }
+}
+
+/// The channels in cards along the picture's foot, after a swipe up: the last ones, or the list's own.
 struct ChannelStrip: View {
     @Binding var source: ChannelSource
     let startGroup: String
     let current: Channel
     let pick: (Channel, [Channel]) -> Void
+    let pickLast: (Channel) -> Void
     @Environment(Library.self) private var library
     @State private var look = ChannelsLook.none
+    @State private var showsLast = true
 
     var body: some View {
-        let list = source.channels(library)
-        VStack(spacing: 12) {
-            SourceChips(source: $source, startGroup: startGroup).padding(.leading, -16)
+        let last = LastChannels.of(current, library)
+        let lately = showsLast && !last.isEmpty
+        let list = lately ? last : source.channels(library)
+        VStack(alignment: .leading, spacing: 14) {
+            if !last.isEmpty { choice(lately) }
             ScrollViewReader { reader in
                 ScrollView(.horizontal, showsIndicators: false) {
-                    LazyHStack(spacing: 10) {
+                    LazyHStack(alignment: .top, spacing: 12) {
                         ForEach(Array(list.enumerated()), id: \.element.id) { i, ch in
-                            card(ch, i, list)
+                            SideCard(channel: ch, index: lately ? i + 4 : i, look: look, on: ch.id == current.id) { if lately { pickLast(ch) } else { pick(ch, list) } }
+                                .id(ch.id)
                         }
                     }
+                    .padding(.top, 3).padding(.leading, 3)
                 }
-                .onAppear { reader.scrollTo(current.id, anchor: .center) }
-                .onChange(of: source) { _, _ in reader.scrollTo(list.contains { $0.id == current.id } ? current.id : (list.first?.id ?? ""), anchor: .leading) }
-                .onChange(of: current.id) { _, id in withAnimation { reader.scrollTo(id, anchor: .center) } }
+                .onAppear { if !lately { reader.scrollTo(current.id, anchor: .center) } }
+                .onChange(of: lately) { _, l in reader.scrollTo(l ? last.first?.id ?? "" : current.id, anchor: l ? .leading : .center) }
+                .onChange(of: current.id) { _, id in if !lately { withAnimation { reader.scrollTo(id, anchor: .center) } } }
             }
-            .frame(height: 98)
+            .frame(height: 90)
         }
-        .onChange(of: source, initial: true) { _, s in look = ChannelsLook.of(s.channels(library)) }
+        .onChange(of: "\(lately)\(source)", initial: true) { look = ChannelsLook.of(list) }
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 
-    private func card(_ ch: Channel, _ i: Int, _ list: [Channel]) -> some View {
-        let on = ch.id == current.id
-        let now = library.nowPlaying(ch)
-        return Button { pick(ch, list) } label: {
-            VStack(spacing: 0) {
-                ChannelTile(channel: ch, index: i, look: look).frame(height: 50)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(now?.title ?? ch.name).font(.footnote.weight(.semibold)).lineLimit(1)
-                        .foregroundStyle(on ? .black : .white)
-                    if let now { ProgressLine(from: now.start, to: now.stop) }
-                }
-                .padding(.horizontal, 10)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-                .background(on ? Color.white : PlayerStyle.sheet)
-            }
-            .frame(width: 158, height: 98)
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .contentShape(Rectangle())
+    private func choice(_ lately: Bool) -> some View {
+        HStack(spacing: 0) {
+            part("Last channels", on: lately) { showsLast = true }
+            part(source.title, on: !lately) { showsLast = false }
+        }
+        .padding(3)
+        .background(.white.opacity(0.18), in: Capsule())
+    }
+
+    private func part(_ name: String, on: Bool, _ act: @escaping () -> Void) -> some View {
+        Button(action: act) {
+            Text(name).font(.system(size: 14, weight: .bold)).lineLimit(1).foregroundStyle(on ? .black : .white)
+                .padding(.horizontal, 15).frame(height: 32).frame(maxWidth: 260).fixedSize(horizontal: true, vertical: false)
+                .background(on ? Color.white : .clear, in: Capsule())
+                .padding(.vertical, 4).contentShape(Rectangle()).padding(.vertical, -4)
         }
         .buttonStyle(.plain)
-        .id(ch.id)
-        .shortGuide(ch)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(ch.name + (now.map { ", now \($0.title)" } ?? "") + (on ? ", playing" : ""))
-        .accessibilityAddTraits(.isButton)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }

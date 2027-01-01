@@ -444,6 +444,7 @@ public struct OnNow: Sendable, Identifiable {
     public let start: Int64
     public let stop: Int64
     public let channels: [Channel]
+    public var sport: SportKind = .other
 
     public func live(_ now: Int64) -> Bool { now >= start && now < stop }
 }
@@ -504,6 +505,11 @@ public enum Sports {
         return (home, away)
     }
 
+    static func withoutClub(_ side: String) -> String {
+        let n = clubWord.replace(side.trimmed, with: "").trimmed
+        return n.count >= 2 ? n : side.trimmed
+    }
+
     /// Two letters for a side's circle: "Harbour City" HC, "Arsenal FC" AR, "الأهلي" أه.
     public static func initials(_ side: String) -> String {
         let name = clubWord.replace(side.trimmed, with: "").trimmed
@@ -532,7 +538,8 @@ public enum Sports {
                 byKey[key, default: []].append((ch, p))
             }
         }
-        return Self.merge(order.compactMap { byKey[$0] }, title: { display($0.title) })
+        return Self.merge(order.compactMap { byKey[$0] }, title: { display($0.title) },
+                          sport: { ch, p in MatchWords.kind(display(p.title), desc: p.desc, channel: ch.name + " " + ch.group) })
             .sorted { a, b in
                 let la = a.live(now), lb = b.live(now)
                 if la != lb { return la }
@@ -542,13 +549,14 @@ public enum Sports {
             .prefix(limit).map { $0 }
     }
 
-    static func merge(_ groups: [[(Channel, Program)]], title: (Program) -> String) -> [OnNow] {
+    static func merge(_ groups: [[(Channel, Program)]], title: (Program) -> String,
+                      sport: (Channel, Program) -> SportKind = { _, _ in .other }) -> [OnNow] {
         groups.compactMap { l in
-            guard let first = l.first?.1 else { return nil }
+            guard let (one, first) = l.first else { return nil }
             var seen = Set<String>()
             let chans = l.map(\.0).filter { seen.insert($0.id).inserted }
             return OnNow(title: title(first), start: l.map(\.1.start).min() ?? first.start,
-                         stop: l.map(\.1.stop).max() ?? first.stop, channels: chans)
+                         stop: l.map(\.1.stop).max() ?? first.stop, channels: chans, sport: sport(one, first))
         }
     }
 }

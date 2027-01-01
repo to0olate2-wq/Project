@@ -108,6 +108,7 @@ struct PlayerScreen: View {
     @State var film: VodInfo?
 
     init(channel: Channel) {
+        if let b = Self.beside { _multi = State(initialValue: [channel, b]) }
         #if DEBUG
         _panel = State(initialValue: UserDefaults.standard.string(forKey: "openPanel").flatMap(PlayerPanel.init(rawValue:)))
         _strip = State(initialValue: UserDefaults.standard.bool(forKey: "openStrip"))
@@ -523,6 +524,15 @@ struct PlayerScreen: View {
         switchTo(ch)
     }
 
+    /// One of the last channels: the next and previous ones are those of the list on now when it's in it, else its own group's.
+    func pickLast(_ ch: Channel) {
+        let now = siblings
+        pick(ch, from: now.contains { $0.id == ch.id } ? now : library.openItems(.live, ch.group))
+    }
+
+    /// A second channel to open beside the first (a match's "Add a second match").
+    static var beside: Channel?
+
     // MARK: What goes on while it's open
 
     /// What happens as it opens, closes and changes channel (in pieces: one long chain is too much for Swift to read).
@@ -531,6 +541,7 @@ struct PlayerScreen: View {
             .onAppear {
                 still.start(hours: Prefs.shared.settings.stillWatchingHours)
                 if cast.device != nil { castNow() }
+                Self.beside = nil
                 library.started(current)
                 SmallWindow.shared.end()
                 if let at = MiniPlayer.shared.takeSleep(), at > Date(), carried != nil { sleep.set(minutes: max(1, Int(at.timeIntervalSinceNow / 60))) }
@@ -771,7 +782,8 @@ struct PlayerScreen: View {
         dismiss()
     }
 
-    func switchTo(_ wanted: Channel) {
+    /// [passing]: reached with a swipe or the next button; it counts as watched after ten seconds there.
+    func switchTo(_ wanted: Channel, passing: Bool = false) {
         guard wanted.id != current.id else { return }
         let ch = DownloadCenter.shared.playable(wanted)
         coming = nil
@@ -789,7 +801,11 @@ struct PlayerScreen: View {
         } else {
             resolved = nil
         }
-        library.started(ch)
+        guard passing else { return library.started(ch) }
+        Task {
+            try? await Task.sleep(for: .seconds(10))
+            if current.id == ch.id { library.started(ch) }
+        }
     }
 
     private func resolve() async {
@@ -816,7 +832,7 @@ struct PlayerScreen: View {
         var j = i
         for _ in 1 ..< list.count {
             j = (j + by + list.count) % list.count
-            if !list[j].isSeparator && !dead.contains(list[j].id) { switchTo(list[j]); return }
+            if !list[j].isSeparator && !dead.contains(list[j].id) { switchTo(list[j], passing: true); return }
         }
     }
 
