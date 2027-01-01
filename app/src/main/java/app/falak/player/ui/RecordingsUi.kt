@@ -372,28 +372,28 @@ fun RecordingsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channe
                     item(key = "h-saved") {
                         val touch = !tv && !selecting
                         Column {
-                        if (touch) Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Kicker("Saved", color = Muted)
-                            Spacer(Modifier.weight(1f))
-                            savedChips()
-                        }
-                        Row(Modifier.padding(top = if (touch) 0.dp else 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            if (!touch) {
+                            if (touch) Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Kicker("Saved", color = Muted)
-                                Spacer(Modifier.width(12.dp))
+                                Spacer(Modifier.weight(1f))
+                                savedChips()
                             }
-                            Text(
-                                when {
-                                    selecting -> if (tv) "OK picks one, Back ends" else "Tap the ones to delete"
-                                    state.settings.recordKeepDays > 0 -> "Deleted after ${state.settings.recordKeepDays} days, except the ones you keep"
-                                    tv -> "Hold OK on one for more"
-                                    else -> "Long-press one for more"
-                                },
-                                fontFamily = Sans,
-                                fontSize = 12.sp,
-                                color = Faint,
-                            )
-                        }
+                            Row(Modifier.padding(top = if (touch) 0.dp else 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                if (!touch) {
+                                    Kicker("Saved", color = Muted)
+                                    Spacer(Modifier.width(12.dp))
+                                }
+                                Text(
+                                    when {
+                                        selecting -> if (tv) "OK picks one, Back ends" else "Tap the ones to delete"
+                                        state.settings.recordKeepDays > 0 -> "Deleted after ${state.settings.recordKeepDays} days, except the ones you keep"
+                                        tv -> "Hold OK on one for more"
+                                        else -> "Long-press one for more"
+                                    },
+                                    fontFamily = Sans,
+                                    fontSize = 12.sp,
+                                    color = Faint,
+                                )
+                            }
                         }
                     }
                     val firstId = saved.first().id

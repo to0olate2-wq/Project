@@ -1758,6 +1758,20 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   The comparison itself (1 Jan 2027, PDF in the chat); proposed after it and waiting for his word: matches read from event channels' names,
   tidying recordings (several at once, sorting, old ones deleted), a PIN at the start, a day at a time in the guide, a replay's time moved.
 
+- **12.5 (the owner: "start the next ones" of the store-apps report), matches from channels' names and tidying recordings:**
+  - `data/EventNames.kt` (pure, `EventNamesTest`): channels named after what they show ("PPV 03: Arsenal vs Chelsea @ 20:00 UK"), which have no
+    guide. `Sports.find(listAt, untimed)` adds them: to the same match in the guide, or as a match of their own (`fromName`). `mayBe` looks
+    at the letters first (every channel comes through it), patterns only after. Tidy takes the "|" and ":" out of a name, so what the
+    provider wrote is kept beside it (`EventNames.cleaned`).
+  - **A time is never guessed** (8.97's lesson): it counts when the name says whose it is (UK, ET, GMT+3...), or when two matches or more that the
+    guide has too show how far the names' clock is (`offset`). Otherwise `Match.written`: the Sports page's last part, "On event
+    channels", with the time as the channel writes it; only Watch and Add a match, never in the rows of Home and Live TV. "8:00"
+    without AM/PM, and a time with no date far from when the list was read (`vm.listAt`), count as not known.
+  - Recordings: "Select" (pick several, Select all, Delete; it took the place of "Delete all saved"), the order (`RecSort`, `Settings.recordSort`), a hold
+    opens what can be done with one (TV too). Settings → Recordings & reminders → "Delete old recordings" (`recordKeepDays`, 0 = never, **off
+    until switched on**; what is that old already is said and asked first). `Recording.keep` = never by itself. `RecordCenter.dropOld` runs as the app starts
+    and as the Recordings page opens, never while something plays; not ones on a drive that is out. Both settings are this device's.
+
 - **The GitHub page (README, Dec 2026; the owner: pictures in the light theme, every feature covered):** its pictures
   (`docs/images/`) are real screens from the screen tests, drawn on the branch `readme-light` (never merge it: the theme is
   forced to light; the channels' logos, programmes, playing pictures and posters come from `tools/readme/art.py`: made-up
