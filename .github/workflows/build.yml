@@ -505,6 +505,17 @@ jobs:
           ls -la app/build/outputs/apk/github/bench/
           unzip -l app/build/outputs/apk/github/bench/*.apk | grep -c "lib/x86" || true
 
+      # [update] (12.3): the last released version too (main), to install this one over it. Both get this machine's debug key.
+      - name: Build the last released version
+        if: contains(github.event.head_commit.message, '[update]')
+        env:
+          VERSION_CODE: "999998"
+        run: |
+          git fetch -q --depth 1 origin main
+          git worktree add -f --detach /tmp/last FETCH_HEAD
+          cd /tmp/last && chmod +x gradlew && ./gradlew assembleGithubBench --no-daemon -q 2>&1 | tail -20
+          ls -la app/build/outputs/apk/github/bench/
+
       - name: Make the test provider's videos and pictures
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core > /dev/null
@@ -559,7 +570,8 @@ jobs:
           # [glass] (12.1): glass.sh, the Glass look: the channel behind the list, full screen and back, swipes on a phone.
           # [pages] (12.0): pages.py, what each page is for, tried and read off the screen.
           # [stremio] (10.8): stremio.sh, Stremio with made-up add-ons from server.py.
-          script: ${{ contains(github.event.head_commit.message, '[pages]') && format('python3 tools/device/pages.py {0} app/build/outputs/apk/github/bench/app-github-bench.apk out-{0}; true ||', matrix.form) || '' }} LOOK=${{ contains(github.event.head_commit.message, '[classic]') && 'classic' || 'cinema' }} bash tools/device/${{ contains(github.event.head_commit.message, '[smooth]') && 'smooth' || contains(github.event.head_commit.message, '[stremio]') && 'stremio' || contains(github.event.head_commit.message, '[zap]') && 'zap' || contains(github.event.head_commit.message, '[back]') && 'comeback' || contains(github.event.head_commit.message, '[remote]') && 'remote' || contains(github.event.head_commit.message, '[glass]') && 'glass' || ((contains(github.event.head_commit.message, '[big]') || contains(github.event.head_commit.message, '[huge]')) && 'timing' || 'walk') }}.sh ${{ matrix.form }} app/build/outputs/apk/github/bench/app-github-bench.apk out-${{ matrix.form }}; bash tools/device/crash.sh ${{ matrix.form }} out-${{ matrix.form }}
+          # [update] (12.3): update.py, this version installed over the last released one: what was saved is still there.
+          script: ${{ contains(github.event.head_commit.message, '[update]') && format('python3 tools/device/update.py {0} /tmp/last/app/build/outputs/apk/github/bench/app-github-bench.apk app/build/outputs/apk/github/bench/app-github-bench.apk out-{0}; true ||', matrix.form) || '' }} ${{ contains(github.event.head_commit.message, '[pages]') && format('python3 tools/device/pages.py {0} app/build/outputs/apk/github/bench/app-github-bench.apk out-{0}; true ||', matrix.form) || '' }} LOOK=${{ contains(github.event.head_commit.message, '[classic]') && 'classic' || 'cinema' }} bash tools/device/${{ contains(github.event.head_commit.message, '[smooth]') && 'smooth' || contains(github.event.head_commit.message, '[stremio]') && 'stremio' || contains(github.event.head_commit.message, '[zap]') && 'zap' || contains(github.event.head_commit.message, '[back]') && 'comeback' || contains(github.event.head_commit.message, '[remote]') && 'remote' || contains(github.event.head_commit.message, '[glass]') && 'glass' || ((contains(github.event.head_commit.message, '[big]') || contains(github.event.head_commit.message, '[huge]')) && 'timing' || 'walk') }}.sh ${{ matrix.form }} app/build/outputs/apk/github/bench/app-github-bench.apk out-${{ matrix.form }}; bash tools/device/crash.sh ${{ matrix.form }} out-${{ matrix.form }}
 
       # Also on a branch (device-phone / device-tv): the artifacts' storage can't be reached from every place
       # the results are read from.
