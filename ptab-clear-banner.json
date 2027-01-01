@@ -1,0 +1,19 @@
+{"width":2560,"height":1600,"density":2.0,"font":1.0,"items":[
+{"k":"b","w":0,"t":"Show player controls","x":0.0,"y":0.0,"r":2560.0,"b":1600.0},
+{"k":"t","w":0,"t":"UP NEXT  ·  S1 E3","x":2168.0,"y":1173.72,"r":2389.5288,"b":1194.4,"sx":2168.0,"sy":1167.0,"sr":2391.0,"sb":1197.0,"sp":11.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":700},
+{"k":"t","w":0,"t":"EN - The Long Harbour: The Return of the Lighthouse Keeper (2023) EXTENDED 4K HDR DV","x":2168.0,"y":1211.8,"r":2494.3828,"b":1281.0,"sx":2168.0,"sy":1203.0,"sr":2500.0,"sb":1285.0,"sp":15.0,"lines":2,"ell":true,"over":true,"face":"Inter","weight":600},
+{"k":"b","w":0,"t":"Playing in 8","x":1936.0,"y":1309.0,"r":2195.0,"b":1380.0},
+{"k":"t","w":0,"t":"Playing in 8","x":2012.0,"y":1333.28,"r":2166.5352,"b":1359.6,"sx":2012.0,"sy":1325.0,"sr":2167.0,"sb":1364.0,"sp":14.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"b","w":0,"t":"Keep watching","x":2211.0,"y":1309.0,"r":2464.0,"b":1380.0},
+{"k":"t","w":0,"t":"Keep watching","x":2239.0,"y":1333.28,"r":2435.621,"b":1359.6,"sx":2239.0,"sy":1325.0,"sr":2436.0,"sb":1364.0,"sp":14.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"t","w":0,"t":"Maghrib  ·  5:45 PM","x":1065.0,"y":52.8,"r":1351.293,"b":81.0,"sx":1065.0,"sy":44.0,"sr":1352.0,"sb":85.0,"sp":15.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"Paused for the prayer · Play continues","x":1065.0,"y":92.24,"r":1495.125,"b":114.8,"sx":1065.0,"sy":85.0,"sr":1496.0,"sb":118.0,"sp":12.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Dismiss","x":1516.0,"y":47.0,"r":1584.0,"b":115.0},
+{"k":"t","w":0,"t":"STARTING NOW","x":842.0,"y":197.72,"r":1041.1227,"b":218.4,"sx":842.0,"sy":191.0,"sr":1043.0,"sb":221.0,"sp":11.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"t","w":0,"t":"The Big Match: Harbour United v Northside Rovers, Second Leg","x":796.0,"y":243.88,"r":1720.9336,"b":327.6,"sx":796.0,"sy":234.0,"sr":1764.0,"sb":330.0,"sp":19.0,"lines":2,"ell":false,"over":false,"face":"other","weight":600},
+{"k":"t","w":0,"t":"Switching to UK: Pulse Sports Main Event FHD ᴴᴰ 3840P (Backup 2) in 5 s","x":796.0,"y":343.76,"r":1698.1367,"b":368.2,"sx":796.0,"sy":336.0,"sr":1699.0,"sb":372.0,"sp":13.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":400},
+{"k":"b","w":0,"t":"Watch now","x":796.0,"y":396.0,"r":1077.0,"b":484.0},
+{"k":"t","w":0,"t":"Watch now","x":1223.0,"y":428.8,"r":1385.0,"b":457.0,"sx":880.0,"sy":420.0,"sr":1041.0,"sb":461.0,"sp":15.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":600},
+{"k":"b","w":0,"t":"Stay here","x":1097.0,"y":396.0,"r":1306.0,"b":484.0},
+{"k":"t","w":0,"t":"Stay here","x":1133.0,"y":428.8,"r":1269.1094,"b":457.0,"sx":1133.0,"sy":420.0,"sr":1270.0,"sb":461.0,"sp":15.0,"lines":1,"ell":false,"over":true,"face":"Inter","weight":500}
+]}

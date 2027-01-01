@@ -1,0 +1,3 @@
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+BaPSide > ba STARTED
+BaPSide > ba PASSED
