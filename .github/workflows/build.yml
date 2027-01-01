@@ -528,7 +528,7 @@ jobs:
             [ -n "$name" ] || continue
             if [ "$commit" = this ]; then cp app/build/outputs/apk/github/bench/app-github-bench.apk "/tmp/apks/$name.apk"; continue; fi
             git fetch -q origin "$commit" && git worktree add -f --detach "/tmp/v-$name" "$commit"
-            (cd "/tmp/v-$name" && chmod +x gradlew && ./gradlew assembleGithubBench --no-daemon -q 2>&1 | tail -5)
+            (cd "/tmp/v-$name" && chmod +x gradlew && for try in 1 2 3; do ./gradlew assembleGithubBench --no-daemon -q 2>&1 | tail -5; ls app/build/outputs/apk/github/bench/*.apk && break; sleep 60; done)
             cp "/tmp/v-$name/app/build/outputs/apk/github/bench/app-github-bench.apk" "/tmp/apks/$name.apk"
             rm -rf "/tmp/v-$name"; git worktree prune
           done < tools/device/versions.txt

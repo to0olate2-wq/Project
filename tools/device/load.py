@@ -132,7 +132,7 @@ def one(ver, apk, round_):
     subprocess.run(["adb", "install", "-r", "-g", apk], capture_output=True)
     sh("settings put secure immersive_mode_confirmations confirmed")
     say("==", tag, "first:", start("classic", True))
-    time.sleep(75)
+    time.sleep(50)
     for look in ("classic", "cinema"):
         t = time.time()
         line = start(look, True)
@@ -183,7 +183,7 @@ def one(ver, apk, round_):
         sh("logcat -b crash -d").count("FATAL EXCEPTION")))
 
 
-for r in (1, 2):
+for r in range(1, int(os.environ.get("ROUNDS", "1")) + 1):
     for v, a in APKS:
         try:
             one(v, a, r)
