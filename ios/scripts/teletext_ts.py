@@ -1,11 +1,12 @@
 """Turns live-subs.ts's English picture subtitles into a teletext page (page 888, English), as many channels send theirs:
 "Subtitle for second N" every two seconds. Used by test-provider.py (channel 6) and, run by itself, for the core's fixture:
 teletext_ts.py <live-subs.ts> <out.ts> <seconds>: the tables, the clock and the teletext only."""
-import struct, sys
+import functools, struct, sys
 
 P, PID = 188, 0x103
 
 
+@functools.lru_cache(None)
 def crc(b):
     c = 0xFFFFFFFF
     for x in b:

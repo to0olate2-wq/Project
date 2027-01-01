@@ -124,7 +124,8 @@ jobs:
           # Real streams, from a small made-up provider on this machine that allows one connection at a time.
           python3 scripts/test-provider.py 8090 > provider.log 2>&1 &
           PROVIDER=$!
-          sleep 1
+          # (Its channels are made ready first: the app once asked before it answered.)
+          curl -s -o /dev/null --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:8090/admin/count
           played() { # name, then launch arguments: a picture, and what the app says happened
             local name=$1; shift
             if [ -n "$ONLY" ] && ! [[ "$name" =~ $ONLY ]]; then return 0; fi

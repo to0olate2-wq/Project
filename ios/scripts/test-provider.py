@@ -37,7 +37,7 @@ def later(src, seconds, kind):
         new = bytearray(head + streams)
         new[1], new[2] = new[1] & 0xF0 | (len(new) + 1) >> 8, (len(new) + 1) & 255
         new[5] = new[5] & 0xC1 | (4 if i < len(d) * seconds / 120 else 6)
-        new += crc(new)
+        new += crc(bytes(new))
         d[s:i + P] = new + b"\xFF" * (i + P - s - len(new))
     return bytes(d)
 
