@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.data.GuideOverlapsTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2027-01-01T16:24:13" hostname="runnervmdxvd2" time="0.182">
+  <properties/>
+  <testcase name="theOtherFeedFillsWhatIsMissing" classname="app.falak.player.data.GuideOverlapsTest" time="0.014"/>
+  <testcase name="endTimesThatAreTooLateLoseNoProgramme" classname="app.falak.player.data.GuideOverlapsTest" time="0.013"/>
+  <testcase name="aMinuteTooLongIsCut" classname="app.falak.player.data.GuideOverlapsTest" time="0.0"/>
+  <testcase name="twoFeedsInOneListComeApart" classname="app.falak.player.data.GuideOverlapsTest" time="0.002"/>
+  <testcase name="anythingComesOutInOrder" classname="app.falak.player.data.GuideOverlapsTest" time="0.15"/>
+  <testcase name="aGoodGuideIsLeftAsItIs" classname="app.falak.player.data.GuideOverlapsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
