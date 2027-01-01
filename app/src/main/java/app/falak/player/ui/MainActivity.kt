@@ -66,7 +66,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -140,7 +139,7 @@ class MainActivity : ComponentActivity() {
             val state by vm.state.collectAsStateWithLifecycle()
             val s = state.settings
             val dark = rememberDarkTheme(s.themeMode)
-            FalakTheme(dark, s.layout, accent = s.accent, classic = s.appLook == "classic", grid = s.appLook == "grid", glass = s.appLook == "glass") {
+            FalakTheme(dark, s.layout, accent = s.accent, classic = s.appLook == "classic", grid = s.appLook == "grid", glass = s.appLook == "glass", clearWindows = WindowGlass.isClear(s.windowGlass), overPicture = false) {
                 // (10.8) Stremio's pages are dark in every theme, to the screen's edges.
                 val stremio = vm.screen == Screen.ADDONS
                 val dark = dark || stremio

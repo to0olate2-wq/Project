@@ -237,7 +237,7 @@ private fun typeFor(Serif: FontFamily) = Typography().let { t ->
 }
 
 @Composable
-fun FalakTheme(dark: Boolean = true, layout: String = "auto", accent: String = "orange", classic: Boolean = false, grid: Boolean = false, glass: Boolean = false, content: @Composable () -> Unit) {
+fun FalakTheme(dark: Boolean = true, layout: String = "auto", accent: String = "orange", classic: Boolean = false, grid: Boolean = false, glass: Boolean = false, clearWindows: Boolean? = null, overPicture: Boolean? = null, content: @Composable () -> Unit) {
     // (9.8) The Grid look is Classic's, with its own Live TV, Films and Series on a TV ([isGrid]).
     val classic = classic || grid
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -264,6 +264,8 @@ fun FalakTheme(dark: Boolean = true, layout: String = "auto", accent: String = "
     // right to left inside their own text.
     CompositionLocalProvider(
         LocalPalette provides palette, LocalIsTv provides tv, LocalClassic provides classic, LocalGrid provides grid, LocalGlass provides glass,
+        // (12.3) The windows' glass; a theme inside another one (a notice's buttons) keeps what is round it.
+        LocalClearWindows provides (clearWindows ?: LocalClearWindows.current), LocalOverPicture provides (overPicture ?: LocalOverPicture.current),
         androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
     ) {
         val type = remember(classic) { typeFor(if (classic) Sans else Lora) }

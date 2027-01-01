@@ -231,10 +231,29 @@ internal fun PlayerActivity.openDrawer(
 /** (12.2) What stands under the panel is not drawn while it is open: its ends showed round the panel's edge. */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.controlsBesidePanel(open: Boolean) {
-    val a = if (open) 0f else 1f
-    rightTools?.alpha = a
-    if (big) clockPill.alpha = a
+    if (big) clockPill.alpha = if (open) 0f else 1f
+    // (12.3) On a tablet it is only as tall as its rows: what it doesn't reach stays.
+    fun under(v: View?) = open && v != null && (tvLayout || topOf(v) < drawer.foot)
+    rightTools?.let { it.alpha = if (under(it)) 0f else 1f }
+    if (!big) return
+    // (12.3) See-through now: what runs on under the panel (the time bar, a long row, the last channels) ends at its edge.
+    val edge = if (open) root.width - drawer.room - dp(8) else 0
+    val at = IntArray(2)
+    for (v in listOfNotNull(
+        playerView.findViewById<View>(androidx.media3.ui.R.id.exo_progress), if (liveBarReady) liveBar else null,
+        timesBox, toolbar, infoBlock, lastStrip?.view,
+    )) {
+        if (!under(v)) {
+            v.clipBounds = null
+            continue
+        }
+        v.getLocationInWindow(at)
+        // (Taller than the view: the lit edge of a button and the bar's knob stand out of it.)
+        v.clipBounds = android.graphics.Rect(-dp(40), -dp(40), (edge - at[0]).coerceAtLeast(-dp(40)), v.height + dp(40))
+    }
 }
+
+private fun topOf(v: View): Int = IntArray(2).also { v.getLocationInWindow(it) }[1]
 
 /** (8.71) Picture size in the panel: Fit, Fill, Zoom; (11.5) for what plays, or for everything. */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])

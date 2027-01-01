@@ -8,8 +8,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -92,9 +90,7 @@ fun ColumnScope.PrayerBanner(alert: PrayerAlerts.Alert?, paused: Boolean, onDism
         Row(
             Modifier
                 .widthIn(max = 560.dp)
-                .clip(shape)
-                .background(Color(0xFF141210))
-                .border(1.dp, Color.White.copy(alpha = 0.14f), shape)
+                .windowGlass(shape)
                 .padding(start = 18.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

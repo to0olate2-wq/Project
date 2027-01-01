@@ -1725,6 +1725,18 @@ Builds and tests run only in CI (`.github/workflows/build.yml`); there is no And
   - MainActivity handles a changed theme, text size, language or keyboard itself (manifest `configChanges`), as the player does.
   - `localeOf` / `languageNameOf` (data/Locales.kt) for language codes, not `Locale(code)`.
 
+- **12.3, one glass for every window (the owner asked about the windows' transparency and the app's look; found six levels in four
+  blacks; he saw two levels on pictures: "do both, let me pick, the calm one first"), `ui/WindowGlass.kt`:** `Settings.windowGlass`
+  "calm" / "clear" (this device's; Settings → Look & start → Windows). **A new window uses `Modifier.windowGlass()` (always dark: notices,
+  anything over the picture), `Modifier.pageWindow()` (over the app's pages, in the page's colours), the app's own `AlertDialog` (ui
+  files don't import Material's) or, in the player's Views, `glassBox(corner)`; never a colour of its own.** Corners: `CARD` 16 dp,
+  `PANEL` 24 dp (a list at a side). Over a picture more comes through than over pages (`LocalOverPicture`, set by the player's
+  `FalakTheme`): words behind words can't be read. `WindowGlassTest` keeps the words readable over white. No blur: Android can't do it over
+  a playing picture on these devices.
+  - `PlayerDrawer` is see-through, so nothing may be drawn behind it: `controlsBesidePanel` ends the time bar, rows and name at its edge
+    (`clipBounds`, run again as the panel gets its size). On phones and tablets it is as tall as its rows; on a TV the screen's height (10.7).
+  - A tablet held upright: the title's words start at the whole picture's foot (`MarqueeStageInfo.whole`, `HERO_WORDS`).
+
 - **The GitHub page (README, Dec 2026; the owner: pictures in the light theme, every feature covered):** its pictures
   (`docs/images/`) are real screens from the screen tests, drawn on the branch `readme-light` (never merge it: the theme is
   forced to light; the channels' logos, programmes, playing pictures and posters come from `tools/readme/art.py`: made-up

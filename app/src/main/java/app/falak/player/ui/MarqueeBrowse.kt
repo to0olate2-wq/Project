@@ -106,7 +106,15 @@ import kotlinx.coroutines.delay
 
 /** The page area the picture is drawn in: its height, where its top is on screen (px), and
  * whether there is room for the picture (TV, tablets, phones on their side). */
-class MarqueeStageInfo(val height: Dp, val wide: Boolean, val portraitArt: Dp, val top: () -> Float)
+class MarqueeStageInfo(
+    val height: Dp, val wide: Boolean, val portraitArt: Dp,
+    /** (12.3) A place taller than a wide picture is (a tablet held upright): how far down the whole picture goes; else 0. */
+    val whole: Dp,
+    val top: () -> Float,
+)
+
+/** How far under a whole picture its title's words go: kind, name in two lines, rating, two lines of story, the buttons. */
+private val HERO_WORDS = 232.dp
 
 val LocalMarqueeStage = staticCompositionLocalOf<MarqueeStageInfo?> { null }
 
@@ -176,7 +184,9 @@ fun MarqueeStage(
         val wide = tv || maxWidth >= 640.dp
         // A phone held upright: never taller than the poster shown across the width can fill (very tall screens).
         val portraitArt = minOf(height * marqueeFraction(height, portrait = true), maxWidth * 1.55f)
-        val info = remember(height, wide, portraitArt) { MarqueeStageInfo(height, wide, portraitArt) { top[0] } }
+        val upright = !tv && wide && maxWidth < height * marqueeFraction(height, landing) * 1.7f
+        val whole = if (upright) maxWidth * 9f / 16f else 0.dp
+        val info = remember(height, wide, portraitArt, whole) { MarqueeStageInfo(height, wide, portraitArt, whole) { top[0] } }
         if (landing != null) {
             MarqueeBackdropFor(
                 vm, landing, excluded, portrait = !wide,
@@ -730,7 +740,10 @@ fun MarqueePage(
         val heroHeight = if (stage == null) 0.dp else {
             val offset = if (myTop < 0) 110.dp else with(density) { (myTop - stage.top()).toDp() }
             val art = if (wide) stage.height * marqueeFraction(stage.height, section) else stage.portraitArt
-            (art - offset).coerceAtLeast(200.dp)
+            // (12.3, the owner) A tablet held upright: the words start at the picture's foot, not at the foot of the place it
+            // could fill, a black gap under it. One height for every title, so the rows don't move as the titles take turns.
+            val reach = if (stage.whole > 0.dp) minOf(art, stage.whole + HERO_WORDS.withText()) else art
+            (reach - offset).coerceAtLeast(200.dp)
         }
         if (item != null) {
             // A new title every 7 seconds while the featured one is in view: on a TV until the
@@ -797,6 +810,8 @@ fun MarqueePage(
                                     compact = section == Section.HOME && (stage?.height ?: 0.dp) >= 480.dp,
                                     onCurrent = { vm.marqueeIndex[section] = it },
                                     tight = (stage?.height ?: 0.dp) < 480.dp,
+                                    // (Under a whole picture nothing stands at their right: a poster alone does.)
+                                    across = (stage?.whole ?: 0.dp) > 0.dp && !vm.heroArt[item.id].isNullOrBlank(),
                                     watch = watch?.invoke(item),
                                     known = vm.index.byId.containsKey(item.id),
                                 )
@@ -1013,6 +1028,8 @@ private fun MarqueeHero(
     onCurrent: ((Int) -> Unit)? = null,
     /** A phone on its side (8.38): the name on one line, the story on one, less space between. */
     tight: Boolean = false,
+    /** (12.3) The words take the page's width. */
+    across: Boolean = false,
     /** (12.1, Glass) Started before: its button says Resume and how long is left. */
     watch: Watch? = null,
     known: Boolean = true,
@@ -1048,7 +1065,7 @@ private fun MarqueeHero(
                 },
             ),
     ) {
-        Column(Modifier.align(Alignment.BottomStart).fillMaxWidth(if (tv) 0.54f else 0.6f).padding(start = 4.dp, bottom = if (tight) 10.dp else 16.dp)) {
+        Column(Modifier.align(Alignment.BottomStart).fillMaxWidth(if (tv) 0.54f else if (across) 1f else 0.6f).padding(start = 4.dp, bottom = if (tight) 10.dp else 16.dp)) {
             AnimatedContent(
                 targetState = item to info,
                 transitionSpec = { fadeIn(tween(if (tv) 200 else 350)).togetherWith(fadeOut(tween(150))) },

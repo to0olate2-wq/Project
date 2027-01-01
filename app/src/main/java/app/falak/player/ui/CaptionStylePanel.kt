@@ -4,7 +4,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -84,16 +83,14 @@ fun CaptionStylePanel(
             // A short screen (a phone on its side): a compact panel, so that even three lines of
             // extra large captions raised above the bottom stay clear of it.
             val compact = maxHeight < 480.dp
-            val shape = RoundedCornerShape(if (compact) 14.dp else 18.dp)
+            val shape = WindowGlass.CARD
             BoxWithConstraints(
                 Modifier
                     .align(if (atBottom) Alignment.BottomCenter else Alignment.TopCenter)
                     .padding(horizontal = 12.dp, vertical = if (tv) 18.dp else if (compact) 6.dp else 10.dp)
                     .widthIn(max = 720.dp)
                     .fillMaxWidth()
-                    .clip(shape)
-                    .background(Ink2.copy(alpha = 0.94f))
-                    .border(1.dp, Hairline, shape)
+                    .windowGlass(shape)
                     .pointerInput(Unit) { detectTapGestures { } }
                     .padding(horizontal = 16.dp, vertical = if (compact) 8.dp else 12.dp),
             ) {

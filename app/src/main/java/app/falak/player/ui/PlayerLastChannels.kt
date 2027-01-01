@@ -36,7 +36,7 @@ import app.falak.player.repo
  * have changed, after the buttons are on the screen. No pictures play in it and the provider is asked nothing (what's on
  * comes from the guide already here).
  */
-class LastChannelsStrip(private val context: Context, private val big: Boolean) {
+class LastChannelsStrip(private val context: Context, private val big: Boolean, private val clear: Boolean = false) {
     private fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), context.resources.displayMetrics).toInt()
 
     private val sans = ResourcesCompat.getFont(context, R.font.inter_medium)
@@ -170,7 +170,7 @@ class LastChannelsStrip(private val context: Context, private val big: Boolean) 
                 }
                 addState(intArrayOf(android.R.attr.state_focused), shape(LIT, LIT))
                 addState(intArrayOf(android.R.attr.state_pressed), shape(0x66F3EEE6, 0x66F3EEE6))
-                addState(intArrayOf(), shape(0xB31B1917.toInt(), 0x2EFFFFFF))
+                addState(intArrayOf(), shape(WindowGlass.pictureInk(clear), WindowGlass.edgeInk))
             }
             setPadding(dp(8), 0, dp(10), 0)
             contentDescription = ch.name
@@ -227,7 +227,7 @@ internal fun PlayerActivity.updateLastStrip(now: Boolean = false) {
         placeControls(0)
         return
     }
-    val s = lastStrip ?: LastChannelsStrip(this, big).also { made ->
+    val s = lastStrip ?: LastChannelsStrip(this, big, clearWindows).also { made ->
         made.onPick = { pickLastChannel(it) }
         // (A finger moving along it keeps the buttons on the screen.)
         made.onMoved = { if (!tvLayout && playerView.isControllerFullyVisible) playerView.showController() }

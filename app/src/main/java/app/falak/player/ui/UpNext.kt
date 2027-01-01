@@ -59,9 +59,7 @@ fun BoxScope.UpNextCard(next: Channel?, label: String, seconds: Int?, onPlay: ()
         Column(
             Modifier
                 .width(if (tv) 430.dp else 310.dp)
-                .clip(shape)
-                .background(Color(0xF0141210))
-                .border(1.dp, Color.White.copy(alpha = 0.12f), shape)
+                .windowGlass(shape)
                 .padding(14.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -136,9 +134,7 @@ fun BoxScope.SkipIntroButton(visible: Boolean, label: String = "Skip intro", onS
         val pill = RoundedCornerShape(50)
         Row(
             Modifier
-                .clip(pill)
-                .background(Color(0xE6141210))
-                .border(1.5.dp, Color.White.copy(alpha = 0.85f), pill)
+                .windowGlass(pill, edge = Color.White.copy(alpha = 0.85f))
                 .clickable(onClick = onSkip)
                 .padding(horizontal = 18.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -165,9 +161,7 @@ fun BoxScope.StartOverButton(visible: Boolean, title: String, minutes: Int, onSt
         val pill = RoundedCornerShape(50)
         Row(
             Modifier
-                .clip(pill)
-                .background(Color(0xE6141210))
-                .border(1.5.dp, Color.White.copy(alpha = 0.85f), pill)
+                .windowGlass(pill, edge = Color.White.copy(alpha = 0.85f))
                 .clickable(onClick = onStart)
                 .padding(horizontal = 18.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,

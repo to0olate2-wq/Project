@@ -35,7 +35,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -167,7 +166,7 @@ private fun AddonsPages(vm: LibraryViewModel, state: AppState, onPlay: (List<Cha
     }
     onData?.let { s ->
         var always by remember { mutableStateOf(false) }
-        androidx.compose.material3.AlertDialog(
+        AlertDialog(
             onDismissRequest = { onData = null },
             title = { Text("You're on mobile data") },
             text = {
@@ -603,7 +602,7 @@ private fun AddonDetails(
     // A series: the episode's subtitles and sources over the page.
     if (series && m.streamsFor != null) {
         Dialog(onDismissRequest = { m.closeLinks() }) {
-            Surface(shape = RoundedCornerShape(16.dp), color = Ink2) {
+            Surface(shape = WindowGlass.CARD, color = pageWindowColor(), border = androidx.compose.foundation.BorderStroke(1.dp, Hairline)) {
                 LazyColumn(Modifier.heightIn(max = 560.dp).padding(16.dp)) {
                     item(key = "title") {
                         Text(m.streamsTitle, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, color = Paper, modifier = Modifier.padding(bottom = 8.dp))

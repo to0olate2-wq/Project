@@ -133,7 +133,7 @@ internal fun AvatarDialog(current: String, onDismiss: () -> Unit, profileId: Str
             }
         }, "avatar-photo").start()
     }
-    androidx.compose.material3.AlertDialog(
+    AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Choose a picture") },
         text = {
@@ -560,7 +560,7 @@ fun ProfilesScreen(vm: LibraryViewModel, state: AppState) {
         }
     }
     deleting?.let { pr ->
-        androidx.compose.material3.AlertDialog(
+        AlertDialog(
             onDismissRequest = { deleting = null },
             title = { Text("Delete ${pr.name}?") },
             text = { Text("Their favorites, lists and Continue watching go too.") },
@@ -643,7 +643,7 @@ private fun ProfileRow(
 @Composable
 private fun NameDialog(title: String, initial: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
     var name by remember { mutableStateOf(initial) }
-    androidx.compose.material3.AlertDialog(
+    AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
@@ -675,9 +675,7 @@ fun ExitDialog(onStay: () -> Unit, onExit: () -> Unit) {
             Modifier
                 .widthIn(max = 440.dp)
                 .fillMaxWidth()
-                .clip(shape)
-                .background(Ink2)
-                .border(1.dp, Hairline, shape)
+                .pageWindow(shape)
                 .padding(24.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
