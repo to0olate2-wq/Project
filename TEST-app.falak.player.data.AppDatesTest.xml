@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.data.AppDatesTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2027-01-01T05:34:40" hostname="ip-10-0-141-151" time="3.256">
+  <properties/>
+  <testcase name="anArabicDeviceStillReadsEnglish" classname="app.falak.player.data.AppDatesTest" time="3.256"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

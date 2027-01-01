@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.ui.MainButtonTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2027-01-01T06:22:05" hostname="ip-10-0-141-151" time="5.903">
+  <properties/>
+  <testcase name="dark" classname="app.falak.player.ui.MainButtonTest" time="5.253"/>
+  <testcase name="light" classname="app.falak.player.ui.MainButtonTest" time="0.339"/>
+  <testcase name="largeText" classname="app.falak.player.ui.MainButtonTest" time="0.31"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
