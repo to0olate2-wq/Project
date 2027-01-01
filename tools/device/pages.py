@@ -297,7 +297,7 @@ def everything():
             guide(other)
         look("classic")
     player()
-    screens()
+    # (screens() has a run of its own: after player() the last channels' row stands where it presses.)
     remote() if TV else hand()
     tidy()
 
@@ -418,18 +418,20 @@ def tidy():
     go("SPORTS", 8)
     check("Sports has the match only a channel's name says", "Stonebridge")
     if not TV:
-        tap("Stonebridge", 3); check("sports: picked, it can be watched", "Watch")
-        if tap("Watch", 0):
+        # (The first tap picks it, the second opens it; the one picked already opens at once.)
+        tap("Stonebridge", 3)
+        if "PlayerActivity" in front() or (check("sports: picked, it can be watched", "Watch") and tap("Watch", 0)):
             playing("sports: the channel named after it plays", wait=12); back(1, 2)
     go("RECORDINGS", 4); shot("recordings-before")
     if find("Stop"):
         (press if TV else tap)("Stop", wait=5)
     check("the recording made is listed", "Entertainment / Programme", "Select")
     if TV:
-        if remote_to("Select", "DPAD_UP", 6) or remote_to("Select", "DPAD_RIGHT", 6):
+        key("DPAD_UP")
+        if remote_to("Select", "DPAD_RIGHT", 6):
             key("DPAD_CENTER", wait=2)
         say("        remote on: " + focused()[:80]); key("DPAD_CENTER", wait=1)
-        check("recordings: one picked by OK", "Delete 1", "Done"); remote_to("Delete 1", "DPAD_UP", 4) or remote_to("Delete 1", "DPAD_RIGHT", 6)
+        check("recordings: one picked by OK", "Delete 1", "Done"); key("DPAD_UP"); remote_to("Delete 1", "DPAD_RIGHT", 4)
         key("DPAD_CENTER", wait=2); check("recordings: asked before deleting", "Delete 1 recording"); shot("recordings-delete")
         press("Delete", "DPAD_RIGHT", 3, 4)
     else:
