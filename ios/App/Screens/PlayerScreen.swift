@@ -558,8 +558,11 @@ struct PlayerScreen: View {
                 }
                 if UserDefaults.standard.bool(forKey: "turn") {
                     Task {
-                        try? await Task.sleep(for: .seconds(1))
-                        fullScreen()
+                        // (Asked while the app is still opening, iOS lets it pass.)
+                        for _ in 0..<4 {
+                            try? await Task.sleep(for: .seconds(2))
+                            if upright { fullScreen() }
+                        }
                     }
                 }
                 #endif

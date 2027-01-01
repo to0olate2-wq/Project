@@ -251,7 +251,7 @@ struct MatchPage: View {
                             .background(sel ? Color.primary : Color(.tertiarySystemFill), in: Capsule())
                             .padding(.vertical, 5).contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain).disabled(!live)
+                    .buttonStyle(.plain).allowsHitTesting(live)
                     .accessibilityAddTraits(sel ? .isSelected : [])
                 }
             }
