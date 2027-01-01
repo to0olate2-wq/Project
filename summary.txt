@@ -1,0 +1,96 @@
+### classic-phone-scroll
+  Total frames rendered: 82
+  Janky frames: 82 (100.00%)
+  50th percentile: 200ms
+  90th percentile: 350ms
+  99th percentile: 1550ms
+  stalls: 2, 104 frames skipped, biggest 74 (~1235 ms)
+  STALL main thread stuck 1865 ms at:
+  STALL   android.graphics.HardwareRenderer.nSyncAndDrawFrame(Native Method)
+  STALL   android.graphics.HardwareRenderer.syncAndDrawFrame(HardwareRenderer.java:484)
+  STALL   android.view.ThreadedRenderer.draw(ThreadedRenderer.java:816)
+  STALL   android.view.ViewRootImpl.draw(ViewRootImpl.java:4939)
+  STALL   android.view.ViewRootImpl.performDraw(ViewRootImpl.java:4643)
+  STALL   android.view.ViewRootImpl.performTraversals(ViewRootImpl.java:3822)
+  STALL   android.view.ViewRootImpl.doTraversal(ViewRootImpl.java:2465)
+  STALL   android.view.ViewRootImpl$TraversalRunnable.run(ViewRootImpl.java:9305)
+  STALL   android.view.Choreographer$CallbackRecord.run(Choreographer.java:1339)
+  STALL   android.view.Choreographer$CallbackRecord.run(Choreographer.java:1348)
+  STALL   android.view.Choreographer.doCallbacks(Choreographer.java:952)
+  STALL   android.view.Choreographer.doFrame(Choreographer.java:882)
+  STALL   android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:1322)
+  == classic-phone-scroll: main thread busy (>100 ms at a time) for about 15180 ms, 759 samples
+    592 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    43 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+    20 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    19 × Thread.nativeCreate:-2  <-  DiscoverUiKt$rememberSports$list$2$1.invokeSuspend:80
+    13 × DisplayEventReceiver.nativeGetLatestVsyncEventData:-2  <-  (not the app's code)
+    7 × LineBreaker.nComputeLineBreaks:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+    5 × HardwareRenderer.nDumpGlobalProfileInfo:-2  <-  (not the app's code)
+    5 × Thread.nativeCreate:-2  <-  (not the app's code)
+    4 × BinderProxy.transactNative:-2  <-  MainActivity$onCreate$3$1$1$1.invokeSuspend:44
+    2 × BinderProxy.transactNative:-2  <-  BenchSeedActivity.onCreate:263
+    2 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+    1 × ViewRootImpl$TraversalRunnable.run:9305  <-  (not the app's code)
+    1 × DispatchedTask.run:1  <-  (not the app's code)
+    1 × ColorStyle.getBrush:0  <-  (not the app's code)
+    1 × Log.println_native:-2  <-  (not the app's code)
+### classic-search
+  Total frames rendered: 10
+  Janky frames: 10 (100.00%)
+  50th percentile: 250ms
+  90th percentile: 600ms
+  99th percentile: 600ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  == classic-search: main thread busy (>100 ms at a time) for about 1100 ms, 55 samples
+    36 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    5 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    3 × BinderProxy.transactNative:-2  <-  MainActivity.onCreate:89
+    2 × DisplayEventReceiver.nativeGetLatestVsyncEventData:-2  <-  (not the app's code)
+    1 × AbstractCollection.toArray:182  <-  FalakApp$onCreate$receiver$1.onReceive:43
+    1 × BinderProxy.transactNative:-2  <-  MainActivity.startActivityForResult:11
+    1 × ContentUriFetcher$$ExternalSyntheticApiModelOutline0.m:1  <-  MainActivity.onCreate:135
+    1 × ParcelableSnapshotMutableState.getValue:1  <-  LibraryScreenKt$LibraryScreen$18.invoke:174
+    1 × SlotWriter.dataIndex:2  <-  SeriesScreenKt$SeriesScreen$4$$ExternalSyntheticLambda2.invoke:261
+    1 × LayoutNodeDrawScope.drawRoundRect-u-Aw5IA:1  <-  BrandKt$$ExternalSyntheticLambda11.invoke:535
+    1 × BinderProxy.transactNative:-2  <-  MainActivity.onCreate:44
+    1 × HardwareRenderer.nDumpGlobalProfileInfo:-2  <-  (not the app's code)
+    1 × ArrayList.remove:511  <-  BrandKt$ChipFlow$5.invoke:234
+### cinema-phone-scroll
+  Total frames rendered: 47
+  Janky frames: 47 (100.00%)
+  50th percentile: 250ms
+  90th percentile: 350ms
+  99th percentile: 900ms
+  stalls: 1, 41 frames skipped, biggest 41 (~684 ms)
+  == cinema-phone-scroll: main thread busy (>100 ms at a time) for about 7560 ms, 378 samples
+    277 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    46 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+    7 × ImageDecoder.nDecodeBitmap:-2  <-  BrandKt.Backdrop:92
+    7 × DisplayEventReceiver.nativeGetLatestVsyncEventData:-2  <-  (not the app's code)
+    4 × BinderProxy.transactNative:-2  <-  MainActivity$onCreate$3$1$1$1.invokeSuspend:44
+    4 × AssetManager.nativeOpenNonAsset:-2  <-  BrandKt.Backdrop:92
+    3 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+    2 × Object.wait:-2  <-  (not the app's code)
+    2 × LineBreaker.nComputeLineBreaks:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+    2 × BinderProxy.transactNative:-2  <-  AutoSync.<init>:21
+    2 × BinderProxy.transactNative:-2  <-  (not the app's code)
+    2 × Unsafe.unpark:-2  <-  (not the app's code)
+    1 × ArrayDeque.ensureCapacity$1:1  <-  SeriesScreenKt$SeriesScreen$4$$ExternalSyntheticLambda2.invoke:77
+    1 × ParcelableSnapshotMutableState.getFirstStateRecord:1  <-  (not the app's code)
+    1 × ArrayList.add:473  <-  ClassicHomeKt$ClassicPanel$1$1.invoke:39
+### cinema-search
+  Total frames rendered: 25
+  Janky frames: 25 (100.00%)
+  50th percentile: 300ms
+  90th percentile: 350ms
+  99th percentile: 450ms
+  stalls: 0, 0 frames skipped, biggest 0 (~0 ms)
+  search list ready in 2943 ms
+  == cinema-search: main thread busy (>100 ms at a time) for about 1640 ms, 82 samples
+    74 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+    3 × DisplayEventReceiver.nativeGetLatestVsyncEventData:-2  <-  (not the app's code)
+    2 × HardwareRenderer.nDumpGlobalProfileInfo:-2  <-  (not the app's code)
+    1 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+    1 × Paint.nGetRunCharacterAdvance:-2  <-  (not the app's code)
+    1 × Trace.beginSection:450  <-  SeriesScreenKt$SeriesScreen$4$$ExternalSyntheticLambda2.invoke:72

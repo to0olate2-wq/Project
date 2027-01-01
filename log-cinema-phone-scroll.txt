@@ -1,0 +1,485 @@
+--------- beginning of system
+01-01 18:42:56.247   519  1745 D ActivityManager: freezer override set to true
+01-01 18:42:56.248   519  1745 D ActivityManager: sync unfroze 1594 com.android.carrierconfig for 19
+01-01 18:42:56.249   519  1745 D ActivityManager: sync unfroze 1696 com.google.android.googlesdksetup for 19
+01-01 18:42:56.249   519  1745 D ActivityManager: sync unfroze 1151 com.android.bluetooth for 19
+01-01 18:42:56.250   519  1745 D ActivityManager: sync unfroze 1339 com.android.cellbroadcastreceiver for 19
+01-01 18:42:56.250   519  1745 D ActivityManager: sync unfroze 2770 com.android.carrierdefaultapp for 19
+01-01 18:42:56.251   519  1745 D ActivityManager: sync unfroze 1901 com.android.printspooler for 19
+01-01 18:42:56.251   519  1745 D ActivityManager: sync unfroze 2980 com.google.android.webview:webview_service for 19
+01-01 18:42:56.252   519  1745 D ActivityManager: sync unfroze 3261 com.google.android.onetimeinitializer for 19
+01-01 18:42:56.252   519  1745 D ActivityManager: sync unfroze 3472 com.android.camera2 for 19
+01-01 18:42:56.252   519  1745 D ActivityManager: sync unfroze 2465 com.android.imsserviceentitlement for 19
+01-01 18:42:56.253   519  1745 D ActivityManager: sync unfroze 2580 com.android.providers.calendar for 19
+01-01 18:42:56.253   519  1745 D ActivityManager: sync unfroze 2663 com.android.externalstorage for 19
+01-01 18:42:56.253   519  1745 D ActivityManager: sync unfroze 4351 com.android.emergency for 19
+01-01 18:42:56.253   519  1745 D ActivityManager: sync unfroze 3106 com.android.traceur for 19
+01-01 18:42:56.253   519  1745 D ActivityManager: sync unfroze 4367 com.google.android.healthconnect.controller for 19
+01-01 18:42:56.254   519  1745 D ActivityManager: sync unfroze 1288 com.google.android.cellbroadcastreceiver for 19
+01-01 18:42:56.254   519  1745 D ActivityManager: sync unfroze 3166 com.google.android.apps.wallpaper for 19
+01-01 18:42:56.256   519  1745 D ActivityManager: sync unfroze 1689 com.google.android.apps.youtube.music for 19
+01-01 18:42:56.257   519  1745 D ActivityManager: sync unfroze 2940 com.google.android.documentsui for 19
+01-01 18:42:56.257   519  1745 D ActivityManager: sync unfroze 4357 com.google.android.marvin.talkback for 19
+01-01 18:42:56.257   519  1745 D ActivityManager: sync unfroze 3894 com.google.android.projection.gearhead:shared for 19
+01-01 18:42:56.258   519  1745 D ActivityManager: sync unfroze 2627 com.android.chrome for 19
+01-01 18:42:56.258   519  1745 D ActivityManager: sync unfroze 2004 com.google.android.partnersetup for 19
+01-01 18:42:56.258   519  1745 D ActivityManager: sync unfroze 3120 com.google.android.tts for 19
+01-01 18:42:56.258   519  1745 D ActivityManager: sync unfroze 4233 com.google.android.googlequicksearchbox for 19
+01-01 18:42:56.258   519  1745 D ActivityManager: sync unfroze 1701 com.google.android.youtube for 19
+01-01 18:42:56.258   519  1745 D ActivityManager: sync unfroze 4372 com.google.android.apps.messaging for 19
+--------- beginning of main
+01-01 18:42:56.264  5810  5816 I pp.falak.player: Background young concurrent copying GC freed 592979(18MB) AllocSpace objects, 0(0B) LOS objects, 4% free, 119MB/125MB, paused 8.182ms,40us total 294.597ms
+01-01 18:42:56.280  4372  4485 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+01-01 18:42:56.294  4372  4487 I Bugle   : BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of bdxy@f7cdd40
+01-01 18:42:56.299   519  1745 D ActivityManager: freezer override set to false
+01-01 18:42:56.334   336  6506 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10156 0}
+01-01 18:42:56.338   336  6508 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+01-01 18:42:56.338   336  6508 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7d444f5da450
+01-01 18:42:56.338   336  6508 I resolv  : doQuery: rcode=0, ancount=8, return value=265
+01-01 18:42:56.339   336  6509 I resolv  : res_nmkquery: (QUERY, IN, A)
+01-01 18:42:56.339   336  6509 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7d450f5d5ed0
+01-01 18:42:56.339   336  6509 I resolv  : doQuery: rcode=0, ancount=8, return value=169
+01-01 18:42:56.345  1106  1106 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1800.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=241564, downTime=241564, deviceId=-1, source=0x1002, displayId=0, eventId=-914698442 }
+01-01 18:42:56.379  5810  5810 D CompatibilityChangeReporter: Compat change id reported: 289878283; UID 10192; state: ENABLED
+01-01 18:42:56.429  1689  2785 W YouTubeMusic: Could not register for notifications with InnerTube: 
+01-01 18:42:56.429  1689  2785 W YouTubeMusic: abqx: zvm: Precondition check failed.
+01-01 18:42:56.429  1689  2785 W YouTubeMusic: 	at abqn.apply(Unknown Source:4)
+01-01 18:42:56.429  1689  2785 W YouTubeMusic: 	at yyi.r(PG:5)
+01-01 18:42:56.429  1689  2785 W YouTubeMusic: 	at yyi.b(PG:2)
+01-01 18:42:56.429  1689  2785 W YouTubeMusic: 	at abqp.d(PG:4)
+01-01 18:42:56.429  1689  2785 W YouTubeMusic: 	at agsb.c(PG:63)
+01-01 18:42:56.429  1689  2785 W YouTubeMusic: 	at agsb.j(PG:38)
+01-01 18:42:56.429  1689  2785 W YouTubeMusic: 	at agsb.d(PG:3)
+01-01 18:42:56.429  1689  2785 W YouTubeMusic: 	at agrz.run(Unknown Source:2)
+01-01 18:42:56.429  1689  2785 W YouTubeMusic: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+01-01 18:42:56.429  1689  2785 W YouTubeMusic: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+01-01 18:42:56.429  1689  2785 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-01 18:42:56.429  1689  2785 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-01 18:42:56.429  1689  2785 W YouTubeMusic: 	at smg.run(PG:2)
+01-01 18:42:56.429  1689  2785 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+01-01 18:42:56.429  1689  2785 W YouTubeMusic: 	at snu.run(PG:5)
+01-01 18:42:56.429  1689  2785 W YouTubeMusic: Caused by: zvm: Precondition check failed.
+01-01 18:42:56.429  1689  2785 W YouTubeMusic: 	at abpb.e(PG:5)
+01-01 18:42:56.429  1689  2785 W YouTubeMusic: 	at zhp.f(PG:1)
+01-01 18:42:56.429  1689  2785 W YouTubeMusic: 	at zhp.e(PG:1)
+01-01 18:42:56.429  1689  2785 W YouTubeMusic: 	at zgl.run(PG:19)
+01-01 18:42:56.429  1689  2785 W YouTubeMusic: 	at aosb.run(PG:3)
+01-01 18:42:56.429  1689  2785 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-01 18:42:56.429  1689  2785 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-01 18:42:56.429  1689  2785 W YouTubeMusic: 	at yxr.run(PG:11)
+01-01 18:42:56.429  1689  2785 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+01-01 18:42:56.429  1689  2785 W YouTubeMusic: Caused by: efc
+01-01 18:42:56.429  1689  2785 W YouTubeMusic: 	at zgl.run(PG:13)
+01-01 18:42:56.429  1689  2785 W YouTubeMusic: 	... 5 more
+01-01 18:42:56.480  5810  5863 D EGL_emulation: app_time_stats: avg=4578.20ms min=4578.20ms max=4578.20ms count=1
+01-01 18:42:56.575  1689  2785 W YouTubeMusic: Could not register for notifications with InnerTube: 
+01-01 18:42:56.575  1689  2785 W YouTubeMusic: abqx: zvm: Precondition check failed.
+01-01 18:42:56.575  1689  2785 W YouTubeMusic: 	at abqn.apply(Unknown Source:4)
+01-01 18:42:56.575  1689  2785 W YouTubeMusic: 	at yyi.r(PG:5)
+01-01 18:42:56.575  1689  2785 W YouTubeMusic: 	at yyi.b(PG:2)
+01-01 18:42:56.575  1689  2785 W YouTubeMusic: 	at abqp.d(PG:4)
+01-01 18:42:56.575  1689  2785 W YouTubeMusic: 	at agsb.c(PG:63)
+01-01 18:42:56.575  1689  2785 W YouTubeMusic: 	at agsb.i(PG:4)
+01-01 18:42:56.575  1689  2785 W YouTubeMusic: 	at agsb.c(PG:92)
+01-01 18:42:56.575  1689  2785 W YouTubeMusic: 	at agsb.j(PG:38)
+01-01 18:42:56.575  1689  2785 W YouTubeMusic: 	at agsb.d(PG:3)
+01-01 18:42:56.575  1689  2785 W YouTubeMusic: 	at agrz.run(Unknown Source:2)
+01-01 18:42:56.575  1689  2785 W YouTubeMusic: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+01-01 18:42:56.575  1689  2785 W YouTubeMusic: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+01-01 18:42:56.575  1689  2785 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-01 18:42:56.575  1689  2785 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-01 18:42:56.575  1689  2785 W YouTubeMusic: 	at smg.run(PG:2)
+01-01 18:42:56.575  1689  2785 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+01-01 18:42:56.575  1689  2785 W YouTubeMusic: 	at snu.run(PG:5)
+01-01 18:42:56.575  1689  2785 W YouTubeMusic: Caused by: zvm: Precondition check failed.
+01-01 18:42:56.575  1689  2785 W YouTubeMusic: 	at abpb.e(PG:5)
+01-01 18:42:56.575  1689  2785 W YouTubeMusic: 	at zhp.f(PG:1)
+01-01 18:42:56.575  1689  2785 W YouTubeMusic: 	at zhp.e(PG:1)
+01-01 18:42:56.575  1689  2785 W YouTubeMusic: 	at zgl.run(PG:19)
+01-01 18:42:56.575  1689  2785 W YouTubeMusic: 	at aosb.run(PG:3)
+01-01 18:42:56.575  1689  2785 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-01 18:42:56.575  1689  2785 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-01 18:42:56.575  1689  2785 W YouTubeMusic: 	at yxr.run(PG:11)
+01-01 18:42:56.575  1689  2785 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+01-01 18:42:56.575  1689  2785 W YouTubeMusic: Caused by: efc
+01-01 18:42:56.575  1689  2785 W YouTubeMusic: 	at zgl.run(PG:13)
+01-01 18:42:56.575  1689  2785 W YouTubeMusic: 	... 5 more
+01-01 18:42:56.582  5810  5816 I pp.falak.player: ThreadFlipBegin blocked for 92.415ms
+01-01 18:42:56.585  5810  5810 I pp.falak.player: IncrementDisableThreadFlip blocked for 6.643ms
+01-01 18:42:56.646  5810  5810 D CompatibilityChangeReporter: Compat change id reported: 171228096; UID 10192; state: ENABLED
+01-01 18:42:56.696   519   614 D ActivityManager: freezing 3813 com.google.android.gm
+01-01 18:42:56.736  6174  6182 I .gms.persistent: Background concurrent copying GC freed 200258(11MB) AllocSpace objects, 0(0B) LOS objects, 49% free, 11MB/22MB, paused 18us,18us total 184.757ms
+01-01 18:42:56.880  1106  1106 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=600.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=242098, downTime=241564, deviceId=-1, source=0x1002, displayId=0, eventId=-1041897311 }
+01-01 18:42:57.043   519   607 D OomAdjuster: Not killing cached processes
+01-01 18:42:57.043   519   607 W ProcessStats: Tracking association SourceState{412330 com.google.android.contacts/10152 ImpBg #8898} whose proc state 6 is better than process ProcessState{b94cba9 android.process.acore/10084 pkg=com.android.providers.contacts (sub)} proc state 8 (6468 skipped)
+01-01 18:42:57.081   519  2017 W JobScheduler: Job didn't exist in JobStore: 9523d4f #u0a152/7 com.google.android.contacts/com.google.android.apps.contacts.shortcut.ShortcutJobService
+01-01 18:42:57.464  2940  2940 I ProvidersCache: Updating roots due to change on user 0at content://com.android.externalstorage.documents/
+01-01 18:42:57.547  5810  5863 D EGL_emulation: app_time_stats: avg=266.77ms min=98.52ms max=589.87ms count=4
+01-01 18:42:57.577  5810  5810 I Choreographer: Skipped 41 frames!  The application may be doing too much work on its main thread.
+01-01 18:42:57.662  5810  5816 I pp.falak.player: Background young concurrent copying GC freed 471519(14MB) AllocSpace objects, 7(140KB) LOS objects, 4% free, 119MB/125MB, paused 2.759ms,16us total 1.202s
+01-01 18:42:57.794  5810  5824 I OpenGLRenderer: Davey! duration=903ms; Flags=0, FrameTimelineVsyncId=28656, IntendedVsync=242110839363, Vsync=242794172669, InputEventId=-1041897311, HandleInputStart=242800875807, AnimationStart=242800884360, PerformTraversalsStart=242814062144, DrawStart=242814093660, FrameDeadline=242794172669, FrameInterval=242797978408, FrameStartTime=16666666, SyncQueued=242820507698, SyncStart=242820541418, IssueDrawCommandsStart=242820691791, SwapBuffers=242836042374, FrameCompleted=243014162506, DequeueBufferDuration=4557, QueueBufferDuration=438270, GpuCompleted=242994167637, SwapBuffersCompleted=243014162506, DisplayPresentTime=0, CommandSubmissionCompleted=242836042374, 
+01-01 18:42:57.896   519  1745 D CompatibilityChangeReporter: Compat change id reported: 261072174; UID 10131; state: DISABLED
+01-01 18:42:57.901  6218  6218 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.findmydevice.spot.service.management.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+01-01 18:42:57.902  6218  6218 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.findmydevice.spot.service.locationreport.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+01-01 18:42:58.091   519  1745 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+01-01 18:42:58.091   519  1745 D PackageManager: Clear ephemeral installer activity
+01-01 18:42:58.137   519  2725 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+01-01 18:42:58.139   519  2725 D PackageManager: Clear ephemeral installer activity
+01-01 18:42:58.202  1689  2785 W YouTubeMusic: Could not register for notifications with InnerTube: 
+01-01 18:42:58.202  1689  2785 W YouTubeMusic: abqx: zvm: Precondition check failed.
+01-01 18:42:58.202  1689  2785 W YouTubeMusic: 	at abqn.apply(Unknown Source:4)
+01-01 18:42:58.202  1689  2785 W YouTubeMusic: 	at yyi.r(PG:5)
+01-01 18:42:58.202  1689  2785 W YouTubeMusic: 	at yyi.b(PG:2)
+01-01 18:42:58.202  1689  2785 W YouTubeMusic: 	at abqp.d(PG:4)
+01-01 18:42:58.202  1689  2785 W YouTubeMusic: 	at agsb.c(PG:63)
+01-01 18:42:58.202  1689  2785 W YouTubeMusic: 	at agsb.i(PG:4)
+01-01 18:42:58.202  1689  2785 W YouTubeMusic: 	at agsb.c(PG:92)
+01-01 18:42:58.202  1689  2785 W YouTubeMusic: 	at agsb.j(PG:38)
+01-01 18:42:58.202  1689  2785 W YouTubeMusic: 	at agsb.d(PG:3)
+01-01 18:42:58.202  1689  2785 W YouTubeMusic: 	at agrz.run(Unknown Source:2)
+01-01 18:42:58.202  1689  2785 W YouTubeMusic: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+01-01 18:42:58.202  1689  2785 W YouTubeMusic: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+01-01 18:42:58.202  1689  2785 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-01 18:42:58.202  1689  2785 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-01 18:42:58.202  1689  2785 W YouTubeMusic: 	at smg.run(PG:2)
+01-01 18:42:58.202  1689  2785 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+01-01 18:42:58.202  1689  2785 W YouTubeMusic: 	at snu.run(PG:5)
+01-01 18:42:58.202  1689  2785 W YouTubeMusic: Caused by: zvm: Precondition check failed.
+01-01 18:42:58.202  1689  2785 W YouTubeMusic: 	at abpb.e(PG:5)
+01-01 18:42:58.202  1689  2785 W YouTubeMusic: 	at zhp.f(PG:1)
+01-01 18:42:58.202  1689  2785 W YouTubeMusic: 	at zhp.e(PG:1)
+01-01 18:42:58.202  1689  2785 W YouTubeMusic: 	at zgl.run(PG:19)
+01-01 18:42:58.202  1689  2785 W YouTubeMusic: 	at aosb.run(PG:3)
+01-01 18:42:58.202  1689  2785 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-01 18:42:58.202  1689  2785 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-01 18:42:58.202  1689  2785 W YouTubeMusic: 	at yxr.run(PG:11)
+01-01 18:42:58.202  1689  2785 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+01-01 18:42:58.202  1689  2785 W YouTubeMusic: Caused by: efc
+01-01 18:42:58.202  1689  2785 W YouTubeMusic: 	at zgl.run(PG:13)
+01-01 18:42:58.202  1689  2785 W YouTubeMusic: 	... 5 more
+01-01 18:42:58.242  1106  1106 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1800.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=243462, downTime=243462, deviceId=-1, source=0x1002, displayId=0, eventId=-287631901 }
+01-01 18:42:58.264  6174  6201 I NearbySharing: FastInitiation warming period has ended [CONTEXT service_id=194 ]
+01-01 18:42:58.452  6174  6182 I .gms.persistent: Background concurrent copying GC freed 212961(11MB) AllocSpace objects, 0(0B) LOS objects, 49% free, 11MB/23MB, paused 27us,19us total 145.226ms
+01-01 18:42:58.644   519   614 D ActivityManager: freezing 2117 com.google.android.as.oss
+01-01 18:42:58.656  5810  5863 D EGL_emulation: app_time_stats: avg=184.87ms min=102.87ms max=226.34ms count=6
+01-01 18:42:58.761  1106  1106 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=600.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=243893, downTime=243462, deviceId=-1, source=0x1002, displayId=0, eventId=-474681129 }
+01-01 18:42:59.145  1064  1064 D CarrierSvcBindHelper: onPackageModified: com.google.android.contacts
+01-01 18:42:59.147  1064  1064 D CarrierSvcBindHelper: No carrier app for: 0
+01-01 18:42:59.151   519   626 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+01-01 18:42:59.191  1040  1040 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+01-01 18:42:59.197  1040  1040 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+01-01 18:42:59.207   849   849 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+01-01 18:42:59.213   851  5387 I PermissionControllerServiceImpl: Updating user sensitive for uid 10152
+01-01 18:42:59.229  6174  6314 I Nearby  : [MBleClient] Start ble scanning from NearbyDirect:BluetoothAdapterWrapper, context tag = nearby_messages [CONTEXT service_id=49 ]
+01-01 18:42:59.229  6174  6314 D BluetoothAdapter: isLeEnabled(): ON
+01-01 18:42:59.238  1040  1686 D BtGatt.GattService: stopScan() - queue size =2
+01-01 18:42:59.238  1040  1686 D ActivityAttributionService: notifyActivityAttributionInfo UID=1002 packageName=com.google.android.bluetooth deviceAddress=no_active_device_address
+01-01 18:42:59.238  1040  1686 I bt_btif : packages/modules/Bluetooth/system/btif/src/bluetooth.cc:829 get_profile_interface: get_profile_interface: id = activity_attribution
+01-01 18:42:59.238  1040  1319 D BtGatt.ScanManager: handling stopping scan  [ScanClient scanModeApp 2 scanModeUsed 2 [appScanStats com.google.uid.shared:10131]]
+01-01 18:42:59.239  1040  1319 D BtGatt.ScanManager: stop gattClientScanNative
+01-01 18:42:59.239  1040  1319 I bt_stack: [INFO:le_scanning_manager.cc(168)] Scan in shim layer stopped
+01-01 18:42:59.239  1040  1226 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_address_manager.cc:193 unregister_client: Client unregistered
+01-01 18:42:59.239  1040  1226 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_address_manager.cc:197 unregister_client: Cancelled address rotation alarm
+01-01 18:42:59.239  1040  1319 I bt_stack: [INFO:le_scanning_manager.cc(204)] ScanFilterParamSetup in shim layer
+01-01 18:42:59.240  1040  1270 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+01-01 18:42:59.240  1040  1270 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+01-01 18:42:59.240  1040  1319 I bt_stack: [INFO:le_scanning_manager.cc(204)] ScanFilterParamSetup in shim layer
+01-01 18:42:59.240  1040  1270 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+01-01 18:42:59.240  1040  1270 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+01-01 18:42:59.240  1040  1319 I bt_stack: [INFO:le_scanning_manager.cc(204)] ScanFilterParamSetup in shim layer
+01-01 18:42:59.240  1040  1270 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+01-01 18:42:59.240  1040  1270 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+01-01 18:42:59.240  1040  1319 I bt_stack: [INFO:le_scanning_manager.cc(204)] ScanFilterParamSetup in shim layer
+01-01 18:42:59.240  1040  1270 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+01-01 18:42:59.240  1040  1270 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+01-01 18:42:59.240  1040  1319 I bt_stack: [INFO:le_scanning_manager.cc(204)] ScanFilterParamSetup in shim layer
+01-01 18:42:59.240  1040  1270 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+01-01 18:42:59.240  1040  1270 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+01-01 18:42:59.240  1040  1319 D BtGatt.ScanManager: configureRegularScanParams() - queue=1
+01-01 18:42:59.240  1040  1319 D BtGatt.ScanManager: configureRegularScanParams() - queue empty, scan stopped
+01-01 18:42:59.242  1040  1686 D BtGatt.GattService: unregisterScanner() - scannerId=2
+01-01 18:42:59.242  1040  1686 I bt_stack: [INFO:le_scanning_manager.cc(162)] Unregister in shim layer, scanner_id:2
+01-01 18:42:59.243  6174  6314 I Nearby  : [MBleClient] M hardware scan: 1 clients, scanMode= OPPORTUNISTIC, filters size = 5 [CONTEXT service_id=49 ]
+01-01 18:42:59.243  6174  6314 D BluetoothAdapter: isLeEnabled(): ON
+01-01 18:42:59.255  1040  1686 D BtGatt.GattService: registerScanner() - UUID=163fecd5-1b51-4876-b5f9-9f372ed7f7ec
+01-01 18:42:59.256  1040  1686 I bt_stack: [INFO:le_scanning_manager.cc(155)] RegisterScanner in shim layer
+01-01 18:42:59.256  1040  1270 D BtGatt.GattService: onScannerRegistered() - UUID=163fecd5-1b51-4876-b5f9-9f372ed7f7ec, scannerId=2, status=0
+01-01 18:42:59.256  6174  6190 D BluetoothLeScanner: onScannerRegistered() - status=0 scannerId=2 mScannerId=0
+01-01 18:42:59.257  1040  1686 D BtGatt.GattService: start scan with filters
+01-01 18:42:59.257  1040  1686 D BtGatt.GattService: enforcePrivilegedPermissionIfNeeded([BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=null, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=224, mManufacturerData=[0, 0, 0], mManufacturerDataMask=[0, 0, -1], mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null], BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=0000fef3-0000-1000-8000-00805f9b34fb, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=-1, mManufacturerData=null, mManufacturerDataMask=null, mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null], BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=0000feaa-0000-1000-8000-00805f9b34fb, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=-1, mManufacturerData=null, mManufacturerDataMask=null, mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null], BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=0000fea0-0000-1000-8000-00805f9b34fb, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=-1, mManufacturerData=null, mManufacturerDataMask=null, mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null], BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=null, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=76, mManufacturerData=[2, 21], mManufacturerDataMask=[-1, -1], mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null]])
+01-01 18:42:59.263  1040  1686 D BtGatt.ScanManager: startScan()  [ScanClient scanModeApp -1 scanModeUsed -1 [appScanStats com.google.uid.shared:10131]]
+01-01 18:42:59.263  1040  1686 D ActivityAttributionService: notifyActivityAttributionInfo UID=1002 packageName=com.google.android.bluetooth deviceAddress=no_active_device_address
+01-01 18:42:59.263  1040  1686 I bt_btif : packages/modules/Bluetooth/system/btif/src/bluetooth.cc:829 get_profile_interface: get_profile_interface: id = activity_attribution
+01-01 18:42:59.263  1040  1319 D BtGatt.ScanManager: handling starting scan
+01-01 18:42:59.293   849   921 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+01-01 18:42:59.294   849   921 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+01-01 18:42:59.295  1064  1354 D ImsResolver: maybeAddedImsService, packageName: com.google.android.contacts
+01-01 18:42:59.298   849   921 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+01-01 18:42:59.298   849   921 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+01-01 18:42:59.299   849   921 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+01-01 18:42:59.311   849   921 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+01-01 18:42:59.311   849   921 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+01-01 18:42:59.312   849   921 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+01-01 18:42:59.323   849   921 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+01-01 18:42:59.324   849   921 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+01-01 18:42:59.325   849   921 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+01-01 18:42:59.381   519   549 E system_server: No package ID 7f found for resource ID 0x7f080107.
+01-01 18:42:59.382   519   549 E system_server: No package ID 7f found for resource ID 0x7f150560.
+01-01 18:42:59.413  1629  1629 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.contacts.
+01-01 18:42:59.422  1629  3534 I AiAiEcho: AppIndexer Package:[com.google.android.contacts] UserProfile:[0] Enabled:[true].
+01-01 18:42:59.423  1629  3534 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.contacts], userId:[0], reason:[package is updated.].
+01-01 18:42:59.508   519  2017 D CompatibilityChangeReporter: Compat change id reported: 171306433; UID 10131; state: ENABLED
+01-01 18:42:59.509   519  2017 D CompatibilityChangeReporter: Compat change id reported: 218533173; UID 10131; state: ENABLED
+01-01 18:42:59.527   519   530 I system_server: Background young concurrent copying GC freed 1070274(22MB) AllocSpace objects, 7(140KB) LOS objects, 42% free, 30MB/52MB, paused 8.035ms,68us total 139.163ms
+01-01 18:42:59.635  1106  1106 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1800.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=244854, downTime=244854, deviceId=-1, source=0x1002, displayId=0, eventId=-1039941130 }
+01-01 18:42:59.739  6174  6528 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+01-01 18:42:59.759   519  2017 D CompatibilityChangeReporter: Compat change id reported: 161145287; UID 10131; state: ENABLED
+01-01 18:42:59.760   519  2017 D CompatibilityChangeReporter: Compat change id reported: 161145287; UID 10131; state: DISABLED
+01-01 18:42:59.766  5810  5863 D EGL_emulation: app_time_stats: avg=138.05ms min=104.19ms max=169.41ms count=8
+01-01 18:42:59.770  6174  6529 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+01-01 18:42:59.895  6218  6297 I Icing   : Storage manager: low false usage 1.59MB avail 4.51GB capacity 5.80GB
+01-01 18:42:59.967  6174  6321 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+01-01 18:42:59.973  6218  6530 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+01-01 18:42:59.974  6218  6530 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+01-01 18:42:59.980  6218  6530 I NamespaceManager: Package com.android.media name not found! Using module version.
+01-01 18:42:59.981  6218  6530 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+01-01 18:42:59.981  6218  6530 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+01-01 18:42:59.981  6218  6530 I NamespaceManager: Package com.android.media name not found! Using module version.
+01-01 18:42:59.982  6218  6530 I NamespaceManager: Package 1 name not found! Using module version.
+01-01 18:42:59.982  6218  6530 I NamespaceManager: Package rkpd name not found! Using module version.
+01-01 18:42:59.983  6218  6530 I NamespaceManager: Package android.companion name not found! Using module version.
+01-01 18:42:59.983  6218  6530 I NamespaceManager: Package com.google.android.aicore name not found! Using module version.
+01-01 18:42:59.984  6218  6530 I NamespaceManager: Package com.google.android.apps.agentunderstander name not found! Using module version.
+01-01 18:42:59.984  6218  6530 I NamespaceManager: Package com.google.android.audioproxy name not found! Using module version.
+01-01 18:42:59.984  6218  6530 I NamespaceManager: Package com.google.android.apps.pixel.psi name not found! Using module version.
+01-01 18:42:59.984  6218  6530 I NamespaceManager: Package com.google.android.apps.safetycore name not found! Using module version.
+01-01 18:42:59.985  6218  6530 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+01-01 18:42:59.985  6218  6530 I NamespaceManager: Package com.google.android.profiling name not found! Using module version.
+01-01 18:42:59.985  6218  6530 I NamespaceManager: Package com.google.android.bt name not found! Using module version.
+01-01 18:42:59.985  6218  6530 I NamespaceManager: Package com.google.android.nfcservices name not found! Using module version.
+01-01 18:42:59.985  6218  6530 I NamespaceManager: Package com.google.android.webapp name not found! Using module version.
+01-01 18:42:59.985  6218  6530 I NamespaceManager: Package com.google.android.telephonycore name not found! Using module version.
+01-01 18:42:59.987  6218  6530 I NamespaceManager: Package com.google.android.uprobestats name not found! Using module version.
+01-01 18:42:59.990  6218  6530 I NamespaceManager: Package com.google.android.profiling name not found! Using module version.
+01-01 18:43:00.040  6174  6321 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+01-01 18:43:00.083  6174  6321 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+01-01 18:43:00.088  1106  1106 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=600.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=245305, downTime=244854, deviceId=-1, source=0x1002, displayId=0, eventId=-139183860 }
+01-01 18:43:00.166  1629  1955 I AiAiEcho: Predicting[0]: 
+01-01 18:43:00.170  1629  1955 I AiAiEcho: EchoTargets: 
+01-01 18:43:00.170  1629  1955 I AiAiEcho: Filtered by AiAi flag check: 
+01-01 18:43:00.170  1629  1955 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+01-01 18:43:00.171  1629  1955 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+01-01 18:43:00.194  1629  1955 I AiAiEcho: Predicting[0]: 
+01-01 18:43:00.194  1629  1955 I AiAiEcho: EchoTargets: 
+01-01 18:43:00.194  1629  1955 I AiAiEcho: Filtered by AiAi flag check: 
+01-01 18:43:00.195  1629  1955 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+01-01 18:43:00.204  1629  1955 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+01-01 18:43:00.209   849   849 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+01-01 18:43:00.223   849   849 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+01-01 18:43:00.224   849   923 D EGL_emulation: app_time_stats: avg=27104.80ms min=27104.80ms max=27104.80ms count=1
+01-01 18:43:00.393  6218  6259 I GmscoreIpa: Using regular flags by method 2 [CONTEXT service_id=255 ]
+01-01 18:43:00.436  6218  6232 I gle.android.gms: Background concurrent copying GC freed 605060(23MB) AllocSpace objects, 248(10MB) LOS objects, 49% free, 7300KB/14MB, paused 43us,17us total 754.886ms
+01-01 18:43:00.465  6218  6297 W native  : W0000 00:00:1798828980.464964    6297 model-utils.cc:16] No CRC32, most likely an old model; skip CRC32 check
+01-01 18:43:00.467  6218  6297 I native  : I0000 00:00:1798828980.467813    6297 permission-checker.cc:82] Creating PermissionChecker based on ACL with config_version 1 having 12 permissions defined.
+01-01 18:43:00.468  6218  6218 W gle.android.gms: Long monitor contention with owner GoogleApiHandler (6267) at boolean abnp.d(abno, android.content.ServiceConnection, java.lang.String, java.util.concurrent.Executor)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):15) waiters=0 in void abnq.onServiceConnected(android.content.ComponentName, android.os.IBinder) for 521ms
+01-01 18:43:00.472  6218  6297 W native  : W0000 00:00:1798828980.472478    6297 words-map.cc:36] INVALID_ARGUMENT: Empty URI
+01-01 18:43:00.473  6218  6297 W native  : W0000 00:00:1798828980.473551    6297 words-map.cc:40] WordsMap was not properly initialized
+01-01 18:43:00.489  6218  6342 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=AppsCorpus serviceId=36
+01-01 18:43:00.491  6218  6322 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=ContactsIndexer serviceId=33
+01-01 18:43:00.492  6218  6257 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=AppsCorpus serviceId=32
+01-01 18:43:00.492  6218  6297 W native  : W0000 00:00:1798828980.492752    6297 array-storage-crc.cc:152] File /data/data/com.google.android.gms/files/AppDataSearch/main/cur/ds.docids bad crc 1044013900 vs 2082432049
+01-01 18:43:00.493  6218  6297 W native  : W0000 00:00:1798828980.493095    6297 array-storage-crc.cc:152] File /data/data/com.google.android.gms/files/AppDataSearch/main/cur/ds.perdocdata bad crc 2059405696 vs 954535677
+01-01 18:43:00.494  6218  6297 W native  : W0000 00:00:1798828980.494172    6297 array-storage-crc.cc:152] File /data/data/com.google.android.gms/files/AppDataSearch/main/cur/ds.cscoring bad crc 2785193717 vs 668939144
+01-01 18:43:00.494  6218  6297 E native  : E0000 00:00:1798828980.494734    6297 array-storage.cc:100] Array storage bad crc 1299547482 vs 2466032719
+01-01 18:43:00.494  6218  6297 E native  : E0000 00:00:1798828980.494811    6297 dynamic-trie.cc:499] Trie mmap suffix failed
+01-01 18:43:00.502  6174  6174 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.icing.LIGHTWEIGHT_INDEX_SERVICE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+01-01 18:43:00.503  6174  6174 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.icing.LIGHTWEIGHT_INDEX_SERVICE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+01-01 18:43:00.508  6218  6297 W native  : W0000 00:00:1798828980.508598    6297 document-store.cc:173] Docstore bad crc 0xae12fd08 vs 0x72ad6a6b
+01-01 18:43:00.509  6218  6218 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+01-01 18:43:00.509  6218  6218 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+01-01 18:43:00.545  6218  6297 E native  : E0000 00:00:1798828980.545843    6297 flash-index.cc:710] Lite index failed to initialize; clearing: DATA_LOSS: Lite index crc check failed: 4025773841 vs 2728686433
+01-01 18:43:00.654  6218  6297 I Icing   : updateResources: need to parse arkh{com.google.android.gms}
+01-01 18:43:00.657   519   614 D ActivityManager: freezing 1065 com.android.settings
+01-01 18:43:00.832  5810  5863 D EGL_emulation: app_time_stats: avg=152.15ms min=118.45ms max=207.63ms count=7
+01-01 18:43:00.931  1689  2785 W YouTubeMusic: Could not register for notifications with InnerTube: 
+01-01 18:43:00.931  1689  2785 W YouTubeMusic: abqx: zvm: Precondition check failed.
+01-01 18:43:00.931  1689  2785 W YouTubeMusic: 	at abqn.apply(Unknown Source:4)
+01-01 18:43:00.931  1689  2785 W YouTubeMusic: 	at yyi.r(PG:5)
+01-01 18:43:00.931  1689  2785 W YouTubeMusic: 	at yyi.b(PG:2)
+01-01 18:43:00.931  1689  2785 W YouTubeMusic: 	at abqp.d(PG:4)
+01-01 18:43:00.931  1689  2785 W YouTubeMusic: 	at agsb.c(PG:63)
+01-01 18:43:00.931  1689  2785 W YouTubeMusic: 	at agsb.i(PG:4)
+01-01 18:43:00.931  1689  2785 W YouTubeMusic: 	at agsb.c(PG:92)
+01-01 18:43:00.931  1689  2785 W YouTubeMusic: 	at agsb.j(PG:38)
+01-01 18:43:00.931  1689  2785 W YouTubeMusic: 	at agsb.d(PG:3)
+01-01 18:43:00.931  1689  2785 W YouTubeMusic: 	at agrz.run(Unknown Source:2)
+01-01 18:43:00.931  1689  2785 W YouTubeMusic: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+01-01 18:43:00.931  1689  2785 W YouTubeMusic: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+01-01 18:43:00.931  1689  2785 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-01 18:43:00.931  1689  2785 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-01 18:43:00.931  1689  2785 W YouTubeMusic: 	at smg.run(PG:2)
+01-01 18:43:00.931  1689  2785 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+01-01 18:43:00.931  1689  2785 W YouTubeMusic: 	at snu.run(PG:5)
+01-01 18:43:00.931  1689  2785 W YouTubeMusic: Caused by: zvm: Precondition check failed.
+01-01 18:43:00.931  1689  2785 W YouTubeMusic: 	at abpb.e(PG:5)
+01-01 18:43:00.931  1689  2785 W YouTubeMusic: 	at zhp.f(PG:1)
+01-01 18:43:00.931  1689  2785 W YouTubeMusic: 	at zhp.e(PG:1)
+01-01 18:43:00.931  1689  2785 W YouTubeMusic: 	at zgl.run(PG:19)
+01-01 18:43:00.931  1689  2785 W YouTubeMusic: 	at aosb.run(PG:3)
+01-01 18:43:00.931  1689  2785 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-01 18:43:00.931  1689  2785 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-01 18:43:00.931  1689  2785 W YouTubeMusic: 	at yxr.run(PG:11)
+01-01 18:43:00.931  1689  2785 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+01-01 18:43:00.931  1689  2785 W YouTubeMusic: Caused by: efc
+01-01 18:43:00.931  1689  2785 W YouTubeMusic: 	at zgl.run(PG:13)
+01-01 18:43:00.931  1689  2785 W YouTubeMusic: 	... 5 more
+01-01 18:43:00.948  1106  1106 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1800.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=246168, downTime=246168, deviceId=-1, source=0x1002, displayId=0, eventId=-503908487 }
+01-01 18:43:01.153  6218  6297 I Icing   : Internal init done: storage state 0
+01-01 18:43:01.166  6218  6257 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=30
+01-01 18:43:01.176  6218  6297 I Icing   : 6 corpora need re-polling
+01-01 18:43:01.194  6174  6182 I .gms.persistent: Background concurrent copying GC freed 198580(11MB) AllocSpace objects, 11(244KB) LOS objects, 49% free, 12MB/24MB, paused 27us,26us total 170.743ms
+01-01 18:43:01.204  6218  6257 I Icing   : Query from package: com.google.android.gms, component: AppsCorpus, restrict package: com.google.android.gms, start: 0, num: 100
+01-01 18:43:01.206  6218  6542 W gle.android.gms: Long monitor contention with owner [com.google.android.gms.chimera.container.intentoperation.GmsIntentOperationChimeraService-Executor] processing com.google.android.gms.icing.proxy.UpdateIcingCorporaIntentOperation for action android.intent.action.PACKAGE_CHANGED (6534) at void hjm.run()(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3) waiters=0 in void hjm.run() for 1.140s
+01-01 18:43:01.234  6218  6342 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=36
+01-01 18:43:01.241  6218  6297 I Icing   : Post-init done
+01-01 18:43:01.245  6218  6297 W Icing   : No valid account for uploading user actions
+01-01 18:43:01.255  6218  6297 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+01-01 18:43:01.256  6218  6297 W Icing   : No valid account for uploading user actions
+01-01 18:43:01.258  6218  6297 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+01-01 18:43:01.259  6218  6297 W Icing   : No valid account for uploading user actions
+01-01 18:43:01.263  6218  6297 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+01-01 18:43:01.264  6218  6297 W Icing   : No valid account for uploading user actions
+01-01 18:43:01.267  6218  6297 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+01-01 18:43:01.268  6218  6297 I Icing   : Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms
+01-01 18:43:01.333  1106  1106 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=600.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=246553, downTime=246168, deviceId=-1, source=0x1002, displayId=0, eventId=-502785519 }
+01-01 18:43:01.767  6218  6297 I Icing   : Indexing com.google.android.gms-postals_data_id from com.google.android.gms
+01-01 18:43:01.770  6218  6297 I Icing   : Indexing done com.google.android.gms-postals_data_id
+01-01 18:43:01.773  6218  6297 I Icing   : Indexing com.google.android.gms-emails_data_id from com.google.android.gms
+01-01 18:43:01.834  6218  6297 I Icing   : Indexing done com.google.android.gms-emails_data_id
+01-01 18:43:01.842  6218  6297 I Icing   : Indexing com.google.android.gms-contacts_contact_id from com.google.android.gms
+01-01 18:43:01.844  6218  6297 I Icing   : Indexing done com.google.android.gms-contacts_contact_id
+01-01 18:43:01.854  6218  6297 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+01-01 18:43:01.872  5810  5863 D EGL_emulation: app_time_stats: avg=143.87ms min=75.39ms max=291.59ms count=7
+01-01 18:43:02.003  1106  1106 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1800.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=247222, downTime=247222, deviceId=-1, source=0x1002, displayId=0, eventId=-859272822 }
+01-01 18:43:02.100   519   549 D OomAdjuster: Not killing cached processes
+01-01 18:43:02.122  6218  6297 I Icing   : Indexing com.google.android.gms-phones_data_id from com.google.android.gms
+01-01 18:43:02.123  6218  6297 I Icing   : Indexing done com.google.android.gms-phones_data_id
+01-01 18:43:02.190  6218  6297 W Icing   : No valid account for uploading user actions
+01-01 18:43:02.206  6218  6297 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+01-01 18:43:02.231  6218  6297 I Icing   : Indexing done com.google.android.gms-internal.3p:MobileApplication
+01-01 18:43:02.231  6218  6297 I Icing   : Indexing done com.google.android.gms-apps
+01-01 18:43:02.380  5810  5816 I pp.falak.player: Background concurrent copying GC freed 1936508(66MB) AllocSpace objects, 4(80KB) LOS objects, 18% free, 105MB/129MB, paused 12.822ms,24us total 4.213s
+01-01 18:43:02.423  1106  1106 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=600.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=247643, downTime=247222, deviceId=-1, source=0x1002, displayId=0, eventId=-552242331 }
+01-01 18:43:02.999  5810  5863 D EGL_emulation: app_time_stats: avg=134.12ms min=101.00ms max=159.39ms count=8
+01-01 18:43:03.190   849   923 D EGL_emulation: app_time_stats: avg=2965.41ms min=2965.41ms max=2965.41ms count=1
+01-01 18:43:03.206   519   614 D ActivityManager: freezing 3930 com.google.android.rkpdapp
+01-01 18:43:03.217  6218  6297 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+01-01 18:43:03.218  6218  6297 I Icing   : Indexing done com.google.android.gms-apps
+01-01 18:43:03.231  6218  6297 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+01-01 18:43:03.232  6218  6297 I Icing   : Indexing done com.google.android.gms-apps
+01-01 18:43:03.232  6218  6297 I Icing   : Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms
+01-01 18:43:03.240  6218  6297 I Icing   : Indexing done com.google.android.gms-internal.3p:MobileApplication
+01-01 18:43:03.242   849   849 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+01-01 18:43:03.544  6174  6182 I .gms.persistent: Background concurrent copying GC freed 230064(13MB) AllocSpace objects, 1(20KB) LOS objects, 49% free, 12MB/24MB, paused 74us,23us total 116.460ms
+01-01 18:43:03.803  5810  5816 I pp.falak.player: Background young concurrent copying GC freed 1059375(37MB) AllocSpace objects, 0(0B) LOS objects, 18% free, 102MB/126MB, paused 1.870ms,20us total 150.345ms
+01-01 18:43:03.870  6174  6320 I HeterodyneSyncScheduler: Scheduling Phenotype for a PhenotypeSyncImmediately(7, com.google.android.platform.runtime_native_boot) one off with window [1, 2] in seconds [CONTEXT service_id=51 ]
+01-01 18:43:03.878  6218  6304 I GmsDebugLogger: [73] 1801
+01-01 18:43:03.883  6218  6304 W ZappDownloader: No successful module downloads for requested features [].
+01-01 18:43:03.883  6218  6304 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[VisionBarcode.optional:231818100800],[MapsCoreDynamite.integ:264320701100800],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800],[MlkitBarcodeUi.optional:231818100000]
+01-01 18:43:03.889  6174  6325 W .gms.persistent: Long monitor contention with owner [com.google.android.gms.chimera.container.intentoperation.PersistentIntentOperationChimeraService-Executor] processing com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener for action com.google.android.gms.phenotype.COMMITTED (6360) at void hjm.run()(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3) waiters=0 in void hjm.run() for 11.889s
+01-01 18:43:03.917  6218  6304 I ChimeraConfigService: Scheduling checkin for one-off execution between [3300,43201] seconds from now (1798828983917) [CONTEXT service_id=264 ]
+01-01 18:43:03.941  6218  6536 W gle.android.gms: Long monitor contention with owner lowpool[3] (6304) at boolean zec.j(int, zdr, java.util.List, zeb)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):281) waiters=0 in boolean zec.j(int, zdr, java.util.List, zeb) for 1.380s
+01-01 18:43:03.941  6218  6536 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+01-01 18:43:03.942  6218  6304 I ChimeraConfigService: Scheduling checkin every 43201 seconds, with flex of 21600 seconds [CONTEXT service_id=264 ]
+01-01 18:43:03.973  6218  6536 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+01-01 18:43:03.997  6218  6536 I GmsDebugLogger: [73] 1801
+01-01 18:43:04.001  6218  6536 W ZappDownloader: No successful module downloads for requested features [vision.ocr].
+01-01 18:43:04.002  6218  6536 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+01-01 18:43:04.012  6218  6536 W ChimeraConfigService: Retry attempt was throttled. [CONTEXT service_id=264 ]
+01-01 18:43:04.013  6218  6536 I GmsDebugLogger: [83] 1 [vision.ocr]
+01-01 18:43:04.020  6218  6534 W Vision  : Request for optional module download of ocr failed. Request again.
+01-01 18:43:04.021  6218  6534 W Vision  : Would have logged:
+01-01 18:43:04.021  6218  6534 W Vision  : # dsae@37884fe7
+01-01 18:43:04.021  6218  6534 I Vision  : Schedule retrying download ocr at 249241 with backoff 20 seconds
+01-01 18:43:04.033  6174  6301 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.chimera.container.ConfigService finished executing. cause:5 result: 2 elapsed_millis: 10313 uptime_millis: 10313 exec_start_elapsed_seconds: 238 [CONTEXT service_id=218 ]
+01-01 18:43:04.105   159  6436 I keystore2: system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+01-01 18:43:04.106   519  2337 I ActivityManager: Broadcasting: Intent { act=app.falak.player.BENCH_HOT flg=0x400000 (has extras) }
+01-01 18:43:04.110   519  2337 I ActivityManager: Enqueued broadcast Intent { act=app.falak.player.BENCH_HOT flg=0x400000 (has extras) }: 0
+01-01 18:43:04.110  5810  5810 I FalakHot: == cinema-phone-scroll: main thread busy (>100 ms at a time) for about 7560 ms, 378 samples
+01-01 18:43:04.110  5810  5810 I FalakHot:   277 × HardwareRenderer.nSyncAndDrawFrame:-2  <-  (not the app's code)
+01-01 18:43:04.111  5810  5810 I FalakHot:   46 × HardwareRenderer.nSetStopped:-2  <-  (not the app's code)
+01-01 18:43:04.111  5810  5810 I FalakHot:   7 × ImageDecoder.nDecodeBitmap:-2  <-  BrandKt.Backdrop:92
+01-01 18:43:04.111  5810  5810 I FalakHot:   7 × DisplayEventReceiver.nativeGetLatestVsyncEventData:-2  <-  (not the app's code)
+01-01 18:43:04.111  5810  5810 I FalakHot:   4 × BinderProxy.transactNative:-2  <-  MainActivity$onCreate$3$1$1$1.invokeSuspend:44
+01-01 18:43:04.111  5810  5810 I FalakHot:   4 × AssetManager.nativeOpenNonAsset:-2  <-  BrandKt.Backdrop:92
+01-01 18:43:04.111  5810  5810 I FalakHot:   3 × MessageQueue.nativePollOnce:-2  <-  (not the app's code)
+01-01 18:43:04.111  5810  5810 I FalakHot:   2 × Object.wait:-2  <-  (not the app's code)
+01-01 18:43:04.111  5810  5810 I FalakHot:   2 × LineBreaker.nComputeLineBreaks:-2  <-  PlacesKt$$ExternalSyntheticLambda3.invoke:1165
+01-01 18:43:04.111  5810  5810 I FalakHot:   2 × BinderProxy.transactNative:-2  <-  AutoSync.<init>:21
+01-01 18:43:04.111  5810  5810 I FalakHot:   2 × BinderProxy.transactNative:-2  <-  (not the app's code)
+01-01 18:43:04.111  5810  5810 I FalakHot:   2 × Unsafe.unpark:-2  <-  (not the app's code)
+01-01 18:43:04.111  5810  5810 I FalakHot:   1 × ArrayDeque.ensureCapacity$1:1  <-  SeriesScreenKt$SeriesScreen$4$$ExternalSyntheticLambda2.invoke:77
+01-01 18:43:04.111  5810  5810 I FalakHot:   1 × ParcelableSnapshotMutableState.getFirstStateRecord:1  <-  (not the app's code)
+01-01 18:43:04.111  5810  5810 I FalakHot:   1 × ArrayList.add:473  <-  ClassicHomeKt$ClassicPanel$1$1.invoke:39
+01-01 18:43:04.112   519   538 I ActivityManager: Broadcast completed: result=0
+01-01 18:43:04.141  6174  6301 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.gcm.gmsproc.GcmInGmsTaskService started execution. cause:5 exec_start_elapsed_seconds: 249 [CONTEXT service_id=218 ]
+01-01 18:43:04.176  6174  6217 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.gcm.gmsproc.GcmInGmsTaskService finished executing. cause:5 result: 1 elapsed_millis: 62 uptime_millis: 62 exec_start_elapsed_seconds: 249 [CONTEXT service_id=218 ]
+01-01 18:43:04.201  6174  6301 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.icing.proxy.IcingInternalCorporaUpdateService started execution. cause:5 exec_start_elapsed_seconds: 249 [CONTEXT service_id=218 ]
+01-01 18:43:04.219  6174  6403 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.icing.proxy.IcingInternalCorporaUpdateService finished executing. cause:5 result: 1 elapsed_millis: 29 uptime_millis: 29 exec_start_elapsed_seconds: 249 [CONTEXT service_id=218 ]
+01-01 18:43:04.309  6174  6575 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.udc.service.UdcContextInitService started execution. cause:5 exec_start_elapsed_seconds: 249 [CONTEXT service_id=218 ]
+01-01 18:43:04.333  6174  6284 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.udc.service.UdcContextInitService finished executing. cause:5 result: 1 elapsed_millis: 56 uptime_millis: 56 exec_start_elapsed_seconds: 249 [CONTEXT service_id=218 ]
+01-01 18:43:04.352  6174  6575 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.telephonyspam.sync.SpamListSyncTaskService started execution. cause:5 exec_start_elapsed_seconds: 249 [CONTEXT service_id=218 ]
+01-01 18:43:04.352  6218  6304 I TelephonySpamChimeraSer: Running Telephony Spam Chimera Service [CONTEXT service_id=150 ]
+01-01 18:43:04.355  5810  5816 I pp.falak.player: Background young concurrent copying GC freed 989121(29MB) AllocSpace objects, 0(0B) LOS objects, 13% free, 109MB/126MB, paused 901us,830us total 179.032ms
+01-01 18:43:04.363  6174  6284 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.telephonyspam.sync.SpamListSyncTaskService finished executing. cause:5 result: 2 elapsed_millis: 20 uptime_millis: 20 exec_start_elapsed_seconds: 249 [CONTEXT service_id=218 ]
+01-01 18:43:04.394  6174  6575 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.auth.account.be.legacy.AuthCronService started execution. cause:5 exec_start_elapsed_seconds: 249 [CONTEXT service_id=218 ]
+01-01 18:43:04.428  6174  6575 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.auth.account.be.legacy.AuthCronService finished executing. cause:5 result: 3 elapsed_millis: 41 uptime_millis: 41 exec_start_elapsed_seconds: 249 [CONTEXT service_id=218 ]
+01-01 18:43:04.449  6174  6403 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.checkin.CheckinService started execution. cause:5 exec_start_elapsed_seconds: 249 [CONTEXT service_id=218 ]
+01-01 18:43:04.464  6174  6575 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.checkin.CheckinService finished executing. cause:5 result: 3 elapsed_millis: 24 uptime_millis: 24 exec_start_elapsed_seconds: 249 [CONTEXT service_id=218 ]
+01-01 18:43:04.483  6174  6403 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.clearcut.uploader.QosUploaderService started execution. cause:5 exec_start_elapsed_seconds: 249 [CONTEXT service_id=218 ]
+01-01 18:43:04.511  6174  6575 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.clearcut.uploader.QosUploaderService finished executing. cause:5 result: 1 elapsed_millis: 34 uptime_millis: 34 exec_start_elapsed_seconds: 249 [CONTEXT service_id=218 ]
+01-01 18:43:04.622  5810  6391 I pp.falak.player: IncrementDisableThreadFlip blocked for 5.602ms
+01-01 18:43:04.804  5810  5863 D EGL_emulation: app_time_stats: avg=451.18ms min=87.08ms max=1306.57ms count=4
+01-01 18:43:05.337   519   595 D ActivityManager: freezer override set to true
+01-01 18:43:05.341   519   595 D ActivityManager: sync unfroze 1065 com.android.settings for 19
+01-01 18:43:05.346   519   595 D ActivityManager: sync unfroze 3813 com.google.android.gm for 19
+01-01 18:43:05.346   519   595 D ActivityManager: sync unfroze 2117 com.google.android.as.oss for 19
+01-01 18:43:05.346   519   595 D ActivityManager: sync unfroze 3930 com.google.android.rkpdapp for 19
+01-01 18:43:05.466   849   849 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+01-01 18:43:05.515  6174  6182 I .gms.persistent: Background young concurrent copying GC freed 193802(11MB) AllocSpace objects, 0(0B) LOS objects, 47% free, 12MB/23MB, paused 15.577ms,16us total 52.184ms
+01-01 18:43:05.628  5810  5816 I pp.falak.player: Background young concurrent copying GC freed 821410(24MB) AllocSpace objects, 0(0B) LOS objects, 10% free, 113MB/126MB, paused 1.958ms,48us total 1.011s
+01-01 18:43:05.634  1689  2785 W YouTubeMusic: Could not register for notifications with InnerTube: 
+01-01 18:43:05.634  1689  2785 W YouTubeMusic: abqx: zvm: Precondition check failed.
+01-01 18:43:05.634  1689  2785 W YouTubeMusic: 	at abqn.apply(Unknown Source:4)
+01-01 18:43:05.634  1689  2785 W YouTubeMusic: 	at yyi.r(PG:5)
+01-01 18:43:05.634  1689  2785 W YouTubeMusic: 	at yyi.b(PG:2)
+01-01 18:43:05.634  1689  2785 W YouTubeMusic: 	at abqp.d(PG:4)
+01-01 18:43:05.634  1689  2785 W YouTubeMusic: 	at agsb.c(PG:63)
+01-01 18:43:05.634  1689  2785 W YouTubeMusic: 	at agsb.i(PG:4)
+01-01 18:43:05.634  1689  2785 W YouTubeMusic: 	at agsb.c(PG:92)
+01-01 18:43:05.634  1689  2785 W YouTubeMusic: 	at agsb.j(PG:38)
+01-01 18:43:05.634  1689  2785 W YouTubeMusic: 	at agsb.d(PG:3)
+01-01 18:43:05.634  1689  2785 W YouTubeMusic: 	at agrz.run(Unknown Source:2)
+01-01 18:43:05.634  1689  2785 W YouTubeMusic: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+01-01 18:43:05.634  1689  2785 W YouTubeMusic: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+01-01 18:43:05.634  1689  2785 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-01 18:43:05.634  1689  2785 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-01 18:43:05.634  1689  2785 W YouTubeMusic: 	at smg.run(PG:2)
+01-01 18:43:05.634  1689  2785 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+01-01 18:43:05.634  1689  2785 W YouTubeMusic: 	at snu.run(PG:5)
+01-01 18:43:05.634  1689  2785 W YouTubeMusic: Caused by: zvm: Precondition check failed.
+01-01 18:43:05.634  1689  2785 W YouTubeMusic: 	at abpb.e(PG:5)
+01-01 18:43:05.634  1689  2785 W YouTubeMusic: 	at zhp.f(PG:1)
+01-01 18:43:05.634  1689  2785 W YouTubeMusic: 	at zhp.e(PG:1)
+01-01 18:43:05.634  1689  2785 W YouTubeMusic: 	at zgl.run(PG:19)
+01-01 18:43:05.634  1689  2785 W YouTubeMusic: 	at aosb.run(PG:3)
+01-01 18:43:05.634  1689  2785 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-01 18:43:05.634  1689  2785 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-01 18:43:05.634  1689  2785 W YouTubeMusic: 	at yxr.run(PG:11)
+01-01 18:43:05.634  1689  2785 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+01-01 18:43:05.634  1689  2785 W YouTubeMusic: Caused by: efc
+01-01 18:43:05.634  1689  2785 W YouTubeMusic: 	at zgl.run(PG:13)
+01-01 18:43:05.634  1689  2785 W YouTubeMusic: 	... 5 more
+01-01 18:43:05.655   519   595 D ActivityManager: freezer override set to false
+--------- beginning of kernel
+01-01 18:43:05.943     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6587 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
