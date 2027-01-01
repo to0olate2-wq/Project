@@ -150,7 +150,7 @@ internal object ExoBuild {
                 }
             }
 
-            // (11.0) HiSilicon boxes: a new decoder whenever the picture's size changes (FreshDecoder). Elsewhere as it was.
+            // (11.0) HiSilicon and Realtek boxes: a new decoder whenever the picture's size changes (FreshDecoder). Elsewhere as it was.
             override fun buildVideoRenderers(
                 context: Context,
                 extensionRendererMode: Int,
@@ -161,7 +161,7 @@ internal object ExoBuild {
                 allowedVideoJoiningTimeMs: Long,
                 out: java.util.ArrayList<androidx.media3.exoplayer.Renderer>,
             ) {
-                if (!app.falak.player.player.PlayableVideo.hisilicon) {
+                if (!app.falak.player.player.PlayableVideo.freshDecoder) {
                     super.buildVideoRenderers(
                         context, extensionRendererMode, mediaCodecSelector, enableDecoderFallback, eventHandler, eventListener,
                         allowedVideoJoiningTimeMs, out,

@@ -106,6 +106,11 @@ internal fun PlayerActivity.releaseEngine() {
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.releasePlayer() {
     val p = player ?: return
+    // (Let go already: kept then, and a stopped player can't say any more that it had reached the end.)
+    if (lettingGo) {
+        releaseEngine()
+        return
+    }
     saveProgress()
     val ch = queue.getOrNull(index)
     if (castingTo == null) {
@@ -117,6 +122,22 @@ internal fun PlayerActivity.releasePlayer() {
         resumePositionMs = castPlaceOf(ch) ?: p.currentPosition
     }
     releaseEngine()
+}
+
+/** (12.6) Closing: the stream and the decoder are let go at once without waiting for them (see onPause). */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+internal fun PlayerActivity.letGo() {
+    val p = exo
+    if (p == null) {
+        releasePlayer()
+        return
+    }
+    saveProgress()
+    lettingGo = true
+    releaseShift()
+    // (Its last words, "stopped", aren't a channel that failed.)
+    p.removeListener(listener)
+    p.stop()
 }
 
 /** The media session for the engine now playing (Listen mode has its own, "listen"). */

@@ -38,4 +38,11 @@ class PlayableVideoTest {
         assertFalse(FreshDecoder.needsNew(f(1920, 1080, 1), f(1920, 1080, 2)))
         assertEquals(250L, FreshDecoder.REST_MS)
     }
+
+    /** (12.6) The owner's box is a Realtek one: 11.0's new decoder for each size never ran there. */
+    @Test
+    fun boxesThatGetANewDecoderForEachSize() {
+        for (n in listOf("OMX.realtek.video.decoder", "OMX.realtek.video.dec", "c2.rtk.avc.decoder", "OMX.hisi.video.decoder.avc")) assertTrue(n, PlayableVideo.needsFresh(n))
+        for (n in listOf("OMX.google.h264.decoder", "c2.android.avc.decoder", "OMX.qcom.video.decoder.avc", "OMX.amlogic.avc.decoder.awesome", "OMX.MTK.VIDEO.DECODER.AVC", "OMX.Exynos.avc.dec")) assertFalse(n, PlayableVideo.needsFresh(n))
+    }
 }
