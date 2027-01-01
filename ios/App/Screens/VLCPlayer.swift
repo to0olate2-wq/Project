@@ -115,7 +115,7 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
         let t = player.time.intValue, now = Date()
         guard t != said.ms else {
             // It can stand still from then on, with the picture going: then the minutes go by the iPhone's.
-            if said.ms != 0, now.timeIntervalSince(said.at) > 2.5 {
+            if heard, now.timeIntervalSince(said.at) > 2.5 {
                 let drawn = self.drawn
                 stuck = drawn > drawnThen && drawnThen > 0 && player.isPlaying
                 said = (t, now, said.own + (stuck ? Int64(now.timeIntervalSince(said.at) * 1000) : 0))
@@ -124,12 +124,14 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
             return
         }
         let passed = Int64(now.timeIntervalSince(said.at) * 1000), by = Int64(t) - Int64(said.ms)
-        let anew = said.ms != 0 && (by < -1_000 || by > passed + 2_500)
-        said = (t, now, said.ms == 0 ? Int64(t) : said.own + (anew ? min(passed, 1_000) : by))
+        // (It goes through 0 when the channel begins anew: only the first time does it say where this is.)
+        let anew = heard && (by < -1_000 || by > passed + 2_500)
+        said = (t, now, heard ? said.own + (anew ? min(passed, 1_000) : by) : Int64(t))
+        heard = true
         drawnThen = drawn
         stuck = false
     }
-    private var drawnThen = 0, stuck = false
+    private var drawnThen = 0, stuck = false, heard = false
     /// The pictures shown so far (not in every VLC's Swift interface).
     private var drawn: Int {
         guard let m = player.media, m.responds(to: NSSelectorFromString("numberOfDisplayedPictures")) else { return 0 }

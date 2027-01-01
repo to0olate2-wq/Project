@@ -99,7 +99,7 @@ Signing, TestFlight and the App Store need the owner's Apple Developer account a
   tables may move, and the clock may be on another stream than they say; with pause and rewind off the channel still goes
   through the buffer, a minute of it (`Timeshift.rewinds` false: nothing offered). Left to VLC: HLS, a channel the buffer
   couldn't open, teletext in other alphabets and its pages that aren't subtitles. "About this stream" says why in brackets.
-  Test channels: 5 captions (`scripts/captions_ts.py`), 7 Arabic of a kind without a name, 8 the same listed after 20 s. A second
+  Test channels: 5 captions (`scripts/captions_ts.py`), 7 Arabic of a kind without a name (VLC 3.0.20 leaves it out of its list), 8 Arabic listed after 20 s. A second
   language in one stream has a small number from VLC that isn't its stream's: found by its name.
   Test: channel 6 (`scripts/teletext_ts.py`). The test channel is made by
   `scripts/make-subs-ts.py` (each subtitle names its second, the picture has the time on it).

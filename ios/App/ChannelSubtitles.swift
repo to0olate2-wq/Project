@@ -112,7 +112,7 @@ private final class Reading: @unchecked Sendable {
     init(ring: TsRing, start: Int64) {
         self.ring = ring
         self.start = start
-        Task.detached(priority: .utility) { [self] in await run() }
+        Task.detached(priority: .userInitiated) { [self] in await run() }
     }
 
     var lost: String? { lock.withLock { failed } }

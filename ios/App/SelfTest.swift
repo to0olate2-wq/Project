@@ -501,8 +501,9 @@ enum SelfTest {
                 "listed in \(listed ?? -1) ms: \(names); \(words); \(who); \(ages.map(String.init).joined(separator: " "))")
         }
         await drawnByApp(4, "Closed captions 1", "closed captions are drawn by the app too")
-        await drawnByApp(6, "Track", "subtitles of a kind VLC has no name for are drawn by the app too")
-        await drawnByApp(7, "Track", "and ones a channel lists only later, when VLC lists them", maybe: true)
+        // (VLC 3.0.20 doesn't list these at all: nothing to pick, nothing to stutter.)
+        await drawnByApp(6, "Track", "subtitles of a kind VLC has no name for, if it lists them, are the app's too", maybe: true)
+        await drawnByApp(7, "DVB subtitles - [Arabic]", "and ones a channel lists only later")
         // With pause and rewind off, they still are.
         Prefs.shared.settings.liveBuffer = "off"
         await drawnByApp(3, "DVB subtitles", "with pause and rewind off, subtitles are still drawn by the app")

@@ -17,8 +17,8 @@ TEXT = teletext(SUBS)
 HIDDEN = captions(SUBS)
 
 
-def later(src, seconds):
-    """Lists its Arabic subtitles only after a while, as when a programme with some begins, and as a kind players have no word for."""
+def later(src, seconds, kind):
+    """Lists its Arabic subtitles only after a while, as when a programme with some begins, and as this kind."""
     d, P = bytearray(src), 188
     for i in range(0, len(d), P):
         if (d[i + 1] & 0x1F) << 8 | d[i + 2] != 0x1000 or not d[i + 1] & 0x40:
@@ -31,7 +31,7 @@ def later(src, seconds):
             m = 5 + ((d[k + 3] & 15) << 8 | d[k + 4])
             one = bytearray(d[k:k + m])
             q = one.find(b"\x59", 5) if one[0] == 6 and b"ara" in one else -1
-            if q >= 0: one[q + 5] = 0x15
+            if q >= 0: one[q + 5] = kind
             if q < 0 or i >= len(d) * seconds / 120: streams += bytes(one)
             k += m
         new = bytearray(head + streams)
@@ -42,8 +42,8 @@ def later(src, seconds):
     return bytes(d)
 
 
-# The seventh's Arabic is of a kind without a name, and the eighth's begins later too.
-NAMELESS, LATER = later(SUBS, 0), later(SUBS, 20)
+# The seventh's Arabic is of a kind VLC has no name for, and the eighth's begins later.
+NAMELESS, LATER = later(SUBS, 0, 0x15), later(SUBS, 20, 0x10)
 FILMS = {".mkv": (open(os.path.join(HERE, "film.mkv"), "rb").read(), "video/x-matroska"),
          ".mp4": (open(os.path.join(HERE, "film.mp4"), "rb").read(), "video/mp4")}
 SECONDS = 120.0
