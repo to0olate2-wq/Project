@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.padding
 import app.falak.player.PrayerAlerts
 import app.falak.player.ProgramAlerts
 import app.falak.player.player.PictureSizes
+import app.falak.player.player.ScreenLayouts
 import app.falak.player.player.TrackMemory
 import app.falak.player.player.LiveCaptions
 import app.falak.player.player.SleepTimer
@@ -438,7 +439,34 @@ class PlayerActivity : ComponentActivity() {
     internal var addScreenButton: View? = null
     internal lateinit var dualBar: LinearLayout
     internal lateinit var touchLayer: View
-    internal val hideDualHint = Runnable { if (::dualHint.isInitialized) dualHint.visibility = View.GONE }
+    internal val hideDualHint = Runnable { if (::dualHint.isInitialized) endDualHint() }
+
+    /** (12.4) How the screens stand on this device, and the saved sets. */
+    internal val screenSets by lazy { app.falak.player.player.ScreenSets(this, tvLayout) }
+
+    /** The layouts in use (a saved set brings its own; picking one keeps it). */
+    internal var twoLayout = ""
+    internal var moreLayout = ""
+    internal var smallCorner = 0
+    internal var layoutsTaken = false
+
+    /** The picture that is big when they aren't all one size (0 = the main one). */
+    internal var bigAt = 0
+
+    /** One big, the others beside it: the small one the remote was on last. */
+    internal var lastSmall = -1
+
+    /** Phones: where the small picture is while a finger moves it. */
+    internal var smallDragged: IntArray? = null
+
+    /** The main picture lies over the others (it is the small one). */
+    internal var mainOver = false
+
+    /** When its picture's surface was last made again for that. */
+    internal var restackedAt = 0L
+
+    /** The names and how-to are shown (with one picture full they go after a few seconds). */
+    internal var dualTold = false
 
     /** The channel the list opens on when it isn't the main picture's (two-screen mode). */
     internal var browserFocusId by mutableStateOf<String?>(null)
@@ -708,7 +736,7 @@ class PlayerActivity : ComponentActivity() {
         // a More. (8.10: Menu went, Back does the same; Rotation went, the phone's own setting does it.)
         browseButton = pill("Channels", R.drawable.ic_pl_channels) { openBrowser() }
         // Live TV: a second channel beside this one.
-        twoButton = pill("Two screens", R.drawable.ic_pl_two) { startPickingSecond() }.apply { visibility = View.GONE }
+        twoButton = pill("Two screens", R.drawable.ic_pl_two) { openTwoScreens() }.apply { visibility = View.GONE }
         // (12.0) The guide shows another channel's programmes: find the right one and keep it.
         guideButton = pill("Wrong TV guide", R.drawable.ic_pl_guide_fix) { showGuideFix() }.apply { visibility = View.GONE }
         // Watching a show from its start: back to the live channel.
@@ -813,6 +841,7 @@ class PlayerActivity : ComponentActivity() {
             d.onClosed = {
                 drawerShown = false
                 controlsBesidePanel(false)
+                if (dual != null) applyVideoArea()
                 playerView.controllerShowTimeoutMs = 3500
                 if (!locked && (playerView.isControllerFullyVisible || !tvLayout)) playerView.showController()
             }
@@ -1027,7 +1056,7 @@ class PlayerActivity : ComponentActivity() {
                             val prayer by PrayerAlerts.current.collectAsState()
                             val noticed = prayer != null || ProgramAlerts.current.collectAsState().value.let { it != null && it.channelId != currentChannelId }
                             // (12.3) The channel's banner is in the same corner: one of them at a time.
-                            androidx.compose.runtime.SideEffect { bannerView.alpha = if (noticed) 0f else 1f }
+                            androidx.compose.runtime.SideEffect { bannerView.alpha = if (noticed) 0f else 1f; dualHint.alpha = if (noticed && smallOn) 0f else 1f }
                             PrayerBanner(prayer.takeIf { !window && !(drawerShown && !roomBeside) }, paused = prayerPaused) { endPrayerPause(resume = false) }
                             // A programme reminder (not for the channel already on screen).
                             val alert by ProgramAlerts.current.collectAsState()
@@ -1406,6 +1435,12 @@ class PlayerActivity : ComponentActivity() {
             // doesn't work, the buffer kept).
             if (internetWait.explains(error.errorCode)) {
                 waitForInternet(ch)
+                return
+            }
+            // (12.4) The screens just changed places and the decoder lost its surface: the same again, once (not VLC).
+            if (exo != null && android.os.SystemClock.elapsedRealtime() - restackedAt < 5_000L && DualPane.notTheStream(error)) {
+                restackedAt = 0L
+                p.prepare()
                 return
             }
             // Through the buffer it didn't work: the channel plays directly, as before.
@@ -2456,14 +2491,15 @@ class PlayerActivity : ComponentActivity() {
 
     // ---- two channels at once ----
 
-    /** OK went down on the remote (several screens): held, it adds a screen; let go, the channel list. */
+    /** OK went down on the remote (several screens): held, it adds a screen; let go, the list of what can be done. */
     private var dualOkHeld = false
+    private var dualOkDown = false
 
     /**
      * The remote with several screens. Two: Left/Right choose the picture heard, Up/Down (and CH±)
      * change its channel. Three or four (a 2×2 grid): the arrows choose the picture, CH± change
-     * its channel. OK opens the channel list for it, OK held adds a screen, Back goes back to one
-     * screen (the one heard).
+     * its channel. (12.4) OK opens what can be done with the screens (it was the channel list, which
+     * the Menu key still opens), OK held adds a screen, Back goes back to one screen (the one heard).
      */
     private fun dualKey(event: KeyEvent): Boolean {
         val grid = panes.size >= 2
@@ -2476,7 +2512,11 @@ class PlayerActivity : ComponentActivity() {
                 }
                 KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> {
                     val right = event.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT
-                    val next = if (grid) {
+                    val next = if (oneBigOn) {
+                        ScreenLayouts.stepOneBig(heard, bigAt, panes.size + 1, left = !right, right = right, last = lastSmall)
+                    } else if (smallOn) {
+                        1 - heard // one over the other: either arrow goes to the other picture
+                    } else if (grid) {
                         // The other picture in the same row (when there is one).
                         val col = heard % 2
                         val target = heard - col + (if (right) 1 else 0)
@@ -2496,6 +2536,7 @@ class PlayerActivity : ComponentActivity() {
                         val down = event.keyCode == KeyEvent.KEYCODE_DPAD_DOWN
                         val target = (heard % 2) + (if (down) 2 else 0)
                         val next = when {
+                            oneBigOn -> ScreenLayouts.stepOneBig(heard, bigAt, panes.size + 1, up = !down, down = down)
                             target <= panes.size -> target
                             down && 2 <= panes.size -> 2 // three screens: the one below on the left
                             else -> heard
@@ -2520,6 +2561,7 @@ class PlayerActivity : ComponentActivity() {
                 }
                 KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
                     if (event.repeatCount == 0) {
+                        dualOkDown = true
                         dualOkHeld = false
                     } else if (!dualOkHeld) {
                         // Held: a channel for one more screen.
@@ -2542,8 +2584,9 @@ class PlayerActivity : ComponentActivity() {
         } else if (event.action == KeyEvent.ACTION_UP) {
             when (event.keyCode) {
                 KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
-                    // A short press: the channel list for the picture heard.
-                    if (!dualOkHeld) openBrowserForDual()
+                    // A short press. (One that began elsewhere, on a row of a list just closed, isn't one.)
+                    if (dualOkDown && !dualOkHeld) showScreens()
+                    dualOkDown = false
                     dualOkHeld = false
                     return true
                 }
@@ -2574,11 +2617,12 @@ class PlayerActivity : ComponentActivity() {
             d.previewWith(stand, listOf(ch), 0)
         }
         heard = heardAt
+        takeScreenLayouts()
         playerView.hideController()
         playerView.useController = false
         bannerView.visibility = View.GONE
         dualChanged()
-        dualHint.visibility = View.VISIBLE
+        showDualHint()
         handler.removeCallbacks(hideDualHint)
     }
 

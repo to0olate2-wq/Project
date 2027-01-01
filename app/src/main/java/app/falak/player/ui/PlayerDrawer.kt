@@ -48,6 +48,8 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
         val trailing: String? = null,
         /** Keeps the panel open after the row is picked (it shows another list itself). */
         val keepOpen: Boolean = false,
+        /** (12.4) A line icon before the words (0: none). */
+        val icon: Int = 0,
         val action: () -> Unit,
     )
 
@@ -349,6 +351,13 @@ class PlayerDrawer(private val context: Context, private val tv: Boolean, privat
             addState(intArrayOf(android.R.attr.state_focused), if (tv) shape(0xFFE8E2D8.toInt(), 0) else shape(0x40F3EEE6, 0x66F3EEE6))
             addState(intArrayOf(android.R.attr.state_pressed), shape(0x33F3EEE6, 0))
             addState(intArrayOf(), shape(if (r.checked) 0x1FF3EEE6 else Color.TRANSPARENT, 0))
+        }
+        if (r.icon != 0) {
+            addView(android.widget.ImageView(context).apply {
+                setImageResource(r.icon)
+                imageTintList = words(if (r.muted) quiet else Color.WHITE, DARK)
+                isDuplicateParentStateEnabled = true
+            }, LinearLayout.LayoutParams(dp(if (tv) 22 else 20), dp(if (tv) 22 else 20)).apply { marginEnd = dp(13) })
         }
         val texts = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL

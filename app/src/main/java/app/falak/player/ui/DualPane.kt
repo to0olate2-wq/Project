@@ -80,8 +80,18 @@ internal class DualPane(
         private set
     val channel: Channel? get() = list.getOrNull(index)
 
+    /** (12.4) Its picture lies over another one's (the small one in a corner). */
+    fun setOver(on: Boolean) {
+        if (on == over) return
+        over = on
+        (view.videoSurfaceView as? android.view.SurfaceView)?.let { putOver(it, on) }
+    }
+
+    private var over = false
     private var player: ExoPlayer? = null
     private var retried = false
+    private var decoderFailures = 0
+    private var decoderFailedAt = 0L
     private var url = ""
     private var heard = false
 
@@ -102,6 +112,17 @@ internal class DualPane(
                 p.seekToDefaultPosition()
                 p.prepare()
                 return
+            }
+            // (12.4) The decoder, not the stream (it can lose its picture's surface as the screens change places, seen on an
+            // emulator): the same address again, twice in a minute at most.
+            if (notTheStream(error)) {
+                val now = android.os.SystemClock.elapsedRealtime()
+                if (now - decoderFailedAt > 60_000L) decoderFailures = 0
+                decoderFailedAt = now
+                if (decoderFailures++ < 2) {
+                    p.prepare()
+                    return
+                }
             }
             if (!retried) {
                 retried = true
@@ -142,12 +163,6 @@ internal class DualPane(
         val u = if (preferHls && ch.url.contains("/live/") && ch.url.endsWith(".ts")) ch.url.removeSuffix(".ts") + ".m3u8" else ch.url
         load(u)
         onChange()
-    }
-
-    /** The next or previous channel of its list. */
-    fun zap(delta: Int) {
-        if (list.size < 2) return
-        play(list, (index + delta).mod(list.size))
     }
 
     /** Only the picture being heard makes a sound. */
@@ -210,6 +225,24 @@ internal class DualPane(
         message.text = text.orEmpty()
         message.visibility = if (text == null) View.GONE else View.VISIBLE
         onChange()
+    }
+
+    companion object {
+        /** A renderer or something unexpected failed; the address and what it sends are fine. */
+        fun notTheStream(error: PlaybackException): Boolean =
+            (error as? androidx.media3.exoplayer.ExoPlaybackException)?.type?.let { it != androidx.media3.exoplayer.ExoPlaybackException.TYPE_SOURCE } == true
+
+        /**
+         * Which of two pictures lying over each other is in front is settled as a picture's surface is made: it is made
+         * again here (the sound goes on meanwhile).
+         */
+        fun putOver(picture: android.view.SurfaceView, on: Boolean) {
+            val parent = picture.parent as? ViewGroup
+            val at = parent?.indexOfChild(picture) ?: -1
+            if (at >= 0) parent?.removeViewAt(at)
+            picture.setZOrderMediaOverlay(on)
+            if (at >= 0) parent?.addView(picture, at)
+        }
     }
 
     /** Screenshot tests: a stand-in player and channel, no network. */

@@ -206,6 +206,8 @@ internal fun PlayerActivity.openDrawer(
     note: CharSequence? = null,
     /** (11.6) Told once the list is closed or another takes its place. */
     gone: (() -> Unit)? = null,
+    /** The line under the heading; null: what plays, and the choice in use. */
+    about: String? = null,
 ) {
     if (inPip || !drawerReady) return
     if (big) {
@@ -216,7 +218,7 @@ internal fun PlayerActivity.openDrawer(
         playerView.hideController()
     }
     // (10.7) Under the heading: what plays, and the choice in use.
-    val under = listOfNotNull(
+    val under = about ?: listOfNotNull(
         queue.getOrNull(index)?.name?.takeIf { it.isNotBlank() },
         rows.firstOrNull { it.checked }?.label,
     ).joinToString("  ·  ")
@@ -226,6 +228,8 @@ internal fun PlayerActivity.openDrawer(
     drawer.show(title, rows, back, under, focusAt, note, gone)
     drawerShown = true
     controlsBesidePanel(true)
+    // (12.4) Several screens: the small one goes to the other side of the panel.
+    if (dual != null) applyVideoArea()
 }
 
 /** (12.2) What stands under the panel is not drawn while it is open: its ends showed round the panel's edge. */
@@ -1075,7 +1079,7 @@ internal fun PlayerActivity.runKeyAction(job: String): Boolean {
         KeyActions.SUBTITLES -> showTrackDialog(C.TRACK_TYPE_TEXT)
         KeyActions.PICTURE -> cycleAspect()
         KeyActions.LAST -> recallPrevious()
-        KeyActions.TWO -> if (live && dual == null) startPickingSecond() else return false
+        KeyActions.TWO -> if (live && dual == null) openTwoScreens() else return false
         KeyActions.SLEEP -> showSleepDialog()
         KeyActions.REWIND -> when {
             canSeek() -> seekBy(-30_000L)
