@@ -133,7 +133,7 @@ def one(ver, apk, round_):
     sh("settings put secure immersive_mode_confirmations confirmed")
     say("==", tag, "first:", start("classic", True))
     time.sleep(50)
-    for look in ("classic", "cinema"):
+    for look in os.environ.get("LOOKS", "classic,cinema").split(","):
         t = time.time()
         line = start(look, True)
         say("==", tag, look, "opened in %.1f s:" % (time.time() - t), line)

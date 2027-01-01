@@ -131,6 +131,21 @@ if SCALE > 1:
         return out
 
 LIVE, FILMS, SERIES = live_streams(), films(), series_list()
+# ARABIC=1 (12.6): most names and programmes in Arabic, long ones too, as the owner's list has them (writing them costs
+# a device more than English: joined letters, and a long one is cut again by hand).
+ARABIC = os.environ.get("ARABIC") == "1"
+AR = ["الفيل", "والبحر", "الجزء", "الثاني", "ليالي", "القاهرة", "مغامرات", "في", "المدينة", "القديمة", "حكاية", "الطريق", "الأخير", "نجوم", "الصحراء", "رسالة", "من", "الشمال", "أصدقاء", "الحارة"]
+
+
+def arabic(n):
+    return " ".join(AR[(n * 7 + k * (3 + n % 5)) % len(AR)] for k in range(2 + n % 6))
+
+
+if ARABIC:
+    for kind, items in (("قناة ", LIVE), ("", FILMS), ("مسلسل ", SERIES)):
+        for k, x in enumerate(items):
+            if k % 4 and "#####" not in x["name"]:
+                x["name"] = "%s%s %d" % (kind, arabic(k), k)
 print("catalog: %d live, %d films, %d series" % (len(LIVE), len(FILMS), len(SERIES)), flush=True)
 
 
@@ -182,7 +197,7 @@ def xmltv():
                 title = TITLES[(sid + i) % len(TITLES)]
                 cat = "Movie"
             else:
-                title = "Programme %d" % (i + 1)
+                title = "Programme %d" % (i + 1) if not ARABIC else arabic(sid + i)
                 cat = "Entertainment"
             stop = t + timedelta(minutes=30 if i % 4 else 60)
             out.append('<programme start="%s" stop="%s" channel="ch%d"><title>%s</title><desc>What is on: a made-up programme for the device check.</desc><category>%s</category></programme>'
