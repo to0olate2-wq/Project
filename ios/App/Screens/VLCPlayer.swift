@@ -107,14 +107,44 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
     /// A channel's picture subtitles, drawn by the app and not by VLC; the track in use there.
     private(set) var own: ChannelSubtitles?
     private var ownTrack: Int32?
-    /// VLC moves its clock four times a second: what it says, and when it said it.
-    private var said: (ms: Int32, at: Date) = (0, Date())
+    /// VLC moves its clock four times a second: what it says, when it said it, and the subtitles' own, which goes on when the
+    /// channel's begins anew (its provider opened it again), as `DvbReader`'s does.
+    private var said: (ms: Int32, at: Date, own: Int64) = (0, Date(), 0)
+
+    private func hear() {
+        let t = player.time.intValue, now = Date()
+        guard t != said.ms else {
+            // It can stand still from then on, with the picture going: then the minutes go by the iPhone's.
+            if said.ms != 0, now.timeIntervalSince(said.at) > 2.5 {
+                let drawn = self.drawn
+                stuck = drawn > drawnThen && drawnThen > 0 && player.isPlaying
+                said = (t, now, said.own + (stuck ? Int64(now.timeIntervalSince(said.at) * 1000) : 0))
+                drawnThen = drawn
+            }
+            return
+        }
+        let passed = Int64(now.timeIntervalSince(said.at) * 1000), by = Int64(t) - Int64(said.ms)
+        let anew = said.ms != 0 && (by < -1_000 || by > passed + 2_500)
+        said = (t, now, said.ms == 0 ? Int64(t) : said.own + (anew ? min(passed, 1_000) : by))
+        drawnThen = drawn
+        stuck = false
+    }
+    private var drawnThen = 0, stuck = false
+    /// The pictures shown so far (not in every VLC's Swift interface).
+    private var drawn: Int {
+        guard let m = player.media, m.responds(to: NSSelectorFromString("numberOfDisplayedPictures")) else { return 0 }
+        return (m.value(forKey: "numberOfDisplayedPictures") as? NSNumber)?.intValue ?? 0
+    }
+
+    #if DEBUG
+    /// For the self test: how long ago the subtitle that is up began, in ms.
+    var subtitleAge: Int64? { own?.shownForTest.map { subtitleTime - $0 } }
+    #endif
 
     private var subtitleTime: Int64 {
-        let t = player.time.intValue
-        if t != said.ms { said = (t, Date()) }
-        let since = player.isPlaying ? min(Date().timeIntervalSince(said.at), 0.5) : 0
-        return Int64(t) + Int64(since * 1000) - Int64(player.currentVideoSubTitleDelay / 1000)
+        hear()
+        let since = player.isPlaying ? min(Date().timeIntervalSince(said.at), stuck ? 3 : 0.5) : 0
+        return said.own + Int64(since * 1000) - Int64(player.currentVideoSubTitleDelay / 1000)
     }
 
     /// Picked by hand: used now and remembered for next time.
@@ -325,12 +355,12 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
 
     private func setSubtitle(_ i: Int32) {
         let n = name(of: i, in: subtitleTracks)
-        if i >= 0, let own, !own.broken, n.hasPrefix("DVB subtitles") {
+        if i >= 0, let own, !own.broken, n.hasPrefix("DVB subtitles") || n.hasPrefix("Teletext subtitles") {
             ownTrack = i
             if player.currentVideoSubTitleIndex != -1 { player.currentVideoSubTitleIndex = -1 }
             own.canvas.fill = aspect
             own.canvas.picture = player.videoSize
-            own.show(n, nth: subtitleTracks.prefix { $0.id != i }.filter { $0.name == n }.count)
+            own.show(n, nth: subtitleTracks.prefix { $0.id != i }.filter { $0.name == n }.count, id: i)
         } else {
             ownTrack = nil
             own?.hide()
@@ -351,6 +381,8 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
             if type == VLCMediaTracksInformationTypeVideo { out.append(("Video", name)) }
             if type == VLCMediaTracksInformationTypeAudio { out.append(("Sound", name)) }
         }
+        // (Who draws them tells why a channel's picture stutters with them on: VLC does it again with every frame.)
+        if live, subtitleTrack >= 0 { out.append(("Subtitles", ownTrack != nil ? "Drawn by the app" : "Drawn by VLC")) }
         return out
     }
 
@@ -458,6 +490,7 @@ final class VLCModel: PlayerModel, VLCMediaPlayerDelegate {
 
     private func refreshTime() {
         if player.time.intValue > 0 { ZapTimes.mark("moves") }
+        if live { hear() }
         clock.ms = Int64(player.time.intValue)
         if clock.ms > 0 && player.isPlaying { lastMs = clock.ms }
         clock.length = Int64(max(player.media?.length.intValue ?? 0, 0))

@@ -10,14 +10,24 @@ public struct DvbPage: Equatable, Sendable {
         public var rgba: [UInt8]
     }
 
+    /// Or a line of words (teletext): its colour there (7 white) and its row, 1 at the top to 24.
+    public struct Line: Equatable, Sendable {
+        public var text: String, colour: Int, row: Int
+        public init(text: String, colour: Int, row: Int) { self.text = text; self.colour = colour; self.row = row }
+    }
+
     /// When it shows, in 90,000ths of a second on the channel's clock.
     public var pts: Int64
     /// It goes by itself after this long, in seconds, if nothing takes its place.
     public var timeout: Int
     /// The size the places are measured in.
     public var width: Int, height: Int
-    /// None: the last ones go.
+    /// None (and no lines): the last ones go.
     public var regions: [Region]
+    public var lines: [Line] = []
+    public var isEmpty: Bool { regions.isEmpty && lines.isEmpty }
+    /// The same to look at, whenever it came (many channels send what is up again every second).
+    public func looks(like o: DvbPage) -> Bool { width == o.width && height == o.height && regions == o.regions && lines == o.lines }
 }
 
 /// Puts the pictures together from the pieces that come in ("segments").
@@ -340,6 +350,8 @@ public struct DvbReader: Sendable {
         public var language: String
         public var hardOfHearing: Bool
         public var page: Int, more: Int
+        /// A teletext page ([more]: its magazine), not pictures.
+        public var teletext = false
     }
 
     public private(set) var tracks: [Track] = []
@@ -357,13 +369,52 @@ public struct DvbReader: Sendable {
     private var message: [UInt8] = []
     private var messageNeed = 0
     private var decoder = DvbDecoder(page: 1, more: 1)
+    private var words: TeletextDecoder?
+    /// The channel's clock as it came last, and how far that is from where this began (90,000ths of a second). A channel
+    /// whose clock begins anew (the provider opened it again, or its film started over) goes on from where it was.
+    private var last: Int64?
+    private var gone: Int64 = 0
+    private var expected: Int64?
 
     public init() {}
 
+    /// The subtitles are in letters the app doesn't know (teletext in another alphabet).
+    public var foreign: Bool { words?.foreign ?? false }
+
     private mutating func begin() {
         decoder = DvbDecoder(page: wanted?.page ?? 1, more: wanted?.more ?? 1)
+        words = wanted.flatMap { $0.teletext ? TeletextDecoder(magazine: $0.more, page: $0.page) : nil }
         message = []
     }
+
+    /// The next bytes are from another place, about [ms] after where this began.
+    public mutating func moved(to ms: Int64) {
+        pending = []
+        message = []
+        last = nil
+        expected = ms
+    }
+
+    private static func apart(_ a: Int64, _ b: Int64) -> Int64 {
+        let d = (a - b) & ((1 << 33) - 1)
+        return d > 1 << 32 ? d - 1 << 33 : d
+    }
+
+    private mutating func clock(_ now: Int64) {
+        defer { last = now }
+        guard let first else { self.first = now; gone = 0; return }
+        if let last {
+            let d = Self.apart(now, last)
+            gone += d > -90_000 && d < Self.leap ? d : 3_600
+        } else {
+            // Somewhere else in the buffer: by the clock, or when that began anew in between, by when it came.
+            let d = Self.apart(now, first), about = (expected ?? 0) * 90
+            gone = expected == nil || abs(d - about) < 45 * 90_000 ? d : about
+        }
+        expected = nil
+    }
+    /// Further than this is a clock that began anew, here and in the player's.
+    private static let leap: Int64 = 225_000
 
     /// The bytes that came next; the pages in them.
     public mutating func feed(_ data: Data) -> [DvbPage] {
@@ -385,8 +436,8 @@ public struct DvbReader: Sendable {
         var p = i + 4
         if control & 2 != 0 {
             let n = Int(pending[i + 4])
-            if first == nil, pid == clockPid, n >= 7, pending[i + 5] & 0x10 != 0 {
-                first = Int64(pending[i + 6]) << 25 | Int64(pending[i + 7]) << 17 | Int64(pending[i + 8]) << 9 | Int64(pending[i + 9]) << 1 | Int64(pending[i + 10] >> 7)
+            if pid == clockPid, n >= 7, pending[i + 5] & 0x10 != 0 {
+                clock(Int64(pending[i + 6]) << 25 | Int64(pending[i + 7]) << 17 | Int64(pending[i + 8]) << 9 | Int64(pending[i + 9]) << 1 | Int64(pending[i + 10] >> 7))
             }
             p += 1 + n
         }
@@ -429,10 +480,17 @@ public struct DvbReader: Sendable {
     private mutating func whole(_ out: inout [DvbPage]) {
         let m = message
         message = []
-        guard m.count > 14, m[0] == 0, m[1] == 0, m[2] == 1, m[3] == 0xBD, m[7] & 0x80 != 0 else { return }
-        let pts = Int64(m[9] & 0x0E) << 29 | Int64(m[10]) << 22 | Int64(m[11] & 0xFE) << 14 | Int64(m[12]) << 7 | Int64(m[13] >> 1)
+        guard m.count > 14, m[0] == 0, m[1] == 0, m[2] == 1, m[3] == 0xBD else { return }
+        let timed = m[7] & 0x80 != 0
+        // (Teletext may come without its time: it's for now, as far as what the player reads ahead.)
+        guard timed || (words != nil && last != nil) else { return }
+        var pts = ((last ?? 0) + 45_000) & ((1 << 33) - 1)
+        if timed {
+            pts = Int64(m[9] & 0x0E) << 29 | Int64(m[10]) << 22 | Int64(m[11] & 0xFE) << 14
+            pts |= Int64(m[12]) << 7 | Int64(m[13] >> 1)
+        }
         let at = 9 + Int(m[8])
-        guard at < m.count, let page = decoder.take(Array(m[at...]), pts: pts) else { return }
+        guard at < m.count, let page = words != nil ? words?.take(Array(m[at...]), pts: pts) : decoder.take(Array(m[at...]), pts: pts) else { return }
         out.append(page)
     }
 
@@ -456,6 +514,17 @@ public struct DvbReader: Sendable {
                         e += 8
                     }
                 }
+                if t[k] == 0x06, t[q] == 0x56 || t[q] == 0x46 {
+                    var e = q + 2
+                    while e + 5 <= min(q + 2 + len, stop) {
+                        let kind = t[e + 3] >> 3, magazine = Int(t[e + 3] & 7)
+                        if kind == 2 || kind == 5 {
+                            found.append(Track(pid: pid, language: String(decoding: t[e ..< e + 3], as: UTF8.self).lowercased(), hardOfHearing: kind == 5,
+                                               page: Int(t[e + 4]), more: magazine == 0 ? 8 : magazine, teletext: true))
+                        }
+                        e += 5
+                    }
+                }
                 q += 2 + len
             }
             k += 5 + n
@@ -465,9 +534,15 @@ public struct DvbReader: Sendable {
     }
 
     /// The one VLC lists as [name] ("DVB subtitles - [Arabic]"), the [nth] of those that are called the same.
-    public static func track(_ name: String, nth: Int, in tracks: [Track]) -> Track? {
-        guard let lang = trackLanguage(name) else { return tracks.count == 1 ? tracks[0] : nil }
+    /// [id]: VLC's number for it, which has the stream it is in.
+    public static func track(_ name: String, nth: Int, id: Int? = nil, in all: [Track]) -> Track? {
+        let text = name.hasPrefix("Teletext")
+        var tracks = all.filter { $0.teletext == text }
+        if let id, case let here = tracks.filter({ $0.pid == id & 0x1FFF }), !here.isEmpty { tracks = here }
+        if tracks.count == 1, id != nil { return tracks[0] }
         let deaf = name.lowercased().contains("hearing")
+        // (A language the app doesn't know by name, or none: among the others like that.)
+        let lang = trackLanguage(name)
         let same = tracks.filter { trackLanguage("[\($0.language)]") == lang }
         let kind = same.filter { $0.hardOfHearing == deaf }
         let list = kind.isEmpty ? same : kind
@@ -476,9 +551,7 @@ public struct DvbReader: Sendable {
 
     /// How far [pts] is from where this began, in ms (the clock starts again every 26 hours).
     public func since(_ pts: Int64) -> Int64? {
-        guard let first else { return nil }
-        var d = (pts - first) & ((1 << 33) - 1)
-        if d > 1 << 32 { d -= 1 << 33 }
-        return d / 90
+        guard let last else { return nil }
+        return (gone + Self.apart(pts, last)) / 90
     }
 }

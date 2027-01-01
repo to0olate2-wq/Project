@@ -2,8 +2,8 @@
 import PlayerCore
 import UIKit
 
-/// A live channel's own picture subtitles (DVB), read from the buffer the channel is in and drawn over its picture, once
-/// each time they change. VLC gives the whole subtitle to the graphics chip again with every frame, 50 times a second:
+/// A live channel's own subtitles, pictures (DVB) or a teletext page, read from the buffer the channel is in and drawn over
+/// its picture, once each time they change. VLC gives the whole subtitle to the graphics chip again with every frame, 50 times a second:
 /// the picture stuttered whenever they were on (Ahmed, Dec 28). What can't be read here VLC still draws.
 @MainActor
 final class ChannelSubtitles {
@@ -32,12 +32,13 @@ final class ChannelSubtitles {
         reading = Reading(ring: c.ring, start: offset)
     }
 
-    func show(_ name: String, nth: Int) {
+    /// [id]: VLC's number for the track.
+    func show(_ name: String, nth: Int, id: Int32) {
         guard !broken else { return }
         on = true
         pages = []
-        canvas.page = nil
-        reading.want(name, nth: nth)
+        canvas.clear()
+        reading.want(name, nth: nth, id: Int(id))
         guard work == nil else { return }
         work = Task { [weak self] in
             while !Task.isCancelled {
@@ -53,7 +54,7 @@ final class ChannelSubtitles {
         work?.cancel()
         work = nil
         pages = []
-        canvas.page = nil
+        canvas.clear()
         reading.rest()
     }
 
@@ -75,8 +76,7 @@ final class ChannelSubtitles {
         if i > 0 { pages.removeFirst(i) }
         let p = pages[0]
         let old = p.page.timeout > 0 && now - p.at > Int64(p.page.timeout) * 1000
-        let shown = old || p.page.regions.isEmpty ? nil : p.page
-        if canvas.page != shown { canvas.page = shown }
+        if old || p.page.isEmpty { canvas.clear() } else { canvas.show(p.page, p.pictures) }
     }
 
     #if DEBUG
@@ -86,13 +86,18 @@ final class ChannelSubtitles {
 
 /// Reads the buffer beside the player, away from the screen.
 private final class Reading: @unchecked Sendable {
-    struct Page: Sendable { let at: Int64; let page: DvbPage }
+    struct Page: @unchecked Sendable {
+        let at: Int64, page: DvbPage
+        /// Made here, away from the screen; none when it looks as the one before.
+        let pictures: [CGImage]?
+    }
 
     private let ring: TsRing
     private let start: Int64
     private let lock = NSLock()
     private var name: String?
     private var nth = 0
+    private var id = 0
     private var turn = 0
     private var ready: [Page] = []
     private var now: Int64 = 0
@@ -108,7 +113,7 @@ private final class Reading: @unchecked Sendable {
     var lost: Bool { lock.withLock { failed } }
     func stop() { lock.withLock { stopped = true } }
     func rest() { lock.withLock { name = nil; turn += 1; ready = [] } }
-    func want(_ n: String, nth k: Int) { lock.withLock { name = n; nth = k; turn += 1; ready = [] } }
+    func want(_ n: String, nth k: Int, id i: Int) { lock.withLock { name = n; nth = k; id = i; turn += 1; ready = [] } }
     func take(now t: Int64) -> [Page] { lock.withLock { now = t; defer { ready = [] }; return ready } }
 
     private func run() async {
@@ -123,29 +128,41 @@ private final class Reading: @unchecked Sendable {
         }
         let began = ring.timeAt(start) ?? nowMs()
         var reader = head, mine = -1, pos = at, waiting = 0
+        var before: DvbPage?
+        /// Reads on from [p]: the clock there is found again (it can have begun anew in between).
+        func go(to p: Int64) { pos = p; reader.moved(to: (ring.timeAt(p) ?? nowMs()) - began); before = nil }
         while true {
-            let (stop, n, k, t, now) = lock.withLock { (stopped, name, nth, turn, self.now) }
+            let (stop, n, k, i, t, now) = lock.withLock { (stopped, name, nth, id, turn, self.now) }
             if stop { return }
             guard let n else { try? await Task.sleep(for: .milliseconds(200)); continue }
             if t != mine {
                 mine = t
-                guard let track = DvbReader.track(n, nth: k, in: reader.tracks) else { lock.withLock { failed = true }; return }
+                guard let track = DvbReader.track(n, nth: k, id: i, in: reader.tracks) else { lock.withLock { failed = true }; return }
                 reader.wanted = nil
                 reader.wanted = track
                 // From a little before what is on the screen: the subtitle that is up now came then.
-                pos = max(ring.offsetAt(began + now - 12_000), start)
+                go(to: max(ring.offsetAt(began + now - 12_000), start))
             }
             let got: Data?
-            do { got = try ring.read(pos, max: 256 << 10, waitMs: 0) } catch { pos = ring.offsetAt(0); continue }
+            do { got = try ring.read(pos, max: 256 << 10, waitMs: 0) } catch { go(to: ring.offsetAt(0)); continue }
             guard let got else { return }
             if got.isEmpty { try? await Task.sleep(for: .milliseconds(120)); continue }
             let arrived = (ring.timeAt(pos) ?? nowMs()) - began
-            let pages = reader.feed(got).compactMap { p in reader.since(p.pts).map { Page(at: $0, page: p) } }
+            var pages: [Page] = []
+            for p in reader.feed(got) {
+                guard let when = reader.since(p.pts) else { continue }
+                // (Many channels send the one that is up again every second, for whoever just came.)
+                let same = before.map { $0.looks(like: p) } ?? false
+                pages.append(Page(at: when, page: p, pictures: same ? nil : p.regions.compactMap(SubtitleCanvas.image)))
+                before = p
+            }
+            // Teletext in letters the app doesn't know: VLC's.
+            if reader.foreign { lock.withLock { failed = true }; return }
             pos += Int64(got.count)
             guard let last = pages.last else { continue }
-            // The channel's clock isn't the one the player goes by (it was opened again and began anew).
+            // Their time has nothing to do with when they came: the clock is looked for again there.
             if abs(last.at - arrived) > 45_000 { waiting += 1 } else { waiting = 0 }
-            if waiting > 3 { lock.withLock { failed = true }; return }
+            if waiting > 3 { waiting = 0; go(to: pos); continue }
             lock.withLock { if turn == t { ready += pages } }
             // Far behind live, only the next minute is kept ready.
             while lock.withLock({ !stopped && turn == t && last.at > self.now + 60_000 }) { try? await Task.sleep(for: .milliseconds(500)) }
@@ -155,28 +172,55 @@ private final class Reading: @unchecked Sendable {
 
 /// Draws a page where the channel wants it on the picture.
 final class SubtitleCanvas: UIView {
-    var page: DvbPage? { didSet { made = page?.regions.compactMap(Self.image) ?? []; draw() } }
+    private(set) var page: DvbPage?
     /// The picture's size, and how it fills the screen (0 fitted, 1 stretched, 2 zoomed).
     var picture: CGSize = .zero { didSet { if picture != oldValue { draw() } } }
     var fill = 0 { didSet { if fill != oldValue { draw() } } }
     private var made: [CGImage] = []
     private var parts: [CALayer] = []
+    /// Teletext: words, in the letters picked in Settings.
+    private let words = UILabel()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
         backgroundColor = .clear
         isUserInteractionEnabled = false
         clipsToBounds = true
+        words.numberOfLines = 0
+        words.isHidden = true
+        addSubview(words)
     }
 
     required init?(coder: NSCoder) { nil }
 
     override func layoutSubviews() { super.layoutSubviews(); draw() }
 
+    /// [pictures]: nil when it looks as the one before it.
+    func show(_ p: DvbPage, _ pictures: [CGImage]?) {
+        if let now = page, now.pts == p.pts || now.looks(like: p) { page = p; return }
+        page = p
+        made = pictures ?? p.regions.compactMap(Self.image)
+        draw()
+    }
+
+    func clear() {
+        guard page != nil else { return }
+        page = nil
+        made = []
+        draw()
+    }
+
     private func draw() {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         defer { CATransaction.commit() }
+        let shape = picture.width > 0 && picture.height > 0 ? picture.width / picture.height : 16.0 / 9
+        var r = bounds
+        if fill != 1 {
+            let w = fill == 2 ? max(bounds.width, bounds.height * shape) : min(bounds.width, bounds.height * shape)
+            r = CGRect(x: (bounds.width - w) / 2, y: (bounds.height - w / shape) / 2, width: w, height: w / shape)
+        }
+        write(page?.lines ?? [], in: r.intersection(bounds))
         guard let page, !made.isEmpty, bounds.width > 0, bounds.height > 0 else {
             parts.forEach { $0.removeFromSuperlayer() }
             parts = []
@@ -184,12 +228,6 @@ final class SubtitleCanvas: UIView {
         }
         while parts.count > made.count { parts.removeLast().removeFromSuperlayer() }
         while parts.count < made.count { let l = CALayer(); l.contentsGravity = .resize; layer.addSublayer(l); parts.append(l) }
-        let shape = picture.width > 0 && picture.height > 0 ? picture.width / picture.height : 16.0 / 9
-        var r = bounds
-        if fill != 1 {
-            let w = fill == 2 ? max(bounds.width, bounds.height * shape) : min(bounds.width, bounds.height * shape)
-            r = CGRect(x: (bounds.width - w) / 2, y: (bounds.height - w / shape) / 2, width: w, height: w / shape)
-        }
         let x = r.width / CGFloat(page.width), y = r.height / CGFloat(page.height)
         for (i, g) in page.regions.enumerated() where i < parts.count {
             parts[i].contents = made[i]
@@ -197,10 +235,43 @@ final class SubtitleCanvas: UIView {
         }
     }
 
-    private static func image(_ g: DvbPage.Region) -> CGImage? {
-        guard let p = CGDataProvider(data: Data(g.rgba) as CFData) else { return nil }
+    private static let colours: [UIColor] = [.white, .init(red: 1, green: 0.35, blue: 0.35, alpha: 1), .green, .yellow, .init(red: 0.45, green: 0.6, blue: 1, alpha: 1),
+                                             .magenta, .cyan, .white]
+
+    private func write(_ lines: [DvbPage.Line], in r: CGRect) {
+        words.isHidden = lines.isEmpty || r.width < 40
+        guard !words.isHidden else { return }
+        let s = Prefs.shared.settings
+        // (The small pictures get small letters.)
+        let size = min([16, 20, 25, 31][min(max(s.subSize, 0), 3)], max(r.height * 0.1, 8))
+        let middle = NSMutableParagraphStyle()
+        middle.alignment = .center
+        let all = NSMutableAttributedString()
+        for (i, l) in lines.enumerated() {
+            // (Who speaks is told by the colour; the channel's white is the colour picked in Settings.)
+            let c = (l.colour == 7 || l.colour == 0) && s.subColor == "yellow" ? UIColor(red: 1, green: 0.9, blue: 0.25, alpha: 1) : Self.colours[l.colour & 7]
+            var how: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: size, weight: .semibold), .foregroundColor: c, .paragraphStyle: middle]
+            if s.subEdge == "box" { how[.backgroundColor] = UIColor.black.withAlphaComponent(0.63) } else {
+                how[.strokeColor] = UIColor.black
+                how[.strokeWidth] = -4
+            }
+            all.append(NSAttributedString(string: (i > 0 ? "\n" : "") + l.text, attributes: how))
+        }
+        words.attributedText = all
+        let fit = words.sizeThatFits(CGSize(width: r.width * 0.92, height: r.height))
+        // At the top when the channel puts them there, else at the foot.
+        let top = lines.allSatisfy { $0.row < 11 }
+        words.frame = CGRect(x: r.midX - fit.width / 2, y: top ? r.minY + r.height * 0.06 : r.maxY - r.height * 0.06 - fit.height, width: fit.width, height: fit.height)
+    }
+
+    /// As the graphics chip has it (blue first), so that nothing is turned over on the way there.
+    nonisolated static func image(_ g: DvbPage.Region) -> CGImage? {
+        var b = g.rgba
+        for i in stride(from: 0, to: b.count - 3, by: 4) { b.swapAt(i, i + 2) }
+        guard b.count == g.width * g.height * 4, let p = CGDataProvider(data: Data(b) as CFData) else { return nil }
         return CGImage(width: g.width, height: g.height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: g.width * 4, space: CGColorSpaceCreateDeviceRGB(),
-                       bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue), provider: p, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
+                       bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue),
+                       provider: p, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
     }
 }
 #endif

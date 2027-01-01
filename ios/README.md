@@ -88,7 +88,12 @@ Signing, TestFlight and the App Store need the owner's Apple Developer account a
 - **A channel's picture subtitles are drawn by the app** (`ChannelSubtitles` over VLC's picture, `DvbReader`/`DvbDecoder` in the
   core, read from the channel's buffer). VLC (`vout_display_opengl_Prepare`) uploads the whole subtitle to the graphics chip
   again for every frame: the picture stuttered while they were on (Ahmed, Dec 28). VLC's own track is off meanwhile
-  (`ownTrack`); teletext, channels without the buffer and ones that can't be read stay VLC's. The test channel is made by
+  (`ownTrack`). It stuttered still (Jan 1 2027): VLC took over on teletext, on a channel whose clock began anew (the provider
+  opened it again: `DvbReader.clock` and `VLCModel.hear` now both go on from where they were) and on languages without a
+  name (now found by VLC's track number, which has the stream's in it). Teletext is read by `TeletextDecoder` (western
+  letters and Polish) and written in Settings' letters. What VLC still draws: channels without the buffer (Settings: pause and
+  rewind off, or HLS), closed captions (never picked by themselves), teletext in other alphabets. Stream info says which.
+  Test: channel 6 (`scripts/teletext_ts.py`). The test channel is made by
   `scripts/make-subs-ts.py` (each subtitle names its second, the picture has the time on it).
 - **A channel's subtitles:** `subtitleToShow` (core) decides: this channel's own choice, else the language picked last on
   any channel (`TrackMemory.lately`), else the languages in Settings. Switched on again when a channel sends its tracks

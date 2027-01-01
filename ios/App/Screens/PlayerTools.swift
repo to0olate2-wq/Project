@@ -165,7 +165,7 @@ extension PlayerScreen {
 
     @ViewBuilder private func aboutRows(_ m: PlayerModel) -> some View {
         if let ms = PlayState.startedIn { aboutRow("Started in", String(format: "%.1f s", Double(ms) / 1000)) }
-        ForEach(m.streamInfo.prefix(4), id: \.0) { k, v in aboutRow(k, v) }
+        ForEach(m.streamInfo.prefix(5), id: \.0) { k, v in aboutRow(k, v) }
     }
 
     private func aboutRow(_ name: String, _ value: String) -> some View {

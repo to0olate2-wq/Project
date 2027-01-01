@@ -352,6 +352,13 @@ public func firstSubtitleLanguage(_ phone: [String], region: String?) -> String 
 /// [wanted]: Settings' language, "" when subtitles aren't switched on there.
 public func subtitleToShow(_ names: [String], kept: String?, lately: String?, wanted: String, live: Bool) -> Int? {
     guard !names.isEmpty else { return nil }
+    if live, kept != "-", kept.map({ !names.contains($0) }) ?? true {
+        // A channel's teletext pages that aren't subtitles (news, programmes) never come by themselves, nor the captions
+        // hidden in its picture, which only VLC can draw (the picture stutters then): they're there to be picked.
+        let can = names.indices.filter { !(names[$0].hasPrefix("Teletext") && !names[$0].hasPrefix("Teletext subtitles")) && !names[$0].contains("Closed captions") }
+        if can.isEmpty { return -1 }
+        if can.count < names.count { return subtitleToShow(can.map { names[$0] }, kept: kept, lately: lately, wanted: wanted, live: live).map { $0 < 0 ? $0 : can[$0] } }
+    }
     let langs = names.map(trackLanguage)
     let unnamed = langs.firstIndex { $0 == nil }
     if let kept {

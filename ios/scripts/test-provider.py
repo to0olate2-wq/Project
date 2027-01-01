@@ -4,10 +4,14 @@ start, for ONE connection at a time (the next is refused until a second after th
 of one connection does), and a film with subtitles inside it. Every request is written to provider.log."""
 import datetime, http.server, json, os, re, sys, threading, time
 
+from teletext_ts import teletext
+
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "testmedia")
 LIVE = open(os.path.join(HERE, "live.ts"), "rb").read()
 # The second and fourth channels carry Arabic and English subtitles, as satellite channels do.
 SUBS = open(os.path.join(HERE, "live-subs.ts"), "rb").read()
+# The sixth has them as a teletext page.
+TEXT = teletext(SUBS)
 FILMS = {".mkv": (open(os.path.join(HERE, "film.mkv"), "rb").read(), "video/x-matroska"),
          ".mp4": (open(os.path.join(HERE, "film.mp4"), "rb").read(), "video/mp4")}
 SECONDS = 120.0
@@ -188,7 +192,7 @@ class H(http.server.BaseHTTPRequestHandler):
                 self.send_response(200)
                 self.send_header("Content-Type", "video/mp2t")
                 self.end_headers()
-                data = SUBS if re.search(r"/[24](\.ts)?$", self.path) else LIVE
+                data = SUBS if re.search(r"/[24](\.ts)?$", self.path) else TEXT if re.search(r"/6(\.ts)?$", self.path) else LIVE
                 began, at, rate = time.time(), 0, len(data) / SECONDS
                 while at < len(data) and time.time() >= cut_until:
                     upto = min(int((time.time() - began + BURST) * rate), len(data))

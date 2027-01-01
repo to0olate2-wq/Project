@@ -1,3 +1,4 @@
+Subtitles on live channels no longer make the picture stutter: teletext ones, and those of a channel that dropped and came back, are now drawn by the app too. Stream info says who draws them.
 Sports: choose a sport or My teams, and see tomorrow's matches too. The ⋯ beside a match, or a finger held on one in the list, opens its page: follow a team, watch from the start, record it, or put a second match beside it.
 In the player: the last channels you watched, one touch away. Upright they are over the list; sideways, swipe up.
 Subtitles or sound picked in the player now go for every channel, or for every film and series. Settings, Subtitles & sound turns that off.

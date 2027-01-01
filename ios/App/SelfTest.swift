@@ -459,6 +459,35 @@ enum SelfTest {
         await pause(2)
         let none = await pictures()
         now()?.pickSubtitle(ar.id)
+        // The provider drops the channel and sends it from its beginning again, as many do: its clock begins anew.
+        library.play(id: live[2].id)
+        _ = await wait(25) { screen?.current.id == live[2].id && moving() }
+        library.play(id: live[1].id)
+        _ = await wait(25) { screen?.current.id == live[1].id && moving() }
+        _ = await wait(12) { now()?.own?.shownForTest != nil }
+        let then = now()?.player.time.intValue ?? -1
+        _ = await ask("/admin/cut?s=1")
+        await pause(14)
+        var ages: [Int64] = []
+        for _ in 0 ..< 12 { await pause(0.5); if let a = now()?.subtitleAge { ages.append(a) } }
+        say(now()?.own?.broken == false && now()?.player.currentVideoSubTitleIndex == -1 && ages.count > 9 && ages.allSatisfy { $0 > -400 && $0 < 2_600 },
+            "a channel whose clock begins anew keeps its subtitles drawn by the app",
+            "VLC's clock \(then), 20 s later \(now()?.player.time.intValue ?? -1); ms after each began: \(ages.map(String.init).joined(separator: " "))")
+        // Teletext subtitles.
+        library.play(id: live[5].id)
+        _ = await wait(25) { screen?.current.id == live[5].id && moving() }
+        _ = await wait(10) { screen?.holder.model.subtitleTracks.contains { $0.name.hasPrefix("Teletext subtitles") } ?? false }
+        let names = said()
+        if let x = screen?.holder.model.subtitleTracks.first(where: { $0.name.hasPrefix("Teletext subtitles") }) { screen?.holder.model.pickSubtitle(x.id) }
+        t = await wait(10) { now()?.own?.canvas.page?.lines.isEmpty == false }
+        ages = []
+        for _ in 0 ..< 12 { await pause(0.5); if let a = now()?.subtitleAge { ages.append(a) } }
+        say(t != nil && now()?.player.currentVideoSubTitleIndex == -1 && ages.count > 9 && ages.allSatisfy { $0 > -400 && $0 < 2_600 },
+            "teletext subtitles are drawn by the app too", "\(names); \(now()?.own?.canvas.page?.lines.map(\.text).joined(separator: " / ") ?? "nothing"); \(ages.map(String.init).joined(separator: " "))")
+        TrackMemory.settingsChanged()
+        library.play(id: live[1].id)
+        _ = await wait(25) { screen?.current.id == live[1].id && moving() }
+        now()?.pickSubtitle(ar.id)
         say(mine.lost <= vlcs.lost + 3, "pictures lost in 10 s with subtitles", "drawn by the app: \(mine.words); by VLC: \(vlcs.words); none: \(none.words)")
         #endif
         library.play(id: live[2].id)
