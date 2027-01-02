@@ -22,8 +22,8 @@ class ExoBuildTest {
     @Test
     fun aPictureStartsWithEnoughToGoOn() {
         // (12.6) Never left to Media3: its newer versions start with 1 s and go on with 2 s, and live channels stopped again and again.
-        assertEquals(2_500, ExoBuild.startMs)
-        assertEquals(5_000, ExoBuild.againMs)
+        assertEquals(1_500, ExoBuild.startMs)
+        assertEquals(3_500, ExoBuild.againMs)
     }
 
     @Test

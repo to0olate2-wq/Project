@@ -144,7 +144,8 @@ internal fun PlayerActivity.letGo() {
     p.removeListener(listener)
     // (Its last picture stays until the lists are in front.)
     playerView.setKeepContentOnPlayerReset(true)
-    LetGo.stop(p)
+    // (Only "stop": its surface is taken away in onStop, a second later, and by then there is nothing to wait for.)
+    p.stop()
 }
 
 /** The media session for the engine now playing (Listen mode has its own, "listen"). */

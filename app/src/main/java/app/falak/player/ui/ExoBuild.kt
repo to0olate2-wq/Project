@@ -120,10 +120,11 @@ internal object ExoBuild {
      * (12.6, the owner: "it stops again and again") What has to be here before a picture starts, and before it goes on after
      * it ran out. Said by hand since then: the newer Media3 (8.99, December) had quietly gone from 2.5 s and 5 s to 1 s and
      * 2 s. A live channel never gets more ahead than what it started with, so every hiccup of the line or the provider
-     * over a second stopped it, and 2 s later it went on with hardly more. Look at these whenever Media3 is changed.
+     * over a second stopped it, and 2 s later it went on with hardly more. Tried on a line that hiccups (stalls.py): 1.5 s and
+     * 3.5 s stop half as often as 1 and 2, stand still no longer in all, and open a channel half a second later. Look at these whenever Media3 is changed.
      */
-    @Volatile var startMs = 2_500
-    @Volatile var againMs = 5_000
+    @Volatile var startMs = 1_500
+    @Volatile var againMs = 3_500
 
     /** The device check's build: decoders as slow as a TV box's stand in for the emulator's (BenchSlowDecoder). */
     @Volatile var decoders: ((androidx.media3.exoplayer.mediacodec.MediaCodecAdapter.Factory) -> androidx.media3.exoplayer.mediacodec.MediaCodecAdapter.Factory)? = null

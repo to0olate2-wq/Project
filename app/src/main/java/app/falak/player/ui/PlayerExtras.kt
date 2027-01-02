@@ -53,6 +53,12 @@ internal fun PlayerActivity.pipAuto(): Boolean {
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.updatePipParams() {
     if (Build.VERSION.SDK_INT < 31 || !packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) return
+    // (12.6) Only when something of it changed: it asks the system, and the screen waits for the answer.
+    if (isTvDevice) return
+    val p = player
+    val now = listOf(p?.videoSize, p?.isPlaying, queue.size > 1, pipAuto())
+    if (now == pipSaid) return
+    pipSaid = now
     runCatching { setPictureInPictureParams(pipParams()) }
 }
 

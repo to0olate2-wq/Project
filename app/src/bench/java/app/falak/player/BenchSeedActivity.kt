@@ -25,8 +25,8 @@ class BenchSeedActivity : Activity() {
         }
         // (12.6) `--ei startms 1000 --ei againms 2000`: another buffer before a picture starts / goes on (tools/device/stalls.py).
         if (intent.hasExtra("startms")) {
-            app.falak.player.ui.ExoBuild.startMs = intent.getIntExtra("startms", 2_500)
-            app.falak.player.ui.ExoBuild.againMs = intent.getIntExtra("againms", 5_000)
+            app.falak.player.ui.ExoBuild.startMs = intent.getIntExtra("startms", 1_500)
+            app.falak.player.ui.ExoBuild.againMs = intent.getIntExtra("againms", 3_500)
         }
         // (12.6) `--ez slowdecoder true`: a box's decoders (tools/device/slowbox.py).
         if (intent.getBooleanExtra("slowdecoder", false)) BenchSlowDecoder.start()

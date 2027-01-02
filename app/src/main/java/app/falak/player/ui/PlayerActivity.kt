@@ -2693,6 +2693,9 @@ class PlayerActivity : ComponentActivity() {
 
     /** (12.6) When there was nothing left to play (0: it plays). */
     internal var ranOutAt = 0L
+
+    /** What Android was last told of the small window (updatePipParams). */
+    internal var pipSaid: List<Any?>? = null
     internal val stalls = ArrayDeque<Long>()
 
     // ---- service report (Settings → Playlists & channels) ----
