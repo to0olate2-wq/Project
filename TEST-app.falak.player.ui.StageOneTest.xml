@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.ui.StageOneTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2027-01-02T14:11:11" hostname="runnervmdxvd2" time="6.188">
+  <properties/>
+  <testcase name="theChannelLeftPlayingGoesOnOnceThePlaylistIsRead" classname="app.falak.player.ui.StageOneTest" time="5.885"/>
+  <testcase name="aRefusalIsToldFromAStreamThatCantBeRead" classname="app.falak.player.ui.StageOneTest" time="0.102"/>
+  <testcase name="aChannelOfAnotherPlaylistIsLetGo" classname="app.falak.player.ui.StageOneTest" time="0.114"/>
+  <testcase name="aPlaylistsHeadingsAreNotTabs" classname="app.falak.player.ui.StageOneTest" time="0.085"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
