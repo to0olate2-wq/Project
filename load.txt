@@ -1,0 +1,69 @@
+== before-1 first: downloaded in 33409 ms, lists made in 15011 ms, 238281 items, heap 95 of 512 MB
+== before-1 classic opened in 8.0 s: saved copy read in 3046 ms, lists made in 2709 ms, 238281 items, heap 161 of 512 MB
+before   classic opening            main   0.48  drawing   3.39  rest   2.54
+before   classic minute after opening main   0.48  drawing   0.92  rest  12.72   in  61 s
+before   classic at rest 20 s       main   0.10  drawing   0.03  rest   2.35   in  21 s
+before   classic moving at home     main   0.69  drawing   5.52  rest  -3.78   in  26 s
+before   classic live: 40 down      main   0.90  drawing  10.98  rest   2.30   in  37 s
+before   classic live: resting 20 s main   0.08  drawing   0.02  rest   3.26   in  21 s
+== before-1 glass opened in 6.2 s: saved copy read in 3163 ms, lists made in 1707 ms, 238281 items, heap 160 of 512 MB
+before   glass opening              main   0.40  drawing   2.43  rest   1.91
+before   glass minute after opening main   0.76  drawing   8.04  rest   6.21   in  61 s
+before   glass at rest 20 s         main   0.21  drawing   2.68  rest   0.33   in  21 s
+before   glass moving at home       main   0.80  drawing  13.19  rest   2.24   in  29 s
+before   glass live: 40 down        main   0.93  drawing   8.55  rest   5.38   in  39 s
+before   glass live: resting 20 s   main   0.12  drawing   0.08  rest   3.93   in  21 s
+== before-1 memory on the lists: 223 MB (Java 123, native 55)
+before   opening a channel          !! it was started again
+before   a channel playing 40 s     main   0.23  drawing   0.00  rest   8.31   in  41 s
+before   buttons shown 5 times      main   0.18  drawing   1.00  rest   5.56   in  23 s
+before   12 channels changed        main   0.55  drawing   7.91  rest  -3.57   in  60 s
+== before-1 channel to picture: 1.5 1.2 1.2 0.7 1.4 1.7 0.3 0.1 0.1 0.2 0.5 1.4 1.6
+== before-1 memory after 12 channels: 235 MB (Java 126, native 58)
+before   back on the lists 30 s     main   0.16  drawing   0.05  rest   6.86   in  31 s
+== before-1 memory back on the lists: 230 MB (Java 120, native 58)
+== before-1 stalls: 0, biggest 0 ms; 1.5 s or more: 0; crashes 0
+== after-1 first: downloaded in 19056 ms, lists made in 9127 ms, 238281 items, heap 155 of 512 MB
+== after-1 classic opened in 6.8 s: saved copy read in 2661 ms, lists made in 1727 ms, 238281 items, heap 154 of 512 MB
+after    classic opening            main   0.40  drawing   2.90  rest   2.60
+after    classic minute after opening main   0.49  drawing   1.07  rest  13.33   in  61 s
+after    classic at rest 20 s       main   0.10  drawing   0.06  rest   2.63   in  21 s
+after    classic moving at home     main   0.67  drawing   5.37  rest  -3.34   in  25 s
+after    classic live: 40 down      main   0.81  drawing  11.86  rest   1.48   in  36 s
+after    classic live: resting 20 s main   0.10  drawing   0.00  rest   2.37   in  21 s
+== after-1 glass opened in 6.6 s: saved copy read in 3074 ms, lists made in 2081 ms, 238281 items, heap 100 of 512 MB
+after    glass opening              main   0.39  drawing   2.78  rest   1.97
+after    glass minute after opening main   0.54  drawing   1.57  rest   5.44   in  61 s
+after    glass at rest 20 s         main   0.15  drawing   0.15  rest   0.08   in  21 s
+after    glass moving at home       main   0.76  drawing  14.67  rest   3.06   in  29 s
+after    glass live: 40 down        main   0.89  drawing   8.92  rest   4.04   in  38 s
+after    glass live: resting 20 s   main   0.10  drawing   0.00  rest   3.39   in  21 s
+== after-1 memory on the lists: 218 MB (Java 120, native 50)
+after    opening a channel          main   0.15  drawing   0.80  rest  -0.80   in  10 s
+after    a channel playing 40 s     main   0.23  drawing   0.00  rest   8.55   in  41 s
+after    buttons shown 5 times      main   0.17  drawing   0.96  rest   4.79   in  23 s
+after    12 channels changed        main   0.55  drawing   6.76  rest  -2.97   in  60 s
+== after-1 channel to picture: 0.9 0.5 0.6 1.4 1.4 1.4 1.5 1.1 1.4 0.5 0.9 0.2 0.3
+== after-1 memory after 12 channels: 237 MB (Java 134, native 53)
+after    back on the lists 30 s     main   0.16  drawing   0.03  rest   6.56   in  31 s
+== after-1 memory back on the lists: 225 MB (Java 120, native 54)
+== after-1 stalls: 1, biggest 501 ms; 1.5 s or more: 0; crashes 0
+
+processor seconds                         before               after   (main + rest; drawing apart)
+classic opening                   0.5 + 3.4; 2.5      0.4 + 2.9; 2.6
+classic minute after opening     0.5 + 0.9; 12.7     0.5 + 1.1; 13.3
+classic at rest 20 s              0.1 + 0.0; 2.3      0.1 + 0.1; 2.6
+classic moving at home           0.7 + 5.5; -3.8     0.7 + 5.4; -3.3
+classic live: 40 down            0.9 + 11.0; 2.3     0.8 + 11.9; 1.5
+classic live: resting 20 s        0.1 + 0.0; 3.3      0.1 + 0.0; 2.4
+glass opening                     0.4 + 2.4; 1.9      0.4 + 2.8; 2.0
+glass minute after opening        0.8 + 8.0; 6.2      0.5 + 1.6; 5.4
+glass at rest 20 s                0.2 + 2.7; 0.3      0.2 + 0.2; 0.1
+glass moving at home             0.8 + 13.2; 2.2     0.8 + 14.7; 3.1
+glass live: 40 down               0.9 + 8.5; 5.4      0.9 + 8.9; 4.0
+glass live: resting 20 s          0.1 + 0.1; 3.9      0.1 + 0.0; 3.4
+opening a channel                              -     0.2 + 0.8; -0.8
+a channel playing 40 s            0.2 + 0.0; 8.3      0.2 + 0.0; 8.6
+buttons shown 5 times             0.2 + 1.0; 5.6      0.2 + 1.0; 4.8
+12 channels changed              0.5 + 7.9; -3.6     0.6 + 6.8; -3.0
+back on the lists 30 s            0.2 + 0.0; 6.9      0.2 + 0.0; 6.6
