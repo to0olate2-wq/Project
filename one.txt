@@ -1,0 +1,44 @@
+glass opened just after another picture, 1: 14:58.951 player opened | 14:59.059 play live with exo | 14:59.062 live from the buffer | 15:00.035 video decoder opened: OMX.google.h264.decoder (a new one for | 15:00.035 picture: 1280x720 H.264 Baseline, level 3.1 | 15:00.510 started
+glass opened just after another picture, 2: 15:26.582 player opened | 15:26.596 play live with exo | 15:26.601 live from the buffer | 15:27.855 video decoder opened: OMX.google.h264.decoder (a new one for | 15:27.855 picture: 640x360 H.264 Baseline, level 3.0 | 15:28.117 started
+glass opened just after another picture, 3: 15:53.950 player opened | 15:53.995 play live with exo | 15:53.998 live from the buffer | 15:54.995 video decoder opened: OMX.google.h264.decoder (a new one for | 15:54.995 picture: 1280x720 H.264 Baseline, level 3.1 | 15:55.459 started
+glass opened just after another picture, 4: 16:22.629 player opened | 16:22.679 play live with exo | 16:22.684 live from the buffer | 16:23.816 video decoder opened: OMX.google.h264.decoder (a new one for | 16:23.816 picture: 640x360 H.264 Baseline, level 3.0 | 16:24.199 started
+glass opened just after another picture, 5: 16:49.694 player opened | 16:49.746 play live with exo | 16:49.749 live from the buffer | 16:50.775 video decoder opened: OMX.google.h264.decoder (a new one for | 16:50.775 picture: 1280x720 H.264 Baseline, level 3.1 | 16:51.254 started
+glass opened just after another picture, 6: 17:17.325 player opened | 17:17.367 play live with exo | 17:17.379 live from the buffer | 17:18.378 video decoder opened: OMX.google.h264.decoder (a new one for | 17:18.378 picture: 640x360 H.264 Baseline, level 3.0 | 17:19.176 started
+glass opened just after another picture, 7: 17:44.503 player opened | 17:44.525 play live with exo | 17:44.533 live from the buffer | 17:45.825 video decoder opened: OMX.google.h264.decoder (a new one for | 17:45.825 picture: 1280x720 H.264 Baseline, level 3.1 | 17:46.010 started
+glass opened just after another picture, 8: 18:11.836 player opened | 18:11.844 play live with exo | 18:11.846 live from the buffer | 18:13.388 video decoder opened: OMX.google.h264.decoder (a new one for | 18:13.388 picture: 640x360 H.264 Baseline, level 3.0 | 18:13.791 started
+== glass: opened 8 of 8, with VLC 0
+glass zap: play live with exo | live from the buffer | video decoder closed | video decoder opened: OMX.google.h264.decoder (a new one for | picture: 640x360 H.264 Baseline, level 3.0 | started
+glass zap: play live with exo | live from the buffer | video decoder closed | video decoder opened: OMX.google.h264.decoder (a new one for | picture: 1280x720 H.264 Baseline, level 3.1 | started
+glass zap: play live with exo | live from the buffer | video decoder closed | video decoder opened: OMX.google.h264.decoder (a new one for | picture: 640x360 H.264 Baseline, level 3.0 | started
+glass zap: play live with exo | live from the buffer | video decoder closed | video decoder opened: OMX.google.h264.decoder (a new one for | picture: 1280x720 H.264 Baseline, level 3.1 | started
+glass zap: play live with exo | live from the buffer | video decoder closed | video decoder opened: OMX.google.h264.decoder (a new one for | picture: 640x360 H.264 Baseline, level 3.0 | started
+glass zap: play live with exo | live from the buffer | video decoder closed | video decoder opened: OMX.google.h264.decoder (a new one for | picture: 1280x720 H.264 Baseline, level 3.1 | started
+glass zap: play live with exo | live from the buffer | video decoder closed | video decoder opened: OMX.google.h264.decoder (a new one for | picture: 640x360 H.264 Baseline, level 3.0 | started
+glass zap: play live with exo | live from the buffer | video decoder closed | video decoder opened: OMX.google.h264.decoder (a new one for | picture: 1280x720 H.264 Baseline, level 3.1 | started
+glass zap: play live with exo | live from the buffer | video decoder closed | video decoder opened: OMX.google.h264.decoder (a new one for | picture: 640x360 H.264 Baseline, level 3.0 | started
+glass zap: play live with exo | live from the buffer | video decoder closed | video decoder opened: OMX.google.h264.decoder (a new one for | picture: 1280x720 H.264 Baseline, level 3.1 | started
+glass zap: play live with exo | live from the buffer | video decoder closed | video decoder opened: OMX.google.h264.decoder (a new one for | picture: 640x360 H.264 Baseline, level 3.0 | started
+glass zap: play live with exo | live from the buffer | video decoder closed | video decoder opened: OMX.google.h264.decoder (a new one for | picture: 1280x720 H.264 Baseline, level 3.1 | started
+== glass: zapped 12, started 12, with VLC 0
+classic opened just after another picture, 1: 21:52.181 screen library · live · one group · TV
+classic opened just after another picture, 2: 
+classic opened just after another picture, 3: 22:45.771 screen library · live · one group · TV
+classic opened just after another picture, 4: 23:12.941 screen library · live · one group · TV
+classic opened just after another picture, 5: 23:39.709 screen library · live · one group · TV
+classic opened just after another picture, 6: 24:06.295 screen groups · live · TV
+classic opened just after another picture, 7: 24:33.049 screen groups · live · TV
+classic opened just after another picture, 8: 24:59.864 screen groups · live · TV
+== classic: opened 0 of 8, with VLC 0
+classic zap: play live with exo | live from the buffer | video decoder closed | video decoder opened: OMX.google.h264.decoder (a new one for | picture: 640x360 H.264 Baseline, level 3.0 | started
+classic zap: play live with exo | live from the buffer | video decoder closed | video decoder opened: OMX.google.h264.decoder (a new one for | picture: 1280x720 H.264 Baseline, level 3.1 | started
+classic zap: play live with exo | live from the buffer | video decoder closed | video decoder opened: OMX.google.h264.decoder (a new one for | picture: 640x360 H.264 Baseline, level 3.0 | started
+classic zap: play live with exo | live from the buffer | video decoder closed | video decoder opened: OMX.google.h264.decoder (a new one for | picture: 1280x720 H.264 Baseline, level 3.1 | started
+classic zap: play live with exo | live from the buffer | video decoder closed | video decoder opened: OMX.google.h264.decoder (a new one for | picture: 640x360 H.264 Baseline, level 3.0 | started
+classic zap: play live with exo | live from the buffer | video decoder closed | video decoder opened: OMX.google.h264.decoder (a new one for | picture: 1280x720 H.264 Baseline, level 3.1 | started
+classic zap: play live with exo | live from the buffer | video decoder closed | video decoder opened: OMX.google.h264.decoder (a new one for | picture: 640x360 H.264 Baseline, level 3.0 | started
+classic zap: play live with exo | live from the buffer | video decoder closed | video decoder opened: OMX.google.h264.decoder (a new one for | picture: 1280x720 H.264 Baseline, level 3.1 | started
+classic zap: play live with exo | live from the buffer | video decoder closed | video decoder opened: OMX.google.h264.decoder (a new one for | picture: 640x360 H.264 Baseline, level 3.0 | started
+classic zap: play live with exo | live from the buffer | video decoder closed | video decoder opened: OMX.google.h264.decoder (a new one for | picture: 1280x720 H.264 Baseline, level 3.1 | started
+classic zap: play live with exo | live from the buffer | video decoder closed | video decoder opened: OMX.google.h264.decoder (a new one for | picture: 640x360 H.264 Baseline, level 3.0 | started
+classic zap: play live with exo | live from the buffer | video decoder closed | video decoder opened: OMX.google.h264.decoder (a new one for | picture: 1280x720 H.264 Baseline, level 3.1 | started
+== classic: zapped 12, started 12, with VLC 0
