@@ -14,6 +14,12 @@ import java.util.TimeZone
 /** (12.5) Matches written in the names of channels: what they say, and above all whose time it is. */
 class EventNamesTest {
     private val h = 3_600_000L
+
+    /**
+     * Today at 16:00 UTC, whenever this runs: with the hour it was, a start that fell at 10 or 11 somewhere ("11:00 UK": the morning's or the
+     * evening's, not said) failed these, so a release could be held back by the time of day (12.6).
+     */
+    private val today = (System.currentTimeMillis() / (24 * h)) * 24 * h + 16 * h
     private fun title(name: String) = EventNames.read(name)?.title
     private fun form(pattern: String, at: Long, zone: String = "UTC") =
         SimpleDateFormat(pattern, Locale.US).apply { timeZone = TimeZone.getTimeZone(zone) }.format(Date(at))
@@ -45,7 +51,7 @@ class EventNamesTest {
 
     @Test
     fun aTimeThatSaysWhoseItIs() {
-        val at = (System.currentTimeMillis() / h) * h
+        val at = today
         val start = at + 3 * h
         for ((zone, id) in listOf("UK" to "Europe/London", "ET" to "America/New_York", "CET" to "Europe/Paris", "GMT" to "UTC", "KSA" to "Asia/Riyadh")) {
             val e = EventNames.read("PPV 1: Arsenal vs Chelsea @ ${form("HH:mm", start, id)} $zone")!!
@@ -64,7 +70,7 @@ class EventNamesTest {
 
     @Test
     fun aTimeIsNeverGuessed() {
-        val at = (System.currentTimeMillis() / h) * h
+        val at = today
         val plain = EventNames.read("PPV 1: Arsenal vs Chelsea ${form("HH:mm", at + 3 * h)}")!!
         assertNull(plain.start(at, null))
         assertEquals(form("H:mm", at + 3 * h), plain.written)
@@ -94,7 +100,7 @@ class EventNamesTest {
 
     @Test
     fun onTheSportsPage() {
-        val now = System.currentTimeMillis()
+        val now = today
         val guide = ch("g", "Arena Sport 1", "UK | Sports")
         val epg = mapOf(guide.epgKey to listOf(Program(now - h, now + h, "Premier League: Harbour FC v City Rovers", "")))
         val live = listOf(
@@ -128,7 +134,7 @@ class EventNamesTest {
 
     @Test
     fun whoseTimeFromTheGuideOnThePage() {
-        val now = (System.currentTimeMillis() / h) * h
+        val now = today
         val g1 = ch("g1", "Arena Sport 1", "UK | Sports")
         val g2 = ch("g2", "Arena Sport 2", "UK | Sports")
         val epg = mapOf(
