@@ -424,7 +424,11 @@ def tidy():
             playing("sports: the channel named after it plays", wait=12); back(1, 2)
     go("RECORDINGS", 4); shot("recordings-before")
     if find("Stop"):
-        (press if TV else tap)("Stop", wait=5)
+        # (A remote: down to "Watch from the start", Stop is beside it.)
+        if TV:
+            remote_to("Watch from the start", "DPAD_DOWN", 6); press("Stop", "DPAD_RIGHT", 2, 5)
+        else:
+            tap("Stop", 5)
     check("the recording made is listed", "Entertainment / Programme", "Select")
     if TV:
         key("DPAD_UP")
