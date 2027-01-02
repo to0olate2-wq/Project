@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.falak.player.player.FreezeRuleTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2027-01-02T07:06:31" hostname="ip-10-0-143-57" time="0.02">
+  <properties/>
+  <testcase name="aLiveStreamThatEndsIsOpenedAgainThreeTimes" classname="app.falak.player.player.FreezeRuleTest" time="0.016"/>
+  <testcase name="threeTimesThenItStopsTrying" classname="app.falak.player.player.FreezeRuleTest" time="0.001"/>
+  <testcase name="aChannelLoadingTooLongStartsAgain" classname="app.falak.player.player.FreezeRuleTest" time="0.0"/>
+  <testcase name="aWaitWithMoreComingIsNotAFreeze" classname="app.falak.player.player.FreezeRuleTest" time="0.002"/>
+  <testcase name="aStillPictureCountsOnlyWhereThePositionIsSure" classname="app.falak.player.player.FreezeRuleTest" time="0.0"/>
+  <testcase name="pausedOrASlowStartIsNotAFreeze" classname="app.falak.player.player.FreezeRuleTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
