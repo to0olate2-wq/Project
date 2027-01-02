@@ -1,0 +1,63 @@
+== before-1 first: downloaded in 54696 ms, lists made in 21815 ms, 238281 items, heap 124 of 576 MB
+== before-1 classic opened in 13.6 s: saved copy read in 4454 ms, lists made in 6621 ms, 238281 items, heap 101 of 576 MB
+before   classic opening            main   0.45  drawing   2.68  rest   1.52
+before   classic minute after opening main   0.33  drawing   1.70  rest  10.07   in  61 s
+before   classic at rest 20 s       main   0.04  drawing   0.02  rest   1.93   in  21 s
+before   classic scrolling at home  main   0.29  drawing   4.16  rest  -3.04   in  10 s
+before   classic live: scrolling    main   0.52  drawing   2.53  rest   1.37   in  14 s
+== before-1 glass opened in 10.4 s: saved copy read in 1555 ms, lists made in 5424 ms, 238281 items, heap 130 of 576 MB
+before   glass opening              main   0.36  drawing   3.26  rest   2.11
+before   glass minute after opening main   0.52  drawing   5.23  rest   3.93   in  61 s
+before   glass at rest 20 s         main   0.12  drawing   1.67  rest   0.28   in  21 s
+before   glass scrolling at home    main   0.28  drawing   4.84  rest   0.13   in  10 s
+before   glass live: scrolling      main   0.46  drawing   2.72  rest   1.40   in  14 s
+== before-1 memory on the lists: 220 MB (Java 126, native 54)
+before   opening a channel          main   0.18  drawing   0.81  rest   0.08   in  10 s
+before   a channel playing 40 s     main   0.09  drawing   0.00  rest   3.19   in  41 s
+before   buttons shown 5 times      !! it was started again
+before   12 channels changed        main   0.43  drawing  10.73  rest   2.73   in  52 s
+== before-1 channel to picture: 0.7 1.1 0.5 1.2 1.0 1.4 0.7 1.3 0.5 0.3 0.8 0.6 0.1 0.3
+== before-1 memory after 12 channels: 215 MB (Java 123, native 50)
+before   back on the lists 30 s     main   0.06  drawing   0.13  rest   2.55   in  31 s
+== before-1 memory back on the lists: 213 MB (Java 119, native 50)
+== before-1 stalls: 2, biggest 651 ms; 1.5 s or more: 0; crashes 0
+== after-1 first: downloaded in 36568 ms, lists made in 12222 ms, 238281 items, heap 126 of 576 MB
+== after-1 classic opened in 7.9 s: saved copy read in 2614 ms, lists made in 3241 ms, 238281 items, heap 93 of 576 MB
+after    classic opening            main   0.29  drawing   1.99  rest   1.39
+after    classic minute after opening main   0.35  drawing   1.94  rest  11.29   in  61 s
+after    classic at rest 20 s       main   0.06  drawing   0.03  rest   2.24   in  21 s
+after    classic scrolling at home  main   0.28  drawing   4.31  rest  -3.25   in  10 s
+after    classic live: scrolling    main   0.54  drawing   2.27  rest   1.50   in  14 s
+== after-1 glass opened in 9.2 s: saved copy read in 2891 ms, lists made in 4135 ms, 238281 items, heap 86 of 576 MB
+after    glass opening              main   0.34  drawing   2.49  rest   1.42
+after    glass minute after opening main   0.29  drawing   1.69  rest   3.81   in  61 s
+after    glass at rest 20 s         main   0.05  drawing   0.04  rest   0.07   in  21 s
+after    glass scrolling at home    main   0.28  drawing   4.91  rest   0.37   in  10 s
+after    glass live: scrolling      main   0.52  drawing   2.25  rest   1.60   in  14 s
+== after-1 memory on the lists: 244 MB (Java 155, native 48)
+after    opening a channel          main   0.22  drawing   1.13  rest   0.10   in  10 s
+after    a channel playing 40 s     main   0.10  drawing   0.00  rest   4.91   in  41 s
+after    buttons shown 5 times      !! it was started again
+after    12 channels changed        main   0.62  drawing  10.80  rest   3.58   in  53 s
+== after-1 channel to picture: 1.6 0.8 0.6 0.3 1.4 0.3 1.5 0.1 0.1 0.3 0.9 1.6 0.8 0.2
+== after-1 memory after 12 channels: 234 MB (Java 133, native 55)
+after    back on the lists 30 s     main   0.08  drawing   0.08  rest   3.17   in  31 s
+== after-1 memory back on the lists: 215 MB (Java 120, native 50)
+== after-1 stalls: 2, biggest 584 ms; 1.5 s or more: 0; crashes 0
+
+processor seconds                         before               after   (main + rest; drawing apart)
+classic opening                   0.5 + 2.7; 1.5      0.3 + 2.0; 1.4
+classic minute after opening     0.3 + 1.7; 10.1     0.4 + 1.9; 11.3
+classic at rest 20 s              0.0 + 0.0; 1.9      0.1 + 0.0; 2.2
+classic scrolling at home        0.3 + 4.2; -3.0     0.3 + 4.3; -3.2
+classic live: scrolling           0.5 + 2.5; 1.4      0.5 + 2.3; 1.5
+glass opening                     0.4 + 3.3; 2.1      0.3 + 2.5; 1.4
+glass minute after opening        0.5 + 5.2; 3.9      0.3 + 1.7; 3.8
+glass at rest 20 s                0.1 + 1.7; 0.3      0.1 + 0.0; 0.1
+glass scrolling at home           0.3 + 4.8; 0.1      0.3 + 4.9; 0.4
+glass live: scrolling             0.5 + 2.7; 1.4      0.5 + 2.2; 1.6
+opening a channel                 0.2 + 0.8; 0.1      0.2 + 1.1; 0.1
+a channel playing 40 s            0.1 + 0.0; 3.2      0.1 + 0.0; 4.9
+buttons shown 5 times                          -                   -
+12 channels changed              0.4 + 10.7; 2.7     0.6 + 10.8; 3.6
+back on the lists 30 s            0.1 + 0.1; 2.5      0.1 + 0.1; 3.2
