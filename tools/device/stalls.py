@@ -10,7 +10,7 @@ import os, re, subprocess, sys, time
 FORM, APK, OUT = sys.argv[1:4]
 PKG = "app.falak.player"
 WATCH = int(os.environ.get("WATCH", "120"))
-SETS = [(1000, 2000), (1500, 3500), (2500, 5000)]
+SETS = [(1500, 3500)] * 3
 CHANNELS = (61, 62, 63)
 os.makedirs(OUT, exist_ok=True)
 
