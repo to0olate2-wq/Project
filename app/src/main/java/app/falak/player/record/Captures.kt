@@ -43,7 +43,7 @@ internal object Captures {
         val app = context.applicationContext
         val dir = if (finite) null else File(root(app), id)
         return Capture(
-            id, url, ua, referrer, app.repo.http, dir, finite = finite, failFast = failFast,
+            id, url, ua, referrer, app.repo.streams, dir, finite = finite, failFast = failFast,
             screen = PlayableVideo.screenLong(app),
             canPlay = { v -> PlayableVideo.canPlay(app, v) },
         )

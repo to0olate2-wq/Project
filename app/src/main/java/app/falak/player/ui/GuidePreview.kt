@@ -286,7 +286,7 @@ internal fun PreviewPicture(
         } else {
             ch.url
         }
-        val http = OkHttpDataSource.Factory(repo.http).setUserAgent(userAgent.ifBlank { Repository.DEFAULT_UA }).setTransferListener(meter)
+        val http = OkHttpDataSource.Factory(repo.streams).setUserAgent(userAgent.ifBlank { Repository.DEFAULT_UA }).setTransferListener(meter)
         if (ch.referrer.isNotBlank()) http.setDefaultRequestProperties(mapOf("Referer" to ch.referrer))
         val data = DefaultDataSource.Factory(context, http)
         // (9.3) Opened as the full player opens it (ExoBuild.source), so the full player can go on with it.

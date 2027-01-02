@@ -140,6 +140,9 @@ class VlcPlayer(
         if (!muted && !released && item != null) sound.take()
     }
 
+    /** (12.6) Opening or standing still: stopping it now can take seconds (it waits for the stream). */
+    val stuck: Boolean get() = !released && item != null && state == Player.STATE_BUFFERING
+
     /** VLC's picture outputs: 0 while it draws nothing (8.52, the black-picture check). */
     var vouts = 0
         private set
@@ -519,12 +522,14 @@ class VlcPlayer(
                     vlc.detachViews()
                 }
                 VlcClosing.count.incrementAndGet()
+                val host = stream?.let { runCatching { Uri.parse(it.url).host }.getOrNull() }
                 Thread({
                     runCatching {
                         vlc.stop()
                         vlc.release()
                         libVlc.release()
                     }
+                    app.falak.player.data.StreamTurns.closed(host)
                     VlcClosing.count.decrementAndGet()
                 }, "vlc-closing").start()
                 return Futures.immediateVoidFuture()

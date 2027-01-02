@@ -114,6 +114,10 @@ internal class Capture(
     @Volatile var unsupported = false
         private set
 
+    /** (12.6) The provider said no to it (no free connection, a channel it has closed): nothing wrong with the buffer itself. */
+    @Volatile var refused = false
+        private set
+
     /** fMP4 parts: [header] goes before them (in every file and every read of the buffer). */
     @Volatile var mp4 = false
         private set
@@ -209,6 +213,7 @@ internal class Capture(
                     if (looksLikeHls(url)) runHls(null, url) else runPlain()
                 } catch (e: Refused) {
                     problem = e.message
+                    refused = true
                     if (received == 0L) return fail(e.message ?: "Your provider refused it")
                 } catch (e: Unsupported) {
                     unsupported = true

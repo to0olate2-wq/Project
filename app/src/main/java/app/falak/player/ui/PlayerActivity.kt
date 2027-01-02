@@ -121,6 +121,9 @@ class PlayerActivity : ComponentActivity() {
 
         /** Automatic mode: items ExoPlayer couldn't open this session; they go straight to VLC. */
         internal val needsVlc = HashSet<String>()
+
+        /** (12.6) How often VLC played one that ExoPlayer hadn't opened, whatever the reason it gave. */
+        private val vlcPlayed = HashMap<String, Int>()
         /** Sound for this long with a picture never drawn = no picture (8.52: was 6 s). */
         internal const val NO_PICTURE_MS = 4_000L
         /** TV glass (8.55): the tint and hairline at rest and under the remote (ARGB). */
@@ -485,6 +488,13 @@ class PlayerActivity : ComponentActivity() {
 
     /** Pause & rewind live TV: the buffer as a bar where the seek bar is for films. */
     internal lateinit var liveBar: LiveTimeline
+    /**
+     * (12.6) Automatic: the title VLC is given a try with, and whether its format was the reason. One bad moment at the
+     * provider used to leave a channel with VLC until the app was closed: only what VLC really plays is kept ([needsVlc]).
+     */
+    internal var vlcTry: String? = null
+    internal var vlcTryKept = false
+
     /** Live TV: record this channel (or stop recording it). */
     internal lateinit var recordButton: TextView
 
@@ -493,6 +503,23 @@ class PlayerActivity : ComponentActivity() {
 
     /** Live channels that wouldn't play through the buffer this time: they play directly. */
     internal val noShift = HashSet<String>()
+
+    /** (12.6) The channel whose buffer didn't start this time: it plays directly until another one is picked. */
+    internal var directNow: String? = null
+    private val shiftFailures = HashMap<String, Int>()
+
+    /**
+     * (12.6) [ch]'s buffer didn't work: it plays directly. Kept for the session only where the channel itself can't go through
+     * the buffer, or it failed twice: a provider that refused it for a moment cost the channel its pause and rewind until
+     * the app was closed.
+     */
+    internal fun playDirectly(ch: Channel, capture: app.falak.player.record.Capture?) {
+        directNow = ch.id
+        if (capture?.refused == true) return
+        val times = (shiftFailures[ch.id] ?: 0) + 1
+        shiftFailures[ch.id] = times
+        if (times >= 2 || capture == null || capture.unsupported || capture.problem == null) noShift += ch.id
+    }
 
     /** "A recording uses a connection" said once. */
     internal var recordHintShown = false
@@ -504,7 +531,7 @@ class PlayerActivity : ComponentActivity() {
             val ch = queue.getOrNull(index)
             if (t != null && t.failed && ch != null) {
                 FreezeWatch.note("buffer couldn't start: " + t.capture.problem)
-                noShift += ch.id
+                playDirectly(ch, t.capture)
                 releaseShift()
                 playCurrent(showInfo = false)
                 return
@@ -1454,7 +1481,7 @@ class PlayerActivity : ComponentActivity() {
             // Through the buffer it didn't work: the channel plays directly, as before.
             if (shift != null) {
                 FreezeWatch.note("buffer didn't play: " + (shift?.capture?.problem ?: error.errorCodeName))
-                noShift += ch.id
+                playDirectly(ch, shift?.capture)
                 releaseShift()
                 handler.post { playCurrent(showInfo = false) }
                 return
@@ -1477,8 +1504,10 @@ class PlayerActivity : ComponentActivity() {
                 return
             }
             // Automatic mode: what ExoPlayer can't open (unusual codecs, odd streams) often plays in VLC.
-            if (engine != Engine.VLC && isAutomatic) {
-                needsVlc += ch.id
+            // (12.6) Not one the provider refused: VLC is refused too, and it cost seconds and one more connection.
+            if (engine != Engine.VLC && isAutomatic && Refusal.code(error) == null) {
+                vlcTry = ch.id
+                vlcTryKept = Refusal.isFormat(error.errorCode)
                 retried = false
                 // (11.3) VLC goes on from here, not from the last saved place.
                 if (ch.kind != Kind.LIVE) {
@@ -1496,14 +1525,20 @@ class PlayerActivity : ComponentActivity() {
         /** Nothing is left to try for [ch]. */
         private fun cantPlay(ch: Channel, error: PlaybackException) {
             serviceFailed(ch)
+            // (12.6) VLC didn't play it either: picked again, it starts as any other channel.
+            vlcTry = null
             // Nothing more is tried: the message says so, without the dots going on behind it.
             hideLoading()
             // A channel that can't be opened while the internet is there: hidden from the lists once
             // another channel plays (see DeadChannels).
             if (ch.kind == Kind.LIVE && !ch.id.startsWith("cu:") && online()) repo.noteLiveFailed(ch)
             val what = if (ch.kind == Kind.LIVE) "channel" else "video"
+            val refused = Refusal.code(error)
             val hint = if (engine != Engine.VLC) "\nTry Player → VLC" else ""
-            showMessage("Can't play this $what right now\n${error.errorCodeName}$hint")
+            showMessage(
+                if (refused != null) "Can't play this $what right now\n" + Refusal.words(refused)
+                else "Can't play this $what right now\n${error.errorCodeName}$hint",
+            )
             explainRefusal()
         }
 
@@ -1515,6 +1550,13 @@ class PlayerActivity : ComponentActivity() {
         override fun onPlaybackStateChanged(playbackState: Int) {
             if (playbackState == Player.STATE_READY) {
                 retried = false
+                // (12.6) VLC does play what ExoPlayer couldn't read: with VLC from the start from now on.
+                val tried = vlcTry
+                if (tried != null && !wasReady && engine == Engine.VLC && tried == currentChannelId) {
+                    val times = (vlcPlayed[tried] ?: 0) + 1
+                    vlcPlayed[tried] = times
+                    if (vlcTryKept || times >= 2) needsVlc += tried
+                }
                 internetGone() // notes that this network had Android's "works" mark (see internetGone)
                 hideLoading()
                 queue.getOrNull(index)?.takeIf { it.kind == Kind.LIVE && !it.id.startsWith("cu:") }?.let { repo.noteLivePlayed(it) }
@@ -2630,7 +2672,7 @@ class PlayerActivity : ComponentActivity() {
     internal fun previewScreens(main: Player, others: List<Pair<Player, Channel>>, heardAt: Int) {
         playerView.player = main
         for ((stand, ch) in others) {
-            val d = DualPane(this, repo.http, { c -> headersFor(c) }, false) { updateDualLabels() }
+            val d = DualPane(this, repo.streams, { c -> headersFor(c) }, false) { updateDualLabels() }
             root.addView(
                 d.container,
                 root.indexOfChild(playerView) + 1 + panes.size,

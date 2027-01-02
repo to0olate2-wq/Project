@@ -36,6 +36,9 @@ class Repository(private val context: Context) {
         .readTimeout(60, TimeUnit.SECONDS)
         .build()
 
+    /** (12.6) For the streams themselves: the next one is asked for after the one before has closed ([StreamTurns]). */
+    val streams: OkHttpClient = http.newBuilder().addInterceptor(StreamTurns).build()
+
     /**
      * Playlist downloads: a busy provider can take well over a minute to start sending a big list
      * (100,000 films), so these wait longer before giving up (and are tried again, see [Downloads]).

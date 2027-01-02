@@ -65,12 +65,13 @@ internal fun PlayerActivity.desiredEngine(ch: Channel): Engine {
     val setting = repo.state.value.settings.player
     val auto = Engine.of(setting) == null
     val base = EngineAdvisor.resolve(this, setting).let { if (it == Engine.EXTERNAL) EngineAdvisor.advise(this).engine else it }
-    return if (auto && ch.id in needsVlc) Engine.VLC else base
+    return if (auto && (ch.id in needsVlc || ch.id == vlcTry)) Engine.VLC else base
 }
 
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun PlayerActivity.startEngine(e: Engine, captions: Boolean = false) {
-    releaseEngine()
+    // (12.6: VLC takes over from ExoPlayer with a picture of its own, so nothing waits for ExoPlayer's decoder.)
+    releaseEngine(later = e == Engine.VLC && exo != null)
     engine = e
     if (e == Engine.VLC) createVlc() else createExo(software = e == Engine.EXO_SOFT, captions = captions)
     setPillLabel(engineButton, "Player  ·  " + e.short)
@@ -179,7 +180,8 @@ internal fun PlayerActivity.switchEngine(e: Engine) {
     saveProgress()
     sessionEngine = e
     retried = false
-    startEngine(e, captions = e != Engine.VLC && autoCaptionsChosen(ch))
+    // (12.6: VLC is let go without the screen waiting for it, and the next player starts after it.)
+    if (vlc != null) releaseEngine(later = true) else startEngine(e, captions = e != Engine.VLC && autoCaptionsChosen(ch))
     playCurrent(showInfo = false)
     toast("Playing with ${e.short}")
 }
@@ -207,11 +209,18 @@ internal fun PlayerActivity.playCurrent(showInfo: Boolean, overrideUrl: String? 
     val ch = queue.getOrNull(index) ?: return
     // (11.3) Not on screen (a reminder's countdown or a typed number that ran out meanwhile): it plays on coming back.
     if (!onScreen) return
+    if (ch.id != directNow) directNow = null
+    if (ch.id != vlcTry) vlcTry = null
+    // (12.6) VLC stops by waiting for its stream, 2 s and more on one that stands still, and the whole screen waited with it.
+    // Going to ExoPlayer, or from a stream that isn't playing: it is let go quietly and the next one starts after it.
+    if (castingTo == null && vlc?.let { it.mediaItemCount > 0 && (desiredEngine(ch) != Engine.VLC || it.stuck) } == true) {
+        releaseEngine(later = true)
+    }
     // (12.6) A VLC just left is still letting go of the provider's connection (many give one only): a moment later.
     if (player == null && VlcClosing.busy && vlcWaited < VlcClosing.MOST_MS) {
-        vlcWaited += 100
-        showLoading(ch)
-        handler.postDelayed({ if (queue.getOrNull(index)?.id == ch.id && player == null) playCurrent(showInfo, overrideUrl) }, 100)
+        if (vlcWaited == 0L || loadingName.text?.toString() != ch.name) showLoading(ch)
+        vlcWaited += 50
+        handler.postDelayed({ if (queue.getOrNull(index)?.id == ch.id && player == null) playCurrent(showInfo, overrideUrl) }, 50)
         return
     }
     vlcWaited = 0L
@@ -398,7 +407,7 @@ internal fun PlayerActivity.playCurrent(showInfo: Boolean, overrideUrl: String? 
         .clearOverrides()
         .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
         .build()
-    val httpSource = OkHttpDataSource.Factory(repo.http).setUserAgent(ua).setTransferListener(transferMeter)
+    val httpSource = OkHttpDataSource.Factory(repo.streams).setUserAgent(ua).setTransferListener(transferMeter)
     if (ch.referrer.isNotBlank()) httpSource.setDefaultRequestProperties(mapOf("Referer" to ch.referrer))
     // DefaultDataSource adds local files (downloaded subtitles) on top of the network source.
     val dataSource = DefaultDataSource.Factory(this, httpSource)

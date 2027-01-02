@@ -223,7 +223,7 @@ internal fun PlayerActivity.addScreen(list: List<Channel>, at: Int) {
     if (first) stopAutoCaptions()
     val d = DualPane(
         this,
-        repo.http,
+        repo.streams,
         headersFor = { c -> headersFor(c) },
         preferHls = repo.state.value.settings.preferHls,
         onChange = { updateDualLabels() },

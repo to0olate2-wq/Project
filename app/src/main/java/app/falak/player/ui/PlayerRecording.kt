@@ -73,7 +73,7 @@ internal fun PlayerActivity.backToLive() {
 internal fun PlayerActivity.openShift(ch: Channel, url: String, ua: String, saved: Boolean): String? {
     val s = repo.state.value.settings
     if (s.liveBuffer != "on" || ch.kind != Kind.LIVE || ch.id.startsWith("cu:") || ch.id.startsWith("rec:") || saved) return null
-    if (dual != null || ch.id in noShift || url.contains(".mpd", ignoreCase = true) || !url.startsWith("http")) return null
+    if (dual != null || ch.id in noShift || ch.id == directNow || url.contains(".mpd", ignoreCase = true) || !url.startsWith("http")) return null
     return try {
         val t = app.falak.player.record.Timeshift.open(this, url, ua, ch.referrer, s.liveBufferMinutes)
         shift = t

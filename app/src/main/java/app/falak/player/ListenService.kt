@@ -123,7 +123,7 @@ class ListenService : Service() {
         item = i
         failures = 0
         val app = application as FalakApp
-        val http = OkHttpDataSource.Factory(app.repo.http).setUserAgent(i.userAgent)
+        val http = OkHttpDataSource.Factory(app.repo.streams).setUserAgent(i.userAgent)
         if (i.referrer.isNotBlank()) http.setDefaultRequestProperties(mapOf("Referer" to i.referrer))
         val data = DefaultDataSource.Factory(this, http)
         val media = MediaItem.Builder()
