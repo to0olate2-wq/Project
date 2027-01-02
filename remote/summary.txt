@@ -1,0 +1,14 @@
+== glass
+01-02 09:02:57.338 I/FalakRemote(10154): RESULT glass: 12 faults in 911 keys
+FAR in glass Films: down: “Mission: Impossible” (1577,737 254x382) → “Toy Story (1980)” (611,737 254x382) | before: right right right right right right right right down
+FAR in glass Films, group Action: down: “Sort” (1543,202 296x76) → “Action” (595,432 142x80) | before: up up up up up up up down down
+MOVED BY ITSELF in glass Films, group Action: “Toy Story (2002)” (1552,684 280x420) → “Amelie (1992) (MULTI-SUB)” (1552,684 280x420) | before: left left right right down right right up down
+SIDE JUMP in glass series page: right: “Netflix originals” (89,1006 279x76) → “Comedy series” (340,918 268x76) | before: down down down down down down up down right
+FAR in glass series page: down: “Kids series” (860,918 212x76) → “Netflix originals” (89,1006 279x76) | before: down down down up down right right right down
+SIDE JUMP in glass series page: right: “Netflix originals” (89,1006 279x76) → “Comedy series” (340,918 268x76) | before: down up up up down down down down right
+FAR in glass Series, group Comedy series: down: “Sort” (1543,202 296x76) → “Comedy series” (650,432 267x80) | before: down down up up up up up down down
+FAR in glass Series, group Comedy series: down: “Sort” (1543,202 296x76) → “Comedy series” (650,432 267x80) | before: up up up down right right right right down
+FAR in glass Series, group Comedy series: down: “Sort” (1543,202 296x76) → “Comedy series” (650,432 267x80) | before: right right right right right right right right down
+FAR in glass Series, group Comedy series: down: “Sort” (1543,202 296x76) → “Comedy series” (650,432 267x80) | before: right right up up up up up down down
+FAR in glass Series, group Comedy series: down: “Sort” (1543,202 296x76) → “Comedy series” (650,432 267x80) | before: up up down down down up up down down
+SIDE JUMP in glass Live TV: left: “13 Entertainment 12 Programme 12 9:30 ” (108,744 1704x88) → “All channels 1014” (24,205 560x81) | before: up down down down down down up right left

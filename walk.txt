@@ -1,0 +1,77 @@
+[08:42:46] form tv, screen 1920x1080
+Success
+Starting: Intent { cmp=app.falak.player/.BenchSeedActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: app.falak.player/.ui.MainActivity
+TotalTime: 1926
+WaitTime: 1928
+Complete
+[08:43:54] shot 01-start
+[08:43:59] shot 02-menu
+[08:44:03] shot 03-home-rows
+[08:44:16] shot 04-live-from-the-menu
+[08:44:16]   [live] channels open: 5
+[08:44:19] shot 05-live-down-1
+[08:44:26] shot 06-live-down-2
+[08:44:26]   [down] channels open: 5
+[08:44:30] shot 07-live-moving
+[08:44:35] shot 08-live-rested
+[08:44:35]   [rested] channels open: 5
+  [live-list] Total frames rendered: 127
+  [live-list] Janky frames: 127 (100.00%)
+  [live-list] 50th percentile: 129ms
+  [live-list] 90th percentile: 200ms
+  [live-list] 95th percentile: 250ms
+  [live-list] 99th percentile: 300ms
+  [live-list] Number Slow UI thread: 60
+  [live-list] Number Frame deadline missed: 127
+  [live-list] 50th gpu percentile: 14ms
+  [live-list] 90th gpu percentile: 4950ms
+  [live-list] 95th gpu percentile: 4950ms
+  [live-list] 99th gpu percentile: 4950ms
+[08:45:14] shot 09-full-screen
+[08:45:14]   [full] channels open: 8
+[08:45:23] shot 10-next-channel
+[08:45:26] shot 11-back-at-once
+[08:45:32] shot 12-back-list
+[08:45:32]   [back] channels open: 9
+[08:45:39] shot 13-back-down
+[08:45:39]   [back-down] channels open: 9
+[08:45:42] shot 14-groups
+[08:45:54] shot 15-group-picked
+[08:45:59] shot 16-groups-closed
+[08:46:01] shot 17-groups-closed-down
+[08:46:09] shot 18-up-tabs-or-menu
+[08:46:17] shot 19-tab-rested
+[08:46:17]   [tab] channels open: 197
+[08:46:22] shot 20-tab-into-list
+[08:46:25] shot 21-back-to-menu
+[08:46:32] shot 22-films-from-menu
+[08:46:37] shot 23-films-down
+[08:46:58] shot 24-films-rows
+  [films] Total frames rendered: 406
+  [films] Janky frames: 406 (100.00%)
+  [films] 50th percentile: 113ms
+  [films] 90th percentile: 300ms
+  [films] 95th percentile: 300ms
+  [films] 99th percentile: 300ms
+  [films] Number Slow UI thread: 247
+  [films] Number Frame deadline missed: 406
+  [films] 50th gpu percentile: 17ms
+  [films] 90th gpu percentile: 4950ms
+  [films] 95th gpu percentile: 4950ms
+  [films] 99th gpu percentile: 4950ms
+[08:47:17] shot 25-films-top
+[08:47:22] shot 26-films-tab
+[08:47:27] shot 27-films-category
+[08:47:37] shot 28-films-category-down
+[08:47:42] shot 29-film-page
+[08:48:33] shot 30-film-back
+[08:48:37] shot 31-category-back
+[08:48:39] shot 32-films-again
+[08:48:41] shot 33-menu-by-back
+[08:48:45] shot 34-home-again
+[08:48:51]   [app-left] channels open: 
+[08:49:01] shot 35-reopened
+[08:49:01] reopened, in front: app.falak.player/.ui.MainActivity, copies: 1

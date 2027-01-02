@@ -1,0 +1,36 @@
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2027-01-02 08:49:02.182
+  package: app.falak.player
+    Historical Process Exit for userId=10077
+        ApplicationExitInfo #0:
+          timestamp=2027-01-02 09:03:06.170
+          pid=17245
+          realUid=10077
+          packageUid=10077
+          definingUid=10077
+          user=0
+          process=app.falak.player
+          reason=5 (APP CRASH(NATIVE))
+          status=6
+          importance=100
+          pss=0.00
+          rss=0.00
+          description=crash
+          state=empty
+          trace=null
+        ApplicationExitInfo #1:
+          timestamp=2027-01-02 09:02:57.678
+          pid=10154
+          realUid=10077
+          packageUid=10077
+          definingUid=10077
+          user=0
+          process=app.falak.player
+          reason=10 (USER REQUESTED)
+          status=0
+          importance=100
+          pss=131MB
+          rss=259MB
+          description=stop app.falak.player due to from pid 17218
+          state=empty
+          trace=null
