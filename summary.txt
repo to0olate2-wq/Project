@@ -1,0 +1,13 @@
+form: tablet, screen 2560x1600, walk took 372 s
+app running at the end: yes
+crashes (FATAL EXCEPTION, ours): 0
+not responding (ANR in app.falak.player): 0
+the system paused the app in the background: 0
+memory:
+  Native Heap    90803    90772        0        0    93952   136420    81194    52187
+           Java Heap:    49308                          83420
+         Native Heap:    90772                          93952
+            Graphics:        0                              0
+           TOTAL PSS:   174959            TOTAL RSS:   327880      TOTAL SWAP (KB):        0
+frames per scrolled page:
+  live       89 frames | 86 (96.63%) janky | 550ms at 90%
