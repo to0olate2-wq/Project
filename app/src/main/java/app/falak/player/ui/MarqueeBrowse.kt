@@ -247,6 +247,22 @@ private fun MarqueeBackdropFor(vm: LibraryViewModel, section: Section, excluded:
     // each change cross-faded two pictures over the whole screen: the owner's box drew a third of the frames late
     // on Films and Series while moving along a row (Home in Classic, which has no picture behind it, was smooth).
     val item = if (tv) rememberRested(target) else target
+    // (Proposal) Glass's Home: the channel it opens with plays there, as on Live TV, instead of its logo on an empty page.
+    val live = isGlass() && !glassAsReleased && section == Section.HOME && item.kind == Kind.LIVE
+    val playing by rememberSmallPicture(item, active = live, dwellMs = 900L, waits = true)
+    val on = playing
+    if (live && on != null && on.id == item.id) {
+        Box(modifier) {
+            val place = if (portrait) Modifier.fillMaxWidth().aspectRatio(1.25f) else Modifier.fillMaxSize()
+            PreviewPicture(
+                on, on.userAgent.ifBlank { vm.playlist?.userAgent.orEmpty() }, onOpen = {}, modifier = place,
+                bare = true, cover = { Box(Modifier.fillMaxSize().background(Ink3)) }, fill = true,
+            )
+            Box(place.background(Brush.verticalGradient(0f to Ink.copy(alpha = 0.45f), 0.22f to Color.Transparent, (if (portrait) 0.6f else 0.45f) to Color.Transparent, 1f to Ink)))
+            if (!portrait) Box(place.background(Brush.horizontalGradient(0f to Ink.copy(alpha = 0.7f), 0.55f to Color.Transparent)))
+        }
+        return
+    }
     MarqueeBackdrop(
         backdrop = vm.heroArt[item.id]?.takeIf { it.isNotBlank() },
         poster = item.logo.ifBlank { null },
@@ -951,7 +967,7 @@ private fun PhoneHero(
                     }
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        ch.name,
+                        onAirOf(ch)?.shownTitle ?: ch.name,
                         fontFamily = Serif,
                         fontWeight = FontWeight.Bold,
                         fontSize = 28.sp,
@@ -961,7 +977,7 @@ private fun PhoneHero(
                         overflow = TextOverflow.Ellipsis,
                         textAlign = TextAlign.Center,
                     )
-                    val meta = listOfNotNull(
+                    val meta = onAirOf(ch)?.let { ch.name + "  ·  " + minutesLeft(it, System.currentTimeMillis()) } ?: listOfNotNull(
                         ratingLabel(details?.rating?.takeIf { it.isNotBlank() } ?: ch.rating),
                         details?.year?.takeIf { it.isNotBlank() }?.take(4),
                         (details?.genre?.takeIf { it.isNotBlank() }?.substringBefore(',') ?: ch.group.takeIf { it.isNotBlank() }),
@@ -1091,7 +1107,7 @@ private fun MarqueeHero(
                     }
                     Spacer(Modifier.height(if (tight) 4.dp else 8.dp))
                     Text(
-                        ch.name,
+                        onAirOf(ch)?.shownTitle ?: ch.name,
                         fontFamily = Serif,
                         fontWeight = FontWeight.Bold,
                         fontSize = if (tight) 26.sp else if (compact) 36.sp else if (tv) 44.sp else 32.sp,
@@ -1100,7 +1116,7 @@ private fun MarqueeHero(
                         maxLines = if (tight || compact && tv) 1 else 2,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    val meta = listOfNotNull(
+                    val meta = onAirOf(ch)?.let { ch.name + "  ·  " + minutesLeft(it, System.currentTimeMillis()) } ?: listOfNotNull(
                         ratingLabel(details?.rating?.takeIf { it.isNotBlank() } ?: ch.rating),
                         details?.year?.takeIf { it.isNotBlank() }?.take(4),
                         (details?.genre?.takeIf { it.isNotBlank() }?.substringBefore(',') ?: ch.group.takeIf { it.isNotBlank() }),
@@ -1272,4 +1288,12 @@ internal fun RankShelf(
             }
         }
     }
+}
+
+/** (Proposal) What [ch] shows now, in Glass: a channel at the top of Home says that, not its provider's group. */
+@Composable
+private fun onAirOf(ch: Channel): app.falak.player.data.Program? {
+    if (ch.kind != Kind.LIVE || !isGlass() || glassAsReleased) return null
+    val repo = (LocalContext.current.applicationContext as app.falak.player.FalakApp).repo
+    return app.falak.player.data.Epg.current(repo.epg.value[ch.epgKey], System.currentTimeMillis())
 }
