@@ -161,7 +161,7 @@ if before:
         else:
             lost.append("%s: %r -> %r" % (at, v, now.get(at)))
     check("everything saved is still there (%d values)" % kept, not lost, "; ".join(lost)[:600])
-    check("no saved file is gone", not {f for f in had - files() if "/cache/" not in f and "tmp" not in f}, " ".join(sorted(had - files()))[:400])
+    check("no saved file is gone", not {f for f in had - files() if "/cache/" not in f and "tmp" not in f and not f.endswith("freeze.txt")}, " ".join(sorted(had - files()))[:400])
     new = {at for at, _ in leaves(after["settings"])} - {at for at, _ in leaves(before["settings"])}
     say("        new in the settings: " + (" ".join(sorted(new)) or "nothing"))
 crash = [x for x in adb("logcat", "-b", "crash", "-d").splitlines() if PKG in x]

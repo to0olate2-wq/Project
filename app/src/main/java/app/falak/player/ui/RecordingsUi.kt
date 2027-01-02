@@ -41,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -238,6 +239,19 @@ fun RecordingsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channe
             if (runCatching { (if (selecting) firstCard else selectChip).requestFocus() }.isSuccess) return@LaunchedEffect
         }
     }
+    // (12.6) A TV: a recording that ends (or is stopped) goes from the top to the saved ones, its card with the remote on it
+    // is gone, and the remote ended up in the menu. It goes on to the saved ones instead.
+    val heldNow = remember { HeldCard() }
+    LaunchedEffect(now.map { it.id }) {
+        val held = heldNow.id ?: return@LaunchedEffect
+        if (!tv || now.any { it.id == held }) return@LaunchedEffect
+        heldNow.id = null
+        if (!heldNow.on && android.os.SystemClock.elapsedRealtime() - heldNow.leftAt > 500) return@LaunchedEffect
+        repeat(6) {
+            kotlinx.coroutines.delay(60)
+            if (runCatching { firstCard.requestFocus() }.isSuccess) return@LaunchedEffect
+        }
+    }
     BackHandler(enabled = selecting) { select(false) }
     var testing by remember { mutableStateOf(false) }
     LaunchedEffect(recordSelectForTest) {
@@ -365,7 +379,17 @@ fun RecordingsScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channe
                 }
                 if (shows(RecFilter.NOW)) {
                     items(now, key = { "now:" + it.id }) { r ->
-                        RecordingNowCard(r, tv, onWatch = { play(r) }, onStop = { RecordCenter.stop(r.id) })
+                        Box(
+                            Modifier.onFocusChanged { f ->
+                                if (f.hasFocus) {
+                                    heldNow.id = r.id
+                                    heldNow.on = true
+                                } else if (heldNow.id == r.id && heldNow.on) {
+                                    heldNow.on = false
+                                    heldNow.leftAt = android.os.SystemClock.elapsedRealtime()
+                                }
+                            },
+                        ) { RecordingNowCard(r, tv, onWatch = { play(r) }, onStop = { RecordCenter.stop(r.id) }) }
                     }
                 }
                 if (shows(RecFilter.SAVED) && saved.isNotEmpty()) {
@@ -905,4 +929,11 @@ fun GuideRecordActions(vm: LibraryViewModel, ch: Channel, prog: Program, now: Lo
         }
         if (prog.start > now && (planned != null || rule != null)) AlarmNote()
     }
+}
+
+/** (12.6) The card being recorded that the remote is on, or was on a moment ago. */
+private class HeldCard {
+    var id: String? = null
+    var on = false
+    var leftAt = 0L
 }
