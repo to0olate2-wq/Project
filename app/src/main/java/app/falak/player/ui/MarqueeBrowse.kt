@@ -1012,7 +1012,7 @@ private fun PhoneHero(
                     val meta = live?.takeIf { ch.kind == Kind.LIVE } ?: listOfNotNull(
                         ratingLabel(details?.rating?.takeIf { it.isNotBlank() } ?: ch.rating),
                         details?.year?.takeIf { it.isNotBlank() }?.take(4),
-                        (details?.genre?.takeIf { it.isNotBlank() }?.substringBefore(',') ?: app.falak.player.data.GroupFolders.plain(ch.group).takeIf { it.isNotBlank() }),
+                        (details?.genre?.takeIf { it.isNotBlank() }?.substringBefore(',') ?: app.falak.player.data.GroupFolders.kind(ch.group).takeIf { it.isNotBlank() }),
                         details?.duration?.takeIf { it.isNotBlank() },
                     ).joinToString("  ·  ")
                     if (meta.isNotEmpty()) {
@@ -1153,7 +1153,7 @@ private fun MarqueeHero(
                     val meta = live?.takeIf { ch.kind == Kind.LIVE } ?: listOfNotNull(
                         ratingLabel(details?.rating?.takeIf { it.isNotBlank() } ?: ch.rating),
                         details?.year?.takeIf { it.isNotBlank() }?.take(4),
-                        (details?.genre?.takeIf { it.isNotBlank() }?.substringBefore(',') ?: app.falak.player.data.GroupFolders.plain(ch.group).takeIf { it.isNotBlank() }),
+                        (details?.genre?.takeIf { it.isNotBlank() }?.substringBefore(',') ?: app.falak.player.data.GroupFolders.kind(ch.group).takeIf { it.isNotBlank() }),
                         details?.duration?.takeIf { it.isNotBlank() },
                     ).joinToString("   ·   ")
                     if (meta.isNotEmpty()) {

@@ -712,7 +712,7 @@ fun LibraryScreen(vm: LibraryViewModel, state: AppState, onPlay: (List<Channel>,
                             onGroups = { gridPanel = GridPanel.GROUPS },
                             onOptions = groupOptions,
                             dead = deadHere, deadShown = showDead, onDead = { showDead = !showDead },
-                            covered = gridPanel != GridPanel.NONE,
+                            covered = gridPanel != GridPanel.NONE || gridPanelForTest != GridPanel.NONE,
                         ) else {
                             val tapped = vm.peekAt[key]
                             LaunchedEffect(tapped) { if (tapped != null) vm.glassOn = tapped }

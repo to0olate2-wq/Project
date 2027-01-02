@@ -70,6 +70,14 @@ object GroupFolders {
         return rest.trimStart { !it.isLetterOrDigit() && it !in "([" }.trimEnd { !it.isLetterOrDigit() && it !in ")]+!%" }
     }
 
+    private val TECH = Regex("""(?i)(?<![\p{L}\p{N}])(?:[48]k|uhd|fhd|hd|sd|\d{3,4}p|hevc|[hx]\.?26[45]|dolby|atmos|hdr\d*|multi|subs?|dubbed|vod|vip|ppv|\d{2}fps)(?![\p{L}\p{N}])""")
+
+    /**
+     * (12.6) [plain], for a film or a series: what kind it is, or "" where the group says how it is sent ("TOP MOVIES 4K 3840P
+     * DOLBY AUDIO (MULTI-SUBS)") or is a whole sentence. Nothing reads better than that.
+     */
+    fun kind(name: String): String = plain(name).takeIf { it.length <= 28 && !TECH.containsMatchIn(it) }.orEmpty()
+
     private fun key(start: String) = start.lowercase().replace(Regex("""\s+"""), " ")
 
     /** The groups (in the order given) as folders and loose groups; flat when folding doesn't help. */
