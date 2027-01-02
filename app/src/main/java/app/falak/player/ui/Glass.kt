@@ -547,10 +547,21 @@ internal fun GlassLive(
 @Composable
 private fun GlassWords(ch: Channel?, epg: Map<String, List<Program>>, now: Long, small: Boolean = false) {
     val time = rememberTimeFormat()
-    Column(Modifier.fillMaxWidth(0.72f).height((if (small) 86.dp else if (glassAsReleased) 118.dp else 158.dp).withText()), verticalArrangement = Arrangement.Bottom) {
+    Column(Modifier.fillMaxWidth(0.72f).height((if (small) 30.dp else 118.dp).withText()), verticalArrangement = Arrangement.Bottom) {
         if (ch == null) return@Column
         val programs = epg[ch.epgKey]
         val current = Epg.current(programs, now)
+        if (small) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                LiveDot(6.dp)
+                Text("  " + ch.nameAndQuality, fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Paper, maxLines = 1)
+                if (current != null) {
+                    Text("   " + current.shownTitle, fontFamily = Serif, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    Text("   " + minutesLeft(current, now), style = Tabular.copy(fontSize = 13.sp), color = Muted, maxLines = 1)
+                }
+            }
+            return@Column
+        }
         val next = Epg.next(programs, now)
         Row(verticalAlignment = Alignment.CenterVertically) {
             LiveDot(6.dp)
@@ -560,7 +571,7 @@ private fun GlassWords(ch: Channel?, epg: Map<String, List<Program>>, now: Long,
         Spacer(Modifier.height(4.dp))
         Text(
             current?.shownTitle?.takeIf { it.isNotBlank() } ?: ch.name,
-            fontFamily = Serif, fontWeight = FontWeight.Bold, fontSize = if (small) 24.sp else 34.sp, lineHeight = if (small) 29.sp else 40.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            fontFamily = Serif, fontWeight = FontWeight.Bold, fontSize = if (glassAsReleased) 34.sp else 30.sp, lineHeight = if (glassAsReleased) 40.sp else 36.sp, color = Paper, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.height(4.dp))
         Text(
@@ -573,12 +584,12 @@ private fun GlassWords(ch: Channel?, epg: Map<String, List<Program>>, now: Long,
         )
         if (current != null && current.stop > current.start) {
             val done = ((now - current.start).toFloat() / (current.stop - current.start)).coerceIn(0f, 1f)
-            Box(Modifier.padding(top = if (small) 6.dp else 9.dp).width(280.dp).height(3.dp).thinProgress(done, Signal))
+            Box(Modifier.padding(top = if (glassAsReleased) 9.dp else 6.dp).width(280.dp).height(3.dp).thinProgress(done, Signal))
         }
         // (Proposal) What it is about, as the other looks say it.
-        if (!glassAsReleased && !small && current != null && current.desc.isNotBlank()) Text(
-            current.desc, fontFamily = Sans, fontSize = 13.sp, lineHeight = 18.sp, color = Muted, maxLines = 2, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 9.dp).fillMaxWidth(0.86f),
+        if (!glassAsReleased && current != null && current.desc.isNotBlank()) Text(
+            current.desc, fontFamily = Sans, fontSize = 13.sp, lineHeight = 18.sp, color = Paper.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 6.dp),
         )
     }
 }

@@ -7,7 +7,12 @@ PKG = "app.falak.player"
 os.makedirs(OUT, exist_ok=True)
 def adb(*a): return subprocess.run(["adb", *a], capture_output=True, text=True, errors="replace").stdout
 def sh(c): return adb("shell", c)
+def clear():
+    for _ in range(3):
+        if "Application Not Responding" not in sh("dumpsys window windows"): return
+        tap("Wait"); time.sleep(1.5)
 def shot(n):
+    clear()
     with open(os.path.join(OUT, n + ".png"), "wb") as f: f.write(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout)
     print("shot", n, flush=True)
 def key(k, n=1, w=0.5):
@@ -26,7 +31,7 @@ def channel(i, w=9): sh("am start -n %s/.ui.MainActivity --es app.falak.player.P
 def seed(look, extra="", first=False):
     sh("am force-stop " + PKG); time.sleep(1)
     sh("am start -W -n %s/.BenchSeedActivity --es server http://10.0.2.2:8080 --es user u --es pass p --es look %s --es theme dark %s" % (PKG, look, extra)); time.sleep(45 if first else 22)
-adb("install", "-r", "-g", APK); sh("settings put secure immersive_mode_confirmations confirmed"); sh("settings put global hide_error_dialogs 1")
+sh("cmd uimode night yes"); adb("install", "-r", "-g", APK); sh("settings put secure immersive_mode_confirmations confirmed"); sh("settings put global hide_error_dialogs 1")
 if FORM != "phone" and FORM != "tv": sh("settings put system accelerometer_rotation 0")
 looks = {"tv": ("glass released", "glass", "classic", "grid", "cinema"), "tablet": ("cinema", "glass"), "phone": ("glass", "cinema", "classic")}[FORM]
 for n, l in enumerate(looks):
@@ -35,12 +40,12 @@ for n, l in enumerate(looks):
     if n == 0:
         for c in (68, 75, 82, 74): channel(c); key("BACK", 2, 1.5)
     if FORM == "tv":
-        go("LIVE", 9); shot(tag + "-1-live"); key("DPAD_DOWN", 3, 0.7); time.sleep(7); shot(tag + "-2-live-down")
+        go("LIVE", 16); shot(tag + "-1-live"); key("DPAD_DOWN", 3, 0.7); time.sleep(7); shot(tag + "-2-live-down")
         key("DPAD_LEFT"); time.sleep(2); shot(tag + "-3-groups"); key("BACK"); time.sleep(1)
         go("HOME", 6); shot(tag + "-4-home"); go("MOVIES", 6); shot(tag + "-5-films"); key("DPAD_DOWN", 2, 0.8); time.sleep(2); shot(tag + "-6-films-down")
         go("GUIDE", 6); shot(tag + "-7-guide")
     else:
-        go("LIVE", 9); shot(tag + "-1-live"); tap("Wild Earth"); time.sleep(8); shot(tag + "-2-live-picked")
+        clear(); go("LIVE", 14); shot(tag + "-1-live"); tap("Wild Earth"); time.sleep(8); shot(tag + "-2-live-picked")
         if look == "glass": tap("All groups"); time.sleep(3); shot(tag + "-3-groups"); tap("All groups") if FORM == "tablet" else key("BACK"); time.sleep(1)
         go("HOME", 6); shot(tag + "-4-home"); go("MOVIES", 6); shot(tag + "-5-films"); go("GUIDE", 6); shot(tag + "-7-guide"); go("SPORTS", 5); shot(tag + "-8-sports")
         if FORM == "tablet":
