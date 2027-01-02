@@ -86,7 +86,12 @@ object StreamTurns : Interceptor {
         val h = synchronized(hosts) { of(name) }
         if (first == null && synchronized(hosts) { h.single && h.open > 0 }) untilClosed(h, chain, CLOSING_MS)
         var r = first ?: chain.proceed(request)
-        if (r.code !in busy || !untilClosed(h, chain, REFUSED_MS)) return held(r, h)
+        if (r.code !in busy) return held(r, h)
+        val most = synchronized(hosts) { if (h.single || h.vain == 0) REFUSED_MS else if (h.vain < 3) CLOSING_MS else 0L }
+        if (!untilClosed(h, chain, most)) {
+            synchronized(hosts) { if (h.open > 0) h.vain++ }
+            return held(r, h)
+        }
         for (ms in tries) {
             val since = synchronized(hosts) { now() - h.closedAt }
             val left = synchronized(hosts) { patience(h) } - since
