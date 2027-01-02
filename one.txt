@@ -1,0 +1,44 @@
+glass opened just after another picture, 1: 
+glass opened just after another picture, 2: 
+glass opened just after another picture, 3: 
+glass opened just after another picture, 4: 
+glass opened just after another picture, 5: 
+glass opened just after another picture, 6: 
+glass opened just after another picture, 7: 
+glass opened just after another picture, 8: 
+== glass: opened 0 of 8, with VLC 0
+glass zap: 
+glass zap: 
+glass zap: 
+glass zap: 
+glass zap: 
+glass zap: 
+glass zap: 
+glass zap: 
+glass zap: 
+glass zap: 
+glass zap: 
+glass zap: 
+== glass: zapped 12, started 0, with VLC 0
+classic opened just after another picture, 1: 
+classic opened just after another picture, 2: 
+classic opened just after another picture, 3: 
+classic opened just after another picture, 4: 
+classic opened just after another picture, 5: 
+classic opened just after another picture, 6: 
+classic opened just after another picture, 7: 
+classic opened just after another picture, 8: 
+== classic: opened 0 of 8, with VLC 0
+classic zap: 
+classic zap: 
+classic zap: 
+classic zap: 
+classic zap: 
+classic zap: 
+classic zap: 
+classic zap: 
+classic zap: 
+classic zap: 
+classic zap: 
+classic zap: 
+== classic: zapped 12, started 0, with VLC 0
